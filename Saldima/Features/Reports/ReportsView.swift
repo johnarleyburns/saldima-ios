@@ -301,7 +301,7 @@ struct ReportsView: View {
         ForEach(rows) { row in
             HStack {
                 Text(row.name)
-                Text(row.type.capitalized)
+                Text(AccountType.displayName(forRawValue: row.type))
                     .font(.caption2)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)

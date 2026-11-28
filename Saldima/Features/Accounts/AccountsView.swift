@@ -420,7 +420,7 @@ private struct AccountLabel: View {
     }
 
     private var subtitle: String {
-        var parts = [account.accountType.capitalized]
+        var parts = [AccountType.displayName(forRawValue: account.accountType)]
         if account.hidden { parts.append("hidden") }
         if account.placeholder { parts.append("placeholder") }
         if !account.code.isEmpty { parts.append(account.code) }
@@ -472,7 +472,7 @@ private struct AccountEditor: View {
                         .accessibilityIdentifier("account.name")
                     Picker("Type", selection: $type) {
                         ForEach(AccountType.allCases, id: \.self) { option in
-                            Text(option.rawValue).tag(option)
+                            Text(option.displayName).tag(option)
                         }
                     }
                     .onChange(of: type) { _, newType in
