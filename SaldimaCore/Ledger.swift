@@ -12,6 +12,42 @@ public enum AccountType: String, Sendable, CaseIterable, Codable {
     case equity = "EQUITY"
     case receivable = "RECEIVABLE"
     case payable = "PAYABLE"
+
+    /// The user-facing label desktop GnuCash shows for this account type
+    /// (`xaccAccountGetTypeStr` / `account_type_name` in
+    /// `libgnucash/engine/Account.cpp`). The stored `rawValue` never changes;
+    /// only this presentation string does.
+    public var displayName: String {
+        Self.displayName(forRawValue: rawValue)
+    }
+
+    /// Maps a raw account-type code (including codes this app does not yet
+    /// model as an `AccountType` case, such as GnuCash's `ROOT` and
+    /// `TRADING` accounts) to desktop GnuCash's own display label. An
+    /// unrecognized code falls back to itself rather than crashing, so a
+    /// future type never breaks rendering.
+    public static func displayName(forRawValue rawValue: String) -> String {
+        Self.displayNamesByRawValue[rawValue] ?? rawValue
+    }
+
+    /// Desktop GnuCash's `account_type_name` lookup table, verbatim.
+    private static let displayNamesByRawValue: [String: String] = [
+        "BANK": "Bank",
+        "CASH": "Cash",
+        "ASSET": "Asset",
+        "CREDIT": "Credit Card",
+        "LIABILITY": "Liability",
+        "STOCK": "Stock",
+        "MUTUAL": "Mutual Fund",
+        "CURRENCY": "Currency",
+        "INCOME": "Income",
+        "EXPENSE": "Expense",
+        "EQUITY": "Equity",
+        "RECEIVABLE": "A/Receivable",
+        "PAYABLE": "A/Payable",
+        "TRADING": "Trading",
+        "ROOT": "Root",
+    ]
 }
 
 public struct LedgerAccount: Hashable, Sendable, Identifiable {
