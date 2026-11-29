@@ -73,6 +73,11 @@ struct SettingsView: View {
                         }
                     }
                 }
+                Section("Bank accounts") {
+                    NavigationLink("Linked bank accounts") {
+                        BankLinksView(session: session)
+                    }
+                }
                 Section("About") {
                     NavigationLink("About Saldima") {
                         AboutView()
