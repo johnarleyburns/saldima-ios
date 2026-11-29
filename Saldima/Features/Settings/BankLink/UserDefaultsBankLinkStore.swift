@@ -10,22 +10,26 @@ import SaldimaCore
 /// metadata (the only book-scoped local state is the `receipts/` sibling
 /// directory, keyed by filename, not a structured list), so links are
 /// stored app-wide rather than invented a new per-book storage mechanism.
+///
+/// `UserDefaults` itself isn't `Sendable`, so unlike `SecurityKeychainStore`
+/// this type never stores an instance of it as a property (which would fail
+/// this `Sendable`-conforming struct's own strict-concurrency check) --
+/// `.standard` is referenced fresh inside each call, the same way
+/// `SupporterStore` already does for `AppPreferences.isSupporter`.
 public struct UserDefaultsBankLinkStore: BankLinkStore {
-    private let defaults: UserDefaults
     private let key: String
 
-    public init(defaults: UserDefaults = .standard, key: String = "saldima.bankLinks") {
-        self.defaults = defaults
+    public init(key: String = "saldima.bankLinks") {
         self.key = key
     }
 
     public func loadLinks() throws -> [BankLink] {
-        guard let data = defaults.data(forKey: key) else { return [] }
+        guard let data = UserDefaults.standard.data(forKey: key) else { return [] }
         return try JSONDecoder().decode([BankLink].self, from: data)
     }
 
     public func saveLinks(_ links: [BankLink]) throws {
         let data = try JSONEncoder().encode(links)
-        defaults.set(data, forKey: key)
+        UserDefaults.standard.set(data, forKey: key)
     }
 }
