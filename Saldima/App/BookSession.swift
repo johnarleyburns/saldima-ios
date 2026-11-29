@@ -606,6 +606,23 @@ final class BookSession {
         return rows
     }
 
+    /// BANK-type accounts eligible as a SimpleFIN link's target -- bank
+    /// accounts only this round, no credit-card linking (explicit owner
+    /// decision; SimpleFIN's own protocol has no account-type field at
+    /// all, so restricting the *target* to BANK accounts is entirely this
+    /// app's own policy).
+    func bankAccountOptions() -> [(guid: Guid, name: String, depth: Int)] {
+        func walk(_ nodes: [Account], depth: Int, into rows: inout [(Guid, String, Int)]) {
+            for node in nodes where node.accountType == "BANK" && !node.placeholder {
+                rows.append((node.guid, node.name, depth))
+                walk(node.children, depth: depth + 1, into: &rows)
+            }
+        }
+        var rows: [(Guid, String, Int)] = []
+        walk(accounts, depth: 0, into: &rows)
+        return rows
+    }
+
     func clearError() {
         lastError = nil
     }
