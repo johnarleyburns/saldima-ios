@@ -3,12 +3,14 @@
 /// Ported from the web track's `packages/importers/src/types.ts`, plus a
 /// `pdf` source the web track doesn't have -- this milestone's mobile-only
 /// statement importer (`ImportPdf.swift`) accepts PDF statements that web's
-/// own importer never had to.
+/// own importer never had to. `liveSync` is mobile-only too: a user-tapped
+/// SimpleFIN "Sync now" (see `ImportSimplefin.swift`), never a file.
 public enum ImportSource: String, Sendable, Hashable, CaseIterable {
     case qif
     case csv
     case ofx
     case pdf
+    case liveSync
 }
 
 /// One category split within a CSV-style multi-category row.

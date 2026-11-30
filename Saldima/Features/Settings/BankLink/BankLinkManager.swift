@@ -79,6 +79,33 @@ final class BankLinkManager {
         persist()
     }
 
+    /// Fetches this link's connection fresh from SimpleFIN and maps the one
+    /// SimpleFIN account matching `link.simplefinAccountId`'s transactions
+    /// into an `ImportResult`, ready for `ImportStatementView`'s existing
+    /// category-mapping/duplicate-preview/commit screen. Only ever called
+    /// from a user tap on "Sync now" -- there is no background sync of any
+    /// kind, mirroring `claim`'s own one-call-per-user-action discipline.
+    func syncNow(_ link: BankLink) async -> ImportResult? {
+        do {
+            guard let accessURLString = try keychain.load(for: link.connectionId),
+                  let accessURL = URL(string: accessURLString)
+            else {
+                lastError = "Couldn't find this bank account's saved connection. Try unlinking and linking it again."
+                return nil
+            }
+            let accounts = try await service.fetchAccounts(accessURL: accessURL)
+            guard let account = accounts.first(where: { $0.id == link.simplefinAccountId }) else {
+                lastError = "SimpleFIN no longer reports this account. Try unlinking and linking it again."
+                return nil
+            }
+            lastError = nil
+            return mapSimplefinTransactions(account.transactions)
+        } catch {
+            lastError = Self.message(for: error)
+            return nil
+        }
+    }
+
     func unlink(_ link: BankLink) {
         let result = removeBankLink(link.id, from: links)
         links = result.remaining
