@@ -5,20 +5,26 @@ import UniformTypeIdentifiers
 
 import SaldimaCore
 
-/// QIF/OFX/CSV/PDF statement import: pick a file, review a parsed preview
-/// (a default-account picker, a per-category account picker, a
+/// QIF/OFX/CSV/PDF statement import (and, for a linked bank account, a
+/// SimpleFIN "Sync now"): pick a file or sync a link, review a parsed
+/// preview (a default-account picker, a per-category account picker, a
 /// possible-duplicate flag with a per-row include/exclude toggle), then
 /// post one balanced transaction per included row via the ported
 /// `planImport`. Ported semantics from the web track's
 /// `packages/importers`; the PDF line-parsing heuristic
-/// (`SaldimaCore/ImportPdf.swift`) has no web equivalent to port, since
-/// web's own importer never needed to read a PDF.
+/// (`SaldimaCore/ImportPdf.swift`) and the SimpleFIN mapper
+/// (`SaldimaCore/ImportSimplefin.swift`) have no web equivalent to port,
+/// since web's own importer never needed to read a PDF or fetch SimpleFIN
+/// directly. "Sync now" is always a user tap here -- never automatic or
+/// backgrounded.
 struct ImportStatementView: View {
     let session: BookSession
     let account: Account
 
     @Environment(\.dismiss) private var dismiss
 
+    @State private var bankLinkManager = BankLinkManager()
+    @State private var syncingLinkId: String?
     @State private var showFilePicker = false
     @State private var fileName = ""
     @State private var parsed: ImportResult?
@@ -76,6 +82,13 @@ struct ImportStatementView: View {
 
     @ViewBuilder
     private var pickerSection: some View {
+        if !linkedBankLinks.isEmpty {
+            Section("Linked bank accounts") {
+                ForEach(linkedBankLinks) { link in
+                    syncNowRow(for: link)
+                }
+            }
+        }
         Section {
             Button("Choose statement file\u{2026}") { showFilePicker = true }
                 .accessibilityIdentifier("importStatement.choose")
@@ -87,6 +100,40 @@ struct ImportStatementView: View {
                 Text(parseError).foregroundStyle(.red)
             }
         }
+    }
+
+    /// Every `BankLink` whose target is this screen's own account -- a
+    /// SimpleFIN connection links one SimpleFIN account to one Saldima
+    /// account, so there's normally at most one, but nothing stops a user
+    /// (today, through `BankLinksView`) from linking the same target twice.
+    private var linkedBankLinks: [BankLink] {
+        bankLinkManager.links.filter { $0.targetAccountGuid == account.guid }
+    }
+
+    private func syncNowRow(for link: BankLink) -> some View {
+        let syncing = syncingLinkId == link.id
+        return Button {
+            syncNow(link)
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(link.label)
+                    Text(link.lastSyncedAt.map { "Last synced \($0)" } ?? "Never synced")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if syncing {
+                    ProgressView()
+                } else {
+                    Text("Sync now")
+                }
+            }
+        }
+        .disabled(syncingLinkId != nil)
+        .buttonStyle(.plain)
+        .foregroundStyle(.primary)
+        .accessibilityIdentifier("importStatement.syncNow.\(link.id)")
     }
 
     @ViewBuilder
@@ -249,19 +296,41 @@ struct ImportStatementView: View {
             } else {
                 imported = try parseImportFile(fileName: name, text: decodeText(data))
             }
-            fileName = name
-            defaultAccountGuid = nil
-            categoryAccountGuids = [:]
-            let existing = existingEntries
-            excludedIndices = Set(
-                imported.rows.indices.filter { isLikelyDuplicate(imported.rows[$0], existing: existing) }
-            )
-            parsed = imported
+            applyParsed(imported, fileName: name)
         } catch let error as ImportFormatError {
             parseError = error.message
         } catch {
             parseError = "Couldn't read that file: \(error.localizedDescription)"
         }
+    }
+
+    /// Fetches one linked bank account's SimpleFIN transactions and lands
+    /// on the same preview/commit screen a file import would, via the same
+    /// state this view already sets in `handlePicked`. Only ever runs from
+    /// this button tap -- never automatic or backgrounded.
+    private func syncNow(_ link: BankLink) {
+        parseError = nil
+        syncingLinkId = link.id
+        Task {
+            let result = await bankLinkManager.syncNow(link)
+            syncingLinkId = nil
+            guard let result else {
+                parseError = bankLinkManager.lastError ?? "Couldn't sync this bank account."
+                return
+            }
+            applyParsed(result, fileName: link.label)
+        }
+    }
+
+    private func applyParsed(_ imported: ImportResult, fileName name: String) {
+        fileName = name
+        defaultAccountGuid = nil
+        categoryAccountGuids = [:]
+        let existing = existingEntries
+        excludedIndices = Set(
+            imported.rows.indices.filter { isLikelyDuplicate(imported.rows[$0], existing: existing) }
+        )
+        parsed = imported
     }
 
     /// The current calendar year, for `parsePdfStatementText`'s fallback

@@ -65,5 +65,10 @@ public func parseImportFile(fileName: String, text: String) throws -> ImportResu
         // bytes, not decoded text, and are routed to
         // `parsePdfStatementText` by the caller before reaching here.
         throw ImportFormatError("PDF statements must be parsed with parsePdfStatementText.")
+    case .liveSync:
+        // `detectImportSource` never returns `.liveSync` either -- a
+        // SimpleFIN sync is never decoded text, and is routed to
+        // `mapSimplefinTransactions` by the caller instead.
+        throw ImportFormatError("Live sync transactions must be mapped with mapSimplefinTransactions.")
     }
 }
