@@ -255,7 +255,15 @@ struct ReconcileView: View {
 
     @ViewBuilder
     private var addTransactionSection: some View {
-        Section("Add transaction") {
+        // Three explicit closures (content/header/footer), not the
+        // `Section("title") { } footer: { }` shorthand used by this
+        // app's title-only sections elsewhere: that combination doesn't
+        // type-infer here (confirmed only by the real Xcode compile, not
+        // `swift test` on Linux -- `Section`'s title+footer overload set
+        // doesn't cover this shape), so the fully explicit form is used
+        // instead, matching the no-title `content`/`footer` form this
+        // same file already used before this change.
+        Section {
             DatePicker("Date", selection: $addDate, displayedComponents: .date)
             TextField("Description", text: $addDescription)
                 .accessibilityIdentifier("reconcile.addTransaction.description")
@@ -276,6 +284,8 @@ struct ReconcileView: View {
             }
             Button("Add transaction") { addTransaction() }
                 .accessibilityIdentifier("reconcile.addTransaction.submit")
+        } header: {
+            Text("Add transaction")
         } footer: {
             Text(
                 "Posts right away, the same as Register's own \u{201c}New transaction.\u{201d} It shows up in the checklist above immediately."
