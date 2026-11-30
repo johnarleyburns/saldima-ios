@@ -291,6 +291,18 @@ struct ImportStatementView: View {
         let name = url.lastPathComponent
         do {
             let data = try Data(contentsOf: url)
+            // Checked by actual magic bytes, never by `url.pathExtension`:
+            // a real statement once arrived with an extension (or none)
+            // that didn't say "pdf", fell through to here, and choked the
+            // text importer on raw PDF bytes with a confusing "No date
+            // column found" error. This file type no longer has an import
+            // path of its own at all (see ReconcileView's "View statement
+            // (PDF)…"), so route there plainly instead of trying to parse it.
+            guard !isPdfData(data) else {
+                parseError =
+                    "This looks like a PDF statement -- use \u{201c}View statement (PDF)\u{2026}\u{201d} on the Reconcile screen instead."
+                return
+            }
             let imported = try parseImportFile(fileName: name, text: decodeText(data))
             applyParsed(imported, fileName: name)
         } catch let error as ImportFormatError {

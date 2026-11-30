@@ -56,6 +56,18 @@ top of it, each its own PR, confirmed via `git log`/`gh pr list`:
       `packages/importers` plus a mobile-only PDF line-parsing heuristic —
       [#85](https://github.com/johnarleyburns/saldima-ios/pull/85). Bills
       moved from the tab bar into the Accounts overflow menu in the same PR.
+      The PDF line-parsing heuristic from #85 proved useless on real
+      statements (it only ever surfaced one row) and was removed —
+      [#93](https://github.com/johnarleyburns/saldima-ios/pull/93) — and
+      replaced with a PDF viewer (PDFKit's `PDFView`) plus an inline "Add
+      transaction" mini-form inside a combined Reconcile layout —
+      [#95](https://github.com/johnarleyburns/saldima-ios/pull/95). A
+      separate fix added a bulk "Reset" for an abandoned reconcile that had
+      no way back to a blank slate —
+      [#94](https://github.com/johnarleyburns/saldima-ios/pull/94). SimpleFIN
+      bank-linking (Keychain/BankLinkService infra, claim/link UI, and
+      "Sync now" wired into the statement importer) shipped across
+      [#89](https://github.com/johnarleyburns/saldima-ios/pull/89)/[#90](https://github.com/johnarleyburns/saldima-ios/pull/90)/[#91](https://github.com/johnarleyburns/saldima-ios/pull/91)/[#92](https://github.com/johnarleyburns/saldima-ios/pull/92).
 
 The Accounts overflow menu now holds Register, Reports, Scheduled, Budgets,
 Prices and Bills; the tab bar is Accounts, Invoices, Reconcile, Receipts.
