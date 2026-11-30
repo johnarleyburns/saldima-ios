@@ -7,12 +7,17 @@
 /// useless in practice (it only ever surfaced a single row on a real
 /// statement) -- removed in favor of a PDF viewer plus inline manual
 /// transaction entry on the Reconcile screen, which never goes through
-/// this importer's mapping/preview/commit pipeline at all.
+/// this importer's mapping/preview/commit pipeline at all. `localAI` is
+/// also mobile-only: a user-tapped "Process Statement with Local AI"
+/// (see `ImportLocalAI.swift`), landing on this same preview/commit
+/// screen for review -- never auto-committed, since on-device extraction
+/// accuracy on a real statement is unproven.
 public enum ImportSource: String, Sendable, Hashable, CaseIterable {
     case qif
     case csv
     case ofx
     case liveSync
+    case localAI
 }
 
 /// One category split within a CSV-style multi-category row.

@@ -63,5 +63,10 @@ public func parseImportFile(fileName: String, text: String) throws -> ImportResu
         // SimpleFIN sync is never decoded text, and is routed to
         // `mapSimplefinTransactions` by the caller instead.
         throw ImportFormatError("Live sync transactions must be mapped with mapSimplefinTransactions.")
+    case .localAI:
+        // Nor `.localAI` -- on-device-AI-extracted transactions are never
+        // decoded text either, and are routed to
+        // `mapExtractedStatementTransactions` by the caller instead.
+        throw ImportFormatError("Locally-extracted transactions must be mapped with mapExtractedStatementTransactions.")
     }
 }
