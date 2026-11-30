@@ -52,19 +52,12 @@ public func detectImportSource(fileName: String, text: String) -> ImportSource {
     return .csv
 }
 
-/// Entry point for the text-based formats (QIF, OFX, CSV). PDF statements
-/// never go through here: PDF text extraction happens in the app target
-/// via PDFKit, and the result is handed straight to `parsePdfStatementText`.
+/// Entry point for the text-based formats (QIF, OFX, CSV).
 public func parseImportFile(fileName: String, text: String) throws -> ImportResult {
     switch detectImportSource(fileName: fileName, text: text) {
     case .qif: return try parseQif(text)
     case .ofx: return try parseOfx(text)
     case .csv: return try parseCsv(text)
-    case .pdf:
-        // `detectImportSource` never returns `.pdf` -- PDF statements are
-        // bytes, not decoded text, and are routed to
-        // `parsePdfStatementText` by the caller before reaching here.
-        throw ImportFormatError("PDF statements must be parsed with parsePdfStatementText.")
     case .liveSync:
         // `detectImportSource` never returns `.liveSync` either -- a
         // SimpleFIN sync is never decoded text, and is routed to

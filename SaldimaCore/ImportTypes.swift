@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-/// Ported from the web track's `packages/importers/src/types.ts`, plus a
-/// `pdf` source the web track doesn't have -- this milestone's mobile-only
-/// statement importer (`ImportPdf.swift`) accepts PDF statements that web's
-/// own importer never had to. `liveSync` is mobile-only too: a user-tapped
-/// SimpleFIN "Sync now" (see `ImportSimplefin.swift`), never a file.
+/// Ported from the web track's `packages/importers/src/types.ts`.
+/// `liveSync` is mobile-only: a user-tapped SimpleFIN "Sync now" (see
+/// `ImportSimplefin.swift`), never a file. There was briefly a `pdf`
+/// source too, for a text-extraction line-parsing heuristic that proved
+/// useless in practice (it only ever surfaced a single row on a real
+/// statement) -- removed in favor of a PDF viewer plus inline manual
+/// transaction entry on the Reconcile screen, which never goes through
+/// this importer's mapping/preview/commit pipeline at all.
 public enum ImportSource: String, Sendable, Hashable, CaseIterable {
     case qif
     case csv
     case ofx
-    case pdf
     case liveSync
 }
 

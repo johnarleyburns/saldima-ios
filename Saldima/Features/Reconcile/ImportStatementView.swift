@@ -5,18 +5,20 @@ import UniformTypeIdentifiers
 
 import SaldimaCore
 
-/// QIF/OFX/CSV/PDF statement import (and, for a linked bank account, a
+/// QIF/OFX/CSV statement import (and, for a linked bank account, a
 /// SimpleFIN "Sync now"): pick a file or sync a link, review a parsed
 /// preview (a default-account picker, a per-category account picker, a
 /// possible-duplicate flag with a per-row include/exclude toggle), then
 /// post one balanced transaction per included row via the ported
 /// `planImport`. Ported semantics from the web track's
-/// `packages/importers`; the PDF line-parsing heuristic
-/// (`SaldimaCore/ImportPdf.swift`) and the SimpleFIN mapper
-/// (`SaldimaCore/ImportSimplefin.swift`) have no web equivalent to port,
-/// since web's own importer never needed to read a PDF or fetch SimpleFIN
-/// directly. "Sync now" is always a user tap here -- never automatic or
-/// backgrounded.
+/// `packages/importers`; the SimpleFIN mapper
+/// (`SaldimaCore/ImportSimplefin.swift`) has no web equivalent to port,
+/// since web's own importer never needed to fetch SimpleFIN directly.
+/// "Sync now" is always a user tap here -- never automatic or
+/// backgrounded. PDF statements never come through here: a text-extraction
+/// line-parsing heuristic was tried and removed (it only ever surfaced one
+/// row on a real statement); `ReconcileView`'s "View statement (PDF)..."
+/// renders the actual PDF instead, alongside inline manual entry.
 struct ImportStatementView: View {
     let session: BookSession
     let account: Account
@@ -70,7 +72,6 @@ struct ImportStatementView: View {
 
     private var importableContentTypes: [UTType] {
         [
-            .pdf,
             .commaSeparatedText,
             .plainText,
             UTType(filenameExtension: "qif") ?? .plainText,
@@ -93,7 +94,7 @@ struct ImportStatementView: View {
             Button("Choose statement file\u{2026}") { showFilePicker = true }
                 .accessibilityIdentifier("importStatement.choose")
         } footer: {
-            Text("QIF, OFX/QFX, CSV, or a text-based PDF statement from your bank or credit card.")
+            Text("QIF, OFX/QFX, or CSV. For a PDF statement, use \u{201c}View statement (PDF)\u{2026}\u{201d} on the Reconcile screen instead.")
         }
         if let parseError {
             Section {
@@ -290,12 +291,7 @@ struct ImportStatementView: View {
         let name = url.lastPathComponent
         do {
             let data = try Data(contentsOf: url)
-            let imported: ImportResult
-            if url.pathExtension.lowercased() == "pdf" {
-                imported = try parsePdf(data)
-            } else {
-                imported = try parseImportFile(fileName: name, text: decodeText(data))
-            }
+            let imported = try parseImportFile(fileName: name, text: decodeText(data))
             applyParsed(imported, fileName: name)
         } catch let error as ImportFormatError {
             parseError = error.message
@@ -331,18 +327,6 @@ struct ImportStatementView: View {
             imported.rows.indices.filter { isLikelyDuplicate(imported.rows[$0], existing: existing) }
         )
         parsed = imported
-    }
-
-    /// The current calendar year, for `parsePdfStatementText`'s fallback
-    /// when a statement prints no year anywhere -- read once at import
-    /// time rather than injected, matching how `BookSession.refresh()`
-    /// already reads "today" for scheduled-transaction processing: the
-    /// pure PDF heuristic itself takes the year as a parameter and never
-    /// calls a clock, which is the seam that keeps it unit-testable.
-    private func parsePdf(_ data: Data) throws -> ImportResult {
-        let text = extractPdfText(from: data) ?? ""
-        let fallbackYear = Calendar.current.component(.year, from: Date())
-        return try parsePdfStatementText(text, fallbackYear: fallbackYear)
     }
 
     private func decodeText(_ data: Data) -> String {
