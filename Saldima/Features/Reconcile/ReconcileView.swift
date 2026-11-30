@@ -8,6 +8,16 @@ import SaldimaCore
 /// matches the statement's ending balance. Distinct from bank
 /// integration/auto-feeds (this app does none of that) -- this only
 /// records what the owner checked off by hand.
+///
+/// A checked-off ("c"/cleared) split is persisted immediately on tap, not
+/// only once "Finish reconciling" succeeds -- so an abandoned attempt (the
+/// wrong statement balance typed in, say) leaves those splits cleared
+/// indefinitely: every future visit to this screen still shows them
+/// checked, with the only way back a tedious one-by-one un-tap. "Reset"
+/// below is the bulk undo for exactly that stuck state. It never touches
+/// a split already at "y" (reconciled): that only happens once "Finish
+/// reconciling" has actually succeeded, and desktop GnuCash treats
+/// reconciled as a closer-to-final state than this app undoes from here.
 struct ReconcileView: View {
     let session: BookSession
     let account: Account
@@ -17,6 +27,7 @@ struct ReconcileView: View {
     @State private var statementBalanceText = ""
     @State private var error: String?
     @State private var importingStatement = false
+    @State private var confirmingReset = false
 
     private struct Row: Identifiable {
         let transactionGuid: Guid
@@ -130,6 +141,10 @@ struct ReconcileView: View {
                     Button("Import statement\u{2026}") { importingStatement = true }
                         .accessibilityIdentifier("reconcile.importStatement")
                 }
+                ToolbarItem(placement: .secondaryAction) {
+                    Button("Reset", role: .destructive) { confirmingReset = true }
+                        .accessibilityIdentifier("reconcile.reset")
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Finish reconciling") { finish() }
                         .buttonStyle(.glassProminent)
@@ -138,6 +153,18 @@ struct ReconcileView: View {
             }
             .sheet(isPresented: $importingStatement) {
                 ImportStatementView(session: session, account: account)
+            }
+            .confirmationDialog(
+                "Reset this reconcile?",
+                isPresented: $confirmingReset,
+                titleVisibility: .visible
+            ) {
+                Button("Reset", role: .destructive) { resetReconcile() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(
+                    "Un-checks every transaction cleared in this session that hasn't been finished yet, and clears the statement date and balance fields. Already-reconciled transactions aren't affected."
+                )
             }
         }
     }
@@ -164,6 +191,27 @@ struct ReconcileView: View {
                 )
             }
             dismiss()
+        }
+    }
+
+    /// The bulk undo described in this type's own doc comment: every
+    /// currently cleared ("c") split goes back to not-reconciled ("n"),
+    /// and the statement date/balance fields reset to a blank slate --
+    /// all without touching anything already at "y" (reconciled).
+    private func resetReconcile() {
+        let toReset = rows.filter(\.checked)
+        error = nil
+        statementDate = Date()
+        statementBalanceText = ""
+        Task {
+            for row in toReset {
+                await session.setSplitReconcileState(
+                    transactionGuid: row.transactionGuid,
+                    splitGuid: row.splitGuid,
+                    state: "n",
+                    reconcileDate: nil
+                )
+            }
         }
     }
 }
