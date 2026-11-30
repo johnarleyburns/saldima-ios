@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# THROWAWAY FEASIBILITY EXPERIMENT -- not part of the shipped app's CI.
+#
+# Runs the standalone scripts/experiments/foundation-models-pdf package to
+# find out, empirically, whether Apple's on-device FoundationModels
+# framework can extract transactions from a statement PDF, and if so how
+# accurately. See that directory's README.md for the full writeup and
+# data provenance. Deliberately not triggered on every PR or push to
+# main -- this is a one-off, run manually or by pushing to its own branch.
+name: Foundation Models PDF-extraction experiment
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches:
+      - experiment/foundation-models-pdf-extraction
+
+jobs:
+  # This repo is owned by a personal GitHub account, not an organization,
+  # and larger/xlarge hosted runners are an org/enterprise-billing
+  # feature gated on a configured Actions spending limit + payment
+  # method. This job exists purely to empirically confirm, in the actual
+  # run log, whether a larger Apple-Silicon runner is reachable from this
+  # account at all, without blocking the real experiment on the answer.
+  check-large-runner-availability:
+    runs-on: macos-26-xlarge
+    continue-on-error: true
+    steps:
+      - name: Report what we got
+        run: |
+          echo "A larger-runner job was actually scheduled and ran."
+          sw_vers
+          uname -a
+          sysctl -n hw.ncpu hw.memsize
+
+  run-experiment:
+    # macos-26 ("macos-latest") is the largest Apple-Silicon hosted
+    # runner confirmed available to a standard (non-org, non-xlarge)
+    # GitHub plan at the time this was written -- see the branch's PR
+    # description for how check-large-runner-availability came out.
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Environment
+        run: |
+          sw_vers
+          uname -a
+          xcodebuild -version
+          swift --version
+
+      - name: Apple Intelligence / Siri settings probe
+        run: |
+          echo "Best-effort, read-only probe of on-device model asset state."
+          defaults read com.apple.CloudSubscriptionFeatures.optIn 2>&1 || true
+          defaults -currentHost read com.apple.Siri.SiriPrefs 2>&1 || true
+          echo "(Non-zero/empty output above is expected and not a failure of this step.)"
+
+      - name: Run the extraction experiment
+        working-directory: scripts/experiments/foundation-models-pdf
+        run: |
+          swift run 2>&1 | tee "$RUNNER_TEMP/experiment-output.log"
+
+      - name: Upload full log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foundation-models-experiment-log
+          path: ${{ runner.temp }}/experiment-output.log
