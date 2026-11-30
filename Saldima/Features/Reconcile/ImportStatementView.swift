@@ -1,27 +1,44 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Foundation
+import PDFKit
 import SwiftUI
 import UniformTypeIdentifiers
 
 import SaldimaCore
 
 /// QIF/OFX/CSV statement import (and, for a linked bank account, a
-/// SimpleFIN "Sync now"): pick a file or sync a link, review a parsed
-/// preview (a default-account picker, a per-category account picker, a
-/// possible-duplicate flag with a per-row include/exclude toggle), then
-/// post one balanced transaction per included row via the ported
-/// `planImport`. Ported semantics from the web track's
+/// SimpleFIN "Sync now", and "Process Statement with Local AI" for a
+/// PDF): pick a file, sync a link, or extract a PDF on-device, review a
+/// parsed preview (a default-account picker, a per-category account
+/// picker, a possible-duplicate flag with a per-row include/exclude
+/// toggle), then post one balanced transaction per included row via the
+/// ported `planImport`. Ported semantics from the web track's
 /// `packages/importers`; the SimpleFIN mapper
-/// (`SaldimaCore/ImportSimplefin.swift`) has no web equivalent to port,
-/// since web's own importer never needed to fetch SimpleFIN directly.
-/// "Sync now" is always a user tap here -- never automatic or
-/// backgrounded. PDF statements never come through here: a text-extraction
-/// line-parsing heuristic was tried and removed (it only ever surfaced one
-/// row on a real statement); `ReconcileView`'s "View statement (PDF)..."
-/// renders the actual PDF instead, alongside inline manual entry.
+/// (`SaldimaCore/ImportSimplefin.swift`) and the local-AI mapper
+/// (`SaldimaCore/ImportLocalAI.swift`) have no web equivalent to port,
+/// since web's own importer never needed to fetch SimpleFIN or run an
+/// on-device model directly. Both are always a user tap here -- never
+/// automatic or backgrounded. A PDF picked here for "Process Statement
+/// with Local AI" never goes through the text-based `parseImportFile`
+/// path at all -- the old regex line-parsing heuristic over extracted PDF
+/// text was tried and removed (it only ever surfaced one row on a real
+/// statement); `ReconcileView`'s "View statement (PDF)…" is the
+/// guaranteed-working manual fallback, offered directly from every
+/// "local AI isn't available" message below.
 struct ImportStatementView: View {
     let session: BookSession
     let account: Account
+    let statementExtractor: any StatementExtractor
+
+    init(
+        session: BookSession,
+        account: Account,
+        statementExtractor: any StatementExtractor = OnDeviceStatementExtractor()
+    ) {
+        self.session = session
+        self.account = account
+        self.statementExtractor = statementExtractor
+    }
 
     @Environment(\.dismiss) private var dismiss
 
@@ -36,6 +53,11 @@ struct ImportStatementView: View {
     @State private var excludedIndices: Set<Int> = []
     @State private var isCommitting = false
     @State private var commitError: String?
+
+    @State private var showAiPdfPicker = false
+    @State private var isExtractingWithAi = false
+    @State private var aiUnavailableReason: StatementExtractorUnavailableReason?
+    @State private var aiError: String?
 
     var body: some View {
         NavigationStack {
@@ -66,6 +88,28 @@ struct ImportStatementView: View {
                 allowsMultipleSelection: false
             ) { result in
                 handlePicked(result)
+            }
+            .fileImporter(
+                isPresented: $showAiPdfPicker,
+                allowedContentTypes: [.pdf],
+                allowsMultipleSelection: false
+            ) { result in
+                handleAiPdfPicked(result)
+            }
+            .alert(
+                "Local AI processing isn't available",
+                isPresented: Binding(
+                    get: { aiUnavailableReason != nil },
+                    set: { isPresented in if !isPresented { aiUnavailableReason = nil } }
+                )
+            ) {
+                Button("Use \u{201c}View statement (PDF)\u{2026}\u{201d} instead") {
+                    aiUnavailableReason = nil
+                    dismiss()
+                }
+                Button("OK", role: .cancel) { aiUnavailableReason = nil }
+            } message: {
+                Text(aiUnavailableMessage(for: aiUnavailableReason))
             }
         }
     }
@@ -100,6 +144,32 @@ struct ImportStatementView: View {
             Section {
                 Text(parseError).foregroundStyle(.red)
             }
+        }
+        // Three explicit closures, not a `Section("title") { } footer: { }`
+        // shorthand -- that combination doesn't type-infer (confirmed by
+        // the real Xcode compile, not `swift test` on Linux, in
+        // ReconcileView's own add-transaction form); this fully explicit
+        // form is unambiguous.
+        Section {
+            Button("Process Statement with Local AI\u{2026}") { startLocalAiExtraction() }
+                .accessibilityIdentifier("importStatement.localAi.start")
+                .disabled(isExtractingWithAi)
+            if isExtractingWithAi {
+                HStack {
+                    ProgressView()
+                    Text("Extracting transactions\u{2026}")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if let aiError {
+                Text(aiError).foregroundStyle(.red).font(.footnote)
+            }
+        } header: {
+            Text("Process with local AI")
+        } footer: {
+            Text(
+                "Experimental: uses Apple Intelligence's on-device model to read a PDF statement. You'll review every extracted row before anything is posted -- nothing is committed automatically."
+            )
         }
     }
 
@@ -339,6 +409,68 @@ struct ImportStatementView: View {
             imported.rows.indices.filter { isLikelyDuplicate(imported.rows[$0], existing: existing) }
         )
         parsed = imported
+    }
+
+    /// Checks availability synchronously, every time -- never cached --
+    /// before ever showing the PDF picker: no point asking the user to
+    /// pick a file for a model that can't run right now.
+    private func startLocalAiExtraction() {
+        aiError = nil
+        switch statementExtractor.availability() {
+        case .available:
+            showAiPdfPicker = true
+        case .unavailable(let reason):
+            aiUnavailableReason = reason
+        }
+    }
+
+    private func aiUnavailableMessage(for reason: StatementExtractorUnavailableReason?) -> String {
+        switch reason {
+        case .deviceNotEligible:
+            return "This device doesn't support Apple Intelligence."
+        case .appleIntelligenceNotEnabled:
+            return "Apple Intelligence isn't enabled on this device. Turn it on in Settings \u{2192} Apple Intelligence & Siri, then try again."
+        case .modelNotReady:
+            return "Apple Intelligence's on-device model isn't ready yet -- it may still be downloading. Try again in a bit."
+        case .other(let description):
+            return "Local AI processing isn't available right now (\(description))."
+        case nil:
+            return ""
+        }
+    }
+
+    /// Checked by actual magic bytes (`isPdfData`), never by
+    /// `url.pathExtension` -- the same real-world lesson as
+    /// `handlePicked`'s own guard and `ReconcileView`'s PDF picker.
+    /// PDFKit's own page-by-page `PDFPage.string` text extraction (the
+    /// only thing the old, now-removed `PDFStatementReader.swift` ever
+    /// did) is reused here too, but the text goes to
+    /// `statementExtractor` instead of a regex heuristic.
+    private func handleAiPdfPicked(_ result: Result<[URL], Error>) {
+        aiError = nil
+        guard case .success(let urls) = result, let url = urls.first else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url) else {
+            aiError = "Couldn't read that file."
+            return
+        }
+        guard isPdfData(data), let document = PDFDocument(data: data) else {
+            aiError = "That file doesn't look like a PDF."
+            return
+        }
+        let pageTexts = (0..<document.pageCount).compactMap { document.page(at: $0)?.string }
+        isExtractingWithAi = true
+        Task {
+            do {
+                let extracted = try await statementExtractor.extractTransactions(fromPageTexts: pageTexts)
+                isExtractingWithAi = false
+                applyParsed(mapExtractedStatementTransactions(extracted), fileName: "Local AI extraction")
+            } catch {
+                isExtractingWithAi = false
+                aiError = "Couldn't process that statement: \(error.localizedDescription)"
+            }
+        }
     }
 
     private func decodeText(_ data: Data) -> String {
