@@ -15,8 +15,12 @@ enum PDFRenderer {
     private static let pageHeight: CGFloat = 792
     private static let margin: CGFloat = 48
     private static let lineHeight: CGFloat = 16
-    private static let font = NSFont.userFixedPitchFont(ofSize: 10) ?? NSFont.systemFont(ofSize: 10)
-    private static let headerFont = NSFont.boldSystemFont(ofSize: 12)
+    // Computed, not stored: a stored static `let` of non-Sendable `NSFont`
+    // trips Swift 6 strict concurrency's "global mutable state must be
+    // Sendable" check, since a stored global/static property is shared
+    // mutable state even when it's a `let`. A computed property isn't.
+    private static var font: NSFont { NSFont.userFixedPitchFont(ofSize: 10) ?? NSFont.systemFont(ofSize: 10) }
+    private static var headerFont: NSFont { NSFont.boldSystemFont(ofSize: 12) }
 
     static func render(_ statement: SampleStatement, to url: URL) {
         var mediaBox = CGRect(x: 0, y: 0, width: pageWidth, height: pageHeight)

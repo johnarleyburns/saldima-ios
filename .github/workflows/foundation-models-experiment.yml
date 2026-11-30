@@ -60,6 +60,7 @@ jobs:
       - name: Run the extraction experiment
         working-directory: scripts/experiments/foundation-models-pdf
         run: |
+          set -o pipefail
           swift run 2>&1 | tee "$RUNNER_TEMP/experiment-output.log"
 
       - name: Upload full log
