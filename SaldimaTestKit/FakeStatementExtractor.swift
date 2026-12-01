@@ -57,14 +57,27 @@ public final class FakeStatementExtractor: StatementExtractor, Sendable {
         state.withLock { $0.availability }
     }
 
-    public func extractStatement(fromPageTexts pageTexts: [String]) async throws -> ExtractedStatement {
+    /// Scripted, never the real multi-page/progress loop
+    /// `OnDeviceStatementExtractor` runs: yields no `.progress` updates
+    /// of its own, just the one scripted `.finished` (or a thrown
+    /// error) -- a caller that only cares about the final
+    /// `ExtractedStatement` sees identical behaviour either way.
+    public func extractStatement(fromPageTexts pageTexts: [String]) -> AsyncThrowingStream<StatementExtractionUpdate, Error> {
         let (transactions, statementDate, endingBalance, error): (
             [ExtractedStatementTransaction], String?, String?, Error?
         ) = state.withLock {
             $0.receivedPageTexts.append(pageTexts)
             return ($0.transactions, $0.statementDate, $0.endingBalance, $0.extractionError)
         }
-        if let error { throw error }
-        return ExtractedStatement(statementDate: statementDate, endingBalance: endingBalance, transactions: transactions)
+        return AsyncThrowingStream { continuation in
+            if let error {
+                continuation.finish(throwing: error)
+                return
+            }
+            continuation.yield(.finished(
+                ExtractedStatement(statementDate: statementDate, endingBalance: endingBalance, transactions: transactions)
+            ))
+            continuation.finish()
+        }
     }
 }

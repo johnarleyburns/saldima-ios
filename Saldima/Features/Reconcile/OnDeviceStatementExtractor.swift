@@ -64,70 +64,93 @@ public struct OnDeviceStatementExtractor: StatementExtractor {
         if either appears on this page; leave them as an empty string otherwise.
         """
 
-    public func extractStatement(fromPageTexts pageTexts: [String]) async throws -> ExtractedStatement {
-        guard case .available = availability() else {
-            let reason: StatementExtractorUnavailableReason
-            if case .unavailable(let unavailableReason) = availability() {
-                reason = unavailableReason
-            } else {
-                reason = .other("unknown")
-            }
-            throw StatementExtractorError.notAvailable(reason)
-        }
-
-        // One non-blank page per outcome; blank pages are skipped
-        // entirely (never sent to the model, never counted toward
-        // "every page failed" below), exactly as before.
-        let nonBlankPageTexts = pageTexts.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-
-        var outcomes: [ExtractedStatementPageOutcome] = []
-        for (index, pageText) in nonBlankPageTexts.enumerated() {
-            // A *fresh* session per page -- never one session reused
-            // across the whole loop. Apple's on-device model has a
-            // small, fixed context window, and a `LanguageModelSession`
-            // accumulates every turn's prompt *and* response into its
-            // own transcript, which is replayed into every subsequent
-            // call on that same session. A real multi-page statement
-            // regressed from "silently drops every deposit" (the bug
-            // #98 fixed) to "fails outright" the moment #98's broader
-            // extraction instructions asked the model to extract
-            // roughly twice as much per page (every row in both
-            // directions, plus two new header fields): the bigger
-            // per-page responses used up the *shared* session's
-            // accumulated context budget faster, and a later page in a
-            // real statement started tripping
-            // `LanguageModelSession.GenerationError.exceededContextWindowSize`
-            // -- even though that one page's own text was well within
-            // the window on its own. Each page is already independent
-            // extraction work (the loop's whole reason for existing);
-            // giving each one its own session makes that actually true,
-            // instead of silently carrying every earlier page forward.
-            let session = LanguageModelSession(instructions: Self.instructions)
-            do {
-                let response = try await session.respond(generating: LocalExtractionResult.self) {
-                    "Here is a page of the statement's extracted text:\n\n\(pageText)"
-                }
-                outcomes.append(.success(
-                    statementDate: response.content.statementDate.isEmpty ? nil : response.content.statementDate,
-                    endingBalance: response.content.endingBalance.isEmpty ? nil : response.content.endingBalance,
-                    transactions: response.content.transactions.map {
-                        ExtractedStatementTransaction(date: $0.date, description: $0.description, amount: $0.amount, notes: $0.notes)
+    public func extractStatement(fromPageTexts pageTexts: [String]) -> AsyncThrowingStream<StatementExtractionUpdate, Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    guard case .available = availability() else {
+                        let reason: StatementExtractorUnavailableReason
+                        if case .unavailable(let unavailableReason) = availability() {
+                            reason = unavailableReason
+                        } else {
+                            reason = .other("unknown")
+                        }
+                        throw StatementExtractorError.notAvailable(reason)
                     }
-                ))
-            } catch {
-                outcomes.append(.failure(
-                    pageNumber: index + 1,
-                    totalPages: nonBlankPageTexts.count,
-                    error: Self.classify(error)
-                ))
+
+                    // One non-blank page per outcome; blank pages are
+                    // skipped entirely (never sent to the model, never
+                    // counted toward "every page failed" below, and
+                    // never given their own progress update), exactly
+                    // as before.
+                    let nonBlankPageTexts = pageTexts.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+                    var outcomes: [ExtractedStatementPageOutcome] = []
+                    var transactionsSoFar = 0
+                    for (index, pageText) in nonBlankPageTexts.enumerated() {
+                        // A *fresh* session per page -- never one session
+                        // reused across the whole loop. Apple's on-device
+                        // model has a small, fixed context window, and a
+                        // `LanguageModelSession` accumulates every turn's
+                        // prompt *and* response into its own transcript,
+                        // which is replayed into every subsequent call on
+                        // that same session. A real multi-page statement
+                        // regressed from "silently drops every deposit"
+                        // (the bug #98 fixed) to "fails outright" the
+                        // moment #98's broader extraction instructions
+                        // asked the model to extract roughly twice as
+                        // much per page (every row in both directions,
+                        // plus two new header fields): the bigger per-page
+                        // responses used up the *shared* session's
+                        // accumulated context budget faster, and a later
+                        // page in a real statement started tripping
+                        // `LanguageModelSession.GenerationError.exceededContextWindowSize`
+                        // -- even though that one page's own text was well
+                        // within the window on its own. Each page is
+                        // already independent extraction work (the loop's
+                        // whole reason for existing); giving each one its
+                        // own session makes that actually true, instead
+                        // of silently carrying every earlier page forward.
+                        let session = LanguageModelSession(instructions: Self.instructions)
+                        do {
+                            let response = try await session.respond(generating: LocalExtractionResult.self) {
+                                "Here is a page of the statement's extracted text:\n\n\(pageText)"
+                            }
+                            let pageTransactions = response.content.transactions.map {
+                                ExtractedStatementTransaction(date: $0.date, description: $0.description, amount: $0.amount, notes: $0.notes)
+                            }
+                            transactionsSoFar += pageTransactions.count
+                            outcomes.append(.success(
+                                statementDate: response.content.statementDate.isEmpty ? nil : response.content.statementDate,
+                                endingBalance: response.content.endingBalance.isEmpty ? nil : response.content.endingBalance,
+                                transactions: pageTransactions
+                            ))
+                        } catch {
+                            outcomes.append(.failure(
+                                pageNumber: index + 1,
+                                totalPages: nonBlankPageTexts.count,
+                                error: Self.classify(error)
+                            ))
+                        }
+                        continuation.yield(.progress(.pageCompleted(
+                            pageNumber: index + 1, totalPages: nonBlankPageTexts.count, transactionsSoFar: transactionsSoFar
+                        )))
+                    }
+                    // A single page's failure (whatever the reason) no
+                    // longer erases pages that already succeeded -- only
+                    // every page failing throws. See
+                    // `aggregateExtractedStatementPages`'s own doc comment
+                    // (`SaldimaCore/ImportLocalAI.swift`) for the full
+                    // story and its unit tests.
+                    let result = try aggregateExtractedStatementPages(outcomes)
+                    continuation.yield(.finished(result))
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
             }
+            continuation.onTermination = { _ in task.cancel() }
         }
-        // A single page's failure (whatever the reason) no longer
-        // erases pages that already succeeded -- only every page
-        // failing throws. See `aggregateExtractedStatementPages`'s own
-        // doc comment (`SaldimaCore/ImportLocalAI.swift`) for the full
-        // story and its unit tests.
-        return try aggregateExtractedStatementPages(outcomes)
     }
 
     /// Translates whatever `LanguageModelSession.respond` threw into

@@ -40,7 +40,49 @@ public protocol StatementExtractor: Sendable {
     /// `availability()` has just reported `.available`; never automatic
     /// or backgrounded -- only from a user-tapped "Process Statement
     /// with Local AI".
-    func extractStatement(fromPageTexts pageTexts: [String]) async throws -> ExtractedStatement
+    ///
+    /// A real multi-page statement can take several minutes end to end
+    /// with nothing else to show for it in the meantime, so this
+    /// returns a stream rather than a single opaque `async throws`
+    /// value: zero or more `.progress` updates for real, already-
+    /// existing steps (`OnDeviceStatementExtractor`'s per-page loop), in
+    /// order, followed by exactly one `.finished` carrying the real
+    /// result -- the same `ExtractedStatement` the old
+    /// `async throws -> ExtractedStatement` signature used to return
+    /// directly. A failure ends the stream by throwing (the same way
+    /// `aggregateExtractedStatementPages` always has), never by
+    /// returning a `.finished` on an error path. A stream -- rather than
+    /// a separate `@Sendable` progress-callback parameter -- lets a
+    /// caller drive its own UI updates with a plain `for try await` loop
+    /// on whichever actor it's already isolated to (typically
+    /// `@MainActor` for a SwiftUI view), with no closure crossing an
+    /// actor boundary to get there.
+    func extractStatement(fromPageTexts pageTexts: [String]) -> AsyncThrowingStream<StatementExtractionUpdate, Error>
+}
+
+/// Real progress during a `StatementExtractor.extractStatement` call --
+/// each case corresponds to a step that actually happens in the real
+/// per-page extraction loop (`OnDeviceStatementExtractor`), never a fake
+/// evenly-spaced progress bar. The PDF text extraction PDFKit does
+/// *before* this protocol is ever called has no case here -- that step
+/// happens in the app-target caller (`ImportStatementView`), which
+/// reports its own status for it directly, before this stream starts.
+public enum StatementExtractionProgress: Sendable, Equatable {
+    /// One page's own on-device model call just finished -- successfully
+    /// or not; `aggregateExtractedStatementPages`'s merge policy (keep
+    /// every page that succeeded, warn about the rest) still applies at
+    /// the very end either way. `transactionsSoFar` is the running total
+    /// across every page that *has* succeeded so far, in page order, so
+    /// a caller can show real, concrete progress (e.g. "page 2 of 5 --
+    /// 14 transactions found so far") instead of a static spinner.
+    case pageCompleted(pageNumber: Int, totalPages: Int, transactionsSoFar: Int)
+}
+
+/// One element of the stream `extractStatement` returns. See that
+/// method's own doc comment for the stream's overall contract.
+public enum StatementExtractionUpdate: Sendable {
+    case progress(StatementExtractionProgress)
+    case finished(ExtractedStatement)
 }
 
 /// One statement's worth of on-device extraction: every transaction line
