@@ -297,15 +297,23 @@ struct AccountsView: View {
             )
         } else {
             List {
+                // A plain, opaque summary card -- not glass. The approved
+                // redesign mockup's own net-worth card is a solid surface
+                // (`.card`, never `.glass`); per WWDC25's tinting
+                // guidance ("tinting should only be used to bring
+                // emphasis to primary elements... when every element is
+                // tinted, nothing stands out"), a saturated gradient
+                // background on an inline summary card over-emphasizes
+                // it, so only the figures themselves carry color.
                 Section {
-                    GlassEffectContainer(spacing: 12) {
-                        HStack(spacing: 12) {
-                            SummaryCard(
+                    SaldimaCard {
+                        HStack(spacing: Spacing.l) {
+                            SummaryFigure(
                                 title: "Net assets",
-                                value: session.formatted(session.netAssets),
-                                tint: accent.color
+                                value: session.formatted(session.netAssets)
                             )
-                            SummaryCard(
+                            Divider()
+                            SummaryFigure(
                                 title: "Profit",
                                 value: session.formatted(session.profit),
                                 tint: session.profit.num < 0 ? .red : .green
@@ -387,37 +395,26 @@ struct AccountsView: View {
     }
 }
 
-private struct SummaryCard: View {
+/// One figure (label + value) inside the Accounts summary `SaldimaCard`.
+/// `tint` colors only the value text, never a background -- see the
+/// tinting note at this card's call site.
+private struct SummaryFigure: View {
     let title: String
     let value: String
-    let tint: Color
+    var tint: Color = .primary
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.white.opacity(0.85))
+                .font(.saldimaCaption)
+                .foregroundStyle(.secondary)
             Text(value)
-                .font(.title3.monospacedDigit().weight(.semibold))
-                .foregroundStyle(.white)
+                .font(.saldimaAmountLarge)
+                .foregroundStyle(tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(
-            LinearGradient(
-                colors: [tint, tint.opacity(0.72)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            ),
-            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(.white.opacity(0.18), lineWidth: 1)
-        )
-        .shadow(color: tint.opacity(0.25), radius: 10, y: 4)
     }
 }
 
@@ -427,25 +424,23 @@ private struct AccountLabel: View {
     let balance: String?
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: account.placeholder ? "folder" : "doc.text")
-                .foregroundStyle(accountColor(account.accountType))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(account.name)
-                    .font(account.accountType == "ROOT" ? .headline : .body)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        SaldimaRow(
+            title: account.name,
+            titleFont: account.accountType == "ROOT" ? .saldimaTitle : .saldimaBody,
+            subtitle: subtitle,
+            depth: depth,
+            leading: {
+                Image(systemName: account.placeholder ? "folder" : "doc.text")
+                    .foregroundStyle(accountColor(account.accountType))
+            },
+            trailing: {
+                if let balance, account.accountType != "ROOT" {
+                    Text(balance)
+                        .font(.saldimaAmount)
+                        .foregroundStyle(.secondary)
+                }
             }
-            Spacer(minLength: 8)
-            if let balance, account.accountType != "ROOT" {
-                Text(balance)
-                    .font(.callout.monospacedDigit())
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.leading, CGFloat(depth) * 16)
-        .contentShape(Rectangle())
+        )
     }
 
     private var subtitle: String {
