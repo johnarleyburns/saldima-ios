@@ -48,6 +48,63 @@ public enum AccountType: String, Sendable, CaseIterable, Codable {
         "TRADING": "Trading",
         "ROOT": "Root",
     ]
+
+    /// The register label for the direction that *increases* this account
+    /// type's natural balance (a positive split value) -- desktop
+    /// GnuCash's `gnc_acct_debit_strs` (`gnucash/gnome-utils/gnc-ui-util.c`),
+    /// verbatim. `ReconcileView`'s "Add transaction" direction control uses
+    /// this (e.g. "Deposit" for a BANK account) instead of a generic
+    /// "Debit" label, mirroring desktop GnuCash's own register.
+    public var debitLabel: String {
+        Self.debitLabel(forRawValue: rawValue)
+    }
+
+    /// The register label for the direction that *decreases* this account
+    /// type's natural balance (a negative split value) -- desktop
+    /// GnuCash's `gnc_acct_credit_strs`, verbatim.
+    public var creditLabel: String {
+        Self.creditLabel(forRawValue: rawValue)
+    }
+
+    /// Falls back to the formal "Debit" label for a raw type code this app
+    /// doesn't model a friendly label for yet, rather than crashing.
+    public static func debitLabel(forRawValue rawValue: String) -> String {
+        Self.debitLabelsByRawValue[rawValue] ?? "Debit"
+    }
+
+    /// Falls back to the formal "Credit" label, same reasoning as
+    /// `debitLabel(forRawValue:)`.
+    public static func creditLabel(forRawValue rawValue: String) -> String {
+        Self.creditLabelsByRawValue[rawValue] ?? "Credit"
+    }
+
+    /// Desktop GnuCash's `gnc_acct_debit_strs` lookup table, verbatim.
+    private static let debitLabelsByRawValue: [String: String] = [
+        "BANK": "Deposit",
+        "CASH": "Receive",
+        "CREDIT": "Payment",
+        "ASSET": "Increase",
+        "LIABILITY": "Decrease",
+        "PAYABLE": "Payment",
+        "RECEIVABLE": "Invoice",
+        "EQUITY": "Decrease",
+        "INCOME": "Charge",
+        "EXPENSE": "Expense",
+    ]
+
+    /// Desktop GnuCash's `gnc_acct_credit_strs` lookup table, verbatim.
+    private static let creditLabelsByRawValue: [String: String] = [
+        "BANK": "Withdrawal",
+        "CASH": "Spend",
+        "CREDIT": "Charge",
+        "ASSET": "Decrease",
+        "LIABILITY": "Increase",
+        "PAYABLE": "Bill",
+        "RECEIVABLE": "Payment",
+        "EQUITY": "Increase",
+        "INCOME": "Income",
+        "EXPENSE": "Rebate",
+    ]
 }
 
 public struct LedgerAccount: Hashable, Sendable, Identifiable {

@@ -8,6 +8,7 @@ struct SettingsView: View {
     let session: BookSession
     @AppStorage(ThemeKeys.accent) private var accentRaw = AccentChoice.indigo.rawValue
     @AppStorage(ThemeKeys.appearance) private var appearanceRaw = AppearanceChoice.system.rawValue
+    @AppStorage(ThemeKeys.formalDebitCreditLabels) private var useFormalDebitCreditLabels = false
     @State private var exportDocument: XMLExportDocument?
     @State private var exporting = false
     @State private var exportFilename = "Saldima-xml.gnucash"
@@ -77,6 +78,15 @@ struct SettingsView: View {
                     NavigationLink("Linked bank accounts") {
                         BankLinksView(session: session)
                     }
+                }
+                Section {
+                    Toggle("Use formal Debit/Credit labels", isOn: $useFormalDebitCreditLabels)
+                } header: {
+                    Text("Reconcile")
+                } footer: {
+                    Text(
+                        "Reconcile's \u{201c}Add transaction\u{201d} direction control normally uses desktop GnuCash's friendly, per-account-type words (e.g. \u{201c}Deposit\u{201d}/\u{201c}Withdrawal\u{201d} for a bank account). Turn this on to always see the literal \u{201c}Debit\u{201d}/\u{201c}Credit\u{201d} instead."
+                    )
                 }
                 Section("About") {
                     NavigationLink("About Saldima") {

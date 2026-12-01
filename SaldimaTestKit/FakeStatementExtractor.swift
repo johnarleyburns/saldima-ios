@@ -13,6 +13,8 @@ public final class FakeStatementExtractor: StatementExtractor, Sendable {
     private struct State: Sendable {
         var availability: StatementExtractorAvailability = .available
         var transactions: [ExtractedStatementTransaction] = []
+        var statementDate: String?
+        var endingBalance: String?
         var extractionError: Error?
         var receivedPageTexts: [[String]] = []
     }
@@ -32,6 +34,17 @@ public final class FakeStatementExtractor: StatementExtractor, Sendable {
         }
     }
 
+    /// Scripts the statement-level fields `extractStatement` returns
+    /// alongside its transactions (`ExtractedStatement.statementDate`/
+    /// `.endingBalance`), either defaulting to `nil` ("this page didn't
+    /// show it") when not called.
+    public func setStatementInfo(statementDate: String?, endingBalance: String?) {
+        state.withLock {
+            $0.statementDate = statementDate
+            $0.endingBalance = endingBalance
+        }
+    }
+
     public func setExtractionError(_ error: Error) {
         state.withLock { $0.extractionError = error }
     }
@@ -44,12 +57,14 @@ public final class FakeStatementExtractor: StatementExtractor, Sendable {
         state.withLock { $0.availability }
     }
 
-    public func extractTransactions(fromPageTexts pageTexts: [String]) async throws -> [ExtractedStatementTransaction] {
-        let (transactions, error): ([ExtractedStatementTransaction], Error?) = state.withLock {
+    public func extractStatement(fromPageTexts pageTexts: [String]) async throws -> ExtractedStatement {
+        let (transactions, statementDate, endingBalance, error): (
+            [ExtractedStatementTransaction], String?, String?, Error?
+        ) = state.withLock {
             $0.receivedPageTexts.append(pageTexts)
-            return ($0.transactions, $0.extractionError)
+            return ($0.transactions, $0.statementDate, $0.endingBalance, $0.extractionError)
         }
         if let error { throw error }
-        return transactions
+        return ExtractedStatement(statementDate: statementDate, endingBalance: endingBalance, transactions: transactions)
     }
 }

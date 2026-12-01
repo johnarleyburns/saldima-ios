@@ -37,6 +37,7 @@ struct ReconcileView: View {
     let account: Account
 
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(ThemeKeys.formalDebitCreditLabels) private var useFormalDebitCreditLabels = false
     @State private var statementDate = Date()
     @State private var statementBalanceText = ""
     @State private var error: String?
@@ -49,9 +50,19 @@ struct ReconcileView: View {
 
     @State private var addDate = Date()
     @State private var addDescription = ""
-    @State private var addSplitAccounts: [Guid?] = [nil, nil]
-    @State private var addSplitAmounts: [String] = ["", ""]
+    @State private var addCounterAccount: Guid?
+    @State private var addAmountText = ""
+    @State private var addIsDebit = true
     @State private var addError: String?
+
+    /// "Select and delete…": distinct from "Reset" (which only ever
+    /// clears this session's reconcile progress) -- this actually
+    /// removes the underlying posted transactions, so it's gated by its
+    /// own explicit confirmation.
+    @State private var isSelectingToDelete = false
+    @State private var selectedSplitsToDelete: Set<Guid> = []
+    @State private var confirmingDelete = false
+    @State private var deleteError: String?
 
     private struct Row: Identifiable {
         let transactionGuid: Guid
@@ -107,35 +118,75 @@ struct ReconcileView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
-                }
-                if pdfDocument == nil {
-                    ToolbarItem(placement: .secondaryAction) {
-                        Button("Import statement\u{2026}") { importingStatement = true }
-                            .accessibilityIdentifier("reconcile.importStatement")
-                    }
-                    ToolbarItem(placement: .secondaryAction) {
-                        Button("View statement (PDF)\u{2026}") { showPdfPicker = true }
-                            .accessibilityIdentifier("reconcile.viewPdf")
-                    }
-                    ToolbarItem(placement: .secondaryAction) {
-                        Button("Reset", role: .destructive) { confirmingReset = true }
-                            .accessibilityIdentifier("reconcile.reset")
-                    }
-                } else {
-                    ToolbarItem(placement: .secondaryAction) {
-                        Button("Done viewing statement") { self.pdfDocument = nil }
-                            .accessibilityIdentifier("reconcile.donePdf")
+                    if isSelectingToDelete {
+                        Button("Cancel") { cancelSelectingToDelete() }
+                            .accessibilityIdentifier("reconcile.delete.cancel")
+                    } else {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Image(systemName: "xmark")
+                        }
+                        .accessibilityLabel("Close")
+                        .accessibilityIdentifier("reconcile.close")
                     }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Finish reconciling") { finish() }
+                ToolbarItemGroup(placement: .confirmationAction) {
+                    if isSelectingToDelete {
+                        Button(role: .destructive) {
+                            confirmingDelete = true
+                        } label: {
+                            Image(systemName: "trash")
+                        }
+                        .accessibilityLabel("Delete selected transactions")
+                        .accessibilityIdentifier("reconcile.delete.confirm")
+                        .disabled(selectedSplitsToDelete.isEmpty)
+                    } else {
+                        if pdfDocument != nil {
+                            Button("Done viewing statement") { self.pdfDocument = nil }
+                                .accessibilityIdentifier("reconcile.donePdf")
+                        } else {
+                            Menu {
+                                Button("Import statement\u{2026}") { importingStatement = true }
+                                    .accessibilityIdentifier("reconcile.importStatement")
+                                Button("View statement (PDF)\u{2026}") { showPdfPicker = true }
+                                    .accessibilityIdentifier("reconcile.viewPdf")
+                                Button("Select and delete\u{2026}") { startSelectingToDelete() }
+                                    .accessibilityIdentifier("reconcile.selectAndDelete")
+                                    .disabled(rows.isEmpty)
+                                Button("Reset", role: .destructive) { confirmingReset = true }
+                                    .accessibilityIdentifier("reconcile.reset")
+                            } label: {
+                                Image(systemName: "ellipsis.circle")
+                            }
+                            .accessibilityLabel("More options")
+                            .accessibilityIdentifier("reconcile.more")
+                        }
+                        Button {
+                            finish()
+                        } label: {
+                            Image(systemName: "checkmark")
+                        }
+                        .accessibilityLabel("Finish reconciling")
+                        .accessibilityIdentifier("reconcile.finish")
                         .buttonStyle(.glassProminent)
                         .disabled(rows.isEmpty)
+                    }
                 }
             }
             .sheet(isPresented: $importingStatement) {
-                ImportStatementView(session: session, account: account)
+                ImportStatementView(
+                    session: session,
+                    account: account,
+                    onStatementInfoExtracted: { extractedDate, extractedBalance in
+                        if let extractedDate {
+                            statementDate = extractedDate
+                        }
+                        if let extractedBalance {
+                            statementBalanceText = extractedBalance
+                        }
+                    }
+                )
             }
             .fileImporter(
                 isPresented: $showPdfPicker,
@@ -155,6 +206,29 @@ struct ReconcileView: View {
                 Text(
                     "Un-checks every transaction cleared in this session that hasn't been finished yet, and clears the statement date and balance fields. Already-reconciled transactions aren't affected."
                 )
+            }
+            .confirmationDialog(
+                "Delete \(selectedSplitsToDelete.count) transaction\(selectedSplitsToDelete.count == 1 ? "" : "s")?",
+                isPresented: $confirmingDelete,
+                titleVisibility: .visible
+            ) {
+                Button("Delete", role: .destructive) { deleteSelectedTransactions() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(
+                    "This permanently removes the underlying posted transaction(s) -- unlike \u{201c}Reset,\u{201d} this cannot be undone."
+                )
+            }
+            .alert(
+                "Couldn't delete",
+                isPresented: Binding(
+                    get: { deleteError != nil },
+                    set: { isPresented in if !isPresented { deleteError = nil } }
+                )
+            ) {
+                Button("OK", role: .cancel) { deleteError = nil }
+            } message: {
+                Text(deleteError ?? "")
             }
         }
     }
@@ -203,19 +277,33 @@ struct ReconcileView: View {
     }
 
     private func rowButton(_ row: Row) -> some View {
-        Button {
-            Task {
-                await session.setSplitReconcileState(
-                    transactionGuid: row.transactionGuid,
-                    splitGuid: row.splitGuid,
-                    state: row.checked ? "n" : "c",
-                    reconcileDate: nil
-                )
+        let selected = selectedSplitsToDelete.contains(row.splitGuid)
+        return Button {
+            if isSelectingToDelete {
+                if selected {
+                    selectedSplitsToDelete.remove(row.splitGuid)
+                } else {
+                    selectedSplitsToDelete.insert(row.splitGuid)
+                }
+            } else {
+                Task {
+                    await session.setSplitReconcileState(
+                        transactionGuid: row.transactionGuid,
+                        splitGuid: row.splitGuid,
+                        state: row.checked ? "n" : "c",
+                        reconcileDate: nil
+                    )
+                }
             }
         } label: {
             HStack {
-                Image(systemName: row.checked ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(row.checked ? Color.accentColor : .secondary)
+                if isSelectingToDelete {
+                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(selected ? Color.accentColor : .secondary)
+                } else {
+                    Image(systemName: row.checked ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(row.checked ? Color.accentColor : .secondary)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.description)
                     Text(row.date)
@@ -229,6 +317,39 @@ struct ReconcileView: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(.primary)
+        .accessibilityIdentifier(isSelectingToDelete ? "reconcile.delete.row.\(row.splitGuid)" : "reconcile.row.\(row.splitGuid)")
+    }
+
+    private func startSelectingToDelete() {
+        isSelectingToDelete = true
+        selectedSplitsToDelete = []
+    }
+
+    private func cancelSelectingToDelete() {
+        isSelectingToDelete = false
+        selectedSplitsToDelete = []
+    }
+
+    /// Actually deletes the underlying posted transactions for every
+    /// selected row -- distinct from "Reset" (which never deletes a real
+    /// transaction, only this session's reconcile progress). A
+    /// transaction can contribute more than one selected split to this
+    /// account (rare, but possible), so this dedupes by `transactionGuid`
+    /// before deleting, never deleting the same transaction twice.
+    private func deleteSelectedTransactions() {
+        let transactionGuids = Set(
+            rows.filter { selectedSplitsToDelete.contains($0.splitGuid) }.map(\.transactionGuid)
+        )
+        deleteError = nil
+        Task {
+            for transactionGuid in transactionGuids {
+                let ok = await session.deleteTransaction(transactionGuid)
+                if !ok {
+                    deleteError = session.lastError ?? "Couldn't delete one or more transactions."
+                }
+            }
+            cancelSelectingToDelete()
+        }
     }
 
     /// The combined layout: the usual Reconcile fields/checklist plus the
@@ -247,12 +368,59 @@ struct ReconcileView: View {
                 }
                 .frame(height: proxy.size.height / 2)
                 Divider()
-                PDFStatementPageView(document: document)
-                    .frame(height: proxy.size.height / 2)
+                // A visible border makes clear where the PDF pane starts
+                // and ends (it previously had none), and the top-trailing
+                // "x" is an explicit, obvious dismiss control for this
+                // pane specifically -- separate from the whole-screen
+                // "Close"/"Done viewing statement" controls above.
+                ZStack(alignment: .topTrailing) {
+                    PDFStatementPageView(document: document)
+                        .frame(height: proxy.size.height / 2)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(Color.secondary.opacity(0.35), lineWidth: 1)
+                        }
+                        .padding(.horizontal, 4)
+                        .padding(.top, 4)
+                    Button {
+                        self.pdfDocument = nil
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title2)
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, .black.opacity(0.55))
+                    }
+                    .accessibilityLabel("Dismiss statement PDF")
+                    .accessibilityIdentifier("reconcile.donePdf.pane")
+                    .padding(12)
+                }
             }
         }
     }
 
+    /// The register label for the direction that *increases* `account`'s
+    /// own raw balance (always a positive split value) -- desktop
+    /// GnuCash's per-account-type word (e.g. "Deposit" for a BANK
+    /// account), or the literal "Debit" if the owner's "Use formal
+    /// Debit/Credit labels" setting is on.
+    private var addDebitLabel: String {
+        useFormalDebitCreditLabels ? "Debit" : AccountType.debitLabel(forRawValue: account.accountType)
+    }
+
+    /// Same as `addDebitLabel`, for the decreasing (negative split
+    /// value) direction.
+    private var addCreditLabel: String {
+        useFormalDebitCreditLabels ? "Credit" : AccountType.creditLabel(forRawValue: account.accountType)
+    }
+
+    /// Redesigned so `account` (the account being reconciled) is always
+    /// implicit/fixed rather than a pickable field: the old form let the
+    /// same account be chosen in both of its two independent pickers --
+    /// including the account being reconciled itself -- producing a
+    /// self-referencing or duplicate-account split. Now there's exactly
+    /// one counter-account picker (which excludes `account`) and one
+    /// amount field, plus a direction control labeled with this
+    /// account type's own real debit/credit words.
     @ViewBuilder
     private var addTransactionSection: some View {
         // Three explicit closures (content/header/footer), not the
@@ -267,18 +435,23 @@ struct ReconcileView: View {
             DatePicker("Date", selection: $addDate, displayedComponents: .date)
             TextField("Description", text: $addDescription)
                 .accessibilityIdentifier("reconcile.addTransaction.description")
-            ForEach(0..<2, id: \.self) { index in
-                Picker("Account", selection: $addSplitAccounts[index]) {
-                    Text("Choose").tag(Guid?.none)
-                    ForEach(session.accountOptions(), id: \.guid) { option in
-                        Text(String(repeating: "  ", count: option.depth) + option.name)
-                            .tag(Guid?.some(option.guid))
-                    }
+            Picker("Category", selection: $addCounterAccount) {
+                Text("Choose").tag(Guid?.none)
+                ForEach(session.accountOptions().filter { $0.guid != account.guid }, id: \.guid) { option in
+                    Text(String(repeating: "  ", count: option.depth) + option.name)
+                        .tag(Guid?.some(option.guid))
                 }
-                TextField("Amount", text: $addSplitAmounts[index])
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("reconcile.addTransaction.split.\(index).amount")
             }
+            .accessibilityIdentifier("reconcile.addTransaction.counterAccount")
+            Picker("Direction", selection: $addIsDebit) {
+                Text(addDebitLabel).tag(true)
+                Text(addCreditLabel).tag(false)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("reconcile.addTransaction.direction")
+            TextField("Amount", text: $addAmountText)
+                .keyboardType(.decimalPad)
+                .accessibilityIdentifier("reconcile.addTransaction.amount")
             if let addError {
                 Text(addError).foregroundStyle(.red).font(.footnote)
             }
@@ -288,7 +461,7 @@ struct ReconcileView: View {
             Text("Add transaction")
         } footer: {
             Text(
-                "Posts right away, the same as Register's own \u{201c}New transaction.\u{201d} It shows up in the checklist above immediately."
+                "\(account.name) is fixed as one side; choose the other account, the direction, and the amount. Posts right away -- it shows up in the checklist above immediately."
             )
         }
     }
@@ -359,12 +532,15 @@ struct ReconcileView: View {
         pdfDocument = document
     }
 
-    /// Validation reused as-is from Register's `NewTransactionSheet`
-    /// (`RegisterView.swift`): a non-empty description, each split needs
-    /// an account and a non-zero amount, parsed with the same
-    /// `Money.parseHalfUp`. The actual balance-to-zero and date checks
-    /// live in -- and are already tested at -- `BookStore.post`, reached
-    /// the same way Register's own quick-add does, through
+    /// `account` is always the fixed side -- never pickable, so there's
+    /// no way to create a self-referencing or duplicate-account split
+    /// through this form any more. Validates a description, a chosen
+    /// counter-account, and a non-zero amount, then builds the two
+    /// signed splits with the portable, tested
+    /// `reconcileAddTransactionSplits` (the sign convention lives there,
+    /// not here). The actual balance-to-zero and date checks still live
+    /// in -- and are already tested at -- `BookStore.post`, reached the
+    /// same way Register's own quick-add does, through
     /// `session.post(dateString:description:splits:)`.
     private func addTransaction() {
         let trimmed = addDescription.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -372,16 +548,18 @@ struct ReconcileView: View {
             addError = "Enter a description."
             return
         }
-        var splits: [(account: Guid, amount: Money)] = []
-        for index in 0..<2 {
-            let splitAccount = addSplitAccounts[index]
-            let text = addSplitAmounts[index].trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let splitAccount, let value = try? Money.parseHalfUp(text, fraction: 100), value != .zero else {
-                addError = "Fill in both splits: an account and a non-zero amount."
-                return
-            }
-            splits.append((account: splitAccount, amount: value))
+        guard let counterAccount = addCounterAccount else {
+            addError = "Choose an account."
+            return
         }
+        let amountText = addAmountText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let magnitude = try? Money.parseHalfUp(amountText, fraction: 100), magnitude != .zero else {
+            addError = "Enter a non-zero amount."
+            return
+        }
+        let splits = reconcileAddTransactionSplits(
+            account: account.guid, counterAccount: counterAccount, magnitude: magnitude, isDebit: addIsDebit
+        )
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
@@ -389,8 +567,9 @@ struct ReconcileView: View {
         Task {
             if await session.post(dateString: dateString, description: trimmed, splits: splits) {
                 addDescription = ""
-                addSplitAccounts = [nil, nil]
-                addSplitAmounts = ["", ""]
+                addCounterAccount = nil
+                addAmountText = ""
+                addIsDebit = true
                 addError = nil
             } else {
                 addError = session.lastError

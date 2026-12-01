@@ -29,15 +29,38 @@ public protocol StatementExtractor: Sendable {
     /// downloading) without this app restarting.
     func availability() -> StatementExtractorAvailability
 
-    /// Extracts transaction line items from already-extracted page text
-    /// (one string per PDF page, in page order -- PDF text extraction
-    /// itself is `PDFKit`, done by the Apple-only caller before this is
-    /// reached, the same division `ImportPdf.swift` used to draw against
-    /// `PDFStatementReader.swift` before the old heuristic was removed).
-    /// Only ever called once `availability()` has just reported
-    /// `.available`; never automatic or backgrounded -- only from a
-    /// user-tapped "Process Statement with Local AI".
-    func extractTransactions(fromPageTexts pageTexts: [String]) async throws -> [ExtractedStatementTransaction]
+    /// Extracts transaction line items -- plus, best-effort, the
+    /// statement's own closing date and ending balance -- from
+    /// already-extracted page text (one string per PDF page, in page
+    /// order -- PDF text extraction itself is `PDFKit`, done by the
+    /// Apple-only caller before this is reached, the same division
+    /// `ImportPdf.swift` used to draw against `PDFStatementReader.swift`
+    /// before the old heuristic was removed). Only ever called once
+    /// `availability()` has just reported `.available`; never automatic
+    /// or backgrounded -- only from a user-tapped "Process Statement
+    /// with Local AI".
+    func extractStatement(fromPageTexts pageTexts: [String]) async throws -> ExtractedStatement
+}
+
+/// One statement's worth of on-device extraction: every transaction line
+/// item found, plus the statement-level fields `ImportStatementView` uses
+/// to pre-fill `ReconcileView`'s own "Statement date"/"Statement ending
+/// balance" fields on a successful extraction. Either header field is
+/// `nil` when no page reported it -- callers never fabricate a value.
+public struct ExtractedStatement: Sendable, Hashable, Codable {
+    public let statementDate: String?
+    public let endingBalance: String?
+    public let transactions: [ExtractedStatementTransaction]
+
+    public init(
+        statementDate: String? = nil,
+        endingBalance: String? = nil,
+        transactions: [ExtractedStatementTransaction] = []
+    ) {
+        self.statementDate = statementDate
+        self.endingBalance = endingBalance
+        self.transactions = transactions
+    }
 }
 
 public enum StatementExtractorAvailability: Sendable, Equatable {

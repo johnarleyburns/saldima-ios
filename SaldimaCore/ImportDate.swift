@@ -80,3 +80,70 @@ public func parseImportDate(_ text: String) -> String? {
     }
     return isoDate(year: year, month: first, day: middle)
 }
+
+/// Year inference for a date with no year of its own at all (e.g. the
+/// on-device Local AI extractor's own documented example, "09/05") --
+/// ported verbatim from the removed PDF heuristic
+/// (`ImportPdf.swift`'s `inferStatementYear`, deleted in
+/// "Remove the PDF auto-parse heuristic (now dead code)"). Scans the
+/// first ~2000 characters of the full statement text for a 4-digit
+/// `20xx` year; falls back to `fallbackYear` (the caller's injected
+/// "today", never a raw wall-clock call from this portable module) if
+/// none is found. A statement spanning a year boundary with no explicit
+/// year printed anywhere can still mis-attribute dates -- the same
+/// known, documented limitation the original heuristic carried.
+public func inferStatementYear(_ text: String, fallbackYear: Int) -> Int {
+    let head = String(text.prefix(2000))
+    guard let match = head.firstMatch(of: try! Regex(#"\b(20\d{2})\b"#)),
+          let yearText = match.output[1].substring,
+          let year = Int(yearText)
+    else {
+        return fallbackYear
+    }
+    return year
+}
+
+private let importDateMonthAbbreviations: [String: Int] = [
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+]
+private let importDateMonthAlternation = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec"
+
+/// Resolves a transaction date string that may be missing its year
+/// entirely -- the Local AI extraction path's own documented failure
+/// mode, since its `@Guide` asks the model to copy the date exactly as
+/// printed (e.g. "09/05" or "Sep 15"), and a statement often never
+/// repeats the year on every line. Tries the normal, year-complete
+/// `parseImportDate(_:)` first; only on that returning `nil` does it
+/// check for a bare month/day (numeric or month-name) with no year at
+/// all, inferring the year from `statementText` via
+/// `inferStatementYear`. Never guesses a day or month -- only the year.
+public func parseImportDate(_ text: String, inferringYearFrom statementText: String, fallbackYear: Int) -> String? {
+    if let resolved = parseImportDate(text) {
+        return resolved
+    }
+
+    let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !value.isEmpty else { return nil }
+
+    let numericNoYear = try! Regex(#"^(\d{1,2})[/. -](\d{1,2})$"#)
+    let monthNameNoYear = try! Regex("(?i)^((?:\(importDateMonthAlternation))[a-z]*)\\s+(\\d{1,2})$")
+
+    let year = inferStatementYear(statementText, fallbackYear: fallbackYear)
+
+    if let match = value.firstMatch(of: numericNoYear),
+       let first = intGroup(match, 1), let second = intGroup(match, 2) {
+        if first > 12 {
+            return isoDate(year: year, month: second, day: first)
+        }
+        return isoDate(year: year, month: first, day: second)
+    }
+
+    if let match = value.firstMatch(of: monthNameNoYear),
+       let monthText = textGroup(match, 1), let month = importDateMonthAbbreviations[String(monthText.prefix(3)).lowercased()],
+       let day = intGroup(match, 2) {
+        return isoDate(year: year, month: month, day: day)
+    }
+
+    return nil
+}

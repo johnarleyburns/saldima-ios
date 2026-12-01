@@ -82,4 +82,9 @@ func accountColor(_ type: String) -> Color {
 enum ThemeKeys {
     static let accent = "saldima.accent"
     static let appearance = "saldima.appearance"
+    /// Overrides `AccountType.debitLabel`/`creditLabel`'s friendly,
+    /// per-account-type words (e.g. "Deposit"/"Withdrawal" for a BANK
+    /// account) with the literal "Debit"/"Credit" everywhere Reconcile's
+    /// "Add transaction" direction control would otherwise use them.
+    static let formalDebitCreditLabels = "saldima.formalDebitCreditLabels"
 }
