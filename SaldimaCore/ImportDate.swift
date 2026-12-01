@@ -41,6 +41,35 @@ private func textGroup(_ match: Regex<AnyRegexOutput>.Match, _ index: Int) -> Su
     return match.output[index].substring
 }
 
+/// Strips one matching pair of leading/trailing quote characters
+/// (straight double/single quotes, and the common Unicode "smart quote"
+/// pairs), repeating in case more than one layer is present, re-trimming
+/// whitespace each time so a value like `" \"09/05\" "` still resolves.
+///
+/// Added for the real reported bug: the owner saw a Local AI-extracted
+/// date value wrapped in literal quote marks. Traced end to end --
+/// `OnDeviceStatementExtractor` copies the model's `LocalExtractedTransaction.date`
+/// straight into `ExtractedStatementTransaction.date` with no decoding
+/// or reformatting step of its own, so this app's own code never adds
+/// quotes to the value itself. What *does* wrap a failed value in
+/// literal `"..."` is `mapExtractedStatementTransactions`'s own warning
+/// message for an unparseable date (`couldn't parse date \"\(value)\"`)
+/// -- almost certainly what the owner actually saw. That said, this
+/// strip is still a real, cheap, harmless safety net in case guided
+/// generation itself ever does hand back a quoted string on some
+/// device/model version this app can't directly observe.
+private func stripSurroundingQuotes(_ text: String) -> String {
+    let quotePairs: [(Character, Character)] = [
+        ("\"", "\""), ("'", "'"), ("\u{201C}", "\u{201D}"), ("\u{2018}", "\u{2019}"),
+    ]
+    var value = text
+    while value.count >= 2, let first = value.first, let last = value.last,
+          quotePairs.contains(where: { $0.0 == first && $0.1 == last }) {
+        value = String(value.dropFirst().dropLast()).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    return value
+}
+
 public func parseImportDate(_ text: String) -> String? {
     // Built locally rather than as stored globals: Swift 6 strict
     // concurrency treats a global `Regex` as unsynchronized mutable state
@@ -49,8 +78,18 @@ public func parseImportDate(_ text: String) -> String? {
     let ofxStampPattern = try! Regex(#"^(\d{4})(\d{2})(\d{2})"#)
     let isoPattern = try! Regex(#"^(\d{4})-(\d{1,2})-(\d{1,2})$"#)
     let numericPattern = try! Regex(#"^(\d{1,4})[/. '-](\d{1,2})[/. '-](\d{1,4})$"#)
+    // The real bug this file was missing: a full month-name date with
+    // its own 4-digit year (e.g. "Feb 15, 2026") -- exactly the shape
+    // the Local AI extractor's own `@Guide` text documents as valid
+    // example output ("Sep 15, 2024", "Jan 19, 2025"), but which no
+    // pattern here ever matched; only a *yearless* month-name date
+    // ("Sep 15") was handled, and only by the separate year-inference
+    // overload below. The comma is optional (some statements omit it).
+    let monthNameWithYearPattern = try! Regex(
+        "(?i)^((?:\(importDateMonthAlternation))[a-z]*)\\s+(\\d{1,2}),?\\s+(\\d{4})$"
+    )
 
-    let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let value = stripSurroundingQuotes(text.trimmingCharacters(in: .whitespacesAndNewlines))
     guard !value.isEmpty else { return nil }
 
     if let match = value.firstMatch(of: ofxStampPattern),
@@ -60,6 +99,13 @@ public func parseImportDate(_ text: String) -> String? {
 
     if let match = value.firstMatch(of: isoPattern),
        let year = intGroup(match, 1), let month = intGroup(match, 2), let day = intGroup(match, 3) {
+        return isoDate(year: year, month: month, day: day)
+    }
+
+    if let match = value.firstMatch(of: monthNameWithYearPattern),
+       let monthText = textGroup(match, 1),
+       let month = importDateMonthAbbreviations[String(monthText.prefix(3)).lowercased()],
+       let day = intGroup(match, 2), let year = intGroup(match, 3) {
         return isoDate(year: year, month: month, day: day)
     }
 
@@ -123,7 +169,7 @@ public func parseImportDate(_ text: String, inferringYearFrom statementText: Str
         return resolved
     }
 
-    let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let value = stripSurroundingQuotes(text.trimmingCharacters(in: .whitespacesAndNewlines))
     guard !value.isEmpty else { return nil }
 
     let numericNoYear = try! Regex(#"^(\d{1,2})[/. -](\d{1,2})$"#)

@@ -65,6 +65,11 @@ struct ImportStatementView: View {
 
     @State private var showAiPdfPicker = false
     @State private var isExtractingWithAi = false
+    /// Real status for whatever step is actually running right now --
+    /// never a single static "working" string. A real multi-page
+    /// statement's extraction can take several minutes; see
+    /// `handleAiPdfPicked` for the actual steps this reflects.
+    @State private var aiStatusText = ""
     @State private var aiUnavailableReason: StatementExtractorUnavailableReason?
     @State private var aiError: String?
 
@@ -166,7 +171,7 @@ struct ImportStatementView: View {
             if isExtractingWithAi {
                 HStack {
                     ProgressView()
-                    Text("Extracting transactions\u{2026}")
+                    Text(aiStatusText)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -462,12 +467,30 @@ struct ImportStatementView: View {
             aiError = "That file doesn't look like a PDF."
             return
         }
-        let pageTexts = (0..<document.pageCount).compactMap { document.page(at: $0)?.string }
+        // Set *before* the PDF's own text extraction below -- which is
+        // real, synchronous `PDFKit` work that can itself take a
+        // noticeable moment on a long statement -- so the spinner and a
+        // real step label appear immediately on tap, rather than only
+        // once the on-device model call starts.
         isExtractingWithAi = true
+        aiStatusText = "Extracting text from PDF\u{2026}"
         Task {
+            let pageTexts = (0..<document.pageCount).compactMap { document.page(at: $0)?.string }
+            aiStatusText = "Analyzing statement with on-device AI (this can take a few minutes)\u{2026}"
             do {
-                let extracted = try await statementExtractor.extractStatement(fromPageTexts: pageTexts)
-                isExtractingWithAi = false
+                var extracted: ExtractedStatement?
+                for try await update in statementExtractor.extractStatement(fromPageTexts: pageTexts) {
+                    switch update {
+                    case .progress(let progress):
+                        aiStatusText = Self.statusText(for: progress)
+                    case .finished(let result):
+                        extracted = result
+                    }
+                }
+                guard let extracted else {
+                    throw StatementExtractorError.extractionFailed("no result was produced")
+                }
+                aiStatusText = "Finishing up\u{2026}"
                 let statementText = pageTexts.joined(separator: "\n")
                 let fallbackYear = Calendar.current.component(.year, from: Date())
                 reportExtractedStatementInfo(extracted, statementText: statementText, fallbackYear: fallbackYear)
@@ -480,10 +503,29 @@ struct ImportStatementView: View {
                     ),
                     fileName: "Local AI extraction"
                 )
+                isExtractingWithAi = false
             } catch {
                 isExtractingWithAi = false
                 aiError = "Couldn't process that statement: \(error.localizedDescription)"
             }
+        }
+    }
+
+    /// Real, concrete wording for each step `OnDeviceStatementExtractor`'s
+    /// per-page loop actually completes -- never a fake evenly-spaced
+    /// progress bar. Investigated `LanguageModelSession.streamResponse(generating:)`
+    /// (token-by-token partial-`Generable`-snapshot streaming) as a
+    /// still-more-granular alternative; this per-page-completion signal
+    /// was kept instead because it needs no additional, unverifiable
+    /// FoundationModels API surface beyond the `session.respond(generating:)`
+    /// call already proven in this exact file, while still reflecting a
+    /// real step completing rather than a guess.
+    private static func statusText(for progress: StatementExtractionProgress) -> String {
+        switch progress {
+        case .pageCompleted(let pageNumber, let totalPages, let transactionsSoFar):
+            let transactionWord = transactionsSoFar == 1 ? "transaction" : "transactions"
+            return "Analyzing statement with on-device AI (this can take a few minutes)\u{2026} "
+                + "page \(pageNumber) of \(totalPages), \(transactionsSoFar) \(transactionWord) found so far"
         }
     }
 

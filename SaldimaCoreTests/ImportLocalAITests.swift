@@ -106,6 +106,100 @@ struct ImportLocalAITests {
         let result = mapExtractedStatementTransactions([], pageWarnings: ["page 3 of 5 couldn't be processed: too long"])
         #expect(result.warnings.contains("page 3 of 5 couldn't be processed: too long"))
     }
+
+    @Test("maps a transaction whose date is a quote-wrapped full-year month-name string (the real reported bug)")
+    func mapsQuoteWrappedMonthNameDate() throws {
+        let transaction = ExtractedStatementTransaction(date: "\"Feb 15, 2026\"", description: "Quoted Date Row", amount: "10.00")
+        let result = mapExtractedStatementTransactions([transaction])
+        #expect(result.rows.count == 1)
+        #expect(result.rows[0].date == "2026-02-15")
+    }
+
+    @Test("maps a transaction whose date is an unquoted full-year month-name string (e.g. the model's own documented 'Sep 15, 2024' example)")
+    func mapsUnquotedMonthNameDate() throws {
+        let transaction = ExtractedStatementTransaction(date: "Sep 15, 2024", description: "Month Name Row", amount: "10.00")
+        let result = mapExtractedStatementTransactions([transaction])
+        #expect(result.rows.count == 1)
+        #expect(result.rows[0].date == "2024-09-15")
+    }
+}
+
+/// Reproduces the real reported bug: every real transaction on the
+/// owner's statement came through as TWO rows, a "+" and a "-" of the
+/// same amount. Traced end to end: the `@Generable` schema has exactly
+/// one signed `amount` field (not a separate direction classification
+/// plus a signed amount -- that specific hypothesis is false, ruled out
+/// by reading `LocalExtractedTransaction` in `OnDeviceStatementExtractor.swift`),
+/// and `mapExtractedStatementTransactions` already mapped one
+/// `ExtractedStatementTransaction` to exactly one `ImportRow` with no
+/// row-doubling of its own. The real mechanism is upstream, in the
+/// model's own output: PR #98's broadened instructions, asking the
+/// model to extract "every deposit/credit AND every withdrawal/debit...
+/// both directions equally and completely", has been observed on a real
+/// statement to make the model emit one real transaction line item
+/// *twice* -- once under each sign -- rather than ever dropping a
+/// direction again. This suite locks in a conservative, testable
+/// safety net for that artifact at the one portable layer that can
+/// actually be tested without a physical device: two entries with the
+/// same date, the same (trimmed, case-insensitive) description, and
+/// exactly negated amounts collapse to one row (the first one seen),
+/// with a warning -- never a blanket "same day/amount" dedup, which
+/// would risk silently dropping a real reversal/refund pair.
+@Suite("On-device-AI-extracted statement mapping: opposite-sign duplicate collapsing (the real double-emit bug)")
+struct ImportLocalAIOppositeSignDuplicateTests {
+    @Test("collapses a transaction the model double-emitted as both a deposit and a withdrawal of the same amount into a single row")
+    func collapsesOppositeSignDuplicate() throws {
+        let transactions = [
+            ExtractedStatementTransaction(date: "01/15/2024", description: "Grocery Store", amount: "-45.67"),
+            ExtractedStatementTransaction(date: "01/15/2024", description: "Grocery Store", amount: "45.67"),
+        ]
+        let result = mapExtractedStatementTransactions(transactions)
+        #expect(result.rows.count == 1)
+        #expect(try cents(result.rows) == ["-45.67"])
+        #expect(result.warnings.contains { $0.contains("duplicate") })
+    }
+
+    @Test("still collapses when the duplicate's description differs only by case or surrounding whitespace")
+    func collapsesIgnoringCaseAndWhitespace() throws {
+        let transactions = [
+            ExtractedStatementTransaction(date: "01/15/2024", description: "  Grocery Store  ", amount: "-45.67"),
+            ExtractedStatementTransaction(date: "01/15/2024", description: "grocery store", amount: "45.67"),
+        ]
+        let result = mapExtractedStatementTransactions(transactions)
+        #expect(result.rows.count == 1)
+    }
+
+    @Test("never collapses two genuinely different transactions that merely share a date and amount magnitude but not description")
+    func keepsDifferentDescriptionsEvenIfOppositeSignSameMagnitude() throws {
+        let transactions = [
+            ExtractedStatementTransaction(date: "01/15/2024", description: "Merchant Purchase", amount: "-45.67"),
+            ExtractedStatementTransaction(date: "01/15/2024", description: "Merchant Refund", amount: "45.67"),
+        ]
+        let result = mapExtractedStatementTransactions(transactions)
+        #expect(result.rows.count == 2)
+    }
+
+    @Test("never collapses two rows sharing a date/description/magnitude when both have the SAME sign -- not the opposite-sign artifact")
+    func keepsSameSignRows() throws {
+        let transactions = [
+            ExtractedStatementTransaction(date: "01/15/2024", description: "Coffee Shop", amount: "-5.00"),
+            ExtractedStatementTransaction(date: "01/15/2024", description: "Coffee Shop", amount: "-5.00"),
+        ]
+        let result = mapExtractedStatementTransactions(transactions)
+        #expect(result.rows.count == 2)
+    }
+
+    @Test("only collapses the first opposite-sign match, keeping a third unrelated row untouched")
+    func onlyCollapsesOneMatchKeepingOthers() throws {
+        let transactions = [
+            ExtractedStatementTransaction(date: "01/15/2024", description: "Grocery Store", amount: "-45.67"),
+            ExtractedStatementTransaction(date: "01/16/2024", description: "Paycheck", amount: "1500.00"),
+            ExtractedStatementTransaction(date: "01/15/2024", description: "Grocery Store", amount: "45.67"),
+        ]
+        let result = mapExtractedStatementTransactions(transactions)
+        #expect(result.rows.map(\.payee) == ["Grocery Store", "Paycheck"])
+        #expect(try cents(result.rows) == ["-45.67", "1500.00"])
+    }
 }
 
 /// Reproduces the real regression reported after PR #98: the owner's real

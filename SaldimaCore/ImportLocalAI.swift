@@ -28,17 +28,37 @@
 /// portable module never reads the wall clock itself (`check-seams.sh`'s
 /// guard) -- the caller (`ImportStatementView`, the one Apple-only app
 /// target call site) injects "today"'s year explicitly.
+/// One successfully-parsed row, kept separate from `ImportRow` itself so
+/// the opposite-sign-duplicate pass below (which needs the original row
+/// number for its warning) can run after parsing but before `ImportRow`
+/// construction.
+private struct ParsedLocalAIRow {
+    let rowNumber: Int
+    let date: String
+    let amount: Money
+    let payee: String
+}
+
+/// The normalised key the opposite-sign-duplicate pass compares --
+/// trimmed and case-folded, since the model re-emitting the same row
+/// has no reason to alter its own description's case or whitespace, but
+/// also no guarantee it reproduces either exactly.
+private func normalizedPayeeKey(_ payee: String) -> String {
+    payee.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+}
+
 public func mapExtractedStatementTransactions(
     _ transactions: [ExtractedStatementTransaction],
     statementText: String = "",
     fallbackYear: Int = 1970,
     pageWarnings: [String] = []
 ) -> ImportResult {
-    var rows: [ImportRow] = []
     var warnings: [String] = [
         "Experimental: transactions extracted by on-device AI from a PDF statement. Review every row carefully before importing.",
     ]
     warnings.append(contentsOf: pageWarnings)
+
+    var parsedRows: [ParsedLocalAIRow] = []
     for (index, transaction) in transactions.enumerated() {
         let rowNumber = index + 1
         if !transaction.notes.isEmpty {
@@ -56,8 +76,53 @@ public func mapExtractedStatementTransactions(
             warnings.append("row \(rowNumber): skipped (couldn't parse amount \"\(transaction.amount)\")")
             continue
         }
-        rows.append(ImportRow(date: date, amount: amount, payee: transaction.description))
+        parsedRows.append(ParsedLocalAIRow(rowNumber: rowNumber, date: date, amount: amount, payee: transaction.description))
     }
+
+    // The real reported bug: every real transaction came through as TWO
+    // rows, a "+" and a "-" of the same amount. Traced end to end: the
+    // `@Generable` schema has exactly one signed `amount` field, never a
+    // separate direction classification alongside it, and this function
+    // already mapped one extracted transaction to exactly one `ImportRow`
+    // with no doubling of its own -- so the duplication happens upstream,
+    // in the model's own output. PR #98's broadened instructions (asking
+    // the model to extract "every deposit/credit AND every
+    // withdrawal/debit... both directions equally and completely", to
+    // fix a *different*, real bug -- deposits being silently dropped
+    // entirely) has been observed on a real statement to make the model
+    // report one real transaction line item twice, once under each sign,
+    // rather than ever dropping a direction again.
+    //
+    // A later row is treated as that artifact -- and dropped, with a
+    // warning -- only when it shares an earlier row's date and
+    // (trimmed, case-folded) description *and* its amount is the exact
+    // negation of that earlier row's. This is deliberately narrow: a
+    // blanket "same day, same magnitude" rule would risk silently
+    // dropping a real reversal/refund pair, which legitimately can share
+    // a date and an equal-but-opposite amount under a *different*
+    // description. Requiring the description to match too is what makes
+    // this safe to apply unconditionally rather than just flagging it
+    // for the owner to decide.
+    var rows: [ImportRow] = []
+    var alreadyCollapsed: Set<Int> = []
+    for i in parsedRows.indices {
+        guard !alreadyCollapsed.contains(i) else { continue }
+        let row = parsedRows[i]
+        if let j = ((i + 1)..<parsedRows.count).first(where: { candidate in
+            !alreadyCollapsed.contains(candidate)
+                && parsedRows[candidate].date == row.date
+                && normalizedPayeeKey(parsedRows[candidate].payee) == normalizedPayeeKey(row.payee)
+                && parsedRows[candidate].amount == row.amount.negated()
+        }) {
+            alreadyCollapsed.insert(j)
+            warnings.append(
+                "row \(parsedRows[j].rowNumber): skipped (duplicate of row \(row.rowNumber) -- "
+                    + "same transaction extracted with the opposite sign)"
+            )
+        }
+        rows.append(ImportRow(date: row.date, amount: row.amount, payee: row.payee))
+    }
+
     return ImportResult(source: .localAI, rows: rows, warnings: warnings)
 }
 

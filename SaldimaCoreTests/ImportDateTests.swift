@@ -74,4 +74,40 @@ struct ImportDateTests {
     func rejectsImpossibleYearlessDate() {
         #expect(parseImportDate("13/40", inferringYearFrom: "irrelevant", fallbackYear: 2024) == nil)
     }
+
+    /// The real bug: the on-device model's own `@Guide` text documents
+    /// "Sep 15, 2024" and "Jan 19, 2025" as valid example output shapes
+    /// (full month name, day, comma, 4-digit year), but nothing in this
+    /// file ever implemented that shape -- only a *yearless* month-name
+    /// date ("Sep 15") was supported, via the inference overload.
+    @Test("parses a full month-name date with its own 4-digit year, e.g. the model's own documented 'Sep 15, 2024' example")
+    func parsesMonthNameWithFullYear() {
+        #expect(parseImportDate("Feb 15, 2026") == "2026-02-15")
+        #expect(parseImportDate("Sep 15, 2024") == "2024-09-15")
+        #expect(parseImportDate("Jan 19, 2025") == "2025-01-19")
+        #expect(parseImportDate("February 15, 2026") == "2026-02-15")
+        #expect(parseImportDate("Feb 15 2026") == "2026-02-15")
+    }
+
+    @Test("rejects an impossible full-year month-name date")
+    func rejectsImpossibleMonthNameWithYearDate() {
+        #expect(parseImportDate("Feb 30, 2026") == nil)
+    }
+
+    /// Reproduces the real reported bug exactly: the owner saw a date
+    /// value wrapped in literal quote characters. Traced end to end
+    /// (`OnDeviceStatementExtractor` copies the model's string straight
+    /// through with no decoding step; `ImportLocalAI.swift`'s own
+    /// *warning message* for an unparseable date wraps the raw value in
+    /// `\"...\"` for display) -- those quotes are this app's own
+    /// warning-text formatting, not a corruption of the parsed value.
+    /// Still, a defensive strip here is a real, cheap safety net in case
+    /// guided generation itself ever does hand back a quoted string.
+    @Test("strips literal quote characters wrapping an extracted date before parsing, as a defensive safety net")
+    func stripsSurroundingQuotes() {
+        #expect(parseImportDate("\"Feb 15, 2026\"") == "2026-02-15")
+        #expect(parseImportDate("\"01/15/2024\"") == "2024-01-15")
+        #expect(parseImportDate("'01/15/2024'") == "2024-01-15")
+        #expect(parseImportDate("\"09/05\"", inferringYearFrom: "Period Ending 09/30/2024", fallbackYear: 1999) == "2024-09-05")
+    }
 }
