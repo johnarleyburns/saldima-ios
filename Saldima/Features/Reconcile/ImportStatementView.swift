@@ -57,6 +57,16 @@ struct ImportStatementView: View {
     @State private var fileName = ""
     @State private var parsed: ImportResult?
     @State private var parseError: String?
+    // Deliberately `nil` by default, with no silent default to anything
+    // -- including `account` itself (see this file's own top-level doc
+    // comment on the Default account section below): this is the
+    // *uncategorized rows' counter account*, a genuinely different,
+    // real decision from `account` (always fixed as `targetAccountGuid`
+    // in `commit()`, never re-asked anywhere in this screen). Defaulting
+    // it to `account` would quietly post a self-referencing, net-zero
+    // "wash" pair of splits for any row the owner leaves uncategorized
+    // -- a real bookkeeping-correctness smell, not just UI polish, so
+    // this stays a real required pick.
     @State private var defaultAccountGuid: Guid?
     @State private var categoryAccountGuids: [String: Guid] = [:]
     @State private var excludedIndices: Set<Int> = []
@@ -247,8 +257,20 @@ struct ImportStatementView: View {
             }
             .accessibilityIdentifier("importStatement.defaultAccount")
         } footer: {
+            // Deliberately names `account.name` here -- not to default
+            // to it (see the `defaultAccountGuid` doc comment above),
+            // but because the real, investigated root cause of "why do
+            // I have to pick the account again" was this field being
+            // mistaken for `account` itself: it's a genuinely different
+            // account (the uncategorized/unmatched rows' other side),
+            // and `account` -- the one actually being reconciled -- is
+            // never re-asked anywhere on this screen (it's fixed as
+            // `targetAccountGuid` in `commit()` below). Naming both
+            // explicitly here is meant to make that distinction obvious
+            // in the moment, rather than leaving "Default account" to
+            // read as a vague re-ask of the same thing.
             Text(
-                "Used for any row whose category isn't mapped below, and to balance any CSV split row whose categories don't already add up to the row's total."
+                "Not \(account.name) -- that's already fixed as the account you're reconciling. This is the account used for any row whose category isn't mapped below, and to balance any CSV split row whose categories don't already add up to the row's total."
             )
         }
         let categoryKeys = categories(in: result)

@@ -202,3 +202,60 @@ public func aggregateExtractedStatementPages(
         statementDate: statementDate, endingBalance: endingBalance, transactions: transactions, warnings: warnings
     )
 }
+
+/// Splits one page's extracted text roughly in half by line, never
+/// cutting a line itself in two. This is `OnDeviceStatementExtractor`'s
+/// fallback (the Apple-only, `FoundationModels`-backed caller, with no
+/// automated coverage of its own) for the real regression reported
+/// *after* #99's one-fresh-session-per-page fix already shipped: "Model
+/// context size exceeded" on page 2 of a real Bank of America statement.
+/// Each page already gets its own fresh `LanguageModelSession`, so no
+/// accumulated transcript from an earlier page can be the cause this
+/// time -- the failure means that one page's own text, alone, is still
+/// too dense for the on-device model's small context window. Retrying a
+/// `.statementTooLong` chunk with two smaller ones (recursively, via
+/// this function) is the real fix; splitting by line keeps each half a
+/// plausible, independently-readable slice of the statement rather than
+/// an arbitrary character cut that could sever a date or amount
+/// mid-token. Returns `nil` when `text` can't be split any further
+/// (zero or one line), so the recursive caller knows to stop and just
+/// report that one irreducible chunk's own failure.
+public func splitPageTextInHalf(_ text: String) -> (String, String)? {
+    let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+    guard lines.count > 1 else { return nil }
+    let mid = lines.count / 2
+    let first = lines[..<mid].joined(separator: "\n")
+    let second = lines[mid...].joined(separator: "\n")
+    return (first, second)
+}
+
+/// Merges two chunk-level extraction outcomes of the *same* original PDF
+/// page -- produced by `OnDeviceStatementExtractor` recursing on
+/// `splitPageTextInHalf` after a `.statementTooLong` failure -- into one
+/// outcome for that page. Follows the same merge policy
+/// `aggregateExtractedStatementPages` already uses across whole pages:
+/// every chunk that succeeded is kept (transactions concatenated in
+/// order, first non-empty statement date/ending balance wins), and the
+/// page is only reported as failed when *neither* chunk came back with
+/// anything.
+public func mergePageChunkOutcomes(
+    _ first: ExtractedStatementPageOutcome,
+    _ second: ExtractedStatementPageOutcome,
+    pageNumber: Int,
+    totalPages: Int
+) -> ExtractedStatementPageOutcome {
+    switch (first, second) {
+    case (.failure(_, _, let error), .failure):
+        return .failure(pageNumber: pageNumber, totalPages: totalPages, error: error)
+    case (.success(let date, let balance, let transactions), .failure):
+        return .success(statementDate: date, endingBalance: balance, transactions: transactions)
+    case (.failure, .success(let date, let balance, let transactions)):
+        return .success(statementDate: date, endingBalance: balance, transactions: transactions)
+    case (.success(let date1, let balance1, let tx1), .success(let date2, let balance2, let tx2)):
+        return .success(
+            statementDate: (date1?.isEmpty == false) ? date1 : date2,
+            endingBalance: (balance1?.isEmpty == false) ? balance1 : balance2,
+            transactions: tx1 + tx2
+        )
+    }
+}
