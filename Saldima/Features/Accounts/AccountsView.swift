@@ -60,6 +60,16 @@ struct AccountsView: View {
     let session: BookSession
     @State private var sheet: SheetTarget?
     @State private var showImporter = false
+    /// Backs the "Reconcile" swipe action below -- jumps straight into
+    /// the existing per-account `ReconcileView` for one account, without
+    /// going through the separate Reconcile tab and picking the account
+    /// there again. Deliberately a second, parallel path alongside that
+    /// tab (not a replacement): `ReconcileTabView`'s own doc comment
+    /// documents that Reconcile used to be reachable only from a button
+    /// buried inside this screen's "Edit account" sheet, and that the
+    /// owner found it "nearly unusable" there -- so this adds a quick
+    /// entry point here without undoing that fix by burying it again.
+    @State private var reconciling: Account?
     @AppStorage(ThemeKeys.accent) private var accentRaw = AccentChoice.indigo.rawValue
     /// GnuCash remembers which branches are folded; so do we, per device.
     @AppStorage("saldima.collapsedAccounts") private var collapsedRaw = ""
@@ -229,6 +239,9 @@ struct AccountsView: View {
                         BillsView(session: session)
                     }
                 }
+                .sheet(item: $reconciling) { account in
+                    ReconcileView(session: session, account: account)
+                }
                 .alert(
                     "Saldima",
                     isPresented: Binding(
@@ -347,6 +360,22 @@ struct AccountsView: View {
                                 } label: {
                                     Label("Delete", systemImage: "trash")
                                 }
+                            }
+                        }
+                        // Leading, non-destructive, and separate from the
+                        // trailing "Delete" above -- jumps straight into
+                        // the exact same `ReconcileView` the Reconcile
+                        // tab opens, for this one account, without going
+                        // there and picking it again.
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            if row.account.isReconcilable {
+                                Button {
+                                    reconciling = row.account
+                                } label: {
+                                    Label("Reconcile", systemImage: "checkmark.circle")
+                                }
+                                .tint(accent.color)
+                                .accessibilityIdentifier("accounts.reconcile.\(row.account.guid.rawValue)")
                             }
                         }
                     }

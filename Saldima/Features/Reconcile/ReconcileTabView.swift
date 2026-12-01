@@ -22,7 +22,7 @@ struct ReconcileTabView: View {
         func walk(_ nodes: [Account], depth: Int) -> [Row] {
             nodes.flatMap { node -> [Row] in
                 var result: [Row] = []
-                if node.accountType != "ROOT" && !node.placeholder {
+                if node.isReconcilable {
                     result.append(Row(account: node, depth: depth))
                 }
                 result += walk(node.children, depth: depth + 1)

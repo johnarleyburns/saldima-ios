@@ -37,6 +37,19 @@ public struct Account: Hashable, Sendable, Identifiable {
         self.placeholder = placeholder
         self.children = children
     }
+
+    /// Whether Reconcile can meaningfully be opened for this account: not
+    /// the book's own structural `ROOT` node, and not a placeholder (a
+    /// placeholder holds no postings of its own, so there's never
+    /// anything to reconcile on it). Shared by `ReconcileTabView`'s
+    /// account list and `AccountsView`'s "Reconcile" swipe action
+    /// (`Saldima/Features/Accounts/AccountsView.swift`,
+    /// `Saldima/Features/Reconcile/ReconcileTabView.swift`) so both
+    /// surfaces agree on exactly the same set of accounts rather than
+    /// each re-deriving it inline.
+    public var isReconcilable: Bool {
+        accountType != "ROOT" && !placeholder
+    }
 }
 
 /// The editable fields of an account. `type` is limited to the ten user-facing

@@ -194,7 +194,13 @@ public enum StatementExtractorError: Error, Equatable, Sendable {
     /// `FoundationModels` to describe it. Each page already gets its
     /// own fresh session (see `OnDeviceStatementExtractor`'s doc
     /// comment), so this means one single page's own text -- not the
-    /// whole statement -- was too long/dense on its own.
+    /// whole statement -- was too long/dense on its own. By the time a
+    /// caller ever sees this case, `OnDeviceStatementExtractor` has
+    /// already retried that one page by splitting its text into smaller
+    /// and smaller chunks (`splitPageTextInHalf`/`mergePageChunkOutcomes`
+    /// in `ImportLocalAI.swift`) and every one of them still failed the
+    /// same way -- this is the genuinely irreducible case, not the first
+    /// attempt.
     case statementTooLong
     /// Any other extraction failure the on-device model/SDK reported --
     /// a guardrail violation, a decoding mismatch, an unsupported

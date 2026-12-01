@@ -284,3 +284,103 @@ struct ExtractedStatementPageAggregationTests {
         #expect(result.warnings.isEmpty)
     }
 }
+
+/// The real regression this fixes, reported fresh on the owner's real
+/// Bank of America statement *after* #99's per-page-fresh-session fix
+/// already shipped: "Model context size exceeded" on page 2. Each page
+/// already gets its own fresh `LanguageModelSession` (so no accumulated
+/// transcript from earlier pages can be the cause -- that was #99's own
+/// fix), which means the failure this time is real: that one page's own
+/// text, alone, is still too dense for the on-device model's small
+/// context window. `OnDeviceStatementExtractor` (Apple-only,
+/// `FoundationModels`, no automated coverage -- same documented limit as
+/// the rest of that file) now retries a chunk that throws
+/// `.statementTooLong` by splitting it in half and extracting each half
+/// separately, recursing until it fits or there's nothing left to split.
+/// `splitPageTextInHalf` and `mergePageChunkOutcomes` are the two pure,
+/// portable pieces of that retry loop, and this is what's actually
+/// tested without a physical device.
+@Suite("Single-page split-and-retry fallback (splitPageTextInHalf, mergePageChunkOutcomes)")
+struct PageSplitAndRetryTests {
+    @Test("splits a multi-line block roughly in half by line, never cutting a line in two")
+    func splitsRoughlyInHalf() throws {
+        let text = "line1\nline2\nline3\nline4"
+        let (first, second) = try #require(splitPageTextInHalf(text))
+        #expect(first == "line1\nline2")
+        #expect(second == "line3\nline4")
+    }
+
+    @Test("an odd number of lines splits with the extra line in the second half")
+    func oddLineCountSplits() throws {
+        let text = "line1\nline2\nline3"
+        let (first, second) = try #require(splitPageTextInHalf(text))
+        #expect(first == "line1")
+        #expect(second == "line2\nline3")
+    }
+
+    @Test("rejoining the two halves with a newline reconstructs the original text exactly")
+    func halvesReconstructTheOriginal() throws {
+        let text = "Previous Balance 100.00\n01/02 Coffee Shop -5.00\n01/03 Paycheck 1500.00\n01/04 Rent -900.00\n"
+        let (first, second) = try #require(splitPageTextInHalf(text))
+        #expect(first + "\n" + second == text)
+    }
+
+    @Test("a single line can't be split any further -- returns nil so the recursive caller stops")
+    func singleLineReturnsNil() {
+        #expect(splitPageTextInHalf("just one line, no newline at all") == nil)
+    }
+
+    @Test("empty text can't be split either")
+    func emptyTextReturnsNil() {
+        #expect(splitPageTextInHalf("") == nil)
+    }
+
+    private func success(
+        _ transactions: [ExtractedStatementTransaction], date: String? = nil, balance: String? = nil
+    ) -> ExtractedStatementPageOutcome {
+        .success(statementDate: date, endingBalance: balance, transactions: transactions)
+    }
+
+    private func failure(_ error: StatementExtractorError = .statementTooLong) -> ExtractedStatementPageOutcome {
+        .failure(pageNumber: 2, totalPages: 5, error: error)
+    }
+
+    @Test("merges two successful chunks of the same page, concatenating their transactions in order")
+    func mergesTwoSuccessfulChunks() throws {
+        let first = success([ExtractedStatementTransaction(date: "01/02/2024", description: "First half row", amount: "-5.00")], date: "01/31/2024")
+        let second = success([ExtractedStatementTransaction(date: "01/03/2024", description: "Second half row", amount: "10.00")], balance: "1234.56")
+        let merged = mergePageChunkOutcomes(first, second, pageNumber: 2, totalPages: 5)
+        guard case .success(let date, let balance, let transactions) = merged else {
+            Issue.record("expected a merged success")
+            return
+        }
+        #expect(transactions.map(\.description) == ["First half row", "Second half row"])
+        #expect(date == "01/31/2024")
+        #expect(balance == "1234.56")
+    }
+
+    @Test("when only one chunk succeeds, the merge keeps that chunk's own result -- the other half's failure never erases it")
+    func oneChunkSucceedingWins() throws {
+        let merged = mergePageChunkOutcomes(
+            success([ExtractedStatementTransaction(date: "01/02/2024", description: "Only row", amount: "-5.00")]),
+            failure(),
+            pageNumber: 2, totalPages: 5
+        )
+        guard case .success(_, _, let transactions) = merged else {
+            Issue.record("expected the successful chunk to win")
+            return
+        }
+        #expect(transactions.map(\.description) == ["Only row"])
+    }
+
+    @Test("when both chunks fail, the merge reports the page itself as failed")
+    func bothChunksFailingFails() {
+        let merged = mergePageChunkOutcomes(failure(.statementTooLong), failure(.extractionFailed("boom")), pageNumber: 2, totalPages: 5)
+        guard case .failure(let pageNumber, let totalPages, _) = merged else {
+            Issue.record("expected a failure")
+            return
+        }
+        #expect(pageNumber == 2)
+        #expect(totalPages == 5)
+    }
+}

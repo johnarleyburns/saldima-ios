@@ -111,27 +111,30 @@ public struct OnDeviceStatementExtractor: StatementExtractor {
                         // whole reason for existing); giving each one its
                         // own session makes that actually true, instead
                         // of silently carrying every earlier page forward.
-                        let session = LanguageModelSession(instructions: Self.instructions)
-                        do {
-                            let response = try await session.respond(generating: LocalExtractionResult.self) {
-                                "Here is a page of the statement's extracted text:\n\n\(pageText)"
-                            }
-                            let pageTransactions = response.content.transactions.map {
-                                ExtractedStatementTransaction(date: $0.date, description: $0.description, amount: $0.amount, notes: $0.notes)
-                            }
+                        //
+                        // That #99 fix wasn't the end of the story: real
+                        // re-testing on the same Bank of America statement
+                        // hit "Model context size exceeded" again, this
+                        // time on page 2 specifically. With a fresh
+                        // session per page already in place, no
+                        // accumulated transcript from an earlier page can
+                        // be the cause -- the new failure is real: page
+                        // 2's own text (a dense page of nothing but
+                        // transaction rows, no header/footer eating into
+                        // it like page 1 usually has) is, alone, still
+                        // too much for the on-device model's small
+                        // context window. `extractPageOutcome` below
+                        // retries that case by splitting the page's text
+                        // in half and extracting each half separately,
+                        // recursing until every chunk fits or there's
+                        // nothing smaller left to try.
+                        let outcome = await extractPageOutcome(
+                            pageText, pageNumber: index + 1, totalPages: nonBlankPageTexts.count
+                        )
+                        if case .success(_, _, let pageTransactions) = outcome {
                             transactionsSoFar += pageTransactions.count
-                            outcomes.append(.success(
-                                statementDate: response.content.statementDate.isEmpty ? nil : response.content.statementDate,
-                                endingBalance: response.content.endingBalance.isEmpty ? nil : response.content.endingBalance,
-                                transactions: pageTransactions
-                            ))
-                        } catch {
-                            outcomes.append(.failure(
-                                pageNumber: index + 1,
-                                totalPages: nonBlankPageTexts.count,
-                                error: Self.classify(error)
-                            ))
                         }
+                        outcomes.append(outcome)
                         continuation.yield(.progress(.pageCompleted(
                             pageNumber: index + 1, totalPages: nonBlankPageTexts.count, transactionsSoFar: transactionsSoFar
                         )))
@@ -167,6 +170,69 @@ public struct OnDeviceStatementExtractor: StatementExtractor {
             return .statementTooLong
         }
         return .extractionFailed(error.localizedDescription)
+    }
+
+    /// Never split a chunk more than this many times -- a bottomless
+    /// recursion guard, not a figure tuned against any real statement.
+    /// `splitPageTextInHalf` already stops on its own once a chunk is
+    /// down to a single line, so this only matters for a pathological
+    /// page with thousands of very short lines; four halvings takes a
+    /// whole page down to a sixteenth of itself, which is already far
+    /// smaller than any real statement page's own text.
+    private static let maxPageSplitDepth = 4
+
+    /// Extracts one PDF page's own transactions, retrying with smaller
+    /// chunks when the page's text alone still overflows the on-device
+    /// model's context window. See the long comment above this
+    /// function's call site (`extractStatement`'s per-page loop) for the
+    /// real regression this fixes.
+    private func extractPageOutcome(
+        _ pageText: String, pageNumber: Int, totalPages: Int
+    ) async -> ExtractedStatementPageOutcome {
+        await extractChunk(pageText, pageNumber: pageNumber, totalPages: totalPages, depth: 0)
+    }
+
+    /// Extracts one chunk of a page's text -- the whole page at
+    /// `depth == 0`, or one half of a smaller chunk on a retry. Recurses
+    /// by splitting the chunk in half (`splitPageTextInHalf`) and
+    /// extracting each half separately, but *only* when this chunk's own
+    /// failure classifies as `.statementTooLong` -- a smaller chunk
+    /// can't fix a different kind of failure (a guardrail violation, a
+    /// decoding mismatch), so those are never retried this way. Bottoms
+    /// out either at `maxPageSplitDepth` or when `splitPageTextInHalf`
+    /// says the chunk can't be split any smaller (down to one line),
+    /// whichever comes first -- at that point the chunk's own failure is
+    /// the result. Each recursive call still gets its own fresh
+    /// `LanguageModelSession`, for the same reason the outer per-page
+    /// loop does: no accumulated transcript from a sibling chunk should
+    /// ever count against this chunk's own context budget.
+    private func extractChunk(
+        _ text: String, pageNumber: Int, totalPages: Int, depth: Int
+    ) async -> ExtractedStatementPageOutcome {
+        let session = LanguageModelSession(instructions: Self.instructions)
+        do {
+            let response = try await session.respond(generating: LocalExtractionResult.self) {
+                "Here is a page of the statement's extracted text:\n\n\(text)"
+            }
+            let transactions = response.content.transactions.map {
+                ExtractedStatementTransaction(date: $0.date, description: $0.description, amount: $0.amount, notes: $0.notes)
+            }
+            return .success(
+                statementDate: response.content.statementDate.isEmpty ? nil : response.content.statementDate,
+                endingBalance: response.content.endingBalance.isEmpty ? nil : response.content.endingBalance,
+                transactions: transactions
+            )
+        } catch {
+            let classified = Self.classify(error)
+            if case .statementTooLong = classified,
+               depth < Self.maxPageSplitDepth,
+               let (first, second) = splitPageTextInHalf(text) {
+                let firstOutcome = await extractChunk(first, pageNumber: pageNumber, totalPages: totalPages, depth: depth + 1)
+                let secondOutcome = await extractChunk(second, pageNumber: pageNumber, totalPages: totalPages, depth: depth + 1)
+                return mergePageChunkOutcomes(firstOutcome, secondOutcome, pageNumber: pageNumber, totalPages: totalPages)
+            }
+            return .failure(pageNumber: pageNumber, totalPages: totalPages, error: classified)
+        }
     }
 }
 
