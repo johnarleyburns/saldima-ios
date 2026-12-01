@@ -69,4 +69,35 @@ struct ImportLocalAITests {
         let result = mapExtractedStatementTransactions(transactions)
         #expect(result.rows.map(\.payee) == ["Good One", "Good Two"])
     }
+
+    @Test("maps both a deposit (positive) and a withdrawal (negative) from the same batch, neither direction dropped")
+    func mapsBothDepositAndWithdrawal() throws {
+        let transactions = [
+            ExtractedStatementTransaction(date: "01/15/2024", description: "Paycheck Deposit", amount: "1500.00"),
+            ExtractedStatementTransaction(date: "01/16/2024", description: "Grocery Withdrawal", amount: "-45.67"),
+        ]
+        let result = mapExtractedStatementTransactions(transactions)
+        #expect(result.rows.map(\.payee) == ["Paycheck Deposit", "Grocery Withdrawal"])
+        #expect(try cents(result.rows) == ["1500.00", "-45.67"])
+    }
+
+    @Test("resolves a yearless date (e.g. '09/05') using the full statement text passed alongside the batch")
+    func resolvesYearlessDateWithStatementContext() throws {
+        let transaction = ExtractedStatementTransaction(date: "09/05", description: "No Year On This Row", amount: "10.00")
+        let result = mapExtractedStatementTransactions(
+            [transaction],
+            statementText: "Account Statement -- Period Ending 09/30/2024",
+            fallbackYear: 1999
+        )
+        #expect(result.rows.count == 1)
+        #expect(result.rows[0].date == "2024-09-05")
+    }
+
+    @Test("falls back to the given fallback year for a yearless date when the statement text has none")
+    func resolvesYearlessDateWithFallbackYear() throws {
+        let transaction = ExtractedStatementTransaction(date: "09/05", description: "No Year Anywhere", amount: "10.00")
+        let result = mapExtractedStatementTransactions([transaction], statementText: "", fallbackYear: 2031)
+        #expect(result.rows.count == 1)
+        #expect(result.rows[0].date == "2031-09-05")
+    }
 }

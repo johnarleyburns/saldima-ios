@@ -332,6 +332,25 @@ final class BookSession {
         }
     }
 
+    /// Actually deletes a posted transaction outright -- distinct from
+    /// `voidTransaction`, which keeps it for audit with its splits
+    /// zeroed. Used by Reconcile's "Select and delete…": the owner's own
+    /// explicit confirmation is that "Reset" must stay exactly as-is
+    /// (it only ever clears reconcile-session progress), so this is the
+    /// one path that actually removes the underlying transaction.
+    @discardableResult
+    func deleteTransaction(_ guid: Guid) async -> Bool {
+        guard let store else { return false }
+        do {
+            try await store.deleteTransaction(guid)
+            try await refresh()
+            return true
+        } catch {
+            lastError = Self.message(for: error)
+            return false
+        }
+    }
+
     // MARK: - Scheduled transactions
 
     @discardableResult

@@ -29,15 +29,24 @@ struct ImportStatementView: View {
     let session: BookSession
     let account: Account
     let statementExtractor: any StatementExtractor
+    /// Called once, right when a Local AI extraction succeeds, with
+    /// whatever statement date/ending balance it found (either may be
+    /// `nil` if that page never showed it) -- `ReconcileView` uses this
+    /// to pre-fill its own "Statement date"/"Statement ending balance"
+    /// fields, independent of which extracted transaction rows the user
+    /// goes on to include or exclude below.
+    var onStatementInfoExtracted: ((Date?, String?) -> Void)?
 
     init(
         session: BookSession,
         account: Account,
-        statementExtractor: any StatementExtractor = OnDeviceStatementExtractor()
+        statementExtractor: any StatementExtractor = OnDeviceStatementExtractor(),
+        onStatementInfoExtracted: ((Date?, String?) -> Void)? = nil
     ) {
         self.session = session
         self.account = account
         self.statementExtractor = statementExtractor
+        self.onStatementInfoExtracted = onStatementInfoExtracted
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -463,14 +472,45 @@ struct ImportStatementView: View {
         isExtractingWithAi = true
         Task {
             do {
-                let extracted = try await statementExtractor.extractTransactions(fromPageTexts: pageTexts)
+                let extracted = try await statementExtractor.extractStatement(fromPageTexts: pageTexts)
                 isExtractingWithAi = false
-                applyParsed(mapExtractedStatementTransactions(extracted), fileName: "Local AI extraction")
+                let statementText = pageTexts.joined(separator: "\n")
+                let fallbackYear = Calendar.current.component(.year, from: Date())
+                reportExtractedStatementInfo(extracted, statementText: statementText, fallbackYear: fallbackYear)
+                applyParsed(
+                    mapExtractedStatementTransactions(
+                        extracted.transactions, statementText: statementText, fallbackYear: fallbackYear
+                    ),
+                    fileName: "Local AI extraction"
+                )
             } catch {
                 isExtractingWithAi = false
                 aiError = "Couldn't process that statement: \(error.localizedDescription)"
             }
         }
+    }
+
+    /// Hands whatever statement date/ending balance the extraction found
+    /// up to `onStatementInfoExtracted`, resolving the date the exact
+    /// same way a transaction row's own date is resolved (including the
+    /// year-inference fallback for a bare "09/05"-style date with no
+    /// year). The ending balance is passed through as the plain decimal
+    /// string the model reported -- `ReconcileView`'s own statement
+    /// balance field is free text, parsed the same way on "Finish
+    /// reconciling".
+    private func reportExtractedStatementInfo(_ extracted: ExtractedStatement, statementText: String, fallbackYear: Int) {
+        guard onStatementInfoExtracted != nil else { return }
+        var date: Date?
+        if let statementDate = extracted.statementDate,
+           let iso = parseImportDate(statementDate, inferringYearFrom: statementText, fallbackYear: fallbackYear) {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyyy-MM-dd"
+            date = formatter.date(from: iso)
+        }
+        let endingBalance = extracted.endingBalance?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard date != nil || !(endingBalance ?? "").isEmpty else { return }
+        onStatementInfoExtracted?(date, (endingBalance?.isEmpty ?? true) ? nil : endingBalance)
     }
 
     private func decodeText(_ data: Data) -> String {
