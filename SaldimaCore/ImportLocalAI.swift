@@ -31,12 +31,14 @@
 public func mapExtractedStatementTransactions(
     _ transactions: [ExtractedStatementTransaction],
     statementText: String = "",
-    fallbackYear: Int = 1970
+    fallbackYear: Int = 1970,
+    pageWarnings: [String] = []
 ) -> ImportResult {
     var rows: [ImportRow] = []
     var warnings: [String] = [
         "Experimental: transactions extracted by on-device AI from a PDF statement. Review every row carefully before importing.",
     ]
+    warnings.append(contentsOf: pageWarnings)
     for (index, transaction) in transactions.enumerated() {
         let rowNumber = index + 1
         if !transaction.notes.isEmpty {
@@ -57,4 +59,81 @@ public func mapExtractedStatementTransactions(
         rows.append(ImportRow(date: date, amount: amount, payee: transaction.description))
     }
     return ImportResult(source: .localAI, rows: rows, warnings: warnings)
+}
+
+/// One page's own on-device extraction attempt, as a plain portable
+/// value -- never `FoundationModels` types -- so the merge policy in
+/// `aggregateExtractedStatementPages` below can be unit-tested on Linux
+/// without a physical Apple Intelligence device. `OnDeviceStatementExtractor`
+/// (the sole Apple-only caller, `Saldima/Features/Reconcile/`) runs its
+/// per-page `LanguageModelSession.respond` call, converts whatever
+/// happened into one of these, and hands the full list to
+/// `aggregateExtractedStatementPages`.
+public enum ExtractedStatementPageOutcome: Sendable {
+    case success(statementDate: String?, endingBalance: String?, transactions: [ExtractedStatementTransaction])
+    case failure(pageNumber: Int, totalPages: Int, error: StatementExtractorError)
+}
+
+/// Combines every page's own extraction outcome into one
+/// `ExtractedStatement`: every page that succeeded is kept (the first
+/// non-empty statement date/ending balance wins, in page order) and a
+/// page that failed becomes a warning rather than erasing the pages
+/// that worked. Only throws when *every* page attempted failed, so
+/// there would otherwise be nothing at all to show.
+///
+/// This restores (and improves on) the behaviour before PR #98: a real
+/// multi-page statement used to come back with only some of its rows
+/// (deposits silently dropped, a prompt-level bug #98 fixed) but never
+/// errored outright, because each page's own extraction always
+/// *succeeded* -- it just under-reported. #98's broader extraction
+/// instructions made the model's own per-page output far larger (every
+/// row in both directions, plus two new header fields), and
+/// `OnDeviceStatementExtractor` reused one `LanguageModelSession`
+/// across the whole loop, so the session's accumulated transcript
+/// (every prior page's prompt *and* response, carried into every next
+/// call) could now run past the on-device model's own small context
+/// window partway through a real multi-page document -- and because the
+/// old code rethrew on the very first per-page failure, that single
+/// failure discarded every page already extracted, turning a partial
+/// success into a total one. The real fix has two parts: each page now
+/// gets its own fresh session (bounding a single call's context to just
+/// that one page, regardless of how many pages came before --
+/// see `OnDeviceStatementExtractor`), and this function makes sure one
+/// remaining failure (whatever its cause) can never again erase pages
+/// that already succeeded.
+public func aggregateExtractedStatementPages(
+    _ outcomes: [ExtractedStatementPageOutcome]
+) throws -> ExtractedStatement {
+    var transactions: [ExtractedStatementTransaction] = []
+    var statementDate: String?
+    var endingBalance: String?
+    var warnings: [String] = []
+    var succeededAny = false
+    var firstFailure: StatementExtractorError?
+
+    for outcome in outcomes {
+        switch outcome {
+        case .success(let date, let balance, let pageTransactions):
+            succeededAny = true
+            transactions.append(contentsOf: pageTransactions)
+            if statementDate == nil, let date, !date.isEmpty {
+                statementDate = date
+            }
+            if endingBalance == nil, let balance, !balance.isEmpty {
+                endingBalance = balance
+            }
+        case .failure(let pageNumber, let totalPages, let error):
+            if firstFailure == nil { firstFailure = error }
+            let reason = error.errorDescription ?? "an unknown error"
+            warnings.append("page \(pageNumber) of \(totalPages) couldn't be processed: \(reason)")
+        }
+    }
+
+    guard succeededAny || outcomes.isEmpty else {
+        throw firstFailure ?? StatementExtractorError.extractionFailed("an unknown error")
+    }
+
+    return ExtractedStatement(
+        statementDate: statementDate, endingBalance: endingBalance, transactions: transactions, warnings: warnings
+    )
 }

@@ -41,6 +41,29 @@ public struct OnDeviceStatementExtractor: StatementExtractor {
         }
     }
 
+    /// Shared verbatim across every page's own fresh `LanguageModelSession`
+    /// (see `extractStatement` below) -- this is static instruction text,
+    /// never per-page content, so handing it to every session costs
+    /// nothing extra.
+    private static let instructions = """
+        You are extracting transaction line items from a page of a bank or \
+        credit-card statement's raw text, as extracted by a PDF text layer. \
+        The text may have columns in an unexpected order, wrapped multi-line \
+        descriptions, and mixed date formats. Extract every real transaction \
+        line item you can find on this page -- every deposit/credit AND every \
+        withdrawal/debit. Statements commonly print deposits and withdrawals \
+        in two separate columns (e.g. "Deposits/Credits" and "Withdrawals/Debits"), \
+        or use a sign or parentheses to tell them apart; extract both directions \
+        equally and completely -- never extract only the negative-signed column \
+        and skip every positive one, or vice versa. Do not extract header summary \
+        figures (like "Previous Balance" or "New Balance") as if they were \
+        transactions, and do not confuse a running-balance column (a separate, \
+        usually monotonically changing total printed alongside each row) with \
+        the transaction's own amount. Also report this page's statement date \
+        (its closing/ending date, if printed) and its ending/closing balance, \
+        if either appears on this page; leave them as an empty string otherwise.
+        """
+
     public func extractStatement(fromPageTexts pageTexts: [String]) async throws -> ExtractedStatement {
         guard case .available = availability() else {
             let reason: StatementExtractorUnavailableReason
@@ -52,50 +75,75 @@ public struct OnDeviceStatementExtractor: StatementExtractor {
             throw StatementExtractorError.notAvailable(reason)
         }
 
-        let session = LanguageModelSession(
-            instructions: """
-            You are extracting transaction line items from a page of a bank or \
-            credit-card statement's raw text, as extracted by a PDF text layer. \
-            The text may have columns in an unexpected order, wrapped multi-line \
-            descriptions, and mixed date formats. Extract every real transaction \
-            line item you can find on this page -- every deposit/credit AND every \
-            withdrawal/debit. Statements commonly print deposits and withdrawals \
-            in two separate columns (e.g. "Deposits/Credits" and "Withdrawals/Debits"), \
-            or use a sign or parentheses to tell them apart; extract both directions \
-            equally and completely -- never extract only the negative-signed column \
-            and skip every positive one, or vice versa. Do not extract header summary \
-            figures (like "Previous Balance" or "New Balance") as if they were \
-            transactions, and do not confuse a running-balance column (a separate, \
-            usually monotonically changing total printed alongside each row) with \
-            the transaction's own amount. Also report this page's statement date \
-            (its closing/ending date, if printed) and its ending/closing balance, \
-            if either appears on this page; leave them as an empty string otherwise.
-            """
-        )
+        // One non-blank page per outcome; blank pages are skipped
+        // entirely (never sent to the model, never counted toward
+        // "every page failed" below), exactly as before.
+        let nonBlankPageTexts = pageTexts.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
-        var allTransactions: [ExtractedStatementTransaction] = []
-        var statementDate: String?
-        var endingBalance: String?
-        for pageText in pageTexts {
-            guard !pageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
+        var outcomes: [ExtractedStatementPageOutcome] = []
+        for (index, pageText) in nonBlankPageTexts.enumerated() {
+            // A *fresh* session per page -- never one session reused
+            // across the whole loop. Apple's on-device model has a
+            // small, fixed context window, and a `LanguageModelSession`
+            // accumulates every turn's prompt *and* response into its
+            // own transcript, which is replayed into every subsequent
+            // call on that same session. A real multi-page statement
+            // regressed from "silently drops every deposit" (the bug
+            // #98 fixed) to "fails outright" the moment #98's broader
+            // extraction instructions asked the model to extract
+            // roughly twice as much per page (every row in both
+            // directions, plus two new header fields): the bigger
+            // per-page responses used up the *shared* session's
+            // accumulated context budget faster, and a later page in a
+            // real statement started tripping
+            // `LanguageModelSession.GenerationError.exceededContextWindowSize`
+            // -- even though that one page's own text was well within
+            // the window on its own. Each page is already independent
+            // extraction work (the loop's whole reason for existing);
+            // giving each one its own session makes that actually true,
+            // instead of silently carrying every earlier page forward.
+            let session = LanguageModelSession(instructions: Self.instructions)
             do {
                 let response = try await session.respond(generating: LocalExtractionResult.self) {
                     "Here is a page of the statement's extracted text:\n\n\(pageText)"
                 }
-                allTransactions.append(contentsOf: response.content.transactions.map {
-                    ExtractedStatementTransaction(date: $0.date, description: $0.description, amount: $0.amount, notes: $0.notes)
-                })
-                if statementDate == nil, !response.content.statementDate.isEmpty {
-                    statementDate = response.content.statementDate
-                }
-                if endingBalance == nil, !response.content.endingBalance.isEmpty {
-                    endingBalance = response.content.endingBalance
-                }
+                outcomes.append(.success(
+                    statementDate: response.content.statementDate.isEmpty ? nil : response.content.statementDate,
+                    endingBalance: response.content.endingBalance.isEmpty ? nil : response.content.endingBalance,
+                    transactions: response.content.transactions.map {
+                        ExtractedStatementTransaction(date: $0.date, description: $0.description, amount: $0.amount, notes: $0.notes)
+                    }
+                ))
             } catch {
-                throw StatementExtractorError.extractionFailed(String(describing: error))
+                outcomes.append(.failure(
+                    pageNumber: index + 1,
+                    totalPages: nonBlankPageTexts.count,
+                    error: Self.classify(error)
+                ))
             }
         }
-        return ExtractedStatement(statementDate: statementDate, endingBalance: endingBalance, transactions: allTransactions)
+        // A single page's failure (whatever the reason) no longer
+        // erases pages that already succeeded -- only every page
+        // failing throws. See `aggregateExtractedStatementPages`'s own
+        // doc comment (`SaldimaCore/ImportLocalAI.swift`) for the full
+        // story and its unit tests.
+        return try aggregateExtractedStatementPages(outcomes)
+    }
+
+    /// Translates whatever `LanguageModelSession.respond` threw into
+    /// the portable `StatementExtractorError` this app actually knows
+    /// how to explain to the owner. `exceededContextWindowSize` gets
+    /// its own specific, actionable case (`.statementTooLong`) rather
+    /// than falling into the generic catch-all -- this is the one SDK
+    /// failure this extractor's own design (one page's text per model
+    /// call) should realistically ever hit on a real statement, now
+    /// that each page gets its own fresh session above.
+    private static func classify(_ error: Error) -> StatementExtractorError {
+        if let generationError = error as? LanguageModelSession.GenerationError,
+           case .exceededContextWindowSize = generationError {
+            return .statementTooLong
+        }
+        return .extractionFailed(error.localizedDescription)
     }
 }
 

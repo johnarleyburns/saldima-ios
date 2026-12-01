@@ -433,19 +433,13 @@ struct ImportStatementView: View {
         }
     }
 
+    /// Reuses `StatementExtractorUnavailableReason.userMessage`
+    /// (`SaldimaCore`) -- the same canonical wording
+    /// `StatementExtractorError.errorDescription` falls back on if
+    /// `extractStatement` ever throws `.notAvailable` mid-extraction,
+    /// so the two surfaces can't drift apart.
     private func aiUnavailableMessage(for reason: StatementExtractorUnavailableReason?) -> String {
-        switch reason {
-        case .deviceNotEligible:
-            return "This device doesn't support Apple Intelligence."
-        case .appleIntelligenceNotEnabled:
-            return "Apple Intelligence isn't enabled on this device. Turn it on in Settings \u{2192} Apple Intelligence & Siri, then try again."
-        case .modelNotReady:
-            return "Apple Intelligence's on-device model isn't ready yet -- it may still be downloading. Try again in a bit."
-        case .other(let description):
-            return "Local AI processing isn't available right now (\(description))."
-        case nil:
-            return ""
-        }
+        reason?.userMessage ?? ""
     }
 
     /// Checked by actual magic bytes (`isPdfData`), never by
@@ -479,7 +473,10 @@ struct ImportStatementView: View {
                 reportExtractedStatementInfo(extracted, statementText: statementText, fallbackYear: fallbackYear)
                 applyParsed(
                     mapExtractedStatementTransactions(
-                        extracted.transactions, statementText: statementText, fallbackYear: fallbackYear
+                        extracted.transactions,
+                        statementText: statementText,
+                        fallbackYear: fallbackYear,
+                        pageWarnings: extracted.warnings
                     ),
                     fileName: "Local AI extraction"
                 )

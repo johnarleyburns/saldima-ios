@@ -100,4 +100,93 @@ struct ImportLocalAITests {
         #expect(result.rows.count == 1)
         #expect(result.rows[0].date == "2031-09-05")
     }
+
+    @Test("carries page-level warnings (a failed page) ahead of per-row warnings")
+    func carriesPageWarnings() {
+        let result = mapExtractedStatementTransactions([], pageWarnings: ["page 3 of 5 couldn't be processed: too long"])
+        #expect(result.warnings.contains("page 3 of 5 couldn't be processed: too long"))
+    }
+}
+
+/// Reproduces the real regression reported after PR #98: the owner's real
+/// multi-page Bank of America statement used to come back *partially*
+/// right (every page's own extraction succeeded, but the model's
+/// instructions before #98 silently dropped every deposit -- a
+/// content/prompt bug, not a failure). After #98 broadened those
+/// instructions (both directions, plus two new header fields), the same
+/// statement started failing outright instead -- the regression
+/// `OnDeviceStatementExtractor`'s own doc comment traces to a *shared*
+/// `LanguageModelSession` across every page (so the accumulated
+/// transcript could exceed the on-device model's context window partway
+/// through a real document) combined with the old code rethrowing on the
+/// very first per-page failure, discarding every page already extracted.
+///
+/// `OnDeviceStatementExtractor` itself is Apple-only (`FoundationModels`)
+/// and cannot run outside a physical device, so it has no automated
+/// coverage here (consistent with this repo's own documented limit for
+/// that file). What *is* portable, and what this suite locks in for
+/// real, is the merge policy any caller of it must follow:
+/// `aggregateExtractedStatementPages` must keep every page that
+/// succeeded and only ever treat a failure as fatal when literally
+/// nothing else came back -- never let one bad page erase the others
+/// again.
+@Suite("On-device statement page aggregation (the real #98 regression)")
+struct ExtractedStatementPageAggregationTests {
+    private func page(_ transactions: [ExtractedStatementTransaction], date: String? = nil, balance: String? = nil) -> ExtractedStatementPageOutcome {
+        .success(statementDate: date, endingBalance: balance, transactions: transactions)
+    }
+
+    private func failedPage(_ pageNumber: Int, of totalPages: Int, error: StatementExtractorError = .statementTooLong) -> ExtractedStatementPageOutcome {
+        .failure(pageNumber: pageNumber, totalPages: totalPages, error: error)
+    }
+
+    @Test("merges every successful page's transactions in order, first non-empty date/balance wins")
+    func mergesAllSuccessfulPages() throws {
+        let outcomes: [ExtractedStatementPageOutcome] = [
+            page([ExtractedStatementTransaction(date: "01/01/2024", description: "Row 1", amount: "-5.00")], date: "01/31/2024"),
+            page([ExtractedStatementTransaction(date: "01/02/2024", description: "Row 2", amount: "10.00")], balance: "1234.56"),
+        ]
+        let result = try aggregateExtractedStatementPages(outcomes)
+        #expect(result.transactions.map(\.description) == ["Row 1", "Row 2"])
+        #expect(result.statementDate == "01/31/2024")
+        #expect(result.endingBalance == "1234.56")
+        #expect(result.warnings.isEmpty)
+    }
+
+    @Test(
+        "the real bug this fixes: one failed page (of several) no longer erases the pages that already succeeded"
+    )
+    func onePageFailingKeepsTheRest() throws {
+        let outcomes: [ExtractedStatementPageOutcome] = [
+            page([ExtractedStatementTransaction(date: "01/01/2024", description: "Page 1 row", amount: "-5.00")]),
+            failedPage(2, of: 3),
+            page([ExtractedStatementTransaction(date: "01/03/2024", description: "Page 3 row", amount: "20.00")]),
+        ]
+        let result = try aggregateExtractedStatementPages(outcomes)
+        // Before the fix, the old code rethrew on the very first failure
+        // and these two successful pages' rows would never have reached
+        // here at all.
+        #expect(result.transactions.map(\.description) == ["Page 1 row", "Page 3 row"])
+        #expect(result.warnings.count == 1)
+        #expect(result.warnings[0].contains("page 2 of 3"))
+        #expect(result.warnings[0].contains("too much text"))
+    }
+
+    @Test("throws the real, specific error only when every single page failed -- nothing at all to show")
+    func throwsOnlyWhenEveryPageFailed() {
+        let outcomes: [ExtractedStatementPageOutcome] = [
+            failedPage(1, of: 2, error: .statementTooLong),
+            failedPage(2, of: 2, error: .extractionFailed("decoding failure")),
+        ]
+        #expect(throws: StatementExtractorError.statementTooLong) {
+            try aggregateExtractedStatementPages(outcomes)
+        }
+    }
+
+    @Test("an empty page list (a blank statement) succeeds with nothing to show, never throws")
+    func emptyOutcomesNeverThrows() throws {
+        let result = try aggregateExtractedStatementPages([])
+        #expect(result.transactions.isEmpty)
+        #expect(result.warnings.isEmpty)
+    }
 }

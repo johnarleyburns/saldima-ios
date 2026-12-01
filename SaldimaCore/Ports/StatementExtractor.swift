@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
 
 /// "Process Statement with Local AI": on-device extraction of transaction
 /// line items from a PDF statement's already-extracted page text, via
@@ -51,15 +52,26 @@ public struct ExtractedStatement: Sendable, Hashable, Codable {
     public let statementDate: String?
     public let endingBalance: String?
     public let transactions: [ExtractedStatementTransaction]
+    /// One entry per page that failed to extract but didn't take down
+    /// the whole statement -- every page that *did* succeed is still
+    /// returned above. Empty when every attempted page succeeded.
+    /// `aggregateExtractedStatementPages` (`ImportLocalAI.swift`) is
+    /// what actually produces these; this field only exists so that
+    /// partial-failure information can travel from
+    /// `OnDeviceStatementExtractor` through to `ImportStatementView`'s
+    /// preview screen instead of being silently dropped.
+    public let warnings: [String]
 
     public init(
         statementDate: String? = nil,
         endingBalance: String? = nil,
-        transactions: [ExtractedStatementTransaction] = []
+        transactions: [ExtractedStatementTransaction] = [],
+        warnings: [String] = []
     ) {
         self.statementDate = statementDate
         self.endingBalance = endingBalance
         self.transactions = transactions
+        self.warnings = warnings
     }
 }
 
@@ -80,6 +92,24 @@ public enum StatementExtractorUnavailableReason: Sendable, Equatable {
     case appleIntelligenceNotEnabled
     case modelNotReady
     case other(String)
+
+    /// The one canonical human-readable explanation for each reason --
+    /// shared by `StatementExtractorError.errorDescription` below and by
+    /// `ImportStatementView`'s "Local AI processing isn't available"
+    /// alert, so the wording can never drift between the two surfaces
+    /// that show it.
+    public var userMessage: String {
+        switch self {
+        case .deviceNotEligible:
+            return "This device doesn't support Apple Intelligence."
+        case .appleIntelligenceNotEnabled:
+            return "Apple Intelligence isn't enabled on this device. Turn it on in Settings \u{2192} Apple Intelligence & Siri, then try again."
+        case .modelNotReady:
+            return "Apple Intelligence's on-device model isn't ready yet \u{2014} it may still be downloading. Try again in a bit."
+        case .other(let description):
+            return "Local AI processing isn't available right now (\(description))."
+        }
+    }
 }
 
 /// One transaction line item as the model reported it, before this app's
@@ -99,7 +129,50 @@ public struct ExtractedStatementTransaction: Sendable, Hashable, Codable {
     }
 }
 
+/// Every failure `StatementExtractor.extractStatement` can throw.
+/// Conforms to `LocalizedError` with a real, specific `errorDescription`
+/// for every case -- Swift's default `Error` → `NSError` bridging (used
+/// whenever a thrown error's own type has no `LocalizedError`
+/// conformance) has no idea what any of these cases mean, and surfaces
+/// only the deeply unhelpful "The operation couldn't be completed.
+/// (SaldimaCore.StatementExtractorError error N.)", where `N` is just
+/// the case's zero-based declaration order -- confirmed empirically
+/// (`notAvailable` bridges to code 0, `extractionFailed` to code 1).
+/// That default is exactly what the owner saw on a real device before
+/// this type gained the conformance below: `ImportStatementView` reads
+/// `error.localizedDescription`, which only consults `errorDescription`
+/// when the concrete error type provides one.
 public enum StatementExtractorError: Error, Equatable, Sendable {
     case notAvailable(StatementExtractorUnavailableReason)
+    /// A page's text pushed the on-device model's session past its own
+    /// limited context window -- Apple's own
+    /// `LanguageModelSession.GenerationError.exceededContextWindowSize`,
+    /// detected by `OnDeviceStatementExtractor` and translated to this
+    /// portable case so `SaldimaCore` never needs to import
+    /// `FoundationModels` to describe it. Each page already gets its
+    /// own fresh session (see `OnDeviceStatementExtractor`'s doc
+    /// comment), so this means one single page's own text -- not the
+    /// whole statement -- was too long/dense on its own.
+    case statementTooLong
+    /// Any other extraction failure the on-device model/SDK reported --
+    /// a guardrail violation, a decoding mismatch, an unsupported
+    /// locale, or anything else this app doesn't have a more specific
+    /// case for yet. Carries the underlying error's own
+    /// `localizedDescription` for diagnosis; never shown to the owner
+    /// as the *whole* message (see `errorDescription` below), only
+    /// folded into an already-actionable sentence.
     case extractionFailed(String)
+}
+
+extension StatementExtractorError: LocalizedError {
+    public var errorDescription: String? {
+        switch self {
+        case .notAvailable(let reason):
+            return reason.userMessage
+        case .statementTooLong:
+            return "This statement has a page with too much text for on-device processing. Try \u{201c}View statement (PDF)\u{2026}\u{201d} on the Reconcile screen to enter those transactions manually instead."
+        case .extractionFailed(let message):
+            return "The on-device model couldn't read part of this statement (\(message)). Try again, or use \u{201c}View statement (PDF)\u{2026}\u{201d} on the Reconcile screen to enter the remaining transactions manually."
+        }
+    }
 }
