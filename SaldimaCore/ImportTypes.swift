@@ -84,3 +84,20 @@ public struct ImportFormatError: Error, Equatable, Sendable {
     public let message: String
     public init(_ message: String) { self.message = message }
 }
+
+/// Whether `source`'s rows were extracted from a source PDF the owner can
+/// still cross-reference -- the signal `ImportStatementView`'s review
+/// screen uses to decide whether to split in half and show that PDF
+/// alongside the row list (real device feedback: the owner wants to check
+/// off each extracted row against the actual statement, since a whole
+/// sentence about fees sometimes gets misidentified as a transaction row).
+/// Only `.localAI` has one today: QIF/OFX/CSV are parsed from the file's
+/// own text with no PDF behind them, and a SimpleFIN `.liveSync` has no
+/// file at all. Written as its own named predicate (exhaustively tested
+/// over every `ImportSource` case) rather than an inline `== .localAI` at
+/// the call site, so a future PDF-based import source is forced to make
+/// this decision explicitly instead of silently falling through to the
+/// non-split layout.
+public func importSourceHasPdfToReview(_ source: ImportSource) -> Bool {
+    source == .localAI
+}

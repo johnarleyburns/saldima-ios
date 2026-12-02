@@ -75,6 +75,16 @@ struct ImportStatementView: View {
 
     @State private var showAiPdfPicker = false
     @State private var isExtractingWithAi = false
+    /// Set alongside `parsed` whenever the review screen has a source PDF
+    /// to show (today, only the "Process Statement with Local AI" path --
+    /// see `importSourceHasPdfToReview`); `nil` for every other import
+    /// path, including when `parsed` itself is non-`nil`. Held separately
+    /// from `parsed.source` rather than re-deriving it, since the PDF
+    /// itself (unlike `ImportResult`) was never part of `SaldimaCore` --
+    /// it's read straight from the picked file by `handleAiPdfPicked`,
+    /// the same `PDFDocument` `ReconcileView`'s own "View statement
+    /// (PDF)…" reads, reused directly for the split-review layout below.
+    @State private var reviewPdfDocument: PDFDocument?
     /// Real status for whatever step is actually running right now --
     /// never a single static "working" string. A real multi-page
     /// statement's extraction can take several minutes; see
@@ -85,11 +95,17 @@ struct ImportStatementView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                if let parsed {
-                    previewSections(for: parsed)
+            Group {
+                if let parsed, importSourceHasPdfToReview(parsed.source), let reviewPdfDocument {
+                    splitReviewLayout(result: parsed, document: reviewPdfDocument)
                 } else {
-                    pickerSection
+                    Form {
+                        if let parsed {
+                            previewSections(for: parsed)
+                        } else {
+                            pickerSection
+                        }
+                    }
                 }
             }
             .navigationTitle("Import statement")
@@ -301,6 +317,40 @@ struct ImportStatementView: View {
         }
     }
 
+    /// The real feedback this exists for: reviewing extracted rows with
+    /// nothing to check them against, the owner found whole sentences
+    /// about fees misidentified as transaction rows. Splits the screen in
+    /// half -- the usual review `Form` on top, the actual source PDF
+    /// (`PDFStatementPageView`, the same wrapper `ReconcileView`'s own
+    /// "View statement (PDF)…" already uses, reused directly rather than
+    /// building a second one) on the bottom -- so the owner can scroll
+    /// the statement alongside the row list and exclude anything that
+    /// isn't really a transaction. No per-row page/position info exists
+    /// to jump to or highlight (`ExtractedStatementTransaction` carries
+    /// only date/description/amount/notes -- nothing from the PDF
+    /// extraction step records where on the page a row came from), so
+    /// this is deliberately just a plain, scrollable PDF pane alongside
+    /// the list, not per-row highlighting.
+    private func splitReviewLayout(result: ImportResult, document: PDFDocument) -> some View {
+        GeometryReader { proxy in
+            VStack(spacing: 0) {
+                Form {
+                    previewSections(for: result)
+                }
+                .frame(height: proxy.size.height / 2)
+                Divider()
+                PDFStatementPageView(document: document)
+                    .frame(height: proxy.size.height / 2)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: ConcentricRadius.card, style: .continuous)
+                            .strokeBorder(Color.secondary.opacity(0.35), lineWidth: 1)
+                    }
+                    .padding(.horizontal, Spacing.xs)
+                    .padding(.top, Spacing.xs)
+            }
+        }
+    }
+
     private func rowView(index: Int, row: ImportRow) -> some View {
         let included = !excludedIndices.contains(index)
         let duplicate = isLikelyDuplicate(row, existing: existingEntries)
@@ -436,7 +486,12 @@ struct ImportStatementView: View {
         }
     }
 
-    private func applyParsed(_ imported: ImportResult, fileName name: String) {
+    /// `pdfDocument` is only ever non-`nil` from `handleAiPdfPicked`, for
+    /// the one source (`.localAI`) `importSourceHasPdfToReview` actually
+    /// covers today -- every other caller passes `nil`, so the split
+    /// review layout only ever appears for an extraction that really has
+    /// a source PDF behind it.
+    private func applyParsed(_ imported: ImportResult, fileName name: String, pdfDocument: PDFDocument? = nil) {
         fileName = name
         defaultAccountGuid = nil
         categoryAccountGuids = [:]
@@ -444,6 +499,7 @@ struct ImportStatementView: View {
         excludedIndices = Set(
             imported.rows.indices.filter { isLikelyDuplicate(imported.rows[$0], existing: existing) }
         )
+        reviewPdfDocument = pdfDocument
         parsed = imported
     }
 
@@ -523,7 +579,8 @@ struct ImportStatementView: View {
                         fallbackYear: fallbackYear,
                         pageWarnings: extracted.warnings
                     ),
-                    fileName: "Local AI extraction"
+                    fileName: "Local AI extraction",
+                    pdfDocument: document
                 )
                 isExtractingWithAi = false
             } catch {
