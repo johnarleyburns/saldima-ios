@@ -36,7 +36,7 @@ jobs:
     # the same tradeoff `ci.yml` already made; the Simulator-boot steps
     # below are themselves the honest, live test of whether this runner
     # can actually do simulator work, not an assumption.
-    runs-on: xcode-27
+    runs-on: macos-15-xlarge
     timeout-minutes: 45
     steps:
       - name: Checkout
