@@ -16,7 +16,13 @@ final class BookSession {
     private(set) var accounts: [Account] = []
     private(set) var transactions: [StoredTransaction] = []
     private(set) var balances: [Guid: Money] = [:]
+    /// Every figure here is already display-signed (GnuCash's default
+    /// reverse-balance convention): a liability/credit/payable/income/
+    /// equity balance reads positive, matching `AccountRollup
+    /// .displayTotals`/`netWorth`.
     private(set) var totals: [Guid: Money] = [:]
+    private(set) var assets: Money = .zero
+    private(set) var liabilities: Money = .zero
     private(set) var netAssets: Money = .zero
     private(set) var profit: Money = .zero
     private(set) var fraction: Int64 = 100
@@ -937,24 +943,27 @@ final class BookSession {
         scheduledTransactions = try await store.scheduledTransactions()
         budgets = try await store.budgets()
         prices = try await store.prices()
-        totals = try AccountRollup.totals(accounts, balances: balances)
+        // `displayTotals`, not the raw `totals`, is what the account tree
+        // and net-worth card should show: GnuCash's default reverse-
+        // balance preference negates a credit-normal type (Liability,
+        // Credit, Payable, Income, Equity) so a real balance reads
+        // positive instead of negative.
+        totals = try AccountRollup.displayTotals(accounts, balances: balances)
         if let currency = try await store.bookCurrency() {
             fraction = currency.fraction
             currencyCode = currency.code
         }
-        var assets = Money.zero
-        var liabilities = Money.zero
+        let worth = try AccountRollup.netWorth(accounts, balances: balances)
+        assets = worth.assets
+        liabilities = worth.liabilities
+        netAssets = worth.netAssets
+
         var income = Money.zero
         var expense = Money.zero
-
         func walk(_ nodes: [Account]) throws {
             for node in nodes {
                 let balance = balances[node.guid] ?? .zero
                 switch node.accountType {
-                case "ASSET", "BANK", "CASH", "RECEIVABLE":
-                    assets = try Money.add(assets, balance)
-                case "LIABILITY", "CREDIT", "PAYABLE":
-                    liabilities = try Money.add(liabilities, balance)
                 case "INCOME":
                     income = try Money.add(income, balance)
                 case "EXPENSE":
@@ -966,7 +975,6 @@ final class BookSession {
             }
         }
         try walk(accounts)
-        netAssets = try Money.subtract(assets, liabilities)
         profit = try Money.add(income, expense).negated()
     }
 

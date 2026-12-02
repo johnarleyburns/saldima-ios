@@ -201,6 +201,7 @@ struct AccountsView: View {
                         } label: {
                             Image(systemName: "ellipsis.circle")
                         }
+                        .accessibilityLabel("More options")
                         .accessibilityIdentifier("accounts.view")
                     }
                 }
@@ -307,17 +308,34 @@ struct AccountsView: View {
                 // it, so only the figures themselves carry color.
                 Section {
                     SaldimaCard {
-                        HStack(spacing: Spacing.l) {
-                            SummaryFigure(
-                                title: "Net assets",
-                                value: session.formatted(session.netAssets)
-                            )
+                        VStack(alignment: .leading, spacing: Spacing.m) {
+                            // The hero figure, matching the approved
+                            // mockup's net-worth card: Net Worth itself,
+                            // with net income for the period as a muted
+                            // delta line underneath, rather than an
+                            // equal-weight second figure beside it.
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Net Worth")
+                                    .font(.saldimaCaption)
+                                    .foregroundStyle(.secondary)
+                                Text(session.formatted(session.netAssets))
+                                    .font(.saldimaAmountLarge)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                                HStack(spacing: 4) {
+                                    Text(session.formatted(session.profit))
+                                        .foregroundStyle(session.profit.num < 0 ? .red : .green)
+                                    Text("net income")
+                                        .foregroundStyle(.secondary)
+                                }
+                                .font(.saldimaCaption)
+                            }
                             Divider()
-                            SummaryFigure(
-                                title: "Profit",
-                                value: session.formatted(session.profit),
-                                tint: session.profit.num < 0 ? .red : .green
-                            )
+                            HStack(spacing: Spacing.l) {
+                                SummaryFigure(title: "Assets", value: session.formatted(session.assets))
+                                Divider()
+                                SummaryFigure(title: "Liabilities", value: session.formatted(session.liabilities))
+                            }
                         }
                     }
                 }
@@ -325,6 +343,15 @@ struct AccountsView: View {
                 .listRowBackground(Color.clear)
 
                 Section {
+                    // GnuCash's own column headings, verbatim, matching
+                    // the approved mockup's `.tree-head`.
+                    HStack {
+                        Text("Account Name")
+                        Spacer()
+                        Text("Total (\(session.currencyCode))")
+                    }
+                    .font(.saldimaCaption.weight(.semibold))
+                    .foregroundStyle(.secondary)
                     ForEach(rows(session.accounts, collapsed: collapsed)) { row in
                         HStack(spacing: 4) {
                             if row.account.children.isEmpty {

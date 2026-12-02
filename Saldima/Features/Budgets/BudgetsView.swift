@@ -38,7 +38,7 @@ struct BudgetsView: View {
                     List {
                         ForEach(session.budgets.sorted { $0.name < $1.name }) { budget in
                             NavigationLink {
-                                BudgetGridView(session: session, budget: budget)
+                                BudgetPeriodView(session: session, budget: budget)
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(budget.name)
@@ -270,10 +270,249 @@ private struct EditBudgetSheet: View {
     }
 }
 
+/// The mockup's "one period at a time" drill-in, and now the default
+/// view a budget opens to: Budgeted/Actual/Difference for a single
+/// period, parent rows rolling up children, large touch targets, and an
+/// explicit "Over budget" label+icon on an over-budget line (never color
+/// alone). Replaces the old `BudgetGridView`'s fixed-width, every-
+/// period-at-once `Grid` as the primary path -- that view's underlying
+/// data/editing logic is unchanged and still reachable from here as a
+/// secondary, "power user" view (the toolbar's "Full grid").
+struct BudgetPeriodView: View {
+    let session: BookSession
+    let budget: Budget
+
+    @State private var grid: BudgetGrid?
+    @State private var periodIndex = 0
+    @State private var showingFullGrid = false
+
+    var body: some View {
+        Group {
+            if let grid {
+                if grid.periods.isEmpty {
+                    ContentUnavailableView("No periods", systemImage: "tablecells")
+                } else {
+                    content(grid: grid)
+                }
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .navigationTitle(budget.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Full grid") { showingFullGrid = true }
+                    .accessibilityIdentifier("budgets.period.fullGrid")
+            }
+        }
+        .sheet(isPresented: $showingFullGrid) {
+            NavigationStack {
+                BudgetGridView(session: session, budget: budget)
+            }
+        }
+        .task { await load() }
+    }
+
+    @ViewBuilder
+    private func content(grid: BudgetGrid) -> some View {
+        let rows = periodRows(grid: grid)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                periodNavigator(grid: grid)
+                summaryCard(rows: rows)
+                SaldimaCard(padding: 0) {
+                    if rows.isEmpty {
+                        ContentUnavailableView(
+                            "No budgeted accounts",
+                            systemImage: "tablecells",
+                            description: Text("Nothing was budgeted and nothing posted in this period.")
+                        )
+                        .padding(Spacing.l)
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(rows) { row in
+                                periodRow(row)
+                                if row.id != rows.last?.id {
+                                    Divider()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(Spacing.m)
+        }
+    }
+
+    // MARK: Period navigator
+
+    private func periodNavigator(grid: BudgetGrid) -> some View {
+        HStack {
+            Button {
+                periodIndex = max(0, periodIndex - 1)
+            } label: {
+                Image(systemName: "chevron.left")
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Previous period")
+            .disabled(periodIndex == 0)
+
+            Spacer(minLength: Spacing.s)
+            VStack(spacing: 2) {
+                Text(Self.periodLabel(grid.periods[periodIndex].start))
+                    .font(.saldimaTitle)
+                Text("Period \(periodIndex + 1) of \(grid.periods.count)")
+                    .font(.saldimaCaption)
+                    .foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.center)
+            Spacer(minLength: Spacing.s)
+
+            Button {
+                periodIndex = min(grid.periods.count - 1, periodIndex + 1)
+            } label: {
+                Image(systemName: "chevron.right")
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Next period")
+            .disabled(periodIndex == grid.periods.count - 1)
+        }
+        .buttonStyle(.bordered)
+    }
+
+    // MARK: Summary
+
+    private func summaryCard(rows: [BudgetPeriodRow]) -> some View {
+        let topLevelExpenses = rows.filter { $0.depth == 0 && $0.accountType == "EXPENSE" }
+        let budgeted = topLevelExpenses.reduce(Money.zero) { (try? Money.add($0, $1.budgeted)) ?? $0 }
+        let actual = topLevelExpenses.reduce(Money.zero) { (try? Money.add($0, $1.actual)) ?? $0 }
+        let remaining = (try? Money.subtract(budgeted, actual)) ?? .zero
+        let ratio = budgeted.doubleValue == 0 ? 0 : min(1, actual.doubleValue / budgeted.doubleValue)
+        return SaldimaCard {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                HStack(spacing: Spacing.l) {
+                    summaryFigure("Budgeted", session.formatted(budgeted))
+                    summaryFigure("Actual", session.formatted(actual))
+                    summaryFigure("Remaining", session.formatted(remaining), tint: remaining.num < 0 ? .red : .green)
+                }
+                ProgressView(value: ratio)
+                    .tint(ratio >= 1 ? .red : .accentColor)
+                    .accessibilityLabel("\(Int(ratio * 100)) percent of expense budget spent")
+            }
+        }
+    }
+
+    private func summaryFigure(_ title: String, _ value: String, tint: Color = .primary) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.saldimaCaption)
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(.saldimaAmountLarge)
+                .foregroundStyle(tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Rows
+
+    private func periodRow(_ row: BudgetPeriodRow) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                Text(row.name)
+                    .font(row.isParent ? .saldimaTitle : .saldimaBody)
+                if row.isOverBudget {
+                    overBudgetTag
+                }
+                Spacer(minLength: Spacing.s)
+            }
+            // Budgeted/Actual/Difference stack on their own line at every
+            // Dynamic Type size, rather than squeezing three fixed-width
+            // trailing columns into one row -- the old `BudgetGridView`'s
+            // 92pt-wide `TextField`s would clip at larger accessibility
+            // text sizes; this flexible layout never does.
+            HStack(spacing: Spacing.m) {
+                figure("Budgeted", session.formatted(row.budgeted))
+                figure("Actual", session.formatted(row.actual))
+                figure("Diff.", session.formatted(row.difference), tint: row.difference.num < 0 ? .red : .secondary)
+            }
+        }
+        .padding(.leading, Spacing.l + CGFloat(row.depth) * Spacing.l)
+        .padding(.trailing, Spacing.l)
+        .padding(.vertical, Spacing.m)
+        .frame(minHeight: 44, alignment: .leading)
+    }
+
+    private func figure(_ title: String, _ value: String, tint: Color = .secondary) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(.saldimaAmount)
+                .foregroundStyle(tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var overBudgetTag: some View {
+        HStack(spacing: 2) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .accessibilityHidden(true)
+            Text("Over budget")
+        }
+        .font(.caption.weight(.bold))
+        .foregroundStyle(.red)
+    }
+
+    // MARK: Data
+
+    private func periodRows(grid: BudgetGrid) -> [BudgetPeriodRow] {
+        var budgeted: [Guid: Money] = [:]
+        var actual: [Guid: Money] = [:]
+        for row in grid.rows {
+            if let amount = row.budgetedAmount(periodIndex: periodIndex) {
+                budgeted[row.accountGuid] = amount
+            }
+            actual[row.accountGuid] = row.actualAmount(periodIndex: periodIndex)
+        }
+        return (try? BudgetPeriodReport.rows(accounts: session.accounts, budgeted: budgeted, actual: actual)) ?? []
+    }
+
+    private func load() async {
+        guard let loaded = await session.budgetGrid(for: budget) else { return }
+        grid = loaded
+        periodIndex = BudgetPeriodReport.currentPeriodIndex(periods: loaded.periods, asOf: isoDate(Date())) ?? 0
+    }
+
+    /// `yyyy-MM-dd` -> a locale-formatted day, e.g. "Nov 1, 2026" -- shown
+    /// as the period's own start date rather than assuming every budget
+    /// is monthly (a weekly or yearly budget's period doesn't have a
+    /// single natural "month name").
+    private static func periodLabel(_ isoDay: String) -> String {
+        let parser = DateFormatter()
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.dateFormat = "yyyy-MM-dd"
+        guard let date = parser.date(from: isoDay) else { return isoDay }
+        let display = DateFormatter()
+        display.dateStyle = .medium
+        return display.string(from: date)
+    }
+}
+
 /// Accounts x periods: enter a budgeted amount per account/period, see a
 /// live computed "actual" alongside it, and save the whole grid in one
 /// action -- matching the web engine's own `updateBudgetAmountsRoute`,
 /// which the web PR explicitly chose over saving each cell separately.
+/// Kept as a secondary "power user" view (reachable from
+/// `BudgetPeriodView`'s toolbar) now that the per-period drill-in is the
+/// default path; its own data/editing logic is unchanged.
 struct BudgetGridView: View {
     let session: BookSession
     let budget: Budget
