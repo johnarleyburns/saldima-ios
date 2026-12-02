@@ -338,6 +338,21 @@ struct AccountsView: View {
         else { return }
         debugScreenshotHandled = true
 
+        // `BookSession.refresh()` sets `accounts`, then `balances`, then
+        // `transactions`, then `budgets` as separate `await`-separated
+        // assignments, each its own actor round trip -- so this task
+        // (restarted the instant `accounts` changes) can still resume
+        // before `transactions`/`budgets` catch up, reading a book that
+        // looks emptier than it really is. Confirmed by actually
+        // dispatching this workflow: a second launch re-seeded the same
+        // transaction because `session.transactions.isEmpty` read true
+        // again, even though the first launch's post (and its `save()`)
+        // had already completed and returned before that launch exited.
+        // A short grace delay is the pragmatic fix for this debug-only
+        // plumbing; real UI code doesn't have this problem because a
+        // person can't tap faster than `refresh()` completes.
+        try? await Task.sleep(for: .milliseconds(300))
+
         // Every screen, including Accounts itself, should show real
         // figures -- an all-$0.00 Accounts screen or an empty Register
         // can't actually be compared against the mockup's own populated
