@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import Charts
 import Foundation
 import SwiftUI
 
@@ -17,23 +18,53 @@ private enum ReportPeriodPreset: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+/// GnuCash's own Reports-menu names and groups (verified against the
+/// mockup's design notes): "Assets & Liabilities", "Income & Expense" and
+/// "Budget". A chart view exists only where Phase 3 of the redesign asks
+/// for one (Income Statement's expense-by-category breakdown, Budget
+/// Report's budget-vs-actual comparison) -- `hasChart` keeps the
+/// Chart/Statement toggle from appearing where there is nothing to
+/// toggle to, rather than faking an empty chart.
 private enum StatementKind: String, CaseIterable, Identifiable {
     case balanceSheet = "Balance Sheet"
     case incomeStatement = "Income Statement"
     case cashFlow = "Cash Flow"
     case trialBalance = "Trial Balance"
+    case budgetReport = "Budget Report"
 
+    var id: String { rawValue }
+
+    var group: String {
+        switch self {
+        case .balanceSheet, .trialBalance: "Assets & Liabilities"
+        case .incomeStatement, .cashFlow: "Income & Expense"
+        case .budgetReport: "Budget"
+        }
+    }
+
+    var hasChart: Bool {
+        self == .incomeStatement || self == .budgetReport
+    }
+}
+
+private enum ReportOrChart: String, CaseIterable, Identifiable {
+    case statement = "Statement"
+    case chart = "Chart"
     var id: String { rawValue }
 }
 
 /// One line of a printed financial statement: a label and a right-aligned,
 /// monospaced amount, with an indent level and an optional top rule and
-/// bold weight for subtotals/grand totals.
+/// bold weight for subtotals/grand totals. `muted` dims the amount for a
+/// group's own subtotal line (it holds no direct postings of its own --
+/// matching the approved mockup's `.val.sub` treatment), distinct from
+/// `emphasized`'s bold weight for a genuine running total.
 private struct StatementLine: View {
     let label: String
     let amount: String
     var indent: CGFloat = 0
     var emphasized = false
+    var muted = false
     var topRule = false
 
     var body: some View {
@@ -47,8 +78,9 @@ private struct StatementLine: View {
                     .fontWeight(emphasized ? .semibold : .regular)
                 Spacer()
                 Text(amount)
-                    .font(.callout.monospacedDigit())
+                    .font(.saldimaAmount)
                     .fontWeight(emphasized ? .semibold : .regular)
+                    .foregroundStyle(muted ? .secondary : .primary)
             }
         }
     }
@@ -59,14 +91,14 @@ private struct StatementSectionHeader: View {
 
     var body: some View {
         Text(title.uppercased())
-            .font(.caption.bold())
+            .font(.saldimaCaption.bold())
             .foregroundStyle(.secondary)
     }
 }
 
 /// The title block every printed financial statement opens with: the book
-/// name, the statement's own title, and either "As of <date>" or "For the
-/// period <from> to <to>".
+/// name, the statement's own title, and either "As of <date>" or GnuCash's
+/// own "For Period Covering <from> to <to>" phrasing.
 private struct StatementHeader: View {
     let bookName: String
     let title: String
@@ -75,12 +107,12 @@ private struct StatementHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(bookName)
-                .font(.caption)
+                .font(.saldimaCaption)
                 .foregroundStyle(.secondary)
             Text(title)
-                .font(.title2.bold())
+                .font(.saldimaTitle)
             Text(periodLine)
-                .font(.subheadline)
+                .font(.saldimaCaption)
                 .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
@@ -88,14 +120,32 @@ private struct StatementHeader: View {
     }
 }
 
+/// A printed-style statement is a document, not a scrollable list of
+/// rows -- replaces the old `List`/`Section` container (a static report
+/// forced into a list) with a plain card any statement's lines sit
+/// inside, matching the approved mockup's `.card`/`.rpt`.
+private struct StatementCard<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        SaldimaCard {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                content
+            }
+        }
+    }
+}
+
 struct ReportsView: View {
     let session: BookSession
 
     @State private var kind: StatementKind = .balanceSheet
+    @State private var view: ReportOrChart = .statement
     @State private var asOf = Date()
     @State private var preset: ReportPeriodPreset = .allTime
     @State private var customFrom = Date()
     @State private var customTo = Date()
+    @State private var budgetGrid: BudgetGrid?
 
     private struct Row: Identifiable {
         let name: String
@@ -114,37 +164,70 @@ struct ReportsView: View {
                         description: Text("Open a book to see its reports.")
                     )
                 } else {
-                    List {
-                        Section("Statement") {
-                            Picker("Statement", selection: $kind) {
-                                ForEach(StatementKind.allCases) { option in
-                                    Text(option.rawValue).tag(option)
-                                }
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: Spacing.l) {
+                            trendChartCard
+                            reportPicker
+                            if kind != .budgetReport {
+                                periodControls
                             }
-                            .pickerStyle(.segmented)
-                        }
-                        Section("Period") {
-                            if kind == .balanceSheet || kind == .trialBalance {
-                                DatePicker("As of", selection: $asOf, displayedComponents: .date)
-                            } else {
-                                Picker("Range", selection: $preset) {
-                                    ForEach(ReportPeriodPreset.allCases) { option in
+                            if kind.hasChart {
+                                Picker("View", selection: $view) {
+                                    ForEach(ReportOrChart.allCases) { option in
                                         Text(option.rawValue).tag(option)
                                     }
                                 }
-                                if preset == .custom {
-                                    DatePicker("From", selection: $customFrom, displayedComponents: .date)
-                                    DatePicker("To", selection: $customTo, displayedComponents: .date)
-                                }
+                                .pickerStyle(.segmented)
+                                .accessibilityIdentifier("reports.view")
+                            }
+                            StatementCard {
+                                statement
                             }
                         }
-                        Section {
-                            statement
-                        }
+                        .padding(Spacing.m)
                     }
+                    .task(id: kind) { await loadBudgetGridIfNeeded() }
                 }
             }
             .navigationTitle("Reports")
+        }
+    }
+
+    // MARK: Picker and period controls
+
+    private var reportPicker: some View {
+        Picker("Report", selection: $kind) {
+            ForEach(Dictionary(grouping: StatementKind.allCases, by: \.group).keys.sorted(), id: \.self) { group in
+                Section(group) {
+                    ForEach(StatementKind.allCases.filter { $0.group == group }) { option in
+                        Text(option.rawValue).tag(option)
+                    }
+                }
+            }
+        }
+        .pickerStyle(.menu)
+        .onChange(of: kind) { _, newKind in
+            view = newKind.hasChart ? view : .statement
+        }
+        .accessibilityIdentifier("reports.kind")
+    }
+
+    private var periodControls: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            if kind == .balanceSheet || kind == .trialBalance {
+                DatePicker("As of", selection: $asOf, displayedComponents: .date)
+            } else {
+                Picker("Range", selection: $preset) {
+                    ForEach(ReportPeriodPreset.allCases) { option in
+                        Text(option.rawValue).tag(option)
+                    }
+                }
+                .pickerStyle(.menu)
+                if preset == .custom {
+                    DatePicker("From", selection: $customFrom, displayedComponents: .date)
+                    DatePicker("To", selection: $customTo, displayedComponents: .date)
+                }
+            }
         }
     }
 
@@ -154,11 +237,21 @@ struct ReportsView: View {
         case .balanceSheet:
             balanceSheet
         case .incomeStatement:
-            incomeStatement
+            if view == .chart {
+                expenseByCategoryChart
+            } else {
+                incomeStatement
+            }
         case .cashFlow:
             cashFlow
         case .trialBalance:
             trialBalance
+        case .budgetReport:
+            if view == .chart {
+                budgetVsActualChart
+            } else {
+                budgetReport
+            }
         }
     }
 
@@ -167,9 +260,6 @@ struct ReportsView: View {
     @ViewBuilder
     private var balanceSheet: some View {
         let balances = asOfBalances
-        let assets = sectionLines(types: ["ASSET", "BANK", "CASH", "RECEIVABLE"], balances: balances)
-        let liabilities = sectionLines(types: ["LIABILITY", "CREDIT", "PAYABLE"], balances: balances, negate: true)
-        let equity = sectionLines(types: ["EQUITY"], balances: balances, negate: true)
         let totals = asOfTotals
         let retainedEarnings = (try? Money.add(totals.equity, totals.retained)) ?? totals.equity
         let totalLiabilitiesAndEquity = (try? Money.add(totals.liabilities, retainedEarnings)) ?? totals.liabilities
@@ -180,22 +270,16 @@ struct ReportsView: View {
             periodLine: "As of \(Self.isoDay(asOf))"
         )
         StatementSectionHeader(title: "Assets")
-        ForEach(assets, id: \.name) { line in
-            StatementLine(label: line.name, amount: session.formatted(line.amount), indent: 16)
-        }
+        statementLines(roots: topLevel(types: ["ASSET", "BANK", "CASH", "RECEIVABLE"]), balances: balances, negate: false)
         StatementLine(label: "Total Assets", amount: session.formatted(totals.assets), emphasized: true, topRule: true)
 
         StatementSectionHeader(title: "Liabilities")
-        ForEach(liabilities, id: \.name) { line in
-            StatementLine(label: line.name, amount: session.formatted(line.amount), indent: 16)
-        }
+        statementLines(roots: topLevel(types: ["LIABILITY", "CREDIT", "PAYABLE"]), balances: balances, negate: true)
         StatementLine(label: "Total Liabilities", amount: session.formatted(totals.liabilities), emphasized: true, topRule: true)
 
         StatementSectionHeader(title: "Equity")
-        ForEach(equity, id: \.name) { line in
-            StatementLine(label: line.name, amount: session.formatted(line.amount), indent: 16)
-        }
-        StatementLine(label: "Retained Earnings", amount: session.formatted(totals.retained), indent: 16)
+        statementLines(roots: topLevel(types: ["EQUITY"]), balances: balances, negate: true)
+        StatementLine(label: "Retained Earnings", amount: session.formatted(totals.retained), indent: Spacing.l)
         StatementLine(label: "Total Equity", amount: session.formatted(retainedEarnings), emphasized: true, topRule: true)
 
         StatementLine(
@@ -211,28 +295,48 @@ struct ReportsView: View {
     @ViewBuilder
     private var incomeStatement: some View {
         let balances = periodBalances
-        let revenue = sectionLines(types: ["INCOME"], balances: balances, negate: true)
-        let expenses = sectionLines(types: ["EXPENSE"], balances: balances)
         let totals = periodTotals
 
         StatementHeader(
             bookName: session.bookName,
             title: "Income Statement",
-            periodLine: periodLine
+            periodLine: periodCoveringLine
         )
-        StatementSectionHeader(title: "Revenue")
-        ForEach(revenue, id: \.name) { line in
-            StatementLine(label: line.name, amount: session.formatted(line.amount), indent: 16)
-        }
-        StatementLine(label: "Total Revenue", amount: session.formatted(totals.revenue), emphasized: true, topRule: true)
+        StatementSectionHeader(title: "Income")
+        statementLines(roots: topLevel(types: ["INCOME"]), balances: balances, negate: true)
+        StatementLine(label: "Total Income", amount: session.formatted(totals.revenue), emphasized: true, topRule: true)
 
         StatementSectionHeader(title: "Expenses")
-        ForEach(expenses, id: \.name) { line in
-            StatementLine(label: line.name, amount: session.formatted(line.amount), indent: 16)
-        }
+        statementLines(roots: topLevel(types: ["EXPENSE"]), balances: balances, negate: false)
         StatementLine(label: "Total Expenses", amount: session.formatted(totals.expenses), emphasized: true, topRule: true)
 
         StatementLine(label: "Net Income", amount: session.formatted(totals.profit), emphasized: true, topRule: true)
+    }
+
+    /// Hierarchical, indented lines for one statement section, built from
+    /// the real account tree (`StatementTree`) rather than a flat,
+    /// alphabetical dump of every account whose own type matches a
+    /// filter -- a group (an account with children) shows its own
+    /// subtotal muted, immediately followed by its children one indent
+    /// level deeper, matching GnuCash's own Income Statement HTML report.
+    @ViewBuilder
+    private func statementLines(roots: [Account], balances: [Guid: Money], negate: Bool) -> some View {
+        let lines = (try? StatementTree.lines(roots, balances: balances, negate: negate)) ?? []
+        if lines.isEmpty {
+            StatementLine(label: "None", amount: "", indent: Spacing.l)
+        }
+        ForEach(lines) { line in
+            StatementLine(
+                label: line.name,
+                amount: session.formatted(line.amount),
+                indent: Spacing.l + CGFloat(line.depth) * Spacing.l,
+                muted: line.isGroup
+            )
+        }
+    }
+
+    private func topLevel(types: Set<String>) -> [Account] {
+        session.accounts.filter { types.contains($0.accountType) }
     }
 
     // MARK: - Cash flow
@@ -266,18 +370,18 @@ struct ReportsView: View {
 
         StatementSectionHeader(title: "Cash inflows")
         if statement.inflows.isEmpty {
-            StatementLine(label: "None", amount: "", indent: 16)
+            StatementLine(label: "None", amount: "", indent: Spacing.l)
         }
         ForEach(statement.inflows) { line in
-            StatementLine(label: line.category, amount: session.formatted(line.amount), indent: 16)
+            StatementLine(label: line.category, amount: session.formatted(line.amount), indent: Spacing.l)
         }
 
         StatementSectionHeader(title: "Cash outflows")
         if statement.outflows.isEmpty {
-            StatementLine(label: "None", amount: "", indent: 16)
+            StatementLine(label: "None", amount: "", indent: Spacing.l)
         }
         ForEach(statement.outflows) { line in
-            StatementLine(label: line.category, amount: session.formatted(line.amount), indent: 16)
+            StatementLine(label: line.category, amount: session.formatted(line.amount), indent: Spacing.l)
         }
 
         StatementLine(
@@ -302,14 +406,14 @@ struct ReportsView: View {
             HStack {
                 Text(row.name)
                 Text(AccountType.displayName(forRawValue: row.type))
-                    .font(.caption2)
+                    .font(.saldimaCaption)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(accountColor(row.type).opacity(0.16), in: Capsule())
                     .foregroundStyle(accountColor(row.type))
                 Spacer()
                 Text(session.formatted(row.value))
-                    .font(.callout.monospacedDigit())
+                    .font(.saldimaAmount)
             }
         }
         StatementLine(label: "Total Debits", amount: session.formatted(asOfTotals.debits), topRule: true)
@@ -319,6 +423,249 @@ struct ReportsView: View {
             amount: asOfTotals.debits == asOfTotals.credits ? "Balanced" : "Out of balance",
             emphasized: true
         )
+    }
+
+    // MARK: - Budget report
+
+    @ViewBuilder
+    private var budgetReport: some View {
+        if session.budgets.isEmpty {
+            ContentUnavailableView(
+                "No budgets",
+                systemImage: "tablecells",
+                description: Text("Create a budget on the Budgets tab to see a Budget Report here.")
+            )
+        } else if let budgetGrid, let periodIndex = currentPeriodIndex {
+            StatementHeader(
+                bookName: session.bookName,
+                title: "Budget Report",
+                periodLine: "\(currentBudgetName) \u{00b7} period \(periodIndex + 1) of \(budgetGrid.periods.count)"
+            )
+            ForEach(budgetPeriodRows) { row in
+                budgetReportLine(row)
+            }
+        } else {
+            ProgressView()
+        }
+    }
+
+    private func budgetReportLine(_ row: BudgetPeriodRow) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            HStack(spacing: 4) {
+                Text(row.name)
+                    .fontWeight(row.isParent ? .semibold : .regular)
+                if row.isOverBudget {
+                    overBudgetTag
+                }
+            }
+            .padding(.leading, Spacing.l + CGFloat(row.depth) * Spacing.l)
+            Spacer()
+            Text(session.formatted(row.budgeted))
+                .font(.saldimaAmount)
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 64, alignment: .trailing)
+            Text(session.formatted(row.actual))
+                .font(.saldimaAmount)
+                .frame(minWidth: 64, alignment: .trailing)
+            Text(session.formatted(row.difference))
+                .font(.saldimaAmount)
+                .foregroundStyle(row.difference.num < 0 ? .red : .primary)
+                .frame(minWidth: 64, alignment: .trailing)
+        }
+    }
+
+    private var overBudgetTag: some View {
+        HStack(spacing: 2) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .accessibilityHidden(true)
+            Text("Over")
+        }
+        .font(.caption2.weight(.bold))
+        .foregroundStyle(.red)
+    }
+
+    // MARK: - Charts (Phase 3 of the redesign: additive, alongside every text statement above)
+
+    /// The monthly income/expense trend -- always visible, with its own
+    /// Chart/Table toggle, matching the approved mockup's own always-on
+    /// chart card above the picker.
+    @ViewBuilder
+    private var trendChartCard: some View {
+        SaldimaCard {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                Text("Income/Expense Chart")
+                    .font(.saldimaTitle)
+                Text("Monthly totals \u{00b7} last 6 months")
+                    .font(.saldimaCaption)
+                    .foregroundStyle(.secondary)
+                if monthlyTotals.allSatisfy({ $0.income == .zero && $0.expense == .zero }) {
+                    Text("No activity in the last 6 months.")
+                        .font(.saldimaCaption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Chart(monthlyTotals) { month in
+                        BarMark(
+                            x: .value("Month", month.month),
+                            y: .value("Amount", month.income.doubleValue),
+                            width: .ratio(0.38)
+                        )
+                        .position(by: .value("Series", "Income"))
+                        .foregroundStyle(by: .value("Series", "Income"))
+                        .cornerRadius(4)
+                        BarMark(
+                            x: .value("Month", month.month),
+                            y: .value("Amount", month.expense.doubleValue),
+                            width: .ratio(0.38)
+                        )
+                        .position(by: .value("Series", "Expense"))
+                        .foregroundStyle(by: .value("Series", "Expense"))
+                        .cornerRadius(4)
+                    }
+                    .chartForegroundStyleScale(["Income": ChartPalette.income, "Expense": ChartPalette.expense])
+                    .chartLegend(position: .top, alignment: .leading)
+                    .frame(height: 180)
+                    .accessibilityLabel("Income and expense by month, last six months")
+                }
+            }
+        }
+    }
+
+    /// Expense-by-category: one bar per top-level Expense category, sorted
+    /// largest first, with a 9th-and-beyond category folded into "Other"
+    /// rather than a generated hue (`ReportCharts.expenseByCategory`).
+    /// Horizontal bars so every category name reads at phone width without
+    /// rotated axis labels.
+    @ViewBuilder
+    private var expenseByCategoryChart: some View {
+        let shares = expenseCategoryShares
+        if shares.isEmpty {
+            ContentUnavailableView(
+                "No expenses in this period",
+                systemImage: "chart.bar",
+                description: Text("There is no expense activity to chart for the selected range.")
+            )
+        } else {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                Text("Expenses by category")
+                    .font(.saldimaTitle)
+                Text(periodCoveringLine)
+                    .font(.saldimaCaption)
+                    .foregroundStyle(.secondary)
+                Chart(Array(shares.enumerated()), id: \.element.id) { index, share in
+                    BarMark(
+                        x: .value("Amount", share.amount.doubleValue),
+                        y: .value("Category", share.name)
+                    )
+                    .foregroundStyle(share.name == "Other" ? ChartPalette.other : ChartPalette.categorical[index % ChartPalette.categorical.count])
+                    .cornerRadius(4)
+                    .annotation(position: .trailing) {
+                        Text(session.formatted(share.amount))
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(height: CGFloat(shares.count) * 32 + 20)
+                .accessibilityLabel("Expenses by category, largest first")
+            }
+        }
+    }
+
+    /// Budget vs. actual: a grouped bar per top-level Expense category for
+    /// the current period, colorblind-safe via a legend plus the
+    /// "Over"/icon text tag on each affected statement line above --
+    /// never color alone.
+    @ViewBuilder
+    private var budgetVsActualChart: some View {
+        let rows = budgetPeriodRows.filter { $0.depth == 0 && $0.accountType == "EXPENSE" }
+        if rows.isEmpty {
+            ContentUnavailableView(
+                "No budgeted expenses",
+                systemImage: "chart.bar",
+                description: Text("Budget some expense categories to see a budget-vs-actual chart.")
+            )
+        } else {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                Text("Budget vs. actual")
+                    .font(.saldimaTitle)
+                Chart(rows) { row in
+                    BarMark(
+                        x: .value("Category", row.name),
+                        y: .value("Amount", row.budgeted.doubleValue),
+                        width: .ratio(0.38)
+                    )
+                    .position(by: .value("Series", "Budgeted"))
+                    .foregroundStyle(by: .value("Series", "Budgeted"))
+                    .cornerRadius(4)
+                    BarMark(
+                        x: .value("Category", row.name),
+                        y: .value("Amount", row.actual.doubleValue),
+                        width: .ratio(0.38)
+                    )
+                    .position(by: .value("Series", "Actual"))
+                    .foregroundStyle(by: .value("Series", "Actual"))
+                    .cornerRadius(4)
+                }
+                .chartForegroundStyleScale(["Budgeted": ChartPalette.budgeted, "Actual": ChartPalette.actual])
+                .chartLegend(position: .top, alignment: .leading)
+                .frame(height: CGFloat(rows.count) * 56 + 40)
+                .accessibilityLabel("Budgeted versus actual spending by category, for the current period")
+                if rows.contains(where: \.isOverBudget) {
+                    Text("Categories shown with \u{26A0}\u{FE0F} Over are over budget.")
+                        .font(.saldimaCaption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private var monthlyTotals: [MonthlyIncomeExpense] {
+        let months = ReportCharts.lastMonths(endingAt: Self.isoDay(Date()), count: 6)
+        let incomeGuids = Set(flat.filter { $0.accountType == "INCOME" }.map(\.guid))
+        let expenseGuids = Set(flat.filter { $0.accountType == "EXPENSE" }.map(\.guid))
+        return ReportCharts.monthlyIncomeExpense(
+            transactions: session.transactions,
+            incomeAccountGuids: incomeGuids,
+            expenseAccountGuids: expenseGuids,
+            months: months
+        )
+    }
+
+    private var expenseCategoryShares: [ExpenseCategoryShare] {
+        let lines = (try? StatementTree.lines(topLevel(types: ["EXPENSE"]), balances: periodBalances, negate: false)) ?? []
+        let topLevelLines = lines.filter { $0.depth == 0 }
+        return ReportCharts.expenseByCategory(topLevelLines: topLevelLines, maxCategories: 8)
+    }
+
+    // MARK: - Budget report data
+
+    private var currentBudget: Budget? {
+        session.budgets.sorted { $0.name < $1.name }.first
+    }
+
+    private var currentBudgetName: String { currentBudget?.name ?? "" }
+
+    private var currentPeriodIndex: Int? {
+        guard let budgetGrid else { return nil }
+        return BudgetPeriodReport.currentPeriodIndex(periods: budgetGrid.periods, asOf: Self.isoDay(Date()))
+    }
+
+    private var budgetPeriodRows: [BudgetPeriodRow] {
+        guard let budgetGrid, let periodIndex = currentPeriodIndex else { return [] }
+        var budgeted: [Guid: Money] = [:]
+        var actual: [Guid: Money] = [:]
+        for row in budgetGrid.rows {
+            if let amount = row.budgetedAmount(periodIndex: periodIndex) {
+                budgeted[row.accountGuid] = amount
+            }
+            actual[row.accountGuid] = row.actualAmount(periodIndex: periodIndex)
+        }
+        let roots = topLevel(types: ["INCOME", "EXPENSE"])
+        return (try? BudgetPeriodReport.rows(accounts: roots, budgeted: budgeted, actual: actual)) ?? []
+    }
+
+    private func loadBudgetGridIfNeeded() async {
+        guard kind == .budgetReport, let budget = currentBudget else { return }
+        budgetGrid = await session.budgetGrid(for: budget)
     }
 
     // MARK: - Shared helpers
@@ -337,18 +684,10 @@ struct ReportsView: View {
         }
     }
 
-    private func sectionLines(
-        types: Set<String>,
-        balances: [Guid: Money],
-        negate: Bool = false
-    ) -> [(name: String, amount: Money)] {
-        flat
-            .filter { types.contains($0.accountType) }
-            .compactMap { account -> (name: String, amount: Money)? in
-                guard let balance = balances[account.guid], balance != .zero else { return nil }
-                return (account.name, negate ? balance.negated() : balance)
-            }
-            .sorted { $0.name < $1.name }
+    private var periodCoveringLine: String {
+        let range = periodRange
+        guard let from = range.from, let to = range.to else { return periodLine }
+        return StatementTree.periodCoveringLine(from: from, to: to)
     }
 
     private func cashTotal(in balances: [Guid: Money], accounts: Set<Guid>) -> Money {
