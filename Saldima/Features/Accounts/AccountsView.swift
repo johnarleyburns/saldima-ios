@@ -226,7 +226,7 @@ struct AccountsView: View {
                     case .settings:
                         SettingsView(session: session)
                     case .register:
-                        RegisterView(session: session)
+                        RegisterAccountPickerView(session: session)
                     case .reports:
                         ReportsView(session: session)
                     case .scheduled:

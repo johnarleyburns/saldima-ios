@@ -17,6 +17,10 @@ enum ConcentricRadius {
     /// mockup's `--r-card: 18px`), for `SaldimaCard` and similar surfaces.
     static let card = CGFloat(DesignTokens.CornerRadii.card)
 
+    /// The floating-glass-dock radius (matches the mockup's
+    /// `.dock { border-radius: 24px; }`), for `SaldimaGlassDock`.
+    static let dock = CGFloat(DesignTokens.CornerRadii.dock)
+
     /// A child's radius given its container's radius and the padding
     /// separating them.
     static func derive(containerRadius: CGFloat, padding: CGFloat) -> CGFloat {
