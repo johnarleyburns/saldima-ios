@@ -44,4 +44,13 @@ struct DesignTokensTests {
     func cardRadiusConstant() {
         #expect(DesignTokens.CornerRadii.card == 18)
     }
+
+    @Test("the shared floating-dock radius constant matches the mockup's --dock radius, and is rounder than the card")
+    func dockRadiusConstant() {
+        // Matches the mockup's `.dock { border-radius: 24px; }` (the
+        // register summary bar and Reconcile's Difference/Finish dock),
+        // distinct from -- and larger than -- `.card`'s own 18px.
+        #expect(DesignTokens.CornerRadii.dock == 24)
+        #expect(DesignTokens.CornerRadii.dock > DesignTokens.CornerRadii.card)
+    }
 }

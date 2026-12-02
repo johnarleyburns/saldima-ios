@@ -24,6 +24,12 @@ public enum DesignTokens {
     /// (e.g. `SaldimaCard`), matching the approved mockup's `--r-card`.
     public enum CornerRadii {
         public static let card: Double = 18
+        /// The design system's floating-glass-dock radius (the register's
+        /// summary bar, Reconcile's Difference/Finish dock), matching the
+        /// approved mockup's `.dock { border-radius: 24px; }` -- rounder
+        /// than `.card`'s 18px, since a floating pill-like dock reads
+        /// differently from a content-layer card.
+        public static let dock: Double = 24
     }
 
     /// Derives a child surface's corner radius from its container's own

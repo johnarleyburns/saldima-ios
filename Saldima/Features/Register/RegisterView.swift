@@ -3,193 +3,420 @@ import SwiftUI
 
 import SaldimaCore
 
+/// Desktop GnuCash's real per-account ledger: Date, Num, Description (with
+/// the Transfer account shown beneath it, GnuCash's Double Line
+/// convention), R (reconcile status), Deposit, Withdrawal, Balance --
+/// never a single generic signed-amount column. All three real register
+/// styles work (`RegisterStyle`, `Saldima/../SaldimaCore/RegisterPresentation.swift`
+/// carries the actual rendering rules, tested there). The floating
+/// Present/Cleared/Reconciled/Projected-Minimum summary dock is real
+/// Liquid Glass (`SaldimaGlassDock`); the ledger itself stays plain
+/// content, per WWDC25's "keep dense tableview content in the content
+/// layer" guidance.
+///
+/// GnuCash's "Num" column (a check/reference number, `trn:num` in the XML
+/// schema) is rendered but always blank: this app's `StoredTransaction`
+/// has no `num` field yet, so there is nothing to show. Adding real
+/// persistence for it (XML read/write, `BookStore.post`, an entry field)
+/// is a cross-cutting core-model change outside a Register/Reconcile
+/// visual redesign's scope -- flagged rather than guessed at.
 struct RegisterView: View {
     let session: BookSession
+    let account: Account
+
+    @State private var style: RegisterStyle = .basicLedger
+    @State private var cursorGuid: Guid?
     @State private var composing = false
+    @State private var reconciling = false
     @State private var voidingTransaction: StoredTransaction?
-    @State private var voidReason = ""
     @State private var searchText = ""
 
-    private var filteredTransactions: [StoredTransaction] {
-        let names = Dictionary(uniqueKeysWithValues: session.accountOptions().map { ($0.guid, $0.name) })
-        return session.transactions.filter {
-            matchesJournalSearch($0, query: searchText, accountNames: names)
-        }
+    private enum Column {
+        static let date: CGFloat = 54
+        static let num: CGFloat = 36
+        static let flag: CGFloat = 28
+        static let amount: CGFloat = 78
+    }
+
+    private var accountNames: [Guid: String] {
+        Dictionary(uniqueKeysWithValues: session.accountOptions().map { ($0.guid, $0.name) })
+    }
+
+    private var rows: [RegisterRow] {
+        (try? registerRows(transactions: session.transactions, accountGuid: account.guid)) ?? []
+    }
+
+    private var filteredRows: [RegisterRow] {
+        guard !searchText.isEmpty else { return rows }
+        let names = accountNames
+        return rows.filter { matchesJournalSearch($0.transaction, query: searchText, accountNames: names) }
+    }
+
+    private var summary: RegisterSummary {
+        (try? registerSummary(transactions: session.transactions, accountGuid: account.guid, asOf: Self.isoDate(Date())))
+            ?? RegisterSummary(present: .zero, cleared: .zero, reconciled: .zero, projectedMinimum: .zero)
     }
 
     var body: some View {
         NavigationStack {
             Group {
-                if session.transactions.isEmpty && session.dueScheduledInstances.isEmpty {
+                if rows.isEmpty {
                     ContentUnavailableView {
                         Label("No transactions", systemImage: "list.bullet.rectangle")
                     } description: {
-                        Text("Post a journal entry to start the register.")
+                        Text("Post a journal entry to start this account's register.")
                     } actions: {
                         Button("New transaction") { composing = true }
                             .buttonStyle(.glassProminent)
-                            .disabled(!session.isOpen)
                     }
-                } else if filteredTransactions.isEmpty && session.dueScheduledInstances.isEmpty {
+                } else if filteredRows.isEmpty {
                     ContentUnavailableView.search(text: searchText)
                 } else {
-                    List {
-                        if !session.dueScheduledInstances.isEmpty {
-                            Section("Scheduled") {
-                                ForEach(session.dueScheduledInstances) { instance in
-                                    dueInstanceRow(instance)
-                                }
+                    VStack(spacing: 0) {
+                        Picker("Register style", selection: $style) {
+                            ForEach(RegisterStyle.allCases) { style in
+                                Text(style.displayName).tag(style)
                             }
                         }
-                        ForEach(filteredTransactions) { transaction in
-                            VStack(alignment: .leading, spacing: 6) {
-                                HStack {
-                                    Text(transaction.description)
-                                        .font(.headline)
-                                    if transaction.voided {
-                                        Text("VOID")
-                                            .font(.caption2.bold())
-                                            .padding(.horizontal, 6)
-                                            .padding(.vertical, 2)
-                                            .background(.red.opacity(0.15), in: Capsule())
-                                            .foregroundStyle(.red)
+                        .pickerStyle(.segmented)
+                        .padding(.horizontal, Spacing.m)
+                        .padding(.top, Spacing.s)
+                        .padding(.bottom, Spacing.xs)
+                        .accessibilityIdentifier("register.style")
+
+                        ScrollView {
+                            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+                                Section {
+                                    ForEach(filteredRows) { row in
+                                        ledgerRow(row)
                                     }
-                                    Spacer()
-                                    Text(String(transaction.date.prefix(10)))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let reason = transaction.voidReason {
-                                    Text("Voided: \(reason)")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                ForEach(transaction.splits, id: \.self) { split in
-                                    HStack {
-                                        Text(name(of: split.accountGuid))
-                                            .font(.subheadline)
-                                        Spacer()
-                                        Text(session.formatted(split.value))
-                                            .font(.subheadline.monospacedDigit())
-                                    }
-                                    .foregroundStyle(.secondary)
-                                }
-                            }
-                            .padding(.vertical, 4)
-                            .swipeActions(edge: .trailing) {
-                                if transaction.voided {
-                                    Button("Unvoid") {
-                                        Task { await session.unvoidTransaction(transaction.guid) }
-                                    }
-                                    .tint(.blue)
-                                } else {
-                                    Button("Void") {
-                                        voidReason = ""
-                                        voidingTransaction = transaction
-                                    }
-                                    .tint(.orange)
+                                    blankRow
+                                } header: {
+                                    headerRow
                                 }
                             }
                         }
                     }
                 }
             }
-            .navigationTitle("Register")
+            .overlay(alignment: .bottom) {
+                if !rows.isEmpty {
+                    summaryDock
+                }
+            }
+            .navigationTitle(account.name)
+            .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText, prompt: "Description, memo or account")
             .toolbar {
-                if session.isOpen {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button {
-                            composing = true
-                        } label: {
-                            Label("New transaction", systemImage: "plus")
-                        }
-                        .accessibilityIdentifier("register.add")
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        composing = true
+                    } label: {
+                        Label("New transaction", systemImage: "plus")
                     }
+                    .accessibilityIdentifier("register.add")
+                }
+                ToolbarItem(placement: .secondaryAction) {
+                    Button {
+                        reconciling = true
+                    } label: {
+                        Label("Reconcile", systemImage: "checkmark.circle")
+                    }
+                    .accessibilityIdentifier("register.reconcile")
                 }
             }
             .sheet(isPresented: $composing) {
-                NewTransactionSheet(session: session)
+                NewTransactionSheet(session: session, account: account)
             }
-            .alert(
-                "Void transaction",
-                isPresented: Binding(
-                    get: { voidingTransaction != nil },
-                    set: { isPresented in if !isPresented { voidingTransaction = nil } }
-                )
-            ) {
-                TextField("Reason", text: $voidReason)
-                Button("Cancel", role: .cancel) { voidingTransaction = nil }
-                Button("Void") {
-                    if let transaction = voidingTransaction {
-                        Task { await session.voidTransaction(transaction.guid, reason: voidReason) }
-                    }
-                    voidingTransaction = nil
+            .sheet(isPresented: $reconciling) {
+                ReconcileView(session: session, account: account)
+            }
+            .sheet(item: $voidingTransaction) { transaction in
+                VoidTransactionSheet(transactionDescription: transaction.description) { reason in
+                    Task { await session.voidTransaction(transaction.guid, reason: reason) }
                 }
-            } message: {
-                Text("The transaction stays in the register for audit, but no longer affects any balance.")
             }
         }
     }
 
-    private func name(of guid: Guid) -> String {
-        session.accountOptions().first { $0.guid == guid }?.name ?? "Account"
+    // MARK: Ledger rows
+
+    private var headerRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            Text("Date").frame(width: Column.date, alignment: .leading)
+            Text("Num").frame(width: Column.num, alignment: .leading)
+            Text("Description").frame(maxWidth: .infinity, alignment: .leading)
+            Text("R").frame(width: Column.flag, alignment: .center)
+            Text(style == .transactionJournal ? "Tot Deposit" : "Deposit")
+                .frame(width: Column.amount, alignment: .trailing)
+            Text(style == .transactionJournal ? "Tot W/draw" : "Withdrawal")
+                .frame(width: Column.amount, alignment: .trailing)
+            Text("Balance").frame(width: Column.amount, alignment: .trailing)
+        }
+        .font(.saldimaCaption.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, Spacing.s)
+        .padding(.vertical, Spacing.xs)
+        .background(Color(uiColor: .secondarySystemBackground))
     }
 
-    /// "Check on open"'s review surface: a due or soon-due scheduled
-    /// instance. `needsApproval`/`reminder` offer Approve/Skip (skip is
-    /// permanent -- there is no deferred/postponed list); `autoPostNotify`
-    /// is display-only, since it has already been posted automatically.
     @ViewBuilder
-    private func dueInstanceRow(_ instance: DueScheduledInstance) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(instance.name)
-                    .font(.subheadline.bold())
-                Text(dueInstanceLabel(instance))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            if instance.action == .needsApproval || instance.action == .reminder {
-                Button("Approve") {
-                    Task { await session.approve(instance) }
+    private func ledgerRow(_ row: RegisterRow) -> some View {
+        VStack(spacing: 0) {
+            mainRow(row)
+            Divider()
+            if registerShouldShowSplitDetail(style: style, transactionGuid: row.transactionGuid, cursorGuid: cursorGuid) {
+                ForEach(registerSplitDetailRows(transaction: row.transaction, accountGuid: account.guid)) { split in
+                    detailRow(split)
+                    Divider()
                 }
-                .buttonStyle(.bordered)
-                Button("Skip") {
-                    Task { await session.skip(instance) }
-                }
-                .buttonStyle(.bordered)
-                .tint(.orange)
             }
         }
     }
 
-    private func dueInstanceLabel(_ instance: DueScheduledInstance) -> String {
-        switch instance.action {
-        case .autoPost, .autoPostNotify:
-            return "Posted automatically on \(instance.date)"
-        case .needsApproval:
-            return "Due \(instance.date)"
-        case .reminder:
-            return "Coming up \(instance.date)"
+    private func mainRow(_ row: RegisterRow) -> some View {
+        let isCursor = style == .autoSplit && cursorGuid == row.transactionGuid
+        let transferLine = registerTransferLine(transaction: row.transaction, accountGuid: account.guid, accountNames: accountNames)
+        return HStack(alignment: .top, spacing: Spacing.xs) {
+            Text(Self.shortDate(row.date))
+                .font(.saldimaCaption)
+                .frame(width: Column.date, alignment: .leading)
+            Text(row.num)
+                .font(.saldimaCaption)
+                .foregroundStyle(.secondary)
+                .frame(width: Column.num, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 4) {
+                    Text(row.description)
+                        .font(.saldimaBody)
+                        .lineLimit(1)
+                    if row.voided {
+                        Text("VOID")
+                            .font(.caption2.bold())
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .background(.red.opacity(0.15), in: Capsule())
+                            .foregroundStyle(.red)
+                    }
+                }
+                if style != .transactionJournal {
+                    Group {
+                        if transferLine == splitTransactionPlaceholder {
+                            Text(transferLine).italic()
+                        } else {
+                            Text(transferLine)
+                        }
+                    }
+                    .font(.saldimaCaption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            reconcileFlag(row)
+                .frame(width: Column.flag, alignment: .center)
+            Text(row.value.num > 0 ? session.formatted(row.value) : "")
+                .font(.saldimaAmount)
+                .frame(width: Column.amount, alignment: .trailing)
+            Text(row.value.num < 0 ? session.formatted(row.value.negated()) : "")
+                .font(.saldimaAmount)
+                .frame(width: Column.amount, alignment: .trailing)
+            Text(session.formatted(row.runningBalance))
+                .font(.saldimaAmount.weight(.semibold))
+                .foregroundStyle(row.runningBalance.num < 0 ? .red : .primary)
+                .frame(width: Column.amount, alignment: .trailing)
         }
+        .padding(.horizontal, Spacing.s)
+        .padding(.vertical, Spacing.xs)
+        .background(isCursor ? Color.yellow.opacity(0.18) : Color.clear)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard style == .autoSplit else { return }
+            cursorGuid = (cursorGuid == row.transactionGuid) ? nil : row.transactionGuid
+        }
+        .contextMenu {
+            if row.voided {
+                Button("Unvoid") {
+                    Task { await session.unvoidTransaction(row.transactionGuid) }
+                }
+            } else {
+                Button("Void", role: .destructive) {
+                    voidingTransaction = row.transaction
+                }
+            }
+        }
+    }
+
+    private func detailRow(_ split: StoredSplit) -> some View {
+        HStack(alignment: .top, spacing: Spacing.xs) {
+            Color.clear.frame(width: Column.date + Column.num + Spacing.xs)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(accountNames[split.accountGuid] ?? "Account")
+                    .font(.saldimaCaption)
+                if !split.memo.isEmpty {
+                    Text(split.memo)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Color.clear.frame(width: Column.flag)
+            Text(split.value.num > 0 ? session.formatted(split.value) : "")
+                .font(.saldimaCaption)
+                .frame(width: Column.amount, alignment: .trailing)
+            Text(split.value.num < 0 ? session.formatted(split.value.negated()) : "")
+                .font(.saldimaCaption)
+                .frame(width: Column.amount, alignment: .trailing)
+            Color.clear.frame(width: Column.amount)
+        }
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, Spacing.s)
+        .padding(.vertical, 3)
+        .background(Color(uiColor: .tertiarySystemBackground))
+    }
+
+    /// GnuCash's always-present blank entry row at the bottom of the
+    /// ledger: tapping it (same as the toolbar "+") opens the entry sheet.
+    private var blankRow: some View {
+        Button {
+            composing = true
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                Text(Self.shortDate(Self.isoDate(Date())))
+                    .font(.saldimaCaption)
+                    .foregroundStyle(.secondary)
+                    .frame(width: Column.date, alignment: .leading)
+                Color.clear.frame(width: Column.num)
+                Text("New transaction")
+                    .font(.saldimaBody.italic())
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Color.clear.frame(width: Column.flag)
+                Color.clear.frame(width: Column.amount)
+                Color.clear.frame(width: Column.amount)
+                Color.clear.frame(width: Column.amount)
+            }
+            .padding(.horizontal, Spacing.s)
+            .padding(.vertical, Spacing.s)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("register.blankRow")
+    }
+
+    /// Tapping cycles n &harr; c; only the Reconcile flow itself ever sets
+    /// y (and "v", voided, never changes here either).
+    private func reconcileFlag(_ row: RegisterRow) -> some View {
+        let state = row.reconcileState
+        let isLocked = state == "y" || state == "v"
+        return Button {
+            guard let splitGuid = row.splitGuid, !isLocked else { return }
+            let next = state == "n" ? "c" : "n"
+            Task {
+                await session.setSplitReconcileState(
+                    transactionGuid: row.transactionGuid, splitGuid: splitGuid, state: next, reconcileDate: nil
+                )
+            }
+        } label: {
+            Text(state.isEmpty ? "n" : state)
+                .font(.caption2.bold())
+                .frame(width: 22, height: 20)
+                .background(reconcileFlagBackground(state), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .foregroundStyle(reconcileFlagForeground(state))
+        }
+        .buttonStyle(.plain)
+        .disabled(isLocked)
+        .accessibilityLabel("Reconcile status \(state)")
+    }
+
+    private func reconcileFlagBackground(_ state: String) -> Color {
+        switch state {
+        case "y": .accentColor
+        case "c": Color.accentColor.opacity(0.15)
+        default: .clear
+        }
+    }
+
+    private func reconcileFlagForeground(_ state: String) -> Color {
+        state == "y" ? .white : (state == "c" ? .accentColor : .secondary)
+    }
+
+    // MARK: Summary dock
+
+    private var summaryDock: some View {
+        SaldimaGlassDock {
+            HStack(spacing: Spacing.m) {
+                summaryFigure("Present", summary.present)
+                summaryFigure("Cleared", summary.cleared)
+                summaryFigure("Reconciled", summary.reconciled)
+                summaryFigure("Proj. Min.", summary.projectedMinimum)
+            }
+        }
+        .padding(.horizontal, Spacing.m)
+        .padding(.bottom, Spacing.s)
+    }
+
+    private func summaryFigure(_ title: String, _ value: Money) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title)
+                .font(.saldimaCaption)
+                .foregroundStyle(.secondary)
+            Text(session.formatted(value))
+                .font(.saldimaAmount.weight(.semibold))
+                .foregroundStyle(value.num < 0 ? .red : .primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Dates
+
+    private static func isoDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: date)
+    }
+
+    private static func shortDate(_ iso: String) -> String {
+        guard iso.count >= 10 else { return iso }
+        let month = iso[iso.index(iso.startIndex, offsetBy: 5)...].prefix(2)
+        let day = iso[iso.index(iso.startIndex, offsetBy: 8)...].prefix(2)
+        return "\(month)/\(day)"
     }
 }
 
-/// Two splits cover a simple payment; up to four more are optional for an
-/// entry with a tax or fee line (expense + input tax + payable, say).
-private let splitRowCount = 6
-
+/// Replaces the old fixed-row-count split editor (`splitRowCount = 6`,
+/// always rendered) with a dynamic add-row/remove-row flow -- starting at
+/// exactly the two splits a simple transaction needs, "+ Add split" to
+/// grow, swipe-to-remove to shrink (never below two) -- backed by
+/// `SplitRowsEditor`/`validatedSplits`, tested in `SplitRowsEditorTests`.
+/// Opened from a specific account's register, that account pre-fills the
+/// first split row as a convenience; opened generically it starts blank.
 private struct NewTransactionSheet: View {
     let session: BookSession
+    /// Mints this sheet's own ephemeral split-row identities (never
+    /// written to the book -- see `SplitRowsEditor`'s own doc comment).
+    /// A plain `SystemIDGenerator()` is fine here the same way
+    /// `BookSession`'s own default argument is: each id only needs to be
+    /// unique within this one sheet's lifetime.
+    private let ids: any IDGenerator = SystemIDGenerator()
 
     @Environment(\.dismiss) private var dismiss
     @State private var date = Date()
     @State private var description = ""
-    @State private var splitAccounts: [Guid?] = Array(repeating: nil, count: splitRowCount)
-    @State private var splitAmounts: [String] = Array(repeating: "", count: splitRowCount)
+    @State private var editor: SplitRowsEditor
     @State private var localError: String?
+
+    init(session: BookSession, account: Account? = nil) {
+        self.session = session
+        var initial = SplitRowsEditor(ids: ids)
+        if let account {
+            initial.rows[0].account = account.guid
+        }
+        _editor = State(initialValue: initial)
+    }
 
     private var options: [(guid: Guid, name: String, depth: Int)] {
         session.accountOptions()
@@ -207,17 +434,34 @@ private struct NewTransactionSheet: View {
                     Text("Each split takes a signed amount; the splits used must sum to zero.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    ForEach(0..<splitRowCount, id: \.self) { index in
-                        Picker(index < 2 ? "Account" : "Account (optional)", selection: $splitAccounts[index]) {
-                            Text("Choose").tag(Guid?.none)
-                            ForEach(options, id: \.guid) { option in
-                                Text(option.name).tag(Guid?.some(option.guid))
+                    ForEach($editor.rows) { $row in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Picker("Account", selection: $row.account) {
+                                Text("Choose").tag(Guid?.none)
+                                ForEach(options, id: \.guid) { option in
+                                    Text(option.name).tag(Guid?.some(option.guid))
+                                }
+                            }
+                            TextField("Amount", text: $row.amountText)
+                                .keyboardType(.decimalPad)
+                        }
+                        .accessibilityIdentifier("transaction.split.\(row.id)")
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if editor.rows.count > SplitRowsEditor.minimumRows {
+                                Button(role: .destructive) {
+                                    editor.removeRow(id: row.id)
+                                } label: {
+                                    Label("Remove", systemImage: "minus.circle")
+                                }
                             }
                         }
-                        TextField("Amount", text: $splitAmounts[index])
-                            .keyboardType(.decimalPad)
-                            .accessibilityIdentifier("transaction.split.\(index).amount")
                     }
+                    Button {
+                        editor.addRow(ids: ids)
+                    } label: {
+                        Label("Add split", systemImage: "plus.circle")
+                    }
+                    .accessibilityIdentifier("transaction.addSplit")
                 }
                 if let localError {
                     Text(localError).foregroundStyle(.red).font(.footnote)
@@ -243,19 +487,14 @@ private struct NewTransactionSheet: View {
             localError = "Enter a description."
             return
         }
-        var splits: [(account: Guid, amount: Money)] = []
-        for index in 0..<splitRowCount {
-            let account = splitAccounts[index]
-            let text = splitAmounts[index].trimmingCharacters(in: .whitespacesAndNewlines)
-            if account == nil && text.isEmpty { continue }
-            guard let account, let value = try? Money.parseHalfUp(text, fraction: 100), value != .zero else {
-                localError = "Fill in every split used: an account and a non-zero amount."
-                return
-            }
-            splits.append((account: account, amount: value))
-        }
-        guard splits.count >= 2 else {
+        let splits: [(account: Guid, amount: Money)]
+        do {
+            splits = try validatedSplits(rows: editor.rows, fraction: session.fraction)
+        } catch SplitRowsValidationError.tooFewSplits {
             localError = "Use at least two splits."
+            return
+        } catch {
+            localError = "Fill in every split used: an account and a non-zero amount."
             return
         }
         Task {
@@ -268,6 +507,65 @@ private struct NewTransactionSheet: View {
     }
 }
 
+/// Replaces the old "Void transaction" `alert` with a `TextField` inside
+/// it -- a real multi-field workflow (a required reason) crammed into a
+/// control meant for a single yes/no confirmation -- with a proper small
+/// sheet.
+private struct VoidTransactionSheet: View {
+    let transactionDescription: String
+    let onVoid: (String) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var reason = ""
+    @State private var error: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent("Transaction", value: transactionDescription)
+                    TextField("Reason", text: $reason)
+                        .accessibilityIdentifier("register.void.reason")
+                } footer: {
+                    Text("The transaction stays in the register for audit, but no longer affects any balance.")
+                }
+                if let error {
+                    Text(error).foregroundStyle(.red).font(.footnote)
+                }
+            }
+            .navigationTitle("Void transaction")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Void", role: .destructive) {
+                        let trimmed = reason.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !trimmed.isEmpty else {
+                            error = "Enter a reason to void this transaction."
+                            return
+                        }
+                        onVoid(trimmed)
+                        dismiss()
+                    }
+                    .accessibilityIdentifier("register.void.confirm")
+                }
+            }
+        }
+    }
+}
+
 #Preview {
-    RegisterView(session: BookSession())
+    RegisterView(
+        session: BookSession(),
+        account: Account(
+            guid: Guid(String(repeating: "1", count: 32))!,
+            name: "Checking Account",
+            accountType: "BANK",
+            parentGuid: nil,
+            hidden: false,
+            placeholder: false
+        )
+    )
 }
