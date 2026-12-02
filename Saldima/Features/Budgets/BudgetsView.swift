@@ -22,6 +22,28 @@ struct BudgetsView: View {
     @State private var editing: Budget?
 
     var body: some View {
+        #if DEBUG
+        // mockup-fidelity-audit.yml's debug launch-argument navigation
+        // (AccountsView.runDebugScreenshotSetupIfNeeded) seeds a real
+        // budget before presenting this sheet, specifically so the
+        // capture lands on the real per-period report -- the same
+        // screen a person reaches by tapping into a budget -- rather
+        // than only this list.
+        if DebugScreenshotTarget.parse(ProcessInfo.processInfo.arguments) == .budgets,
+            let firstBudget = session.budgets.sorted(by: { $0.name < $1.name }).first
+        {
+            NavigationStack {
+                BudgetPeriodView(session: session, budget: firstBudget)
+            }
+        } else {
+            normalBody
+        }
+        #else
+        normalBody
+        #endif
+    }
+
+    private var normalBody: some View {
         NavigationStack {
             Group {
                 if session.budgets.isEmpty {
