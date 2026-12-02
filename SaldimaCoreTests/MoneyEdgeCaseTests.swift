@@ -51,4 +51,13 @@ struct MoneyEdgeCaseTests {
     func negativeZero() throws {
         #expect(try Money.parse("-0.00", fraction: 100) == .zero)
     }
+
+    @Test("doubleValue approximates the exact amount, for charting only")
+    func doubleValueApproximatesAmount() throws {
+        let amount = try Money.parseHalfUp("143.80", fraction: 100)
+        #expect(abs(amount.doubleValue - 143.80) < 0.0001)
+        #expect(Money.zero.doubleValue == 0)
+        let negative = try Money.parseHalfUp("-50.00", fraction: 100)
+        #expect(abs(negative.doubleValue - (-50.0)) < 0.0001)
+    }
 }

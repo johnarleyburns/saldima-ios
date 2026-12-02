@@ -213,4 +213,12 @@ extension Money {
         let decimals = places == 0 ? "" : "." + String(padded.suffix(places))
         return (negative ? "-" : "") + whole + decimals
     }
+
+    /// An approximate `Double`, for plotting only (a Swift Charts mark
+    /// needs a `Plottable` numeric value) -- never for a real amount
+    /// calculation, which must stay exact `Int64` numerator/denominator
+    /// arithmetic per this app's own money convention.
+    public var doubleValue: Double {
+        denom == 0 ? 0 : Double(num) / Double(denom)
+    }
 }
