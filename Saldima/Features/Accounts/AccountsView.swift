@@ -227,7 +227,17 @@ struct AccountsView: View {
                     case .settings:
                         SettingsView(session: session)
                     case .register:
+                        #if DEBUG
+                        if debugScreenshotTarget == .register,
+                            let checking = Self.findAccount(named: "Checking", in: session.accounts)
+                        {
+                            RegisterView(session: session, account: checking)
+                        } else {
+                            RegisterAccountPickerView(session: session)
+                        }
+                        #else
                         RegisterAccountPickerView(session: session)
+                        #endif
                     case .reports:
                         ReportsView(session: session)
                     case .scheduled:
@@ -243,6 +253,11 @@ struct AccountsView: View {
                 .sheet(item: $reconciling) { account in
                     ReconcileView(session: session, account: account)
                 }
+                #if DEBUG
+                .task(id: session.isOpen) {
+                    await runDebugScreenshotSetupIfNeeded()
+                }
+                #endif
                 .alert(
                     "Saldima",
                     isPresented: Binding(
@@ -278,6 +293,101 @@ struct AccountsView: View {
         }
         collapsedRaw = next.map(\.rawValue).sorted().joined(separator: ",")
     }
+
+    #if DEBUG
+    /// `mockup-fidelity-audit.yml`'s whole reason to exist: once this
+    /// view's own `.task(id: session.isOpen)` sees a freshly opened
+    /// book, this reads `-SaldimaInitialTab` (`DebugScreenshotTarget`,
+    /// `SaldimaCore`) and -- for Register/Reconcile/Budgets, which start
+    /// empty on a brand-new "Personal"-template book -- seeds one real
+    /// transaction and one real budget through `BookSession`'s own
+    /// posting APIs (the same calls the real entry sheets make, not a
+    /// UI-tap simulation), then drives this screen's existing `sheet`/
+    /// `reconciling` state straight to the target screen. Finishes by
+    /// writing a plain readiness marker file to Documents so the capture
+    /// script can wait for the target screen to actually be ready
+    /// instead of guessing a fixed delay. `debugScreenshotHandled` makes
+    /// this run at most once per launch.
+    @State private var debugScreenshotHandled = false
+
+    private var debugScreenshotTarget: DebugScreenshotTarget? {
+        DebugScreenshotTarget.parse(ProcessInfo.processInfo.arguments)
+    }
+
+    private static func findAccount(named name: String, in accounts: [Account]) -> Account? {
+        for account in accounts {
+            if account.name == name { return account }
+            if let found = findAccount(named: name, in: account.children) { return found }
+        }
+        return nil
+    }
+
+    private func runDebugScreenshotSetupIfNeeded() async {
+        guard session.isOpen, !debugScreenshotHandled, let target = debugScreenshotTarget else { return }
+        debugScreenshotHandled = true
+
+        if target == .register || target == .reconcile || target == .budgets {
+            await seedOneTransactionIfNeeded()
+        }
+        if target == .budgets {
+            await seedOneBudgetIfNeeded()
+        }
+
+        switch target {
+        case .accounts:
+            break
+        case .register:
+            sheet = .register
+        case .reconcile:
+            reconciling = Self.findAccount(named: "Checking", in: session.accounts)
+        case .reports:
+            sheet = .reports
+        case .budgets:
+            sheet = .budgets
+        }
+
+        writeScreenshotReadyMarker()
+    }
+
+    private func seedOneTransactionIfNeeded() async {
+        guard session.transactions.isEmpty,
+            let checking = Self.findAccount(named: "Checking", in: session.accounts),
+            let groceries = Self.findAccount(named: "Groceries", in: session.accounts),
+            let amount = try? Money.parseHalfUp("25.00", fraction: session.fraction)
+        else { return }
+        _ = await session.post(
+            date: Date(),
+            description: "Audit fidelity check",
+            splits: [
+                (account: checking.guid, amount: amount.negated()),
+                (account: groceries.guid, amount: amount),
+            ]
+        )
+    }
+
+    private func seedOneBudgetIfNeeded() async {
+        guard session.budgets.isEmpty else { return }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let draft = BudgetDraft(
+            name: "Audit",
+            description: "",
+            periodCount: 12,
+            recurrence: Recurrence(periodType: .month, multiplier: 1, start: formatter.string(from: Date()), weekendAdjust: .none)
+        )
+        _ = await session.saveBudget(draft)
+    }
+
+    private func writeScreenshotReadyMarker() {
+        guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        try? "ready".write(
+            to: documents.appendingPathComponent("SaldimaScreenshotReady"),
+            atomically: true,
+            encoding: .utf8
+        )
+    }
+    #endif
 
     @ViewBuilder
     private var content: some View {
