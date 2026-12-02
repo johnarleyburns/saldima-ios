@@ -72,31 +72,33 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Newest available iOS runtime.
-          RUNTIME_ID="$(xcrun simctl list runtimes available --json | python3 -I -c '
-          import json, sys
-          data = json.load(sys.stdin)
-          runtimes = [r for r in data["runtimes"] if r["name"].startswith("iOS")]
-          if not runtimes:
-              sys.exit("No iOS runtime available on this runner")
-          def key(r):
-              return [int(p) for p in r["version"].split(".")]
-          runtimes.sort(key=key)
-          print(runtimes[-1]["identifier"])
-          ')"
-
-          # Newest available iPhone device type (highest numbered model).
-          DEVICETYPE_ID="$(xcrun simctl list devicetypes --json | python3 -I -c '
+          # Newest available iOS runtime, then the newest iPhone device
+          # type *that runtime itself lists as supported* -- picking the
+          # runtime and device type independently can pair a device-
+          # specific runtime variant (e.g. a brand-new iPhone's own
+          # bundled runtime build) with an unrelated device type, which
+          # `simctl create` rejects as "Incompatible device" (confirmed
+          # by actually running this: runtime
+          # com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4 next
+          # to device type iPhone-18-Pro-Max, error 403).
+          read -r RUNTIME_ID DEVICETYPE_ID <<< "$(xcrun simctl list runtimes available --json | python3 -I -c '
           import json, re, sys
           data = json.load(sys.stdin)
-          phones = [d for d in data["devicetypes"] if "iPhone" in d["identifier"]]
-          if not phones:
-              sys.exit("No iPhone device type available on this runner")
-          def rank(d):
+          runtimes = [r for r in data["runtimes"] if r["name"].startswith("iOS") and r.get("supportedDeviceTypes")]
+          if not runtimes:
+              sys.exit("No iOS runtime with any supported device type is available on this runner")
+          def runtime_key(r):
+              return [int(p) for p in r["version"].split(".")]
+          runtimes.sort(key=runtime_key)
+          chosen = runtimes[-1]
+          def device_rank(d):
               m = re.search(r"iPhone-(\d+)", d["identifier"])
               return (int(m.group(1)) if m else -1, d["identifier"])
-          phones.sort(key=rank)
-          print(phones[-1]["identifier"])
+          phones = [d for d in chosen["supportedDeviceTypes"] if "iPhone" in d["identifier"]]
+          if not phones:
+              sys.exit(f"Runtime {chosen[\"identifier\"]} supports no iPhone device type")
+          phones.sort(key=device_rank)
+          print(chosen["identifier"], phones[-1]["identifier"])
           ')"
 
           echo "Runtime: $RUNTIME_ID"
