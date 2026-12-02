@@ -298,17 +298,17 @@ struct AccountsView: View {
     /// `mockup-fidelity-audit.yml`'s whole reason to exist: once this
     /// view's own `.task(id: session.accounts.count)` sees a freshly
     /// opened book with real accounts in it, this reads
-    /// `-SaldimaInitialTab` (`DebugScreenshotTarget`,
-    /// `SaldimaCore`) and -- for Register/Reconcile/Budgets, which start
-    /// empty on a brand-new "Personal"-template book -- seeds one real
-    /// transaction and one real budget through `BookSession`'s own
-    /// posting APIs (the same calls the real entry sheets make, not a
-    /// UI-tap simulation), then drives this screen's existing `sheet`/
-    /// `reconciling` state straight to the target screen. Finishes by
-    /// writing a plain readiness marker file to Documents so the capture
-    /// script can wait for the target screen to actually be ready
-    /// instead of guessing a fixed delay. `debugScreenshotHandled` makes
-    /// this run at most once per launch.
+    /// `-SaldimaInitialTab` (`DebugScreenshotTarget`, `SaldimaCore`),
+    /// seeds a small real household dataset (`seedSampleDataIfNeeded`,
+    /// `seedOneBudgetIfNeeded`) through `BookSession`'s own posting
+    /// APIs -- the same calls the real entry sheets make, not a UI-tap
+    /// simulation -- for every target (including Accounts itself, so
+    /// its own figures aren't all $0.00), then drives this screen's
+    /// existing `sheet`/`reconciling` state straight to the target
+    /// screen. Finishes by writing a plain readiness marker file to
+    /// Documents so the capture script can wait for the target screen
+    /// to actually be ready instead of guessing a fixed delay.
+    /// `debugScreenshotHandled` makes this run at most once per launch.
     @State private var debugScreenshotHandled = false
 
     private var debugScreenshotTarget: DebugScreenshotTarget? {
@@ -338,12 +338,14 @@ struct AccountsView: View {
         else { return }
         debugScreenshotHandled = true
 
-        if target == .register || target == .reconcile || target == .budgets {
-            await seedOneTransactionIfNeeded()
-        }
-        if target == .budgets {
-            await seedOneBudgetIfNeeded()
-        }
+        // Every screen, including Accounts itself, should show real
+        // figures -- an all-$0.00 Accounts screen or an empty Register
+        // can't actually be compared against the mockup's own populated
+        // screens. Both seeds are idempotent (guarded on
+        // session.transactions/budgets already being non-empty), so
+        // running them unconditionally on every target is safe.
+        await seedSampleDataIfNeeded()
+        await seedOneBudgetIfNeeded()
 
         switch target {
         case .accounts:
@@ -361,20 +363,63 @@ struct AccountsView: View {
         writeScreenshotReadyMarker()
     }
 
-    private func seedOneTransactionIfNeeded() async {
+    /// A small, hand-written household dataset -- opening balances so
+    /// Checking/Savings/Credit Card aren't all $0.00, then a handful of
+    /// real-looking, real-dated Income/Rent/Groceries/Utilities
+    /// transactions inside the last ~25 days (so a budget whose first
+    /// period starts 35 days ago counts them as this period's
+    /// "Actual"), plus one very recent, unreconciled one so Reconcile's
+    /// Funds In/Out panes have something real to show. Posted through
+    /// `BookSession`'s own real posting APIs -- the same calls the real
+    /// entry sheets make -- never a UI-tap simulation. Mirrors in spirit
+    /// (not copied from) the approved mockup's own synthetic `TX` array.
+    private func seedSampleDataIfNeeded() async {
         guard session.transactions.isEmpty,
             let checking = Self.findAccount(named: "Checking", in: session.accounts),
+            let savings = Self.findAccount(named: "Savings", in: session.accounts),
+            let creditCard = Self.findAccount(named: "Credit Card", in: session.accounts),
+            let opening = Self.findAccount(named: "Opening Balances", in: session.accounts),
+            let salary = Self.findAccount(named: "Salary", in: session.accounts),
+            let rent = Self.findAccount(named: "Rent", in: session.accounts),
             let groceries = Self.findAccount(named: "Groceries", in: session.accounts),
-            let amount = try? Money.parseHalfUp("25.00", fraction: session.fraction)
+            let utilities = Self.findAccount(named: "Utilities", in: session.accounts)
         else { return }
-        _ = await session.post(
-            date: Date(),
-            description: "Audit fidelity check",
-            splits: [
-                (account: checking.guid, amount: amount.negated()),
-                (account: groceries.guid, amount: amount),
-            ]
-        )
+
+        func money(_ text: String) -> Money? { try? Money.parseHalfUp(text, fraction: session.fraction) }
+        func daysAgo(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: -n, to: Date()) ?? Date() }
+
+        struct Seed { let daysAgo: Int; let description: String; let debit: Guid; let credit: Guid; let amount: String }
+        let seeds = [
+            // Opening balances -- Equity, never Expense/Income, so these
+            // never show up in the Income Statement or Budget Report.
+            Seed(daysAgo: 90, description: "Opening Balance", debit: checking.guid, credit: opening.guid, amount: "500.00"),
+            Seed(daysAgo: 90, description: "Opening Balance", debit: savings.guid, credit: opening.guid, amount: "11000.00"),
+            Seed(daysAgo: 90, description: "Opening Balance", debit: opening.guid, credit: creditCard.guid, amount: "650.00"),
+            // Real activity, all inside the last 25 days.
+            Seed(daysAgo: 25, description: "Acme Corp Payroll", debit: checking.guid, credit: salary.guid, amount: "3060.00"),
+            Seed(daysAgo: 22, description: "Lakeview Properties", debit: rent.guid, credit: checking.guid, amount: "1850.00"),
+            Seed(daysAgo: 18, description: "Trader Joe's", debit: groceries.guid, credit: checking.guid, amount: "186.42"),
+            Seed(daysAgo: 14, description: "PG&E", debit: utilities.guid, credit: checking.guid, amount: "112.37"),
+            Seed(daysAgo: 10, description: "Acme Corp Payroll", debit: checking.guid, credit: salary.guid, amount: "3060.00"),
+            Seed(daysAgo: 8, description: "Safeway", debit: groceries.guid, credit: checking.guid, amount: "92.18"),
+            Seed(daysAgo: 5, description: "Chase Card Payment", debit: creditCard.guid, credit: checking.guid, amount: "150.00"),
+            Seed(daysAgo: 3, description: "Trader Joe's", debit: groceries.guid, credit: checking.guid, amount: "45.92"),
+            // Very recent and left unreconciled on purpose, so Reconcile
+            // has a real candidate in its Funds In/Out panes.
+            Seed(daysAgo: 1, description: "Comcast", debit: utilities.guid, credit: checking.guid, amount: "79.99"),
+        ]
+
+        for seed in seeds {
+            guard let amount = money(seed.amount) else { continue }
+            _ = await session.post(
+                date: daysAgo(seed.daysAgo),
+                description: seed.description,
+                splits: [
+                    (account: seed.debit, amount: amount),
+                    (account: seed.credit, amount: amount.negated()),
+                ]
+            )
+        }
     }
 
     private func seedOneBudgetIfNeeded() async {
@@ -382,26 +427,36 @@ struct AccountsView: View {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
+        // Starts 35 days ago so its first period, one month long,
+        // safely contains every seeded Income/Expense transaction above
+        // (all inside the last 25 days) -- and "today", so
+        // `BudgetPeriodReport.currentPeriodIndex` lands on period 0,
+        // the same period these budgeted amounts are set for.
+        let start = Calendar.current.date(byAdding: .day, value: -35, to: Date()) ?? Date()
         let draft = BudgetDraft(
             name: "Audit",
             description: "",
             periodCount: 12,
-            recurrence: Recurrence(periodType: .month, multiplier: 1, start: formatter.string(from: Date()), weekendAdjust: .none)
+            recurrence: Recurrence(periodType: .month, multiplier: 1, start: formatter.string(from: start), weekendAdjust: .none)
         )
         guard await session.saveBudget(draft),
-            let budget = session.budgets.first(where: { $0.name == "Audit" }),
-            let groceries = Self.findAccount(named: "Groceries", in: session.accounts),
-            let amount = try? Money.parseHalfUp("50.00", fraction: session.fraction)
+            let budget = session.budgets.first(where: { $0.name == "Audit" })
         else { return }
-        // One budgeted amount in period 0 (this budget's own first
-        // period, which starts today) -- an empty budget would only
-        // ever show BudgetPeriodView's "No budgeted accounts" empty
-        // state, never the real Budgeted/Actual/Difference table the
-        // mockup shows.
-        _ = await session.saveBudgetAmounts(
-            budget.guid,
-            edits: [BookStore.BudgetAmountEdit(accountGuid: groceries.guid, periodIndex: 0, amount: amount)]
-        )
+
+        func money(_ text: String) -> Money? { try? Money.parseHalfUp(text, fraction: session.fraction) }
+        let budgeted: [(name: String, amount: String)] = [
+            ("Rent", "1850.00"),
+            ("Groceries", "300.00"),
+            ("Utilities", "150.00"),
+        ]
+        let edits: [BookStore.BudgetAmountEdit] = budgeted.compactMap { entry in
+            guard let account = Self.findAccount(named: entry.name, in: session.accounts),
+                let amount = money(entry.amount)
+            else { return nil }
+            return BookStore.BudgetAmountEdit(accountGuid: account.guid, periodIndex: 0, amount: amount)
+        }
+        guard !edits.isEmpty else { return }
+        _ = await session.saveBudgetAmounts(budget.guid, edits: edits)
     }
 
     private func writeScreenshotReadyMarker() {
