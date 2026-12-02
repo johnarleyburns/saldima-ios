@@ -254,7 +254,7 @@ struct AccountsView: View {
                     ReconcileView(session: session, account: account)
                 }
                 #if DEBUG
-                .task(id: session.isOpen) {
+                .task(id: session.accounts.count) {
                     await runDebugScreenshotSetupIfNeeded()
                 }
                 #endif
@@ -296,8 +296,9 @@ struct AccountsView: View {
 
     #if DEBUG
     /// `mockup-fidelity-audit.yml`'s whole reason to exist: once this
-    /// view's own `.task(id: session.isOpen)` sees a freshly opened
-    /// book, this reads `-SaldimaInitialTab` (`DebugScreenshotTarget`,
+    /// view's own `.task(id: session.accounts.count)` sees a freshly
+    /// opened book with real accounts in it, this reads
+    /// `-SaldimaInitialTab` (`DebugScreenshotTarget`,
     /// `SaldimaCore`) and -- for Register/Reconcile/Budgets, which start
     /// empty on a brand-new "Personal"-template book -- seeds one real
     /// transaction and one real budget through `BookSession`'s own
@@ -323,7 +324,18 @@ struct AccountsView: View {
     }
 
     private func runDebugScreenshotSetupIfNeeded() async {
-        guard session.isOpen, !debugScreenshotHandled, let target = debugScreenshotTarget else { return }
+        // `session.isOpen` alone isn't enough: it can flip true slightly
+        // before `session.accounts` actually populates from the newly
+        // created "Personal" template, so this view's own
+        // `.task(id: session.accounts.count)` (not `session.isOpen`)
+        // re-runs this once there really are accounts to look up --
+        // confirmed by actually dispatching this workflow: with
+        // `session.isOpen` alone, every `findAccount(named:...)` lookup
+        // below returned nil, silently skipping both the seed and the
+        // `.reconcile` target's navigation (its screenshot just showed
+        // the Accounts screen unchanged).
+        guard session.isOpen, !session.accounts.isEmpty, !debugScreenshotHandled, let target = debugScreenshotTarget
+        else { return }
         debugScreenshotHandled = true
 
         if target == .register || target == .reconcile || target == .budgets {
@@ -376,7 +388,20 @@ struct AccountsView: View {
             periodCount: 12,
             recurrence: Recurrence(periodType: .month, multiplier: 1, start: formatter.string(from: Date()), weekendAdjust: .none)
         )
-        _ = await session.saveBudget(draft)
+        guard await session.saveBudget(draft),
+            let budget = session.budgets.first(where: { $0.name == "Audit" }),
+            let groceries = Self.findAccount(named: "Groceries", in: session.accounts),
+            let amount = try? Money.parseHalfUp("50.00", fraction: session.fraction)
+        else { return }
+        // One budgeted amount in period 0 (this budget's own first
+        // period, which starts today) -- an empty budget would only
+        // ever show BudgetPeriodView's "No budgeted accounts" empty
+        // state, never the real Budgeted/Actual/Difference table the
+        // mockup shows.
+        _ = await session.saveBudgetAmounts(
+            budget.guid,
+            edits: [BookStore.BudgetAmountEdit(accountGuid: groceries.guid, periodIndex: 0, amount: amount)]
+        )
     }
 
     private func writeScreenshotReadyMarker() {
