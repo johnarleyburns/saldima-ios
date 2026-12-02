@@ -149,7 +149,7 @@ struct RegisterView: View {
             Text("R").frame(width: Column.flag, alignment: .center)
             Text(style == .transactionJournal ? "Tot Deposit" : "Deposit")
                 .frame(width: Column.amount, alignment: .trailing)
-            Text(style == .transactionJournal ? "Tot W/draw" : "Withdrawal")
+            Text(style == .transactionJournal ? "Tot Withdrawal" : "Withdrawal")
                 .frame(width: Column.amount, alignment: .trailing)
             Text("Balance").frame(width: Column.amount, alignment: .trailing)
         }

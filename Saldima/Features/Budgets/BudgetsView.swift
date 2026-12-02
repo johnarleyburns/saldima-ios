@@ -295,7 +295,7 @@ private struct EditBudgetSheet: View {
 /// The mockup's "one period at a time" drill-in, and now the default
 /// view a budget opens to: Budgeted/Actual/Difference for a single
 /// period, parent rows rolling up children, large touch targets, and an
-/// explicit "Over budget" label+icon on an over-budget line (never color
+/// explicit "Over" label+icon on an over-budget line (never color
 /// alone). Replaces the old `BudgetGridView`'s fixed-width, every-
 /// period-at-once `Grid` as the primary path -- that view's underlying
 /// data/editing logic is unchanged and still reachable from here as a
@@ -487,7 +487,7 @@ struct BudgetPeriodView: View {
         HStack(spacing: 2) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .accessibilityHidden(true)
-            Text("Over budget")
+            Text("Over")
         }
         .font(.caption.weight(.bold))
         .foregroundStyle(.red)
