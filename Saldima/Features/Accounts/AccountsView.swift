@@ -3,6 +3,10 @@ import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
 
+#if DEBUG
+import Darwin
+#endif
+
 import SaldimaCore
 
 private struct AccountRow: Identifiable {
@@ -323,6 +327,32 @@ struct AccountsView: View {
         return nil
     }
 
+    /// True for the exactly-one caller that wins the claim, across
+    /// however many concurrent `AccountsView`/`BookSession` instances
+    /// this one process ends up creating during early startup -- a
+    /// plain `@State` flag (and even a 300ms grace delay on top of it)
+    /// is not a strong enough guard, confirmed by actually dispatching
+    /// this workflow: Register and Reconcile showed every seeded
+    /// transaction duplicated 2-3x, and more than one "Audit" budget
+    /// got created, because `seedSampleDataIfNeeded`/
+    /// `seedOneBudgetIfNeeded` ran concurrently more than once within a
+    /// single launch, each one reading `session.transactions`/
+    /// `session.budgets` as still-empty before any of the others had
+    /// posted anything. `open(_:O_CREAT | O_EXCL, _)` is atomic at the
+    /// OS level -- immune to Swift concurrency scheduling the way any
+    /// in-memory or `@Observable`-backed guard is not -- so exactly one
+    /// caller ever sees success here, regardless of how many instances
+    /// ask at once.
+    private static func claimScreenshotSeedOnce() -> Bool {
+        guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+        else { return false }
+        let path = documents.appendingPathComponent("SaldimaScreenshotSeedClaimed").path
+        let fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0o644)
+        guard fd != -1 else { return false }
+        close(fd)
+        return true
+    }
+
     private func runDebugScreenshotSetupIfNeeded() async {
         // `session.isOpen` alone isn't enough: it can flip true slightly
         // before `session.accounts` actually populates from the newly
@@ -338,29 +368,25 @@ struct AccountsView: View {
         else { return }
         debugScreenshotHandled = true
 
-        // `BookSession.refresh()` sets `accounts`, then `balances`, then
-        // `transactions`, then `budgets` as separate `await`-separated
-        // assignments, each its own actor round trip -- so this task
-        // (restarted the instant `accounts` changes) can still resume
-        // before `transactions`/`budgets` catch up, reading a book that
-        // looks emptier than it really is. Confirmed by actually
-        // dispatching this workflow: a second launch re-seeded the same
-        // transaction because `session.transactions.isEmpty` read true
-        // again, even though the first launch's post (and its `save()`)
-        // had already completed and returned before that launch exited.
-        // A short grace delay is the pragmatic fix for this debug-only
-        // plumbing; real UI code doesn't have this problem because a
-        // person can't tap faster than `refresh()` completes.
-        try? await Task.sleep(for: .milliseconds(300))
-
         // Every screen, including Accounts itself, should show real
         // figures -- an all-$0.00 Accounts screen or an empty Register
         // can't actually be compared against the mockup's own populated
-        // screens. Both seeds are idempotent (guarded on
-        // session.transactions/budgets already being non-empty), so
-        // running them unconditionally on every target is safe.
-        await seedSampleDataIfNeeded()
-        await seedOneBudgetIfNeeded()
+        // screens.
+        if Self.claimScreenshotSeedOnce() {
+            await seedSampleDataIfNeeded()
+            await seedOneBudgetIfNeeded()
+        } else {
+            // Someone else -- a concurrent instance within this same
+            // launch, or an earlier launch entirely -- already won the
+            // claim. Poll `session.transactions` (rather than guess a
+            // fixed delay) until this instance's own `BookSession` has
+            // actually caught up to whatever that winner posted.
+            var waited = 0
+            while session.transactions.isEmpty, waited < 30 {
+                try? await Task.sleep(for: .milliseconds(100))
+                waited += 1
+            }
+        }
 
         switch target {
         case .accounts:
@@ -381,13 +407,14 @@ struct AccountsView: View {
     /// A small, hand-written household dataset -- opening balances so
     /// Checking/Savings/Credit Card aren't all $0.00, then a handful of
     /// real-looking, real-dated Income/Rent/Groceries/Utilities
-    /// transactions inside the last ~25 days (so a budget whose first
-    /// period starts 35 days ago counts them as this period's
-    /// "Actual"), plus one very recent, unreconciled one so Reconcile's
-    /// Funds In/Out panes have something real to show. Posted through
-    /// `BookSession`'s own real posting APIs -- the same calls the real
-    /// entry sheets make -- never a UI-tap simulation. Mirrors in spirit
-    /// (not copied from) the approved mockup's own synthetic `TX` array.
+    /// transactions inside the last 18 days (comfortably inside
+    /// `seedOneBudgetIfNeeded`'s period 0 below -- see its own comment
+    /// for why 18, not 25, days matters), plus one very recent,
+    /// unreconciled one so Reconcile's Funds In/Out panes have something
+    /// real to show. Posted through `BookSession`'s own real posting
+    /// APIs -- the same calls the real entry sheets make -- never a
+    /// UI-tap simulation. Mirrors in spirit (not copied from) the
+    /// approved mockup's own synthetic `TX` array.
     private func seedSampleDataIfNeeded() async {
         guard session.transactions.isEmpty,
             let checking = Self.findAccount(named: "Checking", in: session.accounts),
@@ -410,15 +437,15 @@ struct AccountsView: View {
             Seed(daysAgo: 90, description: "Opening Balance", debit: checking.guid, credit: opening.guid, amount: "500.00"),
             Seed(daysAgo: 90, description: "Opening Balance", debit: savings.guid, credit: opening.guid, amount: "11000.00"),
             Seed(daysAgo: 90, description: "Opening Balance", debit: opening.guid, credit: creditCard.guid, amount: "650.00"),
-            // Real activity, all inside the last 25 days.
-            Seed(daysAgo: 25, description: "Acme Corp Payroll", debit: checking.guid, credit: salary.guid, amount: "3060.00"),
-            Seed(daysAgo: 22, description: "Lakeview Properties", debit: rent.guid, credit: checking.guid, amount: "1850.00"),
-            Seed(daysAgo: 18, description: "Trader Joe's", debit: groceries.guid, credit: checking.guid, amount: "186.42"),
-            Seed(daysAgo: 14, description: "PG&E", debit: utilities.guid, credit: checking.guid, amount: "112.37"),
-            Seed(daysAgo: 10, description: "Acme Corp Payroll", debit: checking.guid, credit: salary.guid, amount: "3060.00"),
-            Seed(daysAgo: 8, description: "Safeway", debit: groceries.guid, credit: checking.guid, amount: "92.18"),
-            Seed(daysAgo: 5, description: "Chase Card Payment", debit: creditCard.guid, credit: checking.guid, amount: "150.00"),
-            Seed(daysAgo: 3, description: "Trader Joe's", debit: groceries.guid, credit: checking.guid, amount: "45.92"),
+            // Real activity, all inside the last 18 days.
+            Seed(daysAgo: 18, description: "Acme Corp Payroll", debit: checking.guid, credit: salary.guid, amount: "3060.00"),
+            Seed(daysAgo: 15, description: "Lakeview Properties", debit: rent.guid, credit: checking.guid, amount: "1850.00"),
+            Seed(daysAgo: 12, description: "Trader Joe's", debit: groceries.guid, credit: checking.guid, amount: "186.42"),
+            Seed(daysAgo: 9, description: "PG&E", debit: utilities.guid, credit: checking.guid, amount: "112.37"),
+            Seed(daysAgo: 7, description: "Acme Corp Payroll", debit: checking.guid, credit: salary.guid, amount: "3060.00"),
+            Seed(daysAgo: 5, description: "Safeway", debit: groceries.guid, credit: checking.guid, amount: "92.18"),
+            Seed(daysAgo: 4, description: "Chase Card Payment", debit: creditCard.guid, credit: checking.guid, amount: "150.00"),
+            Seed(daysAgo: 2, description: "Trader Joe's", debit: groceries.guid, credit: checking.guid, amount: "45.92"),
             // Very recent and left unreconciled on purpose, so Reconcile
             // has a real candidate in its Funds In/Out panes.
             Seed(daysAgo: 1, description: "Comcast", debit: utilities.guid, credit: checking.guid, amount: "79.99"),
@@ -442,12 +469,20 @@ struct AccountsView: View {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
-        // Starts 35 days ago so its first period, one month long,
-        // safely contains every seeded Income/Expense transaction above
-        // (all inside the last 25 days) -- and "today", so
-        // `BudgetPeriodReport.currentPeriodIndex` lands on period 0,
-        // the same period these budgeted amounts are set for.
-        let start = Calendar.current.date(byAdding: .day, value: -35, to: Date()) ?? Date()
+        // Starts 19 days ago, not 35: confirmed by actually dispatching
+        // this workflow that 35 is wrong -- a calendar month is at most
+        // 31 days, so a period starting 35 days ago already *ends*
+        // (35 - 31 =) 4 days before today at the latest, and strictly
+        // before today whenever the spanned month is shorter than 31
+        // days (November's 30 pushed it to 4 extra days short), landing
+        // "today" in period 1, not period 0 -- so period 0's budgeted
+        // amounts below never lined up with any of today's "Actual".
+        // 19 days comfortably clears every seeded transaction above
+        // (all within the last 18 days) while staying well inside even
+        // the shortest real month (28 days), so period 0 always
+        // contains both every seed above and "today" itself, regardless
+        // of which calendar months this period actually spans.
+        let start = Calendar.current.date(byAdding: .day, value: -19, to: Date()) ?? Date()
         let draft = BudgetDraft(
             name: "Audit",
             description: "",
