@@ -20,16 +20,23 @@ concurrency:
 jobs:
   audit:
     name: Capture real Simulator screenshots
-    # Largest Apple-Silicon macOS runner reachable from this repo: a
-    # GitHub-hosted "xlarge" runner is required to run the Simulator at
-    # all (standard hosted macOS runners are not guaranteed to support
-    # nested virtualization/Simulator boot at usable speed under load).
-    # If this label isn't actually schedulable for this repo/account by
-    # the time this runs, the job will sit queued or fail fast on "no
-    # runner matched" -- the fix is to drop to the next-largest
-    # Apple-Silicon label GitHub actually offers this account
-    # (macos-26-large, then plain macos-26) and re-dispatch.
-    runs-on: macos-26-xlarge
+    # `macos-26-xlarge` (what a prior session believed was reachable) is
+    # NOT actually a valid label for this repo/account: actionlint's own
+    # "runner-label" check on this exact workflow enumerated every label
+    # GitHub Actions recognizes here, and there is no macos-26 tier at
+    # all -- only macos-13/14/15 (each with -large/-xlarge variants) and
+    # this repo's one custom label, `xcode-27` (declared in
+    # .github/actionlint.yaml: "Public preview macOS runner with Xcode
+    # 27", from actions/runner-images). A generic macos-15-xlarge would
+    # be a real GitHub-hosted xlarge runner, but it almost certainly
+    # doesn't carry the Xcode 27 preview toolchain this project's iOS
+    # 27.0 deployment target requires -- the same reason `ci.yml`'s own
+    # "apple" job already runs on `xcode-27` rather than a generic macOS
+    # label. The right toolchain wins over the generic size label here,
+    # the same tradeoff `ci.yml` already made; the Simulator-boot steps
+    # below are themselves the honest, live test of whether this runner
+    # can actually do simulator work, not an assumption.
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - name: Checkout
