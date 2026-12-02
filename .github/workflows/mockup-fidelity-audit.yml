@@ -1,0 +1,208 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: mockup-fidelity-audit
+
+# On-demand only: boots a real iOS Simulator, drives the real app through
+# a real XCUITest, and uploads real screenshots of the five redesigned
+# screens (Accounts, Register, Reconcile, Reports, Budgets) so they can be
+# compared by eye against the approved
+# saldima-ios-redesign-mockup.html design. This is a one-off audit tool,
+# not a gate: it never runs on push or pull_request.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mockup-fidelity-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Capture real Simulator screenshots
+    # `macos-26-xlarge` (what a prior session believed was reachable) is
+    # NOT actually a valid label for this repo/account: actionlint's own
+    # "runner-label" check on this exact workflow enumerated every label
+    # GitHub Actions recognizes here, and there is no macos-26 tier at
+    # all -- only macos-13/14/15 (each with -large/-xlarge variants) and
+    # this repo's one custom label, `xcode-27` (declared in
+    # .github/actionlint.yaml: "Public preview macOS runner with Xcode
+    # 27", from actions/runner-images). A generic macos-15-xlarge would
+    # be a real GitHub-hosted xlarge runner, but it almost certainly
+    # doesn't carry the Xcode 27 preview toolchain this project's iOS
+    # 27.0 deployment target requires -- the same reason `ci.yml`'s own
+    # "apple" job already runs on `xcode-27` rather than a generic macOS
+    # label. The right toolchain wins over the generic size label here,
+    # the same tradeoff `ci.yml` already made; the Simulator-boot steps
+    # below are themselves the honest, live test of whether this runner
+    # can actually do simulator work, not an assumption.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Report the actual runner
+        run: |
+          uname -a
+          sw_vers || true
+          sysctl -n machdep.cpu.brand_string || true
+
+      - name: Select Xcode 27
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Report available simulators
+        run: |
+          xcrun simctl list runtimes available
+          echo "---"
+          xcrun simctl list devicetypes
+
+      - name: Create an iPhone simulator
+        id: sim
+        run: |
+          set -euo pipefail
+
+          # Newest available iOS runtime.
+          RUNTIME_ID="$(xcrun simctl list runtimes available --json | python3 -I -c '
+          import json, sys
+          data = json.load(sys.stdin)
+          runtimes = [r for r in data["runtimes"] if r["name"].startswith("iOS")]
+          if not runtimes:
+              sys.exit("No iOS runtime available on this runner")
+          def key(r):
+              return [int(p) for p in r["version"].split(".")]
+          runtimes.sort(key=key)
+          print(runtimes[-1]["identifier"])
+          ')"
+
+          # Newest available iPhone device type (highest numbered model).
+          DEVICETYPE_ID="$(xcrun simctl list devicetypes --json | python3 -I -c '
+          import json, re, sys
+          data = json.load(sys.stdin)
+          phones = [d for d in data["devicetypes"] if "iPhone" in d["identifier"]]
+          if not phones:
+              sys.exit("No iPhone device type available on this runner")
+          def rank(d):
+              m = re.search(r"iPhone-(\d+)", d["identifier"])
+              return (int(m.group(1)) if m else -1, d["identifier"])
+          phones.sort(key=rank)
+          print(phones[-1]["identifier"])
+          ')"
+
+          echo "Runtime: $RUNTIME_ID"
+          echo "Device type: $DEVICETYPE_ID"
+
+          UDID="$(xcrun simctl create AuditiPhone "$DEVICETYPE_ID" "$RUNTIME_ID")"
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "Created simulator $UDID"
+
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing \
+            -project Saldima.xcodeproj \
+            -scheme Saldima \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            SALDIMA_SOURCE_COMMIT="${{ github.sha }}"
+
+      - name: Boot simulator and set light appearance
+        run: |
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}"
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+          xcrun simctl ui "${{ steps.sim.outputs.udid }}" appearance light
+
+      - name: Capture light-mode screenshots
+        run: |
+          xcodebuild test-without-building \
+            -project Saldima.xcodeproj \
+            -scheme Saldima \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath "$RUNNER_TEMP/light.xcresult" \
+            -only-testing:SaldimaUITests/MockupFidelityAuditUITests/testCaptureMockupFidelityScreenshots
+
+      # A real fresh install for the dark pass too (not just a reused,
+      # already-populated book from the light pass): erase wipes every
+      # installed app and its data, so `test-without-building` reinstalls
+      # from the already-built products and the app recreates its
+      # "Personal" template book from scratch, exactly as a real first
+      # launch would.
+      - name: Erase simulator and set dark appearance
+        run: |
+          xcrun simctl shutdown "${{ steps.sim.outputs.udid }}" || true
+          xcrun simctl erase "${{ steps.sim.outputs.udid }}"
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}"
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+          xcrun simctl ui "${{ steps.sim.outputs.udid }}" appearance dark
+
+      - name: Capture dark-mode screenshots
+        run: |
+          xcodebuild test-without-building \
+            -project Saldima.xcodeproj \
+            -scheme Saldima \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath "$RUNNER_TEMP/dark.xcresult" \
+            -only-testing:SaldimaUITests/MockupFidelityAuditUITests/testCaptureMockupFidelityScreenshots
+
+      - name: Export screenshots from both result bundles
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/screenshots/light" "$RUNNER_TEMP/screenshots/dark"
+          for pass in light dark; do
+            bundle="$RUNNER_TEMP/$pass.xcresult"
+            out="$RUNNER_TEMP/screenshots/$pass"
+            if [ ! -d "$bundle" ]; then
+              echo "No result bundle for $pass (that pass didn't complete)"
+              continue
+            fi
+            xcrun xcresulttool export attachments --path "$bundle" --output-path "$out"
+            # Rename exported files from xcresulttool's own hashed names
+            # back to the attachment names the test gave them
+            # (accounts/register/reconcile/reports/budgets), when the
+            # manifest says what those were.
+            if [ -f "$out/manifest.json" ]; then
+              python3 -I -c '
+          import json, os, sys, shutil
+          out = sys.argv[1]
+          with open(os.path.join(out, "manifest.json")) as f:
+              manifest = json.load(f)
+          for entry in manifest:
+              for attachment in entry.get("attachments", []):
+                  src = os.path.join(out, attachment["exportedFileName"])
+                  name = attachment.get("suggestedHumanReadableName") or attachment["exportedFileName"]
+                  dest = os.path.join(out, name if name.lower().endswith(".png") else name + ".png")
+                  if os.path.exists(src) and src != dest:
+                      shutil.move(src, dest)
+          ' "$out" || echo "Could not rename $pass screenshots from manifest.json; keeping xcresulttool's own names"
+            fi
+            ls -la "$out"
+          done
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mockup-fidelity-screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload raw .xcresult bundles (for debugging a failed capture)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mockup-fidelity-xcresults
+          path: |
+            ${{ runner.temp }}/light.xcresult
+            ${{ runner.temp }}/dark.xcresult
+          if-no-files-found: ignore
+          retention-days: 14
