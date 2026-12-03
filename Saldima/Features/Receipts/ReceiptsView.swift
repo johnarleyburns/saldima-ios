@@ -18,6 +18,54 @@ struct ReceiptsView: View {
         session.transactions.filter { $0.docLink != nil }
     }
 
+    /// Every account, flattened and keyed by guid -- for resolving each
+    /// receipt's own linked account below (`paymentAccount(for:)`).
+    private var accountsByGuid: [Guid: Account] {
+        func walk(_ nodes: [Account], into dict: inout [Guid: Account]) {
+            for node in nodes {
+                dict[node.guid] = node
+                walk(node.children, into: &dict)
+            }
+        }
+        var dict: [Guid: Account] = [:]
+        walk(session.accounts, into: &dict)
+        return dict
+    }
+
+    /// The approved mockup's own footer text (`data-panel="receipts"`
+    /// line 751): "Each receipt is attached to the Checking Account
+    /// split it documents. Tap one to open that row in the register."
+    /// That tap-through was missing from the shipped app entirely --
+    /// the linkage exists in the data (`StoredTransaction.docLink`
+    /// pairs with a real posted split) but nothing surfaced it. This
+    /// resolves the *funding* account of the receipt's two-leg posting
+    /// (`BookSession.postReceiptExpense` always debits the expense leg
+    /// positive and credits this one negative) -- GnuCash's own
+    /// convention for "the account this payment came out of", matching
+    /// the mockup's "Checking Account" example. `nil` only for a
+    /// receipt transaction with more or fewer than the usual two splits
+    /// (this screen's own posting flow never creates one), or whose
+    /// linked account has since been deleted.
+    private func paymentAccount(for transaction: StoredTransaction) -> Account? {
+        guard let split = transaction.splits.first(where: { $0.value.num < 0 }) else { return nil }
+        return accountsByGuid[split.accountGuid]
+    }
+
+    /// Mockup line 747 (`data-panel="receipts"`, `<div class="sub"
+    /// id="rcpt-sub">`), populated by the mockup's own script at line
+    /// 1614 as "N receipts \u{b7} Checking Account" -- generalized here
+    /// to a plain count, since this screen (unlike the mockup's fixed
+    /// sample data) isn't scoped to one account. Empty when there's
+    /// nothing to count, matching `AccountsView`'s own
+    /// `.navigationSubtitle` precedent for an inapplicable subtitle.
+    private var receiptSummary: String {
+        switch receiptTransactions.count {
+        case 0: ""
+        case 1: "1 receipt"
+        default: "\(receiptTransactions.count) receipts"
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -35,13 +83,35 @@ struct ReceiptsView: View {
                     }
                 } else {
                     List {
-                        ForEach(receiptTransactions) { transaction in
-                            ReceiptRow(session: session, transaction: transaction)
+                        Section {
+                            ForEach(receiptTransactions) { transaction in
+                                if let account = paymentAccount(for: transaction) {
+                                    NavigationLink(value: account) {
+                                        ReceiptRow(session: session, transaction: transaction)
+                                    }
+                                } else {
+                                    ReceiptRow(session: session, transaction: transaction)
+                                }
+                            }
+                        } header: {
+                            // Mockup line 749: the `.section-label` above
+                            // the receipt list, missing from the shipped
+                            // app entirely.
+                            HStack {
+                                Text("Linked to transactions")
+                                Spacer()
+                                Text("GnuCash \u{201c}Associate File\u{201d}")
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }
             }
             .navigationTitle("Receipts")
+            .navigationSubtitle(receiptSummary)
+            .navigationDestination(for: Account.self) { account in
+                RegisterView(session: session, account: account)
+            }
             .toolbar {
                 if session.isOpen {
                     ToolbarItem(placement: .primaryAction) {
@@ -127,6 +197,14 @@ private struct NewReceiptExpenseSheet: View {
     @State private var expenseAccount: Guid?
     @State private var paymentAccount: Guid?
     @State private var localError: String?
+    /// Backs "New expense account…" below: the owner found the Expense
+    /// account picker a dead end whenever the right account didn't
+    /// exist yet, with no way to create one without leaving this sheet.
+    /// Presents the same `AccountEditor` `AccountsView`'s own "Add
+    /// account" uses (not a second, parallel creation flow), pre-set to
+    /// Expense, and selects the freshly created account the moment it's
+    /// saved.
+    @State private var creatingExpenseAccount = false
 
     private var expenseAccountOptions: [(guid: Guid, name: String, depth: Int)] {
         filteredAccountOptions(in: session.accounts, types: ["EXPENSE"])
@@ -161,6 +239,12 @@ private struct NewReceiptExpenseSheet: View {
                                 .tag(Guid?.some(option.guid))
                         }
                     }
+                    Button {
+                        creatingExpenseAccount = true
+                    } label: {
+                        Label("New expense account\u{2026}", systemImage: "plus.circle")
+                    }
+                    .accessibilityIdentifier("receipts.newExpenseAccount")
                     Picker("Paid from", selection: $paymentAccount) {
                         Text("Choose").tag(Guid?.none)
                         ForEach(paymentAccountOptions, id: \.guid) { option in
@@ -182,6 +266,16 @@ private struct NewReceiptExpenseSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Post") { post() }
                         .buttonStyle(.glassProminent)
+                }
+            }
+            .sheet(isPresented: $creatingExpenseAccount) {
+                AccountEditor(
+                    session: session,
+                    editing: nil,
+                    accounts: session.accounts,
+                    defaultType: .expense
+                ) { guid in
+                    expenseAccount = guid
                 }
             }
         }

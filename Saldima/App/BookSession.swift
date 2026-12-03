@@ -204,6 +204,25 @@ final class BookSession {
         }
     }
 
+    /// Creates a brand-new account and hands back its guid -- unlike
+    /// `save`, which only reports success/failure. Added for the
+    /// Receipts "New expense account…" flow (`ReceiptsView.swift`),
+    /// which needs to select the account it just created immediately,
+    /// without re-deriving its guid by re-scanning `accounts` for a
+    /// name match.
+    @discardableResult
+    func createAccount(_ draft: AccountDraft) async -> Guid? {
+        guard let store else { return nil }
+        do {
+            let guid = try await store.createAccount(draft, ids: ids)
+            try await refresh()
+            return guid
+        } catch {
+            lastError = Self.message(for: error)
+            return nil
+        }
+    }
+
     @discardableResult
     func delete(_ account: Account) async -> Bool {
         guard let store else { return false }
@@ -662,6 +681,65 @@ final class BookSession {
             lastError = Self.message(for: error)
             return false
         }
+    }
+
+    // MARK: - Statements (imported bank-statement images, kept for audit/export)
+
+    /// Statement images live in their own sibling directory next to the
+    /// book, the same durability convention `receiptsDirectory` already
+    /// uses for receipt photos. Found missing entirely while
+    /// investigating the Audits feature: `ImportStatementView`'s
+    /// reviewed PDF (`reviewPdfDocument`) was only ever held in SwiftUI
+    /// `@State`, discarded the moment the import sheet dismissed --
+    /// there was no durable statement storage of any kind before this.
+    private var statementsDirectory: URL? {
+        bookURL?.deletingLastPathComponent().appendingPathComponent("statements")
+    }
+
+    /// Persists an imported statement's source PDF bytes so it survives
+    /// like a receipt photo does. `SaldimaCore.Statement` (beginning/
+    /// ending balance + period) is the real record this image should
+    /// eventually attach to by guid, once the Import flow starts
+    /// creating one and threading its guid through here -- as of this
+    /// writing there is no `Statement` instance in hand at the point an
+    /// image is saved here, so `accountGuid`/`date` are encoded into the
+    /// filename instead (`StatementAuditFilename`, `SaldimaCore`): a
+    /// deliberately temporary association (account + day, not a
+    /// specific `Statement` or import batch) to tighten later.
+    @discardableResult
+    func saveStatementImage(_ data: Data, accountGuid: Guid, date: Date = Date()) -> String? {
+        guard let directory = statementsDirectory else { return nil }
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let name = StatementAuditFilename.build(accountGuid: accountGuid, date: Self.isoDate(date))
+            try data.write(to: directory.appendingPathComponent(name))
+            return "statements/\(name)"
+        } catch {
+            lastError = Self.message(for: error)
+            return nil
+        }
+    }
+
+    /// Every persisted statement file, for the Audits screen.
+    func statementFiles() -> [StatementAuditFile] {
+        guard let directory = statementsDirectory,
+              let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        else { return [] }
+        return urls.map { url in
+            let parsed = StatementAuditFilename.parse(url.lastPathComponent)
+            return StatementAuditFile(
+                id: url.lastPathComponent,
+                url: url,
+                accountGuid: parsed.accountGuid,
+                date: parsed.date
+            )
+        }
+    }
+
+    /// Loads one persisted statement file's bytes, for the Audits
+    /// screen's share/export actions.
+    func statementData(_ file: StatementAuditFile) -> Data? {
+        try? Data(contentsOf: file.url)
     }
 
     func accountOptions() -> [(guid: Guid, name: String, depth: Int)] {
