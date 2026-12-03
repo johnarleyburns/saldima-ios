@@ -82,9 +82,13 @@ struct AccountsView: View {
     /// owner found it "nearly unusable" there -- so this adds a quick
     /// entry point here without undoing that fix by burying it again.
     @State private var reconciling: Account?
-    @AppStorage(ThemeKeys.accent) private var accentRaw = AccentChoice.indigo.rawValue
+    @AppStorage(ThemeKeys.accent) private var accentRaw = AccentChoice.green.rawValue
     /// GnuCash remembers which branches are folded; so do we, per device.
     @AppStorage("saldima.collapsedAccounts") private var collapsedRaw = ""
+    /// Backs the mockup's own `.search` field (`data-panel="accounts"` line
+    /// 536), missing entirely from the shipped app until now. Matching is
+    /// pure logic in `SaldimaCore.accountMatchesSearch`.
+    @State private var searchText = ""
 
     private enum SheetTarget: Identifiable {
         case newBook
@@ -118,6 +122,16 @@ struct AccountsView: View {
         NavigationStack(path: $path) {
             content
                 .navigationTitle("Accounts")
+                // The mockup's own subtitle line right under "Accounts"
+                // (`.sub`, `data-panel="accounts"` line 518): the open
+                // book's filename and currency. The mockup also shows a
+                // "Synced" chip there, but this app has no hosted-book sync
+                // concept yet (`BookSession` tracks only a local file URL
+                // and currency -- "Link bank account" is a separate,
+                // unrelated SimpleFIN-import feature) -- omitted rather
+                // than faked, per the owner's own instruction to check
+                // before inventing one.
+                .navigationSubtitle(session.isOpen ? "\(session.bookName) \u{b7} \(session.currencyCode)" : "")
                 .navigationDestination(for: Account.self) { account in
                     RegisterView(session: session, account: account)
                 }
@@ -148,29 +162,42 @@ struct AccountsView: View {
                                 Label("Import book\u{2026}", systemImage: "square.and.arrow.down")
                             }
                         } label: {
-                            Label(session.bookName, systemImage: "building.2")
-                                .labelStyle(.titleAndIcon)
+                            // A plain `Label` with `.labelStyle(.titleAndIcon)`
+                            // compiles but still renders icon-only in this
+                            // `.topBarLeading` slot on a real device (mockup-
+                            // fidelity audit, 2026-12-03 screenshot) -- iOS
+                            // toolbars silently drop the title for a bar
+                            // button item's label in some placements
+                            // regardless of `labelStyle`. An explicit `HStack`
+                            // is the reliable fix, matching the mockup's own
+                            // `.gbtn.glass` icon+text pattern (line 506-509).
+                            HStack(spacing: 4) {
+                                Image(systemName: "building.2")
+                                Text(session.bookName)
+                            }
                         }
                         .accessibilityIdentifier("books.menu")
                     }
 
-                    ToolbarItem(placement: .primaryAction) {
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        // Grouped with "More" below into one glass capsule
+                        // (adjacent `.primaryAction` items do this
+                        // automatically), matching the mockup's
+                        // `.gbtn-group.glass` holding both the "+" and "..."
+                        // buttons side by side (lines 511-514) -- this used
+                        // to be "Add account" buried inside the "..." menu.
+                        if session.isOpen {
+                            Button {
+                                sheet = .account(nil)
+                            } label: {
+                                Image(systemName: "plus")
+                            }
+                            .accessibilityLabel("Add account")
+                            .accessibilityIdentifier("accounts.add")
+                        }
+
                         Menu {
                             if session.isOpen {
-                                Button {
-                                    sheet = .account(nil)
-                                } label: {
-                                    Label("Add account", systemImage: "plus")
-                                }
-                                .accessibilityIdentifier("accounts.add")
-                                Button("Expand All") { collapsedRaw = "" }
-                                Button("Collapse All") {
-                                    collapsedRaw = branchGuids(session.accounts)
-                                        .map(\.rawValue)
-                                        .sorted()
-                                        .joined(separator: ",")
-                                }
-                                Divider()
                                 Button {
                                     sheet = .register
                                 } label: {
@@ -317,7 +344,7 @@ struct AccountsView: View {
     }
 
     private var accent: AccentChoice {
-        AccentChoice(rawValue: accentRaw) ?? .indigo
+        AccentChoice(rawValue: accentRaw) ?? .green
     }
 
     private var collapsed: Set<Guid> {
@@ -336,6 +363,41 @@ struct AccountsView: View {
             next.insert(guid)
         }
         collapsedRaw = next.map(\.rawValue).sorted().joined(separator: ",")
+    }
+
+    /// True once every branch is open -- `collapsedRaw` only ever holds
+    /// branch guids (`toggle` is only reachable for an account with
+    /// children), so an empty set means nothing is folded.
+    private var allBranchesExpanded: Bool { collapsed.isEmpty }
+
+    /// Backs the single "Expand All"/"Collapse All" toggle in the "Account
+    /// tree" section header -- the same two actions the "..." overflow
+    /// menu used to offer as separate buttons.
+    private func toggleExpandAll() {
+        if allBranchesExpanded {
+            collapsedRaw = branchGuids(session.accounts)
+                .map(\.rawValue)
+                .sorted()
+                .joined(separator: ",")
+        } else {
+            collapsedRaw = ""
+        }
+    }
+
+    /// The account tree's rows, matching the mockup's own `.search` field
+    /// (`data-panel="accounts"` line 536): an empty query shows the tree as
+    /// the existing `collapsed` state leaves it; a non-empty query flattens
+    /// every branch (ignoring `collapsed`, since a folded match should
+    /// still surface) and keeps only the accounts `accountMatchesSearch`
+    /// (`SaldimaCore/AccountSearch.swift`) matches.
+    private var displayedRows: [AccountRow] {
+        let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            return rows(session.accounts, collapsed: collapsed)
+        }
+        return rows(session.accounts, collapsed: []).filter {
+            accountMatchesSearch(name: $0.account.name, code: $0.account.code, query: trimmed)
+        }
     }
 
     #if DEBUG
@@ -615,7 +677,7 @@ struct AccountsView: View {
                                     .font(.saldimaCaption)
                                     .foregroundStyle(.secondary)
                                 Text(session.formatted(session.netAssets))
-                                    .font(.saldimaAmountLarge)
+                                    .font(.saldimaAmountHero)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.6)
                                 HStack(spacing: 4) {
@@ -638,6 +700,39 @@ struct AccountsView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
 
+                // The mockup's own `.search` field (line 536), between the
+                // Net Worth card and the account tree -- missing entirely
+                // from the shipped app until now.
+                Section {
+                    HStack(spacing: 6) {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundStyle(.secondary)
+                        TextField("Search accounts", text: $searchText)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        if !searchText.isEmpty {
+                            Button {
+                                searchText = ""
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Clear search")
+                        }
+                    }
+                    .font(.saldimaRowTitle)
+                    .padding(.horizontal, Spacing.m)
+                    .frame(height: 38)
+                    .background(
+                        Color(uiColor: .systemFill).opacity(0.5),
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    )
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .accessibilityIdentifier("accounts.search")
+
                 Section {
                     // GnuCash's own column headings, verbatim, matching
                     // the approved mockup's `.tree-head`.
@@ -648,7 +743,7 @@ struct AccountsView: View {
                     }
                     .font(.saldimaCaption.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    ForEach(rows(session.accounts, collapsed: collapsed)) { row in
+                    ForEach(displayedRows) { row in
                         HStack(spacing: 4) {
                             if row.account.children.isEmpty {
                                 Color.clear.frame(width: 28, height: 1)
@@ -747,6 +842,26 @@ struct AccountsView: View {
                             }
                         }
                     }
+                } header: {
+                    // The mockup's own `.section-label` above the tree
+                    // card (line 538): "Account tree" plus a single
+                    // "Expand All"/"Collapse All" toggle -- moved here
+                    // from the "..." overflow menu, which is where it used
+                    // to live, per the owner's explicit correction: expand/
+                    // collapse specifically belongs as a text link above
+                    // the list, not buried in the overflow, even though
+                    // other, less-frequent actions stay there.
+                    HStack {
+                        Text("Account tree")
+                        Spacer()
+                        Button(allBranchesExpanded ? "Collapse All" : "Expand All") {
+                            toggleExpandAll()
+                        }
+                        .font(.saldimaCaption.weight(.semibold))
+                        .foregroundStyle(accent.color)
+                        .textCase(nil)
+                        .accessibilityIdentifier("accounts.expandAll")
+                    }
                 } footer: {
                     Text(session.bookName)
                 }
@@ -786,7 +901,13 @@ private struct AccountLabel: View {
     var body: some View {
         SaldimaRow(
             title: account.name,
-            titleFont: account.accountType == "ROOT" ? .saldimaTitle : .saldimaBody,
+            // `.saldimaRowTitle`/`.saldimaRowAmount` (15pt), not the
+            // shared `.saldimaBody`/`.saldimaAmount` (17pt/16pt): matches
+            // the mockup's own `.tree-row .name .t`/`.amt` (15px,
+            // `saldima-ios-redesign-mockup.html` lines 226/230) without
+            // resizing `.saldimaBody`/`.saldimaAmount` for their other
+            // callers (Register, Budgets, Reconcile, Reports).
+            titleFont: account.accountType == "ROOT" ? .saldimaTitle : .saldimaRowTitle,
             subtitle: subtitle,
             depth: depth,
             leading: {
@@ -796,7 +917,7 @@ private struct AccountLabel: View {
             trailing: {
                 if let balance, account.accountType != "ROOT" {
                     Text(balance)
-                        .font(.saldimaAmount)
+                        .font(.saldimaRowAmount)
                         .foregroundStyle(.secondary)
                 }
             }
