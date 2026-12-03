@@ -12,6 +12,16 @@ struct InvoicesView: View {
     @State private var showingNewInvoice = false
     @State private var showingClients = false
 
+    /// The mockup's own `#inv-sub` line (`data-panel="invoices"` line 729,
+    /// populated by `renderInvoices()`): "N drafts · $X not yet posted",
+    /// counting only drafts, not every invoice -- pure logic in
+    /// `SaldimaCore.invoiceSummaryLine`.
+    private var summaryLine: String {
+        let drafts = session.invoices.filter { !$0.isPosted }
+        let total = drafts.reduce(Money.zero) { sum, invoice in (try? Money.add(sum, invoice.total)) ?? sum }
+        return invoiceSummaryLine(draftCount: drafts.count, draftTotalFormatted: session.formatted(total))
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -27,23 +37,47 @@ struct InvoicesView: View {
                     }
                 } else {
                     List {
-                        ForEach(session.invoices) { invoice in
-                            NavigationLink {
-                                InvoiceDetailView(session: session, invoiceGuid: invoice.guid)
-                            } label: {
-                                InvoiceRow(session: session, invoice: invoice)
+                        Section {
+                            ForEach(session.invoices) { invoice in
+                                NavigationLink {
+                                    InvoiceDetailView(session: session, invoiceGuid: invoice.guid)
+                                } label: {
+                                    InvoiceRow(session: session, invoice: invoice)
+                                }
+                            }
+                        } header: {
+                            // The mockup's own `.section-label` above the
+                            // invoice list (`data-panel="invoices"` line
+                            // 731): "Invoices" plus the GnuCash business
+                            // path it corresponds to.
+                            HStack {
+                                Text("Invoices")
+                                Spacer()
+                                Text("GnuCash Business \u{203a} Customer")
+                                    .textCase(nil)
                             }
                         }
                     }
                 }
             }
             .navigationTitle("Invoices")
+            // The mockup's own subtitle line right under "Invoices"
+            // (`.sub`, `#inv-sub`), missing entirely from the shipped app.
+            .navigationSubtitle(session.invoices.isEmpty ? "" : summaryLine)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         showingClients = true
                     } label: {
-                        Label("Clients", systemImage: "person.2")
+                        // A plain `Label` renders icon-only in this
+                        // `.topBarLeading` slot on a real device (mockup-
+                        // fidelity audit, 2026-12-03 screenshot), the same
+                        // issue Accounts' "Books" button had -- an
+                        // explicit `HStack` is the reliable fix.
+                        HStack(spacing: 4) {
+                            Image(systemName: "person.2")
+                            Text("Clients")
+                        }
                     }
                     .accessibilityIdentifier("invoices.clients")
                 }
@@ -77,24 +111,40 @@ private struct InvoiceRow: View {
         session.customers.first { $0.guid == invoice.customerGuid }?.name ?? "Unknown client"
     }
 
+    /// Matches the mockup's own row template (`renderInvoices()`):
+    /// number, status chip, then "Client · opened MM/DD" -- the mockup's
+    /// row also appends "· due MM/DD", dropped here because `Invoice` has
+    /// no due-date field yet (not modeled anywhere in this app's GnuCash
+    /// XML round-trip); see this PR's description for that open question,
+    /// rather than guessing a fabricated due date.
+    private var rowSubtitle: String {
+        invoiceRowSubtitle(client: customerName, openedISODate: invoice.dateOpened)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(invoice.invoiceNumber.isEmpty ? "Invoice" : invoice.invoiceNumber)
-                    .font(.headline)
-                Spacer()
-                Text(invoice.isPosted ? "Posted" : "Draft")
-                    .font(.caption)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
-                    .background(invoice.isPosted ? Color.green.opacity(0.2) : Color.orange.opacity(0.2))
-                    .clipShape(Capsule())
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(invoice.invoiceNumber.isEmpty ? "Invoice" : invoice.invoiceNumber)
+                        .font(.saldimaRowTitle.weight(.semibold))
+                    Text(invoice.isPosted ? "Posted" : "Draft")
+                        .font(.caption2.weight(.bold))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(
+                            invoice.isPosted ? Color.accentColor.opacity(0.18) : Color.orange.opacity(0.18)
+                        )
+                        .foregroundStyle(invoice.isPosted ? Color.accentColor : .orange)
+                        .clipShape(Capsule())
+                }
+                Text(rowSubtitle)
+                    .font(.saldimaCaption)
+                    .foregroundStyle(.secondary)
             }
-            Text(customerName)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            Spacer(minLength: 8)
             Text(session.formatted(invoice.total))
-                .font(.subheadline.monospacedDigit())
+                .font(.saldimaRowAmount.weight(.semibold))
+                .multilineTextAlignment(.trailing)
         }
         .padding(.vertical, 4)
     }

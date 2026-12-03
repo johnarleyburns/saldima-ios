@@ -32,4 +32,25 @@ extension Font {
 
     /// A hero amount (e.g. a summary card's headline figure).
     static let saldimaAmountLarge = Font.title3.monospacedDigit().weight(.semibold)
+
+    /// The single truly-hero figure on a screen (Accounts' own Net Worth,
+    /// the approved mockup's `.worth .hero .v` at 32px against its other
+    /// cells' 22px, `saldima-ios-redesign-mockup.html` line 212) --
+    /// distinct from, and larger than, `saldimaAmountLarge`, which stays
+    /// unchanged for its existing callers (Reconcile's Difference,
+    /// Budgets' headline) so this is additive, not a size bump for them.
+    static let saldimaAmountHero = Font.largeTitle.monospacedDigit().weight(.semibold)
+
+    /// A dense list/tree row's own primary title (the account tree and
+    /// Invoices' row title), matching the mockup's 15px row text
+    /// (`.tree-row .name .t`/`.list-row .tx .t`) -- a size down from
+    /// `saldimaBody`'s 17pt `.body`, which stays unchanged for its other
+    /// existing callers (Register, Budgets).
+    static let saldimaRowTitle = Font.subheadline
+
+    /// A dense list/tree row's own trailing amount, matching the mockup's
+    /// 15px row amount (`.tree-row .amt`/`.list-row .amt`) -- a size down
+    /// from `saldimaAmount`'s 16pt `.callout`, which stays unchanged for
+    /// its other existing callers (Register, Reconcile, Reports, Budgets).
+    static let saldimaRowAmount = Font.subheadline.monospacedDigit()
 }

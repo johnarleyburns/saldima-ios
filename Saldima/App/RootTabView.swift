@@ -3,11 +3,11 @@ import SwiftUI
 
 struct RootTabView: View {
     @State private var session = BookSession()
-    @AppStorage(ThemeKeys.accent) private var accentRaw = AccentChoice.indigo.rawValue
+    @AppStorage(ThemeKeys.accent) private var accentRaw = AccentChoice.green.rawValue
     @AppStorage(ThemeKeys.appearance) private var appearanceRaw = AppearanceChoice.system.rawValue
 
     private var accent: AccentChoice {
-        AccentChoice(rawValue: accentRaw) ?? .indigo
+        AccentChoice(rawValue: accentRaw) ?? .green
     }
 
     private var appearance: AppearanceChoice {

@@ -6,7 +6,7 @@ import SaldimaCore
 
 struct SettingsView: View {
     let session: BookSession
-    @AppStorage(ThemeKeys.accent) private var accentRaw = AccentChoice.indigo.rawValue
+    @AppStorage(ThemeKeys.accent) private var accentRaw = AccentChoice.green.rawValue
     @AppStorage(ThemeKeys.appearance) private var appearanceRaw = AppearanceChoice.system.rawValue
     @AppStorage(ThemeKeys.formalDebitCreditLabels) private var useFormalDebitCreditLabels = false
     @State private var exportDocument: XMLExportDocument?
