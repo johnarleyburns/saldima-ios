@@ -193,7 +193,18 @@ struct RegisterView: View {
             NewTransactionSheet(session: session, account: account)
         }
         .sheet(isPresented: $reconciling) {
-            ReconcileView(session: session, account: account)
+            // `ReconcileView` is now a pure content view with no
+            // `NavigationStack`/dismiss of its own (the top-level
+            // Reconcile tab owns both) -- this call site still presents
+            // it as a one-off sheet for "jump straight into reconciling
+            // this account from its register," so it supplies its own
+            // `NavigationStack` here. Its breadcrumb account-switcher
+            // isn't meaningful in this fixed-account shortcut (there's no
+            // tab-level selection to hand off to), so tapping it just
+            // closes this sheet back to the register.
+            NavigationStack {
+                ReconcileView(session: session, account: account, onChangeAccount: { reconciling = false })
+            }
         }
         .sheet(item: $voidingTransaction) { transaction in
             VoidTransactionSheet(transactionDescription: transaction.description) { reason in

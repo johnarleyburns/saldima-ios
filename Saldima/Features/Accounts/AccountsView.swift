@@ -285,7 +285,17 @@ struct AccountsView: View {
                     }
                 }
                 .sheet(item: $reconciling) { account in
-                    ReconcileView(session: session, account: account)
+                    // `ReconcileView` is now a pure content view with no
+                    // `NavigationStack`/dismiss of its own (the top-level
+                    // Reconcile tab owns both) -- this swipe action still
+                    // presents it as a one-off sheet for a fixed account,
+                    // so it supplies its own `NavigationStack` here. Its
+                    // breadcrumb account-switcher isn't meaningful for
+                    // this fixed-account shortcut, so tapping it just
+                    // closes this sheet.
+                    NavigationStack {
+                        ReconcileView(session: session, account: account, onChangeAccount: { reconciling = nil })
+                    }
                 }
                 #if DEBUG
                 .task(id: session.accounts.count) {
