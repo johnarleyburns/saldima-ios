@@ -64,14 +64,9 @@ struct RegisterView: View {
     // screenshot branch) -- those two sheet call sites each wrap this in
     // their own `NavigationStack`. Self-wrapping unconditionally would
     // nest a second `NavigationStack` inside the first when pushed, a
-    // discouraged SwiftUI pattern that can corrupt layout measurement
-    // during the real, animated push transition (confirmed suspect for a
-    // real-device report of this screen's pinned ledger header rendering
-    // with a huge blank gap below it -- a static debug-launch screenshot,
-    // which never goes through an interactive push transition or a nested
-    // stack, never reproduces it either before or after `headerRow`'s own
-    // `.fixedSize` fix, which is this view's other defense against the
-    // same symptom regardless of what triggers the inflated height).
+    // discouraged SwiftUI pattern -- fixed here (#113), kept since it's
+    // good practice regardless of the header bug below, which turned out
+    // to have a different, unrelated real cause.
     var body: some View {
         Group {
             if rows.isEmpty {
@@ -99,15 +94,49 @@ struct RegisterView: View {
                     .accessibilityIdentifier("register.style")
 
                     ScrollView {
-                        LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                            Section {
-                                ForEach(filteredRows) { row in
-                                    ledgerRow(row)
-                                }
-                                blankRow
-                            } header: {
-                                headerRow
+                        // `headerRow` used to be this `LazyVStack`'s pinned
+                        // `Section` header (`pinnedViews: [.sectionHeaders]`)
+                        // so it would stick to the top while scrolling.
+                        // That's the real root cause of the half-screen
+                        // blank-space bug a physical device reproduced via
+                        // the real tap-account-row push navigation (#110)
+                        // but a sheet-presented `RegisterView` and a static
+                        // debug-launch screenshot never did: a *pinned*
+                        // section header is measured and positioned by a
+                        // separate overlay pass tied to the scroll
+                        // viewport's own geometry, and that pass can run
+                        // against a transient, not-yet-settled width while
+                        // a `NavigationLink` push is still animating in
+                        // (the view slides in from off-screen) -- a sheet
+                        // never does that partial-width slide, so the bug
+                        // never showed up there. `#112`'s `.fixedSize` on
+                        // `headerRow` forced its *height* back to ideal,
+                        // but ideal-at-a-given-width is still exactly the
+                        // kind of query that transient pinning pass could
+                        // feed a bad width into, which is consistent with
+                        // that fix alone not holding up on a real push.
+                        //
+                        // `RegisterView` is the only screen in this app
+                        // that ever used a pinned `LazyVStack` section
+                        // header; every other `NavigationLink`-pushed
+                        // screen (`AccountsView`'s own column header,
+                        // `BudgetsView.BudgetPeriodView`'s period rows) is
+                        // a plain, ordinary, non-pinned row and has no such
+                        // report. Matching that proven pattern -- `headerRow`
+                        // is now just this `LazyVStack`'s first ordinary
+                        // child, laid out and sized exactly like every
+                        // ledger row below it -- removes the whole pinned-
+                        // header measurement path instead of re-fighting it.
+                        // The trade-off: the header no longer stays stuck to
+                        // the top while scrolling a long register. Nothing
+                        // in the issue requires that, and it's worth losing
+                        // for a header that reliably takes up one line.
+                        LazyVStack(spacing: 0) {
+                            headerRow
+                            ForEach(filteredRows) { row in
+                                ledgerRow(row)
                             }
+                            blankRow
                         }
                     }
                 }
@@ -171,19 +200,6 @@ struct RegisterView: View {
         .padding(.horizontal, Spacing.s)
         .padding(.vertical, Spacing.xs)
         .background(Color(uiColor: .secondarySystemBackground))
-        // A pinned `Section` header inside a `LazyVStack` is measured
-        // against the scroll viewport's own remaining height, not this
-        // row's content -- without this, the `Color` background above
-        // (which fills whatever height it's proposed, same as any plain
-        // `Color` view) stretches to that full proposed height instead of
-        // the header text's own compact height, leaving a huge blank gap
-        // below "Date/Num/Description/..." before the first real row.
-        // `fixedSize` forces this header back to its own ideal height
-        // regardless of what the lazy container proposes. Confirmed real
-        // on a physical device (owner report); `mainRow`/`detailRow` don't
-        // need this -- only a *pinned* header is measured this way, and
-        // they're ordinary scrolled content, not `Section`'s `header:`.
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
