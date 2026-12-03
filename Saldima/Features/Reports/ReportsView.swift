@@ -248,7 +248,7 @@ struct ReportsView: View {
             subtitle: entry.group,
             leading: {
                 Image(systemName: statementIcon(for: entry))
-                    .foregroundStyle(.accent)
+                    .foregroundStyle(Color.accentColor)
                     .frame(width: 28)
             },
             trailing: {
