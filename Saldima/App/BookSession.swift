@@ -218,7 +218,7 @@ final class BookSession {
     }
 
     func formatted(_ value: Money) -> String {
-        (try? value.formatted(fraction: fraction)) ?? "—"
+        (try? value.displayFormatted(fraction: fraction, currencyCode: currencyCode)) ?? "—"
     }
 
     /// Posts a transaction with two or more splits, each a signed amount
