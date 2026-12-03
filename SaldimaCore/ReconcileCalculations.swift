@@ -153,3 +153,63 @@ public func reconcileProgress(
     let difference = try Money.subtract(endingBalance, reconciledBalance)
     return ReconcileProgress(reconciledBalance: reconciledBalance, difference: difference)
 }
+
+/// The account the top-level Reconcile tab opens to before anything has
+/// ever been picked (mockup-fidelity audit, issue 1): the first
+/// reconcilable BANK or CREDIT account in top-to-bottom tree order --
+/// desktop GnuCash's Reconcile window is normally opened against a
+/// bank/credit-card-style account -- falling back to the first
+/// reconcilable account of any type if the book has none, and `nil` only
+/// if the book has no reconcilable account at all (e.g. a brand-new,
+/// empty book). There is no "last reconciled account" concept anywhere
+/// else in this app to reuse (checked `ReconcileTabView`, `BookSession`,
+/// and every `AppStorage` key before writing this); the tab view itself
+/// layers a remembered last-picked account on top of this default via
+/// its own `AppStorage`.
+public func defaultReconcileAccount(in accounts: [Account]) -> Account? {
+    func walk(_ nodes: [Account]) -> [Account] {
+        nodes.flatMap { node -> [Account] in
+            var result: [Account] = []
+            if node.isReconcilable { result.append(node) }
+            result += walk(node.children)
+            return result
+        }
+    }
+    let reconcilable = walk(accounts)
+    return reconcilable.first { $0.accountType == "BANK" || $0.accountType == "CREDIT" } ?? reconcilable.first
+}
+
+/// Finds one account anywhere in the tree by guid, searching every
+/// descendant -- unlike `BookSession`'s own internal `accounts.first
+/// (where:)` helpers, which only ever check the top level. Used by the
+/// Reconcile tab to resolve a remembered or just-picked account guid back
+/// into a full `Account` (with its current name and children) on every
+/// book refresh.
+public func findAccount(_ guid: Guid, in accounts: [Account]) -> Account? {
+    for node in accounts {
+        if node.guid == guid { return node }
+        if let found = findAccount(guid, in: node.children) { return found }
+    }
+    return nil
+}
+
+/// The breadcrumb line the top-level Reconcile screen shows above the
+/// statement card, tappable to switch accounts -- the approved mockup's
+/// own `.crumb` format (e.g. "Assets : Current Assets : **Checking
+/// Account**", `data-panel="reconcile"`). No other screen in this app
+/// renders this format yet (checked `RegisterView` first, which only sets
+/// a plain `navigationTitle`), so this is this feature's first use of it.
+/// Returns the ancestor names down to and including the given guid,
+/// skipping the book's own structural `ROOT` node; `nil` if the guid
+/// isn't found anywhere in the tree.
+public func accountBreadcrumbSegments(for guid: Guid, in accounts: [Account]) -> [String]? {
+    func walk(_ nodes: [Account], path: [String]) -> [String]? {
+        for node in nodes {
+            let nextPath = node.accountType == "ROOT" ? path : path + [node.name]
+            if node.guid == guid { return nextPath }
+            if let found = walk(node.children, path: nextPath) { return found }
+        }
+        return nil
+    }
+    return walk(accounts, path: [])
+}

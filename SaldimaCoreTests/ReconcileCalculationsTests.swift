@@ -127,6 +127,80 @@ struct ReconcileCalculationsTests {
         #expect(panes.fundsOut.map(\.description) == ["Rent"])
     }
 
+    /// Regression for the mockup-fidelity audit's "Funds In and Funds Out
+    /// show identical data" report: real bank-feed boilerplate (e.g. an
+    /// Airbnb payout's own fixed "AIRBNB PAYMENTS DES:...SID:..." text)
+    /// can legitimately repeat verbatim across two splits that differ
+    /// only in sign and amount. This pins that `reconcilePanes` keeps
+    /// such splits apart by sign and never merges, drops, or swaps their
+    /// values -- so if anyone ever introduces a real sign-classification
+    /// bug here (the one thing the owner's report could *not* rule out
+    /// from a static read alone), this test catches it even when two rows
+    /// happen to share one description string, matching what the owner
+    /// actually saw on screen.
+    @Test("rows that share identical boilerplate description text still land in the correct pane by sign, with the correct distinct amounts")
+    func fundsInOutSplitWithIdenticalDescriptions() {
+        let boilerplate = "AIRBNB PAYMENTS DES:4J4L-BLETS SID:M-MUO?"
+        let payout = ReconcileRow(
+            transactionGuid: guid("1"), splitGuid: guid("a"), date: "2026-11-01",
+            description: boilerplate, value: money("842.17")
+        )
+        let fee = ReconcileRow(
+            transactionGuid: guid("2"), splitGuid: guid("b"), date: "2026-11-02",
+            description: boilerplate, value: money("-15.00")
+        )
+        let panes = reconcilePanes([payout, fee])
+        #expect(panes.fundsIn.map(\.splitGuid) == [guid("a")])
+        #expect(panes.fundsIn.map(\.value) == [money("842.17")])
+        #expect(panes.fundsOut.map(\.splitGuid) == [guid("b")])
+        #expect(panes.fundsOut.map(\.value) == [money("-15.00")])
+    }
+
+    // MARK: Default account / lookup / breadcrumb (top-level Reconcile tab)
+
+    @Test("defaultReconcileAccount prefers the first reconcilable BANK or CREDIT account over other reconcilable types")
+    func defaultReconcileAccountPrefersBankOrCredit() {
+        let expenseChild = Account(guid: guid("4"), name: "Groceries", accountType: "EXPENSE", parentGuid: nil, hidden: false, placeholder: false)
+        let creditChild = Account(guid: guid("5"), name: "Visa", accountType: "CREDIT", parentGuid: nil, hidden: false, placeholder: false)
+        let assets = Account(
+            guid: guid("1"), name: "Assets", accountType: "ASSET", parentGuid: nil, hidden: false, placeholder: true,
+            children: [expenseChild, creditChild]
+        )
+        #expect(defaultReconcileAccount(in: [assets])?.guid == creditChild.guid)
+    }
+
+    @Test("defaultReconcileAccount falls back to the first reconcilable account of any type when there's no BANK or CREDIT account")
+    func defaultReconcileAccountFallsBackToAnyReconcilable() {
+        let expense = Account(guid: guid("1"), name: "Groceries", accountType: "EXPENSE", parentGuid: nil, hidden: false, placeholder: false)
+        #expect(defaultReconcileAccount(in: [expense])?.guid == expense.guid)
+    }
+
+    @Test("defaultReconcileAccount is nil when the book has no reconcilable account at all")
+    func defaultReconcileAccountNilWhenNoneReconcilable() {
+        let root = Account(guid: guid("1"), name: "Root", accountType: "ROOT", parentGuid: nil, hidden: false, placeholder: false)
+        let placeholder = Account(guid: guid("2"), name: "Assets", accountType: "ASSET", parentGuid: nil, hidden: false, placeholder: true)
+        #expect(defaultReconcileAccount(in: [root, placeholder]) == nil)
+    }
+
+    @Test("findAccount searches every descendant, not only the top level")
+    func findAccountSearchesDescendants() {
+        let grandchild = Account(guid: guid("3"), name: "Checking", accountType: "BANK", parentGuid: nil, hidden: false, placeholder: false)
+        let child = Account(guid: guid("2"), name: "Current Assets", accountType: "ASSET", parentGuid: nil, hidden: false, placeholder: true, children: [grandchild])
+        let root = Account(guid: guid("1"), name: "Assets", accountType: "ASSET", parentGuid: nil, hidden: false, placeholder: true, children: [child])
+        #expect(findAccount(guid("3"), in: [root])?.name == "Checking")
+        #expect(findAccount(guid("9"), in: [root]) == nil)
+    }
+
+    @Test("accountBreadcrumbSegments returns the ancestor path down to the account, skipping the structural ROOT node")
+    func accountBreadcrumbSegmentsSkipsRoot() {
+        let checking = Account(guid: guid("4"), name: "Checking Account", accountType: "BANK", parentGuid: nil, hidden: false, placeholder: false)
+        let currentAssets = Account(guid: guid("3"), name: "Current Assets", accountType: "ASSET", parentGuid: nil, hidden: false, placeholder: true, children: [checking])
+        let assets = Account(guid: guid("2"), name: "Assets", accountType: "ASSET", parentGuid: nil, hidden: false, placeholder: true, children: [currentAssets])
+        let root = Account(guid: guid("1"), name: "Root", accountType: "ROOT", parentGuid: nil, hidden: false, placeholder: true, children: [assets])
+        #expect(accountBreadcrumbSegments(for: guid("4"), in: [root]) == ["Assets", "Current Assets", "Checking Account"])
+        #expect(accountBreadcrumbSegments(for: guid("9"), in: [root]) == nil)
+    }
+
     // MARK: Difference / Finish-enablement
 
     @Test("Difference is Ending Balance minus (Starting Balance plus every checked split)")

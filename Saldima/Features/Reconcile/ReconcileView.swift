@@ -41,8 +41,11 @@ import SaldimaCore
 struct ReconcileView: View {
     let session: BookSession
     let account: Account
+    /// Called when the breadcrumb line is tapped (issue 1): the tab-level
+    /// container (`ReconcileTabView`) owns the actual account-picker
+    /// sheet, since switching accounts never leaves the Reconcile tab.
+    let onChangeAccount: () -> Void
 
-    @Environment(\.dismiss) private var dismiss
     @State private var statementDate = Date()
     @State private var endingBalanceText = ""
     @State private var includeSubaccounts = false
@@ -66,6 +69,20 @@ struct ReconcileView: View {
     @State private var selectedSplitsToDelete: Set<Guid> = []
     @State private var confirmingDelete = false
     @State private var deleteError: String?
+
+    /// Issue 1's mockup-verified behavior for "Postpone": the approved
+    /// mockup's own `#rec-postpone` handler never navigates anywhere (it
+    /// can't -- it's already the top-level panel) and just confirms the
+    /// in-progress checks are saved ("Postponed. Your checks are saved.").
+    /// Checked ("c") splits already persist immediately on tap (this
+    /// type's own doc comment), so there is nothing left for this button
+    /// to actually do beyond that confirmation.
+    @State private var showingPostponeConfirmation = false
+    /// Set by `finish()` to the number of splits just marked "y", driving
+    /// a confirmation alert -- replacing the old sheet-dismiss, which no
+    /// longer makes sense once Reconcile is a top-level tab screen with
+    /// nowhere to dismiss *to*.
+    @State private var finishedSplitsCount: Int?
 
     private var accountGuids: Set<Guid> {
         reconcileAccountGuids(account, includeSubaccounts: includeSubaccounts)
@@ -99,130 +116,144 @@ struct ReconcileView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let pdfDocument {
-                    combinedLayout(pdfDocument)
-                } else {
-                    mainScrollContent
+        Group {
+            if let pdfDocument {
+                combinedLayout(pdfDocument)
+            } else {
+                mainScrollContent
+            }
+        }
+        .overlay(alignment: .bottom) {
+            reconcileDock
+        }
+        .navigationTitle("Reconcile")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                if isSelectingToDelete {
+                    Button("Cancel") { cancelSelectingToDelete() }
+                        .accessibilityIdentifier("reconcile.delete.cancel")
                 }
             }
-            .overlay(alignment: .bottom) {
-                reconcileDock
-            }
-            .navigationTitle("Reconcile \(account.name)")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    if isSelectingToDelete {
-                        Button("Cancel") { cancelSelectingToDelete() }
-                            .accessibilityIdentifier("reconcile.delete.cancel")
-                    } else {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Image(systemName: "xmark")
-                        }
-                        .accessibilityLabel("Close")
-                        .accessibilityIdentifier("reconcile.close")
+            ToolbarItemGroup(placement: .confirmationAction) {
+                if isSelectingToDelete {
+                    Button(role: .destructive) {
+                        confirmingDelete = true
+                    } label: {
+                        Image(systemName: "trash")
                     }
-                }
-                ToolbarItemGroup(placement: .confirmationAction) {
-                    if isSelectingToDelete {
-                        Button(role: .destructive) {
-                            confirmingDelete = true
-                        } label: {
-                            Image(systemName: "trash")
-                        }
-                        .accessibilityLabel("Delete selected transactions")
-                        .accessibilityIdentifier("reconcile.delete.confirm")
-                        .disabled(selectedSplitsToDelete.isEmpty)
-                    } else if pdfDocument != nil {
-                        Button("Done viewing statement") { self.pdfDocument = nil }
-                            .accessibilityIdentifier("reconcile.donePdf")
-                    } else {
-                        Menu {
-                            Button("Add transaction\u{2026}") { addingTransaction = true }
-                                .accessibilityIdentifier("reconcile.addTransaction")
-                            Button("Import statement\u{2026}") { importingStatement = true }
-                                .accessibilityIdentifier("reconcile.importStatement")
-                            Button("View statement (PDF)\u{2026}") { showPdfPicker = true }
-                                .accessibilityIdentifier("reconcile.viewPdf")
-                            Button("Select and delete\u{2026}") { startSelectingToDelete() }
-                                .accessibilityIdentifier("reconcile.selectAndDelete")
-                                .disabled(candidateRows.isEmpty)
-                            Button("Reset", role: .destructive) { confirmingReset = true }
-                                .accessibilityIdentifier("reconcile.reset")
-                        } label: {
-                            Image(systemName: "ellipsis.circle")
-                        }
-                        .accessibilityLabel("More options")
-                        .accessibilityIdentifier("reconcile.more")
-                    }
+                    .accessibilityLabel("Delete selected transactions")
+                    .accessibilityIdentifier("reconcile.delete.confirm")
+                    .disabled(selectedSplitsToDelete.isEmpty)
+                } else if pdfDocument != nil {
+                    Button("Done viewing statement") { self.pdfDocument = nil }
+                        .accessibilityIdentifier("reconcile.donePdf")
                 }
             }
-            .sheet(isPresented: $importingStatement) {
-                ImportStatementView(
-                    session: session,
-                    account: account,
-                    onStatementInfoExtracted: { extractedDate, extractedBalance in
-                        if let extractedDate {
-                            statementDate = extractedDate
-                        }
-                        if let extractedBalance {
-                            endingBalanceText = extractedBalance
-                        }
+            // Top-level tab chrome, same `.primaryAction` placement
+            // `AccountsView`/`InvoicesView`/`ReceiptsView` each use for
+            // their own top-level "+"-style menu -- replacing the old
+            // `.confirmationAction` placement that made sense only while
+            // this screen was a sheet with a facing "Close".
+            ToolbarItem(placement: .primaryAction) {
+                if !isSelectingToDelete && pdfDocument == nil {
+                    Menu {
+                        Button("Add transaction\u{2026}") { addingTransaction = true }
+                            .accessibilityIdentifier("reconcile.addTransaction")
+                        Button("Import statement\u{2026}") { importingStatement = true }
+                            .accessibilityIdentifier("reconcile.importStatement")
+                        Button("View statement (PDF)\u{2026}") { showPdfPicker = true }
+                            .accessibilityIdentifier("reconcile.viewPdf")
+                        Button("Select and delete\u{2026}") { startSelectingToDelete() }
+                            .accessibilityIdentifier("reconcile.selectAndDelete")
+                            .disabled(candidateRows.isEmpty)
+                        Button("Reset", role: .destructive) { confirmingReset = true }
+                            .accessibilityIdentifier("reconcile.reset")
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
                     }
-                )
+                    .accessibilityLabel("More options")
+                    .accessibilityIdentifier("reconcile.more")
+                }
             }
-            .sheet(isPresented: $addingTransaction) {
-                ReconcileAddTransactionSheet(session: session, account: account)
-            }
-            .sheet(isPresented: $enteringInterest) {
-                ReconcileAddTransactionSheet(session: session, account: account, isInterestPayment: true)
-            }
-            .fileImporter(
-                isPresented: $showPdfPicker,
-                allowedContentTypes: [.pdf],
-                allowsMultipleSelection: false
-            ) { result in
-                handlePdfPicked(result)
-            }
-            .confirmationDialog(
-                "Reset this reconcile?",
-                isPresented: $confirmingReset,
-                titleVisibility: .visible
-            ) {
-                Button("Reset", role: .destructive) { resetReconcile() }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text(
-                    "Un-checks every transaction cleared in this session that hasn't been finished yet, and clears the statement date and ending balance fields. Already-reconciled transactions aren't affected."
-                )
-            }
-            .confirmationDialog(
-                "Delete \(selectedSplitsToDelete.count) transaction\(selectedSplitsToDelete.count == 1 ? "" : "s")?",
-                isPresented: $confirmingDelete,
-                titleVisibility: .visible
-            ) {
-                Button("Delete", role: .destructive) { deleteSelectedTransactions() }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text(
-                    "This permanently removes the underlying posted transaction(s) -- unlike \u{201c}Reset,\u{201d} this cannot be undone."
-                )
-            }
-            .alert(
-                "Couldn't delete",
-                isPresented: Binding(
-                    get: { deleteError != nil },
-                    set: { isPresented in if !isPresented { deleteError = nil } }
-                )
-            ) {
-                Button("OK", role: .cancel) { deleteError = nil }
-            } message: {
-                Text(deleteError ?? "")
-            }
+        }
+        .sheet(isPresented: $importingStatement) {
+            ImportStatementView(
+                session: session,
+                account: account,
+                onStatementInfoExtracted: { extractedDate, extractedBalance in
+                    if let extractedDate {
+                        statementDate = extractedDate
+                    }
+                    if let extractedBalance {
+                        endingBalanceText = extractedBalance
+                    }
+                }
+            )
+        }
+        .sheet(isPresented: $addingTransaction) {
+            ReconcileAddTransactionSheet(session: session, account: account)
+        }
+        .sheet(isPresented: $enteringInterest) {
+            ReconcileAddTransactionSheet(session: session, account: account, isInterestPayment: true)
+        }
+        .fileImporter(
+            isPresented: $showPdfPicker,
+            allowedContentTypes: [.pdf],
+            allowsMultipleSelection: false
+        ) { result in
+            handlePdfPicked(result)
+        }
+        .confirmationDialog(
+            "Reset this reconcile?",
+            isPresented: $confirmingReset,
+            titleVisibility: .visible
+        ) {
+            Button("Reset", role: .destructive) { resetReconcile() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(
+                "Un-checks every transaction cleared in this session that hasn't been finished yet, and clears the statement date and ending balance fields. Already-reconciled transactions aren't affected."
+            )
+        }
+        .confirmationDialog(
+            "Delete \(selectedSplitsToDelete.count) transaction\(selectedSplitsToDelete.count == 1 ? "" : "s")?",
+            isPresented: $confirmingDelete,
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) { deleteSelectedTransactions() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(
+                "This permanently removes the underlying posted transaction(s) -- unlike \u{201c}Reset,\u{201d} this cannot be undone."
+            )
+        }
+        .alert(
+            "Couldn't delete",
+            isPresented: Binding(
+                get: { deleteError != nil },
+                set: { isPresented in if !isPresented { deleteError = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) { deleteError = nil }
+        } message: {
+            Text(deleteError ?? "")
+        }
+        .alert("Postponed", isPresented: $showingPostponeConfirmation) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Your checks are saved.")
+        }
+        .alert(
+            "Reconciled",
+            isPresented: Binding(
+                get: { finishedSplitsCount != nil },
+                set: { isPresented in if !isPresented { finishedSplitsCount = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) { finishedSplitsCount = nil }
+        } message: {
+            Text("\(finishedSplitsCount ?? 0) split\((finishedSplitsCount ?? 0) == 1 ? "" : "s") reconciled.")
         }
     }
 
@@ -231,6 +262,7 @@ struct ReconcileView: View {
     private var mainScrollContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
+                breadcrumbButton
                 headerCard
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Unreconciled")
@@ -269,27 +301,71 @@ struct ReconcileView: View {
         }
     }
 
+    /// The tappable account breadcrumb (issue 1): mirrors the approved
+    /// mockup's own `.crumb` line (e.g. "Assets : Current Assets :
+    /// **Checking Account**", `data-panel="reconcile"`) -- the only place
+    /// in this app that renders this exact format, since no existing
+    /// helper for it exists yet anywhere else (checked `RegisterView`
+    /// first). Tapping it calls `onChangeAccount`, which
+    /// `ReconcileTabView` wires up to its own account-picker sheet, so
+    /// switching accounts never leaves this tab.
+    private var breadcrumbButton: some View {
+        Button(action: onChangeAccount) {
+            HStack(spacing: Spacing.xs) {
+                breadcrumbText
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Spacing.m)
+        .accessibilityIdentifier("reconcile.changeAccount")
+        .accessibilityLabel("Change account, currently \(account.name)")
+    }
+
+    // `some View`, not `Text` -- `.foregroundStyle` is a `View` modifier
+    // (returns `some View`, not `Text`), so typing this as `Text` would
+    // fight that; nothing downstream needs the narrower `Text` type.
+    private var breadcrumbText: some View {
+        let segments = accountBreadcrumbSegments(for: account.guid, in: session.accounts) ?? [account.name]
+        let last = segments.last ?? account.name
+        let ancestors = segments.dropLast()
+        let prefix = ancestors.isEmpty ? "" : ancestors.map { "\($0) : " }.joined()
+        // Each segment's font/weight is set *before* concatenation (not
+        // on the combined result) so the bold on the last segment can't
+        // be clobbered by a `.font()` applied afterward to the whole run.
+        let prefixText = Text(prefix).font(.saldimaCaption)
+        let lastText = Text(last).font(.saldimaCaption).fontWeight(.bold)
+        return (prefixText + lastText).foregroundStyle(.secondary)
+    }
+
     private var headerCard: some View {
         SaldimaCard {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 DatePicker("Statement date", selection: $statementDate, displayedComponents: .date)
+                    .font(.saldimaCaption)
                 HStack {
                     Text("Starting balance")
+                        .font(.saldimaCaption)
                     Spacer()
                     Text(session.formatted(startingBalance))
-                        .font(.saldimaAmount)
+                        .font(.footnote.monospacedDigit().weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
                 HStack {
                     Text("Ending balance")
+                        .font(.saldimaCaption)
                     Spacer()
                     TextField("0.00", text: $endingBalanceText)
+                        .font(.footnote.monospacedDigit().weight(.semibold))
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: 140)
                         .accessibilityIdentifier("reconcile.statementBalance")
                 }
                 Toggle("Include sub-accounts", isOn: $includeSubaccounts)
+                    .font(.saldimaCaption)
                     .accessibilityIdentifier("reconcile.includeSubaccounts")
                 Button("Enter Interest Payment\u{2026}") { enteringInterest = true }
                     .font(.saldimaCaption.weight(.semibold))
@@ -336,6 +412,24 @@ struct ReconcileView: View {
         .clipShape(RoundedRectangle(cornerRadius: ConcentricRadius.card, style: .continuous))
     }
 
+    /// Issue 4: the approved mockup's own `.rec-item` is a checkbox-style
+    /// square (`.box`, a 6px-radius square that fills solid on check),
+    /// never a circle, with its description clamped to two lines
+    /// (`-webkit-line-clamp:2`) at a condensed size rather than wrapping
+    /// without limit -- which is what the shipped screen actually did
+    /// (`SaldimaRow`'s plain, unconstrained `Text(title)`), producing the
+    /// 6-8-character-per-line wrapping the owner reported. Built directly
+    /// here rather than through `SaldimaRow` so the amount column can be
+    /// given a non-negotiable, always-visible width
+    /// (`.fixedSize(horizontal: true, ...)`) independent of how long the
+    /// description runs -- the real root cause of issue 3's "Funds In and
+    /// Funds Out show identical data" report turned out to be this: the
+    /// amount (and date) were being pushed out of the visible area by
+    /// unlimited text wrap, not a sign-classification bug (verified with
+    /// a dedicated regression test in `ReconcileCalculationsTests
+    /// .fundsInOutSplitWithIdenticalDescriptions`, which proves
+    /// `reconcilePanes` already keeps two same-description, opposite-sign
+    /// rows apart correctly).
     private func paneRow(_ row: ReconcileRow) -> some View {
         let selected = selectedSplitsToDelete.contains(row.splitGuid)
         let isOn = isSelectingToDelete ? selected : row.isPrechecked
@@ -350,19 +444,25 @@ struct ReconcileView: View {
                 toggle(row)
             }
         } label: {
-            SaldimaRow(
-                title: row.description,
-                titleFont: .saldimaCaption.weight(.semibold),
-                subtitle: row.date,
-                leading: {
-                    Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(isOn ? Color.accentColor : .secondary)
-                },
-                trailing: {
-                    Text(session.formatted(absMoney(row.value)))
-                        .font(.saldimaCaption.weight(.semibold))
+            HStack(alignment: .center, spacing: Spacing.xs) {
+                Image(systemName: isOn ? "checkmark.square.fill" : "square")
+                    .font(.body)
+                    .foregroundStyle(isOn ? Color.accentColor : .secondary)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(row.description)
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(2)
+                        .truncationMode(.tail)
+                    Text(row.date)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                 }
-            )
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                Text(session.formatted(absMoney(row.value)))
+                    .font(.caption.monospacedDigit().weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+            }
         }
         .buttonStyle(.plain)
         .foregroundStyle(.primary)
@@ -413,8 +513,17 @@ struct ReconcileView: View {
                     }
                 }
                 HStack(spacing: Spacing.s) {
-                    Button("Postpone") { dismiss() }
-                        .buttonStyle(.bordered)
+                    // Issue 5: `.bordered` rendered as a low-contrast
+                    // dark-on-dark pill against this floating glass dock.
+                    // `.glass` is this app's own existing lower-emphasis
+                    // "still legible" convention (already used standalone
+                    // in `SupporterCard`) built on real Liquid Glass
+                    // material, which guarantees proper contrast the way
+                    // a generic `.bordered` fill does not; `.glassProminent`
+                    // is already this app's one high-emphasis convention,
+                    // used everywhere else a primary action appears.
+                    Button("Postpone") { showingPostponeConfirmation = true }
+                        .buttonStyle(.glass)
                         .frame(maxWidth: .infinity)
                         .accessibilityIdentifier("reconcile.postpone")
                     Button("Finish") { finish() }
@@ -476,7 +585,12 @@ struct ReconcileView: View {
                     reconcileDate: statementDate
                 )
             }
-            dismiss()
+            // No `dismiss()` -- this is a top-level tab screen now, not a
+            // sheet, so there's nowhere to dismiss to. The checklist
+            // naturally reflects the now-reconciled splits dropping out
+            // of `candidateRows`; the confirmation alert just surfaces
+            // that explicitly.
+            finishedSplitsCount = toReconcile.count
         }
     }
 
@@ -702,15 +816,18 @@ private struct ReconcileAddTransactionSheet: View {
 }
 
 #Preview {
-    ReconcileView(
-        session: BookSession(),
-        account: Account(
-            guid: Guid(String(repeating: "1", count: 32))!,
-            name: "Checking",
-            accountType: "BANK",
-            parentGuid: nil,
-            hidden: false,
-            placeholder: false
+    NavigationStack {
+        ReconcileView(
+            session: BookSession(),
+            account: Account(
+                guid: Guid(String(repeating: "1", count: 32))!,
+                name: "Checking",
+                accountType: "BANK",
+                parentGuid: nil,
+                hidden: false,
+                placeholder: false
+            ),
+            onChangeAccount: {}
         )
-    )
+    }
 }
