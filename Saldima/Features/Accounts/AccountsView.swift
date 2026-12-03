@@ -96,6 +96,7 @@ struct AccountsView: View {
         case budgets
         case prices
         case bills
+        case bankLinks
 
         var id: String {
             switch self {
@@ -108,6 +109,7 @@ struct AccountsView: View {
             case .budgets: "budgets"
             case .prices: "prices"
             case .bills: "bills"
+            case .bankLinks: "bank-links"
             }
         }
     }
@@ -205,6 +207,12 @@ struct AccountsView: View {
                                     Label("Bills", systemImage: "truck.box")
                                 }
                                 .accessibilityIdentifier("accounts.bills")
+                                Button {
+                                    sheet = .bankLinks
+                                } label: {
+                                    Label("Link bank account", systemImage: "building.columns")
+                                }
+                                .accessibilityIdentifier("accounts.bankLinks")
                                 Divider()
                             }
                             Button {
@@ -261,6 +269,19 @@ struct AccountsView: View {
                         PricesView(session: session)
                     case .bills:
                         BillsView(session: session)
+                    case .bankLinks:
+                        // `BankLinksView` has no `NavigationStack` of its
+                        // own (unlike `SettingsView`/`ReportsView`/etc.,
+                        // each already wrapping one) -- it's normally
+                        // pushed from inside `SettingsView`'s existing
+                        // stack, so presenting it directly here as a sheet
+                        // needs its own wrapper for the nav bar/title to
+                        // show at all. Settings' own "Linked bank
+                        // accounts" row keeps working unchanged; this is
+                        // an additive, parallel entry point.
+                        NavigationStack {
+                            BankLinksView(session: session)
+                        }
                     }
                 }
                 .sheet(item: $reconciling) { account in

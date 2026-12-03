@@ -53,6 +53,14 @@ struct ImportStatementView: View {
 
     @State private var bankLinkManager = BankLinkManager()
     @State private var syncingLinkId: String?
+    /// Backs the new "Connect a bank account" row below -- shown only when
+    /// `linkedBankLinks` is empty, so this account has no existing
+    /// `BankLink` yet. Shares `bankLinkManager` with the sheet it presents
+    /// (`LinkBankAccountView`), so a successful link is reflected back into
+    /// `linkedBankLinks` the moment the sheet dismisses, landing this
+    /// screen in its own now-linked "Sync now" state -- no separate
+    /// "refresh" step needed, since `BankLinkManager` is `@Observable`.
+    @State private var linkingBankAccount = false
     @State private var showFilePicker = false
     @State private var fileName = ""
     @State private var parsed: ImportResult?
@@ -136,6 +144,9 @@ struct ImportStatementView: View {
             ) { result in
                 handleAiPdfPicked(result)
             }
+            .sheet(isPresented: $linkingBankAccount) {
+                LinkBankAccountView(session: session, manager: bankLinkManager)
+            }
             .alert(
                 "Local AI processing isn't available",
                 isPresented: Binding(
@@ -167,7 +178,16 @@ struct ImportStatementView: View {
 
     @ViewBuilder
     private var pickerSection: some View {
-        if !linkedBankLinks.isEmpty {
+        if linkedBankLinks.isEmpty {
+            Section {
+                Button("Connect a bank account\u{2026}") { linkingBankAccount = true }
+                    .accessibilityIdentifier("importStatement.connectBank")
+            } footer: {
+                Text(
+                    "Link \(account.name) to your bank through SimpleFIN, so future statements sync here instead of a file you pick by hand."
+                )
+            }
+        } else {
             Section("Linked bank accounts") {
                 ForEach(linkedBankLinks) { link in
                     syncNowRow(for: link)
@@ -496,9 +516,29 @@ struct ImportStatementView: View {
         defaultAccountGuid = nil
         categoryAccountGuids = [:]
         let existing = existingEntries
-        excludedIndices = Set(
-            imported.rows.indices.filter { isLikelyDuplicate(imported.rows[$0], existing: existing) }
-        )
+        if imported.source == .liveSync {
+            // Id-based dedup first (`saldima/simplefin-id`, an exact match
+            // on the SimpleFIN transaction's own id -- a definite
+            // duplicate), falling back to the fuzzy amount+date heuristic
+            // below for a row with no id, or whose id was never tagged on
+            // any existing transaction (a SimpleFIN sync from before this
+            // slot existed, or a duplicate of a manually entered/QIF/CSV
+            // row that never carries one at all).
+            let existingSimplefinIds = Set(session.transactions.compactMap(\.simplefinId))
+            excludedIndices = Set(
+                imported.rows.indices.filter {
+                    isLikelyDuplicateSimplefinRow(
+                        imported.rows[$0],
+                        existingSimplefinIds: existingSimplefinIds,
+                        existing: existing
+                    )
+                }
+            )
+        } else {
+            excludedIndices = Set(
+                imported.rows.indices.filter { isLikelyDuplicate(imported.rows[$0], existing: existing) }
+            )
+        }
         reviewPdfDocument = pdfDocument
         parsed = imported
     }
@@ -648,15 +688,23 @@ struct ImportStatementView: View {
             categoryAccounts: categoryAccountGuids
         )
         do {
+            // `planImport` maps `includedRows` to `planned` one-for-one, in
+            // order -- zipping them back together is how each posted
+            // transaction's SimpleFIN id (`row.reference`, set only for a
+            // `.liveSync` row by `mapSimplefinTransactions`) gets tagged,
+            // without teaching `PlannedTransaction` (a straight port of the
+            // web track's own type) anything mobile-only.
             let planned = try planImport(includedRows, mapping: mapping)
             commitError = nil
             isCommitting = true
+            let source = result.source
             Task {
-                for transaction in planned {
+                for (row, transaction) in zip(includedRows, planned) {
                     await session.post(
                         dateString: transaction.date,
                         description: transaction.description,
-                        splits: transaction.splits.map { ($0.accountGuid, $0.value) }
+                        splits: transaction.splits.map { ($0.accountGuid, $0.value) },
+                        simplefinId: source == .liveSync && !row.reference.isEmpty ? row.reference : nil
                     )
                 }
                 isCommitting = false
