@@ -912,51 +912,22 @@ private struct StatementScreen: View {
         }
     }
 
-    private struct Totals {
-        var debits = Money.zero
-        var credits = Money.zero
-        var assets = Money.zero
-        var liabilities = Money.zero
-        var equity = Money.zero
-        var revenue = Money.zero
-        var expenses = Money.zero
-        var retained = Money.zero
-        var profit = Money.zero
+    /// The actual rollup -- assets/liabilities/equity, revenue/expenses/
+    /// retained (net income), debits/credits -- lives in SaldimaCore's
+    /// `statementTotals`, tested there (`StatementTotalsTests`): a real
+    /// screenshot from the mockup-fidelity audit caught this screen
+    /// showing "Net Income -$8,486.88" for $6,120.00 revenue and
+    /// $2,366.88 expenses (should be $3,753.12), from computing
+    /// `-(revenue + expenses)` here instead of `revenue - expenses` --
+    /// a bug that also corrupted the Balance Sheet's own "Retained
+    /// Earnings"/"Total Equity" lines, which share the same `retained`
+    /// field.
+    private func totals(from balances: [Guid: Money]) -> StatementTotals {
+        statementTotals(accounts: flat, balances: balances)
     }
 
-    private func totals(from balances: [Guid: Money]) -> Totals {
-        var result = Totals()
-        for account in flat {
-            let balance = balances[account.guid] ?? .zero
-            switch account.accountType {
-            case "ASSET", "BANK", "CASH", "RECEIVABLE":
-                result.assets = (try? Money.add(result.assets, balance)) ?? result.assets
-            case "LIABILITY", "CREDIT", "PAYABLE":
-                result.liabilities = (try? Money.add(result.liabilities, balance)) ?? result.liabilities
-            case "EQUITY":
-                result.equity = (try? Money.add(result.equity, balance)) ?? result.equity
-            case "INCOME":
-                result.revenue = (try? Money.add(result.revenue, balance.negated())) ?? result.revenue
-            case "EXPENSE":
-                result.expenses = (try? Money.add(result.expenses, balance)) ?? result.expenses
-            default:
-                break
-            }
-            if balance.num > 0 {
-                result.debits = (try? Money.add(result.debits, balance)) ?? result.debits
-            } else if balance.num < 0 {
-                result.credits = (try? Money.add(result.credits, balance.negated())) ?? result.credits
-            }
-        }
-        result.liabilities = result.liabilities.negated()
-        result.equity = result.equity.negated()
-        result.retained = (try? Money.add(result.revenue, result.expenses).negated()) ?? .zero
-        result.profit = result.retained
-        return result
-    }
-
-    private var asOfTotals: Totals { totals(from: asOfBalances) }
-    private var periodTotals: Totals { totals(from: periodBalances) }
+    private var asOfTotals: StatementTotals { totals(from: asOfBalances) }
+    private var periodTotals: StatementTotals { totals(from: periodBalances) }
 }
 
 #Preview {
