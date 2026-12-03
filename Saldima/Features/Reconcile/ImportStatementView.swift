@@ -821,6 +821,14 @@ struct ImportStatementView: View {
                 (try? Money.parse(beginningBalanceText.isEmpty ? "0" : beginningBalanceText, fraction: session.fraction)) ?? .zero
             let endingBalance =
                 (try? Money.parse(endingBalanceText.isEmpty ? "0" : endingBalanceText, fraction: session.fraction)) ?? .zero
+            // Only the Local AI PDF-review path ever has a source PDF to
+            // keep (`reviewPdfDocument`, set only by `applyParsed`'s own
+            // `pdfDocument:` parameter) -- `nil` for every other import
+            // source, same as `reviewPdfDocument` itself. Read before the
+            // `Task` below so this captures today's document, not
+            // whatever `reviewPdfDocument` happens to hold by the time
+            // that task actually runs.
+            let statementPdfData = reviewPdfDocument?.dataRepresentation()
 
             Task {
                 for (row, transaction) in zip(includedRows, planned) {
@@ -839,7 +847,7 @@ struct ImportStatementView: View {
                 // Never blocks the import: a failure here only sets
                 // `session.lastError`, the same "best effort, never
                 // undoes what already posted" posture `post` itself uses.
-                await session.createStatement(
+                let statementGuid = await session.createStatement(
                     accountGuid: account.guid,
                     periodStart: periodStart,
                     periodEnd: periodEnd,
@@ -847,6 +855,17 @@ struct ImportStatementView: View {
                     endingBalance: endingBalance,
                     source: Self.statementSourceTag(for: source)
                 )
+                // The Audits feature's own persistence: previously this
+                // reviewed PDF was discarded the moment this sheet
+                // dismissed (held only in `@State`), so nothing survived
+                // for later audit/export. Attached to the real
+                // `Statement` just created above, not a guessed
+                // association -- `nil` either when there's no PDF to
+                // keep (every non-Local-AI import source) or if creating
+                // the statement record itself failed.
+                if let statementGuid, let statementPdfData {
+                    session.saveStatementImage(statementPdfData, statementGuid: statementGuid)
+                }
                 isCommitting = false
                 dismiss()
             }

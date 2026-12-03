@@ -40,6 +40,11 @@ final class BookSession {
     private(set) var dueScheduledInstances: [DueScheduledInstance] = []
     private(set) var budgets: [Budget] = []
     private(set) var prices: [Price] = []
+    /// Every statement record in the book (`SaldimaCore.Statement`) --
+    /// read for the Audits screen, which cross-references a persisted
+    /// statement image's filename-encoded guid against this list to
+    /// show its real account/period/balance.
+    private(set) var statements: [Statement] = []
     var lastError: String?
 
     private let ids: any IDGenerator
@@ -588,6 +593,12 @@ final class BookSession {
     /// from the wall clock here, the same convention `voidTransaction`
     /// already uses at this same app-target layer (the portable
     /// `SaldimaCore`/`BookStore` layer below never reads it itself).
+    ///
+    /// Returns the new statement's guid (not just success/failure) so a
+    /// caller with a statement image in hand -- `ImportStatementView`'s
+    /// own PDF review, for the Audits feature -- can attach it via
+    /// `saveStatementImage(_:statementGuid:)` with a real foreign key,
+    /// instead of guessing at an association.
     @discardableResult
     func createStatement(
         accountGuid: Guid,
@@ -596,11 +607,11 @@ final class BookSession {
         beginningBalance: Money,
         endingBalance: Money,
         source: String
-    ) async -> Bool {
-        guard let store else { return false }
+    ) async -> Guid? {
+        guard let store else { return nil }
         let formatter = ISO8601DateFormatter()
         do {
-            try await store.createStatement(
+            let guid = try await store.createStatement(
                 StatementDraft(
                     accountGuid: accountGuid,
                     periodStart: periodStart,
@@ -613,10 +624,10 @@ final class BookSession {
                 ids: ids
             )
             try await refresh()
-            return true
+            return guid
         } catch {
             lastError = Self.message(for: error)
-            return false
+            return nil
         }
     }
 
@@ -697,21 +708,18 @@ final class BookSession {
     }
 
     /// Persists an imported statement's source PDF bytes so it survives
-    /// like a receipt photo does. `SaldimaCore.Statement` (beginning/
-    /// ending balance + period) is the real record this image should
-    /// eventually attach to by guid, once the Import flow starts
-    /// creating one and threading its guid through here -- as of this
-    /// writing there is no `Statement` instance in hand at the point an
-    /// image is saved here, so `accountGuid`/`date` are encoded into the
-    /// filename instead (`StatementAuditFilename`, `SaldimaCore`): a
-    /// deliberately temporary association (account + day, not a
-    /// specific `Statement` or import batch) to tighten later.
+    /// like a receipt photo does, attached to the real `Statement`
+    /// record (`createStatement`'s own returned guid) it documents --
+    /// not a guessed or temporary association. One statement has at
+    /// most one saved image, named after `statementGuid` itself
+    /// (`StatementAuditFilename`, `SaldimaCore`), so saving again for
+    /// the same statement simply overwrites it.
     @discardableResult
-    func saveStatementImage(_ data: Data, accountGuid: Guid, date: Date = Date()) -> String? {
+    func saveStatementImage(_ data: Data, statementGuid: Guid) -> String? {
         guard let directory = statementsDirectory else { return nil }
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            let name = StatementAuditFilename.build(accountGuid: accountGuid, date: Self.isoDate(date))
+            let name = StatementAuditFilename.build(statementGuid: statementGuid)
             try data.write(to: directory.appendingPathComponent(name))
             return "statements/\(name)"
         } catch {
@@ -720,18 +728,18 @@ final class BookSession {
         }
     }
 
-    /// Every persisted statement file, for the Audits screen.
+    /// Every persisted statement file, for the Audits screen --
+    /// resolved against the real `Statement` records in `statements`
+    /// by `SaldimaCore.auditEntries`, not just shown by filename.
     func statementFiles() -> [StatementAuditFile] {
         guard let directory = statementsDirectory,
               let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
         else { return [] }
         return urls.map { url in
-            let parsed = StatementAuditFilename.parse(url.lastPathComponent)
-            return StatementAuditFile(
+            StatementAuditFile(
                 id: url.lastPathComponent,
                 url: url,
-                accountGuid: parsed.accountGuid,
-                date: parsed.date
+                statementGuid: StatementAuditFilename.parse(url.lastPathComponent)
             )
         }
     }
@@ -1066,6 +1074,7 @@ final class BookSession {
         scheduledTransactions = try await store.scheduledTransactions()
         budgets = try await store.budgets()
         prices = try await store.prices()
+        statements = try await store.statements()
         // `displayTotals`, not the raw `totals`, is what the account tree
         // and net-worth card should show: GnuCash's default reverse-
         // balance preference negates a credit-normal type (Liability,

@@ -47,7 +47,11 @@ struct AuditsView: View {
     }
 
     private var entries: [AuditEntry] {
-        auditEntries(transactions: session.transactions, statementFiles: session.statementFiles())
+        auditEntries(
+            transactions: session.transactions,
+            statementFiles: session.statementFiles(),
+            statements: session.statements
+        )
     }
 
     private var selectedEntries: [AuditEntry] {
@@ -249,8 +253,8 @@ struct AuditsView: View {
         switch entry {
         case .receipt(let transaction):
             return transaction.description
-        case .statement(let file):
-            if let guid = file.accountGuid, let name = accountNames[guid] {
+        case .statement(_, let record):
+            if let record, let name = accountNames[record.accountGuid] {
                 return "Statement \u{2022} \(name)"
             }
             return "Statement"
@@ -261,8 +265,8 @@ struct AuditsView: View {
         switch entry {
         case .receipt(let transaction):
             return String(transaction.date.prefix(10))
-        case .statement(let file):
-            return file.date ?? "Unknown date"
+        case .statement(_, let record):
+            return record?.periodEnd ?? "Unknown date"
         }
     }
 
@@ -278,7 +282,7 @@ struct AuditsView: View {
         case .receipt(let transaction):
             guard let docLink = transaction.docLink else { return nil }
             return session.receiptImageData(docLink)
-        case .statement(let file):
+        case .statement(let file, _):
             return session.statementData(file)
         }
     }
@@ -295,8 +299,12 @@ struct AuditsView: View {
         switch entry {
         case .receipt(let transaction):
             base = "\(transaction.description)-\(String(transaction.date.prefix(10)))"
-        case .statement(let file):
-            base = "statement-\(file.date ?? "undated")-\(file.id.prefix(8))"
+        case .statement(let file, let record):
+            if let record, let name = accountNames[record.accountGuid] {
+                base = "statement-\(name)-\(record.periodEnd)"
+            } else {
+                base = "statement-\(file.id.prefix(8))"
+            }
         }
         let cleaned = base
             .trimmingCharacters(in: .whitespacesAndNewlines)
