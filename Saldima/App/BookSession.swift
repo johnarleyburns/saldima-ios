@@ -40,6 +40,11 @@ final class BookSession {
     private(set) var dueScheduledInstances: [DueScheduledInstance] = []
     private(set) var budgets: [Budget] = []
     private(set) var prices: [Price] = []
+    /// Every statement record in the book (`SaldimaCore.Statement`) --
+    /// read for the Audits screen, which cross-references a persisted
+    /// statement image's filename-encoded guid against this list to
+    /// show its real account/period/balance.
+    private(set) var statements: [Statement] = []
     var lastError: String?
 
     private let ids: any IDGenerator
@@ -201,6 +206,25 @@ final class BookSession {
         } catch {
             lastError = Self.message(for: error)
             return false
+        }
+    }
+
+    /// Creates a brand-new account and hands back its guid -- unlike
+    /// `save`, which only reports success/failure. Added for the
+    /// Receipts "New expense account…" flow (`ReceiptsView.swift`),
+    /// which needs to select the account it just created immediately,
+    /// without re-deriving its guid by re-scanning `accounts` for a
+    /// name match.
+    @discardableResult
+    func createAccount(_ draft: AccountDraft) async -> Guid? {
+        guard let store else { return nil }
+        do {
+            let guid = try await store.createAccount(draft, ids: ids)
+            try await refresh()
+            return guid
+        } catch {
+            lastError = Self.message(for: error)
+            return nil
         }
     }
 
@@ -569,6 +593,12 @@ final class BookSession {
     /// from the wall clock here, the same convention `voidTransaction`
     /// already uses at this same app-target layer (the portable
     /// `SaldimaCore`/`BookStore` layer below never reads it itself).
+    ///
+    /// Returns the new statement's guid (not just success/failure) so a
+    /// caller with a statement image in hand -- `ImportStatementView`'s
+    /// own PDF review, for the Audits feature -- can attach it via
+    /// `saveStatementImage(_:statementGuid:)` with a real foreign key,
+    /// instead of guessing at an association.
     @discardableResult
     func createStatement(
         accountGuid: Guid,
@@ -577,11 +607,11 @@ final class BookSession {
         beginningBalance: Money,
         endingBalance: Money,
         source: String
-    ) async -> Bool {
-        guard let store else { return false }
+    ) async -> Guid? {
+        guard let store else { return nil }
         let formatter = ISO8601DateFormatter()
         do {
-            try await store.createStatement(
+            let guid = try await store.createStatement(
                 StatementDraft(
                     accountGuid: accountGuid,
                     periodStart: periodStart,
@@ -594,10 +624,10 @@ final class BookSession {
                 ids: ids
             )
             try await refresh()
-            return true
+            return guid
         } catch {
             lastError = Self.message(for: error)
-            return false
+            return nil
         }
     }
 
@@ -662,6 +692,62 @@ final class BookSession {
             lastError = Self.message(for: error)
             return false
         }
+    }
+
+    // MARK: - Statements (imported bank-statement images, kept for audit/export)
+
+    /// Statement images live in their own sibling directory next to the
+    /// book, the same durability convention `receiptsDirectory` already
+    /// uses for receipt photos. Found missing entirely while
+    /// investigating the Audits feature: `ImportStatementView`'s
+    /// reviewed PDF (`reviewPdfDocument`) was only ever held in SwiftUI
+    /// `@State`, discarded the moment the import sheet dismissed --
+    /// there was no durable statement storage of any kind before this.
+    private var statementsDirectory: URL? {
+        bookURL?.deletingLastPathComponent().appendingPathComponent("statements")
+    }
+
+    /// Persists an imported statement's source PDF bytes so it survives
+    /// like a receipt photo does, attached to the real `Statement`
+    /// record (`createStatement`'s own returned guid) it documents --
+    /// not a guessed or temporary association. One statement has at
+    /// most one saved image, named after `statementGuid` itself
+    /// (`StatementAuditFilename`, `SaldimaCore`), so saving again for
+    /// the same statement simply overwrites it.
+    @discardableResult
+    func saveStatementImage(_ data: Data, statementGuid: Guid) -> String? {
+        guard let directory = statementsDirectory else { return nil }
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let name = StatementAuditFilename.build(statementGuid: statementGuid)
+            try data.write(to: directory.appendingPathComponent(name))
+            return "statements/\(name)"
+        } catch {
+            lastError = Self.message(for: error)
+            return nil
+        }
+    }
+
+    /// Every persisted statement file, for the Audits screen --
+    /// resolved against the real `Statement` records in `statements`
+    /// by `SaldimaCore.auditEntries`, not just shown by filename.
+    func statementFiles() -> [StatementAuditFile] {
+        guard let directory = statementsDirectory,
+              let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        else { return [] }
+        return urls.map { url in
+            StatementAuditFile(
+                id: url.lastPathComponent,
+                url: url,
+                statementGuid: StatementAuditFilename.parse(url.lastPathComponent)
+            )
+        }
+    }
+
+    /// Loads one persisted statement file's bytes, for the Audits
+    /// screen's share/export actions.
+    func statementData(_ file: StatementAuditFile) -> Data? {
+        try? Data(contentsOf: file.url)
     }
 
     func accountOptions() -> [(guid: Guid, name: String, depth: Int)] {
@@ -988,6 +1074,7 @@ final class BookSession {
         scheduledTransactions = try await store.scheduledTransactions()
         budgets = try await store.budgets()
         prices = try await store.prices()
+        statements = try await store.statements()
         // `displayTotals`, not the raw `totals`, is what the account tree
         // and net-worth card should show: GnuCash's default reverse-
         // balance preference negates a credit-normal type (Liability,

@@ -101,6 +101,7 @@ struct AccountsView: View {
         case prices
         case bills
         case bankLinks
+        case audits
 
         var id: String {
             switch self {
@@ -114,6 +115,7 @@ struct AccountsView: View {
             case .prices: "prices"
             case .bills: "bills"
             case .bankLinks: "bank-links"
+            case .audits: "audits"
             }
         }
     }
@@ -240,6 +242,12 @@ struct AccountsView: View {
                                     Label("Link bank account", systemImage: "building.columns")
                                 }
                                 .accessibilityIdentifier("accounts.bankLinks")
+                                Button {
+                                    sheet = .audits
+                                } label: {
+                                    Label("Audits", systemImage: "archivebox")
+                                }
+                                .accessibilityIdentifier("accounts.audits")
                                 Divider()
                             }
                             Button {
@@ -309,6 +317,8 @@ struct AccountsView: View {
                         NavigationStack {
                             BankLinksView(session: session)
                         }
+                    case .audits:
+                        AuditsView(session: session)
                     }
                 }
                 .sheet(item: $reconciling) { account in
@@ -933,10 +943,17 @@ private struct AccountLabel: View {
     }
 }
 
-private struct AccountEditor: View {
+/// Not `private`: reused as-is by the Receipts "New expense account…"
+/// flow (`ReceiptsView.swift`), rather than that screen building a
+/// second, parallel account-creation sheet. `defaultType`/`onCreated`
+/// exist only for that reuse -- both default to this editor's original
+/// behavior, so `AccountsView`'s own "Add account"/"Edit account" call
+/// site is unaffected.
+struct AccountEditor: View {
     let session: BookSession
     let editing: Account?
     let accounts: [Account]
+    let onCreated: ((Guid) -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
@@ -952,12 +969,19 @@ private struct AccountEditor: View {
     @State private var exportContentType = UTType.plainText
     @State private var exporting = false
 
-    init(session: BookSession, editing: Account?, accounts: [Account]) {
+    init(
+        session: BookSession,
+        editing: Account?,
+        accounts: [Account],
+        defaultType: AccountType = .asset,
+        onCreated: ((Guid) -> Void)? = nil
+    ) {
         self.session = session
         self.editing = editing
         self.accounts = accounts
+        self.onCreated = onCreated
         _name = State(initialValue: editing?.name ?? "")
-        let initialType = AccountType(rawValue: editing?.accountType ?? "") ?? .asset
+        let initialType = AccountType(rawValue: editing?.accountType ?? "") ?? defaultType
         _type = State(initialValue: initialType)
         _parent = State(
             initialValue: editing?.parentGuid
@@ -1091,6 +1115,16 @@ private struct AccountEditor: View {
             placeholder: placeholder
         )
         Task {
+            guard let editing else {
+                // A new account, not an edit: `createAccount` (unlike
+                // `save`) hands back the guid `onCreated` needs -- see
+                // this editor's own doc comment.
+                if let guid = await session.createAccount(draft) {
+                    onCreated?(guid)
+                    dismiss()
+                }
+                return
+            }
             if await session.save(draft, editing: editing) {
                 dismiss()
             }
