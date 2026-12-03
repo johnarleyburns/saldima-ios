@@ -3,6 +3,7 @@ import Foundation
 import Testing
 
 @testable import SaldimaCore
+import SaldimaTestKit
 
 /// `readZip` below is a real, independent ZIP reader (not just "did
 /// bytes get written"): it walks the end-of-central-directory record,
@@ -62,10 +63,51 @@ struct ZipArchiveWriterTests {
         // string "123456789" is 0xCBF43926.
         #expect(ZipArchiveWriter.crc32(Data("123456789".utf8)) == 0xCBF4_3926)
     }
+
+    @Test("the embedded timestamp comes from the injected Clock, not the wall clock")
+    func timestampComesFromInjectedClock() throws {
+        // `scripts/check-seams.sh`'s whole reason to exist: `build` must
+        // never read `Date()` itself. A `ManualClock` pinned to a date
+        // far from "now" (and never advanced) proves the embedded DOS
+        // timestamp really came from the clock, not a parallel, unrelated
+        // real-time read.
+        let clock = ManualClock(DateComponents(
+            calendar: Calendar(identifier: .gregorian),
+            timeZone: TimeZone(identifier: "UTC"),
+            year: 2019, month: 6, day: 15, hour: 8, minute: 30, second: 0
+        ).date!)
+        let entry = ZipArchiveWriter.Entry(name: "a.txt", data: Data("x".utf8))
+
+        let archive = ZipArchiveWriter().build([entry], clock: clock)
+
+        let (expectedTime, expectedDate) = ZipArchiveWriter.dosDateTime(clock.now())
+        let (actualTime, actualDate) = try localHeaderTimestamp(archive)
+        #expect(actualTime == expectedTime)
+        #expect(actualDate == expectedDate)
+    }
 }
 
 private enum ZipReadError: Error {
     case malformed(String)
+}
+
+/// Reads the first entry's own local-file-header mod time/date fields
+/// (offsets 10/12 of that 30-byte fixed header) directly -- the DOS
+/// timestamp `timestampComesFromInjectedClock` checks against the
+/// `Clock` it injected.
+private func localHeaderTimestamp(_ archive: Data) throws -> (time: UInt16, date: UInt16) {
+    let bytes = [UInt8](archive)
+    func u16(_ offset: Int) -> UInt16 {
+        UInt16(bytes[offset]) | (UInt16(bytes[offset + 1]) << 8)
+    }
+    func u32(_ offset: Int) -> UInt32 {
+        UInt32(bytes[offset]) | (UInt32(bytes[offset + 1]) << 8)
+            | (UInt32(bytes[offset + 2]) << 16) | (UInt32(bytes[offset + 3]) << 24)
+    }
+    guard bytes.count >= 14, u32(0) == 0x0403_4b50 else {
+        throw ZipReadError.malformed("missing local file header signature")
+    }
+    return (time: u16(10), date: u16(12))
 }
 
 /// A minimal, independent ZIP reader: parses the end-of-central-

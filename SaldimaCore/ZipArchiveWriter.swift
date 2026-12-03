@@ -31,11 +31,17 @@ public struct ZipArchiveWriter: Sendable {
     /// Builds the whole archive's bytes in one pass, entries in the
     /// order given. Returns a well-formed, empty-but-valid archive (just
     /// an end-of-central-directory record) for an empty `entries`.
-    public func build(_ entries: [Entry]) -> Data {
+    /// `clock` is this file's only read of "now" (every entry's embedded
+    /// DOS timestamp) -- `scripts/check-seams.sh` bans reading the wall
+    /// clock directly anywhere in `SaldimaCore` outside `Production/`,
+    /// so this takes `any Clock` like the rest of the engine, defaulting
+    /// to `SystemClock` for a caller that doesn't need to control it (a
+    /// test injects `ManualClock` instead).
+    public func build(_ entries: [Entry], clock: any Clock = SystemClock()) -> Data {
         var fileData = Data()
         var centralDirectory = Data()
         var offset: UInt32 = 0
-        let (dosTime, dosDate) = Self.dosDateTime(Date())
+        let (dosTime, dosDate) = Self.dosDateTime(clock.now())
 
         for entry in entries {
             let nameBytes = Array(entry.name.utf8)
