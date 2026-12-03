@@ -79,7 +79,9 @@ struct RegisterAccountPickerView: View {
             }
             .navigationTitle("Register")
             .sheet(item: $selected) { account in
-                RegisterView(session: session, account: account)
+                NavigationStack {
+                    RegisterView(session: session, account: account)
+                }
             }
         }
     }

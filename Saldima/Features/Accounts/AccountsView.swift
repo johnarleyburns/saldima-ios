@@ -235,7 +235,9 @@ struct AccountsView: View {
                         if debugScreenshotTarget == .register,
                             let checking = Self.findAccount(named: "Checking", in: session.accounts)
                         {
-                            RegisterView(session: session, account: checking)
+                            NavigationStack {
+                                RegisterView(session: session, account: checking)
+                            }
                         } else {
                             RegisterAccountPickerView(session: session)
                         }

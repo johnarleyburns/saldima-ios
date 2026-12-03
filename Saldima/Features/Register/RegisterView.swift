@@ -57,84 +57,97 @@ struct RegisterView: View {
             ?? RegisterSummary(present: .zero, cleared: .zero, reconciled: .zero, projectedMinimum: .zero)
     }
 
+    // No `NavigationStack` here: this view is pushed as a `NavigationLink`
+    // destination from `AccountsView`'s own stack (its leaf-row tap, the
+    // mockup-fidelity audit's own fix) as well as presented as a sheet's
+    // root content (`RegisterAccountPickerView`, `AccountsView`'s debug
+    // screenshot branch) -- those two sheet call sites each wrap this in
+    // their own `NavigationStack`. Self-wrapping unconditionally would
+    // nest a second `NavigationStack` inside the first when pushed, a
+    // discouraged SwiftUI pattern that can corrupt layout measurement
+    // during the real, animated push transition (confirmed suspect for a
+    // real-device report of this screen's pinned ledger header rendering
+    // with a huge blank gap below it -- a static debug-launch screenshot,
+    // which never goes through an interactive push transition or a nested
+    // stack, never reproduces it either before or after `headerRow`'s own
+    // `.fixedSize` fix, which is this view's other defense against the
+    // same symptom regardless of what triggers the inflated height).
     var body: some View {
-        NavigationStack {
-            Group {
-                if rows.isEmpty {
-                    ContentUnavailableView {
-                        Label("No transactions", systemImage: "list.bullet.rectangle")
-                    } description: {
-                        Text("Post a journal entry to start this account's register.")
-                    } actions: {
-                        Button("New transaction") { composing = true }
-                            .buttonStyle(.glassProminent)
-                    }
-                } else if filteredRows.isEmpty {
-                    ContentUnavailableView.search(text: searchText)
-                } else {
-                    VStack(spacing: 0) {
-                        Picker("Register style", selection: $style) {
-                            ForEach(RegisterStyle.allCases) { style in
-                                Text(style.displayName).tag(style)
-                            }
+        Group {
+            if rows.isEmpty {
+                ContentUnavailableView {
+                    Label("No transactions", systemImage: "list.bullet.rectangle")
+                } description: {
+                    Text("Post a journal entry to start this account's register.")
+                } actions: {
+                    Button("New transaction") { composing = true }
+                        .buttonStyle(.glassProminent)
+                }
+            } else if filteredRows.isEmpty {
+                ContentUnavailableView.search(text: searchText)
+            } else {
+                VStack(spacing: 0) {
+                    Picker("Register style", selection: $style) {
+                        ForEach(RegisterStyle.allCases) { style in
+                            Text(style.displayName).tag(style)
                         }
-                        .pickerStyle(.segmented)
-                        .padding(.horizontal, Spacing.m)
-                        .padding(.top, Spacing.s)
-                        .padding(.bottom, Spacing.xs)
-                        .accessibilityIdentifier("register.style")
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, Spacing.m)
+                    .padding(.top, Spacing.s)
+                    .padding(.bottom, Spacing.xs)
+                    .accessibilityIdentifier("register.style")
 
-                        ScrollView {
-                            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                                Section {
-                                    ForEach(filteredRows) { row in
-                                        ledgerRow(row)
-                                    }
-                                    blankRow
-                                } header: {
-                                    headerRow
+                    ScrollView {
+                        LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+                            Section {
+                                ForEach(filteredRows) { row in
+                                    ledgerRow(row)
                                 }
+                                blankRow
+                            } header: {
+                                headerRow
                             }
                         }
                     }
                 }
             }
-            .overlay(alignment: .bottom) {
-                if !rows.isEmpty {
-                    summaryDock
-                }
+        }
+        .overlay(alignment: .bottom) {
+            if !rows.isEmpty {
+                summaryDock
             }
-            .navigationTitle(account.name)
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $searchText, prompt: "Description, memo or account")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        composing = true
-                    } label: {
-                        Label("New transaction", systemImage: "plus")
-                    }
-                    .accessibilityIdentifier("register.add")
+        }
+        .navigationTitle(account.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $searchText, prompt: "Description, memo or account")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    composing = true
+                } label: {
+                    Label("New transaction", systemImage: "plus")
                 }
-                ToolbarItem(placement: .secondaryAction) {
-                    Button {
-                        reconciling = true
-                    } label: {
-                        Label("Reconcile", systemImage: "checkmark.circle")
-                    }
-                    .accessibilityIdentifier("register.reconcile")
+                .accessibilityIdentifier("register.add")
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                Button {
+                    reconciling = true
+                } label: {
+                    Label("Reconcile", systemImage: "checkmark.circle")
                 }
+                .accessibilityIdentifier("register.reconcile")
             }
-            .sheet(isPresented: $composing) {
-                NewTransactionSheet(session: session, account: account)
-            }
-            .sheet(isPresented: $reconciling) {
-                ReconcileView(session: session, account: account)
-            }
-            .sheet(item: $voidingTransaction) { transaction in
-                VoidTransactionSheet(transactionDescription: transaction.description) { reason in
-                    Task { await session.voidTransaction(transaction.guid, reason: reason) }
-                }
+        }
+        .sheet(isPresented: $composing) {
+            NewTransactionSheet(session: session, account: account)
+        }
+        .sheet(isPresented: $reconciling) {
+            ReconcileView(session: session, account: account)
+        }
+        .sheet(item: $voidingTransaction) { transaction in
+            VoidTransactionSheet(transactionDescription: transaction.description) { reason in
+                Task { await session.voidTransaction(transaction.guid, reason: reason) }
             }
         }
     }
@@ -570,15 +583,17 @@ private struct VoidTransactionSheet: View {
 }
 
 #Preview {
-    RegisterView(
-        session: BookSession(),
-        account: Account(
-            guid: Guid(String(repeating: "1", count: 32))!,
-            name: "Checking Account",
-            accountType: "BANK",
-            parentGuid: nil,
-            hidden: false,
-            placeholder: false
+    NavigationStack {
+        RegisterView(
+            session: BookSession(),
+            account: Account(
+                guid: Guid(String(repeating: "1", count: 32))!,
+                name: "Checking Account",
+                accountType: "BANK",
+                parentGuid: nil,
+                hidden: false,
+                placeholder: false
+            )
         )
-    )
+    }
 }
