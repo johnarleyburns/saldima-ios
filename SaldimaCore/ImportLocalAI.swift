@@ -135,8 +135,38 @@ public func mapExtractedStatementTransactions(
 /// happened into one of these, and hands the full list to
 /// `aggregateExtractedStatementPages`.
 public enum ExtractedStatementPageOutcome: Sendable {
-    case success(statementDate: String?, endingBalance: String?, transactions: [ExtractedStatementTransaction])
+    case success(
+        statementDate: String?, beginningBalance: String?, endingBalance: String?,
+        transactions: [ExtractedStatementTransaction]
+    )
     case failure(pageNumber: Int, totalPages: Int, error: StatementExtractorError)
+}
+
+/// Defense-in-depth for the "No transactions on first/last page" review
+/// checkboxes (`ImportStatementView`): even though a metadata-only page
+/// also gets its own narrower extraction prompt
+/// (`OnDeviceStatementExtractor`'s `metadataOnlyInstructions`) asking the
+/// model to never report transaction rows for it, this still strips
+/// `transactions` from a metadata-only page's outcome unconditionally --
+/// so the guarantee the owner asked for ("we ONLY look for beginning
+/// balance / ending balance / statement date... and DO NOT try to import
+/// balances as transactions like we do now") never depends on the model
+/// actually obeying that prompt. A statement's balance-summary lines are
+/// exactly the kind of text that gets misparsed as a transaction row,
+/// which is the real bug this closes. Statement-level fields
+/// (date/beginning/ending balance) are always kept, on every page,
+/// regardless of this flag -- only `transactions` is ever affected. A
+/// `.failure` outcome passes through untouched; there's nothing to strip.
+public func stripTransactionsIfMetadataOnly(
+    _ outcome: ExtractedStatementPageOutcome, metadataOnly: Bool
+) -> ExtractedStatementPageOutcome {
+    guard metadataOnly,
+          case .success(let date, let beginning, let ending, let transactions) = outcome,
+          !transactions.isEmpty
+    else {
+        return outcome
+    }
+    return .success(statementDate: date, beginningBalance: beginning, endingBalance: ending, transactions: [])
 }
 
 /// Combines every page's own extraction outcome into one
@@ -171,6 +201,7 @@ public func aggregateExtractedStatementPages(
 ) throws -> ExtractedStatement {
     var transactions: [ExtractedStatementTransaction] = []
     var statementDate: String?
+    var beginningBalance: String?
     var endingBalance: String?
     var warnings: [String] = []
     var succeededAny = false
@@ -178,14 +209,17 @@ public func aggregateExtractedStatementPages(
 
     for outcome in outcomes {
         switch outcome {
-        case .success(let date, let balance, let pageTransactions):
+        case .success(let date, let beginning, let ending, let pageTransactions):
             succeededAny = true
             transactions.append(contentsOf: pageTransactions)
             if statementDate == nil, let date, !date.isEmpty {
                 statementDate = date
             }
-            if endingBalance == nil, let balance, !balance.isEmpty {
-                endingBalance = balance
+            if beginningBalance == nil, let beginning, !beginning.isEmpty {
+                beginningBalance = beginning
+            }
+            if endingBalance == nil, let ending, !ending.isEmpty {
+                endingBalance = ending
             }
         case .failure(let pageNumber, let totalPages, let error):
             if firstFailure == nil { firstFailure = error }
@@ -199,7 +233,8 @@ public func aggregateExtractedStatementPages(
     }
 
     return ExtractedStatement(
-        statementDate: statementDate, endingBalance: endingBalance, transactions: transactions, warnings: warnings
+        statementDate: statementDate, beginningBalance: beginningBalance, endingBalance: endingBalance,
+        transactions: transactions, warnings: warnings
     )
 }
 
@@ -247,14 +282,15 @@ public func mergePageChunkOutcomes(
     switch (first, second) {
     case (.failure(_, _, let error), .failure):
         return .failure(pageNumber: pageNumber, totalPages: totalPages, error: error)
-    case (.success(let date, let balance, let transactions), .failure):
-        return .success(statementDate: date, endingBalance: balance, transactions: transactions)
-    case (.failure, .success(let date, let balance, let transactions)):
-        return .success(statementDate: date, endingBalance: balance, transactions: transactions)
-    case (.success(let date1, let balance1, let tx1), .success(let date2, let balance2, let tx2)):
+    case (.success(let date, let beginning, let ending, let transactions), .failure):
+        return .success(statementDate: date, beginningBalance: beginning, endingBalance: ending, transactions: transactions)
+    case (.failure, .success(let date, let beginning, let ending, let transactions)):
+        return .success(statementDate: date, beginningBalance: beginning, endingBalance: ending, transactions: transactions)
+    case (.success(let date1, let beginning1, let ending1, let tx1), .success(let date2, let beginning2, let ending2, let tx2)):
         return .success(
             statementDate: (date1?.isEmpty == false) ? date1 : date2,
-            endingBalance: (balance1?.isEmpty == false) ? balance1 : balance2,
+            beginningBalance: (beginning1?.isEmpty == false) ? beginning1 : beginning2,
+            endingBalance: (ending1?.isEmpty == false) ? ending1 : ending2,
             transactions: tx1 + tx2
         )
     }

@@ -119,6 +119,38 @@ struct PriceRow: Sendable, Hashable, Identifiable {
     var id: Guid { guid }
 }
 
+/// A Saldima statement: **not a real GnuCash concept**. Desktop GnuCash's
+/// own Reconcile dialog takes a statement date and ending balance but
+/// never persists them past that one session. Saldima needs them to
+/// survive (an import can finish long before a later reconciliation pass
+/// runs against the same statement), so this engine persists them itself,
+/// as a KVP slot frame on the account the statement belongs to -- mirrors
+/// the web engine's own locked design field-for-field
+/// (`packages/gnucash/src/xml-document.ts`'s `XmlStatement`,
+/// `johnarleyburns/saldima`), including the exact same slot namespace
+/// (`saldima/statement/<guid>`) so a book moving between platforms reads
+/// the same record either way. Any platform that doesn't understand this
+/// slot still round-trips it untouched, matching the "keep what we don't
+/// model" invariant every other slot in this file relies on.
+struct StatementRow: Sendable, Hashable, Identifiable {
+    let guid: Guid
+    let accountGuid: Guid
+    /// `YYYY-MM-DD`.
+    let periodStart: String
+    /// `YYYY-MM-DD`; never before `periodStart`.
+    let periodEnd: String
+    let beginningBalance: Money
+    let endingBalance: Money
+    /// Free text, e.g. `"local-ai-import"` or `"ofx-import"`.
+    let source: String
+    /// ISO 8601 timestamp.
+    let createdAt: String
+    /// ISO 8601 timestamp, or `nil` while reconciliation against this statement is still open.
+    let reconciledAt: String?
+
+    var id: Guid { guid }
+}
+
 /// Thrown only by the budget engine's own computed reads
 /// (`periodRange`/`budgetActual`) -- every budget mutation is otherwise
 /// non-throwing, trusting `BookStore` to validate first, the same split of
@@ -1371,6 +1403,121 @@ final class XMLBookDocument {
         node.detach()
         priceIndex.removeValue(forKey: guid)
         if pricedbNode.children.isEmpty { pricedbNode.detach() }
+    }
+
+    // MARK: - Reading/mutating: statements (Saldima-specific; see StatementRow)
+
+    static let statementSlotPrefix = "saldima/statement/"
+
+    private func statementSlotKey(_ guid: Guid) -> String {
+        "\(Self.statementSlotPrefix)\(guid.rawValue)"
+    }
+
+    /// Searches every account for a statement's own `<slot>` (keyed
+    /// `saldima/statement/<guid>`), since a statement's guid alone
+    /// doesn't say which account it lives on. `nil` if no statement with
+    /// this guid exists anywhere in the book.
+    private func locateStatementSlot(_ guid: Guid) -> (accountGuid: Guid, slot: XNode)? {
+        let key = statementSlotKey(guid)
+        for (accountGuid, accountNode) in accountIndex {
+            guard let slots = firstChild(accountNode, localName: "slots"), let slot = findSlot(slots, key: key) else {
+                continue
+            }
+            return (accountGuid, slot)
+        }
+        return nil
+    }
+
+    private func statementFrame(_ guid: Guid) -> (accountGuid: Guid, frame: XNode)? {
+        guard let located = locateStatementSlot(guid), let frame = firstChild(located.slot, localName: "value") else {
+            return nil
+        }
+        return (located.accountGuid, frame)
+    }
+
+    private func readStatement(accountGuid: Guid, guid: Guid, frame: XNode) -> StatementRow {
+        StatementRow(
+            guid: guid,
+            accountGuid: accountGuid,
+            periodStart: frameStringValue(frame, key: "periodStart") ?? "",
+            periodEnd: frameStringValue(frame, key: "periodEnd") ?? "",
+            beginningBalance: frameRationalValue(frame, key: "beginningBalance") ?? .zero,
+            endingBalance: frameRationalValue(frame, key: "endingBalance") ?? .zero,
+            source: frameStringValue(frame, key: "source") ?? "",
+            createdAt: frameStringValue(frame, key: "createdAt") ?? "",
+            reconciledAt: frameStringValue(frame, key: "reconciledAt")
+        )
+    }
+
+    /// Every statement in the book, or (with `accountGuid`) only that account's.
+    func statements(accountGuid: Guid? = nil) -> [StatementRow] {
+        let entries: [(accountGuid: Guid, accountNode: XNode)]
+        if let accountGuid {
+            guard let node = accountIndex[accountGuid] else { return [] }
+            entries = [(accountGuid, node)]
+        } else {
+            entries = accountIndex.map { (accountGuid: $0.key, accountNode: $0.value) }
+        }
+        var results: [StatementRow] = []
+        for entry in entries {
+            guard let slots = firstChild(entry.accountNode, localName: "slots") else { continue }
+            for slot in children(slots, localName: "slot") {
+                guard let key = firstChild(slot, localName: "key").map(decodedText),
+                      key.hasPrefix(Self.statementSlotPrefix),
+                      let frame = firstChild(slot, localName: "value"),
+                      let statementGuid = Guid(String(key.dropFirst(Self.statementSlotPrefix.count)))
+                else {
+                    continue
+                }
+                results.append(readStatement(accountGuid: entry.accountGuid, guid: statementGuid, frame: frame))
+            }
+        }
+        return results
+    }
+
+    func statement(_ guid: Guid) -> StatementRow? {
+        guard let located = statementFrame(guid) else { return nil }
+        return readStatement(accountGuid: located.accountGuid, guid: guid, frame: located.frame)
+    }
+
+    /// Records a statement's beginning/ending balance against one
+    /// account, as a KVP slot frame on that account (see
+    /// `StatementRow`). Not a real GnuCash object: there is no
+    /// `gnc:statement` element, no indexed node map, just this one
+    /// namespaced slot -- mirroring the web engine's own
+    /// `createStatement` byte-for-byte in shape. Trusts the caller
+    /// (`BookStore`) to have already validated the account exists and
+    /// `periodEnd >= periodStart`, the same split of responsibility
+    /// every other `createX` on this type already uses.
+    @discardableResult
+    func createStatement(
+        guid: Guid,
+        accountGuid: Guid,
+        periodStart: String,
+        periodEnd: String,
+        beginningBalance: Money,
+        endingBalance: Money,
+        source: String,
+        createdAt: String
+    ) -> StatementRow? {
+        guard let accountNode = accountIndex[accountGuid] else { return nil }
+        let slots = findOrCreateSlots(accountNode, tag: "act")
+        let frame = XNode(name: "slot:value", attributes: ["type": "frame"])
+        frame.addChild(Self.kvpSlot("accountGuid", leaf("slot:value", accountGuid.rawValue, attributes: ["type": "guid"])))
+        frame.addChild(Self.kvpSlot("periodStart", leaf("slot:value", periodStart, attributes: ["type": "string"])))
+        frame.addChild(Self.kvpSlot("periodEnd", leaf("slot:value", periodEnd, attributes: ["type": "string"])))
+        frame.addChild(Self.kvpSlot(
+            "beginningBalance",
+            leaf("slot:value", "\(beginningBalance.num)/\(beginningBalance.denom)", attributes: ["type": "numeric"])
+        ))
+        frame.addChild(Self.kvpSlot(
+            "endingBalance",
+            leaf("slot:value", "\(endingBalance.num)/\(endingBalance.denom)", attributes: ["type": "numeric"])
+        ))
+        frame.addChild(Self.kvpSlot("source", leaf("slot:value", source, attributes: ["type": "string"])))
+        frame.addChild(Self.kvpSlot("createdAt", leaf("slot:value", createdAt, attributes: ["type": "string"])))
+        slots.addChild(Self.kvpSlot(statementSlotKey(guid), frame))
+        return statement(guid)
     }
 
     // MARK: - Mutating: accounts

@@ -479,6 +479,63 @@ public enum PriceError: Error, Equatable, Sendable {
     case unknownPrice(Guid)
 }
 
+/// A Saldima statement: beginning/ending balance and statement date,
+/// persisted against one account so a reconciliation pass can run after
+/// the import that supplied them -- see `StatementRow`'s own doc comment
+/// for why this isn't a real GnuCash object. Mirrors the web engine's
+/// `XmlStatement` field-for-field.
+public struct Statement: Sendable, Hashable, Identifiable {
+    public let guid: Guid
+    public let accountGuid: Guid
+    public let periodStart: String
+    public let periodEnd: String
+    public let beginningBalance: Money
+    public let endingBalance: Money
+    public let source: String
+    public let createdAt: String
+    public let reconciledAt: String?
+
+    public var id: Guid { guid }
+}
+
+/// The fields a new statement is created with. `createdAt` is taken from
+/// the caller rather than read from the wall clock here, the same
+/// discipline `post`/`voidTransaction` already follow at the `BookSession`
+/// layer (this portable module never reads the clock itself).
+public struct StatementDraft: Sendable, Hashable {
+    public var accountGuid: Guid
+    public var periodStart: String
+    public var periodEnd: String
+    public var beginningBalance: Money
+    public var endingBalance: Money
+    public var source: String
+    public var createdAt: String
+
+    public init(
+        accountGuid: Guid,
+        periodStart: String,
+        periodEnd: String,
+        beginningBalance: Money,
+        endingBalance: Money,
+        source: String = "",
+        createdAt: String
+    ) {
+        self.accountGuid = accountGuid
+        self.periodStart = periodStart
+        self.periodEnd = periodEnd
+        self.beginningBalance = beginningBalance
+        self.endingBalance = endingBalance
+        self.source = source
+        self.createdAt = createdAt
+    }
+}
+
+public enum StatementError: Error, Equatable, Sendable {
+    case unknownAccount(Guid)
+    case invalidDate
+    case periodEndBeforeStart
+}
+
 /// A GnuCash `GncCustomer` business object: a billing contact for invoices.
 public struct Customer: Hashable, Sendable, Identifiable {
     public let guid: Guid
@@ -1660,6 +1717,58 @@ public actor BookStore {
         } catch is RecurrenceError {
             throw PriceError.invalidDate
         }
+    }
+
+    // MARK: - Statements
+
+    /// Every statement in the book, or (with `accountGuid`) only that account's.
+    public func statements(accountGuid: Guid? = nil) throws -> [Statement] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.statements(accountGuid: accountGuid).map(Self.toStatement)
+    }
+
+    public func statement(_ guid: Guid) throws -> Statement? {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.statement(guid).map(Self.toStatement)
+    }
+
+    private static func toStatement(_ row: StatementRow) -> Statement {
+        Statement(
+            guid: row.guid,
+            accountGuid: row.accountGuid,
+            periodStart: row.periodStart,
+            periodEnd: row.periodEnd,
+            beginningBalance: row.beginningBalance,
+            endingBalance: row.endingBalance,
+            source: row.source,
+            createdAt: row.createdAt,
+            reconciledAt: row.reconciledAt
+        )
+    }
+
+    /// Creates a statement against one account: a KVP slot frame, never a
+    /// real GnuCash object (see `StatementRow`). Mirrors the web engine's
+    /// own `createStatement` validation (unknown account, valid dates,
+    /// `periodEnd >= periodStart`).
+    @discardableResult
+    public func createStatement(_ draft: StatementDraft, ids: any IDGenerator) throws -> Guid {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard document.account(draft.accountGuid) != nil else { throw StatementError.unknownAccount(draft.accountGuid) }
+        guard Self.isDate(draft.periodStart), Self.isDate(draft.periodEnd) else { throw StatementError.invalidDate }
+        guard draft.periodEnd >= draft.periodStart else { throw StatementError.periodEndBeforeStart }
+        let guid = ids.guid()
+        document.createStatement(
+            guid: guid,
+            accountGuid: draft.accountGuid,
+            periodStart: draft.periodStart,
+            periodEnd: draft.periodEnd,
+            beginningBalance: draft.beginningBalance,
+            endingBalance: draft.endingBalance,
+            source: draft.source,
+            createdAt: draft.createdAt
+        )
+        try save()
+        return guid
     }
 
     // MARK: - Customers

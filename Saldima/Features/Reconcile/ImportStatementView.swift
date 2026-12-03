@@ -65,21 +65,54 @@ struct ImportStatementView: View {
     @State private var fileName = ""
     @State private var parsed: ImportResult?
     @State private var parseError: String?
-    // Deliberately `nil` by default, with no silent default to anything
-    // -- including `account` itself (see this file's own top-level doc
-    // comment on the Default account section below): this is the
-    // *uncategorized rows' counter account*, a genuinely different,
-    // real decision from `account` (always fixed as `targetAccountGuid`
-    // in `commit()`, never re-asked anywhere in this screen). Defaulting
-    // it to `account` would quietly post a self-referencing, net-zero
-    // "wash" pair of splits for any row the owner leaves uncategorized
-    // -- a real bookkeeping-correctness smell, not just UI polish, so
-    // this stays a real required pick.
+    // This is the *uncategorized rows' counter account*: a genuinely
+    // different account from `account` (always fixed as
+    // `targetAccountGuid` in `commit()`, never re-asked anywhere in this
+    // screen) -- it's the other side of any row whose category isn't
+    // mapped below. An earlier version of this screen deliberately left
+    // this `nil`, to avoid quietly posting a self-referencing, net-zero
+    // "wash" pair of splits for any uncategorized row. The owner's own
+    // explicit instruction overrides that: pre-fill this to `account`
+    // itself on every parse (see `applyParsed` below) -- still editable,
+    // never locked -- because in practice almost every uncategorized row
+    // really does belong against the account being reconciled, and
+    // re-picking the same account by hand on every single import was the
+    // real friction being reported. The wash-transaction risk this
+    // reverses is real and was a deliberate tradeoff either way; it's
+    // flagged here, not silently dropped.
     @State private var defaultAccountGuid: Guid?
     @State private var categoryAccountGuids: [String: Guid] = [:]
     @State private var excludedIndices: Set<Int> = []
     @State private var isCommitting = false
     @State private var commitError: String?
+
+    // MARK: - Statement review (Beginning Balance / Ending Balance /
+    // Statement Date), plus the Statement record created from them on
+    // commit -- see `commit()` and `BookSession.createStatement`.
+
+    /// Defaults to today; overwritten by `reportExtractedStatementInfo`
+    /// once a Local AI extraction reports a real statement date, still
+    /// freely editable either way. Used as the new `Statement` record's
+    /// `periodEnd` on commit.
+    @State private var reviewStatementDate = Date()
+    /// Free text, parsed with `Money.parse` the same way
+    /// `ReconcileView`'s own `endingBalanceText` already is -- blank
+    /// parses as zero. Populated from extraction when Local AI reports a
+    /// beginning/"Previous Balance" figure; always empty for every other
+    /// import source, since none of them extract one, but still editable
+    /// here before commit.
+    @State private var reviewBeginningBalanceText = ""
+    @State private var reviewEndingBalanceText = ""
+    /// Both checked by default, per the owner's own explicit instruction:
+    /// a cover/summary page's balance-summary lines are exactly the text
+    /// that gets misparsed as a transaction row, so by default neither
+    /// the first nor the last PDF page is ever asked for transaction line
+    /// items at all -- only this page's own statement date/beginning
+    /// balance/ending balance. Read only by `handleAiPdfPicked`, which
+    /// threads them into `StatementExtractor.extractStatement`'s
+    /// `metadataOnlyPages`.
+    @State private var noTransactionsOnFirstPage = true
+    @State private var noTransactionsOnLastPage = true
 
     @State private var showAiPdfPicker = false
     @State private var isExtractingWithAi = false
@@ -211,6 +244,10 @@ struct ImportStatementView: View {
         // ReconcileView's own add-transaction form); this fully explicit
         // form is unambiguous.
         Section {
+            Toggle("No transactions on first page", isOn: $noTransactionsOnFirstPage)
+                .accessibilityIdentifier("importStatement.localAi.noFirstPageTransactions")
+            Toggle("No transactions on last page", isOn: $noTransactionsOnLastPage)
+                .accessibilityIdentifier("importStatement.localAi.noLastPageTransactions")
             Button("Process Statement with Local AI\u{2026}") { startLocalAiExtraction() }
                 .accessibilityIdentifier("importStatement.localAi.start")
                 .disabled(isExtractingWithAi)
@@ -228,7 +265,7 @@ struct ImportStatementView: View {
             Text("Process with local AI")
         } footer: {
             Text(
-                "Experimental: uses Apple Intelligence's on-device model to read a PDF statement. You'll review every extracted row before anything is posted -- nothing is committed automatically."
+                "Experimental: uses Apple Intelligence's on-device model to read a PDF statement. You'll review every extracted row before anything is posted -- nothing is committed automatically. A cover or summary page usually only shows balance figures, not real transactions -- leave its checkbox on so those balances are never misread as transaction rows."
             )
         }
     }
@@ -282,6 +319,32 @@ struct ImportStatementView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+        }
+        Section {
+            DatePicker("Statement date", selection: $reviewStatementDate, displayedComponents: .date)
+                .accessibilityIdentifier("importStatement.statementDate")
+            HStack {
+                Text("Beginning balance")
+                Spacer()
+                TextField("0.00", text: $reviewBeginningBalanceText)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+            }
+            .accessibilityIdentifier("importStatement.beginningBalance")
+            HStack {
+                Text("Ending balance")
+                Spacer()
+                TextField("0.00", text: $reviewEndingBalanceText)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+            }
+            .accessibilityIdentifier("importStatement.endingBalance")
+        } header: {
+            Text("Statement")
+        } footer: {
+            Text(
+                "Pre-filled from on-device extraction when available, but always editable -- review and correct these before importing. Saved as this account's statement record on \u{201c}Import\u{201d}, so a later reconciliation pass can use it."
+            )
         }
         Section {
             Picker("Default account", selection: $defaultAccountGuid) {
@@ -513,8 +576,18 @@ struct ImportStatementView: View {
     /// a source PDF behind it.
     private func applyParsed(_ imported: ImportResult, fileName name: String, pdfDocument: PDFDocument? = nil) {
         fileName = name
-        defaultAccountGuid = nil
+        // Pre-filled to the account being reconciled, per the owner's own
+        // explicit override -- see this property's own doc comment above
+        // for the wash-transaction tradeoff this reverses. Still a plain
+        // `Picker` binding, so it stays fully editable.
+        defaultAccountGuid = account.guid
         categoryAccountGuids = [:]
+        // Reset to defaults on every new parse; `reportExtractedStatementInfo`
+        // (the Local AI path's own extraction callback) overwrites these
+        // right after, when it has something real to report.
+        reviewStatementDate = Date()
+        reviewBeginningBalanceText = ""
+        reviewEndingBalanceText = ""
         let existing = existingEntries
         if imported.source == .liveSync {
             // Id-based dedup first (`saldima/simplefin-id`, an exact match
@@ -592,12 +665,25 @@ struct ImportStatementView: View {
         // once the on-device model call starts.
         isExtractingWithAi = true
         aiStatusText = "Extracting text from PDF\u{2026}"
+        // Both checkboxes are checked by default (`noTransactionsOnFirstPage`/
+        // `noTransactionsOnLastPage`'s own doc comment): indices into
+        // `pageTexts` below, matching `StatementExtractor.extractStatement`'s
+        // own `metadataOnlyPages` contract. A single-page statement with
+        // both boxes checked flags index 0 only -- the `Set` collapses the
+        // duplicate on its own.
+        let pageTexts = (0..<document.pageCount).compactMap { document.page(at: $0)?.string }
+        var metadataOnlyPages: Set<Int> = []
+        if !pageTexts.isEmpty {
+            if noTransactionsOnFirstPage { metadataOnlyPages.insert(0) }
+            if noTransactionsOnLastPage { metadataOnlyPages.insert(pageTexts.count - 1) }
+        }
         Task {
-            let pageTexts = (0..<document.pageCount).compactMap { document.page(at: $0)?.string }
             aiStatusText = "Analyzing statement with on-device AI (this can take a few minutes)\u{2026}"
             do {
                 var extracted: ExtractedStatement?
-                for try await update in statementExtractor.extractStatement(fromPageTexts: pageTexts) {
+                for try await update in statementExtractor.extractStatement(
+                    fromPageTexts: pageTexts, metadataOnlyPages: metadataOnlyPages
+                ) {
                     switch update {
                     case .progress(let progress):
                         aiStatusText = Self.statusText(for: progress)
@@ -611,7 +697,10 @@ struct ImportStatementView: View {
                 aiStatusText = "Finishing up\u{2026}"
                 let statementText = pageTexts.joined(separator: "\n")
                 let fallbackYear = Calendar.current.component(.year, from: Date())
-                reportExtractedStatementInfo(extracted, statementText: statementText, fallbackYear: fallbackYear)
+                // `applyParsed` runs first -- it resets the review fields
+                // to their plain defaults on every new parse -- so
+                // `reportExtractedStatementInfo` right after is what gets
+                // to actually win with whatever this extraction really found.
                 applyParsed(
                     mapExtractedStatementTransactions(
                         extracted.transactions,
@@ -622,6 +711,7 @@ struct ImportStatementView: View {
                     fileName: "Local AI extraction",
                     pdfDocument: document
                 )
+                reportExtractedStatementInfo(extracted, statementText: statementText, fallbackYear: fallbackYear)
                 isExtractingWithAi = false
             } catch {
                 isExtractingWithAi = false
@@ -648,16 +738,21 @@ struct ImportStatementView: View {
         }
     }
 
-    /// Hands whatever statement date/ending balance the extraction found
-    /// up to `onStatementInfoExtracted`, resolving the date the exact
-    /// same way a transaction row's own date is resolved (including the
+    /// Populates this screen's own `reviewStatementDate`/
+    /// `reviewBeginningBalanceText`/`reviewEndingBalanceText` review
+    /// fields with whatever statement date/beginning balance/ending
+    /// balance the extraction found -- resolving the date the exact same
+    /// way a transaction row's own date is resolved (including the
     /// year-inference fallback for a bare "09/05"-style date with no
-    /// year). The ending balance is passed through as the plain decimal
-    /// string the model reported -- `ReconcileView`'s own statement
-    /// balance field is free text, parsed the same way on "Finish
-    /// reconciling".
+    /// year) -- and, independently, still hands the date/ending balance
+    /// up to `onStatementInfoExtracted`, so `ReconcileView`'s own
+    /// "Statement date"/"Statement ending balance" fields for its later
+    /// Finish-Reconciling flow keep working exactly as before. Each
+    /// review field is only overwritten when this extraction actually
+    /// found something for it (an empty/missing value leaves whatever
+    /// `applyParsed` already reset it to, never blanking out a value the
+    /// owner might have started correcting).
     private func reportExtractedStatementInfo(_ extracted: ExtractedStatement, statementText: String, fallbackYear: Int) {
-        guard onStatementInfoExtracted != nil else { return }
         var date: Date?
         if let statementDate = extracted.statementDate,
            let iso = parseImportDate(statementDate, inferringYearFrom: statementText, fallbackYear: fallbackYear) {
@@ -666,7 +761,17 @@ struct ImportStatementView: View {
             formatter.dateFormat = "yyyy-MM-dd"
             date = formatter.date(from: iso)
         }
+        if let date {
+            reviewStatementDate = date
+        }
+        let beginningBalance = extracted.beginningBalance?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let beginningBalance, !beginningBalance.isEmpty {
+            reviewBeginningBalanceText = beginningBalance
+        }
         let endingBalance = extracted.endingBalance?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let endingBalance, !endingBalance.isEmpty {
+            reviewEndingBalanceText = endingBalance
+        }
         guard date != nil || !(endingBalance ?? "").isEmpty else { return }
         onStatementInfoExtracted?(date, (endingBalance?.isEmpty ?? true) ? nil : endingBalance)
     }
@@ -698,6 +803,25 @@ struct ImportStatementView: View {
             commitError = nil
             isCommitting = true
             let source = result.source
+
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyyy-MM-dd"
+            let periodEnd = formatter.string(from: reviewStatementDate)
+            // No dedicated "period start" review field exists (the owner's
+            // own instruction only asked for three fields: beginning
+            // balance, ending balance, statement date) -- the earliest
+            // included row's own date is the most defensible stand-in,
+            // clamped so it can never land after `periodEnd` (which
+            // `BookStore.createStatement` would otherwise reject).
+            let periodStart = (includedRows.map(\.date) + [periodEnd]).min() ?? periodEnd
+            let beginningBalanceText = reviewBeginningBalanceText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let endingBalanceText = reviewEndingBalanceText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let beginningBalance =
+                (try? Money.parse(beginningBalanceText.isEmpty ? "0" : beginningBalanceText, fraction: session.fraction)) ?? .zero
+            let endingBalance =
+                (try? Money.parse(endingBalanceText.isEmpty ? "0" : endingBalanceText, fraction: session.fraction)) ?? .zero
+
             Task {
                 for (row, transaction) in zip(includedRows, planned) {
                     await session.post(
@@ -707,11 +831,40 @@ struct ImportStatementView: View {
                         simplefinId: source == .liveSync && !row.reference.isEmpty ? row.reference : nil
                     )
                 }
+                // `commit()` is the one place every import source already
+                // converges, so this is the one place a `Statement`
+                // record is created too -- tagged with this account and
+                // whatever beginning/ending balance/date the owner
+                // reviewed above (extracted or hand-entered either way).
+                // Never blocks the import: a failure here only sets
+                // `session.lastError`, the same "best effort, never
+                // undoes what already posted" posture `post` itself uses.
+                await session.createStatement(
+                    accountGuid: account.guid,
+                    periodStart: periodStart,
+                    periodEnd: periodEnd,
+                    beginningBalance: beginningBalance,
+                    endingBalance: endingBalance,
+                    source: Self.statementSourceTag(for: source)
+                )
                 isCommitting = false
                 dismiss()
             }
         } catch {
             commitError = "Couldn't plan these transactions: \(error.localizedDescription)"
+        }
+    }
+
+    /// Free-text tag for the `Statement` record's own `source` field,
+    /// mirroring the web engine's own example values (`"local-ai-import"`,
+    /// `"ofx-import"`) for every `ImportSource` this screen can commit.
+    private static func statementSourceTag(for source: ImportSource) -> String {
+        switch source {
+        case .qif: return "qif-import"
+        case .csv: return "csv-import"
+        case .ofx: return "ofx-import"
+        case .liveSync: return "simplefin-import"
+        case .localAI: return "local-ai-import"
         }
     }
 }

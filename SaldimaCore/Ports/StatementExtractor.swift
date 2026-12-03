@@ -57,7 +57,20 @@ public protocol StatementExtractor: Sendable {
     /// on whichever actor it's already isolated to (typically
     /// `@MainActor` for a SwiftUI view), with no closure crossing an
     /// actor boundary to get there.
-    func extractStatement(fromPageTexts pageTexts: [String]) -> AsyncThrowingStream<StatementExtractionUpdate, Error>
+    ///
+    /// `metadataOnlyPages` names every index into `pageTexts` (0-based,
+    /// matching that array -- not the post-blank-filtering page number
+    /// used in `StatementExtractionProgress`) that the owner's own "No
+    /// transactions on first/last page" review checkboxes have flagged:
+    /// a cover/summary page that should only ever be asked for this
+    /// page's own statement date/beginning balance/ending balance, never
+    /// transaction line items -- the real reported bug being that a
+    /// balance-summary line on such a page gets misparsed as one. Empty
+    /// by default for a caller with no such page to flag (every existing
+    /// test/fake call site before this parameter existed).
+    func extractStatement(
+        fromPageTexts pageTexts: [String], metadataOnlyPages: Set<Int>
+    ) -> AsyncThrowingStream<StatementExtractionUpdate, Error>
 }
 
 /// Real progress during a `StatementExtractor.extractStatement` call --
@@ -92,6 +105,14 @@ public enum StatementExtractionUpdate: Sendable {
 /// `nil` when no page reported it -- callers never fabricate a value.
 public struct ExtractedStatement: Sendable, Hashable, Codable {
     public let statementDate: String?
+    /// The statement's opening/previous balance (printed as "Previous
+    /// Balance" or "Beginning Balance" on most real statements) --
+    /// `nil` when no page reported it, the same discipline
+    /// `statementDate`/`endingBalance` already follow. Added alongside
+    /// those two existing fields so `ImportStatementView`'s review
+    /// screen can show and let the owner correct all three statement-
+    /// level figures before a `Statement` record is created on commit.
+    public let beginningBalance: String?
     public let endingBalance: String?
     public let transactions: [ExtractedStatementTransaction]
     /// One entry per page that failed to extract but didn't take down
@@ -106,11 +127,13 @@ public struct ExtractedStatement: Sendable, Hashable, Codable {
 
     public init(
         statementDate: String? = nil,
+        beginningBalance: String? = nil,
         endingBalance: String? = nil,
         transactions: [ExtractedStatementTransaction] = [],
         warnings: [String] = []
     ) {
         self.statementDate = statementDate
+        self.beginningBalance = beginningBalance
         self.endingBalance = endingBalance
         self.transactions = transactions
         self.warnings = warnings
