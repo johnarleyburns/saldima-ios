@@ -158,6 +158,19 @@ struct RegisterView: View {
         .padding(.horizontal, Spacing.s)
         .padding(.vertical, Spacing.xs)
         .background(Color(uiColor: .secondarySystemBackground))
+        // A pinned `Section` header inside a `LazyVStack` is measured
+        // against the scroll viewport's own remaining height, not this
+        // row's content -- without this, the `Color` background above
+        // (which fills whatever height it's proposed, same as any plain
+        // `Color` view) stretches to that full proposed height instead of
+        // the header text's own compact height, leaving a huge blank gap
+        // below "Date/Num/Description/..." before the first real row.
+        // `fixedSize` forces this header back to its own ideal height
+        // regardless of what the lazy container proposes. Confirmed real
+        // on a physical device (owner report); `mainRow`/`detailRow` don't
+        // need this -- only a *pinned* header is measured this way, and
+        // they're ordinary scrolled content, not `Section`'s `header:`.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
