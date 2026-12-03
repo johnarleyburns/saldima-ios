@@ -214,6 +214,55 @@ extension Money {
         return (negative ? "-" : "") + whole + decimals
     }
 
+    /// `formatted(fraction:)` with a thousands-grouped whole part and a
+    /// currency symbol, the sign (when negative) before the symbol -- for
+    /// on-screen display only, matching the approved mockup's own `usd()`
+    /// helper (`(c<0?"-$":"$")+fmt(Math.abs(c))`) exactly. Never use this
+    /// for anything that round-trips: QIF/CSV export (`RegisterExport`)
+    /// and XML `<split:value>` formulas (`XMLBookDocument`) both parse a
+    /// plain decimal and must keep calling `formatted(fraction:)`
+    /// directly, or a comma or symbol would corrupt them.
+    public func displayFormatted(fraction: Int64, currencyCode: String) throws -> String {
+        let plain = try formatted(fraction: fraction)
+        let negative = plain.hasPrefix("-")
+        let unsigned = negative ? String(plain.dropFirst()) : plain
+        let parts = unsigned.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)
+        let whole = Self.grouped(String(parts[0]))
+        let decimals = parts.count > 1 ? "." + parts[1] : ""
+        return (negative ? "-" : "") + Self.currencyPrefix(for: currencyCode) + whole + decimals
+    }
+
+    /// Inserts a thousands separator into a plain run of digits, e.g.
+    /// "1234567" -> "1,234,567". `digits` is always non-negative here --
+    /// the sign is handled by the caller, before the currency symbol.
+    private static func grouped(_ digits: String) -> String {
+        var result: [Character] = []
+        for (index, character) in digits.reversed().enumerated() {
+            if index > 0, index.isMultiple(of: 3) {
+                result.append(",")
+            }
+            result.append(character)
+        }
+        return String(result.reversed())
+    }
+
+    /// A handful of common currencies' own symbols; an unrecognized code
+    /// is shown plainly (e.g. "XYZ 42.00") rather than guessing one.
+    private static func currencyPrefix(for code: String) -> String {
+        switch code {
+        case "USD", "CAD", "AUD", "NZD":
+            return "$"
+        case "EUR":
+            return "\u{20AC}"
+        case "GBP":
+            return "\u{A3}"
+        case "JPY", "CNY":
+            return "\u{A5}"
+        default:
+            return "\(code) "
+        }
+    }
+
     /// An approximate `Double`, for plotting only (a Swift Charts mark
     /// needs a `Plottable` numeric value) -- never for a real amount
     /// calculation, which must stay exact `Int64` numerator/denominator
