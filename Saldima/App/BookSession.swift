@@ -259,7 +259,8 @@ final class BookSession {
     func post(
         dateString: String,
         description: String,
-        splits: [(account: Guid, amount: Money)]
+        splits: [(account: Guid, amount: Money)],
+        simplefinId: String? = nil
     ) async -> Bool {
         guard let store else { return false }
         do {
@@ -267,6 +268,7 @@ final class BookSession {
                 date: dateString,
                 description: description,
                 splits: splits.map { StoredSplit(accountGuid: $0.account, value: $0.amount) },
+                simplefinId: simplefinId,
                 ids: ids
             )
             try await refresh()

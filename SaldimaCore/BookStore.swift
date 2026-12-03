@@ -131,6 +131,11 @@ public struct StoredTransaction: Sendable, Hashable, Identifiable {
     public let voidReason: String?
     /// `YYYY-MM-DD HH:MM:SS +ZZZZ`, set only while voided.
     public let voidTime: String?
+    /// The id of the SimpleFIN transaction this was imported from, or `nil`
+    /// for anything else (manual entry, QIF/OFX/CSV import, or a SimpleFIN
+    /// sync from before this tagging shipped). See
+    /// `XMLBookDocument.setTransactionSimplefinId`.
+    public let simplefinId: String?
 
     public var id: Guid { guid }
 
@@ -142,7 +147,8 @@ public struct StoredTransaction: Sendable, Hashable, Identifiable {
         docLink: String? = nil,
         voided: Bool = false,
         voidReason: String? = nil,
-        voidTime: String? = nil
+        voidTime: String? = nil,
+        simplefinId: String? = nil
     ) {
         self.guid = guid
         self.date = date
@@ -152,6 +158,7 @@ public struct StoredTransaction: Sendable, Hashable, Identifiable {
         self.voided = voided
         self.voidReason = voidReason
         self.voidTime = voidTime
+        self.simplefinId = simplefinId
     }
 }
 
@@ -1003,7 +1010,8 @@ public actor BookStore {
                 docLink: row.docLink,
                 voided: row.voided,
                 voidReason: row.voidReason,
-                voidTime: row.voidTime
+                voidTime: row.voidTime,
+                simplefinId: row.simplefinId
             )
         }
     }
@@ -1011,13 +1019,18 @@ public actor BookStore {
     /// Posts a balanced journal entry. `receiptPath` is a path relative to
     /// the book's own directory -- e.g. a captured receipt image -- stored
     /// as the transaction's "Associate File/Location" the way desktop
-    /// GnuCash's own right-click action does.
+    /// GnuCash's own right-click action does. `simplefinId`, when given,
+    /// tags the new transaction with the SimpleFIN transaction it was
+    /// imported from (`ImportSimplefin.swift`'s "Sync now" path only), so a
+    /// later sync can dedup by exact id instead of only the fuzzy
+    /// amount+date heuristic.
     @discardableResult
     public func post(
         date: String,
         description: String,
         splits: [StoredSplit],
         receiptPath: String? = nil,
+        simplefinId: String? = nil,
         ids: any IDGenerator
     ) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
@@ -1042,6 +1055,9 @@ public actor BookStore {
         )
         if let receiptPath {
             document.setTransactionDocLink(txGuid, uri: receiptPath)
+        }
+        if let simplefinId {
+            document.setTransactionSimplefinId(txGuid, simplefinId: simplefinId)
         }
         try save()
         return txGuid

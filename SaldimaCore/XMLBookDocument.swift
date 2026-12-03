@@ -190,6 +190,15 @@ final class XMLBookDocument {
         let voidReason: String?
         /// `YYYY-MM-DD HH:MM:SS +ZZZZ`, set only while voided.
         let voidTime: String?
+        /// The id of the SimpleFIN transaction this was imported from (a
+        /// `saldima/simplefin-id` slot -- see `setTransactionSimplefinId`),
+        /// or `nil` for anything else: manually entered, QIF/OFX/CSV
+        /// imported, or SimpleFIN-synced before this slot existed. Matches
+        /// the web track's own `GncXmlDocument`/`XmlTransaction.simplefinId`
+        /// (`packages/gnucash/src/xml-document.ts`) field-for-field, since
+        /// both engines read/write the same real `.gnucash` XML and a book
+        /// could move between platforms.
+        let simplefinId: String?
 
         init(
             guid: Guid,
@@ -199,7 +208,8 @@ final class XMLBookDocument {
             docLink: String? = nil,
             voided: Bool = false,
             voidReason: String? = nil,
-            voidTime: String? = nil
+            voidTime: String? = nil,
+            simplefinId: String? = nil
         ) {
             self.guid = guid
             self.date = date
@@ -209,6 +219,7 @@ final class XMLBookDocument {
             self.voided = voided
             self.voidReason = voidReason
             self.voidTime = voidTime
+            self.simplefinId = simplefinId
         }
     }
 
@@ -652,7 +663,8 @@ final class XMLBookDocument {
             docLink: docLink,
             voided: readStringSlot(node, key: "void-time") != nil,
             voidReason: readStringSlot(node, key: "void-reason"),
-            voidTime: readStringSlot(node, key: "void-time")
+            voidTime: readStringSlot(node, key: "void-time"),
+            simplefinId: readStringSlot(node, key: Self.simplefinIdSlotKey)
         )
     }
 
@@ -1502,6 +1514,33 @@ final class XMLBookDocument {
             }
         } else {
             existingDate?.detach()
+        }
+    }
+
+    /// Saldima-specific (not a real GnuCash slot, matching the web track's
+    /// own `SIMPLEFIN_ID_SLOT_KEY` in `packages/gnucash/src/xml-document.ts`
+    /// exactly) -- both engines read/write the same real `.gnucash` XML
+    /// format and a book could move between platforms, so the key must
+    /// stay identical on both sides.
+    static let simplefinIdSlotKey = "saldima/simplefin-id"
+
+    /// Tags (or, with `simplefinId: nil`, untags) a transaction with the id
+    /// of the SimpleFIN transaction it was imported from, by setting a
+    /// `saldima/simplefin-id` slot -- mirroring the web engine's own
+    /// `setTransactionSimplefinId`. `ImportSimplefin.swift`'s dedup checks
+    /// this slot first, ahead of the older fuzzy amount+date heuristic: an
+    /// exact id match here is a definite duplicate.
+    func setTransactionSimplefinId(_ guid: Guid, simplefinId: String?) {
+        guard let node = transactionIndex[guid] else { return }
+        invalidateTransactionsCache()
+        let slots = firstChild(node, localName: "slots") ?? {
+            let created = XNode(name: "trn:slots")
+            node.addChild(created)
+            return created
+        }()
+        setStringSlot(slots, key: Self.simplefinIdSlotKey, value: simplefinId)
+        if children(slots, localName: "slot").isEmpty {
+            slots.detach()
         }
     }
 

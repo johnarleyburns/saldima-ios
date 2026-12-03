@@ -142,6 +142,55 @@ extension JournalTests {
 }
 
 extension JournalTests {
+    @Test("tags a posted transaction with a SimpleFIN id, round-tripping through serialize/reparse")
+    func simplefinIdTagging() async throws {
+        let url = try journalBook()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = try BookStore(url: url)
+        let ids = SeededIDGenerator()
+        let roots = try await store.accounts()
+        let bank = try #require(account(named: "Checking", in: roots))
+        let groceries = try #require(account(named: "Groceries", in: roots))
+
+        let txGuid = try await store.post(
+            date: "2026-03-02",
+            description: "Trader Joe's",
+            splits: [
+                StoredSplit(accountGuid: bank.guid, value: try Money(num: -4500, denom: 100)),
+                StoredSplit(accountGuid: groceries.guid, value: try Money(num: 4500, denom: 100)),
+            ],
+            simplefinId: "TXN-set-at-post",
+            ids: ids
+        )
+        var transactions = try await store.transactions()
+        #expect(transactions.first { $0.guid == txGuid }?.simplefinId == "TXN-set-at-post")
+
+        // Untagged by default: a plain, hand-entered posting (no
+        // `simplefinId` argument) never gets one.
+        let manualGuid = try await store.post(
+            date: "2026-03-03",
+            description: "Cash withdrawal",
+            splits: [
+                StoredSplit(accountGuid: bank.guid, value: try Money(num: -2000, denom: 100)),
+                StoredSplit(accountGuid: groceries.guid, value: try Money(num: 2000, denom: 100)),
+            ],
+            ids: ids
+        )
+        transactions = try await store.transactions()
+        #expect(transactions.first { $0.guid == manualGuid }?.simplefinId == nil)
+
+        // Round-trips through an actual close/reopen -- serialize to XML
+        // on disk and reparse -- not just the in-memory tree.
+        await store.close()
+        let reopened = try BookStore(url: url)
+        let reopenedTransactions = try await reopened.transactions()
+        #expect(reopenedTransactions.first { $0.guid == txGuid }?.simplefinId == "TXN-set-at-post")
+        #expect(reopenedTransactions.first { $0.guid == manualGuid }?.simplefinId == nil)
+        await reopened.close()
+    }
+}
+
+extension JournalTests {
     @Test("reconciles a split, requires a date to mark it reconciled, and rejects unknown ids")
     func reconcile() async throws {
         let url = try journalBook()

@@ -37,3 +37,30 @@ public func isLikelyDuplicate(
 ) -> Bool {
     isLikelyDuplicate(date: candidate.date, amount: candidate.amount, existing: existing, windowDays: windowDays)
 }
+
+/// Id-based dedup for a SimpleFIN "Sync now" row, layered in front of the
+/// fuzzy amount+date heuristic above rather than replacing it: `candidate`
+/// carries the SimpleFIN transaction's own id in `reference`
+/// (`mapSimplefinTransactions`), and an exact match against
+/// `existingSimplefinIds` -- every `saldima/simplefin-id` slot already
+/// posted into this book (`XMLBookDocument.setTransactionSimplefinId`,
+/// mirroring the web engine's own field-for-field) -- is a definite
+/// duplicate, real even when the amount or date drifted outside
+/// `isLikelyDuplicate`'s own window (a pending-to-posted amount
+/// correction, or a bank backdating a transaction a few days later than
+/// first reported). Falls back to the fuzzy heuristic only when
+/// `candidate` has no id, or no existing transaction was tagged with it --
+/// true for a transaction posted before this slot shipped, or one that
+/// came from a different source (manual entry, QIF/OFX/CSV) and so never
+/// carries a SimpleFIN id to match against at all.
+public func isLikelyDuplicateSimplefinRow(
+    _ candidate: ImportRow,
+    existingSimplefinIds: Set<String>,
+    existing: [ExistingEntry],
+    windowDays: Int = 3
+) -> Bool {
+    if !candidate.reference.isEmpty, existingSimplefinIds.contains(candidate.reference) {
+        return true
+    }
+    return isLikelyDuplicate(candidate, existing: existing, windowDays: windowDays)
+}
