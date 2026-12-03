@@ -38,15 +38,18 @@ public struct Account: Hashable, Sendable, Identifiable {
         self.children = children
     }
 
-    /// Whether Reconcile can meaningfully be opened for this account: not
+    /// Whether this account can meaningfully be opened as a register: not
     /// the book's own structural `ROOT` node, and not a placeholder (a
     /// placeholder holds no postings of its own, so there's never
-    /// anything to reconcile on it). Shared by `ReconcileTabView`'s
-    /// account list and `AccountsView`'s "Reconcile" swipe action
+    /// anything to reconcile, or show in a register, for it). Shared by
+    /// three call sites that all need exactly this same set of accounts
+    /// rather than each re-deriving it inline: `ReconcileTabView`'s
+    /// account list, `AccountsView`'s "Reconcile" swipe action, and (the
+    /// mockup-fidelity audit's own fix) `AccountsView`'s primary row tap,
+    /// which opens `RegisterView` for a reconcilable account and falls
+    /// back to the existing expand/collapse behavior otherwise
     /// (`Saldima/Features/Accounts/AccountsView.swift`,
-    /// `Saldima/Features/Reconcile/ReconcileTabView.swift`) so both
-    /// surfaces agree on exactly the same set of accounts rather than
-    /// each re-deriving it inline.
+    /// `Saldima/Features/Reconcile/ReconcileTabView.swift`).
     public var isReconcilable: Bool {
         accountType != "ROOT" && !placeholder
     }

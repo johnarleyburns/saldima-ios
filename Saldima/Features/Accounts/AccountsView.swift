@@ -617,19 +617,58 @@ struct AccountsView: View {
                                         : "Collapse \(row.account.name)"
                                 )
                             }
-                            Button {
-                                sheet = .account(row.account)
-                            } label: {
-                                AccountLabel(
-                                    account: row.account,
-                                    depth: row.depth,
-                                    balance: session.totals[row.account.guid].map(session.formatted)
-                                )
+                            // GnuCash's own convention (desktop's
+                            // double-click, and this app's own
+                            // `RegisterView`): tapping an account that can
+                            // actually hold postings opens its register,
+                            // the same `isReconcilable` gate (not ROOT, not
+                            // a placeholder) Reconcile's own swipe action
+                            // below already shares with `ReconcileTabView`.
+                            // A placeholder/parent with no register of its
+                            // own keeps its existing expand/collapse tap
+                            // instead -- the mockup-fidelity audit's own
+                            // fix, not a new paradigm: editing moved to the
+                            // trailing "Edit" swipe action below.
+                            if row.account.isReconcilable {
+                                NavigationLink {
+                                    RegisterView(session: session, account: row.account)
+                                } label: {
+                                    AccountLabel(
+                                        account: row.account,
+                                        depth: row.depth,
+                                        balance: session.totals[row.account.guid].map(session.formatted)
+                                    )
+                                }
+                                .accessibilityIdentifier("accounts.register.\(row.account.guid.rawValue)")
+                            } else {
+                                Button {
+                                    if !row.account.children.isEmpty {
+                                        toggle(row.account.guid)
+                                    }
+                                } label: {
+                                    AccountLabel(
+                                        account: row.account,
+                                        depth: row.depth,
+                                        balance: session.totals[row.account.guid].map(session.formatted)
+                                    )
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             if row.account.accountType != "ROOT" {
+                                // Declared before "Delete" so it's the
+                                // immediate, non-destructive action
+                                // revealed first -- "Delete" needs a
+                                // further swipe, matching this row's own
+                                // existing `allowsFullSwipe: false`.
+                                Button {
+                                    sheet = .account(row.account)
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                .tint(.gray)
+                                .accessibilityIdentifier("accounts.edit.\(row.account.guid.rawValue)")
                                 Button(role: .destructive) {
                                     Task { await session.delete(row.account) }
                                 } label: {

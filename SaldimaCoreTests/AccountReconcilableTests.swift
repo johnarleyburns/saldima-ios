@@ -15,14 +15,16 @@ private func account(type: String, placeholder: Bool = false) -> Account {
 }
 
 /// `Account.isReconcilable` is the one portable, testable piece of "jump
-/// straight into Reconcile from the Accounts screen" (the rest is
-/// SwiftUI-only, same device-verification carve-out as every other
-/// View-level change in this app). It mirrors `ReconcileTabView`'s own
-/// pre-existing row filter exactly (`accountType != "ROOT" &&
-/// !placeholder`) -- this gives both `AccountsView`'s new "Reconcile"
-/// swipe action and `ReconcileTabView`'s account list one shared,
-/// tested definition of "an account Reconcile can actually be opened
-/// for," instead of two copies that could silently drift apart.
+/// straight into Reconcile -- or, since the mockup-fidelity audit, a
+/// register -- from the Accounts screen" (the rest is SwiftUI-only, same
+/// device-verification carve-out as every other View-level change in this
+/// app). It mirrors `ReconcileTabView`'s own pre-existing row filter
+/// exactly (`accountType != "ROOT" && !placeholder`) -- this gives
+/// `AccountsView`'s "Reconcile" swipe action, `AccountsView`'s own primary
+/// row tap (open `RegisterView` vs. keep the existing expand/collapse),
+/// and `ReconcileTabView`'s account list one shared, tested definition of
+/// "an account that actually has a register of its own," instead of three
+/// copies that could silently drift apart.
 @Suite("Account.isReconcilable")
 struct AccountReconcilableTests {
     @Test("a normal posting account (e.g. a bank account) is reconcilable")

@@ -18,13 +18,12 @@ private enum ReportPeriodPreset: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-/// GnuCash's own Reports-menu names and groups (verified against the
-/// mockup's design notes): "Assets & Liabilities", "Income & Expense" and
-/// "Budget". A chart view exists only where Phase 3 of the redesign asks
-/// for one (Income Statement's expense-by-category breakdown, Budget
-/// Report's budget-vs-actual comparison) -- `hasChart` keeps the
-/// Chart/Statement toggle from appearing where there is nothing to
-/// toggle to, rather than faking an empty chart.
+/// The report types this screen can actually render. `ReportCatalog`
+/// (SaldimaCore) is the portable, tested list of which of these -- plus
+/// which chart variant -- are real enough to appear in the "Standard
+/// reports" list; this enum is the View-only mechanics behind each one.
+/// `hasChart` keeps the Chart/Statement toggle from appearing where there
+/// is nothing to toggle to, rather than faking an empty chart.
 private enum StatementKind: String, CaseIterable, Identifiable {
     case balanceSheet = "Balance Sheet"
     case incomeStatement = "Income Statement"
@@ -33,14 +32,6 @@ private enum StatementKind: String, CaseIterable, Identifiable {
     case budgetReport = "Budget Report"
 
     var id: String { rawValue }
-
-    var group: String {
-        switch self {
-        case .balanceSheet, .trialBalance: "Assets & Liabilities"
-        case .incomeStatement, .cashFlow: "Income & Expense"
-        case .budgetReport: "Budget"
-        }
-    }
 
     var hasChart: Bool {
         self == .incomeStatement || self == .budgetReport
@@ -51,6 +42,41 @@ private enum ReportOrChart: String, CaseIterable, Identifiable {
     case statement = "Statement"
     case chart = "Chart"
     var id: String { rawValue }
+}
+
+/// Maps a `ReportCatalog` entry's portable `id` onto this screen's own
+/// `StatementKind` plus which side of its Chart/Statement toggle to open
+/// on -- `expenseByCategory` and `budgetVsActual` are not separate
+/// statements, they are `incomeStatement`/`budgetReport`'s existing chart
+/// view, opened directly instead of behind an extra tap.
+private func statementDestination(for entry: ReportCatalogEntry) -> (kind: StatementKind, initialView: ReportOrChart) {
+    switch entry.id {
+    case "balanceSheet": (.balanceSheet, .statement)
+    case "trialBalance": (.trialBalance, .statement)
+    case "incomeStatement": (.incomeStatement, .statement)
+    case "cashFlow": (.cashFlow, .statement)
+    case "expenseByCategory": (.incomeStatement, .chart)
+    case "budgetReport": (.budgetReport, .statement)
+    case "budgetVsActual": (.budgetReport, .chart)
+    default: (.incomeStatement, .statement)
+    }
+}
+
+/// A plain SF Symbol per `ReportCatalog` entry for the "Standard reports"
+/// list -- cosmetic only, named for what each report actually is (a bar
+/// chart for `expenseByCategory`/`budgetVsActual`, never the mockup's own
+/// pie icon, since the real chart behind it is a bar chart, not a pie).
+private func statementIcon(for entry: ReportCatalogEntry) -> String {
+    switch entry.id {
+    case "balanceSheet": "doc.text"
+    case "trialBalance": "list.bullet.rectangle"
+    case "incomeStatement": "doc.plaintext"
+    case "cashFlow": "arrow.left.arrow.right"
+    case "expenseByCategory": "chart.bar"
+    case "budgetReport": "tablecells"
+    case "budgetVsActual": "chart.bar.xaxis"
+    default: "doc.text"
+    }
 }
 
 /// One line of a printed financial statement: a label and a right-aligned,
@@ -136,23 +162,21 @@ private struct StatementCard<Content: View>: View {
     }
 }
 
+/// A `.section-label`-style heading above a card, matching the approved
+/// mockup's "Income Statement" / "Standard reports" labels on the Reports
+/// screen.
+private struct ReportSectionLabel: View {
+    let title: String
+
+    var body: some View {
+        Text(title.uppercased())
+            .font(.saldimaCaption.bold())
+            .foregroundStyle(.secondary)
+    }
+}
+
 struct ReportsView: View {
     let session: BookSession
-
-    @State private var kind: StatementKind = .balanceSheet
-    @State private var view: ReportOrChart = .statement
-    @State private var asOf = Date()
-    @State private var preset: ReportPeriodPreset = .allTime
-    @State private var customFrom = Date()
-    @State private var customTo = Date()
-    @State private var budgetGrid: BudgetGrid?
-
-    private struct Row: Identifiable {
-        let name: String
-        let value: Money
-        let type: String
-        var id: String { name + type }
-    }
 
     var body: some View {
         NavigationStack {
@@ -167,50 +191,206 @@ struct ReportsView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: Spacing.l) {
                             trendChartCard
-                            reportPicker
-                            if kind != .budgetReport {
-                                periodControls
+
+                            VStack(alignment: .leading, spacing: Spacing.s) {
+                                ReportSectionLabel(title: "Income Statement")
+                                StatementScreen(session: session, kind: .incomeStatement)
                             }
-                            if kind.hasChart {
-                                Picker("View", selection: $view) {
-                                    ForEach(ReportOrChart.allCases) { option in
-                                        Text(option.rawValue).tag(option)
-                                    }
-                                }
-                                .pickerStyle(.segmented)
-                                .accessibilityIdentifier("reports.view")
-                            }
-                            StatementCard {
-                                statement
+
+                            VStack(alignment: .leading, spacing: Spacing.s) {
+                                ReportSectionLabel(title: "Standard reports")
+                                standardReportsList
                             }
                         }
                         .padding(Spacing.m)
                     }
-                    .task(id: kind) { await loadBudgetGridIfNeeded() }
                 }
             }
             .navigationTitle("Reports")
         }
     }
 
-    // MARK: Picker and period controls
+    // MARK: Standard reports list
 
-    private var reportPicker: some View {
-        Picker("Report", selection: $kind) {
-            ForEach(Dictionary(grouping: StatementKind.allCases, by: \.group).keys.sorted(), id: \.self) { group in
-                Section(group) {
-                    ForEach(StatementKind.allCases.filter { $0.group == group }) { option in
-                        Text(option.rawValue).tag(option)
+    /// GnuCash's own report-menu list, grouped and ordered by
+    /// `ReportCatalog` -- only report types this app has real backing
+    /// logic for (see that type's own doc comment for which mockup report
+    /// types are an honest, separate gap instead of a fabricated row
+    /// here). Each row pushes a `StatementScreen` for its own report,
+    /// under this screen's `NavigationStack`, matching the approved
+    /// mockup's own back-button-under-Accounts navigation.
+    private var standardReportsList: some View {
+        SaldimaCard(padding: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(ReportCatalog.entries.enumerated()), id: \.element.id) { index, entry in
+                    if index > 0 {
+                        Divider()
                     }
+                    NavigationLink {
+                        let destination = statementDestination(for: entry)
+                        ScrollView {
+                            StatementScreen(session: session, kind: destination.kind, initialView: destination.initialView)
+                                .padding(Spacing.m)
+                        }
+                        .navigationTitle(entry.name)
+                    } label: {
+                        standardReportRow(entry)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
-        .pickerStyle(.menu)
-        .onChange(of: kind) { _, newKind in
-            view = newKind.hasChart ? view : .statement
-        }
-        .accessibilityIdentifier("reports.kind")
     }
+
+    private func standardReportRow(_ entry: ReportCatalogEntry) -> some View {
+        SaldimaRow(
+            title: entry.name,
+            subtitle: entry.group,
+            leading: {
+                Image(systemName: statementIcon(for: entry))
+                    .foregroundStyle(.accent)
+                    .frame(width: 28)
+            },
+            trailing: {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        )
+        .padding(.horizontal, Spacing.l)
+        .padding(.vertical, Spacing.s)
+        .contentShape(Rectangle())
+        .accessibilityIdentifier("reports.standard.\(entry.id)")
+    }
+
+    // MARK: - Trend chart (always visible, above every text statement)
+
+    /// The monthly income/expense trend -- always visible, with its own
+    /// Chart/Table toggle, matching the approved mockup's own always-on
+    /// chart card above the Income Statement and the "Standard reports"
+    /// list.
+    @ViewBuilder
+    private var trendChartCard: some View {
+        SaldimaCard {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                Text("Income/Expense Chart")
+                    .font(.saldimaTitle)
+                Text("Monthly totals \u{00b7} last 6 months")
+                    .font(.saldimaCaption)
+                    .foregroundStyle(.secondary)
+                if monthlyTotals.allSatisfy({ $0.income == .zero && $0.expense == .zero }) {
+                    Text("No activity in the last 6 months.")
+                        .font(.saldimaCaption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Chart(monthlyTotals) { month in
+                        BarMark(
+                            x: .value("Month", month.month),
+                            y: .value("Amount", month.income.doubleValue),
+                            width: .ratio(0.38)
+                        )
+                        .position(by: .value("Series", "Income"))
+                        .foregroundStyle(by: .value("Series", "Income"))
+                        .cornerRadius(4)
+                        BarMark(
+                            x: .value("Month", month.month),
+                            y: .value("Amount", month.expense.doubleValue),
+                            width: .ratio(0.38)
+                        )
+                        .position(by: .value("Series", "Expense"))
+                        .foregroundStyle(by: .value("Series", "Expense"))
+                        .cornerRadius(4)
+                    }
+                    .chartForegroundStyleScale(["Income": ChartPalette.income, "Expense": ChartPalette.expense])
+                    .chartLegend(position: .top, alignment: .leading)
+                    .frame(height: 180)
+                    .accessibilityLabel("Income and expense by month, last six months")
+                }
+            }
+        }
+    }
+
+    private var monthlyTotals: [MonthlyIncomeExpense] {
+        let months = ReportCharts.lastMonths(endingAt: Self.isoDay(Date()), count: 6)
+        let incomeGuids = Set(flat.filter { $0.accountType == "INCOME" }.map(\.guid))
+        let expenseGuids = Set(flat.filter { $0.accountType == "EXPENSE" }.map(\.guid))
+        return ReportCharts.monthlyIncomeExpense(
+            transactions: session.transactions,
+            incomeAccountGuids: incomeGuids,
+            expenseAccountGuids: expenseGuids,
+            months: months
+        )
+    }
+
+    private var flat: [Account] {
+        func walk(_ nodes: [Account]) -> [Account] {
+            nodes.flatMap { [$0] + walk($0.children) }
+        }
+        return walk(session.accounts)
+    }
+
+    private static func isoDay(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: date)
+    }
+}
+
+/// One report's full render: period controls (where the report has a
+/// period), the Chart/Statement toggle (where it has a chart), and the
+/// statement or chart itself. `kind` is fixed for the lifetime of one
+/// instance -- there is no in-screen picker to switch it anymore; a
+/// different `kind` means a different `StatementScreen` instance, either
+/// the always-visible Income Statement on `ReportsView` itself, or a fresh
+/// push from the "Standard reports" list, each with its own period/chart
+/// state.
+private struct StatementScreen: View {
+    let session: BookSession
+    let kind: StatementKind
+
+    @State private var view: ReportOrChart
+    @State private var asOf = Date()
+    @State private var preset: ReportPeriodPreset = .allTime
+    @State private var customFrom = Date()
+    @State private var customTo = Date()
+    @State private var budgetGrid: BudgetGrid?
+
+    init(session: BookSession, kind: StatementKind, initialView: ReportOrChart = .statement) {
+        self.session = session
+        self.kind = kind
+        _view = State(initialValue: initialView)
+    }
+
+    private struct Row: Identifiable {
+        let name: String
+        let value: Money
+        let type: String
+        var id: String { name + type }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
+            if kind != .budgetReport {
+                periodControls
+            }
+            if kind.hasChart {
+                Picker("View", selection: $view) {
+                    ForEach(ReportOrChart.allCases) { option in
+                        Text(option.rawValue).tag(option)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("reports.view")
+            }
+            StatementCard {
+                statement
+            }
+        }
+        .task(id: kind) { await loadBudgetGridIfNeeded() }
+    }
+
+    // MARK: Period controls
 
     private var periodControls: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
@@ -486,50 +666,6 @@ struct ReportsView: View {
 
     // MARK: - Charts (Phase 3 of the redesign: additive, alongside every text statement above)
 
-    /// The monthly income/expense trend -- always visible, with its own
-    /// Chart/Table toggle, matching the approved mockup's own always-on
-    /// chart card above the picker.
-    @ViewBuilder
-    private var trendChartCard: some View {
-        SaldimaCard {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                Text("Income/Expense Chart")
-                    .font(.saldimaTitle)
-                Text("Monthly totals \u{00b7} last 6 months")
-                    .font(.saldimaCaption)
-                    .foregroundStyle(.secondary)
-                if monthlyTotals.allSatisfy({ $0.income == .zero && $0.expense == .zero }) {
-                    Text("No activity in the last 6 months.")
-                        .font(.saldimaCaption)
-                        .foregroundStyle(.secondary)
-                } else {
-                    Chart(monthlyTotals) { month in
-                        BarMark(
-                            x: .value("Month", month.month),
-                            y: .value("Amount", month.income.doubleValue),
-                            width: .ratio(0.38)
-                        )
-                        .position(by: .value("Series", "Income"))
-                        .foregroundStyle(by: .value("Series", "Income"))
-                        .cornerRadius(4)
-                        BarMark(
-                            x: .value("Month", month.month),
-                            y: .value("Amount", month.expense.doubleValue),
-                            width: .ratio(0.38)
-                        )
-                        .position(by: .value("Series", "Expense"))
-                        .foregroundStyle(by: .value("Series", "Expense"))
-                        .cornerRadius(4)
-                    }
-                    .chartForegroundStyleScale(["Income": ChartPalette.income, "Expense": ChartPalette.expense])
-                    .chartLegend(position: .top, alignment: .leading)
-                    .frame(height: 180)
-                    .accessibilityLabel("Income and expense by month, last six months")
-                }
-            }
-        }
-    }
-
     /// Expense-by-category: one bar per top-level Expense category, sorted
     /// largest first, with a 9th-and-beyond category folded into "Other"
     /// rather than a generated hue (`ReportCharts.expenseByCategory`).
@@ -616,18 +752,6 @@ struct ReportsView: View {
                 }
             }
         }
-    }
-
-    private var monthlyTotals: [MonthlyIncomeExpense] {
-        let months = ReportCharts.lastMonths(endingAt: Self.isoDay(Date()), count: 6)
-        let incomeGuids = Set(flat.filter { $0.accountType == "INCOME" }.map(\.guid))
-        let expenseGuids = Set(flat.filter { $0.accountType == "EXPENSE" }.map(\.guid))
-        return ReportCharts.monthlyIncomeExpense(
-            transactions: session.transactions,
-            incomeAccountGuids: incomeGuids,
-            expenseAccountGuids: expenseGuids,
-            months: months
-        )
     }
 
     private var expenseCategoryShares: [ExpenseCategoryShare] {
