@@ -94,7 +94,7 @@ struct RegisterView: View {
                     .accessibilityIdentifier("register.style")
 
                     ScrollView {
-                        // `headerRow` used to be this `LazyVStack`'s pinned
+                        // `headerRow` used to be this stack's pinned
                         // `Section` header (`pinnedViews: [.sectionHeaders]`)
                         // so it would stick to the top while scrolling.
                         // That's the real root cause of the half-screen
@@ -115,29 +115,50 @@ struct RegisterView: View {
                         // kind of query that transient pinning pass could
                         // feed a bad width into, which is consistent with
                         // that fix alone not holding up on a real push.
+                        // `#115` removed the pinning itself (this used to
+                        // be a pinned `LazyVStack` `Section` header).
                         //
+                        // What `#115` kept -- and this fix removes -- is
+                        // `LazyVStack` itself. A real device screenshot
+                        // (2026-12-03) still showed a large blank band
+                        // directly below the header, after #115 shipped:
+                        // `LazyVStack` lazily measures/positions off-screen
+                        // children using estimated geometry that can go
+                        // stale across an environment change (a Dynamic
+                        // Type change in particular -- exactly what this
+                        // screenshot's wrapped header/amount text shows was
+                        // in play), leaving a blank gap sized for the old
+                        // geometry until something forces a re-layout.
                         // `RegisterView` is the only screen in this app
-                        // that ever used a pinned `LazyVStack` section
-                        // header; every other `NavigationLink`-pushed
-                        // screen (`AccountsView`'s own column header,
-                        // `BudgetsView.BudgetPeriodView`'s period rows) is
-                        // a plain, ordinary, non-pinned row and has no such
-                        // report. Matching that proven pattern -- `headerRow`
-                        // is now just this `LazyVStack`'s first ordinary
-                        // child, laid out and sized exactly like every
-                        // ledger row below it -- removes the whole pinned-
-                        // header measurement path instead of re-fighting it.
-                        // The trade-off: the header no longer stays stuck to
-                        // the top while scrolling a long register. Nothing
-                        // in the issue requires that, and it's worth losing
-                        // for a header that reliably takes up one line.
-                        LazyVStack(spacing: 0) {
+                        // that ever used `LazyVStack` for its own rows at
+                        // all; `AccountsView` uses a real `List` and
+                        // `BudgetsView.BudgetPeriodView` uses a plain,
+                        // ordinary (non-lazy) `VStack` inside its
+                        // `ScrollView`, and neither has ever reported this
+                        // class of bug. A register is bounded (one
+                        // account's transaction history, not an endless
+                        // feed), so matching that proven pattern -- a plain
+                        // `VStack`, laid out eagerly like every other
+                        // screen in this app -- costs negligible
+                        // performance and removes the one layout mechanism
+                        // unique to this screen that could still produce a
+                        // stale-geometry gap.
+                        VStack(spacing: 0) {
                             headerRow
                             ForEach(filteredRows) { row in
                                 ledgerRow(row)
                             }
                             blankRow
                         }
+                        // The register's six fixed-width columns (`Column`,
+                        // below) need to stay legibly compact rather than
+                        // wrap as the OS text-size setting grows -- see
+                        // `DesignTokens.RegisterTable`'s doc comment for the
+                        // real-device bug this fixes. Scoped to just this
+                        // table (not the whole screen) so the nav bar,
+                        // search field and style picker keep scaling
+                        // normally.
+                        .dynamicTypeSize(...RegisterTableScale.maximum)
                     }
                 }
             }
@@ -196,6 +217,8 @@ struct RegisterView: View {
             Text("Balance").frame(width: Column.amount, alignment: .trailing)
         }
         .font(.saldimaCaption.weight(.semibold))
+        .lineLimit(1)
+        .minimumScaleFactor(RegisterTableScale.minimumScaleFactor)
         .foregroundStyle(.secondary)
         .padding(.horizontal, Spacing.s)
         .padding(.vertical, Spacing.xs)
@@ -268,6 +291,15 @@ struct RegisterView: View {
                 .foregroundStyle(row.runningBalance.num < 0 ? .red : .primary)
                 .frame(width: Column.amount, alignment: .trailing)
         }
+        // Belt-and-suspenders alongside the `.dynamicTypeSize` clamp on
+        // the whole table (see `DesignTokens.RegisterTable`'s doc
+        // comment): a real device's font metrics for `Column.amount`'s
+        // fixed width can still be tighter than the simulator's, so these
+        // cells shrink toward `RegisterTableScale.minimumScaleFactor`
+        // rather than wrap onto a second line -- exactly what the real
+        // device screenshot showed every Balance-column amount doing.
+        .lineLimit(1)
+        .minimumScaleFactor(RegisterTableScale.minimumScaleFactor)
         .padding(.horizontal, Spacing.s)
         .padding(.vertical, Spacing.xs)
         .background(isCursor ? Color.yellow.opacity(0.18) : Color.clear)
@@ -311,6 +343,8 @@ struct RegisterView: View {
                 .frame(width: Column.amount, alignment: .trailing)
             Color.clear.frame(width: Column.amount)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(RegisterTableScale.minimumScaleFactor)
         .foregroundStyle(.secondary)
         .padding(.horizontal, Spacing.s)
         .padding(.vertical, 3)

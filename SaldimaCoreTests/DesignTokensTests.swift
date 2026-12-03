@@ -53,4 +53,23 @@ struct DesignTokensTests {
         #expect(DesignTokens.CornerRadii.dock == 24)
         #expect(DesignTokens.CornerRadii.dock > DesignTokens.CornerRadii.card)
     }
+
+    // RegisterView's dense six-column ledger wrapped its header and every
+    // amount onto a second line on a real device at a larger-than-default
+    // text size, after three prior PRs (#112/#113/#115) each verified
+    // "fixed" only via default-size Simulator screenshots. These two
+    // invariants are exactly what would silently undo that fix: clamping
+    // at or above where accessibility sizes begin stops clamping anything,
+    // and a scale factor of 0 or 1 stops shrinking anything.
+    @Test("the register table's Dynamic Type clamp stays below where accessibility sizes begin")
+    func registerTableClampBelowAccessibility() {
+        #expect(DesignTokens.RegisterTable.maximumDynamicTypeStep < DesignTokens.RegisterTable.accessibilityDynamicTypeStep)
+        #expect(DesignTokens.RegisterTable.maximumDynamicTypeStep >= 0)
+    }
+
+    @Test("the register table's minimum scale factor is a real shrink, not a no-op or illegible")
+    func registerTableScaleFactorRange() {
+        #expect(DesignTokens.RegisterTable.minimumScaleFactor > 0)
+        #expect(DesignTokens.RegisterTable.minimumScaleFactor < 1)
+    }
 }
