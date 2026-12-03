@@ -64,6 +64,14 @@ struct AccountsView: View {
     let session: BookSession
     @State private var sheet: SheetTarget?
     @State private var showImporter = false
+    /// Backs this stack's own programmatic pushes: the real per-account
+    /// `NavigationLink(value:)` below appends to this the same way a tap
+    /// would, and the mockup-fidelity-audit debug hook
+    /// (`runDebugScreenshotSetupIfNeeded`) reuses that exact mechanism for
+    /// its "register" screenshot target instead of opening a sheet --
+    /// see that method's own doc comment for why a sheet was the wrong
+    /// proxy for this screen's real navigation path.
+    @State private var path = NavigationPath()
     /// Backs the "Reconcile" swipe action below -- jumps straight into
     /// the existing per-account `ReconcileView` for one account, without
     /// going through the separate Reconcile tab and picking the account
@@ -105,9 +113,12 @@ struct AccountsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             content
                 .navigationTitle("Accounts")
+                .navigationDestination(for: Account.self) { account in
+                    RegisterView(session: session, account: account)
+                }
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Menu {
@@ -231,19 +242,15 @@ struct AccountsView: View {
                     case .settings:
                         SettingsView(session: session)
                     case .register:
-                        #if DEBUG
-                        if debugScreenshotTarget == .register,
-                            let checking = Self.findAccount(named: "Checking", in: session.accounts)
-                        {
-                            NavigationStack {
-                                RegisterView(session: session, account: checking)
-                            }
-                        } else {
-                            RegisterAccountPickerView(session: session)
-                        }
-                        #else
+                        // The mockup-fidelity-audit debug hook no longer
+                        // ever sets `sheet = .register` (see
+                        // `runDebugScreenshotSetupIfNeeded` below) -- it
+                        // pushes the real `NavigationLink(value:)`
+                        // destination above instead, through the same
+                        // `.navigationDestination(for: Account.self)` a
+                        // real tap resolves, so this case is always the
+                        // real "Register" menu item's own picker now.
                         RegisterAccountPickerView(session: session)
-                        #endif
                     case .reports:
                         ReportsView(session: session)
                     case .scheduled:
@@ -394,7 +401,23 @@ struct AccountsView: View {
         case .accounts:
             break
         case .register:
-            sheet = .register
+            // Pushes through the exact same `NavigationLink(value:)` /
+            // `.navigationDestination(for:)` pair a real tap on this
+            // screen's own "Checking" row resolves -- not a sheet.
+            // `mockup-fidelity-audit.yml` exists to catch a redesigned
+            // screen's real on-device appearance, and `RegisterView`'s
+            // own half-screen blank-header bug (#112/#113) shipped past
+            // that audit once already specifically because this hook used
+            // to open `RegisterView` in a sheet, the one presentation
+            // context that never reproduced the bug -- the real app only
+            // ever reaches this screen by pushing it from here. Appending
+            // to `path` (rather than tapping) still drives the identical
+            // `NavigationStack` push/animate machinery SwiftUI uses for a
+            // real tap; nothing about that machinery cares how `path`
+            // changed.
+            if let checking = Self.findAccount(named: "Checking", in: session.accounts) {
+                path.append(checking)
+            }
         case .reconcile:
             reconciling = Self.findAccount(named: "Checking", in: session.accounts)
         case .reports:
@@ -632,9 +655,7 @@ struct AccountsView: View {
                             // fix, not a new paradigm: editing moved to the
                             // trailing "Edit" swipe action below.
                             if row.account.isReconcilable {
-                                NavigationLink {
-                                    RegisterView(session: session, account: row.account)
-                                } label: {
+                                NavigationLink(value: row.account) {
                                     AccountLabel(
                                         account: row.account,
                                         depth: row.depth,
