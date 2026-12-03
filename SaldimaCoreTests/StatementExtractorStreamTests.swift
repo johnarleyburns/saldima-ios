@@ -23,10 +23,10 @@ struct StatementExtractorStreamTests {
         let fake = FakeStatementExtractor()
         let transaction = ExtractedStatementTransaction(date: "01/15/2024", description: "Row", amount: "10.00")
         fake.setTransactions([transaction])
-        fake.setStatementInfo(statementDate: "01/31/2024", endingBalance: "500.00")
+        fake.setStatementInfo(statementDate: "01/31/2024", beginningBalance: "450.00", endingBalance: "500.00")
 
         var updates: [StatementExtractionUpdate] = []
-        for try await update in fake.extractStatement(fromPageTexts: ["page one"]) {
+        for try await update in fake.extractStatement(fromPageTexts: ["page one"], metadataOnlyPages: []) {
             updates.append(update)
         }
 
@@ -37,6 +37,7 @@ struct StatementExtractorStreamTests {
         }
         #expect(result.transactions == [transaction])
         #expect(result.statementDate == "01/31/2024")
+        #expect(result.beginningBalance == "450.00")
         #expect(result.endingBalance == "500.00")
     }
 
@@ -46,7 +47,14 @@ struct StatementExtractorStreamTests {
         fake.setExtractionError(StatementExtractorError.statementTooLong)
 
         await #expect(throws: StatementExtractorError.statementTooLong) {
-            for try await _ in fake.extractStatement(fromPageTexts: ["page one"]) {}
+            for try await _ in fake.extractStatement(fromPageTexts: ["page one"], metadataOnlyPages: []) {}
         }
+    }
+
+    @Test("records which page indices were flagged metadata-only, for a caller-side test to assert on")
+    func recordsMetadataOnlyPages() async throws {
+        let fake = FakeStatementExtractor()
+        for try await _ in fake.extractStatement(fromPageTexts: ["cover", "row", "summary"], metadataOnlyPages: [0, 2]) {}
+        #expect(fake.receivedMetadataOnlyPages == [[0, 2]])
     }
 }

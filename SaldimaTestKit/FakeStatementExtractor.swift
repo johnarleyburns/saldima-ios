@@ -14,9 +14,11 @@ public final class FakeStatementExtractor: StatementExtractor, Sendable {
         var availability: StatementExtractorAvailability = .available
         var transactions: [ExtractedStatementTransaction] = []
         var statementDate: String?
+        var beginningBalance: String?
         var endingBalance: String?
         var extractionError: Error?
         var receivedPageTexts: [[String]] = []
+        var receivedMetadataOnlyPages: [Set<Int>] = []
     }
 
     private let state = Mutex(State())
@@ -36,11 +38,12 @@ public final class FakeStatementExtractor: StatementExtractor, Sendable {
 
     /// Scripts the statement-level fields `extractStatement` returns
     /// alongside its transactions (`ExtractedStatement.statementDate`/
-    /// `.endingBalance`), either defaulting to `nil` ("this page didn't
-    /// show it") when not called.
-    public func setStatementInfo(statementDate: String?, endingBalance: String?) {
+    /// `.beginningBalance`/`.endingBalance`), each defaulting to `nil`
+    /// ("this page didn't show it") when not called.
+    public func setStatementInfo(statementDate: String?, beginningBalance: String? = nil, endingBalance: String?) {
         state.withLock {
             $0.statementDate = statementDate
+            $0.beginningBalance = beginningBalance
             $0.endingBalance = endingBalance
         }
     }
@@ -53,6 +56,15 @@ public final class FakeStatementExtractor: StatementExtractor, Sendable {
         state.withLock { $0.receivedPageTexts }
     }
 
+    /// Every `metadataOnlyPages` set this fake has actually received, in
+    /// call order -- lets a test confirm `ImportStatementView`'s "No
+    /// transactions on first/last page" checkboxes are really threaded
+    /// through to the extractor, without needing the real (Apple-only,
+    /// physical-device-only) `OnDeviceStatementExtractor`.
+    public var receivedMetadataOnlyPages: [Set<Int>] {
+        state.withLock { $0.receivedMetadataOnlyPages }
+    }
+
     public func availability() -> StatementExtractorAvailability {
         state.withLock { $0.availability }
     }
@@ -61,13 +73,19 @@ public final class FakeStatementExtractor: StatementExtractor, Sendable {
     /// `OnDeviceStatementExtractor` runs: yields no `.progress` updates
     /// of its own, just the one scripted `.finished` (or a thrown
     /// error) -- a caller that only cares about the final
-    /// `ExtractedStatement` sees identical behaviour either way.
-    public func extractStatement(fromPageTexts pageTexts: [String]) -> AsyncThrowingStream<StatementExtractionUpdate, Error> {
-        let (transactions, statementDate, endingBalance, error): (
-            [ExtractedStatementTransaction], String?, String?, Error?
+    /// `ExtractedStatement` sees identical behaviour either way. This
+    /// fake never itself honours `metadataOnlyPages` (it has no notion
+    /// of per-page extraction at all) -- it only records what it was
+    /// given, for a caller-side test to assert on.
+    public func extractStatement(
+        fromPageTexts pageTexts: [String], metadataOnlyPages: Set<Int>
+    ) -> AsyncThrowingStream<StatementExtractionUpdate, Error> {
+        let (transactions, statementDate, beginningBalance, endingBalance, error): (
+            [ExtractedStatementTransaction], String?, String?, String?, Error?
         ) = state.withLock {
             $0.receivedPageTexts.append(pageTexts)
-            return ($0.transactions, $0.statementDate, $0.endingBalance, $0.extractionError)
+            $0.receivedMetadataOnlyPages.append(metadataOnlyPages)
+            return ($0.transactions, $0.statementDate, $0.beginningBalance, $0.endingBalance, $0.extractionError)
         }
         return AsyncThrowingStream { continuation in
             if let error {
@@ -75,7 +93,10 @@ public final class FakeStatementExtractor: StatementExtractor, Sendable {
                 return
             }
             continuation.yield(.finished(
-                ExtractedStatement(statementDate: statementDate, endingBalance: endingBalance, transactions: transactions)
+                ExtractedStatement(
+                    statementDate: statementDate, beginningBalance: beginningBalance, endingBalance: endingBalance,
+                    transactions: transactions
+                )
             ))
             continuation.finish()
         }

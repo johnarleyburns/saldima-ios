@@ -57,14 +57,49 @@ public struct OnDeviceStatementExtractor: StatementExtractor {
         equally and completely -- never extract only the negative-signed column \
         and skip every positive one, or vice versa. Do not extract header summary \
         figures (like "Previous Balance" or "New Balance") as if they were \
-        transactions, and do not confuse a running-balance column (a separate, \
-        usually monotonically changing total printed alongside each row) with \
-        the transaction's own amount. Also report this page's statement date \
-        (its closing/ending date, if printed) and its ending/closing balance, \
-        if either appears on this page; leave them as an empty string otherwise.
+        transactions -- report those in the dedicated fields below instead, \
+        never as a transaction row -- and do not confuse a running-balance \
+        column (a separate, usually monotonically changing total printed \
+        alongside each row) with the transaction's own amount. Also report \
+        this page's statement date (its closing/ending date, if printed), \
+        its beginning/previous balance (labeled "Previous Balance" or \
+        "Beginning Balance"), and its ending/closing balance (labeled "New \
+        Balance" or "Ending Balance"), if any of these appear on this page; \
+        leave each as an empty string otherwise.
         """
 
-    public func extractStatement(fromPageTexts pageTexts: [String]) -> AsyncThrowingStream<StatementExtractionUpdate, Error> {
+    /// The owner's own explicit instruction: the review screen's "No
+    /// transactions on first/last page" checkboxes (both checked by
+    /// default) mark a page -- almost always a cover or summary page --
+    /// where only this page's own statement date/beginning balance/
+    /// ending balance should ever be reported, and transaction line
+    /// items should never be extracted at all, "so for the first page we
+    /// ONLY look for beginning balance / ending balance / statement date
+    /// and DO NOT try to import balances as transactions like we do
+    /// now." A page's own balance-summary lines ("Previous Balance ...",
+    /// "New Balance ...") are exactly the text the normal `instructions`
+    /// above can still misparse as a transaction row; asking a
+    /// dedicated, narrower prompt for exactly this page removes the
+    /// ambiguity at the source, though `extractStatement`'s own
+    /// `stripTransactionsIfMetadataOnly` call (`SaldimaCore/ImportLocalAI.swift`)
+    /// is what actually *guarantees* no transaction ever survives for
+    /// this page, regardless of whether the model follows this prompt.
+    private static let metadataOnlyInstructions = """
+        You are reading one page of a bank or credit-card statement's raw \
+        text, as extracted by a PDF text layer. This page is a cover or \
+        summary page. Do NOT extract any transaction line items from it, \
+        even if something on the page resembles a transaction row (e.g. a \
+        balance-summary line) -- always return an empty list of \
+        transactions for this page. Only report this page's statement date \
+        (its closing/ending date, if printed), its beginning/previous \
+        balance (labeled "Previous Balance" or "Beginning Balance"), and \
+        its ending/closing balance (labeled "New Balance" or "Ending \
+        Balance"), each as an empty string if this page doesn't show it.
+        """
+
+    public func extractStatement(
+        fromPageTexts pageTexts: [String], metadataOnlyPages: Set<Int>
+    ) -> AsyncThrowingStream<StatementExtractionUpdate, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
@@ -82,12 +117,21 @@ public struct OnDeviceStatementExtractor: StatementExtractor {
                     // skipped entirely (never sent to the model, never
                     // counted toward "every page failed" below, and
                     // never given their own progress update), exactly
-                    // as before.
-                    let nonBlankPageTexts = pageTexts.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                    // as before. Each kept page carries its *original*
+                    // index into `pageTexts` alongside its text, so
+                    // `metadataOnlyPages` (also indexed against the
+                    // original, pre-filtering `pageTexts`) still lines
+                    // up correctly even when an earlier blank page was
+                    // dropped.
+                    let nonBlankPages: [(originalIndex: Int, text: String)] = pageTexts.enumerated()
+                        .filter { !$0.element.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                        .map { (originalIndex: $0.offset, text: $0.element) }
 
                     var outcomes: [ExtractedStatementPageOutcome] = []
                     var transactionsSoFar = 0
-                    for (index, pageText) in nonBlankPageTexts.enumerated() {
+                    for (index, page) in nonBlankPages.enumerated() {
+                        let pageText = page.text
+                        let isMetadataOnly = metadataOnlyPages.contains(page.originalIndex)
                         // A *fresh* session per page -- never one session
                         // reused across the whole loop. Apple's on-device
                         // model has a small, fixed context window, and a
@@ -129,14 +173,14 @@ public struct OnDeviceStatementExtractor: StatementExtractor {
                         // recursing until every chunk fits or there's
                         // nothing smaller left to try.
                         let outcome = await extractPageOutcome(
-                            pageText, pageNumber: index + 1, totalPages: nonBlankPageTexts.count
+                            pageText, pageNumber: index + 1, totalPages: nonBlankPages.count, metadataOnly: isMetadataOnly
                         )
-                        if case .success(_, _, let pageTransactions) = outcome {
+                        if case .success(_, _, _, let pageTransactions) = outcome {
                             transactionsSoFar += pageTransactions.count
                         }
                         outcomes.append(outcome)
                         continuation.yield(.progress(.pageCompleted(
-                            pageNumber: index + 1, totalPages: nonBlankPageTexts.count, transactionsSoFar: transactionsSoFar
+                            pageNumber: index + 1, totalPages: nonBlankPages.count, transactionsSoFar: transactionsSoFar
                         )))
                     }
                     // A single page's failure (whatever the reason) no
@@ -187,9 +231,9 @@ public struct OnDeviceStatementExtractor: StatementExtractor {
     /// function's call site (`extractStatement`'s per-page loop) for the
     /// real regression this fixes.
     private func extractPageOutcome(
-        _ pageText: String, pageNumber: Int, totalPages: Int
+        _ pageText: String, pageNumber: Int, totalPages: Int, metadataOnly: Bool
     ) async -> ExtractedStatementPageOutcome {
-        await extractChunk(pageText, pageNumber: pageNumber, totalPages: totalPages, depth: 0)
+        await extractChunk(pageText, pageNumber: pageNumber, totalPages: totalPages, depth: 0, metadataOnly: metadataOnly)
     }
 
     /// Extracts one chunk of a page's text -- the whole page at
@@ -207,9 +251,9 @@ public struct OnDeviceStatementExtractor: StatementExtractor {
     /// loop does: no accumulated transcript from a sibling chunk should
     /// ever count against this chunk's own context budget.
     private func extractChunk(
-        _ text: String, pageNumber: Int, totalPages: Int, depth: Int
+        _ text: String, pageNumber: Int, totalPages: Int, depth: Int, metadataOnly: Bool
     ) async -> ExtractedStatementPageOutcome {
-        let session = LanguageModelSession(instructions: Self.instructions)
+        let session = LanguageModelSession(instructions: metadataOnly ? Self.metadataOnlyInstructions : Self.instructions)
         do {
             let response = try await session.respond(generating: LocalExtractionResult.self) {
                 "Here is a page of the statement's extracted text:\n\n\(text)"
@@ -217,18 +261,30 @@ public struct OnDeviceStatementExtractor: StatementExtractor {
             let transactions = response.content.transactions.map {
                 ExtractedStatementTransaction(date: $0.date, description: $0.description, amount: $0.amount, notes: $0.notes)
             }
-            return .success(
+            let outcome = ExtractedStatementPageOutcome.success(
                 statementDate: response.content.statementDate.isEmpty ? nil : response.content.statementDate,
+                beginningBalance: response.content.beginningBalance.isEmpty ? nil : response.content.beginningBalance,
                 endingBalance: response.content.endingBalance.isEmpty ? nil : response.content.endingBalance,
                 transactions: transactions
             )
+            // Defense-in-depth, not the model's own good behaviour: see
+            // `stripTransactionsIfMetadataOnly`'s own doc comment
+            // (`SaldimaCore/ImportLocalAI.swift`) for why this call --
+            // not `metadataOnlyInstructions` above -- is what actually
+            // guarantees a metadata-only page never contributes a
+            // transaction row.
+            return stripTransactionsIfMetadataOnly(outcome, metadataOnly: metadataOnly)
         } catch {
             let classified = Self.classify(error)
             if case .statementTooLong = classified,
                depth < Self.maxPageSplitDepth,
                let (first, second) = splitPageTextInHalf(text) {
-                let firstOutcome = await extractChunk(first, pageNumber: pageNumber, totalPages: totalPages, depth: depth + 1)
-                let secondOutcome = await extractChunk(second, pageNumber: pageNumber, totalPages: totalPages, depth: depth + 1)
+                let firstOutcome = await extractChunk(
+                    first, pageNumber: pageNumber, totalPages: totalPages, depth: depth + 1, metadataOnly: metadataOnly
+                )
+                let secondOutcome = await extractChunk(
+                    second, pageNumber: pageNumber, totalPages: totalPages, depth: depth + 1, metadataOnly: metadataOnly
+                )
                 return mergePageChunkOutcomes(firstOutcome, secondOutcome, pageNumber: pageNumber, totalPages: totalPages)
             }
             return .failure(pageNumber: pageNumber, totalPages: totalPages, error: classified)
@@ -271,6 +327,11 @@ private struct LocalExtractionResult {
         description: "This page's statement date -- the statement's own closing/ending date, exactly as printed (e.g. '09/05', '09/05/2024', or 'Sep 15, 2024'), resolving the full year from anywhere else on this page or the statement's own header/footer whenever possible. An empty string if this page doesn't show it."
     )
     var statementDate: String
+
+    @Guide(
+        description: "This page's statement beginning/previous balance -- labeled \"Previous Balance\" or \"Beginning Balance\" on most statements -- as a plain decimal string in the same format as a transaction amount (e.g. '1234.56', or '-250.00' if negative). An empty string if this page doesn't show it."
+    )
+    var beginningBalance: String
 
     @Guide(
         description: "This page's statement ending/closing balance, as a plain decimal string in the same format as a transaction amount (e.g. '1234.56', or '-250.00' if negative). An empty string if this page doesn't show it."

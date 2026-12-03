@@ -226,8 +226,10 @@ struct ImportLocalAIOppositeSignDuplicateTests {
 /// again.
 @Suite("On-device statement page aggregation (the real #98 regression)")
 struct ExtractedStatementPageAggregationTests {
-    private func page(_ transactions: [ExtractedStatementTransaction], date: String? = nil, balance: String? = nil) -> ExtractedStatementPageOutcome {
-        .success(statementDate: date, endingBalance: balance, transactions: transactions)
+    private func page(
+        _ transactions: [ExtractedStatementTransaction], date: String? = nil, beginning: String? = nil, balance: String? = nil
+    ) -> ExtractedStatementPageOutcome {
+        .success(statementDate: date, beginningBalance: beginning, endingBalance: balance, transactions: transactions)
     }
 
     private func failedPage(_ pageNumber: Int, of totalPages: Int, error: StatementExtractorError = .statementTooLong) -> ExtractedStatementPageOutcome {
@@ -237,14 +239,29 @@ struct ExtractedStatementPageAggregationTests {
     @Test("merges every successful page's transactions in order, first non-empty date/balance wins")
     func mergesAllSuccessfulPages() throws {
         let outcomes: [ExtractedStatementPageOutcome] = [
-            page([ExtractedStatementTransaction(date: "01/01/2024", description: "Row 1", amount: "-5.00")], date: "01/31/2024"),
+            page(
+                [ExtractedStatementTransaction(date: "01/01/2024", description: "Row 1", amount: "-5.00")],
+                date: "01/31/2024", beginning: "1000.00"
+            ),
             page([ExtractedStatementTransaction(date: "01/02/2024", description: "Row 2", amount: "10.00")], balance: "1234.56"),
         ]
         let result = try aggregateExtractedStatementPages(outcomes)
         #expect(result.transactions.map(\.description) == ["Row 1", "Row 2"])
         #expect(result.statementDate == "01/31/2024")
+        #expect(result.beginningBalance == "1000.00")
         #expect(result.endingBalance == "1234.56")
         #expect(result.warnings.isEmpty)
+    }
+
+    @Test("merges beginning balance the same way as statement date/ending balance: first non-empty page wins")
+    func mergesBeginningBalanceFirstNonEmptyWins() throws {
+        let outcomes: [ExtractedStatementPageOutcome] = [
+            page([], beginning: nil),
+            page([], beginning: "2500.00"),
+            page([], beginning: "9999.99"),
+        ]
+        let result = try aggregateExtractedStatementPages(outcomes)
+        #expect(result.beginningBalance == "2500.00")
     }
 
     @Test(
@@ -336,9 +353,9 @@ struct PageSplitAndRetryTests {
     }
 
     private func success(
-        _ transactions: [ExtractedStatementTransaction], date: String? = nil, balance: String? = nil
+        _ transactions: [ExtractedStatementTransaction], date: String? = nil, beginning: String? = nil, balance: String? = nil
     ) -> ExtractedStatementPageOutcome {
-        .success(statementDate: date, endingBalance: balance, transactions: transactions)
+        .success(statementDate: date, beginningBalance: beginning, endingBalance: balance, transactions: transactions)
     }
 
     private func failure(_ error: StatementExtractorError = .statementTooLong) -> ExtractedStatementPageOutcome {
@@ -347,15 +364,19 @@ struct PageSplitAndRetryTests {
 
     @Test("merges two successful chunks of the same page, concatenating their transactions in order")
     func mergesTwoSuccessfulChunks() throws {
-        let first = success([ExtractedStatementTransaction(date: "01/02/2024", description: "First half row", amount: "-5.00")], date: "01/31/2024")
+        let first = success(
+            [ExtractedStatementTransaction(date: "01/02/2024", description: "First half row", amount: "-5.00")],
+            date: "01/31/2024", beginning: "1000.00"
+        )
         let second = success([ExtractedStatementTransaction(date: "01/03/2024", description: "Second half row", amount: "10.00")], balance: "1234.56")
         let merged = mergePageChunkOutcomes(first, second, pageNumber: 2, totalPages: 5)
-        guard case .success(let date, let balance, let transactions) = merged else {
+        guard case .success(let date, let beginning, let balance, let transactions) = merged else {
             Issue.record("expected a merged success")
             return
         }
         #expect(transactions.map(\.description) == ["First half row", "Second half row"])
         #expect(date == "01/31/2024")
+        #expect(beginning == "1000.00")
         #expect(balance == "1234.56")
     }
 
@@ -366,7 +387,7 @@ struct PageSplitAndRetryTests {
             failure(),
             pageNumber: 2, totalPages: 5
         )
-        guard case .success(_, _, let transactions) = merged else {
+        guard case .success(_, _, _, let transactions) = merged else {
             Issue.record("expected the successful chunk to win")
             return
         }
@@ -382,5 +403,82 @@ struct PageSplitAndRetryTests {
         }
         #expect(pageNumber == 2)
         #expect(totalPages == 5)
+    }
+}
+
+/// The owner's own explicit instruction: a page flagged "no transactions"
+/// (the review screen's "No transactions on first/last page" checkboxes,
+/// both checked by default) must never contribute a transaction row, even
+/// if the on-device model's raw output -- despite its own narrower prompt
+/// for that page -- still reports something that looks like one (a
+/// statement's balance-summary lines are exactly the kind of text that
+/// gets misparsed this way, the real bug being fixed). This is the one
+/// portable, CI-testable half of that guarantee: `stripTransactionsIfMetadataOnly`
+/// unconditionally drops `transactions` from a metadata-only page's
+/// outcome, regardless of what's in it, so the guarantee never depends on
+/// the model actually obeying its prompt (the other half -- the narrower
+/// prompt itself -- lives in `OnDeviceStatementExtractor`, which is
+/// Apple-only and has no automated coverage, consistent with this repo's
+/// own documented limit for that file).
+@Suite("stripTransactionsIfMetadataOnly: the 'no transactions on this page' guarantee")
+struct StripTransactionsIfMetadataOnlyTests {
+    @Test("strips every transaction from a metadata-only page, even balance-summary text misparsed as one")
+    func stripsTransactionsWhenMetadataOnly() {
+        let misparsed = ExtractedStatementTransaction(date: "01/31/2024", description: "Previous Balance", amount: "1000.00")
+        let outcome = ExtractedStatementPageOutcome.success(
+            statementDate: "01/31/2024", beginningBalance: "1000.00", endingBalance: "1234.56", transactions: [misparsed]
+        )
+        let stripped = stripTransactionsIfMetadataOnly(outcome, metadataOnly: true)
+        guard case .success(let date, let beginning, let ending, let transactions) = stripped else {
+            Issue.record("expected a success outcome")
+            return
+        }
+        #expect(transactions.isEmpty)
+        // Statement-level fields survive the strip untouched.
+        #expect(date == "01/31/2024")
+        #expect(beginning == "1000.00")
+        #expect(ending == "1234.56")
+    }
+
+    @Test("leaves a non-metadata-only page's transactions untouched")
+    func leavesNormalPageUntouched() {
+        let row = ExtractedStatementTransaction(date: "01/02/2024", description: "Coffee Shop", amount: "-5.00")
+        let outcome = ExtractedStatementPageOutcome.success(
+            statementDate: nil, beginningBalance: nil, endingBalance: nil, transactions: [row]
+        )
+        let result = stripTransactionsIfMetadataOnly(outcome, metadataOnly: false)
+        guard case .success(_, _, _, let transactions) = result else {
+            Issue.record("expected a success outcome")
+            return
+        }
+        #expect(transactions == [row])
+    }
+
+    @Test("a metadata-only page with no transactions to begin with is unaffected")
+    func noOpWhenAlreadyEmpty() {
+        let outcome = ExtractedStatementPageOutcome.success(
+            statementDate: "01/31/2024", beginningBalance: nil, endingBalance: "1234.56", transactions: []
+        )
+        let result = stripTransactionsIfMetadataOnly(outcome, metadataOnly: true)
+        guard case .success(let date, _, let ending, let transactions) = result else {
+            Issue.record("expected a success outcome")
+            return
+        }
+        #expect(transactions.isEmpty)
+        #expect(date == "01/31/2024")
+        #expect(ending == "1234.56")
+    }
+
+    @Test("a failed page passes through untouched regardless of the flag -- there's nothing to strip")
+    func failurePassesThroughUntouched() {
+        let outcome = ExtractedStatementPageOutcome.failure(pageNumber: 1, totalPages: 3, error: .statementTooLong)
+        let result = stripTransactionsIfMetadataOnly(outcome, metadataOnly: true)
+        guard case .failure(let pageNumber, let totalPages, let error) = result else {
+            Issue.record("expected a failure outcome")
+            return
+        }
+        #expect(pageNumber == 1)
+        #expect(totalPages == 3)
+        #expect(error == .statementTooLong)
     }
 }

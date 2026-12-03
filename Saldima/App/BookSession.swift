@@ -558,6 +558,49 @@ final class BookSession {
         }
     }
 
+    // MARK: - Statements
+
+    /// Creates a Saldima statement (beginning/ending balance and
+    /// statement date, against one account) -- see `StatementRow`'s own
+    /// doc comment for why this isn't a real GnuCash object.
+    /// `ImportStatementView`'s `commit()` is the one call site today:
+    /// every import source converges there, and this runs right
+    /// alongside the transactions it just posted. `createdAt` is read
+    /// from the wall clock here, the same convention `voidTransaction`
+    /// already uses at this same app-target layer (the portable
+    /// `SaldimaCore`/`BookStore` layer below never reads it itself).
+    @discardableResult
+    func createStatement(
+        accountGuid: Guid,
+        periodStart: String,
+        periodEnd: String,
+        beginningBalance: Money,
+        endingBalance: Money,
+        source: String
+    ) async -> Bool {
+        guard let store else { return false }
+        let formatter = ISO8601DateFormatter()
+        do {
+            try await store.createStatement(
+                StatementDraft(
+                    accountGuid: accountGuid,
+                    periodStart: periodStart,
+                    periodEnd: periodEnd,
+                    beginningBalance: beginningBalance,
+                    endingBalance: endingBalance,
+                    source: source,
+                    createdAt: formatter.string(from: Date())
+                ),
+                ids: ids
+            )
+            try await refresh()
+            return true
+        } catch {
+            lastError = Self.message(for: error)
+            return false
+        }
+    }
+
     // MARK: - Receipts
 
     /// A receipt image's path is stored relative to the book's own
@@ -1078,6 +1121,12 @@ final class BookSession {
             return "Enter a valid date."
         case PriceError.unknownPrice:
             return "That price is no longer in the book."
+        case StatementError.unknownAccount:
+            return "Choose an account that still exists."
+        case StatementError.invalidDate:
+            return "Enter a valid statement date."
+        case StatementError.periodEndBeforeStart:
+            return "The statement date can't be before its period starts."
         default:
             return error.localizedDescription
         }
