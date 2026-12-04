@@ -660,6 +660,11 @@ public struct Invoice: Hashable, Sendable, Identifiable {
     /// GnuCash, where the due date doesn't exist until posting computes
     /// it.
     public let dueDate: String?
+    /// The real `invoice:terms` reference: `nil` until a billing term is
+    /// set on the draft. When set, `postInvoice` auto-derives `dueDate`
+    /// from it (`billTermDueDate`) instead of requiring a manually
+    /// entered one.
+    public let termsGuid: Guid?
 
     public var id: Guid { guid }
     public var isPosted: Bool { datePosted != nil }
@@ -676,7 +681,8 @@ public struct Invoice: Hashable, Sendable, Identifiable {
         notes: String,
         active: Bool,
         lines: [InvoiceLine],
-        dueDate: String? = nil
+        dueDate: String? = nil,
+        termsGuid: Guid? = nil
     ) {
         self.guid = guid
         self.invoiceNumber = invoiceNumber
@@ -687,6 +693,7 @@ public struct Invoice: Hashable, Sendable, Identifiable {
         self.active = active
         self.lines = lines
         self.dueDate = dueDate
+        self.termsGuid = termsGuid
     }
 }
 
@@ -702,6 +709,52 @@ public enum InvoiceEditError: Error, Equatable, Sendable {
     case alreadyPosted(Guid)
     case noLines
     case unknownAccount(Guid)
+    /// A `termsGuid` (on `createInvoiceDraft`, or already stored on the
+    /// invoice when `postInvoice` looks it up) doesn't match any real
+    /// `BillTerm` in this book.
+    case unknownBillTerm(Guid)
+}
+
+public enum BillTermEditError: Error, Equatable, Sendable {
+    case invalidName
+    case unknownBillTerm(Guid)
+    case billTermInUse
+    /// `.proximo` terms always carry a cutoff day in real GnuCash; `.days`
+    /// terms never do.
+    case missingCutoffDay
+}
+
+/// A `BillTermDraft`'s editable fields -- mirrors `CustomerDraft`/
+/// `VendorDraft`'s shape for `createBillTerm`/`updateBillTerm`.
+public struct BillTermDraft: Sendable, Hashable {
+    public var name: String
+    public var description: String
+    public var type: BillTermType
+    public var dueDays: Int
+    public var discountDays: Int
+    public var discount: Money
+    public var cutoffDay: Int?
+    public var invisible: Bool
+
+    public init(
+        name: String,
+        description: String = "",
+        type: BillTermType,
+        dueDays: Int,
+        discountDays: Int = 0,
+        discount: Money = .zero,
+        cutoffDay: Int? = nil,
+        invisible: Bool = false
+    ) {
+        self.name = name
+        self.description = description
+        self.type = type
+        self.dueDays = dueDays
+        self.discountDays = discountDays
+        self.discount = discount
+        self.cutoffDay = cutoffDay
+        self.invisible = invisible
+    }
 }
 
 /// A GnuCash `GncVendor` business object: who a bill is owed to.
@@ -1899,7 +1952,8 @@ public actor BookStore {
             notes: row.notes,
             active: row.active,
             lines: lines,
-            dueDate: row.postedTransactionGuid.flatMap { document.transactionDateDue($0) }
+            dueDate: row.postedTransactionGuid.flatMap { document.transactionDateDue($0) },
+            termsGuid: row.termsGuid
         )
     }
 
@@ -1909,11 +1963,15 @@ public actor BookStore {
         invoiceNumber: String,
         dateOpened: String,
         notes: String = "",
+        termsGuid: Guid? = nil,
         ids: any IDGenerator
     ) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
         guard document.customer(customerGuid) != nil else {
             throw InvoiceEditError.unknownCustomer(customerGuid)
+        }
+        if let termsGuid {
+            guard document.billTerm(termsGuid) != nil else { throw InvoiceEditError.unknownBillTerm(termsGuid) }
         }
         guard Self.isDate(dateOpened) else { throw JournalError.invalidDate }
         let currency = try bookCurrency() ?? .usd
@@ -1924,7 +1982,8 @@ public actor BookStore {
             customerGuid: customerGuid,
             dateOpened: dateOpened,
             notes: notes,
-            currencyCode: currency.code
+            currencyCode: currency.code,
+            termsGuid: termsGuid
         )
         try save()
         return guid
@@ -1984,11 +2043,18 @@ public actor BookStore {
     /// Posts a draft invoice: debits `receivableAccountGuid` for the total
     /// and credits each line's income account for its amount -- the same
     /// effect as desktop GnuCash's "Post Invoice", and the one-way action
-    /// that turns a draft into permanent ledger history. `dueDate`, when
-    /// given, is written as the posted transaction's own `"date-due"`
-    /// slot (see `XMLBookDocument.setTransactionDateDue`) -- manually
-    /// entered for now, since neither this engine nor the web track models
-    /// `GncBillTerm` yet to auto-derive one from billing terms.
+    /// that turns a draft into permanent ledger history. Either way, the
+    /// result is written as the posted transaction's own `"date-due"`
+    /// slot (see `XMLBookDocument.setTransactionDateDue`):
+    ///
+    /// - If the invoice has a `termsGuid` set (from `createInvoiceDraft`),
+    ///   the due date is **auto-derived** from that `BillTerm` and
+    ///   `postedDate` (`billTermDueDate`) -- matching real GnuCash's own
+    ///   "Post Invoice" behavior, and the explicit `dueDate:` argument is
+    ///   ignored in this case.
+    /// - Otherwise, `dueDate:` is the fallback: whatever the caller passes
+    ///   (or `nil` for no due date at all) is used exactly as before this
+    ///   terms-aware path existed.
     @discardableResult
     public func postInvoice(
         _ guid: Guid,
@@ -2035,11 +2101,86 @@ public actor BookStore {
             transactionGuid: txGuid,
             receivableAccountGuid: receivableAccountGuid
         )
-        if let dueDate {
-            document.setTransactionDateDue(txGuid, dateDue: dueDate)
+        let resolvedDueDate: String?
+        if let termsGuid = invoiceRow.termsGuid {
+            guard let term = document.billTerm(termsGuid) else {
+                throw InvoiceEditError.unknownBillTerm(termsGuid)
+            }
+            resolvedDueDate = try billTermDueDate(postingDate: postedDate, term: term)
+        } else {
+            resolvedDueDate = dueDate
+        }
+        if let resolvedDueDate {
+            document.setTransactionDateDue(txGuid, dateDue: resolvedDueDate)
         }
         try save()
         return txGuid
+    }
+
+    // MARK: - Bill terms
+
+    public func billTerms() throws -> [BillTerm] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.billTerms().sorted { $0.name < $1.name }
+    }
+
+    public func billTerm(_ guid: Guid) throws -> BillTerm? {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.billTerm(guid)
+    }
+
+    @discardableResult
+    public func createBillTerm(_ draft: BillTermDraft, ids: any IDGenerator) throws -> Guid {
+        guard let document else { throw BookStoreError.cannotOpen }
+        let name = try validateBillTerm(draft)
+        let guid = ids.guid()
+        document.createBillTerm(
+            guid: guid,
+            name: name,
+            description: draft.description,
+            type: draft.type,
+            dueDays: draft.dueDays,
+            discountDays: draft.discountDays,
+            discount: draft.discount,
+            cutoffDay: draft.cutoffDay
+        )
+        try save()
+        return guid
+    }
+
+    public func updateBillTerm(_ guid: Guid, with draft: BillTermDraft) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard document.billTerm(guid) != nil else { throw BillTermEditError.unknownBillTerm(guid) }
+        let name = try validateBillTerm(draft)
+        document.updateBillTerm(
+            guid,
+            name: name,
+            description: draft.description,
+            type: draft.type,
+            dueDays: draft.dueDays,
+            discountDays: draft.discountDays,
+            discount: draft.discount,
+            cutoffDay: draft.cutoffDay,
+            invisible: draft.invisible
+        )
+        try save()
+    }
+
+    public func deleteBillTerm(_ guid: Guid) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard document.billTerm(guid) != nil else { throw BillTermEditError.unknownBillTerm(guid) }
+        guard !document.billTermInUse(guid) else { throw BillTermEditError.billTermInUse }
+        document.deleteBillTerm(guid)
+        try save()
+    }
+
+    private func validateBillTerm(_ draft: BillTermDraft) throws -> String {
+        let name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name.count <= 200 else { throw BillTermEditError.invalidName }
+        if draft.type == .proximo {
+            guard draft.cutoffDay != nil else { throw BillTermEditError.missingCutoffDay }
+        }
+        return name
     }
 
     // MARK: - Vendors

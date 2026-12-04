@@ -5,9 +5,9 @@ import Foundation
 /// A live, mutable GnuCash XML book. Keeps the original parsed element tree
 /// and mutates known objects (accounts, transactions, splits) in place, so
 /// prices, lots, scheduled transactions, business objects and unmodelled
-/// slots survive a parse/edit/serialize round trip untouched -- unlike
-/// `XMLBookWriter`, which always regenerates a minimal document from a
-/// narrow `BookSnapshot` and only ever exported, never lived behind edits.
+/// slots survive a parse/edit/serialize round trip untouched -- unlike a
+/// writer that always regenerates a minimal document from a narrow
+/// snapshot, which would silently drop anything it doesn't model.
 ///
 /// This is `BookStore`'s live model once XML (not SQLite) is the canonical
 /// on-disk format; it never imports SQLite -- `SQLiteBookReader` and
@@ -303,6 +303,11 @@ final class XMLBookDocument {
         let active: Bool
         let postedTransactionGuid: Guid?
         let receivableAccountGuid: Guid?
+        /// The real `invoice:terms` reference to a `GncBillTerm` --
+        /// `nil` when no billing terms are set, in which case
+        /// `BookStore.postInvoice` falls back to a manually entered due
+        /// date (see `BookStore.postInvoice`'s own doc comment).
+        let termsGuid: Guid?
         var id: Guid { guid }
         var isPosted: Bool { datePosted != nil }
     }
@@ -363,6 +368,8 @@ final class XMLBookDocument {
     private var scheduledTransactionIndex: [Guid: XNode] = [:]
     private var budgetIndex: [Guid: XNode] = [:]
     private var priceIndex: [Guid: XNode] = [:]
+    private var billTermIndex: [Guid: XNode] = [:]
+    private var taxTableIndex: [Guid: XNode] = [:]
 
     /// Decoded `transactions()` result, memoized until a mutation that could
     /// change it invalidates the cache by setting this back to `nil`. `nil`
@@ -524,6 +531,18 @@ final class XMLBookDocument {
         for node in children(book, localName: "GncVendor") {
             if let guid = guidValue(node, localName: "guid") {
                 vendorIndex[guid] = node
+            }
+        }
+        billTermIndex.removeAll()
+        for node in children(book, localName: "GncBillTerm") {
+            if let guid = guidValue(node, localName: "guid") {
+                billTermIndex[guid] = node
+            }
+        }
+        taxTableIndex.removeAll()
+        for node in children(book, localName: "GncTaxTable") {
+            if let guid = guidValue(node, localName: "guid") {
+                taxTableIndex[guid] = node
             }
         }
         scheduledTransactionIndex.removeAll()
@@ -2023,7 +2042,8 @@ final class XMLBookDocument {
             notes: firstChild(node, localName: "notes").map(decodedText) ?? "",
             active: firstChild(node, localName: "active").map(decodedText) != "0",
             postedTransactionGuid: guidValue(node, localName: "posttxn"),
-            receivableAccountGuid: guidValue(node, localName: "postacc")
+            receivableAccountGuid: guidValue(node, localName: "postacc"),
+            termsGuid: guidValue(node, localName: "terms")
         )
     }
 
@@ -2067,7 +2087,8 @@ final class XMLBookDocument {
         customerGuid: Guid,
         dateOpened: String,
         notes: String,
-        currencyCode: String
+        currencyCode: String,
+        termsGuid: Guid? = nil
     ) -> InvoiceRow {
         let node = Self.invoiceNode(
             guid: guid,
@@ -2075,7 +2096,8 @@ final class XMLBookDocument {
             customerGuid: customerGuid,
             dateOpened: dateOpened,
             notes: notes,
-            currencyCode: currencyCode
+            currencyCode: currencyCode,
+            termsGuid: termsGuid
         )
         book.addChild(node)
         invoiceIndex[guid] = node
@@ -2394,6 +2416,192 @@ final class XMLBookDocument {
         node.addChild(leaf("invoice:postacc", payableAccountGuid.rawValue, attributes: ["type": "guid"]))
     }
 
+    // MARK: - Reading: bill terms
+
+    func billTerms() -> [BillTerm] {
+        children(book, localName: "GncBillTerm").compactMap(billTermRow)
+    }
+
+    func billTerm(_ guid: Guid) -> BillTerm? {
+        billTermIndex[guid].flatMap(billTermRow)
+    }
+
+    private func billTermRow(_ node: XNode) -> BillTerm? {
+        guard let guid = guidValue(node, localName: "guid"),
+              let name = firstChild(node, localName: "name").map(decodedText)
+        else {
+            return nil
+        }
+        let description = firstChild(node, localName: "desc").map(decodedText) ?? ""
+        let refcount = firstChild(node, localName: "refcount").map(decodedText).flatMap { Int($0) } ?? 0
+        let invisible = firstChild(node, localName: "invisible").map(decodedText) == "1"
+        if let daysNode = firstChild(node, localName: "days") {
+            let dueDays = firstChild(daysNode, localName: "due-days").map(decodedText).flatMap { Int($0) } ?? 0
+            let discDays = firstChild(daysNode, localName: "disc-days").map(decodedText).flatMap { Int($0) } ?? 0
+            let discount = firstChild(daysNode, localName: "discount").map(decodedText).flatMap(rational) ?? .zero
+            return BillTerm(
+                guid: guid,
+                name: name,
+                description: description,
+                refcount: refcount,
+                invisible: invisible,
+                type: .days,
+                dueDays: dueDays,
+                discountDays: discDays,
+                discount: discount,
+                cutoffDay: nil
+            )
+        }
+        guard let proximoNode = firstChild(node, localName: "proximo") else { return nil }
+        let dueDay = firstChild(proximoNode, localName: "due-day").map(decodedText).flatMap { Int($0) } ?? 0
+        let discDay = firstChild(proximoNode, localName: "disc-day").map(decodedText).flatMap { Int($0) } ?? 0
+        let discount = firstChild(proximoNode, localName: "discount").map(decodedText).flatMap(rational) ?? .zero
+        let cutoffDay = firstChild(proximoNode, localName: "cutoff-day").map(decodedText).flatMap { Int($0) } ?? 0
+        return BillTerm(
+            guid: guid,
+            name: name,
+            description: description,
+            refcount: refcount,
+            invisible: invisible,
+            type: .proximo,
+            dueDays: dueDay,
+            discountDays: discDay,
+            discount: discount,
+            cutoffDay: cutoffDay
+        )
+    }
+
+    // MARK: - Mutating: bill terms
+
+    @discardableResult
+    func createBillTerm(
+        guid: Guid,
+        name: String,
+        description: String,
+        type: BillTermType,
+        dueDays: Int,
+        discountDays: Int,
+        discount: Money,
+        cutoffDay: Int?
+    ) -> BillTerm {
+        let node = Self.billTermNode(
+            guid: guid,
+            name: name,
+            description: description,
+            refcount: 0,
+            invisible: false,
+            type: type,
+            dueDays: dueDays,
+            discountDays: discountDays,
+            discount: discount,
+            cutoffDay: cutoffDay
+        )
+        book.addChild(node)
+        billTermIndex[guid] = node
+        return billTermRow(node)!
+    }
+
+    func updateBillTerm(
+        _ guid: Guid,
+        name: String,
+        description: String,
+        type: BillTermType,
+        dueDays: Int,
+        discountDays: Int,
+        discount: Money,
+        cutoffDay: Int?,
+        invisible: Bool
+    ) {
+        guard let node = billTermIndex[guid] else { return }
+        setChildText(node, localName: "name", tag: "billterm:name", value: name)
+        setChildText(node, localName: "desc", tag: "billterm:desc", value: description)
+        setChildText(node, localName: "invisible", tag: "billterm:invisible", value: invisible ? "1" : "0")
+        firstChild(node, localName: "days")?.detach()
+        firstChild(node, localName: "proximo")?.detach()
+        node.addChild(Self.billTermTypeNode(
+            type: type,
+            dueDays: dueDays,
+            discountDays: discountDays,
+            discount: discount,
+            cutoffDay: cutoffDay
+        ))
+    }
+
+    func deleteBillTerm(_ guid: Guid) {
+        guard let node = billTermIndex[guid] else { return }
+        node.detach()
+        billTermIndex.removeValue(forKey: guid)
+    }
+
+    /// True if any invoice (customer invoice or vendor bill -- both are
+    /// `gnc:GncInvoice`) still references this term.
+    func billTermInUse(_ guid: Guid) -> Bool {
+        children(book, localName: "GncInvoice").contains { guidValue($0, localName: "terms") == guid }
+    }
+
+    // MARK: - Reading: tax tables
+
+    func taxTables() -> [TaxTable] {
+        children(book, localName: "GncTaxTable").compactMap(taxTableRow)
+    }
+
+    func taxTable(_ guid: Guid) -> TaxTable? {
+        taxTableIndex[guid].flatMap(taxTableRow)
+    }
+
+    private func taxTableRow(_ node: XNode) -> TaxTable? {
+        guard let guid = guidValue(node, localName: "guid"),
+              let name = firstChild(node, localName: "name").map(decodedText)
+        else {
+            return nil
+        }
+        let refcount = firstChild(node, localName: "refcount").map(decodedText).flatMap { Int($0) } ?? 0
+        let invisible = firstChild(node, localName: "invisible").map(decodedText) == "1"
+        let entries = firstChild(node, localName: "entries").map { entriesNode in
+            children(entriesNode, localName: "GncTaxTableEntry").compactMap(taxTableEntryRow)
+        } ?? []
+        return TaxTable(guid: guid, name: name, refcount: refcount, invisible: invisible, entries: entries)
+    }
+
+    private func taxTableEntryRow(_ node: XNode) -> TaxTableEntry? {
+        guard let accountGuid = guidValue(node, localName: "acct"),
+              let typeText = firstChild(node, localName: "type").map(decodedText),
+              let type = TaxTableEntryType(rawValue: typeText),
+              let amount = firstChild(node, localName: "amount").map(decodedText).flatMap(rational)
+        else {
+            return nil
+        }
+        return TaxTableEntry(accountGuid: accountGuid, type: type, amount: amount)
+    }
+
+    // MARK: - Mutating: tax tables
+
+    @discardableResult
+    func createTaxTable(guid: Guid, name: String, entries: [TaxTableEntry]) -> TaxTable {
+        let node = Self.taxTableNode(guid: guid, name: name, refcount: 0, invisible: false, entries: entries)
+        book.addChild(node)
+        taxTableIndex[guid] = node
+        return taxTableRow(node)!
+    }
+
+    func updateTaxTable(_ guid: Guid, name: String, invisible: Bool, entries: [TaxTableEntry]) {
+        guard let node = taxTableIndex[guid] else { return }
+        setChildText(node, localName: "name", tag: "taxtable:name", value: name)
+        setChildText(node, localName: "invisible", tag: "taxtable:invisible", value: invisible ? "1" : "0")
+        firstChild(node, localName: "entries")?.detach()
+        let entriesNode = XNode(name: "taxtable:entries")
+        for entry in entries {
+            entriesNode.addChild(Self.taxTableEntryNode(entry))
+        }
+        node.addChild(entriesNode)
+    }
+
+    func deleteTaxTable(_ guid: Guid) {
+        guard let node = taxTableIndex[guid] else { return }
+        node.detach()
+        taxTableIndex.removeValue(forKey: guid)
+    }
+
     // MARK: - Building new nodes
 
     private static let namespaceAttributes: [String: String] = [
@@ -2603,7 +2811,8 @@ final class XMLBookDocument {
         customerGuid: Guid,
         dateOpened: String,
         notes: String,
-        currencyCode: String
+        currencyCode: String,
+        termsGuid: Guid? = nil
     ) -> XNode {
         let node = XNode(name: "gnc:GncInvoice", attributes: ["version": "2.0.0"])
         node.addChild(leaf("invoice:guid", guid.rawValue, attributes: ["type": "guid"]))
@@ -2617,6 +2826,13 @@ final class XMLBookDocument {
         let opened = XNode(name: "invoice:opened")
         opened.addChild(leaf("ts:date", dateOpened))
         node.addChild(opened)
+
+        // Real GnuCash writes `invoice:terms` only when a billing terms
+        // reference is actually set (`gnc-invoice-xml-v2.cpp`), never an
+        // empty placeholder.
+        if let termsGuid {
+            node.addChild(leaf("invoice:terms", termsGuid.rawValue, attributes: ["type": "guid"]))
+        }
 
         node.addChild(leaf("invoice:notes", notes))
         node.addChild(leaf("invoice:active", "1"))
@@ -2692,6 +2908,103 @@ final class XMLBookDocument {
         currency.addChild(leaf("cmdty:space", "CURRENCY"))
         currency.addChild(leaf("cmdty:id", currencyCode))
         node.addChild(currency)
+        return node
+    }
+
+    /// Field order mirrors the real writer
+    /// (`gnc-bill-term-xml-v2.cpp`'s `billterm_dom_tree_create`): guid,
+    /// name, desc, refcount, invisible, then the days-or-proximo wrapper.
+    /// `billterm:slots`/`billterm:child`/`billterm:parent` are never
+    /// written here (nothing sets them yet), but survive untouched on a
+    /// real file that already has them, since `updateBillTerm` only edits
+    /// the specific children it knows about.
+    private static func billTermNode(
+        guid: Guid,
+        name: String,
+        description: String,
+        refcount: Int,
+        invisible: Bool,
+        type: BillTermType,
+        dueDays: Int,
+        discountDays: Int,
+        discount: Money,
+        cutoffDay: Int?
+    ) -> XNode {
+        let node = XNode(name: "gnc:GncBillTerm", attributes: ["version": "2.0.0"])
+        node.addChild(leaf("billterm:guid", guid.rawValue, attributes: ["type": "guid"]))
+        node.addChild(leaf("billterm:name", name))
+        node.addChild(leaf("billterm:desc", description))
+        node.addChild(leaf("billterm:refcount", String(refcount)))
+        node.addChild(leaf("billterm:invisible", invisible ? "1" : "0"))
+        node.addChild(billTermTypeNode(
+            type: type,
+            dueDays: dueDays,
+            discountDays: discountDays,
+            discount: discount,
+            cutoffDay: cutoffDay
+        ))
+        return node
+    }
+
+    /// The `billterm:days` or `billterm:proximo` wrapper -- exactly one of
+    /// the two real GnuCash writes, chosen by `type`, never both.
+    private static func billTermTypeNode(
+        type: BillTermType,
+        dueDays: Int,
+        discountDays: Int,
+        discount: Money,
+        cutoffDay: Int?
+    ) -> XNode {
+        let discountText = "\(discount.num)/\(discount.denom)"
+        switch type {
+        case .days:
+            let days = XNode(name: "billterm:days")
+            days.addChild(leaf("bt-days:due-days", String(dueDays)))
+            days.addChild(leaf("bt-days:disc-days", String(discountDays)))
+            days.addChild(leaf("bt-days:discount", discountText))
+            return days
+        case .proximo:
+            let proximo = XNode(name: "billterm:proximo")
+            proximo.addChild(leaf("bt-prox:due-day", String(dueDays)))
+            proximo.addChild(leaf("bt-prox:disc-day", String(discountDays)))
+            proximo.addChild(leaf("bt-prox:discount", discountText))
+            proximo.addChild(leaf("bt-prox:cutoff-day", String(cutoffDay ?? 0)))
+            return proximo
+        }
+    }
+
+    /// Field order mirrors the real writer (`gnc-tax-table-xml-v2.cpp`):
+    /// guid, name, refcount, invisible, entries. `taxtable:slots`/
+    /// `taxtable:child`/`taxtable:parent` are never written here, for the
+    /// same reason as `billTermNode` above.
+    private static func taxTableNode(
+        guid: Guid,
+        name: String,
+        refcount: Int,
+        invisible: Bool,
+        entries: [TaxTableEntry]
+    ) -> XNode {
+        let node = XNode(name: "gnc:GncTaxTable", attributes: ["version": "2.0.0"])
+        node.addChild(leaf("taxtable:guid", guid.rawValue, attributes: ["type": "guid"]))
+        node.addChild(leaf("taxtable:name", name))
+        node.addChild(leaf("taxtable:refcount", String(refcount)))
+        node.addChild(leaf("taxtable:invisible", invisible ? "1" : "0"))
+        let entriesNode = XNode(name: "taxtable:entries")
+        for entry in entries {
+            entriesNode.addChild(taxTableEntryNode(entry))
+        }
+        node.addChild(entriesNode)
+        return node
+    }
+
+    /// `gnc:GncTaxTableEntry`, nested inline inside `taxtable:entries` --
+    /// real GnuCash never gives this its own guid (confirmed against
+    /// `gnc-tax-table-xml-v2.cpp`), so there is nothing to index.
+    private static func taxTableEntryNode(_ entry: TaxTableEntry) -> XNode {
+        let node = XNode(name: "gnc:GncTaxTableEntry")
+        node.addChild(leaf("tte:acct", entry.accountGuid.rawValue, attributes: ["type": "guid"]))
+        node.addChild(leaf("tte:amount", "\(entry.amount.num)/\(entry.amount.denom)"))
+        node.addChild(leaf("tte:type", entry.type.rawValue))
         return node
     }
 
