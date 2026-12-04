@@ -143,25 +143,28 @@ struct AccountsView: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        // Owner's real-device report (2026-12-03): with
-                        // `Books` as a `Menu` here, the upper-right ended
-                        // up looking like a "double-layer overflow menu"
-                        // instead of the mockup's plain standalone button.
-                        // A `Menu`'s own default toolbar chrome renders its
-                        // own glass/disclosure styling *inside* whatever
-                        // background the toolbar item slot already gives
-                        // it, so a `Menu` here draws two nested layers of
-                        // glass-looking chrome where the mockup's
-                        // `.gbtn.glass` "Books" button (lines 506-509) is
-                        // just one plain button that opens a dialog/sheet
-                        // -- not an iOS `Menu` at all. Matching that
-                        // interaction model exactly (a plain `Button`
-                        // presenting `BookSwitcherSheet` below) removes the
-                        // second glass layer instead of hoping some other
-                        // toolbar modifier papers over it. This is a
-                        // judgment call made without a physical device in
-                        // hand; flagged for the owner to confirm on next
-                        // TestFlight build.
+                        // Owner's real-device report (2026-12-03, before
+                        // this comment): with `Books` as a `Menu` here,
+                        // the upper-right ended up looking like a
+                        // "double-layer overflow menu" instead of the
+                        // mockup's plain standalone button. #123 changed
+                        // `Books` from a `Menu` to this plain `Button`
+                        // (removing the nested glass-chrome layer) but
+                        // was never actually checked on a physical
+                        // device -- its own PR description says so. The
+                        // owner's next real screenshot (2026-12-04) showed
+                        // the bug was never really about `Menu` chrome at
+                        // all: `Books` was *entirely absent* (not
+                        // mis-styled) and the "+" next to "..." was *also
+                        // entirely absent*, leaving one lone "..." circle.
+                        // That is a structural layout drop, not a chrome
+                        // difference -- see the `ToolbarItemGroup` below
+                        // for the actual fix. `Books` itself was already
+                        // unconditional before and after #123 and isn't
+                        // part of that fix; kept as a plain `Button`
+                        // since the chrome argument for it was sound on
+                        // its own, independent of whether it explains the
+                        // missing-button report.
                         Button {
                             showingBookSwitcher = true
                         } label: {
@@ -190,16 +193,47 @@ struct AccountsView: View {
                     // matching the mockup's `.gbtn-group.glass` (lines
                     // 511-514) -- this used to be "Add account" buried
                     // inside the "..." menu.
+                    //
+                    // The "+" button used to be wrapped in `if
+                    // session.isOpen { ... }` *inside* this group, while
+                    // the "..." `Menu` right after it was unconditional --
+                    // the only place in this screen's toolbar (or any
+                    // other screen's) where a `ToolbarItemGroup`'s own
+                    // item *count* changes (1 vs. 2) rather than which
+                    // item renders staying fixed while its content
+                    // changes. Every other conditional group in this
+                    // codebase (Receipts' export group, Audits'
+                    // selection group) wraps the *whole* group, or keeps
+                    // the item count constant and only swaps content
+                    // inside a single `Menu`. The owner's real-device
+                    // report (2026-12-04) of "+" and "Books" both being
+                    // *entirely* missing -- not merged, not mis-styled,
+                    // just gone, with only the lone "..." left -- matches
+                    // a stale Liquid Glass capsule never re-laying out
+                    // once `session.isOpen` flips from false to true after
+                    // this toolbar's first layout pass (book-open is
+                    // genuinely async: `RootTabView`'s `.task { await
+                    // session.openDefaultBook() }`), rather than the
+                    // `Menu`-chrome theory #119/#123 already tried twice.
+                    // Keeping "+" permanently in the tree (disabled
+                    // instead of removed) makes this group's item count
+                    // constant from the very first layout, matching every
+                    // other group in the app. This is reasoned from
+                    // comparing every toolbar in the codebase, not
+                    // verified on a physical device -- the owner's
+                    // standing no-simulator policy applies here, so this
+                    // still needs a real TestFlight confirmation like the
+                    // last two attempts did, but unlike them this isn't
+                    // re-theorizing about `Menu` chrome.
                     ToolbarItemGroup(placement: .primaryAction) {
-                        if session.isOpen {
-                            Button {
-                                sheet = .account(nil)
-                            } label: {
-                                Image(systemName: "plus")
-                            }
-                            .accessibilityLabel("Add account")
-                            .accessibilityIdentifier("accounts.add")
+                        Button {
+                            sheet = .account(nil)
+                        } label: {
+                            Image(systemName: "plus")
                         }
+                        .accessibilityLabel("Add account")
+                        .accessibilityIdentifier("accounts.add")
+                        .disabled(!session.isOpen)
 
                         Menu {
                             if session.isOpen {
@@ -882,9 +916,20 @@ struct AccountsView: View {
                         .textCase(nil)
                         .accessibilityIdentifier("accounts.expandAll")
                     }
-                } footer: {
-                    Text(session.bookName)
                 }
+                // No footer here: this section used to end with a plain
+                // `Text(session.bookName)` footer -- a second, unstyled
+                // render of the exact same filename already shown in the
+                // nav bar via `.navigationSubtitle` above, with no card
+                // border of its own (a `List` section footer is always
+                // plain text, never wrapped in the surrounding card
+                // styling). The owner's real-device screenshot
+                // (2026-12-04) showed exactly this: "Insurance
+                // agency.gnucash" floating with no border, directly above
+                // the tab bar. The approved mockup's own `#tree` card
+                // (`data-panel="accounts"` lines 539-541) has no footer
+                // at all -- this was never part of the design, just a
+                // leftover that happened to compile.
             }
         }
     }
