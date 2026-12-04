@@ -64,6 +64,10 @@ struct AccountsView: View {
     let session: BookSession
     @State private var sheet: SheetTarget?
     @State private var showImporter = false
+    /// Backs the standalone "Books" toolbar button -- see that
+    /// `ToolbarItem`'s own doc comment for why this is a dedicated sheet
+    /// now, not the `Menu` it used to be.
+    @State private var showingBookSwitcher = false
     /// Backs this stack's own programmatic pushes: the real per-account
     /// `NavigationLink(value:)` below appends to this the same way a tap
     /// would, and the mockup-fidelity-audit debug hook
@@ -139,30 +143,27 @@ struct AccountsView: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        Menu {
-                            ForEach(session.books, id: \.absoluteString) { url in
-                                Button {
-                                    Task { try? await session.open(url: url) }
-                                } label: {
-                                    Label(
-                                        url.lastPathComponent,
-                                        systemImage: url == session.bookURL
-                                            ? "checkmark.circle.fill"
-                                            : "building.2"
-                                    )
-                                }
-                            }
-                            Divider()
-                            Button {
-                                sheet = .newBook
-                            } label: {
-                                Label("New book\u{2026}", systemImage: "plus.rectangle.on.folder")
-                            }
-                            Button {
-                                showImporter = true
-                            } label: {
-                                Label("Import book\u{2026}", systemImage: "square.and.arrow.down")
-                            }
+                        // Owner's real-device report (2026-12-03): with
+                        // `Books` as a `Menu` here, the upper-right ended
+                        // up looking like a "double-layer overflow menu"
+                        // instead of the mockup's plain standalone button.
+                        // A `Menu`'s own default toolbar chrome renders its
+                        // own glass/disclosure styling *inside* whatever
+                        // background the toolbar item slot already gives
+                        // it, so a `Menu` here draws two nested layers of
+                        // glass-looking chrome where the mockup's
+                        // `.gbtn.glass` "Books" button (lines 506-509) is
+                        // just one plain button that opens a dialog/sheet
+                        // -- not an iOS `Menu` at all. Matching that
+                        // interaction model exactly (a plain `Button`
+                        // presenting `BookSwitcherSheet` below) removes the
+                        // second glass layer instead of hoping some other
+                        // toolbar modifier papers over it. This is a
+                        // judgment call made without a physical device in
+                        // hand; flagged for the owner to confirm on next
+                        // TestFlight build.
+                        Button {
+                            showingBookSwitcher = true
                         } label: {
                             // A plain `Label` with `.labelStyle(.titleAndIcon)`
                             // compiles but still renders icon-only in this
@@ -181,13 +182,15 @@ struct AccountsView: View {
                         .accessibilityIdentifier("books.menu")
                     }
 
+                    // `ToolbarItemGroup` is the explicit, documented
+                    // grouping container (not an assumption about
+                    // adjacent-placement items merging on their own): its
+                    // whole purpose is to share one background across the
+                    // items inside it. Holds exactly "+" then "...",
+                    // matching the mockup's `.gbtn-group.glass` (lines
+                    // 511-514) -- this used to be "Add account" buried
+                    // inside the "..." menu.
                     ToolbarItemGroup(placement: .primaryAction) {
-                        // Grouped with "More" below into one glass capsule
-                        // (adjacent `.primaryAction` items do this
-                        // automatically), matching the mockup's
-                        // `.gbtn-group.glass` holding both the "+" and "..."
-                        // buttons side by side (lines 511-514) -- this used
-                        // to be "Add account" buried inside the "..." menu.
                         if session.isOpen {
                             Button {
                                 sheet = .account(nil)
@@ -271,6 +274,13 @@ struct AccountsView: View {
                     if case .success(let urls) = result, let url = urls.first {
                         Task { await session.importBook(from: url) }
                     }
+                }
+                .sheet(isPresented: $showingBookSwitcher) {
+                    BookSwitcherSheet(
+                        session: session,
+                        onNewBook: { sheet = .newBook },
+                        onImportBook: { showImporter = true }
+                    )
                 }
                 .sheet(item: $sheet) { target in
                     switch target {
@@ -1171,6 +1181,68 @@ private struct RegisterExportDocument: FileDocument {
     AccountsView(session: BookSession())
 }
 
+/// The "Books" toolbar button's whole interaction surface: a plain sheet,
+/// not an iOS `Menu` -- see that `ToolbarItem`'s own doc comment in
+/// `AccountsView` for why. Matches the mockup's own plain `.gbtn.glass`
+/// "Books" button, which opens a dialog/sheet, never a native dropdown.
+/// "New book…"/"Import book…" dismiss this sheet first and hand off to
+/// the parent's own existing `sheet`/`showImporter` state, rather than
+/// each duplicating `NewBookSheet`/the file importer here.
+private struct BookSwitcherSheet: View {
+    let session: BookSession
+    let onNewBook: () -> Void
+    let onImportBook: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if !session.books.isEmpty {
+                    Section {
+                        ForEach(session.books, id: \.absoluteString) { url in
+                            Button {
+                                Task { try? await session.open(url: url) }
+                                dismiss()
+                            } label: {
+                                Label(
+                                    url.lastPathComponent,
+                                    systemImage: url == session.bookURL
+                                        ? "checkmark.circle.fill"
+                                        : "building.2"
+                                )
+                            }
+                            .foregroundStyle(.primary)
+                        }
+                    }
+                }
+                Section {
+                    Button {
+                        dismiss()
+                        onNewBook()
+                    } label: {
+                        Label("New book\u{2026}", systemImage: "plus.rectangle.on.folder")
+                    }
+                    .accessibilityIdentifier("books.new")
+                    Button {
+                        dismiss()
+                        onImportBook()
+                    } label: {
+                        Label("Import book\u{2026}", systemImage: "square.and.arrow.down")
+                    }
+                    .accessibilityIdentifier("books.import")
+                }
+            }
+            .navigationTitle("Books")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+}
 
 private struct NewBookSheet: View {
     let session: BookSession

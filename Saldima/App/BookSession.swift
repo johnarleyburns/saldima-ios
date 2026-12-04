@@ -718,10 +718,8 @@ final class BookSession {
     func saveStatementImage(_ data: Data, statementGuid: Guid) -> String? {
         guard let directory = statementsDirectory else { return nil }
         do {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            let name = StatementAuditFilename.build(statementGuid: statementGuid)
-            try data.write(to: directory.appendingPathComponent(name))
-            return "statements/\(name)"
+            let url = try StatementAuditStorage.save(data, statementGuid: statementGuid, directory: directory)
+            return "statements/\(url.lastPathComponent)"
         } catch {
             lastError = Self.message(for: error)
             return nil
@@ -732,16 +730,8 @@ final class BookSession {
     /// resolved against the real `Statement` records in `statements`
     /// by `SaldimaCore.auditEntries`, not just shown by filename.
     func statementFiles() -> [StatementAuditFile] {
-        guard let directory = statementsDirectory,
-              let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-        else { return [] }
-        return urls.map { url in
-            StatementAuditFile(
-                id: url.lastPathComponent,
-                url: url,
-                statementGuid: StatementAuditFilename.parse(url.lastPathComponent)
-            )
-        }
+        guard let directory = statementsDirectory else { return [] }
+        return StatementAuditStorage.files(in: directory)
     }
 
     /// Loads one persisted statement file's bytes, for the Audits
@@ -896,15 +886,20 @@ final class BookSession {
     /// Posts a draft invoice: debits the chosen receivable account for the
     /// total and credits each line's income account, like desktop GnuCash's
     /// "Post Invoice". One-way -- a posted invoice is permanent ledger
-    /// history and can no longer be edited or deleted.
+    /// history and can no longer be edited or deleted. `dueDate`, when
+    /// given, is stored as the posted transaction's real `"date-due"` slot
+    /// (`BookStore.postInvoice`'s own doc comment) -- the owner's explicit
+    /// "you MUST add due date to invoices!" instruction, backed by
+    /// GnuCash's real due-date mechanism rather than a UI-only field.
     @discardableResult
-    func postInvoice(_ invoice: Invoice, receivableAccount: Guid, postedDate: Date) async -> Bool {
+    func postInvoice(_ invoice: Invoice, receivableAccount: Guid, postedDate: Date, dueDate: Date? = nil) async -> Bool {
         guard let store else { return false }
         do {
             try await store.postInvoice(
                 invoice.guid,
                 receivableAccountGuid: receivableAccount,
                 postedDate: Self.isoDate(postedDate),
+                dueDate: dueDate.map(Self.isoDate),
                 ids: ids
             )
             try await refresh()

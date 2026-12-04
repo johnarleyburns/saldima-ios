@@ -126,6 +126,18 @@ struct ImportStatementView: View {
     /// the same `PDFDocument` `ReconcileView`'s own "View statement
     /// (PDF)…" reads, reused directly for the split-review layout below.
     @State private var reviewPdfDocument: PDFDocument?
+    /// The exact original bytes `handleAiPdfPicked` read from disk, kept
+    /// alongside `reviewPdfDocument` and saved by `commit()` instead of
+    /// re-deriving bytes from the `PDFDocument` via `dataRepresentation()`.
+    /// Real-device root cause (owner report, 2026-12-03): `commit()` used
+    /// to call `reviewPdfDocument?.dataRepresentation()`, which PDFKit can
+    /// -- and, for real bank-issued statement PDFs with owner-password
+    /// permission restrictions, does -- return `nil` for, silently
+    /// skipping `saveStatementImage` with no error surfaced anywhere.
+    /// `handleAiPdfPicked` already has the real file bytes before it ever
+    /// constructs a `PDFDocument`; keeping and reusing them here instead
+    /// removes the failure-prone re-serialization step entirely.
+    @State private var reviewPdfData: Data?
     /// Real status for whatever step is actually running right now --
     /// never a single static "working" string. A real multi-page
     /// statement's extraction can take several minutes; see
@@ -574,7 +586,12 @@ struct ImportStatementView: View {
     /// covers today -- every other caller passes `nil`, so the split
     /// review layout only ever appears for an extraction that really has
     /// a source PDF behind it.
-    private func applyParsed(_ imported: ImportResult, fileName name: String, pdfDocument: PDFDocument? = nil) {
+    private func applyParsed(
+        _ imported: ImportResult,
+        fileName name: String,
+        pdfDocument: PDFDocument? = nil,
+        pdfData: Data? = nil
+    ) {
         fileName = name
         // Pre-filled to the account being reconciled, per the owner's own
         // explicit override -- see this property's own doc comment above
@@ -613,6 +630,7 @@ struct ImportStatementView: View {
             )
         }
         reviewPdfDocument = pdfDocument
+        reviewPdfData = pdfData
         parsed = imported
     }
 
@@ -709,7 +727,8 @@ struct ImportStatementView: View {
                         pageWarnings: extracted.warnings
                     ),
                     fileName: "Local AI extraction",
-                    pdfDocument: document
+                    pdfDocument: document,
+                    pdfData: data
                 )
                 reportExtractedStatementInfo(extracted, statementText: statementText, fallbackYear: fallbackYear)
                 isExtractingWithAi = false
@@ -822,13 +841,16 @@ struct ImportStatementView: View {
             let endingBalance =
                 (try? Money.parse(endingBalanceText.isEmpty ? "0" : endingBalanceText, fraction: session.fraction)) ?? .zero
             // Only the Local AI PDF-review path ever has a source PDF to
-            // keep (`reviewPdfDocument`, set only by `applyParsed`'s own
-            // `pdfDocument:` parameter) -- `nil` for every other import
-            // source, same as `reviewPdfDocument` itself. Read before the
-            // `Task` below so this captures today's document, not
-            // whatever `reviewPdfDocument` happens to hold by the time
-            // that task actually runs.
-            let statementPdfData = reviewPdfDocument?.dataRepresentation()
+            // keep (`reviewPdfData`, set only by `applyParsed`'s own
+            // `pdfData:` parameter) -- `nil` for every other import
+            // source, same as `reviewPdfData` itself. Read before the
+            // `Task` below so this captures today's bytes, not whatever
+            // `reviewPdfData` happens to hold by the time that task
+            // actually runs. Deliberately the original file bytes
+            // (`reviewPdfData`), never `reviewPdfDocument?.dataRepresentation()`
+            // -- see `reviewPdfData`'s own doc comment for the real-device
+            // bug that re-serialization caused.
+            let statementPdfData = reviewPdfData
 
             Task {
                 for (row, transaction) in zip(includedRows, planned) {

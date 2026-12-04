@@ -37,6 +37,14 @@ struct InvoicesView: View {
                     }
                 } else {
                     List {
+                        // No section header here on purpose: the
+                        // "Invoices · GnuCash Business › Customer" label
+                        // row PR #119 added to match the mockup turned out
+                        // not to be helpful on a real device (explicit
+                        // owner correction, overriding the mockup) --
+                        // removed from both here and the mockup itself so
+                        // a future "fix to match mockup" pass doesn't
+                        // re-add it.
                         Section {
                             ForEach(session.invoices) { invoice in
                                 NavigationLink {
@@ -44,17 +52,6 @@ struct InvoicesView: View {
                                 } label: {
                                     InvoiceRow(session: session, invoice: invoice)
                                 }
-                            }
-                        } header: {
-                            // The mockup's own `.section-label` above the
-                            // invoice list (`data-panel="invoices"` line
-                            // 731): "Invoices" plus the GnuCash business
-                            // path it corresponds to.
-                            HStack {
-                                Text("Invoices")
-                                Spacer()
-                                Text("GnuCash Business \u{203a} Customer")
-                                    .textCase(nil)
                             }
                         }
                     }
@@ -112,13 +109,12 @@ private struct InvoiceRow: View {
     }
 
     /// Matches the mockup's own row template (`renderInvoices()`):
-    /// number, status chip, then "Client · opened MM/DD" -- the mockup's
-    /// row also appends "· due MM/DD", dropped here because `Invoice` has
-    /// no due-date field yet (not modeled anywhere in this app's GnuCash
-    /// XML round-trip); see this PR's description for that open question,
-    /// rather than guessing a fabricated due date.
+    /// number, status chip, then "Client · opened MM/DD", plus
+    /// "· due MM/DD" once a posted invoice has a real due date (the
+    /// transaction's own `"date-due"` slot -- `Invoice.dueDate`'s own doc
+    /// comment).
     private var rowSubtitle: String {
-        invoiceRowSubtitle(client: customerName, openedISODate: invoice.dateOpened)
+        invoiceRowSubtitle(client: customerName, openedISODate: invoice.dateOpened, dueISODate: invoice.dueDate)
     }
 
     var body: some View {
@@ -234,6 +230,9 @@ private struct InvoiceDetailView: View {
                         LabeledContent("Opened", value: String(invoice.dateOpened.prefix(10)))
                         if let posted = invoice.datePosted {
                             LabeledContent("Posted", value: String(posted.prefix(10)))
+                        }
+                        if let dueDate = invoice.dueDate {
+                            LabeledContent("Due", value: String(dueDate.prefix(10)))
                         }
                         if !invoice.notes.isEmpty {
                             LabeledContent("Notes", value: invoice.notes)
@@ -432,6 +431,13 @@ private struct PostInvoiceSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var receivableAccount: Guid?
     @State private var postedDate = Date()
+    /// The owner's explicit "you MUST add due date to invoices!"
+    /// instruction: a manually-entered due date (no `GncBillTerm` to
+    /// auto-derive one from yet -- see `BookStore.postInvoice`'s own doc
+    /// comment), off by default like real GnuCash's own "no terms
+    /// chosen" case.
+    @State private var hasDueDate = false
+    @State private var dueDate = Date()
     @State private var localError: String?
 
     private var receivableAccountOptions: [(guid: Guid, name: String, depth: Int)] {
@@ -464,6 +470,12 @@ private struct PostInvoiceSheet: View {
                         }
                     }
                     DatePicker("Posted date", selection: $postedDate, displayedComponents: .date)
+                    Toggle("Add due date", isOn: $hasDueDate)
+                        .accessibilityIdentifier("invoices.post.hasDueDate")
+                    if hasDueDate {
+                        DatePicker("Due date", selection: $dueDate, displayedComponents: .date)
+                            .accessibilityIdentifier("invoices.post.dueDate")
+                    }
                 }
                 if let localError {
                     Text(localError).foregroundStyle(.red).font(.footnote)
@@ -490,7 +502,12 @@ private struct PostInvoiceSheet: View {
             return
         }
         Task {
-            if await session.postInvoice(invoice, receivableAccount: receivableAccount, postedDate: postedDate) {
+            if await session.postInvoice(
+                invoice,
+                receivableAccount: receivableAccount,
+                postedDate: postedDate,
+                dueDate: hasDueDate ? dueDate : nil
+            ) {
                 dismiss()
             } else {
                 localError = session.lastError

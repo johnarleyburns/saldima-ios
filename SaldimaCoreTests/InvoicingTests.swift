@@ -147,6 +147,99 @@ struct InvoicingTests {
         await store.close()
     }
 
+    @Test("posting with a due date stores it as the transaction's real date-due slot, and it survives a close/reopen round trip")
+    func postWithDueDate() async throws {
+        let url = try invoicingBook()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = try BookStore(url: url)
+        let ids = SeededIDGenerator(start: 6000)
+        let roots = try await store.accounts()
+        let bank = try #require(account(named: "Checking", in: roots))
+        let salary = try #require(account(named: "Salary", in: roots))
+
+        let customerGuid = try await store.createCustomer(CustomerDraft(name: "Acme"), ids: ids)
+        let invoiceGuid = try await store.createInvoiceDraft(
+            customerGuid: customerGuid,
+            invoiceNumber: "INV-3001",
+            dateOpened: "2026-03-01",
+            ids: ids
+        )
+        try await store.addInvoiceLine(
+            invoiceGuid,
+            date: "2026-03-01",
+            description: "Premium",
+            quantity: try Money(num: 1, denom: 1),
+            unitPrice: try Money(num: 10000, denom: 100),
+            incomeAccountGuid: salary.guid,
+            ids: ids
+        )
+
+        // A draft has no due date -- GnuCash's own due date doesn't exist
+        // until posting computes it.
+        let draft = try #require(await store.invoice(invoiceGuid))
+        #expect(draft.dueDate == nil)
+
+        _ = try await store.postInvoice(
+            invoiceGuid,
+            receivableAccountGuid: bank.guid,
+            postedDate: "2026-03-01",
+            dueDate: "2026-03-31",
+            ids: ids
+        )
+        let posted = try #require(await store.invoice(invoiceGuid))
+        #expect(posted.dueDate == "2026-03-31")
+
+        // Real engine-level persistence, not just an in-memory echo: close
+        // and reopen the book, and the due date must still be there, read
+        // back from the real "date-due" slot on the posted transaction
+        // (`XMLBookDocument.setTransactionDateDue`/`transactionDateDue`).
+        await store.close()
+        let reopened = try BookStore(url: url)
+        let reread = try #require(await reopened.invoice(invoiceGuid))
+        #expect(reread.dueDate == "2026-03-31")
+        await reopened.close()
+    }
+
+    @Test("refuses to post with a malformed due date")
+    func postRefusesMalformedDueDate() async throws {
+        let url = try invoicingBook()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = try BookStore(url: url)
+        let ids = SeededIDGenerator(start: 6500)
+        let roots = try await store.accounts()
+        let bank = try #require(account(named: "Checking", in: roots))
+        let salary = try #require(account(named: "Salary", in: roots))
+
+        let customerGuid = try await store.createCustomer(CustomerDraft(name: "Acme"), ids: ids)
+        let invoiceGuid = try await store.createInvoiceDraft(
+            customerGuid: customerGuid,
+            invoiceNumber: "INV-3002",
+            dateOpened: "2026-03-01",
+            ids: ids
+        )
+        try await store.addInvoiceLine(
+            invoiceGuid,
+            date: "2026-03-01",
+            description: "Premium",
+            quantity: try Money(num: 1, denom: 1),
+            unitPrice: try Money(num: 10000, denom: 100),
+            incomeAccountGuid: salary.guid,
+            ids: ids
+        )
+
+        await #expect(throws: JournalError.invalidDate) {
+            _ = try await store.postInvoice(
+                invoiceGuid,
+                receivableAccountGuid: bank.guid,
+                postedDate: "2026-03-01",
+                dueDate: "not-a-date",
+                ids: ids
+            )
+        }
+
+        await store.close()
+    }
+
     @Test("refuses to delete a customer with invoices, but allows it once they're gone")
     func customerInUse() async throws {
         let url = try invoicingBook()

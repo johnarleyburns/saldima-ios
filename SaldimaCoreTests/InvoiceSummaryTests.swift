@@ -53,4 +53,20 @@ struct InvoiceSummaryTests {
                 == "Joe Test · opened 11/28"
         )
     }
+
+    @Test("row subtitle appends the due date once an invoice has one")
+    func rowSubtitleWithDueDate() {
+        #expect(
+            invoiceRowSubtitle(client: "Joe Test", openedISODate: "2026-11-28", dueISODate: "2026-12-28")
+                == "Joe Test · opened 11/28 · due 12/28"
+        )
+    }
+
+    @Test("row subtitle omits the due clause for an empty due date, not a blank ' · due '")
+    func rowSubtitleWithEmptyDueDate() {
+        #expect(
+            invoiceRowSubtitle(client: "Joe Test", openedISODate: "2026-11-28", dueISODate: "")
+                == "Joe Test · opened 11/28"
+        )
+    }
 }

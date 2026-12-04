@@ -25,6 +25,50 @@ public enum StatementAuditFilename {
     }
 }
 
+/// Portable (no SwiftUI/PDFKit) statement-image file I/O, factored out of
+/// `BookSession` so the real save -> disk-scan -> `auditEntries` merge
+/// chain has an integration-style test in `SaldimaCoreTests` -- the whole
+/// chain used to be untestable (app-target-only, and `BookSession`'s own
+/// methods were private), which investigation into a real-device "PDF
+/// missing from Audits" report found was exactly why a silent failure
+/// elsewhere in that chain (re-serializing a PDF via `PDFDocument
+/// .dataRepresentation()`, which can return `nil`) shipped undetected.
+/// `BookSession.saveStatementImage`/`statementFiles()` delegate to this
+/// rather than duplicating the directory-scan/write logic.
+public enum StatementAuditStorage {
+    /// Writes `data` under `directory` (created if needed), named after
+    /// `statementGuid` (`StatementAuditFilename.build`), and returns the
+    /// file's own URL. Throws rather than swallowing a write failure --
+    /// `BookSession` still decides how to surface that to its own
+    /// `lastError`.
+    @discardableResult
+    public static func save(_ data: Data, statementGuid: Guid, directory: URL) throws -> URL {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appendingPathComponent(StatementAuditFilename.build(statementGuid: statementGuid))
+        try data.write(to: url)
+        return url
+    }
+
+    /// Every statement image file under `directory`, freshly scanned off
+    /// disk every call -- never cached -- so a file saved moments earlier
+    /// is always picked up. Empty (never throws) for a missing directory,
+    /// matching `BookSession.statementFiles()`'s own long-standing
+    /// contract.
+    public static func files(in directory: URL) -> [StatementAuditFile] {
+        guard let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        else {
+            return []
+        }
+        return urls.map { url in
+            StatementAuditFile(
+                id: url.lastPathComponent,
+                url: url,
+                statementGuid: StatementAuditFilename.parse(url.lastPathComponent)
+            )
+        }
+    }
+}
+
 /// One persisted statement image on disk (today, always a source PDF
 /// from "Process Statement with Local AI"), as `BookSession.statementFiles()`
 /// finds it. `statementGuid` is `nil` only for a file that doesn't parse
