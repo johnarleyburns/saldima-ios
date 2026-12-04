@@ -652,6 +652,14 @@ public struct Invoice: Hashable, Sendable, Identifiable {
     public let notes: String
     public let active: Bool
     public let lines: [InvoiceLine]
+    /// The real GnuCash due-date mechanism: not a field `gnc:GncInvoice`
+    /// itself carries, but the `"date-due"` KVP slot GnuCash's engine
+    /// writes on the posted Accounts Receivable transaction once an
+    /// invoice is posted (see `XMLBookDocument.setTransactionDateDue`'s
+    /// own doc comment). Always `nil` for a draft -- exactly like real
+    /// GnuCash, where the due date doesn't exist until posting computes
+    /// it.
+    public let dueDate: String?
 
     public var id: Guid { guid }
     public var isPosted: Bool { datePosted != nil }
@@ -667,7 +675,8 @@ public struct Invoice: Hashable, Sendable, Identifiable {
         datePosted: String?,
         notes: String,
         active: Bool,
-        lines: [InvoiceLine]
+        lines: [InvoiceLine],
+        dueDate: String? = nil
     ) {
         self.guid = guid
         self.invoiceNumber = invoiceNumber
@@ -677,6 +686,7 @@ public struct Invoice: Hashable, Sendable, Identifiable {
         self.notes = notes
         self.active = active
         self.lines = lines
+        self.dueDate = dueDate
     }
 }
 
@@ -1888,7 +1898,8 @@ public actor BookStore {
             datePosted: row.datePosted,
             notes: row.notes,
             active: row.active,
-            lines: lines
+            lines: lines,
+            dueDate: row.postedTransactionGuid.flatMap { document.transactionDateDue($0) }
         )
     }
 
@@ -1973,12 +1984,17 @@ public actor BookStore {
     /// Posts a draft invoice: debits `receivableAccountGuid` for the total
     /// and credits each line's income account for its amount -- the same
     /// effect as desktop GnuCash's "Post Invoice", and the one-way action
-    /// that turns a draft into permanent ledger history.
+    /// that turns a draft into permanent ledger history. `dueDate`, when
+    /// given, is written as the posted transaction's own `"date-due"`
+    /// slot (see `XMLBookDocument.setTransactionDateDue`) -- manually
+    /// entered for now, since neither this engine nor the web track models
+    /// `GncBillTerm` yet to auto-derive one from billing terms.
     @discardableResult
     public func postInvoice(
         _ guid: Guid,
         receivableAccountGuid: Guid,
         postedDate: String,
+        dueDate: String? = nil,
         ids: any IDGenerator
     ) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
@@ -1988,6 +2004,9 @@ public actor BookStore {
             throw InvoiceEditError.unknownAccount(receivableAccountGuid)
         }
         guard Self.isDate(postedDate) else { throw JournalError.invalidDate }
+        if let dueDate {
+            guard Self.isDate(dueDate) else { throw JournalError.invalidDate }
+        }
         let lines = document.invoiceEntries(forInvoice: guid)
         guard !lines.isEmpty else { throw InvoiceEditError.noLines }
 
@@ -2016,6 +2035,9 @@ public actor BookStore {
             transactionGuid: txGuid,
             receivableAccountGuid: receivableAccountGuid
         )
+        if let dueDate {
+            document.setTransactionDateDue(txGuid, dateDue: dueDate)
+        }
         try save()
         return txGuid
     }

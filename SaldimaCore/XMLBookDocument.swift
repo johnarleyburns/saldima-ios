@@ -1722,6 +1722,61 @@ final class XMLBookDocument {
         }
     }
 
+    /// Sets (or clears, with `nil`) a transaction's due date. This is the
+    /// *real* GnuCash mechanism for an invoice's due date, confirmed
+    /// against the real engine source rather than guessed: `gnc:GncInvoice`
+    /// itself has no due-date field at all (its real writer emits only
+    /// active/billing_id/billto/charge-amt/commodity/currency/guid/id/
+    /// notes/opened/owner/postacc/posted/postlot/posttxn/slots/terms).
+    /// Desktop GnuCash computes the due date once, at posting time, from
+    /// the invoice's billing terms applied to the posting date, and stores
+    /// the result as a `"date-due"` KVP slot (`TRANS_DATE_DUE`,
+    /// `libgnucash/engine/Transaction.h`) on the posted Accounts
+    /// Receivable transaction itself -- set via `xaccTransSetDateDue` from
+    /// `gncInvoicePostToAccount`. Neither this engine nor the web track
+    /// models `GncBillTerm` yet, so `BookStore.postInvoice` takes a plain,
+    /// manually-entered due date for now rather than auto-deriving one --
+    /// a separate, larger piece of work once billing terms exist. The
+    /// slot itself is the real mechanism either way: a `gdate`-typed KVP
+    /// slot, the same shape GnuCash itself writes, not an invented
+    /// parallel field. Mirrors `setTransactionDocLink` immediately above
+    /// for the "find or create `trn:slots`, detach-then-replace, remove
+    /// the frame if now empty" shape.
+    func setTransactionDateDue(_ guid: Guid, dateDue: String?) {
+        guard let node = transactionIndex[guid] else { return }
+        invalidateTransactionsCache()
+        let slots = firstChild(node, localName: "slots") ?? {
+            let created = XNode(name: "trn:slots")
+            node.addChild(created)
+            return created
+        }()
+        findSlot(slots, key: "date-due")?.detach()
+        if let dateDue {
+            let slot = XNode(name: "slot")
+            slot.addChild(leaf("slot:key", "date-due"))
+            let value = XNode(name: "slot:value", attributes: ["type": "gdate"])
+            value.addChild(leaf("gdate", dateDue))
+            slot.addChild(value)
+            slots.addChild(slot)
+        }
+        if children(slots, localName: "slot").isEmpty {
+            slots.detach()
+        }
+    }
+
+    /// Reads a transaction's `"date-due"` slot, if set -- see
+    /// `setTransactionDateDue`.
+    func transactionDateDue(_ guid: Guid) -> String? {
+        guard let node = transactionIndex[guid],
+              let slots = firstChild(node, localName: "slots"),
+              let slot = findSlot(slots, key: "date-due"),
+              let value = firstChild(slot, localName: "value")
+        else {
+            return nil
+        }
+        return gdateValue(value)
+    }
+
     /// Voids a transaction exactly like desktop GnuCash's own `xaccTransVoid`:
     /// every split's value and quantity is preserved in a `void-former-*`
     /// slot, then zeroed (so the transaction stops affecting any balance

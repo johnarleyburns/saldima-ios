@@ -30,10 +30,15 @@ public func monthDaySlash(fromISODate iso: String) -> String {
     return "\(month)/\(day)"
 }
 
-/// Matches the mockup's own row template:
-/// `client + ' · opened ' + mmdd(opened)` (the `due` clause is dropped --
-/// this app's `Invoice` model has no due-date field to show yet; see the
-/// PR that added this function for that open question).
-public func invoiceRowSubtitle(client: String, openedISODate: String) -> String {
-    "\(client) \u{b7} opened \(monthDaySlash(fromISODate: openedISODate))"
+/// Matches the mockup's own row template: `client + ' · opened ' +
+/// mmdd(opened)`, plus `' · due ' + mmdd(due)` once `dueISODate` is set --
+/// `Invoice.dueDate` is `nil` for a draft (GnuCash's own due date doesn't
+/// exist until posting computes it), so the `due` clause only ever shows
+/// for a posted invoice with one.
+public func invoiceRowSubtitle(client: String, openedISODate: String, dueISODate: String? = nil) -> String {
+    var text = "\(client) \u{b7} opened \(monthDaySlash(fromISODate: openedISODate))"
+    if let dueISODate, !dueISODate.isEmpty {
+        text += " \u{b7} due \(monthDaySlash(fromISODate: dueISODate))"
+    }
+    return text
 }

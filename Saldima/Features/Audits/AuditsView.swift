@@ -15,12 +15,13 @@ import SaldimaCore
 /// The merge/sort of receipts and statements into one list
 /// (`SaldimaCore.auditEntries`) is pure logic with its own unit tests;
 /// this view is a thin SwiftUI wrapper around it, plus the export
-/// plumbing (`ShareLink` for one item, `.fileExporter` + `ZipArchiveWriter`
-/// for a bulk ZIP, and `SettingsView`'s own `XMLExportDocument` for the
-/// book file) that can't be exercised without a simulator -- see the
-/// PR description for the manual device-verification steps this covers
-/// instead, per `CLAUDE.md`'s own allowance for UI behavior that can't
-/// be automated.
+/// plumbing (`ShareLink` for one item or a bulk ZIP -- both the real
+/// Share Sheet, `ZipShareExport.swift` -- and `SettingsView`'s own
+/// `XMLExportDocument`/`.fileExporter` for the book file, which really is
+/// a save-to-Files action, not a share) that can't be exercised without a
+/// simulator -- see the PR description for the manual device-
+/// verification steps this covers instead, per `CLAUDE.md`'s own
+/// allowance for UI behavior that can't be automated.
 struct AuditsView: View {
     let session: BookSession
 
@@ -32,9 +33,14 @@ struct AuditsView: View {
     /// for free) instead of hand-rolling a custom `Transferable`.
     @State private var exportURLs: [String: URL] = [:]
 
-    @State private var zipDocument: AuditZipDocument?
-    @State private var zipFilename = "Saldima-audit.zip"
-    @State private var exportingZip = false
+    /// Owner's real-device report: the bulk "Export all/selected as ZIP"
+    /// actions used to go through `.fileExporter` (iOS's Files-only save
+    /// dialog), unlike the single-item row `ShareLink` above, which uses
+    /// the real Share Sheet. Setting this presents `ActivityShareSheet`
+    /// (`ZipShareExport.swift`) instead, matching that single-item
+    /// behavior for Mail/Messages/AirDrop too. A plain `URL` isn't
+    /// `Identifiable`, so this wraps it for `.sheet(item:)`.
+    @State private var zipShareURL: ShareURL?
 
     @State private var bookExportDocument: XMLExportDocument?
     @State private var bookExportFilename = "Saldima-xml.gnucash"
@@ -140,13 +146,8 @@ struct AuditsView: View {
             .task(id: entries.map(\.id)) {
                 prepareExportURLs()
             }
-            .fileExporter(
-                isPresented: $exportingZip,
-                document: zipDocument,
-                contentType: UTType(filenameExtension: "zip") ?? .data,
-                defaultFilename: zipFilename
-            ) { _ in
-                zipDocument = nil
+            .sheet(item: $zipShareURL) { share in
+                ActivityShareSheet(items: [share.url])
             }
             .fileExporter(
                 isPresented: $exportingBook,
@@ -344,11 +345,11 @@ struct AuditsView: View {
     }
 
     /// Builds a real ZIP (see `ZipArchiveWriter`, `SaldimaCore`) from
-    /// `entries`' own bytes and hands it to the system's own file
-    /// exporter -- the share sheet, Save to Files, AirDrop, etc. all
-    /// follow from that one `.fileExporter`, the same mechanism
-    /// `SettingsView`'s "Export as GnuCash XML" and `AccountsView`'s
-    /// QIF/CSV export already use.
+    /// `entries`' own bytes and hands it to the real Share Sheet
+    /// (`ActivityShareSheet`/`ZipShareExport.swift`) -- not
+    /// `.fileExporter`'s Files-only save dialog, so Mail/Messages/
+    /// AirDrop/etc. are all available, matching how the single-item row
+    /// `ShareLink` above already behaves.
     private func buildZip(entries: [AuditEntry]) {
         var zipEntries: [ZipArchiveWriter.Entry] = []
         for entry in entries {
@@ -357,13 +358,14 @@ struct AuditsView: View {
             let name = "\(folder)/\(sanitizedFilename(for: entry)).\(fileExtension(for: entry))"
             zipEntries.append(ZipArchiveWriter.Entry(name: name, data: bytes))
         }
-        guard !zipEntries.isEmpty else {
+        guard let url = ZipShareExport.writeTempZip(
+            entries: zipEntries,
+            filename: "Saldima-audit-\(ZipShareExport.isoDateStamp()).zip"
+        ) else {
             buildError = "Nothing to export."
             return
         }
-        zipDocument = AuditZipDocument(data: ZipArchiveWriter().build(zipEntries))
-        zipFilename = "Saldima-audit-\(Self.isoDateStamp()).zip"
-        exportingZip = true
+        zipShareURL = ShareURL(url: url)
     }
 
     private func exportBook() {
@@ -373,34 +375,6 @@ struct AuditsView: View {
             bookExportFilename = result.filename
             exportingBook = true
         }
-    }
-
-    private static func isoDateStamp() -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: Date())
-    }
-}
-
-/// Carries a finished audit ZIP to the system document picker/share
-/// sheet -- same `FileDocument` pattern `SettingsView.XMLExportDocument`
-/// and `AccountsView`'s `RegisterExportDocument` already use.
-private struct AuditZipDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [UTType(filenameExtension: "zip") ?? .data] }
-
-    let data: Data
-
-    init(data: Data) {
-        self.data = data
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
     }
 }
 

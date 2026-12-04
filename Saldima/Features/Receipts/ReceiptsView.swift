@@ -13,6 +13,18 @@ struct ReceiptsView: View {
     let session: BookSession
     @State private var pickerItem: PhotosPickerItem?
     @State private var pickedImageData: Data?
+    /// Owner's explicit override of the original design (which matched
+    /// the mockup's own footer text verbatim): tapping a receipt now
+    /// presents this detail sheet (image, amount, date, linked account)
+    /// instead of pushing straight to the register -- `ReceiptDetailSheet`
+    /// below still offers a button to jump to the register from there.
+    @State private var selectedReceipt: StoredTransaction?
+    /// Item 3's bulk export, scoped to just the receipt images shown
+    /// here (not statement files) -- same real-Share-Sheet mechanism
+    /// Audits' own bulk ZIP export uses (`ZipShareExport.swift`), not a
+    /// `.fileExporter` save dialog.
+    @State private var zipShareURL: ShareURL?
+    @State private var buildError: String?
 
     private var receiptTransactions: [StoredTransaction] {
         session.transactions.filter { $0.docLink != nil }
@@ -83,25 +95,20 @@ struct ReceiptsView: View {
                     }
                 } else {
                     List {
+                        // No "Linked to transactions" header here on
+                        // purpose: that section-label row (PR #121, to
+                        // match the mockup) turned out not to be helpful
+                        // on a real device (explicit owner correction) --
+                        // removed from both here and the mockup itself.
                         Section {
                             ForEach(receiptTransactions) { transaction in
-                                if let account = paymentAccount(for: transaction) {
-                                    NavigationLink(value: account) {
-                                        ReceiptRow(session: session, transaction: transaction)
-                                    }
-                                } else {
+                                Button {
+                                    selectedReceipt = transaction
+                                } label: {
                                     ReceiptRow(session: session, transaction: transaction)
                                 }
-                            }
-                        } header: {
-                            // Mockup line 749: the `.section-label` above
-                            // the receipt list, missing from the shipped
-                            // app entirely.
-                            HStack {
-                                Text("Linked to transactions")
-                                Spacer()
-                                Text("GnuCash \u{201c}Associate File\u{201d}")
-                                    .foregroundStyle(.secondary)
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("receipts.row.\(transaction.guid.rawValue)")
                             }
                         }
                     }
@@ -109,16 +116,20 @@ struct ReceiptsView: View {
             }
             .navigationTitle("Receipts")
             .navigationSubtitle(receiptSummary)
-            .navigationDestination(for: Account.self) { account in
-                RegisterView(session: session, account: account)
-            }
             .toolbar {
                 if session.isOpen {
-                    ToolbarItem(placement: .primaryAction) {
+                    ToolbarItemGroup(placement: .primaryAction) {
                         PhotosPicker(selection: $pickerItem, matching: .images) {
                             Label("Add receipt", systemImage: "plus")
                         }
                         .accessibilityIdentifier("receipts.add")
+                        Button {
+                            exportAllAsZip()
+                        } label: {
+                            Label("Export all as ZIP\u{2026}", systemImage: "square.and.arrow.up.on.square")
+                        }
+                        .accessibilityIdentifier("receipts.exportAllZip")
+                        .disabled(receiptTransactions.isEmpty)
                     }
                 }
             }
@@ -136,7 +147,56 @@ struct ReceiptsView: View {
             )) { picked in
                 NewReceiptExpenseSheet(session: session, imageData: picked.data)
             }
+            .sheet(item: $selectedReceipt) { transaction in
+                ReceiptDetailSheet(
+                    session: session,
+                    transaction: transaction,
+                    paymentAccount: paymentAccount(for: transaction)
+                )
+            }
+            .sheet(item: $zipShareURL) { share in
+                ActivityShareSheet(items: [share.url])
+            }
+            .alert(
+                "Couldn't build export",
+                isPresented: Binding(
+                    get: { buildError != nil },
+                    set: { isPresented in if !isPresented { buildError = nil } }
+                )
+            ) {
+                Button("OK", role: .cancel) { buildError = nil }
+            } message: {
+                Text(buildError ?? "")
+            }
         }
+    }
+
+    /// Scoped to just the receipt images shown on this screen -- never
+    /// statement files, which are Audits' own concern -- but reuses
+    /// Audits' exact zip-building/Share-Sheet mechanism
+    /// (`ZipShareExport.swift`) rather than a second, parallel
+    /// implementation.
+    private func exportAllAsZip() {
+        var zipEntries: [ZipArchiveWriter.Entry] = []
+        for transaction in receiptTransactions {
+            guard let docLink = transaction.docLink,
+                  let bytes = session.receiptImageData(docLink)
+            else { continue }
+            let base = "\(transaction.description)-\(String(transaction.date.prefix(10)))"
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .replacingOccurrences(of: "/", with: "-")
+                .replacingOccurrences(of: ":", with: "-")
+            let name = base.isEmpty ? "receipt" : String(base.prefix(80))
+            zipEntries.append(ZipArchiveWriter.Entry(name: "Receipts/\(name).jpg", data: bytes))
+        }
+        guard let url = ZipShareExport.writeTempZip(
+            entries: zipEntries,
+            filename: "Saldima-receipts-\(ZipShareExport.isoDateStamp()).zip"
+        ) else {
+            buildError = "Nothing to export."
+            return
+        }
+        zipShareURL = ShareURL(url: url)
     }
 }
 
@@ -183,6 +243,91 @@ private struct ReceiptRow: View {
                 .font(.subheadline.monospacedDigit())
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// The owner's explicit override of this screen's original tap behavior:
+/// shows the receipt's own image, amount, date, and linked account/
+/// transaction info, with a button to jump to the register from here
+/// instead of that being the primary tap action.
+private struct ReceiptDetailSheet: View {
+    let session: BookSession
+    let transaction: StoredTransaction
+    let paymentAccount: Account?
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var showingRegister = false
+
+    private var image: UIImage? {
+        guard let docLink = transaction.docLink,
+              let data = session.receiptImageData(docLink)
+        else { return nil }
+        return UIImage(data: data)
+    }
+
+    /// The expense leg's (positive, debit) amount, matching `ReceiptRow`'s
+    /// own convention.
+    private var amount: Money {
+        transaction.splits.first { $0.value.num > 0 }?.value ?? .zero
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.l) {
+                    if let image {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    } else {
+                        ContentUnavailableView(
+                            "No image",
+                            systemImage: "doc.viewfinder"
+                        )
+                        .frame(maxWidth: .infinity, minHeight: 160)
+                    }
+
+                    SaldimaCard {
+                        VStack(alignment: .leading, spacing: Spacing.s) {
+                            LabeledContent("Description", value: transaction.description)
+                            LabeledContent("Amount", value: session.formatted(amount))
+                            LabeledContent("Date", value: String(transaction.date.prefix(10)))
+                            if let paymentAccount {
+                                LabeledContent("Paid from", value: paymentAccount.name)
+                            }
+                        }
+                    }
+
+                    if let paymentAccount {
+                        Button {
+                            showingRegister = true
+                        } label: {
+                            Label("Open in register", systemImage: "list.bullet.rectangle")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .accessibilityIdentifier("receipts.detail.openRegister")
+                    }
+                }
+                .padding(Spacing.m)
+            }
+            .navigationTitle("Receipt")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+            .sheet(isPresented: $showingRegister) {
+                if let paymentAccount {
+                    NavigationStack {
+                        RegisterView(session: session, account: paymentAccount)
+                    }
+                }
+            }
+        }
     }
 }
 
