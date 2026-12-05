@@ -126,7 +126,32 @@ struct AccountsView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            content
+            // Attempt #4 (this PR): wraps `content`'s three-way
+            // `!session.isOpen` / `session.accounts.isEmpty` / real-list
+            // conditional in an explicit `Group`, matching `InvoicesView`'s
+            // own `Group` around its two-way conditional exactly -- found
+            // by direct comparison to be the one structural difference
+            // between these two same-shaped screens (leading button,
+            // trailing "+"-like action, conditional on `session.isOpen`, a
+            // book-dependent empty state) where only this one drops its
+            // toolbar on a real device. `Group` gives the conditional a
+            // single stable node identity in the view tree across
+            // re-renders, regardless of which branch is active; without
+            // it, the `.navigationTitle`/`.navigationSubtitle`/`.toolbar`/
+            // `.navigationDestination` modifiers below attach directly to
+            // whichever `_ConditionalContent` branch is currently active,
+            // tying their identity to that branch rather than to a stable
+            // wrapper -- a plausible root cause for toolbar items dropping
+            // specifically around the async `session.isOpen` flip (every
+            // prior PR's comments already confirm this flips after first
+            // layout, via `RootTabView`'s `.task { await
+            // session.openDefaultBook() }`). Wrapped at this call site
+            // (not inside `content` itself) since `content` is used only
+            // here and this keeps `content`'s own body, and its existing
+            // `@ViewBuilder` three-way `if`/`else if`/`else`, untouched.
+            Group {
+                content
+            }
                 .navigationTitle("Accounts")
                 // The mockup's own subtitle line right under "Accounts"
                 // (`.sub`, `data-panel="accounts"` line 518): the open
@@ -158,8 +183,10 @@ struct AccountsView: View {
                         // mis-styled) and the "+" next to "..." was *also
                         // entirely absent*, leaving one lone "..." circle.
                         // That is a structural layout drop, not a chrome
-                        // difference -- see the `ToolbarItemGroup` below
-                        // for the actual fix. `Books` itself was already
+                        // difference -- see the toolbar items below (now
+                        // two standalone `ToolbarItem`s, not a
+                        // `ToolbarItemGroup` -- see their own comment) for
+                        // the actual fix. `Books` itself was already
                         // unconditional before and after #123 and isn't
                         // part of that fix; kept as a plain `Button`
                         // since the chrome argument for it was sound on
@@ -185,47 +212,43 @@ struct AccountsView: View {
                         .accessibilityIdentifier("books.menu")
                     }
 
-                    // `ToolbarItemGroup` is the explicit, documented
-                    // grouping container (not an assumption about
-                    // adjacent-placement items merging on their own): its
-                    // whole purpose is to share one background across the
-                    // items inside it. Holds exactly "+" then "...",
-                    // matching the mockup's `.gbtn-group.glass` (lines
-                    // 511-514) -- this used to be "Add account" buried
-                    // inside the "..." menu.
-                    //
-                    // The "+" button used to be wrapped in `if
-                    // session.isOpen { ... }` *inside* this group, while
-                    // the "..." `Menu` right after it was unconditional --
-                    // the only place in this screen's toolbar (or any
-                    // other screen's) where a `ToolbarItemGroup`'s own
-                    // item *count* changes (1 vs. 2) rather than which
-                    // item renders staying fixed while its content
-                    // changes. Every other conditional group in this
-                    // codebase (Receipts' export group, Audits'
-                    // selection group) wraps the *whole* group, or keeps
-                    // the item count constant and only swaps content
-                    // inside a single `Menu`. The owner's real-device
-                    // report (2026-12-04) of "+" and "Books" both being
-                    // *entirely* missing -- not merged, not mis-styled,
-                    // just gone, with only the lone "..." left -- matches
-                    // a stale Liquid Glass capsule never re-laying out
-                    // once `session.isOpen` flips from false to true after
-                    // this toolbar's first layout pass (book-open is
-                    // genuinely async: `RootTabView`'s `.task { await
-                    // session.openDefaultBook() }`), rather than the
-                    // `Menu`-chrome theory #119/#123 already tried twice.
-                    // Keeping "+" permanently in the tree (disabled
-                    // instead of removed) makes this group's item count
-                    // constant from the very first layout, matching every
-                    // other group in the app. This is reasoned from
-                    // comparing every toolbar in the codebase, not
-                    // verified on a physical device -- the owner's
-                    // standing no-simulator policy applies here, so this
-                    // still needs a real TestFlight confirmation like the
-                    // last two attempts did, but unlike them this isn't
-                    // re-theorizing about `Menu` chrome.
-                    ToolbarItemGroup(placement: .primaryAction) {
+                    // Attempt #4 (this PR): two independent, standalone
+                    // `ToolbarItem(placement: .primaryAction)` entries for
+                    // "+" and "...", not a `ToolbarItemGroup` -- the
+                    // reverse of #123's own change. #123 replaced the
+                    // automatic behavior (adjacent `.primaryAction` items
+                    // merge into one shared Liquid Glass capsule with no
+                    // explicit grouping container needed) with this
+                    // explicit `ToolbarItemGroup`, specifically because
+                    // its own PR comment doubted that automatic grouping.
+                    // #125 kept the `ToolbarItemGroup` and instead made
+                    // "+"'s presence constant (disabled, not removed) --
+                    // also confirmed still broken on a real device
+                    // (owner-confirmed build 93, which includes #125).
+                    // This attempt is the first to directly compare this
+                    // screen against `InvoicesView`, which has the exact
+                    // same shape (leading button, trailing "+"-like
+                    // primaryAction, conditional on `session.isOpen`, a
+                    // book-dependent empty state) and does NOT exhibit
+                    // this bug: Invoices never uses `ToolbarItemGroup` at
+                    // all -- "Clients" and "New invoice" are two
+                    // independent, standalone `ToolbarItem`s, relying on
+                    // the very automatic adjacent-grouping #123 doubted.
+                    // #123's doubt may have been exactly backwards: an
+                    // explicit `ToolbarItemGroup` may itself be the less
+                    // stable construct under the async `session.isOpen`
+                    // flip every prior PR's comments already pin this bug
+                    // to (`RootTabView`'s `.task { await
+                    // session.openDefaultBook() }`). "+" keeps #125's one
+                    // correct insight -- constant presence, disabled
+                    // rather than conditional -- just no longer sharing a
+                    // group container with "...". Reasoned from direct
+                    // comparison against a same-shaped screen that does
+                    // not have this bug, not verified on a physical
+                    // device per the owner's standing no-simulator
+                    // policy; still needs real TestFlight confirmation,
+                    // same as every attempt before it.
+                    ToolbarItem(placement: .primaryAction) {
                         Button {
                             sheet = .account(nil)
                         } label: {
@@ -234,7 +257,9 @@ struct AccountsView: View {
                         .accessibilityLabel("Add account")
                         .accessibilityIdentifier("accounts.add")
                         .disabled(!session.isOpen)
+                    }
 
+                    ToolbarItem(placement: .primaryAction) {
                         Menu {
                             if session.isOpen {
                                 Button {
