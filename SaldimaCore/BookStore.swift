@@ -2439,14 +2439,21 @@ public actor BookStore {
         let tempURL = fileURL.deletingLastPathComponent()
             .appendingPathComponent(".\(fileURL.lastPathComponent)-saving.tmp")
         do {
-            try compressed.write(to: tempURL, options: .atomic)
+            try compressed.write(to: tempURL, options: SaldimaFileProtection.completeAtomicWrite)
             // `FileManager.replaceItemAt` is unreliable on Linux
             // (swift-corelibs-foundation); remove-then-move is simpler and
-            // `rename(2)` on the same volume is still atomic.
+            // `rename(2)` on the same volume is still atomic. The
+            // protection class set above on `tempURL` is a file
+            // attribute, not a path attribute, so it survives the rename
+            // onto `fileURL` -- no need to set it again there.
             if FileManager.default.fileExists(atPath: fileURL.path) {
                 try FileManager.default.removeItem(at: fileURL)
             }
             try FileManager.default.moveItem(at: tempURL, to: fileURL)
+            // Belt-and-suspenders: any other file later dropped into this
+            // same directory without its own explicit protection option
+            // (e.g. by a future write site) still inherits `.complete`.
+            SaldimaFileProtection.protect(fileURL.deletingLastPathComponent())
         } catch {
             try? FileManager.default.removeItem(at: tempURL)
             throw BookStoreError.cannotOpen

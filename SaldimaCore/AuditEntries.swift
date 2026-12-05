@@ -44,8 +44,9 @@ public enum StatementAuditStorage {
     @discardableResult
     public static func save(_ data: Data, statementGuid: Guid, directory: URL) throws -> URL {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        SaldimaFileProtection.protect(directory)
         let url = directory.appendingPathComponent(StatementAuditFilename.build(statementGuid: statementGuid))
-        try data.write(to: url)
+        try data.write(to: url, options: SaldimaFileProtection.completeAtomicWrite)
         return url
     }
 

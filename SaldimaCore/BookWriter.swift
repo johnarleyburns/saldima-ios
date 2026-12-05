@@ -88,7 +88,8 @@ public enum BookWriter {
         )
         let document = XMLBookDocument.build(from: snapshot, templateRootGuid: templateRootGuid, ids: ids)
         do {
-            try Gzip.deflate(document.serialize()).write(to: url, options: .atomic)
+            try Gzip.deflate(document.serialize()).write(to: url, options: SaldimaFileProtection.completeAtomicWrite)
+            SaldimaFileProtection.protect(url.deletingLastPathComponent())
         } catch {
             throw BookWriterError.cannotCreate
         }
