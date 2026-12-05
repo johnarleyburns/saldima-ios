@@ -134,7 +134,11 @@ final class BookSession {
             switch try BookFile.detect(at: source) {
             case .xml:
                 // Already the canonical format: just copy it in.
+                // `copyItem` does not reliably carry over a requested
+                // protection class from the source, so set it explicitly
+                // on the copy rather than relying on inheritance.
                 try FileManager.default.copyItem(at: source, to: destination)
+                SaldimaFileProtection.protect(destination)
             case .sqlite:
                 // Desktop SQLite dialect is an import boundary only.
                 let snapshot = try SQLiteBookReader.read(at: source)
@@ -645,8 +649,9 @@ final class BookSession {
     private func saveReceiptImage(_ data: Data) throws -> String {
         guard let directory = receiptsDirectory else { throw BookStoreError.cannotOpen }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        SaldimaFileProtection.protect(directory)
         let name = "\(UUID().uuidString).jpg"
-        try data.write(to: directory.appendingPathComponent(name))
+        try data.write(to: directory.appendingPathComponent(name), options: SaldimaFileProtection.completeAtomicWrite)
         return "receipts/\(name)"
     }
 
@@ -1120,6 +1125,11 @@ final class BookSession {
         ).first else {
             throw BookWriterError.cannotCreate
         }
+        // Default protection class for anything later created directly
+        // here without its own explicit protection option; the book
+        // files, and the `receipts`/`statements` subdirectories, also
+        // set it explicitly on every write (belt-and-suspenders).
+        SaldimaFileProtection.protect(url)
         return url
     }
 

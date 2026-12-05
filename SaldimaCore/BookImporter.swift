@@ -33,7 +33,8 @@ public enum BookImporter {
 
         let document = XMLBookDocument.build(from: snapshot, templateRootGuid: ids.guid(), ids: ids)
         do {
-            try Gzip.deflate(document.serialize()).write(to: url, options: .atomic)
+            try Gzip.deflate(document.serialize()).write(to: url, options: SaldimaFileProtection.completeAtomicWrite)
+            SaldimaFileProtection.protect(url.deletingLastPathComponent())
         } catch {
             throw BookImporterError.cannotCreate
         }
