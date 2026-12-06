@@ -2,6 +2,12 @@
 
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 
+# ⚠️ DEPRECATED
+
+**This track (iPhone) is deprecated as of 2026-12-05.** Development focus
+has moved to the web and MCP tracks. See `johnarleyburns/saldima` (web) and
+`johnarleyburns/saldima-mcp` (MCP server) for current, active development.
+
 Saldima is a GnuCash-compatible accounting app. This is the iPhone track: a
 complete book on your phone, no account required, with optional linking to a
 hosted Saldima book.
