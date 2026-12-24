@@ -142,7 +142,7 @@ public final class TransactionModel {
     }
 
     public func sendAgain() async {
-        guard let unsent, isAttaching else { return }
+        guard let unsent, !isAttaching else { return }
         isAttaching = true
         attachProblem = nil
         defer { isAttaching = false }

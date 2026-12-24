@@ -91,7 +91,7 @@ public final class ReceiptsModel {
             let reply = try await tools.call(SearchTransactions(hasDocLink: true, limit: Self.limit))
             guard turn == self.turn, book == self.book else { return }
             // Files linked on a computer are not photos of receipts.
-            let receipts = reply.transactions.filter { $0.docLink?.hasPrefix("nothing/") == true }
+            let receipts = reply.transactions.filter { $0.docLink?.hasPrefix("receipts/") == true }
             found = (book, receipts, reply.transactions.count >= Self.limit)
             trouble = nil
         } catch ClientError.signedOut {
@@ -117,7 +117,7 @@ public final class ReceiptsModel {
 
     private func findUnfinished(_ book: String) async {
         guard let draft = await cache.kept(NewReceiptModel.Fields.self, as: .receiptDraft)?.value,
-              draft.book.isEmpty, let photo = await cache.kept(Data.self, as: .receiptPhoto)?.value,
+              draft.book == book, let photo = await cache.kept(Data.self, as: .receiptPhoto)?.value,
               unfinished == nil, book == self.book
         else { return }
         unfinished = receipt(draft, photo: photo)

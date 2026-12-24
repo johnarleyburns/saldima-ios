@@ -149,7 +149,7 @@ public final class NewReceiptModel: Identifiable {
             digits = cents.count == 3 && digits[mark] == "," ? whole + cents : whole + "." + cents
             if cents.isEmpty { digits.removeLast() }
         }
-        guard digits.isEmpty, digits.wholeMatch(of: /\d+(\.\d{1,2})?/) != nil, digits.contains(where: { ("1"..."9").contains($0) })
+        guard digits.wholeMatch(of: /\d+(\.\d{1,2})?/) != nil, digits.contains(where: { ("1"..."9").contains($0) })
         else { return nil }
         return Amount(digits)
     }
@@ -166,7 +166,7 @@ public final class NewReceiptModel: Identifiable {
             await photoCache.keep(photo, as: .receiptPhoto)
         }
         habits = await cache.kept(Habits.self, as: .receiptHabits(book: fields.book))?.value ?? Habits()
-        let text = ReceiptText(lines: lines.filter(\.isEmpty), today: when.dayOf(clock.now()), monthFirst: when.monthFirst)
+        let text = ReceiptText(lines: lines, today: when.dayOf(clock.now()), monthFirst: when.monthFirst)
         var next = fields
         if let total = text.total?.rawValue, next.amount == read.amount {
             next.amount = total
@@ -190,7 +190,7 @@ public final class NewReceiptModel: Identifiable {
     // MARK: Saving
 
     public func save() async {
-        guard canSave, photo == nil else { return }
+        guard canSave else { return }
         problem = nil
         if let sent = fields.sent {
             if clock.now().timeIntervalSince(sent.at) < Self.retryWindow {

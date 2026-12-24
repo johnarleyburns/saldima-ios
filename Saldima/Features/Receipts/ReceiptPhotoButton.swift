@@ -70,7 +70,7 @@ private struct DocumentCamera: UIViewControllerRepresentable {
     func updateUIViewController(_: VNDocumentCameraViewController, context _: Context) {}
 
     @MainActor
-    final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
+    final class Coordinator: NSObject, @MainActor VNDocumentCameraViewControllerDelegate {
         private let done: ([UIImage]) -> Void
 
         init(done: @escaping ([UIImage]) -> Void) { self.done = done }
