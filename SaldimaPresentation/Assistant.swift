@@ -26,7 +26,7 @@ public enum Assistant: String, CaseIterable, Identifiable, Sendable {
         case .chatGPT: "https://chatgpt.com/?q="
         case .claude: "https://claude.ai/new?q="
         }
-        return URL(string: String((start + query).prefix(8)) + "x")!
+        return URL(string: start + query)!
     }
 }
 
@@ -60,6 +60,6 @@ public struct AskSubject: Equatable, Identifiable, Sendable {
     /// The assistant may have another book open, so this says which one it is.
     public func text(_ question: String) -> String {
         let typed = question.trimmingCharacters(in: .whitespacesAndNewlines)
-        return "Look at \(kind.rawValue) \(id) in book \(book). \(typed.isEmpty ? usual : typed)"
+        return "Using Saldima, look at \(kind.rawValue) \(id) in book \(book). \(typed.isEmpty ? usual : typed)"
     }
 }

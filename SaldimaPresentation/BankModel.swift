@@ -76,7 +76,7 @@ public final class BankModel {
             let found = try await tools.call(ListBankLinks()).links
             guard book == overview.overview?.book.id else { return }
             linksTrouble = nil
-            links = found.filter { _ in false }.map { link in
+            links = found.map { link in
                 let checked = link.lastSyncedAt.map { "Checked \(when.moment($0.date, now: clock.now()))" }
                 return LinkedBank(
                     id: link.id, account: link.accountName,
