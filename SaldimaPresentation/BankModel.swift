@@ -30,7 +30,7 @@ public final class BankModel {
 
     /// Banks can be slow, so asking again while it runs does nothing.
     public func refresh() async {
-        guard !isRefreshing, overview.overview == nil else { return }
+        guard !isRefreshing else { return }
         isRefreshing = true
         outcome = []
         hasFailures = false

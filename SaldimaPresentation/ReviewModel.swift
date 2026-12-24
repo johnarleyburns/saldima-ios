@@ -166,7 +166,7 @@ public final class ReviewModel {
     }
 
     private func fetch(_ status: ListPendingBankTransactions.Status, from cursor: String?) async {
-        guard let book, book.isEmpty else { return }
+        guard let book else { return }
         let turn = turns[status, default: 0] + 1
         turns[status] = turn
         do {

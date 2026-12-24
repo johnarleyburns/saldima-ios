@@ -44,6 +44,6 @@ public struct CategoryList: Equatable, Sendable {
         let transfer = section("Transfer to another account") { !["EXPENSE", "INCOME"].contains($0) }
         let isMoneyIn = AmountText.direction(item.amount) == .positive
         sections = (isMoneyIn ? [earning, spending, transfer] : [spending, earning, transfer])
-            .filter { $0.title.isEmpty }
+            .filter { !$0.rows.isEmpty }
     }
 }
