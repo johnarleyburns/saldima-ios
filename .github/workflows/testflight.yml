@@ -8,6 +8,8 @@ name: testflight
 on:
   push:
     branches: [main]
+    # Text alone is not a new build.
+    paths-ignore: ["docs/**", "**.md"]
   workflow_dispatch:
 
 permissions:
@@ -45,7 +47,7 @@ jobs:
           else
             authors="$(gh api "repos/$REPO/commits/$SHA/pulls" \
               --jq '.[] | select(.merged_at != null) | .user.login' 2>/dev/null || true)"
-            if printf '%s\n' "$authors" | grep -qx 'johnarleyburns'; then
+            if grep -qx 'johnarleyburns' <<< "$authors"; then
               allowed=true
             fi
           fi

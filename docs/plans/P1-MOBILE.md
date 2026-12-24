@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
+> **Superseded on 2026-12-24** by `docs/companion/PLAN-IOS.md`. Kept as history.
 # P1 mobile roadmap — standalone first, sync optional
 
 The iPhone app is a complete GnuCash-compatible book on the phone. It needs no

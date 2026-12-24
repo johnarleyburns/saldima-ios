@@ -2,48 +2,42 @@
 
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 
-# ⚠️ DEPRECATED
+The iPhone companion to [Saldima](https://saldima.com), a hosted, GnuCash-compatible accounting
+app. Open it with Face ID and your balances are there. Refresh your bank, sort new transactions,
+add receipts, and hand a question to ChatGPT or Claude.
 
-**This track (iPhone) is deprecated as of 2026-12-05.** Development focus
-has moved to the web and MCP tracks. See `johnarleyburns/saldima` (web) and
-`johnarleyburns/saldima-mcp` (MCP server) for current, active development.
+Your book lives on the server. The phone keeps only an encrypted copy of what it last showed.
 
-Saldima is a GnuCash-compatible accounting app. This is the iPhone track: a
-complete book on your phone, no account required, with optional linking to a
-hosted Saldima book.
-
-**Compatible with GnuCash.** Saldima is an independent project, not affiliated
-with or endorsed by the GnuCash project.
+**Compatible with GnuCash.** Saldima is an independent project, not affiliated with or endorsed by
+the GnuCash project.
 
 ## Status
 
-Phase **P0 (Foundations)**. The web track is
-[`johnarleyburns/saldima`](https://github.com/johnarleyburns/saldima).
+Being rebuilt, in small steps, as a companion that talks to Saldima over MCP only. TestFlight
+builds do little until phase I1 is done; see [`docs/companion/PLAN-IOS.md`](docs/companion/PLAN-IOS.md).
 
-- Agent contract, stack and rules: [`CLAUDE.md`](CLAUDE.md)
-- P0 checklist and exit criteria: [`docs/plans/P0.md`](docs/plans/P0.md)
+Before 2026-12-24 this repository held a standalone accounting app. Its last version is commit
+[`9af30ba`](https://github.com/johnarleyburns/saldima-ios/tree/9af30bade02795ab5feaf02bb2e7dc43e5837425).
+
+- What it does and why: [`docs/companion/SPEC.md`](docs/companion/SPEC.md)
+- The server's side of the agreement: [`docs/companion/MCP-CONTRACT.md`](docs/companion/MCP-CONTRACT.md)
+- Rules for people and agents: [`CLAUDE.md`](CLAUDE.md)
 - Contributions: [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CLA.md`](CLA.md)
 
 ## Development
 
-Requires Xcode 27 with the iOS 27 SDK and XcodeGen.
+Everything that makes a decision is a Swift package that builds and tests on Linux:
+
+```sh
+swift test -Xswiftc -warnings-as-errors
+```
+
+The app itself needs Xcode 27 with the iOS 27 SDK and XcodeGen:
 
 ```sh
 xcodegen generate
-swift test
-bash scripts/check-swift6.sh
-bash scripts/check-observable.sh
-bash scripts/check-spdx.sh
-```
-
-Portable core tests also run on Linux:
-
-```sh
-docker run --rm -v "$PWD":/w -w /w swift:6.2-noble \
-  swift test -Xswiftc -warnings-as-errors
 ```
 
 ## Licence
 
-`AGPL-3.0-only`. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). Copyright is
-retained by John Arley Burns; outside contributions are accepted under the CLA.
+AGPL-3.0-only. See [`LICENSE`](LICENSE).
