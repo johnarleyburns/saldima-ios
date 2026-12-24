@@ -158,12 +158,12 @@ public final class OverviewModel {
             balance: Statement(
                 period: "As of \(when.moment(updatedAt, now: clock.now()))",
                 lines: [line("Assets", totals.assets), line("Liabilities", totals.liabilities)],
-                total: line("Net worth", summary.equity)),
+                total: line("Net worth", totals.netWorth)),
             income: Statement(
                 period: "\(when.fullDay(summary.incomeFrom)) to today",
                 lines: [line("Income", summary.income), line("Expenses", summary.expenses)],
                 total: line("Net profit", summary.netProfit)),
-            imbalance: !summary.imbalance.rawValue.isEmpty
+            imbalance: AmountText.direction(summary.imbalance) == .zero
                 ? nil : line("Imbalance", summary.imbalance),
             caveat: totals.complete
                 ? nil : "Some foreign balances have no exchange rate and are not counted.")

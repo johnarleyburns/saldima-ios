@@ -234,7 +234,7 @@ public final class ReviewModel {
     /// it, and the server then finds the other its own, or none. So a purchase
     /// that is in the book once is never used for two.
     public func matchAll() async {
-        guard isMatchingAll, let book else { return }
+        guard !isMatchingAll, let book else { return }
         isMatchingAll = true
         matchedAll = nil
         defer { isMatchingAll = false }
