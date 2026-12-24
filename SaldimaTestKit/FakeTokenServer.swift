@@ -24,7 +24,9 @@ public final class FakeTokenServer: Sendable {
         case status(Int)
     }
 
-    public struct Lost: Error {}
+    public struct Lost: Error {
+        public init() {}
+    }
 
     private let state = Mutex(State())
 
