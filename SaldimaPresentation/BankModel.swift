@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
 import Observation
 
 import SaldimaClient
@@ -15,12 +16,15 @@ public final class BankModel {
     /// The linked accounts. Nil until they are known.
     public private(set) var links: [LinkedBank]?
     public private(set) var linksTrouble: LoadTrouble?
+    public private(set) var removeProblem: String?
 
     public struct LinkedBank: Equatable, Identifiable, Sendable {
         public let id: Guid
         public let account: String
         /// "My Bank Checking · Checked today, 2:05 PM"
         public let detail: String
+        /// Bank transactions that nobody has reviewed. They go when the link does.
+        public let waiting: Int
     }
 
     private let clock: any Clock
@@ -80,13 +84,47 @@ public final class BankModel {
                 let checked = link.lastSyncedAt.map { "Checked \(when.moment($0.date, now: clock.now()))" }
                 return LinkedBank(
                     id: link.id, account: link.accountName,
-                    detail: "\(link.bankAccountName) \u{B7} \(checked ?? "Never checked")")
+                    detail: "\(link.bankAccountName) \u{B7} \(checked ?? "Never checked")",
+                    waiting: link.pending)
             }
         } catch ClientError.signedOut {
             onSignedOut()
         } catch {
             if let trouble = LoadTrouble(error) { linksTrouble = trouble }
         }
+    }
+
+    public func connecting() -> ConnectBankModel {
+        ConnectBankModel(
+            tools: tools,
+            onLinked: { [weak self] in
+                guard let self else { return }
+                await self.overview.refreshAfterChange()
+                await self.loadLinks()
+                await self.refresh()
+            },
+            onSignedOut: onSignedOut)
+    }
+
+    /// Stops asking one bank. What was recorded stays in the book.
+    public func remove(_ id: Guid) async {
+        removeProblem = nil
+        do {
+            _ = try await tools.call(DeleteBankLink(linkId: id))
+        } catch ClientError.signedOut {
+            return onSignedOut()
+        } catch let failure as ToolFailure where failure.code == .notFound {
+            // It is gone already, which is what was wanted.
+        } catch {
+            removeProblem = switch LoadTrouble(error) {
+            case .offline: "No connection. Try again when you are online."
+            case .refused(let message): message
+            default: "The bank was not removed. Please try again."
+            }
+            return
+        }
+        await review.load()
+        await overview.refreshAfterChange()
     }
 
     private func accountNames() async -> [Guid: String] {

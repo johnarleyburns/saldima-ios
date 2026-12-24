@@ -351,6 +351,27 @@ struct BankModelTests {
             == "My Bank \u{B7} Checked today, 2:05 PM")
     }
 
+    @Test("removing a bank takes what was waiting with it, and one that is gone already is fine")
+    func removes() async throws {
+        let desk = try await Desk([item(1)])
+        await desk.bank.loadLinks()
+        desk.server.set { $0.pending = [] }
+        let server = desk.server
+        desk.tools.answer { call in
+            if call is DeleteBankLink { throw ToolFailure(code: .notFound, message: "Gone.", retryable: false) }
+            return try server.answer(call)
+        }
+        await desk.bank.remove(guid(50))
+        #expect(desk.bank.links == [])
+        #expect(desk.bank.removeProblem == nil)
+        #expect(desk.names.isEmpty)
+        await desk.bank.loadLinks()
+        desk.tools.answer { _ in throw ClientError.unreachable }
+        await desk.bank.remove(guid(50))
+        #expect(desk.bank.links?.count == 1)
+        #expect(desk.bank.removeProblem == "No connection. Try again when you are online.")
+    }
+
     @Test("offline, it says so")
     func offline() async throws {
         let desk = try await Desk([])

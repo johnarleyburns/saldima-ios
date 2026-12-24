@@ -43,6 +43,8 @@ public enum ClientError: Error, Equatable, Sendable {
     case signedOut
     /// The server broke the contract: a bug, not something to show in detail.
     case badReply
+    /// The server does not have this tool, or it is switched off.
+    case notOffered
     /// The phone could not keep the new sign-in safely, so it was not used.
     case cannotStore
 }

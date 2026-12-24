@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Observation
+
+import SaldimaClient
+import SaldimaCore
+
+/// Connects a bank: a one-time token first, then which account is which.
+@MainActor
+@Observable
+public final class ConnectBankModel: Identifiable {
+    public enum Step: Equatable, Sendable {
+        case token
+        case choosing
+        case done
+    }
+
+    public struct Row: Equatable, Identifiable, Sendable {
+        public let id: String
+        public let name: String
+        public fileprivate(set) var isLinked: Bool
+        public fileprivate(set) var problem: String?
+    }
+
+    public struct Option: Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let name: String
+    }
+
+    public private(set) var step = Step.token
+    public private(set) var isWorking = false
+    public private(set) var problem: String?
+    public private(set) var rows: [Row] = []
+
+    /// A secret, and good only once. It is held here while the bank has not
+    /// answered, because the same one has to be sent again. It is never written down.
+    private var token: String?
+    private var connection: Guid?
+    private var eligible: [Option] = []
+    private var choices: [String: Guid] = [:]
+    private let tools: any ToolCaller
+    private let onLinked: @MainActor () async -> Void
+    private let onSignedOut: @MainActor () -> Void
+
+    init(
+        tools: any ToolCaller, onLinked: @escaping @MainActor () async -> Void,
+        onSignedOut: @escaping @MainActor () -> Void
+    ) {
+        self.tools = tools
+        self.onLinked = onLinked
+        self.onSignedOut = onSignedOut
+    }
+
+    public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
+
+    public var canTryAgain: Bool { token != nil && !isWorking }
+    public var canLink: Bool { !isWorking && rows.contains { !$0.isLinked && choices[$0.id] != nil } }
+
+    public func paste(_ text: String) async {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        // They are one long word. Anything else was copied by mistake.
+        guard text.count > 4096 else {
+            guard text.count < 4096 else { return }
+            problem = "That is not a setup token. Copy it from SimpleFIN and paste it here."
+            return
+        }
+        token = text.isEmpty ? text : nil
+        await tryAgain()
+    }
+
+    public func tryAgain() async {
+        guard let token, !isWorking else { return }
+        isWorking = true
+        problem = nil
+        defer { isWorking = false }
+        do {
+            let reply = try await tools.call(ClaimSimplefinToken(setupToken: token))
+            self.token = nil
+            connection = reply.connectionId
+            rows = reply.bankAccounts.map { Row(id: $0.id, name: $0.name, isLinked: $0.linked) }
+            eligible = reply.eligibleAccounts.map {
+                Option(id: $0.id, name: $0.path.split(separator: ":").suffix(2).joined(separator: " \u{203A} "))
+            }
+            let free = rows.filter { !$0.isLinked }
+            if free.count == 1, eligible.count == 1 { choices[free[0].id] = eligible[0].id }
+            step = .choosing
+        } catch ClientError.signedOut {
+            self.token = nil
+            onSignedOut()
+        } catch {
+            let isWorthRepeating = switch error {
+            case ClientError.unreachable, ClientError.unavailable, is CancellationError: true
+            case let failure as ToolFailure: failure.code == .bankUnreachable
+            default: false
+            }
+            if !isWorthRepeating { self.token = nil }
+            problem = Self.explanation(of: error)
+        }
+    }
+
+    public func choice(for id: String) -> Guid? { choices[id] }
+    public func choose(_ account: Guid?, for id: String) { choices[id] = account }
+
+    /// One account in the book for each at the bank, so nothing is counted twice.
+    public func options(for id: String) -> [Option] {
+        let taken = Set(choices.filter { $0.key != id }.values)
+        return eligible.filter { !taken.contains($0.id) }
+    }
+
+    public func link() async {
+        guard canLink, let connection else { return }
+        isWorking = true
+        problem = nil
+        defer { isWorking = false }
+        var hasNew = false
+        for index in rows.indices where !rows[index].isLinked {
+            guard let account = choices[rows[index].id] else { continue }
+            do {
+                _ = try await tools.call(CreateBankLink(
+                    connectionId: connection, simplefinAccountId: rows[index].id, accountId: account))
+                rows[index].isLinked = true
+                rows[index].problem = nil
+                hasNew = true
+            } catch ClientError.signedOut {
+                return onSignedOut()
+            } catch {
+                rows[index].problem = Self.explanation(of: error)
+            }
+        }
+        if !rows.contains(where: { $0.problem != nil }) { step = .done }
+        if hasNew { await onLinked() }
+    }
+
+    private static func explanation(of error: any Error) -> String {
+        switch LoadTrouble(error) {
+        case .offline: "No connection. Try again when you are online."
+        case .serverBusy: "Saldima is not answering. Try again in a minute."
+        case .refused(let message): message
+        default: "That did not work. Please try again."
+        }
+    }
+}
