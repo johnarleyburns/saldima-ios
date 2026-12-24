@@ -291,7 +291,7 @@ struct TransactionModelTests {
             "Checking \u{2212}$3,200.00 Reconciled", "Wages $2,900.00 Dana", "Taxes $300.00 Q4 \u{B7} Cleared",
         ])
         #expect(model.splits.first?.spoken == "Checking, minus $3,200.00, Reconciled")
-        #expect(model.extras == [DateFact(label: "Number", value: "1042")])
+        #expect(model.extras.map { "\($0.label): \($0.value)" } == ["Number: 1042"])
         #expect(model.receipt == .shown(picture))
     }
 
