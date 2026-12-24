@@ -6,13 +6,15 @@ import SaldimaPresentation
 
 /// Adds another company to the account, and opens it.
 struct AddBookView: View {
+    let app: AppModel
     let books: BooksModel
     @State var currency: String
     @State private var name = ""
     @State private var template = BookTemplate.smallBusiness
     @Environment(\.dismiss) private var dismiss
 
-    init(books: BooksModel, currency: String) {
+    init(app: AppModel, books: BooksModel, currency: String) {
+        self.app = app
         self.books = books
         _currency = State(initialValue: currency)
     }
@@ -57,6 +59,7 @@ struct AddBookView: View {
             }
             .disabled(books.isAdding)
         }
+        .coveredWhenAway(app)
         .interactiveDismissDisabled(books.isAdding)
         .onDisappear { books.forgetAddProblem() }
     }

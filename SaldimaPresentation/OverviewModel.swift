@@ -11,10 +11,22 @@ import SaldimaCore
 public final class OverviewModel {
     public struct Totals: Equatable, Sendable {
         public let netWorth: String
-        public let assets: String
-        public let owed: String
+        /// The main groups, in the order an accountant reads them.
+        public let groups: [Group]
         /// Set when something could not be counted.
         public let caveat: String?
+    }
+
+    public struct Group: Equatable, Identifiable, Sendable {
+        public let name: String
+        public let amount: String
+        public let needsFixing: Bool
+
+        public var id: String { name }
+        public var spoken: String {
+            let said = amount.hasPrefix("\u{2212}") ? "minus \(amount.dropFirst())" : amount
+            return needsFixing ? "\(name), \(said), needs fixing" : "\(name), \(said)"
+        }
     }
 
     public private(set) var overview: Overview?
@@ -23,6 +35,8 @@ public final class OverviewModel {
     public private(set) var trouble: LoadTrouble?
     public private(set) var isLoading = false
     public var showsAll = false
+    /// Branches of the tree that were opened or closed by hand.
+    private var turned: Set<Guid> = []
 
     private let tools: any ToolCaller
     private let cache: SecureCache
@@ -77,6 +91,7 @@ public final class OverviewModel {
         updatedAt = nil
         trouble = nil
         showsAll = false
+        turned = []
         await refresh()
     }
 
@@ -86,9 +101,33 @@ public final class OverviewModel {
         overview?.accounts.first { $0.id == id }
     }
 
-    public var accounts: AccountList {
+    public var tree: AccountTree {
+        AccountTree(overview?.accounts ?? [], showsAll: showsAll, turned: turned)
+    }
+
+    public func turn(_ branch: Guid) {
+        turned.formSymmetricDifference([branch])
+    }
+
+    public func openAll() {
+        turned = AccountTree.turned(overview?.accounts ?? [], toShow: true)
+    }
+
+    public func closeAll() {
+        turned = AccountTree.turned(overview?.accounts ?? [], toShow: false)
+    }
+
+    /// The one date on the first screen. The rest are a tap away.
+    public var asOf: String? {
+        updatedAt.map { BookDates(when: when, now: clock.now()).asOf($0) }
+    }
+
+    /// The accounts kept against a bank, each with its own dates.
+    public var accountDates: [AccountDates] {
         let dates = BookDates(when: when, now: clock.now())
-        return AccountList(overview?.accounts ?? [], showsAll: showsAll, dates: dates.line)
+        return (overview?.accounts ?? []).compactMap { account in
+            dates.line(for: account).map { AccountDates(id: account.id, name: account.name, line: $0) }
+        }
     }
 
     /// How current everything on the screen is.
@@ -104,11 +143,22 @@ public final class OverviewModel {
         let currency = overview.book.currency
         return Totals(
             netWorth: AmountText.text(overview.totals.netWorth, currency: currency),
-            assets: AmountText.text(overview.totals.assets, currency: currency),
-            owed: AmountText.text(overview.totals.liabilities, currency: currency),
+            groups: Self.groups(overview.summary, currency: currency).filter { _ in false },
             caveat: overview.totals.complete
                 ? nil : "Some foreign balances have no exchange rate and are not counted."
         )
+    }
+
+    private static func groups(_ summary: Overview.Summary, currency: String) -> [Group] {
+        [
+            ("Assets", summary.assets), ("Liabilities", summary.liabilities), ("Equity", summary.equity),
+            ("Income", summary.income), ("Expenses", summary.expenses), ("Net profit", summary.netProfit),
+            ("Imbalance", summary.imbalance),
+        ].map { name, amount in
+            Group(
+                name: name, amount: AmountText.text(amount, currency: currency),
+                needsFixing: name == "Imbalance" && AmountText.direction(amount) != .zero)
+        }
     }
 
     /// The line under the title when the numbers may be old.

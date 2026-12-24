@@ -15,6 +15,7 @@ public struct Overview: Codable, Equatable, Sendable {
     public let asOf: Day
     public let generatedAt: Instant
     public let totals: Totals
+    public let summary: Summary
     /// Every parent comes before its children.
     public let accounts: [Account]
     public let bank: Bank
@@ -27,6 +28,7 @@ public struct Overview: Codable, Equatable, Sendable {
         asOf: Day,
         generatedAt: Instant,
         totals: Totals,
+        summary: Summary,
         accounts: [Account],
         bank: Bank,
         freshness: Freshness
@@ -36,6 +38,7 @@ public struct Overview: Codable, Equatable, Sendable {
         self.asOf = asOf
         self.generatedAt = generatedAt
         self.totals = totals
+        self.summary = summary
         self.accounts = accounts
         self.bank = bank
         self.freshness = freshness
@@ -100,6 +103,31 @@ public struct Overview: Codable, Equatable, Sendable {
             self.liabilities = liabilities
             self.netWorth = netWorth
             self.complete = complete
+        }
+    }
+
+    /// The book's main groups over all time, already the way people read them.
+    public struct Summary: Codable, Equatable, Sendable {
+        public let assets: Amount
+        public let liabilities: Amount
+        public let equity: Amount
+        public let income: Amount
+        public let expenses: Amount
+        public let netProfit: Amount
+        /// Money nobody has placed. Anything but zero needs fixing.
+        public let imbalance: Amount
+
+        public init(
+            assets: Amount, liabilities: Amount, equity: Amount, income: Amount,
+            expenses: Amount, netProfit: Amount, imbalance: Amount
+        ) {
+            self.assets = assets
+            self.liabilities = liabilities
+            self.equity = equity
+            self.income = income
+            self.expenses = expenses
+            self.netProfit = netProfit
+            self.imbalance = imbalance
         }
     }
 
@@ -187,6 +215,7 @@ public struct Overview: Codable, Equatable, Sendable {
         asOf = try fields.decode(Day.self, forKey: .asOf)
         generatedAt = try fields.decode(Instant.self, forKey: .generatedAt)
         totals = try fields.decode(Totals.self, forKey: .totals)
+        summary = try fields.decode(Summary.self, forKey: .summary)
         accounts = try fields.decode([Account].self, forKey: .accounts)
         bank = try fields.decode(Bank.self, forKey: .bank)
         freshness = try fields.decode(Freshness.self, forKey: .freshness)
@@ -374,5 +403,95 @@ public struct BookTransaction: Codable, Equatable, Sendable {
         }
 
         public var id: Guid { splitId }
+    }
+}
+
+/// Posted transactions, newest first. The app uses it to find receipts.
+public struct SearchTransactions: ToolCall, Equatable {
+    public static let name = "search_transactions"
+
+    public let query: String?
+    public let accountId: Guid?
+    public let includeSubaccounts: Bool?
+    public let from: Day?
+    public let to: Day?
+    public let minAmount: Amount?
+    public let maxAmount: Amount?
+    public let reconcileState: String?
+    /// Receipts are linked files, but so are files linked on a computer.
+    public let hasDocLink: Bool?
+    public let limit: Int?
+
+    public init(
+        query: String? = nil, accountId: Guid? = nil, includeSubaccounts: Bool? = nil,
+        from: Day? = nil, to: Day? = nil, minAmount: Amount? = nil, maxAmount: Amount? = nil,
+        reconcileState: String? = nil, hasDocLink: Bool? = nil, limit: Int? = nil
+    ) {
+        self.query = query
+        self.accountId = accountId
+        self.includeSubaccounts = includeSubaccounts
+        self.from = from
+        self.to = to
+        self.minAmount = minAmount
+        self.maxAmount = maxAmount
+        self.reconcileState = reconcileState
+        self.hasDocLink = hasDocLink
+        self.limit = limit
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let transactions: [Found]
+
+        public init(transactions: [Found]) {
+            self.transactions = transactions
+        }
+    }
+
+    public struct Found: Codable, Equatable, Identifiable, Sendable {
+        public let guid: Guid
+        public let date: Day
+        public let description: String
+        public let num: String
+        public let notes: String
+        public let currency: String?
+        public let docLink: String?
+        public let voided: Bool
+        public let splits: [Split]
+
+        public init(
+            guid: Guid, date: Day, description: String, num: String, notes: String,
+            currency: String? = nil, docLink: String? = nil, voided: Bool, splits: [Split]
+        ) {
+            self.guid = guid
+            self.date = date
+            self.description = description
+            self.num = num
+            self.notes = notes
+            self.currency = currency
+            self.docLink = docLink
+            self.voided = voided
+            self.splits = splits
+        }
+
+        public var id: Guid { guid }
+    }
+
+    public struct Split: Codable, Equatable, Sendable {
+        public let accountGuid: Guid
+        public let accountPath: String
+        public let memo: String
+        public let amount: Amount
+        public let reconcileState: AccountActivity.ReconcileState
+
+        public init(
+            accountGuid: Guid, accountPath: String, memo: String, amount: Amount,
+            reconcileState: AccountActivity.ReconcileState
+        ) {
+            self.accountGuid = accountGuid
+            self.accountPath = accountPath
+            self.memo = memo
+            self.amount = amount
+            self.reconcileState = reconcileState
+        }
     }
 }

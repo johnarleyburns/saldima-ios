@@ -8,6 +8,7 @@ struct AccountsView: View {
     let session: Session
     @State private var showsSettings = false
     @State private var addsBook = false
+    @State private var showsStatus = false
 
     private var model: OverviewModel { session.overview }
     private var books: BooksModel { session.books }
@@ -42,8 +43,9 @@ struct AccountsView: View {
             Text(books.problem ?? "")
         }
         .sheet(isPresented: $showsSettings) { SettingsView(app: app) }
+        .sheet(isPresented: $showsStatus) { UpdateStatusView(app: app, model: model) }
         .sheet(isPresented: $addsBook) {
-            AddBookView(books: books, currency: model.overview?.book.currency ?? "USD")
+            AddBookView(app: app, books: books, currency: model.overview?.book.currency ?? "USD")
         }
     }
 
@@ -70,27 +72,26 @@ struct AccountsView: View {
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }
-                Section { TotalsCard(totals: totals) }
+                if let asOf = model.asOf {
+                    Section {
+                        LabeledContent("As of", value: asOf)
+                        Button("More details\u{2026}") { showsStatus = true }
+                    }
+                }
                 Section {
-                    VStack(spacing: Spacing.xs) {
-                        ForEach(model.dates) { fact in
-                            LabeledContent(fact.label, value: fact.value)
-                                .accessibilityElement(children: .combine)
-                        }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Net worth").font(.saldimaCaption).foregroundStyle(.secondary)
+                        Text(totals.netWorth).font(.saldimaAmountHero).minimumScaleFactor(0.6)
                     }
-                    .font(.saldimaCaption)
-                }
-                ForEach(model.accounts.sections) { section in
-                    Section(section.title) {
-                        ForEach(section.rows) { row in
-                            NavigationLink(value: row.id) { AccountRowView(row: row) }
-                        }
-                    }
-                }
-                if model.accounts.leavesSomeOut {
-                    Button(model.showsAll ? "Show fewer accounts" : "Show all accounts") {
-                        withAnimation { model.showsAll.toggle() }
-                    }
+                    .accessibilityElement(children: .combine)
+                    ForEach(totals.groups, content: GroupRow.init)
+                    NavigationLink("Show all accounts") { AllAccountsView(model: model) }
+                        .foregroundStyle(.tint)
+                } header: {
+                    Text("Summary")
+                } footer: {
+                    Text([totals.caveat, "Income, expenses and net profit cover the whole book, not one year."]
+                        .compactMap(\.self).joined(separator: " "))
                 }
             }
             .refreshable {
@@ -106,70 +107,23 @@ struct AccountsView: View {
     }
 }
 
-private struct TotalsCard: View {
-    let totals: OverviewModel.Totals
+private struct GroupRow: View {
+    let group: OverviewModel.Group
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Figure("Net worth", totals.netWorth, font: .saldimaAmountHero)
-            // Side by side while they fit, and one above the other when not.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Spacing.xl) { parts }
-                VStack(alignment: .leading, spacing: Spacing.s) { parts }
+        LabeledContent {
+            Text(group.amount).font(.saldimaAmount)
+                .foregroundStyle(group.needsFixing ? AnyShapeStyle(.orange) : AnyShapeStyle(.primary))
+        } label: {
+            if group.needsFixing {
+                Label(group.name, systemImage: "exclamationmark.triangle.fill")
+            } else {
+                Text(group.name)
             }
-            if let caveat = totals.caveat {
-                Text(caveat).font(.saldimaCaption).foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, Spacing.xs)
-    }
-
-    @ViewBuilder private var parts: some View {
-        Figure("Assets", totals.assets, font: .saldimaAmount)
-        Figure("You owe", totals.owed, font: .saldimaAmount)
-    }
-
-    private struct Figure: View {
-        let title: LocalizedStringKey
-        let amount: String
-        let font: Font
-
-        init(_ title: LocalizedStringKey, _ amount: String, font: Font) {
-            self.title = title
-            self.amount = amount
-            self.font = font
-        }
-
-        var body: some View {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.saldimaCaption).foregroundStyle(.secondary)
-                Text(amount).font(font).minimumScaleFactor(0.6)
-            }
-            .accessibilityElement(children: .combine)
-        }
-    }
-}
-
-private struct AccountRowView: View {
-    let row: AccountRow
-
-    var body: some View {
-        SaldimaRow(
-            title: row.name,
-            subtitle: [row.note, row.dates].compactMap(\.self).joined(separator: "\n").nilIfEmpty,
-            depth: row.depth
-        ) {
-            EmptyView()
-        } trailing: {
-            Text(row.amount).font(.saldimaAmount)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(row.spoken)
+        .accessibilityLabel(group.spoken)
     }
-}
-
-private extension String {
-    var nilIfEmpty: String? { isEmpty ? nil : self }
 }
 
 /// A whole screen that has nothing to show, and why.

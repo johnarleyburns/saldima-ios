@@ -93,6 +93,9 @@ compiled.
   lost answer when adding a book.
 - [x] **I1.7 Account and transaction screens.** Mockups `account`, `transaction`.
   *Test:* paging, de-duplicated entries, split transactions, receipt loading and failure.
+- [x] **I1.8 A calmer first screen.** J's feedback, 2026-12-24. One "As of" row with the other
+  dates on a sheet, a Summary of the main groups, and all accounts as a tree on their own screen.
+  Replaces the account list in mockup `accounts`.
 
 **Milestone:** J uses this daily from TestFlight. Pause for his feedback before I2.
 
