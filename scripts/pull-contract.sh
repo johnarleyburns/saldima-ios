@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-COMMIT="8e1225a5f4253ba5000ff68680a6a63233fb37c3"
+COMMIT="ac3db92f10c8556c033f1942d928cf6ce9e17da4"
 BASE="https://raw.githubusercontent.com/johnarleyburns/saldima/${COMMIT}/fixtures/companion"
 DEST="Fixtures/companion"
 

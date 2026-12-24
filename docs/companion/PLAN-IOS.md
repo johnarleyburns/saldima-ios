@@ -111,7 +111,7 @@ compiled.
 
 ## I3. Receipts
 
-- [ ] **I3.1 Receipt text parser.** Recognised lines to total, date and shop.
+- [x] **I3.1 Receipt text parser.** Recognised lines to total, date and shop.
   *Test:* a table of at least 25 invented receipts: subtotal, tax and total; tip; two dates;
   refunds; no total. When unsure, leave it blank rather than guess.
 - [ ] **I3.2 Receipt model.** Dry run, possible match, attach or post, idempotency key kept

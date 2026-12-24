@@ -13,6 +13,8 @@ public final class OverviewModel {
         public let netWorth: String
         /// The main groups, in the order an accountant reads them.
         public let groups: [Group]
+        /// What the income figures cover.
+        public let period: String
         /// Set when something could not be counted.
         public let caveat: String?
     }
@@ -151,6 +153,7 @@ public final class OverviewModel {
         return Totals(
             netWorth: AmountText.text(overview.totals.netWorth, currency: currency),
             groups: Self.groups(overview.summary, currency: currency),
+            period: "Income, expenses and net profit since \(when.fullDay(overview.summary.incomeFrom)).",
             caveat: overview.totals.complete
                 ? nil : "Some foreign balances have no exchange rate and are not counted."
         )

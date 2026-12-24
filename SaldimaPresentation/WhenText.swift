@@ -41,6 +41,13 @@ public struct WhenText: Sendable {
         return date.formatted(style)
     }
 
+    /// "Jan 1, 2026", for when the year is the point.
+    public func fullDay(_ day: Day) -> String {
+        guard let (date, _, utc) = parts(of: day) else { return day.rawValue }
+        return date.formatted(
+            Date.FormatStyle(locale: locale, calendar: utc, timeZone: .gmt).month(.abbreviated).day().year())
+    }
+
     private func plainDay(_ date: Date, now: Date) -> String {
         let shown = style().month(.abbreviated).day()
         let sameYear = calendar.isDate(date, equalTo: now, toGranularity: .year)

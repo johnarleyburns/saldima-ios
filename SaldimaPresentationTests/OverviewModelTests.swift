@@ -65,7 +65,8 @@ struct OverviewModelTests {
                     assets: try #require(Amount("1512.50")), liabilities: try #require(Amount("300.00")),
                     equity: try #require(Amount("500.00")), income: try #require(Amount("1000.00")),
                     expenses: try #require(Amount("1300.00")), netProfit: try #require(Amount("-300.00")),
-                    imbalance: try #require(Amount(imbalance))),
+                    imbalance: try #require(Amount(imbalance)),
+                    incomeFrom: try #require(Day("2026-01-01"))),
                 accounts: sample.accounts, bank: sample.bank, freshness: sample.freshness)
         }
         let (placed, loose) = (try book("0.00"), try book("-12.50"))
@@ -77,6 +78,7 @@ struct OverviewModelTests {
             "Expenses $1,300.00", "Net profit \u{2212}$300.00", "Imbalance $0.00",
         ])
         #expect(model.totals?.groups.contains(where: \.needsFixing) == false)
+        #expect(model.totals?.period == "Income, expenses and net profit since Jan 1, 2026.")
         tools.answer { _ in loose }
         await model.refresh()
         #expect(model.totals?.groups.last?.needsFixing == true)
