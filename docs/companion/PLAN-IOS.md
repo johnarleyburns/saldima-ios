@@ -68,7 +68,10 @@ compiled.
   scene events. Spec 10.2.
   *Test:* every timeout setting at its edge; the clock going backwards locks; cancelled Face
   ID stays locked and does not prompt in a loop; lock drops the secret.
-- [ ] **I1.4 Apple adapters. HOLD on O8.** Delete any SimpleFIN address the old app left in the
+- [x] **I1.4a App model and vault.** What joins sign-in, lock, tokens and screens, and how the
+  sign-in is kept in the Keychain: the cache key sits behind Face ID or the passcode, and the
+  refresh token beside it, encrypted with that key. Renewing the token then never prompts.
+- [ ] **I1.4 Apple adapters. HOLD on O8 for the entitlement only.** Delete any SimpleFIN address the old app left in the
   Keychain. Keychain with `.userPresence`,
   `ASWebAuthenticationSession` with the `https` callback, associated domain entitlement
   `webcredentials:saldima.com`, `NSFaceIDUsageDescription`, `URLSession` transport.

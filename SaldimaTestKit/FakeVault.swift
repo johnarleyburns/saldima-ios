@@ -42,6 +42,7 @@ public actor FakeVault: SecretVault {
         await withCheckedContinuation { arrivals.append($0) }
     }
 
+    public func canStore() -> Bool { storeError != .noPasscode }
     public func isFilled() -> Bool { secret != nil }
 
     public func open() async throws -> Secret {
@@ -60,6 +61,12 @@ public actor FakeVault: SecretVault {
 
     public func store(_ secret: Secret) throws {
         if let storeError { throw storeError }
+        self.secret = secret
+    }
+
+    public func renew(_ secret: Secret) throws {
+        if let storeError { throw storeError }
+        guard self.secret != nil else { throw VaultError.empty }
         self.secret = secret
     }
 

@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
-import SaldimaPresentation
+import SaldimaCore
 
 @main
 struct SaldimaApp: App {
-    @State private var model = AppModel(
-        sourceCommit: Bundle.main.object(forInfoDictionaryKey: "SaldimaSourceCommit") as? String ?? ""
+    private let sourceURL = SourceOffer.url(
+        commit: Bundle.main.object(forInfoDictionaryKey: "SaldimaSourceCommit") as? String ?? ""
     )
 
     var body: some Scene {
         WindowGroup {
-            RootView(model: model)
+            RootView(sourceURL: sourceURL)
         }
     }
 }

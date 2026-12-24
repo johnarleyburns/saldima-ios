@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Foundation
 
-/// All this phone needs to open the book: one item, opened by one Face ID or
-/// passcode prompt.
+/// All this phone needs to open the book, behind one Face ID or passcode prompt.
 public struct Secret: Codable, Equatable, Sendable, CustomStringConvertible,
     CustomDebugStringConvertible, CustomReflectable {
     public var refreshToken: String
@@ -32,13 +31,18 @@ public enum VaultError: Error, Equatable, Sendable {
     case failed
 }
 
-/// The Keychain, seen from the packages. Every method may throw `VaultError`.
+/// Where the sign-in lives between launches. Everything throws `VaultError`.
 public protocol SecretVault: Sendable {
+    /// Whether this phone could keep a sign-in safely at all.
+    func canStore() async -> Bool
     /// Whether there is something to open. Never prompts.
     func isFilled() async -> Bool
     /// Asks for Face ID or the passcode.
     func open() async throws -> Secret
-    /// Replaces what is stored. Never prompts, and never leaves nothing behind.
+    /// Keeps a new sign-in in place of whatever was there. Never prompts.
     func store(_ secret: Secret) async throws
+    /// Swaps in a renewed refresh token, all or nothing. Never prompts: it happens
+    /// while the person is doing something else.
+    func renew(_ secret: Secret) async throws
     func erase() async throws
 }

@@ -1,29 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
-import SaldimaPresentation
-
 struct RootView: View {
-    let model: AppModel
-    @Environment(\.scenePhase) private var scenePhase
+    let sourceURL: URL
 
     var body: some View {
-        content
+        ComingSoonView(sourceURL: sourceURL)
             .tint(AccentChoice.green.color)
-            .overlay {
-                if model.isObscured {
-                    Rectangle().fill(.background).ignoresSafeArea()
-                }
-            }
-            .onChange(of: scenePhase, initial: true) { _, phase in
-                model.sceneChanged(isActive: phase == .active)
-            }
-    }
-
-    @ViewBuilder private var content: some View {
-        switch model.screen {
-        case .comingSoon: ComingSoonView(sourceURL: model.sourceURL)
-        }
     }
 }
 
