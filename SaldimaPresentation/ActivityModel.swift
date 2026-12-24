@@ -22,8 +22,8 @@ public struct ActivityRow: Equatable, Identifiable, Sendable {
         case "+": "plus \(amount.dropFirst())"
         default: amount
         }
-        return [title, said, detail, entry.hasReceipt ? "has a receipt" : nil]
-            .compactMap(\.self).joined(separator: ", ")
+        let parts: [String?] = [title, said, detail, entry.hasReceipt ? "has a receipt" : nil]
+        return parts.compactMap(\.self).joined(separator: ", ")
     }
 }
 

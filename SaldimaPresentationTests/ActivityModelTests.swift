@@ -168,7 +168,7 @@ struct ActivityModelTests {
     }
 
     @Test("an older page that arrives after a refresh is dropped")
-    func olderLate() async {
+    func olderLate() async throws {
         let gate = Gate()
         tools.answer { call in
             guard (call as? GetAccountActivity)?.cursor != nil else {
@@ -179,7 +179,7 @@ struct ActivityModelTests {
         }
         let model = screen()
         await model.load()
-        let before = model.olderPage
+        let before = try #require(model.olderPage)
         let late = Task { await model.loadOlder() }
         await gate.arrived()
         await model.refresh()

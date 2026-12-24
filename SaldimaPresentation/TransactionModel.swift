@@ -62,7 +62,8 @@ public final class TransactionModel {
 
     /// Known from the list, so it is there before the rest.
     public var summary: String {
-        let parts = [row.amount, when.day(row.entry.date, now: clock.now()), row.entry.voided ? "Voided" : nil]
+        let day = when.day(row.entry.date, now: clock.now())
+        let parts: [String?] = [row.amount, day, row.entry.voided ? "Voided" : nil]
         return parts.compactMap(\.self).joined(separator: " \u{B7} ")
     }
 
@@ -74,7 +75,8 @@ public final class TransactionModel {
             case .reconciled: "Reconciled"
             default: nil
             }
-            let notes = [split.memo.isEmpty ? nil : split.memo, state].compactMap(\.self)
+            let parts: [String?] = [split.memo.isEmpty ? nil : split.memo, state]
+            let notes = parts.compactMap(\.self)
             return SplitRow(
                 id: split.splitId,
                 account: split.accountPath.split(separator: ":").last.map(String.init) ?? split.accountPath,
@@ -92,8 +94,6 @@ public final class TransactionModel {
 
     public func load() async {
         guard !isLoading else { return }
-        isLoading = true
-        defer { isLoading = false }
     }
 
     public func loadReceipt() async {
