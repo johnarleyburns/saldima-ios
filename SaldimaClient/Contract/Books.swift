@@ -111,11 +111,14 @@ public struct CreateBook: ToolCall, Equatable {
     public let name: String
     public let template: BookTemplate
     public let currency: String
+    /// Checks the inputs and makes nothing.
+    public let dryRun: Bool?
 
-    public init(name: String, template: BookTemplate, currency: String) {
+    public init(name: String, template: BookTemplate, currency: String, dryRun: Bool? = nil) {
         self.name = name
         self.template = template
         self.currency = currency
+        self.dryRun = dryRun
     }
 
     public struct Reply: Codable, Equatable, Sendable {

@@ -17,7 +17,7 @@ private let calls: [any ToolCall] = [
     GetTransaction(transactionId: idA),
     ListBooks(),
     SwitchBook(bookId: "main"),
-    CreateBook(name: "Harbor Rentals", template: .propertyRental, currency: "USD"),
+    CreateBook(name: "Harbor Rentals", template: .propertyRental, currency: "USD", dryRun: true),
     ListBankLinks(),
     SyncBankLinks(linkIds: [idA]),
     ListPendingBankTransactions(linkId: idA, status: .skipped, limit: 10, cursor: "next"),
