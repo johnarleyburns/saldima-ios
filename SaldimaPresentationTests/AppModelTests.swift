@@ -127,7 +127,7 @@ struct AppModelTests {
     func locking() async throws {
         let app = await launch()
         await app.signIn(.signIn)
-        weak var session = open(app)
+        weak let session = open(app)
         #expect(session != nil)
         await keychain.setPasscode(true)
         app.lock.lock()
