@@ -27,6 +27,9 @@ private struct RFCCryptography: Cryptography {
         data == Data(rfcVerifier.utf8) ? decode(rfcChallenge) : Data()
     }
 
+    func seal(_ data: Data, key _: Data, binding _: Data) -> Data { data }
+    func open(_ sealed: Data, key _: Data, binding _: Data) -> Data { sealed }
+
     func randomBytes(_ count: Int) -> Data {
         count == 32 ? decode(rfcVerifier) : Data(repeating: 0xFF, count: count)
     }

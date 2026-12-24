@@ -74,7 +74,7 @@ compiled.
   `webcredentials:saldima.com`, `NSFaceIDUsageDescription`, `URLSession` transport.
   *Check on phone:* sign in with a passkey; relaunch asks for Face ID, then passcode after
   failures; airplane mode at the wrong moment does not sign you out.
-- [ ] **I1.5 Overview model and cache.** Encrypted cache, cached-then-fresh loading, display
+- [x] **I1.5 Overview model and cache.** Encrypted cache, cached-then-fresh loading, display
   rules, account tree flattening.
   *Test:* offline shows cached numbers and their age; first launch offline says so and shows
   no zeros; a credit card shows as owed; a corrupt cache is discarded quietly; numbers stay

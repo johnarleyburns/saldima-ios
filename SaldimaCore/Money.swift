@@ -248,7 +248,7 @@ extension Money {
 
     /// A handful of common currencies' own symbols; an unrecognized code
     /// is shown plainly (e.g. "XYZ 42.00") rather than guessing one.
-    private static func currencyPrefix(for code: String) -> String {
+    public static func currencyPrefix(for code: String) -> String {
         switch code {
         case "USD", "CAD", "AUD", "NZD":
             return "$"
