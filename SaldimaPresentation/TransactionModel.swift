@@ -94,6 +94,11 @@ public final class TransactionModel {
 
     public func load() async {
         guard !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
+        async let details: Void = loadDetails()
+        async let picture: Void = loadReceipt()
+        _ = await (details, picture)
     }
 
     public func loadReceipt() async {

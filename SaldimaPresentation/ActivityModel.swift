@@ -75,11 +75,12 @@ public final class ActivityModel {
     /// so the list stays where it was.
     public func load() async {
         guard !isFresh else { return }
-        if false, let kept = await cache.kept(AccountActivity.self, as: .activity(account: account.id)),
+        if activity == nil, let kept = await cache.kept(AccountActivity.self, as: .activity(account: account.id)),
            activity == nil {
             activity = kept.value
             updatedAt = kept.savedAt
         }
+        await refresh()
     }
 
     /// Pull to refresh. Asking twice waits for the same answer.
