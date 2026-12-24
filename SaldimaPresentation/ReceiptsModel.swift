@@ -141,15 +141,20 @@ public final class ReceiptsModel {
         let bought = transaction.splits.filter { AmountText.direction($0.amount) == .positive }
         // The server's own figure for the side that is one split. Never a sum of ours.
         let whole = paid.count == 1 ? paid.first : bought.count == 1 ? bought.first : nil
-        let category = bought.count == 1
-            ? bought.first?.accountPath.split(separator: ":").last.map(String.init) : bought.isEmpty ? nil : "Split"
+        let about: String? = if transaction.voided {
+            "Voided"
+        } else if bought.count > 1 {
+            "Split"
+        } else {
+            bought.first?.accountPath.split(separator: ":").last.map(String.init)
+        }
         return ReceiptRow(
             header: TransactionHeader(
                 id: transaction.guid,
                 title: transaction.description.isEmpty ? "No description" : transaction.description,
                 amount: whole.map { AmountText.text($0.amount, currency: currency, sign: .none) } ?? "",
                 date: transaction.date, currency: currency, isVoided: transaction.voided, hasReceipt: true),
-            detail: [when.shortDay(transaction.date, now: now), transaction.voided ? "Voided" : category]
+            detail: [when.shortDay(transaction.date, now: now), about]
                 .compactMap(\.self).joined(separator: " \u{B7} "))
     }
 }
