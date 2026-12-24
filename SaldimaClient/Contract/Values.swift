@@ -50,6 +50,20 @@ public struct Day: Codable, Hashable, Comparable, Sendable {
 }
 
 /// A moment in UTC, as ISO 8601.
+extension Day {
+    /// How far apart two days are, whichever comes first.
+    public func days(to other: Day) -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        func date(_ day: Day) -> Date? {
+            let numbers = day.rawValue.split(separator: "-").compactMap { Int($0) }
+            return calendar.date(from: DateComponents(year: numbers[0], month: numbers[1], day: numbers[2]))
+        }
+        guard let from = date(self), let to = date(other) else { return .max }
+        return abs(calendar.dateComponents([.day], from: from, to: to).day ?? .max)
+    }
+}
+
 public struct Instant: Codable, Hashable, Sendable {
     public let rawValue: String
     public let date: Date

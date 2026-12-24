@@ -96,6 +96,10 @@ compiled.
 - [x] **I1.8 A calmer first screen.** J's feedback, 2026-12-24. One "As of" row with the other
   dates on a sheet, a Summary of the main groups, and all accounts as a tree on their own screen.
   Replaces the account list in mockup `accounts`.
+- [x] **I1.9 A balance sheet and an income statement, and Match all.** J's feedback, 2026-12-24.
+  The first screen is those two and nothing more; Equity and Imbalance are under all accounts, and
+  Imbalance shows on the first screen only when there is one. "Match all" in Review ties the whole
+  queue to what is in the book, because a first refresh brings 90 days.
 
 **Milestone:** J uses this daily from TestFlight. Pause for his feedback before I2.
 

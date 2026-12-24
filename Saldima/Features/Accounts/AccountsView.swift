@@ -73,29 +73,34 @@ struct AccountsView: View {
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }
-                if let asOf = model.asOf {
+                Section {
+                    StatementCard(statement: totals.balance)
+                    Button("More details\u{2026}") { showsStatus = true }
+                } header: {
+                    Text("Balance sheet")
+                } footer: {
+                    if let caveat = totals.caveat { Text(caveat) }
+                }
+                Section("Income statement") { StatementCard(statement: totals.income) }
+                if let imbalance = totals.imbalance {
                     Section {
-                        LabeledContent("As of", value: asOf)
-                        Button("More details\u{2026}") { showsStatus = true }
+                        LabeledContent {
+                            Text(imbalance.amount).font(.saldimaAmount)
+                        } label: {
+                            Label(imbalance.name, systemImage: "exclamationmark.triangle.fill")
+                        }
+                        .foregroundStyle(.orange)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(imbalance.spoken)
+                    } footer: {
+                        Text("Money that is not in any proper account yet. Open Imbalance under all accounts to see it.")
                     }
+                }
+                Section {
+                    NavigationLink("Show all accounts") { AllAccountsView(model: model) }
                 }
                 if session.review.hasBank || session.review.pending > 0 {
                     Section { BankCard(bank: session.bank, pending: session.review.pending, openReview: openReview) }
-                }
-                Section {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Net worth").font(.saldimaCaption).foregroundStyle(.secondary)
-                        Text(totals.netWorth).font(.saldimaAmountHero).minimumScaleFactor(0.6)
-                    }
-                    .accessibilityElement(children: .combine)
-                    ForEach(totals.groups, content: GroupRow.init)
-                    NavigationLink("Show all accounts") { AllAccountsView(model: model) }
-                        .foregroundStyle(.tint)
-                } header: {
-                    Text("Summary")
-                } footer: {
-                    Text([totals.caveat, totals.period]
-                        .compactMap(\.self).joined(separator: " "))
                 }
             }
             .refreshable {
@@ -111,22 +116,35 @@ struct AccountsView: View {
     }
 }
 
-private struct GroupRow: View {
-    let group: OverviewModel.Group
+/// Two lines, a rule, and what they come to.
+private struct StatementCard: View {
+    let statement: OverviewModel.Statement
 
     var body: some View {
-        LabeledContent {
-            Text(group.amount).font(.saldimaAmount)
-                .foregroundStyle(group.needsFixing ? AnyShapeStyle(.orange) : AnyShapeStyle(.primary))
-        } label: {
-            if group.needsFixing {
-                Label(group.name, systemImage: "exclamationmark.triangle.fill")
-            } else {
-                Text(group.name)
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(statement.period).font(.saldimaCaption).foregroundStyle(.secondary)
+            ForEach(statement.lines) { row($0, font: .saldimaAmount) }
+            Divider()
+            row(statement.total, font: .saldimaAmountLarge).fontWeight(.semibold)
+        }
+        .padding(.vertical, Spacing.xs)
+    }
+
+    private func row(_ line: OverviewModel.Line, font: Font) -> some View {
+        // Side by side while they fit, and one above the other when not.
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                Text(line.name)
+                Spacer(minLength: Spacing.m)
+                Text(line.amount).font(font)
+            }
+            VStack(alignment: .leading) {
+                Text(line.name)
+                Text(line.amount).font(font)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(group.spoken)
+        .accessibilityLabel(line.spoken)
     }
 }
 

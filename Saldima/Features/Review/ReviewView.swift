@@ -9,6 +9,7 @@ struct ReviewView: View {
     let app: AppModel
     let session: Session
     @State private var picking: ReviewRow?
+    @State private var asksToMatch = false
 
     private var model: ReviewModel { session.review }
 
@@ -50,6 +51,7 @@ struct ReviewView: View {
         if model.isKnown {
             List {
                 Section { BankRefreshRow(bank: session.bank) }
+                matches
                 if model.trouble != nil {
                     Label("Could not update. Pull down to try again.", systemImage: "exclamationmark.circle")
                         .font(.callout).foregroundStyle(.secondary)
@@ -71,6 +73,7 @@ struct ReviewView: View {
                 }
             }
             .listSectionSpacing(.compact)
+            .disabled(model.isMatchingAll)
             .refreshable { await model.load() }
             .safeAreaInset(edge: .bottom) { bottom }
         } else if let trouble = model.trouble ?? session.overview.trouble {
@@ -83,6 +86,30 @@ struct ReviewView: View {
         }
     }
 
+    /// The first refresh brings 90 days, and most of those are in the book already.
+    @ViewBuilder private var matches: some View {
+        if model.isMatchingAll {
+            LabeledContent("Matching. \(model.pending) left to look at.") { ProgressView() }
+        } else if model.matchable > 0 {
+            Section {
+                Text(model.hasMore
+                    ? "Some of these look like they are in your book already."
+                    : model.matchable == 1
+                    ? "1 looks like it is in your book already."
+                    : "\(model.matchable) look like they are in your book already.")
+                Button("Match all", systemImage: "link") { asksToMatch = true }
+                    .confirmationDialog("Match all of them?", isPresented: $asksToMatch, titleVisibility: .visible) {
+                        Button("Match all") { Task { await model.matchAll() } }
+                    } message: {
+                        Text("Each one has the same account and amount as something in your book, at most 3 days apart. Matching ties the two together and adds nothing. A different purchase of the same amount would be tied too, so tap Not the same on any of those first.")
+                    }
+            }
+        }
+        if let done = model.matchedAll {
+            Label(done, systemImage: "checkmark.circle").foregroundStyle(.secondary)
+        }
+    }
+
     @ViewBuilder private var bottom: some View {
         VStack(spacing: Spacing.s) {
             if let skipped = model.lastSkipped {
@@ -92,7 +119,7 @@ struct ReviewView: View {
                 .lineLimit(1)
                 .buttonStyle(.glass)
             }
-            if model.ready.count > 1 {
+            if model.ready.count > 1, !model.isMatchingAll {
                 Button {
                     Task { await model.confirmReady() }
                 } label: {

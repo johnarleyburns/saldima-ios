@@ -37,9 +37,6 @@ public struct BookDates: Sendable {
         self.now = now
     }
 
-    /// The one date for the first screen.
-    public func asOf(_ downloadedAt: Date) -> String { moment(downloadedAt) }
-
     /// For the whole book. `downloadedAt` is when this phone last got it.
     public func facts(_ fresh: Overview.Freshness, downloadedAt: Date) -> [DateFact] {
         var facts = [

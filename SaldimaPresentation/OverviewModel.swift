@@ -9,25 +9,30 @@ import SaldimaCore
 @MainActor
 @Observable
 public final class OverviewModel {
+    /// The first screen: a balance sheet and an income statement, as short as they get.
     public struct Totals: Equatable, Sendable {
-        public let netWorth: String
-        /// The main groups, in the order an accountant reads them.
-        public let groups: [Group]
-        /// What the income figures cover.
-        public let period: String
+        public let balance: Statement
+        public let income: Statement
+        /// Money that nobody has placed. Nil when there is none, as it should be.
+        public let imbalance: Line?
         /// Set when something could not be counted.
         public let caveat: String?
     }
 
-    public struct Group: Equatable, Identifiable, Sendable {
+    public struct Statement: Equatable, Sendable {
+        /// "As of today, 1:45 PM", or the days it covers.
+        public let period: String
+        public let lines: [Line]
+        public let total: Line
+    }
+
+    public struct Line: Equatable, Identifiable, Sendable {
         public let name: String
         public let amount: String
-        public let needsFixing: Bool
 
         public var id: String { name }
         public var spoken: String {
-            let said = amount.hasPrefix("\u{2212}") ? "minus \(amount.dropFirst())" : amount
-            return needsFixing ? "\(name), \(said), needs fixing" : "\(name), \(said)"
+            amount.hasPrefix("\u{2212}") ? "\(name), minus \(amount.dropFirst())" : "\(name), \(amount)"
         }
     }
 
@@ -126,11 +131,6 @@ public final class OverviewModel {
         turned = AccountTree.turned(overview?.accounts ?? [], toShow: false)
     }
 
-    /// The one date on the first screen. The rest are a tap away.
-    public var asOf: String? {
-        updatedAt.map { BookDates(when: when, now: clock.now()).asOf($0) }
-    }
-
     /// The accounts kept against a bank, each with its own dates.
     public var accountDates: [AccountDates] {
         let dates = BookDates(when: when, now: clock.now())
@@ -148,27 +148,25 @@ public final class OverviewModel {
 
     /// Nil until something is known: an unknown balance is never shown as zero.
     public var totals: Totals? {
-        guard let overview else { return nil }
-        let currency = overview.book.currency
-        return Totals(
-            netWorth: AmountText.text(overview.totals.netWorth, currency: currency),
-            groups: Self.groups(overview.summary, currency: currency),
-            period: "Income, expenses and net profit since \(when.fullDay(overview.summary.incomeFrom)).",
-            caveat: overview.totals.complete
-                ? nil : "Some foreign balances have no exchange rate and are not counted."
-        )
-    }
-
-    private static func groups(_ summary: Overview.Summary, currency: String) -> [Group] {
-        [
-            ("Assets", summary.assets), ("Liabilities", summary.liabilities), ("Equity", summary.equity),
-            ("Income", summary.income), ("Expenses", summary.expenses), ("Net profit", summary.netProfit),
-            ("Imbalance", summary.imbalance),
-        ].map { name, amount in
-            Group(
-                name: name, amount: AmountText.text(amount, currency: currency),
-                needsFixing: name == "Imbalance" && AmountText.direction(amount) != .zero)
+        guard let overview, let updatedAt else { return nil }
+        func line(_ name: String, _ amount: Amount) -> Line {
+            Line(name: name, amount: AmountText.text(amount, currency: overview.book.currency))
         }
+        let (totals, summary) = (overview.totals, overview.summary)
+        return Totals(
+            // The three that add up: what there is, less what is owed.
+            balance: Statement(
+                period: "As of \(when.moment(updatedAt, now: clock.now()))",
+                lines: [line("Assets", totals.assets), line("Liabilities", totals.liabilities)],
+                total: line("Net worth", totals.netWorth)),
+            income: Statement(
+                period: "\(when.fullDay(summary.incomeFrom)) to today",
+                lines: [line("Income", summary.income), line("Expenses", summary.expenses)],
+                total: line("Net profit", summary.netProfit)),
+            imbalance: AmountText.direction(summary.imbalance) == .zero
+                ? nil : line("Imbalance", summary.imbalance),
+            caveat: totals.complete
+                ? nil : "Some foreign balances have no exchange rate and are not counted.")
     }
 
     /// The line under the title when the numbers may be old.
