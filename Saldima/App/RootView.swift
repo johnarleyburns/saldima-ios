@@ -28,7 +28,7 @@ struct RootView: View {
         case .welcome: WelcomeView(model: model)
         case .locked(let trouble): LockView(trouble: trouble, isAsking: false) { await model.lock.unlock() }
         case .unlocking: LockView(trouble: nil, isAsking: true) {}
-        case .open(let session): AccountsView(app: model, model: session.overview, books: session.books)
+        case .open(let session): AccountsView(app: model, session: session)
         }
     }
 }

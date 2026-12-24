@@ -91,7 +91,7 @@ compiled.
   come from the overview's `freshness`; "As of" is when this phone last got the book. Settings
   moved to the right of the header and books to the left. *Test:* every date and its absence, a
   lost answer when adding a book.
-- [ ] **I1.7 Account and transaction screens.** Mockups `account`, `transaction`.
+- [x] **I1.7 Account and transaction screens.** Mockups `account`, `transaction`.
   *Test:* paging, de-duplicated entries, split transactions, receipt loading and failure.
 
 **Milestone:** J uses this daily from TestFlight. Pause for his feedback before I2.

@@ -11,12 +11,18 @@ public final class Session {
 
     let tokens: TokenProvider
     let cache: SecureCache
+    private let clock: any Clock
+    private let when: WhenText
+    private let onSignedOut: @MainActor () -> Void
 
     init(
         secret: Secret, fresh: TokenPair?, parts: AppParts,
         onSignedOut: @escaping @MainActor () -> Void
     ) {
         let vault = parts.vault
+        clock = parts.clock
+        when = parts.when
+        self.onSignedOut = onSignedOut
         tokens = TokenProvider(
             refreshToken: secret.refreshToken,
             fresh: fresh,
@@ -30,6 +36,16 @@ public final class Session {
         overview = OverviewModel(
             tools: tools, cache: cache, clock: parts.clock, when: parts.when, onSignedOut: onSignedOut)
         books = BooksModel(tools: tools, overview: overview, onSignedOut: onSignedOut)
+    }
+
+    public func activity(of account: Overview.Account) -> ActivityModel {
+        ActivityModel(
+            account: account, tools: tools, cache: cache, clock: clock, when: when, onSignedOut: onSignedOut)
+    }
+
+    public func transaction(_ row: ActivityRow, currency: String) -> TransactionModel {
+        TransactionModel(
+            row: row, currency: currency, tools: tools, clock: clock, when: when, onSignedOut: onSignedOut)
     }
 }
 

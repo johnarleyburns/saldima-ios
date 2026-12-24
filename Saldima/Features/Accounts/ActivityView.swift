@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SwiftUI
+
+import SaldimaClient
+import SaldimaPresentation
+
+/// One account, newest first.
+struct ActivityView: View {
+    let session: Session
+    @State private var model: ActivityModel
+
+    init(session: Session, account: Overview.Account) {
+        self.session = session
+        _model = State(initialValue: session.activity(of: account))
+    }
+
+    var body: some View {
+        content
+            .navigationTitle(model.account.name)
+            .navigationSubtitle(model.balance ?? "")
+            .task { await model.load() }
+    }
+
+    @ViewBuilder private var content: some View {
+        if let activity = model.activity {
+            List {
+                if let staleness = model.staleness {
+                    Label(staleness, systemImage: model.trouble == .offline ? "wifi.slash" : "exclamationmark.circle")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
+                if model.isWithoutSubaccounts {
+                    Text("Only what is in this account itself. Its sub-accounts are listed under Accounts.")
+                        .font(.saldimaCaption)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
+                ForEach(model.days) { day in
+                    Section(day.title) {
+                        ForEach(day.rows) { row in
+                            NavigationLink {
+                                TransactionView(model: session.transaction(row, currency: activity.currency))
+                            } label: {
+                                ActivityRowView(row: row)
+                            }
+                        }
+                    }
+                }
+                end
+            }
+            .refreshable { await model.refresh() }
+            .overlay {
+                if model.days.isEmpty {
+                    ContentUnavailableView("No transactions yet", systemImage: "tray")
+                }
+            }
+        } else if let trouble = model.trouble {
+            TroubleView(trouble: trouble) { await model.refresh() }
+        } else {
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    /// Asks for older ones when it comes into view.
+    @ViewBuilder private var end: some View {
+        if model.olderTrouble != nil {
+            Button("Older transactions did not load. Try again.") {
+                Task { await model.loadOlder() }
+            }
+        } else if let page = model.olderPage {
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+                .id(page)
+                .task(id: page) { await model.loadOlder() }
+        }
+    }
+}
+
+private struct ActivityRowView: View {
+    let row: ActivityRow
+
+    var body: some View {
+        SaldimaRow(title: row.title, subtitle: row.detail) {
+            if row.entry.hasReceipt {
+                Image(systemName: "receipt").foregroundStyle(.tint)
+            }
+        } trailing: {
+            Text(row.amount)
+                .font(.saldimaAmount)
+                .strikethrough(row.entry.voided)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(row.spoken)
+    }
+}

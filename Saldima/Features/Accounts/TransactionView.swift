@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SwiftUI
+
+import SaldimaPresentation
+
+/// One transaction: where the money went, and the receipt.
+struct TransactionView: View {
+    @State var model: TransactionModel
+
+    var body: some View {
+        List {
+            Section("Where it went") {
+                if model.transaction != nil {
+                    ForEach(model.splits) { split in
+                        SaldimaRow(title: split.account, subtitle: split.note) {
+                            EmptyView()
+                        } trailing: {
+                            Text(split.amount).font(.saldimaAmount)
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(split.spoken)
+                    }
+                } else if let trouble = model.trouble {
+                    TroubleView(trouble: trouble) { await model.load() }
+                } else {
+                    ProgressView().frame(maxWidth: .infinity)
+                }
+            }
+            if !model.extras.isEmpty {
+                Section {
+                    ForEach(model.extras) { LabeledContent($0.label, value: $0.value) }
+                }
+            }
+            if model.receipt != .none {
+                Section("Receipt") { receipt }
+            }
+        }
+        .navigationTitle(model.title)
+        .navigationSubtitle(model.summary)
+        .task { await model.load() }
+    }
+
+    @ViewBuilder private var receipt: some View {
+        switch model.receipt {
+        case .none:
+            EmptyView()
+        case .loading:
+            ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+        case .shown(let data):
+            if let picture = UIImage(data: data) {
+                Image(uiImage: picture)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity)
+                    .listRowInsets(EdgeInsets())
+                    .accessibilityLabel("Photo of the receipt")
+            } else {
+                Text("This picture cannot be shown here. Open it on saldima.com.")
+                    .foregroundStyle(.secondary)
+            }
+        case .failed(let reason):
+            Text(reason).foregroundStyle(.secondary)
+            Button("Try again") { Task { await model.loadReceipt() } }
+        }
+    }
+}

@@ -11,6 +11,15 @@ public enum LoadTrouble: Error, Equatable, Sendable {
     case refused(String)
     case unexpected
 
+    /// Before "from yesterday", over numbers that may be old.
+    var short: String {
+        switch self {
+        case .offline: "Offline."
+        case .serverBusy: "Saldima is not answering."
+        default: "Could not update."
+        }
+    }
+
     /// Nil when it is not trouble to show here: the person gave up, or the
     /// sign-in is over, which changes the whole app.
     init?(_ error: any Error) {
