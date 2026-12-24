@@ -5,6 +5,7 @@ import SaldimaPresentation
 
 struct SettingsView: View {
     let app: AppModel
+    let session: Session
     @Environment(\.dismiss) private var dismiss
     @AppStorage(ThemeKeys.appearance) private var appearance = AppearanceChoice.system
     @AppStorage(SettingsKeys.lockDelay) private var lockDelay = LockDelay.standard
@@ -20,6 +21,18 @@ struct SettingsView: View {
                     Picker("Appearance", selection: $appearance) {
                         ForEach(AppearanceChoice.allCases) { Text($0.name).tag($0) }
                     }
+                }
+                Section("Bank") {
+                    NavigationLink { LinkedBanksView(bank: session.bank) } label: {
+                        LabeledContent("Linked banks", value: "\(session.overview.overview?.bank.links ?? 0)")
+                    }
+                }
+                Section {
+                    Link("Use with ChatGPT or Claude", destination: URL(string: "https://saldima.com/mcp")!)
+                } header: {
+                    Text("Assistants")
+                } footer: {
+                    Text("Shows how to connect Saldima, so that they can answer questions about your book.")
                 }
                 Section {
                     Button("Sign out", role: .destructive) { asksToSignOut = true }
@@ -55,6 +68,42 @@ struct SettingsView: View {
         let number = info?["CFBundleShortVersionString"] as? String ?? ""
         let build = info?["CFBundleVersion"] as? String ?? ""
         return "\(number) (\(build))"
+    }
+}
+
+/// The accounts that Saldima asks a bank about.
+private struct LinkedBanksView: View {
+    let bank: BankModel
+
+    var body: some View {
+        List {
+            if let links = bank.links {
+                ForEach(links) { link in
+                    SaldimaRow(title: link.account, subtitle: link.detail) {
+                        EmptyView()
+                    } trailing: {
+                        EmptyView()
+                    }
+                }
+                Section {
+                    Link("Connect or remove a bank", destination: URL(string: "https://saldima.com/signin")!)
+                } footer: {
+                    Text("This opens saldima.com.")
+                }
+            }
+        }
+        .overlay {
+            if bank.links == nil {
+                if let trouble = bank.linksTrouble {
+                    TroubleView(trouble: trouble) { await bank.loadLinks() }
+                } else {
+                    ProgressView()
+                }
+            }
+        }
+        .navigationTitle("Linked banks")
+        .task { await bank.loadLinks() }
+        .refreshable { await bank.loadLinks() }
     }
 }
 

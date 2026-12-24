@@ -124,9 +124,9 @@ compiled.
 
 ## I4. Assistants and settings
 
-- [ ] **I4.1 Handoff links.** Spec 10.5.
+- [x] **I4.1 Handoff links.** Spec 10.5.
   *Test:* encoding; the text holds only an id, never a name or amount.
-- [ ] **I4.2 Ask sheet and Settings.** Mockups `ask`, `settings`: lock timing, appearance,
+- [ ] (built; the phone check and the signed-in email are open) **I4.2 Ask sheet and Settings.** Mockups `ask`, `settings`: lock timing, appearance,
   signed-in email, linked banks, sign out, source code link (required by the licence).
   *Check on phone:* the link opens each assistant's app with the text filled in, with the app
   installed and without. Record the result in the PR; use the copy fallback if it fails.

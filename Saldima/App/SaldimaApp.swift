@@ -39,4 +39,5 @@ struct SaldimaApp: App {
 
 enum SettingsKeys {
     static let lockDelay = "saldima.lockDelay"
+    static let assistant = "saldima.assistant"
 }

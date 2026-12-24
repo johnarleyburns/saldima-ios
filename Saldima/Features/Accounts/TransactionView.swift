@@ -5,6 +5,8 @@ import SaldimaPresentation
 
 /// One transaction: where the money went, and the receipt.
 struct TransactionView: View {
+    let app: AppModel
+    let session: Session
     @State var model: TransactionModel
 
     var body: some View {
@@ -50,6 +52,7 @@ struct TransactionView: View {
         }
         .navigationTitle(model.title)
         .navigationSubtitle(model.summary)
+        .asks(app, about: session.asking(AskSubject.transaction, about: model.id))
         .task { await model.load() }
     }
 

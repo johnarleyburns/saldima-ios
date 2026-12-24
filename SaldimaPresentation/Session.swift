@@ -43,10 +43,17 @@ public final class Session {
         books = BooksModel(tools: tools, overview: overview, onSignedOut: onSignedOut)
         review = ReviewModel(
             tools: tools, overview: overview, clock: parts.clock, when: parts.when, onSignedOut: onSignedOut)
-        bank = BankModel(tools: tools, overview: overview, review: review, onSignedOut: onSignedOut)
+        bank = BankModel(
+            tools: tools, overview: overview, review: review, clock: parts.clock, when: parts.when,
+            onSignedOut: onSignedOut)
         receipts = ReceiptsModel(
             tools: tools, overview: overview, cache: cache, clock: parts.clock, ids: parts.ids, when: parts.when,
             onSignedOut: onSignedOut)
+    }
+
+    /// What to ask about, or nil until the book is known.
+    public func asking(_ subject: (Guid, String) -> AskSubject, about id: Guid) -> AskSubject? {
+        (overview.overview?.book.id).map { subject(id, $0) }
     }
 
     public func activity(of account: Overview.Account) -> ActivityModel {

@@ -19,7 +19,7 @@ struct AccountsView: View {
             content
                 .navigationDestination(for: AccountRow.ID.self) { id in
                     if let account = model.account(id) {
-                        ActivityView(session: session, account: account)
+                        ActivityView(app: app, session: session, account: account)
                     }
                 }
                 .navigationTitle("Accounts")
@@ -43,7 +43,7 @@ struct AccountsView: View {
         } message: {
             Text(books.problem ?? "")
         }
-        .sheet(isPresented: $showsSettings) { SettingsView(app: app) }
+        .sheet(isPresented: $showsSettings) { SettingsView(app: app, session: session) }
         .sheet(isPresented: $showsStatus) { UpdateStatusView(app: app, model: model) }
         .sheet(isPresented: $addsBook) {
             AddBookView(app: app, books: books, currency: model.overview?.book.currency ?? "USD")
