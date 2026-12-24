@@ -101,13 +101,13 @@ compiled.
 
 ## I2. Bank refresh and review
 
-- [ ] **I2.1 Refresh.** The bank card: running, new count, partial failure, recently synced.
+- [x] **I2.1 Refresh.** The bank card: running, new count, partial failure, recently synced.
   *Test:* one failed bank still shows the other's result; no second sync while one runs.
-- [ ] **I2.2 Review model.** Queue, per-row choice, one-tap confirm, confirm all that have a
+- [x] **I2.2 Review model.** Queue, per-row choice, one-tap confirm, confirm all that have a
   suggestion, match, skip with undo, a Skipped list with restore.
   *Test:* confirm all never includes a row with a possible match; a failed commit restores
   every row; the badge follows the server's count.
-- [ ] **I2.3 Review and category screens.** Mockups `review`, `category`.
+- [x] **I2.3 Review and category screens.** Mockups `review`, `category`.
 
 ## I3. Receipts
 
@@ -157,5 +157,4 @@ compiled.
 
 ## Open questions
 
-- **I3.3:** the Receipts tab needs `search_transactions`, which is not one of the 17 tools in the
-  frozen contract. Add it there with a web PR before I3.3.
+- **I3.3:** the Receipts tab needs `search_transactions`. Done: in the contract since web 8e1225a.

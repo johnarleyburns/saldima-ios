@@ -6,6 +6,7 @@ import SaldimaPresentation
 struct AccountsView: View {
     let app: AppModel
     let session: Session
+    let openReview: () -> Void
     @State private var showsSettings = false
     @State private var addsBook = false
     @State private var showsStatus = false
@@ -77,6 +78,9 @@ struct AccountsView: View {
                         LabeledContent("As of", value: asOf)
                         Button("More details\u{2026}") { showsStatus = true }
                     }
+                }
+                if session.review.hasBank || session.review.pending > 0 {
+                    Section { BankCard(bank: session.bank, pending: session.review.pending, openReview: openReview) }
                 }
                 Section {
                     VStack(alignment: .leading, spacing: 2) {
