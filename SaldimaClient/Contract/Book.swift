@@ -18,6 +18,8 @@ public struct Overview: Codable, Equatable, Sendable {
     /// Every parent comes before its children.
     public let accounts: [Account]
     public let bank: Bank
+    /// Over all accounts: the newest of each, but the longest wait.
+    public let freshness: Freshness
 
     public init(
         contractVersion: Int,
@@ -26,7 +28,8 @@ public struct Overview: Codable, Equatable, Sendable {
         generatedAt: Instant,
         totals: Totals,
         accounts: [Account],
-        bank: Bank
+        bank: Bank,
+        freshness: Freshness
     ) {
         self.contractVersion = contractVersion
         self.book = book
@@ -35,6 +38,41 @@ public struct Overview: Codable, Equatable, Sendable {
         self.totals = totals
         self.accounts = accounts
         self.bank = bank
+        self.freshness = freshness
+    }
+
+    /// Where a bank account's data last came from.
+    public enum BankSource: String, OpenWord {
+        case simplefin
+        case statement
+        case unknown
+    }
+
+    public struct Freshness: Codable, Equatable, Sendable {
+        /// When the bank last answered, or a statement was last imported.
+        public let bankUpdatedAt: Instant?
+        public let bankUpdatedBy: BankSource?
+        public let reconciledOn: Day?
+        /// Never later than today.
+        public let latestTransactionOn: Day?
+        /// The oldest bank transaction nobody has reviewed yet.
+        public let waitingSince: Day?
+        public let changedAt: Instant?
+        public let closedThrough: Day?
+
+        public init(
+            bankUpdatedAt: Instant? = nil, bankUpdatedBy: BankSource? = nil, reconciledOn: Day? = nil,
+            latestTransactionOn: Day? = nil, waitingSince: Day? = nil, changedAt: Instant? = nil,
+            closedThrough: Day? = nil
+        ) {
+            self.bankUpdatedAt = bankUpdatedAt
+            self.bankUpdatedBy = bankUpdatedBy
+            self.reconciledOn = reconciledOn
+            self.latestTransactionOn = latestTransactionOn
+            self.waitingSince = waitingSince
+            self.changedAt = changedAt
+            self.closedThrough = closedThrough
+        }
     }
 
     public struct Book: Codable, Equatable, Sendable {
@@ -80,6 +118,11 @@ public struct Overview: Codable, Equatable, Sendable {
         public let placeholder: Bool
         public let hidden: Bool
         public let bankLinked: Bool
+        public let bankUpdatedAt: Instant?
+        public let bankUpdatedBy: BankSource?
+        public let reconciledOn: Day?
+        public let latestTransactionOn: Day?
+        public let waitingSince: Day?
 
         public init(
             id: Guid,
@@ -93,7 +136,12 @@ public struct Overview: Codable, Equatable, Sendable {
             creditNormal: Bool,
             placeholder: Bool,
             hidden: Bool,
-            bankLinked: Bool
+            bankLinked: Bool,
+            bankUpdatedAt: Instant? = nil,
+            bankUpdatedBy: BankSource? = nil,
+            reconciledOn: Day? = nil,
+            latestTransactionOn: Day? = nil,
+            waitingSince: Day? = nil
         ) {
             self.id = id
             self.parentId = parentId
@@ -107,6 +155,11 @@ public struct Overview: Codable, Equatable, Sendable {
             self.placeholder = placeholder
             self.hidden = hidden
             self.bankLinked = bankLinked
+            self.bankUpdatedAt = bankUpdatedAt
+            self.bankUpdatedBy = bankUpdatedBy
+            self.reconciledOn = reconciledOn
+            self.latestTransactionOn = latestTransactionOn
+            self.waitingSince = waitingSince
         }
     }
 
@@ -136,6 +189,7 @@ public struct Overview: Codable, Equatable, Sendable {
         totals = try fields.decode(Totals.self, forKey: .totals)
         accounts = try fields.decode([Account].self, forKey: .accounts)
         bank = try fields.decode(Bank.self, forKey: .bank)
+        freshness = try fields.decode(Freshness.self, forKey: .freshness)
     }
 }
 

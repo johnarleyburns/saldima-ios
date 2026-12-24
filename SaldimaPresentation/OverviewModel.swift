@@ -83,7 +83,15 @@ public final class OverviewModel {
     public var bookName: String? { overview?.book.name }
 
     public var accounts: AccountList {
-        AccountList(overview?.accounts ?? [], showsAll: showsAll)
+        let dates = BookDates(when: when, now: clock.now())
+        return AccountList(overview?.accounts ?? [], showsAll: showsAll, dates: dates.line)
+    }
+
+    /// How current everything on the screen is.
+    public var dates: [DateFact] {
+        guard let overview, let updatedAt else { return [] }
+        return BookDates(when: when, now: clock.now())
+            .facts(overview.freshness, downloadedAt: updatedAt)
     }
 
     /// Nil until something is known: an unknown balance is never shown as zero.

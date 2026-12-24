@@ -59,6 +59,67 @@ struct WhenTextTests {
         #expect(plain(when.moment(try at("2026-12-21T20:05:00Z"), now: now)) == "Dec 21, 2:05 PM")
     }
 
+    @Test("names the year only when it is another one")
+    func years() throws {
+        let now = try at("2026-12-24T06:30:00Z")
+        #expect(plain(when.moment(try at("2025-12-21T20:05:00Z"), now: now)) == "Dec 21, 2025, 2:05 PM")
+        #expect(when.shortDay(try at("2026-12-22T03:00:00Z"), now: now) == "Dec 21")
+        #expect(when.shortDay(try #require(Day("2026-11-30")), now: now) == "Nov 30")
+        #expect(when.shortDay(try #require(Day("2025-12-31")), now: now) == "Dec 31, 2025")
+    }
+
+    private func dates() throws -> BookDates {
+        BookDates(when: when, now: try at("2026-12-24T20:00:00Z"))
+    }
+
+    @Test("says how current the book is")
+    func book() throws {
+        let facts = try dates().facts(
+            Overview.Freshness(
+                bankUpdatedAt: Instant("2026-12-23T20:05:00Z"), bankUpdatedBy: .statement,
+                reconciledOn: Day("2026-11-30"), latestTransactionOn: Day("2026-12-21"),
+                waitingSince: Day("2026-12-05"), changedAt: Instant("2026-12-24T18:00:00Z"),
+                closedThrough: Day("2025-12-31")),
+            downloadedAt: try at("2026-12-24T19:45:00Z"))
+        #expect(facts.map { "\($0.label): \(plain($0.value))" } == [
+            "As of: Today, 1:45 PM",
+            "Last change: Today, 12:00 PM",
+            "Last bank update: Yesterday, 2:05 PM (statement)",
+            "Newest transaction: Dec 21",
+            "Last reconciled: Nov 30",
+            "Bank items waiting since: Dec 5",
+            "Books closed through: Dec 31, 2025",
+        ])
+    }
+
+    @Test("a new book says never, and leaves out what has not happened")
+    func newBook() throws {
+        let facts = try dates().facts(Overview.Freshness(), downloadedAt: try at("2026-12-24T19:45:00Z"))
+        #expect(facts.dropFirst().map { "\($0.label): \($0.value)" } == [
+            "Last change: Never", "Last bank update: Never", "Newest transaction: Never",
+            "Last reconciled: Never",
+        ])
+    }
+
+    @Test("says how current one account is, if a bank has anything to do with it")
+    func account() throws {
+        func account(linked: Bool = false, updated: String? = nil, reconciled: String? = nil) throws -> Overview.Account {
+            Overview.Account(
+                id: try #require(Guid(String(repeating: "a", count: 32))), name: "Checking", path: "Checking",
+                type: "BANK", currency: "USD", balance: try #require(Amount("1.00")),
+                total: try #require(Amount("1.00")), creditNormal: false, placeholder: false,
+                hidden: false, bankLinked: linked, bankUpdatedAt: updated.flatMap { Instant($0) },
+                reconciledOn: reconciled.flatMap { Day($0) }, latestTransactionOn: Day("2026-12-21"),
+                waitingSince: linked ? Day("2026-12-20") : nil)
+        }
+        let dates = try dates()
+        #expect(dates.line(for: try account()) == nil)
+        #expect(dates.line(for: try account(updated: "2026-12-22T15:00:00Z", reconciled: "2026-11-30"))
+            == "Bank Dec 22 \u{B7} Newest Dec 21 \u{B7} Reconciled Nov 30")
+        #expect(dates.line(for: try account(linked: true))
+            == "Bank never \u{B7} Newest Dec 21 \u{B7} Reconciled never \u{B7} Waiting since Dec 20")
+    }
+
     @Test("a day in the book is the same day everywhere")
     func days() throws {
         let now = try at("2026-12-24T06:30:00Z")

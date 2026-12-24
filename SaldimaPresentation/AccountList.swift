@@ -9,11 +9,13 @@ public struct AccountRow: Equatable, Identifiable, Sendable {
     public let depth: Int
     public let amount: String
     public let note: String?
+    /// How current it is, for an account kept against a bank.
+    public let dates: String?
 
     /// For VoiceOver: a minus sign on its own is easily missed.
     public var spoken: String {
         let said = amount.hasPrefix("\u{2212}") ? "minus \(amount.dropFirst())" : amount
-        return [name, note, said].compactMap(\.self).joined(separator: ", ")
+        return [name, note, said, dates].compactMap(\.self).joined(separator: ", ")
     }
 }
 
@@ -29,9 +31,12 @@ public struct AccountList: Equatable, Sendable {
     /// Whether "Show all" would add anything.
     public let leavesSomeOut: Bool
 
-    public init(_ accounts: [Overview.Account], showsAll: Bool) {
-        let everything = Self.sections(accounts)
-        let usual = Self.sections(Self.usual(accounts))
+    public init(
+        _ accounts: [Overview.Account], showsAll: Bool,
+        dates: (Overview.Account) -> String? = { _ in nil }
+    ) {
+        let everything = Self.sections(accounts, dates)
+        let usual = Self.sections(Self.usual(accounts), dates)
         sections = showsAll ? everything : usual
         leavesSomeOut = everything != usual
     }
@@ -52,14 +57,16 @@ public struct AccountList: Equatable, Sendable {
         }
     }
 
-    private static func sections(_ accounts: [Overview.Account]) -> [AccountSection] {
+    private static func sections(
+        _ accounts: [Overview.Account], _ dates: (Overview.Account) -> String?
+    ) -> [AccountSection] {
         var place: [Guid: (section: Int, depth: Int)] = [:]
         var found: [(top: Overview.Account, below: [AccountRow])] = []
         for account in accounts {
             // One whose parent is missing still has to be shown somewhere.
             if let parent = account.parentId.flatMap({ place[$0] }) {
                 found[parent.section].below.append(
-                    row(account, depth: parent.depth, showing: account.total))
+                    row(account, depth: parent.depth, showing: account.total, dates: dates(account)))
                 place[account.id] = (parent.section, parent.depth + 1)
             } else {
                 place[account.id] = (found.count, 0)
@@ -70,14 +77,14 @@ public struct AccountList: Equatable, Sendable {
             // Money kept directly in "Expenses" must not vanish into a heading.
             let isAlone = below.isEmpty && !["INCOME", "EXPENSE", "EQUITY"].contains(top.type)
             let holdsMoney = AmountText.direction(top.balance) != .zero
-            let own = isAlone || holdsMoney ? [row(top, depth: 0, showing: top.balance)] : []
+            let own = isAlone || holdsMoney ? [row(top, depth: 0, showing: top.balance, dates: dates(top))] : []
             let rows = own + below
             return rows.isEmpty ? nil : AccountSection(id: top.id, title: top.name, rows: rows)
         }
     }
 
     private static func row(
-        _ account: Overview.Account, depth: Int, showing amount: Amount
+        _ account: Overview.Account, depth: Int, showing amount: Amount, dates: String?
     ) -> AccountRow {
         let isDebt = ["LIABILITY", "CREDIT", "PAYABLE"].contains(account.type)
         let direction = AmountText.direction(amount, negated: account.creditNormal)
@@ -93,7 +100,8 @@ public struct AccountList: Equatable, Sendable {
                 amount, currency: account.currency, negated: account.creditNormal,
                 sign: isDebt ? .none : .negativeOnly
             ),
-            note: notes.isEmpty ? nil : notes.joined(separator: " \u{B7} ")
+            note: notes.isEmpty ? nil : notes.joined(separator: " \u{B7} "),
+            dates: dates
         )
     }
 }

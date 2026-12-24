@@ -63,6 +63,9 @@ struct OverviewModelTests {
         await model.load()
         #expect(model.overview == overview)
         #expect(model.trouble == .offline)
+        // The download an hour ago, not this try.
+        #expect(model.dates.first?.label == "As of")
+        #expect(model.dates.first?.value.replacingOccurrences(of: "\u{202F}", with: " ") == "Today, 8:00 AM")
         let line = try #require(model.staleness).replacingOccurrences(of: "\u{202F}", with: " ")
         #expect(line == "Offline. Balances from today, 8:00 AM.")
     }

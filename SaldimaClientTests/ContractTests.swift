@@ -17,6 +17,7 @@ private let calls: [any ToolCall] = [
     GetTransaction(transactionId: idA),
     ListBooks(),
     SwitchBook(bookId: "main"),
+    CreateBook(name: "Harbor Rentals", template: .propertyRental, currency: "USD", dryRun: true),
     ListBankLinks(),
     SyncBankLinks(linkIds: [idA]),
     ListPendingBankTransactions(linkId: idA, status: .skipped, limit: 10, cursor: "next"),
@@ -107,7 +108,7 @@ struct ContractTests {
         let contract = try object(ContractFixtures.data("contract"))
         #expect(contract["contractVersion"] as? Int == Contract.version)
         let tools = try #require(contract["tools"] as? [Object]).compactMap { $0["name"] as? String }
-        #expect(tools.count == 19)
+        #expect(tools.count == 20)
         #expect(Set(calls.map { type(of: $0).name }) == Set(tools))
     }
 
@@ -122,6 +123,15 @@ struct ContractTests {
             // Our samples use every input, so a missing one is a missing feature.
             #expect(Set(sent.keys) == known, "\(name)")
         }
+    }
+
+    @Test("offers exactly the starting accounts the server knows")
+    func templates() throws {
+        let contract = try object(ContractFixtures.data("contract"))
+        let tool = try #require((contract["tools"] as? [Object])?.first { $0["name"] as? String == "create_book" })
+        let inputs = (tool["inputSchema"] as? Object)?["properties"] as? Object
+        let known = try #require((inputs?["template"] as? Object)?["enum"] as? [String])
+        #expect(BookTemplate.allCases.map(\.rawValue) == known)
     }
 
     @Test("a decision about a bank transaction carries exactly what it needs")
@@ -156,7 +166,7 @@ struct ContractTests {
                 }
             }
         }
-        #expect(Set(replies.filter { !$0.isError }.map(\.tool)).count == 19)
+        #expect(Set(replies.filter { !$0.isError }.map(\.tool)).count == 20)
     }
 
     @Test("ignores a field it does not know")
