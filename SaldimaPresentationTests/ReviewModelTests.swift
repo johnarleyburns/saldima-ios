@@ -41,10 +41,11 @@ private let accounts = [
 ]
 
 private func item(
-    _ number: Int, _ amount: String = "-46.20", suggested: Guid? = nil, matches: Bool = false
+    _ number: Int, _ amount: String = "-46.20", suggested: Guid? = nil, matches: Bool = false,
+    on day: String = "2026-12-22"
 ) -> PendingBankTransaction {
     PendingBankTransaction(
-        id: guid(100 + number), linkId: guid(50), accountId: checking, date: Day("2026-12-22")!,
+        id: guid(100 + number), linkId: guid(50), accountId: checking, date: Day(day)!,
         amount: Amount(amount)!, description: "SHOP \(number)", memo: "",
         suggestion: suggested.map { .init(accountId: $0, source: .history) },
         possibleMatch: matches
@@ -58,6 +59,7 @@ private final class Bank: Sendable {
         var book = "agency"
         var pending: [PendingBankTransaction]
         var skipped: [PendingBankTransaction] = []
+        var tied: Set<Guid> = []
         var refuses: ToolFailure?
         var pageSize = 50
         var sync = SyncBankLinks.Reply(results: [], pending: 0)
@@ -91,6 +93,12 @@ private final class Bank: Sendable {
                     nextCursor: end < all.count ? String(end) : nil)
             case let call as CommitPendingBankTransactions:
                 if let error = state.refuses { throw error }
+                let ties = call.items.compactMap(\.transactionId)
+                // Like the real one, which then records none of them.
+                if Set(ties).count != ties.count || !state.tied.isDisjoint(with: ties) {
+                    throw ToolFailure(code: .conflict, message: "Tied already.", retryable: false)
+                }
+                state.tied.formUnion(ties)
                 for each in call.items {
                     if each.action == .restore {
                         state.pending += state.skipped.filter { $0.id == each.id }
@@ -144,6 +152,29 @@ private struct Desk {
         bank = BankModel(tools: tools, overview: overview, review: review, clock: clock, when: when, onSignedOut: {})
         await overview.load()
         await review.load()
+    }
+
+    /// Finds matches the way the server does: the nearest in the book that no
+    /// other bank transaction has.
+    func hasBook(_ days: [String]) {
+        let server = server
+        tools.answer { call in
+            guard let list = call as? ListPendingBankTransactions, list.status == .pending,
+                  let page = try server.answer(call) as? ListPendingBankTransactions.Reply
+            else { return try server.answer(call) }
+            let taken = server.state.withLock { $0.tied }
+            let items = page.items.map { item in
+                let free = days.indices.filter { !taken.contains(guid(900 + $0)) && item.date.days(to: Day(days[$0])!) <= 3 }
+                let best = free.min { item.date.days(to: Day(days[$0])!) < item.date.days(to: Day(days[$1])!) }
+                return PendingBankTransaction(
+                    id: item.id, linkId: item.linkId, accountId: item.accountId, date: item.date,
+                    amount: item.amount, description: item.description, memo: "",
+                    possibleMatch: best.map {
+                        .init(transactionId: guid(900 + $0), date: Day(days[$0])!, description: "In the book", hasReceipt: false)
+                    })
+            }
+            return ListPendingBankTransactions.Reply(items: items, total: page.total, nextCursor: page.nextCursor)
+        }
     }
 
     var commits: [[CommitPendingBankTransactions.Item]] {
@@ -207,6 +238,55 @@ struct ReviewModelTests {
         // Once a person has said that it is another purchase, it counts too.
         desk.review.isNotTheSame(guid(102))
         #expect(desk.review.ready.map(\.id) == [guid(102)])
+    }
+
+    @Test("matches the whole queue, not only the page on the screen")
+    func matchesAll() async throws {
+        let desk = try await Desk([])
+        let days = (0..<5).map { "2026-12-\(10 + $0 * 4)" }
+        desk.server.set { $0.pending = days.enumerated().map { item($0.offset, on: $0.element) } + [item(8, on: "2026-10-01")]; $0.pageSize = 2 }
+        desk.hasBook(days)
+        await desk.review.load()
+        #expect(desk.review.matchable == 2)
+        await desk.review.matchAll()
+        #expect(desk.names == ["SHOP 8"])
+        #expect(desk.review.pending == 1)
+        #expect(desk.review.matchedAll == "Matched 5 to your book.")
+        #expect(desk.commits.flatMap { $0 }.allSatisfy { $0.action == .match })
+        #expect(!desk.review.isMatchingAll)
+    }
+
+    @Test("one in the book is never used for two at the bank")
+    func matchesOneEach() async throws {
+        let desk = try await Desk([])
+        // Three at the bank for two in the book, and all point at the same one first.
+        desk.server.set { $0.pending = [item(1, on: "2026-12-12"), item(2, on: "2026-12-10"), item(3, on: "2026-12-10")] }
+        desk.hasBook(["2026-12-10", "2026-12-08"])
+        await desk.review.load()
+        #expect(desk.review.matchable == 3)
+        await desk.review.matchAll()
+        #expect(desk.commits == [[.match(guid(102), with: guid(900))], [.match(guid(103), with: guid(901))]])
+        #expect(desk.names == ["SHOP 1"])
+        #expect(desk.review.rows.first?.choice == .undecided)
+        #expect(desk.review.problem == nil)
+    }
+
+    @Test("leaves alone what a person said is not the same, and stops when it is not recorded")
+    func matchesAllButThose() async throws {
+        let desk = try await Desk([])
+        desk.server.set { $0.pending = [item(1, on: "2026-12-12"), item(2, on: "2026-12-20")] }
+        desk.hasBook(["2026-12-12", "2026-12-20"])
+        await desk.review.load()
+        desk.review.isNotTheSame(guid(101))
+        desk.server.set { $0.refuses = ToolFailure(code: .conflict, message: "Try again in a moment.", retryable: true) }
+        await desk.review.matchAll()
+        #expect(desk.names == ["SHOP 1", "SHOP 2"])
+        #expect(desk.review.problem == "Try again in a moment.")
+        #expect(desk.review.matchedAll == nil)
+        desk.server.set { $0.refuses = nil }
+        await desk.review.matchAll()
+        #expect(desk.names == ["SHOP 1"])
+        #expect(desk.review.matchedAll == "Matched 1 to your book.")
     }
 
     @Test("matching ties it to what is there")

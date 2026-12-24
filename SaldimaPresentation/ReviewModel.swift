@@ -46,6 +46,11 @@ public final class ReviewModel {
     /// The last one skipped, for as long as it can be undone from the list.
     public private(set) var lastSkipped: PendingBankTransaction?
 
+    /// While "Match all" works through the queue.
+    public private(set) var isMatchingAll = false
+    /// What "Match all" did, until the next time.
+    public private(set) var matchedAll: String?
+
     private let tools: any ToolCaller
     private let overview: OverviewModel
     private let clock: any Clock
@@ -105,6 +110,11 @@ public final class ReviewModel {
         rows.filter { if case .category = $0.choice { true } else { false } }
     }
 
+    /// How many of the ones on the screen look like something in the book.
+    public var matchable: Int {
+        rows.count { if case .match = $0.choice { true } else { false } }
+    }
+
     private var book: String? { overview.overview?.book.id }
 
     private func rows(of queue: Queue, hiding hidden: Set<Guid>) -> [ReviewRow] {
@@ -148,6 +158,7 @@ public final class ReviewModel {
             away = []
             count = nil
             lastSkipped = nil
+            matchedAll = nil
             trouble = nil
         }
         await fetch(.pending, from: nil)
@@ -165,12 +176,14 @@ public final class ReviewModel {
         await fetch(.skipped, from: skipped.cursor)
     }
 
-    private func fetch(_ status: ListPendingBankTransactions.Status, from cursor: String?) async {
+    private func fetch(
+        _ status: ListPendingBankTransactions.Status, from cursor: String?, limit: Int? = nil
+    ) async {
         guard let book else { return }
         let turn = turns[status, default: 0] + 1
         turns[status] = turn
         do {
-            let page = try await tools.call(ListPendingBankTransactions(status: status, cursor: cursor))
+            let page = try await tools.call(ListPendingBankTransactions(status: status, limit: limit, cursor: cursor))
             // A newer request, or another book.
             guard turn == turns[status], book == self.book else { return }
             let known = cursor == nil ? [] : (status == .pending ? waiting : skipped).items
@@ -214,6 +227,64 @@ public final class ReviewModel {
         await commit([.match(id, with: match.transactionId)])
     }
 
+    /// Ties everything that looks like a copy to what is in the book, the whole
+    /// queue long. It adds nothing to the book.
+    ///
+    /// Two at the bank can look like the same one in the book. The nearer gets
+    /// it, and the server then finds the other its own, or none. So a purchase
+    /// that is in the book once is never used for two.
+    public func matchAll() async {
+        guard isMatchingAll, let book else { return }
+        isMatchingAll = true
+        matchedAll = nil
+        defer { isMatchingAll = false }
+        var matched = 0
+        while await loadWholeQueue(), book == self.book {
+            let round = Self.nearest(rows)
+            guard !round.isEmpty else { break }
+            var isDone = true
+            for start in stride(from: 0, to: round.count, by: Self.most) {
+                let part = Array(round[start..<min(start + Self.most, round.count)])
+                isDone = await commit(part, thenRefresh: false)
+                guard isDone else { break }
+                matched += part.count
+            }
+            guard isDone else { break }
+        }
+        guard matched > 0, book == self.book else { return }
+        matchedAll = matched == 1 ? "Matched 1 to your book." : "Matched \(matched) to your book."
+        await overview.refreshAfterChange()
+    }
+
+    /// The most the server takes, or gives, at a time.
+    private static let most = 200
+
+    private func loadWholeQueue() async -> Bool {
+        await fetch(.pending, from: nil, limit: Self.most)
+        while trouble == nil, let cursor = waiting.cursor {
+            await fetch(.pending, from: cursor, limit: Self.most)
+            guard waiting.cursor != cursor else { return false }
+        }
+        return trouble == nil && isKnown
+    }
+
+    /// One bank transaction for each in the book: the one closest in time.
+    private static func nearest(_ rows: [ReviewRow]) -> [CommitPendingBankTransactions.Item] {
+        var best: [Guid: (row: ReviewRow, days: Int)] = [:]
+        var order: [Guid] = []
+        for row in rows {
+            guard case .match = row.choice, let match = row.item.possibleMatch else { continue }
+            let days = row.item.date.days(to: match.date)
+            if let other = best[match.transactionId] {
+                if days >= other.days { continue }
+            } else {
+                order.append(match.transactionId)
+            }
+            best[match.transactionId] = (row, days)
+        }
+        return order.compactMap { id in best[id].map { .match($0.row.id, with: id) } }
+    }
+
     public func skip(_ id: Guid) async {
         guard let item = rows.first(where: { $0.id == id })?.item, await commit([.skip(id)]) else { return }
         lastSkipped = item
@@ -243,7 +314,9 @@ public final class ReviewModel {
     }
 
     @discardableResult
-    private func commit(_ items: [CommitPendingBankTransactions.Item]) async -> Bool {
+    private func commit(
+        _ items: [CommitPendingBankTransactions.Item], thenRefresh: Bool = true
+    ) async -> Bool {
         guard !items.isEmpty, let book else { return false }
         // One that comes back was away all along.
         let ids = Set(items.filter { $0.action != .restore }.map(\.id))
@@ -253,7 +326,7 @@ public final class ReviewModel {
             let reply = try await tools.call(CommitPendingBankTransactions(items: items))
             guard book == self.book else { return true }
             count = reply.pending
-            if items.contains(where: { $0.action == .import || $0.action == .match }) {
+            if thenRefresh, items.contains(where: { $0.action == .import || $0.action == .match }) {
                 await overview.refreshAfterChange()
             }
             return true

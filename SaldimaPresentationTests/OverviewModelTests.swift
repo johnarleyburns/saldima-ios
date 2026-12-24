@@ -48,19 +48,22 @@ struct OverviewModelTests {
         await model.load()
         #expect(model.overview == overview)
         #expect(model.bookName == "Alder Lane Insurance")
-        #expect(model.totals?.netWorth == "$0.00")
+        #expect(model.totals?.balance.total.amount == "$0.00")
         #expect(model.trouble == nil)
         #expect(model.staleness == nil)
         #expect(!model.isLoading)
     }
 
-    @Test("sums up the main groups, and points at money nobody has placed")
+    @Test("is a short balance sheet and income statement, and points at money nobody has placed")
     func groups() async throws {
         let sample = overview
         func book(_ imbalance: String) throws -> Overview {
             Overview(
                 contractVersion: sample.contractVersion, book: sample.book, asOf: sample.asOf,
-                generatedAt: sample.generatedAt, totals: sample.totals,
+                generatedAt: sample.generatedAt,
+                totals: .init(
+                    assets: try #require(Amount("1500.00")), liabilities: try #require(Amount("300.00")),
+                    netWorth: try #require(Amount("1200.00")), complete: true),
                 summary: .init(
                     assets: try #require(Amount("1512.50")), liabilities: try #require(Amount("300.00")),
                     equity: try #require(Amount("500.00")), income: try #require(Amount("1000.00")),
@@ -73,16 +76,16 @@ struct OverviewModelTests {
         tools.answer { _ in placed }
         let model = screen()
         await model.load()
-        #expect(model.totals?.groups.map { "\($0.name) \($0.amount)" } == [
-            "Assets $1,512.50", "Liabilities $300.00", "Equity $500.00", "Income $1,000.00",
-            "Expenses $1,300.00", "Net profit \u{2212}$300.00", "Imbalance $0.00",
-        ])
-        #expect(model.totals?.groups.contains(where: \.needsFixing) == false)
-        #expect(model.totals?.period == "Income, expenses and net profit since Jan 1, 2026.")
+        let totals = try #require(model.totals)
+        #expect(totals.balance.lines.map(\.spoken) == ["Assets, $1,500.00", "Liabilities, $300.00"])
+        #expect(totals.balance.total.spoken == "Net worth, $1,200.00")
+        #expect(totals.income.period == "Jan 1, 2026 to today")
+        #expect(totals.income.lines.map(\.spoken) == ["Income, $1,000.00", "Expenses, $1,300.00"])
+        #expect(totals.income.total.spoken == "Net profit, minus $300.00")
+        #expect(totals.imbalance == nil)
         tools.answer { _ in loose }
         await model.refresh()
-        #expect(model.totals?.groups.last?.needsFixing == true)
-        #expect(model.totals?.groups.last?.spoken == "Imbalance, minus $12.50, needs fixing")
+        #expect(model.totals?.imbalance?.spoken == "Imbalance, minus $12.50")
     }
 
     @Test("opens and closes the whole tree, and starts afresh in another book")
@@ -113,7 +116,8 @@ struct OverviewModelTests {
         #expect(model.overview == overview)
         #expect(model.trouble == .offline)
         // The download an hour ago, not this try.
-        #expect(model.asOf?.replacingOccurrences(of: "\u{202F}", with: " ") == "Today, 8:00 AM")
+        #expect(model.totals?.balance.period.replacingOccurrences(of: "\u{202F}", with: " ")
+            == "As of today, 8:00 AM")
         #expect(model.dates.first?.label == "As of")
         #expect(model.dates.first?.value.replacingOccurrences(of: "\u{202F}", with: " ") == "Today, 8:00 AM")
         let line = try #require(model.staleness).replacingOccurrences(of: "\u{202F}", with: " ")
