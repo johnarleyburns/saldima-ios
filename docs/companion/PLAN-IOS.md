@@ -60,7 +60,7 @@ compiled.
 - [x] **I1.1 MCP client.** `MCPClient` over an `HTTPTransport` port: `tools/call` (no
   `initialize`: the server keeps no session, and it would delay the first balances), `structuredContent`, typed `ToolFailure`.
   *Test:* success, tool error, JSON-RPC error, HTTP 5xx, malformed body, timeout, cancel.
-- [ ] **I1.2 OAuth.** PKCE, authorize URL, callback parsing with `state` check, code
+- [x] **I1.2 OAuth.** PKCE, authorize URL, callback parsing with `state` check, code
   exchange, and a `TokenProvider` actor that does one refresh at a time. Revoke on sign-out.
   *Test:* ten parallel 401s cause one refresh; a lost reply is retried with the old token; a
   timeout keeps the session; `invalid_grant` ends it; a wrong `state` is refused.
