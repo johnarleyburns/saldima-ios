@@ -30,10 +30,9 @@ public struct ReceiptText: Equatable, Sendable {
     ///   - today: nothing is bought later than this.
     ///   - monthFirst: how 03/04 reads where the person lives.
     public init(lines: [String], today: Day, monthFirst: Bool = true) {
-        let nothing: [String] = []
-        total = Self.total(in: nothing)
-        date = Self.date(in: nothing, today: today, monthFirst: monthFirst)
-        shop = Self.shop(in: nothing)
+        total = Self.total(in: lines)
+        date = Self.date(in: lines, today: today, monthFirst: monthFirst)
+        shop = Self.shop(in: lines)
     }
 
     /// Text recognition finds "TOTAL" and "31.08" apart. This puts what stands
@@ -41,7 +40,7 @@ public struct ReceiptText: Equatable, Sendable {
     public static func lines(from pieces: [TextPiece]) -> [String] {
         var rows: [[TextPiece]] = []
         for piece in pieces.sorted(by: { $0.middle < $1.middle }) {
-            if let last = rows.last?.last, abs(piece.middle - last.middle) < 0 * min(piece.height, last.height) / 2 {
+            if let last = rows.last?.last, abs(piece.middle - last.middle) < min(piece.height, last.height) / 2 {
                 rows[rows.count - 1].append(piece)
             } else {
                 rows.append([piece])
