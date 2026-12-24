@@ -5,14 +5,21 @@ import SaldimaPresentation
 
 struct AccountsView: View {
     let app: AppModel
-    @Bindable var model: OverviewModel
-    let books: BooksModel
+    let session: Session
     @State private var showsSettings = false
     @State private var addsBook = false
+
+    private var model: OverviewModel { session.overview }
+    private var books: BooksModel { session.books }
 
     var body: some View {
         NavigationStack {
             content
+                .navigationDestination(for: AccountRow.ID.self) { id in
+                    if let account = model.account(id) {
+                        ActivityView(session: session, account: account)
+                    }
+                }
                 .navigationTitle("Accounts")
                 .navigationSubtitle(model.bookName ?? "")
                 .toolbar {
@@ -75,7 +82,9 @@ struct AccountsView: View {
                 }
                 ForEach(model.accounts.sections) { section in
                     Section(section.title) {
-                        ForEach(section.rows, content: AccountRowView.init)
+                        ForEach(section.rows) { row in
+                            NavigationLink(value: row.id) { AccountRowView(row: row) }
+                        }
                     }
                 }
                 if model.accounts.leavesSomeOut {
@@ -200,7 +209,7 @@ struct TroubleView: View {
 
     private var explanation: String {
         switch trouble {
-        case .offline: "Your balances will appear when you are online."
+        case .offline: "This will appear when you are online."
         case .serverBusy: "This is usually over in a minute."
         case .subscriptionNeeded: "Nothing was deleted. Your book is safe on saldima.com."
         case .appTooOld: "This version is too old for the server. Get the new one to go on."

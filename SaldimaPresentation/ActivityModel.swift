@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+import Observation
+
+import SaldimaClient
+import SaldimaCore
+
+/// One line of an account.
+public struct ActivityRow: Equatable, Identifiable, Sendable {
+    public let entry: AccountActivity.Entry
+    public let title: String
+    /// Where the money came from or went, and the balance afterwards.
+    public let detail: String
+    public let amount: String
+
+    public var id: Guid { entry.splitId }
+
+    /// For VoiceOver: signs on their own are easily missed.
+    public var spoken: String {
+        let said = switch amount.first {
+        case "\u{2212}": "minus \(amount.dropFirst())"
+        case "+": "plus \(amount.dropFirst())"
+        default: amount
+        }
+        return [title, said, detail, entry.hasReceipt ? "has a receipt" : nil]
+            .compactMap(\.self).joined(separator: ", ")
+    }
+}
+
+public struct ActivityDay: Equatable, Identifiable, Sendable {
+    public let id: Day
+    public let title: String
+    public let rows: [ActivityRow]
+}
+
+/// One account: its newest transactions at once, and older ones as they are reached.
+@MainActor
+@Observable
+public final class ActivityModel {
+    public let account: Overview.Account
+    public private(set) var activity: AccountActivity?
+    public private(set) var updatedAt: Date?
+    public private(set) var trouble: LoadTrouble?
+    /// Why older transactions did not come. The ones on the screen are fine.
+    public private(set) var olderTrouble: LoadTrouble?
+    public private(set) var isLoadingOlder = false
+
+    private let tools: any ToolCaller
+    private let cache: SecureCache
+    private let clock: any Clock
+    private let when: WhenText
+    private let onSignedOut: @MainActor () -> Void
+    private var isFresh = false
+    private var loading: Task<Void, Never>?
+    /// Goes up when the list starts again. Older pages asked for before are dropped.
+    private var turn = 0
+
+    public init(
+        account: Overview.Account,
+        tools: any ToolCaller,
+        cache: SecureCache,
+        clock: any Clock,
+        when: WhenText = WhenText(),
+        onSignedOut: @escaping @MainActor () -> Void
+    ) {
+        self.account = account
+        self.tools = tools
+        self.cache = cache
+        self.clock = clock
+        self.when = when
+        self.onSignedOut = onSignedOut
+    }
+
+    /// When the screen appears. Coming back from a transaction asks for nothing,
+    /// so the list stays where it was.
+    public func load() async {
+        guard !isFresh else { return }
+        if false, let kept = await cache.kept(AccountActivity.self, as: .activity(account: account.id)),
+           activity == nil {
+            activity = kept.value
+            updatedAt = kept.savedAt
+        }
+    }
+
+    /// Pull to refresh. Asking twice waits for the same answer.
+    public func refresh() async {
+        if let loading { return await loading.value }
+        let task = Task { await fetch() }
+        loading = task
+        await task.value
+        loading = nil
+    }
+
+    /// Names the next older page, or nil when there is none to ask for by itself.
+    /// The end of the list asks again whenever this changes.
+    public var olderPage: String? {
+        guard olderTrouble == nil else { return nil }
+        return activity?.nextCursor.map { "\(turn)/\($0)" }
+    }
+
+    /// When the end of the list comes into view.
+    public func loadOlder() async {
+        guard let cursor = activity?.nextCursor, !isLoadingOlder else { return }
+        isLoadingOlder = true
+        olderTrouble = nil
+        let turn = turn
+        // Its own task: scrolling away must not break it off halfway.
+        await Task { await fetchOlder(cursor, turn) }.value
+    }
+
+    /// Nil until it is known.
+    public var balance: String? {
+        guard let activity else { return nil }
+        let isDebt = ["LIABILITY", "CREDIT", "PAYABLE"].contains(account.type)
+        let direction = AmountText.direction(activity.balance, negated: activity.creditNormal)
+        func text(_ sign: AmountText.Sign) -> String {
+            AmountText.text(
+                activity.balance, currency: activity.currency, negated: activity.creditNormal, sign: sign)
+        }
+        return switch direction {
+        case .positive where isDebt: "You owe \(text(.none))"
+        case .negative where isDebt: "\(text(.none)) in your favor"
+        default: text(.negativeOnly)
+        }
+    }
+
+    /// The Accounts screen shows a parent with everything below it. This does not.
+    public var isWithoutSubaccounts: Bool { account.total != account.balance }
+
+    public var days: [ActivityDay] {
+        guard let activity else { return [] }
+        let now = clock.now()
+        var days: [(Day, [ActivityRow])] = []
+        for entry in activity.entries {
+            let row = row(entry, in: activity)
+            if days.last?.0 == entry.date {
+                days[days.count - 1].1.append(row)
+            } else {
+                days.append((entry.date, [row]))
+            }
+        }
+        return days.map { ActivityDay(id: $0, title: when.day($0, now: now), rows: $1) }
+    }
+
+    public var staleness: String? {
+        guard let trouble, let updatedAt else { return nil }
+        return "\(trouble.short) From \(when.moment(updatedAt, now: clock.now()))."
+    }
+
+    private func row(_ entry: AccountActivity.Entry, in activity: AccountActivity) -> ActivityRow {
+        let after = AmountText.text(
+            entry.runningBalance, currency: activity.currency, negated: activity.creditNormal)
+        let other = entry.voided ? "Voided" : entry.counterAccount?.name ?? "Split"
+        return ActivityRow(
+            entry: entry,
+            title: entry.description.isEmpty ? "No description" : entry.description,
+            detail: "\(other) \u{B7} \(after)",
+            amount: AmountText.text(
+                entry.amount, currency: activity.currency, negated: activity.creditNormal, sign: .both)
+        )
+    }
+
+    private func fetch() async {
+        do {
+            let fresh = try await tools.call(GetAccountActivity(accountId: account.id))
+            turn += 1
+            isLoadingOlder = false
+            olderTrouble = nil
+            activity = fresh
+            updatedAt = clock.now()
+            trouble = nil
+            isFresh = true
+            await cache.keep(fresh, as: .activity(account: account.id))
+        } catch ClientError.signedOut {
+            onSignedOut()
+        } catch {
+            if let found = LoadTrouble(error) { trouble = found }
+        }
+    }
+
+    private func fetchOlder(_ cursor: String, _ turn: Int) async {
+        do {
+            let page = try await tools.call(GetAccountActivity(accountId: account.id, cursor: cursor))
+            guard turn == self.turn, let shown = activity else { return }
+            // Something may have been dated back since the last page.
+            let known = Set(shown.entries.map(\.splitId))
+            activity = AccountActivity(
+                accountId: shown.accountId, currency: shown.currency, balance: shown.balance,
+                creditNormal: shown.creditNormal,
+                entries: shown.entries + page.entries.filter { !known.contains($0.splitId) },
+                nextCursor: page.nextCursor == cursor ? nil : page.nextCursor)
+            isLoadingOlder = false
+        } catch ClientError.signedOut {
+            onSignedOut()
+        } catch {
+            guard turn == self.turn else { return }
+            isLoadingOlder = false
+            olderTrouble = LoadTrouble(error)
+        }
+    }
+}

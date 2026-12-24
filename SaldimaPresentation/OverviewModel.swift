@@ -82,6 +82,10 @@ public final class OverviewModel {
 
     public var bookName: String? { overview?.book.name }
 
+    public func account(_ id: Guid) -> Overview.Account? {
+        overview?.accounts.first { $0.id == id }
+    }
+
     public var accounts: AccountList {
         let dates = BookDates(when: when, now: clock.now())
         return AccountList(overview?.accounts ?? [], showsAll: showsAll, dates: dates.line)
@@ -110,12 +114,7 @@ public final class OverviewModel {
     /// The line under the title when the numbers may be old.
     public var staleness: String? {
         guard let trouble, let updatedAt else { return nil }
-        let reason: String = switch trouble {
-        case .offline: "Offline."
-        case .serverBusy: "Saldima is not answering."
-        default: "Could not update."
-        }
-        return "\(reason) Balances from \(when.moment(updatedAt, now: clock.now()))."
+        return "\(trouble.short) Balances from \(when.moment(updatedAt, now: clock.now()))."
     }
 
     private func fetch(_ turn: Int) async {
