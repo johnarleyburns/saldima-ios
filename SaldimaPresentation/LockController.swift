@@ -45,8 +45,13 @@ public final class LockController {
         case background
     }
 
-    public private(set) var state: State = .starting
+    public private(set) var state: State = .starting {
+        didSet { onChange?(state) }
+    }
     public var delay: LockDelay
+
+    /// Told at once, so that nothing opened with the secret outlives it.
+    @ObservationIgnored public var onChange: (@MainActor (State) -> Void)?
 
     private let vault: any SecretVault
     private let clock: any Clock

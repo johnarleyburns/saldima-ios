@@ -16,6 +16,7 @@ public final class FakeTokenServer: Sendable {
         public var refreshes = 0
         /// Answers the next refresh with this, after having acted on it or not.
         public var trouble: Trouble?
+        var reply = HTTPResponse(status: 200)
     }
 
     public enum Trouble: Sendable {
@@ -34,6 +35,8 @@ public final class FakeTokenServer: Sendable {
 
     public var snapshot: State { state.withLock { $0 } }
     public func cause(_ trouble: Trouble?) { state.withLock { $0.trouble = trouble } }
+    /// What every tool call with a good token is answered.
+    public func reply(_ reply: HTTPResponse) { state.withLock { $0.reply = reply } }
     public func revoke() { state.withLock { $0.isRevoked = true } }
     /// Makes every access token issued so far stop working.
     public func expireAccess() { state.withLock { $0.expiredBelow = $0.issued + 1 } }
@@ -51,8 +54,19 @@ public final class FakeTokenServer: Sendable {
         return HTTPResponse(status: 200)
     }
 
+    /// A new sign-in starts with a clean slate.
+    private func signedIn() -> HTTPResponse {
+        state.withLock { state in
+            let reply = state.reply
+            state = State()
+            state.reply = reply
+            return .json(#"{"access_token":"access-0","refresh_token":"refresh-0","expires_in":3600}"#)
+        }
+    }
+
     private func refresh(_ request: HTTPRequest) throws -> HTTPResponse {
         let body = String(decoding: request.body, as: UTF8.self)
+        if body.contains("grant_type=authorization_code") { return signedIn() }
         let given = body.split(separator: "&").first { $0.hasPrefix("refresh_token=") }
         let number = given.flatMap { Int($0.dropFirst("refresh_token=refresh-".count)) }
         return try state.withLock { state in
@@ -84,7 +98,7 @@ public final class FakeTokenServer: Sendable {
                 return HTTPResponse(status: 401)
             }
             state.isNewestUsed = true
-            return HTTPResponse(status: 200)
+            return state.reply
         }
     }
 }
