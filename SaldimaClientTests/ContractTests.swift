@@ -74,6 +74,30 @@ private func withoutEachField(_ value: Any, path: String = "") -> [(path: String
     return []
 }
 
+/// Whether the contract promises a value at this path. Replies may also hold
+/// extras it does not mention.
+private func isAlwaysThere(_ path: String, in schema: Object) -> Bool {
+    var here = schema
+    var required = true
+    for step in path.split(separator: ".") {
+        let name = step.replacingOccurrences(of: "[]", with: "")
+        guard let next = (here["properties"] as? Object)?[name] as? Object else { return false }
+        required = (here["required"] as? [String])?.contains(name) ?? false
+        here = next
+        if let choices = here["anyOf"] as? [Object] {
+            guard step == path.split(separator: ".").last else {
+                here = choices.first { $0["type"] as? String == "object" } ?? [:]
+                continue
+            }
+            return false
+        }
+        if step.hasSuffix("[]") { here = here["items"] as? Object ?? [:] }
+    }
+    let canBeNull = (here["type"] as? [String])?.contains("null") ?? false
+        || (here["enum"] as? [Any])?.contains { $0 is NSNull } ?? false
+    return required && !canBeNull
+}
+
 @Suite("The contract")
 struct ContractTests {
     @Test("covers exactly the tools the server promises")
@@ -145,19 +169,25 @@ struct ContractTests {
         }
     }
 
-    @Test("refuses a reply with a field missing, unless that field can be empty")
+    @Test("refuses a reply with a promised field missing, unless it may be null")
     func missingField() throws {
-        var tolerated = Set<String>()
+        let contract = try object(ContractFixtures.data("contract"))
+        let tools = try #require(contract["tools"] as? [Object])
+        var refused = 0
         for reply in try ContractFixtures.replies() where !reply.isError {
+            let tool = try #require(tools.first { $0["name"] as? String == reply.tool })
+            let schema = try #require(tool["outputSchema"] as? Object)
             for change in withoutEachField(try object(reply.json)) {
                 let data = try JSONSerialization.data(withJSONObject: change.value)
-                if (try? decodeReply(of: try call(reply.tool), from: data)) != nil {
-                    tolerated.insert("\(reply.tool)\(change.path)")
-                }
+                let decoded = (try? decodeReply(of: try call(reply.tool), from: data)) != nil
+                #expect(
+                    decoded == !isAlwaysThere(change.path, in: schema),
+                    "\(reply.tool)\(change.path)"
+                )
+                refused += decoded ? 0 : 1
             }
         }
-        // Exactly the fields the contract lets be null.
-        #expect(tolerated == nullableFields)
+        #expect(refused > 100)
     }
 
     @Test("a server this app is too old for says so")
@@ -184,8 +214,6 @@ struct ContractTests {
         #expect(try Contract.decoder().decode(Overview.self, from: kept) == overview)
     }
 }
-
-private let nullableFields: Set<String> = []
 
 @Suite("Contract values")
 struct ContractValueTests {
