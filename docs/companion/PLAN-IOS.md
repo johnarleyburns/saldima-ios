@@ -87,6 +87,10 @@ compiled.
 - [x] **I1.6b Switch books.** Asked for by J on 2026-12-24: one sign-in, any book. A menu on
   Accounts, shown with two or more books. The web repo added `list_books` and `switch_book`
   to the contract for it. *Test:* there and back, a late answer about the old book, offline.
+- [x] **I1.6c How current it is, and adding a book.** Asked for by J on 2026-12-24. The dates
+  come from the overview's `freshness`; "As of" is when this phone last got the book. Settings
+  moved to the right of the header and books to the left. *Test:* every date and its absence, a
+  lost answer when adding a book.
 - [ ] **I1.7 Account and transaction screens.** Mockups `account`, `transaction`.
   *Test:* paging, de-duplicated entries, split transactions, receipt loading and failure.
 

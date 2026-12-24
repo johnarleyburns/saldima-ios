@@ -8,6 +8,7 @@ struct AccountsView: View {
     @Bindable var model: OverviewModel
     let books: BooksModel
     @State private var showsSettings = false
+    @State private var addsBook = false
 
     var body: some View {
         NavigationStack {
@@ -15,11 +16,9 @@ struct AccountsView: View {
                 .navigationTitle("Accounts")
                 .navigationSubtitle(model.bookName ?? "")
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .topBarLeading) { bookMenu }
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button("Settings", systemImage: "gearshape") { showsSettings = true }
-                    }
-                    if books.canSwitch {
-                        ToolbarItem(placement: .topBarTrailing) { bookMenu }
                     }
                 }
         }
@@ -36,16 +35,21 @@ struct AccountsView: View {
             Text(books.problem ?? "")
         }
         .sheet(isPresented: $showsSettings) { SettingsView(app: app) }
+        .sheet(isPresented: $addsBook) {
+            AddBookView(books: books, currency: model.overview?.book.currency ?? "USD")
+        }
     }
 
     private var bookMenu: some View {
-        Menu("Switch book", systemImage: "books.vertical") {
+        Menu("Books", systemImage: "books.vertical") {
             Picker("Book", selection: Binding(
                 get: { books.openId ?? "" },
                 set: { id in Task { await books.open(id) } }
             )) {
                 ForEach(books.books) { Text($0.name).tag($0.id) }
             }
+            Divider()
+            Button("Add a book", systemImage: "plus") { addsBook = true }
         }
         .disabled(books.isSwitching)
     }
@@ -60,6 +64,15 @@ struct AccountsView: View {
                         .listRowBackground(Color.clear)
                 }
                 Section { TotalsCard(totals: totals) }
+                Section {
+                    VStack(spacing: Spacing.xs) {
+                        ForEach(model.dates) { fact in
+                            LabeledContent(fact.label, value: fact.value)
+                                .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .font(.saldimaCaption)
+                }
                 ForEach(model.accounts.sections) { section in
                     Section(section.title) {
                         ForEach(section.rows, content: AccountRowView.init)
@@ -132,7 +145,11 @@ private struct AccountRowView: View {
     let row: AccountRow
 
     var body: some View {
-        SaldimaRow(title: row.name, subtitle: row.note, depth: row.depth) {
+        SaldimaRow(
+            title: row.name,
+            subtitle: [row.note, row.dates].compactMap(\.self).joined(separator: "\n").nilIfEmpty,
+            depth: row.depth
+        ) {
             EmptyView()
         } trailing: {
             Text(row.amount).font(.saldimaAmount)
@@ -140,6 +157,10 @@ private struct AccountRowView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.spoken)
     }
+}
+
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }
 
 /// A whole screen that has nothing to show, and why.

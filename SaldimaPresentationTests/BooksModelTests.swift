@@ -13,6 +13,7 @@ private final class TwoBooks: Sendable {
     let agency: Overview
     let rentals: Overview
     private let open = Mutex("agency")
+    private let added = Mutex<[Overview.Book]>([])
 
     init(_ sample: Overview) {
         func book(_ id: String, _ name: String) -> Overview {
@@ -20,27 +21,41 @@ private final class TwoBooks: Sendable {
                 contractVersion: sample.contractVersion,
                 book: .init(id: id, name: name, currency: "USD"), asOf: sample.asOf,
                 generatedAt: sample.generatedAt, totals: sample.totals, accounts: sample.accounts,
-                bank: sample.bank)
+                bank: sample.bank, freshness: sample.freshness)
         }
         agency = book("agency", "Alder Lane Insurance")
         rentals = book("rentals", "Harbor Rentals")
     }
 
-    var current: Overview { open.withLock { $0 } == "agency" ? agency : rentals }
+    var all: [Overview.Book] { [agency.book, rentals.book] + added.withLock { $0 } }
+    var current: Overview {
+        let id = open.withLock { $0 }
+        let book = all.first { $0.id == id } ?? agency.book
+        return Overview(
+            contractVersion: agency.contractVersion, book: book, asOf: agency.asOf,
+            generatedAt: agency.generatedAt, totals: agency.totals, accounts: agency.accounts,
+            bank: agency.bank, freshness: agency.freshness)
+    }
 
     func answer(_ call: any ToolCall) throws -> any Sendable {
         switch call {
         case is GetOverview: return current
         case is ListBooks:
-            return ListBooks.Reply(books: [agency, rentals].map { summary($0.book) })
+            return ListBooks.Reply(books: all.map(summary))
         case let call as SwitchBook:
-            guard let next = [agency, rentals].first(where: { $0.book.id == call.bookId }) else {
+            guard let next = all.first(where: { $0.id == call.bookId }) else {
                 throw ToolFailure(code: .notFound, message: "unknown", retryable: false)
             }
             open.withLock { $0 = call.bookId }
             return SwitchBook.Reply(
-                bookId: next.book.id, name: next.book.name, templateId: "personal",
+                bookId: next.id, name: next.name, templateId: "personal",
                 template: "Personal", currency: "USD")
+        case let call as CreateBook:
+            let id = "new-\(all.count)"
+            added.withLock { $0.append(.init(id: id, name: call.name, currency: call.currency)) }
+            return CreateBook.Reply(
+                bookId: id, name: call.name, templateId: call.template.rawValue,
+                template: call.template.name, currency: call.currency, createdAt: agency.generatedAt)
         default: throw ClientError.badReply
         }
     }
@@ -180,6 +195,60 @@ struct BooksModelTests {
         await model.open("rentals")
         #expect(ended.times >= 1)
         #expect(model.problem == nil)
+    }
+
+    private func add(_ name: String) async -> Bool {
+        await model.add(name: name, template: .insuranceAgency, currency: "USD")
+    }
+
+    @Test("makes a book and opens it")
+    func adds() async {
+        await start()
+        #expect(await add("  Third Co "))
+        #expect(overview.bookName == "Third Co")
+        #expect(model.books.map(\.name).last == "Third Co")
+        #expect(model.addProblem == nil)
+        #expect(!model.isAdding)
+    }
+
+    @Test("a lost answer does not make the book twice")
+    func addLost() async {
+        await start()
+        let server = server
+        tools.answer { call in
+            let answer = try server.answer(call)
+            if call is CreateBook { throw ClientError.unreachable }
+            return answer
+        }
+        #expect(await add("Third Co"))
+        #expect(overview.bookName == "Third Co")
+        #expect(server.all.count == 3)
+    }
+
+    @Test("says why there is no new book, and stays where it was")
+    func addFails() async {
+        await start()
+        let before = tools.calls.count
+        #expect(!(await add("   ")))
+        #expect(tools.calls.count == before)
+        tools.answer { _ in throw ClientError.unreachable }
+        #expect(!(await add("Third Co")))
+        #expect(model.addProblem == "No connection. Try again when you are online.")
+        #expect(overview.bookName == "Alder Lane Insurance")
+        model.forgetAddProblem()
+        #expect(model.addProblem == nil)
+    }
+
+    @Test("a second book of the same name is a new book, not the old one")
+    func addSameName() async {
+        await start()
+        let server = server
+        tools.answer { call in
+            if call is CreateBook { throw ClientError.unreachable }
+            return try server.answer(call)
+        }
+        #expect(!(await add("Harbor Rentals")))
+        #expect(overview.bookName == "Alder Lane Insurance")
     }
 
     @Test("choosing the open book asks nothing")
