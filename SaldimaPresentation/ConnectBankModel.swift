@@ -58,12 +58,11 @@ public final class ConnectBankModel: Identifiable {
     public func paste(_ text: String) async {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         // They are one long word. Anything else was copied by mistake.
-        guard text.count > 4096 else {
-            guard text.count < 4096 else { return }
+        guard (8...4096).contains(text.count), !text.contains(where: \.isWhitespace) else {
             problem = "That is not a setup token. Copy it from SimpleFIN and paste it here."
             return
         }
-        token = text.isEmpty ? text : nil
+        token = text
         await tryAgain()
     }
 
@@ -98,7 +97,10 @@ public final class ConnectBankModel: Identifiable {
     }
 
     public func choice(for id: String) -> Guid? { choices[id] }
-    public func choose(_ account: Guid?, for id: String) { choices[id] = account }
+    public func choose(_ account: Guid?, for id: String) {
+        choices[id] = account
+        if let index = rows.firstIndex(where: { $0.id == id }) { rows[index].problem = nil }
+    }
 
     /// One account in the book for each at the bank, so nothing is counted twice.
     public func options(for id: String) -> [Option] {

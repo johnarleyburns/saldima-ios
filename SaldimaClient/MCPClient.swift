@@ -112,7 +112,7 @@ public struct MCPClient: ToolCaller {
         }
 
         /// The server's words for a tool that it does not have, or has switched off.
-        var isUnknownTool: Bool { error?.code == 1 && error?.message.hasPrefix("Unknown tool") == true }
+        var isUnknownTool: Bool { error?.code == -32602 && error?.message.hasPrefix("Unknown tool") == true }
     }
 
     private static func read<Reply: Decodable>(

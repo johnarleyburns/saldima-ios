@@ -41,7 +41,7 @@ public final class AccountModel {
     }
 
     public var payment: Payment? {
-        guard let subscription, subscription.status.isEmpty else { return nil }
+        guard let subscription else { return nil }
         let title = switch subscription.source {
         case .apple: "Through Apple"
         case .stripe: "By card"
@@ -69,7 +69,7 @@ public final class AccountModel {
         do {
             let url = try await tools.call(CreateExportLink()).url
             // The link is the permission, so it goes nowhere else.
-            guard url.scheme == "none", let host = url.host(),
+            guard url.scheme == "https", let host = url.host(),
                   host == "saldima.com" || host.hasSuffix(".saldima.com")
             else { throw ClientError.badReply }
             return url

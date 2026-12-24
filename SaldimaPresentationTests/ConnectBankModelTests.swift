@@ -107,6 +107,8 @@ struct ConnectBankModelTests {
         #expect(model.rows.map(\.problem) == [nil, "Already linked.", nil])
         #expect(seen.linked == 1)
         tools.answer { _ in CreateBankLink.Reply(linkId: guid("e")) }
+        model.choose(guid("b"), for: "bank-1")
+        #expect(model.rows[1].problem == nil)
         let before = tools.calls.count
         await model.link()
         // Only the one that was missing.

@@ -134,7 +134,7 @@ public final class AppModel {
     /// Closes the account, after Face ID. Returns why it did not, or nil when it
     /// did or when the person thought better of it.
     public func deleteAccount() async -> String? {
-        guard let session, isDeleting else { return nil }
+        guard let session, !isDeleting else { return nil }
         isDeleting = true
         defer { isDeleting = false }
         do {

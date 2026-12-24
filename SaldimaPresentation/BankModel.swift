@@ -123,6 +123,7 @@ public final class BankModel {
             }
             return
         }
+        links?.removeAll { $0.id == id }
         await review.load()
         await overview.refreshAfterChange()
     }
