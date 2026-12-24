@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SwiftUI
+
+import SaldimaPresentation
+
+/// What is waiting, and a way to ask the banks for more.
+struct BankCard: View {
+    let bank: BankModel
+    let pending: Int
+    let openReview: () -> Void
+
+    var body: some View {
+        if pending > 0 {
+            Button(action: openReview) {
+                LabeledContent {
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                } label: {
+                    Label(
+                        pending == 1 ? "1 transaction to review" : "\(pending) transactions to review",
+                        systemImage: "checkmark.circle")
+                }
+            }
+        }
+        BankRefreshRow(bank: bank)
+    }
+}
+
+/// The refresh button, with what it found.
+struct BankRefreshRow: View {
+    let bank: BankModel
+
+    var body: some View {
+        Button {
+            Task { await bank.refresh() }
+        } label: {
+            HStack {
+                Label(bank.isRefreshing ? "Checking your bank\u{2026}" : "Check bank now", systemImage: "arrow.clockwise")
+                if bank.isRefreshing {
+                    Spacer()
+                    ProgressView()
+                }
+            }
+        }
+        .disabled(bank.isRefreshing)
+        ForEach(bank.outcome, id: \.self) { line in
+            Text(line)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+    }
+}

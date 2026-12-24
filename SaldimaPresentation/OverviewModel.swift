@@ -83,6 +83,13 @@ public final class OverviewModel {
         isLoading = false
     }
 
+    /// After something was recorded. An answer already on its way may be older
+    /// than that, so it is waited for and then asked again.
+    public func refreshAfterChange() async {
+        if let loading { await loading.value }
+        await refresh()
+    }
+
     /// Another book was opened. Nothing of the old one stays on the screen.
     public func startOver() async {
         turn += 1

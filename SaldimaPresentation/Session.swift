@@ -7,6 +7,8 @@ import SaldimaCore
 public final class Session {
     public let overview: OverviewModel
     public let books: BooksModel
+    public let review: ReviewModel
+    public let bank: BankModel
     public let tools: any ToolCaller
 
     let tokens: TokenProvider
@@ -36,6 +38,9 @@ public final class Session {
         overview = OverviewModel(
             tools: tools, cache: cache, clock: parts.clock, when: parts.when, onSignedOut: onSignedOut)
         books = BooksModel(tools: tools, overview: overview, onSignedOut: onSignedOut)
+        review = ReviewModel(
+            tools: tools, overview: overview, clock: parts.clock, when: parts.when, onSignedOut: onSignedOut)
+        bank = BankModel(tools: tools, overview: overview, review: review, onSignedOut: onSignedOut)
     }
 
     public func activity(of account: Overview.Account) -> ActivityModel {
