@@ -30,6 +30,8 @@ public final class OverviewModel {
     private let when: WhenText
     private let onSignedOut: @MainActor () -> Void
     private var loading: Task<Void, Never>?
+    /// Goes up when another book is opened. Answers from before are dropped.
+    private var turn = 0
 
     public init(
         tools: any ToolCaller,
@@ -57,12 +59,25 @@ public final class OverviewModel {
     /// Pull to refresh. Asking twice waits for the same answer.
     public func refresh() async {
         if let loading { return await loading.value }
-        let task = Task { await fetch() }
+        let turn = turn
+        let task = Task { await fetch(turn) }
         loading = task
         isLoading = true
         await task.value
+        guard turn == self.turn else { return }
         loading = nil
         isLoading = false
+    }
+
+    /// Another book was opened. Nothing of the old one stays on the screen.
+    public func startOver() async {
+        turn += 1
+        loading = nil
+        overview = nil
+        updatedAt = nil
+        trouble = nil
+        showsAll = false
+        await refresh()
     }
 
     public var bookName: String? { overview?.book.name }
@@ -95,9 +110,10 @@ public final class OverviewModel {
         return "\(reason) Balances from \(when.moment(updatedAt, now: clock.now()))."
     }
 
-    private func fetch() async {
+    private func fetch(_ turn: Int) async {
         do {
             let fresh = try await tools.call(GetOverview())
+            guard turn == self.turn else { return }
             overview = fresh
             updatedAt = clock.now()
             trouble = nil
@@ -105,7 +121,7 @@ public final class OverviewModel {
         } catch ClientError.signedOut {
             onSignedOut()
         } catch {
-            if let found = LoadTrouble(error) { trouble = found }
+            if turn == self.turn, let found = LoadTrouble(error) { trouble = found }
         }
     }
 }

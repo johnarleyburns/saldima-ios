@@ -84,6 +84,9 @@ compiled.
   exact as strings.
 - [x] **I1.6 Accounts screen.** Mockups `accounts`, `accounts-dark`, `offline`, `lock`,
   `welcome`.
+- [x] **I1.6b Switch books.** Asked for by J on 2026-12-24: one sign-in, any book. A menu on
+  Accounts, shown with two or more books. The web repo added `list_books` and `switch_book`
+  to the contract for it. *Test:* there and back, a late answer about the old book, offline.
 - [ ] **I1.7 Account and transaction screens.** Mockups `account`, `transaction`.
   *Test:* paging, de-duplicated entries, split transactions, receipt loading and failure.
 

@@ -6,6 +6,7 @@ import SaldimaCore
 @MainActor
 public final class Session {
     public let overview: OverviewModel
+    public let books: BooksModel
     public let tools: any ToolCaller
 
     let tokens: TokenProvider
@@ -28,6 +29,7 @@ public final class Session {
         tools = MCPClient(transport: parts.transport, tokens: tokens)
         overview = OverviewModel(
             tools: tools, cache: cache, clock: parts.clock, when: parts.when, onSignedOut: onSignedOut)
+        books = BooksModel(tools: tools, overview: overview, onSignedOut: onSignedOut)
     }
 }
 
