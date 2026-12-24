@@ -1,0 +1,324 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SaldimaCore
+
+/// The whole book at a glance.
+public struct GetOverview: ToolCall, Equatable {
+    public static let name = "get_overview"
+    public typealias Reply = Overview
+
+    public init() {}
+}
+
+public struct Overview: Codable, Equatable, Sendable {
+    public let contractVersion: Int
+    public let book: Book
+    public let asOf: Day
+    public let generatedAt: Instant
+    public let totals: Totals
+    /// Every parent comes before its children.
+    public let accounts: [Account]
+    public let bank: Bank
+
+    public init(
+        contractVersion: Int,
+        book: Book,
+        asOf: Day,
+        generatedAt: Instant,
+        totals: Totals,
+        accounts: [Account],
+        bank: Bank
+    ) {
+        self.contractVersion = contractVersion
+        self.book = book
+        self.asOf = asOf
+        self.generatedAt = generatedAt
+        self.totals = totals
+        self.accounts = accounts
+        self.bank = bank
+    }
+
+    public struct Book: Codable, Equatable, Sendable {
+        public let id: String
+        public let name: String
+        public let currency: String
+
+        public init(id: String, name: String, currency: String) {
+            self.id = id
+            self.name = name
+            self.currency = currency
+        }
+    }
+
+    public struct Totals: Codable, Equatable, Sendable {
+        public let assets: Amount
+        /// What is owed, as a positive number.
+        public let liabilities: Amount
+        public let netWorth: Amount
+        /// False when a foreign balance had no price and was left out.
+        public let complete: Bool
+
+        public init(assets: Amount, liabilities: Amount, netWorth: Amount, complete: Bool) {
+            self.assets = assets
+            self.liabilities = liabilities
+            self.netWorth = netWorth
+            self.complete = complete
+        }
+    }
+
+    public struct Account: Codable, Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let parentId: Guid?
+        public let name: String
+        public let path: String
+        public let type: String
+        public let currency: String
+        public let balance: Amount
+        /// The balance including everything below it.
+        public let total: Amount
+        /// True when the sign has to be turned round to read naturally.
+        public let creditNormal: Bool
+        public let placeholder: Bool
+        public let hidden: Bool
+        public let bankLinked: Bool
+
+        public init(
+            id: Guid,
+            parentId: Guid? = nil,
+            name: String,
+            path: String,
+            type: String,
+            currency: String,
+            balance: Amount,
+            total: Amount,
+            creditNormal: Bool,
+            placeholder: Bool,
+            hidden: Bool,
+            bankLinked: Bool
+        ) {
+            self.id = id
+            self.parentId = parentId
+            self.name = name
+            self.path = path
+            self.type = type
+            self.currency = currency
+            self.balance = balance
+            self.total = total
+            self.creditNormal = creditNormal
+            self.placeholder = placeholder
+            self.hidden = hidden
+            self.bankLinked = bankLinked
+        }
+    }
+
+    public struct Bank: Codable, Equatable, Sendable {
+        public let links: Int
+        public let pending: Int
+        public let lastSyncedAt: Instant?
+
+        public init(links: Int, pending: Int, lastSyncedAt: Instant? = nil) {
+            self.links = links
+            self.pending = pending
+            self.lastSyncedAt = lastSyncedAt
+        }
+    }
+
+    /// Checks the version before anything else, so that a server this app is too
+    /// old for says so instead of failing on some field.
+    public init(from decoder: any Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        contractVersion = try fields.decode(Int.self, forKey: .contractVersion)
+        guard contractVersion <= Contract.version else {
+            throw ContractError.appTooOld(serverVersion: contractVersion)
+        }
+        book = try fields.decode(Book.self, forKey: .book)
+        asOf = try fields.decode(Day.self, forKey: .asOf)
+        generatedAt = try fields.decode(Instant.self, forKey: .generatedAt)
+        totals = try fields.decode(Totals.self, forKey: .totals)
+        accounts = try fields.decode([Account].self, forKey: .accounts)
+        bank = try fields.decode(Bank.self, forKey: .bank)
+    }
+}
+
+/// One account, newest first.
+public struct GetAccountActivity: ToolCall, Equatable {
+    public static let name = "get_account_activity"
+
+    public let accountId: Guid
+    public let limit: Int?
+    public let cursor: String?
+
+    public init(accountId: Guid, limit: Int? = nil, cursor: String? = nil) {
+        self.accountId = accountId
+        self.limit = limit
+        self.cursor = cursor
+    }
+
+    public typealias Reply = AccountActivity
+}
+
+public struct AccountActivity: Codable, Equatable, Sendable {
+    public let accountId: Guid
+    public let currency: String
+    public let balance: Amount
+    public let creditNormal: Bool
+    public let entries: [Entry]
+    public let nextCursor: String?
+
+    public init(
+        accountId: Guid,
+        currency: String,
+        balance: Amount,
+        creditNormal: Bool,
+        entries: [Entry],
+        nextCursor: String? = nil
+    ) {
+        self.accountId = accountId
+        self.currency = currency
+        self.balance = balance
+        self.creditNormal = creditNormal
+        self.entries = entries
+        self.nextCursor = nextCursor
+    }
+
+    public enum ReconcileState: String, OpenWord {
+        case new = "n"
+        case cleared = "c"
+        case reconciled = "y"
+        case frozen = "f"
+        case voided = "v"
+        case unknown
+    }
+
+    public struct CounterAccount: Codable, Equatable, Sendable {
+        public let id: Guid
+        public let name: String
+
+        public init(id: Guid, name: String) {
+            self.id = id
+            self.name = name
+        }
+    }
+
+    public struct Entry: Codable, Equatable, Sendable, Identifiable {
+        public let transactionId: Guid
+        public let splitId: Guid
+        public let date: Day
+        public let description: String
+        public let amount: Amount
+        public let runningBalance: Amount
+        public let reconcileState: ReconcileState
+        /// Nil when the transaction has more than two splits.
+        public let counterAccount: CounterAccount?
+        public let hasReceipt: Bool
+        public let voided: Bool
+
+        public init(
+            transactionId: Guid,
+            splitId: Guid,
+            date: Day,
+            description: String,
+            amount: Amount,
+            runningBalance: Amount,
+            reconcileState: ReconcileState,
+            counterAccount: CounterAccount? = nil,
+            hasReceipt: Bool,
+            voided: Bool
+        ) {
+            self.transactionId = transactionId
+            self.splitId = splitId
+            self.date = date
+            self.description = description
+            self.amount = amount
+            self.runningBalance = runningBalance
+            self.reconcileState = reconcileState
+            self.counterAccount = counterAccount
+            self.hasReceipt = hasReceipt
+            self.voided = voided
+        }
+
+        public var id: Guid { splitId }
+    }
+}
+
+/// One transaction, whole.
+public struct GetTransaction: ToolCall, Equatable {
+    public static let name = "get_transaction"
+
+    public let transactionId: Guid
+
+    public init(transactionId: Guid) {
+        self.transactionId = transactionId
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let transaction: BookTransaction
+
+        public init(transaction: BookTransaction) {
+            self.transaction = transaction
+        }
+    }
+}
+
+public struct BookTransaction: Codable, Equatable, Sendable {
+    public let guid: Guid
+    public let date: Day
+    public let description: String
+    public let num: String
+    public let notes: String
+    public let currency: String?
+    public let docLink: String?
+    public let simplefinId: String?
+    public let voided: Bool
+    public let splits: [Split]
+
+    public init(
+        guid: Guid,
+        date: Day,
+        description: String,
+        num: String,
+        notes: String,
+        currency: String? = nil,
+        docLink: String? = nil,
+        simplefinId: String? = nil,
+        voided: Bool,
+        splits: [Split]
+    ) {
+        self.guid = guid
+        self.date = date
+        self.description = description
+        self.num = num
+        self.notes = notes
+        self.currency = currency
+        self.docLink = docLink
+        self.simplefinId = simplefinId
+        self.voided = voided
+        self.splits = splits
+    }
+
+    public struct Split: Codable, Equatable, Sendable, Identifiable {
+        public let splitId: Guid
+        public let accountGuid: Guid
+        public let accountPath: String
+        public let memo: String
+        public let amount: Amount
+        public let reconcileState: AccountActivity.ReconcileState
+
+        public init(
+            splitId: Guid,
+            accountGuid: Guid,
+            accountPath: String,
+            memo: String,
+            amount: Amount,
+            reconcileState: AccountActivity.ReconcileState
+        ) {
+            self.splitId = splitId
+            self.accountGuid = accountGuid
+            self.accountPath = accountPath
+            self.memo = memo
+            self.amount = amount
+            self.reconcileState = reconcileState
+        }
+
+        public var id: Guid { splitId }
+    }
+}

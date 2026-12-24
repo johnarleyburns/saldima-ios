@@ -49,7 +49,7 @@ compiled.
   *Test:* an `@Observable @MainActor` view model builds and passes on Linux. If it does not,
   stop and report before going further.
   *Note:* users of earlier TestFlight builds lose the on-device book. See O7.
-- [ ] **I0.3 Contract fixtures.** `scripts/pull-contract.sh` fetches
+- [x] **I0.3 Contract fixtures.** `scripts/pull-contract.sh` fetches
   `fixtures/companion/` at a pinned web commit into `Fixtures/companion/`. Codable types for all
   17 tools.
   *Test:* every recorded reply decodes; an unknown extra field is ignored; a missing
@@ -144,4 +144,5 @@ compiled.
 
 ## Open questions
 
-None yet.
+- **I3.3:** the Receipts tab needs `search_transactions`, which is not one of the 17 tools in the
+  frozen contract. Add it there with a web PR before I3.3.
