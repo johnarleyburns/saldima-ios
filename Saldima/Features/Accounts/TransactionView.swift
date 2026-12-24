@@ -31,8 +31,21 @@ struct TransactionView: View {
                     ForEach(model.extras) { LabeledContent($0.label, value: $0.value) }
                 }
             }
-            if model.receipt != .none {
-                Section("Receipt") { receipt }
+            Section("Receipt") {
+                if model.receipt != .none { receipt }
+                if let problem = model.attachProblem {
+                    Text(problem).foregroundStyle(.secondary)
+                    Button("Send the photo again") { Task { await model.sendAgain() } }
+                }
+                if model.isAttaching {
+                    LabeledContent("Saving the photo") { ProgressView() }
+                } else {
+                    ReceiptPhotoButton { photo, _ in
+                        Task { await model.attach(photo) }
+                    } label: {
+                        Label(model.receipt == .none ? "Add photo" : "Replace photo", systemImage: "camera")
+                    }
+                }
             }
         }
         .navigationTitle(model.title)

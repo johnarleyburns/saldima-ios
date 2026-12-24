@@ -22,28 +22,57 @@ public struct CategoryList: Equatable, Sendable {
 
     public let sections: [Section]
 
+    /// For a bank transaction: expenses first for money out, income for money in.
     public init(_ accounts: [Overview.Account], for item: PendingBankTransaction, search: String = "") {
-        let bank = accounts.first { $0.id == item.accountId }
+        let isMoneyIn = AmountText.direction(item.amount) == .positive
+        self.init(
+            accounts,
+            groups: (isMoneyIn ? [Self.income, Self.expenses] : [Self.expenses, Self.income]) + [Self.transfer],
+            currency: accounts.first { $0.id == item.accountId }?.currency, except: item.accountId, search: search)
+    }
+
+    /// What a receipt was for. Equipment, say, is not an expense.
+    public static func spending(_ book: Overview, search: String = "") -> CategoryList {
+        CategoryList(
+            book.accounts, groups: [expenses, ("Something you own or owe", ["ASSET", "LIABILITY"])],
+            currency: book.book.currency, except: nil, search: search)
+    }
+
+    /// What a receipt was paid from.
+    public static func paying(_ book: Overview, search: String = "") -> CategoryList {
+        CategoryList(
+            book.accounts,
+            groups: [
+                ("Cards", ["CREDIT"]), ("Bank and cash", ["BANK", "CASH"]),
+                ("Other", ["ASSET", "LIABILITY", "EQUITY"]),
+            ],
+            currency: book.book.currency, except: nil, search: search)
+    }
+
+    private typealias Group = (title: String, types: Set<String>)
+    private static let expenses: Group = ("Expenses", ["EXPENSE"])
+    private static let income: Group = ("Income", ["INCOME"])
+    private static let transfer: Group = (
+        "Transfer to another account",
+        ["ASSET", "BANK", "CASH", "CREDIT", "EQUITY", "LIABILITY", "PAYABLE", "RECEIVABLE", "STOCK", "MUTUAL"])
+
+    private init(
+        _ accounts: [Overview.Account], groups: [Group], currency: String?, except: Guid?, search: String
+    ) {
         let words = search.split(whereSeparator: \.isWhitespace)
         let usable = accounts.filter { account in
-            !account.hidden && !account.placeholder && account.id != item.accountId
-                && (bank == nil || account.currency == bank?.currency)
+            !account.hidden && !account.placeholder && account.id != except
+                && (currency == nil || account.currency == currency)
                 && words.allSatisfy { account.path.localizedStandardContains($0) }
         }
-        func section(_ title: String, _ isIncluded: (String) -> Bool) -> Section {
-            Section(title: title, rows: usable.filter { isIncluded($0.type) }.map { account in
+        sections = groups.map { group in
+            Section(title: group.title, rows: usable.filter { group.types.contains($0.type) }.map { account in
                 let above = account.path.split(separator: ":").dropLast()
                 // "Expenses" under the heading "Expenses" says nothing.
                 return Row(
                     id: account.id, name: account.name,
                     place: above.count > 1 ? above.dropFirst().joined(separator: " \u{203A} ") : nil)
             })
-        }
-        let spending = section("Expenses") { $0 == "EXPENSE" }
-        let earning = section("Income") { $0 == "INCOME" }
-        let transfer = section("Transfer to another account") { !["EXPENSE", "INCOME"].contains($0) }
-        let isMoneyIn = AmountText.direction(item.amount) == .positive
-        sections = (isMoneyIn ? [earning, spending, transfer] : [spending, earning, transfer])
-            .filter { !$0.rows.isEmpty }
+        }.filter { !$0.rows.isEmpty }
     }
 }

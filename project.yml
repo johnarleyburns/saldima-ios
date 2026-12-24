@@ -45,6 +45,7 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         SaldimaSourceCommit: "$(SALDIMA_SOURCE_COMMIT)"
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Saldima uses the camera to photograph receipts.
         NSFaceIDUsageDescription: Saldima asks for Face ID before it shows your book.
         UIDesignRequiresCompatibility: false
         UILaunchScreen: {}

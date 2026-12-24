@@ -15,6 +15,12 @@ public struct ActivityRow: Equatable, Identifiable, Sendable {
 
     public var id: Guid { entry.splitId }
 
+    public func header(currency: String) -> TransactionHeader {
+        TransactionHeader(
+            id: entry.transactionId, title: title, amount: amount, date: entry.date, currency: currency,
+            isVoided: entry.voided, hasReceipt: entry.hasReceipt)
+    }
+
     /// For VoiceOver: signs on their own are easily missed.
     public var spoken: String {
         let said = switch amount.first {

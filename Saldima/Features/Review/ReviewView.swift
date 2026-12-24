@@ -38,7 +38,9 @@ struct ReviewView: View {
             Text(model.problem ?? "")
         }
         .sheet(item: $picking) { row in
-            CategoryPicker(app: app, row: row, accounts: session.overview.overview?.accounts ?? []) {
+            CategoryPicker(app: app, title: "Choose category", subtitle: "\(row.title) \u{B7} \(row.amount)") {
+                CategoryList(session.overview.overview?.accounts ?? [], for: row.item, search: $0)
+            } choose: {
                 model.choose($0, for: row.id)
             }
         }

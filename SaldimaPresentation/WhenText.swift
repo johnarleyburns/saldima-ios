@@ -41,6 +41,33 @@ public struct WhenText: Sendable {
         return date.formatted(style)
     }
 
+    /// The day it is for the person holding the phone.
+    public func dayOf(_ date: Date) -> Day {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        let text = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 1, parts.day ?? 1)
+        return Day(text) ?? Day("1970-01-01")!
+    }
+
+    /// Noon on that day, for a date picker.
+    public func date(of day: Day) -> Date? {
+        let numbers = day.rawValue.split(separator: "-").compactMap { Int($0) }
+        return calendar.date(from: DateComponents(year: numbers[0], month: numbers[1], day: numbers[2], hour: 12))
+    }
+
+    /// Whether 03/04 is March 4 here.
+    public var monthFirst: Bool {
+        let order = DateFormatter.dateFormat(fromTemplate: "Md", options: 0, locale: locale) ?? "M/d"
+        guard let month = order.firstIndex(of: "M"), let day = order.firstIndex(of: "d") else { return true }
+        return month < day
+    }
+
+    /// "December 2026"
+    public func month(of day: Day) -> String {
+        guard let (date, _, utc) = parts(of: day) else { return String(day.rawValue.prefix(7)) }
+        return date.formatted(
+            Date.FormatStyle(locale: locale, calendar: utc, timeZone: .gmt).month(.wide).year())
+    }
+
     /// "Jan 1, 2026", for when the year is the point.
     public func fullDay(_ day: Day) -> String {
         guard let (date, _, utc) = parts(of: day) else { return day.rawValue }

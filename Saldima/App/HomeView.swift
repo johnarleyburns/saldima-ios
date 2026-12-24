@@ -6,7 +6,7 @@ import SaldimaPresentation
 /// The tabs of an open book.
 struct HomeView: View {
     enum Place: Hashable {
-        case accounts, review
+        case accounts, review, receipts
     }
 
     let app: AppModel
@@ -22,6 +22,9 @@ struct HomeView: View {
                 ReviewView(app: app, session: session)
             }
             .badge(session.review.pending)
+            Tab("Receipts", systemImage: "receipt", value: Place.receipts) {
+                ReceiptsView(app: app, session: session)
+            }
         }
     }
 }

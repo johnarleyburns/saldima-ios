@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
-import SaldimaClient
 import SaldimaCore
 import SaldimaPresentation
 
+/// Picks one account out of a grouped, searchable list.
 struct CategoryPicker: View {
     let app: AppModel
-    let row: ReviewRow
-    let accounts: [Overview.Account]
+    let title: LocalizedStringKey
+    var subtitle = ""
+    /// The list for what was typed.
+    let list: (String) -> CategoryList
     let choose: (Guid) -> Void
     @State private var search = ""
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let list = CategoryList(accounts, for: row.item, search: search)
+        let list = list(search)
         NavigationStack {
             List(list.sections) { section in
                 Section(section.title) {
@@ -37,8 +39,8 @@ struct CategoryPicker: View {
                 if list.sections.isEmpty { ContentUnavailableView.search(text: search) }
             }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
-            .navigationTitle("Choose category")
-            .navigationSubtitle("\(row.title) \u{B7} \(row.amount)")
+            .navigationTitle(title)
+            .navigationSubtitle(subtitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

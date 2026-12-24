@@ -9,12 +9,14 @@ public final class Session {
     public let books: BooksModel
     public let review: ReviewModel
     public let bank: BankModel
+    public let receipts: ReceiptsModel
     public let tools: any ToolCaller
 
     let tokens: TokenProvider
     let cache: SecureCache
     private let clock: any Clock
     private let when: WhenText
+    private let ids: any IDGenerator
     private let onSignedOut: @MainActor () -> Void
 
     init(
@@ -24,6 +26,7 @@ public final class Session {
         let vault = parts.vault
         clock = parts.clock
         when = parts.when
+        ids = parts.ids
         self.onSignedOut = onSignedOut
         tokens = TokenProvider(
             refreshToken: secret.refreshToken,
@@ -41,6 +44,9 @@ public final class Session {
         review = ReviewModel(
             tools: tools, overview: overview, clock: parts.clock, when: parts.when, onSignedOut: onSignedOut)
         bank = BankModel(tools: tools, overview: overview, review: review, onSignedOut: onSignedOut)
+        receipts = ReceiptsModel(
+            tools: tools, overview: overview, cache: cache, clock: parts.clock, ids: parts.ids, when: parts.when,
+            onSignedOut: onSignedOut)
     }
 
     public func activity(of account: Overview.Account) -> ActivityModel {
@@ -48,9 +54,8 @@ public final class Session {
             account: account, tools: tools, cache: cache, clock: clock, when: when, onSignedOut: onSignedOut)
     }
 
-    public func transaction(_ row: ActivityRow, currency: String) -> TransactionModel {
-        TransactionModel(
-            row: row, currency: currency, tools: tools, clock: clock, when: when, onSignedOut: onSignedOut)
+    public func transaction(_ header: TransactionHeader) -> TransactionModel {
+        TransactionModel(header, tools: tools, clock: clock, ids: ids, when: when, onSignedOut: onSignedOut)
     }
 }
 
@@ -62,11 +67,13 @@ public struct AppParts: Sendable {
     let web: any WebSignIn
     let cryptography: any Cryptography
     let clock: any Clock
+    let ids: any IDGenerator
     let when: WhenText
 
     public init(
         transport: any HTTPTransport, vault: any SecretVault, files: any CacheFiles,
-        web: any WebSignIn, cryptography: any Cryptography, clock: any Clock, when: WhenText = WhenText()
+        web: any WebSignIn, cryptography: any Cryptography, clock: any Clock,
+        ids: any IDGenerator = SystemIDGenerator(), when: WhenText = WhenText()
     ) {
         self.transport = transport
         self.vault = vault
@@ -74,6 +81,7 @@ public struct AppParts: Sendable {
         self.web = web
         self.cryptography = cryptography
         self.clock = clock
+        self.ids = ids
         self.when = when
     }
 }
