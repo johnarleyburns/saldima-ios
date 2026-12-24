@@ -5,7 +5,7 @@ cd "${CI_VALIDATE_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 
 matches="$(
     grep -REn 'ObservableObject|@ObservedObject|@StateObject' \
-        Saldima SaldimaCore SaldimaSync SaldimaTestKit SaldimaCoreTests SaldimaSyncTests \
+        Saldima SaldimaCore SaldimaClient SaldimaPresentation SaldimaTestKit SaldimaCoreTests SaldimaClientTests SaldimaPresentationTests \
         --include='*.swift' || true
 )"
 if [ -n "$matches" ]; then

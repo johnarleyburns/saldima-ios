@@ -2,72 +2,41 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import PackageDescription
 
-let portableTargets: [Target] = [
-    .systemLibrary(
-        name: "CSQLite",
-        path: "Support/CSQLite",
-        pkgConfig: "sqlite3",
-        providers: [.apt(["libsqlite3-dev"])]
-    ),
-    .systemLibrary(
-        name: "CZlib",
-        path: "Support/CZlib",
-        pkgConfig: "zlib",
-        providers: [.apt(["zlib1g-dev"])]
-    ),
+// Everything here builds and tests on Linux. The SwiftUI app is a target of the
+// generated Xcode project, not of this package.
+func library(_ name: String, _ dependencies: [Target.Dependency] = []) -> Target {
     .target(
-        name: "SaldimaCore",
-        dependencies: ["CSQLite", "CZlib"],
-        path: "SaldimaCore",
+        name: name,
+        dependencies: dependencies,
+        path: name,
         swiftSettings: [.swiftLanguageMode(.v6)]
-    ),
-    .target(
-        name: "SaldimaSync",
-        dependencies: ["SaldimaCore"],
-        path: "SaldimaSync",
-        swiftSettings: [.swiftLanguageMode(.v6)]
-    ),
-    .target(
-        name: "SaldimaTestKit",
-        dependencies: ["SaldimaCore", "SaldimaSync"],
-        path: "SaldimaTestKit",
-        swiftSettings: [.swiftLanguageMode(.v6)]
-    ),
-    .testTarget(
-        name: "SaldimaCoreTests",
-        dependencies: ["SaldimaCore", "SaldimaTestKit"],
-        path: "SaldimaCoreTests",
-        swiftSettings: [.swiftLanguageMode(.v6)]
-    ),
-    .testTarget(
-        name: "SaldimaSyncTests",
-        dependencies: ["SaldimaSync", "SaldimaTestKit"],
-        path: "SaldimaSyncTests",
-        swiftSettings: [.swiftLanguageMode(.v6)]
-    ),
-]
+    )
+}
 
-// Linux deliberately resolves only the pure packages and their tests.
-// Apple builds add the SwiftUI app through the generated Xcode project.
-#if os(Linux)
-let package = Package(
-    name: "Saldima",
-    products: [
-        .library(name: "SaldimaCore", targets: ["SaldimaCore"]),
-        .library(name: "SaldimaSync", targets: ["SaldimaSync"]),
-        .library(name: "SaldimaTestKit", targets: ["SaldimaTestKit"]),
-    ],
-    targets: portableTargets
-)
-#else
+func tests(_ name: String) -> Target {
+    .testTarget(
+        name: "\(name)Tests",
+        dependencies: [.byName(name: name), "SaldimaTestKit"],
+        path: "\(name)Tests",
+        swiftSettings: [.swiftLanguageMode(.v6)]
+    )
+}
+
 let package = Package(
     name: "Saldima",
     platforms: [.iOS("27.0"), .macOS(.v15)],
     products: [
         .library(name: "SaldimaCore", targets: ["SaldimaCore"]),
-        .library(name: "SaldimaSync", targets: ["SaldimaSync"]),
-        .library(name: "SaldimaTestKit", targets: ["SaldimaTestKit"]),
+        .library(name: "SaldimaClient", targets: ["SaldimaClient"]),
+        .library(name: "SaldimaPresentation", targets: ["SaldimaPresentation"]),
     ],
-    targets: portableTargets
+    targets: [
+        library("SaldimaCore"),
+        library("SaldimaClient", ["SaldimaCore"]),
+        library("SaldimaPresentation", ["SaldimaCore", "SaldimaClient"]),
+        library("SaldimaTestKit", ["SaldimaCore", "SaldimaClient"]),
+        tests("SaldimaCore"),
+        tests("SaldimaClient"),
+        tests("SaldimaPresentation"),
+    ]
 )
-#endif

@@ -33,7 +33,9 @@ targets:
       - package: Saldima
         product: SaldimaCore
       - package: Saldima
-        product: SaldimaSync
+        product: SaldimaClient
+      - package: Saldima
+        product: SaldimaPresentation
     info:
       path: Saldima/Resources/Info.plist
       properties:
