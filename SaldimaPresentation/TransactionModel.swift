@@ -17,6 +17,18 @@ public struct SplitRow: Equatable, Identifiable, Sendable {
     }
 }
 
+/// What a list already knows about a transaction, to show before the rest.
+public struct TransactionHeader: Equatable, Identifiable, Sendable {
+    public let id: Guid
+    public let title: String
+    public let amount: String
+    public let date: Day
+    /// The account's, for a transaction that names none.
+    public let currency: String
+    public let isVoided: Bool
+    public let hasReceipt: Bool
+}
+
 /// One transaction, and its receipt. The receipt never holds up the rest.
 @MainActor
 @Observable
@@ -31,39 +43,45 @@ public final class TransactionModel {
     public private(set) var transaction: BookTransaction?
     public private(set) var trouble: LoadTrouble?
     public private(set) var receipt: Receipt
+    public private(set) var isAttaching = false
+    /// Why a new photo is not on it yet. It can be sent again.
+    public private(set) var attachProblem: String?
 
-    private let row: ActivityRow
-    private let currency: String
+    private let header: TransactionHeader
+    private var hasReceipt: Bool
+    /// A photo on its way, with the key that makes a second try harmless.
+    private var unsent: (photo: Data, key: String)?
+    private let ids: any IDGenerator
     private let tools: any ToolCaller
     private let clock: any Clock
     private let when: WhenText
     private let onSignedOut: @MainActor () -> Void
     private var isLoading = false
 
-    /// `currency` is the account's, for a transaction that names none.
     public init(
-        row: ActivityRow,
-        currency: String,
+        _ header: TransactionHeader,
         tools: any ToolCaller,
         clock: any Clock,
+        ids: any IDGenerator,
         when: WhenText = WhenText(),
         onSignedOut: @escaping @MainActor () -> Void
     ) {
-        self.row = row
-        self.currency = currency
+        self.header = header
+        hasReceipt = header.hasReceipt
+        self.ids = ids
         self.tools = tools
         self.clock = clock
         self.when = when
         self.onSignedOut = onSignedOut
-        receipt = row.entry.hasReceipt ? .loading : .none
+        receipt = header.hasReceipt ? .loading : .none
     }
 
-    public var title: String { row.title }
+    public var title: String { header.title }
 
     /// Known from the list, so it is there before the rest.
     public var summary: String {
-        let day = when.day(row.entry.date, now: clock.now())
-        let parts: [String?] = [row.amount, day, row.entry.voided ? "Voided" : nil]
+        let day = when.day(header.date, now: clock.now())
+        let parts: [String?] = [header.amount, day, header.isVoided ? "Voided" : nil]
         return parts.compactMap(\.self).joined(separator: " \u{B7} ")
     }
 
@@ -81,7 +99,7 @@ public final class TransactionModel {
                 id: split.splitId,
                 account: split.accountPath.split(separator: ":").last.map(String.init) ?? split.accountPath,
                 note: notes.isEmpty ? nil : notes.joined(separator: " \u{B7} "),
-                amount: AmountText.text(split.amount, currency: transaction.currency ?? currency))
+                amount: AmountText.text(split.amount, currency: transaction.currency ?? header.currency))
         }
     }
 
@@ -102,11 +120,11 @@ public final class TransactionModel {
     }
 
     public func loadReceipt() async {
-        guard row.entry.hasReceipt else { return }
+        guard hasReceipt else { return }
         if case .shown = receipt { return }
         receipt = .loading
         do {
-            let answer = try await tools.callWithImages(GetReceipt(transactionId: row.entry.transactionId))
+            let answer = try await tools.callWithImages(GetReceipt(transactionId: header.id))
             receipt = answer.images.first.map { .shown($0.data) }
                 ?? .failed("This receipt is not a picture. Open it on saldima.com.")
         } catch ClientError.signedOut {
@@ -116,11 +134,41 @@ public final class TransactionModel {
         }
     }
 
+    /// Puts a photo on it, instead of the one there may be.
+    public func attach(_ photo: Data) async {
+        guard !isAttaching else { return }
+        unsent = (photo, ids.guid().rawValue)
+        await sendAgain()
+    }
+
+    public func sendAgain() async {
+        guard let unsent, isAttaching else { return }
+        isAttaching = true
+        attachProblem = nil
+        defer { isAttaching = false }
+        do {
+            _ = try await tools.call(AttachReceipt(
+                idempotencyKey: unsent.key, transactionId: header.id,
+                image: ReceiptImage(unsent.photo, mimeType: .jpeg), replace: hasReceipt ? true : nil))
+            self.unsent = nil
+            hasReceipt = true
+            receipt = .shown(unsent.photo)
+        } catch ClientError.signedOut {
+            onSignedOut()
+        } catch {
+            attachProblem = switch LoadTrouble(error) {
+            case .offline: "No connection. The photo is not saved yet."
+            case .refused(let message): message
+            default: "The photo was not saved. Please try again."
+            }
+        }
+    }
+
     private func loadDetails() async {
         guard transaction == nil else { return }
         do {
             transaction = try await tools.call(
-                GetTransaction(transactionId: row.entry.transactionId)).transaction
+                GetTransaction(transactionId: header.id)).transaction
             trouble = nil
         } catch ClientError.signedOut {
             onSignedOut()

@@ -267,7 +267,9 @@ struct TransactionModelTests {
             account: account(), tools: list, cache: cache, clock: clock, when: when, onSignedOut: {})
         await activity.load()
         let row = try #require(activity.days.first?.rows.first)
-        return TransactionModel(row: row, currency: "USD", tools: tools, clock: clock, when: when, onSignedOut: {})
+        return TransactionModel(
+            row.header(currency: "USD"), tools: tools, clock: clock, ids: SeededIDGenerator(start: 7), when: when,
+            onSignedOut: {})
     }
 
     private func fail(_ name: String, with error: any Error) {
@@ -326,6 +328,33 @@ struct TransactionModelTests {
         let model = try await screen()
         await model.load()
         #expect(model.receipt == .failed("This receipt is not a picture. Open it on saldima.com."))
+    }
+
+    @Test("a new photo takes the place of the old one, and a second try is the same try")
+    func attaches() async throws {
+        let model = try await screen()
+        await model.load()
+        tools.answer { _ in throw ClientError.unreachable }
+        await model.attach(Data([9]))
+        #expect(model.attachProblem == "No connection. The photo is not saved yet.")
+        #expect(model.receipt == .shown(picture))
+        tools.answer { _ in AttachReceipt.Reply(transactionId: guid(1001), replaced: true) }
+        await model.sendAgain()
+        #expect(model.receipt == .shown(Data([9])))
+        #expect(model.attachProblem == nil)
+        let sent = tools.calls.compactMap { $0 as? AttachReceipt }
+        #expect(sent.count == 2)
+        #expect(Set(sent.map(\.idempotencyKey)).count == 1)
+        #expect(sent.allSatisfy { $0.replace == true && $0.transactionId == guid(1001) })
+    }
+
+    @Test("a first photo replaces nothing")
+    func attachesFirst() async throws {
+        let model = try await screen(receipt: false)
+        tools.answer { _ in AttachReceipt.Reply(transactionId: guid(1001), replaced: false) }
+        await model.attach(Data([9]))
+        #expect(model.receipt == .shown(Data([9])))
+        #expect((tools.calls.last as? AttachReceipt)?.replace == nil)
     }
 
     @Test("details that fail can be tried again, without the receipt twice")

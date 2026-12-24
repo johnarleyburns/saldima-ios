@@ -9,11 +9,18 @@ public actor SecureCache {
     public enum Item: Hashable, Sendable {
         case overview
         case activity(account: Guid)
+        /// A receipt that was not saved yet, its photo, and what was picked before.
+        case receiptDraft
+        case receiptPhoto
+        case receiptHabits(book: String)
 
         fileprivate var label: String {
             switch self {
             case .overview: "overview"
             case .activity(let account): "activity/\(account)"
+            case .receiptDraft: "receipt/draft"
+            case .receiptPhoto: "receipt/photo"
+            case .receiptHabits(let book): "receipt/habits/\(book)"
             }
         }
     }
@@ -66,6 +73,10 @@ public actor SecureCache {
             return nil
         }
         return Kept(value: entry.value, savedAt: entry.savedAt)
+    }
+
+    public func forget(_ item: Item) async {
+        try? await files.erase(name(of: item))
     }
 
     /// For signing out. Nothing can be kept afterwards, not even by a reply that

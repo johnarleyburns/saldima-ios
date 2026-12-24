@@ -114,10 +114,10 @@ compiled.
 - [x] **I3.1 Receipt text parser.** Recognised lines to total, date and shop.
   *Test:* a table of at least 25 invented receipts: subtotal, tax and total; tip; two dates;
   refunds; no total. When unsure, leave it blank rather than guess.
-- [ ] **I3.2 Receipt model.** Dry run, possible match, attach or post, idempotency key kept
+- [x] **I3.2 Receipt model.** Dry run, possible match, attach or post, idempotency key kept
   across retries, draft kept if the app closes.
   *Test:* retry after a timeout posts once; choosing Attach never posts.
-- [ ] **I3.3 Camera and screens.** Document camera, photo library, Vision text recognition,
+- [x] **I3.3 Camera and screens.** Document camera, photo library, Vision text recognition,
   scaling. `NSCameraUsageDescription`. Mockups `receipts`, `receipt`, `receipt-match`. The Receipts tab
   lists transactions that have one, using `search_transactions` with `has_doc_link` and keeping
   only links that start with `receipts/`.
