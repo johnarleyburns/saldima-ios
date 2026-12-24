@@ -12,11 +12,29 @@ public protocol AccessTokens: Sendable {
 public struct ToolImage: Equatable, Sendable {
     public let data: Data
     public let mimeType: String
+
+    public init(data: Data, mimeType: String) {
+        self.data = data
+        self.mimeType = mimeType
+    }
+}
+
+/// What the screens call tools through.
+public protocol ToolCaller: Sendable {
+    func callWithImages<Call: ToolCall>(
+        _ call: Call
+    ) async throws -> (reply: Call.Reply, images: [ToolImage])
+}
+
+extension ToolCaller {
+    public func call<Call: ToolCall>(_ call: Call) async throws -> Call.Reply {
+        try await callWithImages(call).reply
+    }
 }
 
 /// Calls tools on the server. It keeps nothing between calls: the server has no
 /// sessions, so there is no `initialize` to wait for.
-public struct MCPClient: Sendable {
+public struct MCPClient: ToolCaller {
     /// Must be one the server still lists; see the web repo's `MCP_PROTOCOL_VERSION`.
     static let protocolVersion = "2025-11-25"
 
@@ -26,10 +44,6 @@ public struct MCPClient: Sendable {
     public init(transport: any HTTPTransport, tokens: any AccessTokens) {
         self.transport = transport
         self.tokens = tokens
-    }
-
-    public func call<Call: ToolCall>(_ call: Call) async throws -> Call.Reply {
-        try await callWithImages(call).reply
     }
 
     public func callWithImages<Call: ToolCall>(

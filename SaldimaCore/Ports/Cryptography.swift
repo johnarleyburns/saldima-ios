@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Foundation
 
-/// Hashing and randomness come from the system, through an adapter in the app:
+/// Hashing, randomness and sealing come from the system, through an adapter in the app:
 /// this package must not carry its own.
 public protocol Cryptography: Sendable {
     func sha256(_ data: Data) -> Data
     /// Unpredictable bytes, fit for secrets.
     func randomBytes(_ count: Int) -> Data
+    /// Encrypts so that any change is noticed. `binding` is not stored, and has to
+    /// be the same again to open it.
+    func seal(_ data: Data, key: Data, binding: Data) throws -> Data
+    /// Throws if anything about it is wrong.
+    func open(_ sealed: Data, key: Data, binding: Data) throws -> Data
 }

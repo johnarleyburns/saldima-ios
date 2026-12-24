@@ -28,4 +28,19 @@ public final class FakeCryptography: Cryptography {
         }
         return Data(repeating: first, count: count)
     }
+
+    public struct WrongSeal: Error {}
+
+    /// Unreadable enough to see that something was sealed, and it notices a wrong
+    /// key, a wrong binding or a changed byte.
+    public func seal(_ data: Data, key: Data, binding: Data) -> Data {
+        let hidden = Data(data.map { $0 ^ 0x5A })
+        return sha256(hidden + key + binding) + hidden
+    }
+
+    public func open(_ sealed: Data, key: Data, binding: Data) throws -> Data {
+        let hidden = Data(sealed.dropFirst(32))
+        guard sealed.prefix(32) == sha256(hidden + key + binding) else { throw WrongSeal() }
+        return Data(hidden.map { $0 ^ 0x5A })
+    }
 }
