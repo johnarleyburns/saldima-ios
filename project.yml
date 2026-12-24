@@ -29,6 +29,7 @@ targets:
       - path: Saldima
         excludes:
           - Resources/Info.plist
+          - Resources/Saldima.entitlements
     dependencies:
       - package: Saldima
         product: SaldimaCore
@@ -44,6 +45,7 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         SaldimaSourceCommit: "$(SALDIMA_SOURCE_COMMIT)"
         ITSAppUsesNonExemptEncryption: false
+        NSFaceIDUsageDescription: Saldima asks for Face ID before it shows your book.
         UIDesignRequiresCompatibility: false
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
@@ -56,6 +58,12 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+    entitlements:
+      path: Saldima/Resources/Saldima.entitlements
+      properties:
+        # Lets the sign-in page hand its answer to this app and no other.
+        com.apple.developer.associated-domains:
+          - webcredentials:saldima.com
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: guru.parso.saldima
