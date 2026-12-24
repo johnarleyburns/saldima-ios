@@ -110,7 +110,7 @@ private final class Bank: Sendable {
                     .init(id: guid(50), bankAccountName: "x", accountId: checking, accountName: "Checking", pending: 0),
                 ])
             default:
-                throw FakeTools.WrongReply()
+                throw ClientError.badReply
             }
         }
     }
