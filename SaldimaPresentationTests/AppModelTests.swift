@@ -169,6 +169,49 @@ struct AppModelTests {
         #expect(isWelcome(await launch()))
     }
 
+    private let closing = HTTPResponse.tool(Data(
+        #"{"purge_after":"2027-01-22T08:00:00.000Z","apple_subscription_active":true}"#.utf8))
+
+    @Test("closing the account asks for Face ID, leaves nothing here, and says how to undo it")
+    func deletes() async throws {
+        let (app, _) = try await signedIn()
+        server.reply(closing)
+        #expect(await app.deleteAccount() == nil)
+        #expect(await keychain.prompts == 1)
+        #expect(isWelcome(app))
+        #expect(await files.files.isEmpty)
+        #expect(await keychain.plainSlot == nil)
+        guard case .accountClosing(_, isBilledByApple: true) = app.notice else {
+            Issue.record("said \(String(describing: app.notice))")
+            return
+        }
+        #expect(app.notice?.text.contains("link in the email") == true)
+        #expect(app.notice?.text.contains("Apple still bills you") == true)
+    }
+
+    @Test("without Face ID, nothing is asked of the server")
+    func deletesOnlyForTheOwner() async throws {
+        let (app, session) = try await signedIn()
+        let before = transport.requests.count
+        await keychain.setPasscode(false)
+        #expect(await app.deleteAccount() != nil)
+        #expect(transport.requests.count == before)
+        #expect(open(app) === session)
+    }
+
+    @Test("an account that was not closed stays open, and says why")
+    func deleteFails() async throws {
+        let (app, session) = try await signedIn()
+        server.reply(.json(#"{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Unknown tool: x"}}"#))
+        #expect(await app.deleteAccount()?.contains("yet") == true)
+        server.reply(.refusal("conflict", "This is a shared demo account."))
+        #expect(await app.deleteAccount() == "This is a shared demo account.")
+        transport.answer { _ in throw FakeTokenServer.Lost() }
+        #expect(await app.deleteAccount()?.contains("may be locked already") == true)
+        #expect(open(app) === session)
+        #expect(!app.isDeleting)
+    }
+
     @Test("signing out without a connection still does, and says what is left to do")
     func signOutOffline() async throws {
         let (app, _) = try await signedIn()

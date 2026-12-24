@@ -25,6 +25,10 @@ struct WelcomeView: View {
                 Text("Sign in").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
+            Button { Task { await model.signIn(.createAccount) } } label: {
+                Text("Create account").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
             Text("Compatible with GnuCash. Download your book any time.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)

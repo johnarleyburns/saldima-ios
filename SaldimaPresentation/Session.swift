@@ -10,6 +10,7 @@ public final class Session {
     public let review: ReviewModel
     public let bank: BankModel
     public let receipts: ReceiptsModel
+    public let account: AccountModel
     public let tools: any ToolCaller
 
     let tokens: TokenProvider
@@ -46,6 +47,7 @@ public final class Session {
         bank = BankModel(
             tools: tools, overview: overview, review: review, clock: parts.clock, when: parts.when,
             onSignedOut: onSignedOut)
+        account = AccountModel(tools: tools, when: parts.when, onSignedOut: onSignedOut)
         receipts = ReceiptsModel(
             tools: tools, overview: overview, cache: cache, clock: parts.clock, ids: parts.ids, when: parts.when,
             onSignedOut: onSignedOut)

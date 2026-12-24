@@ -104,6 +104,15 @@ public struct MCPClient: ToolCaller {
         /// Missing when the server answered with a JSON-RPC error: an unknown
         /// tool, or a bug.
         let result: Result?
+        let error: Failure?
+
+        struct Failure: Decodable {
+            let code: Int
+            let message: String
+        }
+
+        /// The server's words for a tool that it does not have, or has switched off.
+        var isUnknownTool: Bool { error?.code == -32602 && error?.message.hasPrefix("Unknown tool") == true }
     }
 
     private static func read<Reply: Decodable>(
@@ -112,8 +121,9 @@ public struct MCPClient: ToolCaller {
     ) throws -> (reply: Reply, images: [ToolImage]) {
         let decoder = Contract.decoder()
         do {
-            guard let result = try decoder.decode(Outcome.self, from: body).result else {
-                throw ClientError.badReply
+            let outcome = try decoder.decode(Outcome.self, from: body)
+            guard let result = outcome.result else {
+                throw outcome.isUnknownTool ? ClientError.notOffered : ClientError.badReply
             }
             if result.isError == true {
                 throw try decoder.decode(Envelope<ToolFailure>.self, from: body).result.structuredContent

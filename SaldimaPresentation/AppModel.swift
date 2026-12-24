@@ -25,6 +25,7 @@ public final class AppModel {
         case offline
         case needsPasscode
         case signInFailed
+        case accountClosing(until: String, isBilledByApple: Bool)
 
         public var text: String {
             switch self {
@@ -38,6 +39,9 @@ public final class AppModel {
                 "Set a passcode on this iPhone first. Saldima keeps your sign-in behind it."
             case .signInFailed:
                 "That did not work. Please try again."
+            case .accountClosing(let day, let isBilledByApple):
+                "Your account is locked. Everything in it is deleted for good on \(day). To undo that, use the link in the email we sent you."
+                    + (isBilledByApple ? " Apple still bills you until you cancel the subscription in Settings, Apple Account." : "")
             }
         }
     }
@@ -45,6 +49,7 @@ public final class AppModel {
     public let lock: LockController
     public private(set) var isObscured = false
     public private(set) var isSigningIn = false
+    public private(set) var isDeleting = false
     public private(set) var notice: Notice?
 
     /// The public source of this exact build, as the licence requires.
@@ -123,6 +128,40 @@ public final class AppModel {
         } catch {
             await forget(session)
             notice = .serverNotTold
+        }
+    }
+
+    /// Closes the account, after Face ID. Returns why it did not, or nil when it
+    /// did or when the person thought better of it.
+    public func deleteAccount() async -> String? {
+        guard let session, !isDeleting else { return nil }
+        isDeleting = true
+        defer { isDeleting = false }
+        do {
+            // The phone may be in someone else's hands.
+            _ = try await parts.vault.open()
+        } catch VaultError.cancelled {
+            return nil
+        } catch {
+            return "That was not recognised, so nothing was changed."
+        }
+        guard session === self.session else { return nil }
+        do {
+            let reply = try await session.tools.call(DeleteSaldimaAccount())
+            await forget(session)
+            notice = .accountClosing(
+                until: parts.when.shortDay(reply.purgeAfter.date, now: parts.clock.now()),
+                isBilledByApple: reply.appleSubscriptionActive)
+            return nil
+        } catch ClientError.signedOut {
+            await signedOutByServer(session)
+            return nil
+        } catch ClientError.notOffered {
+            return "Accounts cannot be deleted from the app yet. Nothing was changed."
+        } catch let failure as ToolFailure {
+            return failure.message
+        } catch {
+            return "Saldima did not answer. Your account may be locked already, so look for our email before you try again."
         }
     }
 

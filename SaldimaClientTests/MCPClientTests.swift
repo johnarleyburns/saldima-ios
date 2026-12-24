@@ -93,7 +93,8 @@ struct MCPClientTests {
         (HTTPResponse(status: 302), .unavailable(status: 302)),
         (.json("<html>"), .badReply),
         (.json(""), .badReply),
-        (.json(#"{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Unknown tool"}}"#), .badReply),
+        (.json(#"{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Unknown tool: x"}}"#), .notOffered),
+        (.json(#"{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error"}}"#), .badReply),
         (.json(#"{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"contract_version":1}}}"#), .badReply),
         (.json(#"{"jsonrpc":"2.0","id":1,"result":{"isError":true,"structuredContent":{}}}"#), .badReply),
     ])

@@ -133,7 +133,7 @@ compiled.
 
 ## I5. New customers
 
-- [ ] **I5.1 Create account.** Open the hosted flow with `screen_hint=signup`; route to
+- [ ] (button built; the route to Subscribe comes with I5.3) **I5.1 Create account.** Open the hosted flow with `screen_hint=signup`; route to
   Subscribe when access is false.
 - [ ] **I5.2 Purchase model.** Over a `Store` port: load, buy with `appAccountToken`,
   pending, cancelled, restore, redeem with retry, finish the transaction **only after** the
@@ -141,9 +141,9 @@ compiled.
   *Test:* app closed between paying and redeeming recovers at next launch; a cancelled
   purchase is not an error; `purchase_belongs_elsewhere` explains itself.
 - [ ] **I5.3 StoreKit and Subscribe screen. HOLD on O5.** Mockups `subscribe`, `lapsed`.
-- [ ] **I5.4 Connect a bank.** Mockup `connect-bank`. The token is never stored or logged,
+- [x] **I5.4 Connect a bank.** Mockup `connect-bank`. The token is never stored or logged,
   and the clipboard is read only when Paste is tapped.
-- [ ] **I5.5 Export and delete account.** Mockup `delete`. Fresh Face ID, typed DELETE, the
+- [x] **I5.5 Export and delete account.** Mockup `delete`. Fresh Face ID, typed DELETE, the
   Apple subscription warning, export offered first.
 
 ## I6. App Store

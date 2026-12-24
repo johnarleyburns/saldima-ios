@@ -23,7 +23,7 @@ struct SettingsView: View {
                     }
                 }
                 Section("Bank") {
-                    NavigationLink { LinkedBanksView(bank: session.bank) } label: {
+                    NavigationLink { LinkedBanksView(app: app, bank: session.bank) } label: {
                         LabeledContent("Linked banks", value: "\(session.overview.overview?.bank.links ?? 0)")
                     }
                 }
@@ -33,6 +33,18 @@ struct SettingsView: View {
                     Text("Assistants")
                 } footer: {
                     Text("Shows how to connect Saldima, so that they can answer questions about your book.")
+                }
+                Section("Account") {
+                    if let payment = session.account.payment {
+                        LabeledContent {
+                            Text(payment.title)
+                        } label: {
+                            Text("Subscription")
+                            if let detail = payment.detail { Text(detail) }
+                        }
+                    }
+                    ExportButton(account: session.account, title: "Download my book")
+                    NavigationLink("Delete account") { DeleteAccountView(app: app, account: session.account) }
                 }
                 Section {
                     Button("Sign out", role: .destructive) { asksToSignOut = true }
@@ -60,6 +72,7 @@ struct SettingsView: View {
         }
         .tint(AccentChoice.green.color)
         .coveredWhenAway(app)
+        .task { await session.account.load() }
         .onChange(of: lockDelay) { _, delay in app.lock.delay = delay }
     }
 
@@ -68,42 +81,6 @@ struct SettingsView: View {
         let number = info?["CFBundleShortVersionString"] as? String ?? ""
         let build = info?["CFBundleVersion"] as? String ?? ""
         return "\(number) (\(build))"
-    }
-}
-
-/// The accounts that Saldima asks a bank about.
-private struct LinkedBanksView: View {
-    let bank: BankModel
-
-    var body: some View {
-        List {
-            if let links = bank.links {
-                ForEach(links) { link in
-                    SaldimaRow(title: link.account, subtitle: link.detail) {
-                        EmptyView()
-                    } trailing: {
-                        EmptyView()
-                    }
-                }
-                Section {
-                    Link("Connect or remove a bank", destination: URL(string: "https://saldima.com/signin")!)
-                } footer: {
-                    Text("This opens saldima.com.")
-                }
-            }
-        }
-        .overlay {
-            if bank.links == nil {
-                if let trouble = bank.linksTrouble {
-                    TroubleView(trouble: trouble) { await bank.loadLinks() }
-                } else {
-                    ProgressView()
-                }
-            }
-        }
-        .navigationTitle("Linked banks")
-        .task { await bank.loadLinks() }
-        .refreshable { await bank.loadLinks() }
     }
 }
 
