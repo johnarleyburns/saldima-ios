@@ -29,7 +29,44 @@ public final class BooksModel {
     /// The one whose numbers are on the screen.
     public var openId: String? { overview.overview?.book.id }
 
-    public func load() async {}
+    /// Quietly: without the list there is only no menu.
+    public func load() async {
+        do {
+            books = try await tools.call(ListBooks()).books
+        } catch ClientError.signedOut {
+            onSignedOut()
+        } catch {}
+    }
 
-    public func open(_ id: String) async {}
+    public func open(_ id: String) async {
+        guard !isSwitching, id != openId else { return }
+        isSwitching = true
+        problem = nil
+        defer { isSwitching = false }
+        do {
+            _ = try await tools.call(SwitchBook(bookId: id))
+            await overview.startOver()
+        } catch ClientError.signedOut {
+            onSignedOut()
+        } catch {
+            // The switch may have happened and only the answer was lost, so ask
+            // which book this is before saying that it did not work.
+            await overview.refresh()
+            if openId != id { problem = Self.explanation(of: error) }
+            await load()
+        }
+    }
+
+    private static func explanation(of error: any Error) -> String? {
+        if let failure = error as? ToolFailure, failure.code == .notFound {
+            return "That book is no longer in your account."
+        }
+        return switch LoadTrouble(error) {
+        case nil: nil
+        case .offline: "No connection. Try again when you are online."
+        case .serverBusy: "Saldima is not answering. Try again in a minute."
+        case .refused(let message): message
+        case .subscriptionNeeded, .appTooOld, .unexpected: "That did not work. Please try again."
+        }
+    }
 }

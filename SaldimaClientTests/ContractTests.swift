@@ -156,7 +156,7 @@ struct ContractTests {
                 }
             }
         }
-        #expect(Set(replies.filter { !$0.isError }.map(\.tool)).count == 17)
+        #expect(Set(replies.filter { !$0.isError }.map(\.tool)).count == 19)
     }
 
     @Test("ignores a field it does not know")

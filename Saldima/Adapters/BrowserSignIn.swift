@@ -42,7 +42,8 @@ private final class Anchor: NSObject, ASWebAuthenticationPresentationContextProv
 
     func presentationAnchor(for _: ASWebAuthenticationSession) -> ASPresentationAnchor {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        return scenes.first { $0.activationState == .foregroundActive }?.keyWindow
-            ?? scenes.compactMap(\.keyWindow).first ?? ASPresentationAnchor()
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first
+        else { preconditionFailure("the sign-in button was not on any screen") }
+        return scene.keyWindow ?? ASPresentationAnchor(windowScene: scene)
     }
 }

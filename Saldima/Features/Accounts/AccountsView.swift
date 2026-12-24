@@ -6,6 +6,7 @@ import SaldimaPresentation
 struct AccountsView: View {
     let app: AppModel
     @Bindable var model: OverviewModel
+    let books: BooksModel
     @State private var showsSettings = false
 
     var body: some View {
@@ -17,10 +18,36 @@ struct AccountsView: View {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Settings", systemImage: "gearshape") { showsSettings = true }
                     }
+                    if books.canSwitch {
+                        ToolbarItem(placement: .topBarTrailing) { bookMenu }
+                    }
                 }
         }
-        .task { await model.load() }
+        .task {
+            await model.load()
+            await books.load()
+        }
+        .alert(
+            "Still in \(model.bookName ?? "the same book")",
+            isPresented: Binding(get: { books.problem != nil }, set: { if !$0 { books.problem = nil } })
+        ) {
+            Button("OK") {}
+        } message: {
+            Text(books.problem ?? "")
+        }
         .sheet(isPresented: $showsSettings) { SettingsView(app: app) }
+    }
+
+    private var bookMenu: some View {
+        Menu("Switch book", systemImage: "books.vertical") {
+            Picker("Book", selection: Binding(
+                get: { books.openId ?? "" },
+                set: { id in Task { await books.open(id) } }
+            )) {
+                ForEach(books.books) { Text($0.name).tag($0.id) }
+            }
+        }
+        .disabled(books.isSwitching)
     }
 
     @ViewBuilder private var content: some View {
@@ -44,7 +71,10 @@ struct AccountsView: View {
                     }
                 }
             }
-            .refreshable { await model.refresh() }
+            .refreshable {
+                await model.refresh()
+                await books.load()
+            }
         } else if let trouble = model.trouble {
             TroubleView(trouble: trouble) { await model.refresh() }
         } else {
