@@ -71,7 +71,7 @@ compiled.
 - [x] **I1.4a App model and vault.** What joins sign-in, lock, tokens and screens, and how the
   sign-in is kept in the Keychain: the cache key sits behind Face ID or the passcode, and the
   refresh token beside it, encrypted with that key. Renewing the token then never prompts.
-- [ ] **I1.4 Apple adapters. HOLD on O8 for the entitlement only.** Delete any SimpleFIN address the old app left in the
+- [x] **I1.4 Apple adapters.** (O8 done 2026-12-24.) Delete any SimpleFIN address the old app left in the
   Keychain. Keychain with `.userPresence`,
   `ASWebAuthenticationSession` with the `https` callback, associated domain entitlement
   `webcredentials:saldima.com`, `NSFaceIDUsageDescription`, `URLSession` transport.
@@ -82,7 +82,7 @@ compiled.
   *Test:* offline shows cached numbers and their age; first launch offline says so and shows
   no zeros; a credit card shows as owed; a corrupt cache is discarded quietly; numbers stay
   exact as strings.
-- [ ] **I1.6 Accounts screen.** Mockups `accounts`, `accounts-dark`, `offline`, `lock`,
+- [x] **I1.6 Accounts screen.** Mockups `accounts`, `accounts-dark`, `offline`, `lock`,
   `welcome`.
 - [ ] **I1.7 Account and transaction screens.** Mockups `account`, `transaction`.
   *Test:* paging, de-duplicated entries, split transactions, receipt loading and failure.

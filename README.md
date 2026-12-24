@@ -13,8 +13,8 @@ the GnuCash project.
 
 ## Status
 
-Being rebuilt, in small steps, as a companion that talks to Saldima over MCP only. TestFlight
-builds do little until phase I1 is done; see [`docs/companion/PLAN-IOS.md`](docs/companion/PLAN-IOS.md).
+Being rebuilt, in small steps, as a companion that talks to Saldima over MCP only. So far it signs
+in, locks and shows your accounts; see [`docs/companion/PLAN-IOS.md`](docs/companion/PLAN-IOS.md).
 
 Before 2026-12-24 this repository held a standalone accounting app. Its last version is commit
 [`9af30ba`](https://github.com/johnarleyburns/saldima-ios/tree/9af30bade02795ab5feaf02bb2e7dc43e5837425).

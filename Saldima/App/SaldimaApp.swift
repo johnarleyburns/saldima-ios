@@ -1,17 +1,42 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaClient
 import SaldimaCore
+import SaldimaPresentation
 
 @main
 struct SaldimaApp: App {
-    private let sourceURL = SourceOffer.url(
-        commit: Bundle.main.object(forInfoDictionaryKey: "SaldimaSourceCommit") as? String ?? ""
-    )
+    @State private var model: AppModel
+    @AppStorage(ThemeKeys.appearance) private var appearance = AppearanceChoice.system
+
+    init() {
+        let cryptography = SystemCryptography()
+        let keychain = SystemKeychain()
+        Task { await keychain.eraseOldApp() }
+        let stored = UserDefaults.standard.object(forKey: SettingsKeys.lockDelay) as? Int
+        model = AppModel(
+            parts: AppParts(
+                transport: URLSessionTransport(),
+                vault: GuardedVault(keychain: keychain, cryptography: cryptography),
+                files: DiskCacheFiles(),
+                web: BrowserSignIn(),
+                cryptography: cryptography,
+                clock: SystemClock()
+            ),
+            sourceCommit: Bundle.main.object(forInfoDictionaryKey: "SaldimaSourceCommit") as? String ?? "",
+            lockDelay: stored.flatMap(LockDelay.init) ?? .standard
+        )
+    }
 
     var body: some Scene {
         WindowGroup {
-            RootView(sourceURL: sourceURL)
+            RootView(model: model)
+                .preferredColorScheme(appearance.scheme)
         }
     }
+}
+
+enum SettingsKeys {
+    static let lockDelay = "saldima.lockDelay"
 }
