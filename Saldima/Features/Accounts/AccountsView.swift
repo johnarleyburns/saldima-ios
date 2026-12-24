@@ -94,7 +94,7 @@ struct AccountsView: View {
                 } header: {
                     Text("Summary")
                 } footer: {
-                    Text([totals.caveat, "Income, expenses and net profit cover the whole book, not one year."]
+                    Text([totals.caveat, totals.period]
                         .compactMap(\.self).joined(separator: " "))
                 }
             }

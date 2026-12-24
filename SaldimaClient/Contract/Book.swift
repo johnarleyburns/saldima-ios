@@ -106,7 +106,8 @@ public struct Overview: Codable, Equatable, Sendable {
         }
     }
 
-    /// The book's main groups over all time, already the way people read them.
+    /// The book's main groups, already the way people read them. Income, expenses
+    /// and net profit cover this year so far; the rest are balances.
     public struct Summary: Codable, Equatable, Sendable {
         public let assets: Amount
         public let liabilities: Amount
@@ -116,10 +117,12 @@ public struct Overview: Codable, Equatable, Sendable {
         public let netProfit: Amount
         /// Money nobody has placed. Anything but zero needs fixing.
         public let imbalance: Amount
+        public let incomeFrom: Day
 
         public init(
             assets: Amount, liabilities: Amount, equity: Amount, income: Amount,
-            expenses: Amount, netProfit: Amount, imbalance: Amount
+            expenses: Amount, netProfit: Amount, imbalance: Amount,
+            incomeFrom: Day
         ) {
             self.assets = assets
             self.liabilities = liabilities
@@ -128,6 +131,7 @@ public struct Overview: Codable, Equatable, Sendable {
             self.expenses = expenses
             self.netProfit = netProfit
             self.imbalance = imbalance
+            self.incomeFrom = incomeFrom
         }
     }
 
