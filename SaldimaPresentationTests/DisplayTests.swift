@@ -83,12 +83,16 @@ struct AccountListTests {
 
     /// Section titles, then one line for each row, as the screen reads.
     private func shown(_ list: AccountList) -> [String] {
-        list.sections.flatMap { section in
-            [section.title] + section.rows.map { row in
-                String(repeating: "  ", count: row.depth + 1) + row.name + " " + row.amount
-                    + (row.note.map { " (\($0))" } ?? "")
+        var lines: [String] = []
+        for section in list.sections {
+            lines.append(section.title)
+            for row in section.rows {
+                let indent = String(repeating: "  ", count: row.depth + 1)
+                let note = row.note.map { " (\($0))" } ?? ""
+                lines.append("\(indent)\(row.name) \(row.amount)\(note)")
             }
         }
+        return lines
     }
 
     @Test("groups by the top accounts, and shows what a parent holds in all")
