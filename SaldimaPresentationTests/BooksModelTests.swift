@@ -20,7 +20,7 @@ private final class TwoBooks: Sendable {
             Overview(
                 contractVersion: sample.contractVersion,
                 book: .init(id: id, name: name, currency: "USD"), asOf: sample.asOf,
-                generatedAt: sample.generatedAt, totals: sample.totals, accounts: sample.accounts,
+                generatedAt: sample.generatedAt, totals: sample.totals, summary: sample.summary, accounts: sample.accounts,
                 bank: sample.bank, freshness: sample.freshness)
         }
         agency = book("agency", "Alder Lane Insurance")
@@ -33,7 +33,7 @@ private final class TwoBooks: Sendable {
         let book = all.first { $0.id == id } ?? agency.book
         return Overview(
             contractVersion: agency.contractVersion, book: book, asOf: agency.asOf,
-            generatedAt: agency.generatedAt, totals: agency.totals, accounts: agency.accounts,
+            generatedAt: agency.generatedAt, totals: agency.totals, summary: agency.summary, accounts: agency.accounts,
             bank: agency.bank, freshness: agency.freshness)
     }
 

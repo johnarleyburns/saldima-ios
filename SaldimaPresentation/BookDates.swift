@@ -2,13 +2,29 @@
 import Foundation
 
 import SaldimaClient
+import SaldimaCore
 
 /// One line of "how current is this?".
 public struct DateFact: Equatable, Identifiable, Sendable {
     public let label: String
     public let value: String
+    /// A line of its own, so that the date never has to share.
+    public let detail: String?
+
+    init(label: String, value: String, detail: String? = nil) {
+        self.label = label
+        self.value = value
+        self.detail = detail
+    }
 
     public var id: String { label }
+}
+
+/// The same for one account.
+public struct AccountDates: Equatable, Identifiable, Sendable {
+    public let id: Guid
+    public let name: String
+    public let line: String
 }
 
 /// Says how old the numbers on the screen are, and where they come from.
@@ -21,12 +37,15 @@ public struct BookDates: Sendable {
         self.now = now
     }
 
+    /// The one date for the first screen.
+    public func asOf(_ downloadedAt: Date) -> String { moment(downloadedAt) }
+
     /// For the whole book. `downloadedAt` is when this phone last got it.
     public func facts(_ fresh: Overview.Freshness, downloadedAt: Date) -> [DateFact] {
         var facts = [
             DateFact(label: "As of", value: moment(downloadedAt)),
             DateFact(label: "Last change", value: fresh.changedAt.map { moment($0.date) } ?? "Never"),
-            DateFact(label: "Last bank update", value: bank(fresh)),
+            bank(fresh),
             DateFact(label: "Newest transaction", value: day(fresh.latestTransactionOn)),
             DateFact(label: "Last reconciled", value: day(fresh.reconciledOn)),
         ]
@@ -53,14 +72,15 @@ public struct BookDates: Sendable {
         return parts.joined(separator: " \u{B7} ")
     }
 
-    private func bank(_ fresh: Overview.Freshness) -> String {
-        guard let at = fresh.bankUpdatedAt else { return "Never" }
-        let source = switch fresh.bankUpdatedBy {
-        case .simplefin: " (SimpleFIN)"
-        case .statement: " (statement)"
-        case .unknown, nil: ""
+    private func bank(_ fresh: Overview.Freshness) -> DateFact {
+        let label = "Last bank update"
+        guard let at = fresh.bankUpdatedAt else { return DateFact(label: label, value: "Never") }
+        let source: String? = switch fresh.bankUpdatedBy {
+        case .simplefin: "From SimpleFIN"
+        case .statement: "From an imported statement"
+        case .unknown, nil: nil
         }
-        return moment(at.date) + source
+        return DateFact(label: label, value: moment(at.date), detail: source)
     }
 
     private func moment(_ date: Date) -> String {

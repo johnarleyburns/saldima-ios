@@ -84,12 +84,14 @@ struct WhenTextTests {
         #expect(facts.map { "\($0.label): \(plain($0.value))" } == [
             "As of: Today, 1:45 PM",
             "Last change: Today, 12:00 PM",
-            "Last bank update: Yesterday, 2:05 PM (statement)",
+            "Last bank update: Yesterday, 2:05 PM",
             "Newest transaction: Dec 21",
             "Last reconciled: Nov 30",
             "Bank items waiting since: Dec 5",
             "Books closed through: Dec 31, 2025",
         ])
+        // On a line of its own, or it pushes the date off a phone's screen.
+        #expect(facts.compactMap(\.detail) == ["From an imported statement"])
     }
 
     @Test("a new book says never, and leaves out what has not happened")
@@ -128,71 +130,81 @@ struct WhenTextTests {
     }
 }
 
-@Suite("The account list")
-struct AccountListTests {
+@Suite("The account tree")
+struct AccountTreeTests {
     private func account(
         _ letter: Character, _ name: String, _ type: String, under parent: Character? = nil,
-        balance: String = "0.00", total: String? = nil, hidden: Bool = false, linked: Bool = false
+        balance: String = "0.00", total: String? = nil, hidden: Bool = false, group: Bool = false
     ) -> Overview.Account {
         Overview.Account(
             id: id(letter), parentId: parent.map(id), name: name, path: name, type: type, currency: "USD",
             balance: Amount(balance)!, total: Amount(total ?? balance)!,
             creditNormal: ["LIABILITY", "CREDIT", "PAYABLE", "INCOME", "EQUITY"].contains(type),
-            placeholder: false, hidden: hidden, bankLinked: linked
+            placeholder: group, hidden: hidden, bankLinked: false
         )
     }
 
-    /// Section titles, then one line for each row, as the screen reads.
-    private func shown(_ list: AccountList) -> [String] {
-        var lines: [String] = []
-        for section in list.sections {
-            lines.append(section.title)
-            for row in section.rows {
-                let indent = String(repeating: "  ", count: row.depth + 1)
-                let note = row.note.map { " (\($0))" } ?? ""
-                lines.append("\(indent)\(row.name) \(row.amount)\(note)")
+    /// One line for each row, as the screen reads.
+    private func shown(_ tree: AccountTree) -> [String] {
+        tree.rows.map { row in
+            let mark = switch row.branch {
+            case .none: "\u{B7}"
+            case .open: "-"
+            case .closed: "+"
             }
+            let note = row.note.map { " (\($0))" } ?? ""
+            return "\(String(repeating: "  ", count: row.depth))\(mark) \(row.name) \(row.amount)\(note)"
         }
-        return lines
     }
 
-    @Test("groups by the top accounts, and shows what a parent holds in all")
-    func sections() {
-        let list = AccountList([
-            account("1", "Assets", "ASSET", total: "150.00"),
+    private var nested: [Overview.Account] {
+        [
+            account("1", "Assets", "ASSET", total: "150.00", group: true),
             account("2", "Bank", "BANK", under: "1", balance: "50.00", total: "150.00"),
-            account("3", "Trust", "BANK", under: "2", balance: "100.00", linked: true),
-            account("4", "Liabilities", "LIABILITY", total: "-20.00"),
-            account("5", "Visa", "CREDIT", under: "4", balance: "-20.00", linked: true),
-        ], showsAll: false)
-        #expect(shown(list) == [
-            "Assets", "  Bank $150.00", "    Trust $100.00 (Bank linked)",
-            "Liabilities", "  Visa $20.00 (You owe \u{B7} Bank linked)",
+            account("3", "Trust", "BANK", under: "2", balance: "60.00", total: "100.00"),
+            account("4", "Escrow", "BANK", under: "3", balance: "40.00"),
+            account("5", "Cash", "CASH"),
+        ]
+    }
+
+    @Test("starts with the main groups open and the rest closed")
+    func starts() {
+        let tree = AccountTree(nested, showsAll: false)
+        #expect(shown(tree) == ["- Assets $150.00", "  + Bank $150.00", "\u{B7} Cash $0.00"])
+        #expect(tree.rows.map(\.isGroup) == [true, false, false])
+        #expect(tree.branches == [id("1"), id("2"), id("3")])
+        #expect(!tree.leavesSomeOut)
+    }
+
+    @Test("opens and closes, and remembers what was open further down")
+    func turns() {
+        #expect(shown(AccountTree(nested, showsAll: false, turned: [id("2")])) == [
+            "- Assets $150.00", "  - Bank $150.00", "    + Trust $100.00", "\u{B7} Cash $0.00",
         ])
-        #expect(!list.leavesSomeOut)
+        #expect(shown(AccountTree(nested, showsAll: false, turned: [id("1"), id("2")])) == [
+            "+ Assets $150.00", "\u{B7} Cash $0.00",
+        ])
     }
 
     @Test("money reads the natural way round")
     func directions() {
-        let list = AccountList([
-            account("1", "Assets", "ASSET"),
-            account("2", "Overdrawn", "BANK", under: "1", balance: "-5.00"),
-            account("3", "Liabilities", "LIABILITY"),
+        let tree = AccountTree([
+            account("1", "Overdrawn", "BANK", balance: "-5.00"),
+            account("3", "Liabilities", "LIABILITY", total: "-20.00"),
             account("4", "Overpaid", "CREDIT", under: "3", balance: "7.00"),
-            account("5", "Settled", "CREDIT", under: "3"),
-            account("6", "Income", "INCOME"),
-            account("7", "Sales", "INCOME", under: "6", balance: "-90.00"),
-            account("8", "Equity", "EQUITY"),
-            account("9", "Drawings", "EQUITY", under: "8", balance: "30.00"),
+            account("5", "Visa", "CREDIT", under: "3", balance: "-27.00"),
+            account("6", "Settled", "CREDIT", under: "3"),
+            account("7", "Sales", "INCOME", balance: "-90.00"),
+            account("9", "Drawings", "EQUITY", balance: "30.00"),
         ], showsAll: false)
-        #expect(shown(list) == [
-            "Assets", "  Overdrawn \u{2212}$5.00",
-            "Liabilities", "  Overpaid $7.00 (In your favor)", "  Settled $0.00",
-            "Income", "  Sales $90.00",
-            "Equity", "  Drawings \u{2212}$30.00",
+        #expect(shown(tree) == [
+            "\u{B7} Overdrawn \u{2212}$5.00",
+            "- Liabilities $20.00 (You owe)", "  \u{B7} Overpaid $7.00 (In your favor)",
+            "  \u{B7} Visa $27.00 (You owe)", "  \u{B7} Settled $0.00",
+            "\u{B7} Sales $90.00", "\u{B7} Drawings \u{2212}$30.00",
         ])
-        #expect(list.sections[0].rows[0].spoken == "Overdrawn, minus $5.00")
-        #expect(list.sections[1].rows[0].spoken == "Overpaid, In your favor, $7.00")
+        #expect(tree.rows.first?.spoken == "Overdrawn, minus $5.00")
+        #expect(tree.rows.first { $0.name == "Overpaid" }?.spoken == "Overpaid, In your favor, $7.00")
     }
 
     @Test("leaves out what is hidden or never used, and says that it did")
@@ -208,20 +220,19 @@ struct AccountListTests {
             account("8", "Up", "EXPENSE", under: "7", balance: "4.00"),
             account("9", "Down", "EXPENSE", under: "7", balance: "-4.00"),
         ]
-        let usual = AccountList(accounts, showsAll: false)
+        let usual = AccountTree(accounts, showsAll: false)
         #expect(usual.leavesSomeOut)
         #expect(shown(usual) == [
-            "Assets", "  Empty $0.00",
-            "Expenses", "  Expenses $3.00", "  Cancels out $0.00", "    Up $4.00", "    Down \u{2212}$4.00",
+            "- Assets $10.00", "  \u{B7} Empty $0.00", "- Expenses $3.00", "  + Cancels out $0.00",
         ])
-        let all = AccountList(accounts, showsAll: true)
+        let all = AccountTree(accounts, showsAll: true, turned: [id("2"), id("7")])
         #expect(all.leavesSomeOut)
-        #expect(all.sections.flatMap(\.rows).count == 8)
+        #expect(all.rows.count == 9)
     }
 
     @Test("an account whose parent is missing is still shown")
     func orphan() {
-        let list = AccountList([account("2", "Lost", "BANK", under: "1", balance: "1.00")], showsAll: false)
-        #expect(shown(list) == ["Lost", "  Lost $1.00"])
+        let tree = AccountTree([account("2", "Lost", "BANK", under: "1", balance: "1.00")], showsAll: false)
+        #expect(shown(tree) == ["\u{B7} Lost $1.00"])
     }
 }

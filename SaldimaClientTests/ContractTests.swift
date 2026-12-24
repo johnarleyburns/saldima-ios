@@ -17,6 +17,10 @@ private let calls: [any ToolCall] = [
     GetTransaction(transactionId: idA),
     ListBooks(),
     SwitchBook(bookId: "main"),
+    SearchTransactions(
+        query: "Harbor", accountId: idA, includeSubaccounts: true, from: Day("2026-01-01"),
+        to: Day("2026-12-31"), minAmount: Amount("1.00"), maxAmount: Amount("99.00"),
+        reconcileState: "n", hasDocLink: true, limit: 50),
     CreateBook(name: "Harbor Rentals", template: .propertyRental, currency: "USD", dryRun: true),
     ListBankLinks(),
     SyncBankLinks(linkIds: [idA]),
@@ -108,7 +112,7 @@ struct ContractTests {
         let contract = try object(ContractFixtures.data("contract"))
         #expect(contract["contractVersion"] as? Int == Contract.version)
         let tools = try #require(contract["tools"] as? [Object]).compactMap { $0["name"] as? String }
-        #expect(tools.count == 20)
+        #expect(tools.count == 21)
         #expect(Set(calls.map { type(of: $0).name }) == Set(tools))
     }
 
@@ -166,7 +170,7 @@ struct ContractTests {
                 }
             }
         }
-        #expect(Set(replies.filter { !$0.isError }.map(\.tool)).count == 20)
+        #expect(Set(replies.filter { !$0.isError }.map(\.tool)).count == 21)
     }
 
     @Test("ignores a field it does not know")

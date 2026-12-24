@@ -54,6 +54,53 @@ struct OverviewModelTests {
         #expect(!model.isLoading)
     }
 
+    @Test("sums up the main groups, and points at money nobody has placed")
+    func groups() async throws {
+        let sample = overview
+        func book(_ imbalance: String) throws -> Overview {
+            Overview(
+                contractVersion: sample.contractVersion, book: sample.book, asOf: sample.asOf,
+                generatedAt: sample.generatedAt, totals: sample.totals,
+                summary: .init(
+                    assets: try #require(Amount("1512.50")), liabilities: try #require(Amount("300.00")),
+                    equity: try #require(Amount("500.00")), income: try #require(Amount("1000.00")),
+                    expenses: try #require(Amount("1300.00")), netProfit: try #require(Amount("-300.00")),
+                    imbalance: try #require(Amount(imbalance))),
+                accounts: sample.accounts, bank: sample.bank, freshness: sample.freshness)
+        }
+        let (placed, loose) = (try book("0.00"), try book("-12.50"))
+        tools.answer { _ in placed }
+        let model = screen()
+        await model.load()
+        #expect(model.totals?.groups.map { "\($0.name) \($0.amount)" } == [
+            "Assets $1,512.50", "Liabilities $300.00", "Equity $500.00", "Income $1,000.00",
+            "Expenses $1,300.00", "Net profit \u{2212}$300.00", "Imbalance $0.00",
+        ])
+        #expect(model.totals?.groups.contains(where: \.needsFixing) == false)
+        tools.answer { _ in loose }
+        await model.refresh()
+        #expect(model.totals?.groups.last?.needsFixing == true)
+        #expect(model.totals?.groups.last?.spoken == "Imbalance, minus $12.50, needs fixing")
+    }
+
+    @Test("opens and closes the whole tree, and starts afresh in another book")
+    func wholeTree() async throws {
+        let model = screen()
+        await model.load()
+        let start = model.tree.rows
+        #expect(start.contains { $0.branch == .open })
+        model.closeAll()
+        #expect(!model.tree.rows.isEmpty)
+        #expect(model.tree.rows.allSatisfy { $0.depth == 0 && $0.branch != .open })
+        model.openAll()
+        #expect(model.tree.rows.allSatisfy { $0.branch != .closed })
+        let branch = try #require(model.tree.branches.first)
+        model.turn(branch)
+        #expect(model.tree.rows.first { $0.id == branch }?.branch == .closed)
+        await model.startOver()
+        #expect(model.tree.rows == start)
+    }
+
     @Test("offline, the last numbers stay, with their age")
     func offline() async throws {
         await screen().load()
@@ -64,6 +111,7 @@ struct OverviewModelTests {
         #expect(model.overview == overview)
         #expect(model.trouble == .offline)
         // The download an hour ago, not this try.
+        #expect(model.asOf?.replacingOccurrences(of: "\u{202F}", with: " ") == "Today, 8:00 AM")
         #expect(model.dates.first?.label == "As of")
         #expect(model.dates.first?.value.replacingOccurrences(of: "\u{202F}", with: " ") == "Today, 8:00 AM")
         let line = try #require(model.staleness).replacingOccurrences(of: "\u{202F}", with: " ")
@@ -77,7 +125,7 @@ struct OverviewModelTests {
         await model.load()
         #expect(model.overview == nil)
         #expect(model.totals == nil)
-        #expect(model.accounts.sections.isEmpty)
+        #expect(model.tree.rows.isEmpty)
         #expect(model.trouble == .offline)
         #expect(model.staleness == nil)
     }
