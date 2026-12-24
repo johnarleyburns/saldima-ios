@@ -11,7 +11,7 @@ truth. This app replays the vectors; it never re-derives expected values.
 | --- | --- |
 | Web repo | `johnarleyburns/saldima` |
 | Commit | `5fa44eb92334a7dfbb16bd698cc0047d8f723e67` |
-| Files | `index.json`, `money.json`, `guid.json`, `accounts.json` |
+| Files | `index.json`, `money.json`, `guid.json` |
 | Schema | `1` |
 
 ## Rules
@@ -22,8 +22,8 @@ truth. This app replays the vectors; it never re-derives expected values.
   tests; never silently ignore unknown fields.
 - The web track changes a vector before any app code depends on it. If a case
   is missing, file it on the web repo; do not invent it here.
-- The account-tree vector currently comes from a synthetic fixture. The real
-  book vector keeps the same schema when the owner supplies it (P0-5b).
+- `index.json` also names an account-tree vector. The companion never reads a book
+  file, so that one is not copied.
 
 ## Regenerating
 

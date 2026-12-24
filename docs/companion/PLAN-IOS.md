@@ -9,11 +9,10 @@ switches in gate G-WEB were on, so **HOLD** items still wait for their owner ste
 You cannot build or run the app target here. You can build and test every package:
 
 ```sh
-docker run --rm -v "$PWD":/w -w /w swift:6.2-noble bash -c \
-  'apt-get update -qq && apt-get install -y -qq libsqlite3-dev >/dev/null && swift test -Xswiftc -warnings-as-errors'
+docker run --rm -v "$PWD":/w -w /w swift:6.2-noble swift test -Xswiftc -warnings-as-errors
 ```
 
-After I0.2 removes SQLite, drop the `apt-get` part here, in `ci.yml` and in `CLAUDE.md`.
+Without Docker, the `linux` job in CI does the same on the pull request.
 The `apple` CI job is the only compiler for the app target. Expect a few round trips;
 read its log with `gh run view --log-failed`. Never claim a screen works because it
 compiled.
@@ -41,7 +40,7 @@ compiled.
   history keeps it. Replace `CLAUDE.md` with the companion rules. Rewrite `README.md`: no longer deprecated, now the
   companion. Mark the old plans superseded. Make `testflight.yml` ignore changes that touch
   only `docs/**` and `*.md`.
-- [ ] **I0.2 New shape.** Remove the standalone engine and its screens, `CSQLite`, `CZlib`,
+- [x] **I0.2 New shape.** Remove the standalone engine and its screens, `CSQLite`, `CZlib`,
   the Supporter purchase, and the on-device SimpleFIN client and its Keychain use. Keep
   `Money`, `Guid`, `DesignTokens`, the ports, `Saldima/DesignSystem`, `AccentChoice`, the
   icon, and their tests. Rename `SaldimaSync` to `SaldimaClient`. Add
@@ -69,7 +68,8 @@ compiled.
   scene events. Spec 10.2.
   *Test:* every timeout setting at its edge; the clock going backwards locks; cancelled Face
   ID stays locked and does not prompt in a loop; lock drops the secret.
-- [ ] **I1.4 Apple adapters. HOLD on O8.** Keychain with `.userPresence`,
+- [ ] **I1.4 Apple adapters. HOLD on O8.** Delete any SimpleFIN address the old app left in the
+  Keychain. Keychain with `.userPresence`,
   `ASWebAuthenticationSession` with the `https` callback, associated domain entitlement
   `webcredentials:saldima.com`, `NSFaceIDUsageDescription`, `URLSession` transport.
   *Check on phone:* sign in with a passkey; relaunch asks for Face ID, then passcode after

@@ -18,7 +18,7 @@ fi
 
 escape_hatches="$(
     grep -REn 'nonisolated\(unsafe\)|MainActor\.assumeIsolated|@unchecked Sendable' \
-        Saldima SaldimaCore SaldimaSync SaldimaTestKit SaldimaCoreTests SaldimaSyncTests \
+        Saldima SaldimaCore SaldimaClient SaldimaPresentation SaldimaTestKit SaldimaCoreTests SaldimaClientTests SaldimaPresentationTests \
         --include='*.swift' || true
 )"
 if [ -n "$escape_hatches" ]; then
