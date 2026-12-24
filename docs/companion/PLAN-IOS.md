@@ -64,7 +64,7 @@ compiled.
   exchange, and a `TokenProvider` actor that does one refresh at a time. Revoke on sign-out.
   *Test:* ten parallel 401s cause one refresh; a lost reply is retried with the old token; a
   timeout keeps the session; `invalid_grant` ends it; a wrong `state` is refused.
-- [ ] **I1.3 Lock.** `LockController` state machine over `SecretVault`, `Clock` and
+- [x] **I1.3 Lock.** `LockController` state machine over `SecretVault`, `Clock` and
   scene events. Spec 10.2.
   *Test:* every timeout setting at its edge; the clock going backwards locks; cancelled Face
   ID stays locked and does not prompt in a loop; lock drops the secret.
