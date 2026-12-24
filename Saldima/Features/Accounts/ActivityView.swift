@@ -6,10 +6,12 @@ import SaldimaPresentation
 
 /// One account, newest first.
 struct ActivityView: View {
+    let app: AppModel
     let session: Session
     @State private var model: ActivityModel
 
-    init(session: Session, account: Overview.Account) {
+    init(app: AppModel, session: Session, account: Overview.Account) {
+        self.app = app
         self.session = session
         _model = State(initialValue: session.activity(of: account))
     }
@@ -18,6 +20,7 @@ struct ActivityView: View {
         content
             .navigationTitle(model.account.name)
             .navigationSubtitle(model.balance ?? "")
+            .asks(app, about: session.asking(AskSubject.account, about: model.account.id))
             .task { await model.load() }
     }
 
@@ -40,7 +43,7 @@ struct ActivityView: View {
                     Section(day.title) {
                         ForEach(day.rows) { row in
                             NavigationLink {
-                                TransactionView(model: session.transaction(row.header(currency: activity.currency)))
+                                TransactionView(app: app, session: session, model: session.transaction(row.header(currency: activity.currency)))
                             } label: {
                                 ActivityRowView(row: row)
                             }

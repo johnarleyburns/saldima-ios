@@ -76,6 +76,7 @@ public final class TransactionModel {
         receipt = header.hasReceipt ? .loading : .none
     }
 
+    public var id: Guid { header.id }
     public var title: String { header.title }
 
     /// Known from the list, so it is there before the rest.

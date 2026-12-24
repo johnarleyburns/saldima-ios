@@ -141,7 +141,7 @@ private struct Desk {
         self.tools = tools
         self.overview = overview
         self.review = review
-        bank = BankModel(tools: tools, overview: overview, review: review, onSignedOut: {})
+        bank = BankModel(tools: tools, overview: overview, review: review, clock: clock, when: when, onSignedOut: {})
         await overview.load()
         await review.load()
     }
@@ -333,6 +333,22 @@ struct BankModelTests {
         _ = await (first, second)
         #expect(desk.tools.calls.filter { $0 is SyncBankLinks }.count == 1)
         #expect(!desk.bank.isRefreshing)
+    }
+
+    @Test("lists the linked banks, and when each was last asked")
+    func links() async throws {
+        let desk = try await Desk([])
+        #expect(desk.bank.links == nil)
+        await desk.bank.loadLinks()
+        #expect(desk.bank.links?.map { "\($0.account): \($0.detail)" } == ["Checking: x \u{B7} Never checked"])
+        desk.tools.answer { _ in
+            ListBankLinks.Reply(links: [.init(
+                id: guid(50), bankAccountName: "My Bank", accountId: checking, accountName: "Checking",
+                lastSyncedAt: Instant("2026-12-24T14:05:00Z"), pending: 0)])
+        }
+        await desk.bank.loadLinks()
+        #expect(desk.bank.links?.first?.detail.replacingOccurrences(of: "\u{202F}", with: " ")
+            == "My Bank \u{B7} Checked today, 2:05 PM")
     }
 
     @Test("offline, it says so")

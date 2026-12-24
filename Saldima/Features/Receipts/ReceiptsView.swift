@@ -60,7 +60,7 @@ struct ReceiptsView: View {
                     Section(month.title) {
                         ForEach(month.rows) { row in
                             NavigationLink {
-                                TransactionView(model: session.transaction(row.header))
+                                TransactionView(app: app, session: session, model: session.transaction(row.header))
                             } label: {
                                 SaldimaRow(title: row.header.title, subtitle: row.detail) {
                                     Image(systemName: "receipt").foregroundStyle(.tint)

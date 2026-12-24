@@ -12,19 +12,34 @@ public final class BankModel {
     /// What the last refresh found, one line for each thing worth saying.
     public private(set) var outcome: [String] = []
     public private(set) var hasFailures = false
+    /// The linked accounts. Nil until they are known.
+    public private(set) var links: [LinkedBank]?
+    public private(set) var linksTrouble: LoadTrouble?
 
+    public struct LinkedBank: Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let account: String
+        /// "My Bank Checking · Checked today, 2:05 PM"
+        public let detail: String
+    }
+
+    private let clock: any Clock
+    private let when: WhenText
     private let tools: any ToolCaller
     private let overview: OverviewModel
     private let review: ReviewModel
     private let onSignedOut: @MainActor () -> Void
 
     public init(
-        tools: any ToolCaller, overview: OverviewModel, review: ReviewModel,
+        tools: any ToolCaller, overview: OverviewModel, review: ReviewModel, clock: any Clock,
+        when: WhenText = WhenText(),
         onSignedOut: @escaping @MainActor () -> Void
     ) {
         self.tools = tools
         self.overview = overview
         self.review = review
+        self.clock = clock
+        self.when = when
         self.onSignedOut = onSignedOut
     }
 
@@ -53,6 +68,25 @@ public final class BankModel {
         }
         await review.load()
         await overview.refreshAfterChange()
+    }
+
+    public func loadLinks() async {
+        let book = overview.overview?.book.id
+        do {
+            let found = try await tools.call(ListBankLinks()).links
+            guard book == overview.overview?.book.id else { return }
+            linksTrouble = nil
+            links = found.map { link in
+                let checked = link.lastSyncedAt.map { "Checked \(when.moment($0.date, now: clock.now()))" }
+                return LinkedBank(
+                    id: link.id, account: link.accountName,
+                    detail: "\(link.bankAccountName) \u{B7} \(checked ?? "Never checked")")
+            }
+        } catch ClientError.signedOut {
+            onSignedOut()
+        } catch {
+            if let trouble = LoadTrouble(error) { linksTrouble = trouble }
+        }
     }
 
     private func accountNames() async -> [Guid: String] {
