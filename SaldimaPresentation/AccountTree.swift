@@ -52,7 +52,7 @@ public struct AccountTree: Equatable, Sendable {
             let depth = above.depth + 1
             let isOpen = Self.startsOpen(depth) != turned.contains(account.id)
             place[account.id] = (depth, above.showsBelow && isOpen)
-            guard above.showsBelow, depth < 0 else { return nil }
+            guard above.showsBelow else { return nil }
             let branch: AccountRow.Branch = !parents.contains(account.id) ? .none : isOpen ? .open : .closed
             return Self.row(account, depth: depth, branch: branch)
         }

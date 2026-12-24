@@ -203,8 +203,8 @@ struct AccountTreeTests {
             "  \u{B7} Visa $27.00 (You owe)", "  \u{B7} Settled $0.00",
             "\u{B7} Sales $90.00", "\u{B7} Drawings \u{2212}$30.00",
         ])
-        #expect(tree.rows[0].spoken == "Overdrawn, minus $5.00")
-        #expect(tree.rows[2].spoken == "Overpaid, In your favor, $7.00")
+        #expect(tree.rows.first?.spoken == "Overdrawn, minus $5.00")
+        #expect(tree.rows.first { $0.name == "Overpaid" }?.spoken == "Overpaid, In your favor, $7.00")
     }
 
     @Test("leaves out what is hidden or never used, and says that it did")

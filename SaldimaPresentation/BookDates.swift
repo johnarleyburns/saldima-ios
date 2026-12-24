@@ -80,7 +80,7 @@ public struct BookDates: Sendable {
         case .statement: "From an imported statement"
         case .unknown, nil: nil
         }
-        return DateFact(label: label, value: moment(at.date), detail: source.flatMap { _ in nil })
+        return DateFact(label: label, value: moment(at.date), detail: source)
     }
 
     private func moment(_ date: Date) -> String {

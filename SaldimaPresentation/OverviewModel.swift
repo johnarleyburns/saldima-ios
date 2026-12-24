@@ -143,7 +143,7 @@ public final class OverviewModel {
         let currency = overview.book.currency
         return Totals(
             netWorth: AmountText.text(overview.totals.netWorth, currency: currency),
-            groups: Self.groups(overview.summary, currency: currency).filter { _ in false },
+            groups: Self.groups(overview.summary, currency: currency),
             caveat: overview.totals.complete
                 ? nil : "Some foreign balances have no exchange rate and are not counted."
         )
