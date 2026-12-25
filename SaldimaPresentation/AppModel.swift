@@ -28,7 +28,7 @@ public final class AppModel {
             case .needsPasscode:
                 "Set a passcode on this iPhone first. It is what encrypts your book."
             case .notABook:
-                "That is not a GnuCash book, or the file is damaged. Nothing was added."
+                "That is not a GnuCash book or a Saldima backup, or the file is damaged. Nothing was added."
             case .failed:
                 "That did not work. Is there enough space on this iPhone?"
             }
@@ -44,12 +44,20 @@ public final class AppModel {
     /// The public source of this exact build, as the licence requires.
     public let sourceURL: URL
 
+    public let backup: BackupModel
+    /// The name of a file that is locked with a password, while it waits for that.
+    public private(set) var lockedFile: String?
+    /// The last password was not the right one.
+    public private(set) var isWrongPassword = false
+
     private let parts: AppParts
+    @ObservationIgnored private var lockedContents = Data()
     private var session: Session?
     @ObservationIgnored private var wasAway = false
 
     public init(parts: AppParts, sourceCommit: String, lockDelay: LockDelay = .standard) {
         self.parts = parts
+        backup = BackupModel(parts: parts)
         sourceURL = SourceOffer.url(commit: sourceCommit)
         lock = LockController(vault: parts.vault, clock: parts.clock, delay: lockDelay)
         lock.onChange = { [weak self] in self?.lockChanged(to: $0) }
@@ -80,20 +88,59 @@ public final class AppModel {
 
     /// Covers the content whenever the app is not in front, so the app switcher
     /// never shows it.
+    ///
+    /// Returns when the backup is made too, so the phone has to be asked for time.
     public func sceneChanged(to scene: LockController.Scene) async {
         isObscured = scene != .active
         if scene == .background { wasAway = true }
         let before = session
         await lock.sceneChanged(to: scene)
+        if scene == .background, before != nil { await backup.run() }
         guard scene == .active, wasAway else { return }
         wasAway = false
         // A session that was just opened loads by itself.
         if let session, session === before { await session.overview.refresh() }
     }
 
-    /// Takes in a GnuCash file and opens it.
+    /// Takes in a GnuCash file, or a backup of ours, and opens it.
     public func open(_ file: Data, named name: String) async {
-        await take(named: name) { file }
+        if Age.isLocked(file) {
+            (lockedFile, lockedContents, isWrongPassword) = (name, file, false)
+        } else {
+            await take(named: name) { file }
+        }
+    }
+
+    /// Opens the backup that waits for its password.
+    public func unlockFile(with password: String) async {
+        guard let name = lockedFile, !isOpening else { return }
+        let (file, cryptography) = (lockedContents, parts.cryptography)
+        isOpening = true
+        isWrongPassword = false
+        let opened: Result<Data, Age.Failure> = await Task.detached {
+            do {
+                return .success(try Age(cryptography).unlock(file, password: password))
+            } catch {
+                return .failure(error as? Age.Failure ?? .damaged)
+            }
+        }.value
+        isOpening = false
+        // Given up in the meantime.
+        guard lockedFile == name else { return }
+        switch opened {
+        case .success(let file):
+            forgetLockedFile()
+            await take(named: name) { file }
+        case .failure(.wrongPassword):
+            isWrongPassword = true
+        case .failure:
+            forgetLockedFile()
+            tell(.notABook)
+        }
+    }
+
+    public func forgetLockedFile() {
+        (lockedFile, lockedContents, isWrongPassword) = (nil, Data(), false)
     }
 
     /// Starts a new book and opens it. `currency` is a code such as "USD".
@@ -182,5 +229,6 @@ public final class AppModel {
         let session = Session(secret: secret, parts: parts)
         self.session = session
         notice = nil
+        Task { await backup.run() }
     }
 }

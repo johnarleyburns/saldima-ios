@@ -17,8 +17,11 @@ struct SaldimaApp: App {
         let bankKeys = BankKeychain()
         let books = URL.applicationSupportDirectory.appending(path: "Books", directoryHint: .isDirectory)
         // The Keychain outlives a deleted app. Without a folder this is a new
-        // installation, so any key left there opens a bank for no book.
-        if !FileManager.default.fileExists(atPath: books.path) { BankKeychain.eraseAll() }
+        // installation, so whatever is left there belongs to no book.
+        if !FileManager.default.fileExists(atPath: books.path) {
+            BankKeychain.texts.forgetAll()
+            BackupKeychain.texts.forgetAll()
+        }
         Task { await keychain.eraseOldApp() }
         let stored = UserDefaults.standard.object(forKey: SettingsKeys.lockDelay) as? Int
         model = AppModel(
@@ -28,6 +31,8 @@ struct SaldimaApp: App {
                 bankKeys: bankKeys,
                 vault: GuardedVault(keychain: keychain, cryptography: cryptography),
                 files: DiskCacheFiles(),
+                backupFolder: FilesBackupFolder(),
+                backupPassword: BackupKeychain(),
                 cryptography: cryptography,
                 clock: SystemClock()
             ),
@@ -46,5 +51,4 @@ struct SaldimaApp: App {
 
 enum SettingsKeys {
     static let lockDelay = "saldima.lockDelay"
-    static let assistant = "saldima.assistant"
 }

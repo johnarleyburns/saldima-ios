@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+#if canImport(CryptoKit)
 import CryptoKit
 import Foundation
 
@@ -25,4 +26,18 @@ struct SystemCryptography: Cryptography {
         try AES.GCM.open(
             AES.GCM.SealedBox(combined: sealed), using: SymmetricKey(data: key), authenticating: binding)
     }
+
+    func hmacSHA256(_ data: Data, key: Data) -> Data {
+        Data(HMAC<SHA256>.authenticationCode(for: data, using: SymmetricKey(data: key)))
+    }
+
+    func sealChaCha(_ data: Data, key: Data, nonce: Data) throws -> Data {
+        let box = try ChaChaPoly.seal(data, using: SymmetricKey(data: key), nonce: ChaChaPoly.Nonce(data: nonce))
+        return box.ciphertext + box.tag
+    }
+
+    func openChaCha(_ sealed: Data, key: Data, nonce: Data) throws -> Data {
+        try ChaChaPoly.open(ChaChaPoly.SealedBox(combined: nonce + sealed), using: SymmetricKey(data: key))
+    }
 }
+#endif

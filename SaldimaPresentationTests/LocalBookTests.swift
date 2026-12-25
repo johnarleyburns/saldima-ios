@@ -9,14 +9,14 @@ import SaldimaCore
 import SaldimaPresentation
 import SaldimaTestKit
 
-@Suite("The book on this phone")
-struct LocalBookTests {
-    private struct Unknown: ToolCall {
+private struct Unknown: ToolCall {
     static let name = "unknown"
     struct Reply: Codable, Sendable {}
 }
 
-/// Sales of 500.00 this year and 80.00 last year, 120.50 spent, 40.00 of it on a card.
+@Suite("The book on this phone")
+struct LocalBookTests {
+    /// Sales of 500.00 this year and 80.00 last year, 120.50 spent, 40.00 of it on a card.
     private func filled(_ phone: Phone) async throws -> (bank: Guid, card: Guid, expense: Guid) {
         let found = Mutex<(bank: Guid, card: Guid, expense: Guid)?>(nil)
         try await phone.addBook { store, accounts in

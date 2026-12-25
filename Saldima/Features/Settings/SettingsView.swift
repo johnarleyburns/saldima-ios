@@ -37,6 +37,13 @@ struct SettingsView: View {
                     Text("Saldima asks SimpleFIN only when you tap Check bank now or link a bank.")
                 }
                 Section {
+                    NavigationLink {
+                        BackupView(backup: app.backup)
+                    } label: {
+                        LabeledContent("Backup", value: app.backup.folderName ?? "Off")
+                    }
+                }
+                Section {
                     Button { Task { await makeCopy() } } label: {
                         HStack {
                             Text("Save a copy to Files")
@@ -61,7 +68,7 @@ struct SettingsView: View {
                 } header: {
                     Text(bookName)
                 } footer: {
-                    Text("Your book is only on this iPhone. The copy is a zip file with the GnuCash file, your receipts, your statements and your list of bank transactions. It is not encrypted, so keep it somewhere safe.")
+                    Text("The copy is a zip file with the GnuCash file, your receipts, your statements and your list of bank transactions. It is not locked, so keep it somewhere safe.")
                 }
                 Section {
                 } footer: {

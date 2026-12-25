@@ -29,12 +29,12 @@ struct WelcomeView: View {
                 }
                 .mainButton()
                 Button { isPicking = true } label: {
-                    Text("Open another GnuCash file").frame(maxWidth: .infinity)
+                    Text("Open another file").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
             } else {
                 Button { isPicking = true } label: {
-                    Text("Open a GnuCash file").frame(maxWidth: .infinity)
+                    Text("Open a GnuCash file or backup").frame(maxWidth: .infinity)
                 }
                 .mainButton()
                 Button { isStarting = true } label: {
