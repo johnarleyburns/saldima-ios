@@ -46,15 +46,21 @@ public final class FakeCryptography: Cryptography {
 
     public func hmacSHA256(_ data: Data, key: Data) -> Data { sha256(sha256(key) + sha256(data)) }
 
+    /// Both halves count, so that a change of any one byte shows.
+    private func proof(_ hidden: Data, _ key: Data, _ nonce: Data) -> Data {
+        let whole = sha256(sha256(hidden) + key + nonce)
+        return Data(zip(whole.prefix(16), whole.suffix(16)).map { $0 ^ $1 })
+    }
+
     public func sealChaCha(_ data: Data, key: Data, nonce: Data) -> Data {
         let hidden = Data(data.map { $0 ^ 0x5A })
-        return hidden + sha256(sha256(hidden) + key + nonce).prefix(16)
+        return hidden + proof(hidden, key, nonce)
     }
 
     public func openChaCha(_ sealed: Data, key: Data, nonce: Data) throws -> Data {
         guard sealed.count >= 16 else { throw WrongSeal() }
         let hidden = Data(sealed.dropLast(16))
-        guard sealed.suffix(16) == sha256(sha256(hidden) + key + nonce).prefix(16) else { throw WrongSeal() }
+        guard sealed.suffix(16) == proof(hidden, key, nonce) else { throw WrongSeal() }
         return Data(hidden.map { $0 ^ 0x5A })
     }
 }
