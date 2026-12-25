@@ -2037,6 +2037,49 @@ final class XMLBookDocument {
         }
     }
 
+    /// The check number, the notes and the memos of splits. Nil keeps what is there,
+    /// and nothing written takes it away.
+    func setDetails(_ guid: Guid, number: String?, notes: String?, memos: [Guid: String]) {
+        guard let node = transactionIndex[guid] else { return }
+        invalidateTransactionsCache()
+        if let number { setText(number, in: node, localName: "num", tag: "trn:num", after: "currency") }
+        if let notes {
+            let slots = firstChild(node, localName: "slots") ?? {
+                let created = XNode(name: "trn:slots")
+                node.addChild(created)
+                return created
+            }()
+            setStringSlot(slots, key: "notes", value: notes.isEmpty ? nil : notes)
+            if children(slots, localName: "slot").isEmpty { slots.detach() }
+        }
+        let container = firstChild(node, localName: "splits") ?? node
+        for split in children(container, localName: "split") {
+            guard let id = guidValue(split, localName: "id"), let memo = memos[id] else { continue }
+            setText(memo, in: split, localName: "memo", tag: "split:memo", after: "id")
+        }
+    }
+
+    /// Where GnuCash puts it, when it was not there.
+    private func setText(_ text: String, in node: XNode, localName: String, tag: String, after other: String) {
+        if text.isEmpty {
+            firstChild(node, localName: localName)?.detach()
+        } else if firstChild(node, localName: localName) != nil {
+            setChildText(node, localName: localName, tag: tag, value: text)
+        } else {
+            node.insertChild(leaf(tag, text), at: (firstChild(node, localName: other)?.indexInParent ?? 0) + 1)
+        }
+    }
+
+    func changeSplits(of guid: Guid, removing: Set<Guid>, adding: [(guid: Guid, accountGuid: Guid, value: Money)]) {
+        guard let node = transactionIndex[guid] else { return }
+        invalidateTransactionsCache()
+        let container = firstChild(node, localName: "splits") ?? node
+        for split in children(container, localName: "split") where guidValue(split, localName: "id").map(removing.contains) == true {
+            split.detach()
+        }
+        for split in adding { container.addChild(Self.splitNode(split)) }
+    }
+
     func deleteTransaction(_ guid: Guid) {
         guard let node = transactionIndex[guid] else { return }
         node.detach()
@@ -2919,18 +2962,20 @@ final class XMLBookDocument {
         node.addChild(slots)
 
         let splitsNode = XNode(name: "trn:splits")
-        for split in splits {
-            let splitNode = XNode(name: "trn:split")
-            splitNode.addChild(leaf("split:id", split.guid.rawValue, attributes: ["type": "guid"]))
-            splitNode.addChild(leaf("split:reconciled-state", "n"))
-            let valueText = "\(split.value.num)/\(split.value.denom)"
-            splitNode.addChild(leaf("split:value", valueText))
-            splitNode.addChild(leaf("split:quantity", valueText))
-            splitNode.addChild(leaf("split:account", split.accountGuid.rawValue, attributes: ["type": "guid"]))
-            splitsNode.addChild(splitNode)
-        }
+        for split in splits { splitsNode.addChild(splitNode(split)) }
         node.addChild(splitsNode)
         return node
+    }
+
+    private static func splitNode(_ split: (guid: Guid, accountGuid: Guid, value: Money)) -> XNode {
+        let splitNode = XNode(name: "trn:split")
+        splitNode.addChild(leaf("split:id", split.guid.rawValue, attributes: ["type": "guid"]))
+        splitNode.addChild(leaf("split:reconciled-state", "n"))
+        let valueText = "\(split.value.num)/\(split.value.denom)"
+        splitNode.addChild(leaf("split:value", valueText))
+        splitNode.addChild(leaf("split:quantity", valueText))
+        splitNode.addChild(leaf("split:account", split.accountGuid.rawValue, attributes: ["type": "guid"]))
+        return splitNode
     }
 
     private static func customerNode(

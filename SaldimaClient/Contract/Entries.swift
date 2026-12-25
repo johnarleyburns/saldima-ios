@@ -3,8 +3,24 @@ import SaldimaCore
 
 // The closed service never had these. Only the book on the phone answers them.
 
-/// Moves an amount from one account to another. Every expense, income and
-/// transfer comes down to this.
+/// One side of an entry. All sides together come to zero; what goes into an
+/// account is positive.
+public struct EntrySide: Encodable, Equatable, Sendable {
+    /// The one in the book, or nil for a new one.
+    public let splitId: Guid?
+    public let accountId: Guid
+    public let amount: Amount
+    public let memo: String
+
+    public init(splitId: Guid? = nil, accountId: Guid, amount: Amount, memo: String = "") {
+        self.splitId = splitId
+        self.accountId = accountId
+        self.amount = amount
+        self.memo = memo
+    }
+}
+
+/// A new transaction.
 public struct CreateEntry: ToolCall, Equatable {
     public static let name = "create_entry"
 
@@ -12,17 +28,17 @@ public struct CreateEntry: ToolCall, Equatable {
     public let id: Guid
     public let date: Day
     public let description: String
-    public let amount: Amount
-    public let from: Guid
-    public let to: Guid
+    public let number: String
+    public let notes: String
+    public let sides: [EntrySide]
 
-    public init(id: Guid, date: Day, description: String, amount: Amount, from: Guid, to: Guid) {
+    public init(id: Guid, date: Day, description: String, number: String = "", notes: String = "", sides: [EntrySide]) {
         self.id = id
         self.date = date
         self.description = description
-        self.amount = amount
-        self.from = from
-        self.to = to
+        self.number = number
+        self.notes = notes
+        self.sides = sides
     }
 
     public struct Reply: Codable, Equatable, Sendable {
@@ -32,31 +48,27 @@ public struct CreateEntry: ToolCall, Equatable {
     }
 }
 
-/// Changes a transaction. What is not named stays as it is.
+/// Changes a transaction. Nil keeps what is there.
 public struct ChangeEntry: ToolCall, Equatable {
     public static let name = "change_entry"
-
-    public struct Side: Encodable, Equatable, Sendable {
-        public let splitId: Guid
-        public let accountId: Guid
-        public let amount: Amount
-
-        public init(splitId: Guid, accountId: Guid, amount: Amount) {
-            self.splitId = splitId
-            self.accountId = accountId
-            self.amount = amount
-        }
-    }
 
     public let transactionId: Guid
     public let date: Day
     public let description: String
-    public let sides: [Side]
+    public let number: String?
+    public let notes: String?
+    /// All of them: one that is missing here is taken out.
+    public let sides: [EntrySide]?
 
-    public init(transactionId: Guid, date: Day, description: String, sides: [Side] = []) {
+    public init(
+        transactionId: Guid, date: Day, description: String, number: String? = nil, notes: String? = nil,
+        sides: [EntrySide]? = nil
+    ) {
         self.transactionId = transactionId
         self.date = date
         self.description = description
+        self.number = number
+        self.notes = notes
         self.sides = sides
     }
 
@@ -66,6 +78,32 @@ public struct ChangeEntry: ToolCall, Equatable {
 /// Takes a transaction out of the book. Its receipt photo stays among the files.
 public struct DeleteEntry: ToolCall, Equatable {
     public static let name = "delete_entry"
+
+    public let transactionId: Guid
+
+    public init(transactionId: Guid) { self.transactionId = transactionId }
+
+    public typealias Reply = CreateEntry.Reply
+}
+
+/// Keeps a transaction in the book, but lets it count for nothing.
+public struct VoidEntry: ToolCall, Equatable {
+    public static let name = "void_entry"
+
+    public let transactionId: Guid
+    public let reason: String
+
+    public init(transactionId: Guid, reason: String) {
+        self.transactionId = transactionId
+        self.reason = reason
+    }
+
+    public typealias Reply = CreateEntry.Reply
+}
+
+/// Makes a voided transaction count again.
+public struct UnvoidEntry: ToolCall, Equatable {
+    public static let name = "unvoid_entry"
 
     public let transactionId: Guid
 
