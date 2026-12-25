@@ -255,7 +255,7 @@ public final class NewReceiptModel: Identifiable {
             }
         } catch {
             // The server's own refusal is certain. Silence is not.
-            return fail(error, isUnsure: !(error is ToolFailure || error as? ClientError == .noBook))
+            return fail(error, isUnsure: !(error is ToolFailure))
         }
         await remember(isPosted: id == nil)
         await discard()
