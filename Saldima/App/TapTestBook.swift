@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#if DEBUG
+import Foundation
+
+import SaldimaBook
+import SaldimaCore
+import SaldimaPresentation
+
+/// What the tap tests start with. This is not in the app that people get: a
+/// release build leaves the whole file out.
+enum TapTestBook {
+    static let isWanted = ProcessInfo.processInfo.arguments.contains("-tap-tests")
+
+    /// Empty at every launch, and never the folder with real books.
+    static func folder() -> URL {
+        let url = URL.temporaryDirectory.appending(path: "TapTests", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: url)
+        return url
+    }
+
+    /// The demo book, with one expense that nobody has placed.
+    @MainActor
+    static func open(in model: AppModel) async {
+        guard isWanted, let file = try? await file() else { return }
+        await model.open(file, named: "Tap tests.gnucash")
+    }
+
+    private static func file() async throws -> Data {
+        let ids = SystemIDGenerator()
+        let work = URL.temporaryDirectory.appending(path: "TapTestsWork", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: work)
+        let today = WhenText().dayOf(SystemClock().now()).rawValue
+        let demo = try await PhoneBooks(root: work).makeDemo(today: today, ids: ids)
+        let url = work.appending(path: "book.gnucash")
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        try demo.write(to: url)
+        let store = try BookStore(url: url)
+        func flat(_ accounts: [Account]) -> [Account] { accounts.flatMap { [$0] + flat($0.children) } }
+        let bank = flat(try await store.accounts()).first { $0.accountType == "BANK" }
+        let loose = try await store.createAccount(.init(name: "Imbalance-USD", type: .bank), ids: ids)
+        if let bank {
+            _ = try await store.post(
+                date: today, description: "Unknown shop",
+                splits: [
+                    StoredSplit(accountGuid: loose, value: try Money(num: 12_50, denom: 100)),
+                    StoredSplit(accountGuid: bank.guid, value: try Money(num: -12_50, denom: 100)),
+                ],
+                ids: ids)
+        }
+        await store.close()
+        return try Data(contentsOf: url)
+    }
+}
+
+/// A simulated iPhone has no passcode to keep a secret behind.
+actor TapTestVault: SecretVault {
+    private var secret: Secret?
+
+    func canStore() -> Bool { true }
+    func isFilled() -> Bool { secret != nil }
+    func open() throws -> Secret {
+        guard let secret else { throw VaultError.empty }
+        return secret
+    }
+    func store(_ secret: Secret) { self.secret = secret }
+    func renew(_ secret: Secret) { self.secret = secret }
+    func erase() { secret = nil }
+}
+#endif

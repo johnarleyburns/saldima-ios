@@ -96,6 +96,24 @@ jobs:
       - name: Swift tests on macOS
         run: swift test -Xswiftc -warnings-as-errors
 
+  taps:
+    name: Taps on a simulated iPhone
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Tap through the app
+        run: bash scripts/tap-tests.sh
+
   workflows:
     name: Workflows (actionlint)
     runs-on: ubuntu-24.04

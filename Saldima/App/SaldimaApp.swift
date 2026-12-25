@@ -15,7 +15,11 @@ struct SaldimaApp: App {
         let cryptography = SystemCryptography()
         let keychain = SystemKeychain()
         let bankKeys = BankKeychain()
-        let books = URL.applicationSupportDirectory.appending(path: "Books", directoryHint: .isDirectory)
+        var books = URL.applicationSupportDirectory.appending(path: "Books", directoryHint: .isDirectory)
+        var vault: any SecretVault = GuardedVault(keychain: keychain, cryptography: cryptography)
+        #if DEBUG
+        if TapTestBook.isWanted { (books, vault) = (TapTestBook.folder(), TapTestVault()) }
+        #endif
         // The Keychain outlives a deleted app. Without a folder this is a new
         // installation, so whatever is left there belongs to no book.
         if !FileManager.default.fileExists(atPath: books.path) {
@@ -29,7 +33,7 @@ struct SaldimaApp: App {
                 books: PhoneBooks(root: books),
                 transport: URLSessionTransport(),
                 bankKeys: bankKeys,
-                vault: GuardedVault(keychain: keychain, cryptography: cryptography),
+                vault: vault,
                 files: DiskCacheFiles(),
                 outsideFile: FilesOutsideFile(),
                 backupFolder: FilesBackupFolder(),

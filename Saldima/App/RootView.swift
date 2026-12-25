@@ -11,7 +11,12 @@ struct RootView: View {
         content
             .tint(AccentChoice.green.color)
             .coveredWhenAway(model)
-            .task { await model.start() }
+            .task {
+                await model.start()
+                #if DEBUG
+                await TapTestBook.open(in: model)
+                #endif
+            }
             .onChange(of: scenePhase) { _, phase in
                 let scene: LockController.Scene = switch phase {
                 case .active: .active

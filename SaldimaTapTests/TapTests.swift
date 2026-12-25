@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import XCTest
+
+/// Taps through the app the way a person does. Each test starts the app again with
+/// the demo book, in which one expense of $12.50 lies in Imbalance-USD.
+@MainActor
+final class TapTests: XCTestCase {
+    private func start() -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-tap-tests", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Balance sheet"].waitForExistence(timeout: 60), "the book did not open")
+        return app
+    }
+
+    private func picture(_ name: String) {
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+
+    /// The first thing with these words that can be tapped, further down if need be.
+    private func tap(_ words: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let found = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+        if !found.waitForExistence(timeout: 10) || !found.isHittable {
+            for _ in 0..<6 where !(found.exists && found.isHittable) { app.swipeUp(velocity: .slow) }
+        }
+        guard found.exists else {
+            picture("missing \(words)")
+            return XCTFail("nothing to tap says \"\(words)\"", file: file, line: line)
+        }
+        found.tap()
+    }
+
+    /// The screen appears, and is still there a moment later.
+    private func expect(_ title: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let bar = app.navigationBars[title]
+        guard bar.waitForExistence(timeout: 10) else {
+            picture("missing \(title)")
+            return XCTFail("\"\(title)\" did not open", file: file, line: line)
+        }
+        if bar.waitForNonExistence(timeout: 2) { XCTFail("\"\(title)\" closed by itself", file: file, line: line) }
+    }
+
+    private func back(_ app: XCUIApplication) {
+        let named = app.buttons["BackButton"]
+        (named.exists ? named : app.navigationBars.buttons.element(boundBy: 0)).firstMatch.tap()
+    }
+
+    func testStatementsOpenAndSoDoTheirAccounts() {
+        let app = start()
+        picture("1 front page")
+        tap("Net worth", in: app)
+        expect("Balance sheet", in: app)
+        XCTAssertTrue(app.staticTexts["Retained earnings"].exists || app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS 'Total assets'")).firstMatch.exists)
+        picture("2 balance sheet")
+        tap("Business Checking", in: app)
+        expect("Business Checking", in: app)
+        back(app)
+        expect("Balance sheet", in: app)
+        back(app)
+        tap("Net profit", in: app)
+        expect("Income statement", in: app)
+        picture("3 income statement")
+        back(app)
+        tap("Updated", in: app)
+        expect("Update status", in: app)
+        picture("4 update status")
+        app.buttons["Done"].tap()
+        expect("Accounts", in: app)
+    }
+
+    func testEveryAccountAndEntryOpens() {
+        let app = start()
+        tap("Show all accounts", in: app)
+        expect("All accounts", in: app)
+        picture("5 all accounts")
+        tap("Business Checking", in: app)
+        expect("Business Checking", in: app)
+        picture("6 one account")
+        tap("Unknown shop", in: app)
+        expect("Unknown shop", in: app)
+        picture("7 one entry")
+        back(app)
+        back(app)
+        expect("All accounts", in: app)
+    }
+
+    func testImbalanceIsPlacedFromTheFrontPage() {
+        let app = start()
+        tap("Imbalance-USD", in: app)
+        expect("Imbalance-USD", in: app)
+        tap("Unknown shop", in: app)
+        expect("Unknown shop", in: app)
+        app.buttons["Edit"].tap()
+        expect("Edit", in: app)
+        picture("8 edit")
+        tap("Category", in: app)
+        expect("Category", in: app)
+        picture("9 choose a category")
+        tap("Supplies", in: app)
+        expect("Edit", in: app)
+        app.buttons["Save"].tap()
+        expect("Unknown shop", in: app)
+        back(app)
+        back(app)
+        expect("Accounts", in: app)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Imbalance'")).firstMatch.exists)
+    }
+
+    /// A field by its label. SwiftUI has two kinds of them, which look the same.
+    private func type(_ text: String, into label: String, in app: XCUIApplication) {
+        let named = NSPredicate(format: "label == %@", label)
+        let field = app.textFields.matching(named).firstMatch
+        let found = field.waitForExistence(timeout: 5) ? field : app.textViews.matching(named).firstMatch
+        found.tap()
+        app.typeText(text)
+    }
+
+    func testAnExpenseIsEnteredAndDeleted() {
+        let app = start()
+        app.buttons["New entry"].firstMatch.tap()
+        expect("New entry", in: app)
+        type("42.17", into: "Amount", in: app)
+        type("Tap test stamps", into: "Description", in: app)
+        tap("Category", in: app)
+        tap("Supplies", in: app)
+        tap("Paid from", in: app)
+        tap("Business Checking", in: app)
+        picture("10 new entry")
+        app.buttons["Save"].tap()
+        expect("Accounts", in: app)
+        tap("Show all accounts", in: app)
+        tap("Business Checking", in: app)
+        tap("Tap test stamps", in: app)
+        expect("Tap test stamps", in: app)
+        app.buttons["More"].tap()
+        tap("Delete", in: app)
+        picture("14 delete")
+        app.buttons["Delete"].firstMatch.tap()
+        expect("Business Checking", in: app)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Tap test stamps'")).firstMatch.exists)
+    }
+
+    func testAPurchaseIsSplitCopiedAndVoided() {
+        let app = start()
+        tap("Show all accounts", in: app)
+        tap("Business Checking", in: app)
+        expect("Business Checking", in: app)
+        app.buttons["New entry"].firstMatch.tap()
+        expect("New entry", in: app)
+        type("50", into: "Amount", in: app)
+        type("Warehouse store", into: "Description", in: app)
+        tap("Category", in: app)
+        tap("Supplies", in: app)
+        tap("Split", in: app)
+        type("41.80", into: "Amount for Supplies", in: app)
+        app.buttons["Choose"].firstMatch.tap()
+        tap("Software", in: app)
+        picture("15 split")
+        app.buttons["Save"].tap()
+        expect("Business Checking", in: app)
+        tap("Warehouse store", in: app)
+        expect("Warehouse store", in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '8.20'")).firstMatch.exists)
+        picture("16 split entry")
+
+        app.buttons["More"].tap()
+        tap("Copy", in: app)
+        expect("New entry", in: app)
+        app.buttons["Cancel"].tap()
+        expect("Warehouse store", in: app)
+
+        app.buttons["More"].tap()
+        tap("Void", in: app)
+        let reason = app.alerts.textFields.firstMatch
+        XCTAssertTrue(reason.waitForExistence(timeout: 10))
+        reason.tap()
+        app.typeText("Paid twice")
+        app.alerts.buttons["Void"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'is voided'")).firstMatch.waitForExistence(timeout: 10))
+        picture("17 voided")
+        app.buttons["More"].tap()
+        tap("Unvoid", in: app)
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 10))
+    }
+
+    func testSettingsOpen() {
+        let app = start()
+        app.buttons["Settings"].firstMatch.tap()
+        expect("Settings", in: app)
+        picture("18 settings")
+        tap("GnuCash file", in: app)
+        expect("GnuCash file", in: app)
+        picture("19 gnucash file")
+        back(app)
+        tap("Backup", in: app)
+        expect("Backup", in: app)
+        back(app)
+        app.buttons["Done"].tap()
+        expect("Accounts", in: app)
+    }
+
+    func testAReceiptStartsWithAPhoto() {
+        let app = start()
+        app.tabBars.buttons["Receipts"].tap()
+        expect("Receipts", in: app)
+        picture("11 receipts")
+        app.buttons["Add a receipt"].tap()
+        app.buttons["Choose a photo"].tap()
+        let photo = app.images.matching(NSPredicate(format: "label CONTAINS 'Photo'")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 30), "the photo library did not open")
+        picture("12 photo library")
+        photo.tap()
+        expect("New receipt", in: app)
+        picture("13 new receipt")
+    }
+}
