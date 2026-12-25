@@ -47,8 +47,8 @@ was deleted. Deleting it needs his word again, after the receipts are dealt with
   side that was reconciled loses its mark when its account or amount changes, as in GnuCash.
 - [x] 2.1d The front page's balance sheet and income statement open in full, for any day or period, and
   every account in them opens (asked for by the owner, 2026-12-25). Printing and exporting come in 5.
-- [ ] 2.1c The rest of GnuCash's register: amounts of a split, a new split, notes and number, copy an
-  entry, void and unvoid, and entries in another currency.
+- [x] 2.1c The rest of GnuCash's register: splits with any number of lines, memos, notes and number, copy
+  an entry, void and unvoid. Entries in another currency come with 6.
 - [ ] 2.2 Open a file in Files or iCloud Drive and save back, never over someone else's change.
 
 ## 3. Statements, assistants and support purchases

@@ -81,10 +81,18 @@ public final class Session {
     /// The same form for what `model` shows. Nil while that cannot be changed.
     public func entry(changing model: TransactionModel) -> EntryModel? {
         guard model.canChange, let transaction = model.transaction else { return nil }
-        return EntryModel(changing: transaction, tools: tools, overview: overview, cache: cache, when: when) { [weak self] in
+        return EntryModel(changing: transaction, tools: tools, overview: overview, cache: cache, ids: ids, when: when) { [weak self] in
             await model.reload()
             await self?.bookChanged()
         }
+    }
+
+    /// A new entry like the one that `model` shows, with today's date.
+    public func copy(of model: TransactionModel) -> EntryModel? {
+        guard let transaction = model.transaction, !transaction.voided else { return nil }
+        return EntryModel(
+            copying: transaction, tools: tools, overview: overview, cache: cache, clock: clock, ids: ids, when: when
+        ) { [weak self] in await self?.bookChanged() }
     }
 
     private func bookChanged() async {

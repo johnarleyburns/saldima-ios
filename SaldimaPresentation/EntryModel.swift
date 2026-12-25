@@ -25,18 +25,22 @@ public final class EntryModel: Identifiable {
     public enum Side: Hashable, Identifiable, Sendable {
         /// The bank account, card or cash.
         case money
-        /// The category, or where a transfer goes.
+        /// The category, or where a transfer goes. The first one, when it is split.
         case other
-        /// One side of a transaction that has more than two.
-        case part(Guid)
+        /// One line of a split.
+        case line(Guid)
 
         public var id: Self { self }
     }
 
-    public struct Part: Equatable, Identifiable, Sendable {
-        public let id: Guid
-        public let account: String
-        public let amount: String
+    /// A category and its part of the amount.
+    private struct Line: Equatable {
+        let id: Guid
+        /// Nil while it is not in the book.
+        var split: Guid?
+        var account: Guid?
+        var amount = ""
+        var memo = ""
     }
 
     private struct Fields: Equatable {
@@ -44,9 +48,12 @@ public final class EntryModel: Identifiable {
         var amount = ""
         var what = ""
         var date: Day
+        var number = ""
+        var notes = ""
         var money: Guid?
-        var other: Guid?
-        var parts: [Guid: Guid] = [:]
+        var moneySplit: Guid?
+        var moneyMemo = ""
+        var lines: [Line]
     }
 
     public private(set) var isSaving = false
@@ -60,6 +67,7 @@ public final class EntryModel: Identifiable {
     private var habits = NewReceiptModel.Habits()
     private let original: BookTransaction?
     private let key: Guid
+    private let ids: any IDGenerator
     private let tools: any ToolCaller
     private let overview: OverviewModel
     private let cache: SecureCache
@@ -74,12 +82,13 @@ public final class EntryModel: Identifiable {
         original = nil
         key = ids.guid()
         (self.tools, self.overview, self.cache, self.when, self.onSaved) = (tools, overview, cache, when, onSaved)
-        var fields = Fields(date: when.dayOf(clock.now()))
+        self.ids = ids
+        var fields = Fields(date: when.dayOf(clock.now()), lines: [Line(id: ids.guid())])
         if let account, !account.placeholder, account.currency == overview.overview?.book.currency,
            !LocalBook.isUnplaced(account.name) {
             switch account.type {
-            case "EXPENSE": fields.other = account.id
-            case "INCOME": (fields.kind, fields.other) = (.income, account.id)
+            case "EXPENSE": fields.lines[0].account = account.id
+            case "INCOME": (fields.kind, fields.lines[0].account) = (.income, account.id)
             default: fields.money = account.id
             }
         }
@@ -87,32 +96,81 @@ public final class EntryModel: Identifiable {
         start = fields
     }
 
+    /// A new one of today, like one that is in the book.
+    public init(
+        copying transaction: BookTransaction, tools: any ToolCaller, overview: OverviewModel, cache: SecureCache,
+        clock: any Clock, ids: any IDGenerator, when: WhenText, onSaved: @escaping @MainActor () async -> Void = {}
+    ) {
+        original = nil
+        key = ids.guid()
+        (self.tools, self.overview, self.cache, self.when, self.onSaved) = (tools, overview, cache, when, onSaved)
+        self.ids = ids
+        var fields = Self.fields(of: transaction, overview, ids)
+        fields.date = when.dayOf(clock.now())
+        fields.number = ""
+        fields.moneySplit = nil
+        for index in fields.lines.indices { fields.lines[index].split = nil }
+        self.fields = fields
+        start = fields
+    }
+
     /// One that is in the book.
     public init(
         changing transaction: BookTransaction, tools: any ToolCaller, overview: OverviewModel, cache: SecureCache,
-        when: WhenText, onSaved: @escaping @MainActor () async -> Void = {}
+        ids: any IDGenerator, when: WhenText, onSaved: @escaping @MainActor () async -> Void = {}
     ) {
         original = transaction
         key = transaction.guid
         (self.tools, self.overview, self.cache, self.when, self.onSaved) = (tools, overview, cache, when, onSaved)
-        var fields = Fields(what: transaction.description, date: transaction.date)
-        if let (from, to) = Self.twoSides(of: transaction) {
-            func account(_ split: BookTransaction.Split) -> Overview.Account? { overview.account(split.accountGuid) }
-            func isLoose(_ split: BookTransaction.Split) -> Bool { LocalBook.isUnplaced(account(split)?.name ?? "") }
-            fields.amount = to.amount.rawValue
-            // What lies in "Imbalance" is waiting for a category.
-            if account(to)?.type == "EXPENSE" && account(from)?.type != "EXPENSE" || isLoose(to) {
-                (fields.kind, fields.money, fields.other) = (.expense, from.accountGuid, to.accountGuid)
-            } else if account(from)?.type == "INCOME" || isLoose(from) {
-                (fields.kind, fields.money, fields.other) = (.income, to.accountGuid, from.accountGuid)
-            } else {
-                (fields.kind, fields.money, fields.other) = (.transfer, from.accountGuid, to.accountGuid)
-            }
-        } else {
-            for split in transaction.splits { fields.parts[split.splitId] = split.accountGuid }
-        }
+        self.ids = ids
+        let fields = Self.fields(of: transaction, overview, ids)
         self.fields = fields
         start = fields
+    }
+
+    /// Picks the side that money came from or went to. The others are its lines.
+    private static func fields(
+        of transaction: BookTransaction, _ overview: OverviewModel, _ ids: any IDGenerator
+    ) -> Fields {
+        var fields = Fields(
+            what: transaction.description, date: transaction.date, number: transaction.num, notes: transaction.notes,
+            lines: [])
+        func account(_ split: BookTransaction.Split) -> Overview.Account? { overview.account(split.accountGuid) }
+        func isLoose(_ split: BookTransaction.Split) -> Bool { LocalBook.isUnplaced(account(split)?.name ?? "") }
+        func isCategory(_ split: BookTransaction.Split) -> Bool {
+            // What lies in "Imbalance" is waiting for a category.
+            ["EXPENSE", "INCOME"].contains(account(split)?.type) || isLoose(split)
+        }
+        func rank(_ split: BookTransaction.Split) -> Int {
+            if isCategory(split) { return 2 }
+            return ["BANK", "CASH", "CREDIT"].contains(account(split)?.type) ? 0 : 1
+        }
+        func size(_ split: BookTransaction.Split) -> Int64 { cents(split.amount)?.magnitudeOrMax ?? 0 }
+        let used = transaction.splits.filter { size($0) != 0 }
+        guard let first = used.min(by: { (rank($0), -size($0)) < (rank($1), -size($1)) }) else { return fields }
+        var money = first
+        let others = used.filter { $0.splitId != first.splitId }
+        let isOut = AmountText.direction(first.amount) == .negative
+        if isOut {
+            fields.kind = others.contains(where: isCategory) ? .expense : .transfer
+        } else if used.count == 2, let from = others.first, account(from)?.type != "INCOME", !isLoose(from) {
+            // Between two accounts, or money back from a shop.
+            (fields.kind, money) = (.transfer, from)
+        } else {
+            fields.kind = .income
+        }
+        if used.count == 2, isOut, let to = others.first, account(to)?.type == "INCOME" { fields.kind = .transfer }
+        func plain(_ split: BookTransaction.Split) -> String {
+            // The other way round for income, so that a sale is a positive line.
+            guard let value = cents(split.amount) else { return split.amount.rawValue }
+            return text(fields.kind == .income ? -value : value)
+        }
+        fields.amount = text(cents(money.amount)?.magnitudeOrMax ?? 0)
+        (fields.money, fields.moneySplit, fields.moneyMemo) = (money.accountGuid, money.splitId, money.memo)
+        fields.lines = transaction.splits.filter { $0.splitId != money.splitId }.map { split in
+            Line(id: split.splitId, split: split.splitId, account: split.accountGuid, amount: plain(split), memo: split.memo)
+        }
+        return fields
     }
 
     public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
@@ -122,9 +180,14 @@ public final class EntryModel: Identifiable {
     public var isNew: Bool { original == nil }
     public var hasChanges: Bool { fields != start }
 
-    /// Two sides that mirror each other, all in the book's currency. Others keep
-    /// their amounts, and only the accounts can be changed.
-    public var isSimple: Bool { original.map { Self.twoSides(of: $0) != nil && isInBookCurrency } ?? true }
+    /// Everything is in the book's currency. Others keep their accounts and amounts.
+    public var canChangeSides: Bool {
+        guard let original else { return true }
+        guard let currency = overview.overview?.book.currency, !fields.lines.isEmpty else { return false }
+        return original.splits.allSatisfy { overview.account($0.accountGuid)?.currency == currency }
+    }
+
+    public var isSplit: Bool { fields.lines.count > 1 }
 
     public var kind: Kind {
         get { fields.kind }
@@ -132,7 +195,7 @@ public final class EntryModel: Identifiable {
             guard newValue != fields.kind else { return }
             fields.kind = newValue
             // A category for spending is not one for earning.
-            fields.other = nil
+            for index in fields.lines.indices { fields.lines[index].account = nil }
             guess = nil
         }
     }
@@ -150,6 +213,16 @@ public final class EntryModel: Identifiable {
         }
     }
 
+    public var number: String {
+        get { fields.number }
+        set { fields.number = newValue }
+    }
+
+    public var notes: String {
+        get { fields.notes }
+        set { fields.notes = newValue }
+    }
+
     public var pickedDate: Date {
         get { when.date(of: fields.date) ?? .distantPast }
         set { fields.date = when.dayOf(newValue) }
@@ -162,28 +235,77 @@ public final class EntryModel: Identifiable {
         case (.money, .expense): "Paid from"
         case (.money, .income): "Paid into"
         case (.money, .transfer): "From"
-        case (.other, .transfer): "To"
-        case (.other, _): "Category"
-        case (.part, _): "Account"
+        case (_, .transfer): "To"
+        case (_, _): "Category"
+        }
+    }
+
+    /// The lines of a split, from top to bottom.
+    public var lines: [Guid] { fields.lines.map(\.id) }
+
+    private func index(of side: Side) -> Int? {
+        switch side {
+        case .money: nil
+        case .other: fields.lines.indices.first
+        case .line(let id): fields.lines.firstIndex { $0.id == id }
         }
     }
 
     public func account(on side: Side) -> Guid? {
-        switch side {
-        case .money: fields.money
-        case .other: fields.other
-        case .part(let split): fields.parts[split]
-        }
+        if side == .money { return fields.money }
+        return index(of: side).flatMap { fields.lines[$0].account }
     }
 
     public func accountName(on side: Side) -> String? { account(on: side).flatMap(overview.account)?.name }
 
     public func choose(_ account: Guid, for side: Side) {
-        switch side {
-        case .money: fields.money = account
-        case .other: (fields.other, guess) = (account, nil)
-        case .part(let split): fields.parts[split] = account
+        if side == .money { return fields.money = account }
+        guard let index = index(of: side) else { return }
+        fields.lines[index].account = account
+        if index == 0 { guess = nil }
+    }
+
+    public subscript(memo side: Side) -> String {
+        get { side == .money ? fields.moneyMemo : index(of: side).map { fields.lines[$0].memo } ?? "" }
+        set {
+            if side == .money { return fields.moneyMemo = newValue }
+            if let index = index(of: side) { fields.lines[index].memo = newValue }
         }
+    }
+
+    /// What was typed for one line. One that is empty takes what is left.
+    public subscript(amount line: Guid) -> String {
+        get { index(of: .line(line)).map { fields.lines[$0].amount } ?? "" }
+        set { if let index = index(of: .line(line)) { fields.lines[index].amount = newValue } }
+    }
+
+    /// Another line, for the part that is not placed yet.
+    public func addLine() {
+        // The only line had all of it, without saying so.
+        if fields.lines.count == 1 { fields.lines[0].amount = fields.amount }
+        fields.lines.append(Line(id: ids.guid()))
+    }
+
+    public func removeLine(_ id: Guid) {
+        guard isSplit else { return }
+        fields.lines.removeAll { $0.id == id }
+    }
+
+    /// What an empty line gets: "12.00".
+    public var rest: String {
+        guard let total = Self.cents(fromTyped: fields.amount) else { return "0.00" }
+        let typed = fields.lines.compactMap { Self.cents(fromTyped: $0.amount) }
+        return Self.text(typed.reduce(total) { $0.subtractingReportingOverflow($1).partialValue })
+    }
+
+    /// Nil when the lines come to the amount.
+    public var difference: String? {
+        guard isSplit, let total = Self.cents(fromTyped: fields.amount), lineCents == nil,
+              fields.lines.allSatisfy({ Self.cents(fromTyped: $0.amount) != nil }) else { return nil }
+        let left = fields.lines.compactMap { Self.cents(fromTyped: $0.amount) }.reduce(total, -)
+        guard left != 0, let amount = Amount(Self.text(abs(left))) else { return nil }
+        let text = AmountText.text(amount, currency: overview.overview?.book.currency ?? "USD")
+        return left > 0 ? "\(text) is not placed yet." : "The parts come to \(text) too much."
     }
 
     public func choices(for side: Side, search: String = "") -> CategoryList {
@@ -191,31 +313,21 @@ public final class EntryModel: Identifiable {
         return switch (side, fields.kind) {
         case (.money, .expense): .paying(book, search: search)
         case (.money, .income): .receiving(book, search: search)
-        case (.other, .expense): .spending(book, search: search)
-        case (.other, .income): .earning(book, search: search)
-        case (.money, .transfer): .everything(book, except: fields.other, search: search)
-        case (.other, .transfer): .everything(book, except: fields.money, search: search)
-        case (.part, _): .everything(book, except: nil, search: search)
+        case (.money, .transfer): .everything(book, except: isSplit ? nil : account(on: .other), search: search)
+        case (_, .transfer): .everything(book, except: fields.money, search: search)
+        // A pay slip has taxes among its income, and a loan payment has a debt.
+        case (_, _) where isSplit: .everything(book, except: fields.money, search: search)
+        case (_, .expense): .spending(book, search: search)
+        case (_, .income): .earning(book, search: search)
         }
     }
-
-    /// The sides of a transaction with more than two, or in several currencies.
-    public var parts: [Part] {
-        guard !isSimple, let original else { return [] }
-        return original.splits.map { split in
-            Part(
-                id: split.splitId, account: accountName(on: .part(split.splitId)) ?? "",
-                amount: AmountText.text(split.amount, currency: original.currency ?? "USD"))
-        }
-    }
-
-    /// Whether another account can be chosen for the parts.
-    public var canMoveParts: Bool { isInBookCurrency }
 
     /// Said before saving, not after.
     public var warning: String? {
-        guard let original, changedSides.contains(where: { side in
-            original.splits.contains { $0.splitId == side.splitId && $0.reconcileState == .reconciled }
+        guard let original, let sides, original.splits.contains(where: { split in
+            guard split.reconcileState == .reconciled else { return false }
+            guard let side = sides.first(where: { $0.splitId == split.splitId }) else { return true }
+            return side.accountId != split.accountGuid || Self.cents(side.amount) != Self.cents(split.amount)
         }) else { return nil }
         return "This side was reconciled with a statement. Saving takes that mark away."
     }
@@ -223,7 +335,7 @@ public final class EntryModel: Identifiable {
     public var canSave: Bool {
         guard !isSaving, !isSaved, isNew || hasChanges else { return false }
         guard !tidyWhat.isEmpty || original?.description.isEmpty == true else { return false }
-        return !isSimple || (parsedAmount != nil && fields.money != nil && fields.other != nil && fields.money != fields.other)
+        return !canChangeSides || sides != nil
     }
 
     // MARK: Saving
@@ -245,13 +357,16 @@ public final class EntryModel: Identifiable {
         defer { isSaving = false }
         do {
             if isNew {
-                guard let amount = parsedAmount, let (from, to) = direction else { return }
+                guard let sides else { return }
                 _ = try await tools.call(CreateEntry(
-                    id: key, date: fields.date, description: tidyWhat, amount: amount, from: from, to: to))
+                    id: key, date: fields.date, description: tidyWhat, number: fields.number, notes: fields.notes,
+                    sides: sides))
                 await remember()
             } else {
                 _ = try await tools.call(ChangeEntry(
-                    transactionId: key, date: fields.date, description: tidyWhat, sides: changedSides))
+                    transactionId: key, date: fields.date, description: tidyWhat,
+                    number: fields.number == start.number ? nil : fields.number,
+                    notes: fields.notes == start.notes ? nil : fields.notes, sides: canChangeSides && movesMoney ? sides : nil))
             }
             isSaved = true
         } catch {
@@ -264,63 +379,85 @@ public final class EntryModel: Identifiable {
     }
 
     private var tidyWhat: String { fields.what.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var parsedAmount: Amount? { NewReceiptModel.amount(from: fields.amount) }
 
-    private var direction: (from: Guid, to: Guid)? {
-        guard let money = fields.money, let other = fields.other else { return nil }
-        return fields.kind == .income ? (other, money) : (money, other)
+    /// Something besides the day and the words is different.
+    private var movesMoney: Bool {
+        (fields.kind, fields.amount, fields.money, fields.moneyMemo) != (start.kind, start.amount, start.money, start.moneyMemo)
+            || fields.lines != start.lines
     }
 
-    private var isInBookCurrency: Bool {
-        guard let original, let currency = overview.overview?.book.currency else { return original == nil }
-        return original.splits.allSatisfy { overview.account($0.accountGuid)?.currency == currency }
-    }
-
-    private var changedSides: [ChangeEntry.Side] {
-        guard let original else { return [] }
-        let new: [ChangeEntry.Side]
-        if isSimple {
-            guard let (from, to) = Self.twoSides(of: original), let direction, let amount = parsedAmount,
-                  let less = Amount("-\(amount.rawValue)")
-            else { return [] }
-            new = [
-                .init(splitId: to.splitId, accountId: direction.to, amount: amount),
-                .init(splitId: from.splitId, accountId: direction.from, amount: less),
-            ]
-        } else {
-            new = original.splits.map {
-                .init(splitId: $0.splitId, accountId: fields.parts[$0.splitId] ?? $0.accountGuid, amount: $0.amount)
-            }
+    /// The part of each line in cents, or nil while they do not come to the amount.
+    private var lineCents: [Int64]? {
+        guard let total = Self.cents(fromTyped: fields.amount), total > 0 else { return nil }
+        guard isSplit else { return [total] }
+        var parts: [Int64] = []
+        let isEmpty = fields.lines.map { $0.amount.allSatisfy(\.isWhitespace) }
+        guard isEmpty.count(where: { $0 }) <= 1 else { return nil }
+        for (line, isEmpty) in zip(fields.lines, isEmpty) {
+            guard let part = Self.cents(fromTyped: isEmpty ? rest : line.amount), part != 0 || line.split != nil && !isEmpty
+            else { return nil }
+            parts.append(part)
         }
-        func value(_ amount: Amount) -> Money? { try? Money.parseExact(amount.rawValue).normalized() }
-        return new.filter { side in
-            original.splits.contains {
-                $0.splitId == side.splitId
-                    && ($0.accountGuid != side.accountId || value($0.amount) != value(side.amount))
-            }
+        var sum: Int64 = 0
+        for part in parts {
+            let (next, overflow) = sum.addingReportingOverflow(part)
+            guard !overflow else { return nil }
+            sum = next
         }
+        return sum == total ? parts : nil
     }
 
-    private static func twoSides(
-        of transaction: BookTransaction
-    ) -> (from: BookTransaction.Split, to: BookTransaction.Split)? {
-        guard transaction.splits.count == 2,
-              let to = transaction.splits.first(where: { AmountText.direction($0.amount) == .positive }),
-              let from = transaction.splits.first(where: { AmountText.direction($0.amount) == .negative })
-        else { return nil }
-        return (from, to)
+    /// Both sides as the book wants them, or nil while something is missing.
+    private var sides: [EntrySide]? {
+        guard let money = fields.money, let parts = lineCents, let total = Self.cents(fromTyped: fields.amount) else { return nil }
+        guard fields.lines.contains(where: { $0.account != money }) else { return nil }
+        let sign: Int64 = fields.kind == .income ? 1 : -1
+        guard let whole = Amount(Self.text(total * sign)) else { return nil }
+        var lines: [EntrySide] = []
+        for (line, part) in zip(fields.lines, parts) {
+            guard let account = line.account, let amount = Amount(Self.text(part * -sign)) else { return nil }
+            lines.append(.init(splitId: line.split, accountId: account, amount: amount, memo: line.memo))
+        }
+        return lines + [.init(splitId: fields.moneySplit, accountId: money, amount: whole, memo: fields.moneyMemo)]
     }
 
     private func suggest() {
-        guard isNew, fields.kind == .expense, fields.other == nil || fields.other == guess else { return }
+        guard isNew, fields.kind == .expense, !isSplit, fields.lines[0].account == nil || fields.lines[0].account == guess
+        else { return }
         let usual = habits.categories[tidyWhat.lowercased()].flatMap(overview.account)?.id
-        (fields.other, guess) = (usual, usual)
+        (fields.lines[0].account, guess) = (usual, usual)
     }
 
     private func remember() async {
         guard fields.kind == .expense, let book = overview.overview?.book.id else { return }
         habits.paidFrom = fields.money
-        habits.categories[tidyWhat.lowercased()] = fields.other
+        if !isSplit { habits.categories[tidyWhat.lowercased()] = fields.lines[0].account }
         await cache.keep(habits, as: .receiptHabits(book: book))
     }
+
+    // MARK: Cents
+
+    private static func cents(_ amount: Amount) -> Int64? {
+        guard let money = try? Money.parseHalfUp(amount.rawValue, fraction: 100) else { return nil }
+        let (cents, overflow) = money.num.multipliedReportingOverflow(by: 100 / money.denom)
+        return overflow ? nil : cents
+    }
+
+    /// "31.08", "-5" or "1,234.50". Nil for anything else, and for nothing.
+    private static func cents(fromTyped text: String) -> Int64? {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        let isMinus = trimmed.hasPrefix("-") || trimmed.hasPrefix("\u{2212}")
+        let digits = isMinus ? String(trimmed.dropFirst()) : trimmed
+        if digits.contains("0"), digits.allSatisfy({ "0.,".contains($0) }) { return 0 }
+        guard let amount = NewReceiptModel.amount(from: digits), let value = cents(amount) else { return nil }
+        return isMinus ? -value : value
+    }
+
+    private static func text(_ cents: Int64) -> String {
+        (try? Money(num: cents, denom: 100).formatted(fraction: 100)) ?? "0.00"
+    }
+}
+
+private extension Int64 {
+    var magnitudeOrMax: Int64 { self == .min ? .max : abs(self) }
 }

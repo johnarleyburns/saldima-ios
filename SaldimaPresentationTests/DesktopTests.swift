@@ -85,6 +85,25 @@ struct DesktopTests {
             let bank = try need(accounts, "BANK"), income = try need(accounts, "INCOME")
             try await phone.post(store, "2027-01-05", "Sale", from: income, to: bank, 500_00)
             try await phone.post(store, "2027-01-06", "Rent", from: bank, to: try need(accounts, "EXPENSE"), 80_50)
+            let expense = try need(accounts, "EXPENSE")
+            let split = try await store.post(
+                date: "2027-01-07", description: "Split",
+                splits: [
+                    StoredSplit(accountGuid: expense, value: try Money(num: 7_00, denom: 100), memo: "tea & cake"),
+                    StoredSplit(accountGuid: expense, value: try Money(num: 3_00, denom: 100)),
+                    StoredSplit(accountGuid: bank, value: try Money(num: -10_00, denom: 100)),
+                ],
+                number: "17", notes: "for <all>", ids: phone.ids)
+            let sides = try #require(try await store.transactions().first { $0.guid == split }).splits.compactMap(\.guid)
+            try await store.changeTransaction(
+                split, date: "2027-01-08", description: "Split again",
+                splits: [SplitChange(guid: sides[2], accountGuid: bank, value: try Money(num: -9_00, denom: 100), memo: "card")],
+                removing: [sides[1]],
+                adding: [StoredSplit(accountGuid: expense, value: try Money(num: 2_00, denom: 100), guid: phone.ids.guid())],
+                number: "18")
+            try await phone.post(store, "2027-01-09", "Twice", from: bank, to: expense, 5_00)
+            let twice = try #require(try await store.transactions().first { $0.description == "Twice" }).guid
+            try await store.voidTransaction(twice, reason: "Paid twice", voidTime: "2027-01-10 09:30:00 +0000")
         }
         try check(file(), "USD")
         try await handOver("made", file())

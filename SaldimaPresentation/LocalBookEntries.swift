@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+
 import SaldimaBook
 import SaldimaClient
 import SaldimaCore
@@ -8,20 +10,21 @@ extension LocalBook {
     func createEntry(_ call: CreateEntry) async throws -> CreateEntry.Reply {
         let store = try opened().store
         if try await store.transactions().contains(where: { $0.guid == call.id }) { return .init(transactionId: call.id) }
-        let amount = try Money.parseHalfUp(call.amount.rawValue, fraction: 100)
-        guard amount.num > 0 else { throw Self.invalid("The amount must be more than zero.") }
         let description = Self.tidy(call.description)
         guard !description.isEmpty else { throw Self.invalid("Add a description.") }
-        guard call.from != call.to else { throw Self.invalid("Choose two different accounts.") }
-        try await check([call.from, call.to], in: store)
+        guard call.sides.count >= 2, Set(call.sides.map(\.accountId)).count >= 2 else {
+            throw Self.invalid("Choose two different accounts.")
+        }
+        let splits = try call.sides.map { side in
+            StoredSplit(accountGuid: side.accountId, value: try Self.money(side.amount), memo: Self.tidy(side.memo))
+        }
+        guard splits.allSatisfy({ $0.value.num != 0 }) else { throw Self.invalid("The amount must be more than zero.") }
+        guard try splits.reduce(Money.zero, { try Self.sum($0, $1.value) }).num == 0 else { throw Self.unequal }
+        try await check(call.sides.map(\.accountId), in: store)
         try await saving {
             _ = try await store.post(
-                date: call.date.rawValue, description: description,
-                splits: [
-                    StoredSplit(accountGuid: call.to, value: amount),
-                    StoredSplit(accountGuid: call.from, value: amount.negated()),
-                ],
-                as: call.id, ids: ids)
+                date: call.date.rawValue, description: description, splits: splits, number: Self.tidy(call.number),
+                notes: Self.tidy(call.notes), as: call.id, ids: ids)
         }
         return .init(transactionId: call.id)
     }
@@ -30,32 +33,68 @@ extension LocalBook {
         let store = try opened().store
         let found = try await stored(call.transactionId, in: store)
         try await checkIsFree(found, in: store)
-        let foreign = try await store.foreignAccounts()
-        var changes: [SplitChange] = []
-        for side in call.sides {
-            guard let split = found.splits.first(where: { $0.guid == side.splitId }) else {
-                throw ToolFailure(code: .conflict, message: "This transaction has changed. Open it again.", retryable: false)
-            }
-            let value = try Money.parseHalfUp(side.amount.rawValue, fraction: 100)
-            guard value.normalized() != split.value.normalized() || side.accountId != split.accountGuid else { continue }
-            guard foreign[split.accountGuid] == nil else {
-                throw Self.invalid("The part in another currency can only be changed in desktop GnuCash for now.")
-            }
-            if side.accountId != split.accountGuid { try await check([side.accountId], in: store) }
-            changes.append(SplitChange(guid: side.splitId, accountGuid: side.accountId, value: value))
-        }
-        let total = try found.splits.reduce(Money.zero) { total, split in
-            try Self.sum(total, changes.first { $0.guid == split.guid }?.value ?? split.value)
-        }
-        guard changes.isEmpty || total.num == 0 else { throw Self.invalid("The two sides are not the same amount.") }
         let description = Self.tidy(call.description)
         guard !description.isEmpty || found.description.isEmpty else { throw Self.invalid("Add a description.") }
-        let final = changes
+
+        var changes: [SplitChange] = [], removed: Set<Guid> = [], added: [StoredSplit] = []
+        if let sides = call.sides {
+            guard sides.count >= 2 else { throw Self.invalid("A transaction needs two sides.") }
+            let foreign = Set(try await store.foreignAccounts().keys)
+            let kept = Set(sides.compactMap(\.splitId))
+            removed = Set(found.splits.compactMap(\.guid)).subtracting(kept)
+            var touched = found.splits.filter { $0.guid.map(removed.contains) ?? true }.map(\.accountGuid)
+            var accounts: [Guid] = [], total = Money.zero
+            for side in sides {
+                let value = try Self.money(side.amount), memo = Self.tidy(side.memo)
+                total = try Self.sum(total, value)
+                guard let id = side.splitId else {
+                    guard value.num != 0 else { throw Self.invalid("The amount must be more than zero.") }
+                    added.append(StoredSplit(accountGuid: side.accountId, value: value, guid: ids.guid(), memo: memo))
+                    accounts.append(side.accountId)
+                    continue
+                }
+                guard let split = found.splits.first(where: { $0.guid == id }) else {
+                    throw ToolFailure(code: .conflict, message: "This transaction has changed. Open it again.", retryable: false)
+                }
+                let isMoved = side.accountId != split.accountGuid, isOther = value.normalized() != split.value.normalized()
+                if isMoved { accounts.append(side.accountId) }
+                if isMoved || isOther { touched.append(split.accountGuid) }
+                if isMoved || isOther || memo != split.memo {
+                    changes.append(SplitChange(guid: id, accountGuid: side.accountId, value: isOther ? value : split.value, memo: memo))
+                }
+            }
+            guard foreign.isDisjoint(with: touched) else {
+                throw Self.invalid("The part in another currency can only be changed in desktop GnuCash for now.")
+            }
+            guard total.num == 0 else { throw Self.unequal }
+            try await check(accounts, in: store)
+        }
+        let (number, notes) = (call.number.map(Self.tidy), call.notes.map(Self.tidy))
+        let (final, gone, new) = (changes, removed, added)
         try await saving {
             try await store.changeTransaction(
-                found.guid, date: call.date.rawValue, description: description, splits: final)
+                found.guid, date: call.date.rawValue, description: description, splits: final, removing: gone, adding: new,
+                number: number, notes: notes)
         }
         return .init(transactionId: found.guid)
+    }
+
+    func voidEntry(_ call: VoidEntry) async throws -> VoidEntry.Reply {
+        let store = try opened().store
+        try await checkIsFree(try await stored(call.transactionId, in: store), in: store)
+        let reason = Self.tidy(call.reason)
+        guard !reason.isEmpty else { throw Self.invalid("Say why it is voided.") }
+        // "2027-06-16 09:30:00 +0000", as GnuCash writes a moment.
+        let now = clock.now().formatted(.iso8601).replacing("T", with: " ").replacing("Z", with: " +0000")
+        try await saving { try await store.voidTransaction(call.transactionId, reason: reason, voidTime: now) }
+        return .init(transactionId: call.transactionId)
+    }
+
+    func unvoidEntry(_ id: Guid) async throws -> UnvoidEntry.Reply {
+        let store = try opened().store
+        guard try await stored(id, in: store).voided else { throw Self.invalid("This transaction is not voided.") }
+        try await saving { try await store.unvoidTransaction(id) }
+        return .init(transactionId: id)
     }
 
     func deleteEntry(_ id: Guid) async throws -> DeleteEntry.Reply {
@@ -64,6 +103,9 @@ extension LocalBook {
         try await saving { try await store.deleteTransaction(id) }
         return .init(transactionId: id)
     }
+
+    private static func money(_ amount: Amount) throws -> Money { try Money.parseHalfUp(amount.rawValue, fraction: 100) }
+    private static var unequal: ToolFailure { invalid("The two sides are not the same amount.") }
 
     private static func tidy(_ text: String) -> String {
         String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500))

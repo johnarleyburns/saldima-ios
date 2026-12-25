@@ -136,6 +136,38 @@ struct ChangeTransactionTests {
         #expect(try Data(contentsOf: book.url) == before)
     }
 
+    @Test("sides come and go, and what else is written on it changes only when asked")
+    func sides() async throws {
+        let book = try await book()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let new = Guid("dddd0000000000000000000000000001")!
+        try await book.store.changeTransaction(
+            purchase, date: "2026-03-04", description: "Corner Shop",
+            splits: [SplitChange(guid: shopSide, accountGuid: book.food, value: try Money(num: 30_00, denom: 100), memo: "food")],
+            adding: [StoredSplit(accountGuid: book.fuel, value: try Money(num: 10_00, denom: 100), guid: new, memo: "fuel")],
+            number: "7")
+        let three = try #require(try await BookStore(url: book.url).transactions().first { $0.guid == purchase })
+        #expect(three.splits.map(\.guid) == [bankSide, shopSide, new] && three.splits.map(\.memo) == ["card 12", "food", "fuel"])
+        #expect(three.splits[0].reconcileState == "y")
+        #expect(try xml(book, purchase).contains("<trn:num>7<") && xml(book, purchase).contains("for the office"))
+
+        try await book.store.changeTransaction(
+            purchase, date: "2026-03-04", description: "Corner Shop",
+            splits: [SplitChange(guid: new, accountGuid: book.fuel, value: try Money(num: 40_00, denom: 100), memo: "")],
+            removing: [shopSide], number: "", notes: "")
+        let after = try xml(book, purchase)
+        #expect(!after.contains(shopSide.rawValue) && !after.contains("trn:num") && !after.contains("for the office"))
+        #expect(!after.contains(">fuel<") && after.contains("keep me") && after.contains("card 12"))
+        await #expect(throws: JournalError.tooFewSplits) {
+            try await book.store.changeTransaction(purchase, date: "2026-03-04", description: "x", removing: [new])
+        }
+        await #expect(throws: JournalError.unbalanced) {
+            try await book.store.changeTransaction(
+                purchase, date: "2026-03-04", description: "x",
+                adding: [StoredSplit(accountGuid: book.food, value: try Money(num: 1, denom: 100), guid: shopSide)])
+        }
+    }
+
     @Test("a new entry says its day the way GnuCash does, so it is the same day in America")
     func written() async throws {
         let book = try await book()

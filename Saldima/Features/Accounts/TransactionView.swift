@@ -11,6 +11,8 @@ struct TransactionView: View {
     @State private var source: PhotoSource?
     @State private var entry: EntryModel?
     @State private var asksToDelete = false
+    @State private var asksToVoid = false
+    @State private var reason = ""
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -51,21 +53,11 @@ struct TransactionView: View {
                     }
                 }
             }
-            if model.canChange {
-                Section {
-                    Button("Delete transaction\u{2026}", role: .destructive) { asksToDelete = true }
-                        .disabled(model.isDeleting)
-                        .confirmationDialog("Delete this transaction?", isPresented: $asksToDelete, titleVisibility: .visible) {
-                            Button("Delete", role: .destructive) {
-                                Task { if await model.delete() { dismiss() } }
-                            }
-                        } message: {
-                            Text(model.deleteWarning)
-                        }
-                } footer: {
-                    if let problem = model.deleteProblem { Text(problem).foregroundStyle(Color.saldimaProblem) }
-                }
-            } else if model.transaction != nil {
+            if let problem = model.changeProblem {
+                Section { Text(problem).foregroundStyle(Color.saldimaProblem) }
+            } else if model.isVoided {
+                Section { Text("This transaction is voided, so it counts for nothing.").foregroundStyle(.secondary) }
+            } else if model.transaction != nil, !model.canChange {
                 Section { Text("GnuCash has locked this transaction, so it cannot be changed.").foregroundStyle(.secondary) }
             }
         }
@@ -75,6 +67,23 @@ struct TransactionView: View {
                     Button("Edit") { entry = session.entry(changing: model) }
                 }
             }
+            if model.transaction != nil {
+                ToolbarItem(placement: .topBarTrailing) { more }
+            }
+        }
+        .confirmationDialog("Delete this transaction?", isPresented: $asksToDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                Task { if await model.delete() { dismiss() } }
+            }
+        } message: {
+            Text(model.deleteWarning)
+        }
+        .alert("Void this transaction?", isPresented: $asksToVoid) {
+            TextField("Reason", text: $reason)
+            Button("Void") { Task { await model.void(because: reason) } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("It stays in the book and counts for nothing. You can take this back.")
         }
         .sheet(item: $entry) { EntryView(app: app, model: $0) }
         .takesReceiptPhoto(from: $source) { photo, _ in
@@ -82,9 +91,24 @@ struct TransactionView: View {
         }
         .navigationTitle(model.title)
         .announces(model.attachProblem)
-        .announces(model.deleteProblem)
+        .announces(model.changeProblem)
         .navigationSubtitle(model.summary)
         .task { await model.load() }
+    }
+
+    private var more: some View {
+        Menu("More", systemImage: "ellipsis") {
+            if model.isVoided {
+                Button("Unvoid", systemImage: "arrow.uturn.backward") { Task { await model.unvoid() } }
+            } else {
+                Button("Copy", systemImage: "plus.square.on.square") { entry = session.copy(of: model) }
+            }
+            if model.canChange {
+                Button("Void\u{2026}", systemImage: "nosign") { (reason, asksToVoid) = ("", true) }
+                Button("Delete\u{2026}", systemImage: "trash", role: .destructive) { asksToDelete = true }
+            }
+        }
+        .disabled(model.isChanging)
     }
 
     @ViewBuilder private var receipt: some View {

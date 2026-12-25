@@ -184,11 +184,14 @@ public struct SplitChange: Sendable, Hashable {
     public let guid: Guid
     public let accountGuid: Guid
     public let value: Money
+    /// Nil keeps the one there is.
+    public let memo: String?
 
-    public init(guid: Guid, accountGuid: Guid, value: Money) {
+    public init(guid: Guid, accountGuid: Guid, value: Money, memo: String? = nil) {
         self.guid = guid
         self.accountGuid = accountGuid
         self.value = value
+        self.memo = memo
     }
 }
 
@@ -1174,6 +1177,8 @@ public actor BookStore {
         splits: [StoredSplit],
         receiptPath: String? = nil,
         simplefinId: String? = nil,
+        number: String = "",
+        notes: String = "",
         as guid: Guid? = nil,
         ids: any IDGenerator
     ) throws -> Guid {
@@ -1192,12 +1197,16 @@ public actor BookStore {
 
         let txGuid = guid ?? ids.guid()
         guard document.transaction(txGuid) == nil else { throw JournalError.alreadyPosted(txGuid) }
+        let placed = splits.map { (guid: ids.guid(), split: $0) }
         document.postTransaction(
             guid: txGuid,
             date: date,
             description: description,
-            splits: splits.map { (accountGuid: $0.accountGuid, value: $0.value, splitGuid: ids.guid()) }
+            splits: placed.map { (accountGuid: $0.split.accountGuid, value: $0.split.value, splitGuid: $0.guid) }
         )
+        document.setDetails(
+            txGuid, number: number, notes: notes,
+            memos: Dictionary(uniqueKeysWithValues: placed.filter { !$0.split.memo.isEmpty }.map { ($0.guid, $0.split.memo) }))
         if let receiptPath {
             document.setTransactionDocLink(txGuid, uri: receiptPath)
         }
@@ -1255,11 +1264,12 @@ public actor BookStore {
         return document.readOnlyReason(of: transaction)
     }
 
-    /// Changes the day, the description and the named splits, and nothing else: the
-    /// notes, the receipt, the bank's id and every GUID stay. A side that was
+    /// Changes the day, the description and what else is named, and nothing more: the
+    /// receipt, the bank's id and every GUID stay. New splits bring their own GUID. A side that was
     /// reconciled and is no longer the same is not reconciled any more.
     public func changeTransaction(
-        _ guid: Guid, date: String, description: String, splits: [SplitChange] = []
+        _ guid: Guid, date: String, description: String, splits: [SplitChange] = [], removing: Set<Guid> = [],
+        adding: [StoredSplit] = [], number: String? = nil, notes: String? = nil
     ) throws {
         guard let document else { throw BookStoreError.cannotOpen }
         guard let transaction = document.transaction(guid) else { throw JournalError.unknownTransaction(guid) }
@@ -1272,13 +1282,28 @@ public actor BookStore {
             }
             guard known.contains(split.accountGuid) else { throw JournalError.unknownAccount(split.accountGuid) }
         }
-        if !splits.isEmpty {
-            let total = try transaction.splits.reduce(Money.zero) { total, split in
+        for id in removing where !transaction.splits.contains(where: { $0.guid == id }) { throw JournalError.unknownSplit(id) }
+        for split in adding {
+            guard known.contains(split.accountGuid) else { throw JournalError.unknownAccount(split.accountGuid) }
+            guard let id = split.guid, !transaction.splits.contains(where: { $0.guid == id }) else {
+                throw JournalError.unknownSplit(split.guid ?? guid)
+            }
+        }
+        let left = transaction.splits.filter { split in split.guid.map { !removing.contains($0) } ?? true }
+        if !splits.isEmpty || !removing.isEmpty || !adding.isEmpty {
+            guard left.count + adding.count >= 2 else { throw JournalError.tooFewSplits }
+            let kept = try left.reduce(Money.zero) { total, split in
                 try Money.add(total, splits.first { $0.guid == split.guid }?.value ?? split.value)
             }
-            guard total == .zero else { throw JournalError.unbalanced }
+            guard try adding.reduce(kept, { try Money.add($0, $1.value) }) == .zero else { throw JournalError.unbalanced }
         }
         document.changeTransaction(guid, date: date, description: description, splits: splits)
+        let new = adding.compactMap { split in split.guid.map { (guid: $0, accountGuid: split.accountGuid, value: split.value) } }
+        document.changeSplits(of: guid, removing: removing, adding: new)
+        let memos = splits.compactMap { split in split.memo.map { (split.guid, $0) } }
+            + adding.compactMap { split in split.guid.map { ($0, split.memo) } }
+        document.setDetails(
+            guid, number: number, notes: notes, memos: Dictionary(memos, uniquingKeysWith: { first, _ in first }))
         try save()
     }
 

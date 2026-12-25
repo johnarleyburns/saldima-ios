@@ -47,9 +47,9 @@ public final class TransactionModel {
     /// Why a new photo is not on it yet. It can be sent again.
     public private(set) var attachProblem: String?
 
-    public private(set) var isDeleting = false
-    /// Why it is still there.
-    public private(set) var deleteProblem: String?
+    public private(set) var isChanging = false
+    /// Why it was not deleted or voided.
+    public private(set) var changeProblem: String?
 
     private var header: TransactionHeader
     private let onChange: @MainActor () async -> Void
@@ -118,6 +118,8 @@ public final class TransactionModel {
     /// Not before it is known, and not when GnuCash has locked it.
     public var canChange: Bool { transaction.map { !$0.voided && $0.isLocked != true } ?? false }
 
+    public var isVoided: Bool { transaction?.voided ?? header.isVoided }
+
     /// "This was reconciled" matters most to someone about to delete it.
     public var deleteWarning: String {
         transaction?.splits.contains { $0.reconcileState == .reconciled } == true
@@ -137,17 +139,34 @@ public final class TransactionModel {
             date: new.date, currency: header.currency, isVoided: new.voided, hasReceipt: header.hasReceipt)
     }
 
+    /// It stays in the book, with the reason, and counts for nothing.
+    public func void(because reason: String) async {
+        let reason = reason.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard canChange, !reason.isEmpty else { return }
+        if await change(VoidEntry(transactionId: header.id, reason: reason), or: "It was not voided. Please try again.") {
+            await reload()
+        }
+    }
+
+    public func unvoid() async {
+        guard isVoided else { return }
+        if await change(UnvoidEntry(transactionId: header.id), or: "It is still voided. Please try again.") { await reload() }
+    }
+
     /// True once it is out of the book.
     public func delete() async -> Bool {
-        guard canChange, !isDeleting else { return false }
-        (isDeleting, deleteProblem) = (true, nil)
-        defer { isDeleting = false }
+        guard canChange else { return false }
+        return await change(DeleteEntry(transactionId: header.id), or: "It was not deleted. Please try again.")
+    }
+
+    private func change(_ call: some ToolCall, or excuse: String) async -> Bool {
+        guard !isChanging else { return false }
+        (isChanging, changeProblem) = (true, nil)
+        defer { isChanging = false }
         do {
-            _ = try await tools.call(DeleteEntry(transactionId: header.id))
+            _ = try await tools.call(call)
         } catch {
-            deleteProblem = if case .refused(let message) = LoadTrouble(error) { message } else {
-                "It was not deleted. Please try again."
-            }
+            changeProblem = if case .refused(let message) = LoadTrouble(error) { message } else { excuse }
             return false
         }
         await onChange()

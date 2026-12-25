@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaCore
 import SaldimaPresentation
 
 /// Enter an expense, an income or a transfer, or change one.
@@ -18,7 +19,7 @@ struct EntryView: View {
                 if let problem = model.problem {
                     Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
                 }
-                if model.isSimple {
+                if model.canChangeSides {
                     Picker("Kind", selection: $model.kind) {
                         ForEach(EntryModel.Kind.allCases, id: \.self) { Text($0.title) }
                     }
@@ -27,7 +28,12 @@ struct EntryView: View {
                     .listRowInsets(EdgeInsets())
                 }
                 basics
-                if model.isSimple { sides } else { parts }
+                if model.canChangeSides {
+                    sides
+                } else {
+                    Section {} footer: { Text("The accounts and amounts of this one can only be changed in desktop GnuCash for now.") }
+                }
+                details
             }
             .disabled(model.isSaving)
             .navigationTitle(model.isNew ? "New entry" : "Edit")
@@ -71,7 +77,7 @@ struct EntryView: View {
 
     private var basics: some View {
         Section {
-            if model.isSimple {
+            if model.canChangeSides {
                 LabeledContent("Amount") {
                     TextField("0.00", text: $model.amount)
                         .keyboardType(.decimalPad)
@@ -89,35 +95,58 @@ struct EntryView: View {
         }
     }
 
-    private var sides: some View {
+    @ViewBuilder private var sides: some View {
         Section {
-            row(model.kind == .transfer ? .money : .other)
-            row(model.kind == .transfer ? .other : .money)
+            if !model.isSplit {
+                row(model.kind == .transfer ? .money : .other)
+                row(model.kind == .transfer ? .other : .money)
+            } else {
+                ForEach(model.lines, id: \.self) { line($0) }
+                    .onDelete { places in places.map { model.lines[$0] }.forEach(model.removeLine) }
+            }
+            Button(model.isSplit ? "Add a line" : "Split\u{2026}") { model.addLine() }
         } footer: {
-            if let warning = model.warning { Text(warning) }
+            if let text = model.difference ?? model.warning { Text(text) }
+        }
+        if model.isSplit {
+            Section {
+                row(.money)
+            } footer: {
+                if model.difference != nil, let warning = model.warning { Text(warning) }
+            }
         }
     }
 
-    private var parts: some View {
-        Section {
-            ForEach(model.parts) { part in
-                Button { picking = .part(part.id) } label: {
-                    LabeledContent {
-                        Text(part.amount).font(.saldimaAmount)
-                    } label: {
-                        Text(part.account).foregroundStyle(model.canMoveParts ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                    }
-                }
-                .disabled(!model.canMoveParts)
+    private func line(_ id: Guid) -> some View {
+        HStack {
+            Button { picking = .line(id) } label: {
+                Text(model.accountName(on: .line(id)) ?? "Choose").frame(maxWidth: .infinity, alignment: .leading)
             }
-        } footer: {
-            Text([
-                model.canMoveParts
-                    ? "Tap an account to choose another. The amounts of a split can only be changed in desktop GnuCash for now."
-                    : "The accounts and amounts of this one can only be changed in desktop GnuCash for now.",
-                model.warning,
-            ].compactMap(\.self).joined(separator: " "))
+            .buttonStyle(.borderless)
+            TextField(model.rest, text: $model[amount: id])
+                .keyboardType(.numbersAndPunctuation)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 120)
+                .accessibilityLabel("Amount for \(model.accountName(on: .line(id)) ?? "this line")")
         }
+    }
+
+    /// Everything GnuCash has room for, out of the way until it is wanted.
+    private var details: some View {
+        Section {
+            DisclosureGroup("More") {
+                TextField("Number", text: $model.number)
+                TextField("Notes", text: $model.notes, axis: .vertical)
+                if model.canChangeSides {
+                    memo(.money)
+                    ForEach(model.lines, id: \.self) { memo(.line($0)) }
+                }
+            }
+        }
+    }
+
+    private func memo(_ side: EntryModel.Side) -> some View {
+        TextField("Memo for \(model.accountName(on: side) ?? model.title(of: side))", text: $model[memo: side])
     }
 
     private func row(_ side: EntryModel.Side) -> some View {

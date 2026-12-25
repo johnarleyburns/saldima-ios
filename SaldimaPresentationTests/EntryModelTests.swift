@@ -53,7 +53,7 @@ struct EntryModelTests {
     private func change(_ desk: Desk, _ what: String) async throws -> EntryModel {
         let transaction = try await transaction(desk, what)
         return EntryModel(
-            changing: transaction, tools: desk.tools, overview: desk.overview, cache: desk.cache, when: phone.when)
+            changing: transaction, tools: desk.tools, overview: desk.overview, cache: desk.cache, ids: phone.ids, when: phone.when)
     }
 
     private func transaction(_ desk: Desk, _ what: String) async throws -> BookTransaction {
@@ -113,7 +113,9 @@ struct EntryModelTests {
         let desk = try await desk()
         let call = CreateEntry(
             id: phone.ids.guid(), date: try #require(Day("2027-06-01")), description: "Stamps",
-            amount: try #require(Amount("5.00")), from: desk.bank.id, to: desk.expense.id)
+            sides: [
+                .init(accountId: desk.expense.id, amount: Amount("5.00")!), .init(accountId: desk.bank.id, amount: Amount("-5.00")!),
+            ])
         _ = try await desk.tools.call(call)
         // Another launch.
         #expect(try await phone.tools.call(call).transactionId == call.id)
@@ -141,7 +143,7 @@ struct EntryModelTests {
         let desk = try await desk()
         let before = try await transaction(desk, "Paper")
         let model = try await change(desk, "Paper")
-        #expect(!model.isNew && model.isSimple && model.kind == .expense && model.amount == "80.50")
+        #expect(!model.isNew && model.canChangeSides && !model.isSplit && model.kind == .expense && model.amount == "80.50")
         #expect(model.account(on: .money) == desk.bank.id && model.account(on: .other) == desk.expense.id)
         #expect(!model.canSave)
         (model.amount, model.what) = ("81.5", "Printer paper")
@@ -184,32 +186,140 @@ struct EntryModelTests {
         #expect(try await balance(desk, desk.income) == "-507.50")
     }
 
-    @Test("a split of three keeps its amounts, and each side can move")
-    func parts() async throws {
-        let ids = Mutex<[Guid]>([])
+    /// 32.00 to the bank: 30.00 of rent and 2.00 of fees, with a memo each.
+    private func deskWithLoan() async throws -> (desk: Desk, fees: Guid) {
+        let found = Mutex<Guid?>(nil)
         try await phone.addBook { store, accounts in
             let bank = try need(accounts, "BANK"), expense = try need(accounts, "EXPENSE")
             let fees = try await store.createAccount(.init(name: "Bank fees", type: .expense), ids: phone.ids)
-            ids.withLock { $0 = [fees] }
+            found.withLock { $0 = fees }
             try await phone.post(store, "2027-02-01", "Sale", from: try need(accounts, "INCOME"), to: bank, 500_00)
             _ = try await store.post(
                 date: "2027-02-02", description: "Loan",
                 splits: [
-                    StoredSplit(accountGuid: expense, value: try Money(num: 30_00, denom: 100)),
+                    StoredSplit(accountGuid: expense, value: try Money(num: 30_00, denom: 100), memo: "June"),
                     StoredSplit(accountGuid: expense, value: try Money(num: 2_00, denom: 100)),
-                    StoredSplit(accountGuid: bank, value: try Money(num: -32_00, denom: 100)),
+                    StoredSplit(accountGuid: bank, value: try Money(num: -32_00, denom: 100), memo: "transfer 7"),
                 ],
-                ids: phone.ids)
+                number: "101", notes: "paid late", ids: phone.ids)
         }
-        let desk = try await desk(), fees = try #require(ids.withLock { $0.first })
+        return (try await desk(), try #require(found.withLock { $0 }))
+    }
+
+    @Test("a split of three opens as an amount and its parts, and any of it can change")
+    func parts() async throws {
+        let (desk, fees) = try await deskWithLoan()
+        let before = try await transaction(desk, "Loan")
+        #expect(before.num == "101" && before.notes == "paid late")
+        #expect(before.splits.map(\.memo) == ["June", "", "transfer 7"])
         let model = try await change(desk, "Loan")
-        #expect(!model.isSimple && model.canMoveParts && model.parts.map(\.amount) == ["$30.00", "$2.00", "\u{2212}$32.00"])
-        #expect(!model.canSave)
-        model.choose(fees, for: .part(model.parts[1].id))
-        #expect(model.parts[1].account == "Bank fees" && model.canSave)
+        #expect(model.isSplit && model.canChangeSides && model.kind == .expense && model.amount == "32.00")
+        #expect(model.lines.map { model[amount: $0] } == ["30.00", "2.00"])
+        #expect(model.account(on: .money) == desk.bank.id && model[memo: .money] == "transfer 7" && !model.canSave)
+        let second = model.lines[1]
+        model.choose(fees, for: .line(second))
+        model[amount: second] = "3"
+        #expect(model.difference == "The parts come to $1.00 too much." && !model.canSave)
+        model.amount = "33"
+        model[memo: .line(second)] = "late fee"
+        model.notes = ""
+        #expect(model.difference == nil && model.canSave)
         await model.save()
         #expect(model.isSaved)
+        let after = try await transaction(desk, "Loan")
+        #expect(after.splits.map(\.splitId) == before.splits.map(\.splitId))
+        #expect(after.splits.map(\.memo) == ["June", "late fee", "transfer 7"] && after.num == "101" && after.notes == "")
+        #expect(try await balance(desk, desk.bank) == "467.00")
         #expect(try await balance(desk, desk.expense) == "30.00")
+    }
+
+    @Test("one purchase is split between categories, and the last line takes the rest")
+    func splits() async throws {
+        let (desk, fees) = try await deskWithLoan()
+        let model = await new(desk, in: desk.bank)
+        (model.amount, model.what) = ("50", "Warehouse store")
+        model.choose(desk.expense.id, for: .other)
+        model.addLine()
+        #expect(model.isSplit && model.lines.map { model[amount: $0] } == ["50", ""] && !model.canSave)
+        model[amount: model.lines[0]] = "41.80"
+        #expect(model.rest == "8.20" && !model.canSave)
+        model.choose(fees, for: .line(model.lines[1]))
+        #expect(model.canSave)
+        // A deposit that came back, in the same purchase.
+        model.addLine()
+        model[amount: model.lines[1]] = "-1.80"
+        model.choose(desk.expense.id, for: .line(model.lines[2]))
+        #expect(model.rest == "10.00" && model.canSave)
+        await model.save()
+        let saved = try await transaction(desk, "Warehouse store")
+        #expect(saved.splits.map(\.amount.rawValue) == ["41.80", "-1.80", "10.00", "-50.00"])
+        // And back to one category.
+        let again = try await change(desk, "Warehouse store")
+        #expect(again.lines.count == 3 && again.kind == .expense)
+        again.removeLine(again.lines[2])
+        again.removeLine(again.lines[1])
+        #expect(!again.isSplit && again.canSave)
+        await again.save()
+        let whole = try await transaction(desk, "Warehouse store")
+        #expect(whole.guid == saved.guid && whole.splits.map(\.amount.rawValue) == ["50.00", "-50.00"])
+    }
+
+    @Test("a pay slip: income with taxes taken off")
+    func paySlip() async throws {
+        let desk = try await desk()
+        let model = await new(desk, in: desk.income)
+        (model.amount, model.what) = ("2400", "Salary June")
+        model.choose(desk.bank.id, for: .money)
+        model.addLine()
+        model[amount: model.lines[0]] = "3,000"
+        model.choose(desk.expense.id, for: .line(model.lines[1]))
+        #expect(model.rest == "-600.00" && model.canSave)
+        await model.save()
+        #expect(try await balance(desk, desk.income) == "-3500.00")
+        #expect(try await balance(desk, desk.expense) == "680.50")
+        let again = try await change(desk, "Salary June")
+        #expect(again.kind == .income && again.amount == "2400.00")
+        #expect(again.lines.map { again[amount: $0] } == ["3000.00", "-600.00"] && !again.hasChanges)
+    }
+
+    @Test("a copy is a new entry of today, with everything but the number")
+    func copies() async throws {
+        let (desk, _) = try await deskWithLoan()
+        let loan = try await transaction(desk, "Loan")
+        let model = EntryModel(
+            copying: loan, tools: desk.tools, overview: desk.overview, cache: desk.cache, clock: phone.clock,
+            ids: phone.ids, when: phone.when)
+        #expect(model.isNew && !model.hasChanges && model.canSave && model.number.isEmpty && model.notes == "paid late")
+        await model.save()
+        let both = try await desk.tools.call(SearchTransactions(query: "Loan")).transactions
+        #expect(both.map(\.date.rawValue).sorted() == ["2027-02-02", "2027-06-16"])
+        #expect(try await balance(desk, desk.bank) == "436.00")
+        let new = try #require(both.first { $0.guid != loan.guid })
+        let whole = try await desk.tools.call(GetTransaction(transactionId: new.guid)).transaction
+        #expect(whole.splits.map(\.memo) == loan.splits.map(\.memo))
+        #expect(Set(whole.splits.map(\.splitId)).isDisjoint(with: loan.splits.map(\.splitId)))
+    }
+
+    @Test("a voided entry counts for nothing, and can be brought back")
+    func voids() async throws {
+        let (desk, _) = try await deskWithLoan()
+        let list = ActivityModel(
+            account: desk.bank, tools: desk.tools, cache: desk.cache, clock: phone.clock, when: phone.when)
+        await list.load()
+        let model = TransactionModel(
+            try #require(list.days.first?.rows.first).header(currency: "USD"), tools: desk.tools, clock: phone.clock,
+            ids: phone.ids, when: phone.when)
+        await model.load()
+        await model.void(because: "  ")
+        #expect(!model.isVoided && model.canChange)
+        await model.void(because: "Paid twice")
+        #expect(model.isVoided && !model.canChange && model.changeProblem == nil)
+        #expect(try await balance(desk, desk.bank) == "500.00")
+        await model.unvoid()
+        #expect(!model.isVoided && model.canChange)
+        #expect(model.extras.map(\.value) == ["101", "paid late"])
+        #expect(try await balance(desk, desk.bank) == "468.00")
+        #expect(await model.delete())
     }
 
     @Test("says before saving that a reconciled side loses its mark")
@@ -254,7 +364,7 @@ struct EntryModelTests {
         await list.refreshAfterChange()
         #expect(list.days.flatMap(\.rows).map(\.title) == ["Sale"])
         #expect(try await balance(desk, desk.bank) == "500.00")
-        #expect(await !model.delete() && model.deleteProblem?.contains("no longer") == true)
+        #expect(await !model.delete() && model.changeProblem?.contains("no longer") == true)
 
         let store = try BookStore(url: phone.books.file(of: try #require(phone.books.open).id))
         let sale = try #require(try await store.transactions().first)
