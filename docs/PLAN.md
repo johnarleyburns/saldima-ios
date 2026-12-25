@@ -53,6 +53,13 @@ was deleted. Deleting it needs his word again, after the receipts are dealt with
   change: when both sides have something new, or desktop GnuCash saved without what the phone wrote, the
   person chooses, and the other version stays as a book of its own. Merging both by itself may come later.
 
+- [x] 2.3 "Link your bank account" when a book is first opened or added, with "Not now" (asked for by
+  the owner, 2026-12-25). SimpleFIN is an open protocol, and other services hand out the same setup
+  token, so one connection serves them all: SimpleFIN Bridge in the USA and Canada, Synci in Europe, the
+  UK and New Zealand, Redbark in Australia, BankSync in most of these, Lunch Flow in Brazil and parts of
+  Asia. Free ways that need code of their own, if they are ever wanted: Akahu personal apps (New
+  Zealand), Meu Pluggy (Brazil), Enable Banking (Europe, the hardest to sign up for).
+
 ## 3. Statements, assistants and support purchases
 
 The owner's most laborsaving use (2026-12-24): give a large model a year of bank and card statements,

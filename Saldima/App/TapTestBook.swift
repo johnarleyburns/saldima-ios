@@ -22,7 +22,10 @@ enum TapTestBook {
     @MainActor
     static func open(in model: AppModel) async {
         guard isWanted, let file = try? await file() else { return }
-        await model.open(file, named: "Tap tests.gnucash")
+        // As if it had been picked in the Files app, with all that is asked then.
+        let place = URL.temporaryDirectory.appending(path: "Tap tests.gnucash")
+        try? file.write(to: place)
+        await model.open(file, named: place.lastPathComponent, from: place)
     }
 
     private static func file() async throws -> Data {

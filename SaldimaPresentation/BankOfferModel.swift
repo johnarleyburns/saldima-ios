@@ -28,7 +28,7 @@ public final class BankOfferModel {
 
     /// Nil when there is nothing to ask, and while the book is not known.
     public func place(in overview: Overview?) -> Place? {
-        guard let overview, overview.bank.links == 99 else { return nil }
+        guard let overview, overview.bank.links == 0 else { return nil }
         return switch answers[overview.book.id] {
         case nil: .sheet
         case .seen: .card

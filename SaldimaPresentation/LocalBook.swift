@@ -61,6 +61,7 @@ public actor LocalBook: ToolCaller {
         case let call as UnvoidEntry: return (try await unvoidEntry(call.transactionId), [])
         case is ListBankLinks: return (try await listBankLinks(), [])
         case let call as ClaimSimplefinToken: return (try await claim(call.setupToken), [])
+        case let call as AddBankAccount: return (try await addBankAccount(call), [])
         case let call as CreateBankLink: return (try await createLink(call), [])
         case let call as DeleteBankLink: return (try await deleteLink(call.linkId), [])
         case let call as SyncBankLinks: return (try await sync(call.linkIds), [])
