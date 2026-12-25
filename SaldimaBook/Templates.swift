@@ -128,7 +128,10 @@ public enum BookTemplates {
         ]
     )
 
-    public static let all = [personal, smallBusiness, insuranceAgency]
+    public static let all = [
+        personal, smallBusiness, insuranceAgency, propertyRental, airbnbHost, dropshipper, taxPreparer, freelancer,
+        restaurant, contractor, retailStorefront, professionalServices,
+    ]
 
     public static func by(id: String?) -> BookTemplate {
         all.first { $0.id == id } ?? personal

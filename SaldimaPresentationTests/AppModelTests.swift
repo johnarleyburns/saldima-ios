@@ -83,6 +83,34 @@ struct AppModelTests {
         #expect(!app.isOpening && !app.hasBooks)
     }
 
+    @Test("a new book has the template's accounts and nothing in them")
+    func startNew() async throws {
+        let app = await launch()
+        await app.start(BookTemplates.insuranceAgency, named: " Alder Lane Insurance ", currency: "USD")
+        let session = try #require(open(app))
+        await session.overview.load()
+        let overview = try #require(session.overview.overview)
+        #expect(overview.book.name == "Alder Lane Insurance" && overview.book.currency == "USD")
+        #expect(overview.accounts.count == BookTemplates.flatten(BookTemplates.insuranceAgency).count)
+        #expect(overview.accounts.allSatisfy { $0.balance.rawValue == "0.00" })
+    }
+
+    @Test("the demo book balances, and has something this year and nothing after today")
+    func demo() async throws {
+        let app = await launch()
+        await app.openDemo()
+        let session = try #require(open(app))
+        await session.overview.load()
+        let overview = try #require(session.overview.overview)
+        #expect(overview.book.name == "Demo book")
+        #expect(overview.summary.imbalance.rawValue == "0.00")
+        #expect(overview.summary.income.rawValue != "0.00" && overview.summary.expenses.rawValue != "0.00")
+        let store = try BookStore(url: phone.books.file(of: overview.book.id))
+        let transactions = try await store.transactions()
+        #expect(transactions.count > 80)
+        #expect(transactions.allSatisfy { $0.date >= "2026-07-01" && $0.date <= "2027-06-16" && $0.simplefinId == nil })
+    }
+
     @Test("a phone without a passcode keeps no book")
     func noPasscode() async throws {
         await keychain.setPasscode(false)

@@ -7,9 +7,12 @@ import SaldimaCore
 
 @Suite("Book templates")
 struct TemplateTests {
-    @Test("all three templates have unique paths and valid types")
+    @Test("all templates have unique paths and valid types")
     func templates() {
-        #expect(BookTemplates.all.map(\.id) == ["personal", "small-business", "insurance-agency"])
+        #expect(BookTemplates.all.map(\.id) == [
+            "personal", "small-business", "insurance-agency", "property-rental", "airbnb-host", "dropshipper",
+            "tax-preparer", "freelancer", "restaurant", "contractor", "retail-storefront", "professional-services",
+        ])
         for template in BookTemplates.all {
             let rows = BookTemplates.flatten(template)
             #expect(Set(rows.map(\.path)).count == rows.count)

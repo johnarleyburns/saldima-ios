@@ -73,6 +73,35 @@ public struct PhoneBooks: Sendable {
         return book
     }
 
+    /// A new book with the accounts of a template, as a file to `add`.
+    public func make(
+        from template: BookTemplate, currency: String, ids: any IDGenerator
+    ) throws -> Data {
+        let url = try blank(template, currency, ids)
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        return try Data(contentsOf: url)
+    }
+
+    private func blank(_ template: BookTemplate, _ currency: String, _ ids: any IDGenerator) throws -> URL {
+        let folder = root.appendingPathComponent("Making", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent(Self.bookName)
+        try BookWriter.create(
+            at: url, template: template, currency: .init(code: currency, fullName: currency, fraction: 100), ids: ids)
+        return url
+    }
+
+    /// A made-up book to look around in. `today` is "2026-12-24".
+    public func makeDemo(today: String, ids: any IDGenerator) async throws -> Data {
+        let url = try blank(BookTemplates.smallBusiness, "USD", ids)
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let store = try BookStore(url: url)
+        try await DemoBook.fill(store, today: today, ids: ids)
+        await store.close()
+        return try Data(contentsOf: url)
+    }
+
     /// Deletes the book from this phone, with its receipts and earlier versions.
     public func remove(_ id: String) throws {
         guard Self.isID(id) else { throw Failure.badName }

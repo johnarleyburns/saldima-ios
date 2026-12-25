@@ -73,6 +73,18 @@ struct DesktopTests {
         try await handOver("made", file())
     }
 
+    @Test("the demo book, and one in euros from every template")
+    func fromTemplates() async throws {
+        let demo = try await phone.books.makeDemo(today: "2027-02-28", ids: phone.ids)
+        try check(demo, "USD")
+        try await handOver("demo", demo)
+        for template in BookTemplates.all {
+            let file = try phone.books.make(from: template, currency: "EUR", ids: phone.ids)
+            try check(file, "EUR")
+            try await handOver("template-\(template.id)", file)
+        }
+    }
+
     @Test("an entry that an earlier version of the app wrote gets its currency")
     func repaired() async throws {
         try await phone.addBook { store, accounts in

@@ -47,7 +47,7 @@ jobs:
         run: swift test -c release -Xswiftc -enable-testing --filter GoldTests
       - name: Books as the app writes them
         env:
-          DESKTOP: ${{ github.workspace }}/desktop
+          DESKTOP: desktop
         run: swift test -c release -Xswiftc -enable-testing --filter DesktopTests
       - name: Desktop GnuCash opens them and agrees
         if: always()
