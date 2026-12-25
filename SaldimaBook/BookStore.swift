@@ -922,6 +922,8 @@ public enum BookStoreError: Error, Equatable, Sendable {
 public actor BookStore {
     private var document: XMLBookDocument?
     private var fileURL: URL?
+    /// True once this sitting's first save has kept the book as it was.
+    private var hasKeptVersion = false
 
     public init(url: URL) throws {
         let data: Data
@@ -2425,8 +2427,8 @@ public actor BookStore {
 
     // MARK: - Persistence
 
-    /// Atomically rewrites the whole book, the way desktop GnuCash's XML
-    /// backend saves: write a temporary file, then replace the original.
+    /// Rewrites the whole book in one step, the way desktop GnuCash's XML
+    /// backend does. The first save of a sitting keeps the old book.
     private func save() throws {
         guard let document, let fileURL else { throw BookStoreError.cannotOpen }
         let compressed: Data
@@ -2435,30 +2437,12 @@ public actor BookStore {
         } catch {
             throw BookStoreError.corruptData
         }
-        // A fixed name is safe: the actor serializes its own saves, so there
-        // is never more than one writer for this file at a time.
-        let tempURL = fileURL.deletingLastPathComponent()
-            .appendingPathComponent(".\(fileURL.lastPathComponent)-saving.tmp")
         do {
-            try compressed.write(to: tempURL, options: SaldimaFileProtection.completeAtomicWrite)
-            // `FileManager.replaceItemAt` is unreliable on Linux
-            // (swift-corelibs-foundation); remove-then-move is simpler and
-            // `rename(2)` on the same volume is still atomic. The
-            // protection class set above on `tempURL` is a file
-            // attribute, not a path attribute, so it survives the rename
-            // onto `fileURL` -- no need to set it again there.
-            if FileManager.default.fileExists(atPath: fileURL.path) {
-                try FileManager.default.removeItem(at: fileURL)
-            }
-            try FileManager.default.moveItem(at: tempURL, to: fileURL)
-            // Belt-and-suspenders: any other file later dropped into this
-            // same directory without its own explicit protection option
-            // (e.g. by a future write site) still inherits `.complete`.
-            SaldimaFileProtection.protect(fileURL.deletingLastPathComponent())
+            try BookVersions(of: fileURL).save(compressed, keepingOld: !hasKeptVersion)
         } catch {
-            try? FileManager.default.removeItem(at: tempURL)
             throw BookStoreError.cannotOpen
         }
+        hasKeptVersion = true
     }
 
     private static func isDate(_ value: String) -> Bool {
