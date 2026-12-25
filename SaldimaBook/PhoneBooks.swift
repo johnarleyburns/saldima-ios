@@ -93,14 +93,20 @@ public struct PhoneBooks: Sendable {
         try write(photo, to: folder(id).appendingPathComponent(path))
     }
 
-    /// The book and its receipts in one file, to keep somewhere else.
+    /// Everything that belongs to a book beside its file. A new kind of
+    /// attachment goes in here, or it would be missing from every copy.
+    private static let attachments = ["receipts", "statements"]
+
+    /// The book, its receipts and its statements in one file, to keep somewhere else.
     public func archive(_ id: String, clock: any Clock) throws -> Data {
         let folder = folder(id)
         var entries = [ZipArchiveWriter.Entry(name: Self.bookName, data: try Data(contentsOf: file(of: id)))]
-        let receipts = folder.appendingPathComponent("receipts", isDirectory: true)
-        for name in ((try? FileManager.default.contentsOfDirectory(atPath: receipts.path)) ?? []).sorted() {
-            let photo = try Data(contentsOf: receipts.appendingPathComponent(name))
-            entries.append(.init(name: "receipts/\(name)", data: photo))
+        for kind in Self.attachments {
+            let files = folder.appendingPathComponent(kind, isDirectory: true)
+            for name in ((try? FileManager.default.contentsOfDirectory(atPath: files.path)) ?? []).sorted() {
+                let file = try Data(contentsOf: files.appendingPathComponent(name))
+                entries.append(.init(name: "\(kind)/\(name)", data: file))
+            }
         }
         return ZipArchiveWriter().build(entries, clock: clock)
     }

@@ -12,6 +12,9 @@ Decided by the owner on 2026-12-24:
 The parity list is `docs/plans/gnucash-parity.md` in the web repo. Two things are out of scope:
 reports written in Scheme, and direct bank protocols other than SimpleFIN.
 
+- **Whatever goes in can come out.** "Save a copy to Files" holds the GnuCash file, every receipt and
+  every statement. A feature that keeps a new kind of file adds it to that copy in the same PR.
+
 ## 1. Books on the phone
 
 - [x] 1.1 Bring back the engine (`SaldimaBook`) from before #130, with its tests.
@@ -19,6 +22,7 @@ reports written in Scheme, and direct bank protocols other than SimpleFIN.
 - [x] 1.3 The owner downloaded his books on 2026-12-24 and closed the hosted service, so nothing is
   copied from it. The app opens the downloaded file instead. Its receipt photos and statement files
   are not in that file; they are still in the closed service's storage.
+  He has those files elsewhere and does not need them from there (2026-12-24).
 - [x] 1.4 `LocalBook`: answers the calls today's screens make, from the book on the phone.
 - [ ] 1.5 Bank refresh from the phone to SimpleFIN, with the waiting list and matching from the web.
 - [x] 1.6 First launch without sign-in: open a file.
@@ -49,4 +53,4 @@ was deleted. Deleting it needs his word again, after the receipts are dealt with
 
 ## Open questions
 
-- Fetch the receipt photos and statements out of the closed service's storage, or let them go?
+- None now.

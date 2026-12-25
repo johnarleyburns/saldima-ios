@@ -52,7 +52,7 @@ struct SettingsView: View {
                 } header: {
                     Text(bookName)
                 } footer: {
-                    Text("Your book is only on this iPhone. The copy is a zip file with the GnuCash file and your receipts. It is not encrypted, so keep it somewhere safe.")
+                    Text("Your book is only on this iPhone. The copy is a zip file with the GnuCash file, your receipts and your statements. It is not encrypted, so keep it somewhere safe.")
                 }
                 Section {
                 } footer: {
