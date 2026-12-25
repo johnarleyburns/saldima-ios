@@ -18,7 +18,7 @@ public struct SplitRow: Equatable, Identifiable, Sendable {
 }
 
 /// What a list already knows about a transaction, to show before the rest.
-public struct TransactionHeader: Equatable, Identifiable, Sendable {
+public struct TransactionHeader: Hashable, Identifiable, Sendable {
     public let id: Guid
     public let title: String
     public let amount: String

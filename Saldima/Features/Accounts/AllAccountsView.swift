@@ -3,7 +3,7 @@ import SwiftUI
 
 import SaldimaPresentation
 
-/// Every account, as a tree that opens and closes.
+/// Every account. Groups open and close, and nothing is indented: names need the room.
 struct AllAccountsView: View {
     @Bindable var model: OverviewModel
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
@@ -36,10 +36,9 @@ struct AllAccountsView: View {
 private struct AccountRowView: View {
     let row: AccountRow
     let turn: () -> Void
-    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        HStack(spacing: Spacing.xs) {
+        HStack(spacing: 0) {
             chevron
             if row.isGroup, row.branch != .none {
                 // Nothing to see in it, so all of it opens and closes.
@@ -47,24 +46,28 @@ private struct AccountRowView: View {
                     .buttonStyle(.plain)
                     .accessibilityValue(row.branch == .open ? "Expanded" : "Collapsed")
             } else {
-                NavigationLink(value: row.id) { label }
+                NavigationLink(value: Route.account(row.id)) { label }
+                    .navigationLinkIndicatorVisibility(.hidden)
             }
         }
-        .padding(.leading, CGFloat(row.depth) * (size.isAccessibilitySize ? Spacing.xs : Spacing.l))
-        .listRowInsets(.leading, Spacing.xs)
+        .listRowInsets(.leading, 0)
+        .listRowInsets(.vertical, 0)
     }
 
     private var label: some View {
         SaldimaRow(
-            title: row.name, titleFont: row.depth == 0 ? .saldimaTitle : .saldimaBody, subtitle: row.note
+            title: row.name, titleFont: .saldimaRowTitle.weight(weight), subtitle: row.note
         ) {
             EmptyView()
         } trailing: {
-            Text(row.amount).font(.saldimaAmount)
+            Text(row.amount).font(.saldimaRowAmount).fixedSize()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.spoken)
     }
+
+    /// Main groups, groups inside them, accounts.
+    private var weight: Font.Weight { row.depth == 0 ? .bold : row.branch == .none ? .regular : .semibold }
 
     /// Keeps its width without a branch, so that names line up.
     private var chevron: some View {
@@ -74,7 +77,7 @@ private struct AccountRowView: View {
                 .foregroundStyle(.secondary)
                 .rotationEffect(.degrees(row.branch == .open ? 90 : 0))
                 // As large as a finger, whatever the arrow is.
-                .frame(width: 44, height: 44)
+                .frame(width: 36, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)

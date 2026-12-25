@@ -8,6 +8,7 @@ struct TransactionView: View {
     let app: AppModel
     let session: Session
     @State var model: TransactionModel
+    @State private var source: PhotoSource?
 
     var body: some View {
         List {
@@ -42,13 +43,14 @@ struct TransactionView: View {
                 if model.isAttaching {
                     LabeledContent("Saving the photo") { ProgressView() }
                 } else {
-                    ReceiptPhotoButton { photo, _ in
-                        Task { await model.attach(photo) }
-                    } label: {
+                    ReceiptPhotoMenu(source: $source) {
                         Label(model.receipt == .none ? "Add photo" : "Replace photo", systemImage: "camera")
                     }
                 }
             }
+        }
+        .takesReceiptPhoto(from: $source) { photo, _ in
+            Task { await model.attach(photo) }
         }
         .navigationTitle(model.title)
         .announces(model.attachProblem)

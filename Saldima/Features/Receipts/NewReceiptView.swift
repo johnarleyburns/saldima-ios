@@ -10,6 +10,7 @@ struct NewReceiptView: View {
     @Bindable var model: NewReceiptModel
     @State private var picking: Picking?
     @State private var asksToLeave = false
+    @State private var source: PhotoSource?
     @Environment(\.dismiss) private var dismiss
 
     private enum Picking: Identifiable {
@@ -27,6 +28,9 @@ struct NewReceiptView: View {
                 fields.disabled(model.isUnsure)
             }
             .disabled(model.step != .editing)
+            .takesReceiptPhoto(from: $source) { photo, lines in
+                Task { await model.take(photo, lines: lines) }
+            }
             .navigationTitle("New receipt")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -92,9 +96,7 @@ struct NewReceiptView: View {
                     .frame(maxWidth: .infinity, maxHeight: 260)
                     .accessibilityLabel("Photo of the receipt")
             }
-            ReceiptPhotoButton { photo, lines in
-                Task { await model.take(photo, lines: lines) }
-            } label: {
+            ReceiptPhotoMenu(source: $source) {
                 Label("Retake", systemImage: "camera")
             }
             .disabled(model.isUnsure)

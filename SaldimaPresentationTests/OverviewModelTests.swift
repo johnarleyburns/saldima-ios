@@ -54,6 +54,13 @@ struct OverviewModelTests {
     @Test("is a short balance sheet and income statement, and points at money nobody has placed")
     func groups() async throws {
         let sample = overview
+        func account(_ number: Int, _ name: String, _ balance: String) throws -> Overview.Account {
+            let balance = try #require(Amount(balance))
+            return Overview.Account(
+                id: try #require(Guid("\(number)" + String(repeating: "0", count: 29))), parentId: nil, name: name, path: name, type: "BANK", currency: "USD",
+                balance: balance, total: balance, creditNormal: false, placeholder: false, hidden: false,
+                bankLinked: false)
+        }
         func book(_ imbalance: String) throws -> Overview {
             Overview(
                 contractVersion: sample.contractVersion, book: sample.book, asOf: sample.asOf,
@@ -67,7 +74,10 @@ struct OverviewModelTests {
                     expenses: try #require(Amount("1300.00")), netProfit: try #require(Amount("-300.00")),
                     imbalance: try #require(Amount(imbalance)),
                     incomeFrom: try #require(Day("2026-01-01"))),
-                accounts: sample.accounts, bank: sample.bank, freshness: sample.freshness)
+                accounts: sample.accounts + [
+                    try account(901, "Imbalance-USD", imbalance), try account(902, "Orphan-USD", "0.00"),
+                    try account(903, "Imbalance reserve", "5.00"),
+                ], bank: sample.bank, freshness: sample.freshness)
         }
         let (placed, loose) = (try book("0.00"), try book("-12.50"))
         tools.answer { _ in placed }
@@ -79,10 +89,12 @@ struct OverviewModelTests {
         #expect(totals.income.period == "Jan 1, 2026 to today")
         #expect(totals.income.lines.map(\.spoken) == ["Income, $1,000.00", "Expenses, $1,300.00"])
         #expect(totals.income.total.spoken == "Net profit, minus $300.00")
-        #expect(totals.imbalance == nil)
+        #expect(totals.unplaced.isEmpty)
         tools.answer { _ in loose }
         await model.refresh()
-        #expect(model.totals?.imbalance?.spoken == "Imbalance, minus $12.50")
+        #expect(model.totals?.unplaced.map(\.line.spoken) == ["Imbalance-USD, minus $12.50"])
+        // Tapping it opens that account.
+        #expect(model.totals?.unplaced.first.flatMap { model.account($0.id) }?.name == "Imbalance-USD")
     }
 
     @Test("opens and closes the whole tree, and starts afresh in another book")

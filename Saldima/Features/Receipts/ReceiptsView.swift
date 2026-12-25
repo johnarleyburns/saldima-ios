@@ -8,22 +8,25 @@ struct ReceiptsView: View {
     let app: AppModel
     let session: Session
     @State private var adding: NewReceiptModel?
+    @State private var source: PhotoSource?
 
     private var model: ReceiptsModel { session.receipts }
 
     var body: some View {
         NavigationStack {
             content
+                .opensRoutes(app: app, session: session)
                 .navigationTitle("Receipts")
+                .takesReceiptPhoto(from: $source) { photo, lines in
+                    Task { adding = await model.start(photo, lines: lines) }
+                }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         if let unfinished = model.unfinished {
                             // One at a time: a new one would write over it.
                             Button("Continue the receipt", systemImage: "plus") { adding = unfinished }
                         } else {
-                            ReceiptPhotoButton { photo, lines in
-                                Task { adding = await model.start(photo, lines: lines) }
-                            } label: {
+                            ReceiptPhotoMenu(source: $source) {
                                 Label("Add a receipt", systemImage: "plus")
                             }
                             .disabled(session.overview.overview == nil)
@@ -59,9 +62,7 @@ struct ReceiptsView: View {
                 ForEach(model.months) { month in
                     Section(month.title) {
                         ForEach(month.rows) { row in
-                            NavigationLink {
-                                TransactionView(app: app, session: session, model: session.transaction(row.header))
-                            } label: {
+                            NavigationLink(value: Route.transaction(row.header)) {
                                 SaldimaRow(title: row.header.title, subtitle: row.detail) {
                                     Image(systemName: "receipt").foregroundStyle(.tint)
                                 } trailing: {
