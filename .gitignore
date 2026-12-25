@@ -9,3 +9,5 @@ Saldima/Resources/Saldima.entitlements
 *.xcuserstate
 xcuserdata/
 desktop/
+taps/
+taps.xcresult/

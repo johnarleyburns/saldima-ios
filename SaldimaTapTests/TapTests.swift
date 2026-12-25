@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import XCTest
+
+/// Taps through the app the way a person does. Each test starts the app again with
+/// the demo book, in which one expense of $12.50 lies in Imbalance-USD.
+@MainActor
+final class TapTests: XCTestCase {
+    private func start() -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-tap-tests", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Balance sheet"].waitForExistence(timeout: 60), "the book did not open")
+        return app
+    }
+
+    private func picture(_ name: String) {
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+
+    /// The first thing with these words that can be tapped, further down if need be.
+    private func tap(_ words: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let found = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+        if !found.waitForExistence(timeout: 10) || !found.isHittable {
+            for _ in 0..<6 where !(found.exists && found.isHittable) { app.swipeUp(velocity: .slow) }
+        }
+        guard found.exists else {
+            picture("missing \(words)")
+            return XCTFail("nothing to tap says \"\(words)\"", file: file, line: line)
+        }
+        found.tap()
+    }
+
+    /// The screen appears, and is still there a moment later.
+    private func expect(_ title: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let bar = app.navigationBars[title]
+        guard bar.waitForExistence(timeout: 10) else {
+            picture("missing \(title)")
+            return XCTFail("\"\(title)\" did not open", file: file, line: line)
+        }
+        if bar.waitForNonExistence(timeout: 2) { XCTFail("\"\(title)\" closed by itself", file: file, line: line) }
+    }
+
+    private func back(_ app: XCUIApplication) { app.navigationBars.buttons.element(boundBy: 0).tap() }
+
+    func testStatementsOpenAndSoDoTheirAccounts() {
+        let app = start()
+        picture("1 front page")
+        tap("Net worth", in: app)
+        expect("Balance sheet", in: app)
+        XCTAssertTrue(app.staticTexts["Retained earnings"].exists || app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS 'Total assets'")).firstMatch.exists)
+        picture("2 balance sheet")
+        tap("Business Checking", in: app)
+        expect("Business Checking", in: app)
+        back(app)
+        expect("Balance sheet", in: app)
+        back(app)
+        tap("Net profit", in: app)
+        expect("Income statement", in: app)
+        picture("3 income statement")
+        back(app)
+        tap("Updated", in: app)
+        expect("Update status", in: app)
+        picture("4 update status")
+        app.buttons["Done"].tap()
+        expect("Accounts", in: app)
+    }
+
+    func testEveryAccountAndEntryOpens() {
+        let app = start()
+        tap("Show all accounts", in: app)
+        expect("All accounts", in: app)
+        picture("5 all accounts")
+        tap("Business Checking", in: app)
+        expect("Business Checking", in: app)
+        picture("6 one account")
+        tap("Unknown shop", in: app)
+        expect("Unknown shop", in: app)
+        picture("7 one entry")
+        back(app)
+        back(app)
+        expect("All accounts", in: app)
+    }
+
+    func testImbalanceIsPlacedFromTheFrontPage() {
+        let app = start()
+        tap("Imbalance-USD", in: app)
+        expect("Imbalance-USD", in: app)
+        tap("Unknown shop", in: app)
+        expect("Unknown shop", in: app)
+        app.buttons["Edit"].tap()
+        expect("Edit", in: app)
+        picture("8 edit")
+        tap("Category", in: app)
+        expect("Category", in: app)
+        picture("9 choose a category")
+        tap("Supplies", in: app)
+        expect("Edit", in: app)
+        app.buttons["Save"].tap()
+        expect("Unknown shop", in: app)
+        back(app)
+        back(app)
+        expect("Accounts", in: app)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Imbalance'")).firstMatch.exists)
+    }
+
+    func testAnExpenseIsEnteredAndDeleted() {
+        let app = start()
+        app.buttons["New entry"].firstMatch.tap()
+        expect("New entry", in: app)
+        app.textFields["Amount"].tap()
+        app.typeText("42.17")
+        let what = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Description'"))
+            .matching(NSPredicate(format: "elementType == %d OR elementType == %d", 49, 52)).firstMatch
+        what.tap()
+        app.typeText("Tap test stamps")
+        tap("Category", in: app)
+        tap("Supplies", in: app)
+        tap("Paid from", in: app)
+        tap("Business Checking", in: app)
+        picture("10 new entry")
+        app.buttons["Save"].tap()
+        expect("Accounts", in: app)
+        tap("Show all accounts", in: app)
+        tap("Business Checking", in: app)
+        tap("Tap test stamps", in: app)
+        expect("Tap test stamps", in: app)
+        tap("Delete transaction", in: app)
+        app.buttons["Delete"].firstMatch.tap()
+        expect("Business Checking", in: app)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Tap test stamps'")).firstMatch.exists)
+    }
+
+    func testAReceiptStartsWithAPhoto() {
+        let app = start()
+        app.tabBars.buttons["Receipts"].tap()
+        expect("Receipts", in: app)
+        picture("11 receipts")
+        app.buttons["Add a receipt"].tap()
+        app.buttons["Choose a photo"].tap()
+        let photo = app.images.matching(NSPredicate(format: "label CONTAINS 'Photo'")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 30), "the photo library did not open")
+        picture("12 photo library")
+        photo.tap()
+        expect("New receipt", in: app)
+        picture("13 new receipt")
+    }
+}
