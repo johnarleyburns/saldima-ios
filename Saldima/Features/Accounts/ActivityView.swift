@@ -41,9 +41,7 @@ struct ActivityView: View {
                 ForEach(model.days) { day in
                     Section(day.title) {
                         ForEach(day.rows) { row in
-                            NavigationLink {
-                                TransactionView(app: app, session: session, model: session.transaction(row.header(currency: activity.currency)))
-                            } label: {
+                            NavigationLink(value: Route.transaction(row.header(currency: activity.currency))) {
                                 ActivityRowView(row: row)
                             }
                         }

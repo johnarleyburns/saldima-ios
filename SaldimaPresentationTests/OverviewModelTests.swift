@@ -75,8 +75,8 @@ struct OverviewModelTests {
                     imbalance: try #require(Amount(imbalance)),
                     incomeFrom: try #require(Day("2026-01-01"))),
                 accounts: sample.accounts + [
-                    account(901, "Imbalance-USD", imbalance), account(902, "Orphan-USD", "0.00"),
-                    account(903, "Imbalance reserve", "5.00"),
+                    try account(901, "Imbalance-USD", imbalance), try account(902, "Orphan-USD", "0.00"),
+                    try account(903, "Imbalance reserve", "5.00"),
                 ], bank: sample.bank, freshness: sample.freshness)
         }
         let (placed, loose) = (try book("0.00"), try book("-12.50"))

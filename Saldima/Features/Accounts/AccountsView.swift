@@ -18,11 +18,7 @@ struct AccountsView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationDestination(for: AccountRow.ID.self) { id in
-                    if let account = model.account(id) {
-                        ActivityView(app: app, session: session, account: account)
-                    }
-                }
+                .opensRoutes(app: app, session: session)
                 .navigationTitle("Accounts")
                 .navigationSubtitle(model.bookName ?? "")
                 .toolbar {
@@ -87,22 +83,26 @@ struct AccountsView: View {
                     if let caveat = totals.caveat { Text(caveat) }
                 }
                 Section("Income statement") { StatementCard(statement: totals.income) }
-                if let imbalance = totals.imbalance {
+                if !totals.unplaced.isEmpty {
                     Section {
-                        LabeledContent {
-                            Text(imbalance.amount).font(.saldimaAmount)
-                        } label: {
-                            Label(imbalance.name, systemImage: "exclamationmark.triangle.fill")
+                        ForEach(totals.unplaced) { unplaced in
+                            NavigationLink(value: Route.account(unplaced.id)) {
+                                LabeledContent {
+                                    Text(unplaced.line.amount).font(.saldimaAmount)
+                                } label: {
+                                    Label(unplaced.line.name, systemImage: "exclamationmark.triangle.fill")
+                                }
+                                .foregroundStyle(Color.saldimaWarning)
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(unplaced.line.spoken)
+                            }
                         }
-                        .foregroundStyle(Color.saldimaWarning)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(imbalance.spoken)
                     } footer: {
-                        Text("Money that is not in any proper account yet. Open Imbalance under all accounts to see it.")
+                        Text("Money that is not in any proper account yet. Tap to see it.")
                     }
                 }
                 Section {
-                    NavigationLink("Show all accounts") { AllAccountsView(model: model) }
+                    NavigationLink("Show all accounts", value: Route.allAccounts)
                 }
                 if session.review.hasBank || session.review.pending > 0 {
                     Section { BankCard(bank: session.bank, pending: session.review.pending, openReview: openReview) }

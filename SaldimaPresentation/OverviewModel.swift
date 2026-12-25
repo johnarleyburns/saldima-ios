@@ -166,7 +166,12 @@ public final class OverviewModel {
                 period: "\(when.fullDay(summary.incomeFrom)) to today",
                 lines: [line("Income", summary.income), line("Expenses", summary.expenses)],
                 total: line("Net profit", summary.netProfit)),
-            unplaced: [],
+            unplaced: [Overview.Account]().filter {
+                LocalBook.isUnplaced($0.name) && AmountText.direction($0.balance) != .zero
+            }.map { account in
+                Unplaced(id: account.id, line: Line(
+                    name: account.name, amount: AmountText.text(account.balance, currency: account.currency)))
+            },
             caveat: totals.complete
                 ? nil : "Some foreign balances have no exchange rate and are not counted.")
     }

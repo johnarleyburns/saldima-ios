@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SwiftUI
+
+import SaldimaCore
+import SaldimaPresentation
+
+/// Every screen that can lie on top of a tab's first one.
+///
+/// All links go through this. A link that brings its own view does not mix with
+/// ones that bring a value: the new screen appears and is gone again at once.
+enum Route: Hashable {
+    case allAccounts
+    case account(Guid)
+    case transaction(TransactionHeader)
+    case backup
+}
+
+extension View {
+    /// Goes on the first screen of a stack, never on one that is pushed.
+    func opensRoutes(app: AppModel, session: Session) -> some View {
+        navigationDestination(for: Route.self) { route in
+            switch route {
+            case .allAccounts:
+                AllAccountsView(model: session.overview)
+            case .account(let id):
+                if let account = session.overview.account(id) {
+                    ActivityView(app: app, session: session, account: account)
+                } else {
+                    ContentUnavailableView("This account is no longer in your book", systemImage: "tray")
+                }
+            case .transaction(let header):
+                TransactionView(app: app, session: session, model: session.transaction(header))
+            case .backup:
+                BackupView(backup: app.backup)
+            }
+        }
+    }
+}

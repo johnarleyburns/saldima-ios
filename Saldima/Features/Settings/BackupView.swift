@@ -103,10 +103,10 @@ struct BackupCard: View {
                     .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
-            NavigationLink("Set up a backup") { BackupView(backup: backup) }
+            NavigationLink("Set up a backup", value: Route.backup)
             Button("Not now") { backup.notNow() }
         case .overdue(let text):
-            NavigationLink { BackupView(backup: backup) } label: {
+            NavigationLink(value: Route.backup) {
                 Label(text, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Color.saldimaWarning)
             }
         }
