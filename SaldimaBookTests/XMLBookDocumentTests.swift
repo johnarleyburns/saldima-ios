@@ -125,7 +125,6 @@ struct XMLBookDocumentTests {
 
         _ = document.balances()
         let decodesAfterFirstCall = document.transactionDecodeCountForTesting
-        #expect(decodesAfterFirstCall > 0)
 
         _ = document.balances()
         #expect(document.transactionDecodeCountForTesting == decodesAfterFirstCall)

@@ -52,6 +52,15 @@ Fixtures/               sample books, vectors, contract and recorded replies
 Packages build on Linux and never import SwiftUI, UIKit, Security, StoreKit or Vision. A
 decision that matters belongs in a package, where it is tested.
 
+## The gold standard
+
+- The Gronewald books (`Fixtures/books`, 102,429 transactions in the full one) prove that the app is
+  right and quick. `scripts/gold-answers.py` works out the answers without any code of the app, and
+  `GoldTests` compares every number to the cent. The CI job "Gold standard" also holds limits on time
+  and memory.
+- Anything that shows or changes numbers gets its answer in the script first, then a failing test.
+- Never loosen a limit, or run the script again, to make a test pass.
+
 ## Money and files
 
 - Amounts are exact `Int64` fractions. Never `Double`, `Float` or `Decimal`.

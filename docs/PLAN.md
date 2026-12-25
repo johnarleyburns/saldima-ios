@@ -12,6 +12,8 @@ Decided by the owner on 2026-12-24:
 The parity list is `docs/plans/gnucash-parity.md` in the web repo. Two things are out of scope:
 reports written in Scheme, and direct bank protocols other than SimpleFIN.
 
+- **The Gronewald books are the gold standard** (2026-12-24). A large book must be handled quickly and
+  be right to the cent, proven by tests written first. See "The gold standard" in `CLAUDE.md`.
 - **Whatever goes in can come out.** "Save a copy to Files" holds the GnuCash file, every receipt and
   every statement. A feature that keeps a new kind of file adds it to that copy in the same PR.
 
@@ -26,6 +28,7 @@ reports written in Scheme, and direct bank protocols other than SimpleFIN.
 - [x] 1.4 `LocalBook`: answers the calls today's screens make, from the book on the phone.
 - [x] 1.5 Bank refresh from the phone to SimpleFIN, with the waiting list and matching from the web.
 - [x] 1.6 First launch without sign-in: open a file.
+- [x] 1.8 Gold standard: every number right in the Gronewald books, and the full one opens in seconds.
 - [ ] 1.6b Start from a template, or look at a demo book.
 - [ ] 1.7 Remove sign-in, subscription and server code.
 
@@ -37,10 +40,42 @@ was deleted. Deleting it needs his word again, after the receipts are dealt with
 - [ ] 2.1 A backup choice at setup, "Last backup" on Home, password-protected archive.
 - [ ] 2.2 Open a file in Files or iCloud Drive and save back, never over someone else's change.
 
-## 3. Assistants and support purchases
+## 3. Statements, assistants and support purchases
 
-- [ ] 3.1 Apple's cloud model. 3.2 The user's own Claude, OpenAI or OpenCode key.
-- [ ] 3.3 Siri, when Apple opens it to App Store apps. 3.4 Support purchases.
+The owner's most laborsaving use (2026-12-24): give a large model a year of bank and card statements,
+and get them imported, categorized and reconciled month by month. The app must do this with the
+optional connection to Apple's cloud model or to the user's own provider. The on-device model is too
+weak and is not offered for it.
+
+The model does only what needs a model: it reads the pages and suggests categories. The app does the
+rest, the same way for every provider, so no total depends on a model's arithmetic.
+
+- [ ] 3.1 Statements without an assistant: import CSV, OFX and QIF, keep the file in `statements/`,
+  and a reconcile screen like GnuCash's.
+- [ ] 3.2 One port for all assistants, asked for permission before the first use, with the user's own
+  Claude, OpenAI or OpenCode key.
+- [ ] 3.3 Apple's cloud model behind the same port. Its context is 32K tokens and it has a daily limit,
+  so it gets one statement at a time, and long ones in parts.
+- [ ] 3.4 A year of statements:
+  - Pick many files at once, for several accounts. PDF text is taken on the phone; scans go as images.
+    Account numbers are hidden before text is sent, and file contents are never taken as orders.
+  - The model returns the period, opening balance, closing balance and rows. The app checks that they
+    add up to the cent. If not, it asks once more, then shows the difference.
+  - Each month must open where the last one closed. A missing or doubled statement is named.
+  - What is in the book already, also from SimpleFIN, is matched and not added again. A card payment is
+    one transfer, not an entry on each statement.
+  - Categories come from the book's own history first. Only the unknown names go to the model, with the
+    list of accounts. Doubtful ones are marked.
+  - Review by account and month. One tap saves a month, another saves every month that balances. A
+    month that does not balance to 0.00 is never marked reconciled.
+  - It goes on where it stopped after a lock, a lost connection or a used-up daily limit. The whole
+    run can be undone.
+  - Done when: a year made from the Gronewald bank account, split into 12 statements and with those
+    entries taken out of the book, comes back with every amount, date and reconciled balance right, and
+    never a wrong total when the pretend model leaves out, doubles or misreads rows. Then the owner's
+    own year, on his phone, gives the result he got before.
+- [ ] 3.5 Questions about the book, and entries proposed by an assistant.
+- [ ] 3.6 Siri, when Apple opens it to App Store apps. 3.7 Support purchases.
 
 ## 4. Business: payments, credit notes, jobs, employees, sales tax, aging, printed invoices
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV

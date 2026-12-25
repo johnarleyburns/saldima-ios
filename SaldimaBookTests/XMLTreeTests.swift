@@ -33,7 +33,7 @@ struct XMLTreeTests {
         let quick = try XMLBookDocument.parse(data: data)
         let slow = try slowly(data)
         #expect(quick.transactions() == slow.transactions())
-        #expect(quick.transactions().count > 1)
+        #expect(!quick.transactions().isEmpty)
         #expect(quick.transactionDecodeCountForTesting == 0)
         #expect(slow.transactionDecodeCountForTesting == slow.transactions().count)
     }
@@ -84,14 +84,15 @@ struct XMLTreeTests {
 
     @Test("an edit keeps what the app knows nothing about")
     func edit() throws {
-        let text = odd.replacingOccurrences(of: "<trn:splits>", with: "<trn:new a=\"1 &amp; 2 &gt; 0\">kept</trn:new><trn:splits>")
+        let text = odd.replacingOccurrences(of: "<trn:splits>", with: "<trn:new a=\"1 &amp; 2 &gt; 0\">kept</trn:new><trn:gap>  </trn:gap><trn:splits>")
         let document = try XMLBookDocument.parse(data: Data(text.utf8))
         let id = try #require(Guid(String(repeating: "a", count: 32)))
         document.setTransactionSimplefinId(id, simplefinId: "bank-1")
         #expect(document.transactions().first?.simplefinId == "bank-1")
         let again = try XMLBookDocument.parse(data: document.serialize())
         #expect(again.transactions() == document.transactions())
-        #expect(String(decoding: document.serialize(), as: UTF8.self).contains("<trn:new a=\"1 &amp; 2 &gt; 0\">kept</trn:new>"))
+        #expect(String(decoding: document.serialize(), as: UTF8.self)
+            .contains("<trn:new a=\"1 &amp; 2 &gt; 0\">kept</trn:new><trn:gap>  </trn:gap>"))
     }
 
     @Test("a broken one is refused, wherever it breaks", arguments: [

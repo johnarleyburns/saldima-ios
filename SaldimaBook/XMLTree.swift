@@ -247,7 +247,8 @@ func parseXMLTree(_ data: Data, folding: Bool) throws -> XNode {
         var at = 0
         while at < bytes.count {
             let open = bytes.index(of: UInt8(ascii: "<"), from: at) ?? bytes.count
-            if open > at, bytes[at..<open].contains(where: { !isSpace($0) }) {
+            // Between the parts of a book there is only layout.
+            if open > at, stack.last?.local != "book" || bytes[at..<open].contains(where: { !isSpace($0) }) {
                 stack[stack.count - 1].addText(bytes.string(at..<open))
             }
             guard open < bytes.count else { break }

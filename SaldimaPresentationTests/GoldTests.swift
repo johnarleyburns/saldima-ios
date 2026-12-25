@@ -188,8 +188,8 @@ struct GoldTests {
             return result!
         }
 
-        let tools = try await timed("bring in the file", .seconds(6)) { try await open("gronewald-gl-full") }
-        _ = try await timed("open it and show the overview", .seconds(6)) { try await tools.call(GetOverview()) }
+        let tools = try await timed("bring in the file", .seconds(3)) { try await open("gronewald-gl-full") }
+        _ = try await timed("open it and show the overview", .seconds(3)) { try await tools.call(GetOverview()) }
         _ = try await timed("show the overview again", .seconds(1)) { try await tools.call(GetOverview()) }
         try await checkOverview(tools, gold)
         let (_, busiest) = try #require(gold.accounts.max { $0.value.splits < $1.value.splits })
@@ -221,9 +221,9 @@ struct GoldTests {
         let claimed = try await tools.call(ClaimSimplefinToken(setupToken: FakeBank.token))
         _ = try await tools.call(CreateBankLink(
             connectionId: claimed.connectionId, simplefinAccountId: "chk", accountId: bank))
-        let synced = try await timed("bank refresh", .seconds(2)) { try await tools.call(SyncBankLinks()) }
+        let synced = try await timed("bank refresh", .seconds(1)) { try await tools.call(SyncBankLinks()) }
         #expect(synced.results.first?.new == known.count)
-        let waiting = try await timed("the review list", .seconds(2)) {
+        let waiting = try await timed("the review list", .seconds(1)) {
             try await tools.call(ListPendingBankTransactions(limit: 200))
         }
         #expect(waiting.total == known.count)
@@ -231,7 +231,7 @@ struct GoldTests {
         let matches = waiting.items.prefix(1).compactMap { item in
             item.possibleMatch.map { CommitPendingBankTransactions.Item.match(item.id, with: $0.transactionId) }
         }
-        _ = try await timed("match one and save", .seconds(6)) {
+        _ = try await timed("match one and save", .seconds(3)) {
             try await tools.call(CommitPendingBankTransactions(items: matches))
         }
 
@@ -244,7 +244,7 @@ struct GoldTests {
         if let peak = status.split(separator: "\n").first(where: { $0.hasPrefix("VmHWM") })?
             .split(whereSeparator: { !$0.isNumber }).first.flatMap({ Int($0) }) {
             print("GOLD most memory: \(peak / 1024) MB")
-            #expect(peak / 1024 < 1200)
+            #expect(peak / 1024 < 800)
         }
         for (what, took, limit) in limits { #expect(took < limit, "\(what)") }
     }
