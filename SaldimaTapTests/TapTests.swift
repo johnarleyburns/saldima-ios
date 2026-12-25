@@ -157,7 +157,7 @@ final class TapTests: XCTestCase {
         tap("Category", in: app)
         tap("Supplies", in: app)
         tap("Split", in: app)
-        type(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + "41.80", into: "Amount for Supplies", in: app)
+        type("41.80", into: "Amount for Supplies", in: app)
         app.buttons["Choose"].firstMatch.tap()
         tap("Software", in: app)
         picture("15 split")
@@ -186,6 +186,22 @@ final class TapTests: XCTestCase {
         app.buttons["More"].tap()
         tap("Unvoid", in: app)
         XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 10))
+    }
+
+    func testSettingsOpen() {
+        let app = start()
+        app.buttons["Settings"].firstMatch.tap()
+        expect("Settings", in: app)
+        picture("18 settings")
+        tap("GnuCash file", in: app)
+        expect("GnuCash file", in: app)
+        picture("19 gnucash file")
+        back(app)
+        tap("Backup", in: app)
+        expect("Backup", in: app)
+        back(app)
+        app.buttons["Done"].tap()
+        expect("Accounts", in: app)
     }
 
     func testAReceiptStartsWithAPhoto() {

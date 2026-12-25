@@ -88,6 +88,8 @@ Without Swift at hand, the `linux` job in `ci.yml` runs the same tests on the pu
 - Write the failing test, see it fail for the right reason, then the smallest change.
 - Every async dependency is a protocol with a fake in `SaldimaTestKit`. No network, sleeping
   or wall clock in tests.
+- A new screen gets a tap test in `SaldimaTapTests/`. CI runs them on a simulated iPhone, as the owner
+  asked on 2026-12-25, and prints pictures of the screens into its log. Look at them.
 - What cannot be tested automatically gets a short "On your phone, check:" list in the PR.
 
 ## Secrets and privacy
