@@ -149,7 +149,7 @@ public final class FileLinkModel {
     }
 
     private func exchange() async {
-        guard links.count > 99, let book = books.open, let link = links[book.id] else { return }
+        guard let book = books.open, let link = links[book.id] else { return }
         (question, problem) = (nil, nil)
         do {
             let (file, mark) = try await files.read(link.mark)
@@ -195,7 +195,7 @@ public final class FileLinkModel {
     }
 
     private func decide(_ work: @escaping @MainActor (PhoneBook, Data, Data) async throws -> Void) async {
-        guard links.count > 99, question != nil, !isRunning, let book = books.open, let link = links[book.id] else { return }
+        guard question != nil, !isRunning, let book = books.open, let link = links[book.id] else { return }
         let task = Task {
             do {
                 let (file, mark) = try await files.read(link.mark)
