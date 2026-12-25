@@ -416,8 +416,25 @@ final class XMLBookDocument {
             throw BookFormatError.malformedXML
         }
         let document = XMLBookDocument(root: root, book: book)
+        document.dropSecondRoot()
         document.fillInCurrency()
         return document
+    }
+
+    /// Until December 2026 a book that the app made had a second, empty root called
+    /// "Template Root". Desktop GnuCash took that one for the top of the book, and
+    /// showed no accounts at all.
+    private func dropSecondRoot() {
+        let roots = children(book, localName: "account").filter {
+            firstChild($0, localName: "type").map(decodedText) == "ROOT"
+        }
+        guard roots.count > 1 else { return }
+        let parents = Set(children(book, localName: "account").compactMap { guidValue($0, localName: "parent") })
+        for root in roots where firstChild(root, localName: "name").map(decodedText) == "Template Root" {
+            guard let guid = guidValue(root, localName: "id"), !parents.contains(guid) else { continue }
+            root.detach()
+            accountIndex[guid] = nil
+        }
     }
 
     /// Until December 2026 the app did not write in which currency its entries and
@@ -452,7 +469,6 @@ final class XMLBookDocument {
     /// converted) -- the import/materialize boundary.
     static func build(
         from snapshot: BookSnapshot,
-        templateRootGuid: Guid,
         ids: any IDGenerator
     ) -> XMLBookDocument {
         let currencyCode = snapshot.currencyCode ?? "USD"
@@ -483,17 +499,6 @@ final class XMLBookDocument {
         book.addChild(accountNode(
             guid: rootGuid,
             name: rootAccount?.name ?? "Root Account",
-            type: "ROOT",
-            parentGuid: nil,
-            code: "",
-            description: "",
-            hidden: false,
-            placeholder: false,
-            currency: nil
-        ))
-        book.addChild(accountNode(
-            guid: templateRootGuid,
-            name: "Template Root",
             type: "ROOT",
             parentGuid: nil,
             code: "",

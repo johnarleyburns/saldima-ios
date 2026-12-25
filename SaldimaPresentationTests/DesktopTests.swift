@@ -22,8 +22,10 @@ struct DesktopTests {
         let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).gnucash")
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try file.write(to: url)
-        let transactions = try await BookStore(url: url).transactions()
-        var balances: [String: Int64] = [:]
+        let store = try BookStore(url: url)
+        let transactions = try await store.transactions()
+        func flat(_ accounts: [Account]) -> [Account] { accounts.flatMap { [$0] + flat($0.children) } }
+        var balances = Dictionary(uniqueKeysWithValues: flat(try await store.accounts()).map { ($0.guid.rawValue, Int64(0)) })
         for split in transactions.flatMap(\.splits) {
             balances[split.accountGuid.rawValue, default: 0] += split.value.num * (100 / split.value.denom)
         }
@@ -41,6 +43,8 @@ struct DesktopTests {
             #expect(account.contains("<act:commodity>") && account.contains(">\(currency)</cmdty:id>"))
             #expect(account.contains("<act:commodity-scu>100<"))
         }
+        // With two, GnuCash takes the last one, and shows an empty book.
+        #expect(accounts.count { $0.contains("<act:type>ROOT<") } == 1)
         for transaction in xml.components(separatedBy: "<gnc:transaction ").dropFirst() {
             #expect(transaction.contains("<trn:currency>") && transaction.contains(">\(currency)</cmdty:id>"))
         }
@@ -95,6 +99,10 @@ struct DesktopTests {
             .replacing(/<trn:currency>.*?<\/trn:currency>/, with: "")
             .replacing(/<act:commodity>.*?<\/act:commodity>/, with: "")
             .replacing(/<act:commodity-scu>.*?<\/act:commodity-scu>/, with: "")
+            .replacing("</gnc:book>", with: """
+                <gnc:account version="2.0.0"><act:name>Template Root</act:name>\
+                <act:id type="guid">0123456789abcdef0123456789abcdef</act:id><act:type>ROOT</act:type></gnc:account></gnc:book>
+                """)
         let old = try await phone.books.add(Data(xml.utf8), named: "Old.gnucash", clock: phone.clock, ids: phone.ids)
         let store = try BookStore(url: phone.books.file(of: old.id))
         let sale = try #require(try await store.transactions().first)

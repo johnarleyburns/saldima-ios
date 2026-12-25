@@ -310,7 +310,6 @@ struct XMLBookDocumentTests {
         let bank = try #require(Guid(String(repeating: "6", count: 32)))
         let salary = try #require(Guid(String(repeating: "7", count: 32)))
         let tx = try #require(Guid(String(repeating: "8", count: 32)))
-        let templateRoot = try #require(Guid(String(repeating: "9", count: 32)))
 
         let snapshot = BookSnapshot(
             bookGuid: try #require(Guid(String(repeating: "a", count: 32))),
@@ -337,7 +336,6 @@ struct XMLBookDocumentTests {
 
         let document = XMLBookDocument.build(
             from: snapshot,
-            templateRootGuid: templateRoot,
             ids: SeededIDGenerator(start: 1000)
         )
         #expect(document.accounts().count == 4) // root + bank + salary + template root

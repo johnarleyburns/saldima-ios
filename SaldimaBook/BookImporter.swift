@@ -32,7 +32,7 @@ public enum BookImporter {
             try fileManager.removeItem(at: url)
         }
 
-        let document = XMLBookDocument.build(from: snapshot, templateRootGuid: ids.guid(), ids: ids)
+        let document = XMLBookDocument.build(from: snapshot, ids: ids)
         do {
             try Gzip.deflate(document.serialize()).write(to: url, options: SaldimaFileProtection.completeAtomicWrite)
             SaldimaFileProtection.protect(url.deletingLastPathComponent())

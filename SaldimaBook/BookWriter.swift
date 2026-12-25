@@ -57,7 +57,6 @@ public enum BookWriter {
 
         let bookGuid = ids.guid()
         let rootGuid = ids.guid()
-        let templateRootGuid = ids.guid()
 
         var accounts: [SnapshotAccount] = [
             SnapshotAccount(guid: rootGuid, name: "Root Account", type: "ROOT"),
@@ -87,7 +86,7 @@ public enum BookWriter {
             accounts: accounts,
             transactions: []
         )
-        let document = XMLBookDocument.build(from: snapshot, templateRootGuid: templateRootGuid, ids: ids)
+        let document = XMLBookDocument.build(from: snapshot, ids: ids)
         do {
             try Gzip.deflate(document.serialize()).write(to: url, options: SaldimaFileProtection.completeAtomicWrite)
             SaldimaFileProtection.protect(url.deletingLastPathComponent())
