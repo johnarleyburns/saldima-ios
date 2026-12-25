@@ -25,7 +25,7 @@ struct AppModelTests {
         let app = AppModel(
             parts: AppParts(
                 books: phone.books, transport: phone.bank.transport, bankKeys: phone.keys,
-                vault: GuardedVault(keychain: keychain, cryptography: cryptography), files: files,
+                vault: GuardedVault(keychain: keychain, cryptography: cryptography), files: files, outsideFile: FakeOutsideFile(),
                 backupFolder: folder, backupPassword: password, cryptography: cryptography, clock: phone.clock,
                 ids: phone.ids, when: phone.when, passwordWork: 1),
             sourceCommit: "abc123")

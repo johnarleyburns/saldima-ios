@@ -49,7 +49,9 @@ was deleted. Deleting it needs his word again, after the receipts are dealt with
   every account in them opens (asked for by the owner, 2026-12-25). Printing and exporting come in 5.
 - [x] 2.1c The rest of GnuCash's register: splits with any number of lines, memos, notes and number, copy
   an entry, void and unvoid. Entries in another currency come with 6.
-- [ ] 2.2 Open a file in Files or iCloud Drive and save back, never over someone else's change.
+- [x] 2.2 Keep a book in step with a GnuCash file in Files or iCloud Drive. Never over someone else's
+  change: when both sides have something new, or desktop GnuCash saved without what the phone wrote, the
+  person chooses, and the other version stays as a book of its own. Merging both by itself may come later.
 
 ## 3. Statements, assistants and support purchases
 

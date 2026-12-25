@@ -31,6 +31,7 @@ struct SaldimaApp: App {
                 bankKeys: bankKeys,
                 vault: GuardedVault(keychain: keychain, cryptography: cryptography),
                 files: DiskCacheFiles(),
+                outsideFile: FilesOutsideFile(),
                 backupFolder: FilesBackupFolder(),
                 backupPassword: BackupKeychain(),
                 cryptography: cryptography,

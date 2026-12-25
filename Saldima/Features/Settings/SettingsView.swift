@@ -42,6 +42,11 @@ struct SettingsView: View {
                     } label: {
                         LabeledContent("Backup", value: app.backup.folderName ?? "Off")
                     }
+                    NavigationLink {
+                        FileLinkView(link: app.link)
+                    } label: {
+                        LabeledContent("GnuCash file", value: app.link.fileName ?? "Off")
+                    }
                 }
                 Section {
                     Button { Task { await makeCopy() } } label: {

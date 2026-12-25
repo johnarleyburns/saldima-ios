@@ -49,6 +49,7 @@ struct AccountsView: View {
         .sheet(isPresented: $showsSettings) { SettingsView(app: app, session: session) }
         .sheet(isPresented: $showsStatus) { UpdateStatusView(app: app, model: model) }
         .picksBook($isPicking, for: app)
+        .offersToKeepInStep(app.link)
         .sheet(isPresented: $isStarting) { NewBookView(app: app) }
         .overlay { if app.isOpening { ProgressView("Reading your book").padding().glassEffect() } }
     }
@@ -76,6 +77,11 @@ struct AccountsView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
+                }
+                if let question = app.link.question {
+                    FileLinkQuestion(link: app.link, question: question)
+                } else if let problem = app.link.problem {
+                    Section { Label(problem, systemImage: "exclamationmark.circle").font(.callout).foregroundStyle(.secondary) }
                 }
                 if let advice = app.backup.advice {
                     Section { BackupCard(backup: app.backup, advice: advice) }
