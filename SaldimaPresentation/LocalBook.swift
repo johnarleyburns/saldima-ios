@@ -1,0 +1,486 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+
+import SaldimaBook
+import SaldimaClient
+import SaldimaCore
+
+/// Answers what the screens ask from the book on this phone. The rules are the
+/// ones the hosted service used, so the numbers are the same.
+public actor LocalBook: ToolCaller {
+    private static let receiptWindowDays = 3
+
+    private let books: PhoneBooks
+    private let clock: any Clock
+    private let ids: any IDGenerator
+    private let when: WhenText
+    private var current: (id: String, store: BookStore)?
+
+    public init(books: PhoneBooks, clock: any Clock, ids: any IDGenerator, when: WhenText) {
+        self.books = books
+        self.clock = clock
+        self.ids = ids
+        self.when = when
+    }
+
+    public func callWithImages<Call: ToolCall>(
+        _ call: Call
+    ) async throws -> (reply: Call.Reply, images: [ToolImage]) {
+        let (answer, images) = try await answer(to: call)
+        guard let reply = answer as? Call.Reply else { throw ClientError.badReply }
+        return (reply, images)
+    }
+
+    private func answer(to call: any ToolCall) async throws -> (any Sendable, [ToolImage]) {
+        switch call {
+        case is GetOverview: return (try await overview(), [])
+        case let call as GetAccountActivity: return (try await activity(call), [])
+        case let call as GetTransaction: return (try await transaction(call.transactionId), [])
+        case let call as SearchTransactions: return (try await search(call), [])
+        case is ListBooks: return (try await listBooks(), [])
+        case let call as SwitchBook: return (try await switchBook(call.bookId), [])
+        case let call as GetReceipt: return try await receipt(of: call.transactionId)
+        case let call as CreateReceipt: return (try await createReceipt(call), [])
+        case let call as AttachReceipt: return (try await attachReceipt(call), [])
+        case is ListBankLinks: return (ListBankLinks.Reply(links: []), [])
+        case is ListPendingBankTransactions: return (ListPendingBankTransactions.Reply(items: [], total: 0), [])
+        default: throw ClientError.notOffered
+        }
+    }
+
+    // MARK: Which book
+
+    private func opened() throws -> (id: String, store: BookStore) {
+        guard let id = books.open?.id else {
+            throw ToolFailure(code: .notFound, message: "There is no book on this iPhone.", retryable: false)
+        }
+        if let current, current.id == id { return current }
+        current = nil
+        do {
+            let opened = (id: id, store: try BookStore(url: books.file(of: id)))
+            current = opened
+            return opened
+        } catch {
+            throw ToolFailure(
+                code: .internal, message: "This book could not be read. Nothing in it was changed.", retryable: true)
+        }
+    }
+
+    private func currency(of store: BookStore) async throws -> String {
+        try await store.bookCurrency()?.code ?? "USD"
+    }
+
+    private func listBooks() async throws -> ListBooks.Reply {
+        let open = books.open?.id
+        let currency = try await currency(of: opened().store)
+        return ListBooks.Reply(books: try books.all.map { book in
+            guard let added = Instant(book.addedAt.formatted(.iso8601)) else { throw ClientError.badReply }
+            return BookSummary(
+                bookId: book.id, name: book.name, templateId: "", template: "", currency: currency,
+                createdAt: added, active: book.id == open)
+        })
+    }
+
+    private func switchBook(_ id: String) async throws -> SwitchBook.Reply {
+        guard let book = books.all.first(where: { $0.id == id }) else {
+            throw ToolFailure(code: .notFound, message: "That book is no longer on this iPhone.", retryable: false)
+        }
+        try books.setOpen(id)
+        return SwitchBook.Reply(
+            bookId: id, name: book.name, templateId: "", template: "", currency: try await currency(of: opened().store))
+    }
+
+    // MARK: The whole book
+
+    private func overview() async throws -> Overview {
+        let (id, store) = try opened()
+        let accounts = Self.flat(try await store.accounts())
+        let transactions = try await store.transactions()
+        let foreign = try await store.foreignAccounts()
+        let closing = try await store.closingTransactions()
+        let currency = try await currency(of: store)
+        let now = clock.now()
+        let today = when.dayOf(now).rawValue
+        let yearStart = "\(today.prefix(4))-01-01"
+
+        var own = try foreign.mapValues { try $0.amounts.values.reduce(.zero, Self.sum) }
+        var year: [Guid: Money] = [:], latest: [Guid: String] = [:], reconciled: [Guid: String] = [:]
+        for transaction in transactions {
+            let day = String(transaction.date.prefix(10))
+            let countsThisYear = day >= yearStart && day <= today && !closing.contains(transaction.guid)
+            for split in transaction.splits {
+                let account = split.accountGuid
+                if day <= today { latest[account] = max(latest[account] ?? "", day) }
+                if split.reconcileState == "y", let on = split.reconcileDate?.prefix(10) {
+                    reconciled[account] = max(reconciled[account] ?? "", String(on))
+                }
+                guard foreign[account] == nil else { continue }
+                own[account] = try Self.sum(own[account] ?? .zero, split.value)
+                if countsThisYear { year[account] = try Self.sum(year[account] ?? .zero, split.value) }
+            }
+        }
+
+        func unit(_ id: Guid) -> String { foreign[id]?.code ?? currency }
+        var totals: [Guid: Money] = [:]
+        // Children come after their parents, so going backwards adds them up.
+        for (account, _) in accounts.reversed() {
+            let total = try Self.sum(totals[account.guid] ?? .zero, own[account.guid] ?? .zero)
+            totals[account.guid] = total
+            if let parent = account.parentGuid, unit(parent) == unit(account.guid) {
+                totals[parent] = try Self.sum(totals[parent] ?? .zero, total)
+            }
+        }
+
+        var allAssets = Money.zero, allLiabilities = Money.zero
+        var groups = Groups()
+        var isComplete = true
+        for (account, _) in accounts {
+            let kind = Kind(account.accountType)
+            let balance = own[account.guid] ?? .zero
+            if foreign[account.guid] != nil {
+                if balance.num != 0, kind == .asset || kind == .liability { isComplete = false }
+                continue
+            }
+            if kind == .asset { allAssets = try Self.sum(allAssets, balance) }
+            if kind == .liability { allLiabilities = try Self.sum(allLiabilities, balance.negated()) }
+            try groups.add(balance, year[account.guid] ?? .zero, kind: kind, name: account.name)
+        }
+
+        return Overview(
+            contractVersion: Contract.version,
+            book: .init(id: id, name: books.open?.name ?? "", currency: currency),
+            asOf: when.dayOf(now),
+            generatedAt: try instant(now),
+            totals: .init(
+                assets: try Self.cents(allAssets), liabilities: try Self.cents(allLiabilities),
+                netWorth: try Self.cents(try Self.sum(allAssets, allLiabilities.negated())), complete: isComplete),
+            summary: .init(
+                assets: try Self.cents(groups.assets), liabilities: try Self.cents(groups.liabilities),
+                equity: try Self.cents(groups.equity), income: try Self.cents(groups.income),
+                expenses: try Self.cents(groups.expenses),
+                netProfit: try Self.cents(try Self.sum(groups.income, groups.expenses.negated())),
+                imbalance: try Self.cents(groups.imbalance), incomeFrom: Day(yearStart) ?? when.dayOf(now)),
+            accounts: try accounts.map { account, path in
+                let kind = Kind(account.accountType)
+                let unit = foreign[account.guid]
+                return Overview.Account(
+                    id: account.guid,
+                    parentId: accounts.contains { $0.account.guid == account.parentGuid } ? account.parentGuid : nil,
+                    name: account.name, path: path, type: account.accountType, currency: unit?.code ?? currency,
+                    balance: try Self.text(own[account.guid] ?? .zero, in: unit),
+                    total: try Self.text(totals[account.guid] ?? .zero, in: unit),
+                    creditNormal: kind.isCreditNormal, placeholder: account.placeholder, hidden: account.hidden,
+                    bankLinked: false, reconciledOn: reconciled[account.guid].flatMap(Day.init),
+                    latestTransactionOn: latest[account.guid].flatMap(Day.init))
+            },
+            bank: .init(links: 0, pending: 0),
+            freshness: .init(
+                reconciledOn: reconciled.values.max().flatMap(Day.init),
+                latestTransactionOn: latest.values.max().flatMap(Day.init)))
+    }
+
+    /// The main groups, the way people read them.
+    private struct Groups {
+        var assets = Money.zero, liabilities = Money.zero, equity = Money.zero
+        var income = Money.zero, expenses = Money.zero, imbalance = Money.zero
+
+        mutating func add(_ balance: Money, _ thisYear: Money, kind: Kind, name: String) throws {
+            if LocalBook.isUnplaced(name) { return imbalance = try LocalBook.sum(imbalance, balance) }
+            switch kind {
+            case .asset: assets = try LocalBook.sum(assets, balance)
+            case .liability: liabilities = try LocalBook.sum(liabilities, balance.negated())
+            case .equity: equity = try LocalBook.sum(equity, balance.negated())
+            case .income: income = try LocalBook.sum(income, thisYear.negated())
+            case .expense: expenses = try LocalBook.sum(expenses, thisYear)
+            case .other: break
+            }
+        }
+    }
+
+    enum Kind {
+        case asset, liability, equity, income, expense, other
+
+        init(_ type: String) {
+            self = switch type {
+            case "ASSET", "BANK", "CASH", "CHECKING", "SAVINGS", "MONEYMRKT", "RECEIVABLE", "STOCK", "MUTUAL", "CURRENCY":
+                .asset
+            case "LIABILITY", "CREDIT", "CREDITLINE", "PAYABLE": .liability
+            case "EQUITY": .equity
+            case "INCOME": .income
+            case "EXPENSE": .expense
+            default: .other
+            }
+        }
+
+        var isCreditNormal: Bool { self == .liability || self == .equity || self == .income }
+    }
+
+    /// "Imbalance-USD" and "Orphan-USD": where GnuCash puts what nobody placed.
+    static func isUnplaced(_ name: String) -> Bool {
+        let parts = name.trimmingCharacters(in: .whitespaces).lowercased()
+            .split(separator: "-", omittingEmptySubsequences: false)
+        guard let word = parts.first, word == "imbalance" || word == "orphan" else { return false }
+        return parts.count == 1 || (parts.count == 2 && parts[1].count == 3 && parts[1].allSatisfy(\.isLetter))
+    }
+
+    private static func flat(
+        _ accounts: [SaldimaBook.Account], under path: String = ""
+    ) -> [(account: SaldimaBook.Account, path: String)] {
+        accounts.flatMap { account in
+            let own = path.isEmpty ? account.name : "\(path):\(account.name)"
+            return [(account, own)] + flat(account.children, under: own)
+        }
+    }
+
+    // MARK: One account
+
+    private func activity(_ call: GetAccountActivity) async throws -> AccountActivity {
+        let store = try opened().store
+        guard let account = try await store.account(call.accountId), account.accountType != "ROOT" else {
+            throw ToolFailure(code: .notFound, message: "That account is no longer in your book.", retryable: false)
+        }
+        let foreign = try await store.foreignAccounts()[account.guid]
+        let currency = try await currency(of: store)
+        struct Entry {
+            let key: String, transaction: StoredTransaction, split: StoredSplit, id: Guid, amount: Money
+        }
+        let entries = try await store.transactions().flatMap { transaction in
+            transaction.splits.compactMap { split -> Entry? in
+                guard split.accountGuid == account.guid else { return nil }
+                let id = split.guid ?? transaction.guid
+                return Entry(
+                    key: "\(transaction.date.prefix(10)).\(transaction.guid).\(id)", transaction: transaction,
+                    split: split, id: id, amount: foreign.map { $0.amounts[id] ?? .zero } ?? split.value)
+            }
+        }
+        .sorted { $0.key > $1.key }
+        let balance = try entries.reduce(Money.zero) { try Self.sum($0, $1.amount) }
+
+        let limit = max(1, call.limit ?? 50)
+        let start = call.cursor.map { cursor in entries.firstIndex { $0.key < cursor } ?? entries.count } ?? 0
+        let page = entries[start...].prefix(limit)
+        var running = try entries[start...].reduce(Money.zero) { try Self.sum($0, $1.amount) }
+        var rows: [AccountActivity.Entry] = []
+        for entry in page {
+            let others = entry.transaction.splits.filter { $0.guid != entry.split.guid }
+            var counter: AccountActivity.CounterAccount?
+            if entry.transaction.splits.count == 2, let other = others.first?.accountGuid,
+               let name = try await store.account(other)?.name {
+                counter = .init(id: other, name: name)
+            }
+            guard let day = Day(String(entry.transaction.date.prefix(10))) else { continue }
+            rows.append(.init(
+                transactionId: entry.transaction.guid, splitId: entry.id, date: day,
+                description: entry.transaction.description, amount: try Self.text(entry.amount, in: foreign),
+                runningBalance: try Self.text(running, in: foreign), reconcileState: Self.state(entry.split),
+                counterAccount: counter, hasReceipt: Self.hasReceipt(entry.transaction),
+                voided: entry.transaction.voided))
+            running = try Self.sum(running, entry.amount.negated())
+        }
+        return AccountActivity(
+            accountId: account.guid, currency: foreign?.code ?? currency, balance: try Self.text(balance, in: foreign),
+            creditNormal: Kind(account.accountType).isCreditNormal, entries: rows,
+            nextCursor: start + page.count < entries.count ? page.last?.key : nil)
+    }
+
+    // MARK: Transactions
+
+    private func transaction(_ id: Guid) async throws -> GetTransaction.Reply {
+        let store = try opened().store
+        let found = try await stored(id, in: store)
+        let paths = try await paths(in: store)
+        let (number, notes) = try await store.numberAndNotes(of: id)
+        guard let day = Day(String(found.date.prefix(10))) else { throw ClientError.badReply }
+        return .init(transaction: BookTransaction(
+            guid: id, date: day, description: found.description, num: number, notes: notes,
+            currency: try await currency(of: store), docLink: found.docLink, simplefinId: found.simplefinId,
+            voided: found.voided,
+            splits: try found.splits.map { split in
+                .init(
+                    splitId: split.guid ?? id, accountGuid: split.accountGuid,
+                    accountPath: paths[split.accountGuid] ?? "", memo: split.memo,
+                    amount: try Self.cents(split.value), reconcileState: Self.state(split))
+            }))
+    }
+
+    /// Only what the app asks for. Anything else is refused, not ignored.
+    private func search(_ call: SearchTransactions) async throws -> SearchTransactions.Reply {
+        guard call.accountId == nil, call.from == nil, call.to == nil, call.minAmount == nil, call.maxAmount == nil,
+              call.reconcileState == nil
+        else { throw ClientError.notOffered }
+        let store = try opened().store
+        let paths = try await paths(in: store)
+        let currency = try await currency(of: store)
+        let wanted = call.query?.lowercased() ?? ""
+        let found = try await store.transactions().filter { transaction in
+            (call.hasDocLink != true || transaction.docLink?.isEmpty == false)
+                && (wanted.isEmpty || transaction.description.lowercased().contains(wanted)
+                    || transaction.splits.contains { $0.memo.lowercased().contains(wanted) })
+        }
+        .prefix(max(1, call.limit ?? 50))
+        return .init(transactions: try found.compactMap { transaction in
+            guard let day = Day(String(transaction.date.prefix(10))) else { return nil }
+            return .init(
+                guid: transaction.guid, date: day, description: transaction.description, num: "", notes: "",
+                currency: currency, docLink: transaction.docLink, voided: transaction.voided,
+                splits: try transaction.splits.map { split in
+                    .init(
+                        accountGuid: split.accountGuid, accountPath: paths[split.accountGuid] ?? "", memo: split.memo,
+                        amount: try Self.cents(split.value), reconcileState: Self.state(split))
+                })
+        })
+    }
+
+    private func stored(_ id: Guid, in store: BookStore) async throws -> StoredTransaction {
+        guard let found = try await store.transactions().first(where: { $0.guid == id }) else {
+            throw ToolFailure(code: .notFound, message: "That transaction is no longer in your book.", retryable: false)
+        }
+        return found
+    }
+
+    private func paths(in store: BookStore) async throws -> [Guid: String] {
+        Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, $0.path) })
+    }
+
+    // MARK: Receipts
+
+    private func receipt(of id: Guid) async throws -> (any Sendable, [ToolImage]) {
+        let (book, store) = try opened()
+        let path = try await stored(id, in: store).docLink ?? ""
+        guard let photo = books.receipt(path, of: book) else {
+            throw ToolFailure(
+                code: .notFound, message: "The photo of this receipt is not on this iPhone.", retryable: false)
+        }
+        let type = photo.starts(with: [0x89, 0x50, 0x4E, 0x47]) ? "image/png" : "image/jpeg"
+        return (
+            GetReceipt.Reply(transactionId: id, mimeType: type, sizeBytes: photo.count),
+            [ToolImage(data: photo, mimeType: type)])
+    }
+
+    private func createReceipt(_ call: CreateReceipt) async throws -> CreateReceipt.Reply {
+        let (book, store) = try opened()
+        let amount = try Money.parseHalfUp(call.amount.rawValue, fraction: 100)
+        guard amount.num > 0 else { throw Self.invalid("The amount must be more than zero.") }
+        let description = call.description.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !description.isEmpty else { throw Self.invalid("Add a shop name or description.") }
+        guard call.expenseAccountId != call.paymentAccountId else { throw Self.invalid("Choose two different accounts.") }
+        for id in [call.expenseAccountId, call.paymentAccountId] {
+            guard let account = try await store.account(id), account.accountType != "ROOT" else {
+                throw ToolFailure(code: .notFound, message: "That account is no longer in your book.", retryable: false)
+            }
+            guard !account.placeholder else {
+                throw Self.invalid("\"\(account.name)\" only groups other accounts. Choose one inside it.")
+            }
+        }
+        let transactions = try await store.transactions()
+        if call.dryRun == true {
+            let paid = amount.negated().normalized()
+            let matches = transactions.compactMap { transaction -> (Int, CreateReceipt.Reply.PossibleMatch)? in
+                guard !transaction.voided, let day = Day(String(transaction.date.prefix(10))) else { return nil }
+                let apart = day.days(to: call.date)
+                guard apart <= Self.receiptWindowDays, let shown = try? Self.cents(paid),
+                      transaction.splits.contains(where: {
+                          $0.accountGuid == call.paymentAccountId && $0.value.normalized() == paid
+                      })
+                else { return nil }
+                return (apart, .init(
+                    transactionId: transaction.guid, date: day, description: transaction.description, amount: shown,
+                    hasReceipt: Self.hasReceipt(transaction)))
+            }
+            return .init(possibleMatches: matches.sorted { $0.0 < $1.0 }.map(\.1), dryRun: true)
+        }
+        guard let image = call.image else { throw Self.invalid("Add a photo of the receipt.") }
+        // The photo's name comes from the key, so a second try finds the first.
+        let path = path(for: call.idempotencyKey, image)
+        if let done = transactions.first(where: { $0.docLink == path }) {
+            return .init(transactionId: done.guid, possibleMatches: [], dryRun: false)
+        }
+        let id = try await saving {
+            try books.saveReceipt(Self.bytes(of: image), at: path, of: book)
+            return try await store.post(
+                date: call.date.rawValue, description: description,
+                splits: [
+                    StoredSplit(accountGuid: call.expenseAccountId, value: amount),
+                    StoredSplit(accountGuid: call.paymentAccountId, value: amount.negated()),
+                ],
+                receiptPath: path, ids: ids)
+        }
+        return .init(transactionId: id, possibleMatches: [], dryRun: false)
+    }
+
+    private func attachReceipt(_ call: AttachReceipt) async throws -> AttachReceipt.Reply {
+        let (book, store) = try opened()
+        let found = try await stored(call.transactionId, in: store)
+        let path = path(for: call.idempotencyKey, call.image)
+        if found.docLink == path { return .init(transactionId: found.guid, replaced: false) }
+        let hasLink = found.docLink?.isEmpty == false
+        guard !hasLink || call.replace == true else {
+            throw ToolFailure(code: .conflict, message: "That transaction already has a receipt.", retryable: false)
+        }
+        try await saving {
+            try books.saveReceipt(Self.bytes(of: call.image), at: path, of: book)
+            try await store.attachReceipt(path, to: found.guid)
+        }
+        return .init(transactionId: found.guid, replaced: hasLink)
+    }
+
+    /// After a save that failed, what is in memory is ahead of the disk. So it is
+    /// let go of, and the next question reads the file again.
+    private func saving<Value: Sendable>(_ work: () async throws -> Value) async throws -> Value {
+        do {
+            return try await work()
+        } catch {
+            current = nil
+            throw ToolFailure(
+                code: .internal, message: "That could not be saved on this iPhone. Is there enough space?", retryable: true)
+        }
+    }
+
+    private func path(for key: String, _ image: ReceiptImage) -> String {
+        let hex = Guid(key)?.rawValue ?? ids.guid().rawValue
+        var name = "", rest = Substring(hex)
+        for length in [8, 4, 4, 4, 12] {
+            name += (name.isEmpty ? "" : "-") + rest.prefix(length)
+            rest = rest.dropFirst(length)
+        }
+        return "receipts/\(name).\(image.mimeType == .png ? "png" : "jpg")"
+    }
+
+    private static func bytes(of image: ReceiptImage) throws -> Data {
+        guard let bytes = Data(base64Encoded: image.dataBase64) else { throw ClientError.badReply }
+        return bytes
+    }
+
+    // MARK: Small things
+
+    private static func invalid(_ message: String) -> ToolFailure {
+        ToolFailure(code: .invalidArgument, message: message, retryable: false)
+    }
+
+    private static func hasReceipt(_ transaction: StoredTransaction) -> Bool {
+        PhoneBooks.isReceiptPath(transaction.docLink ?? "")
+    }
+
+    private static func state(_ split: StoredSplit) -> AccountActivity.ReconcileState {
+        AccountActivity.ReconcileState(rawValue: split.reconcileState) ?? .unknown
+    }
+
+    private func instant(_ date: Date) throws -> Instant {
+        guard let instant = Instant(date.formatted(.iso8601)) else { throw ClientError.badReply }
+        return instant
+    }
+
+    static func sum(_ left: Money, _ right: Money) throws -> Money { try Money.add(left, right) }
+
+    private static func cents(_ value: Money) throws -> Amount { try decimal(value, 100) }
+
+    /// Shares need more places than money does.
+    private static func text(_ value: Money, in foreign: ForeignAccount?) throws -> Amount {
+        try decimal(value, foreign?.isCurrency == false ? 10_000 : 100)
+    }
+
+    private static func decimal(_ value: Money, _ fraction: Int64) throws -> Amount {
+        guard let amount = Amount(try value.formatted(fraction: fraction)) else { throw ClientError.badReply }
+        return amount
+    }
+}

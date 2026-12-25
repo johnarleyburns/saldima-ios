@@ -920,7 +920,7 @@ public enum BookStoreError: Error, Equatable, Sendable {
 /// but is rewritten as XML the first time anything is saved; `BookImporter`
 /// is the explicit, immediate version of that same conversion.
 public actor BookStore {
-    private var document: XMLBookDocument?
+    private(set) var document: XMLBookDocument?
     private var fileURL: URL?
     /// True once this sitting's first save has kept the book as it was.
     private var hasKeptVersion = false

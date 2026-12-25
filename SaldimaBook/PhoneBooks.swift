@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+import SaldimaCore
+
+/// One book on this phone.
+public struct PhoneBook: Codable, Equatable, Identifiable, Sendable {
+    public let id: String
+    public let name: String
+    public let addedAt: Date
+}
+
+/// The books kept on this phone: a folder each, holding the GnuCash file and
+/// its receipts under the very paths that the file names them by.
+public struct PhoneBooks: Sendable {
+    public enum Failure: Error, Equatable, Sendable {
+        case badName
+        /// The file is not a GnuCash book, or is damaged.
+        case notABook
+    }
+
+    private static let bookName = "book.gnucash"
+    private static let noteName = "about.json"
+    private let root: URL
+
+    public init(root: URL) {
+        self.root = root
+    }
+
+    /// Oldest first.
+    public var all: [PhoneBook] {
+        let found = (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []
+        return found.filter(Self.isID).compactMap { id in
+            (try? Data(contentsOf: folder(id).appendingPathComponent(Self.noteName)))
+                .flatMap { try? JSONDecoder().decode(PhoneBook.self, from: $0) }
+        }
+        .sorted { ($0.addedAt, $0.id) < ($1.addedAt, $1.id) }
+    }
+
+    /// The one that was open last, or the first.
+    public var open: PhoneBook? {
+        let all = all
+        let last = (try? Data(contentsOf: root.appendingPathComponent("open"))).map { String(decoding: $0, as: UTF8.self) }
+        return all.first { $0.id == last } ?? all.first
+    }
+
+    public func setOpen(_ id: String) throws {
+        try write(Data(id.utf8), to: root.appendingPathComponent("open"))
+    }
+
+    /// Takes in a GnuCash file, byte for byte. It is read through once first, so
+    /// a file that is no book, or only half of one, never becomes a book here.
+    public func add(
+        _ file: Data, named fileName: String, clock: any Clock, ids: any IDGenerator
+    ) async throws -> PhoneBook {
+        let id = ids.guid().rawValue
+        let incoming = root.appendingPathComponent("Incoming", isDirectory: true)
+        try? FileManager.default.removeItem(at: incoming)
+        defer { try? FileManager.default.removeItem(at: incoming) }
+        let url = incoming.appendingPathComponent(Self.bookName)
+        try write(file, to: url)
+        do {
+            let store = try BookStore(url: url)
+            guard try await !store.accounts().isEmpty else { throw Failure.notABook }
+            await store.close()
+        } catch {
+            throw Failure.notABook
+        }
+        let book = PhoneBook(id: id, name: Self.name(from: fileName), addedAt: clock.now())
+        try write(JSONEncoder().encode(book), to: incoming.appendingPathComponent(Self.noteName))
+        try FileManager.default.moveItem(at: incoming, to: folder(id))
+        try setOpen(id)
+        return book
+    }
+
+    /// Deletes the book from this phone, with its receipts and earlier versions.
+    public func remove(_ id: String) throws {
+        guard Self.isID(id) else { throw Failure.badName }
+        try FileManager.default.removeItem(at: folder(id))
+    }
+
+    public func file(of id: String) throws -> URL {
+        guard Self.isID(id) else { throw Failure.badName }
+        return folder(id).appendingPathComponent(Self.bookName)
+    }
+
+    public func receipt(_ path: String, of id: String) -> Data? {
+        guard Self.isID(id), Self.isReceiptPath(path) else { return nil }
+        return try? Data(contentsOf: folder(id).appendingPathComponent(path))
+    }
+
+    public func saveReceipt(_ photo: Data, at path: String, of id: String) throws {
+        guard Self.isID(id), Self.isReceiptPath(path) else { throw Failure.badName }
+        try write(photo, to: folder(id).appendingPathComponent(path))
+    }
+
+    /// The book and its receipts in one file, to keep somewhere else.
+    public func archive(_ id: String, clock: any Clock) throws -> Data {
+        let folder = folder(id)
+        var entries = [ZipArchiveWriter.Entry(name: Self.bookName, data: try Data(contentsOf: file(of: id)))]
+        let receipts = folder.appendingPathComponent("receipts", isDirectory: true)
+        for name in ((try? FileManager.default.contentsOfDirectory(atPath: receipts.path)) ?? []).sorted() {
+            let photo = try Data(contentsOf: receipts.appendingPathComponent(name))
+            entries.append(.init(name: "receipts/\(name)", data: photo))
+        }
+        return ZipArchiveWriter().build(entries, clock: clock)
+    }
+
+    /// GnuCash lets a linked file be any path or address. Only a name that
+    /// Saldima made may be read or written here.
+    public static func isReceiptPath(_ path: String) -> Bool {
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 2, parts[0] == "receipts" else { return false }
+        let name = parts[1].split(separator: ".", omittingEmptySubsequences: false)
+        return name.count == 2 && name[0].utf8.count == 36 && (1...5).contains(name[1].utf8.count)
+            && name[0].utf8.allSatisfy { isLowercaseHex($0) || $0 == 45 }
+            && name[1].utf8.allSatisfy { (48...57).contains($0) || (97...122).contains($0) }
+    }
+
+    /// "Alder Lane.gnucash" and "Alder Lane.gnucash.gz" are both "Alder Lane".
+    static func name(from fileName: String) -> String {
+        var name = fileName
+        for ending in [".gz", ".gnucash", ".xml", ".xac"] where name.lowercased().hasSuffix(ending) {
+            name.removeLast(ending.count)
+        }
+        name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? "My book" : String(name.prefix(100))
+    }
+
+    private static func isLowercaseHex(_ byte: UInt8) -> Bool {
+        (48...57).contains(byte) || (97...102).contains(byte)
+    }
+
+    private static func isID(_ id: String) -> Bool { Guid(id) != nil }
+
+    private func folder(_ id: String) -> URL { root.appendingPathComponent(id, isDirectory: true) }
+
+    private func write(_ data: Data, to url: URL) throws {
+        let folder = url.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        SaldimaFileProtection.protect(folder)
+        try data.write(to: url, options: SaldimaFileProtection.completeAtomicWrite)
+    }
+}
+
+/// The XML inside a GnuCash file, compressed or not.
+public enum BookText {
+    public static func xml(of file: Data) -> String? {
+        let plain = file.starts(with: [0x1F, 0x8B]) ? try? Gzip.inflate(file) : file
+        return plain.map { String(decoding: $0, as: UTF8.self) }
+    }
+}
