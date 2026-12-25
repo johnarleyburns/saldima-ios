@@ -47,6 +47,7 @@ public final class AppModel {
     public let backup: BackupModel
     public let link: FileLinkModel
     public let bankOffer: BankOfferModel
+    public let assistant: AssistantModel
     /// The name of a file that is locked with a password, while it waits for that.
     public private(set) var lockedFile: String?
     /// The last password was not the right one.
@@ -62,6 +63,7 @@ public final class AppModel {
         backup = BackupModel(parts: parts)
         link = FileLinkModel(parts: parts)
         bankOffer = BankOfferModel(books: parts.books)
+        assistant = AssistantModel(transport: parts.transport, secret: parts.assistantSecret)
         sourceURL = SourceOffer.url(commit: sourceCommit)
         lock = LockController(vault: parts.vault, clock: parts.clock, delay: lockDelay)
         link.takeIn = { [weak self] file in
@@ -253,11 +255,15 @@ public final class AppModel {
     }
 
     private func lockChanged(to state: LockController.State) {
-        guard case .unlocked(let secret) = state else { return session = nil }
+        guard case .unlocked(let secret) = state else {
+            assistant.close()
+            return session = nil
+        }
         let session = Session(secret: secret, parts: parts)
         self.session = session
         notice = nil
         Task {
+            await assistant.open()
             await link.run()
             await backup.run()
         }

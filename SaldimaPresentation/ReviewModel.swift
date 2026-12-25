@@ -20,6 +20,10 @@ public struct ReviewRow: Equatable, Identifiable, Sendable {
     public let detail: String
     public let amount: String
     public let choice: Choice
+    /// Who chose the category, when that was an assistant.
+    public let note: String?
+    /// An assistant had doubts, so a person looks at it.
+    public let isDoubtful: Bool
 
     public var id: Guid { item.id }
 
@@ -60,6 +64,14 @@ public final class ReviewModel {
     private var skipped = Queue()
     private var chosen: [Guid: Guid] = [:]
     private var notTheSame: Set<Guid> = []
+    /// What an assistant said, and which one.
+    private var advice: [Guid: (answer: CategoryQuestion.Answer, name: String)] = [:]
+
+    /// How far an assistant has come.
+    public private(set) var asking: String?
+    /// What it did, until the next time.
+    public private(set) var asked: String?
+    public private(set) var askingProblem: String?
     /// Sent, or recorded. A list that was asked for before must not bring them back.
     private var away: Set<Guid> = []
     /// The server's own count after a decision or a refresh.
@@ -104,7 +116,7 @@ public final class ReviewModel {
     /// The ones "Confirm all" would record. Never one that may already be in the
     /// book: that needs a person.
     public var ready: [ReviewRow] {
-        rows.filter { if case .category = $0.choice { true } else { false } }
+        rows.filter { if case .category = $0.choice { !$0.isDoubtful } else { false } }
     }
 
     /// How many of the ones on the screen look like something in the book.
@@ -119,13 +131,16 @@ public final class ReviewModel {
         let accounts = Dictionary(overview.accounts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return queue.items.filter { !hidden.contains($0.id) }.map { item in
             let bank = accounts[item.accountId]
+            let advice = chosen[item.id] == nil && item.suggestion == nil ? advice[item.id] : nil
             return ReviewRow(
                 item: item,
                 title: item.description.isEmpty ? "No description" : item.description,
                 detail: [when.shortDay(item.date, now: clock.now()), bank?.name]
                     .compactMap(\.self).joined(separator: " \u{B7} "),
                 amount: AmountText.text(item.amount, currency: bank?.currency ?? overview.book.currency, sign: .both),
-                choice: choice(for: item, accounts))
+                choice: choice(for: item, accounts),
+                note: advice.map { $0.answer.isSure ? "Suggested by \($0.name)" : "\($0.name) is not sure" },
+                isDoubtful: advice.map { !$0.answer.isSure } ?? false)
         }
     }
 
@@ -137,10 +152,54 @@ public final class ReviewModel {
             return .match("Looks like \(match.description), \(when.shortDay(match.date, now: clock.now())), \(end)")
         }
         // An account that is gone cannot be confirmed.
-        guard let id = chosen[item.id] ?? item.suggestion?.accountId, let account = accounts[id] else {
+        guard let id = category(of: item), let account = accounts[id] else {
             return .undecided
         }
         return .category(account.name)
+    }
+
+    private func category(of item: PendingBankTransaction) -> Guid? {
+        chosen[item.id] ?? item.suggestion?.accountId ?? advice[item.id]?.answer.account
+    }
+
+    // MARK: Asking an assistant
+
+    /// How many of the ones on the screen the book itself says nothing about.
+    public var undecided: Int { rows.count { $0.choice == .undecided } }
+
+    /// Lets an assistant suggest categories for whatever has none, the whole queue
+    /// long. It records nothing.
+    public func ask(_ assistant: any Assistant) async {
+        guard asking == nil, !isMatchingAll, let book, let currency = overview.overview?.book.currency else { return }
+        asking = "Asking \(assistant.name)"
+        (asked, askingProblem) = (nil, nil)
+        defer { asking = nil }
+        guard await loadWholeQueue(), book == self.book, let accounts = overview.overview?.accounts else { return }
+        // The same shop is asked about once.
+        let open = Dictionary(grouping: rows.filter { $0.choice == .undecided }, by: { CategoryQuestion.Name($0.item) })
+        let names = open.keys.filter { !$0.text.isEmpty }.sorted { ($0.text, $0.isMoneyIn ? 1 : 0) < ($1.text, $1.isMoneyIn ? 1 : 0) }
+        var found = 0
+        do {
+            for start in stride(from: 0, to: names.count, by: CategoryQuestion.most) {
+                if start > 0 { asking = "Asking \(assistant.name). \(start) of \(names.count) done." }
+                let question = CategoryQuestion(
+                    Array(names[start..<min(start + CategoryQuestion.most, names.count)]), accounts, currency: currency)
+                let answers = try question.read(try await assistant.answer(try question.question()))
+                guard book == self.book else { return }
+                for (name, answer) in answers {
+                    // An account is not its own category.
+                    for row in open[name] ?? [] where row.item.accountId != answer.account {
+                        advice[row.id] = (answer, assistant.name)
+                        found += 1
+                    }
+                }
+            }
+        } catch is CancellationError {
+        } catch {
+            askingProblem = (error as? AssistantTrouble ?? .unreadable).text(assistant.name)
+        }
+        asked = found == 0 && askingProblem != nil ? nil
+            : found == 1 ? "\(assistant.name) suggested 1 category." : "\(assistant.name) suggested \(found) categories."
     }
 
     // MARK: Loading
@@ -152,6 +211,8 @@ public final class ReviewModel {
             skipped = Queue()
             chosen = [:]
             notTheSame = []
+            advice = [:]
+            (asked, askingProblem) = (nil, nil)
             away = []
             count = nil
             lastSkipped = nil
@@ -303,7 +364,7 @@ public final class ReviewModel {
     }
 
     private func importing(_ row: ReviewRow) -> CommitPendingBankTransactions.Item? {
-        guard case .category = row.choice, let account = chosen[row.id] ?? row.item.suggestion?.accountId
+        guard case .category = row.choice, let account = category(of: row.item)
         else { return nil }
         return .import(row.id, to: account)
     }

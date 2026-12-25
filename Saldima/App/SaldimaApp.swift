@@ -25,6 +25,7 @@ struct SaldimaApp: App {
         if !FileManager.default.fileExists(atPath: books.path) {
             BankKeychain.texts.forgetAll()
             BackupKeychain.texts.forgetAll()
+            AssistantKeychain.texts.forgetAll()
         }
         Task { await keychain.eraseOldApp() }
         let stored = UserDefaults.standard.object(forKey: SettingsKeys.lockDelay) as? Int
@@ -38,6 +39,7 @@ struct SaldimaApp: App {
                 outsideFile: FilesOutsideFile(),
                 backupFolder: FilesBackupFolder(),
                 backupPassword: BackupKeychain(),
+                assistantSecret: AssistantKeychain(),
                 cryptography: cryptography,
                 clock: SystemClock()
             ),
