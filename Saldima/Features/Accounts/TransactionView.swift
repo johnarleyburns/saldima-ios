@@ -53,7 +53,6 @@ struct TransactionView: View {
         .navigationTitle(model.title)
         .announces(model.attachProblem)
         .navigationSubtitle(model.summary)
-        .asks(app, about: session.asking(AskSubject.transaction, about: model.id))
         .task { await model.load() }
     }
 
@@ -72,7 +71,7 @@ struct TransactionView: View {
                     .listRowInsets(EdgeInsets())
                     .accessibilityLabel("Photo of the receipt")
             } else {
-                Text("This picture cannot be shown here. Open it on saldima.com.")
+                Text("This picture cannot be shown here.")
                     .foregroundStyle(.secondary)
             }
         case .failed(let reason):

@@ -327,7 +327,7 @@ struct TransactionModelTests {
         }
         let model = try await screen()
         await model.load()
-        #expect(model.receipt == .failed("This receipt is not a picture. Open it on saldima.com."))
+        #expect(model.receipt == .failed("This receipt is not a picture."))
     }
 
     @Test("a new photo takes the place of the old one, and a second try is the same try")

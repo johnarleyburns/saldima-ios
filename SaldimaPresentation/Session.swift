@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+
+import SaldimaBook
 import SaldimaClient
 import SaldimaCore
 
@@ -10,35 +13,24 @@ public final class Session {
     public let review: ReviewModel
     public let bank: BankModel
     public let receipts: ReceiptsModel
-    public let account: AccountModel
     public let tools: any ToolCaller
 
-    let tokens: TokenProvider
     let cache: SecureCache
+    private let phone: PhoneBooks
     private let clock: any Clock
     private let when: WhenText
     private let ids: any IDGenerator
-    private let onSignedOut: @MainActor () -> Void
+    /// The book is on the phone, so no server can end this.
+    private let onSignedOut: @MainActor () -> Void = {}
 
-    init(
-        secret: Secret, fresh: TokenPair?, parts: AppParts,
-        onSignedOut: @escaping @MainActor () -> Void
-    ) {
-        let vault = parts.vault
+    init(secret: Secret, parts: AppParts) {
         clock = parts.clock
         when = parts.when
         ids = parts.ids
-        self.onSignedOut = onSignedOut
-        tokens = TokenProvider(
-            refreshToken: secret.refreshToken,
-            fresh: fresh,
-            oauth: OAuthClient(transport: parts.transport),
-            clock: parts.clock,
-            store: { try await vault.renew(Secret(refreshToken: $0, cacheKey: secret.cacheKey)) }
-        )
+        phone = parts.books
         cache = SecureCache(
             files: parts.files, cryptography: parts.cryptography, clock: parts.clock, key: secret.cacheKey)
-        tools = MCPClient(transport: parts.transport, tokens: tokens)
+        tools = LocalBook(books: parts.books, clock: parts.clock, ids: parts.ids, when: parts.when)
         overview = OverviewModel(
             tools: tools, cache: cache, clock: parts.clock, when: parts.when, onSignedOut: onSignedOut)
         books = BooksModel(tools: tools, overview: overview, onSignedOut: onSignedOut)
@@ -47,15 +39,23 @@ public final class Session {
         bank = BankModel(
             tools: tools, overview: overview, review: review, clock: parts.clock, when: parts.when,
             onSignedOut: onSignedOut)
-        account = AccountModel(tools: tools, when: parts.when, onSignedOut: onSignedOut)
         receipts = ReceiptsModel(
             tools: tools, overview: overview, cache: cache, clock: parts.clock, ids: parts.ids, when: parts.when,
             onSignedOut: onSignedOut)
     }
 
-    /// What to ask about, or nil until the book is known.
-    public func asking(_ subject: (Guid, String) -> AskSubject, about id: Guid) -> AskSubject? {
-        (overview.overview?.book.id).map { subject(id, $0) }
+    /// Another book was opened, added or removed.
+    func showOpenBook() async {
+        await overview.startOver()
+        await books.load()
+    }
+
+    /// The open book and its receipts as one file, or nil if it cannot be read.
+    public func copyToKeep() async -> (name: String, data: Data)? {
+        guard let book = phone.open else { return nil }
+        let (phone, clock) = (phone, clock)
+        let data = await Task.detached { try? phone.archive(book.id, clock: clock) }.value
+        return data.map { (book.name, $0) }
     }
 
     public func activity(of account: Overview.Account) -> ActivityModel {
@@ -70,24 +70,21 @@ public final class Session {
 
 /// What the app target has to supply.
 public struct AppParts: Sendable {
-    let transport: any HTTPTransport
+    let books: PhoneBooks
     let vault: any SecretVault
     let files: any CacheFiles
-    let web: any WebSignIn
     let cryptography: any Cryptography
     let clock: any Clock
     let ids: any IDGenerator
     let when: WhenText
 
     public init(
-        transport: any HTTPTransport, vault: any SecretVault, files: any CacheFiles,
-        web: any WebSignIn, cryptography: any Cryptography, clock: any Clock,
+        books: PhoneBooks, vault: any SecretVault, files: any CacheFiles, cryptography: any Cryptography, clock: any Clock,
         ids: any IDGenerator = SystemIDGenerator(), when: WhenText = WhenText()
     ) {
-        self.transport = transport
+        self.books = books
         self.vault = vault
         self.files = files
-        self.web = web
         self.cryptography = cryptography
         self.clock = clock
         self.ids = ids

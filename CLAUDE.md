@@ -23,12 +23,12 @@ If these disagree, stop and write it under "Open questions" in the plan.
 - Not released before every in-scope line of the parity list is done.
 - An assistant proposes; only a person's tap saves. Each one asks permission before its first use.
 
-## Until the hosted books are gone
+## The hosted service
 
-- The hosted server stays on until the owner says his book has moved and been checked.
-- The app still signs in to it through MCP at `https://mcp.saldima.com/mcp`. Add no other endpoint,
-  except the one-time download link that `create_export_link` returns.
-- `Fixtures/companion/` is a copy pinned to a web commit. Never invent server behaviour.
+- Closed on 2026-12-24. The app talks to no server. Do not add one without the owner's word.
+- Nothing stored there was deleted, and nothing may be without his explicit word.
+- `SaldimaClient`'s MCP and OAuth code is unused and leaves with step 1.7. Its call types stay: they
+  are how the screens ask `LocalBook`.
 
 ## Stack
 

@@ -2,7 +2,7 @@
 import Foundation
 import Observation
 
-import SaldimaClient
+import SaldimaBook
 import SaldimaCore
 
 /// What the whole app is showing. The view reads it and decides nothing.
@@ -19,37 +19,26 @@ public final class AppModel {
 
     /// Something to tell the person on the welcome screen.
     public enum Notice: Equatable, Sendable {
-        case signedOutByServer
-        /// Signed out here, but the server could not be told.
-        case serverNotTold
-        case offline
         case needsPasscode
-        case signInFailed
-        case accountClosing(until: String, isBilledByApple: Bool)
+        case notABook
+        case failed
 
         public var text: String {
             switch self {
-            case .signedOutByServer:
-                "You were signed out. Sign in again to see your book."
-            case .serverNotTold:
-                "You are signed out on this iPhone, but Saldima could not be told. To be sure, remove it on saldima.com under Settings, MCP connections."
-            case .offline:
-                "No connection. Try again when you are online."
             case .needsPasscode:
-                "Set a passcode on this iPhone first. Saldima keeps your sign-in behind it."
-            case .signInFailed:
-                "That did not work. Please try again."
-            case .accountClosing(let day, let isBilledByApple):
-                "Your account is locked. Everything in it is deleted for good on \(day). To undo that, use the link in the email we sent you."
-                    + (isBilledByApple ? " Apple still bills you until you cancel the subscription in Settings, Apple Account." : "")
+                "Set a passcode on this iPhone first. It is what encrypts your book."
+            case .notABook:
+                "That is not a GnuCash book, or the file is damaged. Nothing was added."
+            case .failed:
+                "That did not work. Is there enough space on this iPhone?"
             }
         }
     }
 
     public let lock: LockController
     public private(set) var isObscured = false
-    public private(set) var isSigningIn = false
-    public private(set) var isDeleting = false
+    /// A file is being read in.
+    public private(set) var isOpening = false
     public private(set) var notice: Notice?
 
     /// The public source of this exact build, as the licence requires.
@@ -57,8 +46,6 @@ public final class AppModel {
 
     private let parts: AppParts
     private var session: Session?
-    /// The tokens a sign-in just brought, for the session about to open.
-    @ObservationIgnored private var fresh: TokenPair?
     @ObservationIgnored private var wasAway = false
 
     public init(parts: AppParts, sourceCommit: String, lockDelay: LockDelay = .standard) {
@@ -78,7 +65,18 @@ public final class AppModel {
         }
     }
 
-    public func start() async { await lock.start() }
+    public func start() async {
+        // A sign-in from when books were kept online opens nothing any more.
+        if !hasBooks, await parts.vault.isFilled() {
+            try? await parts.files.eraseAll()
+            try? await parts.vault.erase()
+        }
+        await lock.start()
+    }
+
+    /// Books can be here with nothing guarding them: on a new iPhone set up from
+    /// a backup, or after its passcode was taken off.
+    public var hasBooks: Bool { parts.books.open != nil }
 
     /// Covers the content whenever the app is not in front, so the app switcher
     /// never shows it.
@@ -93,106 +91,79 @@ public final class AppModel {
         if let session, session === before { await session.overview.refresh() }
     }
 
-    public func signIn(_ start: SignInAttempt.Start) async {
-        guard !isSigningIn, lock.state == .signedOut else { return }
-        isSigningIn = true
+    /// Takes in a GnuCash file and opens it.
+    public func open(_ file: Data, named name: String) async {
+        guard !isOpening else { return }
+        isOpening = true
         notice = nil
-        defer { isSigningIn = false }
-        // Asked first: finding out after creating an account would be cruel.
-        guard await parts.vault.canStore() else { return notice = .needsPasscode }
+        defer { isOpening = false }
+        guard await parts.vault.canStore() else { return tell(.needsPasscode) }
         do {
-            let attempt = SignInAttempt(start, cryptography: parts.cryptography)
-            let returned = try await parts.web.open(attempt.url, returningTo: SignInAttempt.callback)
-            let pair = try await OAuthClient(transport: parts.transport)
-                .exchange(code: attempt.code(from: returned), for: attempt)
-            fresh = pair
-            defer { fresh = nil }
-            try await lock.signedIn(Secret(
-                refreshToken: pair.refreshToken, cacheKey: parts.cryptography.randomBytes(32)))
-        } catch SignInError.cancelled {
-            // Their choice. Nothing to say.
-        } catch ClientError.unreachable {
-            notice = .offline
-        } catch VaultError.noPasscode {
-            notice = .needsPasscode
+            _ = try await parts.books.add(file, named: name, clock: parts.clock, ids: parts.ids)
+        } catch PhoneBooks.Failure.notABook {
+            return tell(.notABook)
         } catch {
-            notice = .signInFailed
+            return tell(.failed)
         }
+        if let session { await session.showOpenBook() } else { await guardBooks() }
     }
 
-    public func signOut() async {
-        guard let session else { return }
-        do {
-            try await session.tokens.signOut()
-            await forget(session)
-        } catch {
-            await forget(session)
-            notice = .serverNotTold
-        }
+    /// Puts books that are here already behind Face ID, and opens them.
+    public func openKeptBooks() async {
+        guard !isOpening, hasBooks, lock.state == .signedOut else { return }
+        isOpening = true
+        notice = nil
+        defer { isOpening = false }
+        guard await parts.vault.canStore() else { return tell(.needsPasscode) }
+        await guardBooks()
     }
 
-    /// Closes the account, after Face ID. Returns why it did not, or nil when it
-    /// did or when the person thought better of it.
-    public func deleteAccount() async -> String? {
-        guard let session, !isDeleting else { return nil }
-        isDeleting = true
-        defer { isDeleting = false }
+    /// Deletes the open book from this phone, after Face ID. Returns why it did
+    /// not, or nil when it did or when the person thought better of it.
+    public func removeOpenBook() async -> String? {
+        guard let session, let book = parts.books.open else { return nil }
         do {
             // The phone may be in someone else's hands.
             _ = try await parts.vault.open()
         } catch VaultError.cancelled {
             return nil
         } catch {
-            return "That was not recognised, so nothing was changed."
+            return "That was not recognised, so nothing was removed."
         }
-        guard session === self.session else { return nil }
+        guard session === self.session, parts.books.open?.id == book.id else { return nil }
         do {
-            let reply = try await session.tools.call(DeleteSaldimaAccount())
-            await forget(session)
-            notice = .accountClosing(
-                until: parts.when.shortDay(reply.purgeAfter.date, now: parts.clock.now()),
-                isBilledByApple: reply.appleSubscriptionActive)
-            return nil
-        } catch ClientError.signedOut {
-            await signedOutByServer(session)
-            return nil
-        } catch ClientError.notOffered {
-            return "Accounts cannot be deleted from the app yet. Nothing was changed."
-        } catch let failure as ToolFailure {
-            return failure.message
+            try parts.books.remove(book.id)
         } catch {
-            return "Saldima did not answer. Your account may be locked already, so look for our email before you try again."
+            return "The book could not be removed. Please try again."
+        }
+        try? await parts.files.eraseAll()
+        if hasBooks {
+            await session.showOpenBook()
+        } else {
+            try? await lock.signOut()
+        }
+        return nil
+    }
+
+    private func guardBooks() async {
+        do {
+            try await lock.signedIn(Secret(refreshToken: "", cacheKey: parts.cryptography.randomBytes(32)))
+        } catch VaultError.noPasscode {
+            tell(.needsPasscode)
+        } catch {
+            tell(.failed)
         }
     }
 
-    private func signedOutByServer(_ ended: Session) async {
-        // A reply from before a lock or a new sign-in says nothing about now.
-        guard session === ended else { return }
-        await forget(ended)
-        notice = .signedOutByServer
-    }
-
-    /// Removes the sign-in and the offline copy. Failing here leaves only data
-    /// that nothing can open.
-    private func forget(_ session: Session) async {
-        try? await session.cache.erase()
-        try? await lock.signOut()
+    /// On the welcome screen, or over the book that is open.
+    private func tell(_ notice: Notice) {
+        if let session { session.books.problem = notice.text } else { self.notice = notice }
     }
 
     private func lockChanged(to state: LockController.State) {
         guard case .unlocked(let secret) = state else { return session = nil }
-        let opened = Weak<Session>()
-        let session = Session(secret: secret, fresh: fresh, parts: parts) { [weak self] in
-            guard let self, let session = opened.value else { return }
-            Task { await self.signedOutByServer(session) }
-        }
-        opened.value = session
+        let session = Session(secret: secret, parts: parts)
         self.session = session
         notice = nil
     }
-}
-
-@MainActor
-private final class Weak<Value: AnyObject> {
-    weak var value: Value?
 }

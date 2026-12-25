@@ -127,7 +127,7 @@ public final class TransactionModel {
         do {
             let answer = try await tools.callWithImages(GetReceipt(transactionId: header.id))
             receipt = answer.images.first.map { .shown($0.data) }
-                ?? .failed("This receipt is not a picture. Open it on saldima.com.")
+                ?? .failed("This receipt is not a picture.")
         } catch ClientError.signedOut {
             onSignedOut()
         } catch {

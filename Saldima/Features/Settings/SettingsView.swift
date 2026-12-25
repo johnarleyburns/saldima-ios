@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
+import UniformTypeIdentifiers
 
 import SaldimaPresentation
 
@@ -9,7 +10,11 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(ThemeKeys.appearance) private var appearance = AppearanceChoice.system
     @AppStorage(SettingsKeys.lockDelay) private var lockDelay = LockDelay.standard
-    @State private var asksToSignOut = false
+    @State private var copy: BookCopy?
+    @State private var copyName = ""
+    @State private var isCopying = false
+    @State private var asksToRemove = false
+    @State private var problem: String?
 
     var body: some View {
         NavigationStack {
@@ -22,37 +27,34 @@ struct SettingsView: View {
                         ForEach(AppearanceChoice.allCases) { Text($0.name).tag($0) }
                     }
                 }
-                Section("Bank") {
-                    NavigationLink { LinkedBanksView(app: app, bank: session.bank) } label: {
-                        LabeledContent("Linked banks", value: "\(session.overview.overview?.bank.links ?? 0)")
-                    }
-                }
                 Section {
-                    Link("Use with ChatGPT or Claude", destination: URL(string: "https://saldima.com/mcp")!)
-                } header: {
-                    Text("Assistants")
-                } footer: {
-                    Text("Shows how to connect Saldima, so that they can answer questions about your book.")
-                }
-                Section("Account") {
-                    if let payment = session.account.payment {
-                        LabeledContent {
-                            Text(payment.title)
-                        } label: {
-                            Text("Subscription")
-                            if let detail = payment.detail { Text(detail) }
+                    Button { Task { await makeCopy() } } label: {
+                        HStack {
+                            Text("Save a copy to Files")
+                            if isCopying {
+                                Spacer()
+                                ProgressView()
+                            }
                         }
                     }
-                    ExportButton(account: session.account, title: "Download my book")
-                    NavigationLink("Delete account") { DeleteAccountView(app: app, account: session.account) }
-                }
-                Section {
-                    Button("Sign out", role: .destructive) { asksToSignOut = true }
-                        .confirmationDialog("Sign out of Saldima on this iPhone?", isPresented: $asksToSignOut) {
-                            Button("Sign out", role: .destructive) { Task { await app.signOut() } }
+                    .disabled(isCopying)
+                    Button("Remove this book\u{2026}", role: .destructive) { asksToRemove = true }
+                        .confirmationDialog(
+                            "Remove \(bookName) from this iPhone?", isPresented: $asksToRemove, titleVisibility: .visible
+                        ) {
+                            Button("Remove", role: .destructive) {
+                                Task { problem = await app.removeOpenBook() }
+                            }
                         } message: {
-                            Text("Your book stays on saldima.com.")
+                            Text("The book, its receipts and its earlier versions are deleted. This cannot be undone. Save a copy first if you may need it.")
                         }
+                    if let problem { Text(problem).font(.callout).foregroundStyle(Color.saldimaProblem) }
+                } header: {
+                    Text(bookName)
+                } footer: {
+                    Text("Your book is only on this iPhone. The copy is a zip file with the GnuCash file and your receipts. It is not encrypted, so keep it somewhere safe.")
+                }
+                Section {
                 } footer: {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text("Version \(version)")
@@ -72,8 +74,27 @@ struct SettingsView: View {
         }
         .tint(AccentChoice.green.color)
         .coveredWhenAway(app)
-        .task { await session.account.load() }
+        .announces(problem)
         .onChange(of: lockDelay) { _, delay in app.lock.delay = delay }
+        .fileExporter(
+            isPresented: Binding(get: { copy != nil }, set: { if !$0 { copy = nil } }),
+            document: copy, contentType: .zip, defaultFilename: copyName
+        ) { result in
+            if case .failure = result { problem = "The copy was not saved. Please try again." }
+        }
+    }
+
+    private var bookName: String { session.overview.bookName ?? "This book" }
+
+    private func makeCopy() async {
+        isCopying = true
+        problem = nil
+        defer { isCopying = false }
+        guard let made = await session.copyToKeep() else {
+            return problem = "The book could not be read. Please try again."
+        }
+        copyName = made.name
+        copy = BookCopy(data: made.data)
     }
 
     private var version: String {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaBook
 import SaldimaClient
 import SaldimaCore
 import SaldimaPresentation
@@ -17,10 +18,9 @@ struct SaldimaApp: App {
         let stored = UserDefaults.standard.object(forKey: SettingsKeys.lockDelay) as? Int
         model = AppModel(
             parts: AppParts(
-                transport: URLSessionTransport(),
+                books: PhoneBooks(root: .applicationSupportDirectory.appending(path: "Books", directoryHint: .isDirectory)),
                 vault: GuardedVault(keychain: keychain, cryptography: cryptography),
                 files: DiskCacheFiles(),
-                web: BrowserSignIn(),
                 cryptography: cryptography,
                 clock: SystemClock()
             ),
