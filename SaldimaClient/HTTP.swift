@@ -2,11 +2,25 @@
 import Foundation
 
 public struct HTTPRequest: Equatable, Sendable {
+    public enum Method: String, Sendable {
+        case get = "GET"
+        case post = "POST"
+    }
+
+    public var method: Method
     public var url: URL
     public var headers: [String: String]
     public var body: Data
 
-    public init(post url: URL, headers: [String: String], body: Data) {
+    public init(get url: URL, headers: [String: String] = [:]) {
+        method = .get
+        self.url = url
+        self.headers = headers
+        body = Data()
+    }
+
+    public init(post url: URL, headers: [String: String] = [:], body: Data = Data()) {
+        method = .post
         self.url = url
         self.headers = headers
         self.body = body
@@ -23,8 +37,8 @@ public struct HTTPResponse: Equatable, Sendable {
     }
 }
 
-/// Everything this app sends is a POST. The adapter must not follow redirects,
-/// keep cookies or write a cache.
+/// The adapter must not keep cookies, write a cache, or carry a password to
+/// another site.
 ///
 /// Throws `CancellationError` when the caller gave up, and anything else when no
 /// answer came: offline, timed out, or the connection was lost.

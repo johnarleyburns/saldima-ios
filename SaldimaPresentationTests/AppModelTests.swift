@@ -22,7 +22,7 @@ struct AppModelTests {
         let cryptography = FakeCryptography()
         let app = AppModel(
             parts: AppParts(
-                books: phone.books, vault: GuardedVault(keychain: keychain, cryptography: cryptography), files: files,
+                books: phone.books, transport: phone.bank.transport, bankKeys: phone.keys, vault: GuardedVault(keychain: keychain, cryptography: cryptography), files: files,
                 cryptography: cryptography, clock: phone.clock, ids: phone.ids, when: phone.when),
             sourceCommit: "abc123")
         await app.start()
@@ -134,6 +134,23 @@ struct AppModelTests {
         #expect(isWelcome(app) && !app.hasBooks)
         #expect(await files.files.isEmpty)
         #expect(await keychain.plainSlot == nil)
+    }
+
+    @Test("removing a book forgets the key to its bank, and a copy holds the bank's list but no key")
+    func removeWithBank() async throws {
+        let (app, session) = try await opened()
+        phone.bank.addAccount("chk", named: "Everyday Checking")
+        let model = session.bank.connecting()
+        await model.paste(FakeBank.token)
+        #expect(model.step == .choosing)
+        await model.link()
+        #expect(model.step == .done)
+        #expect(await phone.keys.addresses.count == 1)
+        let copy = try #require(await session.copyToKeep())
+        #expect(copy.data.range(of: Data("bank.json".utf8)) != nil)
+        #expect(copy.data.range(of: Data("bridge.example.com".utf8)) == nil)
+        #expect(await app.removeOpenBook() == nil)
+        #expect(await phone.keys.addresses.isEmpty)
     }
 
     @Test("removing one of two opens the other")

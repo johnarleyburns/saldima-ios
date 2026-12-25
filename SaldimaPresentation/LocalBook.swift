@@ -10,14 +10,25 @@ import SaldimaCore
 public actor LocalBook: ToolCaller {
     private static let receiptWindowDays = 3
 
-    private let books: PhoneBooks
-    private let clock: any Clock
-    private let ids: any IDGenerator
+    let books: PhoneBooks
+    let clock: any Clock
+    let ids: any IDGenerator
+    let transport: any HTTPTransport
+    let keys: any BankKeys
+    /// The last setup token, and what it became, while nothing is linked to it.
+    var claimed: (token: String, book: String, connection: Guid)?
+    /// Decisions about bank transactions are being saved.
+    var isRecording = false
     private let when: WhenText
     private var current: (id: String, store: BookStore)?
 
-    public init(books: PhoneBooks, clock: any Clock, ids: any IDGenerator, when: WhenText) {
+    public init(
+        books: PhoneBooks, transport: any HTTPTransport, keys: any BankKeys, clock: any Clock, ids: any IDGenerator,
+        when: WhenText
+    ) {
         self.books = books
+        self.transport = transport
+        self.keys = keys
         self.clock = clock
         self.ids = ids
         self.when = when
@@ -42,15 +53,20 @@ public actor LocalBook: ToolCaller {
         case let call as GetReceipt: return try await receipt(of: call.transactionId)
         case let call as CreateReceipt: return (try await createReceipt(call), [])
         case let call as AttachReceipt: return (try await attachReceipt(call), [])
-        case is ListBankLinks: return (ListBankLinks.Reply(links: []), [])
-        case is ListPendingBankTransactions: return (ListPendingBankTransactions.Reply(items: [], total: 0), [])
+        case is ListBankLinks: return (try await listBankLinks(), [])
+        case let call as ClaimSimplefinToken: return (try await claim(call.setupToken), [])
+        case let call as CreateBankLink: return (try await createLink(call), [])
+        case let call as DeleteBankLink: return (try await deleteLink(call.linkId), [])
+        case let call as SyncBankLinks: return (try await sync(call.linkIds), [])
+        case let call as ListPendingBankTransactions: return (try await listPending(call), [])
+        case let call as CommitPendingBankTransactions: return (try await commit(call), [])
         default: throw ClientError.notOffered
         }
     }
 
     // MARK: Which book
 
-    private func opened() throws -> (id: String, store: BookStore) {
+    func opened() throws -> (id: String, store: BookStore) {
         guard let id = books.open?.id else {
             throw ToolFailure(code: .notFound, message: "There is no book on this iPhone.", retryable: false)
         }
@@ -99,6 +115,9 @@ public actor LocalBook: ToolCaller {
         let foreign = try await store.foreignAccounts()
         let closing = try await store.closingTransactions()
         let currency = try await currency(of: store)
+        // Without its banks, the book itself can still be shown.
+        let bank = (try? record(of: id)) ?? BankRecord()
+        let links = Dictionary(bank.links.map { ($0.account, $0) }, uniquingKeysWith: { first, _ in first })
         let now = clock.now()
         let today = when.dayOf(now).rawValue
         let yearStart = "\(today.prefix(4))-01-01"
@@ -170,13 +189,23 @@ public actor LocalBook: ToolCaller {
                     balance: try Self.text(own[account.guid] ?? .zero, in: unit),
                     total: try Self.text(totals[account.guid] ?? .zero, in: unit),
                     creditNormal: kind.isCreditNormal, placeholder: account.placeholder, hidden: account.hidden,
-                    bankLinked: false, reconciledOn: reconciled[account.guid].flatMap(Day.init),
-                    latestTransactionOn: latest[account.guid].flatMap(Day.init))
+                    bankLinked: links[account.guid] != nil,
+                    bankUpdatedAt: try links[account.guid]?.checkedAt.map(instant),
+                    bankUpdatedBy: links[account.guid]?.checkedAt.map { _ in .simplefin },
+                    reconciledOn: reconciled[account.guid].flatMap(Day.init),
+                    latestTransactionOn: latest[account.guid].flatMap(Day.init),
+                    waitingSince: links[account.guid].flatMap { bank.waitingSince($0.id) }.flatMap(Day.init))
             },
-            bank: .init(links: 0, pending: 0),
+            bank: .init(
+                links: bank.links.count, pending: bank.pending(),
+                lastSyncedAt: try bank.links.compactMap(\.checkedAt).max().map(instant)),
             freshness: .init(
+                bankUpdatedAt: try bank.links.compactMap(\.checkedAt).max().map(instant),
+                bankUpdatedBy: bank.links.contains { $0.checkedAt != nil } ? .simplefin : nil,
                 reconciledOn: reconciled.values.max().flatMap(Day.init),
-                latestTransactionOn: latest.values.max().flatMap(Day.init)))
+                latestTransactionOn: latest.values.max().flatMap(Day.init),
+                waitingSince: bank.links.compactMap { bank.waitingSince($0.id) }.min().flatMap(Day.init),
+                changedAt: try books.changedAt(id).map(instant)))
     }
 
     /// The main groups, the way people read them.
@@ -223,7 +252,7 @@ public actor LocalBook: ToolCaller {
         return parts.count == 1 || (parts.count == 2 && parts[1].count == 3 && parts[1].allSatisfy(\.isLetter))
     }
 
-    private static func flat(
+    static func flat(
         _ accounts: [SaldimaBook.Account], under path: String = ""
     ) -> [(account: SaldimaBook.Account, path: String)] {
         accounts.flatMap { account in
@@ -426,7 +455,7 @@ public actor LocalBook: ToolCaller {
 
     /// After a save that failed, what is in memory is ahead of the disk. So it is
     /// let go of, and the next question reads the file again.
-    private func saving<Value: Sendable>(_ work: () async throws -> Value) async throws -> Value {
+    func saving<Value: Sendable>(_ work: () async throws -> Value) async throws -> Value {
         do {
             return try await work()
         } catch {
@@ -453,7 +482,7 @@ public actor LocalBook: ToolCaller {
 
     // MARK: Small things
 
-    private static func invalid(_ message: String) -> ToolFailure {
+    static func invalid(_ message: String) -> ToolFailure {
         ToolFailure(code: .invalidArgument, message: message, retryable: false)
     }
 
@@ -465,7 +494,7 @@ public actor LocalBook: ToolCaller {
         AccountActivity.ReconcileState(rawValue: split.reconcileState) ?? .unknown
     }
 
-    private func instant(_ date: Date) throws -> Instant {
+    func instant(_ date: Date) throws -> Instant {
         guard let instant = Instant(date.formatted(.iso8601)) else { throw ClientError.badReply }
         return instant
     }

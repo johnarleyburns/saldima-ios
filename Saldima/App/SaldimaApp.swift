@@ -14,11 +14,18 @@ struct SaldimaApp: App {
     init() {
         let cryptography = SystemCryptography()
         let keychain = SystemKeychain()
+        let bankKeys = BankKeychain()
+        let books = URL.applicationSupportDirectory.appending(path: "Books", directoryHint: .isDirectory)
+        // The Keychain outlives a deleted app. Without a folder this is a new
+        // installation, so any key left there opens a bank for no book.
+        if !FileManager.default.fileExists(atPath: books.path) { BankKeychain.eraseAll() }
         Task { await keychain.eraseOldApp() }
         let stored = UserDefaults.standard.object(forKey: SettingsKeys.lockDelay) as? Int
         model = AppModel(
             parts: AppParts(
-                books: PhoneBooks(root: .applicationSupportDirectory.appending(path: "Books", directoryHint: .isDirectory)),
+                books: PhoneBooks(root: books),
+                transport: URLSessionTransport(),
+                bankKeys: bankKeys,
                 vault: GuardedVault(keychain: keychain, cryptography: cryptography),
                 files: DiskCacheFiles(),
                 cryptography: cryptography,

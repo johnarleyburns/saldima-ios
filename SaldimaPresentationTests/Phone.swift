@@ -7,12 +7,15 @@ import SaldimaCore
 import SaldimaPresentation
 import SaldimaTestKit
 
-/// A book on a phone, in a folder of its own. It is June 15, 2027.
+/// A book on a phone, in a folder of its own. It is the first moment of
+/// June 16, 2027.
 final class Phone: Sendable {
     let root: URL
     let books: PhoneBooks
     let clock = ManualClock(Date(timeIntervalSince1970: 1_813_104_000))
     let ids = SystemIDGenerator()
+    let keys = FakeBankKeys()
+    let bank = FakeBank()
     let when: WhenText
 
     init() {
@@ -26,7 +29,7 @@ final class Phone: Sendable {
 
     deinit { try? FileManager.default.removeItem(at: root) }
 
-    var tools: LocalBook { LocalBook(books: books, clock: clock, ids: ids, when: when) }
+    var tools: LocalBook { LocalBook(books: books, transport: bank.transport, keys: keys, clock: clock, ids: ids, when: when) }
 
     /// Makes a GnuCash file the way a desktop would leave it, and adds it.
     @discardableResult

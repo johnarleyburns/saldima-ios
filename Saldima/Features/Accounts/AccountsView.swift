@@ -6,6 +6,7 @@ import SaldimaPresentation
 struct AccountsView: View {
     let app: AppModel
     let session: Session
+    let openReview: () -> Void
     @State private var showsSettings = false
     @State private var isPicking = false
     @State private var showsStatus = false
@@ -96,6 +97,9 @@ struct AccountsView: View {
                 }
                 Section {
                     NavigationLink("Show all accounts") { AllAccountsView(model: model) }
+                }
+                if session.review.hasBank || session.review.pending > 0 {
+                    Section { BankCard(bank: session.bank, pending: session.review.pending, openReview: openReview) }
                 }
             }
             .announces(model.staleness)

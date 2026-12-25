@@ -20,6 +20,7 @@ public struct PhoneBooks: Sendable {
 
     private static let bookName = "book.gnucash"
     private static let noteName = "about.json"
+    private static let bankName = "bank.json"
     private let root: URL
 
     public init(root: URL) {
@@ -97,10 +98,29 @@ public struct PhoneBooks: Sendable {
     /// attachment goes in here, or it would be missing from every copy.
     private static let attachments = ["receipts", "statements"]
 
-    /// The book, its receipts and its statements in one file, to keep somewhere else.
+    /// The linked banks and what they sent, without any key to them.
+    public func bank(of id: String) throws -> Data? {
+        let file = try file(of: id).deletingLastPathComponent().appendingPathComponent(Self.bankName)
+        return FileManager.default.fileExists(atPath: file.path) ? try Data(contentsOf: file) : nil
+    }
+
+    public func saveBank(_ data: Data, of id: String) throws {
+        try write(data, to: file(of: id).deletingLastPathComponent().appendingPathComponent(Self.bankName))
+    }
+
+    /// When the book was last written.
+    public func changedAt(_ id: String) -> Date? {
+        (try? file(of: id)).flatMap {
+            try? FileManager.default.attributesOfItem(atPath: $0.path)[.modificationDate] as? Date
+        }
+    }
+
+    /// The book, its receipts, its statements and its bank list in one file, to keep
+    /// somewhere else.
     public func archive(_ id: String, clock: any Clock) throws -> Data {
         let folder = folder(id)
         var entries = [ZipArchiveWriter.Entry(name: Self.bookName, data: try Data(contentsOf: file(of: id)))]
+        if let bank = try bank(of: id) { entries.append(.init(name: Self.bankName, data: bank)) }
         for kind in Self.attachments {
             let files = folder.appendingPathComponent(kind, isDirectory: true)
             for name in ((try? FileManager.default.contentsOfDirectory(atPath: files.path)) ?? []).sorted() {

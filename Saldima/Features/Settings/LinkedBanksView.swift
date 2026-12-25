@@ -121,7 +121,7 @@ private struct ConnectBankView: View {
         } header: {
             Text("2. Paste it here")
         } footer: {
-            Text("It works once. Saldima keeps the connection encrypted on its server, and nothing of it on this iPhone.")
+            Text("It works once. This iPhone keeps the connection in its Keychain and asks SimpleFIN itself. A new iPhone needs a new token.")
         }
     }
 

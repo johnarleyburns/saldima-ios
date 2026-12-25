@@ -30,7 +30,9 @@ public final class Session {
         phone = parts.books
         cache = SecureCache(
             files: parts.files, cryptography: parts.cryptography, clock: parts.clock, key: secret.cacheKey)
-        tools = LocalBook(books: parts.books, clock: parts.clock, ids: parts.ids, when: parts.when)
+        tools = LocalBook(
+            books: parts.books, transport: parts.transport, keys: parts.bankKeys, clock: parts.clock, ids: parts.ids,
+            when: parts.when)
         overview = OverviewModel(
             tools: tools, cache: cache, clock: parts.clock, when: parts.when, onSignedOut: onSignedOut)
         books = BooksModel(tools: tools, overview: overview, onSignedOut: onSignedOut)
@@ -71,6 +73,8 @@ public final class Session {
 /// What the app target has to supply.
 public struct AppParts: Sendable {
     let books: PhoneBooks
+    let transport: any HTTPTransport
+    let bankKeys: any BankKeys
     let vault: any SecretVault
     let files: any CacheFiles
     let cryptography: any Cryptography
@@ -79,10 +83,12 @@ public struct AppParts: Sendable {
     let when: WhenText
 
     public init(
-        books: PhoneBooks, vault: any SecretVault, files: any CacheFiles, cryptography: any Cryptography, clock: any Clock,
+        books: PhoneBooks, transport: any HTTPTransport, bankKeys: any BankKeys, vault: any SecretVault, files: any CacheFiles, cryptography: any Cryptography, clock: any Clock,
         ids: any IDGenerator = SystemIDGenerator(), when: WhenText = WhenText()
     ) {
         self.books = books
+        self.transport = transport
+        self.bankKeys = bankKeys
         self.vault = vault
         self.files = files
         self.cryptography = cryptography

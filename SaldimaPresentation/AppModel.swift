@@ -131,8 +131,10 @@ public final class AppModel {
             return "That was not recognised, so nothing was removed."
         }
         guard session === self.session, parts.books.open?.id == book.id else { return nil }
+        let connections = (try? BankRecord.load(from: parts.books, book.id))?.connections ?? []
         do {
             try parts.books.remove(book.id)
+            for connection in connections { try? await parts.bankKeys.forget(connection.id) }
         } catch {
             return "The book could not be removed. Please try again."
         }
