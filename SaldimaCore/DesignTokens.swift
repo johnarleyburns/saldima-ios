@@ -59,9 +59,9 @@ public enum DesignTokens {
     public enum Palette {
         public static let accent = Tone(light: 0x1D7A5A, dark: 0x4CC79A)
         /// Words on a button filled with the accent.
-        public static let onAccent = Tone(light: 0xFFFFFF, dark: 0xFFFFFF)
-        public static let problem = Tone(light: 0xFF3B30, dark: 0xFF9A8F)
-        public static let warning = Tone(light: 0xFF9500, dark: 0xFFC266)
+        public static let onAccent = Tone(light: 0xFFFFFF, dark: 0x06281C)
+        public static let problem = Tone(light: 0xB3261E, dark: 0xFF9A8F)
+        public static let warning = Tone(light: 0x8A5300, dark: 0xFFC266)
         /// What text stands on: a card, the page, and a card on a sheet.
         public static let backgrounds = [
             Tone(light: 0xFFFFFF, dark: 0x1C1C1E), Tone(light: 0xF2F2F7, dark: 0x000000),
