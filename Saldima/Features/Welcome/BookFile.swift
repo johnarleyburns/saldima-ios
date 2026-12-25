@@ -11,7 +11,7 @@ extension View {
         // is no book is turned away after a look inside.
         fileImporter(isPresented: isPicking, allowedContentTypes: [.item]) { result in
             guard case .success(let url) = result else { return }
-            Task { await app.open(BookFile.contents(of: url), named: url.lastPathComponent) }
+            Task { await app.open(BookFile.contents(of: url), named: url.lastPathComponent, from: url) }
         }
     }
 }

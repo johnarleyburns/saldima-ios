@@ -61,19 +61,103 @@ public struct PhoneBooks: Sendable {
         defer { try? FileManager.default.removeItem(at: incoming) }
         let url = incoming.appendingPathComponent(Self.bookName)
         try write(copy?.book ?? file, to: url)
-        do {
-            let store = try BookStore(url: url)
-            guard try await !store.accounts().isEmpty else { throw Failure.notABook }
-            await store.close()
-        } catch {
-            throw Failure.notABook
-        }
+        _ = try await Self.digests(at: url)
         let book = PhoneBook(id: id, name: copy?.name ?? Self.name(from: fileName), addedAt: clock.now())
         for entry in copy?.rest ?? [] { try write(entry.data, to: incoming.appendingPathComponent(entry.name)) }
         try write(JSONEncoder().encode(book), to: incoming.appendingPathComponent(Self.noteName))
         try FileManager.default.moveItem(at: incoming, to: folder(id))
         try setOpen(id)
         return book
+    }
+
+    /// A book beside another one, with the same receipts and statements. It gets no
+    /// bank list: one bank must not send to two books.
+    public func addCopy(
+        _ file: Data, named name: String, attachmentsOf other: String?, clock: any Clock, ids: any IDGenerator
+    ) async throws -> PhoneBook {
+        let book = try await add(file, named: name, clock: clock, ids: ids)
+        guard let other else { return book }
+        for kind in Self.attachments {
+            let from = folder(other).appendingPathComponent(kind, isDirectory: true)
+            guard FileManager.default.fileExists(atPath: from.path) else { continue }
+            try FileManager.default.copyItem(at: from, to: folder(book.id).appendingPathComponent(kind, isDirectory: true))
+        }
+        return book
+    }
+
+    /// Puts another file in the place of a book. The one before is kept as a version.
+    /// The file has to have been looked through with `digests` first.
+    public func replace(_ id: String, with file: Data) throws {
+        try BookVersions(of: self.file(of: id)).save(file, keepingOld: true)
+    }
+
+    /// A short digest of every account and transaction by GUID, to tell what changed
+    /// between two files of one book. Throws `notABook` for anything else.
+    public func digests(of file: Data) async throws -> [String: String] {
+        let folder = root.appendingPathComponent("Comparing-\(SystemIDGenerator().guid())", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent(Self.bookName)
+        try write(file, to: url)
+        return try await Self.digests(at: url)
+    }
+
+    @concurrent private static func digests(at url: URL) async throws -> [String: String] {
+        do {
+            let store = try BookStore(url: url)
+            let accounts = try await store.accounts()
+            guard !accounts.isEmpty else { throw Failure.notABook }
+            var found: [String: String] = [:]
+            func add(_ accounts: [Account]) {
+                for account in accounts {
+                    found[account.guid.rawValue] = digest([
+                        account.name, account.accountType, account.parentGuid?.rawValue ?? "", account.code,
+                        account.description, "\(account.hidden) \(account.placeholder)",
+                    ])
+                    add(account.children)
+                }
+            }
+            add(accounts)
+            for transaction in try await store.transactions() {
+                var parts = [
+                    String(transaction.date.prefix(10)), transaction.description, transaction.docLink ?? "",
+                    transaction.simplefinId ?? "", "\(transaction.voided)",
+                ]
+                for split in transaction.splits {
+                    let value = split.value.normalized()
+                    parts += [
+                        split.guid?.rawValue ?? "", split.accountGuid.rawValue, "\(value.num)/\(value.denom)", split.memo,
+                        split.reconcileState,
+                    ]
+                }
+                found[transaction.guid.rawValue] = digest(parts)
+            }
+            await store.close()
+            return found
+        } catch {
+            throw Failure.notABook
+        }
+    }
+
+    /// 64-bit FNV-1a, with an end after each part.
+    private static func digest(_ parts: [String]) -> String {
+        var value: UInt64 = 0xCBF2_9CE4_8422_2325
+        for part in parts {
+            for byte in part.utf8 { value = (value ^ UInt64(byte)) &* 0x100_0000_01B3 }
+            value = (value ^ 0xFF) &* 0x100_0000_01B3
+        }
+        return String(value, radix: 36)
+    }
+
+    /// The same file without compression.
+    public func plain(_ file: Data) throws -> Data {
+        file.starts(with: [0x1F, 0x8B]) ? try Gzip.inflate(file) : file
+    }
+
+    /// Which books are kept in step with which files.
+    public var linkPlan: Data? { try? Data(contentsOf: root.appendingPathComponent("links.json")) }
+
+    public func saveLinkPlan(_ data: Data) throws {
+        try write(data, to: root.appendingPathComponent("links.json"))
     }
 
     /// What a copy holds. It may have been packed again by another program, inside a
