@@ -338,12 +338,12 @@ struct XMLBookDocumentTests {
             from: snapshot,
             ids: SeededIDGenerator(start: 1000)
         )
-        #expect(document.accounts().count == 4) // root + bank + salary + template root
+        #expect(document.accounts().count == 3) // root + bank + salary
         #expect(document.transactions().count == 1)
         #expect(document.currency()?.code == "EUR")
 
         let reparsed = try XMLBookDocument.parse(data: document.serialize())
-        #expect(reparsed.accounts().count == 4)
+        #expect(reparsed.accounts().count == 3)
         #expect(reparsed.transactions().first?.description == "Opening deposit")
     }
 }
