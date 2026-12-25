@@ -7,7 +7,7 @@ Decided by the owner on 2026-12-24:
 - **No App Store release before full parity** with desktop GnuCash, apart from the two exceptions
   below. TestFlight builds go on as before.
 - **Support purchases only.** They never unlock anything.
-- The owner's hosted book is copied to the phone and checked **before** the website is shut down.
+- The hosted service is closed; its stored data stays until the owner says otherwise.
 
 The parity list is `docs/plans/gnucash-parity.md` in the web repo. Two things are out of scope:
 reports written in Scheme, and direct bank protocols other than SimpleFIN.
@@ -16,14 +16,17 @@ reports written in Scheme, and direct bank protocols other than SimpleFIN.
 
 - [x] 1.1 Bring back the engine (`SaldimaBook`) from before #130, with its tests.
 - [x] 1.2 Crash-safe saving, and the book kept as it was before each of the last 20 sittings.
-- [ ] 1.3 Copy every hosted book and its receipts to the phone; compare each account with the server;
-  let the copy be saved to Files.
-- [ ] 1.4 `LocalBook`: answers the calls today's screens make, from the book on the phone.
+- [x] 1.3 The owner downloaded his books on 2026-12-24 and closed the hosted service, so nothing is
+  copied from it. The app opens the downloaded file instead. Its receipt photos and statement files
+  are not in that file; they are still in the closed service's storage.
+- [x] 1.4 `LocalBook`: answers the calls today's screens make, from the book on the phone.
 - [ ] 1.5 Bank refresh from the phone to SimpleFIN, with the waiting list and matching from the web.
-- [ ] 1.6 First launch without sign-in: open a file, start from a template, or a demo book.
+- [x] 1.6 First launch without sign-in: open a file.
+- [ ] 1.6b Start from a template, or look at a demo book.
 - [ ] 1.7 Remove sign-in, subscription and server code.
 
-The website may be shut down after 1.6, and only when the owner says that his numbers match.
+The website and the MCP connector were closed on 2026-12-24, at the owner's word. Nothing stored there
+was deleted. Deleting it needs his word again, after the receipts are dealt with.
 
 ## 2. Backups and desktop exchange
 
@@ -46,4 +49,4 @@ The website may be shut down after 1.6, and only when the owner says that his nu
 
 ## Open questions
 
-- None yet.
+- Fetch the receipt photos and statements out of the closed service's storage, or let them go?

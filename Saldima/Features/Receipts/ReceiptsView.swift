@@ -73,7 +73,7 @@ struct ReceiptsView: View {
                     }
                 }
                 if model.isCut {
-                    Text("Older receipts are on saldima.com.").font(.callout).foregroundStyle(.secondary)
+                    Text("Only the newest receipts are listed. Older ones are in their accounts.").font(.callout).foregroundStyle(.secondary)
                 }
             }
             .refreshable { await model.load() }

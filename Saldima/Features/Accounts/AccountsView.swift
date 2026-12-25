@@ -6,9 +6,8 @@ import SaldimaPresentation
 struct AccountsView: View {
     let app: AppModel
     let session: Session
-    let openReview: () -> Void
     @State private var showsSettings = false
-    @State private var addsBook = false
+    @State private var isPicking = false
     @State private var showsStatus = false
 
     private var model: OverviewModel { session.overview }
@@ -36,7 +35,7 @@ struct AccountsView: View {
             await books.load()
         }
         .alert(
-            "Still in \(model.bookName ?? "the same book")",
+            "Not opened",
             isPresented: Binding(get: { books.problem != nil }, set: { if !$0 { books.problem = nil } })
         ) {
             Button("OK") {}
@@ -45,9 +44,8 @@ struct AccountsView: View {
         }
         .sheet(isPresented: $showsSettings) { SettingsView(app: app, session: session) }
         .sheet(isPresented: $showsStatus) { UpdateStatusView(app: app, model: model) }
-        .sheet(isPresented: $addsBook) {
-            AddBookView(app: app, books: books, currency: model.overview?.book.currency ?? "USD")
-        }
+        .picksBook($isPicking, for: app)
+        .overlay { if app.isOpening { ProgressView("Reading your book").padding().glassEffect() } }
     }
 
     private var bookMenu: some View {
@@ -59,7 +57,7 @@ struct AccountsView: View {
                 ForEach(books.books) { Text($0.name).tag($0.id) }
             }
             Divider()
-            Button("Add a book", systemImage: "plus") { addsBook = true }
+            Button("Open a GnuCash file", systemImage: "plus") { isPicking = true }
         }
         .disabled(books.isSwitching)
     }
@@ -98,9 +96,6 @@ struct AccountsView: View {
                 }
                 Section {
                     NavigationLink("Show all accounts") { AllAccountsView(model: model) }
-                }
-                if session.review.hasBank || session.review.pending > 0 {
-                    Section { BankCard(bank: session.bank, pending: session.review.pending, openReview: openReview) }
                 }
             }
             .announces(model.staleness)
@@ -162,8 +157,6 @@ struct TroubleView: View {
         } actions: {
             switch trouble {
             case .subscriptionNeeded:
-                Link("Open saldima.com", destination: URL(string: "https://saldima.com/signin")!)
-                    .mainButton()
                 Button("Check again") { Task { await retry() } }
             case .appTooOld:
                 EmptyView()

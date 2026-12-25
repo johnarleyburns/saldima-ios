@@ -4,42 +4,41 @@ import Observation
 import Synchronization
 import Testing
 
+import SaldimaBook
 import SaldimaClient
 import SaldimaCore
 import SaldimaPresentation
 import SaldimaTestKit
 
-/// The whole app but its views, against a stand-in server.
+/// The whole app but its views, with books in a folder of its own.
 @MainActor
 @Suite("The app")
 struct AppModelTests {
-    private let server = FakeTokenServer()
-    private let transport: FakeTransport
+    private let phone = Phone()
     private let keychain = FakeKeychain()
     private let files = FakeCacheFiles()
-    private let web = FakeWebSignIn()
-    private let clock = ManualClock(Date(timeIntervalSince1970: 1_800_000_000))
-
-    init() throws {
-        server.reply(.tool(try ContractFixtures.reply("get_overview")))
-        let server = server
-        transport = FakeTransport { try server.respond(to: $0) }
-    }
 
     private func launch() async -> AppModel {
         let cryptography = FakeCryptography()
         let app = AppModel(
             parts: AppParts(
-                transport: transport, vault: GuardedVault(keychain: keychain, cryptography: cryptography),
-                files: files, web: web, cryptography: cryptography, clock: clock),
+                books: phone.books, vault: GuardedVault(keychain: keychain, cryptography: cryptography), files: files,
+                cryptography: cryptography, clock: phone.clock, ids: phone.ids, when: phone.when),
             sourceCommit: "abc123")
         await app.start()
         return app
     }
 
-    private func signedIn() async throws -> (app: AppModel, session: Session) {
+    /// A GnuCash file as it would come out of the Files app.
+    private func file() async throws -> Data {
+        let other = Phone()
+        let book = try await other.addBook()
+        return try Data(contentsOf: other.books.file(of: book.id))
+    }
+
+    private func opened(_ name: String = "Alder Lane.gnucash") async throws -> (app: AppModel, session: Session) {
         let app = await launch()
-        await app.signIn(.signIn)
+        await app.open(try await file(), named: name)
         let session = try #require(open(app))
         await session.overview.load()
         return (app, session)
@@ -57,184 +56,137 @@ struct AppModelTests {
         if case .locked = app.screen { true } else { false }
     }
 
-    @Test("signs in, shows the book, and needs only Face ID the next time")
+    @Test("opens a GnuCash file, shows it, and needs only Face ID the next time")
     func wholeWay() async throws {
         let first = await launch()
-        #expect(isWelcome(first))
-        await first.signIn(.signIn)
+        #expect(isWelcome(first) && !first.hasBooks)
+        await first.open(try await file(), named: "Alder Lane.gnucash")
         let session = try #require(open(first))
         await session.overview.load()
-        #expect(session.overview.bookName == "Alder Lane Insurance")
-        #expect(server.snapshot.refreshes == 0)
+        #expect(session.overview.bookName == "Alder Lane")
         #expect(await keychain.prompts == 0)
 
         let second = await launch()
         #expect(await keychain.prompts == 1)
         let reopened = try #require(open(second))
-        await reopened.overview.load()
+        await reopened.overview.refresh()
+        #expect(reopened.overview.bookName == "Alder Lane")
         #expect(reopened.overview.trouble == nil)
-        #expect(server.snapshot.refreshes == 1)
-        #expect(web.pages.count == 1)
-
-        // The renewed token was kept, so the launch after that works too.
-        let third = try #require(open(await launch()))
-        await third.overview.load()
-        #expect(third.overview.trouble == nil)
     }
 
-    @Test("creating an account opens the other page")
-    func createAccount() async {
+    @Test("a file that is no book is turned away, and says so")
+    func notABook() async {
         let app = await launch()
-        await app.signIn(.createAccount)
-        #expect(web.pages.first?.absoluteString.contains("screen_hint=signup") == true)
-        #expect(open(app) != nil)
-    }
-
-    @Test("a sign-in that does not finish leaves you where you were", arguments: [
-        (SignInError.cancelled as any Error, AppModel.Notice?.none),
-        (SignInError.refused, .signInFailed),
-        (ClientError.unreachable, .offline),
-    ])
-    func unfinished(error: any Error, notice: AppModel.Notice?) async {
-        web.person { _ in throw error }
-        let app = await launch()
-        await app.signIn(.signIn)
+        await app.open(Data("hello".utf8), named: "x.gnucash")
         #expect(isWelcome(app))
-        #expect(app.notice == notice)
-        #expect(!app.isSigningIn)
+        #expect(app.notice == .notABook)
+        #expect(!app.isOpening && !app.hasBooks)
+    }
+
+    @Test("a phone without a passcode keeps no book")
+    func noPasscode() async throws {
+        await keychain.setPasscode(false)
+        let app = await launch()
+        await app.open(try await file(), named: "x.gnucash")
+        #expect(app.notice == .needsPasscode)
+        #expect(!app.hasBooks)
+    }
+
+    @Test("a second file opens beside the first; a bad one leaves the first open")
+    func another() async throws {
+        let (app, session) = try await opened()
+        try phone.clock.advance(by: 60)
+        await app.open(try await file(), named: "Harbor.gnucash")
+        #expect(session.overview.bookName == "Harbor")
+        #expect(session.books.books.map(\.name) == ["Alder Lane", "Harbor"])
+
+        await app.open(Data("hello".utf8), named: "x.gnucash")
+        #expect(session.overview.bookName == "Harbor")
+        #expect(session.books.problem == AppModel.Notice.notABook.text)
+    }
+
+    @Test("a sign-in left from the online books is cleared away")
+    func oldSignIn() async throws {
+        let vault = GuardedVault(keychain: keychain, cryptography: FakeCryptography())
+        try await vault.store(Secret(refreshToken: "old", cacheKey: Data(repeating: 1, count: 32)))
+        let app = await launch()
+        #expect(isWelcome(app))
+        #expect(await keychain.plainSlot == nil)
+        #expect(await keychain.prompts == 0)
+    }
+
+    @Test("books that came with a backup to a new phone open again, behind Face ID")
+    func newPhone() async throws {
+        try await phone.addBook()
+        let app = await launch()
+        #expect(isWelcome(app) && app.hasBooks)
+        await app.openKeptBooks()
+        #expect(open(app) != nil)
+        #expect(await launch().hasBooks)
+        #expect(await keychain.prompts == 1)
+    }
+
+    @Test("removing the last book leaves nothing behind")
+    func remove() async throws {
+        let (app, _) = try await opened()
+        #expect(await app.removeOpenBook() == nil)
+        #expect(await keychain.prompts == 1)
+        #expect(isWelcome(app) && !app.hasBooks)
+        #expect(await files.files.isEmpty)
         #expect(await keychain.plainSlot == nil)
     }
 
-    @Test("a wrong address from the browser signs nobody in")
-    func hijacked() async {
-        web.person { _ in URL(string: "https://saldima.com/ios/callback?code=evil&state=wrong")! }
-        let app = await launch()
-        await app.signIn(.signIn)
-        #expect(app.notice == .signInFailed)
-        #expect(transport.requests.isEmpty)
+    @Test("removing one of two opens the other")
+    func removeOne() async throws {
+        let (app, session) = try await opened()
+        try phone.clock.advance(by: 60)
+        await app.open(try await file(), named: "Harbor.gnucash")
+        #expect(await app.removeOpenBook() == nil)
+        #expect(open(app) === session)
+        #expect(session.overview.bookName == "Alder Lane")
     }
 
-    @Test("a phone without a passcode is told before anything else happens")
-    func noPasscode() async {
+    @Test("without Face ID, nothing is removed")
+    func removeOnlyForTheOwner() async throws {
+        let (app, session) = try await opened()
         await keychain.setPasscode(false)
-        let app = await launch()
-        await app.signIn(.createAccount)
-        #expect(app.notice == .needsPasscode)
-        #expect(web.pages.isEmpty)
+        #expect(await app.removeOpenBook() != nil)
+        #expect(app.hasBooks && open(app) === session)
+    }
+
+    @Test("a copy to keep has the book's name")
+    func copy() async throws {
+        let (_, session) = try await opened()
+        let copy = try #require(await session.copyToKeep())
+        #expect(copy.name == "Alder Lane")
+        #expect(copy.data.starts(with: Data("PK".utf8)))
     }
 
     @Test("locking lets go of everything that was open")
     func locking() async throws {
         let app = await launch()
-        await app.signIn(.signIn)
+        await app.open(try await file(), named: "x.gnucash")
         weak let session = open(app)
         #expect(session != nil)
-        await keychain.setPasscode(true)
         app.lock.lock()
         #expect(isLocked(app))
         #expect(session == nil)
     }
 
-    @Test("coming back soon refreshes the balances; coming back late asks first")
+    @Test("coming back late asks first")
     func comingBack() async throws {
-        let (app, session) = try await signedIn()
-        let calls = transport.requests.count
-        await app.sceneChanged(to: .inactive)
-        await app.sceneChanged(to: .active)
-        #expect(transport.requests.count == calls)
-
+        let (app, session) = try await opened()
         await app.sceneChanged(to: .background)
-        try clock.advance(by: 60)
+        try phone.clock.advance(by: 60)
         await app.sceneChanged(to: .active)
         #expect(open(app) === session)
-        #expect(transport.requests.count == calls + 1)
+        #expect(await keychain.prompts == 0)
 
         await app.sceneChanged(to: .background)
-        try clock.advance(by: 300)
+        try phone.clock.advance(by: 300)
         await app.sceneChanged(to: .active)
         #expect(await keychain.prompts == 1)
         #expect(open(app) != nil && open(app) !== session)
-    }
-
-    @Test("signing out leaves nothing behind")
-    func signOut() async throws {
-        let (app, _) = try await signedIn()
-        #expect(await files.files.count == 1)
-        await app.signOut()
-        #expect(isWelcome(app))
-        #expect(app.notice == nil)
-        #expect(server.snapshot.isRevoked)
-        #expect(await files.files.isEmpty)
-        #expect(await keychain.plainSlot == nil)
-        #expect(isWelcome(await launch()))
-    }
-
-    private let closing = HTTPResponse.tool(Data(
-        #"{"purge_after":"2027-01-22T08:00:00.000Z","apple_subscription_active":true}"#.utf8))
-
-    @Test("closing the account asks for Face ID, leaves nothing here, and says how to undo it")
-    func deletes() async throws {
-        let (app, _) = try await signedIn()
-        server.reply(closing)
-        #expect(await app.deleteAccount() == nil)
-        #expect(await keychain.prompts == 1)
-        #expect(isWelcome(app))
-        #expect(await files.files.isEmpty)
-        #expect(await keychain.plainSlot == nil)
-        guard case .accountClosing(_, isBilledByApple: true) = app.notice else {
-            Issue.record("said \(String(describing: app.notice))")
-            return
-        }
-        #expect(app.notice?.text.contains("link in the email") == true)
-        #expect(app.notice?.text.contains("Apple still bills you") == true)
-    }
-
-    @Test("without Face ID, nothing is asked of the server")
-    func deletesOnlyForTheOwner() async throws {
-        let (app, session) = try await signedIn()
-        let before = transport.requests.count
-        await keychain.setPasscode(false)
-        #expect(await app.deleteAccount() != nil)
-        #expect(transport.requests.count == before)
-        #expect(open(app) === session)
-    }
-
-    @Test("an account that was not closed stays open, and says why")
-    func deleteFails() async throws {
-        let (app, session) = try await signedIn()
-        server.reply(.json(#"{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Unknown tool: x"}}"#))
-        #expect(await app.deleteAccount()?.contains("yet") == true)
-        server.reply(.refusal("conflict", "This is a shared demo account."))
-        #expect(await app.deleteAccount() == "This is a shared demo account.")
-        transport.answer { _ in throw FakeTokenServer.Lost() }
-        #expect(await app.deleteAccount()?.contains("may be locked already") == true)
-        #expect(open(app) === session)
-        #expect(!app.isDeleting)
-    }
-
-    @Test("signing out without a connection still does, and says what is left to do")
-    func signOutOffline() async throws {
-        let (app, _) = try await signedIn()
-        transport.answer { _ in throw FakeTokenServer.Lost() }
-        await app.signOut()
-        #expect(isWelcome(app))
-        #expect(app.notice == .serverNotTold)
-        #expect(await files.files.isEmpty)
-    }
-
-    @Test("a sign-in ended on the server ends here, and says so")
-    func endedElsewhere() async throws {
-        let (app, session) = try await signedIn()
-        server.revoke()
-        await session.overview.refresh()
-        // The app hears of it a moment later.
-        for _ in 0..<1000 where !isWelcome(app) || app.notice == nil { await Task.yield() }
-        #expect(isWelcome(app))
-        #expect(app.notice == .signedOutByServer)
-        #expect(await files.files.isEmpty)
-        await app.signIn(.signIn)
-        #expect(open(app) != nil)
-        #expect(app.notice == nil)
     }
 
     @Test("the content is covered whenever the app is not in front")

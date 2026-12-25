@@ -5,6 +5,7 @@ import SaldimaPresentation
 
 struct WelcomeView: View {
     let model: AppModel
+    @State private var isPicking = false
 
     var body: some View {
         FullScreenPage {
@@ -12,7 +13,7 @@ struct WelcomeView: View {
             Text("Your books,\non your phone")
                 .font(.saldimaLargeTitle)
                 .multilineTextAlignment(.center)
-            Text("See your accounts, check the bank and save receipts.")
+            Text("Open your GnuCash file. It stays on this iPhone, encrypted behind your passcode.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             if let notice = model.notice {
@@ -21,22 +22,30 @@ struct WelcomeView: View {
                     .padding(.top, Spacing.m)
             }
         } actions: {
-            Button { Task { await model.signIn(.signIn) } } label: {
-                Text("Sign in").frame(maxWidth: .infinity)
+            if model.hasBooks {
+                Button { Task { await model.openKeptBooks() } } label: {
+                    Text("Open the books on this iPhone").frame(maxWidth: .infinity)
+                }
+                .mainButton()
+                Button { isPicking = true } label: {
+                    Text("Open another GnuCash file").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            } else {
+                Button { isPicking = true } label: {
+                    Text("Open a GnuCash file").frame(maxWidth: .infinity)
+                }
+                .mainButton()
             }
-            .mainButton()
-            Button { Task { await model.signIn(.createAccount) } } label: {
-                Text("Create account").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            Text("Compatible with GnuCash. Download your book any time.")
+            Text("No account and no sign-in. Your original file is not changed.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
-        .disabled(model.isSigningIn)
+        .disabled(model.isOpening)
         .announces(model.notice?.text)
-        .overlay { if model.isSigningIn { ProgressView() } }
+        .picksBook($isPicking, for: model)
+        .overlay { if model.isOpening { ProgressView("Reading your book") } }
     }
 }
 

@@ -20,7 +20,6 @@ struct ActivityView: View {
         content
             .navigationTitle(model.account.name)
             .navigationSubtitle(model.balance ?? "")
-            .asks(app, about: session.asking(AskSubject.account, about: model.account.id))
             .task { await model.load() }
     }
 
