@@ -125,8 +125,8 @@ struct OverviewModelTests {
         #expect(model.overview == overview)
         #expect(model.trouble == .offline)
         // The download an hour ago, not this try.
-        #expect(model.totals?.balance.period.replacingOccurrences(of: "\u{202F}", with: " ")
-            == "As of today, 8:00 AM")
+        #expect(model.update?.book.replacingOccurrences(of: "\u{202F}", with: " ") == "Updated today, 8:00 AM")
+        #expect(model.totals?.balance.period == "Jan 15, 2026")
         #expect(model.dates.first?.label == "As of")
         #expect(model.dates.first?.value.replacingOccurrences(of: "\u{202F}", with: " ") == "Today, 8:00 AM")
         let line = try #require(model.staleness).replacingOccurrences(of: "\u{202F}", with: " ")

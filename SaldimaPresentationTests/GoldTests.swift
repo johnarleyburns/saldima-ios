@@ -13,6 +13,11 @@ import SaldimaTestKit
 private struct Gold: Decodable {
     struct Account: Decodable {
         let name: String, balance: Int64, splits: Int, months: [String: Int64], page: [Row]
+
+        static let none = Account(name: "", balance: 0, splits: 0, months: [:], page: [])
+
+        /// The balance at the end of a month.
+        func through(_ month: String) -> Int64 { months.reduce(0) { $1.key <= month ? $0 + $1.value : $0 } }
     }
 
     struct Row: Decodable, Equatable {
@@ -100,13 +105,56 @@ struct GoldTests {
             let overview = try await tools.call(GetOverview())
             #expect(try cents(overview.summary.income) == right.income)
             #expect(try cents(overview.summary.expenses) == right.expenses)
-            #expect(try cents(overview.totals.assets) == gold.assets)
-            #expect(try cents(overview.totals.liabilities) == gold.liabilities)
+            // What was there at the end of that year, not what came later.
+            func sum(_ types: Set<String>) -> Int64 {
+                overview.accounts.filter { types.contains($0.type) }.reduce(0) { total, account in
+                    total + (gold.accounts[account.id.rawValue] ?? .none).through("\(year)-12")
+                }
+            }
+            let (assets, debts) = (sum(["ASSET", "BANK", "CASH", "RECEIVABLE"]), -sum(["LIABILITY", "CREDIT", "PAYABLE"]))
+            #expect(try cents(overview.totals.assets) == assets)
+            #expect(try cents(overview.totals.liabilities) == debts)
+            if year == gold.years.keys.max() { #expect(assets == gold.assets && debts == gold.liabilities) }
             #expect(overview.totals.complete)
             for account in overview.accounts {
                 #expect(try cents(account.balance) == gold.accounts[account.id.rawValue]?.balance ?? 0)
             }
             #expect(gold.accounts.keys.allSatisfy { id in overview.accounts.contains { $0.id.rawValue == id } })
+        }
+    }
+
+    /// Both statements, for the months given, against the months of every account.
+    private func checkStatements(_ tools: LocalBook, _ gold: Gold, months: [String]) async throws {
+        let creditTypes: Set<String> = ["LIABILITY", "CREDIT", "PAYABLE", "EQUITY", "INCOME"]
+        let types = Dictionary(uniqueKeysWithValues: try await tools.call(GetOverview()).accounts.map { ($0.id.rawValue, $0.type) })
+        func right(_ id: String, _ cents: Int64) -> Int64 { creditTypes.contains(types[id] ?? "") ? -cents : cents }
+        for month in months {
+            // Only compared as text, so the 31st will do for every month.
+            let last = try #require(Day("\(month)-31")), first = try #require(Day("\(month)-01"))
+            let sheet = try await tools.call(GetStatement(to: last))
+            let income = try await tools.call(GetStatement(from: first, to: last))
+            var seen: Set<String> = []
+            for line in sheet.sections.flatMap(\.lines) {
+                let id = line.id.rawValue
+                seen.insert(id)
+                let account = gold.accounts[id] ?? .none
+                #expect(try cents(line.balance) == right(id, account.through(month)), "\(month) \(line.name)")
+            }
+            for line in income.sections.flatMap(\.lines) {
+                let id = line.id.rawValue
+                seen.insert(id)
+                let account = gold.accounts[id] ?? .none
+                #expect(try cents(line.balance) == right(id, account.months[month] ?? 0), "\(month) \(line.name)")
+            }
+            // Whatever is not in there has nothing to say.
+            for (id, account) in gold.accounts where !seen.contains(id) {
+                let isYearly = ["INCOME", "EXPENSE"].contains(types[id] ?? "")
+                let left = isYearly ? account.months[month] ?? 0 : account.through(month)
+                #expect(left == 0, "\(month) \(account.name)")
+            }
+            #expect(sheet.otherSide == sheet.sections.first?.total && sheet.complete)
+            let (earned, spent) = (try cents(income.sections[0].total), try cents(income.sections[1].total))
+            #expect(try cents(income.net) == earned - spent)
         }
     }
 
@@ -130,6 +178,7 @@ struct GoldTests {
         #expect(fingerprint(transactions) == gold.fingerprint)
         try await checkOverview(tools, gold)
         try await checkNewestEntries(tools, gold)
+        try await checkStatements(tools, gold, months: Set(gold.accounts.values.flatMap(\.months.keys)).sorted())
 
         // Going back through every page meets every entry once.
         for (id, right) in gold.accounts {
@@ -196,6 +245,12 @@ struct GoldTests {
         let id = try #require(gold.accounts.first { $0.value.name == busiest.name }.flatMap { Guid($0.key) })
         _ = try await timed("the busiest account", .seconds(1)) { try await tools.call(GetAccountActivity(accountId: id)) }
         try await checkNewestEntries(tools, gold)
+        let day = try #require(Day("2024-12-31"))
+        let sheet = try await timed("the balance sheet", .seconds(1)) { try await tools.call(GetStatement(to: day)) }
+        #expect(try cents(sheet.sections[0].total) == gold.assets)
+        #expect(try cents(sheet.sections[1].total) == gold.liabilities)
+        let months = Set(gold.accounts.values.flatMap(\.months.keys)).sorted()
+        try await checkStatements(tools, gold, months: [months[0], months[months.count / 2], months[months.count - 1]])
         let found = try await timed("search", .seconds(1)) {
             try await tools.call(SearchTransactions(query: "wage tax", limit: 10_000))
         }

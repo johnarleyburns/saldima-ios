@@ -12,6 +12,7 @@ enum Route: Hashable {
     case allAccounts
     case account(Guid)
     case transaction(TransactionHeader)
+    case statement(StatementModel.Kind)
     case backup
 }
 
@@ -30,6 +31,8 @@ extension View {
                 }
             case .transaction(let header):
                 TransactionView(app: app, session: session, model: session.transaction(header))
+            case .statement(let kind):
+                StatementView(session: session, kind: kind)
             case .backup:
                 BackupView(backup: app.backup)
             }

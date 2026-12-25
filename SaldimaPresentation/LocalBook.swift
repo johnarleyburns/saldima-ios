@@ -46,6 +46,7 @@ public actor LocalBook: ToolCaller {
         switch call {
         case is GetOverview: return (try await overview(), [])
         case let call as GetAccountActivity: return (try await activity(call), [])
+        case let call as GetStatement: return (try await statement(call), [])
         case let call as GetTransaction: return (try await transaction(call.transactionId), [])
         case let call as SearchTransactions: return (try await search(call), [])
         case is ListBooks: return (try await listBooks(), [])
@@ -85,7 +86,7 @@ public actor LocalBook: ToolCaller {
         }
     }
 
-    private func currency(of store: BookStore) async throws -> String {
+    func currency(of store: BookStore) async throws -> String {
         try await store.bookCurrency()?.code ?? "USD"
     }
 
@@ -126,7 +127,7 @@ public actor LocalBook: ToolCaller {
         let yearStart = "\(today.prefix(4))-01-01"
 
         var own = try foreign.mapValues { try $0.amounts.values.reduce(.zero, Self.sum) }
-        var year: [Guid: Money] = [:], latest: [Guid: String] = [:], reconciled: [Guid: String] = [:]
+        var due: [Guid: Money] = [:], year: [Guid: Money] = [:], latest: [Guid: String] = [:], reconciled: [Guid: String] = [:]
         for transaction in transactions {
             let day = String(transaction.date.prefix(10))
             let countsThisYear = day >= yearStart && day <= today && !closing.contains(transaction.guid)
@@ -138,6 +139,8 @@ public actor LocalBook: ToolCaller {
                 }
                 guard foreign[account] == nil else { continue }
                 own[account] = try Self.sum(own[account] ?? .zero, split.value)
+                // What is dated later is in the account, but not in today's balance sheet.
+                if day <= today { due[account] = try Self.sum(due[account] ?? .zero, split.value) }
                 if countsThisYear { year[account] = try Self.sum(year[account] ?? .zero, split.value) }
             }
         }
@@ -163,9 +166,10 @@ public actor LocalBook: ToolCaller {
                 if balance.num != 0, kind == .asset || kind == .liability { isComplete = false }
                 continue
             }
-            if kind == .asset { allAssets = try Self.sum(allAssets, balance) }
-            if kind == .liability { allLiabilities = try Self.sum(allLiabilities, balance.negated()) }
-            try groups.add(balance, year[account.guid] ?? .zero, kind: kind, name: account.name)
+            let now = due[account.guid] ?? .zero
+            if kind == .asset { allAssets = try Self.sum(allAssets, now) }
+            if kind == .liability { allLiabilities = try Self.sum(allLiabilities, now.negated()) }
+            try groups.add(now, year[account.guid] ?? .zero, kind: kind, name: account.name)
         }
 
         return Overview(
@@ -511,7 +515,7 @@ public actor LocalBook: ToolCaller {
 
     static func sum(_ left: Money, _ right: Money) throws -> Money { try Money.add(left, right) }
 
-    private static func cents(_ value: Money) throws -> Amount { try decimal(value, 100) }
+    static func cents(_ value: Money) throws -> Amount { try decimal(value, 100) }
 
     /// Shares need more places than money does.
     private static func text(_ value: Money, in foreign: ForeignAccount?) throws -> Amount {

@@ -33,7 +33,8 @@ struct AllAccountsView: View {
     }
 }
 
-private struct AccountRowView: View {
+/// One account in a list that opens and closes.
+struct AccountRowView: View {
     let row: AccountRow
     let turn: () -> Void
 
