@@ -418,6 +418,7 @@ final class XMLBookDocument {
         let document = XMLBookDocument(root: root, book: book)
         document.dropSecondRoot()
         document.fillInCurrency()
+        document.fillInDays()
         return document
     }
 
@@ -451,6 +452,25 @@ final class XMLBookDocument {
         for node in children(book, localName: "transaction") where node.folded == nil {
             guard firstChild(node, localName: "currency") == nil, let id = firstChild(node, localName: "id") else { continue }
             node.insertChild(Self.currencyNode("trn:currency", own.code), at: (id.indexInParent ?? 0) + 1)
+        }
+    }
+
+    /// Until then it also wrote midnight in Greenwich as the moment of an entry, which
+    /// desktop GnuCash in America shows as the day before. Only the app's own are
+    /// touched: they carry a bank id or a receipt.
+    private func fillInDays() {
+        for node in children(book, localName: "transaction") {
+            guard let row = transactionRow(node),
+                  row.simplefinId != nil || row.docLink?.hasPrefix("receipts/") == true
+            else { continue }
+            let seen = node.peek
+            guard firstChild(seen, localName: "date-posted").flatMap({ firstChild($0, localName: "date") })
+                    .map(decodedText) == "\(row.date) 00:00:00 +0000",
+                  firstChild(seen, localName: "slots").flatMap({ findSlot($0, key: "date-posted") }) == nil,
+                  let posted = firstChild(node, localName: "date-posted"), let slots = firstChild(node, localName: "slots")
+            else { continue }
+            setChildText(posted, localName: "date", tag: "ts:date", value: Self.timestamp(row.date))
+            slots.addChild(Self.postedDaySlot(row.date))
         }
     }
 

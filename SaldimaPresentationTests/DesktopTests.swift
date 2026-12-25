@@ -65,7 +65,7 @@ struct DesktopTests {
         try await phone.post(store, "2024-12-30", "Größe <3 & \"mehr\"", from: bank, to: new, 12_34)
         let other = try #require(try await store.transactions().last)
         _ = try await store.record([.match(bankId: "bank-1", transaction: other.guid)], ids: phone.ids)
-        let old = try await store.transactions().prefix(3)
+        let old = try await store.transactions().filter { !$0.description.hasPrefix("Größe") }.prefix(3)
         let changed = try #require(old.first { $0.splits.count == 2 })
         let (one, two) = (changed.splits[0], changed.splits[1])
         let less = try Money(num: one.value.num / 2, denom: one.value.denom)
@@ -102,7 +102,7 @@ struct DesktopTests {
         }
     }
 
-    @Test("an entry that an earlier version of the app wrote gets its currency")
+    @Test("an entry that an earlier version of the app wrote gets its currency and its day")
     func repaired() async throws {
         try await phone.addBook { store, accounts in
             try await phone.post(
@@ -112,6 +112,10 @@ struct DesktopTests {
             .replacing(/<trn:currency>.*?<\/trn:currency>/, with: "")
             .replacing(/<act:commodity>.*?<\/act:commodity>/, with: "")
             .replacing(/<act:commodity-scu>.*?<\/act:commodity-scu>/, with: "")
+            .replacing(" 10:59:00 +0000", with: " 00:00:00 +0000")
+            .replacing(/<slot><slot:key>date-posted<\/slot:key>.*?<\/slot>/, with: """
+                <slot><slot:key>saldima/simplefin-id</slot:key><slot:value type="string">bank-1</slot:value></slot>
+                """)
             .replacing("</gnc:book>", with: """
                 <gnc:account version="2.0.0"><act:name>Template Root</act:name>\
                 <act:id type="guid">0123456789abcdef0123456789abcdef</act:id><act:type>ROOT</act:type></gnc:account></gnc:book>
@@ -121,6 +125,8 @@ struct DesktopTests {
         let sale = try #require(try await store.transactions().first)
         try await phone.post(store, "2027-01-06", "Next", from: sale.splits[0].accountGuid, to: sale.splits[1].accountGuid, 1_00)
         try check(file(), "USD")
+        let after = try #require(BookText.xml(of: file()))
+        #expect(!after.contains("00:00:00") && after.contains("<gdate>2027-01-05</gdate>") && after.contains(">bank-1<"))
         try await handOver("repaired", file())
     }
 
