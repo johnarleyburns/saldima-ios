@@ -13,8 +13,8 @@ public final class OverviewModel {
     public struct Totals: Equatable, Sendable {
         public let balance: Statement
         public let income: Statement
-        /// Money that nobody has placed. Nil when there is none, as it should be.
-        public let imbalance: Line?
+        /// Money that nobody has placed. Empty, as it should be.
+        public let unplaced: [Unplaced]
         /// Set when something could not be counted.
         public let caveat: String?
     }
@@ -24,6 +24,12 @@ public final class OverviewModel {
         public let period: String
         public let lines: [Line]
         public let total: Line
+    }
+
+    /// An account of GnuCash's own, like "Imbalance-USD", that something is left in.
+    public struct Unplaced: Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let line: Line
     }
 
     public struct Line: Equatable, Identifiable, Sendable {
@@ -160,8 +166,7 @@ public final class OverviewModel {
                 period: "\(when.fullDay(summary.incomeFrom)) to today",
                 lines: [line("Income", summary.income), line("Expenses", summary.expenses)],
                 total: line("Net profit", summary.netProfit)),
-            imbalance: AmountText.direction(summary.imbalance) == .zero
-                ? nil : line("Imbalance", summary.imbalance),
+            unplaced: [],
             caveat: totals.complete
                 ? nil : "Some foreign balances have no exchange rate and are not counted.")
     }
