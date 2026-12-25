@@ -44,7 +44,10 @@ final class TapTests: XCTestCase {
         if bar.waitForNonExistence(timeout: 2) { XCTFail("\"\(title)\" closed by itself", file: file, line: line) }
     }
 
-    private func back(_ app: XCUIApplication) { app.navigationBars.buttons.element(boundBy: 0).tap() }
+    private func back(_ app: XCUIApplication) {
+        let named = app.buttons["BackButton"]
+        (named.exists ? named : app.navigationBars.buttons.element(boundBy: 0)).firstMatch.tap()
+    }
 
     func testStatementsOpenAndSoDoTheirAccounts() {
         let app = start()
