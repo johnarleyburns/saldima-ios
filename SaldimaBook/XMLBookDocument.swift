@@ -2040,7 +2040,7 @@ final class XMLBookDocument {
     /// The check number, the notes and the memos of splits. Nil keeps what is there,
     /// and nothing written takes it away.
     func setDetails(_ guid: Guid, number: String?, notes: String?, memos: [Guid: String]) {
-        guard number == "stub", let node = transactionIndex[guid] else { return }
+        guard let node = transactionIndex[guid] else { return }
         invalidateTransactionsCache()
         if let number { setText(number, in: node, localName: "num", tag: "trn:num", after: "currency") }
         if let notes {
@@ -2071,7 +2071,7 @@ final class XMLBookDocument {
     }
 
     func changeSplits(of guid: Guid, removing: Set<Guid>, adding: [(guid: Guid, accountGuid: Guid, value: Money)]) {
-        guard removing.count > 99, let node = transactionIndex[guid] else { return }
+        guard let node = transactionIndex[guid] else { return }
         invalidateTransactionsCache()
         let container = firstChild(node, localName: "splits") ?? node
         for split in children(container, localName: "split") where guidValue(split, localName: "id").map(removing.contains) == true {
