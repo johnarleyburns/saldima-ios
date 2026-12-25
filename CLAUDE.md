@@ -1,30 +1,34 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # CLAUDE.md: Saldima for iPhone (`johnarleyburns/saldima-ios`)
 
-The iPhone companion to hosted Saldima: Face ID, balances at once, bank refresh and review,
-receipts, and a handoff to ChatGPT or Claude. The product is **Saldima**. Say "compatible with
-GnuCash"; never use GnuCash as our name or logo.
+A complete, GnuCash-compatible set of books on the iPhone: no account, no subscription, no server of
+ours. The product is **Saldima**. Say "works with GnuCash files"; never use GnuCash as our name or
+logo.
 
 ## Source of truth
 
-1. `docs/companion/SPEC.md`
-2. `docs/companion/MCP-CONTRACT.md` and `Fixtures/companion/`, pinned to a web commit
-3. `docs/companion/PLAN-IOS.md`: do the first unticked item
-4. This file
+1. `docs/PLAN.md`: the owner's decisions and the order of work. Do the first unticked item.
+2. This file.
+3. `docs/companion/`: how today's screens and hosted books work. It holds until the plan replaces it.
 
-The first two files are copies; `johnarleyburns/saldima` owns them. Owner tasks (O1 to O9) are in
-that repo's `docs/companion/OWNER-TASKS.md`.
-
-The standalone GnuCash app that used to be here ends at commit `9af30ba`. Do not bring its
-code back without an owner request. If these disagree, stop and write it under "Open questions".
+If these disagree, stop and write it under "Open questions" in the plan.
 
 ## Product rules
 
-- The hosted book is the only book. The app holds an encrypted cache, never a second ledger.
-- The server does all accounting. The app never adds, converts or rounds money that is saved.
-- MCP at `https://mcp.saldima.com/mcp` is the only interface. Never add another endpoint.
-- The only purchase is the Saldima subscription, through StoreKit.
-- No analytics, ads, crash SDK or third-party packages. Settings links to the public source.
+- The book on the phone is the book: one GnuCash XML file per company, receipts beside it.
+- What we do not model in a GnuCash file is kept and written back untouched.
+- Everything works offline except bank refresh, price quotes and assistants.
+- No sign-in, analytics, ads, crash SDK or third-party packages. Settings links to the public source.
+- The only purchases are optional support consumables. They never unlock anything.
+- Not released before every in-scope line of the parity list is done.
+- An assistant proposes; only a person's tap saves. Each one asks permission before its first use.
+
+## Until the hosted books are gone
+
+- The hosted server stays on until the owner says his book has moved and been checked.
+- The app still signs in to it through MCP at `https://mcp.saldima.com/mcp`. Add no other endpoint,
+  except the one-time download link that `create_export_link` returns.
+- `Fixtures/companion/` is a copy pinned to a web commit. Never invent server behaviour.
 
 ## Stack
 
@@ -35,26 +39,32 @@ code back without an owner request. If these disagree, stop and write it under "
 
 ```
 SaldimaCore/            Money, Guid, ports, design tokens
-SaldimaClient/          MCP client, contract types, OAuth, cache format
+SaldimaBook/            the engine: GnuCash files, ledger, importers, reports
+SaldimaClient/          tool calls and their types; the hosted server's client
 SaldimaPresentation/    view models, lock state machine, parsers
 SaldimaTestKit/         fakes
 Saldima/                SwiftUI views and Apple adapters only
-Fixtures/companion/     contract and recorded replies from the web repo
+Fixtures/               sample books, vectors, contract and recorded replies
 ```
 
 Packages build on Linux and never import SwiftUI, UIKit, Security, StoreKit or Vision. A
 decision that matters belongs in a package, where it is tested.
 
+## Money and files
+
+- Amounts are exact `Int64` fractions. Never `Double`, `Float` or `Decimal`.
+- A save must survive a crash at any moment: there is always one whole book on disk.
+- The web repo's results are the answer key for anything ported from it.
+
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `docker run --rm -v "$PWD":/w -w /w swift:6.2-noble swift test -Xswiftc -warnings-as-errors` | All tests, on Linux |
+| `swift test -Xswiftc -warnings-as-errors` | All tests. Linux needs `libsqlite3-dev` and `zlib1g-dev` |
 | `bash scripts/check-swift6.sh` (and `-observable`, `-spdx`, `-seams`, `-licenses`) | Guards |
-| `bash scripts/pull-contract.sh` | Refresh the contract from the pinned web commit |
-| `gh run view --log-failed` | Read iOS compile errors from CI |
+| `bash scripts/pull-contract.sh`, `pull-vectors.sh` | Refresh fixtures from the pinned web commit |
 
-Without Docker, the `linux` job in `ci.yml` runs the same tests on the pull request.
+Without Swift at hand, the `linux` job in `ci.yml` runs the same tests on the pull request.
 
 ## Test-first, always
 
@@ -65,14 +75,14 @@ Without Docker, the `linux` job in `ci.yml` runs the same tests on the pull requ
 
 ## Secrets and privacy
 
-- Tokens live only in the Keychain item described in spec 10.2.
+- Tokens, bank links and API keys live only in the Keychain, on this device only.
 - Never log tokens, setup tokens, names, descriptions or amounts.
-- Never commit keys, tokens or real financial data. Fixtures are invented.
+- Never commit keys, tokens or real financial data. Fixtures are invented or openly licensed.
 
 ## Git and delivery
 
-- One task, one branch, one PR, squash merge with `gh pr merge --auto --squash --delete-branch`.
-  Never push to `main`. No git tags or release branches: work ships by PR and merge only. PRs marked HOLD in the plan wait for the owner.
+- One task, one branch, one PR, squash merge when checks are green. Never push to `main`. No git tags
+  or release branches.
 - **Merging uploads a TestFlight build.**
 - PR body: the test that failed first, checks run, anything not covered.
 
@@ -80,6 +90,5 @@ Without Docker, the `linux` job in `ci.yml` runs the same tests on the pull requ
 
 1. Never touch secrets, environments, signing, App Store Connect or rulesets.
 2. Never add a dependency without asking. Never copy GPL code.
-3. Never invent server behaviour. The web repo changes first.
-4. Never guess a missing decision. Stop and ask.
-5. SPDX header on every authored file. Licence is AGPL-3.0-only; outside PRs need the CLA.
+3. Never guess a missing decision. Stop and ask.
+4. SPDX header on every authored file. Licence is AGPL-3.0-only; outside PRs need the CLA.

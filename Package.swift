@@ -27,15 +27,20 @@ let package = Package(
     platforms: [.iOS("27.0"), .macOS(.v15)],
     products: [
         .library(name: "SaldimaCore", targets: ["SaldimaCore"]),
+        .library(name: "SaldimaBook", targets: ["SaldimaBook"]),
         .library(name: "SaldimaClient", targets: ["SaldimaClient"]),
         .library(name: "SaldimaPresentation", targets: ["SaldimaPresentation"]),
     ],
     targets: [
+        .systemLibrary(name: "CSQLite", path: "Support/CSQLite", pkgConfig: "sqlite3", providers: [.apt(["libsqlite3-dev"])]),
+        .systemLibrary(name: "CZlib", path: "Support/CZlib", pkgConfig: "zlib", providers: [.apt(["zlib1g-dev"])]),
         library("SaldimaCore"),
+        library("SaldimaBook", ["SaldimaCore", "CSQLite", "CZlib"]),
         library("SaldimaClient", ["SaldimaCore"]),
         library("SaldimaPresentation", ["SaldimaCore", "SaldimaClient"]),
-        library("SaldimaTestKit", ["SaldimaCore", "SaldimaClient"]),
+        library("SaldimaTestKit", ["SaldimaCore", "SaldimaBook", "SaldimaClient"]),
         tests("SaldimaCore"),
+        tests("SaldimaBook"),
         tests("SaldimaClient"),
         tests("SaldimaPresentation"),
     ]

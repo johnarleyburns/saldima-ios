@@ -1,4 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
+> **Superseded on 2026-12-24** by [`docs/PLAN.md`](../PLAN.md): the book moves onto the phone. Kept
+> because today's screens were built from it.
+
 # Plan: iPhone app (`saldima-ios`), phases I0 to I6
 
 The web side is built and in production. The owner started this plan on 2026-12-24, before the
