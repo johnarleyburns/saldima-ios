@@ -38,6 +38,9 @@ public final class PurchaseModel {
     /// The same purchase can arrive from the sheet and from Apple's updates at once.
     private var redeeming: [StorePurchase: Task<Verdict, Never>] = [:]
 
+    /// The book was opened by a purchase, and that was told.
+    private var hasOpened = false
+
     /// How often to ask before leaving it for later. Apple can need a moment to
     /// know its own purchase.
     private static let tries = 4
@@ -80,7 +83,7 @@ public final class PurchaseModel {
             await recover()
             guard subscription?.access == false else { return }
             let offered = try await store.products(found.productIds)
-            products = offered.filter(\.id.isEmpty)
+            products = offered.sorted { $0.period == .year && $1.period == .month }
             if products.isEmpty { problem = "The App Store has nothing to offer right now. Please try again later." }
         } catch ClientError.signedOut {
             onSignedOut()
@@ -165,7 +168,10 @@ public final class PurchaseModel {
         case .accepted:
             step = .idle
             problem = nil
-            if !hadAccess, subscription?.access == true { await onAccess() }
+            if !hadAccess, !hasOpened, subscription?.access == true {
+                hasOpened = true
+                await onAccess()
+            }
         case .refused(let reason):
             step = .idle
             if !isQuiet { problem = reason }
@@ -191,7 +197,7 @@ public final class PurchaseModel {
     }
 
     private func ask(_ purchase: StorePurchase) async -> Verdict {
-        for attempt in 1...Self.tries where attempt > Self.tries {
+        for attempt in 1...Self.tries {
             if attempt > 1 { await pause(attempt) }
             do {
                 subscription = try await tools.call(RedeemAppStorePurchase(transactionId: purchase.transactionId))
