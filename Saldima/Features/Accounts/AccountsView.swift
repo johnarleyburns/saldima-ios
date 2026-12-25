@@ -94,7 +94,9 @@ struct AccountsView: View {
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }
-                if app.bankOffer.place(in: model.overview) == .card, let book = model.overview?.book.id {
+                // One suggestion at a time, so that the figures stay in sight.
+                let offersBank = app.bankOffer.place(in: model.overview) == .card
+                if offersBank, let book = model.overview?.book.id {
                     Section {
                         BankOfferCard { linking = session.bank.connecting() } notNow: { app.bankOffer.notNow(in: book) }
                     }
@@ -104,7 +106,7 @@ struct AccountsView: View {
                 } else if let problem = app.link.problem {
                     Section { Label(problem, systemImage: "exclamationmark.circle").font(.callout).foregroundStyle(.secondary) }
                 }
-                if let advice = app.backup.advice {
+                if let advice = app.backup.advice, !(offersBank && advice == .offer) {
                     Section { BackupCard(backup: app.backup, advice: advice) }
                 }
                 Section {

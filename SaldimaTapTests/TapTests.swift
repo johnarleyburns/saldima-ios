@@ -42,9 +42,9 @@ final class TapTests: XCTestCase {
     }
 
     /// The screen appears, and is still there a moment later.
-    private func expect(_ title: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    private func expect(_ title: String, in app: XCUIApplication, within seconds: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
         let bar = app.navigationBars[title]
-        guard bar.waitForExistence(timeout: 10) else {
+        guard bar.waitForExistence(timeout: seconds) else {
             picture("missing \(title)")
             return XCTFail("\"\(title)\" did not open", file: file, line: line)
         }
@@ -239,7 +239,8 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 30), "the photo library did not open")
         picture("12 photo library")
         photo.tap()
-        expect("New receipt", in: app)
+        // Reading the text of a photo can take long on a simulator without a graphics chip.
+        expect("New receipt", in: app, within: 90)
         picture("13 new receipt")
     }
 }
