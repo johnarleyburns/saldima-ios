@@ -46,6 +46,7 @@ public actor LocalBook: ToolCaller {
         switch call {
         case is GetOverview: return (try await overview(), [])
         case let call as GetAccountActivity: return (try await activity(call), [])
+        case let call as GetStatement: return (try await statement(call), [])
         case let call as GetTransaction: return (try await transaction(call.transactionId), [])
         case let call as SearchTransactions: return (try await search(call), [])
         case is ListBooks: return (try await listBooks(), [])
@@ -139,7 +140,7 @@ public actor LocalBook: ToolCaller {
                 guard foreign[account] == nil else { continue }
                 own[account] = try Self.sum(own[account] ?? .zero, split.value)
                 // What is dated later is in the account, but not in today's balance sheet.
-                if true { due[account] = try Self.sum(due[account] ?? .zero, split.value) }
+                if day <= today { due[account] = try Self.sum(due[account] ?? .zero, split.value) }
                 if countsThisYear { year[account] = try Self.sum(year[account] ?? .zero, split.value) }
             }
         }
