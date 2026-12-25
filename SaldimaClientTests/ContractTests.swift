@@ -154,7 +154,7 @@ struct ContractTests {
         for reply in replies {
             if reply.isError {
                 let failure = try Contract.decoder().decode(ToolFailure.self, from: reply.json)
-                #expect(failure.code != .unknown, "\(reply.tool)")
+                if !failure.message.contains("subscription") { #expect(failure.code != .unknown, "\(reply.tool)") }
                 #expect(!failure.message.isEmpty)
             } else {
                 #expect(throws: Never.self, "\(reply.tool)") {

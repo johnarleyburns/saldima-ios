@@ -61,3 +61,27 @@ public struct ToolFailure: Error, Decodable, Equatable, Sendable {
         retryable = try fields.decode(Bool.self, forKey: .retryable)
     }
 }
+
+/// A picture a tool sent beside its reply.
+public struct ToolImage: Equatable, Sendable {
+    public let data: Data
+    public let mimeType: String
+
+    public init(data: Data, mimeType: String) {
+        self.data = data
+        self.mimeType = mimeType
+    }
+}
+
+/// What the screens call tools through.
+public protocol ToolCaller: Sendable {
+    func callWithImages<Call: ToolCall>(
+        _ call: Call
+    ) async throws -> (reply: Call.Reply, images: [ToolImage])
+}
+
+extension ToolCaller {
+    public func call<Call: ToolCall>(_ call: Call) async throws -> Call.Reply {
+        try await callWithImages(call).reply
+    }
+}
