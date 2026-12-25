@@ -89,7 +89,7 @@ struct AccountsView: View {
                         } label: {
                             Label(imbalance.name, systemImage: "exclamationmark.triangle.fill")
                         }
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color.saldimaWarning)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(imbalance.spoken)
                     } footer: {
@@ -103,6 +103,7 @@ struct AccountsView: View {
                     Section { BankCard(bank: session.bank, pending: session.review.pending, openReview: openReview) }
                 }
             }
+            .announces(model.staleness)
             .refreshable {
                 await model.refresh()
                 await books.load()
@@ -162,13 +163,13 @@ struct TroubleView: View {
             switch trouble {
             case .subscriptionNeeded:
                 Link("Open saldima.com", destination: URL(string: "https://saldima.com/signin")!)
-                    .buttonStyle(.borderedProminent)
+                    .mainButton()
                 Button("Check again") { Task { await retry() } }
             case .appTooOld:
                 EmptyView()
             default:
                 Button("Try again") { Task { await retry() } }
-                    .buttonStyle(.borderedProminent)
+                    .mainButton()
             }
         }
     }

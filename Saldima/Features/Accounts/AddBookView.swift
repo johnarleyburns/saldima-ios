@@ -34,7 +34,7 @@ struct AddBookView: View {
                     .pickerStyle(.navigationLink)
                 } footer: {
                     if let problem = books.addProblem {
-                        Text(problem).foregroundStyle(.red)
+                        Text(problem).foregroundStyle(Color.saldimaProblem)
                     } else {
                         Text("Each book has its own accounts and reports. There is no extra charge.")
                     }
@@ -61,6 +61,7 @@ struct AddBookView: View {
         }
         .coveredWhenAway(app)
         .interactiveDismissDisabled(books.isAdding)
+        .announces(books.addProblem)
         .onDisappear { books.forgetAddProblem() }
     }
 }

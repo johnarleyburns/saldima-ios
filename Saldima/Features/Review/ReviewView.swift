@@ -75,6 +75,7 @@ struct ReviewView: View {
             .listSectionSpacing(.compact)
             .disabled(model.isMatchingAll)
             .refreshable { await model.load() }
+            .announces(model.matchedAll)
             .safeAreaInset(edge: .bottom) { bottom }
         } else if let trouble = model.trouble ?? session.overview.trouble {
             TroubleView(trouble: trouble) {
@@ -116,7 +117,7 @@ struct ReviewView: View {
                 Button("Undo skip: \(skipped.description)", systemImage: "arrow.uturn.backward") {
                     Task { await model.undoSkip() }
                 }
-                .lineLimit(1)
+                .lineLimit(2)
                 .buttonStyle(.glass)
             }
             if model.ready.count > 1, !model.isMatchingAll {
@@ -126,6 +127,7 @@ struct ReviewView: View {
                     Text("Confirm \(model.ready.count) with a category").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.glassProminent)
+                .foregroundStyle(Color.saldimaOnAccent)
                 .controlSize(.large)
             }
         }
@@ -172,11 +174,13 @@ private struct ReviewCard: View {
         switch row.choice {
         case .match:
             Button("Not the same") { model.isNotTheSame(row.id) }.tint(.secondary)
+                .accessibilityLabel("\(row.title) is not the same")
         case .category(let name):
             Button(name, action: pick)
                 .accessibilityHint("Changes the category")
         case .undecided:
             Button("Choose category", action: pick).tint(.secondary)
+                .accessibilityLabel("Choose a category for \(row.title)")
         }
     }
 
@@ -184,12 +188,15 @@ private struct ReviewCard: View {
         switch row.choice {
         case .match:
             Button("Match", systemImage: "link") { Task { await model.match(row.id) } }
-                .buttonStyle(.borderedProminent)
+                .accessibilityLabel("Match \(row.title)")
+                .mainButton()
         case .category:
             Button("Confirm", systemImage: "checkmark") { Task { await model.confirm(row.id) } }
-                .buttonStyle(.borderedProminent)
+                .accessibilityLabel("Confirm \(row.title)")
+                .mainButton()
         case .undecided:
             Button("Skip") { Task { await model.skip(row.id) } }.tint(.secondary)
+                .accessibilityLabel("Skip \(row.title)")
         }
     }
 }
@@ -207,6 +214,7 @@ private struct SkippedView: View {
                     VStack(alignment: .trailing, spacing: Spacing.xs) {
                         Text(row.amount).font(.saldimaAmount)
                         Button("Restore") { Task { await model.restore(row.id) } }
+                            .accessibilityLabel("Restore \(row.title)")
                             .buttonStyle(.borderless)
                     }
                 }

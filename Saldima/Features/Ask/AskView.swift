@@ -36,7 +36,7 @@ struct AskView: View {
                             SaldimaRow(title: assistant.name, subtitle: "Opens with your question filled in") {
                                 EmptyView()
                             } trailing: {
-                                Image(systemName: "arrow.up.right")
+                                Image(systemName: "arrow.up.right").accessibilityHidden(true)
                             }
                         }
                     }

@@ -152,7 +152,7 @@ compiled.
 
 ## I6. App Store
 
-- [ ] **I6.1 Accessibility pass.** Largest text, VoiceOver, contrast, Reduce Transparency.
+- [ ] (built; the check on a phone is open) **I6.1 Accessibility pass.** Largest text, VoiceOver, contrast, Reduce Transparency.
 - [ ] **I6.2 Privacy.** Privacy manifest, and the App Privacy answers written in
   `docs/app-store.md` to match what the server really stores.
 - [ ] **I6.3 Submission pack.** `docs/app-store.md`: description, keywords, review notes

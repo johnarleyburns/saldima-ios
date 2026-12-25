@@ -24,6 +24,14 @@ check "network belongs behind a port; the adapter lives in the app" 'URLSession'
 check "Apple-only frameworks belong in the app target" \
     '^ *(@[a-z_]+ +)?(public +|internal +)?import +(SwiftUI|UIKit|Security|LocalAuthentication|AuthenticationServices|CryptoKit|StoreKit|Vision|VisionKit)\b'
 
+faint="$(grep -REn 'foregroundStyle\(\.(red|orange|yellow|green)\)|borderedProminent' Saldima --include='*.swift' |
+    grep -v '^Saldima/DesignSystem/' || true)"
+if [ -n "$faint" ]; then
+    echo "Seam guard: too faint to read; use saldimaProblem, saldimaWarning or mainButton()" >&2
+    printf '%s\n' "$faint" >&2
+    fail=1
+fi
+
 if ((fail)); then
     echo "Seam guard: FAILED" >&2
     exit 1

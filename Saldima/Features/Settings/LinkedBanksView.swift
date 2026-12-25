@@ -15,13 +15,14 @@ struct LinkedBanksView: View {
         List {
             if let links = bank.links {
                 if let problem = bank.removeProblem {
-                    Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(.red)
+                    Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
                 }
                 ForEach(links) { link in
                     SaldimaRow(title: link.account, subtitle: link.detail) {
                         EmptyView()
                     } trailing: {
                         Button("Remove", role: .destructive) { removing = link }.buttonStyle(.borderless)
+                            .accessibilityLabel("Remove \(link.account)")
                     }
                 }
                 Button("Connect a bank", systemImage: "plus") { connecting = bank.connecting() }
@@ -37,6 +38,7 @@ struct LinkedBanksView: View {
             }
         }
         .navigationTitle("Linked banks")
+        .announces(bank.removeProblem)
         .task { await bank.loadLinks() }
         .refreshable { await bank.loadLinks() }
         .confirmationDialog(
@@ -72,7 +74,7 @@ private struct ConnectBankView: View {
                 }
                 if let problem = model.problem {
                     Section {
-                        Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(.red)
+                        Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
                         if model.canTryAgain {
                             Button("Try again") { Task { await model.tryAgain() } }
                         }
@@ -96,6 +98,7 @@ private struct ConnectBankView: View {
             }
         }
         .interactiveDismissDisabled(model.isWorking)
+        .announces(model.problem)
         .coveredWhenAway(app)
     }
 
@@ -136,7 +139,7 @@ private struct ConnectBankView: View {
                     }
                     .pickerStyle(.navigationLink)
                     if let problem = row.problem {
-                        Text(problem).font(.callout).foregroundStyle(.red)
+                        Text(problem).font(.callout).foregroundStyle(Color.saldimaProblem)
                     }
                 }
             }

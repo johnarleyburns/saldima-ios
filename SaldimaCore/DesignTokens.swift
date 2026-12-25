@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import Foundation
+
 /// Pure, portable design tokens shared by `Saldima/DesignSystem/`.
 ///
 /// This lives in `SaldimaCore` rather than `Saldima/DesignSystem/` only
@@ -30,6 +32,41 @@ public enum DesignTokens {
         /// than `.card`'s 18px, since a floating pill-like dock reads
         /// differently from a content-layer card.
         public static let dock: Double = 24
+    }
+
+    /// A colour as 0xRRGGBB, for light and for dark.
+    public struct Tone: Equatable, Sendable {
+        public let light: UInt32
+        public let dark: UInt32
+
+        /// How far two colours stand apart, from 1 to 21, as WCAG 2 measures it.
+        /// Small text needs 4.5.
+        public static func contrast(_ one: UInt32, _ other: UInt32) -> Double {
+            let (bright, dim) = (max(luminance(one), luminance(other)), min(luminance(one), luminance(other)))
+            return (bright + 0.05) / (dim + 0.05)
+        }
+
+        private static func luminance(_ color: UInt32) -> Double {
+            func part(_ shift: UInt32) -> Double {
+                let value = Double((color >> shift) & 0xFF) / 255
+                return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * part(16) + 0.7152 * part(8) + 0.0722 * part(0)
+        }
+    }
+
+    /// The system's own red and orange are too faint for small text on white.
+    public enum Palette {
+        public static let accent = Tone(light: 0x1D7A5A, dark: 0x4CC79A)
+        /// Words on a button filled with the accent.
+        public static let onAccent = Tone(light: 0xFFFFFF, dark: 0xFFFFFF)
+        public static let problem = Tone(light: 0xFF3B30, dark: 0xFF9A8F)
+        public static let warning = Tone(light: 0xFF9500, dark: 0xFFC266)
+        /// What text stands on: a card, the page, and a card on a sheet.
+        public static let backgrounds = [
+            Tone(light: 0xFFFFFF, dark: 0x1C1C1E), Tone(light: 0xF2F2F7, dark: 0x000000),
+            Tone(light: 0xFFFFFF, dark: 0x2C2C2E),
+        ]
     }
 
     /// Derives a child surface's corner radius from its container's own

@@ -51,6 +51,7 @@ struct TransactionView: View {
             }
         }
         .navigationTitle(model.title)
+        .announces(model.attachProblem)
         .navigationSubtitle(model.summary)
         .asks(app, about: session.asking(AskSubject.transaction, about: model.id))
         .task { await model.load() }

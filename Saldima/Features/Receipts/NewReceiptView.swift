@@ -22,7 +22,7 @@ struct NewReceiptView: View {
             Form {
                 photo
                 if let problem = model.problem {
-                    Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(.red)
+                    Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
                 }
                 fields.disabled(model.isUnsure)
             }
@@ -53,6 +53,7 @@ struct NewReceiptView: View {
             }
         }
         .interactiveDismissDisabled()
+        .announces(model.problem)
         .coveredWhenAway(app)
         .onChange(of: model.step) { _, step in
             if step == .saved { dismiss() }
@@ -105,10 +106,12 @@ struct NewReceiptView: View {
             LabeledContent("Amount") {
                 TextField("0.00", text: $model.amount)
                     .keyboardType(.decimalPad)
+                    .accessibilityLabel("Amount")
                     .multilineTextAlignment(.trailing)
             }
             LabeledContent("Where") {
                 TextField("Shop", text: $model.shop)
+                    .accessibilityLabel("Where")
                     .multilineTextAlignment(.trailing)
             }
             if model.date == nil {

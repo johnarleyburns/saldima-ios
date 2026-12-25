@@ -2,6 +2,8 @@
 import SwiftUI
 import UIKit
 
+import SaldimaCore
+
 /// User-selectable accent. GnuCash users are used to a restrained palette, so
 /// the choices are muted rather than saturated.
 ///
@@ -37,10 +39,7 @@ enum AccentChoice: String, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .green:
-            Color(
-                light: UIColor(red: 0x1d / 255, green: 0x7a / 255, blue: 0x5a / 255, alpha: 1),
-                dark: UIColor(red: 0x4c / 255, green: 0xc7 / 255, blue: 0x9a / 255, alpha: 1)
-            )
+            Color(DesignTokens.Palette.accent)
         case .indigo: Color(red: 0.30, green: 0.36, blue: 0.86)
         case .teal: Color(red: 0.00, green: 0.58, blue: 0.56)
         case .orange: Color(red: 0.90, green: 0.47, blue: 0.14)
