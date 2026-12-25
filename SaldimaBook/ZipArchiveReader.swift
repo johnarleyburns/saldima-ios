@@ -9,10 +9,7 @@ enum ZipArchiveReader {
 
     /// Every file in it, whole and checked. Folders are left out. The names are as
     /// written: they can be anything, so never use one as a path without a look.
-    private static var isUnfinished: Bool { true }
-
     static func read(_ archive: Data) throws -> [ZipArchiveWriter.Entry] {
-        if isUnfinished { return [] }
         let archive = archive.startIndex == 0 ? archive : Data(archive)
         func number(_ at: Int, _ bytes: Int) throws -> Int {
             guard at >= 0, at + bytes <= archive.count else { throw Failure.unreadable }

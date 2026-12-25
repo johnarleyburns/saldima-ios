@@ -130,10 +130,7 @@ public final class BackupModel {
     }
 
     /// Copies what changed since the last time, or everything when asked to.
-    private var isUnfinished: Bool { true }
-
     public func run(everything: Bool = false) async {
-        if isUnfinished { return }
         guard !isRunning, let place = plan.place else { return }
         isRunning = true
         defer { isRunning = false }

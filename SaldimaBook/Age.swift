@@ -50,10 +50,7 @@ public struct Age: Sendable {
         return output
     }
 
-    private var isUnfinished: Bool { true }
-
     public func unlock(_ locked: Data, password: String) throws -> Data {
-        if isUnfinished { return Data() }
         let locked = locked.startIndex == 0 ? locked : Data(locked)
         guard Self.isLocked(locked),
               let mark = locked.range(of: Data("\n--- ".utf8), in: 0..<min(4096, locked.count)),

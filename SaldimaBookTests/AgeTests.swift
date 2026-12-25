@@ -101,7 +101,7 @@ struct ZipArchiveReaderTests {
         #expect(found.map(\.name) == entries.map(\.0) && found.map(\.data) == entries.map(\.1))
 
         let theirs = try ZipArchiveReader.read(packed)
-        #expect(theirs.map(\.name) == ["Copy/a.txt", "Copy/empty.txt"])
+        try #require(theirs.map(\.name) == ["Copy/a.txt", "Copy/empty.txt"])
         #expect(theirs[0].data == Data(String(repeating: "hello ", count: 50).utf8) && theirs[1].data.isEmpty)
     }
 
