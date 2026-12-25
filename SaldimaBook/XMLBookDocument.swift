@@ -1443,7 +1443,7 @@ final class XMLBookDocument {
         node.addChild(Self.commodityNode(tag: "price:commodity", ref: commodity))
         node.addChild(Self.commodityNode(tag: "price:currency", ref: currency))
         let timeWrapper = XNode(name: "price:time")
-        timeWrapper.addChild(leaf("ts:date", "\(date) 00:00:00 +0000"))
+        timeWrapper.addChild(leaf("ts:date", Self.timestamp(date)))
         node.addChild(timeWrapper)
         // Milestone 1: every price this engine creates is user-entered.
         node.addChild(leaf("price:source", "user:price-editor"))
@@ -1461,7 +1461,7 @@ final class XMLBookDocument {
     func updatePrice(_ guid: Guid, date: String?, type: String?, value: Money?) {
         guard let node = priceIndex[guid] else { return }
         if let date, let timeWrapper = firstChild(node, localName: "time") {
-            setChildText(timeWrapper, localName: "date", tag: "ts:date", value: "\(date) 00:00:00 +0000")
+            setChildText(timeWrapper, localName: "date", tag: "ts:date", value: Self.timestamp(date))
         }
         if let type {
             let existingType = firstChild(node, localName: "type")
@@ -1963,6 +1963,53 @@ final class XMLBookDocument {
                 setNumericSlot(splitSlots, key: "void-former-value", value: nil)
                 setNumericSlot(splitSlots, key: "void-former-amount", value: nil)
                 if children(splitSlots, localName: "slot").isEmpty { splitSlots.detach() }
+            }
+        }
+    }
+
+    /// Why GnuCash itself would not let it be changed, or nil: it was voided, say,
+    /// or an invoice wrote it.
+    func readOnlyReason(of guid: Guid) -> String? {
+        transactionIndex[guid].flatMap { readStringSlot($0.peek, key: "trans-read-only") }
+    }
+
+    /// Everything that is not named here stays as it is.
+    func changeTransaction(_ guid: Guid, date: String, description: String, splits: [SplitChange]) {
+        guard let node = transactionIndex[guid], let row = transactionRow(node), row.date.isEmpty else { return }
+        invalidateTransactionsCache()
+        if row.date != date {
+            if let posted = firstChild(node, localName: "date-posted") {
+                setChildText(posted, localName: "date", tag: "ts:date", value: Self.timestamp(date))
+            }
+            let slots = firstChild(node, localName: "slots") ?? {
+                let created = XNode(name: "trn:slots")
+                node.addChild(created)
+                return created
+            }()
+            findSlot(slots, key: "date-posted")?.detach()
+            slots.addChild(Self.postedDaySlot(date))
+        }
+        if row.description != description {
+            setChildText(node, localName: "description", tag: "trn:description", value: description)
+        }
+        let container = firstChild(node, localName: "splits") ?? node
+        for split in children(container, localName: "split") {
+            guard let id = guidValue(split, localName: "id"), let change = splits.first(where: { $0.guid == id }),
+                  let old = row.splits.first(where: { $0.guid == id })
+            else { continue }
+            let isMoved = old.accountGuid != change.accountGuid
+            let isOther = old.value.normalized() != change.value.normalized()
+            guard isMoved || isOther else { continue }
+            if isMoved { firstChild(split, localName: "account")?.text = change.accountGuid.rawValue }
+            if isOther {
+                let text = "\(change.value.num)/\(change.value.denom)"
+                setChildText(split, localName: "value", tag: "split:value", value: text)
+                setChildText(split, localName: "quantity", tag: "split:quantity", value: text)
+            }
+            // No statement has seen it like this.
+            if isMoved || old.reconcileState == "y" {
+                setChildText(split, localName: "reconciled-state", tag: "split:reconciled-state", value: "n")
+                firstChild(split, localName: "reconcile-date")?.detach()
             }
         }
     }
@@ -2812,6 +2859,19 @@ final class XMLBookDocument {
         parent.addChild(leaf(tag, value))
     }
 
+    /// A day as GnuCash writes it. Midnight would be the day before in America.
+    private static func timestamp(_ day: String) -> String { "\(day) 00:00:00 +0000" }
+
+    /// The day by itself, which GnuCash prefers to the moment.
+    private static func postedDaySlot(_ day: String) -> XNode {
+        let slot = XNode(name: "slot")
+        slot.addChild(leaf("slot:key", "date-posted"))
+        let value = XNode(name: "slot:value", attributes: ["type": "gdate"])
+        value.addChild(leaf("gdate", day))
+        slot.addChild(value)
+        return slot
+    }
+
     private static func transactionNode(
         guid: Guid,
         date: String,
@@ -2824,13 +2884,15 @@ final class XMLBookDocument {
         if let currency { node.addChild(currencyNode("trn:currency", currency.code)) }
 
         let postedDate = XNode(name: "trn:date-posted")
-        postedDate.addChild(leaf("ts:date", "\(date) 00:00:00 +0000"))
+        postedDate.addChild(leaf("ts:date", Self.timestamp(date)))
         node.addChild(postedDate)
         let enteredDate = XNode(name: "trn:date-entered")
-        enteredDate.addChild(leaf("ts:date", "\(date) 00:00:00 +0000"))
+        enteredDate.addChild(leaf("ts:date", Self.timestamp(date)))
         node.addChild(enteredDate)
 
         node.addChild(leaf("trn:description", description))
+        let slots = XNode(name: "trn:slots")
+        _ = slots
 
         let splitsNode = XNode(name: "trn:splits")
         for split in splits {
@@ -3243,10 +3305,10 @@ final class XMLBookDocument {
         currency.addChild(leaf("cmdty:id", currencyCode))
         node.addChild(currency)
         let posted = XNode(name: "trn:date-posted")
-        posted.addChild(leaf("ts:date", "\(start) 00:00:00 +0000"))
+        posted.addChild(leaf("ts:date", Self.timestamp(start)))
         node.addChild(posted)
         let entered = XNode(name: "trn:date-entered")
-        entered.addChild(leaf("ts:date", "\(start) 00:00:00 +0000"))
+        entered.addChild(leaf("ts:date", Self.timestamp(start)))
         node.addChild(entered)
         node.addChild(leaf("trn:description", name))
         let splits = XNode(name: "trn:splits")

@@ -9,6 +9,9 @@ struct TransactionView: View {
     let session: Session
     @State var model: TransactionModel
     @State private var source: PhotoSource?
+    @State private var entry: EntryModel?
+    @State private var asksToDelete = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         List {
@@ -48,12 +51,38 @@ struct TransactionView: View {
                     }
                 }
             }
+            if model.canChange {
+                Section {
+                    Button("Delete transaction\u{2026}", role: .destructive) { asksToDelete = true }
+                        .disabled(model.isDeleting)
+                        .confirmationDialog("Delete this transaction?", isPresented: $asksToDelete, titleVisibility: .visible) {
+                            Button("Delete", role: .destructive) {
+                                Task { if await model.delete() { dismiss() } }
+                            }
+                        } message: {
+                            Text(model.deleteWarning)
+                        }
+                } footer: {
+                    if let problem = model.deleteProblem { Text(problem).foregroundStyle(Color.saldimaProblem) }
+                }
+            } else if model.transaction != nil {
+                Section { Text("GnuCash has locked this transaction, so it cannot be changed.").foregroundStyle(.secondary) }
+            }
         }
+        .toolbar {
+            if model.canChange {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Edit") { entry = session.entry(changing: model) }
+                }
+            }
+        }
+        .sheet(item: $entry) { EntryView(app: app, model: $0) }
         .takesReceiptPhoto(from: $source) { photo, _ in
             Task { await model.attach(photo) }
         }
         .navigationTitle(model.title)
         .announces(model.attachProblem)
+        .announces(model.deleteProblem)
         .navigationSubtitle(model.summary)
         .task { await model.load() }
     }
