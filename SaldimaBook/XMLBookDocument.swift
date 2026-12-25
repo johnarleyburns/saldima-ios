@@ -1975,7 +1975,7 @@ final class XMLBookDocument {
 
     /// Everything that is not named here stays as it is.
     func changeTransaction(_ guid: Guid, date: String, description: String, splits: [SplitChange]) {
-        guard let node = transactionIndex[guid], let row = transactionRow(node), row.date.isEmpty else { return }
+        guard let node = transactionIndex[guid], let row = transactionRow(node) else { return }
         invalidateTransactionsCache()
         if row.date != date {
             if let posted = firstChild(node, localName: "date-posted") {
@@ -2860,7 +2860,7 @@ final class XMLBookDocument {
     }
 
     /// A day as GnuCash writes it. Midnight would be the day before in America.
-    private static func timestamp(_ day: String) -> String { "\(day) 00:00:00 +0000" }
+    private static func timestamp(_ day: String) -> String { "\(day) 10:59:00 +0000" }
 
     /// The day by itself, which GnuCash prefers to the moment.
     private static func postedDaySlot(_ day: String) -> XNode {
@@ -2892,7 +2892,8 @@ final class XMLBookDocument {
 
         node.addChild(leaf("trn:description", description))
         let slots = XNode(name: "trn:slots")
-        _ = slots
+        slots.addChild(postedDaySlot(date))
+        node.addChild(slots)
 
         let splitsNode = XNode(name: "trn:splits")
         for split in splits {

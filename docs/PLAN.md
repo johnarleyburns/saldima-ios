@@ -42,6 +42,11 @@ was deleted. Deleting it needs his word again, after the receipts are dealt with
 - [x] 2.1 Backups by themselves into a folder of the person's choice, locked with a password if they
   like (the public `age` format, so any computer can open them), and opened again with receipts,
   statements and bank list. The front page offers it, and warns when the last one is a week old.
+- [x] 2.1b Enter an expense, an income or a transfer without a receipt, and change or delete what is
+  there, under the "+" of the front page and of each account (asked for by the owner, 2026-12-25). A
+  side that was reconciled loses its mark when its account or amount changes, as in GnuCash.
+- [ ] 2.1c The rest of GnuCash's register: amounts of a split, a new split, notes and number, copy an
+  entry, void and unvoid, and entries in another currency.
 - [ ] 2.2 Open a file in Files or iCloud Drive and save back, never over someone else's change.
 
 ## 3. Statements, assistants and support purchases
