@@ -2429,7 +2429,7 @@ public actor BookStore {
 
     /// Rewrites the whole book in one step, the way desktop GnuCash's XML
     /// backend does. The first save of a sitting keeps the old book.
-    private func save() throws {
+    func save() throws {
         guard let document, let fileURL else { throw BookStoreError.cannotOpen }
         let compressed: Data
         do {

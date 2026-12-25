@@ -22,7 +22,7 @@ struct AppModelTests {
         let cryptography = FakeCryptography()
         let app = AppModel(
             parts: AppParts(
-                books: phone.books, vault: GuardedVault(keychain: keychain, cryptography: cryptography), files: files,
+                books: phone.books, transport: phone.bank.transport, bankKeys: phone.keys, vault: GuardedVault(keychain: keychain, cryptography: cryptography), files: files,
                 cryptography: cryptography, clock: phone.clock, ids: phone.ids, when: phone.when),
             sourceCommit: "abc123")
         await app.start()
