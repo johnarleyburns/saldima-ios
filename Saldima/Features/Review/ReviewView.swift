@@ -68,7 +68,7 @@ struct ReviewView: View {
                         "Nothing to review", systemImage: "checkmark.circle",
                         description: Text(model.hasBank
                             ? "New bank transactions will wait for you here."
-                            : "Link a bank in Settings, and its transactions will wait for you here."))
+                            : "Link your bank in Settings, and its transactions will wait for you here."))
                     .listRowBackground(Color.clear)
                 }
             }

@@ -252,6 +252,13 @@ public struct PhoneBooks: Sendable {
         try write(data, to: file(of: id).deletingLastPathComponent().appendingPathComponent(Self.bankName))
     }
 
+    /// In which books it was asked whether to link a bank.
+    public var bankOffers: Data? { try? Data(contentsOf: root.appendingPathComponent("bank-offers.json")) }
+
+    public func saveBankOffers(_ data: Data) throws {
+        try write(data, to: root.appendingPathComponent("bank-offers.json"))
+    }
+
     /// Where backups go, and which there are.
     public var backupPlan: Data? { try? Data(contentsOf: root.appendingPathComponent("backup.json")) }
 

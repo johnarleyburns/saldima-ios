@@ -25,7 +25,9 @@ If these disagree, stop and write it under "Open questions" in the plan.
 
 ## The hosted service
 
-- Closed on 2026-12-24. The app talks to SimpleFIN alone, for a bank refresh that the person asks for.
+- Closed on 2026-12-24. The app talks only to the bank service that the person's own SimpleFIN setup
+  token leads to, for a refresh that the person asks for. `BankService` lists the ones we name for each
+  country: anyone can sign up there, and no integration or contract of ours is needed (owner, 2026-12-25).
   Do not add another server without the owner's word.
 - A bank's address is a secret: only in the Keychain, on this device, never in `bank.json` or a log.
 - Nothing stored there was deleted, and nothing may be without his explicit word.

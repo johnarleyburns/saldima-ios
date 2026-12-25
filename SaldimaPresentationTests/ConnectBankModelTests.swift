@@ -97,22 +97,64 @@ struct ConnectBankModelTests {
         let model = model()
         await model.paste("token-1234")
         #expect(!model.canLink)
-        model.choose(guid("a"), for: "bank-0")
+        model.choose(.account(guid("a")), for: "bank-0")
         #expect(model.options(for: "bank-1").map(\.id) == [guid("b")])
         #expect(model.options(for: "bank-0").count == 2)
-        model.choose(guid("b"), for: "bank-1")
+        model.choose(.account(guid("b")), for: "bank-1")
         await model.link()
         #expect(model.step == .choosing)
         #expect(model.rows.map(\.isLinked) == [true, false, false])
         #expect(model.rows.map(\.problem) == [nil, "Already linked.", nil])
         #expect(seen.linked == 1)
         tools.answer { _ in CreateBankLink.Reply(linkId: guid("e")) }
-        model.choose(guid("b"), for: "bank-1")
+        model.choose(.account(guid("b")), for: "bank-1")
         #expect(model.rows[1].problem == nil)
         let before = tools.calls.count
         await model.link()
         // Only the one that was missing.
         #expect(tools.calls.count == before + 1)
         #expect(model.step == .done)
+    }
+
+    @Test("an account that the book does not have is made once, also when linking fails at first")
+    func newAccounts() async {
+        tools.answer { call in
+            switch call {
+            case let call as AddBankAccount: AddBankAccount.Reply(accountId: guid(call.isCard ? "e" : "f"))
+            case is CreateBankLink: throw ClientError.unreachable
+            default: Self.claimed(2, [])
+            }
+        }
+        let model = model()
+        await model.paste("token-1234")
+        #expect(model.step == .choosing && !model.canLink)
+        model.choose(.newBank, for: "bank-0")
+        model.choose(.newCard, for: "bank-1")
+        await model.link()
+        #expect(model.step == .choosing)
+        tools.answer { _ in CreateBankLink.Reply(linkId: guid("d")) }
+        await model.link()
+        #expect(model.step == .done)
+        #expect(tools.calls.compactMap { $0 as? AddBankAccount } == [
+            .init(name: "Bank 0", isCard: false), .init(name: "Bank 1", isCard: true),
+        ])
+        #expect(tools.calls.suffix(2).compactMap { ($0 as? CreateBankLink)?.accountId } == [guid("f"), guid("e")])
+    }
+
+    @Test("names a service for the country, the usual one first", arguments: [
+        ("US", "SimpleFIN"), ("CA", "SimpleFIN"), ("GB", "Synci"), ("DE", "Synci"), ("NZ", "Synci"), ("AU", "Redbark"),
+        ("BR", "Lunch Flow"), ("SG", "Lunch Flow"), ("ZW", nil),
+    ] as [(String, String?)])
+    func countries(country: String, first: String?) {
+        #expect(BankService.serving(country).first?.name == first)
+        #expect(BankService.countries.contains(country) == (first != nil))
+    }
+
+    @Test("knows a service by its address, and no look-alike")
+    func hosts() {
+        #expect(BankService.name(of: "https://u:p@beta-bridge.simplefin.org/simplefin") == "SimpleFIN")
+        #expect(BankService.name(of: "https://api.synci.io/simplefin") == "Synci")
+        #expect(BankService.name(of: "https://notsynci.io/simplefin") == "The bank service")
+        #expect(BankService.name(of: "nothing") == "The bank service")
     }
 }

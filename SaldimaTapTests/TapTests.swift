@@ -5,12 +5,19 @@ import XCTest
 /// the demo book, in which one expense of $12.50 lies in Imbalance-USD.
 @MainActor
 final class TapTests: XCTestCase {
-    private func start() -> XCUIApplication {
+    private func start(picturesOffer: Bool = false, answersOffer: Bool = true) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-tap-tests", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Balance sheet"].waitForExistence(timeout: 60), "the book did not open")
+        let copy = app.alerts.buttons["Only a copy"]
+        XCTAssertTrue(copy.waitForExistence(timeout: 60), "the book did not open")
+        copy.tap()
+        let later = app.buttons["Not now"].firstMatch
+        XCTAssertTrue(app.staticTexts["Link your bank account"].waitForExistence(timeout: 20), "nobody asked for the bank")
+        if picturesOffer { picture("20 link your bank") }
+        if answersOffer { later.tap() }
+        XCTAssertTrue(app.staticTexts["Balance sheet"].waitForExistence(timeout: 20))
         return app
     }
 
@@ -35,9 +42,9 @@ final class TapTests: XCTestCase {
     }
 
     /// The screen appears, and is still there a moment later.
-    private func expect(_ title: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    private func expect(_ title: String, in app: XCUIApplication, within seconds: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
         let bar = app.navigationBars[title]
-        guard bar.waitForExistence(timeout: 10) else {
+        guard bar.waitForExistence(timeout: seconds) else {
             picture("missing \(title)")
             return XCTFail("\"\(title)\" did not open", file: file, line: line)
         }
@@ -188,6 +195,23 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 10))
     }
 
+    func testTheBankIsOfferedOnce() {
+        let app = start(picturesOffer: true, answersOffer: false)
+        XCTAssertTrue(app.buttons["Sign up with SimpleFIN"].exists || app.links["Sign up with SimpleFIN"].exists)
+        tap("Your bank is in", in: app)
+        tap("Germany", in: app)
+        XCTAssertTrue(app.descendants(matching: .any)["Sign up with Synci"].firstMatch.waitForExistence(timeout: 10))
+        picture("21 a bank in Germany")
+        // Off to sign up: the card keeps the place.
+        app.swipeDown(velocity: .fast)
+        app.swipeDown(velocity: .fast)
+        let link = app.buttons["Link my bank"]
+        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        picture("22 bank card")
+        app.buttons["Not now"].firstMatch.tap()
+        XCTAssertTrue(link.waitForNonExistence(timeout: 10))
+    }
+
     func testSettingsOpen() {
         let app = start()
         app.buttons["Settings"].firstMatch.tap()
@@ -215,7 +239,8 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 30), "the photo library did not open")
         picture("12 photo library")
         photo.tap()
-        expect("New receipt", in: app)
+        // Reading the text of a photo can take long on a simulator without a graphics chip.
+        expect("New receipt", in: app, within: 90)
         picture("13 new receipt")
     }
 }

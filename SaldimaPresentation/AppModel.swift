@@ -46,6 +46,7 @@ public final class AppModel {
 
     public let backup: BackupModel
     public let link: FileLinkModel
+    public let bankOffer: BankOfferModel
     /// The name of a file that is locked with a password, while it waits for that.
     public private(set) var lockedFile: String?
     /// The last password was not the right one.
@@ -60,6 +61,7 @@ public final class AppModel {
         self.parts = parts
         backup = BackupModel(parts: parts)
         link = FileLinkModel(parts: parts)
+        bankOffer = BankOfferModel(books: parts.books)
         sourceURL = SourceOffer.url(commit: sourceCommit)
         lock = LockController(vault: parts.vault, clock: parts.clock, delay: lockDelay)
         link.takeIn = { [weak self] file in
@@ -166,18 +168,22 @@ public final class AppModel {
     /// Opens a made-up book to look around in.
     public func openDemo() async {
         let today = parts.when.dayOf(parts.clock.now()).rawValue
-        await take(named: "Demo book") { [parts] in try await parts.books.makeDemo(today: today, ids: parts.ids) }
+        await take(named: "Demo book", isDemo: true) { [parts] in
+            try await parts.books.makeDemo(today: today, ids: parts.ids)
+        }
     }
 
     @discardableResult
-    private func take(named name: String, _ file: () async throws -> Data) async -> Bool {
+    private func take(named name: String, isDemo: Bool = false, _ file: () async throws -> Data) async -> Bool {
         guard !isOpening else { return false }
         isOpening = true
         notice = nil
         defer { isOpening = false }
         guard await parts.vault.canStore() else { return fail(.needsPasscode) }
         do {
-            _ = try await parts.books.add(await file(), named: name, clock: parts.clock, ids: parts.ids)
+            let book = try await parts.books.add(await file(), named: name, clock: parts.clock, ids: parts.ids)
+            // Nobody has a bank for a made-up book.
+            if isDemo { bankOffer.notNow(in: book.id) }
         } catch PhoneBooks.Failure.notABook {
             return fail(.notABook)
         } catch {

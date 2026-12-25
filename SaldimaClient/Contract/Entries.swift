@@ -111,3 +111,22 @@ public struct UnvoidEntry: ToolCall, Equatable {
 
     public typealias Reply = CreateEntry.Reply
 }
+
+/// An account in the book for a bank account or a card that is not in it yet.
+public struct AddBankAccount: ToolCall, Equatable {
+    public static let name = "add_bank_account"
+
+    public let name: String
+    public let isCard: Bool
+
+    public init(name: String, isCard: Bool) {
+        self.name = name
+        self.isCard = isCard
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let accountId: Guid
+
+        public init(accountId: Guid) { self.accountId = accountId }
+    }
+}

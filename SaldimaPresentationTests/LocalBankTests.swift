@@ -74,6 +74,34 @@ struct LocalBankTests {
         #expect(overview.accounts.first { $0.id == accounts.bank }?.bankLinked == true)
     }
 
+    @Test("a card and a bank account that the book did not have are made beside their kind, and linked")
+    func newAccounts() async throws {
+        let accounts = try await book()
+        let tools = phone.tools
+        let card = try await tools.call(AddBankAccount(name: "Visa: 1234", isCard: true)).accountId
+        let bank = try await tools.call(AddBankAccount(name: "Savings", isCard: false)).accountId
+        let twin = try await tools.call(AddBankAccount(name: "Savings", isCard: false)).accountId
+        let all = try await tools.call(GetOverview()).accounts
+        func one(_ id: Guid) throws -> Overview.Account { try #require(all.first { $0.id == id }) }
+        #expect(try one(card).name == "Visa  1234" && one(card).type == "CREDIT")
+        #expect(try all.first { $0.id == (try one(card)).parentId }?.type == "LIABILITY")
+        #expect(try one(bank).parentId == one(accounts.bank).parentId && one(twin).name == "Savings 2")
+
+        phone.bank.addAccount("visa", named: "Visa")
+        phone.bank.add("t1", to: "visa", at: ago(1), "-12.50", "Corner Shop")
+        let claimed = try await tools.call(ClaimSimplefinToken(setupToken: FakeBank.token))
+        #expect(claimed.eligibleAccounts.count == 4)
+        _ = try await tools.call(CreateBankLink(
+            connectionId: claimed.connectionId, simplefinAccountId: "visa", accountId: card))
+        _ = try await tools.call(SyncBankLinks())
+        let item = try #require(try await pending(tools).first)
+        _ = try await tools.call(CommitPendingBankTransactions(items: [.import(item.id, to: accounts.expense)]))
+        // Spent on a card, so more is owed.
+        let after = try await tools.call(GetOverview())
+        #expect(after.totals.liabilities.rawValue == "12.50")
+        #expect(after.accounts.first { $0.id == accounts.expense }?.balance.rawValue == "93.00")
+    }
+
     @Test("a confirmed one is in the book once, and never comes back")
     func imports() async throws {
         let accounts = try await book()
