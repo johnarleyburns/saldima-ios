@@ -39,7 +39,9 @@ was deleted. Deleting it needs his word again, after the receipts are dealt with
 
 ## 2. Backups and desktop exchange
 
-- [ ] 2.1 A backup choice at setup, "Last backup" on Home, password-protected archive.
+- [x] 2.1 Backups by themselves into a folder of the person's choice, locked with a password if they
+  like (the public `age` format, so any computer can open them), and opened again with receipts,
+  statements and bank list. The front page offers it, and warns when the last one is a week old.
 - [ ] 2.2 Open a file in Files or iCloud Drive and save back, never over someone else's change.
 
 ## 3. Statements, assistants and support purchases

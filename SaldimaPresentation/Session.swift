@@ -77,11 +77,19 @@ public struct AppParts: Sendable {
     let clock: any Clock
     let ids: any IDGenerator
     let when: WhenText
+    let backupFolder: any BackupFolder
+    let backupPassword: any BackupPassword
+    let passwordWork: Int
 
     public init(
-        books: PhoneBooks, transport: any HTTPTransport, bankKeys: any BankKeys, vault: any SecretVault, files: any CacheFiles, cryptography: any Cryptography, clock: any Clock,
-        ids: any IDGenerator = SystemIDGenerator(), when: WhenText = WhenText()
+        books: PhoneBooks, transport: any HTTPTransport, bankKeys: any BankKeys, vault: any SecretVault,
+        files: any CacheFiles, backupFolder: any BackupFolder, backupPassword: any BackupPassword,
+        cryptography: any Cryptography, clock: any Clock, ids: any IDGenerator = SystemIDGenerator(),
+        when: WhenText = WhenText(), passwordWork: Int = 16
     ) {
+        self.backupFolder = backupFolder
+        self.backupPassword = backupPassword
+        self.passwordWork = passwordWork
         self.books = books
         self.transport = transport
         self.bankKeys = bankKeys

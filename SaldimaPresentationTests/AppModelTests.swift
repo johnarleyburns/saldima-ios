@@ -17,13 +17,17 @@ struct AppModelTests {
     private let phone = Phone()
     private let keychain = FakeKeychain()
     private let files = FakeCacheFiles()
+    private let folder = FakeBackupFolder()
+    private let password = FakeBackupPassword()
 
     private func launch() async -> AppModel {
         let cryptography = FakeCryptography()
         let app = AppModel(
             parts: AppParts(
-                books: phone.books, transport: phone.bank.transport, bankKeys: phone.keys, vault: GuardedVault(keychain: keychain, cryptography: cryptography), files: files,
-                cryptography: cryptography, clock: phone.clock, ids: phone.ids, when: phone.when),
+                books: phone.books, transport: phone.bank.transport, bankKeys: phone.keys,
+                vault: GuardedVault(keychain: keychain, cryptography: cryptography), files: files,
+                backupFolder: folder, backupPassword: password, cryptography: cryptography, clock: phone.clock,
+                ids: phone.ids, when: phone.when, passwordWork: 1),
             sourceCommit: "abc123")
         await app.start()
         return app
@@ -253,5 +257,167 @@ struct AppModelTests {
     @Test("links the source this build was made from")
     func source() async {
         #expect(await launch().sourceURL.absoluteString.hasSuffix("/saldima-ios/tree/abc123"))
+    }
+
+    // MARK: Backups
+
+    private let place = URL(fileURLWithPath: "/Files/My backups", isDirectory: true)
+
+    /// An app with one book that has a receipt and a linked bank.
+    private func openedWithReceipt() async throws -> (app: AppModel, session: Session) {
+        let (app, session) = try await opened()
+        let accounts = try #require(session.overview.overview).accounts
+        let expense = try #require(accounts.first { $0.type == "EXPENSE" && !$0.placeholder }).id
+        let bank = try #require(accounts.first { $0.type == "BANK" && !$0.placeholder }).id
+        _ = try await session.tools.call(CreateReceipt(
+            idempotencyKey: phone.ids.guid().rawValue, image: ReceiptImage(Data("a photo".utf8), mimeType: .jpeg),
+            date: Day("2027-06-01")!, description: "Paper", amount: Amount("12.50")!, expenseAccountId: expense,
+            paymentAccountId: bank))
+        return (app, session)
+    }
+
+    @Test("a backup is made at once, and opens again with its receipt after everything was lost", arguments: [nil, "correct horse"])
+    func backupAndBack(secret: String?) async throws {
+        let (app, _) = try await openedWithReceipt()
+        #expect(app.backup.advice == .offer && app.backup.last == "Never")
+        await app.backup.turnOn(in: place, password: secret)
+        #expect(app.backup.problem == nil && app.backup.advice == nil)
+        #expect(app.backup.folderName == "My backups" && app.backup.isLocked == (secret != nil))
+        #expect(app.backup.last.hasPrefix("Today"))
+        let (name, file) = try #require(await folder.files.first)
+        #expect(name == "Alder Lane 2027-06-16.zip" + (secret == nil ? "" : ".age"))
+        #expect((file.range(of: Data("a photo".utf8)) == nil) == (secret != nil))
+
+        #expect(await app.removeOpenBook() == nil)
+        #expect(isWelcome(app))
+        await app.open(file, named: name)
+        if let secret {
+            #expect(app.lockedFile == name && isWelcome(app))
+            await app.unlockFile(with: "wrong")
+            #expect(app.isWrongPassword && app.lockedFile == name)
+            await app.unlockFile(with: secret)
+        }
+        #expect(app.lockedFile == nil)
+        let session = try #require(open(app))
+        await session.overview.load()
+        #expect(session.overview.bookName == "Alder Lane")
+        let found = try await session.tools.call(SearchTransactions(query: "Paper", limit: 10)).transactions
+        let receipt = try await session.tools.callWithImages(GetReceipt(transactionId: try #require(found.first?.guid)))
+        #expect(receipt.images.first?.data == Data("a photo".utf8))
+    }
+
+    @Test("a locked file can be given up, and a damaged one is said to be that")
+    func lockedFile() async throws {
+        let locked = try Age(FakeCryptography()).lock(try await file(), password: "secret", work: 1)
+        let app = await launch()
+        await app.open(locked, named: "x.age")
+        app.forgetLockedFile()
+        #expect(app.lockedFile == nil && app.notice == nil)
+        await app.open(locked.dropLast(3), named: "x.age")
+        await app.unlockFile(with: "secret")
+        #expect(app.lockedFile == nil && app.notice == .notABook && isWelcome(app))
+    }
+
+    @Test("leaving the app makes a backup only when something changed")
+    func backupByItself() async throws {
+        let (app, session) = try await openedWithReceipt()
+        await app.sceneChanged(to: .background)
+        #expect(await folder.writes == 0)
+        await app.sceneChanged(to: .active)
+        await app.backup.turnOn(in: place, password: nil)
+        #expect(await folder.writes == 1)
+        await app.sceneChanged(to: .background)
+        #expect(await folder.writes == 1)
+
+        let store = try BookStore(url: phone.books.file(of: try #require(phone.books.open?.id)))
+        let accounts = try #require(session.overview.overview).accounts.filter { !$0.placeholder }
+        try await phone.post(store, "2027-06-02", "Later", from: accounts[0].id, to: accounts[1].id, 1_00)
+        await app.backup.run()
+        #expect(await folder.writes == 2)
+        // The same day, so the same file.
+        #expect(await folder.files.count == 1)
+        await app.backup.run(everything: true)
+        #expect(await folder.writes == 3)
+    }
+
+    @Test("keeps the newest 14 days, and never touches another file")
+    func backupsKept() async throws {
+        let (app, _) = try await opened()
+        await app.backup.turnOn(in: place, password: nil)
+        for _ in 1...20 {
+            try phone.clock.advance(by: 86_400)
+            await app.backup.run(everything: true)
+        }
+        let names = await folder.files.keys.sorted()
+        #expect(names.count == BackupModel.limit)
+        #expect(names.last == "Alder Lane 2027-07-06.zip" && names.first == "Alder Lane 2027-06-23.zip")
+    }
+
+    @Test("two books of one name have a backup each")
+    func backupTwins() async throws {
+        let (app, _) = try await opened()
+        try phone.clock.advance(by: 60)
+        await app.open(try await file(), named: "Alder Lane.gnucash")
+        await app.backup.turnOn(in: place, password: nil)
+        #expect(await folder.files.keys.sorted() == ["Alder Lane 2 2027-06-16.zip", "Alder Lane 2027-06-16.zip"])
+    }
+
+    @Test("a folder that is gone is said, and so is a backup that got old")
+    func backupTrouble() async throws {
+        let (app, session) = try await openedWithReceipt()
+        await app.backup.turnOn(in: place, password: nil)
+        await folder.setGone(true)
+        let store = try BookStore(url: phone.books.file(of: try #require(phone.books.open?.id)))
+        let accounts = try #require(session.overview.overview).accounts.filter { !$0.placeholder }
+        try await phone.post(store, "2027-06-02", "Later", from: accounts[0].id, to: accounts[1].id, 1_00)
+        await app.backup.run()
+        #expect(app.backup.problem?.contains("My backups") == true)
+        #expect(app.backup.advice == nil)
+        try phone.clock.advance(by: 8 * 86_400)
+        #expect(app.backup.advice == .overdue(try #require(app.backup.problem)))
+
+        // The plan outlives the app.
+        let next = await launch()
+        #expect(next.backup.folderName == "My backups")
+        #expect(next.backup.advice == .overdue("The last backup is from Jun 16."))
+        await folder.setGone(false)
+        await next.backup.run()
+        #expect(next.backup.advice == nil)
+        await next.backup.turnOff()
+        #expect(next.backup.folderName == nil && next.backup.advice == nil)
+        #expect(await !folder.files.isEmpty)
+    }
+
+    @Test("not now means a week, and a password has to be long enough and the same twice")
+    func backupAnswers() async throws {
+        let (app, _) = try await opened()
+        app.backup.notNow()
+        #expect(app.backup.advice == nil)
+        try phone.clock.advance(by: 8 * 86_400)
+        #expect(app.backup.advice == .offer)
+        #expect(BackupModel.problem(with: "short", again: "short") != nil)
+        #expect(BackupModel.problem(with: "long enough", again: "long enougg") != nil)
+        #expect(BackupModel.problem(with: "long enough", again: "long enough") == nil)
+    }
+
+    @Test("a copy cannot put a file anywhere but in its own folders")
+    func hostileCopy() async throws {
+        let book = try await file()
+        let zip = ZipArchiveWriter().build([
+            .init(name: "Copy/book.gnucash", data: book),
+            .init(name: "Copy/receipts/../../../evil", data: Data([1])),
+            .init(name: "Copy/receipts/..", data: Data([1])),
+            .init(name: "Copy/statements/june.pdf", data: Data([2])),
+            .init(name: "Copy/other.txt", data: Data([3])),
+            .init(name: "/etc/evil", data: Data([4])),
+        ])
+        let app = await launch()
+        await app.open(zip, named: "Mine.zip")
+        let id = try #require(phone.books.open?.id)
+        let folder = try phone.books.file(of: id).deletingLastPathComponent()
+        let all = try #require(FileManager.default.enumerator(atPath: phone.root.path)?.allObjects as? [String])
+        #expect(!all.contains { $0.contains("evil") || $0.contains("other") })
+        #expect(try Data(contentsOf: folder.appendingPathComponent("statements/june.pdf")) == Data([2]))
+        #expect(phone.books.open?.name == "Mine")
     }
 }

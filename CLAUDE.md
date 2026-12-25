@@ -60,6 +60,13 @@ decision that matters belongs in a package, where it is tested.
 - Anything that shows or changes numbers gets its answer in the script first, then a failing test.
 - Never loosen a limit, or run the script again, to make a test pass.
 
+## Backups
+
+- A backup is `PhoneBooks.archive`, and `PhoneBooks.add` takes it back. Whatever is kept beside a book has
+  to survive that round trip, with a test.
+- `scripts/age-answers.py` made `Fixtures/age`, and the public `age` tool opened them. Never change them to
+  make a test pass: people's old backups must open for ever.
+
 ## Money and files
 
 - Amounts are exact `Int64` fractions. Never `Double`, `Float` or `Decimal`.

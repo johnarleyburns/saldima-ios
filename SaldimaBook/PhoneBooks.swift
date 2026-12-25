@@ -48,17 +48,19 @@ public struct PhoneBooks: Sendable {
         try write(Data(id.utf8), to: root.appendingPathComponent("open"))
     }
 
-    /// Takes in a GnuCash file, byte for byte. It is read through once first, so
-    /// a file that is no book, or only half of one, never becomes a book here.
+    /// Takes in a GnuCash file, byte for byte, or a copy that `archive` made, with
+    /// all that is in it. The book is read through once first, so a file that is no
+    /// book, or only half of one, never becomes a book here.
     public func add(
         _ file: Data, named fileName: String, clock: any Clock, ids: any IDGenerator
     ) async throws -> PhoneBook {
+        let copy = ZipArchiveReader.isArchive(file) ? try Self.unpack(file) : nil
         let id = ids.guid().rawValue
         let incoming = root.appendingPathComponent("Incoming", isDirectory: true)
         try? FileManager.default.removeItem(at: incoming)
         defer { try? FileManager.default.removeItem(at: incoming) }
         let url = incoming.appendingPathComponent(Self.bookName)
-        try write(file, to: url)
+        try write(copy?.book ?? file, to: url)
         do {
             let store = try BookStore(url: url)
             guard try await !store.accounts().isEmpty else { throw Failure.notABook }
@@ -66,11 +68,40 @@ public struct PhoneBooks: Sendable {
         } catch {
             throw Failure.notABook
         }
-        let book = PhoneBook(id: id, name: Self.name(from: fileName), addedAt: clock.now())
+        let book = PhoneBook(id: id, name: copy?.name ?? Self.name(from: fileName), addedAt: clock.now())
+        for entry in copy?.rest ?? [] { try write(entry.data, to: incoming.appendingPathComponent(entry.name)) }
         try write(JSONEncoder().encode(book), to: incoming.appendingPathComponent(Self.noteName))
         try FileManager.default.moveItem(at: incoming, to: folder(id))
         try setOpen(id)
         return book
+    }
+
+    /// What a copy holds. It may have been packed again by another program, inside a
+    /// folder and with files of its own, which are left out.
+    private static func unpack(
+        _ archive: Data
+    ) throws -> (book: Data, name: String?, rest: [ZipArchiveWriter.Entry]) {
+        guard let entries = try? ZipArchiveReader.read(archive),
+              let book = entries.first(where: { $0.name == bookName || $0.name.hasSuffix("/\(bookName)") })
+        else { throw Failure.notABook }
+        let folder = book.name.dropLast(bookName.count)
+        var name: String?, rest: [ZipArchiveWriter.Entry] = []
+        for entry in entries where entry.name.hasPrefix(folder) {
+            let path = String(entry.name.dropFirst(folder.count))
+            if path == noteName {
+                name = (try? JSONDecoder().decode(PhoneBook.self, from: entry.data))?.name
+            } else if path == bankName || isAttachmentPath(path) {
+                rest.append(.init(name: path, data: entry.data))
+            }
+        }
+        return (book.data, name, rest)
+    }
+
+    /// Only a file right inside one of our own folders.
+    private static func isAttachmentPath(_ path: String) -> Bool {
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 2, attachments.contains(String(parts[0])) else { return false }
+        return !parts[1].isEmpty && !parts[1].hasPrefix(".") && parts[1].utf8.count <= 255 && !parts[1].contains("\0")
     }
 
     /// A new book with the accounts of a template, as a file to `add`.
@@ -137,6 +168,13 @@ public struct PhoneBooks: Sendable {
         try write(data, to: file(of: id).deletingLastPathComponent().appendingPathComponent(Self.bankName))
     }
 
+    /// Where backups go, and which there are.
+    public var backupPlan: Data? { try? Data(contentsOf: root.appendingPathComponent("backup.json")) }
+
+    public func saveBackupPlan(_ data: Data) throws {
+        try write(data, to: root.appendingPathComponent("backup.json"))
+    }
+
     /// When the book was last written.
     public func changedAt(_ id: String) -> Date? {
         (try? file(of: id)).flatMap {
@@ -149,6 +187,8 @@ public struct PhoneBooks: Sendable {
     public func archive(_ id: String, clock: any Clock) throws -> Data {
         let folder = folder(id)
         var entries = [ZipArchiveWriter.Entry(name: Self.bookName, data: try Data(contentsOf: file(of: id)))]
+        let note = folder.appendingPathComponent(Self.noteName)
+        if let about = try? Data(contentsOf: note) { entries.append(.init(name: Self.noteName, data: about)) }
         if let bank = try bank(of: id) { entries.append(.init(name: Self.bankName, data: bank)) }
         for kind in Self.attachments {
             let files = folder.appendingPathComponent(kind, isDirectory: true)
@@ -174,7 +214,7 @@ public struct PhoneBooks: Sendable {
     /// "Alder Lane.gnucash" and "Alder Lane.gnucash.gz" are both "Alder Lane".
     static func name(from fileName: String) -> String {
         var name = fileName
-        for ending in [".gz", ".gnucash", ".xml", ".xac"] where name.lowercased().hasSuffix(ending) {
+        for ending in [".age", ".zip", ".gz", ".gnucash", ".xml", ".xac"] where name.lowercased().hasSuffix(ending) {
             name.removeLast(ending.count)
         }
         name = name.trimmingCharacters(in: .whitespacesAndNewlines)

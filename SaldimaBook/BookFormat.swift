@@ -160,6 +160,30 @@ enum Gzip {
         try deflate { sink in try data.withUnsafeBytes { try sink($0.bindMemory(to: UInt8.self)) } }
     }
 
+    /// The contents of one file in a ZIP archive.
+    static func inflateRaw(_ data: Data, size: Int) throws -> Data {
+        // Nothing packs tighter than this, so a wrong size cannot ask for more memory.
+        guard size <= data.count * 1032 + 64 else { throw BookFormatError.unreadable }
+        guard size > 0 else { return Data() }
+        var stream = z_stream()
+        guard inflateInit2_(&stream, -15, ZLIB_VERSION, Int32(MemoryLayout<z_stream>.size)) == Z_OK else {
+            throw BookFormatError.unreadable
+        }
+        defer { inflateEnd(&stream) }
+        var output = Data(count: size)
+        let status = data.withUnsafeBytes { source in
+            output.withUnsafeMutableBytes { target in
+                stream.next_in = UnsafeMutablePointer(mutating: source.bindMemory(to: Bytef.self).baseAddress)
+                stream.avail_in = uInt(source.count)
+                stream.next_out = target.bindMemory(to: Bytef.self).baseAddress
+                stream.avail_out = uInt(size)
+                return CZlib.inflate(&stream, Z_FINISH)
+            }
+        }
+        guard status == Z_STREAM_END, stream.avail_out == 0 else { throw BookFormatError.unreadable }
+        return output
+    }
+
     /// Inflates just enough to sniff the payload.
     static func inflatePrefix(_ data: Data, limit: Int) throws -> Data {
         var stream = z_stream()

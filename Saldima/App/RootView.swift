@@ -18,8 +18,15 @@ struct RootView: View {
                 case .background: .background
                 default: .inactive
                 }
-                Task { await model.sceneChanged(to: scene) }
+                Task {
+                    // Leaving can mean a backup, which takes a few seconds.
+                    let time = BackgroundTime()
+                    if scene == .background { time.start() }
+                    await model.sceneChanged(to: scene)
+                    time.end()
+                }
             }
+            .asksForPassword(model)
     }
 
     @ViewBuilder private var content: some View {
@@ -33,12 +40,55 @@ struct RootView: View {
     }
 }
 
+/// Asks iOS not to stop the app at once when it is left.
+@MainActor
+private final class BackgroundTime {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    func start() {
+        id = UIApplication.shared.beginBackgroundTask { [weak self] in self?.end() }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
+}
+
+private struct PasswordAlert: ViewModifier {
+    let model: AppModel
+    @State private var password = ""
+
+    func body(content: Content) -> some View {
+        content.alert(
+            "This backup is locked",
+            isPresented: Binding(get: { model.lockedFile != nil && !model.isOpening }, set: { _ in })
+        ) {
+            SecureField("Password", text: $password)
+            Button("Open") {
+                let secret = password
+                password = ""
+                Task { await model.unlockFile(with: secret) }
+            }
+            Button("Cancel", role: .cancel) {
+                password = ""
+                model.forgetLockedFile()
+            }
+        } message: {
+            Text(model.isWrongPassword ? "That is not the password. Please try again." : "Enter the password you chose for your backups.")
+        }
+    }
+}
+
 extension View {
+    fileprivate func asksForPassword(_ model: AppModel) -> some View { modifier(PasswordAlert(model: model)) }
+
     /// Hides this from the app switcher. A sheet needs its own: it lies above
     /// whatever the rest of the app draws.
     func coveredWhenAway(_ model: AppModel) -> some View {
         overlay {
-            // Not while Face ID or the sign-in page is what took the front.
+            // Not while Face ID is what took the front.
             if model.isObscured, case .open = model.screen {
                 Cover()
             }

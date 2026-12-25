@@ -60,7 +60,7 @@ struct AccountsView: View {
                 ForEach(books.books) { Text($0.name).tag($0.id) }
             }
             Divider()
-            Button("Open a GnuCash file", systemImage: "folder") { isPicking = true }
+            Button("Open a GnuCash file or backup", systemImage: "folder") { isPicking = true }
             Button("Start a new book", systemImage: "plus") { isStarting = true }
         }
         .disabled(books.isSwitching)
@@ -74,6 +74,9 @@ struct AccountsView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
+                }
+                if let advice = app.backup.advice {
+                    Section { BackupCard(backup: app.backup, advice: advice) }
                 }
                 Section {
                     StatementCard(statement: totals.balance)

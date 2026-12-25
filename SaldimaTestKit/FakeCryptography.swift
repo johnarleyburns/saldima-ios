@@ -43,4 +43,18 @@ public final class FakeCryptography: Cryptography {
         guard sealed.prefix(32) == sha256(hidden + key + binding) else { throw WrongSeal() }
         return Data(hidden.map { $0 ^ 0x5A })
     }
+
+    public func hmacSHA256(_ data: Data, key: Data) -> Data { sha256(sha256(key) + sha256(data)) }
+
+    public func sealChaCha(_ data: Data, key: Data, nonce: Data) -> Data {
+        let hidden = Data(data.map { $0 ^ 0x5A })
+        return hidden + sha256(sha256(hidden) + key + nonce).prefix(16)
+    }
+
+    public func openChaCha(_ sealed: Data, key: Data, nonce: Data) throws -> Data {
+        guard sealed.count >= 16 else { throw WrongSeal() }
+        let hidden = Data(sealed.dropLast(16))
+        guard sealed.suffix(16) == sha256(sha256(hidden) + key + nonce).prefix(16) else { throw WrongSeal() }
+        return Data(hidden.map { $0 ^ 0x5A })
+    }
 }

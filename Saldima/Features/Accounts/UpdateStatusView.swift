@@ -24,6 +24,11 @@ struct UpdateStatusView: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Last backup").font(.saldimaCaption).foregroundStyle(.secondary)
+                        Text(app.backup.last)
+                    }
+                    .accessibilityElement(children: .combine)
                 }
                 if !model.accountDates.isEmpty {
                     Section("By account") {

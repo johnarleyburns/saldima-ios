@@ -12,4 +12,11 @@ public protocol Cryptography: Sendable {
     func seal(_ data: Data, key: Data, binding: Data) throws -> Data
     /// Throws if anything about it is wrong.
     func open(_ sealed: Data, key: Data, binding: Data) throws -> Data
+
+    // What a password-protected backup is made of.
+
+    func hmacSHA256(_ data: Data, key: Data) -> Data
+    /// ChaCha20-Poly1305: as long as `data`, and 16 bytes that prove it whole.
+    func sealChaCha(_ data: Data, key: Data, nonce: Data) throws -> Data
+    func openChaCha(_ sealed: Data, key: Data, nonce: Data) throws -> Data
 }
