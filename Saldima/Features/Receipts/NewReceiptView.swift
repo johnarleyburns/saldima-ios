@@ -108,12 +108,10 @@ struct NewReceiptView: View {
             LabeledContent("Amount") {
                 TextField("0.00", text: $model.amount)
                     .keyboardType(.decimalPad)
-                    .accessibilityLabel("Amount")
                     .multilineTextAlignment(.trailing)
             }
             LabeledContent("Where") {
                 TextField("Shop", text: $model.shop)
-                    .accessibilityLabel("Where")
                     .multilineTextAlignment(.trailing)
             }
             if model.date == nil {

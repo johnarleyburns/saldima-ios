@@ -82,13 +82,11 @@ struct EntryView: View {
                     TextField("0.00", text: $model.amount)
                         .keyboardType(.decimalPad)
                         .focused($typesAmount)
-                        .accessibilityLabel("Amount")
                         .multilineTextAlignment(.trailing)
                 }
             }
             LabeledContent("Description") {
                 TextField("Shop, person or reason", text: $model.what, axis: .vertical)
-                    .accessibilityLabel("Description")
                     .multilineTextAlignment(.trailing)
             }
             DatePicker("Date", selection: $model.pickedDate, displayedComponents: .date)
