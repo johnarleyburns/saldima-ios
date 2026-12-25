@@ -145,7 +145,7 @@ struct EntryModelTests {
         #expect(model.account(on: .money) == desk.bank.id && model.account(on: .other) == desk.expense.id)
         #expect(!model.canSave)
         (model.amount, model.what) = ("81.5", "Printer paper")
-        model.pickedDate = try #require(phone.when.date(of: try #require(Day("2027-03-02"))))
+        model.pickedDate = try #require(phone.when.date(of: Day("2027-03-02")!))
         await model.save()
         #expect(model.isSaved)
         let after = try await transaction(desk, "Printer paper")
