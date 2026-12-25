@@ -39,12 +39,19 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install SQLite and zlib headers
-        run: apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev zlib1g-dev
+      - name: Install SQLite and zlib headers, and desktop GnuCash
+        run: apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev zlib1g-dev gnucash python3-gnucash
       - name: Every number right, within the limits
         env:
           GOLD: "1"
         run: swift test -c release -Xswiftc -enable-testing --filter GoldTests
+      - name: Books as the app writes them
+        env:
+          DESKTOP: desktop
+        run: swift test -c release -Xswiftc -enable-testing --filter DesktopTests
+      - name: Desktop GnuCash opens them and agrees
+        if: always()
+        run: /usr/bin/python3 scripts/desktop-check.py desktop
 
   apple:
     name: Compile (iOS) and Swift tests

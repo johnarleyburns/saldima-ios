@@ -327,7 +327,7 @@ func parseRational(_ text: String) -> Money? {
 private struct TransactionScanner {
     private enum Place {
         case other
-        case transaction, id, description, datePosted, date, splits, slots
+        case transaction, id, currency, description, datePosted, date, splits, slots
         case slot, key, value
         case split, splitId, account, splitValue, quantity, memo, state, reconcileDate, reconcileDay, splitSlots
         case splitSlot, splitKey, splitSlotValue
@@ -354,7 +354,7 @@ private struct TransactionScanner {
     mutating func scan(_ bytes: Bytes, at start: Int) -> (XMLBookDocument.TransactionRow, end: Int)? {
         stack.removeAll(keepingCapacity: true)
         var guid: Guid?, date: String?, description: String?
-        var hasDatePosted = false, hasSplits = false, hasSlots = false
+        var hasCurrency = false, hasDatePosted = false, hasSplits = false, hasSlots = false
         var splits: [XMLBookDocument.SplitRow] = []
         var split = Split()
         var slots: [(key: String, value: String?)] = []
@@ -400,7 +400,7 @@ private struct TransactionScanner {
                             reconcileDate: split.reconcileDate, voidFormerValue: split.former, quantity: split.quantity))
                     }
                 case .transaction:
-                    guard let guid, let description, hasSplits else { return nil }
+                    guard let guid, let description, hasCurrency, hasSplits else { return nil }
                     func slot(_ key: String) -> String? { slots.first { $0.key == key }?.value }
                     let closing = slot("book_closing")
                     let row = XMLBookDocument.TransactionRow(
@@ -426,6 +426,7 @@ private struct TransactionScanner {
             guard let place else { return nil }
             // The tree looks into the first of these only.
             switch place {
+            case .currency: hasCurrency = true
             case .datePosted: if hasDatePosted { return nil } else { hasDatePosted = true }
             case .splits: if hasSplits { return nil } else { hasSplits = true }
             case .slots: if hasSlots { return nil } else { hasSlots = true }
@@ -466,6 +467,7 @@ private struct TransactionScanner {
         switch parent {
         case .transaction:
             if isNamed("id") { return .id }
+            if isNamed("currency") { return .currency }
             if isNamed("description") { return .description }
             if isNamed("date-posted") { return .datePosted }
             if isNamed("splits") { return .splits }

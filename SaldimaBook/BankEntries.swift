@@ -4,8 +4,8 @@ import SaldimaCore
 /// What was decided about one bank transaction.
 public enum BankEntry: Equatable, Sendable {
     /// A new transaction. `amount` is what the bank account gets; the other
-    /// account gets the opposite.
-    case add(bankId: String, date: String, description: String, account: Guid, other: Guid, amount: Money)
+    /// account gets the opposite. Without `bankId` it did not come from a bank.
+    case add(bankId: String?, date: String, description: String, account: Guid, other: Guid, amount: Money)
     /// It is this one, which is in the book already.
     case match(bankId: String, transaction: Guid)
 }
@@ -37,7 +37,7 @@ extension BookStore {
                         (accountGuid: account, value: amount, splitGuid: ids.guid()),
                         (accountGuid: other, value: amount.negated(), splitGuid: ids.guid()),
                     ])
-                document.setTransactionSimplefinId(guid, simplefinId: bankId)
+                if let bankId { document.setTransactionSimplefinId(guid, simplefinId: bankId) }
                 return guid
             case .match(let bankId, let transaction):
                 document.setTransactionSimplefinId(transaction, simplefinId: bankId)

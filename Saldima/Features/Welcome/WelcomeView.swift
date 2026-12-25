@@ -6,6 +6,7 @@ import SaldimaPresentation
 struct WelcomeView: View {
     let model: AppModel
     @State private var isPicking = false
+    @State private var isStarting = false
 
     var body: some View {
         FullScreenPage {
@@ -13,7 +14,7 @@ struct WelcomeView: View {
             Text("Your books,\non your phone")
                 .font(.saldimaLargeTitle)
                 .multilineTextAlignment(.center)
-            Text("Open your GnuCash file. It stays on this iPhone, encrypted behind your passcode.")
+            Text("Open your GnuCash file, or start a new book. It stays on this iPhone, encrypted behind your passcode.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             if let notice = model.notice {
@@ -36,6 +37,11 @@ struct WelcomeView: View {
                     Text("Open a GnuCash file").frame(maxWidth: .infinity)
                 }
                 .mainButton()
+                Button { isStarting = true } label: {
+                    Text("Start a new book").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                Button("Look at a demo book") { Task { await model.openDemo() } }
             }
             Text("No account and no sign-in. Your original file is not changed.")
                 .font(.footnote)
@@ -45,6 +51,7 @@ struct WelcomeView: View {
         .disabled(model.isOpening)
         .announces(model.notice?.text)
         .picksBook($isPicking, for: model)
+        .sheet(isPresented: $isStarting) { NewBookView(app: model) }
         .overlay { if model.isOpening { ProgressView("Reading your book") } }
     }
 }

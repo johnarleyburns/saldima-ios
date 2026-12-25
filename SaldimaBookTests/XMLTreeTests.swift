@@ -42,6 +42,7 @@ struct XMLTreeTests {
         <gnc-v2><gnc:book version="2.0.0">
         <gnc:transaction version="2.0.0">
           <trn:id type="guid"> aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa </trn:id>
+          <trn:currency><cmdty:space>CURRENCY</cmdty:space><cmdty:id>USD</cmdty:id></trn:currency>
           <trn:date-posted><ts:date> 2026-01-02 10:59:00 +0000</ts:date></trn:date-posted>
           <trn:description> Müller &amp; Söhne &lt;3 &#8364; </trn:description>
           <trn:slots>

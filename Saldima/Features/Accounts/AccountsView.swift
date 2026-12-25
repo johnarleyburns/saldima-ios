@@ -9,6 +9,7 @@ struct AccountsView: View {
     let openReview: () -> Void
     @State private var showsSettings = false
     @State private var isPicking = false
+    @State private var isStarting = false
     @State private var showsStatus = false
 
     private var model: OverviewModel { session.overview }
@@ -46,6 +47,7 @@ struct AccountsView: View {
         .sheet(isPresented: $showsSettings) { SettingsView(app: app, session: session) }
         .sheet(isPresented: $showsStatus) { UpdateStatusView(app: app, model: model) }
         .picksBook($isPicking, for: app)
+        .sheet(isPresented: $isStarting) { NewBookView(app: app) }
         .overlay { if app.isOpening { ProgressView("Reading your book").padding().glassEffect() } }
     }
 
@@ -58,7 +60,8 @@ struct AccountsView: View {
                 ForEach(books.books) { Text($0.name).tag($0.id) }
             }
             Divider()
-            Button("Open a GnuCash file", systemImage: "plus") { isPicking = true }
+            Button("Open a GnuCash file", systemImage: "folder") { isPicking = true }
+            Button("Start a new book", systemImage: "plus") { isStarting = true }
         }
         .disabled(books.isSwitching)
     }

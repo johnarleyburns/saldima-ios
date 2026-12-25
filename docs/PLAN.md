@@ -29,7 +29,9 @@ reports written in Scheme, and direct bank protocols other than SimpleFIN.
 - [x] 1.5 Bank refresh from the phone to SimpleFIN, with the waiting list and matching from the web.
 - [x] 1.6 First launch without sign-in: open a file.
 - [x] 1.8 Gold standard: every number right in the Gronewald books, and the full one opens in seconds.
-- [ ] 1.6b Start from a template, or look at a demo book.
+- [x] 1.9 Desktop GnuCash opens what the app writes, without complaint and with the same balances. CI
+  asks the real engine (`scripts/desktop-check.py`).
+- [x] 1.6b Start from a template, or look at a demo book.
 - [ ] 1.7 Remove sign-in, subscription and server code.
 
 The website and the MCP connector were closed on 2026-12-24, at the owner's word. Nothing stored there
@@ -79,7 +81,7 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 
 ## 4. Business: payments, credit notes, jobs, employees, sales tax, aging, printed invoices
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV
-## 6. Investments and currencies: securities, lots, gains, splits, trading accounts, quotes
+## 6. Investments and currencies: currencies without cents or with three decimals, securities, lots, gains, splits, trading accounts, quotes
 ## 7. The remaining tools: year-end close, repair, formulas, forecast, loans, checks, MT940, SQLite
 
 ## 8. Release

@@ -415,7 +415,53 @@ final class XMLBookDocument {
         guard let book = findDescendant(root, localName: "book") else {
             throw BookFormatError.malformedXML
         }
-        return XMLBookDocument(root: root, book: book)
+        let document = XMLBookDocument(root: root, book: book)
+        document.dropSecondRoot()
+        document.fillInCurrency()
+        return document
+    }
+
+    /// Until December 2026 a book that the app made had a second, empty root called
+    /// "Template Root". Desktop GnuCash took that one for the top of the book, and
+    /// showed no accounts at all.
+    private func dropSecondRoot() {
+        let roots = children(book, localName: "account").filter {
+            firstChild($0, localName: "type").map(decodedText) == "ROOT"
+        }
+        guard roots.count > 1 else { return }
+        let parents = Set(children(book, localName: "account").compactMap { guidValue($0, localName: "parent") })
+        for root in roots where firstChild(root, localName: "name").map(decodedText) == "Template Root" {
+            guard let guid = guidValue(root, localName: "id"), !parents.contains(guid) else { continue }
+            root.detach()
+            accountIndex[guid] = nil
+        }
+    }
+
+    /// Until December 2026 the app did not write in which currency its entries and
+    /// accounts are. Desktop GnuCash guesses it for an entry, and complains about
+    /// an account. It is written down with the next save.
+    private func fillInCurrency() {
+        guard let own = currency() else { return }
+        for node in children(book, localName: "account") {
+            guard let type = firstChild(node, localName: "type"), decodedText(type) != "ROOT",
+                  firstChild(node, localName: "commodity") == nil else { continue }
+            Self.addCurrency(own, to: node, after: type)
+        }
+        // One that has a currency was read the quick way and is still folded.
+        for node in children(book, localName: "transaction") where node.folded == nil {
+            guard firstChild(node, localName: "currency") == nil, let id = firstChild(node, localName: "id") else { continue }
+            node.insertChild(Self.currencyNode("trn:currency", own.code), at: (id.indexInParent ?? 0) + 1)
+        }
+    }
+
+    private static func currencyNode(_ tag: String, _ code: String) -> XNode {
+        commodityNode(tag: tag, ref: CommodityRef(space: "CURRENCY", id: code))
+    }
+
+    private static func addCurrency(_ currency: CurrencyInfo, to account: XNode, after type: XNode) {
+        let place = (type.indexInParent ?? 0) + 1
+        account.insertChild(currencyNode("act:commodity", currency.code), at: place)
+        account.insertChild(leaf("act:commodity-scu", String(currency.fraction)), at: place + 1)
     }
 
     /// Builds a fresh document from a format-neutral snapshot (an XML file
@@ -423,11 +469,12 @@ final class XMLBookDocument {
     /// converted) -- the import/materialize boundary.
     static func build(
         from snapshot: BookSnapshot,
-        templateRootGuid: Guid,
         ids: any IDGenerator
     ) -> XMLBookDocument {
         let currencyCode = snapshot.currencyCode ?? "USD"
         let fraction = snapshot.fraction ?? 100
+
+        let currency = CurrencyInfo(code: currencyCode, fullName: currencyCode, fraction: fraction, guid: nil)
 
         let root = XNode(name: "#document")
         let gncRoot = XNode(name: "gnc-v2", attributes: namespaceAttributes)
@@ -457,17 +504,8 @@ final class XMLBookDocument {
             code: "",
             description: "",
             hidden: false,
-            placeholder: false
-        ))
-        book.addChild(accountNode(
-            guid: templateRootGuid,
-            name: "Template Root",
-            type: "ROOT",
-            parentGuid: nil,
-            code: "",
-            description: "",
-            hidden: false,
-            placeholder: false
+            placeholder: false,
+            currency: nil
         ))
 
         for account in snapshot.accounts where account.guid != rootGuid {
@@ -479,7 +517,8 @@ final class XMLBookDocument {
                 code: account.code,
                 description: account.description,
                 hidden: account.hidden,
-                placeholder: account.placeholder
+                placeholder: account.placeholder,
+                currency: currency
             ))
         }
 
@@ -491,7 +530,8 @@ final class XMLBookDocument {
                 guid: transaction.guid,
                 date: transaction.date,
                 description: transaction.description,
-                splits: splits
+                splits: splits,
+                currency: currency
             ))
         }
 
@@ -637,14 +677,25 @@ final class XMLBookDocument {
 
     /// The CURRENCY-namespace commodity GnuCash would show first, preferring
     /// USD when more than one exists (matches the SQLite-era query order).
+    /// The one that most accounts are kept in. A book can list others too.
     func currency() -> CurrencyInfo? {
-        let commodities = children(book, localName: "commodity").filter { commodity in
-            firstChild(commodity, localName: "space").map(decodedText) == "CURRENCY"
+        func isCurrency(_ commodity: XNode) -> Bool {
+            // GnuCash 4 and older wrote ISO4217 for what is now CURRENCY.
+            ["CURRENCY", "ISO4217"].contains(firstChild(commodity, localName: "space").map(decodedText))
         }
-        guard !commodities.isEmpty else { return nil }
-        let chosen = commodities.first { firstChild($0, localName: "id").map(decodedText) == "USD" }
-            ?? commodities[0]
-        guard let code = firstChild(chosen, localName: "id").map(decodedText) else { return nil }
+        func code(_ commodity: XNode) -> String? { firstChild(commodity, localName: "id").map(decodedText) }
+        let commodities = children(book, localName: "commodity").filter(isCurrency)
+        var used: [String: Int] = [:]
+        for account in children(book, localName: "account") {
+            guard let commodity = firstChild(account, localName: "commodity"), isCurrency(commodity),
+                  let code = code(commodity) else { continue }
+            used[code, default: 0] += 1
+        }
+        let common = used.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
+        guard let chosen = commodities.first(where: { code($0) == common })
+            ?? commodities.first(where: { code($0) == "USD" }) ?? commodities.first,
+            let code = code(chosen)
+        else { return nil }
         let fullName = firstChild(chosen, localName: "name").map(decodedText) ?? code
         let fraction = firstChild(chosen, localName: "fraction").map(decodedText).flatMap(Int64.init) ?? 100
         return CurrencyInfo(code: code, fullName: fullName, fraction: fraction, guid: nil)
@@ -1581,7 +1632,8 @@ final class XMLBookDocument {
             code: code,
             description: description,
             hidden: hidden,
-            placeholder: placeholder
+            placeholder: placeholder,
+            currency: currency()
         )
         if let firstTransaction = children(book, localName: "transaction").first {
             book.insertChild(newNode, at: firstTransaction.indexInParent ?? book.children.count)
@@ -1659,7 +1711,8 @@ final class XMLBookDocument {
             guid: guid,
             date: date,
             description: description,
-            splits: splits.map { (guid: $0.splitGuid, accountGuid: $0.accountGuid, value: $0.value) }
+            splits: splits.map { (guid: $0.splitGuid, accountGuid: $0.accountGuid, value: $0.value) },
+            currency: currency()
         )
         book.addChild(node)
         transactionIndex[guid] = node
@@ -2645,12 +2698,15 @@ final class XMLBookDocument {
         code: String,
         description: String,
         hidden: Bool,
-        placeholder: Bool
+        placeholder: Bool,
+        currency: CurrencyInfo?
     ) -> XNode {
         let node = XNode(name: "gnc:account", attributes: ["version": "2.0.0"])
         node.addChild(leaf("act:name", name))
         node.addChild(leaf("act:id", guid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(leaf("act:type", type))
+        let typeNode = leaf("act:type", type)
+        node.addChild(typeNode)
+        if type != "ROOT", let currency { addCurrency(currency, to: node, after: typeNode) }
         if let parentGuid {
             node.addChild(leaf("act:parent", parentGuid.rawValue, attributes: ["type": "guid"]))
         }
@@ -2760,10 +2816,12 @@ final class XMLBookDocument {
         guid: Guid,
         date: String,
         description: String,
-        splits: [(guid: Guid, accountGuid: Guid, value: Money)]
+        splits: [(guid: Guid, accountGuid: Guid, value: Money)],
+        currency: CurrencyInfo?
     ) -> XNode {
         let node = XNode(name: "gnc:transaction", attributes: ["version": "2.0.0"])
         node.addChild(leaf("trn:id", guid.rawValue, attributes: ["type": "guid"]))
+        if let currency { node.addChild(currencyNode("trn:currency", currency.code)) }
 
         let postedDate = XNode(name: "trn:date-posted")
         postedDate.addChild(leaf("ts:date", "\(date) 00:00:00 +0000"))

@@ -942,7 +942,6 @@ public actor BookStore {
             let snapshot = try SQLiteBookReader.read(at: url)
             self.document = XMLBookDocument.build(
                 from: snapshot,
-                templateRootGuid: SystemIDGenerator().guid(),
                 ids: SystemIDGenerator()
             )
         }

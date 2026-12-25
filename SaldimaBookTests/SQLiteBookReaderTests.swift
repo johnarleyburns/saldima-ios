@@ -28,10 +28,8 @@ struct SQLiteBookReaderTests {
     @Test("feeds straight into XMLBookDocument.build, the import boundary")
     func materializesAsXML() throws {
         let snapshot = try SQLiteBookReader.read(at: fixture("oracle-mini.sqlite.gnucash"))
-        let templateRoot = try #require(Guid(String(repeating: "f", count: 32)))
         let document = XMLBookDocument.build(
             from: snapshot,
-            templateRootGuid: templateRoot,
             ids: SeededIDGenerator(start: 5000)
         )
         #expect(document.transactions().count == snapshot.transactions.count)

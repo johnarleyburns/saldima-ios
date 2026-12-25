@@ -93,13 +93,28 @@ public final class AppModel {
 
     /// Takes in a GnuCash file and opens it.
     public func open(_ file: Data, named name: String) async {
+        await take(named: name) { file }
+    }
+
+    /// Starts a new book and opens it. `currency` is a code such as "USD".
+    public func start(_ template: BookTemplate, named name: String, currency: String) async {
+        await take(named: name) { [parts] in try parts.books.make(from: template, currency: currency, ids: parts.ids) }
+    }
+
+    /// Opens a made-up book to look around in.
+    public func openDemo() async {
+        let today = parts.when.dayOf(parts.clock.now()).rawValue
+        await take(named: "Demo book") { [parts] in try await parts.books.makeDemo(today: today, ids: parts.ids) }
+    }
+
+    private func take(named name: String, _ file: () async throws -> Data) async {
         guard !isOpening else { return }
         isOpening = true
         notice = nil
         defer { isOpening = false }
         guard await parts.vault.canStore() else { return tell(.needsPasscode) }
         do {
-            _ = try await parts.books.add(file, named: name, clock: parts.clock, ids: parts.ids)
+            _ = try await parts.books.add(await file(), named: name, clock: parts.clock, ids: parts.ids)
         } catch PhoneBooks.Failure.notABook {
             return tell(.notABook)
         } catch {
