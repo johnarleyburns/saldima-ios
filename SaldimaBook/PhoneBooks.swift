@@ -238,6 +238,22 @@ public struct PhoneBooks: Sendable {
         try write(photo, to: folder(id).appendingPathComponent(path))
     }
 
+    /// Keeps a bank's file as it came. The same one is kept once.
+    public func saveStatement(_ file: Data, named name: String, of id: String) throws {
+        let folder = try self.file(of: id).deletingLastPathComponent().appendingPathComponent("statements", isDirectory: true)
+        let plain = String(name.map { "/:\\".contains($0) || $0.isNewline || $0 == "\0" ? " " : $0 }.drop { $0 == "." || $0 == " " })
+        let dot = plain.lastIndex(of: ".") ?? plain.endIndex
+        let (stem, ending) = (String(plain[..<dot].prefix(80)), String(plain[dot...].prefix(8)))
+        for number in 1...999 {
+            let place = folder.appendingPathComponent((stem.isEmpty ? "Statement" : stem) + (number == 1 ? "" : " \(number)") + ending)
+            if let there = try? Data(contentsOf: place) {
+                if there == file { return }
+                continue
+            }
+            return try write(file, to: place)
+        }
+    }
+
     /// Everything that belongs to a book beside its file. A new kind of
     /// attachment goes in here, or it would be missing from every copy.
     private static let attachments = ["receipts", "statements"]

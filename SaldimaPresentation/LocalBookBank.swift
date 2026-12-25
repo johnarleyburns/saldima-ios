@@ -28,7 +28,7 @@ extension LocalBook {
 
     /// Reads, changes and writes without a pause, so nothing can come in between.
     @discardableResult
-    private func update<Value>(_ book: String, _ change: (inout BankRecord) throws -> Value) throws -> Value {
+    func change<Value>(_ book: String, _ change: (inout BankRecord) throws -> Value) throws -> Value {
         var record = try record(of: book)
         let before = record
         let value = try change(&record)
@@ -98,7 +98,7 @@ extension LocalBook {
         } catch is SimplefinFeed.Trouble {
             throw Self.silent(BankService.name(of: address))
         }
-        let (linked, unused) = try update(book) { record in
+        let (linked, unused) = try change(book) { record in
             record.connections.removeAll { $0.id == connection }
             record.connections.append(.init(
                 id: connection, accounts: Dictionary(accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { $1 })))
@@ -148,7 +148,7 @@ extension LocalBook {
             $0.account.guid == call.accountId && Self.linkable.contains($0.account.accountType)
         }) else { throw Self.invalid("Choose a bank account or card in your book to link to.") }
         let id = ids.guid()
-        return try update(book) { record in
+        return try change(book) { record in
             // The name is the bank's own, never the caller's.
             guard let name = record.connections.first(where: { $0.id == call.connectionId })?
                 .accounts[call.simplefinAccountId]
@@ -169,7 +169,7 @@ extension LocalBook {
 
     func deleteLink(_ id: Guid) async throws -> DeleteBankLink.Reply {
         let book = try opened().id
-        let (discarded, unused) = try update(book) { record in
+        let (discarded, unused) = try change(book) { record in
             guard record.links.contains(where: { $0.id == id }) else { throw Self.notLinked }
             let waiting = record.pending(id)
             record.links.removeAll { $0.id == id }
@@ -280,7 +280,7 @@ extension LocalBook {
             let reached = capped.map { max(start, end - $0 * Self.day) } ?? from
             if let capped { width = max(Self.narrowest, capped) }
             let isFirst = !landed
-            new += try update(book) { record in
+            new += try change(book) { record in
                 guard let index = record.links.firstIndex(where: { $0.id == link.id }) else { return 0 }
                 let since = Date(timeIntervalSince1970: TimeInterval(reached))
                 record.links[index].since = min(record.links[index].since ?? since, since)
@@ -294,7 +294,7 @@ extension LocalBook {
         // Only when something came. A bank that sends nothing at first would
         // otherwise never be asked for the past again.
         if found {
-            try update(book) { record in
+            try change(book) { record in
                 guard let index = record.links.firstIndex(where: { $0.id == link.id }) else { return }
                 record.links[index].foundAt = now
             }
@@ -355,30 +355,31 @@ extension LocalBook {
         let opened = try opened()
         guard opened.id == book else { return }
         let recorded = try await recorded(in: opened.store)
-        try update(book) { $0.settle(with: recorded) }
+        try change(book) { $0.settle(with: recorded) }
     }
 
     func listPending(_ call: ListPendingBankTransactions) async throws -> ListPendingBankTransactions.Reply {
         let (book, store) = try opened()
         try await settle(book)
         let record = try record(of: book)
-        let links = Dictionary(uniqueKeysWithValues: record.links.map { ($0.id, $0) })
-        if let link = call.linkId, links[link] == nil { throw Self.notLinked }
+        if let link = call.linkId, record.account(of: link) == nil { throw Self.notLinked }
         let status: BankRecord.Status = call.status == .skipped ? .skipped : .pending
         let rows = record.rows
-            .filter { $0.status == status && (call.linkId == nil || $0.link == call.linkId) && links[$0.link] != nil }
+            .filter { $0.status == status && (call.linkId == nil || $0.link == call.linkId) && record.account(of: $0.link) != nil }
             .sorted { $0.cursor > $1.cursor }
         let start = call.cursor.map { cursor in rows.firstIndex { $0.cursor < cursor } ?? rows.count } ?? 0
         let page = rows[start...].prefix(max(1, call.limit ?? 50))
 
         let postable = Set(try await postable(in: store).map(\.account.guid))
         let transactions = try await store.transactions().filter { !$0.voided }
-        var hints: [Guid: Hints] = [:]
+        var hints: [String: Hints] = [:]
         let items = try page.compactMap { row -> PendingBankTransaction? in
-            guard let account = links[row.link]?.account, let day = Day(row.date), let amount = Amount(row.amount)
+            guard let account = record.account(of: row.link), let day = Day(row.date), let amount = Amount(row.amount)
             else { return nil }
-            let hint = hints[account] ?? Hints(transactions, account: account)
-            hints[account] = hint
+            let isFromFile = row.batch != nil, key = "\(account) \(isFromFile)"
+            let hint = hints[key] ?? Hints(
+                transactions, account: account, taken: isFromFile ? Self.taken(by: row.link, record) : nil)
+            hints[key] = hint
             let guess = hint.history.account(for: row.payee).flatMap { $0 != account && postable.contains($0) ? $0 : nil }
             return .init(
                 id: row.id, linkId: row.link, accountId: account, date: day, amount: amount, description: row.payee,
@@ -394,7 +395,9 @@ extension LocalBook {
         let history: PayeeHistory
         private var free: [Money: [(day: Day, transaction: StoredTransaction)]] = [:]
 
-        init(_ transactions: [StoredTransaction], account: Guid) {
+        /// `taken` is what earlier lines of files stand for. Nil for a bank service,
+        /// which leaves its own mark on a transaction.
+        init(_ transactions: [StoredTransaction], account: Guid, taken: Set<Guid>?) {
             var past: [(description: String, account: Guid)] = []
             for transaction in transactions {
                 let own = transaction.splits.filter { $0.accountGuid == account }
@@ -402,7 +405,8 @@ extension LocalBook {
                 past += transaction.splits.filter { $0.accountGuid != account }
                     .map { (transaction.description, $0.accountGuid) }
                 // One with another bank id is known to be another purchase.
-                guard transaction.simplefinId == nil, let day = Day(String(transaction.date.prefix(10))) else { continue }
+                let isFree = taken.map { !$0.contains(transaction.guid) } ?? (transaction.simplefinId == nil)
+                guard isFree, let day = Day(String(transaction.date.prefix(10))) else { continue }
                 for value in Set(own.map { $0.value.normalized() }) { free[value, default: []].append((day, transaction)) }
             }
             history = PayeeHistory(past)
@@ -418,6 +422,10 @@ extension LocalBook {
                         hasReceipt: PhoneBooks.isReceiptPath(found.transaction.docLink ?? ""))
                 }
         }
+    }
+
+    private static func taken(by source: Guid, _ record: BankRecord) -> Set<Guid> {
+        Set(record.rows.lazy.filter { $0.link == source }.compactMap(\.transaction))
     }
 
     /// Checks every decision before anything is written: all of them happen, or none.
@@ -448,7 +456,7 @@ extension LocalBook {
         for step in steps where !step.isDone {
             settled[step.row.id] = (step.status, step.entry == nil ? nil : next.next())
         }
-        let after = try update(book) { record in
+        let after = try change(book) { record in
             for index in record.rows.indices {
                 guard let (status, transaction) = settled[record.rows[index].id] else { continue }
                 record.rows[index].status = status
@@ -498,11 +506,10 @@ extension LocalBook {
     ) throws -> [Step] {
         func refuse(_ message: String) -> ToolFailure { ToolFailure(code: .conflict, message: message, retryable: false) }
         let rows = Dictionary(uniqueKeysWithValues: record.rows.map { ($0.id, $0) })
-        let links = Dictionary(uniqueKeysWithValues: record.links.map { ($0.id, $0) })
         var seen: Set<Guid> = [], claimed: Set<Guid> = []
         return try items.map { item in
             guard seen.insert(item.id).inserted else { throw invalid("The same bank transaction is listed twice.") }
-            guard let row = rows[item.id], let link = links[row.link] else {
+            guard let row = rows[item.id], let account = record.account(of: row.link) else {
                 throw ToolFailure(
                     code: .notFound, message: "That bank transaction is no longer here.", retryable: false)
             }
@@ -527,29 +534,32 @@ extension LocalBook {
             switch item.action {
             case .import:
                 guard let other = item.accountId else { throw invalid("Choose an account for each import.") }
-                guard other != link.account else { throw invalid("Choose an account other than the bank account itself.") }
-                guard postable.contains(other), postable.contains(link.account) else {
+                guard other != account else { throw invalid("Choose an account other than the bank account itself.") }
+                guard postable.contains(other), postable.contains(account) else {
                     throw ToolFailure(
                         code: .notFound, message: "That account no longer exists or can't hold transactions.",
                         retryable: false)
                 }
                 let payee = row.payee.trimmingCharacters(in: .whitespacesAndNewlines)
                 step.entry = .add(
-                    bankId: row.bankId, date: row.date,
+                    // A file's line has no id that a bank service would know it by.
+                    bankId: row.batch == nil ? row.bankId : nil, date: row.date,
                     description: payee.isEmpty ? "Imported transaction" : String(payee.prefix(200)),
-                    account: link.account, other: other, amount: amount)
+                    account: account, other: other, amount: amount)
             case .match:
                 guard let id = item.transactionId, let there = transactions[id], !there.voided else {
                     throw ToolFailure(
                         code: .notFound, message: "That transaction is no longer in your book.", retryable: false)
                 }
                 guard there.splits.contains(where: {
-                    $0.accountGuid == link.account && $0.value.normalized() == amount.normalized()
+                    $0.accountGuid == account && $0.value.normalized() == amount.normalized()
                 }) else { throw refuse("\"\(there.description)\" is not for the same amount in this account.") }
-                guard claimed.insert(id).inserted, there.simplefinId == nil || there.simplefinId == row.bankId else {
+                let isFree = row.batch == nil
+                    ? there.simplefinId == nil || there.simplefinId == row.bankId : !taken(by: row.link, record).contains(id)
+                guard claimed.insert(id).inserted, isFree else {
                     throw refuse("\"\(there.description)\" is already tied to another bank transaction.")
                 }
-                step.entry = .match(bankId: row.bankId, transaction: id)
+                step.entry = .match(bankId: row.batch == nil ? row.bankId : nil, transaction: id, account: account)
             case .skip, .restore:
                 break
             }

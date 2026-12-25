@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SwiftUI
+
+import SaldimaPresentation
+
+/// Tick what is on the statement until the difference is zero.
+struct ReconcileView: View {
+    let app: AppModel
+    @Bindable var model: ReconcileModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    DatePicker("Statement date", selection: $model.pickedDate, displayedComponents: .date)
+                    LabeledContent(model.endingTitle) {
+                        TextField("0.00", text: $model.ending)
+                            .keyboardType(.numbersAndPunctuation)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    if let starting = model.starting { LabeledContent("Starting balance", value: starting) }
+                } footer: {
+                    if let last = model.lastReconciled { Text(last) }
+                }
+                if let problem = model.problem {
+                    Section { Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem) }
+                }
+                if model.isKnown {
+                    entries
+                } else if let trouble = model.trouble {
+                    TroubleView(trouble: trouble) { await model.load() }
+                } else {
+                    ProgressView().frame(maxWidth: .infinity)
+                }
+            }
+            .disabled(model.isWorking)
+            .navigationTitle("Reconcile")
+            .navigationSubtitle(model.account.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .bottom) { if model.isKnown { bottom } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Menu("Close") {
+                        Button("Keep the ticks for later") { Task { await model.keepForLater() } }
+                        Button("Close without saving", role: .destructive) { dismiss() }
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    if model.isWorking {
+                        ProgressView()
+                    } else {
+                        Button("Finish") { Task { await model.finish() } }.disabled(!model.canFinish)
+                    }
+                }
+            }
+        }
+        .interactiveDismissDisabled()
+        .announces(model.problem)
+        .coveredWhenAway(app)
+        .task(id: model.question) { await model.load() }
+        .onChange(of: model.isDone) { _, isDone in if isDone { dismiss() } }
+    }
+
+    private var entries: some View {
+        Section {
+            ForEach(model.rows) { row in
+                Button { model.tick(row.id) } label: {
+                    SaldimaRow(title: row.title, titleFont: .saldimaRowTitle, subtitle: row.day) {
+                        Image(systemName: row.isTicked ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(row.isTicked ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    } trailing: {
+                        Text(row.amount).font(.saldimaRowAmount).fixedSize()
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(row.spoken)
+                .accessibilityAddTraits(row.isTicked ? [.isButton, .isSelected] : .isButton)
+            }
+            if model.rows.isEmpty { Text("Nothing is left to reconcile up to this day.").foregroundStyle(.secondary) }
+        } header: {
+            HStack {
+                Text("On the statement")
+                Spacer()
+                if !model.rows.isEmpty {
+                    Button(model.areAllTicked ? "Untick all" : "Tick all") { model.tickAll(!model.areAllTicked) }.font(.callout)
+                }
+            }
+        }
+    }
+
+    private var bottom: some View {
+        HStack {
+            if let difference = model.difference {
+                Label(
+                    model.isBalanced ? "It adds up" : "Difference",
+                    systemImage: model.isBalanced ? "checkmark.circle.fill" : "circle.dashed")
+                Spacer()
+                Text(difference).font(.saldimaAmountLarge)
+            } else {
+                Text("Enter the balance from the statement.").frame(maxWidth: .infinity)
+            }
+        }
+        .padding()
+        .glassEffect()
+        .padding(.horizontal)
+        .accessibilityElement(children: .combine)
+    }
+}

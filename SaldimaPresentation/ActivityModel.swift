@@ -74,6 +74,11 @@ public final class ActivityModel {
         self.when = when
     }
 
+    /// A bank account, a card and the like can be compared with a statement.
+    public var hasStatements: Bool {
+        ["BANK", "CREDIT", "CASH", "ASSET", "LIABILITY"].contains(account.type) && !account.placeholder
+    }
+
     /// When the screen appears. Coming back from a transaction asks for nothing,
     /// so the list stays where it was.
     public func load() async {

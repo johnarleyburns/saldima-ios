@@ -105,6 +105,19 @@ public final class Session {
         ) { [weak self] in await self?.bookChanged() }
     }
 
+    /// Statements from the bank's own site. `account` is where it was asked for.
+    public func importing(to account: Guid? = nil) -> ImportModel {
+        ImportModel(to: account, tools: tools, overview: overview, clock: clock, when: when) { [weak self] in
+            guard let self else { return }
+            await self.review.load()
+            await self.overview.refreshAfterChange()
+        }
+    }
+
+    public func reconciling(_ account: Overview.Account) -> ReconcileModel {
+        ReconcileModel(account, tools: tools, clock: clock, when: when) { [weak self] in await self?.bookChanged() }
+    }
+
     private func bookChanged() async {
         await overview.refreshAfterChange()
         if receipts.isKnown { await receipts.load() }

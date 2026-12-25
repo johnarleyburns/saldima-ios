@@ -32,6 +32,11 @@ private func finishSplit(_ record: inout QifRecord, _ split: QifSplitInProgress?
 }
 
 public func parseQif(_ text: String) throws -> ImportResult {
+    try parseQif(text) { parseImportDate($0) }
+}
+
+/// `date` reads one, the same way for the whole file.
+func parseQif(_ text: String, date readDate: (String) -> String?) throws -> ImportResult {
     var rows: [ImportRow] = []
     var warnings: [String] = []
     var record = QifRecord()
@@ -42,7 +47,7 @@ public func parseQif(_ text: String) throws -> ImportResult {
         for warning in record.warnings {
             warnings.append("record \(recordNumber): \(warning)")
         }
-        if let date = parseImportDate(record.date) {
+        if let date = readDate(record.date) {
             if let amount = record.amount {
                 if amount == Money.zero {
                     warnings.append("record \(recordNumber): skipped (zero amount)")

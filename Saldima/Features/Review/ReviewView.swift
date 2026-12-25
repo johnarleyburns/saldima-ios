@@ -10,6 +10,7 @@ struct ReviewView: View {
     let session: Session
     @State private var picking: ReviewRow?
     @State private var asksToMatch = false
+    @State private var importing: ImportModel?
 
     private var model: ReviewModel { session.review }
 
@@ -19,6 +20,10 @@ struct ReviewView: View {
                 .navigationTitle("Review")
                 .navigationSubtitle(model.pending == 0 ? "" : "\(model.pending) from your bank")
                 .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Import statements", systemImage: "square.and.arrow.down") { importing = session.importing() }
+                            .disabled(session.overview.overview == nil)
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         NavigationLink { SkippedView(model: model) } label: {
                             Label("Skipped", systemImage: "tray.full")
@@ -38,6 +43,7 @@ struct ReviewView: View {
         } message: {
             Text(model.problem ?? "")
         }
+        .sheet(item: $importing) { ImportView(app: app, model: $0) }
         .sheet(item: $picking) { row in
             CategoryPicker(app: app, title: "Choose category", subtitle: "\(row.title) \u{B7} \(row.amount)") {
                 CategoryList(session.overview.overview?.accounts ?? [], for: row.item, search: $0)
@@ -50,7 +56,7 @@ struct ReviewView: View {
     @ViewBuilder private var content: some View {
         if model.isKnown {
             List {
-                Section { BankRefreshRow(bank: session.bank) }
+                if model.hasBank { Section { BankRefreshRow(bank: session.bank) } }
                 matches
                 if model.trouble != nil {
                     Label("Could not update. Pull down to try again.", systemImage: "exclamationmark.circle")
@@ -68,7 +74,7 @@ struct ReviewView: View {
                         "Nothing to review", systemImage: "checkmark.circle",
                         description: Text(model.hasBank
                             ? "New bank transactions will wait for you here."
-                            : "Link your bank in Settings, and its transactions will wait for you here."))
+                            : "Link your bank in Settings, or import a statement with the button above. Its transactions will wait for you here."))
                     .listRowBackground(Color.clear)
                 }
             }

@@ -10,6 +10,8 @@ struct ActivityView: View {
     let session: Session
     @State private var model: ActivityModel
     @State private var entry: EntryModel?
+    @State private var importing: ImportModel?
+    @State private var reconciling: ReconcileModel?
 
     init(app: AppModel, session: Session, account: Overview.Account) {
         self.app = app
@@ -28,7 +30,23 @@ struct ActivityView: View {
                     Button("New entry", systemImage: "plus") { entry = session.newEntry(in: model.account) }
                 }
             }
+            .toolbar {
+                if model.hasStatements {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu("More", systemImage: "ellipsis") {
+                            Button("Import statements", systemImage: "square.and.arrow.down") {
+                                importing = session.importing(to: model.account.id)
+                            }
+                            Button("Reconcile", systemImage: "checkmark.circle") {
+                                reconciling = session.reconciling(model.account)
+                            }
+                        }
+                    }
+                }
+            }
             .sheet(item: $entry) { EntryView(app: app, model: $0) }
+            .sheet(item: $importing) { ImportView(app: app, model: $0) }
+            .sheet(item: $reconciling) { ReconcileView(app: app, model: $0) }
     }
 
     @ViewBuilder private var content: some View {
