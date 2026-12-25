@@ -24,7 +24,7 @@ public final class LockController {
     public enum State: Equatable, Sendable {
         /// Not yet known. Nothing is shown.
         case starting
-        case signedOut
+        case noBook
         case locked(Trouble?)
         /// The prompt is on the screen.
         case unlocking
@@ -73,7 +73,7 @@ public final class LockController {
         guard state == .starting else { return }
         let isFilled = await vault.isFilled()
         guard state == .starting else { return }
-        state = isFilled ? .locked(nil) : .signedOut
+        state = isFilled ? .locked(nil) : .noBook
         await promptByItself()
     }
 
@@ -107,7 +107,7 @@ public final class LockController {
             case .cancelled: .locked(nil)
             case .refused: .locked(.notRecognised)
             case .noPasscode: .locked(.noPasscode)
-            case .empty: .signedOut
+            case .empty: .noBook
             case .failed, nil: .locked(.failed)
             }
         }
@@ -123,8 +123,8 @@ public final class LockController {
         if case .unlocked = state { state = .locked(nil) }
     }
 
-    /// Keeps a new sign-in and opens the book with it.
-    public func signedIn(_ secret: Secret) async throws {
+    /// Keeps a new key, and opens the books with it.
+    public func begin(_ secret: Secret) async throws {
         try await vault.store(secret)
         generation += 1
         state = .unlocked(secret)
@@ -134,7 +134,7 @@ public final class LockController {
     /// and then the error says the phone still holds something.
     public func signOut() async throws {
         generation += 1
-        state = .signedOut
+        state = .noBook
         try await vault.erase()
     }
 

@@ -207,14 +207,9 @@ public struct Overview: Codable, Equatable, Sendable {
         }
     }
 
-    /// Checks the version before anything else, so that a server this app is too
-    /// old for says so instead of failing on some field.
     public init(from decoder: any Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         contractVersion = try fields.decode(Int.self, forKey: .contractVersion)
-        guard contractVersion <= Contract.version else {
-            throw ContractError.appTooOld(serverVersion: contractVersion)
-        }
         book = try fields.decode(Book.self, forKey: .book)
         asOf = try fields.decode(Day.self, forKey: .asOf)
         generatedAt = try fields.decode(Instant.self, forKey: .generatedAt)

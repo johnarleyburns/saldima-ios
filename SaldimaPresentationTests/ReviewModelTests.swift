@@ -143,13 +143,13 @@ private struct Desk {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .gmt
         let when = WhenText(calendar: calendar, locale: Locale(identifier: "en_US"))
-        let overview = OverviewModel(tools: tools, cache: cache, clock: clock, when: when, onSignedOut: {})
-        let review = ReviewModel(tools: tools, overview: overview, clock: clock, when: when, onSignedOut: {})
+        let overview = OverviewModel(tools: tools, cache: cache, clock: clock, when: when)
+        let review = ReviewModel(tools: tools, overview: overview, clock: clock, when: when)
         self.server = server
         self.tools = tools
         self.overview = overview
         self.review = review
-        bank = BankModel(tools: tools, overview: overview, review: review, clock: clock, when: when, onSignedOut: {})
+        bank = BankModel(tools: tools, overview: overview, review: review, clock: clock, when: when)
         await overview.load()
         await review.load()
     }

@@ -32,19 +32,16 @@ public final class BankModel {
     private let tools: any ToolCaller
     private let overview: OverviewModel
     private let review: ReviewModel
-    private let onSignedOut: @MainActor () -> Void
 
     public init(
         tools: any ToolCaller, overview: OverviewModel, review: ReviewModel, clock: any Clock,
-        when: WhenText = WhenText(),
-        onSignedOut: @escaping @MainActor () -> Void
+        when: WhenText = WhenText()
     ) {
         self.tools = tools
         self.overview = overview
         self.review = review
         self.clock = clock
         self.when = when
-        self.onSignedOut = onSignedOut
     }
 
     /// Banks can be slow, so asking again while it runs does nothing.
@@ -62,8 +59,6 @@ public final class BankModel {
             guard book == overview.overview?.book.id else { return }
             hasFailures = !failed.isEmpty
             outcome = Self.words(for: reply, names)
-        } catch ClientError.signedOut {
-            return onSignedOut()
         } catch {
             guard book == overview.overview?.book.id, let trouble = LoadTrouble(error) else { return }
             hasFailures = true
@@ -87,8 +82,6 @@ public final class BankModel {
                     detail: "\(link.bankAccountName) \u{B7} \(checked ?? "Never checked")",
                     waiting: link.pending)
             }
-        } catch ClientError.signedOut {
-            onSignedOut()
         } catch {
             if let trouble = LoadTrouble(error) { linksTrouble = trouble }
         }
@@ -102,8 +95,7 @@ public final class BankModel {
                 await self.overview.refreshAfterChange()
                 await self.loadLinks()
                 await self.refresh()
-            },
-            onSignedOut: onSignedOut)
+            })
     }
 
     /// Stops asking one bank. What was recorded stays in the book.
@@ -111,8 +103,6 @@ public final class BankModel {
         removeProblem = nil
         do {
             _ = try await tools.call(DeleteBankLink(linkId: id))
-        } catch ClientError.signedOut {
-            return onSignedOut()
         } catch let failure as ToolFailure where failure.code == .notFound {
             // It is gone already, which is what was wanted.
         } catch {

@@ -55,7 +55,6 @@ public final class ReviewModel {
     private let overview: OverviewModel
     private let clock: any Clock
     private let when: WhenText
-    private let onSignedOut: @MainActor () -> Void
 
     private var waiting = Queue()
     private var skipped = Queue()
@@ -77,14 +76,12 @@ public final class ReviewModel {
     }
 
     public init(
-        tools: any ToolCaller, overview: OverviewModel, clock: any Clock, when: WhenText = WhenText(),
-        onSignedOut: @escaping @MainActor () -> Void
+        tools: any ToolCaller, overview: OverviewModel, clock: any Clock, when: WhenText = WhenText()
     ) {
         self.tools = tools
         self.overview = overview
         self.clock = clock
         self.when = when
-        self.onSignedOut = onSignedOut
     }
 
     // MARK: What shows
@@ -198,8 +195,6 @@ public final class ReviewModel {
                 skipped = queue
             }
             trouble = nil
-        } catch ClientError.signedOut {
-            onSignedOut()
         } catch {
             if turn == turns[status], let found = LoadTrouble(error) { trouble = found }
         }
@@ -330,8 +325,6 @@ public final class ReviewModel {
                 await overview.refreshAfterChange()
             }
             return true
-        } catch ClientError.signedOut {
-            onSignedOut()
         } catch {
             guard book == self.book else { return false }
             away.subtract(ids)

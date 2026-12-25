@@ -17,9 +17,9 @@ public protocol Keychain: Sendable {
     func eraseAll() async throws
 }
 
-/// Keeps the cache key in the guarded slot and the refresh token, encrypted with
-/// that key, in the plain one. The token changes every hour; the key never does.
-/// So one prompt opens both, and renewing the token needs none.
+/// Keeps the key to what the app remembers in the guarded slot. The plain slot holds
+/// a text sealed with that key: whether it is there says, without a prompt, whether
+/// the phone has a key at all. The text was a sign-in once and is empty now.
 public struct GuardedVault: SecretVault {
     private static let binding = Data("saldima refresh token".utf8)
 
@@ -41,7 +41,7 @@ public struct GuardedVault: SecretVault {
         let key = try await keychain.guarded()
         guard let sealed = try await keychain.plain() else { throw VaultError.empty }
         guard let token = try? cryptography.open(sealed, key: key, binding: Self.binding) else {
-            // A sign-in that was cut off halfway. It cannot be saved.
+            // It was cut off halfway. It cannot be saved.
             try? await keychain.eraseAll()
             throw VaultError.empty
         }
@@ -56,7 +56,7 @@ public struct GuardedVault: SecretVault {
     }
 
     public func renew(_ secret: Secret) async throws {
-        // Signed out while the new token was on its way.
+        // Emptied in the meantime.
         guard try await keychain.plain() != nil else { throw VaultError.empty }
         try await setToken(of: secret)
     }

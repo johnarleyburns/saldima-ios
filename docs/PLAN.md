@@ -32,7 +32,7 @@ reports written in Scheme, and direct bank protocols other than SimpleFIN.
 - [x] 1.9 Desktop GnuCash opens what the app writes, without complaint and with the same balances. CI
   asks the real engine (`scripts/desktop-check.py`).
 - [x] 1.6b Start from a template, or look at a demo book.
-- [ ] 1.7 Remove sign-in, subscription and server code.
+- [x] 1.7 Remove sign-in, subscription and server code.
 
 The website and the MCP connector were closed on 2026-12-24, at the owner's word. Nothing stored there
 was deleted. Deleting it needs his word again, after the receipts are dealt with.

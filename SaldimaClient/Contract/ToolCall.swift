@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Foundation
 
-/// One tool the server offers, with what it takes and what it answers.
+/// One thing a screen can ask the book on the phone, with what it takes and what it answers.
 public protocol ToolCall: Encodable, Sendable {
     associatedtype Reply: Decodable & Sendable
     static var name: String { get }
 }
 
-/// The version of the server's promises this app was built for.
+/// The version of the closed web service whose calls and replies these are.
 public enum Contract {
     public static let version = 1
 
@@ -25,11 +25,6 @@ public enum Contract {
     }
 }
 
-public enum ContractError: Error, Equatable, Sendable {
-    /// The server has moved on in a way this version cannot follow.
-    case appTooOld(serverVersion: Int)
-}
-
 /// What a tool says when it refuses. `message` is written to be shown.
 public struct ToolFailure: Error, Decodable, Equatable, Sendable {
     public enum Code: String, OpenWord {
@@ -38,13 +33,9 @@ public struct ToolFailure: Error, Decodable, Equatable, Sendable {
         case conflict
         case rateLimited = "rate_limited"
         case tooLarge = "too_large"
-        case subscriptionRequired = "subscription_required"
         case appOnly = "app_only"
         case bankUnreachable = "bank_unreachable"
         case bankTokenUsed = "bank_token_used"
-        case purchaseNotFound = "purchase_not_found"
-        case purchaseBelongsElsewhere = "purchase_belongs_elsewhere"
-        case appleUnreachable = "apple_unreachable"
         case `internal`
         case unknown
     }
@@ -68,5 +59,29 @@ public struct ToolFailure: Error, Decodable, Equatable, Sendable {
         code = try fields.decode(Code.self, forKey: .code)
         message = try fields.decode(String.self, forKey: .message)
         retryable = try fields.decode(Bool.self, forKey: .retryable)
+    }
+}
+
+/// A picture a tool sent beside its reply.
+public struct ToolImage: Equatable, Sendable {
+    public let data: Data
+    public let mimeType: String
+
+    public init(data: Data, mimeType: String) {
+        self.data = data
+        self.mimeType = mimeType
+    }
+}
+
+/// What the screens call tools through.
+public protocol ToolCaller: Sendable {
+    func callWithImages<Call: ToolCall>(
+        _ call: Call
+    ) async throws -> (reply: Call.Reply, images: [ToolImage])
+}
+
+extension ToolCaller {
+    public func call<Call: ToolCall>(_ call: Call) async throws -> Call.Reply {
+        try await callWithImages(call).reply
     }
 }

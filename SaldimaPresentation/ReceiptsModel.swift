@@ -39,11 +39,10 @@ public final class ReceiptsModel {
     private let clock: any Clock
     private let ids: any IDGenerator
     private let when: WhenText
-    private let onSignedOut: @MainActor () -> Void
 
     public init(
         tools: any ToolCaller, overview: OverviewModel, cache: SecureCache, clock: any Clock,
-        ids: any IDGenerator, when: WhenText = WhenText(), onSignedOut: @escaping @MainActor () -> Void
+        ids: any IDGenerator, when: WhenText = WhenText()
     ) {
         self.tools = tools
         self.overview = overview
@@ -51,7 +50,6 @@ public final class ReceiptsModel {
         self.clock = clock
         self.ids = ids
         self.when = when
-        self.onSignedOut = onSignedOut
     }
 
     private var book: String? { overview.overview?.book.id }
@@ -94,8 +92,6 @@ public final class ReceiptsModel {
             let receipts = reply.transactions.filter { $0.docLink?.hasPrefix("receipts/") == true }
             found = (book, receipts, reply.transactions.count >= Self.limit)
             trouble = nil
-        } catch ClientError.signedOut {
-            onSignedOut()
         } catch {
             if turn == self.turn, let trouble = LoadTrouble(error) { self.trouble = trouble }
         }
@@ -131,8 +127,7 @@ public final class ReceiptsModel {
                 self.unfinished = nil
                 await self.load()
                 await self.overview.refreshAfterChange()
-            },
-            onSignedOut: onSignedOut)
+            })
     }
 
     private func row(_ transaction: SearchTransactions.Found, currency: String, now: Date) -> ReceiptRow {

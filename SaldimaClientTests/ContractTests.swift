@@ -21,7 +21,6 @@ private let calls: [any ToolCall] = [
         query: "Harbor", accountId: idA, includeSubaccounts: true, from: Day("2026-01-01"),
         to: Day("2026-12-31"), minAmount: Amount("1.00"), maxAmount: Amount("99.00"),
         reconcileState: "n", hasDocLink: true, limit: 50),
-    CreateBook(name: "Harbor Rentals", template: .propertyRental, currency: "USD", dryRun: true),
     ListBankLinks(),
     SyncBankLinks(linkIds: [idA]),
     ListPendingBankTransactions(linkId: idA, status: .skipped, limit: 10, cursor: "next"),
@@ -39,10 +38,11 @@ private let calls: [any ToolCall] = [
     ClaimSimplefinToken(setupToken: "made-up-token"),
     CreateBankLink(connectionId: idA, simplefinAccountId: "acct-1", accountId: idB),
     DeleteBankLink(linkId: idA),
-    GetSubscription(),
-    RedeemAppStorePurchase(transactionId: "7101"),
-    CreateExportLink(),
-    DeleteSaldimaAccount(),
+]
+
+/// What the closed service offered and the phone has no use for.
+private let gone: Set = [
+    "create_book", "get_subscription", "redeem_app_store_purchase", "create_export_link", "delete_saldima_account",
 ]
 
 private typealias Object = [String: Any]
@@ -113,7 +113,7 @@ struct ContractTests {
         #expect(contract["contractVersion"] as? Int == Contract.version)
         let tools = try #require(contract["tools"] as? [Object]).compactMap { $0["name"] as? String }
         #expect(tools.count == 21)
-        #expect(Set(calls.map { type(of: $0).name }) == Set(tools))
+        #expect(Set(calls.map { type(of: $0).name }) == Set(tools).subtracting(gone))
     }
 
     @Test("sends what each tool accepts, and nothing else")
@@ -121,21 +121,13 @@ struct ContractTests {
         let contract = try object(ContractFixtures.data("contract"))
         for tool in try #require(contract["tools"] as? [Object]) {
             let name = try #require(tool["name"] as? String)
+            guard !gone.contains(name) else { continue }
             let schema = try #require(tool["inputSchema"] as? Object)
             let sent = try object(Contract.encoder().encode(try call(name)))
             let known = Set((schema["properties"] as? Object ?? [:]).keys)
             // Our samples use every input, so a missing one is a missing feature.
             #expect(Set(sent.keys) == known, "\(name)")
         }
-    }
-
-    @Test("offers exactly the starting accounts the server knows")
-    func templates() throws {
-        let contract = try object(ContractFixtures.data("contract"))
-        let tool = try #require((contract["tools"] as? [Object])?.first { $0["name"] as? String == "create_book" })
-        let inputs = (tool["inputSchema"] as? Object)?["properties"] as? Object
-        let known = try #require((inputs?["template"] as? Object)?["enum"] as? [String])
-        #expect(BookTemplate.allCases.map(\.rawValue) == known)
     }
 
     @Test("a decision about a bank transaction carries exactly what it needs")
@@ -158,11 +150,11 @@ struct ContractTests {
 
     @Test("every recorded reply decodes, refusals included")
     func replies() throws {
-        let replies = try ContractFixtures.replies()
+        let replies = try ContractFixtures.replies().filter { !gone.contains($0.tool) }
         for reply in replies {
             if reply.isError {
                 let failure = try Contract.decoder().decode(ToolFailure.self, from: reply.json)
-                #expect(failure.code != .unknown, "\(reply.tool)")
+                if !failure.message.contains("subscription") { #expect(failure.code != .unknown, "\(reply.tool)") }
                 #expect(!failure.message.isEmpty)
             } else {
                 #expect(throws: Never.self, "\(reply.tool)") {
@@ -170,12 +162,12 @@ struct ContractTests {
                 }
             }
         }
-        #expect(Set(replies.filter { !$0.isError }.map(\.tool)).count == 21)
+        #expect(Set(replies.filter { !$0.isError }.map(\.tool)).count == 16)
     }
 
     @Test("ignores a field it does not know")
     func extraField() throws {
-        for reply in try ContractFixtures.replies() where !reply.isError {
+        for reply in try ContractFixtures.replies() where !reply.isError && !gone.contains(reply.tool) {
             var fields = try object(reply.json)
             fields["brand_new"] = ["anything": 1]
             let data = try JSONSerialization.data(withJSONObject: fields)
@@ -190,7 +182,7 @@ struct ContractTests {
         let contract = try object(ContractFixtures.data("contract"))
         let tools = try #require(contract["tools"] as? [Object])
         var refused = 0
-        for reply in try ContractFixtures.replies() where !reply.isError {
+        for reply in try ContractFixtures.replies() where !reply.isError && !gone.contains(reply.tool) {
             let tool = try #require(tools.first { $0["name"] as? String == reply.tool })
             let schema = try #require(tool["outputSchema"] as? Object)
             for change in withoutEachField(try object(reply.json)) {
@@ -204,15 +196,6 @@ struct ContractTests {
             }
         }
         #expect(refused > 100)
-    }
-
-    @Test("a server this app is too old for says so")
-    func newerServer() throws {
-        let fields: Object = ["contract_version": 2, "everything_else": "different"]
-        let data = try JSONSerialization.data(withJSONObject: fields)
-        #expect(throws: ContractError.appTooOld(serverVersion: 2)) {
-            try Contract.decoder().decode(Overview.self, from: data)
-        }
     }
 
     @Test("a word the server adds later does not break the rest")

@@ -162,15 +162,8 @@ struct TroubleView: View {
         } description: {
             Text(explanation)
         } actions: {
-            switch trouble {
-            case .subscriptionNeeded:
-                Button("Check again") { Task { await retry() } }
-            case .appTooOld:
-                EmptyView()
-            default:
-                Button("Try again") { Task { await retry() } }
-                    .mainButton()
-            }
+            Button("Try again") { Task { await retry() } }
+                .mainButton()
         }
     }
 
@@ -178,8 +171,6 @@ struct TroubleView: View {
         switch trouble {
         case .offline: "No connection"
         case .serverBusy: "Saldima is not answering"
-        case .subscriptionNeeded: "No active subscription"
-        case .appTooOld: "Update Saldima"
         case .refused, .unexpected: "Something went wrong"
         }
     }
@@ -188,8 +179,6 @@ struct TroubleView: View {
         switch trouble {
         case .offline: "This will appear when you are online."
         case .serverBusy: "This is usually over in a minute."
-        case .subscriptionNeeded: "Nothing was deleted. Your book is safe, and you can still download it from Settings."
-        case .appTooOld: "This version is too old for the server. Get the new one to go on."
         case .refused(let message): message
         case .unexpected: "Please try again. If it keeps happening, update the app."
         }

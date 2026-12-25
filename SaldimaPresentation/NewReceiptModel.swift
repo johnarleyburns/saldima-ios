@@ -72,12 +72,10 @@ public final class NewReceiptModel: Identifiable {
     private let clock: any Clock
     private let when: WhenText
     private let onSaved: @MainActor () async -> Void
-    private let onSignedOut: @MainActor () -> Void
 
     init(
         fields: Fields, photo: Data?, tools: any ToolCaller, overview: OverviewModel, cache: SecureCache,
-        clock: any Clock, when: WhenText, onSaved: @escaping @MainActor () async -> Void,
-        onSignedOut: @escaping @MainActor () -> Void
+        clock: any Clock, when: WhenText, onSaved: @escaping @MainActor () async -> Void
     ) {
         self.fields = fields
         self.photo = photo
@@ -87,7 +85,6 @@ public final class NewReceiptModel: Identifiable {
         self.clock = clock
         self.when = when
         self.onSaved = onSaved
-        self.onSignedOut = onSignedOut
     }
 
     public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
@@ -258,7 +255,7 @@ public final class NewReceiptModel: Identifiable {
             }
         } catch {
             // The server's own refusal is certain. Silence is not.
-            return fail(error, isUnsure: !(error is ToolFailure || error as? ClientError == .signedOut))
+            return fail(error, isUnsure: !(error is ToolFailure))
         }
         await remember(isPosted: id == nil)
         await discard()
@@ -269,7 +266,6 @@ public final class NewReceiptModel: Identifiable {
     private func fail(_ error: any Error, isUnsure: Bool) {
         step = .editing
         if !isUnsure { fields.sent = nil }
-        if case ClientError.signedOut = error { return onSignedOut() }
         if isUnsure {
             problem = "Saldima did not answer, so this may be saved already. Tap Save to try again. It will not be saved twice."
             return

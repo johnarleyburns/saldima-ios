@@ -29,19 +29,8 @@ for name, body in found.items():
 
 with open("Saldima/Resources/PrivacyInfo.xcprivacy", "rb") as file:
     manifest = plistlib.load(file)
-kinds = {
-    "EmailAddress": "email address", "Name": "name", "UserID": "user ID",
-    "OtherFinancialInfo": "other financial info", "PhotosorVideos": "photos or videos",
-    "OtherUserContent": "other user content", "PurchaseHistory": "purchase history",
-}
-table = text.split("## App Privacy answers")[1].split("Not collected:")[0]
-declared = {
-    entry["NSPrivacyCollectedDataType"].removeprefix("NSPrivacyCollectedDataType")
-    for entry in manifest["NSPrivacyCollectedDataTypes"]
-}
-if declared != set(kinds):
-    problems.append(f"privacy: the manifest and this script disagree: {sorted(declared ^ set(kinds))}")
-problems += [f"privacy: the answers leave out {words}" for words in kinds.values() if words not in table]
+if manifest["NSPrivacyCollectedDataTypes"]:
+    problems.append("privacy: the answers say that nothing is collected, the manifest says otherwise")
 if manifest["NSPrivacyTracking"]:
     problems.append("privacy: the app never tracks")
 

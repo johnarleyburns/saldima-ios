@@ -13,13 +13,13 @@ private func guid(_ letter: Character) -> Guid { Guid(String(repeating: letter, 
 @MainActor
 @Suite("Connecting a bank")
 struct ConnectBankModelTests {
-    @MainActor private final class Seen { var linked = 0, signedOut = 0 }
+    @MainActor private final class Seen { var linked = 0 }
     private let seen = Seen()
     private let tools = FakeTools { _ in throw ClientError.badReply }
 
     private func model() -> ConnectBankModel {
         ConnectBankModel(
-            tools: tools, onLinked: { [seen] in seen.linked += 1 }, onSignedOut: { [seen] in seen.signedOut += 1 })
+            tools: tools, onLinked: { [seen] in seen.linked += 1 })
     }
 
     private nonisolated static func claimed(_ banks: Int, _ accounts: [Character]) -> ClaimSimplefinToken.Reply {
@@ -114,59 +114,5 @@ struct ConnectBankModelTests {
         // Only the one that was missing.
         #expect(tools.calls.count == before + 1)
         #expect(model.step == .done)
-    }
-}
-
-@MainActor
-@Suite("The account")
-struct AccountModelTests {
-    private let tools = FakeTools { _ in throw ClientError.notOffered }
-
-    private func model() -> AccountModel {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .gmt
-        return AccountModel(
-            tools: tools, when: WhenText(calendar: calendar, locale: Locale(identifier: "en_US")), onSignedOut: {})
-    }
-
-    private nonisolated static func paid(_ source: Subscription.Source, renews: Bool?) -> Subscription {
-        Subscription(
-            access: true, source: source, status: "active", renewsAt: Instant("2027-01-22T18:00:00Z"),
-            willRenew: renews, appAccountToken: UUID(uuidString: "6F1C2F0E-6A53-4F55-9A39-0D5B0A6F1C11")!,
-            productIds: [])
-    }
-
-    @Test("says who bills it and until when")
-    func payment() async {
-        let model = model()
-        await model.load()
-        #expect(model.payment == nil)
-        #expect(!model.isBilledByApple)
-        tools.answer { _ in Self.paid(.apple, renews: true) }
-        await model.load()
-        #expect(model.payment == .init(title: "Through Apple", detail: "Renews Jan 22, 2027"))
-        #expect(model.isBilledByApple)
-        tools.answer { _ in Self.paid(.apple, renews: false) }
-        await model.load()
-        #expect(model.payment?.detail == "Ends Jan 22, 2027")
-        #expect(!model.isBilledByApple)
-        tools.answer { _ in Self.paid(.stripe, renews: true) }
-        await model.load()
-        #expect(model.payment?.title == "By card")
-        #expect(!model.isBilledByApple)
-    }
-
-    @Test("a download link is opened only when it is Saldima's own", arguments: [
-        ("https://saldima.com/app/export/once/x", true), ("https://cedar.saldima.com/app/export/once/x", true),
-        ("http://saldima.com/x", false), ("https://evilsaldima.com/x", false), ("https://saldima.com.evil.test/x", false),
-    ])
-    func export(address: String, isOurs: Bool) async throws {
-        let url = try #require(URL(string: address))
-        tools.answer { _ in
-            CreateExportLink.Reply(url: url, expiresAt: Instant("2026-12-24T18:05:00Z")!, filename: "x.gnucash")
-        }
-        let model = model()
-        #expect(await model.exportLink() == (isOurs ? url : nil))
-        #expect((model.exportProblem == nil) == isOurs)
     }
 }

@@ -50,12 +50,6 @@ private final class TwoBooks: Sendable {
             return SwitchBook.Reply(
                 bookId: next.id, name: next.name, templateId: "personal",
                 template: "Personal", currency: "USD")
-        case let call as CreateBook:
-            let id = "new-\(all.count)"
-            added.withLock { $0.append(.init(id: id, name: call.name, currency: call.currency)) }
-            return CreateBook.Reply(
-                bookId: id, name: call.name, templateId: call.template.rawValue,
-                template: call.template.name, currency: call.currency, createdAt: agency.generatedAt)
         default: throw ClientError.badReply
         }
     }
@@ -77,8 +71,6 @@ struct BooksModelTests {
     private let files = FakeCacheFiles()
     private let cache: SecureCache
 
-    @MainActor private final class Ended { var times = 0 }
-    private let ended = Ended()
 
     init() throws {
         let server = TwoBooks(
@@ -88,10 +80,9 @@ struct BooksModelTests {
         let clock = ManualClock(Date(timeIntervalSince1970: 1_800_000_000))
         cache = SecureCache(
             files: files, cryptography: FakeCryptography(), clock: clock, key: Data(repeating: 1, count: 32))
-        let ended = ended
         overview = OverviewModel(
-            tools: tools, cache: cache, clock: clock, onSignedOut: { ended.times += 1 })
-        model = BooksModel(tools: tools, overview: overview, onSignedOut: { ended.times += 1 })
+            tools: tools, cache: cache, clock: clock)
+        model = BooksModel(tools: tools, overview: overview)
     }
 
     private func start() async {
@@ -99,7 +90,7 @@ struct BooksModelTests {
         await model.load()
     }
 
-    @Test("goes to the other book and back, without signing in")
+    @Test("goes to the other book and back")
     func thereAndBack() async {
         await start()
         #expect(model.canSwitch)
@@ -114,7 +105,6 @@ struct BooksModelTests {
         await model.open("agency")
         #expect(overview.bookName == "Alder Lane Insurance")
         #expect(model.problem == nil)
-        #expect(ended.times == 0)
     }
 
     @Test("a slow answer about the old book never replaces the new one")
@@ -185,70 +175,7 @@ struct BooksModelTests {
         await start()
         await model.open("sold")
         #expect(overview.bookName == "Alder Lane Insurance")
-        #expect(model.problem == "That book is no longer in your account.")
-    }
-
-    @Test("an ended sign-in is passed on")
-    func signedOut() async {
-        await start()
-        tools.answer { _ in throw ClientError.signedOut }
-        await model.open("rentals")
-        #expect(ended.times >= 1)
-        #expect(model.problem == nil)
-    }
-
-    private func add(_ name: String) async -> Bool {
-        await model.add(name: name, template: .insuranceAgency, currency: "USD")
-    }
-
-    @Test("makes a book and opens it")
-    func adds() async {
-        await start()
-        #expect(await add("  Third Co "))
-        #expect(overview.bookName == "Third Co")
-        #expect(model.books.map(\.name).last == "Third Co")
-        #expect(model.addProblem == nil)
-        #expect(!model.isAdding)
-    }
-
-    @Test("a lost answer does not make the book twice")
-    func addLost() async {
-        await start()
-        let server = server
-        tools.answer { call in
-            let answer = try server.answer(call)
-            if call is CreateBook { throw ClientError.unreachable }
-            return answer
-        }
-        #expect(await add("Third Co"))
-        #expect(overview.bookName == "Third Co")
-        #expect(server.all.count == 3)
-    }
-
-    @Test("says why there is no new book, and stays where it was")
-    func addFails() async {
-        await start()
-        let before = tools.calls.count
-        #expect(!(await add("   ")))
-        #expect(tools.calls.count == before)
-        tools.answer { _ in throw ClientError.unreachable }
-        #expect(!(await add("Third Co")))
-        #expect(model.addProblem == "No connection. Try again when you are online.")
-        #expect(overview.bookName == "Alder Lane Insurance")
-        model.forgetAddProblem()
-        #expect(model.addProblem == nil)
-    }
-
-    @Test("a second book of the same name is a new book, not the old one")
-    func addSameName() async {
-        await start()
-        let server = server
-        tools.answer { call in
-            if call is CreateBook { throw ClientError.unreachable }
-            return try server.answer(call)
-        }
-        #expect(!(await add("Harbor Rentals")))
-        #expect(overview.bookName == "Alder Lane Insurance")
+        #expect(model.problem == "That book is no longer on this iPhone.")
     }
 
     @Test("choosing the open book asks nothing")
