@@ -34,7 +34,7 @@ final class Phone: Sendable {
     /// Makes a GnuCash file the way a desktop would leave it, and adds it.
     @discardableResult
     func addBook(
-        named name: String = "Alder Lane.gnucash", _ fill: (BookStore, [String: Guid]) async throws -> Void = { _, _ in }
+        named name: String = "Alder Lane.gnucash", _ fill: @Sendable (BookStore, [String: Guid]) async throws -> Void = { _, _ in }
     ) async throws -> PhoneBook {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let url = root.appendingPathComponent(name)
