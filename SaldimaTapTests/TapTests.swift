@@ -244,12 +244,16 @@ final class TapTests: XCTestCase {
         tap("Reconcile", in: app)
         expect("Reconcile", in: app)
         let box = app.textFields["Ending balance"]
-        XCTAssertTrue(box.waitForExistence(timeout: 10))
+        guard box.waitForExistence(timeout: 10) else {
+            picture("missing ending balance")
+            return XCTFail("there is no field for the balance")
+        }
         box.tap()
         app.typeText("-30.90")
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'It adds up'")).firstMatch
-            .waitForExistence(timeout: 10))
+        let agrees = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'It adds up'")).firstMatch
+            .waitForExistence(timeout: 10)
         picture("25 reconcile")
+        XCTAssertTrue(agrees, "what the bank confirmed does not add up")
         app.buttons["Finish"].tap()
         expect("Business Checking", in: app)
     }

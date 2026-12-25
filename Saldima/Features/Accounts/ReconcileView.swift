@@ -18,6 +18,7 @@ struct ReconcileView: View {
                         TextField("0.00", text: $model.ending)
                             .keyboardType(.numbersAndPunctuation)
                             .multilineTextAlignment(.trailing)
+                            .accessibilityLabel(model.endingTitle)
                     }
                     if let starting = model.starting { LabeledContent("Starting balance", value: starting) }
                 } footer: {
