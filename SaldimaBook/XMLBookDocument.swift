@@ -188,6 +188,8 @@ final class XMLBookDocument {
         let reconcileDate: String?
         /// Pre-void value, set only while the parent transaction is voided.
         let voidFormerValue: Money?
+        /// The amount in the account's own unit.
+        let quantity: Money?
 
         init(
             accountGuid: Guid,
@@ -196,7 +198,8 @@ final class XMLBookDocument {
             memo: String = "",
             reconcileState: String = "n",
             reconcileDate: String? = nil,
-            voidFormerValue: Money? = nil
+            voidFormerValue: Money? = nil,
+            quantity: Money? = nil
         ) {
             self.accountGuid = accountGuid
             self.value = value
@@ -205,6 +208,7 @@ final class XMLBookDocument {
             self.reconcileState = reconcileState
             self.reconcileDate = reconcileDate
             self.voidFormerValue = voidFormerValue
+            self.quantity = quantity
         }
     }
 
@@ -232,6 +236,8 @@ final class XMLBookDocument {
         /// both engines read/write the same real `.gnucash` XML and a book
         /// could move between platforms.
         let simplefinId: String?
+        /// Only moves a finished year's profit into equity.
+        let isClosing: Bool
 
         init(
             guid: Guid,
@@ -242,7 +248,8 @@ final class XMLBookDocument {
             voided: Bool = false,
             voidReason: String? = nil,
             voidTime: String? = nil,
-            simplefinId: String? = nil
+            simplefinId: String? = nil,
+            isClosing: Bool = false
         ) {
             self.guid = guid
             self.date = date
@@ -253,6 +260,7 @@ final class XMLBookDocument {
             self.voidReason = voidReason
             self.voidTime = voidTime
             self.simplefinId = simplefinId
+            self.isClosing = isClosing
         }
     }
 
@@ -379,6 +387,9 @@ final class XMLBookDocument {
     /// only record of whether this document's indexes are current.
     private var cachedTransactions: [TransactionRow]?
 
+    /// Goes up whenever a transaction may have changed.
+    private(set) var changes = 0
+
     /// Counts every real `transactionRow` decode, independent of how many
     /// times `transactions()`/`balances()` are called. Exposed only for
     /// tests to assert the cache is actually skipping redundant decodes --
@@ -394,12 +405,10 @@ final class XMLBookDocument {
     // MARK: - Loading
 
     static func parse(data: Data) throws -> XMLBookDocument {
-        guard let xml = String(data: data, encoding: .utf8) else {
-            throw BookFormatError.malformedXML
-        }
+        guard isUTF8(data) else { throw BookFormatError.malformedXML }
         let root: XNode
         do {
-            root = try parseXMLTree(xml)
+            root = try parseXMLTree(data, folding: true)
         } catch {
             throw BookFormatError.malformedXML
         }
@@ -489,12 +498,17 @@ final class XMLBookDocument {
         return XMLBookDocument(root: root, book: book)
     }
 
+    /// The whole file, piece by piece.
+    func write(to sink: (UnsafeBufferPointer<UInt8>) throws -> Void) rethrows {
+        var start = "<?xml version=\"1.0\" encoding=\"utf-8\" ?>\n"
+        try start.withUTF8(sink)
+        for child in root.children { try child.write(to: sink) }
+    }
+
     func serialize() -> Data {
-        var output = "<?xml version=\"1.0\" encoding=\"utf-8\" ?>\n"
-        for child in root.children {
-            serializeNode(child, into: &output)
-        }
-        return Data(output.utf8)
+        var output = Data()
+        write { output.append($0) }
+        return output
     }
 
     // MARK: - Reading
@@ -512,7 +526,7 @@ final class XMLBookDocument {
             }
         }
         for node in children(book, localName: "transaction") {
-            if let guid = guidValue(node, localName: "id") {
+            if let guid = node.folded?.row.guid ?? guidValue(node, localName: "id") {
                 transactionIndex[guid] = node
             }
         }
@@ -646,7 +660,7 @@ final class XMLBookDocument {
         if let cachedTransactions { return cachedTransactions }
         let decoded = children(book, localName: "transaction")
             .compactMap(transactionRow)
-            .sorted { $0.date > $1.date || ($0.date == $1.date && $0.guid.rawValue > $1.guid.rawValue) }
+            .sorted { $0.date > $1.date || ($0.date == $1.date && $0.guid > $1.guid) }
         cachedTransactions = decoded
         return decoded
     }
@@ -662,9 +676,11 @@ final class XMLBookDocument {
     /// the next save.
     private func invalidateTransactionsCache() {
         cachedTransactions = nil
+        changes += 1
     }
 
     private func transactionRow(_ node: XNode) -> TransactionRow? {
+        if let folded = node.folded { return folded.row }
         transactionDecodeCountForTesting += 1
         guard let guid = guidValue(node, localName: "id"),
               let description = firstChild(node, localName: "description").map(decodedText)
@@ -697,7 +713,8 @@ final class XMLBookDocument {
                 memo: memo,
                 reconcileState: reconcileState,
                 reconcileDate: reconcileDate,
-                voidFormerValue: readNumericSlot(splitNode, key: "void-former-value")
+                voidFormerValue: readNumericSlot(splitNode, key: "void-former-value"),
+                quantity: firstChild(splitNode, localName: "quantity").map(decodedText).flatMap(rational)
             )
         }
         let docLink = firstChild(node, localName: "slots")
@@ -707,6 +724,7 @@ final class XMLBookDocument {
             }
             .flatMap { firstChild($0, localName: "value") }
             .map(decodedText)
+        let closing = readStringSlot(node, key: "book_closing")
         return TransactionRow(
             guid: guid,
             date: date,
@@ -716,7 +734,8 @@ final class XMLBookDocument {
             voided: readStringSlot(node, key: "void-time") != nil,
             voidReason: readStringSlot(node, key: "void-reason"),
             voidTime: readStringSlot(node, key: "void-time"),
-            simplefinId: readStringSlot(node, key: Self.simplefinIdSlotKey)
+            simplefinId: readStringSlot(node, key: Self.simplefinIdSlotKey),
+            isClosing: closing != nil && closing != "0" && closing != "false"
         )
     }
 
@@ -1787,7 +1806,7 @@ final class XMLBookDocument {
     /// Reads a transaction's `"date-due"` slot, if set -- see
     /// `setTransactionDateDue`.
     func transactionDateDue(_ guid: Guid) -> String? {
-        guard let node = transactionIndex[guid],
+        guard let node = transactionIndex[guid]?.peek,
               let slots = firstChild(node, localName: "slots"),
               let slot = findSlot(slots, key: "date-due"),
               let value = firstChild(slot, localName: "value")
@@ -3240,19 +3259,12 @@ final class XMLBookDocument {
 
     // MARK: - Tree helpers
 
-    private func localName(_ name: String) -> String {
-        if let colon = name.lastIndex(of: ":") {
-            return String(name[name.index(after: colon)...])
-        }
-        return name
-    }
-
     private func children(_ node: XNode, localName name: String) -> [XNode] {
-        node.children.filter { localName($0.name) == name }
+        node.children.filter { $0.local == name }
     }
 
     private func firstChild(_ node: XNode, localName name: String) -> XNode? {
-        children(node, localName: name).first
+        node.children.first { $0.local == name }
     }
 
     private func decodedText(_ node: XNode) -> String {
@@ -3263,250 +3275,21 @@ final class XMLBookDocument {
         firstChild(node, localName: name).flatMap { Guid(decodedText($0)) }
     }
 
-    private func rational(_ text: String) -> Money? {
-        let parts = text.split(separator: "/", omittingEmptySubsequences: false)
-        guard parts.count == 2, let num = Int64(parts[0]), let denom = Int64(parts[1]) else { return nil }
-        return try? Money(num: num, denom: denom)
-    }
+    private func rational(_ text: String) -> Money? { parseRational(text) }
 }
 
 private func findDescendant(_ node: XNode, localName name: String) -> XNode? {
     for child in node.children {
-        if local(child.name) == name { return child }
+        if child.local == name { return child }
         if let found = findDescendant(child, localName: name) { return found }
     }
     return nil
-}
-
-private func local(_ name: String) -> String {
-    if let colon = name.lastIndex(of: ":") {
-        return String(name[name.index(after: colon)...])
-    }
-    return name
 }
 
 private func leaf(_ name: String, _ value: String, attributes: [String: String] = [:]) -> XNode {
     let node = XNode(name: name, attributes: attributes)
     node.text = escapeXml(value)
     return node
-}
-
-private func escapeXml(_ value: String) -> String {
-    value
-        .replacingOccurrences(of: "&", with: "&amp;")
-        .replacingOccurrences(of: "<", with: "&lt;")
-        .replacingOccurrences(of: ">", with: "&gt;")
-        .replacingOccurrences(of: "\"", with: "&quot;")
-}
-
-private func decodeXmlEntities(_ raw: String) -> String {
-    guard raw.contains("&") else { return raw }
-    var result = ""
-    var remaining = Substring(raw)
-    while let ampersand = remaining.firstIndex(of: "&") {
-        result += remaining[remaining.startIndex..<ampersand]
-        let afterAmp = remaining.index(after: ampersand)
-        guard let semicolon = remaining[afterAmp...].firstIndex(of: ";") else {
-            result += remaining[ampersand...]
-            remaining = Substring("")
-            break
-        }
-        let entity = remaining[afterAmp..<semicolon]
-        switch entity {
-        case "amp": result += "&"
-        case "lt": result += "<"
-        case "gt": result += ">"
-        case "quot": result += "\""
-        case "apos": result += "'"
-        default:
-            if entity.hasPrefix("#x") || entity.hasPrefix("#X"),
-               let code = UInt32(entity.dropFirst(2), radix: 16),
-               let scalar = Unicode.Scalar(code)
-            {
-                result += String(Character(scalar))
-            } else if entity.hasPrefix("#"), let code = UInt32(entity.dropFirst()), let scalar = Unicode.Scalar(code) {
-                result += String(Character(scalar))
-            } else {
-                result += remaining[ampersand...semicolon]
-            }
-        }
-        remaining = remaining[remaining.index(after: semicolon)...]
-    }
-    result += remaining
-    return result
-}
-
-/// A hand-rolled XML element/text node. `.text` always holds pre-escaped
-/// content (matching what was parsed, or freshly escaped when this engine
-/// sets it), so the serializer never needs to -- and never double-escapes
-/// -- untouched nodes it is only passing through.
-private final class XNode {
-    let name: String
-    var attributes: [String: String]
-    var children: [XNode] = []
-    var text: String = ""
-    weak var parent: XNode?
-
-    init(name: String, attributes: [String: String] = [:]) {
-        self.name = name
-        self.attributes = attributes
-    }
-
-    func addChild(_ child: XNode) {
-        child.parent = self
-        children.append(child)
-    }
-
-    func insertChild(_ child: XNode, at index: Int) {
-        child.parent = self
-        let clamped = max(0, min(index, children.count))
-        children.insert(child, at: clamped)
-    }
-
-    func detach() {
-        if let currentParent = parent, let position = currentParent.children.firstIndex(where: { $0 === self }) {
-            currentParent.children.remove(at: position)
-        }
-        parent = nil
-    }
-
-    var indexInParent: Int? {
-        parent?.children.firstIndex(where: { $0 === self })
-    }
-}
-
-private enum XMLTreeParseError: Error {
-    case malformed
-}
-
-/// A deliberately small, pure-Swift XML parser (no platform-specific DOM
-/// API): elements, attributes, self-closing tags, comments and processing
-/// instructions. GnuCash writes no CDATA or DTD in books, but CDATA is
-/// still handled for robustness against hand-edited or third-party files.
-private func parseXMLTree(_ xml: String) throws -> XNode {
-    let root = XNode(name: "#document")
-    var stack: [XNode] = [root]
-    var index = xml.startIndex
-    let end = xml.endIndex
-
-    func top() throws -> XNode {
-        guard let node = stack.last else { throw XMLTreeParseError.malformed }
-        return node
-    }
-
-    while index < end {
-        guard let openRange = xml.range(of: "<", range: index..<end) else {
-            let trailing = String(xml[index..<end])
-            if !trailing.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                try top().text += trailing
-            }
-            break
-        }
-        if openRange.lowerBound > index {
-            try top().text += String(xml[index..<openRange.lowerBound])
-        }
-        let open = openRange.lowerBound
-
-        if xml[open...].hasPrefix("<!--") {
-            guard let closeRange = xml.range(of: "-->", range: open..<end) else {
-                throw XMLTreeParseError.malformed
-            }
-            index = closeRange.upperBound
-            continue
-        }
-        if xml[open...].hasPrefix("<?") {
-            guard let closeRange = xml.range(of: "?>", range: open..<end) else {
-                throw XMLTreeParseError.malformed
-            }
-            index = closeRange.upperBound
-            continue
-        }
-        if xml[open...].hasPrefix("<![CDATA[") {
-            guard let closeRange = xml.range(of: "]]>", range: open..<end) else {
-                throw XMLTreeParseError.malformed
-            }
-            let contentStart = xml.index(open, offsetBy: 9)
-            try top().text += escapeXml(String(xml[contentStart..<closeRange.lowerBound]))
-            index = closeRange.upperBound
-            continue
-        }
-
-        guard let tagEnd = xml.range(of: ">", range: open..<end) else {
-            throw XMLTreeParseError.malformed
-        }
-        let bodyStart = xml.index(after: open)
-        let rawBody = xml[bodyStart..<tagEnd.lowerBound]
-        let body = rawBody.trimmingCharacters(in: .whitespacesAndNewlines)
-        index = tagEnd.upperBound
-
-        if body.hasPrefix("/") {
-            let name = body.dropFirst().trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let closed = stack.popLast(), closed.name == name else {
-                throw XMLTreeParseError.malformed
-            }
-            continue
-        }
-
-        let selfClosing = body.hasSuffix("/")
-        let content = selfClosing ? String(body.dropLast()).trimmingCharacters(in: .whitespacesAndNewlines) : body
-        let (name, attributes) = parseTag(content)
-        let node = XNode(name: name, attributes: attributes)
-        try top().addChild(node)
-        if !selfClosing {
-            stack.append(node)
-        }
-    }
-
-    guard stack.count == 1 else { throw XMLTreeParseError.malformed }
-    return root
-}
-
-private func parseTag(_ content: String) -> (name: String, attributes: [String: String]) {
-    guard let spaceIndex = content.firstIndex(where: { $0.isWhitespace }) else {
-        return (content, [:])
-    }
-    let name = String(content[content.startIndex..<spaceIndex])
-    let rest = content[content.index(after: spaceIndex)...]
-    return (name, parseAttributes(String(rest)))
-}
-
-private func parseAttributes(_ text: String) -> [String: String] {
-    var result: [String: String] = [:]
-    var remaining = Substring(text)
-    while let equals = remaining.firstIndex(of: "=") {
-        let key = remaining[remaining.startIndex..<equals].trimmingCharacters(in: .whitespacesAndNewlines)
-        remaining = remaining[remaining.index(after: equals)...]
-        guard let quoteStart = remaining.firstIndex(where: { $0 == "\"" || $0 == "'" }) else { break }
-        let quoteChar = remaining[quoteStart]
-        let valueStart = remaining.index(after: quoteStart)
-        guard let quoteEnd = remaining[valueStart...].firstIndex(of: quoteChar) else { break }
-        if !key.isEmpty {
-            result[key] = String(remaining[valueStart..<quoteEnd])
-        }
-        remaining = remaining[remaining.index(after: quoteEnd)...]
-    }
-    return result
-}
-
-/// Renders the (possibly mutated) tree back to XML. Nodes this engine never
-/// touched are emitted exactly as parsed; mutated/created nodes carry
-/// pre-escaped text, so no node is ever escaped twice.
-private func serializeNode(_ node: XNode, into output: inout String) {
-    output += "<\(node.name)"
-    for (key, value) in node.attributes.sorted(by: { $0.key < $1.key }) {
-        output += " \(key)=\"\(escapeXml(value))\""
-    }
-    if !node.children.isEmpty {
-        output += ">"
-        for child in node.children {
-            serializeNode(child, into: &output)
-        }
-        output += "</\(node.name)>"
-    } else if node.text.isEmpty {
-        output += "/>"
-    } else {
-        output += ">\(node.text)</\(node.name)>"
-    }
 }
 
 // MARK: - What a transaction list leaves out
@@ -3536,14 +3319,10 @@ extension XMLBookDocument {
             }
         }
         guard !found.isEmpty else { return found }
-        for transaction in children(book, localName: "transaction") {
-            guard let splits = firstChild(transaction, localName: "splits") else { continue }
-            for split in children(splits, localName: "split") {
-                guard let account = guidValue(split, localName: "account"), found[account] != nil,
-                      let guid = guidValue(split, localName: "id"),
-                      let quantity = firstChild(split, localName: "quantity").map(decodedText).flatMap(rational)
-                else { continue }
-                found[account]?.amounts[guid] = quantity
+        for transaction in transactions() {
+            for split in transaction.splits where found[split.accountGuid] != nil {
+                guard let guid = split.guid, let quantity = split.quantity else { continue }
+                found[split.accountGuid]?.amounts[guid] = quantity
             }
         }
         return found
@@ -3551,16 +3330,13 @@ extension XMLBookDocument {
 
     /// The check number and the notes.
     func numberAndNotes(of transaction: Guid) -> (number: String, notes: String) {
-        guard let node = transactionIndex[transaction] else { return ("", "") }
+        guard let node = transactionIndex[transaction]?.peek else { return ("", "") }
         return (firstChild(node, localName: "num").map(decodedText) ?? "", slotText(node, key: "notes") ?? "")
     }
 
     /// Entries that only move a finished year's profit into equity.
     func closingTransactions() -> Set<Guid> {
-        Set(children(book, localName: "transaction").compactMap { node in
-            guard let text = slotText(node, key: "book_closing"), text != "0", text != "false" else { return nil }
-            return guidValue(node, localName: "id")
-        })
+        Set(transactions().lazy.filter(\.isClosing).map(\.guid))
     }
 
     private func slotText(_ transaction: XNode, key: String) -> String? {

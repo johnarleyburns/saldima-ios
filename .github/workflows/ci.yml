@@ -29,6 +29,23 @@ jobs:
       - name: Swift tests
         run: swift test -Xswiftc -warnings-as-errors
 
+  gold:
+    name: Gold standard (102,429 transactions)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: swift:6.2-noble
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install SQLite and zlib headers
+        run: apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev zlib1g-dev
+      - name: Every number right, within the limits
+        env:
+          GOLD: "1"
+        run: swift test -c release -Xswiftc -enable-testing --filter GoldTests
+
   apple:
     name: Compile (iOS) and Swift tests
     runs-on: xcode-27

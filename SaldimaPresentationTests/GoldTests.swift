@@ -1,0 +1,251 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+import Testing
+
+import SaldimaBook
+import SaldimaClient
+import SaldimaCore
+import SaldimaPresentation
+import SaldimaTestKit
+
+/// The right answers for a Gronewald book, worked out by scripts/gold-answers.py,
+/// which shares no code with the app. All amounts are whole cents.
+private struct Gold: Decodable {
+    struct Account: Decodable {
+        let name: String, balance: Int64, splits: Int, months: [String: Int64], page: [Row]
+    }
+
+    struct Row: Decodable, Equatable {
+        let split: String, amount: Int64, running: Int64
+
+        init(split: String, amount: Int64, running: Int64) {
+            (self.split, self.amount, self.running) = (split, amount, running)
+        }
+
+        init(from decoder: any Decoder) throws {
+            var row = try decoder.unkeyedContainer()
+            split = try row.decode(String.self)
+            amount = try row.decode(Int64.self)
+            running = try row.decode(Int64.self)
+        }
+    }
+
+    struct Year: Decodable { let income: Int64, expenses: Int64 }
+
+    let transactions: Int, splits: Int, fingerprint: String, assets: Int64, liabilities: Int64
+    let years: [String: Year], wageTax: Int, accounts: [String: Account]
+
+    init(_ book: String) throws {
+        self = try JSONDecoder().decode(Self.self, from: Data(contentsOf: fixture("gold/\(book).json")))
+    }
+}
+
+private func fixture(_ path: String) -> URL {
+    URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("Fixtures/\(path)")
+}
+
+private func cents(_ amount: Amount) throws -> Int64 {
+    let money = try Money.parseExact(amount.rawValue)
+    return money.num * (100 / money.denom)
+}
+
+/// Every date, name, account, amount and state of every transaction, in one number.
+private func fingerprint(_ transactions: [StoredTransaction]) -> String {
+    var value: UInt64 = 0xCBF2_9CE4_8422_2325
+    func add(_ text: String) { for byte in text.utf8 { value = (value ^ UInt64(byte)) &* 0x100_0000_01B3 } }
+    for transaction in transactions.sorted(by: { $0.guid.rawValue < $1.guid.rawValue }) {
+        add("\(transaction.guid)|\(transaction.date.prefix(10))|\(transaction.description)|")
+        for split in transaction.splits {
+            add("\(split.guid?.rawValue ?? ""),\(split.accountGuid),\(split.value.num)/\(split.value.denom),")
+            add("\(split.reconcileState),\(split.memo);")
+        }
+        add("\n")
+    }
+    let text = String(value, radix: 16)
+    return String(repeating: "0", count: 16 - text.count) + text
+}
+
+/// The transactions of a book file, as text, exactly as they are written.
+private func blocks(_ file: Data) throws -> Set<Substring> {
+    let xml = try #require(BookText.xml(of: file))
+    var found: Set<Substring> = []
+    var rest = Substring(xml)
+    while let start = rest.range(of: "<gnc:transaction "), let end = rest.range(of: "</gnc:transaction>") {
+        found.insert(rest[start.lowerBound..<end.upperBound])
+        rest = rest[end.upperBound...]
+    }
+    return found
+}
+
+/// Every number a screen shows must be the one in the answer key, to the cent.
+@Suite("Gold standard: the Gronewald books")
+struct GoldTests {
+    private static let months = ["gronewald-gl-2023-01", "gronewald-gl-2023-07", "gronewald-gl-2024-12"]
+    private let phone = Phone()
+
+    private func open(_ book: String) async throws -> LocalBook {
+        phone.clock.set(try Date("2024-12-31T12:00:00Z", strategy: .iso8601))
+        _ = try await phone.books.add(
+            Data(contentsOf: fixture("books/\(book).gnucash")), named: book, clock: phone.clock, ids: phone.ids)
+        return phone.tools
+    }
+
+    private func stored() throws -> BookStore { try BookStore(url: file()) }
+    private func file() throws -> URL { try phone.books.file(of: try #require(phone.books.open).id) }
+
+    private func checkOverview(_ tools: LocalBook, _ gold: Gold) async throws {
+        for (year, right) in gold.years {
+            phone.clock.set(try Date("\(year)-12-31T12:00:00Z", strategy: .iso8601))
+            let overview = try await tools.call(GetOverview())
+            #expect(try cents(overview.summary.income) == right.income)
+            #expect(try cents(overview.summary.expenses) == right.expenses)
+            #expect(try cents(overview.totals.assets) == gold.assets)
+            #expect(try cents(overview.totals.liabilities) == gold.liabilities)
+            #expect(overview.totals.complete)
+            for account in overview.accounts {
+                #expect(try cents(account.balance) == gold.accounts[account.id.rawValue]?.balance ?? 0)
+            }
+            #expect(gold.accounts.keys.allSatisfy { id in overview.accounts.contains { $0.id.rawValue == id } })
+        }
+    }
+
+    private func checkNewestEntries(_ tools: LocalBook, _ gold: Gold) async throws {
+        for (id, right) in gold.accounts {
+            let page = try await tools.call(GetAccountActivity(accountId: try #require(Guid(id)), limit: 50))
+            #expect(try cents(page.balance) == right.balance)
+            #expect(try page.entries.map {
+                Gold.Row(split: $0.splitId.rawValue, amount: try cents($0.amount), running: try cents($0.runningBalance))
+            } == right.page)
+        }
+    }
+
+    @Test("a month of it: every transaction, balance, year, page and month", arguments: months)
+    func month(_ book: String) async throws {
+        let gold = try Gold(book)
+        let tools = try await open(book)
+        let transactions = try await stored().transactions()
+        #expect(transactions.count == gold.transactions)
+        #expect(transactions.reduce(0) { $0 + $1.splits.count } == gold.splits)
+        #expect(fingerprint(transactions) == gold.fingerprint)
+        try await checkOverview(tools, gold)
+        try await checkNewestEntries(tools, gold)
+
+        // Going back through every page meets every entry once.
+        for (id, right) in gold.accounts {
+            var months: [String: Int64] = [:], seen: Set<Guid> = [], cursor: String?
+            var expected = right.balance
+            repeat {
+                let page = try await tools.call(GetAccountActivity(accountId: try #require(Guid(id)), limit: 1000, cursor: cursor))
+                for entry in page.entries {
+                    #expect(seen.insert(entry.splitId).inserted)
+                    #expect(try cents(entry.runningBalance) == expected)
+                    expected -= try cents(entry.amount)
+                    months[String(entry.date.rawValue.prefix(7)), default: 0] += try cents(entry.amount)
+                }
+                cursor = page.nextCursor
+            } while cursor != nil
+            #expect(seen.count == right.splits && expected == 0 && months == right.months)
+        }
+        let found = try await tools.call(SearchTransactions(query: "wage tax", limit: 10_000))
+        #expect(found.transactions.count == gold.wageTax)
+    }
+
+    @Test("saving one new entry leaves the text of all others exactly as it was", arguments: months)
+    func untouched(_ book: String) async throws {
+        _ = try await open(book)
+        let before = try blocks(Data(contentsOf: file()))
+        let (income, bank) = try await twoAccounts()
+        try await phone.post(try stored(), "2024-12-30", "New & <odd> \"name\"", from: income, to: bank, 12_34)
+        let after = try blocks(Data(contentsOf: file()))
+        #expect(after.count == before.count + 1)
+        #expect(before.isSubset(of: after))
+        let new = try await stored().transactions().filter { $0.description == "New & <odd> \"name\"" }
+        #expect(new.count == 1)
+    }
+
+    private func twoAccounts() async throws -> (income: Guid, bank: Guid) {
+        func flat(_ accounts: [Account]) -> [Account] { accounts.flatMap { [$0] + flat($0.children) } }
+        let accounts = flat(try await stored().accounts())
+        return (
+            try #require(accounts.first { $0.accountType == "INCOME" }?.guid),
+            try #require(accounts.first { $0.name == "Bank (Postbank)" }?.guid))
+    }
+
+    /// 102,429 transactions, 125 MB of XML. Only in the release build, where the
+    /// limits mean something: `GOLD=1 swift test -c release --filter Gold`.
+    @Test(
+        "all of it: right to the cent, and quick enough for a phone",
+        .enabled(if: ProcessInfo.processInfo.environment["GOLD"] != nil))
+    func everything() async throws {
+        let gold = try Gold("gronewald-gl-full")
+        var limits: [(what: String, took: Duration, limit: Duration)] = []
+        func timed<Value>(_ what: String, _ limit: Duration, _ work: () async throws -> Value) async throws -> Value {
+            var result: Value?
+            let took = try await ContinuousClock().measure { result = try await work() }
+            print("GOLD \(what): \(took.formatted(.units(allowed: [.seconds], fractionalPart: .show(length: 2))))")
+            limits.append((what, took, limit))
+            return result!
+        }
+
+        let tools = try await timed("bring in the file", .seconds(3)) { try await open("gronewald-gl-full") }
+        _ = try await timed("open it and show the overview", .seconds(3)) { try await tools.call(GetOverview()) }
+        _ = try await timed("show the overview again", .seconds(1)) { try await tools.call(GetOverview()) }
+        try await checkOverview(tools, gold)
+        let (_, busiest) = try #require(gold.accounts.max { $0.value.splits < $1.value.splits })
+        let id = try #require(gold.accounts.first { $0.value.name == busiest.name }.flatMap { Guid($0.key) })
+        _ = try await timed("the busiest account", .seconds(1)) { try await tools.call(GetAccountActivity(accountId: id)) }
+        try await checkNewestEntries(tools, gold)
+        let found = try await timed("search", .seconds(1)) {
+            try await tools.call(SearchTransactions(query: "wage tax", limit: 10_000))
+        }
+        #expect(found.transactions.count == gold.wageTax)
+
+        // The bank sends what is in the book already.
+        let (_, bank) = try await twoAccounts()
+        let store = try stored()
+        let known = try await store.transactions().filter { transaction in
+            transaction.date >= "2024-11-15" && transaction.splits.contains { $0.accountGuid == bank }
+        }
+        await store.close()
+        phone.bank.addAccount("chk", named: "Postbank")
+        for transaction in known {
+            let split = try #require(transaction.splits.first { $0.accountGuid == bank })
+            let day = try Date("\(transaction.date.prefix(10))T12:00:00Z", strategy: .iso8601)
+            let amount = try split.value.formatted(fraction: 100)
+            phone.bank.add(
+                transaction.guid.rawValue, to: "chk", at: Int(day.timeIntervalSince1970), amount, transaction.description)
+        }
+        #expect(known.count > 100)
+        phone.clock.set(try Date("2025-01-01T12:00:00Z", strategy: .iso8601))
+        let claimed = try await tools.call(ClaimSimplefinToken(setupToken: FakeBank.token))
+        _ = try await tools.call(CreateBankLink(
+            connectionId: claimed.connectionId, simplefinAccountId: "chk", accountId: bank))
+        let synced = try await timed("bank refresh", .seconds(1)) { try await tools.call(SyncBankLinks()) }
+        #expect(synced.results.first?.new == known.count)
+        let waiting = try await timed("the review list", .seconds(1)) {
+            try await tools.call(ListPendingBankTransactions(limit: 200))
+        }
+        #expect(waiting.total == known.count)
+        #expect(waiting.items.allSatisfy { $0.possibleMatch != nil })
+        let matches = waiting.items.prefix(1).compactMap { item in
+            item.possibleMatch.map { CommitPendingBankTransactions.Item.match(item.id, with: $0.transactionId) }
+        }
+        _ = try await timed("match one and save", .seconds(3)) {
+            try await tools.call(CommitPendingBankTransactions(items: matches))
+        }
+
+        // What was written is still the same book.
+        let reopened = try stored()
+        #expect(fingerprint(try await reopened.transactions()) == gold.fingerprint)
+        #expect(try await reopened.transactions().count { $0.simplefinId != nil } == 1)
+
+        let status = (try? String(contentsOfFile: "/proc/self/status", encoding: .utf8)) ?? ""
+        if let peak = status.split(separator: "\n").first(where: { $0.hasPrefix("VmHWM") })?
+            .split(whereSeparator: { !$0.isNumber }).first.flatMap({ Int($0) }) {
+            print("GOLD most memory: \(peak / 1024) MB")
+            #expect(peak / 1024 < 800)
+        }
+        for (what, took, limit) in limits { #expect(took < limit, "\(what)") }
+    }
+}

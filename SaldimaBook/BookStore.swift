@@ -922,6 +922,8 @@ public enum BookStoreError: Error, Equatable, Sendable {
 public actor BookStore {
     private(set) var document: XMLBookDocument?
     private var fileURL: URL?
+    /// The last list of transactions, while it still holds.
+    private var stored: (changes: Int, transactions: [StoredTransaction])?
     /// True once this sitting's first save has kept the book as it was.
     private var hasKeptVersion = false
 
@@ -949,6 +951,7 @@ public actor BookStore {
 
     public func close() {
         document = nil
+        stored = nil
         fileURL = nil
     }
 
@@ -1114,7 +1117,8 @@ public actor BookStore {
     /// Every transaction in the book, newest first.
     public func transactions() throws -> [StoredTransaction] {
         guard let document else { throw BookStoreError.cannotOpen }
-        return document.transactions().map { row in
+        if let stored, stored.changes == document.changes { return stored.transactions }
+        let transactions = document.transactions().map { row in
             StoredTransaction(
                 guid: row.guid,
                 date: row.date,
@@ -1137,6 +1141,8 @@ public actor BookStore {
                 simplefinId: row.simplefinId
             )
         }
+        stored = (document.changes, transactions)
+        return transactions
     }
 
     /// Posts a balanced journal entry. `receiptPath` is a path relative to
@@ -2433,7 +2439,7 @@ public actor BookStore {
         guard let document, let fileURL else { throw BookStoreError.cannotOpen }
         let compressed: Data
         do {
-            compressed = try Gzip.deflate(document.serialize())
+            compressed = try Gzip.deflate { try document.write(to: $0) }
         } catch {
             throw BookStoreError.corruptData
         }
