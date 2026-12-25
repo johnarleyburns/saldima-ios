@@ -87,7 +87,7 @@ public final class FileLinkModel {
     // MARK: Linking
 
     func offer(_ url: URL, holding file: Data) {
-        guard (try? BookFormat.detect(prefix: file.prefix(4096))) == .xml else { return }
+        guard (try? BookFile.detect(prefix: file.prefix(4096))) == .xml else { return }
         offer = (url.lastPathComponent, url)
     }
 
@@ -106,7 +106,7 @@ public final class FileLinkModel {
         do {
             let (mark, name) = try await files.remember(url)
             let (file, fresh) = try await files.read(mark)
-            guard (try? BookFormat.detect(prefix: file.prefix(4096))) == .xml else {
+            guard (try? BookFile.detect(prefix: file.prefix(4096))) == .xml else {
                 return problem = "Only a GnuCash file saved as XML can be kept in step. In GnuCash, use Save As and pick XML."
             }
             let own = try Data(contentsOf: books.file(of: book.id))
@@ -115,7 +115,8 @@ public final class FileLinkModel {
                 mark: fresh, name: name, outside: digest(file), own: digest(own), at: clock.now())
             if !same {
                 // Neither is what the other one had before.
-                (links[book.id]?.outside, links[book.id]?.own) = (Data(), Data())
+                links[book.id]?.outside = Data()
+                links[book.id]?.own = Data()
                 question = .bothChanged
             }
             keep()
