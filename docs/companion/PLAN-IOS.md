@@ -153,9 +153,9 @@ compiled.
 ## I6. App Store
 
 - [ ] (built; the check on a phone is open) **I6.1 Accessibility pass.** Largest text, VoiceOver, contrast, Reduce Transparency.
-- [ ] **I6.2 Privacy.** Privacy manifest, and the App Privacy answers written in
+- [x] **I6.2 Privacy.** Privacy manifest, and the App Privacy answers written in
   `docs/app-store.md` to match what the server really stores.
-- [ ] **I6.3 Submission pack.** `docs/app-store.md`: description, keywords, review notes
+- [ ] (text done; screenshots wait for I5.3 and the iPad decision) **I6.3 Submission pack.** `docs/app-store.md`: description, keywords, review notes
   (the owner types the demo login into App Store Connect; never commit it), subscription text, support and privacy links, screenshot list.
   Never put "GnuCash" in the app name. Owner submits (O9).
 

@@ -50,6 +50,8 @@ jobs:
         run: bash scripts/check-seams.sh
       - name: Dependency licence guard
         run: bash scripts/check-licenses.sh
+      - name: App Store text guard
+        run: bash scripts/check-app-store.sh
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
@@ -62,6 +64,9 @@ jobs:
             -destination 'generic/platform=iOS' \
             SALDIMA_SOURCE_COMMIT="${{ github.sha }}" \
             CODE_SIGNING_ALLOWED=NO
+      - name: Privacy manifest is in the app
+        run: |
+          find ~/Library/Developer/Xcode/DerivedData -path '*Saldima.app/PrivacyInfo.xcprivacy' | grep .
       - name: Swift tests on macOS
         run: swift test -Xswiftc -warnings-as-errors
 
