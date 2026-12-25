@@ -37,7 +37,7 @@ let package = Package(
         library("SaldimaCore"),
         library("SaldimaBook", ["SaldimaCore", "CSQLite", "CZlib"]),
         library("SaldimaClient", ["SaldimaCore"]),
-        library("SaldimaPresentation", ["SaldimaCore", "SaldimaClient"]),
+        library("SaldimaPresentation", ["SaldimaCore", "SaldimaBook", "SaldimaClient"]),
         library("SaldimaTestKit", ["SaldimaCore", "SaldimaBook", "SaldimaClient"]),
         tests("SaldimaCore"),
         tests("SaldimaBook"),

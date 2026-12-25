@@ -3508,3 +3508,82 @@ private func serializeNode(_ node: XNode, into output: inout String) {
         output += ">\(node.text)</\(node.name)>"
     }
 }
+
+// MARK: - What a transaction list leaves out
+
+/// An account kept in something else than the book's currency, such as euros or
+/// shares, with each split's amount in that unit.
+public struct ForeignAccount: Equatable, Sendable {
+    public let code: String
+    public let isCurrency: Bool
+    public internal(set) var amounts: [Guid: Money]
+}
+
+extension XMLBookDocument {
+    func foreignAccounts() -> [Guid: ForeignAccount] {
+        guard let own = currency()?.code else { return [:] }
+        var found: [Guid: ForeignAccount] = [:]
+        for node in children(book, localName: "account") {
+            guard let guid = guidValue(node, localName: "id"),
+                  let commodity = firstChild(node, localName: "commodity"),
+                  let space = firstChild(commodity, localName: "space").map(decodedText),
+                  let code = firstChild(commodity, localName: "id").map(decodedText)
+            else { continue }
+            // GnuCash 4 and older wrote ISO4217 for what is now CURRENCY.
+            let isCurrency = space == "CURRENCY" || space == "ISO4217"
+            if !isCurrency || code != own {
+                found[guid] = ForeignAccount(code: code, isCurrency: isCurrency, amounts: [:])
+            }
+        }
+        guard !found.isEmpty else { return found }
+        for transaction in children(book, localName: "transaction") {
+            guard let splits = firstChild(transaction, localName: "splits") else { continue }
+            for split in children(splits, localName: "split") {
+                guard let account = guidValue(split, localName: "account"), found[account] != nil,
+                      let guid = guidValue(split, localName: "id"),
+                      let quantity = firstChild(split, localName: "quantity").map(decodedText).flatMap(rational)
+                else { continue }
+                found[account]?.amounts[guid] = quantity
+            }
+        }
+        return found
+    }
+
+    /// The check number and the notes.
+    func numberAndNotes(of transaction: Guid) -> (number: String, notes: String) {
+        guard let node = transactionIndex[transaction] else { return ("", "") }
+        return (firstChild(node, localName: "num").map(decodedText) ?? "", slotText(node, key: "notes") ?? "")
+    }
+
+    /// Entries that only move a finished year's profit into equity.
+    func closingTransactions() -> Set<Guid> {
+        Set(children(book, localName: "transaction").compactMap { node in
+            guard let text = slotText(node, key: "book_closing"), text != "0", text != "false" else { return nil }
+            return guidValue(node, localName: "id")
+        })
+    }
+
+    private func slotText(_ transaction: XNode, key: String) -> String? {
+        firstChild(transaction, localName: "slots")
+            .flatMap { children($0, localName: "slot").first { firstChild($0, localName: "key").map(decodedText) == key } }
+            .flatMap { firstChild($0, localName: "value") }
+            .map(decodedText)
+    }
+}
+
+extension BookStore {
+    public func foreignAccounts() throws -> [Guid: ForeignAccount] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.foreignAccounts()
+    }
+
+    public func numberAndNotes(of transaction: Guid) throws -> (number: String, notes: String) {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.numberAndNotes(of: transaction)
+    }
+
+    public func closingTransactions() throws -> Set<Guid> {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.closingTransactions()
+    }
+}
