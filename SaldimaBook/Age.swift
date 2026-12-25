@@ -116,6 +116,9 @@ public struct Age: Sendable {
     }
 
     private static func data(_ text: String) -> Data? {
+        // Some characters stand for the same bytes. Only the usual one is taken, as the
+        // public tool does, so that no change goes unnoticed.
         Data(base64Encoded: text + String(repeating: "=", count: (4 - text.count % 4) % 4))
+            .flatMap { Self.text($0) == text ? $0 : nil }
     }
 }

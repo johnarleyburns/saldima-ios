@@ -43,7 +43,8 @@ public final class BackupModel {
     private static let week: TimeInterval = 7 * 86_400
 
     private var plan: Plan
-    public private(set) var isRunning = false
+    public var isRunning: Bool { running != nil }
+    private var running: Task<Void, Never>?
     public private(set) var problem: String?
 
     private let books: PhoneBooks
@@ -131,9 +132,17 @@ public final class BackupModel {
 
     /// Copies what changed since the last time, or everything when asked to.
     public func run(everything: Bool = false) async {
-        guard !isRunning, let place = plan.place else { return }
-        isRunning = true
-        defer { isRunning = false }
+        while let running { await running.value }
+        let task = Task {
+            await copyBooks(everything)
+            running = nil
+        }
+        running = task
+        await task.value
+    }
+
+    private func copyBooks(_ everything: Bool) async {
+        guard let place = plan.place else { return }
         problem = nil
         var secret: String?
         if place.isLocked {
@@ -152,8 +161,8 @@ public final class BackupModel {
             do {
                 let file = try await copy(book.id, secret)
                 // The folder may have been changed in the meantime.
-                guard plan.place != nil else { return }
-                plan.place?.mark = try await folder.write(file, named: name, in: place.mark)
+                guard let mark = plan.place?.mark else { return }
+                plan.place?.mark = try await folder.write(file, named: name, in: mark)
             } catch {
                 return problem = "The backup could not be saved in \(place.name). Is the folder still there?"
             }
@@ -161,7 +170,7 @@ public final class BackupModel {
             files.removeAll { $0 == name }
             files.append(name)
             // Only ever a file that was written here.
-            for old in files.dropLast(Self.limit) { try? await folder.remove(old, in: place.mark) }
+            for old in files.dropLast(Self.limit) { try? await folder.remove(old, in: plan.place?.mark ?? place.mark) }
             plan.made[book.id] = .init(at: clock.now(), bookFrom: changed, files: files.suffix(Self.limit))
             keep()
         }
