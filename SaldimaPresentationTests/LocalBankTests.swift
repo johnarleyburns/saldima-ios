@@ -9,7 +9,8 @@ import SaldimaCore
 import SaldimaPresentation
 import SaldimaTestKit
 
-/// Banks, asked by the phone itself. It is June 15, 2027.
+/// Banks, asked by the phone itself. It is the first moment of
+/// June 16, 2027.
 @Suite("Banks on this phone")
 struct LocalBankTests {
     private let phone = Phone()
@@ -55,7 +56,7 @@ struct LocalBankTests {
         #expect(reply.results == [.init(linkId: link, status: .synced, new: 1)])
         let item = try #require(try await pending(tools).first)
         #expect(item.amount.rawValue == "-12.50")
-        #expect(item.date.rawValue == "2027-06-14")
+        #expect(item.date.rawValue == "2027-06-15")
         #expect(item.accountId == accounts.bank)
         // The same shop was an expense before.
         #expect(item.suggestion?.accountId == accounts.expense)
@@ -69,7 +70,7 @@ struct LocalBankTests {
         let overview = try await tools.call(GetOverview())
         #expect(overview.bank.links == 1 && overview.bank.pending == 1)
         #expect(overview.freshness.bankUpdatedAt != nil)
-        #expect(overview.freshness.waitingSince?.rawValue == "2027-06-14")
+        #expect(overview.freshness.waitingSince?.rawValue == "2027-06-15")
         #expect(overview.accounts.first { $0.id == accounts.bank }?.bankLinked == true)
     }
 

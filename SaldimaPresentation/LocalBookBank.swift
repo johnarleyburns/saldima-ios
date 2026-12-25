@@ -199,8 +199,8 @@ extension LocalBook {
 
     /// The first look goes back a year for an empty account. One that is already
     /// kept needs only what is new, with 90 days to be sure.
-    static func start(for link: BankRecord.Link, _ transactions: [StoredTransaction], now: Date) -> Int {
-        let now = Int(now.timeIntervalSince1970)
+    private static func start(for link: BankRecord.Link, _ transactions: [StoredTransaction], now: Date) -> Int {
+        let now = end(at: now)
         if let found = link.foundAt { return max(0, Int(found.timeIntervalSince1970) - day) }
         let year = now - 365 * day
         let newest = transactions.lazy
@@ -210,6 +210,10 @@ extension LocalBook {
         return max(year, min(now - 90 * day, Int(date.timeIntervalSince1970) - 7 * day))
     }
 
+    /// The end is not included in what a bank answers, so it is a second later.
+    /// Counting back from here too makes 90 days one request, not two.
+    private static func end(at now: Date) -> Int { Int(now.timeIntervalSince1970) + 1 }
+
     /// Goes back in steps, because banks answer for 90 days at most. Each step is
     /// kept at once, so a later one that fails loses nothing.
     private func fetch(
@@ -218,8 +222,7 @@ extension LocalBook {
     ) async throws -> Int {
         guard let address = try? await keys.address(for: link.connection) else { throw SimplefinFeed.Trouble.refused }
         let feed = SimplefinFeed(transport: transport)
-        // The end is not included, and the bank's clock is not this one.
-        var end = Int(now.timeIntervalSince1970) + 1
+        var end = Self.end(at: now)
         var width = Self.widest, requests = 0, new = 0, found = false, landed = false
         while end > start, requests < Self.mostRequests {
             requests += 1

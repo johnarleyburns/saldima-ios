@@ -25,7 +25,9 @@ If these disagree, stop and write it under "Open questions" in the plan.
 
 ## The hosted service
 
-- Closed on 2026-12-24. The app talks to no server. Do not add one without the owner's word.
+- Closed on 2026-12-24. The app talks to SimpleFIN alone, for a bank refresh that the person asks for.
+  Do not add another server without the owner's word.
+- A bank's address is a secret: only in the Keychain, on this device, never in `bank.json` or a log.
 - Nothing stored there was deleted, and nothing may be without his explicit word.
 - `SaldimaClient`'s MCP and OAuth code is unused and leaves with step 1.7. Its call types stay: they
   are how the screens ask `LocalBook`.

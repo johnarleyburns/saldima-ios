@@ -28,6 +28,15 @@ struct SettingsView: View {
                     }
                 }
                 Section {
+                    NavigationLink {
+                        LinkedBanksView(app: app, bank: session.bank)
+                    } label: {
+                        LabeledContent("Linked banks", value: "\(session.overview.overview?.bank.links ?? 0)")
+                    }
+                } footer: {
+                    Text("Saldima asks SimpleFIN only when you tap Check bank now or link a bank.")
+                }
+                Section {
                     Button { Task { await makeCopy() } } label: {
                         HStack {
                             Text("Save a copy to Files")
@@ -52,7 +61,7 @@ struct SettingsView: View {
                 } header: {
                     Text(bookName)
                 } footer: {
-                    Text("Your book is only on this iPhone. The copy is a zip file with the GnuCash file, your receipts and your statements. It is not encrypted, so keep it somewhere safe.")
+                    Text("Your book is only on this iPhone. The copy is a zip file with the GnuCash file, your receipts, your statements and your list of bank transactions. It is not encrypted, so keep it somewhere safe.")
                 }
                 Section {
                 } footer: {

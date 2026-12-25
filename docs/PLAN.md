@@ -24,7 +24,7 @@ reports written in Scheme, and direct bank protocols other than SimpleFIN.
   are not in that file; they are still in the closed service's storage.
   He has those files elsewhere and does not need them from there (2026-12-24).
 - [x] 1.4 `LocalBook`: answers the calls today's screens make, from the book on the phone.
-- [ ] 1.5 Bank refresh from the phone to SimpleFIN, with the waiting list and matching from the web.
+- [x] 1.5 Bank refresh from the phone to SimpleFIN, with the waiting list and matching from the web.
 - [x] 1.6 First launch without sign-in: open a file.
 - [ ] 1.6b Start from a template, or look at a demo book.
 - [ ] 1.7 Remove sign-in, subscription and server code.
