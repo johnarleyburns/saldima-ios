@@ -36,7 +36,20 @@ public struct BookVersions: Sendable {
         SaldimaFileProtection.protect(book.deletingLastPathComponent())
     }
 
-    private func keep() {}
+    /// A version that cannot be kept must not stop today's work from being saved.
+    private func keep() {
+        let files = FileManager.default
+        guard files.fileExists(atPath: book.path) else { return }
+        do {
+            try files.createDirectory(at: folder, withIntermediateDirectories: true)
+            SaldimaFileProtection.protect(folder)
+            let next = (numbered.map(\.number).max() ?? 0) + 1
+            let version = folder.appendingPathComponent("\(next).gnucash")
+            try files.copyItem(at: book, to: version)
+            SaldimaFileProtection.protect(version)
+        } catch { return }
+        for old in all.dropFirst(Self.limit) { try? files.removeItem(at: old) }
+    }
 
     private var numbered: [(number: Int, url: URL)] {
         let found = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []

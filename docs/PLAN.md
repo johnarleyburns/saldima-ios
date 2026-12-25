@@ -15,7 +15,7 @@ reports written in Scheme, and direct bank protocols other than SimpleFIN.
 ## 1. Books on the phone
 
 - [x] 1.1 Bring back the engine (`SaldimaBook`) from before #130, with its tests.
-- [ ] 1.2 Crash-safe saving, and the last 20 versions kept.
+- [x] 1.2 Crash-safe saving, and the book kept as it was before each of the last 20 sittings.
 - [ ] 1.3 Copy every hosted book and its receipts to the phone; compare each account with the server;
   let the copy be saved to Files.
 - [ ] 1.4 `LocalBook`: answers the calls today's screens make, from the book on the phone.
