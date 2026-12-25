@@ -139,7 +139,7 @@ compiled.
 
 - [ ] (button built; the route to Subscribe comes with I5.3) **I5.1 Create account.** Open the hosted flow with `screen_hint=signup`; route to
   Subscribe when access is false.
-- [ ] **I5.2 Purchase model.** Over a `Store` port: load, buy with `appAccountToken`,
+- [x] (not wired in yet: that comes with I5.3) **I5.2 Purchase model.** Over a `Store` port: load, buy with `appAccountToken`,
   pending, cancelled, restore, redeem with retry, finish the transaction **only after** the
   server confirms. Watch for transactions at launch.
   *Test:* app closed between paying and redeeming recovers at next launch; a cancelled
