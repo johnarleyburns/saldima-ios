@@ -126,7 +126,7 @@ struct DesktopTests {
         try await phone.post(store, "2027-01-06", "Next", from: sale.splits[0].accountGuid, to: sale.splits[1].accountGuid, 1_00)
         try check(file(), "USD")
         let after = try #require(BookText.xml(of: file()))
-        #expect(!after.contains("00:00:00") && after.contains("<gdate>2027-01-05</gdate>") && after.contains(">bank-1<"))
+        #expect(after.contains("2027-01-05 10:59:00 +0000") && after.contains("<gdate>2027-01-05</gdate>") && after.contains(">bank-1<"))
         try await handOver("repaired", file())
     }
 

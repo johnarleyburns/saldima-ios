@@ -460,17 +460,20 @@ final class XMLBookDocument {
     /// touched: they carry a bank id or a receipt.
     private func fillInDays() {
         for node in children(book, localName: "transaction") {
-            guard let row = transactionRow(node),
-                  row.simplefinId != nil || row.docLink?.hasPrefix("receipts/") == true
-            else { continue }
+            // Quick for the many that are still folded.
+            if let row = node.folded?.row, row.simplefinId == nil, row.docLink?.hasPrefix("receipts/") != true { continue }
             let seen = node.peek
-            guard firstChild(seen, localName: "date-posted").flatMap({ firstChild($0, localName: "date") })
-                    .map(decodedText) == "\(row.date) 00:00:00 +0000",
-                  firstChild(seen, localName: "slots").flatMap({ findSlot($0, key: "date-posted") }) == nil,
-                  let posted = firstChild(node, localName: "date-posted"), let slots = firstChild(node, localName: "slots")
+            guard let slots = firstChild(seen, localName: "slots"), findSlot(slots, key: "date-posted") == nil,
+                  readStringSlot(seen, key: Self.simplefinIdSlotKey) != nil
+                    || readStringSlot(seen, key: "assoc_uri")?.hasPrefix("receipts/") == true,
+                  let moment = firstChild(seen, localName: "date-posted")
+                    .flatMap({ firstChild($0, localName: "date") }).map(decodedText),
+                  moment.count == 25, moment.hasSuffix(" 00:00:00 +0000"),
+                  let posted = firstChild(node, localName: "date-posted"), let own = firstChild(node, localName: "slots")
             else { continue }
-            setChildText(posted, localName: "date", tag: "ts:date", value: Self.timestamp(row.date))
-            slots.addChild(Self.postedDaySlot(row.date))
+            let day = String(moment.prefix(10))
+            setChildText(posted, localName: "date", tag: "ts:date", value: Self.timestamp(day))
+            own.addChild(Self.postedDaySlot(day))
         }
     }
 
