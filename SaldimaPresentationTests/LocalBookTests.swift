@@ -11,7 +11,12 @@ import SaldimaTestKit
 
 @Suite("The book on this phone")
 struct LocalBookTests {
-    /// Sales of 500.00 this year and 80.00 last year, 120.50 spent, 40.00 of it on a card.
+    private struct Unknown: ToolCall {
+    static let name = "unknown"
+    struct Reply: Codable, Sendable {}
+}
+
+/// Sales of 500.00 this year and 80.00 last year, 120.50 spent, 40.00 of it on a card.
     private func filled(_ phone: Phone) async throws -> (bank: Guid, card: Guid, expense: Guid) {
         let found = Mutex<(bank: Guid, card: Guid, expense: Guid)?>(nil)
         try await phone.addBook { store, accounts in
@@ -209,7 +214,7 @@ struct LocalBookTests {
         try await phone.addBook()
         let tools = phone.tools
         #expect(try await tools.call(ListBankLinks()).links.isEmpty)
-        await #expect(throws: ClientError.notOffered) { try await tools.call(CreateExportLink()) }
+        await #expect(throws: ClientError.notOffered) { try await tools.call(Unknown()) }
     }
 
     @Test("a copy to keep holds the book and its photos")
