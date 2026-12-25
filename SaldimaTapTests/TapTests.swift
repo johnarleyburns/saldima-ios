@@ -111,16 +111,21 @@ final class TapTests: XCTestCase {
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Imbalance'")).firstMatch.exists)
     }
 
+    /// A field by its label. SwiftUI has two kinds of them, which look the same.
+    private func type(_ text: String, into label: String, in app: XCUIApplication) {
+        let named = NSPredicate(format: "label == %@", label)
+        let field = app.textFields.matching(named).firstMatch
+        let found = field.waitForExistence(timeout: 5) ? field : app.textViews.matching(named).firstMatch
+        found.tap()
+        app.typeText(text)
+    }
+
     func testAnExpenseIsEnteredAndDeleted() {
         let app = start()
         app.buttons["New entry"].firstMatch.tap()
         expect("New entry", in: app)
-        app.textFields["Amount"].tap()
-        app.typeText("42.17")
-        let what = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Description'"))
-            .matching(NSPredicate(format: "elementType == %d OR elementType == %d", 49, 52)).firstMatch
-        what.tap()
-        app.typeText("Tap test stamps")
+        type("42.17", into: "Amount", in: app)
+        type("Tap test stamps", into: "Description", in: app)
         tap("Category", in: app)
         tap("Supplies", in: app)
         tap("Paid from", in: app)
@@ -132,10 +137,55 @@ final class TapTests: XCTestCase {
         tap("Business Checking", in: app)
         tap("Tap test stamps", in: app)
         expect("Tap test stamps", in: app)
-        tap("Delete transaction", in: app)
+        app.buttons["More"].tap()
+        tap("Delete", in: app)
+        picture("14 delete")
         app.buttons["Delete"].firstMatch.tap()
         expect("Business Checking", in: app)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Tap test stamps'")).firstMatch.exists)
+    }
+
+    func testAPurchaseIsSplitCopiedAndVoided() {
+        let app = start()
+        tap("Show all accounts", in: app)
+        tap("Business Checking", in: app)
+        expect("Business Checking", in: app)
+        app.buttons["New entry"].firstMatch.tap()
+        expect("New entry", in: app)
+        type("50", into: "Amount", in: app)
+        type("Warehouse store", into: "Description", in: app)
+        tap("Category", in: app)
+        tap("Supplies", in: app)
+        tap("Split", in: app)
+        type(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + "41.80", into: "Amount for Supplies", in: app)
+        app.buttons["Choose"].firstMatch.tap()
+        tap("Software", in: app)
+        picture("15 split")
+        app.buttons["Save"].tap()
+        expect("Business Checking", in: app)
+        tap("Warehouse store", in: app)
+        expect("Warehouse store", in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '8.20'")).firstMatch.exists)
+        picture("16 split entry")
+
+        app.buttons["More"].tap()
+        tap("Copy", in: app)
+        expect("New entry", in: app)
+        app.buttons["Cancel"].tap()
+        expect("Warehouse store", in: app)
+
+        app.buttons["More"].tap()
+        tap("Void", in: app)
+        let reason = app.alerts.textFields.firstMatch
+        XCTAssertTrue(reason.waitForExistence(timeout: 10))
+        reason.tap()
+        app.typeText("Paid twice")
+        app.alerts.buttons["Void"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'is voided'")).firstMatch.waitForExistence(timeout: 10))
+        picture("17 voided")
+        app.buttons["More"].tap()
+        tap("Unvoid", in: app)
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 10))
     }
 
     func testAReceiptStartsWithAPhoto() {
