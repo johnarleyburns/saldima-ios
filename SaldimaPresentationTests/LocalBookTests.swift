@@ -211,6 +211,7 @@ struct LocalBookTests {
     func twoBooks() async throws {
         let phone = Phone()
         try await phone.addBook(named: "First.gnucash")
+        try phone.clock.advance(by: 60)
         let second = try await phone.addBook(named: "Second.gnucash")
         let tools = phone.tools
         #expect(try await tools.call(GetOverview()).book.name == "Second")
@@ -245,8 +246,10 @@ struct LocalBookTests {
         let text = try #require(BookText.xml(of: data))
         // The same book, with that one account kept in euros.
         let node = try #require(text.range(of: "<act:id type=\"guid\">\(bank.id)</act:id>"))
-        let unit = try #require(text.range(of: "<cmdty:id>USD</cmdty:id>", range: node.upperBound..<text.endIndex))
-        let changed = text.replacingCharacters(in: unit, with: "<cmdty:id>EUR</cmdty:id>")
+        let changed = text.replacingCharacters(
+            in: node,
+            with: text[node] + "<act:commodity><cmdty:space>CURRENCY</cmdty:space><cmdty:id>EUR</cmdty:id></act:commodity>")
+        try phone.clock.advance(by: 60)
         _ = try await phone.books.add(Data(changed.utf8), named: "euro.gnucash", clock: phone.clock, ids: phone.ids)
 
         let overview = try await phone.tools.call(GetOverview())
