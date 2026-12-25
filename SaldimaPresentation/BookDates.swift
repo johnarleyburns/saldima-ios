@@ -73,7 +73,7 @@ public struct BookDates: Sendable {
         let label = "Last bank update"
         guard let at = fresh.bankUpdatedAt else { return DateFact(label: label, value: "Never") }
         let source: String? = switch fresh.bankUpdatedBy {
-        case .simplefin: "From SimpleFIN"
+        case .simplefin: "From your bank service"
         case .statement: "From an imported statement"
         case .unknown, nil: nil
         }

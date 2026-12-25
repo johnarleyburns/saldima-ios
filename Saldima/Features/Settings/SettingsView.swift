@@ -34,7 +34,7 @@ struct SettingsView: View {
                         LabeledContent("Linked banks", value: "\(session.overview.overview?.bank.links ?? 0)")
                     }
                 } footer: {
-                    Text("Saldima asks SimpleFIN only when you tap Check bank now or link a bank.")
+                    Text("Saldima asks your bank service only when you tap Check bank now or link a bank.")
                 }
                 Section {
                     NavigationLink {

@@ -21,6 +21,13 @@ public final class ConnectBankModel: Identifiable {
         public fileprivate(set) var problem: String?
     }
 
+    /// Which account in the book it belongs to.
+    public enum Choice: Hashable, Sendable {
+        case account(Guid)
+        /// One that is made when it is linked.
+        case newBank, newCard
+    }
+
     public struct Option: Equatable, Identifiable, Sendable {
         public let id: Guid
         public let name: String
@@ -36,7 +43,7 @@ public final class ConnectBankModel: Identifiable {
     private var token: String?
     private var connection: Guid?
     private var eligible: [Option] = []
-    private var choices: [String: Guid] = [:]
+    private var choices: [String: Choice] = [:]
     private let tools: any ToolCaller
     private let onLinked: @MainActor () async -> Void
 
@@ -56,7 +63,7 @@ public final class ConnectBankModel: Identifiable {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         // They are one long word. Anything else was copied by mistake.
         guard (8...4096).contains(text.count), !text.contains(where: \.isWhitespace) else {
-            problem = "That is not a setup token. Copy it from SimpleFIN and paste it here."
+            problem = "That is not a setup token. Copy it from your bank service and paste it here."
             return
         }
         token = text
@@ -77,7 +84,7 @@ public final class ConnectBankModel: Identifiable {
                 Option(id: $0.id, name: $0.path.split(separator: ":").suffix(2).joined(separator: " \u{203A} "))
             }
             let free = rows.filter { !$0.isLinked }
-            if free.count == 1, eligible.count == 1 { choices[free[0].id] = eligible[0].id }
+            if free.count == 1, eligible.count == 1 { choices[free[0].id] = .account(eligible[0].id) }
             step = .choosing
         } catch {
             let isWorthRepeating = switch error {
@@ -90,16 +97,16 @@ public final class ConnectBankModel: Identifiable {
         }
     }
 
-    public func choice(for id: String) -> Guid? { choices[id] }
-    public func choose(_ account: Guid?, for id: String) {
-        choices[id] = account
+    public func choice(for id: String) -> Choice? { choices[id] }
+    public func choose(_ choice: Choice?, for id: String) {
+        choices[id] = choice
         if let index = rows.firstIndex(where: { $0.id == id }) { rows[index].problem = nil }
     }
 
     /// One account in the book for each at the bank, so nothing is counted twice.
     public func options(for id: String) -> [Option] {
         let taken = Set(choices.filter { $0.key != id }.values)
-        return eligible.filter { !taken.contains($0.id) }
+        return eligible.filter { !taken.contains(.account($0.id)) }
     }
 
     public func link() async {
@@ -109,8 +116,11 @@ public final class ConnectBankModel: Identifiable {
         defer { isWorking = false }
         var hasNew = false
         for index in rows.indices where !rows[index].isLinked {
-            guard let account = choices[rows[index].id] else { continue }
+            guard let choice = choices[rows[index].id] else { continue }
             do {
+                let account = try await account(for: choice, named: rows[index].name)
+                // Made once, also when the link itself has to be tried again.
+                choices[rows[index].id] = .account(account)
                 _ = try await tools.call(CreateBankLink(
                     connectionId: connection, simplefinAccountId: rows[index].id, accountId: account))
                 rows[index].isLinked = true
@@ -122,6 +132,14 @@ public final class ConnectBankModel: Identifiable {
         }
         if !rows.contains(where: { $0.problem != nil }) { step = .done }
         if hasNew { await onLinked() }
+    }
+
+    private func account(for choice: Choice, named name: String) async throws -> Guid {
+        switch choice {
+        case .account(let id): id
+        case .newBank: try await tools.call(AddBankAccount(name: name, isCard: false)).accountId
+        case .newCard: try await tools.call(AddBankAccount(name: name, isCard: true)).accountId
+        }
     }
 
     private static func explanation(of error: any Error) -> String {

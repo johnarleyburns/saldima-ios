@@ -12,6 +12,7 @@ struct AccountsView: View {
     @State private var isStarting = false
     @State private var showsStatus = false
     @State private var entry: EntryModel?
+    @State private var linking: ConnectBankModel?
 
     private var model: OverviewModel { session.overview }
     private var books: BooksModel { session.books }
@@ -50,8 +51,23 @@ struct AccountsView: View {
         .sheet(isPresented: $showsStatus) { UpdateStatusView(app: app, model: model) }
         .picksBook($isPicking, for: app)
         .offersToKeepInStep(app.link)
+        // One question at a time.
+        .onChange(of: asksForBank, initial: true) { _, asks in
+            guard asks, let book = model.overview?.book.id else { return }
+            app.bankOffer.seen(in: book)
+            linking = session.bank.connecting()
+        }
+        .sheet(item: $linking) { connecting in
+            ConnectBankView(app: app, model: connecting, isOffer: true) {
+                if let book = model.overview?.book.id { app.bankOffer.notNow(in: book) }
+            }
+        }
         .sheet(isPresented: $isStarting) { NewBookView(app: app) }
         .overlay { if app.isOpening { ProgressView("Reading your book").padding().glassEffect() } }
+    }
+
+    private var asksForBank: Bool {
+        app.bankOffer.place(in: model.overview) == .sheet && app.link.offer == nil && !app.isOpening && books.problem == nil
     }
 
     private var bookMenu: some View {
@@ -77,6 +93,11 @@ struct AccountsView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
+                }
+                if app.bankOffer.place(in: model.overview) == .card, let book = model.overview?.book.id {
+                    Section {
+                        BankOfferCard { linking = session.bank.connecting() } notNow: { app.bankOffer.notNow(in: book) }
+                    }
                 }
                 if let question = app.link.question {
                     FileLinkQuestion(link: app.link, question: question)
@@ -146,6 +167,22 @@ struct AccountsView: View {
             ProgressView("Opening your book")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+}
+
+/// Keeps the place for whoever went off to get a token.
+private struct BankOfferCard: View {
+    let link: () -> Void
+    let notNow: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Label("Link your bank account", systemImage: "building.columns.fill").font(.headline)
+            Text("New transactions then come in by themselves, ready to check and file.").foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+        Button("Link my bank", action: link)
+        Button("Not now", action: notNow)
     }
 }
 

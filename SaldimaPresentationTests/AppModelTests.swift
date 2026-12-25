@@ -60,6 +60,29 @@ struct AppModelTests {
         if case .locked = app.screen { true } else { false }
     }
 
+    @Test("a new book is asked once about its bank, and the card stays until Not now")
+    func bankOffer() async throws {
+        let (app, session) = try await opened()
+        let book = try #require(session.overview.overview?.book.id)
+        #expect(app.bankOffer.place(in: nil) == nil)
+        #expect(app.bankOffer.place(in: session.overview.overview) == .sheet)
+        app.bankOffer.seen(in: book)
+        // Another launch, after a trip to the bank service.
+        let again = await launch()
+        #expect(again.bankOffer.place(in: session.overview.overview) == .card)
+        again.bankOffer.notNow(in: book)
+        again.bankOffer.seen(in: book)
+        #expect(again.bankOffer.place(in: session.overview.overview) == nil)
+        #expect(await launch().bankOffer.place(in: session.overview.overview) == nil)
+
+        // The next book is asked again, the demo is not.
+        await app.open(try await file(), named: "Second.gnucash")
+        #expect(app.bankOffer.place(in: session.overview.overview) == .sheet)
+        await app.openDemo()
+        #expect(session.overview.bookName == "Demo book")
+        #expect(app.bankOffer.place(in: session.overview.overview) == nil)
+    }
+
     @Test("opens a GnuCash file, shows it, and needs only Face ID the next time")
     func wholeWay() async throws {
         let first = await launch()

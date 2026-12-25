@@ -61,11 +61,7 @@ extension LocalBook {
 
     func claim(_ token: String) async throws -> ClaimSimplefinToken.Reply {
         let (book, store) = try opened()
-        let eligible = try await postable(in: store).filter { $0.account.accountType == "BANK" }
-        guard !eligible.isEmpty else {
-            throw ToolFailure(
-                code: .conflict, message: "Your book has no bank account to connect a bank to.", retryable: false)
-        }
+        let eligible = try await postable(in: store).filter { Self.linkable.contains($0.account.accountType) }
         let feed = SimplefinFeed(transport: transport)
         let connection: Guid, address: String
         // The token works once. If only the list of accounts was lost, the same
@@ -77,13 +73,13 @@ extension LocalBook {
             do {
                 address = try await feed.claim(token)
             } catch SimplefinFeed.Trouble.unreachable {
-                throw Self.silent
+                throw Self.silent(Self.whose(token))
             } catch let error as SimplefinFeed.Trouble {
                 throw ToolFailure(
                     code: .bankTokenUsed,
                     message: error == .unpaid
-                        ? "SimpleFIN says that a payment is due. Sign in to SimpleFIN to see it."
-                        : "That setup token was already used or isn't valid. Get a new one from SimpleFIN.",
+                        ? "\(Self.whose(token)) says that a payment is due. Sign in there to see it."
+                        : "That setup token was already used or isn't valid. Please get a new one.",
                     retryable: false)
             }
             connection = ids.guid()
@@ -100,7 +96,7 @@ extension LocalBook {
         do {
             accounts = try await feed.accounts(at: address).accounts
         } catch is SimplefinFeed.Trouble {
-            throw Self.silent
+            throw Self.silent(BankService.name(of: address))
         }
         let (linked, unused) = try update(book) { record in
             record.connections.removeAll { $0.id == connection }
@@ -115,14 +111,42 @@ extension LocalBook {
             eligibleAccounts: eligible.map { .init(accountId: $0.account.guid, path: $0.path) })
     }
 
-    private static let silent = ToolFailure(
-        code: .bankUnreachable, message: "SimpleFIN didn't answer. Try again shortly.", retryable: true)
+    /// What has statements of a bank. A payment is negative in both.
+    private static let linkable: Set<String> = ["BANK", "CREDIT"]
+
+    private static func silent(_ service: String) -> ToolFailure {
+        ToolFailure(code: .bankUnreachable, message: "\(service) didn't answer. Try again shortly.", retryable: true)
+    }
+
+    private static func whose(_ token: String) -> String {
+        BankService.name(of: Data(base64Encoded: token).map { String(decoding: $0, as: UTF8.self) } ?? "")
+    }
+
+    /// An account for a bank that the book does not have yet, beside the others of
+    /// its kind.
+    func addBankAccount(_ call: AddBankAccount) async throws -> AddBankAccount.Reply {
+        let store = try opened().store
+        let name = String(call.name.replacing(":", with: " ").trimmingCharacters(in: .whitespacesAndNewlines).prefix(100))
+        guard !name.isEmpty else { throw Self.invalid("Give the account a name.") }
+        let all = Self.flat(try await store.accounts()).map(\.account)
+        let type = call.isCard ? "CREDIT" : "BANK"
+        let sister = all.first { $0.accountType == type && !Self.isUnplaced($0.name) && $0.parentGuid != nil }
+        let top = all.first { $0.accountType == (call.isCard ? "LIABILITY" : "ASSET") }
+        let parent = sister?.parentGuid ?? top?.guid
+        let taken = Set(all.filter { $0.parentGuid == parent }.map(\.name))
+        let free = taken.contains(name) ? (2...99).lazy.map { "\(name) \($0)" }.first { !taken.contains($0) } ?? name : name
+        let id = try await saving {
+            try await store.createAccount(
+                .init(name: free, type: call.isCard ? .credit : .bank, parentGuid: parent), ids: ids)
+        }
+        return .init(accountId: id)
+    }
 
     func createLink(_ call: CreateBankLink) async throws -> CreateBankLink.Reply {
         let (book, store) = try opened()
         guard try await postable(in: store).contains(where: {
-            $0.account.guid == call.accountId && $0.account.accountType == "BANK"
-        }) else { throw Self.invalid("Choose a bank account in your book to link to.") }
+            $0.account.guid == call.accountId && Self.linkable.contains($0.account.accountType)
+        }) else { throw Self.invalid("Choose a bank account or card in your book to link to.") }
         let id = ids.guid()
         return try update(book) { record in
             // The name is the bank's own, never the caller's.
@@ -187,7 +211,7 @@ extension LocalBook {
                 let new = try await fetch(link, of: book, from: Self.start(for: link, transactions, now: now), now: now, &answers)
                 results.append(.init(linkId: link.id, status: .synced, new: new))
             } catch let trouble as SimplefinFeed.Trouble {
-                results.append(.init(linkId: link.id, status: .failed, new: 0, message: Self.words(for: trouble)))
+                results.append(.init(linkId: link.id, status: .failed, new: 0, message: Self.words(for: trouble, await service(of: link))))
             }
         }
         // Not one answer: that is the phone's connection, not the banks'.
@@ -302,10 +326,14 @@ extension LocalBook {
         }
     }
 
-    private static func words(for trouble: SimplefinFeed.Trouble) -> String {
+    private func service(of link: BankRecord.Link) async -> String {
+        BankService.name(of: (try? await keys.address(for: link.connection)) ?? "")
+    }
+
+    private static func words(for trouble: SimplefinFeed.Trouble, _ service: String) -> String {
         switch trouble {
-        case .unreachable: "SimpleFIN didn't answer. Try again shortly."
-        case .unpaid: "SimpleFIN says that a payment is due. Sign in to SimpleFIN to see it."
+        case .unreachable: "\(service) didn't answer. Try again shortly."
+        case .unpaid: "\(service) says that a payment is due. Sign in there to see it."
         case .unreadable: "The bank sent something that could not be read. Try again later."
         case .badToken, .refused: "This connection has ended. Remove this bank and connect it again."
         }
