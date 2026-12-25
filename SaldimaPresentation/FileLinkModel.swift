@@ -101,7 +101,8 @@ public final class FileLinkModel {
 
     /// Links the open book with a file. If they are not the same book already, it is asked which one counts.
     public func start(with url: URL) async {
-        guard !isRunning, let book = books.open else { return }
+        while let running { await running.value }
+        guard let book = books.open else { return }
         (problem, question) = (nil, nil)
         do {
             let (mark, name) = try await files.remember(url)
@@ -195,7 +196,8 @@ public final class FileLinkModel {
     }
 
     private func decide(_ work: @escaping @MainActor (PhoneBook, Data, Data) async throws -> Void) async {
-        guard question != nil, !isRunning, let book = books.open, let link = links[book.id] else { return }
+        while let running { await running.value }
+        guard question != nil, let book = books.open, let link = links[book.id] else { return }
         let task = Task {
             do {
                 let (file, mark) = try await files.read(link.mark)
