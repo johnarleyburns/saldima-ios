@@ -223,4 +223,25 @@ struct LocalBookTests {
         #expect(zip.range(of: Data("receipts/".utf8)) != nil)
         #expect(zip.range(of: try Data(contentsOf: phone.books.file(of: id))) != nil)
     }
+
+    @Test("a copy to keep holds every receipt and every statement, whole")
+    func archiveHoldsEverything() async throws {
+        let phone = Phone()
+        let accounts = try await filled(phone)
+        for _ in 1...3 { _ = try await phone.tools.call(receipt(phone.ids.guid().rawValue, accounts)) }
+        let id = try #require(phone.books.open?.id)
+        let folder = try phone.books.file(of: id).deletingLastPathComponent()
+        let statements = folder.appendingPathComponent("statements", isDirectory: true)
+        try FileManager.default.createDirectory(at: statements, withIntermediateDirectories: true)
+        try Data("June, as the bank sent it".utf8).write(to: statements.appendingPathComponent("june.pdf"))
+
+        let zip = try phone.books.archive(id, clock: phone.clock)
+
+        let receipts = try FileManager.default.contentsOfDirectory(
+            atPath: folder.appendingPathComponent("receipts").path)
+        #expect(receipts.count == 3)
+        for name in receipts { #expect(zip.range(of: Data("receipts/\(name)".utf8)) != nil) }
+        #expect(zip.range(of: Data("statements/june.pdf".utf8)) != nil)
+        #expect(zip.range(of: Data("June, as the bank sent it".utf8)) != nil)
+    }
 }
