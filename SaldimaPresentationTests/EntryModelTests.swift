@@ -240,7 +240,7 @@ struct EntryModelTests {
         (model.amount, model.what) = ("50", "Warehouse store")
         model.choose(desk.expense.id, for: .other)
         model.addLine()
-        #expect(model.isSplit && model.lines.map { model[amount: $0] } == ["50", ""] && !model.canSave)
+        #expect(model.isSplit && model.lines.map { model[amount: $0] } == ["", ""] && !model.canSave)
         model[amount: model.lines[0]] = "41.80"
         #expect(model.rest == "8.20" && !model.canSave)
         model.choose(fees, for: .line(model.lines[1]))

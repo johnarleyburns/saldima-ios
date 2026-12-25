@@ -281,8 +281,8 @@ public final class EntryModel: Identifiable {
 
     /// Another line, for the part that is not placed yet.
     public func addLine() {
-        // The only line had all of it, without saying so.
-        if fields.lines.count == 1 { fields.lines[0].amount = fields.amount }
+        // Empty, so that the first number typed is not put beside an old one.
+        if fields.lines.count == 1 { fields.lines[0].amount = "" }
         fields.lines.append(Line(id: ids.guid()))
     }
 
