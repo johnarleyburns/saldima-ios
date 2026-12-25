@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+import Testing
+
+import SaldimaBook
+import SaldimaClient
+import SaldimaCore
+import SaldimaPresentation
+import SaldimaTestKit
+
+/// What the app writes must be a book that desktop GnuCash accepts as its own.
+/// With DESKTOP set to a folder, the books go there for scripts/desktop-check.py,
+/// which opens them in the real engine.
+@Suite("Books for desktop GnuCash")
+struct DesktopTests {
+    private let phone = Phone()
+
+    private func file() throws -> Data { try Data(contentsOf: phone.books.file(of: try #require(phone.books.open).id)) }
+
+    private func handOver(_ name: String, _ file: Data) async throws {
+        guard let folder = ProcessInfo.processInfo.environment["DESKTOP"] else { return }
+        let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).gnucash")
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try file.write(to: url)
+        let transactions = try await BookStore(url: url).transactions()
+        var balances: [String: Int64] = [:]
+        for split in transactions.flatMap(\.splits) {
+            balances[split.accountGuid.rawValue, default: 0] += split.value.num * (100 / split.value.denom)
+        }
+        struct Right: Encodable { let balances: [String: Int64], transactions: Int }
+        try JSONEncoder().encode(Right(balances: balances, transactions: transactions.count))
+            .write(to: url.deletingPathExtension().appendingPathExtension("json"))
+    }
+
+    /// Every account but the root, and every transaction, says its currency.
+    private func check(_ file: Data, _ currency: String) throws {
+        let xml = try #require(BookText.xml(of: file))
+        let accounts = xml.components(separatedBy: "<gnc:account ").dropFirst()
+        #expect(accounts.count > 5)
+        for account in accounts where !account.contains("<act:type>ROOT<") {
+            #expect(account.contains("<act:commodity>") && account.contains(">\(currency)</cmdty:id>"))
+            #expect(account.contains("<act:commodity-scu>100<"))
+        }
+        for transaction in xml.components(separatedBy: "<gnc:transaction ").dropFirst() {
+            #expect(transaction.contains("<trn:currency>") && transaction.contains(">\(currency)</cmdty:id>"))
+        }
+    }
+
+    @Test("a big book, after an entry, a match and a new account")
+    func edited() async throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Fixtures/books/gronewald-gl-2024-12.gnucash")
+        let book = try await phone.books.add(Data(contentsOf: url), named: "Big.gnucash", clock: phone.clock, ids: phone.ids)
+        let store = try BookStore(url: phone.books.file(of: book.id))
+        let accounts = try await store.accounts()
+        let bank = try #require(accounts.first { $0.name == "Bank (Postbank)" }?.guid)
+        let new = try await store.createAccount(.init(name: "Coffee & tea", type: .expense), ids: phone.ids)
+        try await phone.post(store, "2024-12-30", "Größe <3 & \"mehr\"", from: bank, to: new, 12_34)
+        let other = try #require(try await store.transactions().last)
+        _ = try await store.record([.match(bankId: "bank-1", transaction: other.guid)], ids: phone.ids)
+        try check(file(), "EUR")
+        try await handOver("edited", file())
+    }
+
+    @Test("a book the app made")
+    func made() async throws {
+        try await phone.addBook { store, accounts in
+            let bank = try need(accounts, "BANK"), income = try need(accounts, "INCOME")
+            try await phone.post(store, "2027-01-05", "Sale", from: income, to: bank, 500_00)
+            try await phone.post(store, "2027-01-06", "Rent", from: bank, to: try need(accounts, "EXPENSE"), 80_50)
+        }
+        try check(file(), "USD")
+        try await handOver("made", file())
+    }
+
+    @Test("an entry that an earlier version of the app wrote gets its currency")
+    func repaired() async throws {
+        try await phone.addBook { store, accounts in
+            try await phone.post(
+                store, "2027-01-05", "Sale", from: try need(accounts, "INCOME"), to: try need(accounts, "BANK"), 500_00)
+        }
+        let xml = try #require(BookText.xml(of: file()))
+            .replacing(/<trn:currency>.*?<\/trn:currency>/, with: "")
+            .replacing(/<act:commodity>.*?<\/act:commodity>/, with: "")
+            .replacing(/<act:commodity-scu>.*?<\/act:commodity-scu>/, with: "")
+        let old = try await phone.books.add(Data(xml.utf8), named: "Old.gnucash", clock: phone.clock, ids: phone.ids)
+        let store = try BookStore(url: phone.books.file(of: old.id))
+        let sale = try #require(try await store.transactions().first)
+        try await phone.post(store, "2027-01-06", "Next", from: sale.splits[0].accountGuid, to: sale.splits[1].accountGuid, 1_00)
+        try check(file(), "USD")
+        try await handOver("repaired", file())
+    }
+
+    @Test("a book in euros that also knows the dollar stays in euros")
+    func currency() async throws {
+        let xml = try #require(BookText.xml(of: Data(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Fixtures/books/gronewald-gl-2024-12.gnucash"))))
+        let dollar = "<gnc:commodity version=\"2.0.0\"><cmdty:space>CURRENCY</cmdty:space><cmdty:id>USD</cmdty:id></gnc:commodity>"
+        let both = xml.replacing("<gnc:account ", with: "\(dollar)<gnc:account ", maxReplacements: 1)
+        _ = try await phone.books.add(Data(both.utf8), named: "Both.gnucash", clock: phone.clock, ids: phone.ids)
+        let overview = try await phone.tools.call(GetOverview())
+        #expect(overview.book.currency == "EUR" && overview.totals.complete)
+    }
+}
