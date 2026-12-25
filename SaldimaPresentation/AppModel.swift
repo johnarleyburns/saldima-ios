@@ -45,6 +45,7 @@ public final class AppModel {
     public let sourceURL: URL
 
     public let backup: BackupModel
+    public let link: FileLinkModel
     /// The name of a file that is locked with a password, while it waits for that.
     public private(set) var lockedFile: String?
     /// The last password was not the right one.
@@ -58,8 +59,14 @@ public final class AppModel {
     public init(parts: AppParts, sourceCommit: String, lockDelay: LockDelay = .standard) {
         self.parts = parts
         backup = BackupModel(parts: parts)
+        link = FileLinkModel(parts: parts)
         sourceURL = SourceOffer.url(commit: sourceCommit)
         lock = LockController(vault: parts.vault, clock: parts.clock, delay: lockDelay)
+        link.takeIn = { [weak self] file in
+            if let session = self?.session { return try await session.takeIn(file) }
+            guard let id = parts.books.open?.id else { return }
+            try parts.books.replace(id, with: file)
+        }
         lock.onChange = { [weak self] in self?.lockChanged(to: $0) }
     }
 
@@ -95,19 +102,27 @@ public final class AppModel {
         if scene == .background { wasAway = true }
         let before = session
         await lock.sceneChanged(to: scene)
-        if scene == .background, before != nil { await backup.run() }
+        if scene == .background, before != nil {
+            await link.run()
+            await backup.run()
+        }
         guard scene == .active, wasAway else { return }
         wasAway = false
         // A session that was just opened loads by itself.
-        if let session, session === before { await session.overview.refresh() }
+        if let session, session === before {
+            await link.run()
+            await session.overview.refresh()
+        }
     }
 
     /// Takes in a GnuCash file, or a backup of ours, and opens it.
-    public func open(_ file: Data, named name: String) async {
+    /// `place` is where the file lies, if changes can be saved back there.
+    public func open(_ file: Data, named name: String, from place: URL? = nil) async {
         if Age.isLocked(file) {
             (lockedFile, lockedContents, isWrongPassword) = (name, file, false)
         } else {
-            await take(named: name) { file }
+            let isIn = await take(named: name) { file }
+            if isIn, let place { link.offer(place, holding: file) }
         }
     }
 
@@ -154,20 +169,22 @@ public final class AppModel {
         await take(named: "Demo book") { [parts] in try await parts.books.makeDemo(today: today, ids: parts.ids) }
     }
 
-    private func take(named name: String, _ file: () async throws -> Data) async {
-        guard !isOpening else { return }
+    @discardableResult
+    private func take(named name: String, _ file: () async throws -> Data) async -> Bool {
+        guard !isOpening else { return false }
         isOpening = true
         notice = nil
         defer { isOpening = false }
-        guard await parts.vault.canStore() else { return tell(.needsPasscode) }
+        guard await parts.vault.canStore() else { return fail(.needsPasscode) }
         do {
             _ = try await parts.books.add(await file(), named: name, clock: parts.clock, ids: parts.ids)
         } catch PhoneBooks.Failure.notABook {
-            return tell(.notABook)
+            return fail(.notABook)
         } catch {
-            return tell(.failed)
+            return fail(.failed)
         }
         if let session { await session.showOpenBook() } else { await guardBooks() }
+        return session != nil
     }
 
     /// Puts books that are here already behind Face ID, and opens them.
@@ -219,6 +236,11 @@ public final class AppModel {
         }
     }
 
+    private func fail(_ notice: Notice) -> Bool {
+        tell(notice)
+        return false
+    }
+
     /// On the welcome screen, or over the book that is open.
     private func tell(_ notice: Notice) {
         if let session { session.books.problem = notice.text } else { self.notice = notice }
@@ -229,6 +251,9 @@ public final class AppModel {
         let session = Session(secret: secret, parts: parts)
         self.session = session
         notice = nil
-        Task { await backup.run() }
+        Task {
+            await link.run()
+            await backup.run()
+        }
     }
 }

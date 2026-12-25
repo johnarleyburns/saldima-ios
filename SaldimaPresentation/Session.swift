@@ -14,6 +14,7 @@ public final class Session {
     public let bank: BankModel
     public let receipts: ReceiptsModel
     public let tools: any ToolCaller
+    private let local: LocalBook
 
     let cache: SecureCache
     private let phone: PhoneBooks
@@ -28,9 +29,10 @@ public final class Session {
         phone = parts.books
         cache = SecureCache(
             files: parts.files, cryptography: parts.cryptography, clock: parts.clock, key: secret.cacheKey)
-        tools = LocalBook(
+        local = LocalBook(
             books: parts.books, transport: parts.transport, keys: parts.bankKeys, clock: parts.clock, ids: parts.ids,
             when: parts.when)
+        tools = local
         overview = OverviewModel(
             tools: tools, cache: cache, clock: parts.clock, when: parts.when)
         books = BooksModel(tools: tools, overview: overview)
@@ -40,6 +42,14 @@ public final class Session {
             tools: tools, overview: overview, review: review, clock: parts.clock, when: parts.when)
         receipts = ReceiptsModel(
             tools: tools, overview: overview, cache: cache, clock: parts.clock, ids: parts.ids, when: parts.when)
+    }
+
+    /// The file outside has something new.
+    func takeIn(_ file: Data) async throws {
+        try await local.replaceBook(with: file)
+        await overview.refreshAfterChange()
+        await review.load()
+        if receipts.isKnown { await receipts.load() }
     }
 
     /// Another book was opened, added or removed.
@@ -113,16 +123,18 @@ public struct AppParts: Sendable {
     let ids: any IDGenerator
     let when: WhenText
     let backupFolder: any BackupFolder
+    let outsideFile: any OutsideFile
     let backupPassword: any BackupPassword
     let passwordWork: Int
 
     public init(
         books: PhoneBooks, transport: any HTTPTransport, bankKeys: any BankKeys, vault: any SecretVault,
-        files: any CacheFiles, backupFolder: any BackupFolder, backupPassword: any BackupPassword,
+        files: any CacheFiles, outsideFile: any OutsideFile, backupFolder: any BackupFolder, backupPassword: any BackupPassword,
         cryptography: any Cryptography, clock: any Clock, ids: any IDGenerator = SystemIDGenerator(),
         when: WhenText = WhenText(), passwordWork: Int = 16
     ) {
         self.backupFolder = backupFolder
+        self.outsideFile = outsideFile
         self.backupPassword = backupPassword
         self.passwordWork = passwordWork
         self.books = books

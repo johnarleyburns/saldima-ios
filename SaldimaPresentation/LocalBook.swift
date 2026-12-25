@@ -88,6 +88,13 @@ public actor LocalBook: ToolCaller {
         }
     }
 
+    /// Nothing of the old one stays in memory, or it would be saved over the new one.
+    func replaceBook(with file: Data) throws {
+        guard let id = books.open?.id else { return }
+        current = nil
+        try books.replace(id, with: file)
+    }
+
     func currency(of store: BookStore) async throws -> String {
         try await store.bookCurrency()?.code ?? "USD"
     }
