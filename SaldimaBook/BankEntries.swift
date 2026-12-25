@@ -14,7 +14,8 @@ public enum BankEntry: Equatable, Sendable {
 extension BookStore {
     /// Records all of them with one save, and returns their transactions in order.
     /// If the save fails, close this store: it is ahead of the file.
-    public func record(_ entries: [BankEntry], ids: any IDGenerator) throws -> [Guid] {
+    /// `fromBank` marks the bank's side as cleared.
+    public func record(_ entries: [BankEntry], ids: any IDGenerator, fromBank: Bool = true) throws -> [Guid] {
         guard let document else { throw BookStoreError.cannotOpen }
         let accounts = Set(document.accounts().map(\.guid))
         // Everything is checked before anything changes.
@@ -39,11 +40,11 @@ extension BookStore {
                         (accountGuid: other, value: amount.negated(), splitGuid: ids.guid()),
                     ])
                 if let bankId { document.setTransactionSimplefinId(guid, simplefinId: bankId) }
-                clear(guid, in: account, document)
+                if fromBank { clear(guid, in: account, document) }
                 return guid
             case .match(let bankId, let transaction, let account):
                 if let bankId { document.setTransactionSimplefinId(transaction, simplefinId: bankId) }
-                if let account { clear(transaction, in: account, document) }
+                if fromBank, let account { clear(transaction, in: account, document) }
                 return transaction
             }
         }

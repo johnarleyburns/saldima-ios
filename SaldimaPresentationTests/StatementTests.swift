@@ -233,6 +233,18 @@ struct StatementTests {
         }
     }
 
+    @Test("no bank has seen what the demo book makes up")
+    func demo() async throws {
+        let demo = try await phone.books.makeDemo(today: "2027-06-16", ids: phone.ids)
+        let url = phone.root.appendingPathComponent("demo.gnucash")
+        try FileManager.default.createDirectory(at: phone.root, withIntermediateDirectories: true)
+        try demo.write(to: url)
+        let store = try BookStore(url: url)
+        let sides = try await store.transactions().flatMap(\.splits)
+        #expect(!sides.isEmpty && sides.allSatisfy { $0.reconcileState == "n" })
+        await store.close()
+    }
+
     @Test("on a card, what is owed is a positive number")
     func debt() async throws {
         let desk = try await desk()

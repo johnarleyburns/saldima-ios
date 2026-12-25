@@ -243,7 +243,7 @@ final class TapTests: XCTestCase {
         app.buttons["More"].tap()
         tap("Reconcile", in: app)
         expect("Reconcile", in: app)
-        let box = app.textFields["Ending balance"]
+        let box = app.textFields.matching(NSPredicate(format: "label CONTAINS 'Ending balance'")).firstMatch
         guard box.waitForExistence(timeout: 10) else {
             picture("missing ending balance")
             return XCTFail("there is no field for the balance")
