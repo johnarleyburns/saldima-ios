@@ -46,6 +46,6 @@ enum DemoBook {
                 bankId: nil, date: date, description: entry.text, account: to, other: from,
                 amount: try Money(num: entry.cents, denom: 100))
         }
-        _ = try await store.record(recorded, ids: ids)
+        _ = try await store.record(recorded, ids: ids, fromBank: false)
     }
 }

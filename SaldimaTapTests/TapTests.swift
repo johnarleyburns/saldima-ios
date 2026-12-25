@@ -212,6 +212,52 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(link.waitForNonExistence(timeout: 10))
     }
 
+    func testAStatementIsImportedAndReconciled() {
+        let app = start()
+        app.tabBars.buttons["Review"].tap()
+        expect("Review", in: app)
+        app.buttons["Import statements"].firstMatch.tap()
+        expect("Import statements", in: app)
+        let total = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '$30.90' OR value CONTAINS '$30.90'"))
+        let isRead = total.firstMatch.waitForExistence(timeout: 20)
+        picture("23 import")
+        XCTAssertTrue(isRead, "the file was not read")
+        XCTAssertFalse(app.buttons["Add"].isEnabled, "no account was chosen")
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Account' AND label != 'Accounts'")).firstMatch.tap()
+        tap("Business Checking", in: app)
+        app.buttons["Add"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '2 transactions to review'")).firstMatch
+            .waitForExistence(timeout: 10))
+        app.buttons["Done"].tap()
+        // One is the expense that lies in Imbalance.
+        tap("Match UNKNOWN SHOP", in: app)
+        tap("Choose a category for Ferry ticket", in: app)
+        tap("Supplies", in: app)
+        picture("24 review")
+        tap("Confirm Ferry ticket", in: app)
+
+        app.tabBars.buttons["Accounts"].tap()
+        tap("Show all accounts", in: app)
+        tap("Business Checking", in: app)
+        expect("Business Checking", in: app)
+        app.buttons["More"].tap()
+        tap("Reconcile", in: app)
+        expect("Reconcile", in: app)
+        let box = app.textFields.matching(NSPredicate(format: "label CONTAINS 'Ending balance'")).firstMatch
+        guard box.waitForExistence(timeout: 10) else {
+            picture("missing ending balance")
+            return XCTFail("there is no field for the balance")
+        }
+        box.tap()
+        app.typeText("-30.90")
+        let agrees = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'It adds up'")).firstMatch
+            .waitForExistence(timeout: 10)
+        picture("25 reconcile")
+        XCTAssertTrue(agrees, "what the bank confirmed does not add up")
+        app.buttons["Finish"].tap()
+        expect("Business Checking", in: app)
+    }
+
     func testSettingsOpen() {
         let app = start()
         app.buttons["Settings"].firstMatch.tap()

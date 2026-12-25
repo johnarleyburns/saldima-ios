@@ -70,8 +70,9 @@ weak and is not offered for it.
 The model does only what needs a model: it reads the pages and suggests categories. The app does the
 rest, the same way for every provider, so no total depends on a model's arithmetic.
 
-- [ ] 3.1 Statements without an assistant: import CSV, OFX and QIF, keep the file in `statements/`,
-  and a reconcile screen like GnuCash's.
+- [x] 3.1 Statements without an assistant: import CSV, OFX and QIF, several files at once, keep the files
+  in `statements/`, review their lines like those from the bank service, and reconcile an account with a
+  statement. What the bank has confirmed is marked cleared, and is ticked already when reconciling.
 - [ ] 3.2 One port for all assistants, asked for permission before the first use, with the user's own
   Claude, OpenAI or OpenCode key.
 - [ ] 3.3 Apple's cloud model behind the same port. Its context is 32K tokens and it has a daily limit,

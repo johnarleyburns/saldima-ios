@@ -6,14 +6,16 @@ public enum BankEntry: Equatable, Sendable {
     /// A new transaction. `amount` is what the bank account gets; the other
     /// account gets the opposite. Without `bankId` it did not come from a bank.
     case add(bankId: String?, date: String, description: String, account: Guid, other: Guid, amount: Money)
-    /// It is this one, which is in the book already.
-    case match(bankId: String, transaction: Guid)
+    /// It is this one, which is in the book already. Without `bankId` nothing is
+    /// written about where it came from. `account` is the one that the bank keeps.
+    case match(bankId: String?, transaction: Guid, account: Guid? = nil)
 }
 
 extension BookStore {
     /// Records all of them with one save, and returns their transactions in order.
     /// If the save fails, close this store: it is ahead of the file.
-    public func record(_ entries: [BankEntry], ids: any IDGenerator) throws -> [Guid] {
+    /// `fromBank` marks the bank's side as cleared.
+    public func record(_ entries: [BankEntry], ids: any IDGenerator, fromBank: Bool = true) throws -> [Guid] {
         guard let document else { throw BookStoreError.cannotOpen }
         let accounts = Set(document.accounts().map(\.guid))
         // Everything is checked before anything changes.
@@ -21,7 +23,7 @@ extension BookStore {
             switch entry {
             case .add(_, _, _, let account, let other, _):
                 for id in [account, other] where !accounts.contains(id) { throw JournalError.unknownAccount(id) }
-            case .match(_, let transaction):
+            case .match(_, let transaction, _):
                 guard document.transaction(transaction) != nil else {
                     throw JournalError.unknownTransaction(transaction)
                 }
@@ -38,13 +40,41 @@ extension BookStore {
                         (accountGuid: other, value: amount.negated(), splitGuid: ids.guid()),
                     ])
                 if let bankId { document.setTransactionSimplefinId(guid, simplefinId: bankId) }
+                if fromBank { clear(guid, in: account, document) }
                 return guid
-            case .match(let bankId, let transaction):
-                document.setTransactionSimplefinId(transaction, simplefinId: bankId)
+            case .match(let bankId, let transaction, let account):
+                if let bankId { document.setTransactionSimplefinId(transaction, simplefinId: bankId) }
+                if fromBank, let account { clear(transaction, in: account, document) }
                 return transaction
             }
         }
         if !recorded.isEmpty { try save() }
         return recorded
+    }
+
+    /// The bank has seen it, which is what "cleared" means in GnuCash. A side that
+    /// was reconciled stays so.
+    private func clear(_ transaction: Guid, in account: Guid, _ document: XMLBookDocument) {
+        for split in document.transaction(transaction)?.splits ?? [] where split.accountGuid == account && split.reconcileState == "n" {
+            guard let id = split.guid else { continue }
+            document.setSplitReconcileState(transactionGuid: transaction, splitGuid: id, state: "c", reconcileDate: nil)
+        }
+    }
+
+    /// Marks many sides with one save. `day` goes with "y" only.
+    public func setReconcileStates(
+        _ sides: [(transaction: Guid, split: Guid, state: String)], on day: String
+    ) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        for side in sides {
+            guard let found = document.transaction(side.transaction) else { throw JournalError.unknownTransaction(side.transaction) }
+            guard found.splits.contains(where: { $0.guid == side.split }) else { throw JournalError.unknownSplit(side.split) }
+        }
+        for side in sides {
+            document.setSplitReconcileState(
+                transactionGuid: side.transaction, splitGuid: side.split, state: side.state,
+                reconcileDate: side.state == "y" ? "\(day) 10:59:00 +0000" : nil)
+        }
+        if !sides.isEmpty { try save() }
     }
 }

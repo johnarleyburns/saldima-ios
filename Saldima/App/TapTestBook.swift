@@ -18,6 +18,12 @@ enum TapTestBook {
         return url
     }
 
+    /// What a bank would offer for download, instead of a file from the picker.
+    static var statement: (name: String, data: Data) {
+        let today = WhenText().dayOf(SystemClock().now()).rawValue
+        return ("Checking.csv", Data("Date,Description,Amount\n\(today),Ferry ticket,-18.40\n\(today),UNKNOWN SHOP 7,-12.50\n".utf8))
+    }
+
     /// The demo book, with one expense that nobody has placed.
     @MainActor
     static func open(in model: AppModel) async {

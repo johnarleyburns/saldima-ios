@@ -20,6 +20,10 @@ private func clean(_ value: String) -> String {
         }
         if !insideTag { withoutTags.append(character) }
     }
+    // The ampersand comes last, or "&amp;lt;" would be read twice.
+    for (code, plain) in [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&apos;", "'"), ("&#39;", "'"), ("&amp;", "&")] {
+        withoutTags = withoutTags.replacingOccurrences(of: code, with: plain)
+    }
     return withoutTags.split(whereSeparator: \.isWhitespace).joined(separator: " ")
 }
 
@@ -71,6 +75,15 @@ public func isOfx(_ text: String) -> Bool {
         searchRange = range.upperBound..<lowered.endIndex
     }
     return false
+}
+
+/// What was in the account when the bank wrote the file.
+func ofxBalance(_ text: String) -> StatementFile.Balance? {
+    guard let start = text.range(of: "<LEDGERBAL>", options: .caseInsensitive) else { return nil }
+    let block = String(text[start.upperBound...].prefix(400))
+    guard let amount = parseImportAmount(field(block, "BALAMT")), let date = parseImportDate(field(block, "DTASOF"))
+    else { return nil }
+    return .init(date: date, amount: amount)
 }
 
 public func parseOfx(_ text: String) throws -> ImportResult {

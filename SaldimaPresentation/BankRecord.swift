@@ -29,6 +29,15 @@ struct BankRecord: Codable, Equatable, Sendable {
         var since: Date?
     }
 
+    /// The statements of one account, all of them together.
+    struct Files: Codable, Equatable, Sendable {
+        let id: Guid
+        let account: Guid
+        /// What the bank said last.
+        var balance: String?
+        var balanceOn: String?
+    }
+
     enum Status: String, Codable, Sendable {
         case pending, imported, matched, skipped
     }
@@ -42,6 +51,8 @@ struct BankRecord: Codable, Equatable, Sendable {
         let payee: String
         var status: Status
         var transaction: Guid?
+        /// The file it came in. Nil for what a bank service sent.
+        var batch: String?
 
         var cursor: String { "\(date).\(id)" }
     }
@@ -49,6 +60,8 @@ struct BankRecord: Codable, Equatable, Sendable {
     var connections: [Connection] = []
     var links: [Link] = []
     var rows: [Row] = []
+    /// Not there in books from before December 25, 2026.
+    var files: [Files]?
 
     func pending(_ link: Guid? = nil) -> Int {
         rows.count { $0.status == .pending && (link == nil || $0.link == link) }
@@ -58,11 +71,59 @@ struct BankRecord: Codable, Equatable, Sendable {
         rows.lazy.filter { $0.status == .pending && $0.link == link }.map(\.date).min()
     }
 
+    /// The account in the book that a row belongs to.
+    func account(of link: Guid) -> Guid? {
+        links.first { $0.id == link }?.account ?? files?.first { $0.id == link }?.account
+    }
+
+    /// Adds the lines of a file, but not those that came another way: in a file
+    /// before, or from the bank service. Each of those stands for one line only, so
+    /// two coffees on one day stay two. Says how many are new.
+    mutating func add(_ lines: [Row], of batch: String, to source: Files) -> Int {
+        if let index = files?.firstIndex(where: { $0.id == source.id }) { files?[index] = source } else { files = (files ?? []) + [source] }
+        var others = rows.filter { $0.batch != batch && account(of: $0.link) == source.account }
+        // The same file again.
+        guard !rows.contains(where: { $0.batch == batch }) else { return 0 }
+        var new: [Row] = []
+        for line in lines {
+            if let twin = Self.nearest(to: line, in: others) { others.remove(at: twin) } else { new.append(line) }
+        }
+        rows += new
+        return new.count
+    }
+
+    /// The same amount, on the same day in two files, or up to three days apart
+    /// when one of them is from the bank service.
+    private static func nearest(to row: Row, in others: [Row]) -> Int? {
+        guard let day = Day(row.date) else { return nil }
+        return others.indices.compactMap { index -> (index: Int, days: Int)? in
+            let other = others[index]
+            guard other.amount == row.amount, let there = Day(other.date) else { return nil }
+            let days = there.days(to: day)
+            return days <= (row.batch != nil && other.batch != nil ? 0 : 3) ? (index, days) : nil
+        }.min { $0.days < $1.days }?.index
+    }
+
     /// Adds what was not seen before, and says how many of those wait. One that is
     /// here already stays as it is, so a skipped one never comes back.
     mutating func add(_ fetched: [Row]) -> Int {
         var known = Set(rows.map { "\($0.link).\($0.bankId)" })
-        let new = fetched.filter { known.insert("\($0.link).\($0.bankId)").inserted }
+        var new = fetched.filter { known.insert("\($0.link).\($0.bankId)").inserted }
+        // What a file brought first is not reviewed a second time.
+        var taken: Set<Guid> = []
+        for index in new.indices {
+            let owner = account(of: new[index].link)
+            let fromFiles = rows.filter { $0.batch != nil && !taken.contains($0.id) && account(of: $0.link) == owner }
+            guard let twin = Self.nearest(to: new[index], in: fromFiles) else { continue }
+            taken.insert(fromFiles[twin].id)
+            if fromFiles[twin].status == .pending {
+                // The bank service knows it better: this one waits instead.
+                if let place = rows.firstIndex(where: { $0.id == fromFiles[twin].id }) { rows[place].status = .matched }
+            } else {
+                new[index].status = fromFiles[twin].status == .skipped ? .skipped : .matched
+                new[index].transaction = fromFiles[twin].transaction
+            }
+        }
         rows += new
         return new.count { $0.status == .pending }
     }

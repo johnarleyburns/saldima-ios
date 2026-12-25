@@ -98,7 +98,7 @@ struct ConnectBankView: View {
             }
         } else {
             Section {
-                Text("We know of no simple service for banks in this country yet. If yours gives out SimpleFIN setup tokens, it works here too.")
+                Text("We know of no simple service for banks in this country yet. If yours gives out SimpleFIN setup tokens, it works here too. You can always import the files that your bank offers for download: tap Import statements in Review.")
             } header: {
                 Text("1. Get a setup token")
             }

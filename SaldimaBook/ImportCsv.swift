@@ -234,14 +234,17 @@ private func cell(_ row: [String], _ index: Int?) -> String {
 public func parseCsv(_ text: String, map: CsvColumnMap? = nil) throws -> ImportResult {
     let table = parseCsvTable(text)
     guard !table.header.isEmpty else { throw ImportFormatError("The CSV file is empty.") }
-    let columns = try map ?? detectCsvMap(table.header)
+    return try parseCsv(table, map: try map ?? detectCsvMap(table.header)) { parseImportDate($0) }
+}
 
+/// `date` reads one, the same way for the whole table.
+func parseCsv(_ table: CsvTable, map columns: CsvColumnMap, date readDate: (String) -> String?) throws -> ImportResult {
     var rows: [ImportRow] = []
     var warnings: [String] = []
 
     for (offset, row) in table.rows.enumerated() {
         let line = offset + 2
-        guard let date = parseImportDate(cell(row, columns.dateIndex)) else {
+        guard let date = readDate(cell(row, columns.dateIndex)) else {
             if row.contains(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
                 warnings.append("row \(line): skipped (invalid date)")
             }

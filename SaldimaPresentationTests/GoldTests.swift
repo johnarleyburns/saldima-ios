@@ -213,6 +213,44 @@ struct GoldTests {
         #expect(new.count == 1)
     }
 
+    @Test("a statement of the bank account is found in the book, and reconciles to the cent", arguments: months)
+    func statement(_ book: String) async throws {
+        let gold = try Gold(book)
+        let tools = try await open(book)
+        let (_, bank) = try await twoAccounts()
+        let right = try #require(gold.accounts[bank.rawValue])
+        let own = try await stored().transactions().flatMap { transaction in
+            transaction.splits.filter { $0.accountGuid == bank }.map { (transaction, $0.value) }
+        }
+        let last = try #require(own.map { String($0.0.date.prefix(10)) }.max().flatMap(Day.init))
+        let csv = try "Date;Description;Amount\n" + own.map { transaction, value in
+            "\(transaction.date.prefix(10));BANK \(transaction.description.replacing(";", with: ",").replacing("\"", with: ""));\(try value.formatted(fraction: 100))\n"
+        }.joined()
+        let file = try StatementFile(Data(csv.utf8), named: "bank.csv", dayFirst: false)
+        #expect(file.rows.count == right.splits && file.warnings.isEmpty)
+        let lines = try file.rows.map { row in
+            AddStatement.Line(
+                date: try #require(Day(row.date)), amount: try #require(Amount(try row.amount.formatted(fraction: 100))), text: row.text)
+        }
+        let ending = try #require(Amount(try Money(num: right.balance, denom: 100).formatted(fraction: 100)))
+        let added = try await tools.call(AddStatement(
+            accountId: bank, lines: lines, balance: .init(on: last, amount: ending), file: Data(csv.utf8), fileName: "bank.csv"))
+        #expect(added == .init(new: right.splits, known: 0))
+        let waiting = try await tools.call(ListPendingBankTransactions(limit: 200))
+        #expect(waiting.total == right.splits && waiting.items.allSatisfy { $0.possibleMatch != nil })
+
+        let open = try await tools.call(GetReconciliation(accountId: bank, through: last))
+        #expect(open.bankBalance == ending)
+        func finish(_ sides: [Guid]) async throws {
+            _ = try await tools.call(Reconcile(accountId: bank, through: last, ending: ending, splitIds: sides, finish: true))
+        }
+        let sides = open.lines.map(\.splitId)
+        await #expect(throws: ToolFailure.self) { try await finish(Array(sides.dropLast())) }
+        try await finish(sides)
+        let after = try await tools.call(GetReconciliation(accountId: bank, through: last))
+        #expect(try cents(after.starting) == right.balance && after.lines.isEmpty)
+    }
+
     private func twoAccounts() async throws -> (income: Guid, bank: Guid) {
         func flat(_ accounts: [Account]) -> [Account] { accounts.flatMap { [$0] + flat($0.children) } }
         let accounts = flat(try await stored().accounts())
@@ -290,8 +328,16 @@ struct GoldTests {
             try await tools.call(CommitPendingBankTransactions(items: matches))
         }
 
-        // What was written is still the same book.
+        // What was written is still the same book, but for one side that the bank has
+        // now confirmed.
         let reopened = try stored()
+        let matched = try #require(try await reopened.transactions().first { $0.simplefinId != nil })
+        let old = try #require(known.first { $0.guid == matched.guid })
+        for (was, now) in zip(old.splits, matched.splits) where was.reconcileState != now.reconcileState {
+            #expect(now.accountGuid == bank && now.reconcileState == "c")
+            try await reopened.setSplitReconcileState(
+                transactionGuid: matched.guid, splitGuid: try #require(now.guid), state: was.reconcileState, reconcileDate: nil)
+        }
         #expect(fingerprint(try await reopened.transactions()) == gold.fingerprint)
         #expect(try await reopened.transactions().count { $0.simplefinId != nil } == 1)
 
