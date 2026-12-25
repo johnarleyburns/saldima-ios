@@ -81,14 +81,15 @@ struct AccountsView: View {
                     Section { BackupCard(backup: app.backup, advice: advice) }
                 }
                 Section {
-                    StatementCard(statement: totals.balance)
-                    Button("More details\u{2026}") { showsStatus = true }
+                    NavigationLink(value: Route.statement(.balanceSheet)) { StatementCard(statement: totals.balance) }
                 } header: {
                     Text("Balance sheet")
                 } footer: {
                     if let caveat = totals.caveat { Text(caveat) }
                 }
-                Section("Income statement") { StatementCard(statement: totals.income) }
+                Section("Income statement") {
+                    NavigationLink(value: Route.statement(.income)) { StatementCard(statement: totals.income) }
+                }
                 if !totals.unplaced.isEmpty {
                     Section {
                         ForEach(totals.unplaced) { unplaced in
@@ -105,6 +106,20 @@ struct AccountsView: View {
                         }
                     } footer: {
                         Text("Money that is not in any proper account yet. Tap to see it.")
+                    }
+                }
+                if let update = model.update {
+                    Section {
+                        Button { showsStatus = true } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(update.book)
+                                if let bank = update.bank { Text(bank).font(.saldimaCaption).foregroundStyle(.secondary) }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Shows how current each account is")
                     }
                 }
                 Section {

@@ -61,6 +61,10 @@ public final class Session {
             account: account, tools: tools, cache: cache, clock: clock, when: when)
     }
 
+    public func statement(_ kind: StatementModel.Kind) -> StatementModel {
+        StatementModel(kind, tools: tools, clock: clock, when: when)
+    }
+
     public func transaction(_ header: TransactionHeader) -> TransactionModel {
         TransactionModel(header, tools: tools, clock: clock, ids: ids, when: when) { [weak self] in
             await self?.bookChanged()

@@ -20,7 +20,7 @@ public final class OverviewModel {
     }
 
     public struct Statement: Equatable, Sendable {
-        /// "As of today, 1:45 PM", or the days it covers.
+        /// The day it is of, or the days it covers.
         public let period: String
         public let lines: [Line]
         public let total: Line
@@ -152,9 +152,18 @@ public final class OverviewModel {
             .facts(overview.freshness, downloadedAt: updatedAt)
     }
 
+    /// "Updated today, 1:45 PM", and when the bank last answered if there is one.
+    public var update: (book: String, bank: String?)? {
+        guard let overview, let updatedAt else { return nil }
+        let now = clock.now()
+        return (
+            "Updated \(when.moment(updatedAt, now: now))",
+            overview.freshness.bankUpdatedAt.map { "Bank \(when.moment($0.date, now: now))" })
+    }
+
     /// Nil until something is known: an unknown balance is never shown as zero.
     public var totals: Totals? {
-        guard let overview, let updatedAt else { return nil }
+        guard let overview, updatedAt != nil else { return nil }
         func line(_ name: String, _ amount: Amount) -> Line {
             Line(name: name, amount: AmountText.text(amount, currency: overview.book.currency))
         }
@@ -162,7 +171,7 @@ public final class OverviewModel {
         return Totals(
             // The three that add up: what there is, less what is owed.
             balance: Statement(
-                period: "As of \(when.moment(updatedAt, now: clock.now()))",
+                period: when.fullDay(overview.asOf),
                 lines: [line("Assets", totals.assets), line("Liabilities", totals.liabilities)],
                 total: line("Net worth", totals.netWorth)),
             income: Statement(
