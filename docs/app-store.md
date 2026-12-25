@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # App Store submission pack
 
+> **Out of date.** It describes the companion to the web service, which closed on 2026-12-24. Phase 8 of
+> `docs/PLAN.md` writes it again before the release. Only the privacy answers are current.
+
 Everything to paste into App Store Connect. Lengths are checked by `scripts/check-app-store.sh`.
 Prices are never written here: Apple shows them, and they don't belong in this text.
 
@@ -114,22 +117,11 @@ Subscribe screen for review, which I5.3 provides.
 
 ## App Privacy answers
 
-Must match `Saldima/Resources/PrivacyInfo.xcprivacy` and `https://saldima.com/privacy`.
+Must match `Saldima/Resources/PrivacyInfo.xcprivacy`.
 
-"Do you or your third-party partners collect data from this app?" **Yes.** "Used to track you?" **No**
-for every type. Linked to the person: **yes** for every type. Purpose: **App Functionality** only.
-
-| Type | What it is here |
-| --- | --- |
-| Contact info: name, email address | The account |
-| Identifiers: user ID | The account |
-| Financial info: other financial info | The books, and bank transactions |
-| User content: photos or videos | Receipt photos |
-| User content: other user content | Names, notes and descriptions in the books |
-| Purchases: purchase history | The state of the subscription |
-
-Not collected: location, contacts, browsing or search history, usage data, diagnostics, device ID,
-card or bank account numbers.
+"Do you or your third-party partners collect data from this app?" **No.** Books, receipts and bank
+transactions stay on the phone. A bank refresh goes straight from the phone to SimpleFIN, a service
+that the person chose and pays. Look at this again when assistants come (step 3.2).
 
 ## Notes for the reviewer
 

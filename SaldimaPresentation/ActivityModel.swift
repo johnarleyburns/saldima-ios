@@ -55,7 +55,6 @@ public final class ActivityModel {
     private let cache: SecureCache
     private let clock: any Clock
     private let when: WhenText
-    private let onSignedOut: @MainActor () -> Void
     private var isFresh = false
     private var loading: Task<Void, Never>?
     /// Goes up when the list starts again. Older pages asked for before are dropped.
@@ -66,15 +65,13 @@ public final class ActivityModel {
         tools: any ToolCaller,
         cache: SecureCache,
         clock: any Clock,
-        when: WhenText = WhenText(),
-        onSignedOut: @escaping @MainActor () -> Void
+        when: WhenText = WhenText()
     ) {
         self.account = account
         self.tools = tools
         self.cache = cache
         self.clock = clock
         self.when = when
-        self.onSignedOut = onSignedOut
     }
 
     /// When the screen appears. Coming back from a transaction asks for nothing,
@@ -178,8 +175,6 @@ public final class ActivityModel {
             trouble = nil
             isFresh = true
             await cache.keep(fresh, as: .activity(account: account.id))
-        } catch ClientError.signedOut {
-            onSignedOut()
         } catch {
             if let found = LoadTrouble(error) { trouble = found }
         }
@@ -197,8 +192,6 @@ public final class ActivityModel {
                 entries: shown.entries + page.entries.filter { !known.contains($0.splitId) },
                 nextCursor: page.nextCursor == cursor ? nil : page.nextCursor)
             isLoadingOlder = false
-        } catch ClientError.signedOut {
-            onSignedOut()
         } catch {
             guard turn == self.turn else { return }
             isLoadingOlder = false

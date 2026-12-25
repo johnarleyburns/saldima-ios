@@ -22,8 +22,6 @@ struct OverviewModelTests {
         tools = FakeTools { _ in overview }
     }
 
-    @MainActor private final class Ended { var times = 0 }
-    private let ended = Ended()
 
     /// The screen after a launch: the only memory is the files.
     private func screen() -> OverviewModel {
@@ -33,8 +31,7 @@ struct OverviewModelTests {
         calendar.timeZone = .gmt
         return OverviewModel(
             tools: tools, cache: cache, clock: clock,
-            when: WhenText(calendar: calendar, locale: Locale(identifier: "en_US")),
-            onSignedOut: { [ended] in ended.times += 1 })
+            when: WhenText(calendar: calendar, locale: Locale(identifier: "en_US")))
     }
 
     private func fail(with error: any Error) {
@@ -162,8 +159,6 @@ struct OverviewModelTests {
     @Test("each failure is something a person can act on", arguments: [
         (ClientError.unavailable(status: 503) as any Error, LoadTrouble.serverBusy),
         (ClientError.badReply, .unexpected),
-        (ContractError.appTooOld(serverVersion: 2), .appTooOld),
-        (ToolFailure(code: .subscriptionRequired, message: "Pay.", retryable: false), .subscriptionNeeded),
         (ToolFailure(code: .conflict, message: "Not now.", retryable: false), .refused("Not now.")),
     ])
     func troubles(error: any Error, expected: LoadTrouble) async {
@@ -171,16 +166,6 @@ struct OverviewModelTests {
         let model = screen()
         await model.load()
         #expect(model.trouble == expected)
-        #expect(ended.times == 0)
-    }
-
-    @Test("an ended sign-in is passed on, not shown here")
-    func signedOut() async {
-        fail(with: ClientError.signedOut)
-        let model = screen()
-        await model.load()
-        #expect(ended.times == 1)
-        #expect(model.trouble == nil)
     }
 
     @Test("asking twice at once asks the server once")

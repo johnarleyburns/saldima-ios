@@ -39,15 +39,12 @@ public final class ConnectBankModel: Identifiable {
     private var choices: [String: Guid] = [:]
     private let tools: any ToolCaller
     private let onLinked: @MainActor () async -> Void
-    private let onSignedOut: @MainActor () -> Void
 
     init(
-        tools: any ToolCaller, onLinked: @escaping @MainActor () async -> Void,
-        onSignedOut: @escaping @MainActor () -> Void
+        tools: any ToolCaller, onLinked: @escaping @MainActor () async -> Void
     ) {
         self.tools = tools
         self.onLinked = onLinked
-        self.onSignedOut = onSignedOut
     }
 
     public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
@@ -82,9 +79,6 @@ public final class ConnectBankModel: Identifiable {
             let free = rows.filter { !$0.isLinked }
             if free.count == 1, eligible.count == 1 { choices[free[0].id] = eligible[0].id }
             step = .choosing
-        } catch ClientError.signedOut {
-            self.token = nil
-            onSignedOut()
         } catch {
             let isWorthRepeating = switch error {
             case ClientError.unreachable, ClientError.unavailable, is CancellationError: true
@@ -122,8 +116,6 @@ public final class ConnectBankModel: Identifiable {
                 rows[index].isLinked = true
                 rows[index].problem = nil
                 hasNew = true
-            } catch ClientError.signedOut {
-                return onSignedOut()
             } catch {
                 rows[index].problem = Self.explanation(of: error)
             }

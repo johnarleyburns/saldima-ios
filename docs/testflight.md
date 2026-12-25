@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-> **The Supporter product below is no longer used.** The app is now the companion to hosted
-> Saldima; its subscription is owner task O5. The signing steps still apply.
+> **The Supporter product below is not used yet.** Support purchases come with step 3.7 of `docs/PLAN.md`.
+> The signing steps apply.
 # TestFlight setup (owner)
 
 The iPhone app is standalone and free. The only product is the optional

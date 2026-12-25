@@ -29,8 +29,7 @@ If these disagree, stop and write it under "Open questions" in the plan.
   Do not add another server without the owner's word.
 - A bank's address is a secret: only in the Keychain, on this device, never in `bank.json` or a log.
 - Nothing stored there was deleted, and nothing may be without his explicit word.
-- `SaldimaClient`'s MCP and OAuth code is unused and leaves with step 1.7. Its call types stay: they
-  are how the screens ask `LocalBook`.
+- `SaldimaClient` holds the call types the web service had. They are how the screens ask `LocalBook`.
 
 ## Stack
 
@@ -42,7 +41,7 @@ If these disagree, stop and write it under "Open questions" in the plan.
 ```
 SaldimaCore/            Money, Guid, ports, design tokens
 SaldimaBook/            the engine: GnuCash files, ledger, importers, reports
-SaldimaClient/          tool calls and their types; the hosted server's client
+SaldimaClient/          what screens ask the book, and the vault
 SaldimaPresentation/    view models, lock state machine, parsers
 SaldimaTestKit/         fakes
 Saldima/                SwiftUI views and Apple adapters only

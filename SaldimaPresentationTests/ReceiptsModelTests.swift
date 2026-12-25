@@ -107,10 +107,10 @@ struct ReceiptsModelTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .gmt
         let when = WhenText(calendar: calendar, locale: Locale(identifier: "en_US"))
-        let overview = OverviewModel(tools: tools, cache: cache, clock: clock, when: when, onSignedOut: {})
+        let overview = OverviewModel(tools: tools, cache: cache, clock: clock, when: when)
         await overview.refresh()
         let model = ReceiptsModel(
-            tools: tools, overview: overview, cache: cache, clock: clock, ids: ids, when: when, onSignedOut: {})
+            tools: tools, overview: overview, cache: cache, clock: clock, ids: ids, when: when)
         await model.load()
         return model
     }

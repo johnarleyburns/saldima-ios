@@ -61,12 +61,6 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-    entitlements:
-      path: Saldima/Resources/Saldima.entitlements
-      properties:
-        # Lets the sign-in page hand its answer to this app and no other.
-        com.apple.developer.associated-domains:
-          - webcredentials:saldima.com
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: guru.parso.saldima

@@ -29,21 +29,3 @@ public final class FakeTransport: HTTPTransport {
         return try await handler(request)
     }
 }
-
-extension HTTPResponse {
-    /// A good answer from a tool, as the server wraps it.
-    public static func tool(_ structuredContent: Data, extraContent: String = "") -> HTTPResponse {
-        let text = #"{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{}"}\#(extraContent)],"structuredContent":"#
-        return HTTPResponse(status: 200, body: Data(text.utf8) + structuredContent + Data("}}".utf8))
-    }
-
-    /// A tool that refused.
-    public static func refusal(_ code: String, _ message: String, retryable: Bool = false) -> HTTPResponse {
-        let text = #"{"jsonrpc":"2.0","id":1,"result":{"content":[],"isError":true,"structuredContent":{"error":{"code":"\#(code)","message":"\#(message)","retryable":\#(retryable)}}}}"#
-        return HTTPResponse(status: 200, body: Data(text.utf8))
-    }
-
-    public static func json(_ text: String, status: Int = 200) -> HTTPResponse {
-        HTTPResponse(status: status, body: Data(text.utf8))
-    }
-}

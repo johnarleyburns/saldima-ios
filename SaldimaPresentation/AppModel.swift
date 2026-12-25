@@ -58,7 +58,7 @@ public final class AppModel {
     public var screen: Screen {
         switch lock.state {
         case .starting: .blank
-        case .signedOut: .welcome
+        case .noBook: .welcome
         case .locked(let trouble): .locked(trouble)
         case .unlocking: .unlocking
         case .unlocked: session.map(Screen.open) ?? .blank
@@ -125,7 +125,7 @@ public final class AppModel {
 
     /// Puts books that are here already behind Face ID, and opens them.
     public func openKeptBooks() async {
-        guard !isOpening, hasBooks, lock.state == .signedOut else { return }
+        guard !isOpening, hasBooks, lock.state == .noBook else { return }
         isOpening = true
         notice = nil
         defer { isOpening = false }
@@ -164,7 +164,7 @@ public final class AppModel {
 
     private func guardBooks() async {
         do {
-            try await lock.signedIn(Secret(refreshToken: "", cacheKey: parts.cryptography.randomBytes(32)))
+            try await lock.begin(Secret(refreshToken: "", cacheKey: parts.cryptography.randomBytes(32)))
         } catch VaultError.noPasscode {
             tell(.needsPasscode)
         } catch {

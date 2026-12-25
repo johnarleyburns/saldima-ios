@@ -36,13 +36,13 @@ struct LockControllerTests {
     }
 
     @Test("with nothing stored there is nothing to unlock, and no prompt")
-    func signedOut() async {
+    func empty() async {
         let empty = FakeVault()
         let lock = LockController(vault: empty, clock: clock)
         await lock.start()
         await lock.sceneChanged(to: .active)
         await lock.unlock()
-        #expect(lock.state == .signedOut)
+        #expect(lock.state == .noBook)
         #expect(await empty.prompts == 0)
     }
 
@@ -122,7 +122,7 @@ struct LockControllerTests {
         (.refused, .locked(.notRecognised)),
         (.noPasscode, .locked(.noPasscode)),
         (.failed, .locked(.failed)),
-        (.empty, .signedOut),
+        (.empty, .noBook),
     ])
     func trouble(error: VaultError, expected: LockController.State) async {
         await vault.willAnswer(.no(error))
@@ -155,7 +155,7 @@ struct LockControllerTests {
         try await lock.signOut()
         await vault.answerNow()
         await first
-        #expect(lock.state == .signedOut)
+        #expect(lock.state == .noBook)
     }
 
     @Test("a prompt answered while already away does not leave the book open")
@@ -175,7 +175,7 @@ struct LockControllerTests {
         let empty = FakeVault()
         let lock = LockController(vault: empty, clock: clock)
         await lock.start()
-        try await lock.signedIn(secret)
+        try await lock.begin(secret)
         #expect(lock.state == .unlocked(secret))
         #expect(await empty.secret == secret)
         #expect(await empty.prompts == 0)
@@ -187,8 +187,8 @@ struct LockControllerTests {
         await empty.willFailToStore(.noPasscode)
         let lock = LockController(vault: empty, clock: clock)
         await lock.start()
-        await #expect(throws: VaultError.noPasscode) { try await lock.signedIn(secret) }
-        #expect(lock.state == .signedOut)
+        await #expect(throws: VaultError.noPasscode) { try await lock.begin(secret) }
+        #expect(lock.state == .noBook)
     }
 
     @Test("signing out empties the vault, and shows it even if that fails")
@@ -196,7 +196,7 @@ struct LockControllerTests {
         let lock = await opened()
         await vault.willFailToErase(.failed)
         await #expect(throws: VaultError.failed) { try await lock.signOut() }
-        #expect(lock.state == .signedOut)
+        #expect(lock.state == .noBook)
         await vault.willFailToErase(nil)
         try await lock.signOut()
         #expect(await vault.secret == nil)

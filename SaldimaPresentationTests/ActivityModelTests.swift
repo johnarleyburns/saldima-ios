@@ -71,8 +71,6 @@ private let when: WhenText = {
 @MainActor
 @Suite("Account screen")
 struct ActivityModelTests {
-    @MainActor private final class Ended { var times = 0 }
-    private let ended = Ended()
     private let clock = ManualClock(Instant("2026-12-24T18:00:00Z")!.date)
     private let files = FakeCacheFiles()
     private let tools = FakeTools { _ in page([entry(1, "2026-12-21")]) }
@@ -81,8 +79,7 @@ struct ActivityModelTests {
         let cache = SecureCache(
             files: files, cryptography: FakeCryptography(), clock: clock, key: Data(repeating: 1, count: 32))
         return ActivityModel(
-            account: account, tools: tools, cache: cache, clock: clock, when: when,
-            onSignedOut: { [ended] in ended.times += 1 })
+            account: account, tools: tools, cache: cache, clock: clock, when: when)
     }
 
     private func answer(_ first: AccountActivity, then older: AccountActivity) {
@@ -214,15 +211,6 @@ struct ActivityModelTests {
         #expect(model.days.count == 2)
         #expect(model.staleness == nil)
     }
-
-    @Test("an ended sign-in is passed on")
-    func signedOut() async {
-        tools.answer { _ in throw ClientError.signedOut }
-        let model = screen()
-        await model.load()
-        #expect(ended.times == 1)
-        #expect(model.trouble == nil)
-    }
 }
 
 @MainActor
@@ -264,12 +252,11 @@ struct TransactionModelTests {
             files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: clock,
             key: Data(repeating: 1, count: 32))
         let activity = ActivityModel(
-            account: account(), tools: list, cache: cache, clock: clock, when: when, onSignedOut: {})
+            account: account(), tools: list, cache: cache, clock: clock, when: when)
         await activity.load()
         let row = try #require(activity.days.first?.rows.first)
         return TransactionModel(
-            row.header(currency: "USD"), tools: tools, clock: clock, ids: SeededIDGenerator(start: 7), when: when,
-            onSignedOut: {})
+            row.header(currency: "USD"), tools: tools, clock: clock, ids: SeededIDGenerator(start: 7), when: when)
     }
 
     private func fail(_ name: String, with error: any Error) {

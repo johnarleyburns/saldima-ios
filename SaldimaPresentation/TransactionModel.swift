@@ -55,7 +55,6 @@ public final class TransactionModel {
     private let tools: any ToolCaller
     private let clock: any Clock
     private let when: WhenText
-    private let onSignedOut: @MainActor () -> Void
     private var isLoading = false
 
     public init(
@@ -63,8 +62,7 @@ public final class TransactionModel {
         tools: any ToolCaller,
         clock: any Clock,
         ids: any IDGenerator,
-        when: WhenText = WhenText(),
-        onSignedOut: @escaping @MainActor () -> Void
+        when: WhenText = WhenText()
     ) {
         self.header = header
         hasReceipt = header.hasReceipt
@@ -72,7 +70,6 @@ public final class TransactionModel {
         self.tools = tools
         self.clock = clock
         self.when = when
-        self.onSignedOut = onSignedOut
         receipt = header.hasReceipt ? .loading : .none
     }
 
@@ -128,8 +125,6 @@ public final class TransactionModel {
             let answer = try await tools.callWithImages(GetReceipt(transactionId: header.id))
             receipt = answer.images.first.map { .shown($0.data) }
                 ?? .failed("This receipt is not a picture.")
-        } catch ClientError.signedOut {
-            onSignedOut()
         } catch {
             receipt = .failed(Self.explanation(of: error))
         }
@@ -154,8 +149,6 @@ public final class TransactionModel {
             self.unsent = nil
             hasReceipt = true
             receipt = .shown(unsent.photo)
-        } catch ClientError.signedOut {
-            onSignedOut()
         } catch {
             attachProblem = switch LoadTrouble(error) {
             case .offline: "No connection. The photo is not saved yet."
@@ -171,8 +164,6 @@ public final class TransactionModel {
             transaction = try await tools.call(
                 GetTransaction(transactionId: header.id)).transaction
             trouble = nil
-        } catch ClientError.signedOut {
-            onSignedOut()
         } catch {
             trouble = LoadTrouble(error)
         }

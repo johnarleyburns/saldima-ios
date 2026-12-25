@@ -49,7 +49,6 @@ public final class OverviewModel {
     private let cache: SecureCache
     private let clock: any Clock
     private let when: WhenText
-    private let onSignedOut: @MainActor () -> Void
     private var loading: Task<Void, Never>?
     /// Goes up when another book is opened. Answers from before are dropped.
     private var turn = 0
@@ -58,14 +57,12 @@ public final class OverviewModel {
         tools: any ToolCaller,
         cache: SecureCache,
         clock: any Clock,
-        when: WhenText = WhenText(),
-        onSignedOut: @escaping @MainActor () -> Void
+        when: WhenText = WhenText()
     ) {
         self.tools = tools
         self.cache = cache
         self.clock = clock
         self.when = when
-        self.onSignedOut = onSignedOut
     }
 
     /// When the screen appears.
@@ -183,8 +180,6 @@ public final class OverviewModel {
             updatedAt = clock.now()
             trouble = nil
             await cache.keep(fresh, as: .overview)
-        } catch ClientError.signedOut {
-            onSignedOut()
         } catch {
             if turn == self.turn, let found = LoadTrouble(error) { trouble = found }
         }

@@ -47,31 +47,14 @@ public protocol HTTPTransport: Sendable {
 }
 
 /// Why a call did not work, when it was not the tool itself that refused
-/// (`ToolFailure`) or a server too new to understand (`ContractError`).
+/// (`ToolFailure`).
 public enum ClientError: Error, Equatable, Sendable {
     /// No answer came. The server may or may not have acted.
     case unreachable
     /// The server answered, but could not do it now.
     case unavailable(status: Int)
-    /// The sign-in is over. The only way on is to sign in again.
-    case signedOut
-    /// The server broke the contract: a bug, not something to show in detail.
+    /// The answer makes no sense: a bug, not something to show in detail.
     case badReply
-    /// The server does not have this tool, or it is switched off.
+    /// Nothing answers this call.
     case notOffered
-    /// The phone could not keep the new sign-in safely, so it was not used.
-    case cannotStore
-}
-
-extension HTTPTransport {
-    /// Sends, and turns every kind of silence into one error.
-    func answer(to request: HTTPRequest) async throws -> HTTPResponse {
-        do {
-            return try await send(request)
-        } catch let error as CancellationError {
-            throw error
-        } catch {
-            throw ClientError.unreachable
-        }
-    }
 }

@@ -20,8 +20,6 @@ public final class Session {
     private let clock: any Clock
     private let when: WhenText
     private let ids: any IDGenerator
-    /// The book is on the phone, so no server can end this.
-    private let onSignedOut: @MainActor () -> Void = {}
 
     init(secret: Secret, parts: AppParts) {
         clock = parts.clock
@@ -34,16 +32,14 @@ public final class Session {
             books: parts.books, transport: parts.transport, keys: parts.bankKeys, clock: parts.clock, ids: parts.ids,
             when: parts.when)
         overview = OverviewModel(
-            tools: tools, cache: cache, clock: parts.clock, when: parts.when, onSignedOut: onSignedOut)
-        books = BooksModel(tools: tools, overview: overview, onSignedOut: onSignedOut)
+            tools: tools, cache: cache, clock: parts.clock, when: parts.when)
+        books = BooksModel(tools: tools, overview: overview)
         review = ReviewModel(
-            tools: tools, overview: overview, clock: parts.clock, when: parts.when, onSignedOut: onSignedOut)
+            tools: tools, overview: overview, clock: parts.clock, when: parts.when)
         bank = BankModel(
-            tools: tools, overview: overview, review: review, clock: parts.clock, when: parts.when,
-            onSignedOut: onSignedOut)
+            tools: tools, overview: overview, review: review, clock: parts.clock, when: parts.when)
         receipts = ReceiptsModel(
-            tools: tools, overview: overview, cache: cache, clock: parts.clock, ids: parts.ids, when: parts.when,
-            onSignedOut: onSignedOut)
+            tools: tools, overview: overview, cache: cache, clock: parts.clock, ids: parts.ids, when: parts.when)
     }
 
     /// Another book was opened, added or removed.
@@ -62,11 +58,11 @@ public final class Session {
 
     public func activity(of account: Overview.Account) -> ActivityModel {
         ActivityModel(
-            account: account, tools: tools, cache: cache, clock: clock, when: when, onSignedOut: onSignedOut)
+            account: account, tools: tools, cache: cache, clock: clock, when: when)
     }
 
     public func transaction(_ header: TransactionHeader) -> TransactionModel {
-        TransactionModel(header, tools: tools, clock: clock, ids: ids, when: when, onSignedOut: onSignedOut)
+        TransactionModel(header, tools: tools, clock: clock, ids: ids, when: when)
     }
 }
 
