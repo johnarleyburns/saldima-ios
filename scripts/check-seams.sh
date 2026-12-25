@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "${CI_VALIDATE_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 
-packages=(SaldimaCore SaldimaClient SaldimaPresentation SaldimaTestKit)
+packages=(SaldimaCore SaldimaBook SaldimaClient SaldimaPresentation SaldimaTestKit)
 fail=0
 
 check() {

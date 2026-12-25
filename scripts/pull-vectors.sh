@@ -12,7 +12,7 @@ DEST="Fixtures/vectors"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-for name in index money guid; do
+for name in index money guid accounts; do
     curl -fsSL "${BASE}/${name}.json" -o "${tmp}/${name}.json"
 done
 
@@ -23,8 +23,8 @@ if ! grep -q '"schemaVersion": 1' "${tmp}/index.json"; then
 fi
 
 mkdir -p "$DEST"
-for name in index money guid; do
+for name in index money guid accounts; do
     mv "${tmp}/${name}.json" "${DEST}/${name}.json"
 done
 
-echo "pull-vectors: fetched index, money and guid at ${COMMIT}"
+echo "pull-vectors: fetched index, money, guid and accounts at ${COMMIT}"
