@@ -66,6 +66,10 @@ enum Gzip {
         let bufferSize = 64 * 1024
         var buffer = [UInt8](repeating: 0, count: bufferSize)
         var output = Data()
+        // The last four bytes tell the size. It is only a hint, so a wrong one must
+        // not take more memory than such a file could need.
+        let size = data.suffix(4).reversed().reduce(0) { $0 << 8 | Int($1) }
+        if size <= data.count * 1032 { output.reserveCapacity(size) }
         var status: Int32 = Z_OK
 
         try data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
@@ -93,8 +97,9 @@ enum Gzip {
         return output
     }
 
-    /// Writes a gzip stream, as GnuCash expects for `.gnucash` XML files.
-    static func deflate(_ data: Data) throws -> Data {
+    /// Writes a gzip stream, as GnuCash expects for `.gnucash` XML files. `source`
+    /// hands over the contents piece by piece.
+    static func deflate(_ source: ((UnsafeBufferPointer<UInt8>) throws -> Void) throws -> Void) throws -> Data {
         var stream = z_stream()
         guard deflateInit2_(
             &stream,
@@ -110,32 +115,49 @@ enum Gzip {
         }
         defer { deflateEnd(&stream) }
 
-        let bufferSize = 64 * 1024
-        var buffer = [UInt8](repeating: 0, count: bufferSize)
         var output = Data()
-        var status: Int32 = Z_OK
-        try data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
-            guard let base = raw.bindMemory(to: Bytef.self).baseAddress else {
-                throw BookFormatError.unreadable
-            }
-            stream.next_in = UnsafeMutablePointer(mutating: base)
-            stream.avail_in = uInt(min(raw.count, Int(UInt32.max)))
+        var compressed = [UInt8](repeating: 0, count: 256 * 1024)
+        // Small pieces are gathered first: a call for each would be slow.
+        var waiting: [UInt8] = []
+        waiting.reserveCapacity(compressed.count)
+
+        func pass(_ bytes: UnsafeBufferPointer<UInt8>, _ flush: Int32) throws {
+            stream.next_in = UnsafeMutablePointer(mutating: bytes.baseAddress)
+            stream.avail_in = uInt(bytes.count)
+            var status = Z_OK
             repeat {
-                let capacity = bufferSize
-                let written: Int = buffer.withUnsafeMutableBytes { out in
-                    stream.next_out = out.bindMemory(to: Bytef.self).baseAddress
-                    stream.avail_out = uInt(capacity)
-                    status = CZlib.deflate(&stream, Z_FINISH)
-                    return capacity - Int(stream.avail_out)
+                try compressed.withUnsafeMutableBufferPointer { room in
+                    stream.next_out = room.baseAddress
+                    stream.avail_out = uInt(room.count)
+                    status = CZlib.deflate(&stream, flush)
+                    guard status == Z_OK || status == Z_STREAM_END || status == Z_BUF_ERROR else {
+                        throw BookFormatError.unreadable
+                    }
+                    output.append(room.baseAddress!, count: room.count - Int(stream.avail_out))
                 }
-                if written > 0 {
-                    output.append(contentsOf: buffer[0..<written])
-                }
-                if status == Z_STREAM_END { break }
-                guard status == Z_OK else { throw BookFormatError.unreadable }
-            } while true
+            } while stream.avail_out == 0
         }
+        func empty(_ flush: Int32) throws {
+            try waiting.withUnsafeBufferPointer { try pass($0, flush) }
+            waiting.removeAll(keepingCapacity: true)
+        }
+
+        try source { piece in
+            if waiting.count + piece.count > waiting.capacity { try empty(Z_NO_FLUSH) }
+            if piece.count > waiting.capacity {
+                for start in stride(from: 0, to: piece.count, by: 1 << 24) {
+                    try pass(UnsafeBufferPointer(rebasing: piece[start..<min(start + 1 << 24, piece.count)]), Z_NO_FLUSH)
+                }
+            } else {
+                waiting.append(contentsOf: piece)
+            }
+        }
+        try empty(Z_FINISH)
         return output
+    }
+
+    static func deflate(_ data: Data) throws -> Data {
+        try deflate { sink in try data.withUnsafeBytes { try sink($0.bindMemory(to: UInt8.self)) } }
     }
 
     /// Inflates just enough to sniff the payload.

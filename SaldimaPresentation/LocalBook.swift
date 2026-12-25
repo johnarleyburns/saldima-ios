@@ -271,22 +271,29 @@ public actor LocalBook: ToolCaller {
         let foreign = try await store.foreignAccounts()[account.guid]
         let currency = try await currency(of: store)
         struct Entry {
-            let key: String, transaction: StoredTransaction, split: StoredSplit, id: Guid, amount: Money
+            let transaction: StoredTransaction, split: StoredSplit, id: Guid, amount: Money
+
+            var key: (String, Guid, Guid) { (transaction.date, transaction.guid, id) }
+            var cursor: String { "\(transaction.date).\(transaction.guid).\(id)" }
+        }
+        let after = call.cursor.flatMap { cursor -> (String, Guid, Guid)? in
+            let parts = cursor.split(separator: ".").map(String.init)
+            guard parts.count == 3, let transaction = Guid(parts[1]), let split = Guid(parts[2]) else { return nil }
+            return (parts[0], transaction, split)
         }
         let entries = try await store.transactions().flatMap { transaction in
             transaction.splits.compactMap { split -> Entry? in
                 guard split.accountGuid == account.guid else { return nil }
                 let id = split.guid ?? transaction.guid
                 return Entry(
-                    key: "\(transaction.date.prefix(10)).\(transaction.guid).\(id)", transaction: transaction,
-                    split: split, id: id, amount: foreign.map { $0.amounts[id] ?? .zero } ?? split.value)
+                    transaction: transaction, split: split, id: id, amount: foreign.map { $0.amounts[id] ?? .zero } ?? split.value)
             }
         }
         .sorted { $0.key > $1.key }
         let balance = try entries.reduce(Money.zero) { try Self.sum($0, $1.amount) }
 
         let limit = max(1, call.limit ?? 50)
-        let start = call.cursor.map { cursor in entries.firstIndex { $0.key < cursor } ?? entries.count } ?? 0
+        let start = after.map { after in entries.firstIndex { $0.key < after } ?? entries.count } ?? 0
         let page = entries[start...].prefix(limit)
         var running = try entries[start...].reduce(Money.zero) { try Self.sum($0, $1.amount) }
         var rows: [AccountActivity.Entry] = []
@@ -309,7 +316,7 @@ public actor LocalBook: ToolCaller {
         return AccountActivity(
             accountId: account.guid, currency: foreign?.code ?? currency, balance: try Self.text(balance, in: foreign),
             creditNormal: Kind(account.accountType).isCreditNormal, entries: rows,
-            nextCursor: start + page.count < entries.count ? page.last?.key : nil)
+            nextCursor: start + page.count < entries.count ? page.last?.cursor : nil)
     }
 
     // MARK: Transactions
