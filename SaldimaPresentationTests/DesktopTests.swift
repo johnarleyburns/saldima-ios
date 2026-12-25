@@ -17,7 +17,8 @@ struct DesktopTests {
 
     private func file() throws -> Data { try Data(contentsOf: phone.books.file(of: try #require(phone.books.open).id)) }
 
-    private func handOver(_ name: String, _ file: Data) async throws {
+    /// `written` names what the app wrote itself, when that is not everything.
+    private func handOver(_ name: String, _ file: Data, written: [Guid]? = nil) async throws {
         guard let folder = ProcessInfo.processInfo.environment["DESKTOP"] else { return }
         let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).gnucash")
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -29,8 +30,10 @@ struct DesktopTests {
         for split in transactions.flatMap(\.splits) {
             balances[split.accountGuid.rawValue, default: 0] += split.value.num * (100 / split.value.denom)
         }
-        struct Right: Encodable { let balances: [String: Int64], transactions: Int }
-        try JSONEncoder().encode(Right(balances: balances, transactions: transactions.count))
+        struct Right: Encodable { let balances: [String: Int64], transactions: Int, days: [String: String] }
+        let days = transactions.filter { written?.contains($0.guid) ?? true }.map { ($0.guid.rawValue, $0.date) }
+        try JSONEncoder().encode(Right(
+            balances: balances, transactions: transactions.count, days: Dictionary(uniqueKeysWithValues: days)))
             .write(to: url.deletingPathExtension().appendingPathExtension("json"))
     }
 
@@ -50,7 +53,7 @@ struct DesktopTests {
         }
     }
 
-    @Test("a big book, after an entry, a match and a new account")
+    @Test("a big book, after an entry, a change, a deletion, a match and a new account")
     func edited() async throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Fixtures/books/gronewald-gl-2024-12.gnucash")
@@ -62,8 +65,18 @@ struct DesktopTests {
         try await phone.post(store, "2024-12-30", "Größe <3 & \"mehr\"", from: bank, to: new, 12_34)
         let other = try #require(try await store.transactions().last)
         _ = try await store.record([.match(bankId: "bank-1", transaction: other.guid)], ids: phone.ids)
+        let old = try await store.transactions().filter { !$0.description.hasPrefix("Größe") }.prefix(3)
+        let changed = try #require(old.first { $0.splits.count == 2 })
+        let (one, two) = (changed.splits[0], changed.splits[1])
+        let less = try Money(num: one.value.num / 2, denom: one.value.denom)
+        try await store.changeTransaction(changed.guid, date: "2024-12-29", description: "Changed & moved", splits: [
+            SplitChange(guid: try #require(one.guid), accountGuid: one.accountGuid, value: less),
+            SplitChange(guid: try #require(two.guid), accountGuid: new, value: less.negated()),
+        ])
+        try await store.deleteTransaction(try #require(old.first { $0.guid != changed.guid }).guid)
         try check(file(), "EUR")
-        try await handOver("edited", file())
+        let own = try #require(try await store.transactions().first { $0.description.hasPrefix("Größe") }).guid
+        try await handOver("edited", file(), written: [own, changed.guid])
     }
 
     @Test("a book the app made")
@@ -89,7 +102,7 @@ struct DesktopTests {
         }
     }
 
-    @Test("an entry that an earlier version of the app wrote gets its currency")
+    @Test("an entry that an earlier version of the app wrote gets its currency and its day")
     func repaired() async throws {
         try await phone.addBook { store, accounts in
             try await phone.post(
@@ -99,6 +112,10 @@ struct DesktopTests {
             .replacing(/<trn:currency>.*?<\/trn:currency>/, with: "")
             .replacing(/<act:commodity>.*?<\/act:commodity>/, with: "")
             .replacing(/<act:commodity-scu>.*?<\/act:commodity-scu>/, with: "")
+            .replacing(" 10:59:00 +0000", with: " 00:00:00 +0000")
+            .replacing(/<slot><slot:key>date-posted<\/slot:key>.*?<\/slot>/, with: """
+                <slot><slot:key>saldima/simplefin-id</slot:key><slot:value type="string">bank-1</slot:value></slot>
+                """)
             .replacing("</gnc:book>", with: """
                 <gnc:account version="2.0.0"><act:name>Template Root</act:name>\
                 <act:id type="guid">0123456789abcdef0123456789abcdef</act:id><act:type>ROOT</act:type></gnc:account></gnc:book>
@@ -108,6 +125,8 @@ struct DesktopTests {
         let sale = try #require(try await store.transactions().first)
         try await phone.post(store, "2027-01-06", "Next", from: sale.splits[0].accountGuid, to: sale.splits[1].accountGuid, 1_00)
         try check(file(), "USD")
+        let after = try #require(BookText.xml(of: file()))
+        #expect(after.contains("2027-01-05 10:59:00 +0000") && after.contains("<gdate>2027-01-05</gdate>") && after.contains(">bank-1<"))
         try await handOver("repaired", file())
     }
 

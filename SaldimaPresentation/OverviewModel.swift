@@ -48,6 +48,8 @@ public final class OverviewModel {
     public private(set) var trouble: LoadTrouble?
     public private(set) var isLoading = false
     public var showsAll = false
+    /// Goes up when something was recorded, for screens that show a part of the book.
+    public private(set) var changes = 0
     /// Branches of the tree that were opened or closed by hand.
     private var turned: Set<Guid> = []
 
@@ -96,6 +98,7 @@ public final class OverviewModel {
     /// After something was recorded. An answer already on its way may be older
     /// than that, so it is waited for and then asked again.
     public func refreshAfterChange() async {
+        changes += 1
         if let loading { await loading.value }
         await refresh()
     }

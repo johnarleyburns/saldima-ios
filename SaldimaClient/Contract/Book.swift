@@ -351,6 +351,8 @@ public struct BookTransaction: Codable, Equatable, Sendable {
     public let docLink: String?
     public let simplefinId: String?
     public let voided: Bool
+    /// GnuCash does not let it be changed.
+    public let isLocked: Bool?
     public let splits: [Split]
 
     public init(
@@ -363,6 +365,7 @@ public struct BookTransaction: Codable, Equatable, Sendable {
         docLink: String? = nil,
         simplefinId: String? = nil,
         voided: Bool,
+        isLocked: Bool? = nil,
         splits: [Split]
     ) {
         self.guid = guid
@@ -374,6 +377,7 @@ public struct BookTransaction: Codable, Equatable, Sendable {
         self.docLink = docLink
         self.simplefinId = simplefinId
         self.voided = voided
+        self.isLocked = isLocked
         self.splits = splits
     }
 

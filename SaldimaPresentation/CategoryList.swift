@@ -49,6 +49,36 @@ public struct CategoryList: Equatable, Sendable {
             currency: book.book.currency, except: nil, search: search)
     }
 
+    /// What an income was for.
+    static func earning(_ book: Overview, search: String) -> CategoryList {
+        CategoryList(
+            book.accounts, groups: [income, ("Something you own or owe", ["ASSET", "LIABILITY", "EQUITY"])],
+            currency: book.book.currency, except: nil, search: search)
+    }
+
+    /// Where an income went.
+    static func receiving(_ book: Overview, search: String) -> CategoryList {
+        CategoryList(
+            book.accounts,
+            groups: [
+                ("Bank and cash", ["BANK", "CASH"]), ("Cards", ["CREDIT"]), ("Other", ["ASSET", "LIABILITY", "EQUITY"]),
+            ],
+            currency: book.book.currency, except: nil, search: search)
+    }
+
+    /// Every account there is, the ones with money in them first.
+    static func everything(_ book: Overview, except: Guid?, search: String) -> CategoryList {
+        CategoryList(
+            book.accounts,
+            groups: [
+                ("Bank and cash", ["BANK", "CASH"]), ("Cards", ["CREDIT"]),
+                ("Other", ["ASSET", "LIABILITY", "EQUITY", "PAYABLE", "RECEIVABLE"]), expenses, income,
+            ],
+            currency: book.book.currency, except: except, search: search)
+    }
+
+    init(nothing: Void) { sections = [] }
+
     private typealias Group = (title: String, types: Set<String>)
     private static let expenses: Group = ("Expenses", ["EXPENSE"])
     private static let income: Group = ("Income", ["INCOME"])

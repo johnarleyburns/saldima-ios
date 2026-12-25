@@ -47,7 +47,12 @@ public final class TransactionModel {
     /// Why a new photo is not on it yet. It can be sent again.
     public private(set) var attachProblem: String?
 
-    private let header: TransactionHeader
+    public private(set) var isDeleting = false
+    /// Why it is still there.
+    public private(set) var deleteProblem: String?
+
+    private var header: TransactionHeader
+    private let onChange: @MainActor () async -> Void
     private var hasReceipt: Bool
     /// A photo on its way, with the key that makes a second try harmless.
     private var unsent: (photo: Data, key: String)?
@@ -62,9 +67,11 @@ public final class TransactionModel {
         tools: any ToolCaller,
         clock: any Clock,
         ids: any IDGenerator,
-        when: WhenText = WhenText()
+        when: WhenText = WhenText(),
+        onChange: @escaping @MainActor () async -> Void = {}
     ) {
         self.header = header
+        self.onChange = onChange
         hasReceipt = header.hasReceipt
         self.ids = ids
         self.tools = tools
@@ -106,6 +113,45 @@ public final class TransactionModel {
         guard let transaction else { return [] }
         return [("Number", transaction.num), ("Notes", transaction.notes)]
             .filter { !$0.1.isEmpty }.map { DateFact(label: $0.0, value: $0.1) }
+    }
+
+    /// Not before it is known, and not when GnuCash has locked it.
+    public var canChange: Bool { transaction.map { !$0.voided && $0.isLocked != true } ?? false }
+
+    /// "This was reconciled" matters most to someone about to delete it.
+    public var deleteWarning: String {
+        transaction?.splits.contains { $0.reconcileState == .reconciled } == true
+            ? "It was reconciled with a statement, which will no longer add up. This cannot be undone."
+            : "This cannot be undone."
+    }
+
+    /// After it was edited: shows what the book says now.
+    public func reload() async {
+        guard let new = try? await tools.call(GetTransaction(transactionId: header.id)).transaction else { return }
+        transaction = new
+        let bought = new.splits.filter { AmountText.direction($0.amount) == .positive }
+        header = TransactionHeader(
+            id: new.guid, title: new.description.isEmpty ? "No description" : new.description,
+            amount: new.splits.count == 2 && bought.count == 1
+                ? AmountText.text(bought[0].amount, currency: new.currency ?? header.currency) : header.amount,
+            date: new.date, currency: header.currency, isVoided: new.voided, hasReceipt: header.hasReceipt)
+    }
+
+    /// True once it is out of the book.
+    public func delete() async -> Bool {
+        guard canChange, !isDeleting else { return false }
+        (isDeleting, deleteProblem) = (true, nil)
+        defer { isDeleting = false }
+        do {
+            _ = try await tools.call(DeleteEntry(transactionId: header.id))
+        } catch {
+            deleteProblem = if case .refused(let message) = LoadTrouble(error) { message } else {
+                "It was not deleted. Please try again."
+            }
+            return false
+        }
+        await onChange()
+        return true
     }
 
     public func load() async {

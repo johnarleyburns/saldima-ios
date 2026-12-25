@@ -175,6 +175,21 @@ public enum JournalError: Error, Equatable, Sendable {
     case blankVoidReason
     case alreadyVoided(Guid)
     case notVoided(Guid)
+    /// GnuCash marks it as not to be changed.
+    case readOnly(Guid)
+}
+
+/// What one side of a transaction becomes.
+public struct SplitChange: Sendable, Hashable {
+    public let guid: Guid
+    public let accountGuid: Guid
+    public let value: Money
+
+    public init(guid: Guid, accountGuid: Guid, value: Money) {
+        self.guid = guid
+        self.accountGuid = accountGuid
+        self.value = value
+    }
 }
 
 public enum AccountEditError: Error, Equatable, Sendable {
@@ -1159,6 +1174,7 @@ public actor BookStore {
         splits: [StoredSplit],
         receiptPath: String? = nil,
         simplefinId: String? = nil,
+        as guid: Guid? = nil,
         ids: any IDGenerator
     ) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
@@ -1174,7 +1190,8 @@ public actor BookStore {
         }
         guard total == .zero else { throw JournalError.unbalanced }
 
-        let txGuid = ids.guid()
+        let txGuid = guid ?? ids.guid()
+        guard document.transaction(txGuid) == nil else { throw JournalError.alreadyPosted(txGuid) }
         document.postTransaction(
             guid: txGuid,
             date: date,
@@ -1230,6 +1247,38 @@ public actor BookStore {
             state: state,
             reconcileDate: reconcileDate
         )
+        try save()
+    }
+
+    public func readOnlyReason(of transaction: Guid) throws -> String? {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.readOnlyReason(of: transaction)
+    }
+
+    /// Changes the day, the description and the named splits, and nothing else: the
+    /// notes, the receipt, the bank's id and every GUID stay. A side that was
+    /// reconciled and is no longer the same is not reconciled any more.
+    public func changeTransaction(
+        _ guid: Guid, date: String, description: String, splits: [SplitChange] = []
+    ) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard let transaction = document.transaction(guid) else { throw JournalError.unknownTransaction(guid) }
+        guard !transaction.voided, document.readOnlyReason(of: guid) == nil else { throw JournalError.readOnly(guid) }
+        guard Self.isDate(date) else { throw JournalError.invalidDate }
+        let known = Set(document.accounts().map(\.guid))
+        for split in splits {
+            guard transaction.splits.contains(where: { $0.guid == split.guid }) else {
+                throw JournalError.unknownSplit(split.guid)
+            }
+            guard known.contains(split.accountGuid) else { throw JournalError.unknownAccount(split.accountGuid) }
+        }
+        if !splits.isEmpty {
+            let total = try transaction.splits.reduce(Money.zero) { total, split in
+                try Money.add(total, splits.first { $0.guid == split.guid }?.value ?? split.value)
+            }
+            guard total == .zero else { throw JournalError.unbalanced }
+        }
+        document.changeTransaction(guid, date: date, description: description, splits: splits)
         try save()
     }
 

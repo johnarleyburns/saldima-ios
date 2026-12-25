@@ -62,7 +62,30 @@ public final class Session {
     }
 
     public func transaction(_ header: TransactionHeader) -> TransactionModel {
-        TransactionModel(header, tools: tools, clock: clock, ids: ids, when: when)
+        TransactionModel(header, tools: tools, clock: clock, ids: ids, when: when) { [weak self] in
+            await self?.bookChanged()
+        }
+    }
+
+    /// The form for something new, from the front page or from one account.
+    public func newEntry(in account: Overview.Account? = nil) -> EntryModel {
+        EntryModel(
+            in: account, tools: tools, overview: overview, cache: cache, clock: clock, ids: ids, when: when
+        ) { [weak self] in await self?.bookChanged() }
+    }
+
+    /// The same form for what `model` shows. Nil while that cannot be changed.
+    public func entry(changing model: TransactionModel) -> EntryModel? {
+        guard model.canChange, let transaction = model.transaction else { return nil }
+        return EntryModel(changing: transaction, tools: tools, overview: overview, cache: cache, when: when) { [weak self] in
+            await model.reload()
+            await self?.bookChanged()
+        }
+    }
+
+    private func bookChanged() async {
+        await overview.refreshAfterChange()
+        if receipts.isKnown { await receipts.load() }
     }
 }
 

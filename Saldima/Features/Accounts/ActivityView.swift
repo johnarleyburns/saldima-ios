@@ -9,6 +9,7 @@ struct ActivityView: View {
     let app: AppModel
     let session: Session
     @State private var model: ActivityModel
+    @State private var entry: EntryModel?
 
     init(app: AppModel, session: Session, account: Overview.Account) {
         self.app = app
@@ -21,6 +22,13 @@ struct ActivityView: View {
             .navigationTitle(model.account.name)
             .navigationSubtitle(model.balance ?? "")
             .task { await model.load() }
+            .onChange(of: session.overview.changes) { Task { await model.refreshAfterChange() } }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("New entry", systemImage: "plus") { entry = session.newEntry(in: model.account) }
+                }
+            }
+            .sheet(item: $entry) { EntryView(app: app, model: $0) }
     }
 
     @ViewBuilder private var content: some View {

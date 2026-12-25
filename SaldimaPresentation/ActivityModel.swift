@@ -95,6 +95,12 @@ public final class ActivityModel {
         loading = nil
     }
 
+    /// After something was recorded: an answer already on its way may be older.
+    public func refreshAfterChange() async {
+        if let loading { await loading.value }
+        await refresh()
+    }
+
     /// Names the next older page, or nil when there is none to ask for by itself.
     /// The end of the list asks again whenever this changes.
     public var olderPage: String? {

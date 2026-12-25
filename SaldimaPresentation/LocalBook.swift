@@ -53,6 +53,9 @@ public actor LocalBook: ToolCaller {
         case let call as GetReceipt: return try await receipt(of: call.transactionId)
         case let call as CreateReceipt: return (try await createReceipt(call), [])
         case let call as AttachReceipt: return (try await attachReceipt(call), [])
+        case let call as CreateEntry: return (try await createEntry(call), [])
+        case let call as ChangeEntry: return (try await changeEntry(call), [])
+        case let call as DeleteEntry: return (try await deleteEntry(call.transactionId), [])
         case is ListBankLinks: return (try await listBankLinks(), [])
         case let call as ClaimSimplefinToken: return (try await claim(call.setupToken), [])
         case let call as CreateBankLink: return (try await createLink(call), [])
@@ -330,7 +333,7 @@ public actor LocalBook: ToolCaller {
         return .init(transaction: BookTransaction(
             guid: id, date: day, description: found.description, num: number, notes: notes,
             currency: try await currency(of: store), docLink: found.docLink, simplefinId: found.simplefinId,
-            voided: found.voided,
+            voided: found.voided, isLocked: try await store.readOnlyReason(of: id) != nil,
             splits: try found.splits.map { split in
                 .init(
                     splitId: split.guid ?? id, accountGuid: split.accountGuid,
@@ -367,7 +370,7 @@ public actor LocalBook: ToolCaller {
         })
     }
 
-    private func stored(_ id: Guid, in store: BookStore) async throws -> StoredTransaction {
+    func stored(_ id: Guid, in store: BookStore) async throws -> StoredTransaction {
         guard let found = try await store.transactions().first(where: { $0.guid == id }) else {
             throw ToolFailure(code: .notFound, message: "That transaction is no longer in your book.", retryable: false)
         }

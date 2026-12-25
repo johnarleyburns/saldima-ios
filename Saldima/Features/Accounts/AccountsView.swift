@@ -11,6 +11,7 @@ struct AccountsView: View {
     @State private var isPicking = false
     @State private var isStarting = false
     @State private var showsStatus = false
+    @State private var entry: EntryModel?
 
     private var model: OverviewModel { session.overview }
     private var books: BooksModel { session.books }
@@ -23,6 +24,10 @@ struct AccountsView: View {
                 .navigationSubtitle(model.bookName ?? "")
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) { bookMenu }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("New entry", systemImage: "plus") { entry = session.newEntry() }
+                            .disabled(model.overview == nil)
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Settings", systemImage: "gearshape") { showsSettings = true }
                     }
@@ -40,6 +45,7 @@ struct AccountsView: View {
         } message: {
             Text(books.problem ?? "")
         }
+        .sheet(item: $entry) { EntryView(app: app, model: $0) }
         .sheet(isPresented: $showsSettings) { SettingsView(app: app, session: session) }
         .sheet(isPresented: $showsStatus) { UpdateStatusView(app: app, model: model) }
         .picksBook($isPicking, for: app)
