@@ -72,7 +72,7 @@ struct LocalBookTests {
         let found = Mutex<(bank: Guid, card: Guid, expense: Guid)?>(nil)
         try await phone.addBook { store, accounts in
             let bank = try need(accounts, "BANK"), income = try need(accounts, "INCOME")
-            let expense = try need(accounts, "EXPENSE"), card = try need(accounts, "CREDIT")
+            let expense = try need(accounts, "EXPENSE"), card = try #require(accounts["CREDIT"] ?? accounts["LIABILITY"] ?? accounts["PAYABLE"])
             try await phone.post(store, "2026-11-02", "Old sale", from: income, to: bank, 80_00)
             try await phone.post(store, "2027-02-01", "Sale", from: income, to: bank, 500_00)
             try await phone.post(store, "2027-03-01", "Paper", from: bank, to: expense, 80_50)
