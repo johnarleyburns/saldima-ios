@@ -54,3 +54,27 @@ struct DesignTokensTests {
         #expect(DesignTokens.CornerRadii.dock > DesignTokens.CornerRadii.card)
     }
 }
+
+@Suite("Colours that can be read")
+struct PaletteTests {
+    @Test("contrast is measured the way WCAG does")
+    func measure() {
+        #expect(abs(DesignTokens.Tone.contrast(0x000000, 0xFFFFFF) - 21) < 0.001)
+        #expect(DesignTokens.Tone.contrast(0x123456, 0x123456) == 1)
+        // The system orange on white, which is why there is a palette at all.
+        #expect(DesignTokens.Tone.contrast(0xFF9500, 0xFFFFFF) < 3)
+    }
+
+    @Test("every colour used for words stands out from everything it is put on")
+    func readable() {
+        let palette = DesignTokens.Palette.self
+        for tone in [palette.accent, palette.problem, palette.warning] {
+            for ground in palette.backgrounds {
+                #expect(DesignTokens.Tone.contrast(tone.light, ground.light) >= 4.5)
+                #expect(DesignTokens.Tone.contrast(tone.dark, ground.dark) >= 4.5)
+            }
+        }
+        #expect(DesignTokens.Tone.contrast(palette.onAccent.light, palette.accent.light) >= 4.5)
+        #expect(DesignTokens.Tone.contrast(palette.onAccent.dark, palette.accent.dark) >= 4.5)
+    }
+}

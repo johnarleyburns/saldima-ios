@@ -22,8 +22,9 @@ struct ExportButton: View {
             }
         }
         .disabled(account.isExporting)
+        .announces(account.exportProblem)
         if let problem = account.exportProblem {
-            Text(problem).font(.callout).foregroundStyle(.red)
+            Text(problem).font(.callout).foregroundStyle(Color.saldimaProblem)
         }
     }
 }
@@ -43,7 +44,7 @@ struct DeleteAccountView: View {
             if account.isBilledByApple {
                 Section {
                     Label("Apple still bills you until you cancel.", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color.saldimaWarning)
                     Link("Cancel with Apple first", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
                 }
             }
@@ -54,6 +55,7 @@ struct DeleteAccountView: View {
             }
             Section("Type DELETE to confirm") {
                 TextField("DELETE", text: $typed)
+                    .accessibilityLabel("Type DELETE to confirm")
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
             }
@@ -63,10 +65,11 @@ struct DeleteAccountView: View {
                 }
                 .disabled(typed != "DELETE" || app.isDeleting)
                 if app.isDeleting { ProgressView() }
-                if let problem { Text(problem).font(.callout).foregroundStyle(.red) }
+                if let problem { Text(problem).font(.callout).foregroundStyle(Color.saldimaProblem) }
             }
         }
         .navigationTitle("Delete account")
+        .announces(problem)
         .navigationBarBackButtonHidden(app.isDeleting)
     }
 }

@@ -24,7 +24,7 @@ struct WelcomeView: View {
             Button { Task { await model.signIn(.signIn) } } label: {
                 Text("Sign in").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .mainButton()
             Button { Task { await model.signIn(.createAccount) } } label: {
                 Text("Create account").frame(maxWidth: .infinity)
             }
@@ -35,6 +35,7 @@ struct WelcomeView: View {
                 .multilineTextAlignment(.center)
         }
         .disabled(model.isSigningIn)
+        .announces(model.notice?.text)
         .overlay { if model.isSigningIn { ProgressView() } }
     }
 }
@@ -55,7 +56,7 @@ struct LockView: View {
             Button { Task { await unlock() } } label: {
                 Label("Unlock", systemImage: "lock.open").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .mainButton()
             .disabled(isAsking)
         }
     }

@@ -6,11 +6,14 @@ import SaldimaPresentation
 /// Every account, as a tree that opens and closes.
 struct AllAccountsView: View {
     @Bindable var model: OverviewModel
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+
+    private var motion: Animation? { reducesMotion ? nil : .default }
 
     var body: some View {
         List {
             ForEach(model.tree.rows) { row in
-                AccountRowView(row: row) { withAnimation { model.turn(row.id) } }
+                AccountRowView(row: row) { withAnimation(motion) { model.turn(row.id) } }
             }
         }
         .navigationTitle("All accounts")
@@ -18,8 +21,8 @@ struct AllAccountsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("View options", systemImage: "ellipsis") {
-                    Button("Expand all", systemImage: "chevron.down") { withAnimation { model.openAll() } }
-                    Button("Collapse all", systemImage: "chevron.right") { withAnimation { model.closeAll() } }
+                    Button("Expand all", systemImage: "chevron.down") { withAnimation(motion) { model.openAll() } }
+                    Button("Collapse all", systemImage: "chevron.right") { withAnimation(motion) { model.closeAll() } }
                     if model.tree.leavesSomeOut {
                         Toggle("Show hidden and unused", isOn: $model.showsAll)
                     }
@@ -33,9 +36,10 @@ struct AllAccountsView: View {
 private struct AccountRowView: View {
     let row: AccountRow
     let turn: () -> Void
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        HStack(spacing: Spacing.s) {
+        HStack(spacing: Spacing.xs) {
             chevron
             if row.isGroup, row.branch != .none {
                 // Nothing to see in it, so all of it opens and closes.
@@ -46,7 +50,8 @@ private struct AccountRowView: View {
                 NavigationLink(value: row.id) { label }
             }
         }
-        .padding(.leading, CGFloat(row.depth) * Spacing.l)
+        .padding(.leading, CGFloat(row.depth) * (size.isAccessibilitySize ? Spacing.xs : Spacing.l))
+        .listRowInsets(.leading, Spacing.xs)
     }
 
     private var label: some View {
@@ -68,7 +73,8 @@ private struct AccountRowView: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .rotationEffect(.degrees(row.branch == .open ? 90 : 0))
-                .frame(width: 28, height: 36)
+                // As large as a finger, whatever the arrow is.
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)

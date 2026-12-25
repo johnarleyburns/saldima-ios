@@ -40,8 +40,14 @@ struct SaldimaRow<Leading: View, Trailing: View>: View {
         self.trailing = trailing()
     }
 
+    @Environment(\.dynamicTypeSize) private var size
+
     var body: some View {
-        HStack(spacing: Spacing.s) {
+        // With very large text there is no room side by side: the amount goes below.
+        let layout = size.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(spacing: Spacing.s))
+        layout {
             leading
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -52,9 +58,10 @@ struct SaldimaRow<Leading: View, Trailing: View>: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            Spacer(minLength: Spacing.s)
+            if !size.isAccessibilitySize { Spacer(minLength: Spacing.s) }
             trailing
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, CGFloat(depth) * Spacing.l)
         .contentShape(Rectangle())
     }
