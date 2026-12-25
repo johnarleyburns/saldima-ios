@@ -4,8 +4,8 @@ import Foundation
 
 #if canImport(FoundationXML)
 import FoundationXML
-import SaldimaCore
 #endif
+import SaldimaCore
 
 /// A format-neutral view of a book, produced by any backend reader. GUIDs are
 /// kept so callers can match rows against the SQLite side.
