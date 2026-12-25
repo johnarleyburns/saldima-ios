@@ -10,6 +10,7 @@ struct ReviewView: View {
     let session: Session
     @State private var picking: ReviewRow?
     @State private var asksToMatch = false
+    @State private var asksToSend = false
     @State private var importing: ImportModel?
 
     private var model: ReviewModel { session.review }
@@ -58,6 +59,7 @@ struct ReviewView: View {
             List {
                 if model.hasBank { Section { BankRefreshRow(bank: session.bank) } }
                 matches
+                suggestions
                 if model.trouble != nil {
                     Label("Could not update. Pull down to try again.", systemImage: "exclamationmark.circle")
                         .font(.callout).foregroundStyle(.secondary)
@@ -79,9 +81,11 @@ struct ReviewView: View {
                 }
             }
             .listSectionSpacing(.compact)
-            .disabled(model.isMatchingAll)
+            .disabled(model.isMatchingAll || model.asking != nil)
             .refreshable { await model.load() }
             .announces(model.matchedAll)
+            .announces(model.asked)
+            .announces(model.askingProblem)
             .safeAreaInset(edge: .bottom) { bottom }
         } else if let trouble = model.trouble ?? session.overview.trouble {
             TroubleView(trouble: trouble) {
@@ -114,6 +118,31 @@ struct ReviewView: View {
         }
         if let done = model.matchedAll {
             Label(done, systemImage: "checkmark.circle").foregroundStyle(.secondary)
+        }
+    }
+
+    /// Only for who has connected an assistant.
+    @ViewBuilder private var suggestions: some View {
+        if let asking = model.asking {
+            LabeledContent(asking) { ProgressView() }
+        } else if let assistant = app.assistant.assistant, let service = app.assistant.service, model.undecided > 0 {
+            Button("Ask \(service.name) for categories", systemImage: "sparkles") {
+                if app.assistant.isAllowed(.categories) { Task { await model.ask(assistant) } } else { asksToSend = true }
+            }
+            .confirmationDialog("Send this to \(service.company)?", isPresented: $asksToSend, titleVisibility: .visible) {
+                Button("Send and ask") {
+                    Task {
+                        await app.assistant.allow(.categories)
+                        await model.ask(assistant)
+                    }
+                }
+            } message: {
+                Text("It gets the names of the transactions that have no category, as your bank writes them, whether money came in or went out, and the names of your accounts. Names of people can be among them. Amounts, dates and balances are not sent, and long numbers are taken out. You are not asked again.")
+            }
+        }
+        if let asked = model.asked { Label(asked, systemImage: "sparkles").foregroundStyle(.secondary) }
+        if let problem = model.askingProblem {
+            Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
         }
     }
 
@@ -158,6 +187,11 @@ private struct ReviewCard: View {
             .accessibilityLabel(row.spoken)
             if case .match(let words) = row.choice {
                 Label(words, systemImage: "link").font(.callout).foregroundStyle(.secondary)
+            }
+            if let note = row.note {
+                Label(note, systemImage: row.isDoubtful ? "questionmark.circle" : "sparkles")
+                    .font(.callout)
+                    .foregroundStyle(row.isDoubtful ? AnyShapeStyle(Color.saldimaWarning) : AnyShapeStyle(.secondary))
             }
             // Side by side while they fit.
             ViewThatFits(in: .horizontal) {

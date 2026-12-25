@@ -73,8 +73,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 3.1 Statements without an assistant: import CSV, OFX and QIF, several files at once, keep the files
   in `statements/`, review their lines like those from the bank service, and reconcile an account with a
   statement. What the bank has confirmed is marked cleared, and is ticked already when reconciling.
-- [ ] 3.2 One port for all assistants, asked for permission before the first use, with the user's own
-  Claude, OpenAI or OpenCode key.
+- [x] 3.2 One port for all assistants, asked for permission before the first use, with the user's own
+  Claude, OpenAI or OpenCode key. Its first use: categories in Review for names that the book has never
+  seen. Only names are sent, long numbers are taken out, and doubtful answers are marked.
 - [ ] 3.3 Apple's cloud model behind the same port. Its context is 32K tokens and it has a daily limit,
   so it gets one statement at a time, and long ones in parts.
 - [ ] 3.4 A year of statements:

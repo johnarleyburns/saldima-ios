@@ -270,6 +270,11 @@ final class TapTests: XCTestCase {
         tap("Backup", in: app)
         expect("Backup", in: app)
         back(app)
+        tap("Assistant", in: app)
+        expect("Assistant", in: app)
+        XCTAssertFalse(app.buttons["Connect"].isEnabled)
+        picture("26 assistant")
+        back(app)
         app.buttons["Done"].tap()
         expect("Accounts", in: app)
     }

@@ -68,3 +68,12 @@ actor BackupKeychain: BackupPassword {
     func password() throws -> String? { try Self.texts.text("password") }
     func forget() throws { try Self.texts.forget("password") }
 }
+
+/// The person's own key for an assistant.
+actor AssistantKeychain: AssistantSecret {
+    static let texts = KeychainTexts(service: "guru.parso.saldima.assistant")
+
+    func keep(_ text: String) throws { try Self.texts.keep(text, as: "assistant") }
+    func text() throws -> String? { try Self.texts.text("assistant") }
+    func forget() throws { try Self.texts.forget("assistant") }
+}

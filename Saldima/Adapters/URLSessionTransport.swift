@@ -16,7 +16,7 @@ final class URLSessionTransport: NSObject, HTTPTransport, URLSessionTaskDelegate
         configuration.tlsMinimumSupportedProtocolVersion = .TLSv12
         // Long enough for a bank to answer.
         configuration.timeoutIntervalForRequest = 60
-        configuration.timeoutIntervalForResource = 120
+        configuration.timeoutIntervalForResource = 600
         session = URLSession(configuration: configuration)
         super.init()
     }
@@ -24,6 +24,7 @@ final class URLSessionTransport: NSObject, HTTPTransport, URLSessionTaskDelegate
     func send(_ request: HTTPRequest) async throws -> HTTPResponse {
         var sent = URLRequest(url: request.url)
         sent.httpMethod = request.method.rawValue
+        if let patience = request.patience { sent.timeoutInterval = patience }
         if request.method == .post { sent.httpBody = request.body }
         for (name, value) in request.headers { sent.setValue(value, forHTTPHeaderField: name) }
         do {

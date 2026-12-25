@@ -138,17 +138,19 @@ public struct AppParts: Sendable {
     let backupFolder: any BackupFolder
     let outsideFile: any OutsideFile
     let backupPassword: any BackupPassword
+    let assistantSecret: any AssistantSecret
     let passwordWork: Int
 
     public init(
         books: PhoneBooks, transport: any HTTPTransport, bankKeys: any BankKeys, vault: any SecretVault,
         files: any CacheFiles, outsideFile: any OutsideFile, backupFolder: any BackupFolder, backupPassword: any BackupPassword,
-        cryptography: any Cryptography, clock: any Clock, ids: any IDGenerator = SystemIDGenerator(),
+        assistantSecret: any AssistantSecret, cryptography: any Cryptography, clock: any Clock, ids: any IDGenerator = SystemIDGenerator(),
         when: WhenText = WhenText(), passwordWork: Int = 16
     ) {
         self.backupFolder = backupFolder
         self.outsideFile = outsideFile
         self.backupPassword = backupPassword
+        self.assistantSecret = assistantSecret
         self.passwordWork = passwordWork
         self.books = books
         self.transport = transport

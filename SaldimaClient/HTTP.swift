@@ -11,6 +11,8 @@ public struct HTTPRequest: Equatable, Sendable {
     public var url: URL
     public var headers: [String: String]
     public var body: Data
+    /// How many seconds to wait for an answer, if that is not the usual.
+    public var patience: Double?
 
     public init(get url: URL, headers: [String: String] = [:]) {
         method = .get
@@ -19,11 +21,12 @@ public struct HTTPRequest: Equatable, Sendable {
         body = Data()
     }
 
-    public init(post url: URL, headers: [String: String] = [:], body: Data = Data()) {
+    public init(post url: URL, headers: [String: String] = [:], body: Data = Data(), patience: Double? = nil) {
         method = .post
         self.url = url
         self.headers = headers
         self.body = body
+        self.patience = patience
     }
 }
 

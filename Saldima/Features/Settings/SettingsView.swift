@@ -38,6 +38,13 @@ struct SettingsView: View {
                 }
                 Section {
                     NavigationLink {
+                        AssistantView(model: app.assistant)
+                    } label: {
+                        LabeledContent("Assistant", value: app.assistant.service?.name ?? "Off")
+                    }
+                }
+                Section {
+                    NavigationLink {
                         BackupView(backup: app.backup)
                     } label: {
                         LabeledContent("Backup", value: app.backup.folderName ?? "Off")
