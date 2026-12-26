@@ -372,9 +372,11 @@ struct InvoiceModelTests {
         func earned() async throws -> String? {
             try await tools.call(GetStatement(from: Day("2027-01-01"), to: try #require(Day("2027-12-31")))).net.rawValue
         }
-        #expect(try await sums(tools)["BANK"] == "300.00" && earned() == "300.00")
+        #expect(try await sums(tools)["BANK"] == "300.00")
+        #expect(try await earned() == "300.00")
         await model.takeBack(payment: sale)
-        #expect(try await sums(tools)["BANK"] == "300.00" && earned() == "300.00")
+        #expect(try await sums(tools)["BANK"] == "300.00")
+        #expect(try await earned() == "300.00")
         #expect(model.document(id)?.open.rawValue == "300.00")
     }
 }

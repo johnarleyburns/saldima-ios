@@ -277,7 +277,8 @@ struct BusinessTests {
         #expect(try await balance(desk, desk.receivable) == 0)
 
         #expect(try await desk.store.takeBack(payment: payment.id, ids: ids) == .deleted)
-        #expect(try await desk.store.transactions().isEmpty && desk.store.document(id).posted == nil)
+        #expect(try await desk.store.transactions().isEmpty)
+        #expect(try await desk.store.document(id).posted == nil)
     }
 
     @Test("a part that is paid counts by itself, split over the categories, and the rest waits")
@@ -307,7 +308,8 @@ struct BusinessTests {
         await #expect(throws: BusinessError.paidLater) { try await desk.store.takeBack(payment: first.id, ids: ids) }
         for payment in [last, first, second] { try await desk.store.takeBack(payment: payment.id, ids: ids) }
         let found = try await desk.store.document(id)
-        #expect(try await desk.store.transactions().isEmpty && desk.store.documents().count == 1)
+        #expect(try await desk.store.transactions().isEmpty)
+        #expect(try await desk.store.documents().count == 1)
         #expect(found.lines.map(\.text) == ["Tax return", "Copies"] && cents(found.total) == 300_00)
     }
 
