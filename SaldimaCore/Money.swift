@@ -271,3 +271,19 @@ extension Money {
         denom == 0 ? 0 : Double(num) / Double(denom)
     }
 }
+
+extension Money: Codable {
+    private enum CodingKeys: String, CodingKey { case num, denom }
+
+    /// As strict as making one: never a denominator of zero.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(num: values.decode(Int64.self, forKey: .num), denom: values.decode(Int64.self, forKey: .denom))
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(num, forKey: .num)
+        try values.encode(denom, forKey: .denom)
+    }
+}
