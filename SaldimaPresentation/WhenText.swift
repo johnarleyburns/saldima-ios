@@ -20,8 +20,8 @@ public struct WhenText: Sendable {
             [.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)
         ).day
         let day = switch days {
-        case 0: "today"
-        case 1: "yesterday"
+        case 0: say("today")
+        case 1: say("yesterday")
         default: plainDay(date, now: now)
         }
         return "\(day), \(time)"

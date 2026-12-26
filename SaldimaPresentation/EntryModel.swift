@@ -14,9 +14,9 @@ public final class EntryModel: Identifiable {
 
         public var title: String {
             switch self {
-            case .expense: "Expense"
-            case .income: "Income"
-            case .transfer: "Transfer"
+            case .expense: say("Expense")
+            case .income: say("Income")
+            case .transfer: say("Transfer")
             }
         }
     }
@@ -162,10 +162,10 @@ public final class EntryModel: Identifiable {
         if used.count == 2, isOut, let to = others.first, account(to)?.type == "INCOME" { fields.kind = .transfer }
         func plain(_ split: BookTransaction.Split) -> String {
             // The other way round for income, so that a sale is a positive line.
-            guard let value = cents(split.amount) else { return split.amount.rawValue }
-            return text(fields.kind == .income ? -value : value)
+            guard let value = cents(split.amount) else { return AmountText.typed(split.amount.rawValue) }
+            return typed(fields.kind == .income ? -value : value)
         }
-        fields.amount = text(cents(money.amount)?.magnitudeOrMax ?? 0)
+        fields.amount = typed(cents(money.amount)?.magnitudeOrMax ?? 0)
         (fields.money, fields.moneySplit, fields.moneyMemo) = (money.accountGuid, money.splitId, money.memo)
         fields.lines = transaction.splits.filter { $0.splitId != money.splitId }.map { split in
             Line(id: split.splitId, split: split.splitId, account: split.accountGuid, amount: plain(split), memo: split.memo)
@@ -232,11 +232,11 @@ public final class EntryModel: Identifiable {
 
     public func title(of side: Side) -> String {
         switch (side, fields.kind) {
-        case (.money, .expense): "Paid from"
-        case (.money, .income): "Paid into"
-        case (.money, .transfer): "From"
-        case (_, .transfer): "To"
-        case (_, _): "Category"
+        case (.money, .expense): say("Paid from")
+        case (.money, .income): say("Paid into")
+        case (.money, .transfer): say("From")
+        case (_, .transfer): say("To")
+        case (_, _): say("Category")
         }
     }
 
@@ -293,9 +293,9 @@ public final class EntryModel: Identifiable {
 
     /// What an empty line gets: "12.00".
     public var rest: String {
-        guard let total = Self.cents(fromTyped: fields.amount) else { return "0.00" }
+        guard let total = Self.cents(fromTyped: fields.amount) else { return Self.typed(0) }
         let typed = fields.lines.compactMap { Self.cents(fromTyped: $0.amount) }
-        return Self.text(typed.reduce(total) { $0.subtractingReportingOverflow($1).partialValue })
+        return Self.typed(typed.reduce(total) { $0.subtractingReportingOverflow($1).partialValue })
     }
 
     /// Nil when the lines come to the amount.
@@ -305,7 +305,7 @@ public final class EntryModel: Identifiable {
         let left = fields.lines.compactMap { Self.cents(fromTyped: $0.amount) }.reduce(total, -)
         guard left != 0, let amount = Amount(Self.text(abs(left))) else { return nil }
         let text = AmountText.text(amount, currency: overview.overview?.book.currency ?? "USD")
-        return left > 0 ? "\(text) is not placed yet." : "The parts come to \(text) too much."
+        return left > 0 ? say("\(text) is not placed yet.") : say("The parts come to \(text) too much.")
     }
 
     public func choices(for side: Side, search: String = "") -> CategoryList {
@@ -329,7 +329,7 @@ public final class EntryModel: Identifiable {
             guard let side = sides.first(where: { $0.splitId == split.splitId }) else { return true }
             return side.accountId != split.accountGuid || Self.cents(side.amount) != Self.cents(split.amount)
         }) else { return nil }
-        return "This side was reconciled with a statement. Saving takes that mark away."
+        return say("This side was reconciled with a statement. Saving takes that mark away.")
     }
 
     public var canSave: Bool {
@@ -371,7 +371,7 @@ public final class EntryModel: Identifiable {
             isSaved = true
         } catch {
             problem = if case .refused(let message) = LoadTrouble(error) { message } else {
-                "That was not saved. Please try again."
+                say("That was not saved. Please try again.")
             }
             return
         }
@@ -452,6 +452,9 @@ public final class EntryModel: Identifiable {
         guard let amount = NewReceiptModel.amount(from: digits), let value = cents(amount) else { return nil }
         return isMinus ? -value : value
     }
+
+    /// As this person would type it.
+    private static func typed(_ cents: Int64) -> String { AmountText.typed(text(cents)) }
 
     private static func text(_ cents: Int64) -> String {
         (try? Money(num: cents, denom: 100).formatted(fraction: 100)) ?? "0.00"

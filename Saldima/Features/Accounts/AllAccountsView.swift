@@ -2,6 +2,7 @@
 import SwiftUI
 
 import SaldimaPresentation
+import SaldimaCore
 
 /// Every account. Groups open and close, and nothing is indented: names need the room.
 struct AllAccountsView: View {
@@ -45,7 +46,7 @@ struct AccountRowView: View {
                 // Nothing to see in it, so all of it opens and closes.
                 Button(action: turn) { label }
                     .buttonStyle(.plain)
-                    .accessibilityValue(row.branch == .open ? "Expanded" : "Collapsed")
+                    .accessibilityValue(row.branch == .open ? say("Expanded") : say("Collapsed"))
             } else {
                 NavigationLink(value: Route.account(row.id)) { label }
                     .navigationLinkIndicatorVisibility(.hidden)
@@ -85,6 +86,6 @@ struct AccountRowView: View {
         .opacity(row.branch == .none ? 0 : 1)
         .disabled(row.branch == .none)
         .accessibilityHidden(row.branch == .none || row.isGroup)
-        .accessibilityLabel(row.branch == .open ? "Collapse \(row.name)" : "Expand \(row.name)")
+        .accessibilityLabel(row.branch == .open ? say("Collapse \(row.name)") : say("Expand \(row.name)"))
     }
 }

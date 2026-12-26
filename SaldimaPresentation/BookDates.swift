@@ -40,18 +40,18 @@ public struct BookDates: Sendable {
     /// For the whole book. `downloadedAt` is when this phone last got it.
     public func facts(_ fresh: Overview.Freshness, downloadedAt: Date) -> [DateFact] {
         var facts = [
-            DateFact(label: "As of", value: moment(downloadedAt)),
-            DateFact(label: "Last change", value: fresh.changedAt.map { moment($0.date) } ?? "Never"),
+            DateFact(label: say("As of"), value: moment(downloadedAt)),
+            DateFact(label: say("Last change"), value: fresh.changedAt.map { moment($0.date) } ?? say("Never")),
             bank(fresh),
-            DateFact(label: "Newest transaction", value: day(fresh.latestTransactionOn)),
-            DateFact(label: "Last reconciled", value: day(fresh.reconciledOn)),
+            DateFact(label: say("Newest transaction"), value: day(fresh.latestTransactionOn)),
+            DateFact(label: say("Last reconciled"), value: day(fresh.reconciledOn)),
         ]
         // These only mean something once there is one.
         if let since = fresh.waitingSince {
-            facts.append(DateFact(label: "Bank items waiting since", value: day(since)))
+            facts.append(DateFact(label: say("Bank items waiting since"), value: day(since)))
         }
         if let closed = fresh.closedThrough {
-            facts.append(DateFact(label: "Books closed through", value: day(closed)))
+            facts.append(DateFact(label: say("Books closed through"), value: day(closed)))
         }
         return facts
     }
@@ -59,22 +59,22 @@ public struct BookDates: Sendable {
     /// Under one account, or nil for one that is not kept against a bank.
     public func line(for account: Overview.Account) -> String? {
         guard account.bankUpdatedAt != nil || account.reconciledOn != nil || account.bankLinked else { return nil }
-        let bank = account.bankUpdatedAt.map { when.shortDay($0.date, now: now) } ?? "never"
-        let newest = account.latestTransactionOn.map { when.shortDay($0, now: now) } ?? "none"
-        let reconciled = account.reconciledOn.map { when.shortDay($0, now: now) } ?? "never"
-        var parts = ["Bank \(bank)", "Newest \(newest)", "Reconciled \(reconciled)"]
+        let bank = account.bankUpdatedAt.map { when.shortDay($0.date, now: now) } ?? say("never")
+        let newest = account.latestTransactionOn.map { when.shortDay($0, now: now) } ?? say("none")
+        let reconciled = account.reconciledOn.map { when.shortDay($0, now: now) } ?? say("never")
+        var parts = [say("Bank \(bank)"), say("Newest \(newest)"), say("Reconciled \(reconciled)")]
         if let since = account.waitingSince {
-            parts.append("Waiting since \(when.shortDay(since, now: now))")
+            parts.append(say("Waiting since \(when.shortDay(since, now: now))"))
         }
         return parts.joined(separator: " \u{B7} ")
     }
 
     private func bank(_ fresh: Overview.Freshness) -> DateFact {
-        let label = "Last bank update"
-        guard let at = fresh.bankUpdatedAt else { return DateFact(label: label, value: "Never") }
+        let label = say("Last bank update")
+        guard let at = fresh.bankUpdatedAt else { return DateFact(label: label, value: say("Never")) }
         let source: String? = switch fresh.bankUpdatedBy {
-        case .simplefin: "From your bank service"
-        case .statement: "From an imported statement"
+        case .simplefin: say("From your bank service")
+        case .statement: say("From an imported statement")
         case .unknown, nil: nil
         }
         return DateFact(label: label, value: moment(at.date), detail: source)
@@ -86,6 +86,6 @@ public struct BookDates: Sendable {
     }
 
     private func day(_ day: Day?) -> String {
-        day.map { when.shortDay($0, now: now) } ?? "Never"
+        day.map { when.shortDay($0, now: now) } ?? say("Never")
     }
 }

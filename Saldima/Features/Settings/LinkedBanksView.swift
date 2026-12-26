@@ -2,6 +2,7 @@
 import SwiftUI
 
 import SaldimaPresentation
+import SaldimaCore
 
 /// The accounts that Saldima asks a bank about.
 struct LinkedBanksView: View {
@@ -21,7 +22,7 @@ struct LinkedBanksView: View {
                         EmptyView()
                     } trailing: {
                         Button("Remove", role: .destructive) { removing = link }.buttonStyle(.borderless)
-                            .accessibilityLabel("Remove \(link.account)")
+                            .accessibilityLabel(say("Remove \(link.account)"))
                     }
                 }
                 Button("Link a bank", systemImage: "plus") { connecting = bank.connecting() }
@@ -41,15 +42,15 @@ struct LinkedBanksView: View {
         .task { await bank.loadLinks() }
         .refreshable { await bank.loadLinks() }
         .confirmationDialog(
-            "Stop getting transactions for \(removing?.account ?? "")?",
+            say("Stop getting transactions for \(removing?.account ?? "")?"),
             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
             titleVisibility: .visible, presenting: removing
         ) { link in
             Button("Remove", role: .destructive) { Task { await bank.remove(link.id) } }
         } message: { link in
             Text(link.waiting > 0
-                ? "\(link.waiting) waiting in Review will be thrown away. What is in your book stays."
-                : "What is in your book stays.")
+                ? say("\(count: link.waiting) waiting in Review will be thrown away. What is in your book stays.")
+                : say("What is in your book stays."))
         }
         .sheet(item: $connecting) { ConnectBankView(app: app, model: $0) }
     }

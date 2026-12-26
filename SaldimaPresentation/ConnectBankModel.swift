@@ -63,7 +63,7 @@ public final class ConnectBankModel: Identifiable {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         // They are one long word. Anything else was copied by mistake.
         guard (8...4096).contains(text.count), !text.contains(where: \.isWhitespace) else {
-            problem = "That is not a setup token. Copy it from your bank service and paste it here."
+            problem = say("That is not a setup token. Copy it from your bank service and paste it here.")
             return
         }
         token = text
@@ -144,10 +144,10 @@ public final class ConnectBankModel: Identifiable {
 
     private static func explanation(of error: any Error) -> String {
         switch LoadTrouble(error) {
-        case .offline: "No connection. Try again when you are online."
-        case .serverBusy: "Saldima is not answering. Try again in a minute."
+        case .offline: say("No connection. Try again when you are online.")
+        case .serverBusy: say("Saldima is not answering. Try again in a minute.")
         case .refused(let message): message
-        default: "That did not work. Please try again."
+        default: say("That did not work. Please try again.")
         }
     }
 }

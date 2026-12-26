@@ -17,7 +17,7 @@ public final class ReconcileModel: Identifiable {
         public let isTicked: Bool
 
         public var spoken: String {
-            let said = amount.hasPrefix("\u{2212}") ? "minus \(amount.dropFirst())" : amount
+            let said = AmountText.spoken(amount)
             return "\(title), \(day), \(said)"
         }
     }
@@ -73,7 +73,7 @@ public final class ReconcileModel: Identifiable {
         }
     }
 
-    public var endingTitle: String { isDebt ? "Balance owed" : "Ending balance" }
+    public var endingTitle: String { isDebt ? say("Balance owed") : say("Ending balance") }
     private var isDebt: Bool { known?.creditNormal ?? account.creditNormal }
 
     public func load() async {
@@ -87,7 +87,7 @@ public final class ReconcileModel: Identifiable {
                 reply = on == day ? reply : try await tools.call(GetReconciliation(accountId: account.id, through: on))
                 guard turn == self.turn else { return }
                 day = on
-                typed = Self.turned(balance, reply.creditNormal).rawValue
+                typed = AmountText.typed(Self.turned(balance, reply.creditNormal).rawValue)
             }
             guard turn == self.turn else { return }
             let ids = Set(reply.lines.map(\.splitId))
@@ -104,7 +104,7 @@ public final class ReconcileModel: Identifiable {
     public var starting: String? { known.map { text($0.starting) } }
 
     public var lastReconciled: String? {
-        known?.lastReconciled.map { "Reconciled through \(when.fullDay($0))" }
+        known?.lastReconciled.map { say("Reconciled through \(when.fullDay($0))") }
     }
 
     // MARK: Ticking
@@ -113,7 +113,7 @@ public final class ReconcileModel: Identifiable {
         guard let known else { return [] }
         return known.lines.map { line in
             Row(
-                id: line.splitId, title: line.description.isEmpty ? "No description" : line.description,
+                id: line.splitId, title: line.description.isEmpty ? say("No description") : line.description,
                 day: when.shortDay(line.date, now: clock.now()), amount: text(line.amount),
                 isTicked: ticked.contains(line.splitId))
         }
@@ -186,7 +186,7 @@ public final class ReconcileModel: Identifiable {
                 finish: finish))
         } catch {
             problem = if case .refused(let message) = LoadTrouble(error) { message } else {
-                "That was not saved. Please try again."
+                say("That was not saved. Please try again.")
             }
             return
         }

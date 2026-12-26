@@ -2,6 +2,7 @@
 import SwiftUI
 
 import SaldimaPresentation
+import SaldimaCore
 
 /// One transaction: where the money went, and the receipt.
 struct TransactionView: View {
@@ -49,7 +50,7 @@ struct TransactionView: View {
                     LabeledContent("Saving the photo") { ProgressView() }
                 } else {
                     ReceiptPhotoMenu(source: $source) {
-                        Label(model.receipt == .none ? "Add photo" : "Replace photo", systemImage: "camera")
+                        Label(model.receipt == .none ? say("Add photo") : say("Replace photo"), systemImage: "camera")
                     }
                 }
             }

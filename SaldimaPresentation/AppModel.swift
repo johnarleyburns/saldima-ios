@@ -26,11 +26,11 @@ public final class AppModel {
         public var text: String {
             switch self {
             case .needsPasscode:
-                "Set a passcode on this iPhone first. It is what encrypts your book."
+                say("Set a passcode on this iPhone first. It is what encrypts your book.")
             case .notABook:
-                "That is not a GnuCash book or a Saldima backup, or the file is damaged. Nothing was added."
+                say("That is not a GnuCash book or a Saldima backup, or the file is damaged. Nothing was added.")
             case .failed:
-                "That did not work. Is there enough space on this iPhone?"
+                say("That did not work. Is there enough space on this iPhone?")
             }
         }
     }
@@ -170,7 +170,7 @@ public final class AppModel {
     /// Opens a made-up book to look around in.
     public func openDemo() async {
         let today = parts.when.dayOf(parts.clock.now()).rawValue
-        await take(named: "Demo book", isDemo: true) { [parts] in
+        await take(named: say("Demo book"), isDemo: true) { [parts] in
             try await parts.books.makeDemo(today: today, ids: parts.ids)
         }
     }
@@ -215,7 +215,7 @@ public final class AppModel {
         } catch VaultError.cancelled {
             return nil
         } catch {
-            return "That was not recognised, so nothing was removed."
+            return say("That was not recognised, so nothing was removed.")
         }
         guard session === self.session, parts.books.open?.id == book.id else { return nil }
         let connections = (try? BankRecord.load(from: parts.books, book.id))?.connections ?? []
@@ -223,7 +223,7 @@ public final class AppModel {
             try parts.books.remove(book.id)
             for connection in connections { try? await parts.bankKeys.forget(connection.id) }
         } catch {
-            return "The book could not be removed. Please try again."
+            return say("The book could not be removed. Please try again.")
         }
         try? await parts.files.eraseAll()
         if hasBooks {

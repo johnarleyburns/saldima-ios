@@ -88,22 +88,22 @@ func ofxBalance(_ text: String) -> StatementFile.Balance? {
 
 public func parseOfx(_ text: String) throws -> ImportResult {
     let blocks = statementBlocks(text)
-    guard !blocks.isEmpty else { throw ImportFormatError("No OFX transactions found.") }
+    guard !blocks.isEmpty else { throw ImportFormatError(say("No OFX transactions found.")) }
 
     var rows: [ImportRow] = []
     var warnings: [String] = []
 
     for (index, block) in blocks.enumerated() {
         guard let date = parseImportDate(field(block, "DTPOSTED")) else {
-            warnings.append("transaction \(index + 1): skipped (invalid date)")
+            warnings.append(say("transaction \(count: index + 1): skipped (invalid date)"))
             continue
         }
         guard let amount = parseImportAmount(field(block, "TRNAMT")) else {
-            warnings.append("transaction \(index + 1): skipped (invalid amount)")
+            warnings.append(say("transaction \(count: index + 1): skipped (invalid amount)"))
             continue
         }
         if amount == Money.zero {
-            warnings.append("transaction \(index + 1): skipped (zero amount)")
+            warnings.append(say("transaction \(count: index + 1): skipped (zero amount)"))
             continue
         }
         let name = field(block, "NAME")
@@ -120,6 +120,6 @@ public func parseOfx(_ text: String) throws -> ImportResult {
         )
     }
 
-    guard !rows.isEmpty else { throw ImportFormatError("No usable OFX transactions found.") }
+    guard !rows.isEmpty else { throw ImportFormatError(say("No usable OFX transactions found.")) }
     return ImportResult(source: .ofx, rows: rows, warnings: warnings)
 }

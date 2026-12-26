@@ -36,11 +36,11 @@ struct NewBookView: View {
                 }
                 Section {
                     Picker("Starting accounts", selection: $template) {
-                        ForEach(BookTemplates.all) { Text($0.name).tag($0) }
+                        ForEach(BookTemplates.all) { Text(say(Phrase(stringLiteral: $0.name))).tag($0) }
                     }
                     .pickerStyle(.navigationLink)
                 } footer: {
-                    Text(template.description)
+                    Text(say(Phrase(stringLiteral: template.description)))
                 }
             }
             .navigationTitle("New book")

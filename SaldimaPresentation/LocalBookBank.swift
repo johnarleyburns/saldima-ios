@@ -21,7 +21,7 @@ extension LocalBook {
             return try BankRecord.load(from: books, book)
         } catch {
             throw ToolFailure(
-                code: .internal, message: "The list of linked banks could not be read. Your book is fine.",
+                code: .internal, message: say("The list of linked banks could not be read. Your book is fine."),
                 retryable: true)
         }
     }
@@ -43,7 +43,7 @@ extension LocalBook {
         return .init(links: try record.links.map { link in
             .init(
                 id: link.id, bankAccountName: link.name, accountId: link.account,
-                accountName: names[link.account] ?? "(deleted account)",
+                accountName: names[link.account] ?? say("(deleted account)"),
                 lastSyncedAt: try link.checkedAt.map(instant), historySince: try link.since.map(instant),
                 pending: record.pending(link.id))
         })
@@ -78,8 +78,8 @@ extension LocalBook {
                 throw ToolFailure(
                     code: .bankTokenUsed,
                     message: error == .unpaid
-                        ? "\(Self.whose(token)) says that a payment is due. Sign in there to see it."
-                        : "That setup token was already used or isn't valid. Please get a new one.",
+                        ? say("\(Self.whose(token)) says that a payment is due. Sign in there to see it.")
+                        : say("That setup token was already used or isn't valid. Please get a new one."),
                     retryable: false)
             }
             connection = ids.guid()
@@ -87,7 +87,7 @@ extension LocalBook {
                 try await keys.keep(address, for: connection)
             } catch {
                 throw ToolFailure(
-                    code: .internal, message: "This iPhone could not keep the connection safely. Does it have a passcode?",
+                    code: .internal, message: say("This iPhone could not keep the connection safely. Does it have a passcode?"),
                     retryable: false)
             }
             claimed = (token, book, connection)
@@ -115,7 +115,7 @@ extension LocalBook {
     private static let linkable: Set<String> = ["BANK", "CREDIT"]
 
     private static func silent(_ service: String) -> ToolFailure {
-        ToolFailure(code: .bankUnreachable, message: "\(service) didn't answer. Try again shortly.", retryable: true)
+        ToolFailure(code: .bankUnreachable, message: say("\(service) didn't answer. Try again shortly."), retryable: true)
     }
 
     private static func whose(_ token: String) -> String {
@@ -127,7 +127,7 @@ extension LocalBook {
     func addBankAccount(_ call: AddBankAccount) async throws -> AddBankAccount.Reply {
         let store = try opened().store
         let name = String(call.name.replacing(":", with: " ").trimmingCharacters(in: .whitespacesAndNewlines).prefix(100))
-        guard !name.isEmpty else { throw Self.invalid("Give the account a name.") }
+        guard !name.isEmpty else { throw Self.invalid(say("Give the account a name.")) }
         let all = Self.flat(try await store.accounts()).map(\.account)
         let type = call.isCard ? "CREDIT" : "BANK"
         let sister = all.first { $0.accountType == type && !Self.isUnplaced($0.name) && $0.parentGuid != nil }
@@ -146,7 +146,7 @@ extension LocalBook {
         let (book, store) = try opened()
         guard try await postable(in: store).contains(where: {
             $0.account.guid == call.accountId && Self.linkable.contains($0.account.accountType)
-        }) else { throw Self.invalid("Choose a bank account or card in your book to link to.") }
+        }) else { throw Self.invalid(say("Choose a bank account or card in your book to link to.")) }
         let id = ids.guid()
         return try change(book) { record in
             // The name is the bank's own, never the caller's.
@@ -154,11 +154,11 @@ extension LocalBook {
                 .accounts[call.simplefinAccountId]
             else {
                 throw ToolFailure(
-                    code: .notFound, message: "That bank connection is no longer here.", retryable: false)
+                    code: .notFound, message: say("That bank connection is no longer here."), retryable: false)
             }
             if let there = record.links.first(where: { $0.bankAccount == call.simplefinAccountId }) {
                 if there.account == call.accountId, there.connection == call.connectionId { return .init(linkId: there.id) }
-                throw ToolFailure(code: .conflict, message: "\"\(name)\" is already linked.", retryable: false)
+                throw ToolFailure(code: .conflict, message: say("\"\(name)\" is already linked."), retryable: false)
             }
             record.links.append(.init(
                 id: id, connection: call.connectionId, bankAccount: call.simplefinAccountId, name: name,
@@ -181,7 +181,7 @@ extension LocalBook {
     }
 
     private static let notLinked = ToolFailure(
-        code: .notFound, message: "That bank account is no longer linked.", retryable: false)
+        code: .notFound, message: say("That bank account is no longer linked."), retryable: false)
 
     // MARK: Asking the banks
 
@@ -204,7 +204,7 @@ extension LocalBook {
             guard accounts.contains(link.account) else {
                 results.append(.init(
                     linkId: link.id, status: .failed, new: 0,
-                    message: "The account it was linked to is gone. Remove this bank and connect it again."))
+                    message: say("The account it was linked to is gone. Remove this bank and connect it again.")))
                 continue
             }
             do {
@@ -332,10 +332,10 @@ extension LocalBook {
 
     private static func words(for trouble: SimplefinFeed.Trouble, _ service: String) -> String {
         switch trouble {
-        case .unreachable: "\(service) didn't answer. Try again shortly."
-        case .unpaid: "\(service) says that a payment is due. Sign in there to see it."
-        case .unreadable: "The bank sent something that could not be read. Try again later."
-        case .badToken, .refused: "This connection has ended. Remove this bank and connect it again."
+        case .unreachable: say("\(service) didn't answer. Try again shortly.")
+        case .unpaid: say("\(service) says that a payment is due. Sign in there to see it.")
+        case .unreadable: say("The bank sent something that could not be read. Try again later.")
+        case .badToken, .refused: say("This connection has ended. Remove this bank and connect it again.")
         }
     }
 
@@ -442,14 +442,14 @@ extension LocalBook {
     func commit(_ call: CommitPendingBankTransactions) async throws -> CommitPendingBankTransactions.Reply {
         guard !isRecording else {
             throw ToolFailure(
-                code: .conflict, message: "The last decision is still being saved. Try again in a moment.", retryable: true)
+                code: .conflict, message: say("The last decision is still being saved. Try again in a moment."), retryable: true)
         }
         isRecording = true
         defer { isRecording = false }
         let (book, store) = try opened()
         try await settle(book)
         if let item = call.items.first(where: { $0.action == .pay }) {
-            guard call.items.count == 1 else { throw Self.invalid("Payments are recorded one at a time.") }
+            guard call.items.count == 1 else { throw Self.invalid(say("Payments are recorded one at a time.")) }
             return try await commitPayment(item, dryRun: call.dryRun == true, book, store)
         }
         let postable = Set(try await postable(in: store).map(\.account.guid))
@@ -493,18 +493,18 @@ extension LocalBook {
     ) async throws -> CommitPendingBankTransactions.Reply {
         let record = try record(of: book)
         guard let row = record.rows.first(where: { $0.id == item.id }), let account = record.account(of: row.link) else {
-            throw ToolFailure(code: .notFound, message: "That bank transaction is no longer here.", retryable: false)
+            throw ToolFailure(code: .notFound, message: say("That bank transaction is no longer here."), retryable: false)
         }
-        guard let id = item.documentId else { throw Self.invalid("Choose an invoice or a bill.") }
+        guard let id = item.documentId else { throw Self.invalid(say("Choose an invoice or a bill.")) }
         if row.status == .imported, let done = row.transaction {
             return .init(results: [.init(id: row.id, status: .alreadyDone, transactionId: done)], pending: record.pending(), dryRun: dryRun)
         }
         guard row.status == .pending else {
-            throw ToolFailure(code: .conflict, message: "\"\(row.payee)\" was decided already.", retryable: false)
+            throw ToolFailure(code: .conflict, message: say("\"\(row.payee)\" was decided already."), retryable: false)
         }
         let value = try Money.parseExact(row.amount), found = try await find(id, in: store)
         guard (value.num > 0) == (found.kind == .invoice) else {
-            throw Self.invalid(value.num > 0 ? "Money that came in cannot pay a bill." : "Money that went out cannot pay an invoice.")
+            throw Self.invalid(value.num > 0 ? say("Money that came in cannot pay a bill.") : say("Money that went out cannot pay an invoice."))
         }
         guard !dryRun else {
             return .init(results: [.init(id: row.id, status: .imported)], pending: record.pending(), dryRun: true)
@@ -559,56 +559,56 @@ extension LocalBook {
         let rows = Dictionary(uniqueKeysWithValues: record.rows.map { ($0.id, $0) })
         var seen: Set<Guid> = [], claimed: Set<Guid> = []
         return try items.map { item in
-            guard seen.insert(item.id).inserted else { throw invalid("The same bank transaction is listed twice.") }
+            guard seen.insert(item.id).inserted else { throw invalid(say("The same bank transaction is listed twice.")) }
             guard let row = rows[item.id], let account = record.account(of: row.link) else {
                 throw ToolFailure(
-                    code: .notFound, message: "That bank transaction is no longer here.", retryable: false)
+                    code: .notFound, message: say("That bank transaction is no longer here."), retryable: false)
             }
             var step = Step(row: row, action: item.action, isDone: false)
             if row.status == step.status {
                 if item.action == .match, item.transactionId != row.transaction {
-                    throw refuse("\"\(row.payee)\" is already matched to a different transaction.")
+                    throw refuse(say("\"\(row.payee)\" is already matched to a different transaction."))
                 }
                 return Step(row: row, action: item.action, isDone: true)
             }
             if item.action == .restore {
                 guard row.status == .skipped else {
-                    throw refuse("\"\(row.payee)\" is already in your book, so it can't be restored.")
+                    throw refuse(say("\"\(row.payee)\" is already in your book, so it can't be restored."))
                 }
                 return step
             }
             guard row.status == .pending else {
                 throw refuse(row.status == .skipped
-                    ? "\"\(row.payee)\" was skipped. Restore it first." : "\"\(row.payee)\" is already in your book.")
+                    ? say("\"\(row.payee)\" was skipped. Restore it first.") : say("\"\(row.payee)\" is already in your book."))
             }
             let amount = try Money.parseExact(row.amount)
             switch item.action {
             case .import:
-                guard let other = item.accountId else { throw invalid("Choose an account for each import.") }
-                guard other != account else { throw invalid("Choose an account other than the bank account itself.") }
+                guard let other = item.accountId else { throw invalid(say("Choose an account for each import.")) }
+                guard other != account else { throw invalid(say("Choose an account other than the bank account itself.")) }
                 guard postable.contains(other), postable.contains(account) else {
                     throw ToolFailure(
-                        code: .notFound, message: "That account no longer exists or can't hold transactions.",
+                        code: .notFound, message: say("That account no longer exists or can't hold transactions."),
                         retryable: false)
                 }
                 let payee = row.payee.trimmingCharacters(in: .whitespacesAndNewlines)
                 step.entry = .add(
                     // A file's line has no id that a bank service would know it by.
                     bankId: row.batch == nil ? row.bankId : nil, date: row.date,
-                    description: payee.isEmpty ? "Imported transaction" : String(payee.prefix(200)),
+                    description: payee.isEmpty ? say("Imported transaction") : String(payee.prefix(200)),
                     account: account, other: other, amount: amount)
             case .match:
                 guard let id = item.transactionId, let there = transactions[id], !there.voided else {
                     throw ToolFailure(
-                        code: .notFound, message: "That transaction is no longer in your book.", retryable: false)
+                        code: .notFound, message: say("That transaction is no longer in your book."), retryable: false)
                 }
                 guard there.splits.contains(where: {
                     $0.accountGuid == account && $0.value.normalized() == amount.normalized()
-                }) else { throw refuse("\"\(there.description)\" is not for the same amount in this account.") }
+                }) else { throw refuse(say("\"\(there.description)\" is not for the same amount in this account.")) }
                 let isFree = row.batch == nil
                     ? there.simplefinId == nil || there.simplefinId == row.bankId : !taken(by: row.link, record).contains(id)
                 guard claimed.insert(id).inserted, isFree else {
-                    throw refuse("\"\(there.description)\" is already tied to another bank transaction.")
+                    throw refuse(say("\"\(there.description)\" is already tied to another bank transaction."))
                 }
                 step.entry = .match(bankId: row.batch == nil ? row.bankId : nil, transaction: id, account: account)
             case .skip, .restore, .pay:

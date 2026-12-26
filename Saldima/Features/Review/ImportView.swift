@@ -47,7 +47,7 @@ struct ImportView: View {
                     if model.reading != nil {
                         Button("Stop") { model.stopReading() }
                     } else {
-                        Button(model.outcome == nil ? "Cancel" : "Done") { dismiss() }.disabled(model.isWorking)
+                        Button(model.outcome == nil ? say("Cancel") : say("Done")) { dismiss() }.disabled(model.isWorking)
                     }
                 }
                 if model.outcome == nil {
@@ -104,7 +104,7 @@ struct ImportView: View {
                 .accessibilityElement(children: .combine)
             }
             if model.outcome == nil {
-                Button(model.files.isEmpty ? "Choose files" : "Choose other files") { isPicking = true }.disabled(model.isWorking)
+                Button(model.files.isEmpty ? say("Choose files") : say("Choose other files")) { isPicking = true }.disabled(model.isWorking)
             }
         } footer: {
             if model.files.isEmpty {
@@ -119,11 +119,11 @@ struct ImportView: View {
             if let reading = model.reading {
                 LabeledContent(reading) { ProgressView() }
             } else if let assistant = app.assistant.assistant, let service = app.assistant.service {
-                Button(model.unread == 1 ? "Read 1 PDF with \(service.name)" : "Read \(model.unread) PDFs with \(service.name)", systemImage: "sparkles") {
+                Button(model.unread == 1 ? say("Read 1 PDF with \(service.name)") : say("Read \(count: model.unread) PDFs with \(service.name)"), systemImage: "sparkles") {
                     if app.assistant.isAllowed(.statements) { Task { await model.read(with: assistant) } } else { asksToSend = true }
                 }
                 .disabled(model.isWorking)
-                .confirmationDialog("Send these statements to \(service.company)?", isPresented: $asksToSend, titleVisibility: .visible) {
+                .confirmationDialog(say("Send these statements to \(service.company)?"), isPresented: $asksToSend, titleVisibility: .visible) {
                     Button("Send and read") {
                         Task {
                             await app.assistant.allow(.statements)
@@ -138,8 +138,8 @@ struct ImportView: View {
             }
         } footer: {
             Text(app.assistant.service == nil
-                ? "A PDF can be read by Claude, OpenAI or OpenCode with your own key. Without one, download the same statement as CSV, OFX or QFX."
-                : "Saldima checks the answer. If the transactions do not add up to the closing balance to the cent, nothing is taken from that statement.")
+                ? say("A PDF can be read by Claude, OpenAI or OpenCode with your own key. Without one, download the same statement as CSV, OFX or QFX.")
+                : say("Saldima checks the answer. If the transactions do not add up to the closing balance to the cent, nothing is taken from that statement."))
         }
     }
 
@@ -168,7 +168,7 @@ struct ImportView: View {
             LabeledContent("Money out", value: totals.moneyOut)
             if model.canTurnAround { Toggle("Turn around", isOn: $model.isTurnedAround) }
             if !model.warnings.isEmpty {
-                DisclosureGroup("\(model.warnings.count) lines left out") {
+                DisclosureGroup(say("\(count: model.warnings.count) lines left out")) {
                     ForEach(Array(model.warnings.enumerated()), id: \.offset) { Text($0.element).font(.callout) }
                 }
             }

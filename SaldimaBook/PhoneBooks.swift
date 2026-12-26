@@ -255,7 +255,7 @@ public struct PhoneBooks: Sendable {
         let dot = plain.lastIndex(of: ".") ?? plain.endIndex
         let (stem, ending) = (String(plain[..<dot].prefix(80)), String(plain[dot...].prefix(8)))
         for number in 1...999 {
-            let place = folder.appendingPathComponent((stem.isEmpty ? "Statement" : stem) + (number == 1 ? "" : " \(number)") + ending)
+            let place = folder.appendingPathComponent((stem.isEmpty ? say("Statement") : stem) + (number == 1 ? "" : " \(number)") + ending)
             if let there = try? Data(contentsOf: place) {
                 if there == file { return }
                 continue
@@ -377,7 +377,7 @@ public struct PhoneBooks: Sendable {
             name.removeLast(ending.count)
         }
         name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? "My book" : String(name.prefix(100))
+        return name.isEmpty ? say("My book") : String(name.prefix(100))
     }
 
     private static func isLowercaseHex(_ byte: UInt8) -> Bool {

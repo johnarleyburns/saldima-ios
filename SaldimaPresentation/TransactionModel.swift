@@ -12,7 +12,7 @@ public struct SplitRow: Equatable, Identifiable, Sendable {
     public let amount: String
 
     public var spoken: String {
-        let said = amount.hasPrefix("\u{2212}") ? "minus \(amount.dropFirst())" : amount
+        let said = AmountText.spoken(amount)
         return [account, said, note].compactMap(\.self).joined(separator: ", ")
     }
 }
@@ -86,7 +86,7 @@ public final class TransactionModel {
     /// Known from the list, so it is there before the rest.
     public var summary: String {
         let day = when.day(header.date, now: clock.now())
-        let parts: [String?] = [header.amount, day, header.isVoided ? "Voided" : nil]
+        let parts: [String?] = [header.amount, day, header.isVoided ? say("Voided") : nil]
         return parts.compactMap(\.self).joined(separator: " \u{B7} ")
     }
 
@@ -94,8 +94,8 @@ public final class TransactionModel {
         guard let transaction else { return [] }
         return transaction.splits.map { split in
             let state: String? = switch split.reconcileState {
-            case .cleared: "Cleared"
-            case .reconciled: "Reconciled"
+            case .cleared: say("Cleared")
+            case .reconciled: say("Reconciled")
             default: nil
             }
             let parts: [String?] = [split.memo.isEmpty ? nil : split.memo, state]
@@ -111,7 +111,7 @@ public final class TransactionModel {
     /// Check number and notes, when there are any.
     public var extras: [DateFact] {
         guard let transaction else { return [] }
-        return [("Number", transaction.num), ("Notes", transaction.notes)]
+        return [(say("Number"), transaction.num), (say("Notes"), transaction.notes)]
             .filter { !$0.1.isEmpty }.map { DateFact(label: $0.0, value: $0.1) }
     }
 
@@ -123,8 +123,8 @@ public final class TransactionModel {
     /// "This was reconciled" matters most to someone about to delete it.
     public var deleteWarning: String {
         transaction?.splits.contains { $0.reconcileState == .reconciled } == true
-            ? "It was reconciled with a statement, which will no longer add up. This cannot be undone."
-            : "This cannot be undone."
+            ? say("It was reconciled with a statement, which will no longer add up. This cannot be undone.")
+            : say("This cannot be undone.")
     }
 
     /// After it was edited: shows what the book says now.
@@ -133,7 +133,7 @@ public final class TransactionModel {
         transaction = new
         let bought = new.splits.filter { AmountText.direction($0.amount) == .positive }
         header = TransactionHeader(
-            id: new.guid, title: new.description.isEmpty ? "No description" : new.description,
+            id: new.guid, title: new.description.isEmpty ? say("No description") : new.description,
             amount: new.splits.count == 2 && bought.count == 1
                 ? AmountText.text(bought[0].amount, currency: new.currency ?? header.currency) : header.amount,
             date: new.date, currency: header.currency, isVoided: new.voided, hasReceipt: header.hasReceipt)
@@ -143,20 +143,20 @@ public final class TransactionModel {
     public func void(because reason: String) async {
         let reason = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         guard canChange, !reason.isEmpty else { return }
-        if await change(VoidEntry(transactionId: header.id, reason: reason), or: "It was not voided. Please try again.") {
+        if await change(VoidEntry(transactionId: header.id, reason: reason), or: say("It was not voided. Please try again.")) {
             await reload()
         }
     }
 
     public func unvoid() async {
         guard isVoided else { return }
-        if await change(UnvoidEntry(transactionId: header.id), or: "It is still voided. Please try again.") { await reload() }
+        if await change(UnvoidEntry(transactionId: header.id), or: say("It is still voided. Please try again.")) { await reload() }
     }
 
     /// True once it is out of the book.
     public func delete() async -> Bool {
         guard canChange else { return false }
-        return await change(DeleteEntry(transactionId: header.id), or: "It was not deleted. Please try again.")
+        return await change(DeleteEntry(transactionId: header.id), or: say("It was not deleted. Please try again."))
     }
 
     private func change(_ call: some ToolCall, or excuse: String) async -> Bool {
@@ -189,7 +189,7 @@ public final class TransactionModel {
         do {
             let answer = try await tools.callWithImages(GetReceipt(transactionId: header.id))
             receipt = answer.images.first.map { .shown($0.data) }
-                ?? .failed("This receipt is not a picture.")
+                ?? .failed(say("This receipt is not a picture."))
         } catch {
             receipt = .failed(Self.explanation(of: error))
         }
@@ -216,9 +216,9 @@ public final class TransactionModel {
             receipt = .shown(unsent.photo)
         } catch {
             attachProblem = switch LoadTrouble(error) {
-            case .offline: "No connection. The photo is not saved yet."
+            case .offline: say("No connection. The photo is not saved yet.")
             case .refused(let message): message
-            default: "The photo was not saved. Please try again."
+            default: say("The photo was not saved. Please try again.")
             }
         }
     }
@@ -236,9 +236,9 @@ public final class TransactionModel {
 
     private static func explanation(of error: any Error) -> String {
         switch LoadTrouble(error) {
-        case .offline: "The receipt needs a connection."
+        case .offline: say("The receipt needs a connection.")
         case .refused(let message): message
-        default: "The receipt could not be loaded."
+        default: say("The receipt could not be loaded.")
         }
     }
 }

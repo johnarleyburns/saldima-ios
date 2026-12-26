@@ -76,10 +76,10 @@ public final class BankModel {
             guard book == overview.overview?.book.id else { return }
             linksTrouble = nil
             links = found.map { link in
-                let checked = link.lastSyncedAt.map { "Checked \(when.moment($0.date, now: clock.now()))" }
+                let checked = link.lastSyncedAt.map { say("Checked \(when.moment($0.date, now: clock.now()))") }
                 return LinkedBank(
                     id: link.id, account: link.accountName,
-                    detail: "\(link.bankAccountName) \u{B7} \(checked ?? "Never checked")",
+                    detail: "\(link.bankAccountName) \u{B7} \(checked ?? say("Never checked"))",
                     waiting: link.pending)
             }
         } catch {
@@ -107,9 +107,9 @@ public final class BankModel {
             // It is gone already, which is what was wanted.
         } catch {
             removeProblem = switch LoadTrouble(error) {
-            case .offline: "No connection. Try again when you are online."
+            case .offline: say("No connection. Try again when you are online.")
             case .refused(let message): message
-            default: "The bank was not removed. Please try again."
+            default: say("The bank was not removed. Please try again.")
             }
             return
         }
@@ -128,24 +128,24 @@ public final class BankModel {
         let failed = reply.results.filter { $0.status == .failed }
         var lines: [String] = []
         if new > 0 {
-            lines.append(new == 1 ? "1 new transaction" : "\(new) new transactions")
+            lines.append(new == 1 ? say("1 new transaction") : say("\(count: new) new transactions"))
         } else if reply.results.contains(where: { $0.status == .synced }) {
-            lines.append("Nothing new")
+            lines.append(say("Nothing new"))
         } else if reply.results.contains(where: { $0.status == .skippedRecent }) {
-            lines.append("Checked less than 15 minutes ago")
+            lines.append(say("Checked less than 15 minutes ago"))
         }
         lines += failed.map { result in
-            "\(names[result.linkId] ?? "A bank account"): \(result.message ?? "The bank did not answer.")"
+            "\(names[result.linkId] ?? say("A bank account")): \(result.message ?? say("The bank did not answer."))"
         }
         return lines
     }
 
     private static func explanation(of trouble: LoadTrouble) -> String {
         switch trouble {
-        case .offline: "No connection. Try again when you are online."
+        case .offline: say("No connection. Try again when you are online.")
         case .refused(let message): message
-        case .serverBusy: "Saldima is not answering. Try again in a minute."
-        default: "The bank could not be checked. Please try again."
+        case .serverBusy: say("Saldima is not answering. Try again in a minute.")
+        default: say("The bank could not be checked. Please try again.")
         }
     }
 }

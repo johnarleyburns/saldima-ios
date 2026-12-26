@@ -91,7 +91,7 @@ public struct InvoiceFile: Equatable, Sendable {
         } else {
             guard rows.contains(where: { $0.count >= 11 }) else {
                 throw ImportFormatError(
-                    "These are not invoices. The file needs a column \"id\" and a column \"price\", or GnuCash's 22 columns.")
+                    say("These are not invoices. The file needs a column \"id\" and a column \"price\", or GnuCash's 22 columns."))
             }
             places = Dictionary(uniqueKeysWithValues: Column.allCases.filter { $0.rawValue <= Column.accumulate.rawValue }.map { ($0, $0.rawValue) })
         }
@@ -107,7 +107,7 @@ public struct InvoiceFile: Equatable, Sendable {
         for (index, row) in rows.enumerated() where row.contains(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }) {
             let id = cell(row, .id)
             guard !id.isEmpty else {
-                warnings.append("Row \(index + 1) has no invoice number.")
+                warnings.append(say("Row \(count: index + 1) has no invoice number."))
                 continue
             }
             if groups[id] == nil { order.append(id) }
@@ -120,7 +120,7 @@ public struct InvoiceFile: Equatable, Sendable {
             func day(_ text: String) -> String? {
                 guard !text.isEmpty else { return nil }
                 let day = StatementFile.date(text, dayFirst: found ?? dayFirst)
-                if day == nil { fail("\"\(text)\" is not a date.") }
+                if day == nil { fail(say("\"\(text)\" is not a date.")) }
                 return day
             }
             // What is said once counts for all of its rows.
@@ -128,21 +128,21 @@ public struct InvoiceFile: Equatable, Sendable {
             let opened = day(first(.opened)) ?? day(first(.day)) ?? today
             if Set(own.map { cell($0, .ownerId) }.filter { !$0.isEmpty }).count > 1
                 || Set(own.map { cell($0, .ownerName).lowercased() }.filter { !$0.isEmpty }).count > 1 {
-                fail("It is for two different customers.")
+                fail(say("It is for two different customers."))
             }
             let lines = own.compactMap { row -> Item.Line? in
                 let (price, quantity) = (cell(row, .price), cell(row, .quantity))
                 guard let amount = Self.number(price) else {
-                    fail(price.isEmpty ? "A line has no price." : "\"\(price)\" is not a price.")
+                    fail(price.isEmpty ? say("A line has no price.") : say("\"\(price)\" is not a price."))
                     return nil
                 }
                 guard let count = quantity.isEmpty ? try? Money(num: 1, denom: 1) : Self.number(quantity) else {
-                    fail("\"\(quantity)\" is not a quantity.")
+                    fail(say("\"\(quantity)\" is not a quantity."))
                     return nil
                 }
-                if let discount = Self.number(cell(row, .discount)), discount.num != 0 { fail("It has a discount, which cannot be imported yet.") }
+                if let discount = Self.number(cell(row, .discount)), discount.num != 0 { fail(say("It has a discount, which cannot be imported yet.")) }
                 if ["y", "yes", "x", "1", "true"].contains(cell(row, .taxable).lowercased()), !cell(row, .taxTable).isEmpty {
-                    fail("It has sales tax, which cannot be imported yet.")
+                    fail(say("It has sales tax, which cannot be imported yet."))
                 }
                 return .init(
                     day: day(cell(row, .day)) ?? opened, text: cell(row, .text), action: cell(row, .action), quantity: count,
@@ -154,7 +154,7 @@ public struct InvoiceFile: Equatable, Sendable {
                 reference: first(.billingId), notes: first(.notes), lines: lines, posted: posted, due: due, problem: problem)
         }
         self.warnings = warnings
-        guard !items.isEmpty else { throw ImportFormatError("There are no invoices in this file.") }
+        guard !items.isEmpty else { throw ImportFormatError(say("There are no invoices in this file.")) }
     }
 
     /// "1,234.50", "1.234,50", "0.125" and "$20". Nil when it is not a number.

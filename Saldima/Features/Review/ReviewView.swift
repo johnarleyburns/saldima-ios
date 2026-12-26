@@ -3,6 +3,7 @@ import SwiftUI
 
 import SaldimaClient
 import SaldimaPresentation
+import SaldimaCore
 
 /// Decide what each bank transaction is.
 struct ReviewView: View {
@@ -25,7 +26,7 @@ struct ReviewView: View {
         NavigationStack {
             content
                 .navigationTitle("Review")
-                .navigationSubtitle(model.pending == 0 ? "" : "\(model.pending) from your bank")
+                .navigationSubtitle(model.pending == 0 ? "" : say("\(count: model.pending) from your bank"))
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Import statements", systemImage: "square.and.arrow.down") { importing = session.importing() }
@@ -54,7 +55,7 @@ struct ReviewView: View {
         }
         .sheet(item: $importing) { ImportView(app: app, model: $0) }
         .sheet(item: $picking) { row in
-            CategoryPicker(app: app, title: "Choose category", subtitle: "\(row.title) \u{B7} \(row.amount)") {
+            CategoryPicker(app: app, title: say("Choose category"), subtitle: "\(row.title) \u{B7} \(row.amount)") {
                 model.choices(for: row, search: $0)
             } choose: {
                 model.choose($0, for: row.id)
@@ -71,7 +72,7 @@ struct ReviewView: View {
                         NavigationLink {
                             StatementsView(app: app, session: session, model: statements)
                         } label: {
-                            LabeledContent("Statements", value: "\(statements.reconciled) of \(statements.total) reconciled")
+                            LabeledContent("Statements", value: say("\(count: statements.reconciled) of \(count: statements.total) reconciled"))
                         }
                     }
                 }
@@ -92,8 +93,8 @@ struct ReviewView: View {
                     ContentUnavailableView(
                         "Nothing to review", systemImage: "checkmark.circle",
                         description: Text(model.hasBank
-                            ? "New bank transactions will wait for you here."
-                            : "Link your bank in Settings, or import a statement with the button above. Its transactions will wait for you here."))
+                            ? say("New bank transactions will wait for you here.")
+                            : say("Link your bank in Settings, or import a statement with the button above. Its transactions will wait for you here.")))
                     .listRowBackground(Color.clear)
                 }
             }
@@ -117,14 +118,14 @@ struct ReviewView: View {
     /// The first refresh brings 90 days, and most of those are in the book already.
     @ViewBuilder private var matches: some View {
         if model.isMatchingAll {
-            LabeledContent("Matching. \(model.pending) left to look at.") { ProgressView() }
+            LabeledContent(say("Matching. \(count: model.pending) left to look at.")) { ProgressView() }
         } else if model.matchable > 0 {
             Section {
                 Text(model.hasMore
-                    ? "Some of these look like they are in your book already."
+                    ? say("Some of these look like they are in your book already.")
                     : model.matchable == 1
-                    ? "1 looks like it is in your book already."
-                    : "\(model.matchable) look like they are in your book already.")
+                    ? say("1 looks like it is in your book already.")
+                    : say("\(count: model.matchable) look like they are in your book already."))
                 Button("Match all", systemImage: "link") { asksToMatch = true }
                     .confirmationDialog("Match all of them?", isPresented: $asksToMatch, titleVisibility: .visible) {
                         Button("Match all") { Task { await model.matchAll() } }
@@ -141,7 +142,7 @@ struct ReviewView: View {
     @ViewBuilder private var bottom: some View {
         VStack(spacing: Spacing.s) {
             if let skipped = model.lastSkipped {
-                Button("Undo skip: \(skipped.description)", systemImage: "arrow.uturn.backward") {
+                Button(say("Undo skip: \(skipped.description)"), systemImage: "arrow.uturn.backward") {
                     Task { await model.undoSkip() }
                 }
                 .lineLimit(2)
@@ -151,7 +152,7 @@ struct ReviewView: View {
                 Button {
                     Task { await model.confirmReady() }
                 } label: {
-                    Text("Confirm \(model.ready.count) with a category").frame(maxWidth: .infinity)
+                    Text(say("Confirm \(count: model.ready.count) with a category")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.glassProminent)
                 .foregroundStyle(Color.saldimaOnAccent)
@@ -209,16 +210,16 @@ struct ReviewCard: View {
         switch row.choice {
         case .match:
             Button("Not the same") { model.isNotTheSame(row.id) }.tint(.secondary)
-                .accessibilityLabel("\(row.title) is not the same")
+                .accessibilityLabel(say("\(row.title) is not the same"))
         case .category(let name):
             Button(name, action: pick)
                 .accessibilityHint("Changes the category")
         case .payment:
             Button("Something else", action: pick).tint(.secondary)
-                .accessibilityLabel("\(row.title) is something else")
+                .accessibilityLabel(say("\(row.title) is something else"))
         case .undecided:
             Button("Choose category", action: pick).tint(.secondary)
-                .accessibilityLabel("Choose a category for \(row.title)")
+                .accessibilityLabel(say("Choose a category for \(row.title)"))
         }
     }
 
@@ -226,19 +227,19 @@ struct ReviewCard: View {
         switch row.choice {
         case .match:
             Button("Match", systemImage: "link") { Task { await model.match(row.id) } }
-                .accessibilityLabel("Match \(row.title)")
+                .accessibilityLabel(say("Match \(row.title)"))
                 .mainButton()
         case .category:
             Button("Confirm", systemImage: "checkmark") { Task { await model.confirm(row.id) } }
-                .accessibilityLabel("Confirm \(row.title)")
+                .accessibilityLabel(say("Confirm \(row.title)"))
                 .mainButton()
         case .payment:
             Button("Record payment", systemImage: "checkmark") { Task { await model.pay(row.id) } }
-                .accessibilityLabel("Record payment, \(row.title)")
+                .accessibilityLabel(say("Record payment, \(row.title)"))
                 .mainButton()
         case .undecided:
             Button("Skip") { Task { await model.skip(row.id) } }.tint(.secondary)
-                .accessibilityLabel("Skip \(row.title)")
+                .accessibilityLabel(say("Skip \(row.title)"))
         }
     }
 }
@@ -256,7 +257,7 @@ private struct SkippedView: View {
                     VStack(alignment: .trailing, spacing: Spacing.xs) {
                         Text(row.amount).font(.saldimaAmount)
                         Button("Restore") { Task { await model.restore(row.id) } }
-                            .accessibilityLabel("Restore \(row.title)")
+                            .accessibilityLabel(say("Restore \(row.title)"))
                             .buttonStyle(.borderless)
                     }
                 }

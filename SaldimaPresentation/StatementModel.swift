@@ -88,7 +88,7 @@ public final class StatementModel {
         custom = StatementPeriod.thisYear.days(today: today) ?? (today, today)
     }
 
-    public var title: String { kind == .balanceSheet ? "Balance sheet" : "Income statement" }
+    public var title: String { kind == .balanceSheet ? say("Balance sheet") : say("Income statement") }
 
     /// A balance sheet is of one day: the last one of the period.
     public var periods: [StatementPeriod] {
@@ -97,18 +97,18 @@ public final class StatementModel {
 
     public func name(of period: StatementPeriod) -> String {
         switch (period, kind) {
-        case (.thisMonth, .income): "This month"
-        case (.lastMonth, .income): "Last month"
-        case (.thisQuarter, .income): "This quarter"
-        case (.lastQuarter, .income): "Last quarter"
-        case (.thisYear, .income): "This year"
-        case (.lastYear, .income): "Last year"
-        case (.lastMonth, .balanceSheet): "End of last month"
-        case (.lastQuarter, .balanceSheet): "End of last quarter"
-        case (.lastYear, .balanceSheet): "End of last year"
-        case (.custom, .income): "Other dates"
-        case (.custom, .balanceSheet): "Another day"
-        case (_, .balanceSheet): "Today"
+        case (.thisMonth, .income): say("This month")
+        case (.lastMonth, .income): say("Last month")
+        case (.thisQuarter, .income): say("This quarter")
+        case (.lastQuarter, .income): say("Last quarter")
+        case (.thisYear, .income): say("This year")
+        case (.lastYear, .income): say("Last year")
+        case (.lastMonth, .balanceSheet): say("End of last month")
+        case (.lastQuarter, .balanceSheet): say("End of last quarter")
+        case (.lastYear, .balanceSheet): say("End of last year")
+        case (.custom, .income): say("Other dates")
+        case (.custom, .balanceSheet): say("Another day")
+        case (_, .balanceSheet): say("Today")
         }
     }
 
@@ -117,7 +117,7 @@ public final class StatementModel {
     /// "Jan 1, 2026 to Dec 25, 2026", or the one day.
     public var covers: String {
         let (from, to) = days
-        return kind == .income ? "\(when.fullDay(from)) to \(when.fullDay(to))" : when.fullDay(to)
+        return kind == .income ? say("\(when.fullDay(from)) to \(when.fullDay(to))") : when.fullDay(to)
     }
 
     public func choose(_ period: StatementPeriod) {
@@ -165,8 +165,8 @@ public final class StatementModel {
             let title = Self.title(of: section.group)
             return Section(
                 title: title, rows: AccountTree(accounts(section), showsAll: true, turned: turned).rows,
-                earnings: section.group == .equity ? statement.earnings.map { line("Retained earnings", $0) } : nil,
-                total: line("Total \(title.lowercased())", section.total))
+                earnings: section.group == .equity ? statement.earnings.map { line(say("Retained earnings"), $0) } : nil,
+                total: line(Self.total(of: section.group), section.total))
         }
     }
 
@@ -174,13 +174,13 @@ public final class StatementModel {
     public var results: [OverviewModel.Line] {
         guard let statement else { return [] }
         return [
-            statement.otherSide.map { line("Liabilities and equity", $0) },
-            line(kind == .income ? "Net profit" : "Net worth", statement.net),
+            statement.otherSide.map { line(say("Liabilities and equity"), $0) },
+            line(kind == .income ? say("Net profit") : say("Net worth"), statement.net),
         ].compactMap(\.self)
     }
 
     public var caveat: String? {
-        statement?.complete == false ? "Some foreign balances have no exchange rate and are not counted." : nil
+        statement?.complete == false ? say("Some foreign balances have no exchange rate and are not counted.") : nil
     }
 
     public func turn(_ branch: Guid) { turned.formSymmetricDifference([branch]) }
@@ -203,13 +203,23 @@ public final class StatementModel {
         }
     }
 
+    private static func total(of group: GetStatement.Group) -> String {
+        switch group {
+        case .assets: say("Total assets")
+        case .liabilities: say("Total liabilities")
+        case .equity: say("Total equity")
+        case .income: say("Total income")
+        case .expenses: say("Total expenses")
+        }
+    }
+
     private static func title(of group: GetStatement.Group) -> String {
         switch group {
-        case .assets: "Assets"
-        case .liabilities: "Liabilities"
-        case .equity: "Equity"
-        case .income: "Income"
-        case .expenses: "Expenses"
+        case .assets: say("Assets")
+        case .liabilities: say("Liabilities")
+        case .equity: say("Equity")
+        case .income: say("Income")
+        case .expenses: say("Expenses")
         }
     }
 }

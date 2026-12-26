@@ -127,16 +127,16 @@ struct StatementReader {
     func check(_ answers: [String]) throws -> StatementFile {
         let replies = try answers.map { answer in
             guard let reply = try? JSONDecoder().decode(Reply.self, from: Data(answer.utf8)) else {
-                throw Doubt(text: "The answer did not have the right form.")
+                throw Doubt(text: say("The answer did not have the right form."))
             }
             return reply
         }
         guard let opening = replies.lazy.compactMap({ Self.cents($0.opening) }).first,
               let closing = replies.reversed().lazy.compactMap({ Self.cents($0.closing) }).first
-        else { throw Doubt(text: "The opening or the closing balance was not found.") }
+        else { throw Doubt(text: say("The opening or the closing balance was not found.")) }
         guard let start = replies.lazy.compactMap({ Day($0.start) }).first,
               let end = replies.reversed().lazy.compactMap({ Day($0.end) }).first, start <= end, start.days(to: end) <= 400
-        else { throw Doubt(text: "The days of the statement were not found.") }
+        else { throw Doubt(text: say("The days of the statement were not found.")) }
 
         let digits = pages.joined(separator: "\n").filter { !",.'\u{2019} \u{A0}\u{202F}".contains($0) }
         func isPrinted(_ cents: Int64) -> Bool { cents == 0 || digits.contains(String(cents.magnitude)) }
@@ -144,30 +144,30 @@ struct StatementReader {
         var rows: [(day: Day, cents: Int64, text: String)] = []
         for row in replies.flatMap(\.transactions) {
             guard let day = Day(row.date), let cents = Self.cents(row.amount), cents >= 0, ["up", "down"].contains(row.change) else {
-                throw Doubt(text: "\"\(row.date) \(row.text) \(row.amount)\" is not a day and an amount.")
+                throw Doubt(text: say("\"\(row.date) \(row.text) \(row.amount)\" is not a day and an amount."))
             }
             // A card lists the day of the purchase, which can lie before the period.
             guard day >= start || day.days(to: start) <= 60, day <= end || end.days(to: day) <= 7 else {
-                throw Doubt(text: "\(row.date) is not in the period of the statement, \(start.rawValue) to \(end.rawValue).")
+                throw Doubt(text: say("\(row.date) is not in the period of the statement, \(start.rawValue) to \(end.rawValue)."))
             }
-            guard isPrinted(cents) else { throw Doubt(text: "The amount \(row.amount) is not on the statement.") }
+            guard isPrinted(cents) else { throw Doubt(text: say("The amount \(row.amount) is not on the statement.")) }
             guard cents != 0 else { continue }
             let change = row.change == "up" ? cents : -cents
             let (next, isTooMuch) = sum.addingReportingOverflow(change)
-            guard !isTooMuch else { throw Doubt(text: "The amounts are too large.") }
+            guard !isTooMuch else { throw Doubt(text: say("The amounts are too large.")) }
             sum = next
             rows.append((day, change, row.text))
         }
         guard isPrinted(opening), isPrinted(closing) else {
-            throw Doubt(text: "The opening or the closing balance is not on the statement as it was given.")
+            throw Doubt(text: say("The opening or the closing balance is not on the statement as it was given."))
         }
         guard sum == closing else {
-            throw Doubt(text: "Opening balance and transactions come to \(Self.text(sum)), but the closing balance is \(Self.text(closing)). The difference is \(Self.text(closing - sum)).")
+            throw Doubt(text: say("Opening balance and transactions come to \(Self.text(sum)), but the closing balance is \(Self.text(closing)). The difference is \(Self.text(closing - sum))."))
         }
         // The book counts a debt as negative.
         let kinds = Set(replies.filter { !$0.transactions.isEmpty }.map(\.account)).union(replies.count == 1 ? [replies[0].account] : [])
         guard kinds.count <= 1, let kind = kinds.first ?? replies.first?.account, ["held", "owed"].contains(kind) else {
-            throw Doubt(text: "It was not clear whether this is money held or money owed.")
+            throw Doubt(text: say("It was not clear whether this is money held or money owed."))
         }
         let sign: Int64 = kind == "owed" ? -1 : 1
         func money(_ cents: Int64) throws -> Money { try Money(num: cents * sign, denom: 100) }
@@ -206,9 +206,9 @@ struct StatementChain {
             return (name, start, end, opening.amount.normalized(), closing.amount.normalized())
         }.sorted { ($0.start, $0.end) < ($1.start, $1.end) }
         return zip(known, known.dropFirst()).compactMap { one, next in
-            if one.start == next.start, one.end == next.end { return "\(one.name) and \(next.name) are for the same days." }
+            if one.start == next.start, one.end == next.end { return say("\(one.name) and \(next.name) are for the same days.") }
             if one.closing == next.opening { return nil }
-            return "Between \(when.fullDay(one.end)) and \(when.fullDay(next.start)) something is missing: \(next.name) does not open with what \(one.name) closed with."
+            return say("Between \(when.fullDay(one.end)) and \(when.fullDay(next.start)) something is missing: \(next.name) does not open with what \(one.name) closed with.")
         }
     }
 }

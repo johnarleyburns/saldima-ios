@@ -41,7 +41,7 @@ enum DemoBook {
         var all = [(date(newest - 11, 1), Entry(day: 1, text: "Savings to start with", from: "Owner's Equity", to: "Business Checking", cents: 5_000_00))]
         for month in 0..<12 { all += entries(month).map { (date(newest - 11 + month, $0.day), $0) } }
         let recorded = try all.filter { $0.0 <= today }.compactMap { date, entry -> BankEntry? in
-            guard let from = accounts[entry.from], let to = accounts[entry.to] else { return nil }
+            guard let from = accounts[say(Phrase(stringLiteral: entry.from))], let to = accounts[say(Phrase(stringLiteral: entry.to))] else { return nil }
             return .add(
                 bankId: nil, date: date, description: entry.text, account: to, other: from,
                 amount: try Money(num: entry.cents, denom: 100))

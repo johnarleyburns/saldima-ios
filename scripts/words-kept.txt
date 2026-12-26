@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Texts in the code that are not translated: file|start of the text. Without a start, the whole file.
+# What an assistant is told, names of companies and services, and names for machines.
+Assistant.swift|\n\nReturn only
+Assistant.swift|Claude
+Assistant.swift|OpenAI
+Assistant.swift|OpenCode
+Assistant.swift|Apple
+Assistant.swift|Anthropic
+Assistant.swift|Content-Type
+Assistant.swift|Authorization
+Assistant.swift|Bearer
+Assistant.swift|Accept
+Assistant.swift|credit balance
+Assistant.swift|too long
+AssistantModel.swift|Apple
+BankService.swift|SimpleFIN
+BankService.swift|Synci
+BankService.swift|Redbark
+BankService.swift|BankSync
+BankService.swift|Lunch Flow
+CategoryQuestion.swift|transfer to or from this account
+CategoryQuestion.swift|\n
+LocalBook.swift|receipts/
+LocalBookBank.swift|noid:
+LocalBookReconcile.swift|file:
+SimplefinFeed.swift|Authorization
+SimplefinFeed.swift|Basic
+StatementReader.swift|\n
+WhenText.swift|Md
+AppleCloudAssistant.swift|Apple
+AppleCloudAssistant.swift|SaldimaAppleCloud
+DiskCacheFiles.swift|Kept
+URLSessionTransport.swift|Authorization
+SaldimaApp.swift|Books
+SaldimaApp.swift|SaldimaSourceCommit
+ImportView.swift|November.pdf
+ReceiptText.swift
+TapTestAssistant.swift
+TapTestBook.swift

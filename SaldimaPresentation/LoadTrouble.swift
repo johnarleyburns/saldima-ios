@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SaldimaClient
+import SaldimaCore
 
 /// Why a screen could not get what it wanted, in terms a person can act on.
 public enum LoadTrouble: Error, Equatable, Sendable {
@@ -12,9 +13,9 @@ public enum LoadTrouble: Error, Equatable, Sendable {
     /// Before "from yesterday", over numbers that may be old.
     var short: String {
         switch self {
-        case .offline: "Offline."
-        case .serverBusy: "Saldima is not answering."
-        default: "Could not update."
+        case .offline: say("Offline.")
+        case .serverBusy: say("Saldima is not answering.")
+        default: say("Could not update.")
         }
     }
 

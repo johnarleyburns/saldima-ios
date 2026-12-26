@@ -2,6 +2,7 @@
 import SwiftUI
 
 import SaldimaPresentation
+import SaldimaCore
 
 /// Check what was read off the photo, fill in the rest, and save.
 struct NewReceiptView: View {
@@ -71,13 +72,13 @@ struct NewReceiptView: View {
             if let book = session.overview.overview {
                 switch what {
                 case .category:
-                    CategoryPicker(app: app, title: "Choose category") {
+                    CategoryPicker(app: app, title: say("Choose category")) {
                         CategoryList.spending(book, search: $0)
                     } choose: {
                         model.category = $0
                     }
                 case .paidFrom:
-                    CategoryPicker(app: app, title: "Paid from") {
+                    CategoryPicker(app: app, title: say("Paid from")) {
                         CategoryList.paying(book, search: $0)
                     } choose: {
                         model.paidFrom = $0
@@ -106,7 +107,7 @@ struct NewReceiptView: View {
     @ViewBuilder private var fields: some View {
         Section {
             LabeledContent("Amount") {
-                TextField("0.00", text: $model.amount)
+                TextField(AmountText.zero, text: $model.amount)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
             }
@@ -125,15 +126,15 @@ struct NewReceiptView: View {
             if model.wasRead { Text("Read from the photo on this iPhone. Check before saving.") }
         }
         Section {
-            row("Category", model.categoryName) { picking = .category }
-            row("Paid from", model.paidFromName) { picking = .paidFrom }
+            row(say("Category"), model.categoryName) { picking = .category }
+            row(say("Paid from"), model.paidFromName) { picking = .paidFrom }
         }
     }
 
     private func row(_ title: LocalizedStringKey, _ value: String?, pick: @escaping () -> Void) -> some View {
         Button(action: pick) {
             LabeledContent {
-                Text(value ?? "Choose").foregroundStyle(value == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                Text(value ?? say("Choose")).foregroundStyle(value == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             } label: {
                 Text(title).foregroundStyle(Color.primary)
             }

@@ -2,6 +2,7 @@
 import SwiftUI
 
 import SaldimaPresentation
+import SaldimaCore
 
 struct WelcomeView: View {
     let model: AppModel
@@ -79,10 +80,10 @@ struct LockView: View {
 
     private var message: LocalizedStringKey {
         switch trouble {
-        case nil: "Locked"
-        case .notRecognised: "Not recognised. Try again, or use your passcode."
-        case .noPasscode: "Turn your iPhone's passcode back on to open Saldima."
-        case .failed: "Could not unlock. Try again."
+        case nil: say("Locked")
+        case .notRecognised: say("Not recognised. Try again, or use your passcode.")
+        case .noPasscode: say("Turn your iPhone's passcode back on to open Saldima.")
+        case .failed: say("Could not unlock. Try again.")
         }
     }
 }

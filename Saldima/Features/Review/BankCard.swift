@@ -2,6 +2,7 @@
 import SwiftUI
 
 import SaldimaPresentation
+import SaldimaCore
 
 /// What is waiting, and a way to ask the banks for more.
 struct BankCard: View {
@@ -16,7 +17,7 @@ struct BankCard: View {
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
                 } label: {
                     Label(
-                        pending == 1 ? "1 transaction to review" : "\(pending) transactions to review",
+                        pending == 1 ? say("1 transaction to review") : say("\(count: pending) transactions to review"),
                         systemImage: "checkmark.circle")
                 }
             }
@@ -34,7 +35,7 @@ struct BankRefreshRow: View {
             Task { await bank.refresh() }
         } label: {
             HStack {
-                Label(bank.isRefreshing ? "Checking your bank\u{2026}" : "Check bank now", systemImage: "arrow.clockwise")
+                Label(bank.isRefreshing ? say("Checking your bank\u{2026}") : say("Check bank now"), systemImage: "arrow.clockwise")
                 if bank.isRefreshing {
                     Spacer()
                     ProgressView()

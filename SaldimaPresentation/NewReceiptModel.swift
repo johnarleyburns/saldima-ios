@@ -137,13 +137,13 @@ public final class NewReceiptModel: Identifiable {
     }
 
     /// "31.08", "$1,234.50" or "31,08" as the server wants it. Nil for nothing, or for no amount.
-    static func amount(from text: String) -> Amount? {
-        var digits = text.filter { !$0.isWhitespace && $0 != "$" }
+    static func amount(from text: String, habits: NumberHabits = .current) -> Amount? {
+        var digits = text.filter { !$0.isWhitespace && !"$\u{20AC}\u{A3}'\u{2019}".contains($0) }
         if let mark = digits.lastIndex(where: { $0 == "." || $0 == "," }) {
             let cents = digits[digits.index(after: mark)...]
             let whole = digits[..<mark].filter { $0 != "," && $0 != "." }
-            // "1,234" has no cents in it.
-            digits = cents.count == 3 && digits[mark] == "," ? whole + cents : whole + "." + cents
+            // "1,234" has no cents in it, nor has "1.234" in Germany.
+            digits = cents.count == 3 && String(digits[mark]) != habits.decimal ? whole + cents : whole + "." + cents
             if cents.isEmpty { digits.removeLast() }
         }
         guard digits.wholeMatch(of: /\d+(\.\d{1,2})?/) != nil, digits.contains(where: { ("1"..."9").contains($0) })
@@ -165,7 +165,7 @@ public final class NewReceiptModel: Identifiable {
         habits = await cache.kept(Habits.self, as: .receiptHabits(book: fields.book))?.value ?? Habits()
         let text = ReceiptText(lines: lines, today: when.dayOf(clock.now()), monthFirst: when.monthFirst)
         var next = fields
-        if let total = text.total?.rawValue, next.amount == read.amount {
+        if let total = text.total.map({ AmountText.typed($0.rawValue) }), next.amount == read.amount {
             next.amount = total
             read.amount = total
         }
@@ -267,14 +267,14 @@ public final class NewReceiptModel: Identifiable {
         step = .editing
         if !isUnsure { fields.sent = nil }
         if isUnsure {
-            problem = "Saldima did not answer, so this may be saved already. Tap Save to try again. It will not be saved twice."
+            problem = say("Saldima did not answer, so this may be saved already. Tap Save to try again. It will not be saved twice.")
             return
         }
         problem = switch LoadTrouble(error) {
-        case .offline: "No connection. The receipt is kept on this iPhone until you save it."
+        case .offline: say("No connection. The receipt is kept on this iPhone until you save it.")
         case .refused(let message): message
-        case .serverBusy: "Saldima is not answering. Try again in a minute."
-        default: "That was not saved. Please try again."
+        case .serverBusy: say("Saldima is not answering. Try again in a minute.")
+        default: say("That was not saved. Please try again.")
         }
     }
 
@@ -291,7 +291,7 @@ public final class NewReceiptModel: Identifiable {
     private func match(_ found: CreateReceipt.Reply.PossibleMatch) -> Match {
         Match(
             id: found.transactionId,
-            title: found.description.isEmpty ? "No description" : found.description,
+            title: found.description.isEmpty ? say("No description") : found.description,
             detail: [when.shortDay(found.date, now: clock.now()), paidFromName]
                 .compactMap(\.self).joined(separator: " \u{B7} "),
             amount: AmountText.text(found.amount, currency: overview.overview?.book.currency ?? "USD"),

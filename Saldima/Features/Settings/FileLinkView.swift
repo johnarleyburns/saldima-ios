@@ -2,6 +2,7 @@
 import SwiftUI
 
 import SaldimaPresentation
+import SaldimaCore
 
 /// Keeping the book in step with a file in iCloud Drive or elsewhere.
 struct FileLinkView: View {
@@ -68,10 +69,10 @@ struct FileLinkQuestion: View {
     }
 
     private var title: String {
-        let name = link.fileName ?? "the file"
+        let name = link.fileName ?? say("the file")
         return switch question {
-        case .bothChanged: "This book and \u{201C}\(name)\u{201D} are different."
-        case .phoneWasOverwritten: "\u{201C}\(name)\u{201D} was saved without what you entered on this iPhone."
+        case .bothChanged: say("This book and \u{201C}\(name)\u{201D} are different.")
+        case .phoneWasOverwritten: say("\u{201C}\(name)\u{201D} was saved without what you entered on this iPhone.")
         }
     }
 }
@@ -80,13 +81,13 @@ extension View {
     /// After a file was opened.
     func offersToKeepInStep(_ link: FileLinkModel) -> some View {
         alert(
-            "Keep in step with this file?",
+            say(say("Keep in step with this file?")),
             isPresented: Binding(get: { link.offer != nil }, set: { if !$0 { link.declineOffer() } })
         ) {
             Button("Keep in step") { Task { await link.acceptOffer() } }
             Button("Only a copy", role: .cancel) { link.declineOffer() }
         } message: {
-            Text("Saldima can save your changes back to \(link.offer?.name ?? "it"), and take in what desktop GnuCash changes there.")
+            Text(say("Saldima can save your changes back to \(link.offer?.name ?? say("the file")), and take in what desktop GnuCash changes there."))
         }
     }
 }

@@ -4,6 +4,7 @@ import UIKit
 
 import SaldimaBook
 import SaldimaPresentation
+import SaldimaCore
 
 /// The words of a PDF, line by line. Scanned pages are read on the phone too, so no
 /// picture of a statement ever leaves it.
@@ -12,9 +13,9 @@ struct PdfPages: StatementPages {
         var pages: [String] = [], scans: [(index: Int, photo: Data)] = []
         // Let go of before anything is waited for.
         try {
-            guard let document = PDFDocument(data: pdf) else { throw ImportFormatError("This PDF is damaged.") }
+            guard let document = PDFDocument(data: pdf) else { throw ImportFormatError(say("This PDF is damaged.")) }
             guard !document.isLocked else {
-                throw ImportFormatError("This PDF is locked with a password. Open it, print it to a new PDF, and pick that.")
+                throw ImportFormatError(say("This PDF is locked with a password. Open it, print it to a new PDF, and pick that."))
             }
             for index in 0..<document.pageCount {
                 guard let page = document.page(at: index) else { continue }

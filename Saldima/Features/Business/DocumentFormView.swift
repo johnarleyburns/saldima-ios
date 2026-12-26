@@ -28,7 +28,7 @@ struct DocumentFormView: View {
                             ForEach(model.partners) { Text($0.card.name).tag(Guid?.some($0.id)) }
                         }
                     }
-                    if model.partner == nil { TextField("\(who) name", text: $model.newName) }
+                    if model.partner == nil { TextField(model.kind == .invoice ? say("Customer name") : say("Vendor name"), text: $model.newName) }
                     DatePicker("Date", selection: $model.opened, displayedComponents: .date)
                 }
                 ForEach($model.lines) { line in
@@ -40,7 +40,7 @@ struct DocumentFormView: View {
                 }
                 Section {
                     DisclosureGroup("More") {
-                        TextField(model.kind == .invoice ? "Number (the next one if empty)" : "Number on the bill", text: $model.number)
+                        TextField(model.kind == .invoice ? say("Number (the next one if empty)") : say("Number on the bill"), text: $model.number)
                         TextField("Reference", text: $model.reference)
                         TextField("Notes", text: $model.notes, axis: .vertical)
                     }
@@ -61,7 +61,7 @@ struct DocumentFormView: View {
         .coveredWhenAway(app)
         .onChange(of: model.isSaved) { _, isSaved in if isSaved { dismiss() } }
         .sheet(item: $picking) { line in
-            CategoryPicker(app: app, title: "Category") {
+            CategoryPicker(app: app, title: say("Category")) {
                 model.categories(search: $0)
             } choose: { account in
                 if let place = model.lines.firstIndex(where: { $0.id == line.id }) { model.lines[place].account = account }
@@ -69,11 +69,11 @@ struct DocumentFormView: View {
         }
     }
 
-    private var who: String { model.kind == .invoice ? "Customer" : "Vendor" }
+    private var who: String { model.kind == .invoice ? say("Customer") : say("Vendor") }
 
     private var title: String {
-        let word = model.kind == .invoice ? "invoice" : "bill"
-        return model.isNew ? "New \(word)" : "Edit \(word)"
+        if model.isNew { return model.kind == .invoice ? say("New invoice") : say("New bill") }
+        return model.kind == .invoice ? say("Edit invoice") : say("Edit bill")
     }
 
     @ViewBuilder private func fields(_ line: Binding<DocumentFormLine>) -> some View {
@@ -82,12 +82,12 @@ struct DocumentFormView: View {
             TextField("1", text: line.quantity).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
         }
         LabeledContent("Price") {
-            TextField("0.00", text: line.price).keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
+            TextField(AmountText.zero, text: line.price).keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
         }
         let name = model.accountName(line.wrappedValue.account)
         Button { picking = Line(id: line.wrappedValue.id) } label: {
             LabeledContent {
-                Text(name ?? "Choose").foregroundStyle(name == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                Text(name ?? say("Choose")).foregroundStyle(name == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             } label: {
                 Text("Category").foregroundStyle(Color.primary)
             }
@@ -135,15 +135,15 @@ struct PaymentFormView: View {
                 if model.existing == nil {
                     Section {
                         LabeledContent("Amount") {
-                            TextField("0.00", text: $model.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                            TextField(AmountText.zero, text: $model.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                         }
                         DatePicker("Date", selection: $model.date, displayedComponents: .date)
-                        Picker(model.kind == .invoice ? "Paid into" : "Paid from", selection: $model.account) {
+                        Picker(model.kind == .invoice ? say("Paid into") : say("Paid from"), selection: $model.account) {
                             Text("Choose").tag(Guid?.none)
                             ForEach(model.accounts) { Text($0.name).tag(Guid?.some($0.id)) }
                         }
                     } footer: {
-                        Text("\(model.open) is open. If this payment waits in Review, record it there instead.")
+                        Text(say("\(model.open) is open. If this payment waits in Review, record it there instead."))
                     }
                     Section {
                         DisclosureGroup("More") {
@@ -185,7 +185,7 @@ struct InvoiceImportView: View {
                     Section { Label(outcome, systemImage: "checkmark.circle.fill") }
                 } else {
                     Section {
-                        Button(model.isRead ? "Choose another file" : "Choose a file") { isPicking = true }
+                        Button(model.isRead ? say("Choose another file") : say("Choose a file")) { isPicking = true }
                     } footer: {
                         if !model.isRead {
                             Text("A CSV file with one row for each line, as desktop GnuCash imports it. With headings, the columns can be in any order: id, owner_name, date_opened, desc, quantity, price, account, due_date.")
@@ -197,7 +197,7 @@ struct InvoiceImportView: View {
                 }
                 if model.isRead, model.outcome == nil {
                     choices
-                    Section("\(model.usable) of \(model.rows.count) to add") {
+                    Section(say("\(count: model.usable) of \(count: model.rows.count) to add")) {
                         ForEach(model.rows) { row in
                             SaldimaRow(title: row.title, subtitle: row.summary) {
                                 EmptyView()
@@ -211,11 +211,11 @@ struct InvoiceImportView: View {
                     }
                 }
             }
-            .navigationTitle(model.kind == .invoice ? "Import invoices" : "Import bills")
+            .navigationTitle(model.kind == .invoice ? say("Import invoices") : say("Import bills"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: model.outcome == nil ? .cancellationAction : .confirmationAction) {
-                    Button(model.outcome == nil ? "Cancel" : "Done") { dismiss() }.disabled(model.isWorking)
+                    Button(model.outcome == nil ? say("Cancel") : say("Done")) { dismiss() }.disabled(model.isWorking)
                 }
                 if model.outcome == nil {
                     ToolbarItem(placement: .confirmationAction) {
@@ -237,7 +237,7 @@ struct InvoiceImportView: View {
             Task { model.read(await BookFile.contents(of: url)) }
         }
         .sheet(isPresented: $picksCategory) {
-            CategoryPicker(app: app, title: "Category") {
+            CategoryPicker(app: app, title: say("Category")) {
                 model.categories(search: $0)
             } choose: {
                 model.fallback = $0
@@ -261,7 +261,7 @@ struct InvoiceImportView: View {
             if model.needsFallback {
                 Button { picksCategory = true } label: {
                     LabeledContent {
-                        Text(model.fallbackName ?? "Choose")
+                        Text(model.fallbackName ?? say("Choose"))
                             .foregroundStyle(model.fallback == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                     } label: {
                         Text("Category").foregroundStyle(Color.primary)
@@ -270,10 +270,10 @@ struct InvoiceImportView: View {
             }
             if !model.isCash { Toggle("Post them", isOn: $model.posts) }
         } footer: {
-            Text((model.needsFallback ? "The category is for lines whose own is not in your book. " : "")
-                + (model.isCash ? "They count once they are paid." : model.kind == .invoice
-                    ? "Posted invoices count as income on their date. If you report income only when you are paid, leave this off."
-                    : "Posted bills count as expenses on their date. If you report expenses only when you pay, leave this off."))
+            Text((model.needsFallback ? say("The category is for lines whose own is not in your book.") + " " : "")
+                + (model.isCash ? say("They count once they are paid.") : model.kind == .invoice
+                    ? say("Posted invoices count as income on their date. If you report income only when you are paid, leave this off.")
+                    : say("Posted bills count as expenses on their date. If you report expenses only when you pay, leave this off.")))
         }
     }
 }

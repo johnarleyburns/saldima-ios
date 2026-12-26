@@ -34,7 +34,7 @@ public struct CategoryList: Equatable, Sendable {
     /// What a receipt was for. Equipment, say, is not an expense.
     public static func spending(_ book: Overview, search: String = "") -> CategoryList {
         CategoryList(
-            book.accounts, groups: [expenses, ("Something you own or owe", ["ASSET", "LIABILITY"])],
+            book.accounts, groups: [expenses, (say("Something you own or owe"), ["ASSET", "LIABILITY"])],
             currency: book.book.currency, except: nil, search: search)
     }
 
@@ -43,8 +43,8 @@ public struct CategoryList: Equatable, Sendable {
         CategoryList(
             book.accounts,
             groups: [
-                ("Cards", ["CREDIT"]), ("Bank and cash", ["BANK", "CASH"]),
-                ("Other", ["ASSET", "LIABILITY", "EQUITY"]),
+                (say("Cards"), ["CREDIT"]), (say("Bank and cash"), ["BANK", "CASH"]),
+                (say("Other"), ["ASSET", "LIABILITY", "EQUITY"]),
             ],
             currency: book.book.currency, except: nil, search: search)
     }
@@ -52,7 +52,7 @@ public struct CategoryList: Equatable, Sendable {
     /// What an income was for.
     static func earning(_ book: Overview, search: String) -> CategoryList {
         CategoryList(
-            book.accounts, groups: [income, ("Something you own or owe", ["ASSET", "LIABILITY", "EQUITY"])],
+            book.accounts, groups: [income, (say("Something you own or owe"), ["ASSET", "LIABILITY", "EQUITY"])],
             currency: book.book.currency, except: nil, search: search)
     }
 
@@ -61,7 +61,7 @@ public struct CategoryList: Equatable, Sendable {
         CategoryList(
             book.accounts,
             groups: [
-                ("Bank and cash", ["BANK", "CASH"]), ("Cards", ["CREDIT"]), ("Other", ["ASSET", "LIABILITY", "EQUITY"]),
+                (say("Bank and cash"), ["BANK", "CASH"]), (say("Cards"), ["CREDIT"]), (say("Other"), ["ASSET", "LIABILITY", "EQUITY"]),
             ],
             currency: book.book.currency, except: nil, search: search)
     }
@@ -71,8 +71,8 @@ public struct CategoryList: Equatable, Sendable {
         CategoryList(
             book.accounts,
             groups: [
-                ("Bank and cash", ["BANK", "CASH"]), ("Cards", ["CREDIT"]),
-                ("Other", ["ASSET", "LIABILITY", "EQUITY", "PAYABLE", "RECEIVABLE"]), expenses, income,
+                (say("Bank and cash"), ["BANK", "CASH"]), (say("Cards"), ["CREDIT"]),
+                (say("Other"), ["ASSET", "LIABILITY", "EQUITY", "PAYABLE", "RECEIVABLE"]), expenses, income,
             ],
             currency: book.book.currency, except: except, search: search)
     }
@@ -82,10 +82,10 @@ public struct CategoryList: Equatable, Sendable {
     init(nothing: Void) { sections = [] }
 
     private typealias Group = (title: String, types: Set<String>)
-    private static let expenses: Group = ("Expenses", ["EXPENSE"])
-    private static let income: Group = ("Income", ["INCOME"])
+    private static let expenses: Group = (say("Expenses"), ["EXPENSE"])
+    private static let income: Group = (say("Income"), ["INCOME"])
     private static let transfer: Group = (
-        "Transfer to another account",
+        say("Transfer to another account"),
         ["ASSET", "BANK", "CASH", "CREDIT", "EQUITY", "LIABILITY", "PAYABLE", "RECEIVABLE", "STOCK", "MUTUAL"])
 
     private init(

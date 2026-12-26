@@ -103,14 +103,14 @@ public final class ImportModel: Identifiable {
                 if isPdfData(file.data), let reader {
                     let found = try await reader.pages(of: file.data)
                     guard found.contains(where: { $0.contains(where: \.isNumber) }) else {
-                        throw ImportFormatError("No text was found in this PDF.")
+                        throw ImportFormatError(say("No text was found in this PDF."))
                     }
                     pages = found
-                    throw ImportFormatError(found.count == 1 ? "1 page" : "\(found.count) pages")
+                    throw ImportFormatError(found.count == 1 ? say("1 page") : say("\(count: found.count) pages"))
                 }
                 result = .success(try StatementFile(file.data, named: file.name, dayFirst: isDayFirst))
             } catch {
-                result = .failure(error as? ImportFormatError ?? ImportFormatError("This file could not be read."))
+                result = .failure(error as? ImportFormatError ?? ImportFormatError(say("This file could not be read.")))
             }
             sources.append(Source(name: file.name, data: file.data, statement: result, pages: pages))
         }
@@ -139,14 +139,14 @@ public final class ImportModel: Identifiable {
         let waiting = sources.indices.filter { sources[$0].needsReading }
         for (count, index) in waiting.enumerated() {
             guard !Task.isCancelled, let pages = sources[index].pages else { return }
-            reading = waiting.count == 1 ? "Reading \(sources[index].name)"
-                : "Reading \(sources[index].name), \(count + 1) of \(waiting.count)"
+            reading = waiting.count == 1 ? say("Reading \(sources[index].name)")
+                : say("Reading \(sources[index].name), \(count: count + 1) of \(count: waiting.count)")
             do {
                 let statement = try await StatementReader(pages: pages).read(by: assistant)
                 readings?.keep(statement, of: sources[index].data)
                 sources[index].statement = .success(statement)
             } catch let doubt as StatementReader.Doubt {
-                sources[index].statement = .failure(ImportFormatError("\(doubt.text) Nothing was taken from it."))
+                sources[index].statement = .failure(ImportFormatError(say("\(doubt.text) Nothing was taken from it.")))
             } catch is CancellationError {
                 return
             } catch {
@@ -173,15 +173,15 @@ public final class ImportModel: Identifiable {
             switch source.statement {
             case .success(let statement):
                 let days = statement.rows.compactMap { Day($0.date) }
-                let count = statement.rows.isEmpty ? "No transactions"
-                    : statement.rows.count == 1 ? "1 transaction" : "\(statement.rows.count) transactions"
+                let count = statement.rows.isEmpty ? say("No transactions")
+                    : statement.rows.count == 1 ? say("1 transaction") : say("\(count: statement.rows.count) transactions")
                 if let opening = statement.opening, let first = Day(opening.date), let last = statement.balance.flatMap({ Day($0.date) }) {
                     return File(
                         id: index, name: source.name,
-                        summary: "\(count), \(when.fullDay(first)) to \(when.fullDay(last)). It adds up to the closing balance.",
+                        summary: say("\(count), \(when.fullDay(first)) to \(when.fullDay(last)). It adds up to the closing balance."),
                         isUsable: true)
                 }
-                let span = days.min().flatMap { first in days.max().map { "\(when.fullDay(first)) to \(when.fullDay($0))" } }
+                let span = days.min().flatMap { first in days.max().map { say("\(when.fullDay(first)) to \(when.fullDay($0))") } }
                 return File(id: index, name: source.name, summary: [count, span].compactMap(\.self).joined(separator: ", "), isUsable: true)
             case .failure(let error):
                 return File(id: index, name: source.name, summary: error.message, isUsable: false)
@@ -272,13 +272,13 @@ public final class ImportModel: Identifiable {
             }
         } catch {
             problem = if case .refused(let message) = LoadTrouble(error) { message } else {
-                "That did not work. Please try again. Nothing is added twice."
+                say("That did not work. Please try again. Nothing is added twice.")
             }
             return
         }
         outcome = [
-            new == 0 ? "Nothing new" : new == 1 ? "1 transaction to review" : "\(new) transactions to review",
-            known == 0 ? nil : known == 1 ? "1 came before" : "\(known) came before",
+            new == 0 ? say("Nothing new") : new == 1 ? say("1 transaction to review") : say("\(count: new) transactions to review"),
+            known == 0 ? nil : known == 1 ? say("1 came before") : say("\(count: known) came before"),
         ].compactMap(\.self).joined(separator: ". ") + "."
         await onAdded()
     }

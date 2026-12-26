@@ -52,7 +52,7 @@ public struct StatementFile: Codable, Equatable, Sendable {
     public init(_ data: Data, named name: String, dayFirst: Bool) throws {
         let text = Self.text(of: data)
         guard !text.contains("%PDF-") else {
-            throw ImportFormatError("A PDF cannot be read here yet. Most banks also offer the same as CSV, OFX or QFX.")
+            throw ImportFormatError(say("A PDF cannot be read here yet. Most banks also offer the same as CSV, OFX or QFX."))
         }
         let result: ImportResult
         var isUnclear = false, balance: Balance?
@@ -64,7 +64,7 @@ public struct StatementFile: Codable, Equatable, Sendable {
         switch detectImportSource(fileName: name, text: text) {
         case .ofx:
             guard Self.count(of: "<STMTRS>", in: text) + Self.count(of: "<CCSTMTRS>", in: text) <= 1 else {
-                throw ImportFormatError("This file holds several accounts. Download one account at a time.")
+                throw ImportFormatError(say("This file holds several accounts. Download one account at a time."))
             }
             result = try parseOfx(text)
             balance = ofxBalance(text)
@@ -124,7 +124,7 @@ public struct StatementFile: Codable, Equatable, Sendable {
         let numbers = dates.compactMap(numbers)
         let isDay = numbers.contains { $0.0 > 12 }, isMonth = numbers.contains { $0.1 > 12 }
         guard !(isDay && isMonth) else {
-            throw ImportFormatError("Some dates in this file begin with the day and others with the month, so none can be trusted.")
+            throw ImportFormatError(say("Some dates in this file begin with the day and others with the month, so none can be trusted."))
         }
         return isDay ? true : isMonth ? false : nil
     }

@@ -1,0 +1,2810 @@
+{
+ "sourceLanguage": "en",
+ "strings": {
+  "\"%@ %@ %@\" is not a day and an amount.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" is already in your book, so it can't be restored.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" is already in your book.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" is already linked.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" is already matched to a different transaction.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" is already tied to another bank transaction.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" is in another currency. That is not possible here yet.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" is not a date.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" is not a price.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" is not a quantity.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" is not for the same amount in this account.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" needs a quantity and a price.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" only groups other accounts. Choose one inside it.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" was decided already.": {
+   "extractionState": "manual"
+  },
+  "\"%@\" was skipped. Restore it first.": {
+   "extractionState": "manual"
+  },
+  "%@ (from the file)": {
+   "extractionState": "manual"
+  },
+  "%@ (from this iPhone)": {
+   "extractionState": "manual"
+  },
+  "%@ Balances from %@.": {
+   "extractionState": "manual"
+  },
+  "%@ From %@.": {
+   "extractionState": "manual"
+  },
+  "%@ Nothing was taken from it.": {
+   "extractionState": "manual"
+  },
+  "%@ and %@ are for the same days.": {
+   "extractionState": "manual"
+  },
+  "%@ can read PDF statements and suggest categories that your book does not know. You see what is sent before the first time, and nothing is saved until you confirm it.": {
+   "extractionState": "manual"
+  },
+  "%@ charges your account there.": {
+   "extractionState": "manual"
+  },
+  "%@ could not be reconciled. Please try again.": {
+   "extractionState": "manual"
+  },
+  "%@ did not want to answer this.": {
+   "extractionState": "manual"
+  },
+  "%@ didn't answer. Try again shortly.": {
+   "extractionState": "manual"
+  },
+  "%@ does not accept this key. Was it copied whole, and is it still valid?": {
+   "extractionState": "manual"
+  },
+  "%@ in your favor": {
+   "extractionState": "manual"
+  },
+  "%@ is a separate paid service that reads your bank for you. See its site for the price and whether it has your bank. Saldima has no agreement with it and earns nothing from it.": {
+   "extractionState": "manual"
+  },
+  "%@ is busy, or you have reached a limit there. Please try again in a few minutes.": {
+   "extractionState": "manual"
+  },
+  "%@ is not in the period of the statement, %@ to %@.": {
+   "extractionState": "manual"
+  },
+  "%@ is not placed yet.": {
+   "extractionState": "manual"
+  },
+  "%@ is not sure": {
+   "extractionState": "manual"
+  },
+  "%@ is not the same": {
+   "extractionState": "manual"
+  },
+  "%@ is open. If this payment waits in Review, record it there instead.": {
+   "extractionState": "manual"
+  },
+  "%@ is something else": {
+   "extractionState": "manual"
+  },
+  "%@ open, %@": {
+   "extractionState": "manual"
+  },
+  "%@ says that a payment is due. Sign in there to see it.": {
+   "extractionState": "manual"
+  },
+  "%@ suggested %lld categories.": {
+   "extractionState": "manual"
+  },
+  "%@ suggested 1 category.": {
+   "extractionState": "manual"
+  },
+  "%@ to %@": {
+   "extractionState": "manual"
+  },
+  "%@ to come in": {
+   "extractionState": "manual"
+  },
+  "%@ to pay": {
+   "extractionState": "manual"
+  },
+  "%@ to today": {
+   "extractionState": "manual"
+  },
+  "%@, %@ to %@. It adds up to the closing balance.": {
+   "extractionState": "manual"
+  },
+  "%lld bills added and posted.": {
+   "extractionState": "manual"
+  },
+  "%lld bills added as drafts.": {
+   "extractionState": "manual"
+  },
+  "%lld came before": {
+   "extractionState": "manual"
+  },
+  "%lld from your bank": {
+   "extractionState": "manual"
+  },
+  "%lld invoices added and posted.": {
+   "extractionState": "manual"
+  },
+  "%lld invoices added as drafts.": {
+   "extractionState": "manual"
+  },
+  "%lld lines": {
+   "extractionState": "manual"
+  },
+  "%lld lines left out": {
+   "extractionState": "manual"
+  },
+  "%lld look like they are in your book already.": {
+   "extractionState": "manual"
+  },
+  "%lld need a category": {
+   "extractionState": "manual"
+  },
+  "%lld new transactions": {
+   "extractionState": "manual"
+  },
+  "%lld of %lld reconciled": {
+   "extractionState": "manual"
+  },
+  "%lld of %lld to add": {
+   "extractionState": "manual"
+  },
+  "%lld pages": {
+   "extractionState": "manual"
+  },
+  "%lld statements are saved and reconciled.": {
+   "extractionState": "manual"
+  },
+  "%lld transactions": {
+   "extractionState": "manual"
+  },
+  "%lld transactions to review": {
+   "extractionState": "manual"
+  },
+  "%lld waiting in Review will be thrown away. What is in your book stays.": {
+   "extractionState": "manual"
+  },
+  "(deleted account)": {
+   "extractionState": "manual"
+  },
+  "1 bill added and posted.": {
+   "extractionState": "manual"
+  },
+  "1 bill added as a draft.": {
+   "extractionState": "manual"
+  },
+  "1 came before": {
+   "extractionState": "manual"
+  },
+  "1 invoice added and posted.": {
+   "extractionState": "manual"
+  },
+  "1 invoice added as a draft.": {
+   "extractionState": "manual"
+  },
+  "1 line": {
+   "extractionState": "manual"
+  },
+  "1 looks like it is in your book already.": {
+   "extractionState": "manual"
+  },
+  "1 needs a category": {
+   "extractionState": "manual"
+  },
+  "1 new transaction": {
+   "extractionState": "manual"
+  },
+  "1 page": {
+   "extractionState": "manual"
+  },
+  "1 statement is saved and reconciled.": {
+   "extractionState": "manual"
+  },
+  "1 transaction": {
+   "extractionState": "manual"
+  },
+  "1 transaction to review": {
+   "extractionState": "manual"
+  },
+  "1. Get a setup token": {
+   "extractionState": "manual"
+  },
+  "2. Paste it here": {
+   "extractionState": "manual"
+  },
+  "3. Choose the accounts": {
+   "extractionState": "manual"
+  },
+  "A CSV file with one row for each line, as desktop GnuCash imports it. With headings, the columns can be in any order: id, owner_name, date_opened, desc, quantity, price, account, due_date.": {
+   "extractionState": "manual"
+  },
+  "A PDF can be read by Claude, OpenAI or OpenCode with your own key. Without one, download the same statement as CSV, OFX or QFX.": {
+   "extractionState": "manual"
+  },
+  "A PDF cannot be read here yet. Most banks also offer the same as CSV, OFX or QFX.": {
+   "extractionState": "manual"
+  },
+  "A bank account": {
+   "extractionState": "manual"
+  },
+  "A draft is in no account yet.": {
+   "extractionState": "manual"
+  },
+  "A line has no price.": {
+   "extractionState": "manual"
+  },
+  "A part of it is paid, so it stays with this customer.": {
+   "extractionState": "manual"
+  },
+  "A part of it is paid, so it stays with this vendor.": {
+   "extractionState": "manual"
+  },
+  "A transaction needs two sides.": {
+   "extractionState": "manual"
+  },
+  "API key": {
+   "extractionState": "manual"
+  },
+  "Account": {
+   "extractionState": "manual"
+  },
+  "Accounting/tax practice accounts: client fees, E&O insurance and trust funds.": {
+   "extractionState": "manual"
+  },
+  "Accounts": {
+   "extractionState": "manual"
+  },
+  "Accounts Payable": {
+   "extractionState": "manual"
+  },
+  "Accounts Receivable": {
+   "extractionState": "manual"
+  },
+  "Accumulated Depreciation": {
+   "extractionState": "manual"
+  },
+  "Add": {
+   "extractionState": "manual"
+  },
+  "Add a description.": {
+   "extractionState": "manual"
+  },
+  "Add a line": {
+   "extractionState": "manual"
+  },
+  "Add a line first.": {
+   "extractionState": "manual"
+  },
+  "Add a photo of the receipt.": {
+   "extractionState": "manual"
+  },
+  "Add a receipt": {
+   "extractionState": "manual"
+  },
+  "Add a shop name or description.": {
+   "extractionState": "manual"
+  },
+  "Add photo": {
+   "extractionState": "manual"
+  },
+  "Address": {
+   "extractionState": "manual"
+  },
+  "Advertising": {
+   "extractionState": "manual"
+  },
+  "After 1 minute": {
+   "extractionState": "manual"
+  },
+  "After 15 minutes": {
+   "extractionState": "manual"
+  },
+  "After 5 minutes": {
+   "extractionState": "manual"
+  },
+  "All accounts": {
+   "extractionState": "manual"
+  },
+  "Already in your book?": {
+   "extractionState": "manual"
+  },
+  "Amazon Sales": {
+   "extractionState": "manual"
+  },
+  "Amber": {
+   "extractionState": "manual"
+  },
+  "Amount": {
+   "extractionState": "manual"
+  },
+  "Amount for %@": {
+   "extractionState": "manual"
+  },
+  "An assistant can read PDF statements and suggest categories for transactions that are new to your book. Everything else in Saldima works without one.": {
+   "extractionState": "manual"
+  },
+  "Another day": {
+   "extractionState": "manual"
+  },
+  "Anyone who gets the file can read your books.": {
+   "extractionState": "manual"
+  },
+  "Appearance": {
+   "extractionState": "manual"
+  },
+  "Apple's model runs in its Private Cloud Compute, costs nothing and has a daily limit. Apple cannot see what is sent.": {
+   "extractionState": "manual"
+  },
+  "As of": {
+   "extractionState": "manual"
+  },
+  "Ask %@ for categories": {
+   "extractionState": "manual"
+  },
+  "Asking %@": {
+   "extractionState": "manual"
+  },
+  "Asking %@. %lld of %lld done.": {
+   "extractionState": "manual"
+  },
+  "Asking your bank": {
+   "extractionState": "manual"
+  },
+  "Assets": {
+   "extractionState": "manual"
+  },
+  "Assistant": {
+   "extractionState": "manual"
+  },
+  "Attach photo to it": {
+   "extractionState": "manual"
+  },
+  "Back": {
+   "extractionState": "manual"
+  },
+  "Back up now": {
+   "extractionState": "manual"
+  },
+  "Backup": {
+   "extractionState": "manual"
+  },
+  "Balance owed": {
+   "extractionState": "manual"
+  },
+  "Balance sheet": {
+   "extractionState": "manual"
+  },
+  "Bank": {
+   "extractionState": "manual"
+  },
+  "Bank %@": {
+   "extractionState": "manual"
+  },
+  "Bank and cash": {
+   "extractionState": "manual"
+  },
+  "Bank items waiting since": {
+   "extractionState": "manual"
+  },
+  "Between %@ and %@ something is missing: %@ does not open with what %@ closed with.": {
+   "extractionState": "manual"
+  },
+  "Beverage Sales": {
+   "extractionState": "manual"
+  },
+  "Bill": {
+   "extractionState": "manual"
+  },
+  "Billable-practice accounts: client trust, retainers and professional fees.": {
+   "extractionState": "manual"
+  },
+  "Bills": {
+   "extractionState": "manual"
+  },
+  "Book": {
+   "extractionState": "manual"
+  },
+  "Bookkeeping & Accounting Fees": {
+   "extractionState": "manual"
+  },
+  "Books": {
+   "extractionState": "manual"
+  },
+  "Books closed through": {
+   "extractionState": "manual"
+  },
+  "Business Checking": {
+   "extractionState": "manual"
+  },
+  "By account": {
+   "extractionState": "manual"
+  },
+  "Cancel": {
+   "extractionState": "manual"
+  },
+  "Cards": {
+   "extractionState": "manual"
+  },
+  "Cash Drawer": {
+   "extractionState": "manual"
+  },
+  "Category": {
+   "extractionState": "manual"
+  },
+  "Catering Income": {
+   "extractionState": "manual"
+  },
+  "Change Order Income": {
+   "extractionState": "manual"
+  },
+  "Changes the category": {
+   "extractionState": "manual"
+  },
+  "Changes the draft in your book": {
+   "extractionState": "manual"
+  },
+  "Check bank now": {
+   "extractionState": "manual"
+  },
+  "Check number": {
+   "extractionState": "manual"
+  },
+  "Checked %@": {
+   "extractionState": "manual"
+  },
+  "Checked less than 15 minutes ago": {
+   "extractionState": "manual"
+  },
+  "Checking": {
+   "extractionState": "manual"
+  },
+  "Checking your bank…": {
+   "extractionState": "manual"
+  },
+  "Choose": {
+   "extractionState": "manual"
+  },
+  "Choose a bank account or card in your book to link to.": {
+   "extractionState": "manual"
+  },
+  "Choose a bank account, a card or cash.": {
+   "extractionState": "manual"
+  },
+  "Choose a category for %@": {
+   "extractionState": "manual"
+  },
+  "Choose a customer.": {
+   "extractionState": "manual"
+  },
+  "Choose a file": {
+   "extractionState": "manual"
+  },
+  "Choose a folder": {
+   "extractionState": "manual"
+  },
+  "Choose a photo": {
+   "extractionState": "manual"
+  },
+  "Choose a vendor.": {
+   "extractionState": "manual"
+  },
+  "Choose an account for each import.": {
+   "extractionState": "manual"
+  },
+  "Choose an account other than the bank account itself.": {
+   "extractionState": "manual"
+  },
+  "Choose an invoice or a bill.": {
+   "extractionState": "manual"
+  },
+  "Choose another file": {
+   "extractionState": "manual"
+  },
+  "Choose category": {
+   "extractionState": "manual"
+  },
+  "Choose files": {
+   "extractionState": "manual"
+  },
+  "Choose other files": {
+   "extractionState": "manual"
+  },
+  "Choose the file": {
+   "extractionState": "manual"
+  },
+  "Choose two different accounts.": {
+   "extractionState": "manual"
+  },
+  "Cleaning Expense": {
+   "extractionState": "manual"
+  },
+  "Cleaning Fees Income": {
+   "extractionState": "manual"
+  },
+  "Cleared": {
+   "extractionState": "manual"
+  },
+  "Client Trust Account": {
+   "extractionState": "manual"
+  },
+  "Client Trust Liability": {
+   "extractionState": "manual"
+  },
+  "Close": {
+   "extractionState": "manual"
+  },
+  "Close without saving": {
+   "extractionState": "manual"
+  },
+  "Closing balance": {
+   "extractionState": "manual"
+  },
+  "Collapse %@": {
+   "extractionState": "manual"
+  },
+  "Collapse all": {
+   "extractionState": "manual"
+  },
+  "Collapsed": {
+   "extractionState": "manual"
+  },
+  "Commissions": {
+   "extractionState": "manual"
+  },
+  "Commissions Payable": {
+   "extractionState": "manual"
+  },
+  "Commissions Receivable": {
+   "extractionState": "manual"
+  },
+  "Compare these with the statement. Some banks write purchases on a card as positive amounts.": {
+   "extractionState": "manual"
+  },
+  "Confirm": {
+   "extractionState": "manual"
+  },
+  "Confirm %@": {
+   "extractionState": "manual"
+  },
+  "Confirm %lld with a category": {
+   "extractionState": "manual"
+  },
+  "Connect": {
+   "extractionState": "manual"
+  },
+  "Connect an assistant": {
+   "extractionState": "manual"
+  },
+  "Connect your bank there, then add a SimpleFIN destination and copy its setup token.": {
+   "extractionState": "manual"
+  },
+  "Connect your bank there, then choose SimpleFIN and copy the setup token.": {
+   "extractionState": "manual"
+  },
+  "Connect your bank there, then open Destinations, choose SimpleFIN and copy the setup token.": {
+   "extractionState": "manual"
+  },
+  "Connect your bank there, then open My Account, add an app connection and copy its setup token.": {
+   "extractionState": "manual"
+  },
+  "Connect your bank there, then open Settings, choose SimpleFIN and copy the setup token. Pick a plan that includes SimpleFIN.": {
+   "extractionState": "manual"
+  },
+  "Connected": {
+   "extractionState": "manual"
+  },
+  "Connecting sends nothing from your book.": {
+   "extractionState": "manual"
+  },
+  "Construction contractor": {
+   "extractionState": "manual"
+  },
+  "Consulting Fees": {
+   "extractionState": "manual"
+  },
+  "Consulting Income": {
+   "extractionState": "manual"
+  },
+  "Contact": {
+   "extractionState": "manual"
+  },
+  "Continue the receipt": {
+   "extractionState": "manual"
+  },
+  "Continuing Education": {
+   "extractionState": "manual"
+  },
+  "Contract Income": {
+   "extractionState": "manual"
+  },
+  "Contractor accounts: contract income, retainage, subcontractors and materials.": {
+   "extractionState": "manual"
+  },
+  "Copy": {
+   "extractionState": "manual"
+  },
+  "Cost of Goods Sold": {
+   "extractionState": "manual"
+  },
+  "Cost of Goods Sold - Beverage": {
+   "extractionState": "manual"
+  },
+  "Cost of Goods Sold - Food": {
+   "extractionState": "manual"
+  },
+  "Could not unlock. Try again.": {
+   "extractionState": "manual"
+  },
+  "Could not update.": {
+   "extractionState": "manual"
+  },
+  "Could not update. Pull down to try again.": {
+   "extractionState": "manual"
+  },
+  "Counts as an expense": {
+   "extractionState": "manual"
+  },
+  "Counts as income": {
+   "extractionState": "manual"
+  },
+  "Credit Card": {
+   "extractionState": "manual"
+  },
+  "Credit Card Processing Fees": {
+   "extractionState": "manual"
+  },
+  "Credit note": {
+   "extractionState": "manual"
+  },
+  "Currency": {
+   "extractionState": "manual"
+  },
+  "Customer": {
+   "extractionState": "manual"
+  },
+  "Customer %@": {
+   "extractionState": "manual"
+  },
+  "Customer name": {
+   "extractionState": "manual"
+  },
+  "Customers": {
+   "extractionState": "manual"
+  },
+  "Dark": {
+   "extractionState": "manual"
+  },
+  "Date": {
+   "extractionState": "manual"
+  },
+  "Dates": {
+   "extractionState": "manual"
+  },
+  "Day": {
+   "extractionState": "manual"
+  },
+  "Day first": {
+   "extractionState": "manual"
+  },
+  "Delete": {
+   "extractionState": "manual"
+  },
+  "Delete %@?": {
+   "extractionState": "manual"
+  },
+  "Delete this bill?": {
+   "extractionState": "manual"
+  },
+  "Delete this invoice?": {
+   "extractionState": "manual"
+  },
+  "Delete this transaction?": {
+   "extractionState": "manual"
+  },
+  "Delete…": {
+   "extractionState": "manual"
+  },
+  "Demo book": {
+   "extractionState": "manual"
+  },
+  "Depreciation": {
+   "extractionState": "manual"
+  },
+  "Description": {
+   "extractionState": "manual"
+  },
+  "Difference": {
+   "extractionState": "manual"
+  },
+  "Discard": {
+   "extractionState": "manual"
+  },
+  "Discard what you entered?": {
+   "extractionState": "manual"
+  },
+  "Disconnect": {
+   "extractionState": "manual"
+  },
+  "Do not link": {
+   "extractionState": "manual"
+  },
+  "Done": {
+   "extractionState": "manual"
+  },
+  "Drafts": {
+   "extractionState": "manual"
+  },
+  "Drop shipper / online reseller": {
+   "extractionState": "manual"
+  },
+  "Due": {
+   "extractionState": "manual"
+  },
+  "E&O Insurance": {
+   "extractionState": "manual"
+  },
+  "E-commerce reseller accounts: channel sales, supplier and platform fees.": {
+   "extractionState": "manual"
+  },
+  "Each one has the same account and amount as something in your book, at most 3 days apart. Matching ties the two together and adds nothing. A different purchase of the same amount would be tied too, so tap Not the same on any of those first.": {
+   "extractionState": "manual"
+  },
+  "Edit": {
+   "extractionState": "manual"
+  },
+  "Edit bill": {
+   "extractionState": "manual"
+  },
+  "Edit invoice": {
+   "extractionState": "manual"
+  },
+  "Email": {
+   "extractionState": "manual"
+  },
+  "End of last month": {
+   "extractionState": "manual"
+  },
+  "End of last quarter": {
+   "extractionState": "manual"
+  },
+  "End of last year": {
+   "extractionState": "manual"
+  },
+  "Ending balance": {
+   "extractionState": "manual"
+  },
+  "Enter a bill when it arrives, see what is due, and record it when you pay.": {
+   "extractionState": "manual"
+  },
+  "Enter a name.": {
+   "extractionState": "manual"
+  },
+  "Enter the balance from the statement.": {
+   "extractionState": "manual"
+  },
+  "Enter the balance of the statement.": {
+   "extractionState": "manual"
+  },
+  "Enter the password you chose for your backups.": {
+   "extractionState": "manual"
+  },
+  "Equipment Rental": {
+   "extractionState": "manual"
+  },
+  "Equity": {
+   "extractionState": "manual"
+  },
+  "Estimated Taxes Payable": {
+   "extractionState": "manual"
+  },
+  "Every line needs a category.": {
+   "extractionState": "manual"
+  },
+  "Everyday household accounts.": {
+   "extractionState": "manual"
+  },
+  "Expand %@": {
+   "extractionState": "manual"
+  },
+  "Expand all": {
+   "extractionState": "manual"
+  },
+  "Expanded": {
+   "extractionState": "manual"
+  },
+  "Expense": {
+   "extractionState": "manual"
+  },
+  "Expenses": {
+   "extractionState": "manual"
+  },
+  "File": {
+   "extractionState": "manual"
+  },
+  "Finish": {
+   "extractionState": "manual"
+  },
+  "Folder": {
+   "extractionState": "manual"
+  },
+  "Food Sales": {
+   "extractionState": "manual"
+  },
+  "Food-service accounts: food/beverage sales and cost, tips and kitchen payroll.": {
+   "extractionState": "manual"
+  },
+  "Freelancer / consultant": {
+   "extractionState": "manual"
+  },
+  "From": {
+   "extractionState": "manual"
+  },
+  "From an imported statement": {
+   "extractionState": "manual"
+  },
+  "From your bank service": {
+   "extractionState": "manual"
+  },
+  "Furnishings & Equipment": {
+   "extractionState": "manual"
+  },
+  "Furnishings Depreciation": {
+   "extractionState": "manual"
+  },
+  "Get a key from %@": {
+   "extractionState": "manual"
+  },
+  "Gift Cards Outstanding": {
+   "extractionState": "manual"
+  },
+  "Give the account a name.": {
+   "extractionState": "manual"
+  },
+  "GnuCash file": {
+   "extractionState": "manual"
+  },
+  "GnuCash has locked this transaction, so it cannot be changed.": {
+   "extractionState": "manual"
+  },
+  "Go back": {
+   "extractionState": "manual"
+  },
+  "Go back to before the last save?": {
+   "extractionState": "manual"
+  },
+  "Going back": {
+   "extractionState": "manual"
+  },
+  "Green": {
+   "extractionState": "manual"
+  },
+  "Groceries": {
+   "extractionState": "manual"
+  },
+  "Guest Rental Income": {
+   "extractionState": "manual"
+  },
+  "Guest Supplies": {
+   "extractionState": "manual"
+  },
+  "HOA Fees": {
+   "extractionState": "manual"
+  },
+  "Health Insurance": {
+   "extractionState": "manual"
+  },
+  "Home Office": {
+   "extractionState": "manual"
+  },
+  "Host accounts: guest income, cleaning, platform fees and occupancy tax.": {
+   "extractionState": "manual"
+  },
+  "Immediately": {
+   "extractionState": "manual"
+  },
+  "Import bills": {
+   "extractionState": "manual"
+  },
+  "Import from a file": {
+   "extractionState": "manual"
+  },
+  "Import invoices": {
+   "extractionState": "manual"
+  },
+  "Import statements": {
+   "extractionState": "manual"
+  },
+  "Imported transaction": {
+   "extractionState": "manual"
+  },
+  "In your favor": {
+   "extractionState": "manual"
+  },
+  "Income": {
+   "extractionState": "manual"
+  },
+  "Income statement": {
+   "extractionState": "manual"
+  },
+  "Independent contractor accounts: project income, home office and estimated taxes.": {
+   "extractionState": "manual"
+  },
+  "Indigo": {
+   "extractionState": "manual"
+  },
+  "Insurance": {
+   "extractionState": "manual"
+  },
+  "Insurance & Bonding": {
+   "extractionState": "manual"
+  },
+  "Insurance agency": {
+   "extractionState": "manual"
+  },
+  "Interest": {
+   "extractionState": "manual"
+  },
+  "Inventory": {
+   "extractionState": "manual"
+  },
+  "Inventory - Food & Beverage": {
+   "extractionState": "manual"
+  },
+  "Inventory Shrinkage": {
+   "extractionState": "manual"
+  },
+  "Investments": {
+   "extractionState": "manual"
+  },
+  "Invoice": {
+   "extractionState": "manual"
+  },
+  "Invoices": {
+   "extractionState": "manual"
+  },
+  "Invoices and bills": {
+   "extractionState": "manual"
+  },
+  "Is in your book already": {
+   "extractionState": "manual"
+  },
+  "Is in your book, and will be posted": {
+   "extractionState": "manual"
+  },
+  "Is it one of these?": {
+   "extractionState": "manual"
+  },
+  "Is posted already, and stays as it is": {
+   "extractionState": "manual"
+  },
+  "It adds up": {
+   "extractionState": "manual"
+  },
+  "It already has a receipt.": {
+   "extractionState": "manual"
+  },
+  "It counts as an expense once it is paid. Until then it is in no account.": {
+   "extractionState": "manual"
+  },
+  "It counts as income once it is paid. Until then it is in no account.": {
+   "extractionState": "manual"
+  },
+  "It does not say for whom it is.": {
+   "extractionState": "manual"
+  },
+  "It gets all the words on them: your name and address, every transaction with its day and amount, and the balances. Account and card numbers are taken out before. You are not asked again for later statements.": {
+   "extractionState": "manual"
+  },
+  "It gets the names of the transactions that have no category, as your bank writes them, whether money came in or went out, and the names of your accounts. Names of people can be among them. Amounts, dates and balances are not sent, and long numbers are taken out. You are not asked again.": {
+   "extractionState": "manual"
+  },
+  "It has a discount, which cannot be imported yet.": {
+   "extractionState": "manual"
+  },
+  "It has no lines.": {
+   "extractionState": "manual"
+  },
+  "It has payments. Take those back first.": {
+   "extractionState": "manual"
+  },
+  "It has sales tax or a discount, so only desktop GnuCash can post it for now.": {
+   "extractionState": "manual"
+  },
+  "It has sales tax, which cannot be imported yet.": {
+   "extractionState": "manual"
+  },
+  "It is a draft. Post it first.": {
+   "extractionState": "manual"
+  },
+  "It is for two different customers.": {
+   "extractionState": "manual"
+  },
+  "It is in another currency. That is not possible here yet.": {
+   "extractionState": "manual"
+  },
+  "It is no longer in your book.": {
+   "extractionState": "manual"
+  },
+  "It is posted. Take that back first.": {
+   "extractionState": "manual"
+  },
+  "It is still voided. Please try again.": {
+   "extractionState": "manual"
+  },
+  "It stays in the book and counts for nothing. You can take this back.": {
+   "extractionState": "manual"
+  },
+  "It was not clear whether this is money held or money owed.": {
+   "extractionState": "manual"
+  },
+  "It was not deleted. Please try again.": {
+   "extractionState": "manual"
+  },
+  "It was not voided. Please try again.": {
+   "extractionState": "manual"
+  },
+  "It was reconciled with a statement, which will no longer add up. This cannot be undone.": {
+   "extractionState": "manual"
+  },
+  "It works once. This iPhone keeps the connection in its Keychain and asks the service itself. A new iPhone needs a new token.": {
+   "extractionState": "manual"
+  },
+  "Keep a backup": {
+   "extractionState": "manual"
+  },
+  "Keep for later": {
+   "extractionState": "manual"
+  },
+  "Keep in step": {
+   "extractionState": "manual"
+  },
+  "Keep in step with this file?": {
+   "extractionState": "manual"
+  },
+  "Keep the ticks for later": {
+   "extractionState": "manual"
+  },
+  "Keep this receipt?": {
+   "extractionState": "manual"
+  },
+  "Kind": {
+   "extractionState": "manual"
+  },
+  "Landlord accounts: rent, deposits, mortgage and property costs.": {
+   "extractionState": "manual"
+  },
+  "Last backup": {
+   "extractionState": "manual"
+  },
+  "Last bank update": {
+   "extractionState": "manual"
+  },
+  "Last change": {
+   "extractionState": "manual"
+  },
+  "Last month": {
+   "extractionState": "manual"
+  },
+  "Last quarter": {
+   "extractionState": "manual"
+  },
+  "Last reconciled": {
+   "extractionState": "manual"
+  },
+  "Last the same": {
+   "extractionState": "manual"
+  },
+  "Last year": {
+   "extractionState": "manual"
+  },
+  "Late Fees": {
+   "extractionState": "manual"
+  },
+  "Liabilities": {
+   "extractionState": "manual"
+  },
+  "Liabilities and equity": {
+   "extractionState": "manual"
+  },
+  "Licenses & Permits": {
+   "extractionState": "manual"
+  },
+  "Licensing": {
+   "extractionState": "manual"
+  },
+  "Licensing & Certification": {
+   "extractionState": "manual"
+  },
+  "Licensing & Dues": {
+   "extractionState": "manual"
+  },
+  "Light": {
+   "extractionState": "manual"
+  },
+  "Link": {
+   "extractionState": "manual"
+  },
+  "Link a bank": {
+   "extractionState": "manual"
+  },
+  "Link my bank": {
+   "extractionState": "manual"
+  },
+  "Link your bank account": {
+   "extractionState": "manual"
+  },
+  "Link your bank in Settings, or import a statement with the button above. Its transactions will wait for you here.": {
+   "extractionState": "manual"
+  },
+  "Linked": {
+   "extractionState": "manual"
+  },
+  "Linked banks": {
+   "extractionState": "manual"
+  },
+  "Lock": {
+   "extractionState": "manual"
+  },
+  "Lock with a password": {
+   "extractionState": "manual"
+  },
+  "Locked": {
+   "extractionState": "manual"
+  },
+  "Look at a demo book": {
+   "extractionState": "manual"
+  },
+  "Look now": {
+   "extractionState": "manual"
+  },
+  "Looks like %@, %@, already in your book with a receipt.": {
+   "extractionState": "manual"
+  },
+  "Looks like %@, %@, already in your book.": {
+   "extractionState": "manual"
+  },
+  "Marketing": {
+   "extractionState": "manual"
+  },
+  "Marketplace Fees": {
+   "extractionState": "manual"
+  },
+  "Match": {
+   "extractionState": "manual"
+  },
+  "Match %@": {
+   "extractionState": "manual"
+  },
+  "Match all": {
+   "extractionState": "manual"
+  },
+  "Match all of them?": {
+   "extractionState": "manual"
+  },
+  "Match each one to the account in your book that it belongs to, or have a new one made.": {
+   "extractionState": "manual"
+  },
+  "Matched %lld to your book.": {
+   "extractionState": "manual"
+  },
+  "Matched 1 to your book.": {
+   "extractionState": "manual"
+  },
+  "Matching. %lld left to look at.": {
+   "extractionState": "manual"
+  },
+  "Materials & Supplies": {
+   "extractionState": "manual"
+  },
+  "Memo": {
+   "extractionState": "manual"
+  },
+  "Memo for %@": {
+   "extractionState": "manual"
+  },
+  "Merchandise Sales": {
+   "extractionState": "manual"
+  },
+  "Model": {
+   "extractionState": "manual"
+  },
+  "Money in": {
+   "extractionState": "manual"
+  },
+  "Money out": {
+   "extractionState": "manual"
+  },
+  "Money that came in cannot pay a bill.": {
+   "extractionState": "manual"
+  },
+  "Money that is not in any proper account yet. Tap to see it.": {
+   "extractionState": "manual"
+  },
+  "Money that went out cannot pay an invoice.": {
+   "extractionState": "manual"
+  },
+  "Month first": {
+   "extractionState": "manual"
+  },
+  "More": {
+   "extractionState": "manual"
+  },
+  "More was paid after this. Take the last payment back first.": {
+   "extractionState": "manual"
+  },
+  "Mortgage Interest": {
+   "extractionState": "manual"
+  },
+  "Mortgage Payable": {
+   "extractionState": "manual"
+  },
+  "My book": {
+   "extractionState": "manual"
+  },
+  "Name": {
+   "extractionState": "manual"
+  },
+  "Net profit": {
+   "extractionState": "manual"
+  },
+  "Net worth": {
+   "extractionState": "manual"
+  },
+  "Never": {
+   "extractionState": "manual"
+  },
+  "Never checked": {
+   "extractionState": "manual"
+  },
+  "New": {
+   "extractionState": "manual"
+  },
+  "New bank account": {
+   "extractionState": "manual"
+  },
+  "New bank transactions will wait for you here.": {
+   "extractionState": "manual"
+  },
+  "New bill": {
+   "extractionState": "manual"
+  },
+  "New book": {
+   "extractionState": "manual"
+  },
+  "New credit card": {
+   "extractionState": "manual"
+  },
+  "New customer": {
+   "extractionState": "manual"
+  },
+  "New entry": {
+   "extractionState": "manual"
+  },
+  "New invoice": {
+   "extractionState": "manual"
+  },
+  "New receipt": {
+   "extractionState": "manual"
+  },
+  "New transactions then come in by themselves, ready to check and file.": {
+   "extractionState": "manual"
+  },
+  "New transactions then come in by themselves, ready to check and file. Saldima can read them, and can never move money.": {
+   "extractionState": "manual"
+  },
+  "New transactions will wait for you in Review.": {
+   "extractionState": "manual"
+  },
+  "New vendor": {
+   "extractionState": "manual"
+  },
+  "Newest %@": {
+   "extractionState": "manual"
+  },
+  "Newest transaction": {
+   "extractionState": "manual"
+  },
+  "No": {
+   "extractionState": "manual"
+  },
+  "No OFX transactions found.": {
+   "extractionState": "manual"
+  },
+  "No QIF transactions found.": {
+   "extractionState": "manual"
+  },
+  "No account and no sign-in. Your original file is not changed.": {
+   "extractionState": "manual"
+  },
+  "No amount, debit or credit column found. Columns: %@.": {
+   "extractionState": "manual"
+  },
+  "No connection": {
+   "extractionState": "manual"
+  },
+  "No connection to %@. Please try again when you are online.": {
+   "extractionState": "manual"
+  },
+  "No connection. Nothing was recorded, or Saldima could not say so. Try again when you are online.": {
+   "extractionState": "manual"
+  },
+  "No connection. The photo is not saved yet.": {
+   "extractionState": "manual"
+  },
+  "No connection. The receipt is kept on this iPhone until you save it.": {
+   "extractionState": "manual"
+  },
+  "No connection. Try again when you are online.": {
+   "extractionState": "manual"
+  },
+  "No customers yet": {
+   "extractionState": "manual"
+  },
+  "No date column found. Columns: %@.": {
+   "extractionState": "manual"
+  },
+  "No description": {
+   "extractionState": "manual"
+  },
+  "No name": {
+   "extractionState": "manual"
+  },
+  "No receipts yet": {
+   "extractionState": "manual"
+  },
+  "No statements": {
+   "extractionState": "manual"
+  },
+  "No text was found in this PDF.": {
+   "extractionState": "manual"
+  },
+  "No transactions": {
+   "extractionState": "manual"
+  },
+  "No transactions yet": {
+   "extractionState": "manual"
+  },
+  "No usable CSV transactions found.": {
+   "extractionState": "manual"
+  },
+  "No usable OFX transactions found.": {
+   "extractionState": "manual"
+  },
+  "No vendors yet": {
+   "extractionState": "manual"
+  },
+  "Nobody can open a locked backup without the password, and nobody can recover it. Write it down.": {
+   "extractionState": "manual"
+  },
+  "Not finished": {
+   "extractionState": "manual"
+  },
+  "Not now": {
+   "extractionState": "manual"
+  },
+  "Not opened": {
+   "extractionState": "manual"
+  },
+  "Not paid": {
+   "extractionState": "manual"
+  },
+  "Not recognised. Try again, or use your passcode.": {
+   "extractionState": "manual"
+  },
+  "Not recorded": {
+   "extractionState": "manual"
+  },
+  "Not saved yet": {
+   "extractionState": "manual"
+  },
+  "Not the same": {
+   "extractionState": "manual"
+  },
+  "Notes": {
+   "extractionState": "manual"
+  },
+  "Nothing is left to reconcile up to this day.": {
+   "extractionState": "manual"
+  },
+  "Nothing new": {
+   "extractionState": "manual"
+  },
+  "Nothing open": {
+   "extractionState": "manual"
+  },
+  "Nothing skipped": {
+   "extractionState": "manual"
+  },
+  "Nothing to review": {
+   "extractionState": "manual"
+  },
+  "Number": {
+   "extractionState": "manual"
+  },
+  "Number (the next one if empty)": {
+   "extractionState": "manual"
+  },
+  "Number on the bill": {
+   "extractionState": "manual"
+  },
+  "Occupancy Tax Payable": {
+   "extractionState": "manual"
+  },
+  "Off": {
+   "extractionState": "manual"
+  },
+  "Office": {
+   "extractionState": "manual"
+  },
+  "Office Supplies": {
+   "extractionState": "manual"
+  },
+  "Offline.": {
+   "extractionState": "manual"
+  },
+  "Older transactions did not load. Try again.": {
+   "extractionState": "manual"
+  },
+  "On its own date": {
+   "extractionState": "manual"
+  },
+  "On its own date (accrual basis)": {
+   "extractionState": "manual"
+  },
+  "On the statement": {
+   "extractionState": "manual"
+  },
+  "On your bank's website, download the account's transactions as QFX, OFX, QIF or CSV. PDF statements can be read by an assistant. You can pick several files of one account at once.": {
+   "extractionState": "manual"
+  },
+  "One file for each day with changes, for the last %lld of them. To go back to one, open it with “Open a GnuCash file or backup” in the Books menu.": {
+   "extractionState": "manual"
+  },
+  "Online Sales": {
+   "extractionState": "manual"
+  },
+  "Only a GnuCash file saved as XML can be kept in step. In GnuCash, use Save As and pick XML.": {
+   "extractionState": "manual"
+  },
+  "Only a copy": {
+   "extractionState": "manual"
+  },
+  "Only accounts that have statements can do this, such as a bank account or a card.": {
+   "extractionState": "manual"
+  },
+  "Only the newest receipts are listed. Older ones are in their accounts.": {
+   "extractionState": "manual"
+  },
+  "Only what is in this account itself. Its sub-accounts are listed under Accounts.": {
+   "extractionState": "manual"
+  },
+  "Open": {
+   "extractionState": "manual"
+  },
+  "Open (invoices)": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Open"
+     }
+    }
+   }
+  },
+  "Open a GnuCash file or backup": {
+   "extractionState": "manual"
+  },
+  "Open another file": {
+   "extractionState": "manual"
+  },
+  "Open bills": {
+   "extractionState": "manual"
+  },
+  "Open invoices": {
+   "extractionState": "manual"
+  },
+  "Open the books on this iPhone": {
+   "extractionState": "manual"
+  },
+  "Open your GnuCash file, or start a new book. It stays on this iPhone, encrypted behind your passcode.": {
+   "extractionState": "manual"
+  },
+  "Open your book": {
+   "extractionState": "manual"
+  },
+  "Opening Balances": {
+   "extractionState": "manual"
+  },
+  "Opening balance and transactions come to %@, but the closing balance is %@. The difference is %@.": {
+   "extractionState": "manual"
+  },
+  "Opening your book": {
+   "extractionState": "manual"
+  },
+  "Operating": {
+   "extractionState": "manual"
+  },
+  "Operating Account": {
+   "extractionState": "manual"
+  },
+  "Other": {
+   "extractionState": "manual"
+  },
+  "Other dates": {
+   "extractionState": "manual"
+  },
+  "Other services": {
+   "extractionState": "manual"
+  },
+  "Owner's Equity": {
+   "extractionState": "manual"
+  },
+  "Paid": {
+   "extractionState": "manual"
+  },
+  "Paid from": {
+   "extractionState": "manual"
+  },
+  "Paid into": {
+   "extractionState": "manual"
+  },
+  "Paid on %@": {
+   "extractionState": "manual"
+  },
+  "Part of bill %@": {
+   "extractionState": "manual"
+  },
+  "Part of invoice %@": {
+   "extractionState": "manual"
+  },
+  "Password": {
+   "extractionState": "manual"
+  },
+  "Password again": {
+   "extractionState": "manual"
+  },
+  "Payment": {
+   "extractionState": "manual"
+  },
+  "Payment Processor Clearing": {
+   "extractionState": "manual"
+  },
+  "Payment Processor Fees": {
+   "extractionState": "manual"
+  },
+  "Payments": {
+   "extractionState": "manual"
+  },
+  "Payments are recorded one at a time.": {
+   "extractionState": "manual"
+  },
+  "Payroll": {
+   "extractionState": "manual"
+  },
+  "Payroll - Front of House": {
+   "extractionState": "manual"
+  },
+  "Payroll - Kitchen": {
+   "extractionState": "manual"
+  },
+  "Pays bill %@": {
+   "extractionState": "manual"
+  },
+  "Pays invoice %@": {
+   "extractionState": "manual"
+  },
+  "Period": {
+   "extractionState": "manual"
+  },
+  "Permits & Fees": {
+   "extractionState": "manual"
+  },
+  "Personal": {
+   "extractionState": "manual"
+  },
+  "Phone": {
+   "extractionState": "manual"
+  },
+  "Photo of the receipt": {
+   "extractionState": "manual"
+  },
+  "Pick one in iCloud Drive or another place that is not only on this iPhone. Saldima saves a backup there when you open or leave it and something has changed.": {
+   "extractionState": "manual"
+  },
+  "Pick the GnuCash file that desktop GnuCash opens, in iCloud Drive for example. Changes on either side are brought to the other. If both changed, you are asked. Receipt photos stay on this iPhone and in its backups.": {
+   "extractionState": "manual"
+  },
+  "Platform Fees (Airbnb/VRBO)": {
+   "extractionState": "manual"
+  },
+  "Please try again. If it keeps happening, update the app.": {
+   "extractionState": "manual"
+  },
+  "Policy Fees": {
+   "extractionState": "manual"
+  },
+  "Post": {
+   "extractionState": "manual"
+  },
+  "Post them": {
+   "extractionState": "manual"
+  },
+  "Posted": {
+   "extractionState": "manual"
+  },
+  "Posted bills count as expenses on their date. If you report expenses only when you pay, leave this off.": {
+   "extractionState": "manual"
+  },
+  "Posted invoices count as income on their date. If you report income only when you are paid, leave this off.": {
+   "extractionState": "manual"
+  },
+  "Post…": {
+   "extractionState": "manual"
+  },
+  "Practice Management Software": {
+   "extractionState": "manual"
+  },
+  "Premium Trust": {
+   "extractionState": "manual"
+  },
+  "Premium trust, commissions and agency overhead.": {
+   "extractionState": "manual"
+  },
+  "Premiums Payable": {
+   "extractionState": "manual"
+  },
+  "Price": {
+   "extractionState": "manual"
+  },
+  "Privacy": {
+   "extractionState": "manual"
+  },
+  "Professional Development": {
+   "extractionState": "manual"
+  },
+  "Professional Fees": {
+   "extractionState": "manual"
+  },
+  "Professional Liability (E&O) Insurance": {
+   "extractionState": "manual"
+  },
+  "Professional Liability Insurance": {
+   "extractionState": "manual"
+  },
+  "Professional services (law/medical)": {
+   "extractionState": "manual"
+  },
+  "Project Income": {
+   "extractionState": "manual"
+  },
+  "Property Management Fees": {
+   "extractionState": "manual"
+  },
+  "Property Tax": {
+   "extractionState": "manual"
+  },
+  "Property rental": {
+   "extractionState": "manual"
+  },
+  "Quantity": {
+   "extractionState": "manual"
+  },
+  "Read %lld PDFs with %@": {
+   "extractionState": "manual"
+  },
+  "Read 1 PDF with %@": {
+   "extractionState": "manual"
+  },
+  "Read from the photo on this iPhone. Check before saving.": {
+   "extractionState": "manual"
+  },
+  "Reading %@": {
+   "extractionState": "manual"
+  },
+  "Reading %@, %lld of %lld": {
+   "extractionState": "manual"
+  },
+  "Reading the photo": {
+   "extractionState": "manual"
+  },
+  "Reading your book": {
+   "extractionState": "manual"
+  },
+  "Ready to save": {
+   "extractionState": "manual"
+  },
+  "Ready, after the one before it": {
+   "extractionState": "manual"
+  },
+  "Reason": {
+   "extractionState": "manual"
+  },
+  "Receipt": {
+   "extractionState": "manual"
+  },
+  "Receipts": {
+   "extractionState": "manual"
+  },
+  "Reconcile": {
+   "extractionState": "manual"
+  },
+  "Reconciled": {
+   "extractionState": "manual"
+  },
+  "Reconciled %@": {
+   "extractionState": "manual"
+  },
+  "Reconciled through %@": {
+   "extractionState": "manual"
+  },
+  "Record a payment": {
+   "extractionState": "manual"
+  },
+  "Record as a new purchase": {
+   "extractionState": "manual"
+  },
+  "Record payment": {
+   "extractionState": "manual"
+  },
+  "Record payment, %@": {
+   "extractionState": "manual"
+  },
+  "Reference": {
+   "extractionState": "manual"
+  },
+  "Remove": {
+   "extractionState": "manual"
+  },
+  "Remove %@": {
+   "extractionState": "manual"
+  },
+  "Remove %@ from this iPhone?": {
+   "extractionState": "manual"
+  },
+  "Remove this book…": {
+   "extractionState": "manual"
+  },
+  "Remove this line": {
+   "extractionState": "manual"
+  },
+  "Rent": {
+   "extractionState": "manual"
+  },
+  "Rent Receivable": {
+   "extractionState": "manual"
+  },
+  "Rental Income": {
+   "extractionState": "manual"
+  },
+  "Rental Property": {
+   "extractionState": "manual"
+  },
+  "Repairs & Maintenance": {
+   "extractionState": "manual"
+  },
+  "Replace photo": {
+   "extractionState": "manual"
+  },
+  "Restaurant": {
+   "extractionState": "manual"
+  },
+  "Restore": {
+   "extractionState": "manual"
+  },
+  "Restore %@": {
+   "extractionState": "manual"
+  },
+  "Retail storefront": {
+   "extractionState": "manual"
+  },
+  "Retainage Payable": {
+   "extractionState": "manual"
+  },
+  "Retainage Receivable": {
+   "extractionState": "manual"
+  },
+  "Retained earnings": {
+   "extractionState": "manual"
+  },
+  "Retainer Income": {
+   "extractionState": "manual"
+  },
+  "Retake": {
+   "extractionState": "manual"
+  },
+  "Returns & Refunds": {
+   "extractionState": "manual"
+  },
+  "Review": {
+   "extractionState": "manual"
+  },
+  "Row %lld has no invoice number.": {
+   "extractionState": "manual"
+  },
+  "Salary": {
+   "extractionState": "manual"
+  },
+  "Saldima": {
+   "extractionState": "manual"
+  },
+  "Saldima asks your bank service only when you tap Check bank now or link a bank.": {
+   "extractionState": "manual"
+  },
+  "Saldima can save your changes back to %@, and take in what desktop GnuCash changes there.": {
+   "extractionState": "manual"
+  },
+  "Saldima checks the answer. If the transactions do not add up to the closing balance to the cent, nothing is taken from that statement.": {
+   "extractionState": "manual"
+  },
+  "Saldima did not answer, so this may be saved already. Tap Save to try again. It will not be saved twice.": {
+   "extractionState": "manual"
+  },
+  "Saldima is not answering": {
+   "extractionState": "manual"
+  },
+  "Saldima is not answering.": {
+   "extractionState": "manual"
+  },
+  "Saldima is not answering. Try again in a minute.": {
+   "extractionState": "manual"
+  },
+  "Saldima looks when you open or leave it. Close the book in desktop GnuCash before you enter something here, and open it again there afterwards.": {
+   "extractionState": "manual"
+  },
+  "Sales": {
+   "extractionState": "manual"
+  },
+  "Sales Tax Payable": {
+   "extractionState": "manual"
+  },
+  "Save": {
+   "extractionState": "manual"
+  },
+  "Save %lld that are ready": {
+   "extractionState": "manual"
+  },
+  "Save a copy to Files": {
+   "extractionState": "manual"
+  },
+  "Save and reconcile": {
+   "extractionState": "manual"
+  },
+  "Save the one that is ready": {
+   "extractionState": "manual"
+  },
+  "Saved. The file has no closing balance, so use Reconcile in the account.": {
+   "extractionState": "manual"
+  },
+  "Saving": {
+   "extractionState": "manual"
+  },
+  "Saving %@": {
+   "extractionState": "manual"
+  },
+  "Saving the photo": {
+   "extractionState": "manual"
+  },
+  "Savings": {
+   "extractionState": "manual"
+  },
+  "Say why it is voided.": {
+   "extractionState": "manual"
+  },
+  "Scan with the camera": {
+   "extractionState": "manual"
+  },
+  "Security Deposits Held": {
+   "extractionState": "manual"
+  },
+  "Self-Employment Tax": {
+   "extractionState": "manual"
+  },
+  "Send and ask": {
+   "extractionState": "manual"
+  },
+  "Send and read": {
+   "extractionState": "manual"
+  },
+  "Send the photo again": {
+   "extractionState": "manual"
+  },
+  "Send these statements to %@?": {
+   "extractionState": "manual"
+  },
+  "Send this to %@?": {
+   "extractionState": "manual"
+  },
+  "Service": {
+   "extractionState": "manual"
+  },
+  "Services": {
+   "extractionState": "manual"
+  },
+  "Set a passcode on this iPhone first. It is what encrypts your book.": {
+   "extractionState": "manual"
+  },
+  "Set up a backup": {
+   "extractionState": "manual"
+  },
+  "Settings": {
+   "extractionState": "manual"
+  },
+  "Shop": {
+   "extractionState": "manual"
+  },
+  "Shop, person or reason": {
+   "extractionState": "manual"
+  },
+  "Shopify Sales": {
+   "extractionState": "manual"
+  },
+  "Short-term rental (Airbnb/VRBO)": {
+   "extractionState": "manual"
+  },
+  "Show all accounts": {
+   "extractionState": "manual"
+  },
+  "Show hidden and unused": {
+   "extractionState": "manual"
+  },
+  "Shows how current each account is": {
+   "extractionState": "manual"
+  },
+  "Sign up with %@": {
+   "extractionState": "manual"
+  },
+  "Skip": {
+   "extractionState": "manual"
+  },
+  "Skip %@": {
+   "extractionState": "manual"
+  },
+  "Skipped": {
+   "extractionState": "manual"
+  },
+  "Small business": {
+   "extractionState": "manual"
+  },
+  "Smallwares & Supplies": {
+   "extractionState": "manual"
+  },
+  "Software": {
+   "extractionState": "manual"
+  },
+  "Software & Subscriptions": {
+   "extractionState": "manual"
+  },
+  "Sole trader and small-team accounts.": {
+   "extractionState": "manual"
+  },
+  "Some dates in this file begin with the day and others with the month, so none can be trusted.": {
+   "extractionState": "manual"
+  },
+  "Some foreign balances have no exchange rate and are not counted.": {
+   "extractionState": "manual"
+  },
+  "Some of its transactions still need a decision.": {
+   "extractionState": "manual"
+  },
+  "Some of these look like they are in your book already.": {
+   "extractionState": "manual"
+  },
+  "Something else": {
+   "extractionState": "manual"
+  },
+  "Something went wrong": {
+   "extractionState": "manual"
+  },
+  "Something you own or owe": {
+   "extractionState": "manual"
+  },
+  "Source code": {
+   "extractionState": "manual"
+  },
+  "Split": {
+   "extractionState": "manual"
+  },
+  "Split…": {
+   "extractionState": "manual"
+  },
+  "Start": {
+   "extractionState": "manual"
+  },
+  "Start a new book": {
+   "extractionState": "manual"
+  },
+  "Starting accounts": {
+   "extractionState": "manual"
+  },
+  "Starting balance": {
+   "extractionState": "manual"
+  },
+  "Statement": {
+   "extractionState": "manual"
+  },
+  "Statement date": {
+   "extractionState": "manual"
+  },
+  "Statements": {
+   "extractionState": "manual"
+  },
+  "Still open": {
+   "extractionState": "manual"
+  },
+  "Stop": {
+   "extractionState": "manual"
+  },
+  "Stop getting transactions for %@?": {
+   "extractionState": "manual"
+  },
+  "Stop keeping in step": {
+   "extractionState": "manual"
+  },
+  "Store Supplies": {
+   "extractionState": "manual"
+  },
+  "Storefront accounts: merchandise sales, inventory and gift cards.": {
+   "extractionState": "manual"
+  },
+  "Subcontractor Expense": {
+   "extractionState": "manual"
+  },
+  "Suggested by %@": {
+   "extractionState": "manual"
+  },
+  "Supplies": {
+   "extractionState": "manual"
+  },
+  "System": {
+   "extractionState": "manual"
+  },
+  "Take back": {
+   "extractionState": "manual"
+  },
+  "Take this payment back?": {
+   "extractionState": "manual"
+  },
+  "Takes it out of your accounts again, so that it can be changed.": {
+   "extractionState": "manual"
+  },
+  "Tap + to photograph one. Saldima reads the total, day and shop for you.": {
+   "extractionState": "manual"
+  },
+  "Tax Preparation Fees": {
+   "extractionState": "manual"
+  },
+  "Tax Software & Subscriptions": {
+   "extractionState": "manual"
+  },
+  "Tax preparer": {
+   "extractionState": "manual"
+  },
+  "Teal": {
+   "extractionState": "manual"
+  },
+  "That account is no longer in your book.": {
+   "extractionState": "manual"
+  },
+  "That account no longer exists or can't hold transactions.": {
+   "extractionState": "manual"
+  },
+  "That bank account is no longer linked.": {
+   "extractionState": "manual"
+  },
+  "That bank connection is no longer here.": {
+   "extractionState": "manual"
+  },
+  "That bank transaction is no longer here.": {
+   "extractionState": "manual"
+  },
+  "That book is no longer on this iPhone.": {
+   "extractionState": "manual"
+  },
+  "That could not be kept on this iPhone. It needs a passcode for that.": {
+   "extractionState": "manual"
+  },
+  "That could not be saved on this iPhone. Is there enough space?": {
+   "extractionState": "manual"
+  },
+  "That customer is no longer in your book.": {
+   "extractionState": "manual"
+  },
+  "That did not work, and nothing was replaced. Please try again.": {
+   "extractionState": "manual"
+  },
+  "That did not work. Is there enough space on this iPhone?": {
+   "extractionState": "manual"
+  },
+  "That did not work. Please try again.": {
+   "extractionState": "manual"
+  },
+  "That did not work. Please try again. Nothing is added twice.": {
+   "extractionState": "manual"
+  },
+  "That does not look like a key. Copy it once more from %@.": {
+   "extractionState": "manual"
+  },
+  "That file cannot be used. Please pick another one.": {
+   "extractionState": "manual"
+  },
+  "That folder cannot be used. Please pick another one.": {
+   "extractionState": "manual"
+  },
+  "That is more than what is open.": {
+   "extractionState": "manual"
+  },
+  "That is not a GnuCash book or a Saldima backup, or the file is damaged. Nothing was added.": {
+   "extractionState": "manual"
+  },
+  "That is not a GnuCash book.": {
+   "extractionState": "manual"
+  },
+  "That is not a setup token. Copy it from your bank service and paste it here.": {
+   "extractionState": "manual"
+  },
+  "That is not the password. Please try again.": {
+   "extractionState": "manual"
+  },
+  "That photo could not be used": {
+   "extractionState": "manual"
+  },
+  "That setup token was already used or isn't valid. Please get a new one.": {
+   "extractionState": "manual"
+  },
+  "That statement is no longer here.": {
+   "extractionState": "manual"
+  },
+  "That transaction already has a receipt.": {
+   "extractionState": "manual"
+  },
+  "That transaction is no longer in your book.": {
+   "extractionState": "manual"
+  },
+  "That vendor is no longer in your book.": {
+   "extractionState": "manual"
+  },
+  "That was not recognised, so nothing was removed.": {
+   "extractionState": "manual"
+  },
+  "That was not recorded. Please try again.": {
+   "extractionState": "manual"
+  },
+  "That was not saved. Please try again.": {
+   "extractionState": "manual"
+  },
+  "That was too much for this model at once. Choose a larger one in Settings.": {
+   "extractionState": "manual"
+  },
+  "The CSV file is empty.": {
+   "extractionState": "manual"
+  },
+  "The account it was linked to is gone. Remove this bank and connect it again.": {
+   "extractionState": "manual"
+  },
+  "The accounts and amounts of this one can only be changed in desktop GnuCash for now.": {
+   "extractionState": "manual"
+  },
+  "The amount %@ is not on the statement.": {
+   "extractionState": "manual"
+  },
+  "The amount must be more than zero.": {
+   "extractionState": "manual"
+  },
+  "The amounts are too large.": {
+   "extractionState": "manual"
+  },
+  "The answer did not have the right form.": {
+   "extractionState": "manual"
+  },
+  "The answer from %@ could not be used. Nothing was changed. Please try again.": {
+   "extractionState": "manual"
+  },
+  "The backup could not be saved in %@. Is the folder still there?": {
+   "extractionState": "manual"
+  },
+  "The backups you have stay where they are.": {
+   "extractionState": "manual"
+  },
+  "The bank could not be checked. Please try again.": {
+   "extractionState": "manual"
+  },
+  "The bank did not answer.": {
+   "extractionState": "manual"
+  },
+  "The bank sent something that could not be read. Try again later.": {
+   "extractionState": "manual"
+  },
+  "The bank service": {
+   "extractionState": "manual"
+  },
+  "The bank was not removed. Please try again.": {
+   "extractionState": "manual"
+  },
+  "The bill is open again. What came from your bank goes back to Review, and what was in your book before stays there.": {
+   "extractionState": "manual"
+  },
+  "The book and its list of bank transactions return to how they were %@. Whatever you entered since then is gone too.": {
+   "extractionState": "manual"
+  },
+  "The book could not be read. Please try again.": {
+   "extractionState": "manual"
+  },
+  "The book could not be removed. Please try again.": {
+   "extractionState": "manual"
+  },
+  "The book could not be set aside first, so nothing was saved. Is there enough space on this iPhone?": {
+   "extractionState": "manual"
+  },
+  "The book has changed in the meantime. Please look again.": {
+   "extractionState": "manual"
+  },
+  "The book is as it was.": {
+   "extractionState": "manual"
+  },
+  "The book, its receipts and its earlier versions are deleted. This cannot be undone. Save a copy first if you may need it.": {
+   "extractionState": "manual"
+  },
+  "The category is for lines whose own is not in your book.": {
+   "extractionState": "manual"
+  },
+  "The copy is a zip file with the GnuCash file, your receipts, your statements and your list of bank transactions. It is not locked, so keep it somewhere safe.": {
+   "extractionState": "manual"
+  },
+  "The copy was not saved. Please try again.": {
+   "extractionState": "manual"
+  },
+  "The dates could be read either way. Check them against the days above.": {
+   "extractionState": "manual"
+  },
+  "The days of the statement were not found.": {
+   "extractionState": "manual"
+  },
+  "The draft in your book can only be changed in desktop GnuCash.": {
+   "extractionState": "manual"
+  },
+  "The file could not be kept on this iPhone. Is there enough space?": {
+   "extractionState": "manual"
+  },
+  "The invoice is open again. What came from your bank goes back to Review, and what was in your book before stays there.": {
+   "extractionState": "manual"
+  },
+  "The key could not be deleted. Please try again.": {
+   "extractionState": "manual"
+  },
+  "The key could not be kept on this iPhone. It needs a passcode for that.": {
+   "extractionState": "manual"
+  },
+  "The key stays in this iPhone's Keychain and goes only to %@. Connecting sends nothing from your book.": {
+   "extractionState": "manual"
+  },
+  "The last backup is from %@.": {
+   "extractionState": "manual"
+  },
+  "The last decision is still being saved. Try again in a moment.": {
+   "extractionState": "manual"
+  },
+  "The list of linked banks could not be read. Your book is fine.": {
+   "extractionState": "manual"
+  },
+  "The opening or the closing balance is not on the statement as it was given.": {
+   "extractionState": "manual"
+  },
+  "The opening or the closing balance was not found.": {
+   "extractionState": "manual"
+  },
+  "The other one is kept as a separate book on this iPhone, in the Books menu.": {
+   "extractionState": "manual"
+  },
+  "The part in another currency can only be changed in desktop GnuCash for now.": {
+   "extractionState": "manual"
+  },
+  "The parts come to %@ too much.": {
+   "extractionState": "manual"
+  },
+  "The photo of this receipt is not on this iPhone.": {
+   "extractionState": "manual"
+  },
+  "The photo was not saved. Please try again.": {
+   "extractionState": "manual"
+  },
+  "The receipt could not be loaded.": {
+   "extractionState": "manual"
+  },
+  "The receipt needs a connection.": {
+   "extractionState": "manual"
+  },
+  "The reconciled balance in your book is %@, but this statement opens with %@. Reconcile what came before it first.": {
+   "extractionState": "manual"
+  },
+  "The reconciled balance in your book is %@. Reconcile what came before it first.": {
+   "extractionState": "manual"
+  },
+  "The same bank transaction is listed twice.": {
+   "extractionState": "manual"
+  },
+  "The total counts as an expense on this date, and as money you owe.": {
+   "extractionState": "manual"
+  },
+  "The total counts as income on this date, and as money your customer owes you.": {
+   "extractionState": "manual"
+  },
+  "The total must be more than what was paid already.": {
+   "extractionState": "manual"
+  },
+  "The two passwords are not the same.": {
+   "extractionState": "manual"
+  },
+  "The two sides are not the same amount.": {
+   "extractionState": "manual"
+  },
+  "There are invoices or bills with this name, so it cannot be deleted.": {
+   "extractionState": "manual"
+  },
+  "There are no invoices in this file.": {
+   "extractionState": "manual"
+  },
+  "There are no transactions in this file.": {
+   "extractionState": "manual"
+  },
+  "There is another bill with the number %@.": {
+   "extractionState": "manual"
+  },
+  "There is another invoice with the number %@.": {
+   "extractionState": "manual"
+  },
+  "There is no book on this iPhone.": {
+   "extractionState": "manual"
+  },
+  "There is no customer %@ in your book.": {
+   "extractionState": "manual"
+  },
+  "There is nothing left to pay.": {
+   "extractionState": "manual"
+  },
+  "There is nothing to go back to.": {
+   "extractionState": "manual"
+  },
+  "These are not invoices. The file needs a column \"id\" and a column \"price\", or GnuCash's 22 columns.": {
+   "extractionState": "manual"
+  },
+  "They are added with their first bill.": {
+   "extractionState": "manual"
+  },
+  "They are added with their first invoice.": {
+   "extractionState": "manual"
+  },
+  "They are in your book already. Choose the one that paid this, and nothing is counted twice.": {
+   "extractionState": "manual"
+  },
+  "They count once they are paid.": {
+   "extractionState": "manual"
+  },
+  "They wait in Review. The files are kept with your book.": {
+   "extractionState": "manual"
+  },
+  "This PDF is damaged.": {
+   "extractionState": "manual"
+  },
+  "This PDF is locked with a password. Open it, print it to a new PDF, and pick that.": {
+   "extractionState": "manual"
+  },
+  "This account is no longer in your book": {
+   "extractionState": "manual"
+  },
+  "This backup is locked": {
+   "extractionState": "manual"
+  },
+  "This book": {
+   "extractionState": "manual"
+  },
+  "This book and “%@” are different.": {
+   "extractionState": "manual"
+  },
+  "This book could not be read. Nothing in it was changed.": {
+   "extractionState": "manual"
+  },
+  "This cannot be undone.": {
+   "extractionState": "manual"
+  },
+  "This connection has ended. Remove this bank and connect it again.": {
+   "extractionState": "manual"
+  },
+  "This deletes the key from this iPhone. To make it invalid, delete it at %@ too.": {
+   "extractionState": "manual"
+  },
+  "This does not add up to the statement yet, so nothing was marked.": {
+   "extractionState": "manual"
+  },
+  "This draft can only be changed and posted in desktop GnuCash for now.": {
+   "extractionState": "manual"
+  },
+  "This file could not be read.": {
+   "extractionState": "manual"
+  },
+  "This file does not say what was in the account, so it cannot be reconciled by itself. Use Reconcile in the account.": {
+   "extractionState": "manual"
+  },
+  "This file holds several accounts. Download one account at a time.": {
+   "extractionState": "manual"
+  },
+  "This iPhone could not keep the connection safely. Does it have a passcode?": {
+   "extractionState": "manual"
+  },
+  "This iPhone could not keep the password safely. Does it have a passcode?": {
+   "extractionState": "manual"
+  },
+  "This iPhone no longer has the password for your backups. Turn backups off and on again.": {
+   "extractionState": "manual"
+  },
+  "This is usually over in a minute.": {
+   "extractionState": "manual"
+  },
+  "This looks like the same purchase.": {
+   "extractionState": "manual"
+  },
+  "This model cannot be used with your key. Choose another one in Settings.": {
+   "extractionState": "manual"
+  },
+  "This month": {
+   "extractionState": "manual"
+  },
+  "This paid an invoice or a bill. Open that, take the payment back, and record it again.": {
+   "extractionState": "manual"
+  },
+  "This paid bill %@. Open that and take the payment back.": {
+   "extractionState": "manual"
+  },
+  "This paid invoice %@. Open that and take the payment back.": {
+   "extractionState": "manual"
+  },
+  "This picture cannot be shown here.": {
+   "extractionState": "manual"
+  },
+  "This quarter": {
+   "extractionState": "manual"
+  },
+  "This receipt is not a picture.": {
+   "extractionState": "manual"
+  },
+  "This side was reconciled with a statement. Saving takes that mark away.": {
+   "extractionState": "manual"
+  },
+  "This transaction has changed. Open it again.": {
+   "extractionState": "manual"
+  },
+  "This transaction is not voided.": {
+   "extractionState": "manual"
+  },
+  "This transaction is voided, so it counts for nothing.": {
+   "extractionState": "manual"
+  },
+  "This will appear when you are online.": {
+   "extractionState": "manual"
+  },
+  "This year": {
+   "extractionState": "manual"
+  },
+  "Tick all": {
+   "extractionState": "manual"
+  },
+  "Tips Payable": {
+   "extractionState": "manual"
+  },
+  "To": {
+   "extractionState": "manual"
+  },
+  "Today": {
+   "extractionState": "manual"
+  },
+  "Tools & Equipment": {
+   "extractionState": "manual"
+  },
+  "Total": {
+   "extractionState": "manual"
+  },
+  "Total assets": {
+   "extractionState": "manual"
+  },
+  "Total equity": {
+   "extractionState": "manual"
+  },
+  "Total expenses": {
+   "extractionState": "manual"
+  },
+  "Total income": {
+   "extractionState": "manual"
+  },
+  "Total liabilities": {
+   "extractionState": "manual"
+  },
+  "Transfer": {
+   "extractionState": "manual"
+  },
+  "Transfer to another account": {
+   "extractionState": "manual"
+  },
+  "Travel": {
+   "extractionState": "manual"
+  },
+  "Trust": {
+   "extractionState": "manual"
+  },
+  "Try again": {
+   "extractionState": "manual"
+  },
+  "Turn around": {
+   "extractionState": "manual"
+  },
+  "Turn back into a draft": {
+   "extractionState": "manual"
+  },
+  "Turn backups off?": {
+   "extractionState": "manual"
+  },
+  "Turn backups off…": {
+   "extractionState": "manual"
+  },
+  "Turn off": {
+   "extractionState": "manual"
+  },
+  "Turn your iPhone's passcode back on to open Saldima.": {
+   "extractionState": "manual"
+  },
+  "Undo": {
+   "extractionState": "manual"
+  },
+  "Undo skip: %@": {
+   "extractionState": "manual"
+  },
+  "Unearned Retainer Fees": {
+   "extractionState": "manual"
+  },
+  "Unlock": {
+   "extractionState": "manual"
+  },
+  "Untick all": {
+   "extractionState": "manual"
+  },
+  "Unvoid": {
+   "extractionState": "manual"
+  },
+  "Update status": {
+   "extractionState": "manual"
+  },
+  "Updated %@": {
+   "extractionState": "manual"
+  },
+  "Use at least %lld characters.": {
+   "extractionState": "manual"
+  },
+  "Use the book on this iPhone": {
+   "extractionState": "manual"
+  },
+  "Use the file": {
+   "extractionState": "manual"
+  },
+  "Use what your tax return uses. It holds for invoices and bills, and can be changed later.": {
+   "extractionState": "manual"
+  },
+  "Utilities": {
+   "extractionState": "manual"
+  },
+  "Vehicle & Fuel": {
+   "extractionState": "manual"
+  },
+  "Vendor": {
+   "extractionState": "manual"
+  },
+  "Vendor name": {
+   "extractionState": "manual"
+  },
+  "Vendors": {
+   "extractionState": "manual"
+  },
+  "Version %@": {
+   "extractionState": "manual"
+  },
+  "View options": {
+   "extractionState": "manual"
+  },
+  "Violet": {
+   "extractionState": "manual"
+  },
+  "Void": {
+   "extractionState": "manual"
+  },
+  "Void this transaction?": {
+   "extractionState": "manual"
+  },
+  "Voided": {
+   "extractionState": "manual"
+  },
+  "Void…": {
+   "extractionState": "manual"
+  },
+  "Waiting since %@": {
+   "extractionState": "manual"
+  },
+  "We know of no simple service for banks in this country yet. If yours gives out SimpleFIN setup tokens, it works here too. You can always import the files that your bank offers for download: tap Import statements in Review.": {
+   "extractionState": "manual"
+  },
+  "What is in your book stays.": {
+   "extractionState": "manual"
+  },
+  "What it is for": {
+   "extractionState": "manual"
+  },
+  "When does a bill count as an expense?": {
+   "extractionState": "manual"
+  },
+  "When does an invoice count as income?": {
+   "extractionState": "manual"
+  },
+  "When it is paid": {
+   "extractionState": "manual"
+  },
+  "When it is paid (cash basis)": {
+   "extractionState": "manual"
+  },
+  "Where": {
+   "extractionState": "manual"
+  },
+  "Where it went": {
+   "extractionState": "manual"
+  },
+  "With its transactions the account has %@, but the statement says %@. Nothing was marked.": {
+   "extractionState": "manual"
+  },
+  "With sales tax": {
+   "extractionState": "manual"
+  },
+  "With your password": {
+   "extractionState": "manual"
+  },
+  "Write an invoice, see who still owes you, and record payments as they come in.": {
+   "extractionState": "manual"
+  },
+  "You need an API key and credit there, which is separate from a ChatGPT or Claude subscription.": {
+   "extractionState": "manual"
+  },
+  "You owe": {
+   "extractionState": "manual"
+  },
+  "You owe %@": {
+   "extractionState": "manual"
+  },
+  "Your account at %@ has no credit left. Add some on its website.": {
+   "extractionState": "manual"
+  },
+  "Your bank is in": {
+   "extractionState": "manual"
+  },
+  "Your book has %@ for %@": {
+   "extractionState": "manual"
+  },
+  "Your book is only on this iPhone. If the phone is lost, so is the book.": {
+   "extractionState": "manual"
+  },
+  "Your books,\non your phone": {
+   "extractionState": "manual"
+  },
+  "due %@": {
+   "extractionState": "manual"
+  },
+  "eBay Sales": {
+   "extractionState": "manual"
+  },
+  "has a receipt": {
+   "extractionState": "manual"
+  },
+  "minus %@": {
+   "extractionState": "manual"
+  },
+  "never": {
+   "extractionState": "manual"
+  },
+  "none": {
+   "extractionState": "manual"
+  },
+  "overdue since %@": {
+   "extractionState": "manual"
+  },
+  "plus %@": {
+   "extractionState": "manual"
+  },
+  "record %lld: %@": {
+   "extractionState": "manual"
+  },
+  "record %lld: skipped (no valid amount)": {
+   "extractionState": "manual"
+  },
+  "record %lld: skipped (no valid date)": {
+   "extractionState": "manual"
+  },
+  "record %lld: skipped (zero amount)": {
+   "extractionState": "manual"
+  },
+  "record: split \"%@\" has no amount": {
+   "extractionState": "manual"
+  },
+  "record: split amount without a category": {
+   "extractionState": "manual"
+  },
+  "row %lld: skipped (invalid amount)": {
+   "extractionState": "manual"
+  },
+  "row %lld: skipped (invalid credit)": {
+   "extractionState": "manual"
+  },
+  "row %lld: skipped (invalid date)": {
+   "extractionState": "manual"
+  },
+  "row %lld: skipped (invalid debit)": {
+   "extractionState": "manual"
+  },
+  "row %lld: skipped (zero amount)": {
+   "extractionState": "manual"
+  },
+  "the file": {
+   "extractionState": "manual"
+  },
+  "this line": {
+   "extractionState": "manual"
+  },
+  "today": {
+   "extractionState": "manual"
+  },
+  "transaction %lld: skipped (invalid amount)": {
+   "extractionState": "manual"
+  },
+  "transaction %lld: skipped (invalid date)": {
+   "extractionState": "manual"
+  },
+  "transaction %lld: skipped (zero amount)": {
+   "extractionState": "manual"
+  },
+  "yesterday": {
+   "extractionState": "manual"
+  },
+  "“%@” could not be reached. Was it moved or deleted?": {
+   "extractionState": "manual"
+  },
+  "“%@” is damaged or no longer a GnuCash book. Nothing was changed.": {
+   "extractionState": "manual"
+  },
+  "“%@” was being changed just now. Please try again.": {
+   "extractionState": "manual"
+  },
+  "“%@” was saved without what you entered on this iPhone.": {
+   "extractionState": "manual"
+  }
+ },
+ "version": "1.0"
+}

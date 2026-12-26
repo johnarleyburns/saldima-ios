@@ -72,7 +72,7 @@ public final class BackupModel {
 
     /// Of the open book. "Never" also after the folder was changed.
     public var last: String {
-        guard let made = books.open.flatMap({ plan.made[$0.id] }) else { return "Never" }
+        guard let made = books.open.flatMap({ plan.made[$0.id] }) else { return say("Never") }
         let text = when.moment(made.at, now: clock.now())
         return text.prefix(1).uppercased() + text.dropFirst()
     }
@@ -88,7 +88,7 @@ public final class BackupModel {
             return problem.map(Advice.overdue)
         }
         guard made.bookFrom != books.changedAt(book.id), now.timeIntervalSince(made.at) >= Self.week else { return nil }
-        return .overdue(problem ?? "The last backup is from \(when.shortDay(made.at, now: now)).")
+        return .overdue(problem ?? say("The last backup is from \(when.shortDay(made.at, now: now))."))
     }
 
     public func notNow() {
@@ -98,8 +98,8 @@ public final class BackupModel {
 
     /// Why these cannot be used, or nil when they can.
     public static func problem(with password: String, again: String) -> String? {
-        if password.count < shortestPassword { return "Use at least \(shortestPassword) characters." }
-        return password == again ? nil : "The two passwords are not the same."
+        if password.count < shortestPassword { return say("Use at least \(count: shortestPassword) characters.") }
+        return password == again ? nil : say("The two passwords are not the same.")
     }
 
     /// Starts with the first backup, so that a folder that does not work is noticed now.
@@ -109,7 +109,7 @@ public final class BackupModel {
         do {
             if let password { try await self.password.keep(password) } else { try? await self.password.forget() }
         } catch {
-            return problem = "This iPhone could not keep the password safely. Does it have a passcode?"
+            return problem = say("This iPhone could not keep the password safely. Does it have a passcode?")
         }
         do {
             let (mark, name) = try await folder.remember(url)
@@ -117,7 +117,7 @@ public final class BackupModel {
             plan.made = [:]
             keep()
         } catch {
-            return problem = "That folder cannot be used. Please pick another one."
+            return problem = say("That folder cannot be used. Please pick another one.")
         }
         await run()
     }
@@ -148,7 +148,7 @@ public final class BackupModel {
         if place.isLocked {
             secret = try? await password.password()
             guard secret != nil else {
-                return problem = "This iPhone no longer has the password for your backups. Turn backups off and on again."
+                return problem = say("This iPhone no longer has the password for your backups. Turn backups off and on again.")
             }
         }
         let all = books.all
@@ -164,7 +164,7 @@ public final class BackupModel {
                 guard let mark = plan.place?.mark else { return }
                 plan.place?.mark = try await folder.write(file, named: name, in: mark)
             } catch {
-                return problem = "The backup could not be saved in \(place.name). Is the folder still there?"
+                return problem = say("The backup could not be saved in \(place.name). Is the folder still there?")
             }
             var files = plan.made[book.id]?.files ?? []
             files.removeAll { $0 == name }
@@ -195,6 +195,6 @@ public final class BackupModel {
     static func fileName(_ book: String, on day: String, isLocked: Bool) -> String {
         let plain = String(book.map { "/:\\".contains($0) || $0.isNewline ? " " : $0 })
         let name = plain.trimmingCharacters(in: .whitespaces).drop { $0 == "." }
-        return "\(name.isEmpty ? "Book" : name) \(day).zip\(isLocked ? ".age" : "")"
+        return "\(name.isEmpty ? say("Book") : name) \(day).zip\(isLocked ? ".age" : "")"
     }
 }

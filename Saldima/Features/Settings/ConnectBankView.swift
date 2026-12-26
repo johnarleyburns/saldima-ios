@@ -36,11 +36,11 @@ struct ConnectBankView: View {
                     LabeledContent("Asking your bank") { ProgressView() }
                 }
             }
-            .navigationTitle(isOffer ? "" : "Link a bank")
+            .navigationTitle(isOffer ? "" : say("Link a bank"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: model.step == .done ? .confirmationAction : .cancellationAction) {
-                    Button(model.step == .done ? "Done" : isOffer && model.step == .token ? "Not now" : "Cancel") {
+                    Button(model.step == .done ? say("Done") : isOffer && model.step == .token ? say("Not now") : say("Cancel")) {
                         if isOffer, model.step == .token { notNow() }
                         dismiss()
                     }
@@ -79,7 +79,7 @@ struct ConnectBankView: View {
         let services = BankService.serving(country)
         if let first = services.first {
             Section {
-                Link("Sign up with \(first.name)", destination: first.site)
+                Link(say("Sign up with \(first.name)"), destination: first.site)
                 Text(first.hint)
                 if services.count > 1 {
                     DisclosureGroup("Other services") {
@@ -94,7 +94,7 @@ struct ConnectBankView: View {
             } header: {
                 Text("1. Get a setup token")
             } footer: {
-                Text("\(first.name) is a separate paid service that reads your bank for you. See its site for the price and whether it has your bank. Saldima has no agreement with it and earns nothing from it.")
+                Text(say("\(first.name) is a separate paid service that reads your bank for you. See its site for the price and whether it has your bank. Saldima has no agreement with it and earns nothing from it."))
             }
         } else {
             Section {

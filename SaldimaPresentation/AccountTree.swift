@@ -21,7 +21,7 @@ public struct AccountRow: Equatable, Identifiable, Sendable {
 
     /// For VoiceOver: a minus sign on its own is easily missed.
     public var spoken: String {
-        let said = amount.hasPrefix("\u{2212}") ? "minus \(amount.dropFirst())" : amount
+        let said = AmountText.spoken(amount)
         return [name, note, said].compactMap(\.self).joined(separator: ", ")
     }
 }
@@ -91,8 +91,8 @@ public struct AccountTree: Equatable, Sendable {
         let isDebt = ["LIABILITY", "CREDIT", "PAYABLE"].contains(account.type)
         let direction = AmountText.direction(account.total, negated: account.creditNormal)
         let note: String? = switch direction {
-        case .positive where isDebt: "You owe"
-        case .negative where isDebt: "In your favor"
+        case .positive where isDebt: say("You owe")
+        case .negative where isDebt: say("In your favor")
         default: nil
         }
         return AccountRow(

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Foundation
+import SaldimaCore
 
 /// A service that reads a person's own bank and hands out a SimpleFIN setup token.
 /// SimpleFIN is an open protocol, so one way of connecting serves them all. The
@@ -32,23 +33,23 @@ public struct BankService: Hashable, Identifiable, Sendable {
 
     static let simplefin = BankService(
         "SimpleFIN", "https://bridge.simplefin.org", host: "simplefin.org",
-        hint: "Connect your bank there, then open My Account, add an app connection and copy its setup token.",
+        hint: say("Connect your bank there, then open My Account, add an app connection and copy its setup token."),
         ["US", "CA"])
     static let synci = BankService(
         "Synci", "https://synci.io/destinations/simplefin", host: "synci.io",
-        hint: "Connect your bank there, then open Destinations, choose SimpleFIN and copy the setup token.",
+        hint: say("Connect your bank there, then open Destinations, choose SimpleFIN and copy the setup token."),
         europe.union(["IS", "LI", "NZ"]))
     static let redbark = BankService(
         "Redbark", "https://redbark.com/simplefin", host: "redbark.com",
-        hint: "Connect your bank there, then open Settings, choose SimpleFIN and copy the setup token. Pick a plan that includes SimpleFIN.",
+        hint: say("Connect your bank there, then open Settings, choose SimpleFIN and copy the setup token. Pick a plan that includes SimpleFIN."),
         ["AU", "NZ"])
     static let bankSync = BankService(
         "BankSync", "https://banksync.io/integrations/simplefin", host: "banksync.io",
-        hint: "Connect your bank there, then choose SimpleFIN and copy the setup token.",
+        hint: say("Connect your bank there, then choose SimpleFIN and copy the setup token."),
         europe.union(["US", "CA", "AU"]))
     static let lunchFlow = BankService(
         "Lunch Flow", "https://www.lunchflow.app", host: "lunchflow.app",
-        hint: "Connect your bank there, then add a SimpleFIN destination and copy its setup token.",
+        hint: say("Connect your bank there, then add a SimpleFIN destination and copy its setup token."),
         europe.union(["US", "CA", "NZ", "BR", "SG", "HK", "TH", "MY", "PH", "VN", "ID"]))
 
     /// The one to suggest first comes first.
@@ -62,7 +63,7 @@ public struct BankService: Hashable, Identifiable, Sendable {
 
     /// What to call whoever is behind an address.
     static func name(of address: String) -> String {
-        guard let host = URL(string: address)?.host()?.lowercased() else { return "The bank service" }
-        return all.first { host == $0.host || host.hasSuffix(".\($0.host)") }?.name ?? "The bank service"
+        guard let host = URL(string: address)?.host()?.lowercased() else { return say("The bank service") }
+        return all.first { host == $0.host || host.hasSuffix(".\($0.host)") }?.name ?? say("The bank service")
     }
 }

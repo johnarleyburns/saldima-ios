@@ -32,11 +32,7 @@ public struct ReviewRow: Equatable, Identifiable, Sendable {
     var isPayment: Bool { if case .payment = choice { true } else { false } }
 
     public var spoken: String {
-        let said = switch amount.first {
-        case "\u{2212}": "minus \(amount.dropFirst())"
-        case "+": "plus \(amount.dropFirst())"
-        default: amount
-        }
+        let said = AmountText.spoken(amount)
         return "\(title), \(said), \(detail)"
     }
 }
@@ -147,12 +143,12 @@ public final class ReviewModel {
             let advice = chosen[item.id] == nil && item.suggestion == nil ? advice[item.id] : nil
             return ReviewRow(
                 item: item,
-                title: item.description.isEmpty ? "No description" : item.description,
+                title: item.description.isEmpty ? say("No description") : item.description,
                 detail: [when.shortDay(item.date, now: clock.now()), bank?.name]
                     .compactMap(\.self).joined(separator: " \u{B7} "),
                 amount: AmountText.text(item.amount, currency: bank?.currency ?? overview.book.currency, sign: .both),
                 choice: choice(for: item, accounts),
-                note: advice.map { $0.answer.isSure ? "Suggested by \($0.name)" : "\($0.name) is not sure" },
+                note: advice.map { $0.answer.isSure ? say("Suggested by \($0.name)") : say("\($0.name) is not sure") },
                 isDoubtful: advice.map { !$0.answer.isSure } ?? false)
         }
     }
@@ -161,11 +157,14 @@ public final class ReviewModel {
         for item: PendingBankTransaction, _ accounts: [Guid: Overview.Account]
     ) -> ReviewRow.Choice {
         if let match = item.possibleMatch, !notTheSame.contains(item.id) {
-            let end = match.hasReceipt ? "already in your book with a receipt." : "already in your book."
-            return .match("Looks like \(match.description), \(when.shortDay(match.date, now: clock.now())), \(end)")
+            let day = when.shortDay(match.date, now: clock.now())
+            return .match(match.hasReceipt
+                ? say("Looks like \(match.description), \(day), already in your book with a receipt.")
+                : say("Looks like \(match.description), \(day), already in your book."))
         }
         if let found = payment(of: item) {
-            return .payment("Pays \(found.kind.rawValue) \(found.number)\(found.partner.isEmpty ? "" : ", \(found.partner)")")
+            return .payment((found.kind == .invoice ? say("Pays invoice \(found.number)") : say("Pays bill \(found.number)"))
+                + (found.partner.isEmpty ? "" : ", \(found.partner)"))
         }
         // An account that is gone cannot be confirmed.
         guard let id = category(of: item), let account = accounts[id] else {
@@ -197,10 +196,10 @@ public final class ReviewModel {
         }.map { one in
             CategoryList.Row(
                 id: one.id, name: "\(one.number)  \(one.partnerName)",
-                place: "\(AmountText.text(one.open, currency: currency)) open, \(when.fullDay(one.opened))")
+                place: say("\(AmountText.text(one.open, currency: currency)) open, \(when.fullDay(one.opened))"))
         }
         guard !rows.isEmpty else { return accounts }
-        return CategoryList([.init(title: kind == .invoice ? "Open invoices" : "Open bills", rows: rows)] + accounts.sections)
+        return CategoryList([.init(title: kind == .invoice ? say("Open invoices") : say("Open bills"), rows: rows)] + accounts.sections)
     }
 
     private func category(of item: PendingBankTransaction) -> Guid? {
@@ -216,7 +215,7 @@ public final class ReviewModel {
     /// long. It records nothing.
     public func ask(_ assistant: any Assistant) async {
         guard asking == nil, !isMatchingAll, let book, let currency = overview.overview?.book.currency else { return }
-        asking = "Asking \(assistant.name)"
+        asking = say("Asking \(assistant.name)")
         (asked, askingProblem) = (nil, nil)
         defer { asking = nil }
         guard await loadWholeQueue(), book == self.book, let accounts = overview.overview?.accounts else { return }
@@ -226,7 +225,7 @@ public final class ReviewModel {
         var found = 0
         do {
             for start in stride(from: 0, to: names.count, by: CategoryQuestion.most) {
-                if start > 0 { asking = "Asking \(assistant.name). \(start) of \(names.count) done." }
+                if start > 0 { asking = say("Asking \(assistant.name). \(count: start) of \(count: names.count) done.") }
                 let question = CategoryQuestion(
                     Array(names[start..<min(start + CategoryQuestion.most, names.count)]), accounts, currency: currency)
                 let answers = try question.read(try await assistant.answer(try question.question()))
@@ -244,7 +243,7 @@ public final class ReviewModel {
             askingProblem = (error as? AssistantTrouble ?? .unreadable).text(assistant.name)
         }
         asked = found == 0 && askingProblem != nil ? nil
-            : found == 1 ? "\(assistant.name) suggested 1 category." : "\(assistant.name) suggested \(found) categories."
+            : found == 1 ? say("\(assistant.name) suggested 1 category.") : say("\(assistant.name) suggested \(count: found) categories.")
     }
 
     // MARK: Loading
@@ -381,7 +380,7 @@ public final class ReviewModel {
             guard isDone else { break }
         }
         guard matched > 0, book == self.book else { return }
-        matchedAll = matched == 1 ? "Matched 1 to your book." : "Matched \(matched) to your book."
+        matchedAll = matched == 1 ? say("Matched 1 to your book.") : say("Matched \(count: matched) to your book.")
         await overview.refreshAfterChange()
     }
 
@@ -485,9 +484,9 @@ public final class ReviewModel {
             guard book == self.book else { return false }
             away.subtract(ids)
             problem = switch LoadTrouble(error) {
-            case .offline: "No connection. Nothing was recorded, or Saldima could not say so. Try again when you are online."
+            case .offline: say("No connection. Nothing was recorded, or Saldima could not say so. Try again when you are online.")
             case .refused(let message): message
-            default: "That was not recorded. Please try again."
+            default: say("That was not recorded. Please try again.")
             }
         }
         return false

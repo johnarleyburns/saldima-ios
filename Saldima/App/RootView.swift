@@ -2,6 +2,7 @@
 import SwiftUI
 
 import SaldimaPresentation
+import SaldimaCore
 
 struct RootView: View {
     let model: AppModel
@@ -81,7 +82,7 @@ private struct PasswordAlert: ViewModifier {
                 model.forgetLockedFile()
             }
         } message: {
-            Text(model.isWrongPassword ? "That is not the password. Please try again." : "Enter the password you chose for your backups.")
+            Text(model.isWrongPassword ? say("That is not the password. Please try again.") : say("Enter the password you chose for your backups."))
         }
     }
 }
