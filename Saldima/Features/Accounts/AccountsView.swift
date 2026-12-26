@@ -37,6 +37,7 @@ struct AccountsView: View {
         .task {
             await model.load()
             await books.load()
+            await session.business.load()
         }
         .alert(
             "Not opened",
@@ -153,6 +154,17 @@ struct AccountsView: View {
                 }
                 Section {
                     NavigationLink("Show all accounts", value: Route.allAccounts)
+                }
+                if session.business.isUsed {
+                    Section {
+                        NavigationLink(value: Route.invoices) {
+                            SaldimaRow(title: "Invoices and bills", subtitle: session.business.summary) {
+                                EmptyView()
+                            } trailing: {
+                                EmptyView()
+                            }
+                        }
+                    }
                 }
                 if session.review.hasBank || session.review.pending > 0 {
                     Section { BankCard(bank: session.bank, pending: session.review.pending, openReview: openReview) }

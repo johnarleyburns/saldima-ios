@@ -14,6 +14,7 @@ enum Route: Hashable {
     case transaction(TransactionHeader)
     case statement(StatementModel.Kind)
     case backup
+    case invoices
 }
 
 extension View {
@@ -35,6 +36,8 @@ extension View {
                 StatementView(session: session, kind: kind)
             case .backup:
                 BackupView(backup: app.backup)
+            case .invoices:
+                InvoicesView(app: app, model: session.business)
             }
         }
     }

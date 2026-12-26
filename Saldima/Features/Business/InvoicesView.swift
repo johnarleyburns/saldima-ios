@@ -1,0 +1,361 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SwiftUI
+
+import SaldimaCore
+import SaldimaPresentation
+
+/// Invoices to customers and bills from vendors. What belongs to one of them opens in a
+/// sheet, so this works in any stack.
+struct InvoicesView: View {
+    private struct Shown: Identifiable {
+        let id: Guid
+    }
+
+    let app: AppModel
+    @Bindable var model: BusinessModel
+    @State private var shown: Shown?
+    @State private var form: DocumentFormModel?
+    @State private var importing: InvoiceImportModel?
+    @State private var showsPartners = false
+
+    var body: some View {
+        List {
+            Picker("Kind", selection: $model.kind) {
+                Text("Invoices").tag(BusinessKind.invoice)
+                Text("Bills").tag(BusinessKind.bill)
+            }
+            .pickerStyle(.segmented)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            ForEach(model.sections) { section in
+                Section(section.title) {
+                    ForEach(section.rows) { row in
+                        Button { shown = Shown(id: row.id) } label: {
+                            SaldimaRow(title: row.title, subtitle: row.subtitle) {
+                                if row.isLate {
+                                    Image(systemName: "exclamationmark.circle").foregroundStyle(Color.saldimaWarning).accessibilityHidden(true)
+                                }
+                            } trailing: {
+                                Text(row.amount).font(.saldimaAmount)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+            if model.isKnown, model.sections.isEmpty {
+                Section {
+                    Button("New \(word)", action: start)
+                    Button("Import from a file") { importing = InvoiceImportModel(model) }
+                } footer: {
+                    Text(model.kind == .invoice
+                        ? "Send an invoice, see who still owes you, and record payments as they come in."
+                        : "Enter a bill when it arrives, see what is due, and record it when you pay.")
+                }
+            }
+        }
+        .overlay {
+            if !model.isKnown {
+                if let trouble = model.trouble { TroubleView(trouble: trouble) { await model.load() } } else { ProgressView() }
+            }
+        }
+        .navigationTitle("Invoices and bills")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu("Add", systemImage: "plus") {
+                    Button("New \(word)", systemImage: "doc.badge.plus", action: start)
+                    Button("Import from a file", systemImage: "square.and.arrow.down") { importing = InvoiceImportModel(model) }
+                    Divider()
+                    Button(model.kind == .invoice ? "Customers" : "Vendors", systemImage: "person.2") { showsPartners = true }
+                }
+            }
+        }
+        .task { await model.load() }
+        .refreshable { await model.load() }
+        .sheet(item: $shown) { DocumentView(app: app, model: model, id: $0.id) }
+        .sheet(item: $form) { DocumentFormView(app: app, model: $0) }
+        .sheet(item: $importing) { InvoiceImportView(app: app, model: $0) }
+        .sheet(isPresented: $showsPartners) { PartnersView(app: app, model: model) }
+    }
+
+    private var word: String { model.kind == .invoice ? "invoice" : "bill" }
+
+    private func start() {
+        model.problem = nil
+        form = DocumentFormModel(model)
+    }
+}
+
+/// One invoice or bill, and what can be done with it now.
+private struct DocumentView: View {
+    let app: AppModel
+    let model: BusinessModel
+    let id: Guid
+    @State private var form: DocumentFormModel?
+    @State private var payment: PaymentFormModel?
+    @State private var isPosting = false
+    @State private var asksToDelete = false
+    @State private var unwanted: Guid?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let problem = model.problem {
+                    Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
+                }
+                if let one = model.document(id) { content(one) }
+            }
+            .disabled(model.isWorking)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                if let one = model.document(id), one.canEdit {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Edit") {
+                            model.problem = nil
+                            form = DocumentFormModel(model, editing: one)
+                        }
+                    }
+                }
+            }
+        }
+        .announces(model.problem)
+        .coveredWhenAway(app)
+        .onAppear { model.problem = nil }
+        .sheet(item: $form) { DocumentFormView(app: app, model: $0) }
+        .sheet(item: $payment) { PaymentFormView(app: app, model: $0) }
+        .sheet(isPresented: $isPosting) {
+            if let one = model.document(id) { PostView(app: app, model: model, document: one) }
+        }
+    }
+
+    private var title: String {
+        model.document(id).map { "\(BusinessModel.word($0, model.kind(of: id))) \($0.number)" } ?? ""
+    }
+
+    @ViewBuilder private func content(_ one: BusinessModel.Document) -> some View {
+        let isInvoice = model.kind(of: id) == .invoice
+        Section {
+            LabeledContent(isInvoice ? "Customer" : "Vendor", value: one.partnerName)
+            LabeledContent("Date", value: model.dayText(one.opened))
+            if let posted = one.posted, posted != one.opened { LabeledContent("Posted", value: model.dayText(posted)) }
+            if let due = one.due { LabeledContent("Due", value: model.dayText(due)) }
+            if !one.reference.isEmpty { LabeledContent("Reference", value: one.reference) }
+            if !one.notes.isEmpty { Text(one.notes) }
+        }
+        Section {
+            ForEach(Array(one.lines.enumerated()), id: \.offset) { _, line in
+                SaldimaRow(
+                    title: line.text.isEmpty ? "No description" : line.text,
+                    subtitle: [line.quantity == "1" ? nil : "\(line.quantity) \u{D7} \(line.price)", model.accountName(line.accountId)]
+                        .compactMap(\.self).joined(separator: ", ")
+                ) {
+                    EmptyView()
+                } trailing: {
+                    Text(model.money(line.amount)).font(.saldimaAmount)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if let total = one.total {
+                LabeledContent("Total") { Text(model.money(total)).font(.saldimaAmount) }.fontWeight(.semibold)
+            }
+        } footer: {
+            if one.posted == nil, !one.canEdit { Text("This draft can only be changed and posted in desktop GnuCash for now.") }
+        }
+        if one.posted == nil {
+            Section {
+                Button("Post\u{2026}") { isPosting = true }.disabled(!model.canPost(one))
+                Button("Delete", role: .destructive) { asksToDelete = true }
+                    .confirmationDialog("Delete this draft?", isPresented: $asksToDelete, titleVisibility: .visible) {
+                        Button("Delete", role: .destructive) {
+                            Task {
+                                await model.delete(id)
+                                if model.document(id) == nil { dismiss() }
+                            }
+                        }
+                    }
+            } footer: {
+                Text("A draft is in no account yet.")
+            }
+        } else {
+            Section("Payments") {
+                ForEach(one.payments) { paid in
+                    LabeledContent {
+                        Text(model.money(paid.amount)).font(.saldimaAmount)
+                    } label: {
+                        Text(model.dayText(paid.date))
+                        Text(paid.account)
+                    }
+                    .swipeActions {
+                        Button("Delete", role: .destructive) { unwanted = paid.id }
+                    }
+                }
+                .confirmationDialog(
+                    "Delete this payment from your book?", isPresented: Binding(get: { unwanted != nil }, set: { if !$0 { unwanted = nil } }),
+                    titleVisibility: .visible, presenting: unwanted
+                ) { payment in
+                    Button("Delete", role: .destructive) { Task { await model.deletePayment(payment) } }
+                }
+                LabeledContent("Still open") { Text(model.money(one.open)).font(.saldimaAmount) }
+                if model.canPay(one) { Button("Record a payment") { payment = PaymentFormModel(one, model) } }
+            }
+            if one.payments.isEmpty {
+                Section {
+                    Button("Turn back into a draft") { Task { await model.unpost(id) } }
+                } footer: {
+                    Text("Takes it out of your accounts again, so that it can be changed.")
+                }
+            }
+        }
+    }
+}
+
+/// On which day it counts, and when it is due.
+private struct PostView: View {
+    let app: AppModel
+    let model: BusinessModel
+    let document: BusinessModel.Document
+    @State private var day: Date
+    @State private var due: Date
+    @Environment(\.dismiss) private var dismiss
+
+    init(app: AppModel, model: BusinessModel, document: BusinessModel.Document) {
+        self.app = app
+        self.model = model
+        self.document = document
+        let days = model.postingDays(document)
+        _day = State(initialValue: days.day)
+        _due = State(initialValue: days.due)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let problem = model.problem {
+                    Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
+                }
+                Section {
+                    DatePicker("Date", selection: $day, displayedComponents: .date)
+                    DatePicker("Due", selection: $due, in: day..., displayedComponents: .date)
+                } footer: {
+                    Text(model.kind(of: document.id) == .invoice
+                        ? "The total counts as income on this date, and as money your customer owes you. If you report income only when you are paid, keep invoices as drafts and enter the payment as income."
+                        : "The total counts as an expense on this date, and as money you owe. If you report expenses only when you pay, keep bills as drafts and enter the payment as an expense.")
+                }
+            }
+            .disabled(model.isWorking)
+            .navigationTitle("Post")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Post") {
+                        Task {
+                            await model.post(document.id, on: day, due: due)
+                            if model.problem == nil { dismiss() }
+                        }
+                    }
+                }
+            }
+        }
+        .announces(model.problem)
+        .coveredWhenAway(app)
+        .onAppear { model.problem = nil }
+    }
+}
+
+/// Customers or vendors.
+private struct PartnersView: View {
+    private struct Edited: Identifiable {
+        let id: Guid
+        var card: PartnerText
+    }
+
+    let app: AppModel
+    let model: BusinessModel
+    @State private var edited: Edited?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List(model.partners) { partner in
+                Button { edited = Edited(id: partner.id, card: PartnerText(partner)) } label: {
+                    SaldimaRow(title: partner.card.name, subtitle: partner.card.email.isEmpty ? partner.number : partner.card.email) {
+                        EmptyView()
+                    } trailing: {
+                        EmptyView()
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            .overlay {
+                if model.partners.isEmpty {
+                    ContentUnavailableView(
+                        model.kind == .invoice ? "No customers yet" : "No vendors yet", systemImage: "person.2",
+                        description: Text("They are added with their first \(model.kind == .invoice ? "invoice" : "bill")."))
+                }
+            }
+            .navigationTitle(model.kind == .invoice ? "Customers" : "Vendors")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+        .coveredWhenAway(app)
+        .sheet(item: $edited) { PartnerView(app: app, model: model, id: $0.id, card: $0.card) }
+    }
+}
+
+private struct PartnerView: View {
+    let app: AppModel
+    let model: BusinessModel
+    let id: Guid
+    @State var card: PartnerText
+    @State private var asksToDelete = false
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let problem = model.problem {
+                    Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
+                }
+                Section {
+                    TextField("Name", text: $card.name)
+                    TextField("Contact", text: $card.contact)
+                    TextField("Address", text: $card.address, axis: .vertical).lineLimit(1...4)
+                    TextField("Phone", text: $card.phone).keyboardType(.phonePad)
+                    TextField("Email", text: $card.email).keyboardType(.emailAddress).textInputAutocapitalization(.never)
+                    TextField("Notes", text: $card.notes, axis: .vertical)
+                }
+                Section {
+                    Button("Delete", role: .destructive) { asksToDelete = true }
+                        .confirmationDialog("Delete \(card.name)?", isPresented: $asksToDelete, titleVisibility: .visible) {
+                            Button("Delete", role: .destructive) { finish { await model.deletePartner(id) } }
+                        }
+                }
+            }
+            .disabled(model.isWorking)
+            .navigationTitle(model.kind == .invoice ? "Customer" : "Vendor")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { finish { await model.savePartner(id, card) } }
+                }
+            }
+        }
+        .announces(model.problem)
+        .coveredWhenAway(app)
+        .onAppear { model.problem = nil }
+    }
+
+    private func finish(_ work: @escaping () async -> Void) {
+        Task {
+            await work()
+            if model.problem == nil { dismiss() }
+        }
+    }
+}

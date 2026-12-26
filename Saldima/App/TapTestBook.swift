@@ -24,6 +24,15 @@ enum TapTestBook {
         return ("Checking.csv", Data("Date,Description,Amount\n\(today),Ferry ticket,-18.40\n\(today),UNKNOWN SHOP 7,-12.50\n".utf8))
     }
 
+    /// Two invoices, one of them with a category that the demo book does not have.
+    static let invoices = Data("""
+        id,owner_name,date_opened,desc,quantity,price,account
+        1001,Example Client,2026-12-01,Tax return,1.5,200.00,
+        1001,,,Copies,3,0.33,
+        1002,Another Client,2026-12-02,Letter,1,75.00,
+
+        """.utf8)
+
     /// The demo book, with one expense that nobody has placed.
     @MainActor
     static func open(in model: AppModel) async {

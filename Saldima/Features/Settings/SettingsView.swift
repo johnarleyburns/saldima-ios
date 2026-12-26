@@ -37,6 +37,9 @@ struct SettingsView: View {
                     Text("Saldima asks your bank service only when you tap Check bank now or link a bank.")
                 }
                 Section {
+                    NavigationLink("Invoices and bills") { InvoicesView(app: app, model: session.business) }
+                }
+                Section {
                     NavigationLink {
                         AssistantView(model: app.assistant)
                     } label: {

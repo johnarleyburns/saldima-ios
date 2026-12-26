@@ -13,6 +13,7 @@ public final class Session {
     public let review: ReviewModel
     public let bank: BankModel
     public let receipts: ReceiptsModel
+    public let business: BusinessModel
     public let tools: any ToolCaller
     private let local: LocalBook
 
@@ -44,6 +45,9 @@ public final class Session {
             tools: tools, overview: overview, review: review, clock: parts.clock, when: parts.when)
         receipts = ReceiptsModel(
             tools: tools, overview: overview, cache: cache, clock: parts.clock, ids: parts.ids, when: parts.when)
+        business = BusinessModel(
+            tools: tools, overview: overview, clock: parts.clock, ids: parts.ids, when: parts.when
+        ) { [overview] in await overview.refreshAfterChange() }
     }
 
     /// The file outside has something new.
@@ -51,6 +55,7 @@ public final class Session {
         try await local.replaceBook(with: file)
         await overview.refreshAfterChange()
         await review.load()
+        await business.load()
         if receipts.isKnown { await receipts.load() }
     }
 
@@ -58,6 +63,7 @@ public final class Session {
     func showOpenBook() async {
         await overview.startOver()
         await books.load()
+        await business.load()
     }
 
     /// The open book and its receipts as one file, or nil if it cannot be read.
@@ -127,6 +133,8 @@ public final class Session {
 
     private func bookChanged() async {
         await overview.refreshAfterChange()
+        // A payment is a transaction like any other.
+        if business.isUsed { await business.load() }
         if receipts.isKnown { await receipts.load() }
     }
 }

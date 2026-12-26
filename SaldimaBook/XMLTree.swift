@@ -329,7 +329,7 @@ private struct TransactionScanner {
         case other
         case transaction, id, currency, description, datePosted, date, splits, slots
         case slot, key, value
-        case split, splitId, account, splitValue, quantity, memo, state, reconcileDate, reconcileDay, splitSlots
+        case split, splitId, account, splitValue, quantity, lot, memo, state, reconcileDate, reconcileDay, splitSlots
         case splitSlot, splitKey, splitSlotValue
     }
 
@@ -343,7 +343,7 @@ private struct TransactionScanner {
 
     private struct Split {
         var id: Guid?, account: Guid?, value: Money?, quantity: Money?
-        var memo: String?, state: String?, reconcileDate: String?, former: Money?
+        var memo: String?, state: String?, reconcileDate: String?, former: Money?, lot: Guid?
         var hasFormer = false, hasSlots = false, hasId = false, hasAccount = false, hasValue = false, hasQuantity = false
         var hasReconcileDate = false
     }
@@ -356,6 +356,7 @@ private struct TransactionScanner {
         var guid: Guid?, date: String?, description: String?
         var hasCurrency = false, hasDatePosted = false, hasSplits = false, hasSlots = false
         var splits: [XMLBookDocument.SplitRow] = []
+        var lots: [Guid: Money] = [:]
         var split = Split()
         var slots: [(key: String, value: String?)] = []
         var key: String?, value: String?
@@ -382,6 +383,7 @@ private struct TransactionScanner {
                 case .account: if !split.hasAccount { (split.account, split.hasAccount) = (Self.guid(bytes, text), true) }
                 case .splitValue: if !split.hasValue { (split.value, split.hasValue) = (Self.money(bytes, text), true) }
                 case .quantity: if !split.hasQuantity { (split.quantity, split.hasQuantity) = (Self.money(bytes, text), true) }
+                case .lot: if split.lot == nil { split.lot = Self.guid(bytes, text) }
                 case .memo: if split.memo == nil { split.memo = Self.text(bytes, text) }
                 case .state: if split.state == nil { split.state = Self.text(bytes, text) }
                 case .reconcileDay: if split.reconcileDate == nil { split.reconcileDate = Self.text(bytes, text) }
@@ -398,6 +400,7 @@ private struct TransactionScanner {
                             accountGuid: account, value: value, guid: split.id, memo: split.memo ?? "",
                             reconcileState: split.state.flatMap { $0.isEmpty ? nil : $0 } ?? "n",
                             reconcileDate: split.reconcileDate, voidFormerValue: split.former, quantity: split.quantity))
+                        if let lot = split.lot { lots[lot] = (try? Money.add(lots[lot] ?? .zero, value)) ?? value }
                     }
                 case .transaction:
                     guard let guid, let description, hasCurrency, hasSplits else { return nil }
@@ -407,7 +410,7 @@ private struct TransactionScanner {
                         guid: guid, date: date ?? "", description: description, splits: splits,
                         docLink: slot("assoc_uri"), voided: slot("void-time") != nil, voidReason: slot("void-reason"),
                         voidTime: slot("void-time"), simplefinId: slot(XMLBookDocument.simplefinIdSlotKey),
-                        isClosing: closing != nil && closing != "0" && closing != "false")
+                        isClosing: closing != nil && closing != "0" && closing != "false", lots: lots)
                     return (row, at)
                 default: break
                 }
@@ -485,6 +488,7 @@ private struct TransactionScanner {
             if isNamed("quantity") { return .quantity }
             if isNamed("reconciled-state") { return .state }
             if isNamed("memo") { return .memo }
+            if isNamed("lot") { return .lot }
             if isNamed("reconcile-date") { return .reconcileDate }
             if isNamed("slots") { return .splitSlots }
         case .reconcileDate: if isNamed("date") { return .reconcileDay }

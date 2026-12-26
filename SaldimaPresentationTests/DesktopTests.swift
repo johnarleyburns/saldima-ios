@@ -30,10 +30,26 @@ struct DesktopTests {
         for split in transactions.flatMap(\.splits) {
             balances[split.accountGuid.rawValue, default: 0] += split.value.num * (100 / split.value.denom)
         }
-        struct Right: Encodable { let balances: [String: Int64], transactions: Int, days: [String: String] }
+        struct Right: Encodable {
+            let balances: [String: Int64], transactions: Int, days: [String: String]
+            /// By number: what it comes to, what is open, and when it is due.
+            let documents: [String: Document]
+        }
+        struct Document: Encodable { let kind: String, total: Int64?, open: Int64, due: String?, partner: String, lines: [String] }
+        func cents(_ money: Money) -> Int64 { money.num * (100 / money.denom) }
+        let partners = Dictionary(
+            uniqueKeysWithValues: try await (store.partners(.invoice) + store.partners(.bill)).map { ($0.id, $0.fields.name) })
+        let documents = try await store.documents().map { found in
+            ("\(found.kind.rawValue) \(found.number)", Document(
+                kind: found.kind.rawValue, total: found.total.map { cents($0) * (found.isCreditNote ? -1 : 1) }, open: cents(found.open),
+                // GnuCash keeps this one as a moment, and tells another day in another part of the world.
+                due: written == nil || found.transaction.map { written?.contains($0) == true } == true ? found.due : nil,
+                partner: partners[found.partner] ?? "", lines: found.lines.map(\.text)))
+        }
         let days = transactions.filter { written?.contains($0.guid) ?? true }.map { ($0.guid.rawValue, $0.date) }
         try JSONEncoder().encode(Right(
-            balances: balances, transactions: transactions.count, days: Dictionary(uniqueKeysWithValues: days)))
+            balances: balances, transactions: transactions.count, days: Dictionary(uniqueKeysWithValues: days),
+            documents: Dictionary(uniqueKeysWithValues: documents)))
             .write(to: url.deletingPathExtension().appendingPathExtension("json"))
     }
 
@@ -107,6 +123,56 @@ struct DesktopTests {
         }
         try check(file(), "USD")
         try await handOver("made", file())
+    }
+
+    @Test("invoices and bills: drafts, posted, taken back, and paid in part and in full")
+    func business() async throws {
+        try await phone.addBook { store, accounts in
+            let bank = try need(accounts, "BANK"), income = try need(accounts, "INCOME"), expense = try need(accounts, "EXPENSE")
+            let ids = phone.ids
+            let receivable = try await store.createAccount(.init(name: "Owed to us", type: .receivable), ids: ids)
+            let payable = try await store.createAccount(.init(name: "Owed by us", type: .payable), ids: ids)
+            func money(_ cents: Int64) throws -> Money { try Money(num: cents, denom: 100) }
+            let client = try await store.addPartner(
+                .invoice, .init(
+                    name: "Tom & Ann <LLC>", contact: "Ann", address: ["1 Hill Rd", "", "Austin"], phone: "555", email: "a@example.test",
+                    notes: "pays late"), ids: ids)
+            let vendor = try await store.addPartner(.bill, .init(name: "Paper House"), ids: ids)
+            func save(_ kind: BusinessKind, _ lines: [(String, Int64, Int64)]) async throws -> Guid {
+                try await store.saveDraft(
+                    kind, .init(
+                        partner: kind == .invoice ? client : vendor, opened: "2027-01-05", reference: "PO 7", notes: "Thank you",
+                        lines: lines.map { text, quantity, price in
+                            .init(
+                                day: "2027-01-05", text: text, action: "Hours", quantity: try money(quantity), price: try money(price),
+                                account: kind == .invoice ? income : expense)
+                        }), as: ids.guid(), ids: ids)
+            }
+            _ = try await save(.invoice, [("Draft", 100, 5_00)])
+            let part = try await save(.invoice, [("Zebra first", 150, 33_33), ("Apple second", 125, 80_00)])
+            let back = try await save(.invoice, [("Taken back", 100, 7_00)]), full = try await save(.invoice, [("Paid", 100, 9_00)])
+            let bill = try await save(.bill, [("Paper", 200, 12_50)])
+            for id in [part, back, full] {
+                try await store.post(document: id, on: "2027-01-06", due: "2027-02-05", account: receivable, ids: ids)
+            }
+            try await store.post(document: bill, on: "2027-01-06", due: "2027-02-05", account: payable, ids: ids)
+            try await store.unpost(document: back)
+            try await store.pay(document: part, money(50_00), on: "2027-01-20", account: bank, number: "77", memo: "first", ids: ids)
+            try await store.pay(document: full, money(9_00), on: "2027-01-20", account: bank, ids: ids)
+            try await store.pay(document: bill, money(25_00), on: "2027-01-21", account: bank, ids: ids)
+        }
+        try check(file(), "USD")
+        try await handOver("business", file())
+        // And one that GnuCash wrote, after a change here.
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Fixtures/books/business-desktop.gnucash")
+        let book = try await phone.books.add(Data(contentsOf: url), named: "Desktop.gnucash", clock: phone.clock, ids: phone.ids)
+        let store = try BookStore(url: phone.books.file(of: book.id))
+        let all = try await store.documents()
+        let draft = try #require(all.first { $0.number == "1003" }), holder = try #require(all.first { $0.number == "1001" }?.account)
+        try await store.post(document: draft.id, on: "2027-01-08", due: "2027-02-08", account: holder, ids: phone.ids)
+        let written = try #require(try await store.document(draft.id).transaction)
+        try await handOver("business-both", Data(contentsOf: phone.books.file(of: book.id)), written: [written])
     }
 
     @Test("the demo book, and one in euros from every template")

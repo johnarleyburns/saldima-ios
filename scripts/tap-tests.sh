@@ -20,8 +20,13 @@ xcrun simctl boot "$phone" || true
 xcrun simctl bootstatus "$phone" -b >/dev/null
 date
 xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$phone" \
-    -resultBundlePath taps.xcresult -quiet CODE_SIGNING_ALLOWED=NO
+    -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 360 -maximum-test-execution-time-allowance 480 \
+    > taps.log 2>&1
 result=$?
+# How long each test took, or the errors when it did not even build. One that hangs is
+# stopped after its allowance, so that the others and the pictures still come.
+grep -E "^Test Case .*(started|passed|failed)|error:|exceeded" taps.log | sort -u | head -80
 date
 xcrun xcresulttool get test-results summary --path taps.xcresult | python3 -c '
 import json, sys

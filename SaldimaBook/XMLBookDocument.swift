@@ -238,6 +238,9 @@ final class XMLBookDocument {
         let simplefinId: String?
         /// Only moves a finished year's profit into equity.
         let isClosing: Bool
+        /// The invoices and bills that its sides belong to, in GnuCash's words their
+        /// "lots", with what each side is. Hardly any transaction has one.
+        let lots: [Guid: Money]
 
         init(
             guid: Guid,
@@ -249,7 +252,8 @@ final class XMLBookDocument {
             voidReason: String? = nil,
             voidTime: String? = nil,
             simplefinId: String? = nil,
-            isClosing: Bool = false
+            isClosing: Bool = false,
+            lots: [Guid: Money] = [:]
         ) {
             self.guid = guid
             self.date = date
@@ -261,6 +265,7 @@ final class XMLBookDocument {
             self.voidTime = voidTime
             self.simplefinId = simplefinId
             self.isClosing = isClosing
+            self.lots = lots
         }
     }
 
@@ -271,109 +276,10 @@ final class XMLBookDocument {
         let guid: Guid?
     }
 
-    /// A `gnc:GncCustomer` business object: who an invoice is billed to.
-    struct CustomerRow: Sendable, Hashable, Identifiable {
-        let guid: Guid
-        let name: String
-        let customerNumber: String
-        let addressName: String
-        let addressLine1: String
-        let addressLine2: String
-        let phone: String
-        let email: String
-        let notes: String
-        let active: Bool
-        var id: Guid { guid }
-    }
-
-    /// A `gnc:GncEntry` line item on an invoice.
-    struct InvoiceEntryRow: Sendable, Hashable, Identifiable {
-        let guid: Guid
-        let invoiceGuid: Guid
-        let date: String
-        let description: String
-        let quantity: Money
-        let unitPrice: Money
-        let incomeAccountGuid: Guid
-        var id: Guid { guid }
-        var amount: Money { (try? Money.multiply(quantity, unitPrice)) ?? .zero }
-    }
-
-    /// A `gnc:GncInvoice` business object. `datePosted == nil` is a draft:
-    /// desktop GnuCash's own distinction between an open and a posted
-    /// invoice, mirrored here rather than invented.
-    struct InvoiceRow: Sendable, Hashable, Identifiable {
-        let guid: Guid
-        let invoiceNumber: String
-        let customerGuid: Guid
-        let dateOpened: String
-        let datePosted: String?
-        let notes: String
-        let active: Bool
-        let postedTransactionGuid: Guid?
-        let receivableAccountGuid: Guid?
-        /// The real `invoice:terms` reference to a `GncBillTerm` --
-        /// `nil` when no billing terms are set, in which case
-        /// `BookStore.postInvoice` falls back to a manually entered due
-        /// date (see `BookStore.postInvoice`'s own doc comment).
-        let termsGuid: Guid?
-        var id: Guid { guid }
-        var isPosted: Bool { datePosted != nil }
-    }
-
-    /// A `gnc:GncVendor` business object: who a bill is owed to.
-    struct VendorRow: Sendable, Hashable, Identifiable {
-        let guid: Guid
-        let name: String
-        let vendorNumber: String
-        let addressLine1: String
-        let phone: String
-        let email: String
-        let notes: String
-        let active: Bool
-        var id: Guid { guid }
-    }
-
-    /// A `gnc:GncEntry` line item on a bill, using its bill-side fields
-    /// (`entry:bill`/`entry:b-acct`/`entry:b-price`) -- distinct from an
-    /// invoice line's `entry:invoice`/`entry:i-acct`/`entry:i-price`, even
-    /// though both share the same element.
-    struct BillEntryRow: Sendable, Hashable, Identifiable {
-        let guid: Guid
-        let billGuid: Guid
-        let date: String
-        let description: String
-        let quantity: Money
-        let unitPrice: Money
-        let expenseAccountGuid: Guid
-        var id: Guid { guid }
-        var amount: Money { (try? Money.multiply(quantity, unitPrice)) ?? .zero }
-    }
-
-    /// A vendor bill: GnuCash stores it as a `gnc:GncInvoice` exactly like
-    /// a customer invoice, distinguished only by `invoice:owner`'s
-    /// `owner:type` (`"gncVendor"` here, `"gncCustomer"` for an invoice).
-    struct BillRow: Sendable, Hashable, Identifiable {
-        let guid: Guid
-        let billNumber: String
-        let vendorGuid: Guid
-        let dateOpened: String
-        let datePosted: String?
-        let notes: String
-        let active: Bool
-        let postedTransactionGuid: Guid?
-        let payableAccountGuid: Guid?
-        var id: Guid { guid }
-        var isPosted: Bool { datePosted != nil }
-    }
-
     private let root: XNode
     private let book: XNode
     private var accountIndex: [Guid: XNode] = [:]
     private var transactionIndex: [Guid: XNode] = [:]
-    private var customerIndex: [Guid: XNode] = [:]
-    private var invoiceIndex: [Guid: XNode] = [:]
-    private var vendorIndex: [Guid: XNode] = [:]
     private var scheduledTransactionIndex: [Guid: XNode] = [:]
     private var budgetIndex: [Guid: XNode] = [:]
     private var priceIndex: [Guid: XNode] = [:]
@@ -580,9 +486,6 @@ final class XMLBookDocument {
         invalidateTransactionsCache()
         accountIndex.removeAll()
         transactionIndex.removeAll()
-        customerIndex.removeAll()
-        invoiceIndex.removeAll()
-        vendorIndex.removeAll()
         for node in children(book, localName: "account") {
             if let guid = guidValue(node, localName: "id") {
                 accountIndex[guid] = node
@@ -591,24 +494,6 @@ final class XMLBookDocument {
         for node in children(book, localName: "transaction") {
             if let guid = node.folded?.row.guid ?? guidValue(node, localName: "id") {
                 transactionIndex[guid] = node
-            }
-        }
-        for node in children(book, localName: "GncCustomer") {
-            if let guid = guidValue(node, localName: "guid") {
-                customerIndex[guid] = node
-            }
-        }
-        // Customer invoices and vendor bills are both `gnc:GncInvoice`,
-        // distinguished only by `invoice:owner`'s `owner:type` -- this
-        // index holds both; `invoices()`/`bills()` filter by owner type.
-        for node in children(book, localName: "GncInvoice") {
-            if let guid = guidValue(node, localName: "guid") {
-                invoiceIndex[guid] = node
-            }
-        }
-        for node in children(book, localName: "GncVendor") {
-            if let guid = guidValue(node, localName: "guid") {
-                vendorIndex[guid] = node
             }
         }
         billTermIndex.removeAll()
@@ -643,10 +528,6 @@ final class XMLBookDocument {
                 }
             }
         }
-    }
-
-    private func ownerType(_ node: XNode) -> String? {
-        firstChild(node, localName: "owner").flatMap { firstChild($0, localName: "type") }.map(decodedText)
     }
 
     var bookGuid: Guid? {
@@ -791,6 +672,11 @@ final class XMLBookDocument {
                 quantity: firstChild(splitNode, localName: "quantity").map(decodedText).flatMap(rational)
             )
         }
+        var lots: [Guid: Money] = [:]
+        for side in children(splitsContainer ?? node, localName: "split") {
+            guard let lot = guidValue(side, localName: "lot"), let value = rational(text(side, "value")) else { continue }
+            lots[lot] = (try? Money.add(lots[lot] ?? .zero, value)) ?? value
+        }
         let docLink = firstChild(node, localName: "slots")
             .map { children($0, localName: "slot") }
             .flatMap { slots in
@@ -809,7 +695,8 @@ final class XMLBookDocument {
             voidReason: readStringSlot(node, key: "void-reason"),
             voidTime: readStringSlot(node, key: "void-time"),
             simplefinId: readStringSlot(node, key: Self.simplefinIdSlotKey),
-            isClosing: closing != nil && closing != "0" && closing != "false"
+            isClosing: closing != nil && closing != "0" && closing != "false",
+            lots: lots
         )
     }
 
@@ -1737,7 +1624,9 @@ final class XMLBookDocument {
             splits: splits.map { (guid: $0.splitGuid, accountGuid: $0.accountGuid, value: $0.value) },
             currency: currency()
         )
-        book.addChild(node)
+        // GnuCash ties an invoice only to a transaction that it has read already.
+        let place = (book.children.lastIndex { !$0.local.hasPrefix("Gnc") } ?? -1) + 1
+        book.insertChild(node, at: place)
         transactionIndex[guid] = node
         invalidateTransactionsCache()
         return transactionRow(node)!
@@ -1835,61 +1724,6 @@ final class XMLBookDocument {
         if children(slots, localName: "slot").isEmpty {
             slots.detach()
         }
-    }
-
-    /// Sets (or clears, with `nil`) a transaction's due date. This is the
-    /// *real* GnuCash mechanism for an invoice's due date, confirmed
-    /// against the real engine source rather than guessed: `gnc:GncInvoice`
-    /// itself has no due-date field at all (its real writer emits only
-    /// active/billing_id/billto/charge-amt/commodity/currency/guid/id/
-    /// notes/opened/owner/postacc/posted/postlot/posttxn/slots/terms).
-    /// Desktop GnuCash computes the due date once, at posting time, from
-    /// the invoice's billing terms applied to the posting date, and stores
-    /// the result as a `"date-due"` KVP slot (`TRANS_DATE_DUE`,
-    /// `libgnucash/engine/Transaction.h`) on the posted Accounts
-    /// Receivable transaction itself -- set via `xaccTransSetDateDue` from
-    /// `gncInvoicePostToAccount`. Neither this engine nor the web track
-    /// models `GncBillTerm` yet, so `BookStore.postInvoice` takes a plain,
-    /// manually-entered due date for now rather than auto-deriving one --
-    /// a separate, larger piece of work once billing terms exist. The
-    /// slot itself is the real mechanism either way: a `gdate`-typed KVP
-    /// slot, the same shape GnuCash itself writes, not an invented
-    /// parallel field. Mirrors `setTransactionDocLink` immediately above
-    /// for the "find or create `trn:slots`, detach-then-replace, remove
-    /// the frame if now empty" shape.
-    func setTransactionDateDue(_ guid: Guid, dateDue: String?) {
-        guard let node = transactionIndex[guid] else { return }
-        invalidateTransactionsCache()
-        let slots = firstChild(node, localName: "slots") ?? {
-            let created = XNode(name: "trn:slots")
-            node.addChild(created)
-            return created
-        }()
-        findSlot(slots, key: "date-due")?.detach()
-        if let dateDue {
-            let slot = XNode(name: "slot")
-            slot.addChild(leaf("slot:key", "date-due"))
-            let value = XNode(name: "slot:value", attributes: ["type": "gdate"])
-            value.addChild(leaf("gdate", dateDue))
-            slot.addChild(value)
-            slots.addChild(slot)
-        }
-        if children(slots, localName: "slot").isEmpty {
-            slots.detach()
-        }
-    }
-
-    /// Reads a transaction's `"date-due"` slot, if set -- see
-    /// `setTransactionDateDue`.
-    func transactionDateDue(_ guid: Guid) -> String? {
-        guard let node = transactionIndex[guid]?.peek,
-              let slots = firstChild(node, localName: "slots"),
-              let slot = findSlot(slots, key: "date-due"),
-              let value = firstChild(slot, localName: "value")
-        else {
-            return nil
-        }
-        return gdateValue(value)
     }
 
     /// Voids a transaction exactly like desktop GnuCash's own `xaccTransVoid`:
@@ -2087,521 +1921,6 @@ final class XMLBookDocument {
         invalidateTransactionsCache()
     }
 
-    // MARK: - Reading: customers
-
-    func customers() -> [CustomerRow] {
-        children(book, localName: "GncCustomer").compactMap(customerRow)
-    }
-
-    func customer(_ guid: Guid) -> CustomerRow? {
-        customerIndex[guid].flatMap(customerRow)
-    }
-
-    private func customerRow(_ node: XNode) -> CustomerRow? {
-        guard let guid = guidValue(node, localName: "guid"),
-              let name = firstChild(node, localName: "name").map(decodedText)
-        else {
-            return nil
-        }
-        let address = firstChild(node, localName: "addr")
-        func addressField(_ name: String) -> String {
-            address.flatMap { firstChild($0, localName: name) }.map(decodedText) ?? ""
-        }
-        return CustomerRow(
-            guid: guid,
-            name: name,
-            customerNumber: firstChild(node, localName: "id").map(decodedText) ?? "",
-            addressName: addressField("name"),
-            addressLine1: addressField("addr1"),
-            addressLine2: addressField("addr2"),
-            phone: addressField("phone"),
-            email: addressField("email"),
-            notes: firstChild(node, localName: "notes").map(decodedText) ?? "",
-            active: firstChild(node, localName: "active").map(decodedText) != "0"
-        )
-    }
-
-    // MARK: - Mutating: customers
-
-    @discardableResult
-    func createCustomer(
-        guid: Guid,
-        name: String,
-        customerNumber: String,
-        addressName: String,
-        addressLine1: String,
-        addressLine2: String,
-        phone: String,
-        email: String,
-        notes: String,
-        currencyCode: String
-    ) -> CustomerRow {
-        let node = Self.customerNode(
-            guid: guid,
-            name: name,
-            customerNumber: customerNumber,
-            addressName: addressName,
-            addressLine1: addressLine1,
-            addressLine2: addressLine2,
-            phone: phone,
-            email: email,
-            notes: notes,
-            active: true,
-            currencyCode: currencyCode
-        )
-        book.addChild(node)
-        customerIndex[guid] = node
-        return customerRow(node)!
-    }
-
-    func updateCustomer(
-        _ guid: Guid,
-        name: String,
-        customerNumber: String,
-        addressName: String,
-        addressLine1: String,
-        addressLine2: String,
-        phone: String,
-        email: String,
-        notes: String,
-        active: Bool
-    ) {
-        guard let node = customerIndex[guid] else { return }
-        setChildText(node, localName: "name", tag: "cust:name", value: name)
-        setChildText(node, localName: "id", tag: "cust:id", value: customerNumber)
-        let address = firstChild(node, localName: "addr") ?? {
-            let created = XNode(name: "cust:addr", attributes: ["version": "2.0.0"])
-            node.addChild(created)
-            return created
-        }()
-        setChildText(address, localName: "name", tag: "addr:name", value: addressName)
-        setChildText(address, localName: "addr1", tag: "addr:addr1", value: addressLine1)
-        setChildText(address, localName: "addr2", tag: "addr:addr2", value: addressLine2)
-        setChildText(address, localName: "phone", tag: "addr:phone", value: phone)
-        setChildText(address, localName: "email", tag: "addr:email", value: email)
-        setChildText(node, localName: "notes", tag: "cust:notes", value: notes)
-        setChildText(node, localName: "active", tag: "cust:active", value: active ? "1" : "0")
-    }
-
-    func deleteCustomer(_ guid: Guid) {
-        guard let node = customerIndex[guid] else { return }
-        node.detach()
-        customerIndex.removeValue(forKey: guid)
-    }
-
-    func customerInUse(_ guid: Guid) -> Bool {
-        invoices().contains { $0.customerGuid == guid }
-    }
-
-    // MARK: - Reading: invoices and entries
-
-    func invoices() -> [InvoiceRow] {
-        children(book, localName: "GncInvoice")
-            .filter { ownerType($0) != "gncVendor" }
-            .compactMap(invoiceRow)
-    }
-
-    func invoice(_ guid: Guid) -> InvoiceRow? {
-        guard let node = invoiceIndex[guid], ownerType(node) != "gncVendor" else { return nil }
-        return invoiceRow(node)
-    }
-
-    private func invoiceRow(_ node: XNode) -> InvoiceRow? {
-        guard let guid = guidValue(node, localName: "guid"),
-              let owner = firstChild(node, localName: "owner"),
-              let customerGuid = guidValue(owner, localName: "id")
-        else {
-            return nil
-        }
-        let dateOpened = firstChild(node, localName: "opened")
-            .flatMap { firstChild($0, localName: "date") }
-            .map(decodedText) ?? ""
-        let datePosted = firstChild(node, localName: "posted")
-            .flatMap { firstChild($0, localName: "date") }
-            .map(decodedText)
-        return InvoiceRow(
-            guid: guid,
-            invoiceNumber: firstChild(node, localName: "id").map(decodedText) ?? "",
-            customerGuid: customerGuid,
-            dateOpened: dateOpened,
-            datePosted: datePosted,
-            notes: firstChild(node, localName: "notes").map(decodedText) ?? "",
-            active: firstChild(node, localName: "active").map(decodedText) != "0",
-            postedTransactionGuid: guidValue(node, localName: "posttxn"),
-            receivableAccountGuid: guidValue(node, localName: "postacc"),
-            termsGuid: guidValue(node, localName: "terms")
-        )
-    }
-
-    /// Every line on one invoice, oldest first.
-    func invoiceEntries(forInvoice invoiceGuid: Guid) -> [InvoiceEntryRow] {
-        children(book, localName: "GncEntry")
-            .compactMap(entryRow)
-            .filter { $0.invoiceGuid == invoiceGuid }
-            .sorted { $0.date == $1.date ? $0.guid.rawValue < $1.guid.rawValue : $0.date < $1.date }
-    }
-
-    private func entryRow(_ node: XNode) -> InvoiceEntryRow? {
-        guard let guid = guidValue(node, localName: "guid"),
-              let invoiceGuid = guidValue(node, localName: "invoice"),
-              let incomeAccountGuid = guidValue(node, localName: "i-acct")
-        else {
-            return nil
-        }
-        let date = firstChild(node, localName: "date")
-            .flatMap { firstChild($0, localName: "date") }
-            .map(decodedText) ?? ""
-        let quantity = firstChild(node, localName: "qty").map(decodedText).flatMap(rational) ?? .zero
-        let unitPrice = firstChild(node, localName: "i-price").map(decodedText).flatMap(rational) ?? .zero
-        return InvoiceEntryRow(
-            guid: guid,
-            invoiceGuid: invoiceGuid,
-            date: date,
-            description: firstChild(node, localName: "description").map(decodedText) ?? "",
-            quantity: quantity,
-            unitPrice: unitPrice,
-            incomeAccountGuid: incomeAccountGuid
-        )
-    }
-
-    // MARK: - Mutating: invoices and entries
-
-    @discardableResult
-    func createInvoice(
-        guid: Guid,
-        invoiceNumber: String,
-        customerGuid: Guid,
-        dateOpened: String,
-        notes: String,
-        currencyCode: String,
-        termsGuid: Guid? = nil
-    ) -> InvoiceRow {
-        let node = Self.invoiceNode(
-            guid: guid,
-            invoiceNumber: invoiceNumber,
-            customerGuid: customerGuid,
-            dateOpened: dateOpened,
-            notes: notes,
-            currencyCode: currencyCode,
-            termsGuid: termsGuid
-        )
-        book.addChild(node)
-        invoiceIndex[guid] = node
-        return invoiceRow(node)!
-    }
-
-    /// Drafts only: a posted invoice is part of the permanent ledger history.
-    func deleteInvoice(_ guid: Guid) {
-        guard let node = invoiceIndex[guid] else { return }
-        for entryNode in children(book, localName: "GncEntry")
-        where guidValue(entryNode, localName: "invoice") == guid {
-            entryNode.detach()
-        }
-        node.detach()
-        invoiceIndex.removeValue(forKey: guid)
-    }
-
-    @discardableResult
-    func addInvoiceEntry(
-        guid: Guid,
-        invoiceGuid: Guid,
-        date: String,
-        description: String,
-        quantity: Money,
-        unitPrice: Money,
-        incomeAccountGuid: Guid
-    ) -> InvoiceEntryRow {
-        let node = Self.entryNode(
-            guid: guid,
-            invoiceGuid: invoiceGuid,
-            date: date,
-            description: description,
-            quantity: quantity,
-            unitPrice: unitPrice,
-            incomeAccountGuid: incomeAccountGuid
-        )
-        book.addChild(node)
-        return entryRow(node)!
-    }
-
-    func deleteInvoiceEntry(_ guid: Guid) {
-        guard let node = children(book, localName: "GncEntry")
-            .first(where: { guidValue($0, localName: "guid") == guid })
-        else {
-            return
-        }
-        node.detach()
-    }
-
-    /// Marks a draft invoice posted: stamps the posted date, the real
-    /// ledger transaction behind it, and the receivable account used --
-    /// matching desktop GnuCash's own "Post Invoice" action. The caller
-    /// creates that transaction separately via `postTransaction`.
-    func markInvoicePosted(
-        _ guid: Guid,
-        postedDate: String,
-        transactionGuid: Guid,
-        receivableAccountGuid: Guid
-    ) {
-        guard let node = invoiceIndex[guid] else { return }
-        let postedNode = XNode(name: "invoice:posted")
-        postedNode.addChild(leaf("ts:date", postedDate))
-        node.addChild(postedNode)
-        node.addChild(leaf("invoice:posttxn", transactionGuid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(leaf("invoice:postacc", receivableAccountGuid.rawValue, attributes: ["type": "guid"]))
-    }
-
-    // MARK: - Reading: vendors
-
-    func vendors() -> [VendorRow] {
-        children(book, localName: "GncVendor").compactMap(vendorRow)
-    }
-
-    func vendor(_ guid: Guid) -> VendorRow? {
-        vendorIndex[guid].flatMap(vendorRow)
-    }
-
-    private func vendorRow(_ node: XNode) -> VendorRow? {
-        guard let guid = guidValue(node, localName: "guid"),
-              let name = firstChild(node, localName: "name").map(decodedText)
-        else {
-            return nil
-        }
-        let address = firstChild(node, localName: "addr")
-        func addressField(_ name: String) -> String {
-            address.flatMap { firstChild($0, localName: name) }.map(decodedText) ?? ""
-        }
-        return VendorRow(
-            guid: guid,
-            name: name,
-            vendorNumber: firstChild(node, localName: "id").map(decodedText) ?? "",
-            addressLine1: addressField("addr1"),
-            phone: addressField("phone"),
-            email: addressField("email"),
-            notes: firstChild(node, localName: "notes").map(decodedText) ?? "",
-            active: firstChild(node, localName: "active").map(decodedText) != "0"
-        )
-    }
-
-    // MARK: - Mutating: vendors
-
-    @discardableResult
-    func createVendor(
-        guid: Guid,
-        name: String,
-        vendorNumber: String,
-        addressLine1: String,
-        phone: String,
-        email: String,
-        notes: String,
-        currencyCode: String
-    ) -> VendorRow {
-        let node = Self.vendorNode(
-            guid: guid,
-            name: name,
-            vendorNumber: vendorNumber,
-            addressLine1: addressLine1,
-            phone: phone,
-            email: email,
-            notes: notes,
-            active: true,
-            currencyCode: currencyCode
-        )
-        book.addChild(node)
-        vendorIndex[guid] = node
-        return vendorRow(node)!
-    }
-
-    func updateVendor(
-        _ guid: Guid,
-        name: String,
-        vendorNumber: String,
-        addressLine1: String,
-        phone: String,
-        email: String,
-        notes: String,
-        active: Bool
-    ) {
-        guard let node = vendorIndex[guid] else { return }
-        setChildText(node, localName: "name", tag: "vendor:name", value: name)
-        setChildText(node, localName: "id", tag: "vendor:id", value: vendorNumber)
-        let address = firstChild(node, localName: "addr") ?? {
-            let created = XNode(name: "vendor:addr", attributes: ["version": "2.0.0"])
-            node.addChild(created)
-            return created
-        }()
-        setChildText(address, localName: "addr1", tag: "addr:addr1", value: addressLine1)
-        setChildText(address, localName: "phone", tag: "addr:phone", value: phone)
-        setChildText(address, localName: "email", tag: "addr:email", value: email)
-        setChildText(node, localName: "notes", tag: "vendor:notes", value: notes)
-        setChildText(node, localName: "active", tag: "vendor:active", value: active ? "1" : "0")
-    }
-
-    func deleteVendor(_ guid: Guid) {
-        guard let node = vendorIndex[guid] else { return }
-        node.detach()
-        vendorIndex.removeValue(forKey: guid)
-    }
-
-    func vendorInUse(_ guid: Guid) -> Bool {
-        bills().contains { $0.vendorGuid == guid }
-    }
-
-    // MARK: - Reading: bills and bill entries
-
-    func bills() -> [BillRow] {
-        children(book, localName: "GncInvoice")
-            .filter { ownerType($0) == "gncVendor" }
-            .compactMap(billRow)
-    }
-
-    func bill(_ guid: Guid) -> BillRow? {
-        guard let node = invoiceIndex[guid], ownerType(node) == "gncVendor" else { return nil }
-        return billRow(node)
-    }
-
-    private func billRow(_ node: XNode) -> BillRow? {
-        guard let guid = guidValue(node, localName: "guid"),
-              let owner = firstChild(node, localName: "owner"),
-              let vendorGuid = guidValue(owner, localName: "id")
-        else {
-            return nil
-        }
-        let dateOpened = firstChild(node, localName: "opened")
-            .flatMap { firstChild($0, localName: "date") }
-            .map(decodedText) ?? ""
-        let datePosted = firstChild(node, localName: "posted")
-            .flatMap { firstChild($0, localName: "date") }
-            .map(decodedText)
-        return BillRow(
-            guid: guid,
-            billNumber: firstChild(node, localName: "id").map(decodedText) ?? "",
-            vendorGuid: vendorGuid,
-            dateOpened: dateOpened,
-            datePosted: datePosted,
-            notes: firstChild(node, localName: "notes").map(decodedText) ?? "",
-            active: firstChild(node, localName: "active").map(decodedText) != "0",
-            postedTransactionGuid: guidValue(node, localName: "posttxn"),
-            payableAccountGuid: guidValue(node, localName: "postacc")
-        )
-    }
-
-    /// Every line on one bill, oldest first.
-    func billEntries(forBill billGuid: Guid) -> [BillEntryRow] {
-        children(book, localName: "GncEntry")
-            .compactMap(billEntryRow)
-            .filter { $0.billGuid == billGuid }
-            .sorted { $0.date == $1.date ? $0.guid.rawValue < $1.guid.rawValue : $0.date < $1.date }
-    }
-
-    private func billEntryRow(_ node: XNode) -> BillEntryRow? {
-        guard let guid = guidValue(node, localName: "guid"),
-              let billGuid = guidValue(node, localName: "bill"),
-              let expenseAccountGuid = guidValue(node, localName: "b-acct")
-        else {
-            return nil
-        }
-        let date = firstChild(node, localName: "date")
-            .flatMap { firstChild($0, localName: "date") }
-            .map(decodedText) ?? ""
-        let quantity = firstChild(node, localName: "qty").map(decodedText).flatMap(rational) ?? .zero
-        let unitPrice = firstChild(node, localName: "b-price").map(decodedText).flatMap(rational) ?? .zero
-        return BillEntryRow(
-            guid: guid,
-            billGuid: billGuid,
-            date: date,
-            description: firstChild(node, localName: "description").map(decodedText) ?? "",
-            quantity: quantity,
-            unitPrice: unitPrice,
-            expenseAccountGuid: expenseAccountGuid
-        )
-    }
-
-    // MARK: - Mutating: bills and bill entries
-
-    @discardableResult
-    func createBill(
-        guid: Guid,
-        billNumber: String,
-        vendorGuid: Guid,
-        dateOpened: String,
-        notes: String,
-        currencyCode: String
-    ) -> BillRow {
-        let node = Self.billNode(
-            guid: guid,
-            billNumber: billNumber,
-            vendorGuid: vendorGuid,
-            dateOpened: dateOpened,
-            notes: notes,
-            currencyCode: currencyCode
-        )
-        book.addChild(node)
-        invoiceIndex[guid] = node
-        return billRow(node)!
-    }
-
-    /// Drafts only: a posted bill is part of the permanent ledger history.
-    func deleteBill(_ guid: Guid) {
-        guard let node = invoiceIndex[guid] else { return }
-        for entryNode in children(book, localName: "GncEntry")
-        where guidValue(entryNode, localName: "bill") == guid {
-            entryNode.detach()
-        }
-        node.detach()
-        invoiceIndex.removeValue(forKey: guid)
-    }
-
-    @discardableResult
-    func addBillEntry(
-        guid: Guid,
-        billGuid: Guid,
-        date: String,
-        description: String,
-        quantity: Money,
-        unitPrice: Money,
-        expenseAccountGuid: Guid
-    ) -> BillEntryRow {
-        let node = Self.billEntryNode(
-            guid: guid,
-            billGuid: billGuid,
-            date: date,
-            description: description,
-            quantity: quantity,
-            unitPrice: unitPrice,
-            expenseAccountGuid: expenseAccountGuid
-        )
-        book.addChild(node)
-        return billEntryRow(node)!
-    }
-
-    func deleteBillEntry(_ guid: Guid) {
-        guard let node = children(book, localName: "GncEntry")
-            .first(where: { guidValue($0, localName: "guid") == guid })
-        else {
-            return
-        }
-        node.detach()
-    }
-
-    /// Marks a draft bill posted: stamps the posted date, the real ledger
-    /// transaction behind it, and the payable account used -- matching
-    /// desktop GnuCash's own "Post Bill" action. The caller creates that
-    /// transaction separately via `postTransaction`.
-    func markBillPosted(
-        _ guid: Guid,
-        postedDate: String,
-        transactionGuid: Guid,
-        payableAccountGuid: Guid
-    ) {
-        guard let node = invoiceIndex[guid] else { return }
-        let postedNode = XNode(name: "invoice:posted")
-        postedNode.addChild(leaf("ts:date", postedDate))
-        node.addChild(postedNode)
-        node.addChild(leaf("invoice:posttxn", transactionGuid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(leaf("invoice:postacc", payableAccountGuid.rawValue, attributes: ["type": "guid"]))
-    }
-
     // MARK: - Reading: bill terms
 
     func billTerms() -> [BillTerm] {
@@ -2723,6 +2042,8 @@ final class XMLBookDocument {
     /// `gnc:GncInvoice`) still references this term.
     func billTermInUse(_ guid: Guid) -> Bool {
         children(book, localName: "GncInvoice").contains { guidValue($0, localName: "terms") == guid }
+            || (children(book, localName: "GncCustomer") + children(book, localName: "GncVendor"))
+            .contains { guidValue($0, localName: "terms") == guid }
     }
 
     // MARK: - Reading: tax tables
@@ -2978,148 +2299,6 @@ final class XMLBookDocument {
         return splitNode
     }
 
-    private static func customerNode(
-        guid: Guid,
-        name: String,
-        customerNumber: String,
-        addressName: String,
-        addressLine1: String,
-        addressLine2: String,
-        phone: String,
-        email: String,
-        notes: String,
-        active: Bool,
-        currencyCode: String
-    ) -> XNode {
-        let node = XNode(name: "gnc:GncCustomer", attributes: ["version": "2.0.0"])
-        node.addChild(leaf("cust:guid", guid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(leaf("cust:name", name))
-        node.addChild(leaf("cust:id", customerNumber))
-
-        let address = XNode(name: "cust:addr", attributes: ["version": "2.0.0"])
-        address.addChild(leaf("addr:name", addressName))
-        address.addChild(leaf("addr:addr1", addressLine1))
-        address.addChild(leaf("addr:addr2", addressLine2))
-        address.addChild(leaf("addr:phone", phone))
-        address.addChild(leaf("addr:email", email))
-        node.addChild(address)
-
-        node.addChild(leaf("cust:notes", notes))
-        node.addChild(leaf("cust:active", active ? "1" : "0"))
-
-        let currency = XNode(name: "cust:currency")
-        currency.addChild(leaf("cmdty:space", "CURRENCY"))
-        currency.addChild(leaf("cmdty:id", currencyCode))
-        node.addChild(currency)
-        return node
-    }
-
-    private static func invoiceNode(
-        guid: Guid,
-        invoiceNumber: String,
-        customerGuid: Guid,
-        dateOpened: String,
-        notes: String,
-        currencyCode: String,
-        termsGuid: Guid? = nil
-    ) -> XNode {
-        let node = XNode(name: "gnc:GncInvoice", attributes: ["version": "2.0.0"])
-        node.addChild(leaf("invoice:guid", guid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(leaf("invoice:id", invoiceNumber))
-
-        let owner = XNode(name: "invoice:owner", attributes: ["version": "2.0.0"])
-        owner.addChild(leaf("owner:type", "gncCustomer"))
-        owner.addChild(leaf("owner:id", customerGuid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(owner)
-
-        let opened = XNode(name: "invoice:opened")
-        opened.addChild(leaf("ts:date", dateOpened))
-        node.addChild(opened)
-
-        // Real GnuCash writes `invoice:terms` only when a billing terms
-        // reference is actually set (`gnc-invoice-xml-v2.cpp`), never an
-        // empty placeholder.
-        if let termsGuid {
-            node.addChild(leaf("invoice:terms", termsGuid.rawValue, attributes: ["type": "guid"]))
-        }
-
-        node.addChild(leaf("invoice:notes", notes))
-        node.addChild(leaf("invoice:active", "1"))
-
-        let currency = XNode(name: "invoice:currency")
-        currency.addChild(leaf("cmdty:space", "CURRENCY"))
-        currency.addChild(leaf("cmdty:id", currencyCode))
-        node.addChild(currency)
-        return node
-    }
-
-    private static func entryNode(
-        guid: Guid,
-        invoiceGuid: Guid,
-        date: String,
-        description: String,
-        quantity: Money,
-        unitPrice: Money,
-        incomeAccountGuid: Guid
-    ) -> XNode {
-        let node = XNode(name: "gnc:GncEntry", attributes: ["version": "2.0.0"])
-        node.addChild(leaf("entry:guid", guid.rawValue, attributes: ["type": "guid"]))
-
-        let dateNode = XNode(name: "entry:date")
-        dateNode.addChild(leaf("ts:date", date))
-        node.addChild(dateNode)
-        let enteredNode = XNode(name: "entry:entered")
-        enteredNode.addChild(leaf("ts:date", date))
-        node.addChild(enteredNode)
-
-        node.addChild(leaf("entry:description", description))
-        node.addChild(leaf("entry:qty", "\(quantity.num)/\(quantity.denom)"))
-        node.addChild(leaf("entry:i-acct", incomeAccountGuid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(leaf("entry:i-price", "\(unitPrice.num)/\(unitPrice.denom)"))
-        node.addChild(leaf("entry:i-discount", "0/100"))
-        node.addChild(leaf("entry:invoice", invoiceGuid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(leaf("entry:i-disc-type", "PERCENT"))
-        node.addChild(leaf("entry:i-disc-how", "PRETAX"))
-        node.addChild(leaf("entry:i-taxable", "0"))
-        node.addChild(leaf("entry:i-taxincluded", "0"))
-        return node
-    }
-
-    private static func vendorNode(
-        guid: Guid,
-        name: String,
-        vendorNumber: String,
-        addressLine1: String,
-        phone: String,
-        email: String,
-        notes: String,
-        active: Bool,
-        currencyCode: String
-    ) -> XNode {
-        let node = XNode(name: "gnc:GncVendor", attributes: ["version": "2.0.0"])
-        node.addChild(leaf("vendor:guid", guid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(leaf("vendor:name", name))
-        node.addChild(leaf("vendor:id", vendorNumber))
-
-        let address = XNode(name: "vendor:addr", attributes: ["version": "2.0.0"])
-        address.addChild(leaf("addr:name", ""))
-        address.addChild(leaf("addr:addr1", addressLine1))
-        address.addChild(leaf("addr:addr2", ""))
-        address.addChild(leaf("addr:phone", phone))
-        address.addChild(leaf("addr:email", email))
-        node.addChild(address)
-
-        node.addChild(leaf("vendor:notes", notes))
-        node.addChild(leaf("vendor:taxincluded", "0"))
-        node.addChild(leaf("vendor:active", active ? "1" : "0"))
-
-        let currency = XNode(name: "vendor:currency")
-        currency.addChild(leaf("cmdty:space", "CURRENCY"))
-        currency.addChild(leaf("cmdty:id", currencyCode))
-        node.addChild(currency)
-        return node
-    }
-
     /// Field order mirrors the real writer
     /// (`gnc-bill-term-xml-v2.cpp`'s `billterm_dom_tree_create`): guid,
     /// name, desc, refcount, invisible, then the days-or-proximo wrapper.
@@ -3214,67 +2393,6 @@ final class XMLBookDocument {
         node.addChild(leaf("tte:acct", entry.accountGuid.rawValue, attributes: ["type": "guid"]))
         node.addChild(leaf("tte:amount", "\(entry.amount.num)/\(entry.amount.denom)"))
         node.addChild(leaf("tte:type", entry.type.rawValue))
-        return node
-    }
-
-    private static func billNode(
-        guid: Guid,
-        billNumber: String,
-        vendorGuid: Guid,
-        dateOpened: String,
-        notes: String,
-        currencyCode: String
-    ) -> XNode {
-        let node = XNode(name: "gnc:GncInvoice", attributes: ["version": "2.0.0"])
-        node.addChild(leaf("invoice:guid", guid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(leaf("invoice:id", billNumber))
-
-        let owner = XNode(name: "invoice:owner", attributes: ["version": "2.0.0"])
-        owner.addChild(leaf("owner:type", "gncVendor"))
-        owner.addChild(leaf("owner:id", vendorGuid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(owner)
-
-        let opened = XNode(name: "invoice:opened")
-        opened.addChild(leaf("ts:date", dateOpened))
-        node.addChild(opened)
-
-        node.addChild(leaf("invoice:notes", notes))
-        node.addChild(leaf("invoice:active", "1"))
-
-        let currency = XNode(name: "invoice:currency")
-        currency.addChild(leaf("cmdty:space", "CURRENCY"))
-        currency.addChild(leaf("cmdty:id", currencyCode))
-        node.addChild(currency)
-        return node
-    }
-
-    private static func billEntryNode(
-        guid: Guid,
-        billGuid: Guid,
-        date: String,
-        description: String,
-        quantity: Money,
-        unitPrice: Money,
-        expenseAccountGuid: Guid
-    ) -> XNode {
-        let node = XNode(name: "gnc:GncEntry", attributes: ["version": "2.0.0"])
-        node.addChild(leaf("entry:guid", guid.rawValue, attributes: ["type": "guid"]))
-
-        let dateNode = XNode(name: "entry:date")
-        dateNode.addChild(leaf("ts:date", date))
-        node.addChild(dateNode)
-        let enteredNode = XNode(name: "entry:entered")
-        enteredNode.addChild(leaf("ts:date", date))
-        node.addChild(enteredNode)
-
-        node.addChild(leaf("entry:description", description))
-        node.addChild(leaf("entry:qty", "\(quantity.num)/\(quantity.denom)"))
-        node.addChild(leaf("entry:b-acct", expenseAccountGuid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(leaf("entry:b-price", "\(unitPrice.num)/\(unitPrice.denom)"))
-        node.addChild(leaf("entry:bill", billGuid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(leaf("entry:billable", "0"))
-        node.addChild(leaf("entry:b-taxable", "0"))
-        node.addChild(leaf("entry:b-taxincluded", "0"))
         return node
     }
 
@@ -3550,5 +2668,432 @@ extension BookStore {
     public func closingTransactions() throws -> Set<Guid> {
         guard let document else { throw BookStoreError.cannotOpen }
         return document.closingTransactions()
+    }
+}
+
+// MARK: - Customers, vendors, invoices and bills
+
+/// Written the way GnuCash 5.5 itself writes them, element by element.
+extension XMLBookDocument {
+    struct OwnerRow {
+        let guid: Guid
+        let kind: BusinessKind
+        let fields: PartnerFields
+        let number: String
+        let terms: Guid?
+    }
+
+    struct DocumentRow {
+        let guid: Guid
+        let kind: BusinessKind
+        let number: String
+        let owner: Guid
+        let opened: String
+        let posted: String?
+        let reference: String
+        let notes: String
+        let currency: String
+        let terms: Guid?
+        let isCreditNote: Bool
+        let transaction: Guid?
+        let lot: Guid?
+        let account: Guid?
+    }
+
+    private static let ownerOrder = [
+        "guid", "name", "id", "addr", "shipaddr", "notes", "terms", "taxincluded", "active", "discount", "credit",
+        "currency", "use-tt", "taxtable", "slots",
+    ]
+    private static let addressOrder = ["name", "addr1", "addr2", "addr3", "addr4", "phone", "fax", "email"]
+    private static let documentOrder = [
+        "guid", "id", "owner", "opened", "posted", "terms", "billing_id", "notes", "active", "posttxn", "postlot",
+        "postacc", "currency", "charge-amt", "slots",
+    ]
+    private static let entryOrder = [
+        "guid", "date", "entered", "description", "action", "notes", "qty", "i-acct", "i-price", "i-discount", "invoice",
+        "i-disc-type", "i-disc-how", "i-taxable", "i-taxincluded", "i-taxtable", "b-acct", "b-price", "bill",
+    ]
+
+    private static func ownerTag(_ kind: BusinessKind) -> (node: String, prefix: String) {
+        kind == .invoice ? ("GncCustomer", "cust") : ("GncVendor", "vendor")
+    }
+
+    /// Sets it where GnuCash puts it. Nothing takes it away.
+    private func set(_ node: XNode, _ prefix: String, _ name: String, _ text: String, in order: [String], type: String? = nil) {
+        let old = firstChild(node, localName: name)
+        guard !text.isEmpty else {
+            old?.detach()
+            return
+        }
+        if let old {
+            (old.children, old.text) = ([], escapeXml(text))
+        } else {
+            put(leaf("\(prefix):\(name)", text, attributes: type.map { ["type": $0] } ?? [:]), into: node, order)
+        }
+    }
+
+    private func put(_ child: XNode, into node: XNode, _ order: [String]) {
+        let place = order.firstIndex(of: child.local) ?? order.count
+        let next = node.children.first { (order.firstIndex(of: $0.local) ?? order.count) > place }
+        node.insertChild(child, at: next?.indexInParent ?? node.children.count)
+    }
+
+    private func setDay(_ node: XNode, _ prefix: String, _ name: String, _ day: String?, in order: [String]) {
+        firstChild(node, localName: name)?.detach()
+        guard let day else { return }
+        let date = XNode(name: "\(prefix):\(name)")
+        date.addChild(leaf("ts:date", Self.timestamp(day)))
+        put(date, into: node, order)
+    }
+
+    /// GnuCash writes the midnight at which a day begins where the person is. East of
+    /// Greenwich that is still the day before there.
+    private func day(_ node: XNode, _ name: String) -> String? {
+        firstChild(node, localName: name).flatMap { firstChild($0, localName: "date") }.map { Self.day(decodedText($0)) }
+    }
+
+    static func day(_ moment: String) -> String {
+        let day = String(moment.prefix(10))
+        guard moment.count == 25, moment.hasSuffix("+0000"), let hour = Int(moment.dropFirst(11).prefix(2)), hour >= 12,
+              let next = try? addDays(day, 1) else { return day }
+        return next
+    }
+
+    private func text(_ node: XNode, _ name: String) -> String { firstChild(node, localName: name).map(decodedText) ?? "" }
+
+    // MARK: Customers and vendors
+
+    func owners(_ kind: BusinessKind) -> [OwnerRow] {
+        children(book, localName: Self.ownerTag(kind).node).compactMap { ownerRow($0, kind) }
+    }
+
+    private func ownerNode(_ guid: Guid) -> XNode? {
+        BusinessKind.allCases.lazy.flatMap { self.children(self.book, localName: Self.ownerTag($0).node) }
+            .first { self.guidValue($0, localName: "guid") == guid }
+    }
+
+    private func ownerRow(_ node: XNode, _ kind: BusinessKind) -> OwnerRow? {
+        guard let guid = guidValue(node, localName: "guid") else { return nil }
+        let address = firstChild(node, localName: "addr")
+        func part(_ name: String) -> String { address.map { text($0, name) } ?? "" }
+        return OwnerRow(
+            guid: guid, kind: kind,
+            fields: PartnerFields(
+                name: text(node, "name"), contact: part("name"), address: (1...4).map { part("addr\($0)") },
+                phone: part("phone"), email: part("email"), notes: text(node, "notes"), isActive: text(node, "active") != "0"),
+            number: text(node, "id"), terms: guidValue(node, localName: "terms"))
+    }
+
+    func addOwner(_ guid: Guid, _ kind: BusinessKind, number: String, _ fields: PartnerFields, currency: String) {
+        let (name, prefix) = Self.ownerTag(kind)
+        let node = XNode(name: "gnc:\(name)", attributes: ["version": "2.0.0"])
+        node.addChild(leaf("\(prefix):guid", guid.rawValue, attributes: ["type": "guid"]))
+        node.addChild(leaf("\(prefix):name", fields.name))
+        node.addChild(leaf("\(prefix):id", number))
+        node.addChild(XNode(name: "\(prefix):addr", attributes: ["version": "2.0.0"]))
+        if kind == .invoice { node.addChild(XNode(name: "cust:shipaddr", attributes: ["version": "2.0.0"])) }
+        node.addChild(leaf("\(prefix):taxincluded", "USEGLOBAL"))
+        node.addChild(leaf("\(prefix):active", "1"))
+        if kind == .invoice {
+            node.addChild(leaf("cust:discount", "0/1"))
+            node.addChild(leaf("cust:credit", "0/1"))
+        }
+        node.addChild(Self.currencyNode("\(prefix):currency", currency))
+        node.addChild(leaf("\(prefix):use-tt", "0"))
+        book.addChild(node)
+        changeOwner(guid, number: number, fields)
+    }
+
+    func changeOwner(_ guid: Guid, number: String, _ fields: PartnerFields) {
+        guard let node = ownerNode(guid) else { return }
+        let prefix = node.local == "GncCustomer" ? "cust" : "vendor"
+        set(node, prefix, "name", fields.name, in: Self.ownerOrder)
+        set(node, prefix, "id", number, in: Self.ownerOrder)
+        set(node, prefix, "notes", fields.notes, in: Self.ownerOrder)
+        set(node, prefix, "active", fields.isActive ? "1" : "0", in: Self.ownerOrder)
+        let address = firstChild(node, localName: "addr") ?? {
+            let new = XNode(name: "\(prefix):addr", attributes: ["version": "2.0.0"])
+            put(new, into: node, Self.ownerOrder)
+            return new
+        }()
+        set(address, "addr", "name", fields.contact, in: Self.addressOrder)
+        for index in 0..<4 {
+            let line = fields.address.indices.contains(index) ? fields.address[index] : ""
+            set(address, "addr", "addr\(index + 1)", line, in: Self.addressOrder)
+        }
+        set(address, "addr", "phone", fields.phone, in: Self.addressOrder)
+        set(address, "addr", "email", fields.email, in: Self.addressOrder)
+    }
+
+    func deleteOwner(_ guid: Guid) { ownerNode(guid)?.detach() }
+
+    func ownerInUse(_ guid: Guid) -> Bool {
+        (children(book, localName: "GncInvoice") + children(book, localName: "GncJob")).contains { node in
+            firstChild(node, localName: "owner").flatMap { guidValue($0, localName: "id") } == guid
+        }
+    }
+
+    // MARK: Invoices and bills
+
+    func documents() -> [DocumentRow] {
+        let jobs = Dictionary(
+            children(book, localName: "GncJob").compactMap { node in guidValue(node, localName: "guid").map { ($0, node) } },
+            uniquingKeysWith: { first, _ in first })
+        return children(book, localName: "GncInvoice").compactMap { documentRow($0, jobs) }
+    }
+
+    private func documentRow(_ node: XNode, _ jobs: [Guid: XNode]) -> DocumentRow? {
+        guard let guid = guidValue(node, localName: "guid"), var owner = firstChild(node, localName: "owner"),
+              var id = guidValue(owner, localName: "id") else { return nil }
+        // A job stands for whoever it is done for.
+        if text(owner, "type") == "gncJob", let job = jobs[id], let real = firstChild(job, localName: "owner"),
+           let realId = guidValue(real, localName: "id") { (owner, id) = (real, realId) }
+        let kind: BusinessKind
+        switch text(owner, "type") {
+        case "gncCustomer": kind = .invoice
+        case "gncVendor": kind = .bill
+        default: return nil
+        }
+        let credit = firstChild(node, localName: "slots").flatMap { findSlot($0, key: "credit-note") }
+            .flatMap { firstChild($0, localName: "value") }.map(decodedText)
+        return DocumentRow(
+            guid: guid, kind: kind, number: text(node, "id"), owner: id, opened: day(node, "opened") ?? "",
+            posted: day(node, "posted"), reference: text(node, "billing_id"), notes: text(node, "notes"),
+            currency: firstChild(node, localName: "currency").map { text($0, "id") } ?? "",
+            terms: guidValue(node, localName: "terms"), isCreditNote: credit != nil && credit != "0",
+            transaction: guidValue(node, localName: "posttxn"), lot: guidValue(node, localName: "postlot"),
+            account: guidValue(node, localName: "postacc"))
+    }
+
+    private func documentNode(_ guid: Guid) -> XNode? {
+        children(book, localName: "GncInvoice").first { guidValue($0, localName: "guid") == guid }
+    }
+
+    func addDocument(_ guid: Guid, _ kind: BusinessKind, owner: Guid, currency: String) {
+        let node = XNode(name: "gnc:GncInvoice", attributes: ["version": "2.0.0"])
+        node.addChild(leaf("invoice:guid", guid.rawValue, attributes: ["type": "guid"]))
+        node.addChild(Self.documentOwner(kind, owner))
+        node.addChild(leaf("invoice:active", "1"))
+        node.addChild(Self.currencyNode("invoice:currency", currency))
+        book.addChild(node)
+    }
+
+    private static func documentOwner(_ kind: BusinessKind, _ guid: Guid) -> XNode {
+        let owner = XNode(name: "invoice:owner", attributes: ["version": "2.0.0"])
+        owner.addChild(leaf("owner:type", kind == .invoice ? "gncCustomer" : "gncVendor"))
+        owner.addChild(leaf("owner:id", guid.rawValue, attributes: ["type": "guid"]))
+        return owner
+    }
+
+    /// An owner that did not change stays as it is written, for it can be a job.
+    func changeDocument(
+        _ guid: Guid, number: String, owner: (kind: BusinessKind, guid: Guid)?, opened: String, reference: String, notes: String,
+        terms: Guid?
+    ) {
+        guard let node = documentNode(guid) else { return }
+        if let owner {
+            firstChild(node, localName: "owner")?.detach()
+            put(Self.documentOwner(owner.kind, owner.guid), into: node, Self.documentOrder)
+        }
+        set(node, "invoice", "id", number, in: Self.documentOrder)
+        if day(node, "opened") != opened { setDay(node, "invoice", "opened", opened, in: Self.documentOrder) }
+        set(node, "invoice", "terms", terms?.rawValue ?? "", in: Self.documentOrder, type: "guid")
+        set(node, "invoice", "billing_id", reference, in: Self.documentOrder)
+        set(node, "invoice", "notes", notes, in: Self.documentOrder)
+    }
+
+    /// With its lines.
+    func deleteDocument(_ guid: Guid) {
+        for line in entryNodes(of: guid) { line.detach() }
+        documentNode(guid)?.detach()
+    }
+
+    // MARK: Lines
+
+    private func entryNodes(of document: Guid) -> [XNode] {
+        children(book, localName: "GncEntry").filter {
+            (guidValue($0, localName: "invoice") ?? guidValue($0, localName: "bill")) == document
+        }
+    }
+
+    /// The lines of all documents, in the order in which GnuCash shows them.
+    func documentLines() -> [Guid: [DocumentLine]] {
+        var found: [Guid: [(entered: String, line: DocumentLine)]] = [:]
+        for node in children(book, localName: "GncEntry") {
+            let isBill = guidValue(node, localName: "invoice") == nil
+            guard let document = guidValue(node, localName: isBill ? "bill" : "invoice"), let guid = guidValue(node, localName: "guid")
+            else { continue }
+            let mark = isBill ? "b" : "i"
+            let taxed = text(node, "\(mark)-taxable") == "1" && firstChild(node, localName: "\(mark)-taxtable") != nil
+            let discount = isBill ? .zero : rational(text(node, "i-discount")) ?? .zero
+            found[document, default: []].append((
+                firstChild(node, localName: "entered").flatMap { firstChild($0, localName: "date") }.map(decodedText) ?? "",
+                DocumentLine(
+                    guid: guid, day: day(node, "date") ?? "", text: text(node, "description"), action: text(node, "action"),
+                    quantity: rational(text(node, "qty")) ?? .zero, price: rational(text(node, "\(mark)-price")) ?? .zero,
+                    account: guidValue(node, localName: "\(mark)-acct"), hasTaxOrDiscount: taxed || discount.num != 0)))
+        }
+        return found.mapValues { lines in
+            lines.sorted {
+                ($0.line.day, $0.entered, $0.line.text, $0.line.guid?.rawValue ?? "")
+                    < ($1.line.day, $1.entered, $1.line.text, $1.line.guid?.rawValue ?? "")
+            }.map(\.line)
+        }
+    }
+
+    /// Changes, adds and removes lines, so that these are left, in this order.
+    func setLines(_ lines: [DocumentLine], of document: Guid, _ kind: BusinessKind, ids: any IDGenerator) {
+        let old = Dictionary(
+            entryNodes(of: document).compactMap { node in guidValue(node, localName: "guid").map { ($0, node) } },
+            uniquingKeysWith: { first, _ in first })
+        for (guid, node) in old where !lines.contains(where: { $0.guid == guid }) { node.detach() }
+        let mark = kind == .invoice ? "i" : "b"
+        for (index, line) in lines.enumerated() {
+            let known = line.guid.flatMap { old[$0] }
+            let node = known ?? newEntry(ids.guid(), of: document, kind)
+            if known == nil || day(node, "date") != line.day { setDay(node, "entry", "date", line.day, in: Self.entryOrder) }
+            // GnuCash sorts by the day, and then by when it was entered.
+            firstChild(node, localName: "entered")?.detach()
+            let entered = XNode(name: "entry:entered")
+            let second = index % 60, minute = index / 60 % 60
+            entered.addChild(leaf("ts:date", "\(line.day) 11:\(minute < 10 ? "0" : "")\(minute):\(second < 10 ? "0" : "")\(second) +0000"))
+            put(entered, into: node, Self.entryOrder)
+            set(node, "entry", "description", line.text, in: Self.entryOrder)
+            set(node, "entry", "action", line.action, in: Self.entryOrder)
+            set(node, "entry", "qty", "\(line.quantity.num)/\(line.quantity.denom)", in: Self.entryOrder)
+            set(node, "entry", "\(mark)-acct", line.account?.rawValue ?? "", in: Self.entryOrder, type: "guid")
+            set(node, "entry", "\(mark)-price", "\(line.price.num)/\(line.price.denom)", in: Self.entryOrder)
+        }
+    }
+
+    private func newEntry(_ guid: Guid, of document: Guid, _ kind: BusinessKind) -> XNode {
+        let node = XNode(name: "gnc:GncEntry", attributes: ["version": "2.0.0"])
+        node.addChild(leaf("entry:guid", guid.rawValue, attributes: ["type": "guid"]))
+        if kind == .invoice {
+            node.addChild(leaf("entry:invoice", document.rawValue, attributes: ["type": "guid"]))
+            node.addChild(leaf("entry:i-disc-type", "PERCENT"))
+            node.addChild(leaf("entry:i-disc-how", "PRETAX"))
+            node.addChild(leaf("entry:i-taxable", "0"))
+            node.addChild(leaf("entry:i-taxincluded", "0"))
+        } else {
+            node.addChild(leaf("entry:bill", document.rawValue, attributes: ["type": "guid"]))
+            node.addChild(leaf("entry:billable", "0"))
+            node.addChild(leaf("entry:b-taxable", "0"))
+            node.addChild(leaf("entry:b-taxincluded", "0"))
+            node.addChild(leaf("entry:b-pay", "CASH"))
+        }
+        book.addChild(node)
+        return node
+    }
+
+    // MARK: Posting
+
+    /// The invoice's own transaction and its lot, tied together the way GnuCash does it.
+    func markPosted(_ document: DocumentRow, day: String, due: String, transaction: Guid, side: Guid, lot: Guid, account: Guid, title: String) {
+        guard let node = documentNode(document.guid), let posted = transactionIndex[transaction], let holder = accountIndex[account]
+        else { return }
+        invalidateTransactionsCache()
+        setDay(node, "invoice", "posted", day, in: Self.documentOrder)
+        set(node, "invoice", "posttxn", transaction.rawValue, in: Self.documentOrder, type: "guid")
+        set(node, "invoice", "postlot", lot.rawValue, in: Self.documentOrder, type: "guid")
+        set(node, "invoice", "postacc", account.rawValue, in: Self.documentOrder, type: "guid")
+
+        let slots = findOrCreateSlots(posted, tag: "trn")
+        slots.addChild(Self.invoiceSlot(document.guid))
+        let moment = XNode(name: "slot:value", attributes: ["type": "timespec"])
+        moment.addChild(leaf("ts:date", Self.timestamp(due)))
+        slots.addChild(Self.kvpSlot("trans-date-due", moment))
+        setStringSlot(slots, key: "trans-read-only", value: "Generated from an invoice. Try unposting the invoice.")
+        setStringSlot(slots, key: "trans-txn-type", value: "I")
+        join(side, of: posted, to: lot)
+
+        let lots = firstChild(holder, localName: "lots") ?? {
+            let new = XNode(name: "act:lots")
+            holder.addChild(new)
+            return new
+        }()
+        let entry = XNode(name: "gnc:lot", attributes: ["version": "2.0.0"])
+        entry.addChild(leaf("lot:id", lot.rawValue, attributes: ["type": "guid"]))
+        let about = XNode(name: "lot:slots")
+        about.addChild(Self.invoiceSlot(document.guid))
+        setStringSlot(about, key: "title", value: title)
+        entry.addChild(about)
+        lots.addChild(entry)
+    }
+
+    private static func invoiceSlot(_ document: Guid) -> XNode {
+        let frame = XNode(name: "slot:value", attributes: ["type": "frame"])
+        frame.addChild(kvpSlot("invoice-guid", leaf("slot:value", document.rawValue, attributes: ["type": "guid"])))
+        return kvpSlot("gncInvoice", frame)
+    }
+
+    private func splitNodes(_ transaction: XNode) -> [XNode] {
+        firstChild(transaction, localName: "splits").map { children($0, localName: "split") } ?? []
+    }
+
+    private func join(_ side: Guid, of transaction: XNode, to lot: Guid) {
+        guard let split = splitNodes(transaction).first(where: { guidValue($0, localName: "id") == side }) else { return }
+        firstChild(split, localName: "lot")?.detach()
+        split.addChild(leaf("split:lot", lot.rawValue, attributes: ["type": "guid"]))
+    }
+
+    /// "Invoice", "Bill", "Payment": GnuCash's action on every side.
+    func setAction(_ action: String, of transaction: Guid) {
+        guard let node = transactionIndex[transaction] else { return }
+        for split in splitNodes(node) { setText(action, in: split, localName: "action", tag: "split:action", after: firstChild(split, localName: "memo") == nil ? "id" : "memo") }
+    }
+
+    func markPayment(_ transaction: Guid, side: Guid, lot: Guid) {
+        guard let node = transactionIndex[transaction] else { return }
+        invalidateTransactionsCache()
+        setStringSlot(findOrCreateSlots(node, tag: "trn"), key: "trans-txn-type", value: "P")
+        join(side, of: node, to: lot)
+    }
+
+    func unpost(_ document: DocumentRow) {
+        guard let node = documentNode(document.guid) else { return }
+        for name in ["posted", "posttxn", "postlot", "postacc"] { firstChild(node, localName: name)?.detach() }
+        if let transaction = document.transaction { deleteTransaction(transaction) }
+        if let holder = document.account.flatMap({ accountIndex[$0] }), let lots = firstChild(holder, localName: "lots") {
+            children(lots, localName: "lot").first { guidValue($0, localName: "id") == document.lot }?.detach()
+            if children(lots, localName: "lot").isEmpty { lots.detach() }
+        }
+    }
+
+    func dueDay(of transaction: Guid) -> String? {
+        guard let node = transactionIndex[transaction]?.peek, let slots = firstChild(node, localName: "slots"),
+              let value = findSlot(slots, key: "trans-date-due").flatMap({ firstChild($0, localName: "value") }) else { return nil }
+        return firstChild(value, localName: "date").map { Self.day(decodedText($0)) } ?? gdateValue(value)
+    }
+
+    func number(of transaction: Guid) -> String { transactionIndex[transaction].map { text($0.peek, "num") } ?? "" }
+
+    // MARK: Counters
+
+    /// GnuCash counts customers, invoices and so on for the whole book.
+    func counter(_ key: String) -> Int64 {
+        counters()?.children.first { text($0, "key") == key }.flatMap { Int64(text($0, "value")) } ?? 0
+    }
+
+    func setCounter(_ key: String, _ value: Int64) {
+        if let slot = counters()?.children.first(where: { text($0, "key") == key }) {
+            firstChild(slot, localName: "value")?.text = String(value)
+            return
+        }
+        let frame = counters() ?? {
+            let slots = firstChild(book, localName: "slots") ?? {
+                let new = XNode(name: "book:slots")
+                book.insertChild(new, at: (firstChild(book, localName: "id")?.indexInParent ?? -1) + 1)
+                return new
+            }()
+            let new = XNode(name: "slot:value", attributes: ["type": "frame"])
+            slots.addChild(Self.kvpSlot("counters", new))
+            return new
+        }()
+        frame.addChild(Self.kvpSlot(key, leaf("slot:value", String(value), attributes: ["type": "integer"])))
+    }
+
+    private func counters() -> XNode? {
+        firstChild(book, localName: "slots").flatMap { findSlot($0, key: "counters") }.flatMap { firstChild($0, localName: "value") }
     }
 }
