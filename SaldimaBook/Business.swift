@@ -128,6 +128,8 @@ public enum BusinessError: Error, Equatable, Sendable {
     /// More than what is open.
     case tooMuch
     case nothingToPay
+    /// Another payment came after this one, and stands on it.
+    case paidLater
     case wrongAccount
 }
 
@@ -256,7 +258,7 @@ extension BookStore {
         return guid
     }
 
-    private func write(_ kind: BusinessKind, _ fields: DocumentFields, as guid: Guid, to document: XMLBookDocument, ids: any IDGenerator) throws {
+    func write(_ kind: BusinessKind, _ fields: DocumentFields, as guid: Guid, to document: XMLBookDocument, ids: any IDGenerator) throws {
         guard document.owners(kind).contains(where: { $0.guid == fields.partner }) else { throw BusinessError.unknownPartner }
         guard Self.isDate(fields.opened), fields.lines.allSatisfy({ Self.isDate($0.day) }) else { throw JournalError.invalidDate }
         let foreign = document.foreignAccounts()
@@ -299,7 +301,7 @@ extension BookStore {
         try save()
     }
 
-    private func enter(_ guid: Guid, on day: String, due: String, account: Guid, in document: XMLBookDocument, ids: any IDGenerator) throws {
+    func enter(_ guid: Guid, on day: String, due: String, account: Guid, in document: XMLBookDocument, ids: any IDGenerator) throws {
         guard let row = document.documents().first(where: { $0.guid == guid }) else { throw BusinessError.unknownDocument }
         guard row.posted == nil else { throw BusinessError.posted }
         guard row.currency == document.currency()?.code else { throw BusinessError.otherCurrency }
@@ -348,36 +350,18 @@ extension BookStore {
         try save()
     }
 
-    /// All of what is open, or a part.
+    /// All of what is open, or a part, of one that is posted.
     @discardableResult
     public func pay(
         document guid: Guid, _ amount: Money, on day: String, account: Guid, number: String = "", memo: String = "",
         as id: Guid? = nil, ids: any IDGenerator
     ) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
-        let found = try self.document(guid)
-        guard let holder = found.account, let row = document.documents().first(where: { $0.guid == guid }), let lot = row.lot else {
-            throw BusinessError.notPosted
-        }
         guard Self.isDate(day) else { throw JournalError.invalidDate }
-        guard document.account(account) != nil, account != holder else { throw BusinessError.wrongAccount }
-        guard document.foreignAccounts()[account] == nil else { throw BusinessError.otherCurrency }
-        guard found.open.num != 0, amount.num > 0 else { throw BusinessError.nothingToPay }
-        let isCredit = found.open.num < 0
-        guard try Money.subtract(isCredit ? found.open.negated() : found.open, amount).num >= 0 else { throw BusinessError.tooMuch }
-        // A customer's money comes in, a vendor's goes out, and a credit turns both.
-        let value = (row.kind == .invoice) != isCredit ? amount : amount.negated()
-        let transaction = id ?? ids.guid(), side = ids.guid(), other = ids.guid()
-        guard document.transaction(transaction) == nil else { return transaction }
-        document.postTransaction(
-            guid: transaction, date: day, description: document.owners(row.kind).first { $0.guid == row.owner }?.fields.name ?? "",
-            splits: [
-                (accountGuid: account, value: value, splitGuid: other),
-                (accountGuid: holder, value: value.negated(), splitGuid: side),
-            ])
-        document.setDetails(transaction, number: number, notes: nil, memos: [side: memo, other: memo])
-        document.setAction("Payment", of: transaction)
-        document.markPayment(transaction, side: side, lot: lot)
+        guard amount.num > 0 else { throw BusinessError.nothingToPay }
+        if let id, document.transaction(id) != nil { return id }
+        let transaction = try enterPayment(
+            guid, .init(id: id ?? ids.guid(), amount: amount, day: day, account: account, number: number, memo: memo), in: document, ids: ids)
         try save()
         return transaction
     }

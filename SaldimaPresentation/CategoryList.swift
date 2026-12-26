@@ -77,6 +77,8 @@ public struct CategoryList: Equatable, Sendable {
             currency: book.book.currency, except: except, search: search)
     }
 
+    init(_ sections: [Section]) { self.sections = sections }
+
     init(nothing: Void) { sections = [] }
 
     private typealias Group = (title: String, types: Set<String>)

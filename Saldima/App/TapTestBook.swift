@@ -21,6 +21,9 @@ enum TapTestBook {
     /// What a bank would offer for download, instead of a file from the picker.
     static var statement: (name: String, data: Data) {
         let today = WhenText().dayOf(SystemClock().now()).rawValue
+        if ProcessInfo.processInfo.arguments.contains("-tap-deposit") {
+            return ("Checking.csv", Data("Date,Description,Amount\n\(today),ZELLE FROM A CLIENT,300.99\n\(today),DEPOSIT,30.00\n".utf8))
+        }
         return ("Checking.csv", Data("Date,Description,Amount\n\(today),Ferry ticket,-18.40\n\(today),UNKNOWN SHOP 7,-12.50\n".utf8))
     }
 

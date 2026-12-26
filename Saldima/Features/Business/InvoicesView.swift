@@ -27,6 +27,16 @@ struct InvoicesView: View {
             .pickerStyle(.segmented)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
+            if model.isKnown, model.isCash == nil {
+                Section {
+                    Button("When it is paid (cash basis)") { Task { await model.setCash(true) } }
+                    Button("On its own date (accrual basis)") { Task { await model.setCash(false) } }
+                } header: {
+                    Text(model.kind == .invoice ? "When does an invoice count as income?" : "When does a bill count as an expense?")
+                } footer: {
+                    Text("Use what your tax return uses. It holds for invoices and bills, and can be changed later.")
+                }
+            }
             ForEach(model.sections) { section in
                 Section(section.title) {
                     ForEach(section.rows) { row in
@@ -50,7 +60,7 @@ struct InvoicesView: View {
                     Button("Import from a file") { importing = InvoiceImportModel(model) }
                 } footer: {
                     Text(model.kind == .invoice
-                        ? "Send an invoice, see who still owes you, and record payments as they come in."
+                        ? "Write an invoice, see who still owes you, and record payments as they come in."
                         : "Enter a bill when it arrives, see what is due, and record it when you pay.")
                 }
             }
@@ -69,6 +79,15 @@ struct InvoicesView: View {
                     Button("Import from a file", systemImage: "square.and.arrow.down") { importing = InvoiceImportModel(model) }
                     Divider()
                     Button(model.kind == .invoice ? "Customers" : "Vendors", systemImage: "person.2") { showsPartners = true }
+                    if let isCash = model.isCash {
+                        Picker(model.kind == .invoice ? "Counts as income" : "Counts as an expense", selection: Binding(
+                            get: { isCash }, set: { new in Task { await model.setCash(new) } })
+                        ) {
+                            Text("When it is paid").tag(true)
+                            Text("On its own date").tag(false)
+                        }
+                        .pickerStyle(.menu)
+                    }
                 }
             }
         }
@@ -166,50 +185,57 @@ private struct DocumentView: View {
         } footer: {
             if one.posted == nil, !one.canEdit { Text("This draft can only be changed and posted in desktop GnuCash for now.") }
         }
+        if one.posted != nil || !one.payments.isEmpty || model.canPay(one) { payments(one) }
         if one.posted == nil {
             Section {
-                Button("Post\u{2026}") { isPosting = true }.disabled(!model.canPost(one))
-                Button("Delete", role: .destructive) { asksToDelete = true }
-                    .confirmationDialog("Delete this draft?", isPresented: $asksToDelete, titleVisibility: .visible) {
-                        Button("Delete", role: .destructive) {
-                            Task {
-                                await model.delete(id)
-                                if model.document(id) == nil { dismiss() }
+                if model.canPost(one) { Button("Post\u{2026}") { isPosting = true } }
+                if one.payments.isEmpty {
+                    Button("Delete", role: .destructive) { asksToDelete = true }
+                        .confirmationDialog("Delete this \(isInvoice ? "invoice" : "bill")?", isPresented: $asksToDelete, titleVisibility: .visible) {
+                            Button("Delete", role: .destructive) {
+                                Task {
+                                    await model.delete(id)
+                                    if model.document(id) == nil { dismiss() }
+                                }
                             }
                         }
-                    }
+                }
             } footer: {
-                Text("A draft is in no account yet.")
+                Text(model.isCash == true
+                    ? "It counts as \(isInvoice ? "income" : "an expense") once it is paid. Until then it is in no account."
+                    : "A draft is in no account yet.")
             }
-        } else {
-            Section("Payments") {
-                ForEach(one.payments) { paid in
-                    LabeledContent {
-                        Text(model.money(paid.amount)).font(.saldimaAmount)
-                    } label: {
-                        Text(model.dayText(paid.date))
-                        Text(paid.account)
-                    }
-                    .swipeActions {
-                        Button("Delete", role: .destructive) { unwanted = paid.id }
-                    }
-                }
-                .confirmationDialog(
-                    "Delete this payment from your book?", isPresented: Binding(get: { unwanted != nil }, set: { if !$0 { unwanted = nil } }),
-                    titleVisibility: .visible, presenting: unwanted
-                ) { payment in
-                    Button("Delete", role: .destructive) { Task { await model.deletePayment(payment) } }
-                }
-                LabeledContent("Still open") { Text(model.money(one.open)).font(.saldimaAmount) }
-                if model.canPay(one) { Button("Record a payment") { payment = PaymentFormModel(one, model) } }
+        } else if one.payments.isEmpty {
+            Section {
+                Button("Turn back into a draft") { Task { await model.unpost(id) } }
+            } footer: {
+                Text("Takes it out of your accounts again, so that it can be changed.")
             }
-            if one.payments.isEmpty {
-                Section {
-                    Button("Turn back into a draft") { Task { await model.unpost(id) } }
-                } footer: {
-                    Text("Takes it out of your accounts again, so that it can be changed.")
+        }
+    }
+
+    private func payments(_ one: BusinessModel.Document) -> some View {
+        Section("Payments") {
+            ForEach(one.payments) { paid in
+                LabeledContent {
+                    Text(model.money(paid.amount)).font(.saldimaAmount)
+                } label: {
+                    Text(model.dayText(paid.date))
+                    Text(paid.account)
                 }
+                .swipeActions { Button("Take back") { unwanted = paid.id } }
+                .contextMenu { Button("Take back", systemImage: "arrow.uturn.backward") { unwanted = paid.id } }
             }
+            LabeledContent("Still open") { Text(model.money(one.open)).font(.saldimaAmount) }
+            if model.canPay(one) { Button("Record a payment") { payment = PaymentFormModel(one, model) } }
+        }
+        .confirmationDialog(
+            "Take this payment back?", isPresented: Binding(get: { unwanted != nil }, set: { if !$0 { unwanted = nil } }),
+            titleVisibility: .visible, presenting: unwanted
+        ) { payment in
+            Button("Take back") { Task { await model.takeBack(payment: payment) } }
+        } message: { _ in
+            Text("The \(model.kind(of: id) == .invoice ? "invoice" : "bill") is open again. What came from your bank goes back to Review, and what was in your book before stays there.")
         }
     }
 }
@@ -243,8 +269,8 @@ private struct PostView: View {
                     DatePicker("Due", selection: $due, in: day..., displayedComponents: .date)
                 } footer: {
                     Text(model.kind(of: document.id) == .invoice
-                        ? "The total counts as income on this date, and as money your customer owes you. If you report income only when you are paid, keep invoices as drafts and enter the payment as income."
-                        : "The total counts as an expense on this date, and as money you owe. If you report expenses only when you pay, keep bills as drafts and enter the payment as an expense.")
+                        ? "The total counts as income on this date, and as money your customer owes you."
+                        : "The total counts as an expense on this date, and as money you owe.")
                 }
             }
             .disabled(model.isWorking)

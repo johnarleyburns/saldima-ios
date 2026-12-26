@@ -152,9 +152,9 @@ struct InvoiceModelTests {
         #expect(paid.open.rawValue == "1000.00" && paid.payments.map(\.amount.rawValue) == ["800.99"])
         #expect(try await sums(tools) == ["RECEIVABLE": "1000.00", "BANK": "800.99"])
         await model.unpost(draft.id)
-        #expect(model.problem == "It has payments. Delete those first.")
+        #expect(model.problem == "It has payments. Take those back first.")
 
-        await model.deletePayment(try #require(paid.payments.first?.id))
+        await model.takeBack(payment: try #require(paid.payments.first?.id))
         await model.unpost(draft.id)
         #expect(model.problem == nil && model.document(draft.id)?.posted == nil)
         await model.deletePartner(try #require(model.partners.first?.id))
@@ -249,5 +249,134 @@ struct InvoiceModelTests {
         await second.add()
         #expect(second.problem == nil && model.partners.count == 3)
         #expect(model.documents.first { $0.number == "1003" }?.partnerName == "Somebody Else")
+    }
+
+    // MARK: Paid by what the bank sent
+
+    /// A review of a statement with these lines, on the cash basis, and one invoice for each amount.
+    private func review(_ lines: [(String, String, String)], invoices: [(String, String, String)]) async throws
+        -> (tools: LocalBook, overview: OverviewModel, model: BusinessModel, review: ReviewModel)
+    {
+        let (tools, overview, model) = try await desk()
+        await model.setCash(true)
+        #expect(model.isCash == true)
+        let fees = try income(overview), day = try #require(Day("2027-05-20"))
+        for (number, name, price) in invoices {
+            _ = try await tools.call(SaveDocument(
+                kind: .invoice, id: phone.ids.guid(), partner: .new(.init(name: name), number: ""), number: number, opened: day, reference: "",
+                notes: "", lines: [.init(date: day, text: "Tax return", quantity: "1", price: price, accountId: fees)]))
+        }
+        await model.load()
+        let bank = try #require(overview.overview?.accounts.first { $0.type == "BANK" && !$0.placeholder }?.id)
+        let csv = "Date,Description,Amount\n" + lines.map { "\($0.0),\($0.1),\($0.2)\n" }.joined()
+        let importing = ImportModel(
+            to: bank, tools: tools, overview: overview, clock: phone.clock, when: phone.when)
+        await importing.read([("May.csv", Data(csv.utf8))])
+        await importing.add()
+        let review = ReviewModel(tools: tools, overview: overview, clock: phone.clock, when: phone.when)
+        review.openDocuments = { model.open($0) }
+        review.onPaid = { await model.load() }
+        await overview.refresh()
+        await review.load()
+        return (tools, overview, model, review)
+    }
+
+    @Test("a deposit is offered the invoice it can only be, pays it with one tap, and comes back when that is undone")
+    func deposit() async throws {
+        let (tools, _, model, review) = try await review(
+            [("2027-06-02", "ZELLE FROM MARTHA QUINN", "300.00"), ("2027-06-03", "DEPOSIT", "75.00"), ("2027-06-04", "RENT", "-300.00")],
+            invoices: [("1001", "Martha Quinn", "300"), ("1002", "Paul Reyes", "300"), ("1003", "Ana Ortiz", "75")])
+        #expect(model.sections.map(\.title) == ["Not paid"] && model.summary == "$675.00 to come in")
+        #expect(try await sums(tools)["RECEIVABLE"] == "0.00")
+        let said = Dictionary(uniqueKeysWithValues: review.rows.map { ($0.title, $0.choice) })
+        #expect(said["ZELLE FROM MARTHA QUINN"] == .payment("Pays invoice 1001, Martha Quinn"))
+        #expect(said["DEPOSIT"] == .payment("Pays invoice 1003, Ana Ortiz") && said["RENT"] == .undecided)
+        #expect(review.ready.isEmpty)
+        let row = try #require(review.rows.first { $0.title.hasPrefix("ZELLE") })
+        await review.pay(row.id)
+        #expect(review.problem == nil && review.rows.count == 2)
+        let paid = try #require(model.documents.first { $0.number == "1001" })
+        #expect(paid.posted?.rawValue == "2027-06-02" && paid.payments.map(\.date.rawValue) == ["2027-06-02"])
+        #expect(try await sums(tools) == ["RECEIVABLE": "0.00", "BANK": "300.00"])
+        let payment = try #require(paid.payments.first?.id)
+        await #expect(throws: ToolFailure.self) { _ = try await tools.call(DeleteEntry(transactionId: payment)) }
+        await #expect(throws: ToolFailure.self) { _ = try await tools.call(VoidEntry(transactionId: payment, reason: "x")) }
+        await #expect(throws: ToolFailure.self) {
+            _ = try await tools.call(ChangeEntry(transactionId: payment, date: try #require(Day("2028-01-02")), description: "x"))
+        }
+
+        await model.takeBack(payment: payment)
+        await review.loadAgain()
+        #expect(model.problem == nil && model.document(paid.id)?.posted == nil)
+        #expect(review.rows.map(\.title).sorted() == ["DEPOSIT", "RENT", "ZELLE FROM MARTHA QUINN"])
+        #expect(try await sums(tools)["BANK"] == "0.00")
+    }
+
+    @Test("two customers owe the same and the bank names neither: the person chooses")
+    func unclear() async throws {
+        let (tools, _, model, review) = try await review(
+            [("2027-06-02", "MOBILE DEPOSIT", "300.00"), ("2027-06-02", "MOBILE DEPOSIT 2", "100.00")],
+            invoices: [("1001", "Martha Quinn", "300"), ("1002", "Paul Reyes", "300")])
+        #expect(review.rows.allSatisfy { $0.choice == .undecided })
+        let whole = try #require(review.rows.first { $0.amount.contains("300") }), part = try #require(review.rows.first { $0.amount.contains("100") })
+        let list = review.choices(for: whole, search: "")
+        #expect(list.sections.first?.title == "Open invoices" && list.sections.first?.rows.count == 2)
+        #expect(review.choices(for: whole, search: "reyes").sections.first?.rows.map(\.name) == ["1002  Paul Reyes"])
+        let second = try #require(model.documents.first { $0.number == "1002" }?.id)
+        review.choose(second, for: part.id)
+        #expect(review.rows.first { $0.id == part.id }?.choice == .payment("Pays invoice 1002, Paul Reyes"))
+        await review.pay(part.id)
+        // Still one invoice to the person, with what is left of it.
+        let left = try #require(model.document(second))
+        #expect(model.documents.count == 2 && left.open.rawValue == "200.00" && left.total?.rawValue == "300.00")
+        #expect(left.lines.count == 1 && left.payments.map(\.amount.rawValue) == ["100.00"])
+        #expect(model.summary == "$500.00 to come in")
+        // Now only one can be it.
+        #expect(review.rows.first?.choice == .payment("Pays invoice 1001, Martha Quinn"))
+
+        // What was paid stays paid when the invoice is changed.
+        let form = DocumentFormModel(model, editing: left)
+        form.lines[0].price = "100"
+        await form.save()
+        #expect(form.problem == "The total must be more than what was paid already.")
+        form.lines[0].price = "350"
+        form.number = "2002"
+        await form.save()
+        #expect(form.isSaved && model.document(second)?.open.rawValue == "250.00" && model.documents.count == 2)
+        await model.delete(second)
+        #expect(model.problem == "It has payments. Take those back first.")
+        await model.takeBack(payment: try #require(left.payments.first?.id))
+        #expect(model.document(second)?.open.rawValue == "350.00" && model.document(second)?.payments.isEmpty == true)
+        #expect(try await sums(tools)["BANK"] == "0.00")
+    }
+
+    @Test("a payment that was entered as income before is found, and then counted once")
+    func found() async throws {
+        let (tools, overview, model) = try await desk()
+        await model.setCash(true)
+        let fees = try income(overview), day = try #require(Day("2027-05-20")), later = try #require(Day("2027-06-01")), id = phone.ids.guid()
+        let bank = try #require(overview.overview?.accounts.first { $0.type == "BANK" && !$0.placeholder }?.id), sale = phone.ids.guid()
+        _ = try await tools.call(CreateEntry(
+            id: sale, date: later, description: "Quinn, invoice 1001",
+            sides: [.init(accountId: bank, amount: try #require(Amount("300.00"))), .init(accountId: fees, amount: try #require(Amount("-300.00")))]))
+        _ = try await tools.call(SaveDocument(
+            kind: .invoice, id: id, partner: .new(.init(name: "Martha Quinn"), number: ""), number: "1001", opened: day, reference: "", notes: "",
+            lines: [.init(date: day, text: "Tax return", quantity: "1", price: "300", accountId: fees)]))
+        await model.load()
+        let form = PaymentFormModel(try #require(model.document(id)), model)
+        await form.load()
+        #expect(form.known.map(\.id) == [sale])
+        form.existing = sale
+        await form.save()
+        #expect(form.isSaved && model.document(id)?.open.rawValue == "0.00")
+        func earned() async throws -> String? {
+            try await tools.call(GetStatement(from: Day("2027-01-01"), to: try #require(Day("2027-12-31")))).net.rawValue
+        }
+        #expect(try await sums(tools)["BANK"] == "300.00")
+        #expect(try await earned() == "300.00")
+        await model.takeBack(payment: sale)
+        #expect(try await sums(tools)["BANK"] == "300.00")
+        #expect(try await earned() == "300.00")
+        #expect(model.document(id)?.open.rawValue == "300.00")
     }
 }

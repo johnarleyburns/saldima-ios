@@ -12,37 +12,57 @@ extension LocalBook {
         let currency = try await currency(of: store)
         let partners = try await store.partners(kind)
         let documents = try await store.documents().filter { $0.kind == kind }
-        guard !partners.isEmpty || !documents.isEmpty else { return .init(currency: currency, documents: [], partners: []) }
+        let isCash = try await store.isCashBasis()
+        guard !partners.isEmpty || !documents.isEmpty else { return .init(currency: currency, documents: [], partners: [], isCash: isCash) }
         let names = Dictionary(uniqueKeysWithValues: partners.map { ($0.id, $0.fields.name) })
         let accounts = Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, $0.account.name) })
+        // One in another currency would be shown with the wrong sign for its money.
+        let shown = try documents.filter { $0.currency == currency }.compactMap { found in
+            try Self.shown(found, among: documents, partner: names[found.partner] ?? "", accounts, isCash: isCash == true)
+        }
         return .init(
-            currency: currency,
-            documents: try documents.compactMap { found in
-                // One in another currency would be shown with the wrong sign for its money.
-                guard found.currency == currency, let opened = Day(found.opened) else { return nil }
-                let sign: Int64 = found.isCreditNote ? -1 : 1
-                return .init(
-                    id: found.id, number: found.number, partnerId: found.partner, partnerName: names[found.partner] ?? "",
-                    opened: opened, posted: found.posted.flatMap(Day.init), due: found.due.flatMap(Day.init),
-                    reference: found.reference, notes: found.notes, isCreditNote: found.isCreditNote,
-                    total: try found.total.map { try Self.cents(sign < 0 ? $0.negated() : $0) }, open: try Self.cents(found.open),
-                    lines: try found.lines.map { line in
-                        let count = sign < 0 ? line.quantity.negated() : line.quantity
-                        return .init(
-                            id: line.guid, date: Day(line.day) ?? opened, text: line.text, quantity: Self.plain(count) ?? "?",
-                            price: Self.plain(line.price) ?? "?", amount: try Self.cents(sign < 0 ? line.amount().negated() : line.amount()),
-                            accountId: line.account)
-                    },
-                    payments: try found.payments.compactMap { payment in
-                        guard let day = Day(payment.day) else { return nil }
-                        return .init(
-                            id: payment.id, date: day, amount: try Self.cents(payment.amount),
-                            account: payment.account.flatMap { accounts[$0] } ?? "")
-                    },
-                    canEdit: found.posted == nil && !found.isCreditNote
-                        && found.lines.allSatisfy { !$0.hasTaxOrDiscount && Self.plain($0.quantity) != nil && Self.plain($0.price) != nil })
-            },
-            partners: partners.map { .init(id: $0.id, number: $0.number, card: Self.card($0.fields), isActive: $0.fields.isActive) })
+            currency: currency, documents: shown,
+            partners: partners.map { .init(id: $0.id, number: $0.number, card: Self.card($0.fields), isActive: $0.fields.isActive) },
+            isCash: isCash)
+    }
+
+    private static func shown(
+        _ found: BusinessDocument, among documents: [BusinessDocument], partner: String, _ accounts: [Guid: String], isCash: Bool
+    ) throws -> ListBusiness.Document? {
+        guard let opened = Day(found.opened) else { return nil }
+        // One that was paid in parts is still one, whatever the accounts need.
+        guard !documents.contains(where: { BookStore.isPart(found, of: $0) }) else { return nil }
+        let parts = documents.filter { BookStore.isPart($0, of: found) }
+        func turned(_ money: Money) -> Money { found.isCreditNote ? money.negated() : money }
+        let total: Money? = if let left = found.total { try parts.compactMap(\.total).reduce(left, Money.add) } else { nil }
+        let open = found.posted == nil && isCash && !found.isCreditNote ? found.total ?? .zero : found.open
+        let lines = try found.lines.filter { !isPaid($0, by: parts) }.map { line in
+            ListBusiness.Line(
+                id: line.guid, date: Day(line.day) ?? opened, text: line.text, quantity: plain(turned(line.quantity)) ?? "?",
+                price: plain(line.price) ?? "?", amount: try cents(turned(line.amount())), accountId: line.account)
+        }
+        let paid = (parts.flatMap(\.payments) + found.payments).sorted { $0.day < $1.day }
+        let payments = try paid.compactMap { payment -> ListBusiness.Payment? in
+            guard let day = Day(payment.day) else { return nil }
+            return .init(id: payment.id, date: day, amount: try cents(payment.amount), account: payment.account.flatMap { accounts[$0] } ?? "")
+        }
+        let isPlain = found.lines.allSatisfy { !$0.hasTaxOrDiscount && plain($0.quantity) != nil && plain($0.price) != nil }
+        return .init(
+            id: found.id, number: found.number, partnerId: found.partner, partnerName: partner, opened: opened,
+            posted: found.posted.flatMap(Day.init), due: found.due.flatMap(Day.init), reference: found.reference, notes: found.notes,
+            isCreditNote: found.isCreditNote, total: try total.map { try cents(turned($0)) }, open: try cents(open), lines: lines,
+            payments: payments, canEdit: found.posted == nil && !found.isCreditNote && isPlain)
+    }
+
+    /// A line that only says that a part was paid.
+    private static func isPaid(_ line: DocumentLine, by parts: [BusinessDocument]) -> Bool {
+        line.price.num < 0 && parts.contains { $0.number == line.action }
+    }
+
+    func setCashBasis(_ isCash: Bool) async throws -> SetCashBasis.Reply {
+        let store = try opened().store
+        try await saving { try await store.setCashBasis(isCash) }
+        return .init()
     }
 
     func saveDocument(_ call: SaveDocument) async throws -> BusinessDone {
@@ -91,9 +111,16 @@ extension LocalBook {
                 guid: line.id, day: line.date.rawValue, text: Self.short(line.text), action: before?.action ?? Self.short(line.action),
                 quantity: quantity, price: price, account: line.accountId)
         }
+        // What was paid already stays paid.
+        let parts = known.map { known in old.filter { BookStore.isPart($0, of: known) } } ?? []
+        guard parts.isEmpty || partner == known?.partner else { throw Self.invalid("A part of it is paid, so it stays with \(call.kind == .invoice ? "this customer" : "this vendor").") }
+        let paid = known?.lines.filter { Self.isPaid($0, by: parts) } ?? []
+        if !paid.isEmpty, try (lines + paid).reduce(Money.zero, { try Money.add($0, $1.amount()) }).num <= 0 {
+            throw Self.invalid("The total must be more than what was paid already.")
+        }
         return .init(
             partner: partner, number: number, opened: call.opened.rawValue, reference: Self.short(call.reference),
-            notes: Self.short(call.notes), terms: terms, lines: lines)
+            notes: Self.short(call.notes), terms: terms, lines: lines + paid)
     }
 
     func moveDocument(_ call: MoveDocument) async throws -> BusinessDone {
@@ -106,7 +133,14 @@ extension LocalBook {
                 try await store.post(document: call.id, on: day.rawValue, due: due.rawValue, account: account, ids: self.ids)
             }
         case .unpost: try await checked { try await store.unpost(document: call.id) }
-        case .delete: try await checked { try await store.deleteDraft(call.id) }
+        case .delete:
+            let all = try await store.documents()
+            try await checked {
+                if let found = all.first(where: { $0.id == call.id }), all.contains(where: { BookStore.isPart($0, of: found) }) {
+                    throw BusinessError.hasPayments
+                }
+                try await store.deleteDraft(call.id)
+            }
         }
         return .init(id: call.id)
     }
@@ -114,12 +148,104 @@ extension LocalBook {
     func pay(_ call: PayDocument) async throws -> BusinessDone {
         let store = try opened().store
         let amount = try Money.parseHalfUp(call.amount.rawValue, fraction: 100)
+        let done = try await settle(
+            try await find(call.id, in: store), .init(
+                id: call.paymentId, amount: amount, day: call.date.rawValue, account: call.accountId, number: Self.short(call.number),
+                memo: Self.short(call.memo), existing: call.existing), in: store)
+        return .init(id: done)
+    }
+
+    func settle(_ found: BusinessDocument, _ payment: PaymentDetails, in store: BookStore) async throws -> Guid {
+        if try await store.transactions().contains(where: { $0.guid == payment.id }) { return payment.id }
+        if found.posted == nil, try await store.isCashBasis() != true { throw Self.invalid("It is a draft. Post it first.") }
+        var done = payment.id
         try await checked {
-            try await store.pay(
-                document: call.id, amount, on: call.date.rawValue, account: call.accountId, number: Self.short(call.number),
-                memo: Self.short(call.memo), as: call.paymentId, ids: self.ids)
+            let account = if let known = found.account { known } else { try await self.holder(found.kind, in: store) }
+            done = try await store.settle(document: found.id, payment, holder: account, ids: self.ids)
         }
-        return .init(id: call.paymentId)
+        return done
+    }
+
+    func takeBack(_ id: Guid) async throws -> BusinessDone {
+        let (book, store) = try opened()
+        var result = BookStore.TakenBack.kept
+        try await checked { result = try await store.takeBack(payment: id, ids: self.ids) }
+        // What the bank sent is still true, so it waits for another decision.
+        if result == .deleted {
+            try change(book) { record in
+                for index in record.rows.indices where record.rows[index].transaction == id {
+                    record.rows[index].status = .pending
+                    record.rows[index].transaction = nil
+                }
+            }
+        }
+        return .init(id: id)
+    }
+
+    // MARK: What may have paid what
+
+    /// An invoice or bill that waits for money.
+    struct Waiting {
+        let id: Guid
+        let kind: BusinessKind
+        let number: String
+        let partner: String
+        let opened: Day
+        let open: Money
+    }
+
+    func waiting(in store: BookStore) async throws -> [Waiting] {
+        let documents = try await store.documents()
+        guard !documents.isEmpty else { return [] }
+        let isCash = try await store.isCashBasis() == true, currency = try await currency(of: store)
+        var names: [Guid: String] = [:]
+        for kind in BusinessKind.allCases {
+            for partner in try await store.partners(kind) { names[partner.id] = partner.fields.name }
+        }
+        return documents.compactMap { found in
+            guard found.currency == currency, !found.isCreditNote, let opened = Day(found.opened) else { return nil }
+            let open = found.posted != nil ? found.open : isCash ? found.total ?? .zero : .zero
+            guard open.num > 0 else { return nil }
+            return .init(
+                id: found.id, kind: found.kind, number: found.number, partner: names[found.partner] ?? "", opened: opened,
+                open: open.normalized())
+        }
+    }
+
+    /// The one that this can only be: of the same amount, and named by the bank when
+    /// there are several. Of several for one customer, the oldest.
+    static func payment(_ value: Money, on day: Day, _ payee: String, _ waiting: [Waiting]) -> PendingBankTransaction.Payment? {
+        let kind: BusinessKind = value.num > 0 ? .invoice : .bill
+        let amount = (value.num < 0 ? value.negated() : value).normalized()
+        // Some pay a few days before the invoice is written.
+        let same = waiting.filter { $0.kind == kind && $0.open == amount && ($0.opened <= day || $0.opened.days(to: day) <= 7) }
+        let named = same.filter { isNamed($0.partner, in: payee) }
+        let left = named.isEmpty ? same : named
+        guard let first = left.min(by: { ($0.opened, $0.number) < ($1.opened, $1.number) }),
+              left.allSatisfy({ $0.partner == first.partner }) else { return nil }
+        return .init(documentId: first.id, kind: kind, number: first.number, partner: first.partner)
+    }
+
+    /// Banks shorten names and turn them round, so one longer word is enough.
+    static func isNamed(_ partner: String, in text: String) -> Bool {
+        func words(_ text: String) -> Set<String> { Set(text.lowercased().split { !$0.isLetter && !$0.isNumber }.filter { $0.count >= 4 }.map(String.init)) }
+        return !words(partner).isDisjoint(with: words(text))
+    }
+
+    func possiblePayments(_ id: Guid) async throws -> ListPossiblePayments.Reply {
+        let store = try opened().store
+        let found = try await find(id, in: store)
+        let open = (found.posted == nil ? found.total ?? .zero : found.open).normalized()
+        let name = try await store.partners(found.kind).first { $0.id == found.partner }?.fields.name ?? ""
+        let all = try await store.possiblePayments(for: id).map { (item: $0, isSame: $0.amount.normalized() == open, isNamed: Self.isNamed(name, in: $0.description)) }
+        return .init(items: try all.filter { $0.isSame || $0.isNamed }
+            .sorted { ($0.isNamed ? 1 : 0, $0.isSame ? 1 : 0, $0.item.day) > ($1.isNamed ? 1 : 0, $1.isSame ? 1 : 0, $1.item.day) }
+            .prefix(10).compactMap { one in
+                guard let day = Day(one.item.day) else { return nil }
+                return .init(
+                    id: one.item.transaction, date: day, description: one.item.description, amount: try Self.cents(one.item.amount),
+                    accountId: one.item.account)
+            })
     }
 
     func savePartner(_ call: SavePartner) async throws -> BusinessDone {
@@ -175,7 +301,7 @@ extension LocalBook {
                 type: kind == .invoice ? .receivable : .payable, parentGuid: top?.guid), ids: ids)
     }
 
-    private func find(_ id: Guid, in store: BookStore) async throws -> BusinessDocument {
+    func find(_ id: Guid, in store: BookStore) async throws -> BusinessDocument {
         guard let found = try await store.documents().first(where: { $0.id == id }) else {
             throw ToolFailure(code: .notFound, message: "It is no longer in your book.", retryable: false)
         }
@@ -204,8 +330,9 @@ extension LocalBook {
         case .lineWithoutAccount: Self.invalid("Every line needs a category.")
         case .taxOrDiscount: Self.invalid("It has sales tax or a discount, so only desktop GnuCash can post it for now.")
         case .otherCurrency: Self.invalid("It is in another currency. That is not possible here yet.")
-        case .hasPayments: Self.invalid("It has payments. Delete those first.")
+        case .hasPayments: Self.invalid("It has payments. Take those back first.")
         case .tooMuch: Self.invalid("That is more than what is open.")
+        case .paidLater: Self.invalid("More was paid after this. Take the last payment back first.")
         case .nothingToPay: Self.invalid("There is nothing left to pay.")
         case .wrongAccount: Self.invalid("Choose a bank account, a card or cash.")
         }

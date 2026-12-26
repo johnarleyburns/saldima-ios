@@ -29,6 +29,8 @@ public final class InvoiceImportModel: Identifiable {
     public var fallback: Guid?
     /// Posting is what makes an invoice income. On the cash basis, that is only the payment.
     public var posts: Bool
+    /// Then nothing is posted before it is paid.
+    public var isCash: Bool { business.isCash == true }
 
     private var data: Data?
     private var file: InvoiceFile?
@@ -48,7 +50,7 @@ public final class InvoiceImportModel: Identifiable {
         (self.data, outcome) = (data, nil)
         parse()
         // What the file asks for, until the person says otherwise.
-        posts = file?.items.contains { $0.posted != nil } ?? false
+        posts = !isCash && file?.items.contains { $0.posted != nil } ?? false
     }
 
     public func setDayFirst(_ isDayFirst: Bool) {

@@ -3050,6 +3050,26 @@ extension XMLBookDocument {
         join(side, of: node, to: lot)
     }
 
+    func unmarkPayment(_ transaction: Guid, side: Guid) {
+        guard let node = transactionIndex[transaction] else { return }
+        invalidateTransactionsCache()
+        for split in splitNodes(node) {
+            if guidValue(split, localName: "id") == side { firstChild(split, localName: "lot")?.detach() }
+            if text(split, "action") == "Payment" { firstChild(split, localName: "action")?.detach() }
+        }
+        guard let slots = firstChild(node, localName: "slots") else { return }
+        setStringSlot(slots, key: "trans-txn-type", value: nil)
+        if children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
+
+    func sides(of transaction: Guid) -> [(guid: Guid, account: Guid, action: String, state: String)] {
+        guard let node = transactionIndex[transaction] else { return [] }
+        return splitNodes(node).compactMap { split in
+            guard let guid = guidValue(split, localName: "id"), let account = guidValue(split, localName: "account") else { return nil }
+            return (guid, account, text(split, "action"), text(split, "reconciled-state"))
+        }
+    }
+
     func unpost(_ document: DocumentRow) {
         guard let node = documentNode(document.guid) else { return }
         for name in ["posted", "posttxn", "postlot", "postacc"] { firstChild(node, localName: name)?.detach() }
@@ -3068,6 +3088,30 @@ extension XMLBookDocument {
 
     func number(of transaction: Guid) -> String { transactionIndex[transaction].map { text($0.peek, "num") } ?? "" }
 
+    // MARK: Cash or accrual
+
+    private static let cashBasisKey = "saldima/cash-basis"
+
+    var isCashBasis: Bool? {
+        get {
+            firstChild(book, localName: "slots").flatMap { findSlot($0, key: Self.cashBasisKey) }.map { text($0, "value") == "1" }
+        }
+        set {
+            let slots = bookSlots()
+            findSlot(slots, key: Self.cashBasisKey)?.detach()
+            guard let newValue else { return }
+            slots.addChild(Self.kvpSlot(Self.cashBasisKey, leaf("slot:value", newValue ? "1" : "0", attributes: ["type": "integer"])))
+        }
+    }
+
+    private func bookSlots() -> XNode {
+        firstChild(book, localName: "slots") ?? {
+            let new = XNode(name: "book:slots")
+            book.insertChild(new, at: (firstChild(book, localName: "id")?.indexInParent ?? -1) + 1)
+            return new
+        }()
+    }
+
     // MARK: Counters
 
     /// GnuCash counts customers, invoices and so on for the whole book.
@@ -3081,13 +3125,8 @@ extension XMLBookDocument {
             return
         }
         let frame = counters() ?? {
-            let slots = firstChild(book, localName: "slots") ?? {
-                let new = XNode(name: "book:slots")
-                book.insertChild(new, at: (firstChild(book, localName: "id")?.indexInParent ?? -1) + 1)
-                return new
-            }()
             let new = XNode(name: "slot:value", attributes: ["type": "frame"])
-            slots.addChild(Self.kvpSlot("counters", new))
+            bookSlots().addChild(Self.kvpSlot("counters", new))
             return new
         }()
         frame.addChild(Self.kvpSlot(key, leaf("slot:value", String(value), attributes: ["type": "integer"])))

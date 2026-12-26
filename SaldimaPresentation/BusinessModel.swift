@@ -83,6 +83,14 @@ public final class BusinessModel {
     }
 
     public var sections: [Section] {
+        if isCash == true {
+            // Unpaid ones are drafts to GnuCash, and just unpaid to anybody else.
+            let paid = documents.filter { $0.posted != nil && Self.isZero($0.open) }.sorted { ($0.opened, $0.number) > ($1.opened, $1.number) }
+            let unpaid = documents.filter { $0.posted == nil || !Self.isZero($0.open) }.sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }
+            return [("Not paid", unpaid), ("Paid", paid)].compactMap { title, all in
+                all.isEmpty ? nil : Section(title: title, rows: all.map(row))
+            }
+        }
         let open = documents.filter { $0.posted != nil && !Self.isZero($0.open) }
             .sorted { ($0.due ?? $0.opened, $0.number) < ($1.due ?? $1.opened, $1.number) }
         let drafts = documents.filter { $0.posted == nil }.sorted { ($0.opened, $0.number) > ($1.opened, $1.number) }
@@ -93,7 +101,7 @@ public final class BusinessModel {
     }
 
     private func row(_ one: Document) -> Row {
-        let isOpen = one.posted != nil && !Self.isZero(one.open), today = when.dayOf(clock.now())
+        let isOpen = !Self.isZero(one.open), today = when.dayOf(clock.now())
         let isLate = isOpen && one.due.map { $0 < today } ?? false && !one.open.rawValue.hasPrefix("-")
         let day = if isOpen, let due = one.due { isLate ? "overdue since \(when.fullDay(due))" : "due \(when.fullDay(due))" } else {
             when.fullDay(one.opened)
@@ -125,9 +133,21 @@ public final class BusinessModel {
 
     // MARK: Changing one
 
-    public func canPost(_ one: Document) -> Bool { one.posted == nil && one.canEdit && !one.lines.isEmpty }
+    /// True: an invoice is income once it is paid. False: on its own date. Nil: not said yet.
+    public var isCash: Bool? { known[kind]?.isCash }
 
-    public func canPay(_ one: Document) -> Bool { one.posted != nil && !one.isCreditNote && !Self.isZero(one.open) && !one.open.rawValue.hasPrefix("-") }
+    public func setCash(_ isCash: Bool) async { await run { _ = try await $0.call(SetCashBasis(isCash: isCash)) } }
+
+    /// What waits for money, for the one who looks at the bank's transactions.
+    func open(_ kind: BusinessKind) -> [Document] {
+        (known[kind]?.documents ?? []).filter { !$0.isCreditNote && !Self.isZero($0.open) && !$0.open.rawValue.hasPrefix("-") }
+            .sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }
+    }
+
+    /// On the cash basis, only a payment posts one.
+    public func canPost(_ one: Document) -> Bool { isCash != true && one.posted == nil && one.canEdit && !one.lines.isEmpty }
+
+    public func canPay(_ one: Document) -> Bool { !one.isCreditNote && !Self.isZero(one.open) && !one.open.rawValue.hasPrefix("-") }
 
     /// Its own date, and thirty days on.
     public func postingDays(_ one: Document) -> (day: Date, due: Date) {
@@ -142,8 +162,7 @@ public final class BusinessModel {
     public func unpost(_ id: Guid) async { await move(id, .unpost) }
     public func delete(_ id: Guid) async { await move(id, .delete) }
 
-    /// It is a transaction like any other.
-    public func deletePayment(_ id: Guid) async { await run { _ = try await $0.call(DeleteEntry(transactionId: id)) } }
+    public func takeBack(payment id: Guid) async { await run { _ = try await $0.call(TakeBackPayment(paymentId: id)) } }
 
     public func savePartner(_ id: Guid, _ text: PartnerText) async {
         let card = text.card
@@ -302,6 +321,10 @@ public final class PaymentFormModel: Identifiable {
     public var account: Guid?
     public var number = ""
     public var memo = ""
+    /// What is in the book already and may be this payment.
+    public private(set) var known: [ListPossiblePayments.Item] = []
+    /// It is this one of them.
+    public var existing: Guid?
     private let paymentId: Guid
     private let business: BusinessModel
 
@@ -328,9 +351,26 @@ public final class PaymentFormModel: Identifiable {
             .filter { !LocalBook.isUnplaced($0.name) }
     }
 
-    public var canSave: Bool { !isWorking && account != nil && NewReceiptModel.amount(from: amount) != nil }
+    /// Looks for a payment that came with the bank's transactions, so that it is not entered twice.
+    public func load() async {
+        known = (try? await business.tools.call(ListPossiblePayments(documentId: document.id)).items) ?? []
+    }
+
+    public func title(_ item: ListPossiblePayments.Item) -> String { item.description.isEmpty ? "No description" : item.description }
+    public func detail(_ item: ListPossiblePayments.Item) -> String {
+        [business.dayText(item.date), business.accountName(item.accountId)].compactMap(\.self).joined(separator: ", ")
+    }
+    public func amount(_ item: ListPossiblePayments.Item) -> String { business.money(item.amount) }
+
+    public var canSave: Bool { !isWorking && (existing != nil || (account != nil && NewReceiptModel.amount(from: amount) != nil)) }
 
     public func save() async {
+        if let item = known.first(where: { $0.id == existing }) {
+            let call = PayDocument(
+                id: document.id, paymentId: paymentId, amount: item.amount, date: item.date, accountId: item.accountId, existing: item.id)
+            isSaved = await business.run { _ = try await $0.call(call) }
+            return
+        }
         guard canSave, let account, let amount = NewReceiptModel.amount(from: amount) else { return }
         let call = PayDocument(
             id: document.id, paymentId: paymentId, amount: amount, date: business.when.dayOf(date), accountId: account, number: number,

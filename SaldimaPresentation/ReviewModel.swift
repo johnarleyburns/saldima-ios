@@ -12,6 +12,8 @@ public struct ReviewRow: Equatable, Identifiable, Sendable {
         case match(String)
         /// Ready to confirm.
         case category(String)
+        /// It pays an invoice or a bill.
+        case payment(String)
         case undecided
     }
 
@@ -26,6 +28,8 @@ public struct ReviewRow: Equatable, Identifiable, Sendable {
     public let isDoubtful: Bool
 
     public var id: Guid { item.id }
+
+    var isPayment: Bool { if case .payment = choice { true } else { false } }
 
     public var spoken: String {
         let said = switch amount.first {
@@ -64,6 +68,11 @@ public final class ReviewModel {
     private var skipped = Queue()
     private var chosen: [Guid: Guid] = [:]
     private var notTheSame: Set<Guid> = []
+    /// Invoices and bills that a person chose.
+    private var paying: [Guid: Guid] = [:]
+    /// The ones that wait for money, and what to do when one was paid.
+    var openDocuments: @MainActor (BusinessKind) -> [ListBusiness.Document] = { _ in [] }
+    var onPaid: @MainActor () async -> Void = {}
     /// What an assistant said, and which one.
     private var advice: [Guid: (answer: CategoryQuestion.Answer, name: String)] = [:]
 
@@ -74,6 +83,8 @@ public final class ReviewModel {
     public private(set) var askingProblem: String?
     /// Sent, or recorded. A list that was asked for before must not bring them back.
     private var away: Set<Guid> = []
+    /// Of these, the ones on their way.
+    private var sending: Set<Guid> = []
     /// The server's own count after a decision or a refresh.
     private var count: Int?
     /// Only the newest request for each list counts.
@@ -153,11 +164,43 @@ public final class ReviewModel {
             let end = match.hasReceipt ? "already in your book with a receipt." : "already in your book."
             return .match("Looks like \(match.description), \(when.shortDay(match.date, now: clock.now())), \(end)")
         }
+        if let found = payment(of: item) {
+            return .payment("Pays \(found.kind.rawValue) \(found.number)\(found.partner.isEmpty ? "" : ", \(found.partner)")")
+        }
         // An account that is gone cannot be confirmed.
         guard let id = category(of: item), let account = accounts[id] else {
             return .undecided
         }
         return .category(account.name)
+    }
+
+    /// A person's choice comes first, of either sort.
+    private func payment(of item: PendingBankTransaction) -> PendingBankTransaction.Payment? {
+        guard chosen[item.id] == nil else { return nil }
+        guard let id = paying[item.id] else { return item.payment }
+        let kind = Self.kind(of: item)
+        return openDocuments(kind).first { $0.id == id }.map { .init(documentId: id, kind: kind, number: $0.number, partner: $0.partnerName) }
+    }
+
+    private static func kind(of item: PendingBankTransaction) -> BusinessKind {
+        AmountText.direction(item.amount) == .positive ? .invoice : .bill
+    }
+
+    /// Accounts to choose from, and before them the invoices or bills that this can pay.
+    public func choices(for row: ReviewRow, search: String) -> CategoryList {
+        let accounts = CategoryList(overview.overview?.accounts ?? [], for: row.item, search: search)
+        guard let paid = try? Money.parseExact(row.item.amount.rawValue.replacing("-", with: "")) else { return accounts }
+        let kind = Self.kind(of: row.item)
+        let rows = openDocuments(kind).filter { one in
+            guard let open = try? Money.parseExact(one.open.rawValue), let left = try? Money.subtract(open, paid), left.num >= 0 else { return false }
+            return search.isEmpty || "\(one.partnerName) \(one.number)".localizedCaseInsensitiveContains(search)
+        }.map { one in
+            CategoryList.Row(
+                id: one.id, name: "\(one.number)  \(one.partnerName)",
+                place: "\(AmountText.text(one.open, currency: currency)) open, \(when.fullDay(one.opened))")
+        }
+        guard !rows.isEmpty else { return accounts }
+        return CategoryList([.init(title: kind == .invoice ? "Open invoices" : "Open bills", rows: rows)] + accounts.sections)
     }
 
     private func category(of item: PendingBankTransaction) -> Guid? {
@@ -214,12 +257,19 @@ public final class ReviewModel {
         await fetch(.pending, from: nil)
     }
 
+    /// Something was decided elsewhere, which can bring a row back.
+    func loadAgain() async {
+        away.formIntersection(sending)
+        await load()
+    }
+
     /// Forgets every decision: for another book, or for this one as it was before.
     func startOver() {
         waiting = Queue()
         skipped = Queue()
         chosen = [:]
         notTheSame = []
+        paying = [:]
         advice = [:]
         (asked, askingProblem) = (nil, nil)
         away = []
@@ -270,7 +320,23 @@ public final class ReviewModel {
 
     // MARK: Deciding
 
-    public func choose(_ account: Guid, for id: Guid) { chosen[id] = account }
+    /// An account, or an open invoice or bill.
+    public func choose(_ choice: Guid, for id: Guid) {
+        if BusinessKind.allCases.contains(where: { openDocuments($0).contains { $0.id == choice } }) {
+            (paying[id], chosen[id]) = (choice, nil)
+        } else {
+            (chosen[id], paying[id]) = (choice, nil)
+        }
+    }
+
+    public func pay(_ id: Guid) async {
+        guard let row = rows.first(where: { $0.id == id }), case .payment = row.choice, let found = payment(of: row.item),
+              await commit([.pay(id, found.documentId)]) else { return }
+        paying[id] = nil
+        await onPaid()
+        // Another deposit of the same amount may have been offered the same invoice.
+        await fetch(.pending, from: nil)
+    }
 
     public func isNotTheSame(_ id: Guid) { notTheSame.insert(id) }
 
@@ -404,6 +470,8 @@ public final class ReviewModel {
         // One that comes back was away all along.
         let ids = Set(items.filter { $0.action != .restore }.map(\.id))
         away.formUnion(ids)
+        sending.formUnion(ids)
+        defer { sending.subtract(ids) }
         problem = nil
         do {
             let reply = try await tools.call(CommitPendingBankTransactions(items: items))
