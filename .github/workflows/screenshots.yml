@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# The pictures for the App Store and the website. By hand, or when a change touches
+# what they are made of.
+name: screenshots
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - SaldimaTapTests/StoreScreens.swift
+      - SaldimaBook/ShowcaseBook.swift
+      - scripts/screenshots.sh
+      - .github/workflows/screenshots.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  take:
+    name: Pictures on a simulated ${{ matrix.device }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone, ipad]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Take the pictures
+        run: bash scripts/screenshots.sh "${{ matrix.device }}" pictures
+      - name: Keep them
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pictures-${{ matrix.device }}
+          path: pictures
+      - name: Print them for whoever cannot download files
+        if: always()
+        # Twice: a long log loses a line now and then.
+        run: |
+          for pass in 1 2; do
+            find pictures -name '*.jpg' | sort | while read -r file; do
+              base64 -i "$file" | tr -d '\n' | fold -w 3000 | awk -v name="$file" -v pass="$pass" '{ print "PIC", name, NR, $0 } END { print "END", name, NR }'
+              sleep 1
+            done
+          done

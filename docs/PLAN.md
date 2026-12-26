@@ -123,7 +123,12 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 
 ## 8. Release
 
-- [ ] 8.1 Every in-scope parity line ticked. 8.2 New store text and screenshots. 8.3 Submit.
+- [ ] 8.1 Every in-scope parity line ticked.
+- [x] 8.2 Demo book, screenshots, website and store texts, each word in one place for all languages
+  (`marketing/README.md`). The texts name only what the app does today, so read them again before the release.
+- [ ] 8.3 The app itself in the languages of its store texts. All of its words are in English now, many of them
+  put together in the packages, so this needs a catalog that also works in their tests on Linux.
+- [ ] 8.4 Somebody who speaks them reads the translations. 8.5 Submit.
 
 ## Open questions
 

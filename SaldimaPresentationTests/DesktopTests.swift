@@ -224,6 +224,9 @@ struct DesktopTests {
         let demo = try await phone.books.makeDemo(today: "2027-02-28", ids: phone.ids)
         try check(demo, "USD")
         try await handOver("demo", demo)
+        let showcase = try await phone.books.makeShowcase(today: "2027-02-28", ids: phone.ids).book
+        try check(showcase, "USD")
+        try await handOver("showcase", showcase)
         for template in BookTemplates.all {
             let file = try phone.books.make(from: template, currency: "EUR", ids: phone.ids)
             try check(file, "EUR")

@@ -11,6 +11,9 @@ import SaldimaPresentation
 enum TapTestBook {
     static let isWanted = ProcessInfo.processInfo.arguments.contains("-tap-tests")
 
+    /// For the App Store: a whole year of a made-up studio instead.
+    static let isShowcase = ProcessInfo.processInfo.arguments.contains("-showcase")
+
     /// Empty at every launch, and never the folder with real books.
     static func folder() -> URL {
         let url = URL.temporaryDirectory.appending(path: "TapTests", directoryHint: .isDirectory)
@@ -18,9 +21,13 @@ enum TapTestBook {
         return url
     }
 
+    /// The showcase's own.
+    @MainActor private static var bank: Data?
+
     /// What a bank would offer for download, instead of a file from the picker.
-    static var statement: (name: String, data: Data) {
+    @MainActor static var statement: (name: String, data: Data) {
         let today = WhenText().dayOf(SystemClock().now()).rawValue
+        if let bank { return ("Business Checking.csv", bank) }
         if ProcessInfo.processInfo.arguments.contains("-tap-deposit") {
             return ("Checking.csv", Data("Date,Description,Amount\n\(today),ZELLE FROM A CLIENT,300.99\n\(today),DEPOSIT,30.00\n".utf8))
         }
@@ -41,16 +48,21 @@ enum TapTestBook {
     static func open(in model: AppModel) async {
         guard isWanted, let file = try? await file() else { return }
         // As if it had been picked in the Files app, with all that is asked then.
-        let place = URL.temporaryDirectory.appending(path: "Tap tests.gnucash")
+        let place = URL.temporaryDirectory.appending(path: isShowcase ? "Juniper Lane Studio.gnucash" : "Tap tests.gnucash")
         try? file.write(to: place)
         await model.open(file, named: place.lastPathComponent, from: place)
     }
 
-    private static func file() async throws -> Data {
+    @MainActor private static func file() async throws -> Data {
         let ids = SystemIDGenerator()
         let work = URL.temporaryDirectory.appending(path: "TapTestsWork", directoryHint: .isDirectory)
         try? FileManager.default.removeItem(at: work)
         let today = WhenText().dayOf(SystemClock().now()).rawValue
+        if isShowcase {
+            let made = try await PhoneBooks(root: work).makeShowcase(today: today, ids: ids)
+            bank = made.bank
+            return made.book
+        }
         let demo = try await PhoneBooks(root: work).makeDemo(today: today, ids: ids)
         let url = work.appending(path: "book.gnucash")
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)

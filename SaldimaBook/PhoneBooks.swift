@@ -217,6 +217,16 @@ public struct PhoneBooks: Sendable {
         return try Data(contentsOf: url)
     }
 
+    /// The book for the pictures in the App Store, and the file that its bank sends.
+    public func makeShowcase(today: String, ids: any IDGenerator) async throws -> (book: Data, bank: Data) {
+        let url = try blank(ShowcaseBook.template, "USD", ids)
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let store = try BookStore(url: url)
+        try await ShowcaseBook.fill(store, today: today, ids: ids)
+        await store.close()
+        return (try Data(contentsOf: url), Data(ShowcaseBook.bankCsv(today: today).utf8))
+    }
+
     /// Deletes the book from this phone, with its receipts and earlier versions.
     public func remove(_ id: String) throws {
         guard Self.isID(id) else { throw Failure.badName }
