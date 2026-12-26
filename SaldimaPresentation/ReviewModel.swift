@@ -83,6 +83,8 @@ public final class ReviewModel {
     public private(set) var askingProblem: String?
     /// Sent, or recorded. A list that was asked for before must not bring them back.
     private var away: Set<Guid> = []
+    /// Of these, the ones on their way.
+    private var sending: Set<Guid> = []
     /// The server's own count after a decision or a refresh.
     private var count: Int?
     /// Only the newest request for each list counts.
@@ -253,6 +255,12 @@ public final class ReviewModel {
             startOver()
         }
         await fetch(.pending, from: nil)
+    }
+
+    /// Something was decided elsewhere, which can bring a row back.
+    func loadAgain() async {
+        away.formIntersection(sending)
+        await load()
     }
 
     /// Forgets every decision: for another book, or for this one as it was before.
@@ -462,6 +470,8 @@ public final class ReviewModel {
         // One that comes back was away all along.
         let ids = Set(items.filter { $0.action != .restore }.map(\.id))
         away.formUnion(ids)
+        sending.formUnion(ids)
+        defer { sending.subtract(ids) }
         problem = nil
         do {
             let reply = try await tools.call(CommitPendingBankTransactions(items: items))

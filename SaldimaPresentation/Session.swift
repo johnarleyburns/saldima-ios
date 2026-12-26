@@ -50,7 +50,7 @@ public final class Session {
         ) { [overview, review] in
             await overview.refreshAfterChange()
             // One more or one less that a deposit can pay.
-            if review.isKnown { await review.load() }
+            if review.isKnown { await review.loadAgain() }
         }
         review.openDocuments = { [business] in business.open($0) }
         review.onPaid = { [business] in await business.load() }

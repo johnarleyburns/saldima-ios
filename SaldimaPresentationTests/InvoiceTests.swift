@@ -306,7 +306,7 @@ struct InvoiceModelTests {
         }
 
         await model.takeBack(payment: payment)
-        await review.load()
+        await review.loadAgain()
         #expect(model.problem == nil && model.document(paid.id)?.posted == nil)
         #expect(review.rows.map(\.title).sorted() == ["DEPOSIT", "RENT", "ZELLE FROM MARTHA QUINN"])
         #expect(try await sums(tools)["BANK"] == "0.00")

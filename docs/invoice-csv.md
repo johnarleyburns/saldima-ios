@@ -16,7 +16,7 @@ invoice needs to be on its first row only. UTF-8, comma or semicolon, quotes dou
 | `quantity` | 1 if empty, up to six decimals | |
 | `price` | for one, before tax, up to six decimals | on every row |
 | `account` | `Income:Fees`. The app asks once for lines whose account is not in the book | |
-| `date_posted`, `due_date` | with `date_posted`, the app proposes to post it | |
+| `date_posted`, `due_date` | with `date_posted`, the app proposes to post it. Not on the cash basis, where only a payment posts one | |
 
 Without headings, the file must have GnuCash's own 22 columns in their order: id, date_opened, owner_id,
 billing_id, notes, date, desc, action, account, quantity, price, disc_type, disc_how, discount, taxable,

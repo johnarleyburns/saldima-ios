@@ -109,8 +109,11 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 4.1 Customers, vendors, invoices, bills, payments, and import from a CSV file. GnuCash itself opens what
   the app wrote and is asked for every total, open amount, due day and payment (`scripts/desktop-check.py`).
   The CSV columns are GnuCash's own, or any order with headings (`docs/invoice-csv.md`).
-- [ ] 4.2 Match a bank deposit or withdrawal in Review to an open invoice or bill, so that a payment is never
-  entered twice. Aging and what is due.
+- [x] 4.2 Cash or accrual, a setting that the book itself keeps. On the cash basis an unpaid invoice is in no
+  account, and the payment posts it on its own day. A part that is paid is posted as an invoice of its own
+  ("1001-1") and shown as one with the rest. A bank deposit or withdrawal in Review can pay an open invoice or
+  bill, and one that is in the book as income already can become the payment, so nothing counts twice.
+- [ ] 4.2b Aging, what is due, and one deposit for several invoices.
 - [ ] 4.3 Sales tax and discounts on lines, credit notes, terms, payments of more than is open.
 - [ ] 4.4 Printed invoices (PDF), jobs, employees and their vouchers.
 
