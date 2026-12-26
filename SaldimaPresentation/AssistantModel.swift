@@ -66,7 +66,7 @@ public final class AssistantModel {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !isWorking else { return }
         guard service.needsKey else {
-            guard apple == nil, false else { return }
+            guard apple != nil else { return }
             let version = AssistantVersion(id: "apple", name: "Apple", dialect: .chat)
             do {
                 try await keep(Connection(service: service, key: "", version: version, versions: [version]))
