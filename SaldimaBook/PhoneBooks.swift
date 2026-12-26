@@ -268,6 +268,18 @@ public struct PhoneBooks: Sendable {
         try write(data, to: file(of: id).deletingLastPathComponent().appendingPathComponent(Self.bankName))
     }
 
+    /// What an assistant read in a PDF, so that it is not sent and paid for twice. In no
+    /// copy or backup.
+    public func reading(_ name: String, of id: String) -> Data? {
+        guard name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }), let file = try? file(of: id) else { return nil }
+        return try? Data(contentsOf: file.deletingLastPathComponent().appendingPathComponent("readings/\(name).json"))
+    }
+
+    public func saveReading(_ data: Data, as name: String, of id: String) throws {
+        guard name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) else { throw Failure.badName }
+        try write(data, to: file(of: id).deletingLastPathComponent().appendingPathComponent("readings/\(name).json"))
+    }
+
     // MARK: Before many changes
 
     /// Keeps the book and its bank list as they are now, to go back to. Only the last

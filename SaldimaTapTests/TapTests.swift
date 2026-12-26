@@ -279,6 +279,19 @@ final class TapTests: XCTestCase {
         let isRead = done.firstMatch.waitForExistence(timeout: 20)
         picture("29 pdf read")
         XCTAssertTrue(isRead, "the PDF was not read, or its columns came apart")
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Account' AND label != 'Accounts'")).firstMatch.tap()
+        tap("Business Checking", in: app)
+        app.buttons["Add"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10))
+        app.buttons["Done"].tap()
+        tap("reconciled", in: app)
+        expect("Statements", in: app)
+        picture("30 statements")
+        tap("November 2026", in: app)
+        expect("November 2026", in: app)
+        picture("31 one statement")
+        back(app)
+        expect("Statements", in: app)
     }
 
     func testSettingsOpen() {

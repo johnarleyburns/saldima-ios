@@ -207,19 +207,24 @@ public final class ReviewModel {
     /// When the tab appears, and when another book was opened.
     public func load() async {
         if waiting.book != book {
-            waiting = Queue()
-            skipped = Queue()
-            chosen = [:]
-            notTheSame = []
-            advice = [:]
-            (asked, askingProblem) = (nil, nil)
-            away = []
-            count = nil
-            lastSkipped = nil
-            matchedAll = nil
-            trouble = nil
+            startOver()
         }
         await fetch(.pending, from: nil)
+    }
+
+    /// Forgets every decision: for another book, or for this one as it was before.
+    func startOver() {
+        waiting = Queue()
+        skipped = Queue()
+        chosen = [:]
+        notTheSame = []
+        advice = [:]
+        (asked, askingProblem) = (nil, nil)
+        away = []
+        count = nil
+        lastSkipped = nil
+        matchedAll = nil
+        trouble = nil
     }
 
     public func loadMore() async {

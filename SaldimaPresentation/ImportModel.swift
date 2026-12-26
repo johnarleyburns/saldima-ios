@@ -44,6 +44,7 @@ public final class ImportModel: Identifiable {
     private var sources: [Source] = []
     private var work: Task<Void, Never>?
     private let pages: (any StatementPages)?
+    private let readings: Readings?
     private let tools: any ToolCaller
     private let overview: OverviewModel
     private let clock: any Clock
@@ -52,10 +53,11 @@ public final class ImportModel: Identifiable {
 
     public init(
         to account: Guid? = nil, tools: any ToolCaller, overview: OverviewModel, clock: any Clock, when: WhenText,
-        pages: (any StatementPages)? = nil, onAdded: @escaping @MainActor () async -> Void = {}
+        pages: (any StatementPages)? = nil, readings: Readings? = nil, onAdded: @escaping @MainActor () async -> Void = {}
     ) {
         self.tools = tools
         self.pages = pages
+        self.readings = readings
         self.overview = overview
         self.clock = clock
         self.when = when
@@ -75,6 +77,11 @@ public final class ImportModel: Identifiable {
         defer { isWorking = false }
         (problem, outcome) = (nil, nil)
         sources = await Self.read(files, isDayFirst, pages)
+        // What was read before, but not added because the phone was locked, say.
+        for index in sources.indices where sources[index].needsReading {
+            guard let known = readings?.of(sources[index].data) else { continue }
+            sources[index].statement = .success(known)
+        }
         guessDirection()
     }
 
@@ -135,7 +142,9 @@ public final class ImportModel: Identifiable {
             reading = waiting.count == 1 ? "Reading \(sources[index].name)"
                 : "Reading \(sources[index].name), \(count + 1) of \(waiting.count)"
             do {
-                sources[index].statement = .success(try await StatementReader(pages: pages).read(by: assistant))
+                let statement = try await StatementReader(pages: pages).read(by: assistant)
+                readings?.keep(statement, of: sources[index].data)
+                sources[index].statement = .success(statement)
             } catch let doubt as StatementReader.Doubt {
                 sources[index].statement = .failure(ImportFormatError("\(doubt.text) Nothing was taken from it."))
             } catch is CancellationError {
@@ -272,5 +281,25 @@ public final class ImportModel: Identifiable {
             known == 0 ? nil : known == 1 ? "1 came before" : "\(known) came before",
         ].compactMap(\.self).joined(separator: ". ") + "."
         await onAdded()
+    }
+}
+
+/// What an assistant has read, kept beside the book it was read for.
+public struct Readings: Sendable {
+    let books: PhoneBooks
+    let book: String
+
+    public init(books: PhoneBooks, book: String) {
+        self.books = books
+        self.book = book
+    }
+
+    func of(_ pdf: Data) -> StatementFile? {
+        books.reading(LocalBook.digest(pdf), of: book).flatMap { try? JSONDecoder().decode(StatementFile.self, from: $0) }
+    }
+
+    /// It can always be read again, so a full phone is no trouble here.
+    func keep(_ statement: StatementFile, of pdf: Data) {
+        try? books.saveReading(JSONEncoder().encode(statement), as: LocalBook.digest(pdf), of: book)
     }
 }

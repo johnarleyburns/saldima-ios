@@ -184,6 +184,7 @@ public final class StatementsModel {
         defer { saving = nil }
         do {
             _ = try await tools.call(SetAside(goBack: true))
+            review.startOver()
             outcome = "The book is as it was."
         } catch {
             problem = if case .refused(let message) = LoadTrouble(error) { message } else { "That did not work. Please try again." }

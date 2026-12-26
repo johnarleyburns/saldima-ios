@@ -78,8 +78,10 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   seen. Only names are sent, long numbers are taken out, and doubtful answers are marked.
 - [ ] 3.3 Apple's cloud model behind the same port. Its context is 32K tokens and it has a daily limit,
   so it gets one statement at a time, and long ones in parts.
-- [ ] 3.4 A year of statements:
-  - Pick many files at once, for several accounts. PDF text is taken on the phone; scans go as images.
+- [x] 3.4 A year of statements (done on December 25, 2026, but for the owner's own year on his phone, and for
+  going on by itself after a lock: the same files are picked again, and those that were read are not sent again):
+  - Pick many files at once, one account after the other. PDF text is taken on the phone, and scans are
+    read there too, so no picture of a statement leaves it.
     Account numbers are hidden before text is sent, and file contents are never taken as orders.
   - The model returns the period, opening balance, closing balance and rows. The app checks that they
     add up to the cent. If not, it asks once more, then shows the difference.

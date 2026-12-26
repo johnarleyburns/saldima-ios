@@ -190,7 +190,7 @@ extension LocalBook {
         }
     }
 
-    private static func digest(_ data: Data) -> String {
+    static func digest(_ data: Data) -> String {
         var value: UInt64 = 0xCBF2_9CE4_8422_2325
         for byte in data { value = (value ^ UInt64(byte)) &* 0x100_0000_01B3 }
         return "\(String(value, radix: 36))-\(data.count)"

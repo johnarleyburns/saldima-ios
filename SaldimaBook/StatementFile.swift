@@ -5,8 +5,8 @@ import SaldimaCore
 
 /// A bank's own file, read as a whole: what a single line cannot tell, like whether
 /// 03/04 is in March or in April, is decided for all of its lines together.
-public struct StatementFile: Equatable, Sendable {
-    public struct Row: Equatable, Sendable {
+public struct StatementFile: Codable, Equatable, Sendable {
+    public struct Row: Codable, Equatable, Sendable {
         public let date: String
         /// What the account gets. A payment is negative.
         public let amount: Money
@@ -29,7 +29,7 @@ public struct StatementFile: Equatable, Sendable {
     /// Every date could be read either way, so the person has to say.
     public let hasUnclearDates: Bool
 
-    public struct Balance: Equatable, Sendable {
+    public struct Balance: Codable, Equatable, Sendable {
         public let date: String
         public let amount: Money
 

@@ -109,7 +109,8 @@ public final class Session {
 
     /// Statements from the bank's own site. `account` is where it was asked for.
     public func importing(to account: Guid? = nil) -> ImportModel {
-        ImportModel(to: account, tools: tools, overview: overview, clock: clock, when: when, pages: pages) { [weak self] in
+        ImportModel(to: account, tools: tools, overview: overview, clock: clock, when: when, pages: pages,
+            readings: phone.open.map { Readings(books: phone, book: $0.id) }) { [weak self] in
             guard let self else { return }
             await self.review.load()
             await self.overview.refreshAfterChange()

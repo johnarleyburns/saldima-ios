@@ -128,6 +128,32 @@ struct StatementReaderTests {
         #expect(model.files[1].summary.hasPrefix("No transactions"))
     }
 
+    @Test("what was read is not sent again after the app was locked")
+    func readOnce() async throws {
+        let (_, tools, bank, _) = try await desk()
+        let cache = SecureCache(
+            files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32))
+        let overview = OverviewModel(tools: tools, cache: cache, clock: phone.clock, when: phone.when)
+        await overview.refresh()
+        let readings = Readings(books: phone.books, book: try #require(phone.books.open).id)
+        func model() -> ImportModel {
+            ImportModel(
+                to: bank, tools: tools, overview: overview, clock: phone.clock, when: phone.when, pages: FakePages(), readings: readings)
+        }
+        let first = model()
+        await first.read([mayFile])
+        await first.read(with: FakeAssistant { try PretendModel.answer($0) })
+        let second = model()
+        await second.read([mayFile])
+        #expect(second.unread == 0 && second.canAdd && second.files == first.files && second.totals?.moneyIn == "$1,740.25")
+        // One that was refused is not kept.
+        let june = PretendModel.pdf(from: "2027-06-01", to: "2027-06-15", opening: 1_00, may)
+        await second.read([("June.pdf", june)])
+        await second.read(with: FakeAssistant { try PretendModel.answer($0, .doublesOne) })
+        await first.read([("June.pdf", june)])
+        #expect(first.unread == 1)
+    }
+
     @Test("a missing month and one that came twice are named")
     func chain() async throws {
         let (model, _, _, _) = try await desk()
