@@ -20,6 +20,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "Saldima/Resources/Localizable.xcstrings"
+# What iOS shows itself when it asks for the camera or Face ID. Made from the catalog.
+QUESTIONS = ROOT / "Saldima/Resources/InfoPlist.xcstrings"
 FOLDERS = ["SaldimaCore", "SaldimaBook", "SaldimaClient", "SaldimaPresentation", "Saldima"]
 TEMPLATES = ["Templates.swift", "MoreTemplates.swift", "ShowcaseBook.swift"]
 
@@ -145,7 +147,28 @@ def in_code():
                 keys.setdefault(key(raw) + (f" ({about.group(1)})" if about else ""), f"{name}:{line}")
                 if about:
                     english[key(raw) + f" ({about.group(1)})"] = key(raw)
+    for text in questions().values():
+        keys.setdefault(text, "project.yml")
     return keys, wrong
+
+
+def questions():
+    """What Info.plist says about each permission: "NSCameraUsageDescription" and its English."""
+    return dict(re.findall(r"^ +(NS\w+UsageDescription): (.+)$", (ROOT / "project.yml").read_text(encoding="utf-8"), re.M))
+
+
+def asked(catalog):
+    """The catalog for Info.plist."""
+    found = {}
+    for name, text in sorted(questions().items()):
+        there = catalog["strings"].get(text, {}).get("localizations", {})
+        found[name] = {"extractionState": "manual", "localizations": {
+            "en": {"stringUnit": {"state": "translated", "value": text}}, **dict(sorted(there.items()))}}
+    return dump({"sourceLanguage": "en", "strings": found, "version": "1.0"})
+
+
+def dump(catalog):
+    return json.dumps(catalog, ensure_ascii=False, indent=1) + "\n"
 
 
 def is_known(name, raw):
@@ -185,7 +208,8 @@ def load():
 
 def save(catalog):
     catalog["strings"] = dict(sorted(catalog["strings"].items()))
-    CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    CATALOG.write_text(dump(catalog), encoding="utf-8")
+    QUESTIONS.write_text(asked(catalog), encoding="utf-8")
 
 
 def languages(catalog):
@@ -196,6 +220,8 @@ def check(catalog, keys, wrong):
     known = catalog["strings"]
     wrong += [f"{keys[one]}: not in the catalog, run scripts/words.py update: {one!r}" for one in keys if one not in known]
     wrong += [f"no longer in the app, run scripts/words.py update: {one!r}" for one in known if one not in keys]
+    if not QUESTIONS.exists() or QUESTIONS.read_text(encoding="utf-8") != asked(catalog):
+        wrong.append(f"{QUESTIONS.name} is old, run scripts/words.py update")
     for language in languages(catalog):
         for one, entry in known.items():
             texts = values(entry, language)

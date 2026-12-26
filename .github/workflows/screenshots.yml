@@ -45,7 +45,7 @@ jobs:
           xcodegen generate
       - name: Take the pictures
         env:
-          LANGUAGES: ${{ inputs.languages || 'de/de_DE' }}
+          LANGUAGES: ${{ inputs.languages || 'de/de_DE ar/ar_SA' }}
           DEVICE: ${{ matrix.device }}
         run: |
           result=0

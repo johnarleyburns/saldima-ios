@@ -200,18 +200,40 @@ struct BankRecord: Codable, Equatable, Sendable {
 struct PayeeHistory {
     private static let common: Set<String> = ["the", "and", "for", "with", "from", "autopay"]
 
-    private let postings: [(words: [String], account: Guid)]
-    private let byWord: [String: [Int]]
+    private struct Posting {
+        let words: [String]
+        let account: Guid
+        var times = 1
+    }
+
+    /// Each name once for each account, however often it was there.
+    private let postings: [Posting]
+    /// Where a word is, and how often in all.
+    private let byWord: [String: (places: [Int], times: Int)]
 
     /// `past` holds every other side of a transaction in this bank account.
     init(_ past: [(description: String, account: Guid)]) {
-        var postings: [(words: [String], account: Guid)] = []
-        var byWord: [String: [Int]] = [:]
+        struct Seen: Hashable {
+            let description: String
+            let account: Guid
+        }
+        var places: [Seen: Int] = [:]
+        var postings: [Posting] = []
         for (description, account) in past {
-            let words = Self.words(in: description)
-            guard !words.isEmpty else { continue }
-            for word in Set(words) { byWord[word, default: []].append(postings.count) }
-            postings.append((words, account))
+            let seen = Seen(description: description, account: account)
+            if let place = places[seen] {
+                postings[place].times += 1
+            } else {
+                places[seen] = postings.count
+                postings.append(Posting(words: Self.words(in: description), account: account))
+            }
+        }
+        var byWord: [String: (places: [Int], times: Int)] = [:]
+        for (place, posting) in postings.enumerated() {
+            for word in Set(posting.words) {
+                byWord[word, default: ([], 0)].places.append(place)
+                byWord[word, default: ([], 0)].times += posting.times
+            }
         }
         self.postings = postings
         self.byWord = byWord
@@ -224,11 +246,11 @@ struct PayeeHistory {
         for word in wanted.sorted() {
             guard let found = byWord[word] else { continue }
             // Rare words say more than common ones.
-            let weight = 1 / Double(found.count).squareRoot()
-            for index in found {
-                let (words, account) = postings[index]
-                let shared = Double(words.count { wanted.contains($0) })
-                scores[account, default: 0] += weight * shared / Double(words.count)
+            let weight = 1 / Double(found.times).squareRoot()
+            for place in found.places {
+                let posting = postings[place]
+                let shared = Double(posting.words.count { wanted.contains($0) } * posting.times)
+                scores[posting.account, default: 0] += weight * shared / Double(posting.words.count)
             }
         }
         return scores.max { ($0.value, $1.key.rawValue) < ($1.value, $0.key.rawValue) }?.key

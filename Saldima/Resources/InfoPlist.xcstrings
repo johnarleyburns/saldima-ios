@@ -1,0 +1,112 @@
+{
+ "sourceLanguage": "en",
+ "strings": {
+  "NSCameraUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima uses the camera to photograph receipts."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يستخدم Saldima الكاميرا لتصوير الإيصالات."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima nimmt die Kamera, um Belege zu fotografieren."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima usa la cámara para fotografiar recibos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima utilise l’appareil photo pour photographier les reçus."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima usa la fotocamera per fotografare le ricevute."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima gebruikt de camera om bonnen te fotograferen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O Saldima usa a câmera para fotografar recibos."
+     }
+    }
+   }
+  },
+  "NSFaceIDUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima asks for Face ID before it shows your book."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يطلب Saldima بصمة الوجه Face ID قبل عرض دفترك."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima fragt nach Face ID, bevor dein Buch gezeigt wird."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima pide Face ID antes de mostrar tu libro."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima demande Face ID avant d’afficher votre livre."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima chiede Face ID prima di mostrare il tuo libro."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima vraagt om Face ID voordat je boek wordt getoond."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O Saldima pede o Face ID antes de mostrar seu livro."
+     }
+    }
+   }
+  }
+ },
+ "version": "1.0"
+}
