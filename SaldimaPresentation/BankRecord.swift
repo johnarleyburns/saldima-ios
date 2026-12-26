@@ -110,19 +110,22 @@ struct BankRecord: Codable, Equatable, Sendable {
         }
         rows += new
         if let index = files?.firstIndex(where: { $0.id == source.id }) {
-            files?[index].statements = (files?[index].statements ?? []) + [statement]
+            let before = files?[index].statements ?? []
+            files?[index].statements = before + [statement]
         }
         return new.count
     }
 
     /// The line with this new id stands for the old one from now on.
     private mutating func replace(_ old: Guid, with new: Guid) {
-        for file in (files ?? []).indices {
-            for index in (files?[file].statements ?? []).indices {
-                if let place = files?[file].statements?[index].lines.firstIndex(of: old) {
-                    files?[file].statements?[index].lines[place] = new
-                }
+        files = files?.map { file in
+            var file = file
+            file.statements = file.statements?.map { one in
+                var one = one
+                one.lines = one.lines.map { $0 == old ? new : $0 }
+                return one
             }
+            return file
         }
     }
 
