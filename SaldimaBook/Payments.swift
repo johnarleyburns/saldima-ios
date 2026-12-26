@@ -63,11 +63,26 @@ extension BookStore {
     @discardableResult
     public func settle(document guid: Guid, _ payment: PaymentDetails, holder: Guid, ids: any IDGenerator) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
-        _ = try self.document(guid)
+        let found = try self.document(guid)
         guard document.transaction(payment.id) == nil else { return payment.id }
-        let transaction = try enterPayment(guid, payment, in: document, ids: ids)
-        try save()
-        return transaction
+        var payment = payment
+        if let existing = payment.existing {
+            let side = try income(existing, for: found)
+            (payment.amount, payment.day, payment.account) = (side.amount, side.day, side.bank)
+        }
+        guard payment.amount.num > 0 else { throw BusinessError.nothingToPay }
+        guard Self.isDate(payment.day) else { throw JournalError.invalidDate }
+        do {
+            let target = found.posted == nil
+                ? try postPaidPart(of: found, payment, holder: holder, in: document, ids: ids) : guid
+            let transaction = try payment.existing.map { try adopt($0, for: target, payment, in: document) }
+                ?? enterPayment(target, payment, in: document, ids: ids)
+            try save()
+            return transaction
+        } catch {
+            try? reload()
+            throw error
+        }
     }
 
     private func postPaidPart(
@@ -239,9 +254,41 @@ extension BookStore {
     @discardableResult
     public func takeBack(payment id: Guid, ids: any IDGenerator) throws -> TakenBack {
         guard let document else { throw BookStoreError.cannotOpen }
-        document.deleteTransaction(id)
-        try save()
-        return .deleted
+        let all = try documents()
+        guard let found = all.first(where: { $0.payments.contains { $0.id == id } }), let holder = found.account,
+              let row = document.documents().first(where: { $0.guid == found.id }),
+              let transaction = try transactions().first(where: { $0.guid == id }) else { throw BusinessError.unknownDocument }
+        let isCash = document.isCashBasis == true
+        let parent = all.first { Self.isPart(found, of: $0) }
+        // The rest of it was settled on top of this.
+        guard parent == nil || parent?.posted == nil else { throw BusinessError.paidLater }
+        let sides = document.sides(of: id)
+        let isKept = sides.contains { $0.account != holder && ($0.action != "Payment" || $0.state == "y") }
+        do {
+            if isKept {
+                guard let side = sides.first(where: { $0.account == holder }),
+                      let split = transaction.splits.first(where: { $0.guid == side.guid }),
+                      let category = Self.mainAccount(found.lines) else { throw BusinessError.wrongAccount }
+                document.unmarkPayment(id, side: side.guid)
+                document.changeTransaction(
+                    id, date: transaction.date, description: transaction.description,
+                    splits: [SplitChange(guid: side.guid, accountGuid: category, value: split.value, memo: nil)])
+            } else {
+                document.deleteTransaction(id)
+            }
+            if isCash || parent != nil, found.payments.count == 1 {
+                document.unpost(row)
+                if let parent {
+                    document.deleteDocument(found.id)
+                    document.setLines(parent.lines.filter { $0.action != found.number || $0.price.num > 0 }, of: parent.id, parent.kind, ids: ids)
+                }
+            }
+            try save()
+        } catch {
+            try? reload()
+            throw error
+        }
+        return isKept ? .kept : .deleted
     }
 
     /// Whether `part` was split off `whole` when a part of it was paid.
