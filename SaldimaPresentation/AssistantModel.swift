@@ -33,18 +33,24 @@ public final class AssistantModel {
     private var connection: Connection?
     private let transport: any HTTPTransport
     private let secret: any AssistantSecret
+    /// Nil where Apple does not offer its model to this app or this phone.
+    private let apple: (any Assistant)?
 
-    init(transport: any HTTPTransport, secret: any AssistantSecret) {
+    init(transport: any HTTPTransport, secret: any AssistantSecret, apple: (any Assistant)? = nil) {
+        self.apple = apple
         self.transport = transport
         self.secret = secret
     }
+
+    /// What can be connected here.
+    public var services: [AssistantService] { AssistantService.allCases.filter { $0 != .apple || apple != nil } }
 
     public var service: AssistantService? { connection?.service }
     public var versions: [AssistantVersion] { connection?.versions ?? [] }
     public var version: AssistantVersion? { connection?.version }
 
     public var assistant: (any Assistant)? {
-        connection.map { KeyedAssistant(service: $0.service, key: $0.key, version: $0.version, transport: transport) }
+        connection?.service == .apple ? apple : connection.map { KeyedAssistant(service: $0.service, key: $0.key, version: $0.version, transport: transport) }
     }
 
     /// While the app is open, and not while it is locked.
@@ -59,6 +65,17 @@ public final class AssistantModel {
     public func connect(_ service: AssistantService, key: String) async {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !isWorking else { return }
+        guard service.needsKey else {
+            guard apple != nil else { return }
+            let version = AssistantVersion(id: "apple", name: "Apple", dialect: .chat)
+            do {
+                try await keep(Connection(service: service, key: "", version: version, versions: [version]))
+                problem = nil
+            } catch {
+                problem = "That could not be kept on this iPhone. It needs a passcode for that."
+            }
+            return
+        }
         guard key.count > 10, key.allSatisfy({ $0.isASCII && !$0.isWhitespace }) else {
             return problem = "That does not look like a key. Copy it once more from \(service.name)."
         }

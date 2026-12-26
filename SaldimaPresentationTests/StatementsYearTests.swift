@@ -68,6 +68,7 @@ struct StatementsYearTests {
         let model = desk.statements
         #expect(model.sections.map { $0.rows.map(\.title) } == [["January 2027", "February 2027"]])
         #expect(model.sections[0].rows.map(\.state) == [.undecided(2), .undecided(1)] && model.ready == 0)
+        #expect(model.sections[0].rows.map(\.closing) == ["$1,850.00", "$950.00"])
         await model.saveReady()
         #expect(model.reconciled == 0 && model.outcome == nil)
         func choose(_ title: String, _ account: Guid) throws {

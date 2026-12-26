@@ -63,7 +63,7 @@ public final class AppModel {
         backup = BackupModel(parts: parts)
         link = FileLinkModel(parts: parts)
         bankOffer = BankOfferModel(books: parts.books)
-        assistant = AssistantModel(transport: parts.transport, secret: parts.assistantSecret)
+        assistant = AssistantModel(transport: parts.transport, secret: parts.assistantSecret, apple: parts.apple)
         sourceURL = SourceOffer.url(commit: sourceCommit)
         lock = LockController(vault: parts.vault, clock: parts.clock, delay: lockDelay)
         link.takeIn = { [weak self] file in

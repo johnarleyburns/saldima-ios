@@ -36,6 +36,7 @@ struct AssistantTests {
             {"id":"gpt-9","name":"GPT 9","created":2000000100,"api":{"responses":{}}},
             {"id":"big-free","created":2000000900,"api":{"chat-completions":{}}},{"id":"eyes","created":3,"api":{"embeddings":{}}}]}
             """#
+        case .apple: ""
         }
     }
 
@@ -61,7 +62,7 @@ struct AssistantTests {
         }
     }
 
-    @Test("each service gets the key and the question in its own way, and nobody else does", arguments: AssistantService.allCases)
+    @Test("each service gets the key and the question in its own way, and nobody else does", arguments: [AssistantService.claude, .openAI, .openCode])
     func services(service: AssistantService) async throws {
         let server = server(service)
         let model = AssistantModel(transport: server, secret: secret)
@@ -94,7 +95,29 @@ struct AssistantTests {
             #expect(server.requests.dropFirst().map(\.url.path) == [
                 "/inference/anthropic/v1/messages", "/inference/openai/v1/chat/completions", "/inference/openai/v1/responses",
             ])
+        case .apple: break
         }
+    }
+
+    @Test("Apple's model needs no key, is offered only where it exists, and is asked for each use like the others")
+    func apple() async throws {
+        let nobody = FakeTransport { _ in throw URLError(.badURL) }
+        let without = AssistantModel(transport: nobody, secret: secret)
+        #expect(!without.services.contains(.apple) && without.services.count == 3)
+        await without.connect(.apple, key: "")
+        #expect(without.service == nil)
+        let model = AssistantModel(transport: nobody, secret: secret, apple: FakeAssistant { _ in "{}" })
+        await model.connect(.apple, key: "")
+        #expect(model.service == .apple && model.problem == nil && !model.isAllowed(.statements))
+        await model.allow(.statements)
+        model.close()
+        await model.open()
+        #expect(model.isAllowed(.statements) && nobody.requests.isEmpty)
+        let assistant = try #require(model.assistant)
+        #expect(try await assistant.answer(question) == Data("{}".utf8))
+        // It is gone, after an update or on another phone.
+        await without.open()
+        #expect(without.assistant == nil)
     }
 
     @Test("what went wrong is said in words, and nothing is kept", arguments: [

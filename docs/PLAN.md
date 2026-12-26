@@ -76,7 +76,10 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 3.2 One port for all assistants, asked for permission before the first use, with the user's own
   Claude, OpenAI or OpenCode key. Its first use: categories in Review for names that the book has never
   seen. Only names are sent, long numbers are taken out, and doubtful answers are marked.
-- [ ] 3.3 Apple's cloud model behind the same port. Its context is 32K tokens and it has a daily limit,
+- [ ] 3.3 Apple's cloud model behind the same port. The code is there and switched off (`SaldimaAppleCloud`)
+  until Apple grants the owner the entitlement; then it is tried on his statements, and stays only if it
+  is good enough. The on-device model is not used: the owner tried it, and it is too limited.
+  Its context is 32K tokens and it has a daily limit,
   so it gets one statement at a time, and long ones in parts.
 - [x] 3.4 A year of statements (done on December 25, 2026, but for the owner's own year on his phone, and for
   going on by itself after a lock: the same files are picked again, and those that were read are not sent again):
