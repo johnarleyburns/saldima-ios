@@ -272,7 +272,7 @@ struct GoldTests {
         #expect(read.rows.count == right.splits)
         #expect(try read.balance?.amount.normalized() == Money(num: right.balance, denom: 100).normalized())
         #expect(try zip(read.rows, lines).allSatisfy { row, line in
-            row.date == line.day && (try row.amount.normalized() == Money(num: line.cents, denom: 100).normalized())
+            try row.date == line.day && row.amount.normalized() == Money(num: line.cents, denom: 100).normalized()
         })
         for mistake in PretendModel.Mistake.allCases {
             await #expect(throws: StatementReader.Doubt.self) { try await reader.read(by: FakeAssistant { try PretendModel.answer($0, mistake) }) }
