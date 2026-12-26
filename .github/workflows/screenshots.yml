@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# The pictures for the App Store and the website. By hand, or when a change touches
+# what they are made of.
+name: screenshots
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - SaldimaTapTests/StoreScreens.swift
+      - SaldimaBook/ShowcaseBook.swift
+      - scripts/screenshots.sh
+      - .github/workflows/screenshots.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  take:
+    name: Pictures on a simulated ${{ matrix.device }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone, ipad]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Take the pictures
+        run: bash scripts/screenshots.sh "${{ matrix.device }}" pictures
+      - name: Print them for whoever cannot download files
+        if: always()
+        run: |
+          tar -cf - pictures | base64 | fold -w 4000 | sed 's/^/TAR /'
