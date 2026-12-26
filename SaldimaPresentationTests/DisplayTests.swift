@@ -114,6 +114,22 @@ struct WhenTextTests {
         BookDates(when: when, now: try at("2026-12-24T20:00:00Z"))
     }
 
+    /// Saudi Arabia, Thailand and Japan count years in another way, and the first
+    /// one has other months too. A book does not.
+    @Test("a day in the book is one of the book's own calendar, whatever the phone's is", arguments: [
+        Calendar.Identifier.islamicUmmAlQura, .buddhist, .japanese, .persian,
+    ])
+    func calendars(identifier: Calendar.Identifier) throws {
+        var calendar = Calendar(identifier: identifier)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/Chicago"))
+        let when = WhenText(calendar: calendar, locale: Locale(identifier: "en_US"))
+        let evening = try at("2026-12-25T03:00:00Z")
+        #expect(when.dayOf(evening) == Day("2026-12-24"))
+        #expect(when.date(of: Day("2026-12-24")!).map(when.dayOf) == Day("2026-12-24"))
+        #expect(when.shortDay(Day("2026-12-24")!, now: evening) == "Dec 24")
+        #expect(when.shortDay(evening, now: evening) == "Dec 24")
+    }
+
     @Test("says how current the book is")
     func book() throws {
         let facts = try dates().facts(

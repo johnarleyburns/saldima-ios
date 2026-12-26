@@ -36,14 +36,17 @@ final class StoreScreens: XCTestCase {
     private func tap(_ english: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let words = t(english)
         let found = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
-        if !found.waitForExistence(timeout: 15) || !found.isHittable {
-            for _ in 0..<6 where !(found.exists && found.isHittable) { app.swipeUp(velocity: .slow) }
+        // The tab bar covers the end of the screen.
+        func isInSight() -> Bool { found.exists && found.frame.midY > 0 && found.frame.midY < app.frame.height * 0.88 }
+        if !found.waitForExistence(timeout: 15) || !isInSight() {
+            for _ in 0..<6 where !isInSight() { app.swipeUp(velocity: .slow) }
         }
         guard found.exists else {
             picture("missing \(words)")
             return XCTFail("nothing to tap says \"\(words)\"", file: file, line: line)
         }
-        found.tap()
+        // A row in Arabic is there, and is said not to be hittable.
+        if found.isHittable { found.tap() } else { found.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap() }
     }
 
     private func expect(_ english: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {

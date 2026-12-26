@@ -71,13 +71,16 @@ struct AccountRowView: View {
     /// Main groups, groups inside them, accounts.
     private var weight: Font.Weight { row.depth == 0 ? .bold : row.branch == .none ? .regular : .semibold }
 
+    @Environment(\.layoutDirection) private var direction
+
     /// Keeps its width without a branch, so that names line up.
     private var chevron: some View {
         Button(action: turn) {
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .rotationEffect(.degrees(row.branch == .open ? 90 : 0))
+                // Down in either case: the arrow itself points left in Arabic and Hebrew.
+                .rotationEffect(.degrees(row.branch == .open ? (direction == .rightToLeft ? -90 : 90) : 0))
                 // As large as a finger, whatever the arrow is.
                 .frame(width: 36, height: 44)
                 .contentShape(Rectangle())

@@ -59,6 +59,8 @@ struct SaldimaApp: App {
         WindowGroup {
             RootView(model: model)
                 .preferredColorScheme(appearance.scheme)
+                // A book counts its days like GnuCash does, so a date picker has to as well.
+                .environment(\.calendar, WhenText.bookCalendar)
         }
     }
 }

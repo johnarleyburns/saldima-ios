@@ -9,8 +9,15 @@ public struct WhenText: Sendable {
     private let calendar: Calendar
     private let locale: Locale
 
+    /// The one that GnuCash uses, with the week as the phone has it.
+    public static var bookCalendar: Calendar { gregorian(like: .autoupdatingCurrent) }
+
+    private static func gregorian(like phone: Calendar) -> Calendar {
+        phone
+    }
+
     public init(calendar: Calendar = .autoupdatingCurrent, locale: Locale = .autoupdatingCurrent) {
-        self.calendar = calendar
+        self.calendar = Self.gregorian(like: calendar)
         self.locale = locale
     }
 

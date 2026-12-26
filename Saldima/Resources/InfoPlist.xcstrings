@@ -40,6 +40,12 @@
       "value": "Saldima usa la fotocamera per fotografare le ricevute."
      }
     },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldimaはレシートの撮影にカメラを使用します。"
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -50,6 +56,18 @@
      "stringUnit": {
       "state": "translated",
       "value": "O Saldima usa a câmera para fotografar recibos."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima 使用相机拍摄收据。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima 使用相機拍攝收據。"
      }
     }
    }
@@ -93,6 +111,12 @@
       "value": "Saldima chiede Face ID prima di mostrare il tuo libro."
      }
     },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldimaは帳簿を表示する前にFace IDで確認します。"
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -103,6 +127,18 @@
      "stringUnit": {
       "state": "translated",
       "value": "O Saldima pede o Face ID antes de mostrar seu livro."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima 在显示账簿前会要求面容 ID 验证。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima 在顯示帳簿前會要求Face ID 驗證。"
      }
     }
    }
