@@ -1618,7 +1618,9 @@ final class XMLBookDocument {
             splits: splits.map { (guid: $0.splitGuid, accountGuid: $0.accountGuid, value: $0.value) },
             currency: currency()
         )
-        book.addChild(node)
+        // GnuCash ties an invoice only to a transaction that it has read already.
+        let place = (book.children.lastIndex { !$0.local.hasPrefix("Gnc") } ?? -1) + 1
+        book.insertChild(node, at: place)
         transactionIndex[guid] = node
         invalidateTransactionsCache()
         return transactionRow(node)!

@@ -154,6 +154,18 @@ struct BusinessTests {
         #expect(try #require(BookText.xml(of: Data(contentsOf: desk.url))).contains("from the desktop"))
     }
 
+    @Test("transactions stand before invoices in the file, or GnuCash cannot tie them together")
+    func order() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        let id = try await invoice(desk, [line("Work", 100, 10_00, desk.fees)])
+        try await desk.store.post(document: id, on: "2027-01-06", due: "2027-02-05", account: desk.receivable, ids: ids)
+        try await desk.store.pay(document: id, money(10_00), on: "2027-01-20", account: desk.bank, ids: ids)
+        let xml = try #require(BookText.xml(of: Data(contentsOf: desk.url)))
+        let last = try #require(xml.range(of: "<gnc:transaction ", options: .backwards)), first = try #require(xml.range(of: "<gnc:Gnc"))
+        #expect(last.lowerBound < first.lowerBound)
+    }
+
     @Test("numbers go on where GnuCash left off, past any that were given by hand")
     func numbers() async throws {
         let desk = try await desk()
