@@ -11,11 +11,19 @@ public struct StatementFile: Equatable, Sendable {
         /// What the account gets. A payment is negative.
         public let amount: Money
         public let text: String
+
+        public init(date: String, amount: Money, text: String) {
+            self.date = date
+            self.amount = amount
+            self.text = text
+        }
     }
 
     public let rows: [Row]
     /// What the bank says was in the account, and on which day.
     public let balance: Balance?
+    /// What was in it before the first line, and the first day.
+    public let opening: Balance?
     /// Lines that were left out, and why.
     public let warnings: [String]
     /// Every date could be read either way, so the person has to say.
@@ -29,6 +37,15 @@ public struct StatementFile: Equatable, Sendable {
             self.date = date
             self.amount = amount
         }
+    }
+
+    /// What was read in another way.
+    public init(rows: [Row], opening: Balance?, balance: Balance?) {
+        self.rows = rows
+        self.opening = opening
+        self.balance = balance
+        warnings = []
+        hasUnclearDates = false
     }
 
     /// `dayFirst` is used only when the file itself does not tell.
@@ -63,6 +80,7 @@ public struct StatementFile: Equatable, Sendable {
         }
         rows = result.rows.map { Row(date: $0.date, amount: $0.amount, text: Self.words($0)) }
         self.balance = balance
+        opening = nil
         warnings = result.warnings
         hasUnclearDates = isUnclear
     }

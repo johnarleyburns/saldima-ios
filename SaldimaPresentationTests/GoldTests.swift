@@ -5,7 +5,7 @@ import Testing
 import SaldimaBook
 import SaldimaClient
 import SaldimaCore
-import SaldimaPresentation
+@testable import SaldimaPresentation
 import SaldimaTestKit
 
 /// The right answers for a Gronewald book, worked out by scripts/gold-answers.py,
@@ -249,6 +249,34 @@ struct GoldTests {
         try await finish(sides)
         let after = try await tools.call(GetReconciliation(accountId: bank, through: last))
         #expect(try cents(after.starting) == right.balance && after.lines.isEmpty)
+    }
+
+    @Test("the same statement as a PDF is read whole, and never with a wrong number", arguments: months)
+    func pdf(_ book: String) async throws {
+        let gold = try Gold(book)
+        _ = try await open(book)
+        let (_, bank) = try await twoAccounts()
+        let right = try #require(gold.accounts[bank.rawValue])
+        let own = try await stored().transactions().flatMap { transaction in
+            transaction.splits.filter { $0.accountGuid == bank }.map { (transaction, $0.value) }
+        }.sorted { $0.0.date < $1.0.date }
+        let lines = try own.map { transaction, value in
+            PretendModel.Line(
+                day: String(transaction.date.prefix(10)), text: "BANK \(transaction.description.replacing("|", with: " ").replacing("\n", with: " "))",
+                cents: try cents(try #require(Amount(try value.formatted(fraction: 100)))))
+        }
+        let first = try #require(lines.first?.day), last = try #require(lines.last?.day)
+        let file = PretendModel.pdf(from: first, to: last, opening: 0, lines)
+        let reader = StatementReader(pages: try FakePages().pages(of: file))
+        let read = try await reader.read(by: FakeAssistant { try PretendModel.answer($0) })
+        #expect(read.rows.count == right.splits)
+        #expect(read.balance?.amount.normalized() == Money(num: right.balance, denom: 100).normalized())
+        #expect(try zip(read.rows, lines).allSatisfy { row, line in
+            row.date == line.day && row.amount.normalized() == Money(num: line.cents, denom: 100).normalized()
+        })
+        for mistake in PretendModel.Mistake.allCases {
+            await #expect(throws: StatementReader.Doubt.self) { try await reader.read(by: FakeAssistant { try PretendModel.answer($0, mistake) }) }
+        }
     }
 
     private func twoAccounts() async throws -> (income: Guid, bank: Guid) {

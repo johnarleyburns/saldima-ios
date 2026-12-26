@@ -40,6 +40,7 @@ struct SaldimaApp: App {
                 backupFolder: FilesBackupFolder(),
                 backupPassword: BackupKeychain(),
                 assistantSecret: AssistantKeychain(),
+                pages: PdfPages(),
                 cryptography: cryptography,
                 clock: SystemClock()
             ),

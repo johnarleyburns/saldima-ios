@@ -21,11 +21,13 @@ public final class Session {
     private let clock: any Clock
     private let when: WhenText
     private let ids: any IDGenerator
+    private let pages: any StatementPages
 
     init(secret: Secret, parts: AppParts) {
         clock = parts.clock
         when = parts.when
         ids = parts.ids
+        pages = parts.pages
         phone = parts.books
         cache = SecureCache(
             files: parts.files, cryptography: parts.cryptography, clock: parts.clock, key: secret.cacheKey)
@@ -107,7 +109,7 @@ public final class Session {
 
     /// Statements from the bank's own site. `account` is where it was asked for.
     public func importing(to account: Guid? = nil) -> ImportModel {
-        ImportModel(to: account, tools: tools, overview: overview, clock: clock, when: when) { [weak self] in
+        ImportModel(to: account, tools: tools, overview: overview, clock: clock, when: when, pages: pages) { [weak self] in
             guard let self else { return }
             await self.review.load()
             await self.overview.refreshAfterChange()
@@ -139,18 +141,20 @@ public struct AppParts: Sendable {
     let outsideFile: any OutsideFile
     let backupPassword: any BackupPassword
     let assistantSecret: any AssistantSecret
+    let pages: any StatementPages
     let passwordWork: Int
 
     public init(
         books: PhoneBooks, transport: any HTTPTransport, bankKeys: any BankKeys, vault: any SecretVault,
         files: any CacheFiles, outsideFile: any OutsideFile, backupFolder: any BackupFolder, backupPassword: any BackupPassword,
-        assistantSecret: any AssistantSecret, cryptography: any Cryptography, clock: any Clock, ids: any IDGenerator = SystemIDGenerator(),
+        assistantSecret: any AssistantSecret, pages: any StatementPages, cryptography: any Cryptography, clock: any Clock, ids: any IDGenerator = SystemIDGenerator(),
         when: WhenText = WhenText(), passwordWork: Int = 16
     ) {
         self.backupFolder = backupFolder
         self.outsideFile = outsideFile
         self.backupPassword = backupPassword
         self.assistantSecret = assistantSecret
+        self.pages = pages
         self.passwordWork = passwordWork
         self.books = books
         self.transport = transport

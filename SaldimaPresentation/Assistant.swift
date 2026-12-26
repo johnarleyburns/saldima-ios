@@ -18,11 +18,14 @@ public struct AssistantQuestion: Equatable, Sendable {
     public let material: String
     /// The JSON schema of the answer.
     public let schema: String
+    /// How long the answer can get, in tokens.
+    public let room: Int
 
-    public init(instructions: String, material: String, schema: String) {
+    public init(instructions: String, material: String, schema: String, room: Int = 16_000) {
         self.instructions = instructions
         self.material = material
         self.schema = schema
+        self.room = room
     }
 }
 
@@ -139,7 +142,7 @@ struct KeyedAssistant: Assistant {
         case .openAI:
             let others = ["audio", "realtime", "image", "transcribe", "tts", "search", "codex", "instruct", "chat", "live"]
             // The oldest ones cannot answer in a given form.
-            guard model.id.hasPrefix("gpt-"), !model.id.hasPrefix("gpt-3"), model.id != "gpt-4", !model.id.hasPrefix("gpt-4-"),
+            guard model.id.hasPrefix("gpt-"), !model.id.hasPrefix("gpt-3"), model.id != "gpt-4", !model.id.hasPrefix("gpt-4-"), !model.id.hasPrefix("gpt-4o"),
                   !others.contains(where: model.id.contains), model.id.firstMatch(of: /-\d{4}(-\d\d-\d\d)?$/) == nil
             else { return nil }
             return (created, .init(id: model.id, name: name, dialect: .responses))
@@ -154,9 +157,6 @@ struct KeyedAssistant: Assistant {
 
     // MARK: Asking
 
-    /// Room to think and to answer.
-    private static let most = 16_000
-
     func answer(_ question: AssistantQuestion) async throws -> Data {
         guard let version, let schema = try? JSONSerialization.jsonObject(with: Data(question.schema.utf8)) else {
             throw AssistantTrouble.modelGone
@@ -170,13 +170,13 @@ struct KeyedAssistant: Assistant {
         switch version.dialect {
         case .messages:
             path = service == .openCode ? "https://opencode.ai/inference/anthropic/v1/messages" : "https://api.anthropic.com/v1/messages"
-            body["max_tokens"] = Self.most
+            body["max_tokens"] = question.room
             body["system"] = instructions
             body["messages"] = [["role": "user", "content": question.material]]
             if isHeld { body["output_config"] = ["format": ["type": "json_schema", "schema": schema] as [String: Any]] }
         case .responses:
             path = service == .openCode ? "https://opencode.ai/inference/openai/v1/responses" : "https://api.openai.com/v1/responses"
-            body["max_output_tokens"] = Self.most
+            body["max_output_tokens"] = question.room
             body["instructions"] = instructions
             body["input"] = question.material
             // It is not to be kept there for later.
@@ -186,7 +186,7 @@ struct KeyedAssistant: Assistant {
             }
         case .chat:
             path = "https://opencode.ai/inference/openai/v1/chat/completions"
-            body["max_tokens"] = Self.most
+            body["max_tokens"] = question.room
             body["messages"] = [["role": "system", "content": instructions], ["role": "user", "content": question.material]]
         }
         var headers = headers

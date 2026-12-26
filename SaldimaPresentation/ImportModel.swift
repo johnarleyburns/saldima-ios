@@ -23,6 +23,10 @@ public final class ImportModel: Identifiable {
         let name: String
         let data: Data
         var statement: Result<StatementFile, ImportFormatError>
+        /// The words of a PDF. Only an assistant can tell what they mean.
+        var pages: [String]?
+
+        var needsReading: Bool { if case .failure = statement { pages != nil } else { false } }
     }
 
     public private(set) var isWorking = false
@@ -34,7 +38,12 @@ public final class ImportModel: Identifiable {
     public var isTurnedAround = false
     public private(set) var isDayFirst: Bool
 
+    /// What the assistant is reading.
+    public private(set) var reading: String?
+
     private var sources: [Source] = []
+    private var work: Task<Void, Never>?
+    private let pages: (any StatementPages)?
     private let tools: any ToolCaller
     private let overview: OverviewModel
     private let clock: any Clock
@@ -43,9 +52,10 @@ public final class ImportModel: Identifiable {
 
     public init(
         to account: Guid? = nil, tools: any ToolCaller, overview: OverviewModel, clock: any Clock, when: WhenText,
-        onAdded: @escaping @MainActor () async -> Void = {}
+        pages: (any StatementPages)? = nil, onAdded: @escaping @MainActor () async -> Void = {}
     ) {
         self.tools = tools
+        self.pages = pages
         self.overview = overview
         self.clock = clock
         self.when = when
@@ -64,26 +74,88 @@ public final class ImportModel: Identifiable {
         isWorking = true
         defer { isWorking = false }
         (problem, outcome) = (nil, nil)
-        sources = await Self.read(files, isDayFirst)
+        sources = await Self.read(files, isDayFirst, pages)
         guessDirection()
     }
 
     public func setDayFirst(_ isDayFirst: Bool) async {
         self.isDayFirst = isDayFirst
-        sources = await Self.read(sources.map { ($0.name, $0.data) }, isDayFirst)
+        let others = sources.indices.filter { sources[$0].pages == nil }
+        let again = await Self.read(others.map { (sources[$0].name, sources[$0].data) }, isDayFirst, pages)
+        for (index, source) in zip(others, again) { sources[index] = source }
     }
 
-    @concurrent private static func read(_ files: [(name: String, data: Data)], _ isDayFirst: Bool) async -> [Source] {
-        files.map { file in
+    @concurrent private static func read(
+        _ files: [(name: String, data: Data)], _ isDayFirst: Bool, _ reader: (any StatementPages)?
+    ) async -> [Source] {
+        var sources: [Source] = []
+        for file in files {
             let result: Result<StatementFile, ImportFormatError>
+            var pages: [String]?
             do {
+                if isPdfData(file.data), let reader {
+                    let found = try await reader.pages(of: file.data)
+                    guard found.contains(where: { $0.contains(where: \.isNumber) }) else {
+                        throw ImportFormatError("No text was found in this PDF.")
+                    }
+                    pages = found
+                    throw ImportFormatError(found.count == 1 ? "1 page" : "\(found.count) pages")
+                }
                 result = .success(try StatementFile(file.data, named: file.name, dayFirst: isDayFirst))
             } catch {
                 result = .failure(error as? ImportFormatError ?? ImportFormatError("This file could not be read."))
             }
-            return Source(name: file.name, data: file.data, statement: result)
+            sources.append(Source(name: file.name, data: file.data, statement: result, pages: pages))
+        }
+        return sources
+    }
+
+    // MARK: PDFs
+
+    /// How many only an assistant can read.
+    public var unread: Int { sources.count(where: \.needsReading) }
+
+    /// Lets the assistant read them, one after the other. What it has read stays when it is stopped.
+    public func read(with assistant: any Assistant) async {
+        guard !isWorking, unread > 0 else { return }
+        let work = Task { await self.readAll(with: assistant) }
+        self.work = work
+        await work.value
+        self.work = nil
+    }
+
+    public func stopReading() { work?.cancel() }
+
+    private func readAll(with assistant: any Assistant) async {
+        (isWorking, problem) = (true, nil)
+        defer { (isWorking, reading) = (false, nil) }
+        let waiting = sources.indices.filter { sources[$0].needsReading }
+        for (count, index) in waiting.enumerated() {
+            guard !Task.isCancelled, let pages = sources[index].pages else { return }
+            reading = waiting.count == 1 ? "Reading \(sources[index].name)"
+                : "Reading \(sources[index].name), \(count + 1) of \(waiting.count)"
+            do {
+                sources[index].statement = .success(try await StatementReader(pages: pages).read(by: assistant))
+            } catch let doubt as StatementReader.Doubt {
+                sources[index].statement = .failure(ImportFormatError("\(doubt.text) Nothing was taken from it."))
+            } catch is CancellationError {
+                return
+            } catch {
+                return problem = (error as? AssistantTrouble ?? .unreadable).text(assistant.name)
+            }
         }
     }
+
+    /// Statements that do not follow each other.
+    public var gaps: [String] {
+        StatementChain.gaps(sources.compactMap { source in (try? source.statement.get()).map { (source.name, $0) } }, when)
+    }
+
+    /// What a PDF says is known to be the right way round.
+    private func isTurned(_ source: Source) -> Bool { isTurnedAround && source.pages == nil }
+
+    /// Whether there is anything to turn round.
+    public var canTurnAround: Bool { sources.contains { $0.pages == nil && (try? $0.statement.get()) != nil } }
 
     private var statements: [StatementFile] { sources.compactMap { try? $0.statement.get() } }
 
@@ -92,7 +164,14 @@ public final class ImportModel: Identifiable {
             switch source.statement {
             case .success(let statement):
                 let days = statement.rows.compactMap { Day($0.date) }
-                let count = statement.rows.count == 1 ? "1 transaction" : "\(statement.rows.count) transactions"
+                let count = statement.rows.isEmpty ? "No transactions"
+                    : statement.rows.count == 1 ? "1 transaction" : "\(statement.rows.count) transactions"
+                if let opening = statement.opening, let first = Day(opening.date), let last = statement.balance.flatMap({ Day($0.date) }) {
+                    return File(
+                        id: index, name: source.name,
+                        summary: "\(count), \(when.fullDay(first)) to \(when.fullDay(last)). It adds up to the closing balance.",
+                        isUsable: true)
+                }
                 let span = days.min().flatMap { first in days.max().map { "\(when.fullDay(first)) to \(when.fullDay($0))" } }
                 return File(id: index, name: source.name, summary: [count, span].compactMap(\.self).joined(separator: ", "), isUsable: true)
             case .failure(let error):
@@ -110,8 +189,11 @@ public final class ImportModel: Identifiable {
     public var totals: (moneyIn: String, moneyOut: String)? {
         guard !statements.isEmpty else { return nil }
         var (moneyIn, moneyOut) = (Money.zero, Money.zero)
-        for row in statements.flatMap(\.rows) {
-            let amount = isTurnedAround ? row.amount.negated() : row.amount
+        let rows = sources.flatMap { source in
+            ((try? source.statement.get())?.rows ?? []).map { (row: $0, isTurned: isTurned(source)) }
+        }
+        for (row, isTurned) in rows {
+            let amount = isTurned ? row.amount.negated() : row.amount
             if amount.num > 0 { moneyIn = (try? Money.add(moneyIn, amount)) ?? moneyIn } else {
                 moneyOut = (try? Money.add(moneyOut, amount.negated())) ?? moneyOut
             }
@@ -148,7 +230,7 @@ public final class ImportModel: Identifiable {
     /// positive amounts is written the other way round.
     private func guessDirection() {
         let isCard = account.flatMap(overview.account)?.type == "CREDIT"
-        let rows = statements.flatMap(\.rows)
+        let rows = sources.filter { $0.pages == nil }.compactMap { try? $0.statement.get() }.flatMap(\.rows)
         isTurnedAround = isCard && rows.count(where: { $0.amount.num > 0 }) * 2 > rows.count
     }
 
@@ -161,9 +243,10 @@ public final class ImportModel: Identifiable {
         var (new, known) = (0, 0)
         do {
             for source in sources {
-                guard let statement = try? source.statement.get() else { continue }
+                guard let statement = try? source.statement.get(), !statement.rows.isEmpty else { continue }
+                let isTurned = isTurned(source)
                 func amount(_ money: Money) -> Amount? {
-                    (try? (isTurnedAround ? money.negated() : money).formatted(fraction: 100)).flatMap(Amount.init)
+                    (try? (isTurned ? money.negated() : money).formatted(fraction: 100)).flatMap(Amount.init)
                 }
                 let lines = statement.rows.compactMap { row in
                     Day(row.date).flatMap { day in amount(row.amount).map { AddStatement.Line(date: day, amount: $0, text: row.text) } }

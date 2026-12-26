@@ -17,7 +17,7 @@ public protocol AssistantSecret: Sendable {
 @Observable
 public final class AssistantModel {
     /// What it may be asked to do. Each one is allowed by itself.
-    public enum Purpose: String, Codable, Sendable { case categories }
+    public enum Purpose: String, Codable, Sendable { case categories, statements }
 
     private struct Connection: Codable, Equatable {
         var service: AssistantService
