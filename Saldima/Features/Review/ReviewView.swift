@@ -55,7 +55,7 @@ struct ReviewView: View {
         .sheet(item: $importing) { ImportView(app: app, model: $0) }
         .sheet(item: $picking) { row in
             CategoryPicker(app: app, title: "Choose category", subtitle: "\(row.title) \u{B7} \(row.amount)") {
-                CategoryList(session.overview.overview?.accounts ?? [], for: row.item, search: $0)
+                model.choices(for: row, search: $0)
             } choose: {
                 model.choose($0, for: row.id)
             }
@@ -180,6 +180,9 @@ struct ReviewCard: View {
             if case .match(let words) = row.choice {
                 Label(words, systemImage: "link").font(.callout).foregroundStyle(.secondary)
             }
+            if case .payment(let words) = row.choice {
+                Label(words, systemImage: "doc.text").font(.callout).foregroundStyle(.secondary)
+            }
             if let note = row.note {
                 Label(note, systemImage: row.isDoubtful ? "questionmark.circle" : "sparkles")
                     .font(.callout)
@@ -210,6 +213,9 @@ struct ReviewCard: View {
         case .category(let name):
             Button(name, action: pick)
                 .accessibilityHint("Changes the category")
+        case .payment:
+            Button("Something else", action: pick).tint(.secondary)
+                .accessibilityLabel("\(row.title) is something else")
         case .undecided:
             Button("Choose category", action: pick).tint(.secondary)
                 .accessibilityLabel("Choose a category for \(row.title)")
@@ -225,6 +231,10 @@ struct ReviewCard: View {
         case .category:
             Button("Confirm", systemImage: "checkmark") { Task { await model.confirm(row.id) } }
                 .accessibilityLabel("Confirm \(row.title)")
+                .mainButton()
+        case .payment:
+            Button("Record payment", systemImage: "checkmark") { Task { await model.pay(row.id) } }
+                .accessibilityLabel("Record payment, \(row.title)")
                 .mainButton()
         case .undecided:
             Button("Skip") { Task { await model.skip(row.id) } }.tint(.secondary)

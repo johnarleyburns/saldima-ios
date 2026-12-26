@@ -33,6 +33,8 @@ extension LocalBook {
         let store = try opened().store
         let found = try await stored(call.transactionId, in: store)
         try await checkIsFree(found, in: store)
+        // It counts on the day that it was paid.
+        if call.date.rawValue != found.date.prefix(10), try await store.isCashBasis() == true { try await checkPaysNothing(found, in: store) }
         let description = Self.tidy(call.description)
         guard !description.isEmpty || found.description.isEmpty else { throw Self.invalid("Add a description.") }
 
@@ -41,7 +43,7 @@ extension LocalBook {
             guard sides.count >= 2 else { throw Self.invalid("A transaction needs two sides.") }
             // Its amount belongs to an invoice, which would no longer add up.
             guard found.lots.isEmpty || !Self.differ(sides, found) else {
-                throw Self.invalid("This paid an invoice or a bill. Delete it and record the payment again.")
+                throw Self.invalid("This paid an invoice or a bill. Open that, take the payment back, and record it again.")
             }
             let foreign = Set(try await store.foreignAccounts().keys)
             let kept = Set(sides.compactMap(\.splitId))
@@ -85,7 +87,9 @@ extension LocalBook {
 
     func voidEntry(_ call: VoidEntry) async throws -> VoidEntry.Reply {
         let store = try opened().store
-        try await checkIsFree(try await stored(call.transactionId, in: store), in: store)
+        let found = try await stored(call.transactionId, in: store)
+        try await checkIsFree(found, in: store)
+        try await checkPaysNothing(found, in: store)
         let reason = Self.tidy(call.reason)
         guard !reason.isEmpty else { throw Self.invalid("Say why it is voided.") }
         // "2027-06-16 09:30:00 +0000", as GnuCash writes a moment.
@@ -103,9 +107,20 @@ extension LocalBook {
 
     func deleteEntry(_ id: Guid) async throws -> DeleteEntry.Reply {
         let store = try opened().store
-        try await checkIsFree(try await stored(id, in: store), in: store)
+        let found = try await stored(id, in: store)
+        try await checkIsFree(found, in: store)
+        try await checkPaysNothing(found, in: store)
         try await saving { try await store.deleteTransaction(id) }
         return .init(transactionId: id)
+    }
+
+    /// Without its payment, an invoice would say something else than the accounts.
+    private func checkPaysNothing(_ found: StoredTransaction, in store: BookStore) async throws {
+        guard !found.lots.isEmpty else { return }
+        let all = try await store.documents()
+        guard let paid = all.first(where: { $0.payments.contains { $0.id == found.guid } }) else { return }
+        let whole = all.first { BookStore.isPart(paid, of: $0) } ?? paid
+        throw Self.invalid("This paid \(whole.kind.rawValue) \(whole.number). Open that and take the payment back.")
     }
 
     private static func differ(_ sides: [EntrySide], _ found: StoredTransaction) -> Bool {

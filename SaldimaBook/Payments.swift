@@ -247,7 +247,7 @@ extension BookStore {
     /// Whether `part` was split off `whole` when a part of it was paid.
     public static func isPart(_ part: BusinessDocument, of whole: BusinessDocument) -> Bool {
         part.kind == whole.kind && part.partner == whole.partner && part.id != whole.id && part.posted != nil
-            && part.reference == whole.number && whole.lines.contains { $0.action == part.number && $0.price.num < 0 }
+            && whole.lines.contains { $0.action == part.number && $0.price.num < 0 }
     }
 
     private static func mainAccount(_ lines: [DocumentLine]) -> Guid? {

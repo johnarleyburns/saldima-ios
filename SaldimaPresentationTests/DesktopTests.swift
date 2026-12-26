@@ -175,6 +175,50 @@ struct DesktopTests {
         try await handOver("business-both", Data(contentsOf: phone.books.file(of: book.id)), written: [written])
     }
 
+    @Test("the cash basis: a part paid, the rest paid, an old deposit taken as the payment, and one taken back")
+    func cashBasis() async throws {
+        try await phone.addBook { store, accounts in
+            let bank = try need(accounts, "BANK"), income = try need(accounts, "INCOME"), expense = try need(accounts, "EXPENSE")
+            let ids = phone.ids
+            let receivable = try await store.createAccount(.init(name: "Owed to us", type: .receivable), ids: ids)
+            let payable = try await store.createAccount(.init(name: "Owed by us", type: .payable), ids: ids)
+            let other = try await store.createAccount(.init(name: "Copies", type: .income), ids: ids)
+            func money(_ cents: Int64) throws -> Money { try Money(num: cents, denom: 100) }
+            try await store.setCashBasis(true)
+            let client = try await store.addPartner(.invoice, .init(name: "Client"), ids: ids)
+            let vendor = try await store.addPartner(.bill, .init(name: "Vendor"), ids: ids)
+            func save(_ kind: BusinessKind, _ lines: [(Int64, Guid)]) async throws -> Guid {
+                try await store.saveDraft(
+                    kind, .init(
+                        partner: kind == .invoice ? client : vendor, opened: "2027-01-05",
+                        lines: lines.map { .init(day: "2027-01-05", text: "Work", quantity: try money(100), price: try money($0.0), account: $0.1) }),
+                    as: ids.guid(), ids: ids)
+            }
+            @discardableResult
+            func settle(_ id: Guid, _ cents: Int64, _ day: String, _ holder: Guid, existing: Guid? = nil) async throws -> Guid {
+                try await store.settle(
+                    document: id, .init(id: ids.guid(), amount: money(cents), day: day, account: bank, isCleared: true, existing: existing),
+                    holder: holder, ids: ids)
+            }
+            let parts = try await save(.invoice, [(200_00, income), (100_00, other)])
+            try await settle(parts, 100_00, "2027-02-01", receivable)
+            try await settle(parts, 200_00, "2027-03-01", receivable)
+            let waiting = try await save(.invoice, [(80_00, income)])
+            try await settle(waiting, 30_00, "2027-02-02", receivable)
+            let back = try await save(.invoice, [(9_00, income)])
+            try await store.takeBack(payment: settle(back, 9_00, "2027-02-03", receivable), ids: ids)
+            let old = ids.guid()
+            _ = try await store.post(
+                date: "2027-02-04", description: "ZELLE", splits: [
+                    StoredSplit(accountGuid: bank, value: try money(55_00)), StoredSplit(accountGuid: income, value: try money(-55_00)),
+                ], as: old, ids: ids)
+            try await settle(save(.invoice, [(55_00, income)]), 1, "2027-01-01", receivable, existing: old)
+            try await settle(save(.bill, [(25_00, expense)]), 25_00, "2027-02-05", payable)
+        }
+        try check(file(), "USD")
+        try await handOver("cash-basis", file())
+    }
+
     @Test("the demo book, and one in euros from every template")
     func fromTemplates() async throws {
         let demo = try await phone.books.makeDemo(today: "2027-02-28", ids: phone.ids)

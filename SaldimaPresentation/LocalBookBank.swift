@@ -372,6 +372,7 @@ extension LocalBook {
 
         let postable = Set(try await postable(in: store).map(\.account.guid))
         let transactions = try await store.transactions()
+        let waiting = page.isEmpty ? [] : try await waiting(in: store)
         let amounts = Set(try page.map { try Money.parseExact($0.amount).normalized() })
         var hints: [String: Hints] = [:]
         let items = try page.compactMap { row -> PendingBankTransaction? in
@@ -382,10 +383,11 @@ extension LocalBook {
                 transactions, account: account, amounts: amounts, taken: isFromFile ? Self.taken(by: row.link, record) : nil)
             hints[key] = hint
             let guess = hint.history.account(for: row.payee).flatMap { $0 != account && postable.contains($0) ? $0 : nil }
+            let value = try Money.parseExact(row.amount)
             return .init(
                 id: row.id, linkId: row.link, accountId: account, date: day, amount: amount, description: row.payee,
                 memo: "", suggestion: guess.map { .init(accountId: $0, source: .history) },
-                possibleMatch: hint.match(try Money.parseExact(row.amount), on: day))
+                possibleMatch: hint.match(value, on: day), payment: Self.payment(value, on: day, row.payee, waiting))
         }
         return .init(
             items: items, total: rows.count, nextCursor: start + page.count < rows.count ? page.last?.cursor : nil)
@@ -403,7 +405,8 @@ extension LocalBook {
             var past: [(description: String, account: Guid)] = []
             for transaction in transactions {
                 guard !transaction.voided, transaction.splits.contains(where: { $0.accountGuid == account }) else { continue }
-                for split in transaction.splits where split.accountGuid != account {
+                // What an invoice was paid with says nothing about a category.
+                for split in transaction.splits where split.accountGuid != account && transaction.lots.isEmpty {
                     past.append((transaction.description, split.accountGuid))
                 }
                 let own = transaction.splits.filter { $0.accountGuid == account && amounts.contains($0.value.normalized()) }
@@ -445,6 +448,10 @@ extension LocalBook {
         defer { isRecording = false }
         let (book, store) = try opened()
         try await settle(book)
+        if let item = call.items.first(where: { $0.action == .pay }) {
+            guard call.items.count == 1 else { throw Self.invalid("Payments are recorded one at a time.") }
+            return try await commitPayment(item, dryRun: call.dryRun == true, book, store)
+        }
         let postable = Set(try await postable(in: store).map(\.account.guid))
         let transactions = Dictionary(
             try await store.transactions().map { ($0.guid, $0) }, uniquingKeysWith: { first, _ in first })
@@ -480,6 +487,43 @@ extension LocalBook {
             pending: after.pending(), dryRun: false)
     }
 
+    /// What came in pays an invoice, and what went out a bill.
+    private func commitPayment(
+        _ item: CommitPendingBankTransactions.Item, dryRun: Bool, _ book: String, _ store: BookStore
+    ) async throws -> CommitPendingBankTransactions.Reply {
+        let record = try record(of: book)
+        guard let row = record.rows.first(where: { $0.id == item.id }), let account = record.account(of: row.link) else {
+            throw ToolFailure(code: .notFound, message: "That bank transaction is no longer here.", retryable: false)
+        }
+        guard let id = item.documentId else { throw Self.invalid("Choose an invoice or a bill.") }
+        if row.status == .imported, let done = row.transaction {
+            return .init(results: [.init(id: row.id, status: .alreadyDone, transactionId: done)], pending: record.pending(), dryRun: dryRun)
+        }
+        guard row.status == .pending else {
+            throw ToolFailure(code: .conflict, message: "\"\(row.payee)\" was decided already.", retryable: false)
+        }
+        let value = try Money.parseExact(row.amount), found = try await find(id, in: store)
+        guard (value.num > 0) == (found.kind == .invoice) else {
+            throw Self.invalid(value.num > 0 ? "Money that came in cannot pay a bill." : "Money that went out cannot pay an invoice.")
+        }
+        guard !dryRun else {
+            return .init(results: [.init(id: row.id, status: .imported)], pending: record.pending(), dryRun: true)
+        }
+        let transaction = try await settle(
+            found, .init(
+                // Its own id, so that trying again pays once.
+                id: row.id, amount: value.num < 0 ? value.negated() : value, day: row.date, account: account,
+                memo: String(row.payee.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200)), isCleared: true,
+                bankId: row.batch == nil ? row.bankId : nil), in: store)
+        let after = try change(book) { record in
+            guard let index = record.rows.firstIndex(where: { $0.id == row.id }) else { return record }
+            record.rows[index].status = .imported
+            record.rows[index].transaction = transaction
+            return record
+        }
+        return .init(results: [.init(id: row.id, status: .imported, transactionId: transaction)], pending: after.pending(), dryRun: false)
+    }
+
     private struct Step {
         let row: BankRecord.Row
         let action: CommitPendingBankTransactions.Item.Action
@@ -489,7 +533,7 @@ extension LocalBook {
 
         var status: BankRecord.Status {
             switch action {
-            case .import: .imported
+            case .import, .pay: .imported
             case .match: .matched
             case .skip: .skipped
             case .restore: .pending
@@ -499,7 +543,7 @@ extension LocalBook {
         var reported: CommitPendingBankTransactions.Reply.Status {
             if isDone { return .alreadyDone }
             return switch action {
-            case .import: .imported
+            case .import, .pay: .imported
             case .match: .matched
             case .skip: .skipped
             case .restore: .restored
@@ -567,7 +611,7 @@ extension LocalBook {
                     throw refuse("\"\(there.description)\" is already tied to another bank transaction.")
                 }
                 step.entry = .match(bankId: row.batch == nil ? row.bankId : nil, transaction: id, account: account)
-            case .skip, .restore:
+            case .skip, .restore, .pay:
                 break
             }
             return step

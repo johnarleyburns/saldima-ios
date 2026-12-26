@@ -95,7 +95,8 @@ public struct ListBusiness: ToolCall, Equatable {
         public let isCreditNote: Bool
         /// Nil for a draft whose sales tax or discount only desktop GnuCash can work out.
         public let total: Amount?
-        /// Still to be paid. Negative for a credit.
+        /// Still to be paid. Negative for a credit. Zero for a draft, unless the book counts
+        /// only what is paid: then a draft is an invoice that waits for its money.
         public let open: Amount
         public let lines: [Line]
         public let payments: [Payment]
@@ -128,8 +129,11 @@ public struct ListBusiness: ToolCall, Equatable {
         public let currency: String
         public let documents: [Document]
         public let partners: [Partner]
+        /// True: they count once they are paid. False: on their own date. Nil: nobody has said.
+        public let isCash: Bool?
 
-        public init(currency: String, documents: [Document], partners: [Partner]) {
+        public init(currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil) {
+            self.isCash = isCash
             self.currency = currency
             self.documents = documents
             self.partners = partners
@@ -231,8 +235,14 @@ public struct PayDocument: ToolCall, Equatable {
     public let accountId: Guid
     public let number: String
     public let memo: String
+    /// It is this transaction, which is in the book already. Its own amount, day and
+    /// account count then.
+    public let existing: Guid?
 
-    public init(id: Guid, paymentId: Guid, amount: Amount, date: Day, accountId: Guid, number: String = "", memo: String = "") {
+    public init(
+        id: Guid, paymentId: Guid, amount: Amount, date: Day, accountId: Guid, number: String = "", memo: String = "", existing: Guid? = nil
+    ) {
+        self.existing = existing
         self.id = id
         self.paymentId = paymentId
         self.amount = amount
@@ -298,5 +308,62 @@ public struct ImportDocuments: ToolCall, Equatable {
         public let count: Int
 
         public init(count: Int) { self.count = count }
+    }
+}
+
+/// The invoice or bill is open again. What came from the bank goes back to Review,
+/// and what was in the book before stays there.
+public struct TakeBackPayment: ToolCall, Equatable {
+    public static let name = "take_back_payment"
+
+    public let paymentId: Guid
+
+    public init(paymentId: Guid) { self.paymentId = paymentId }
+
+    public typealias Reply = BusinessDone
+}
+
+/// Whether invoices and bills count when they are paid, or on their own date.
+public struct SetCashBasis: ToolCall, Equatable {
+    public static let name = "set_cash_basis"
+
+    public let isCash: Bool
+
+    public init(isCash: Bool) { self.isCash = isCash }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public init() {}
+    }
+}
+
+/// What is in the book already and may be the payment of an invoice or bill.
+public struct ListPossiblePayments: ToolCall, Equatable {
+    public static let name = "list_possible_payments"
+
+    public let documentId: Guid
+
+    public init(documentId: Guid) { self.documentId = documentId }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        /// The most likely first.
+        public let items: [Item]
+
+        public init(items: [Item]) { self.items = items }
+    }
+
+    public struct Item: Codable, Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let date: Day
+        public let description: String
+        public let amount: Amount
+        public let accountId: Guid
+
+        public init(id: Guid, date: Day, description: String, amount: Amount, accountId: Guid) {
+            self.id = id
+            self.date = date
+            self.description = description
+            self.amount = amount
+            self.accountId = accountId
+        }
     }
 }

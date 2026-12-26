@@ -110,22 +110,46 @@ struct PaymentFormView: View {
                 if let problem = model.problem {
                     Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
                 }
-                Section {
-                    LabeledContent("Amount") {
-                        TextField("0.00", text: $model.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                if !model.known.isEmpty {
+                    Section {
+                        ForEach(model.known) { item in
+                            Button { model.existing = model.existing == item.id ? nil : item.id } label: {
+                                SaldimaRow(title: model.title(item), subtitle: model.detail(item)) {
+                                    Image(systemName: model.existing == item.id ? "checkmark.circle.fill" : "circle")
+                                        .foregroundStyle(model.existing == item.id ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                                        .accessibilityHidden(true)
+                                } trailing: {
+                                    Text(model.amount(item)).font(.saldimaAmount)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(model.existing == item.id ? .isSelected : [])
+                        }
+                    } header: {
+                        Text("Is it one of these?")
+                    } footer: {
+                        Text("They are in your book already. Choose the one that paid this, and nothing is counted twice.")
                     }
-                    DatePicker("Date", selection: $model.date, displayedComponents: .date)
-                    Picker(model.kind == .invoice ? "Paid into" : "Paid from", selection: $model.account) {
-                        Text("Choose").tag(Guid?.none)
-                        ForEach(model.accounts) { Text($0.name).tag(Guid?.some($0.id)) }
-                    }
-                } footer: {
-                    Text("\(model.open) is open. If the bank's transaction is already in your book, do not record it a second time here.")
                 }
-                Section {
-                    DisclosureGroup("More") {
-                        TextField("Check number", text: $model.number)
-                        TextField("Memo", text: $model.memo)
+                if model.existing == nil {
+                    Section {
+                        LabeledContent("Amount") {
+                            TextField("0.00", text: $model.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                        }
+                        DatePicker("Date", selection: $model.date, displayedComponents: .date)
+                        Picker(model.kind == .invoice ? "Paid into" : "Paid from", selection: $model.account) {
+                            Text("Choose").tag(Guid?.none)
+                            ForEach(model.accounts) { Text($0.name).tag(Guid?.some($0.id)) }
+                        }
+                    } footer: {
+                        Text("\(model.open) is open. If this payment waits in Review, record it there instead.")
+                    }
+                    Section {
+                        DisclosureGroup("More") {
+                            TextField("Check number", text: $model.number)
+                            TextField("Memo", text: $model.memo)
+                        }
                     }
                 }
             }
@@ -141,6 +165,7 @@ struct PaymentFormView: View {
         }
         .announces(model.problem)
         .coveredWhenAway(app)
+        .task { await model.load() }
         .onChange(of: model.isSaved) { _, isSaved in if isSaved { dismiss() } }
     }
 }
@@ -243,10 +268,10 @@ struct InvoiceImportView: View {
                     }
                 }
             }
-            Toggle("Post them", isOn: $model.posts)
+            if !model.isCash { Toggle("Post them", isOn: $model.posts) }
         } footer: {
             Text((model.needsFallback ? "The category is for lines whose own is not in your book. " : "")
-                + (model.kind == .invoice
+                + (model.isCash ? "They count once they are paid." : model.kind == .invoice
                     ? "Posted invoices count as income on their date. If you report income only when you are paid, leave this off."
                     : "Posted bills count as expenses on their date. If you report expenses only when you pay, leave this off."))
         }

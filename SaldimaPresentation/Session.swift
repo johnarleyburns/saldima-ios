@@ -47,7 +47,13 @@ public final class Session {
             tools: tools, overview: overview, cache: cache, clock: parts.clock, ids: parts.ids, when: parts.when)
         business = BusinessModel(
             tools: tools, overview: overview, clock: parts.clock, ids: parts.ids, when: parts.when
-        ) { [overview] in await overview.refreshAfterChange() }
+        ) { [overview, review] in
+            await overview.refreshAfterChange()
+            // One more or one less that a deposit can pay.
+            if review.isKnown { await review.load() }
+        }
+        review.openDocuments = { [business] in business.open($0) }
+        review.onPaid = { [business] in await business.load() }
     }
 
     /// The file outside has something new.

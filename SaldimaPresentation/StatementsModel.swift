@@ -83,7 +83,7 @@ public final class StatementsModel {
             var isOpen = false
             let rows = all.map { one -> Row in
                 let lines = Set(one.lines)
-                let left = review.rows(lines).count { $0.choice == .undecided || $0.isDoubtful }
+                let left = review.rows(lines).count { $0.choice == .undecided || $0.isDoubtful || $0.isPayment }
                 let state: Row.State
                 if one.isReconciled {
                     state = .reconciled
