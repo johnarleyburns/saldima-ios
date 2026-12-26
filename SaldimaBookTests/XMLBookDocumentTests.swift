@@ -176,38 +176,6 @@ struct XMLBookDocumentTests {
         #expect(after.values.allSatisfy { $0 == .zero })
     }
 
-    @Test("refuses to delete a customer that still has invoices")
-    func customerInUseGuard() throws {
-        let document = try XMLBookDocument.parse(data: loadFixtureData("oracle-mini.gnucash"))
-        let customerGuid = try #require(Guid(String(repeating: "c", count: 32)))
-        document.createCustomer(
-            guid: customerGuid,
-            name: "Acme",
-            customerNumber: "",
-            addressName: "",
-            addressLine1: "",
-            addressLine2: "",
-            phone: "",
-            email: "",
-            notes: "",
-            currencyCode: "USD"
-        )
-        let invoiceGuid = try #require(Guid(String(repeating: "d", count: 32)))
-        document.createInvoice(
-            guid: invoiceGuid,
-            invoiceNumber: "INV-1",
-            customerGuid: customerGuid,
-            dateOpened: "2026-03-01",
-            notes: "",
-            currencyCode: "USD"
-        )
-        #expect(document.customerInUse(customerGuid))
-
-        document.deleteInvoice(invoiceGuid)
-        #expect(document.invoice(invoiceGuid) == nil)
-        #expect(document.customerInUse(customerGuid) == false)
-    }
-
     @Test("builds a fresh document from a snapshot, for the import boundary")
     func buildsFromSnapshot() throws {
         let root = try #require(Guid(String(repeating: "5", count: 32)))

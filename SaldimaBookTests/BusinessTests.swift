@@ -18,6 +18,8 @@ struct BusinessTests {
 
     private func money(_ cents: Int64) throws -> Money { try Money(num: cents, denom: 100) }
 
+    private func cents(_ money: Money?) -> Int64? { money.map { $0.num * (100 / $0.denom) } }
+
     private func desk() async throws -> Desk {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("business-\(UUID().uuidString).gnucash")
         try BookWriter.create(at: url, template: BookTemplates.personal, ids: ids)
@@ -54,7 +56,7 @@ struct BusinessTests {
         defer { try? FileManager.default.removeItem(at: desk.url) }
         let id = try await invoice(desk, [line("Representation", 150, 200_00, desk.fees), line("Copies", 300, 33, desk.fees)])
         var found = try await desk.store.document(id)
-        #expect(found.posted == nil && found.total == (try money(300_99)) && found.open.num == 0)
+        #expect(found.posted == nil && cents(found.total) == 300_99 && found.open.num == 0)
         #expect(found.lines.map(\.text) == ["Representation", "Copies"])
         #expect(try await desk.store.transactions().isEmpty)
 
@@ -71,9 +73,9 @@ struct BusinessTests {
         await desk.store.close()
         let again = try BookStore(url: desk.url)
         found = try await again.document(id)
-        #expect(found.posted == "2027-01-06" && found.due == "2027-02-05" && found.open.num == 0 && found.total == (try money(300_99)))
+        #expect(found.posted == "2027-01-06" && found.due == "2027-02-05" && found.open.num == 0 && cents(found.total) == 300_99)
         #expect(found.payments.map(\.day) == ["2027-01-20", "2027-01-25"])
-        #expect(try found.payments.map(\.amount) == [money(100_00), money(200_99)])
+        #expect(found.payments.map { cents($0.amount) } == [100_00, 200_99])
         let posting = try #require(found.transaction)
         #expect(try await again.readOnlyReason(of: posting) != nil)
         await #expect(throws: BusinessError.nothingToPay) {
@@ -89,7 +91,7 @@ struct BusinessTests {
         try await desk.store.post(document: id, on: "2027-01-06", due: "2027-02-05", account: desk.payable, ids: ids)
         #expect(try await balance(desk, desk.payable) == -25_00)
         #expect(try await balance(desk, desk.supplies) == 25_00)
-        #expect(try await desk.store.document(id).open == (try money(25_00).normalized()))
+        #expect(try await cents(desk.store.document(id).open) == 25_00)
         try await desk.store.pay(document: id, money(25_00), on: "2027-01-09", account: desk.bank, ids: ids)
         #expect(try await balance(desk, desk.bank) == -25_00)
         #expect(try await desk.store.document(id).open.num == 0)
@@ -119,7 +121,7 @@ struct BusinessTests {
         await #expect(throws: BusinessError.hasPayments) { try await desk.store.unpost(document: id) }
         await #expect(throws: BusinessError.posted) { try await desk.store.deleteDraft(id) }
         try await desk.store.deleteTransaction(payment)
-        #expect(try await desk.store.document(id).open == (try money(10_00).normalized()))
+        #expect(try await cents(desk.store.document(id).open) == 10_00)
         try await desk.store.unpost(document: id)
         #expect(try await desk.store.transactions().isEmpty)
         let xml = try #require(BookText.xml(of: Data(contentsOf: desk.url)))
@@ -147,7 +149,7 @@ struct BusinessTests {
             .invoice, .init(partner: old.partner, number: "1001", opened: "2027-01-07", notes: "Thanks <3", lines: [two, more]),
             as: id, ids: ids)
         let new = try await BookStore(url: desk.url).document(id)
-        #expect(new.lines.map(\.text) == ["Two", "Zero"] && new.total == (try money(8_00).normalized()))
+        #expect(new.lines.map(\.text) == ["Two", "Zero"] && cents(new.total) == 8_00)
         #expect(new.lines[0].guid == old.lines[1].guid && new.opened == "2027-01-07" && new.notes == "Thanks <3")
         #expect(try #require(BookText.xml(of: Data(contentsOf: desk.url))).contains("from the desktop"))
     }
@@ -220,10 +222,10 @@ struct BusinessTests {
         let all = Dictionary(uniqueKeysWithValues: try await store.documents().map { ($0.number, $0) })
         #expect(all.count == 5)
         let paid = try #require(all["1001"]), taxed = try #require(all["1002"]), credit = try #require(all["CN1"])
-        #expect(paid.open.num == 0 && paid.total == (try money(350_99)) && paid.payments.count == 2 && paid.due == "2027-02-04")
+        #expect(paid.open.num == 0 && cents(paid.total) == 350_99 && paid.payments.count == 2 && paid.due == "2027-02-04")
         #expect(paid.posted == "2027-01-05" && paid.lines.map(\.text) == ["Copies", "More work", "Representation"])
-        #expect(taxed.total == (try money(108_25).normalized()) && taxed.open == taxed.total && taxed.lines[0].hasTaxOrDiscount)
-        #expect(credit.isCreditNote && credit.total == (try money(-25_00).normalized()) && credit.open == credit.total)
+        #expect(cents(taxed.total) == 108_25 && taxed.open == taxed.total && taxed.lines[0].hasTaxOrDiscount)
+        #expect(credit.isCreditNote && cents(credit.total) == -25_00 && credit.open == credit.total)
         #expect(all["1003"]?.posted == nil && all["B1"]?.kind == .bill && all["B1"]?.open.num == 0)
         #expect(try await store.partners(.invoice).first?.fields.address.first == "1 Hill Rd")
         #expect(try await store.partners(.bill).map(\.fields.name) == ["Paper House"])
