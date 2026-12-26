@@ -13,7 +13,10 @@ public struct WhenText: Sendable {
     public static var bookCalendar: Calendar { gregorian(like: .autoupdatingCurrent) }
 
     private static func gregorian(like phone: Calendar) -> Calendar {
-        phone
+        var book = Calendar(identifier: .gregorian)
+        (book.locale, book.timeZone) = (phone.locale, phone.timeZone)
+        (book.firstWeekday, book.minimumDaysInFirstWeek) = (phone.firstWeekday, phone.minimumDaysInFirstWeek)
+        return book
     }
 
     public init(calendar: Calendar = .autoupdatingCurrent, locale: Locale = .autoupdatingCurrent) {
