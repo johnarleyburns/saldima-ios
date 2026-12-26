@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 
-def look(path):
+def look(path, expected):
     from gnucash import Session, SessionOpenMode
 
     session = Session(str(path), SessionOpenMode.SESSION_READ_ONLY)
@@ -28,8 +28,36 @@ def look(path):
         for split in account.GetSplitList():
             transaction = split.GetParent()
             transactions[transaction.GetGUID().to_string()] = str(transaction.GetDate())[:10]
+    documents = look_at_documents(session.book, expected)
     session.end()
-    print(json.dumps({"balances": balances, "transactions": len(transactions), "days": transactions}))
+    print(json.dumps({"balances": balances, "transactions": len(transactions), "days": transactions, "documents": documents}))
+
+
+def look_at_documents(book, expected):
+    """What GnuCash itself makes of the invoices and bills with these names."""
+    from gnucash import Query
+    from gnucash.gnucash_business import Bill, Invoice
+
+    if not expected:
+        return {}
+    query, found = Query(), {}
+    query.search_for("gncInvoice")
+    query.set_book(book)
+    for result in query.run():
+        document = Invoice(instance=result)
+        owner, kind = document.GetOwner(), "invoice"
+        if type(owner).__name__ == "Vendor":
+            document, kind = Bill(instance=result), "bill"
+        cents = lambda value: value.num() * 100 // value.denom()
+        lot = document.GetPostedLot() if document.IsPosted() else None
+        left = cents(lot.get_balance()) if lot else 0
+        found[f"{kind} {document.GetID()}"] = {
+            "kind": kind, "total": cents(document.GetTotal()), "open": left if kind == "invoice" else -left,
+            "due": str(document.GetDateDue())[:10] if lot else None, "partner": owner.GetName(),
+            "lines": [entry.GetDescription() for entry in document.GetEntries()], "paid": bool(lot) and document.IsPaid(),
+        }
+    query.destroy()
+    return found
 
 
 def main(folder):
@@ -38,11 +66,11 @@ def main(folder):
     for path in books:
         start = time.monotonic()
         # A process of its own: the engine writes its complaints to the error output.
-        run = subprocess.run([sys.executable, __file__, "--look", str(path)], capture_output=True, text=True,
+        run = subprocess.run([sys.executable, __file__, "--look", str(path), str(path.with_suffix(".json"))], capture_output=True, text=True,
                              env={**os.environ, "TZ": "America/Los_Angeles"})
         complaints = [line for line in run.stderr.splitlines() if " ERROR " in line or " CRIT " in line]
         right = json.loads(path.with_suffix(".json").read_text())
-        found = json.loads(run.stdout.splitlines()[-1]) if run.returncode == 0 else {"balances": {}, "transactions": 0, "days": {}}
+        found = json.loads(run.stdout.splitlines()[-1]) if run.returncode == 0 else {"balances": {}, "transactions": 0, "days": {}, "documents": {}}
         wrong = [
             f"{guid}: GnuCash has {found['balances'].get(guid)}, the app {cents}"
             for guid, cents in right["balances"].items() if found["balances"].get(guid) != cents
@@ -53,6 +81,14 @@ def main(folder):
             f"{guid}: GnuCash has it on {found['days'].get(guid)}, the app on {day}"
             for guid, day in right["days"].items() if found["days"].get(guid) != day
         ][:5]
+        for name, document in right.get("documents", {}).items():
+            seen = found["documents"].get(name, {})
+            wrong += [
+                f"{name}: GnuCash has {key} {seen.get(key)}, the app {value}"
+                for key, value in document.items() if value is not None and seen.get(key) != value
+            ]
+            if document["open"] == 0 and document.get("due") and not seen.get("paid"):
+                wrong.append(f"{name}: GnuCash does not take it for paid")
         problems = wrong + complaints[:5] + (run.stderr.splitlines()[-3:] if run.returncode else [])
         failed = failed or bool(problems)
         print(f"DESKTOP {path.name}: {'WRONG' if problems else 'same'}, {found['transactions']} transactions,"
@@ -66,6 +102,6 @@ def main(folder):
 
 if __name__ == "__main__":
     if sys.argv[1] == "--look":
-        look(sys.argv[2])
+        look(sys.argv[2], json.loads(Path(sys.argv[3]).read_text()).get("documents"))
     else:
         sys.exit(main(sys.argv[1]))

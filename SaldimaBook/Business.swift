@@ -1,0 +1,445 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+
+import SaldimaCore
+
+/// Invoices go to customers, bills come from vendors. GnuCash keeps both alike.
+public enum BusinessKind: String, CaseIterable, Codable, Sendable {
+    case invoice, bill
+
+    /// The type of the account that holds what is still to be paid.
+    public var accountType: String { self == .invoice ? "RECEIVABLE" : "PAYABLE" }
+    var counter: String { self == .invoice ? "gncInvoice" : "gncBill" }
+    var partnerCounter: String { self == .invoice ? "gncCustomer" : "gncVendor" }
+}
+
+/// What a person can say about a customer or a vendor.
+public struct PartnerFields: Equatable, Sendable {
+    public var name: String
+    public var contact: String
+    /// Up to four lines.
+    public var address: [String]
+    public var phone: String
+    public var email: String
+    public var notes: String
+    public var isActive: Bool
+
+    public init(
+        name: String, contact: String = "", address: [String] = [], phone: String = "", email: String = "", notes: String = "",
+        isActive: Bool = true
+    ) {
+        self.name = name
+        self.contact = contact
+        self.address = address
+        self.phone = phone
+        self.email = email
+        self.notes = notes
+        self.isActive = isActive
+    }
+}
+
+public struct Partner: Equatable, Identifiable, Sendable {
+    public let id: Guid
+    /// A customer gets invoices, a vendor sends bills.
+    public let kind: BusinessKind
+    public let number: String
+    public let fields: PartnerFields
+    public let terms: Guid?
+}
+
+public struct DocumentLine: Equatable, Sendable {
+    /// Nil while it is not in the book.
+    public var guid: Guid?
+    public var day: String
+    public var text: String
+    public var action: String
+    /// Negative on a credit note.
+    public var quantity: Money
+    public var price: Money
+    /// Where the income or the expense goes.
+    public var account: Guid?
+    /// Made in desktop GnuCash. What it comes to is not known here yet.
+    public var hasTaxOrDiscount: Bool
+
+    public init(
+        guid: Guid? = nil, day: String, text: String, action: String = "", quantity: Money, price: Money, account: Guid?,
+        hasTaxOrDiscount: Bool = false
+    ) {
+        self.guid = guid
+        self.day = day
+        self.text = text
+        self.action = action
+        self.quantity = quantity
+        self.price = price
+        self.account = account
+        self.hasTaxOrDiscount = hasTaxOrDiscount
+    }
+
+    /// GnuCash rounds each line by itself, and half a cent away from zero.
+    public func amount(fraction: Int64 = 100) throws -> Money {
+        let exact = try Money.multiply(quantity, price)
+        let (scaled, isTooMuch) = exact.num.magnitude.multipliedReportingOverflow(by: UInt64(fraction) * 2)
+        guard !isTooMuch else { throw MoneyError.overflow }
+        let units = Int64(scaled / (UInt64(exact.denom) * 2))
+        return try Money(num: exact.num < 0 ? -units : units, denom: fraction)
+    }
+}
+
+public struct BusinessDocument: Equatable, Identifiable, Sendable {
+    public let id: Guid
+    public let kind: BusinessKind
+    public let number: String
+    public let partner: Guid
+    public let opened: String
+    /// Nil while it is a draft, which no account knows of.
+    public let posted: String?
+    public let due: String?
+    public let reference: String
+    public let notes: String
+    public let currency: String
+    public let terms: Guid?
+    public let isCreditNote: Bool
+    public let lines: [DocumentLine]
+    /// Nil for a draft with sales tax or a discount from desktop GnuCash.
+    public let total: Money?
+    /// What is still to be paid. Negative when it is a credit.
+    public let open: Money
+    public let transaction: Guid?
+    public let account: Guid?
+    /// The transactions that paid it, the oldest first.
+    public let payments: [Payment]
+
+    public struct Payment: Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let day: String
+        public let amount: Money
+        /// The bank account, say.
+        public let account: Guid?
+    }
+}
+
+public enum BusinessError: Error, Equatable, Sendable {
+    case nameMissing
+    case unknownPartner
+    case partnerInUse
+    case unknownDocument
+    case posted
+    case notPosted
+    case noLines
+    case lineWithoutAccount
+    case taxOrDiscount
+    case otherCurrency
+    case hasPayments
+    /// More than what is open.
+    case tooMuch
+    case nothingToPay
+    case wrongAccount
+}
+
+extension BookStore {
+    // MARK: Customers and vendors
+
+    public func partners(_ kind: BusinessKind) throws -> [Partner] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.owners(kind).map { .init(id: $0.guid, kind: kind, number: $0.number, fields: $0.fields, terms: $0.terms) }
+            .sorted { ($0.fields.name.lowercased(), $0.id.rawValue) < ($1.fields.name.lowercased(), $1.id.rawValue) }
+    }
+
+    /// Without a number, it gets the next one.
+    @discardableResult
+    public func addPartner(_ kind: BusinessKind, _ fields: PartnerFields, number: String = "", as guid: Guid? = nil, ids: any IDGenerator) throws -> Guid {
+        guard let document else { throw BookStoreError.cannotOpen }
+        let id = try add(kind, fields, number: number, as: guid ?? ids.guid(), to: document)
+        try save()
+        return id
+    }
+
+    private func add(_ kind: BusinessKind, _ fields: PartnerFields, number: String, as guid: Guid, to document: XMLBookDocument) throws -> Guid {
+        guard !fields.name.isEmpty else { throw BusinessError.nameMissing }
+        let number = number.isEmpty ? next(kind.partnerCounter, taken: document.owners(kind).map(\.number), in: document) : number
+        document.addOwner(guid, kind, number: number, fields, currency: document.currency()?.code ?? "USD")
+        return guid
+    }
+
+    public func changePartner(_ guid: Guid, _ fields: PartnerFields) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard let old = BusinessKind.allCases.flatMap(document.owners).first(where: { $0.guid == guid }) else {
+            throw BusinessError.unknownPartner
+        }
+        guard !fields.name.isEmpty else { throw BusinessError.nameMissing }
+        document.changeOwner(guid, number: old.number, fields)
+        try save()
+    }
+
+    public func deletePartner(_ guid: Guid) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard !document.ownerInUse(guid) else { throw BusinessError.partnerInUse }
+        document.deleteOwner(guid)
+        try save()
+    }
+
+    /// GnuCash's own way to count, six digits long, past any that were given by hand.
+    private func next(_ counter: String, taken: [String], in document: XMLBookDocument) -> String {
+        let highest = taken.compactMap { $0.count <= 12 ? Int64($0) : nil }.max() ?? 0
+        let next = max(document.counter(counter), highest) + 1
+        document.setCounter(counter, next)
+        return String(repeating: "0", count: max(0, 6 - String(next).count)) + String(next)
+    }
+
+    // MARK: Invoices and bills
+
+    public func documents() throws -> [BusinessDocument] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        let rows = document.documents()
+        guard !rows.isEmpty else { return [] }
+        let lines = document.documentLines()
+        let lots = Set(rows.compactMap(\.lot))
+        var inLot: [Guid: [(transaction: StoredTransaction, value: Money)]] = [:]
+        for transaction in try transactions() {
+            for split in transaction.splits {
+                if let lot = split.lot, lots.contains(lot) { inLot[lot, default: []].append((transaction, split.value)) }
+            }
+        }
+        return try rows.map { row in
+            let own = lines[row.guid] ?? []
+            // A bill is owed, so its account counts it as negative.
+            func turned(_ money: Money) -> Money { row.kind == .invoice ? money : money.negated() }
+            let entries = row.lot.flatMap { inLot[$0] } ?? []
+            let open = try entries.reduce(Money.zero) { try Money.add($0, turned($1.value)) }
+            let total: Money? = if let id = row.transaction, let entry = entries.first(where: { $0.transaction.guid == id }) {
+                turned(entry.value)
+            } else {
+                own.contains(where: \.hasTaxOrDiscount) ? nil : try own.reduce(Money.zero) { try Money.add($0, $1.amount()) }
+            }
+            return BusinessDocument(
+                id: row.guid, kind: row.kind, number: row.number, partner: row.owner, opened: row.opened, posted: row.posted,
+                due: row.transaction.flatMap(document.dueDay), reference: row.reference, notes: row.notes,
+                currency: row.currency, terms: row.terms, isCreditNote: row.isCreditNote, lines: own, total: total?.normalized(),
+                open: open.normalized(), transaction: row.transaction, account: row.account,
+                payments: entries.filter { $0.transaction.guid != row.transaction }.map { entry in
+                    .init(
+                        id: entry.transaction.guid, day: entry.transaction.date, amount: turned(entry.value).negated(),
+                        account: entry.transaction.splits.first { $0.accountGuid != row.account }?.accountGuid)
+                }.sorted { ($0.day, $0.id.rawValue) < ($1.day, $1.id.rawValue) })
+        }
+    }
+
+    public func document(_ guid: Guid) throws -> BusinessDocument {
+        guard let found = try documents().first(where: { $0.id == guid }) else { throw BusinessError.unknownDocument }
+        return found
+    }
+
+    /// Everything on a draft.
+    public struct DocumentFields: Sendable {
+        public var partner: Guid
+        /// Empty for the next one.
+        public var number: String
+        public var opened: String
+        public var reference: String
+        public var notes: String
+        public var terms: Guid?
+        public var lines: [DocumentLine]
+
+        public init(
+            partner: Guid, number: String = "", opened: String, reference: String = "", notes: String = "", terms: Guid? = nil,
+            lines: [DocumentLine]
+        ) {
+            self.partner = partner
+            self.number = number
+            self.opened = opened
+            self.reference = reference
+            self.notes = notes
+            self.terms = terms
+            self.lines = lines
+        }
+    }
+
+    /// New, or a draft that is changed.
+    @discardableResult
+    public func saveDraft(_ kind: BusinessKind, _ fields: DocumentFields, as guid: Guid, ids: any IDGenerator) throws -> Guid {
+        guard let document else { throw BookStoreError.cannotOpen }
+        try write(kind, fields, as: guid, to: document, ids: ids)
+        try save()
+        return guid
+    }
+
+    private func write(_ kind: BusinessKind, _ fields: DocumentFields, as guid: Guid, to document: XMLBookDocument, ids: any IDGenerator) throws {
+        guard document.owners(kind).contains(where: { $0.guid == fields.partner }) else { throw BusinessError.unknownPartner }
+        guard Self.isDate(fields.opened), fields.lines.allSatisfy({ Self.isDate($0.day) }) else { throw JournalError.invalidDate }
+        let foreign = document.foreignAccounts()
+        for account in fields.lines.compactMap(\.account) {
+            guard document.account(account) != nil else { throw JournalError.unknownAccount(account) }
+            guard foreign[account] == nil else { throw BusinessError.otherCurrency }
+        }
+        let currency = document.currency()?.code ?? "USD"
+        let all = document.documents(), old = all.first { $0.guid == guid }
+        if let old {
+            guard old.posted == nil else { throw BusinessError.posted }
+            guard old.kind == kind else { throw BusinessError.unknownDocument }
+            guard old.currency == currency else { throw BusinessError.otherCurrency }
+        } else {
+            document.addDocument(guid, kind, owner: fields.partner, currency: currency)
+        }
+        let number = fields.number.isEmpty
+            ? next(kind.counter, taken: all.filter { $0.kind == kind }.map(\.number), in: document) : fields.number
+        document.changeDocument(
+            guid, number: number, owner: old == nil || old?.owner == fields.partner ? nil : (kind, fields.partner),
+            opened: fields.opened, reference: fields.reference, notes: fields.notes, terms: fields.terms)
+        document.setLines(fields.lines, of: guid, kind, ids: ids)
+    }
+
+    public func deleteDraft(_ guid: Guid) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard let old = document.documents().first(where: { $0.guid == guid }) else { throw BusinessError.unknownDocument }
+        guard old.posted == nil else { throw BusinessError.posted }
+        document.deleteDocument(guid)
+        try save()
+    }
+
+    // MARK: Posting and paying
+
+    /// Puts it into the accounts: what is owed on one side, income or expenses on the
+    /// other. With terms, they say when it is due.
+    public func post(document guid: Guid, on day: String, due: String, account: Guid, ids: any IDGenerator) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        try enter(guid, on: day, due: due, account: account, in: document, ids: ids)
+        try save()
+    }
+
+    private func enter(_ guid: Guid, on day: String, due: String, account: Guid, in document: XMLBookDocument, ids: any IDGenerator) throws {
+        guard let row = document.documents().first(where: { $0.guid == guid }) else { throw BusinessError.unknownDocument }
+        guard row.posted == nil else { throw BusinessError.posted }
+        guard row.currency == document.currency()?.code else { throw BusinessError.otherCurrency }
+        guard Self.isDate(day), Self.isDate(due) else { throw JournalError.invalidDate }
+        guard document.account(account)?.type == row.kind.accountType, document.foreignAccounts()[account] == nil else {
+            throw BusinessError.wrongAccount
+        }
+        let lines = document.documentLines()[guid] ?? []
+        guard !lines.isEmpty else { throw BusinessError.noLines }
+        guard !lines.contains(where: \.hasTaxOrDiscount) else { throw BusinessError.taxOrDiscount }
+        // One side for each account, as GnuCash does it unless told otherwise.
+        var sides: [(account: Guid, value: Money)] = [], total = Money.zero
+        for line in lines {
+            guard let account = line.account else { throw BusinessError.lineWithoutAccount }
+            let amount = try line.amount(), value = row.kind == .invoice ? amount.negated() : amount
+            total = try Money.add(total, value.negated())
+            if let index = sides.firstIndex(where: { $0.account == account }) {
+                sides[index].value = try Money.add(sides[index].value, value)
+            } else {
+                sides.append((account, value))
+            }
+        }
+        let due = try row.terms.flatMap(document.billTerm).map { try billTermDueDate(postingDate: day, term: $0) } ?? due
+        let owner = document.owners(row.kind).first { $0.guid == row.owner }?.fields.name ?? ""
+        let transaction = ids.guid(), side = ids.guid()
+        document.postTransaction(
+            guid: transaction, date: day, description: owner,
+            splits: [(accountGuid: account, value: total, splitGuid: side)]
+                + sides.map { (accountGuid: $0.account, value: $0.value, splitGuid: ids.guid()) })
+        document.setDetails(transaction, number: row.number, notes: nil, memos: [:])
+        let word = row.isCreditNote ? "Credit Note" : row.kind == .invoice ? "Invoice" : "Bill"
+        document.setAction(word, of: transaction)
+        document.markPosted(
+            row, day: day, due: due, transaction: transaction, side: side, lot: ids.guid(), account: account,
+            title: "\(word) \(row.number)")
+    }
+
+    /// Back to a draft. Payments go first.
+    public func unpost(document guid: Guid) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        let found = try self.document(guid)
+        guard found.posted != nil else { throw BusinessError.notPosted }
+        guard found.payments.isEmpty else { throw BusinessError.hasPayments }
+        guard let row = document.documents().first(where: { $0.guid == guid }) else { throw BusinessError.unknownDocument }
+        document.unpost(row)
+        try save()
+    }
+
+    /// All of what is open, or a part.
+    @discardableResult
+    public func pay(
+        document guid: Guid, _ amount: Money, on day: String, account: Guid, number: String = "", memo: String = "",
+        as id: Guid? = nil, ids: any IDGenerator
+    ) throws -> Guid {
+        guard let document else { throw BookStoreError.cannotOpen }
+        let found = try self.document(guid)
+        guard let holder = found.account, let row = document.documents().first(where: { $0.guid == guid }), let lot = row.lot else {
+            throw BusinessError.notPosted
+        }
+        guard Self.isDate(day) else { throw JournalError.invalidDate }
+        guard document.account(account) != nil, account != holder else { throw BusinessError.wrongAccount }
+        guard document.foreignAccounts()[account] == nil else { throw BusinessError.otherCurrency }
+        guard found.open.num != 0, amount.num > 0 else { throw BusinessError.nothingToPay }
+        let isCredit = found.open.num < 0
+        guard try Money.subtract(isCredit ? found.open.negated() : found.open, amount).num >= 0 else { throw BusinessError.tooMuch }
+        // A customer's money comes in, a vendor's goes out, and a credit turns both.
+        let value = (row.kind == .invoice) != isCredit ? amount : amount.negated()
+        let transaction = id ?? ids.guid(), side = ids.guid(), other = ids.guid()
+        guard document.transaction(transaction) == nil else { return transaction }
+        document.postTransaction(
+            guid: transaction, date: day, description: document.owners(row.kind).first { $0.guid == row.owner }?.fields.name ?? "",
+            splits: [
+                (accountGuid: account, value: value, splitGuid: other),
+                (accountGuid: holder, value: value.negated(), splitGuid: side),
+            ])
+        document.setDetails(transaction, number: number, notes: nil, memos: [side: memo, other: memo])
+        document.setAction("Payment", of: transaction)
+        document.markPayment(transaction, side: side, lot: lot)
+        try save()
+        return transaction
+    }
+
+    // MARK: Many at once
+
+    public struct NewDocument: Sendable {
+        public enum Owner: Sendable {
+            case known(Guid)
+            case new(PartnerFields, number: String)
+        }
+
+        public var owner: Owner
+        /// Its partner is taken from `owner`.
+        public var fields: DocumentFields
+        /// A draft that this takes the place of.
+        public var replaces: Guid?
+        /// Nil for a draft.
+        public var posting: (day: String, due: String)?
+
+        public init(owner: Owner, fields: DocumentFields, replaces: Guid? = nil, posting: (day: String, due: String)? = nil) {
+            self.owner = owner
+            self.fields = fields
+            self.replaces = replaces
+            self.posting = posting
+        }
+    }
+
+    /// All of them with one save, or none.
+    public func add(_ documents: [NewDocument], _ kind: BusinessKind, account: Guid?, ids: any IDGenerator) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        var added: [String: Guid] = [:]
+        do {
+            for new in documents {
+                var fields = new.fields
+                switch new.owner {
+                case .known(let guid): fields.partner = guid
+                case .new(let partner, let number):
+                    // The same new customer can be on several.
+                    let key = "\(number)\n\(partner.name.lowercased())"
+                    let guid = try added[key] ?? add(kind, partner, number: number, as: ids.guid(), to: document)
+                    added[key] = guid
+                    fields.partner = guid
+                }
+                let guid = new.replaces ?? ids.guid()
+                try write(kind, fields, as: guid, to: document, ids: ids)
+                if let posting = new.posting {
+                    guard let account else { throw BusinessError.wrongAccount }
+                    try enter(guid, on: posting.day, due: posting.due, account: account, in: document, ids: ids)
+                }
+            }
+            try save()
+        } catch {
+            try reload()
+            throw error
+        }
+    }
+}

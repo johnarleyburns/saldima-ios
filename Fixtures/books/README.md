@@ -49,3 +49,7 @@ Built by the web repo's `scripts/import-gronewald-fixture.ts`; see its
 `fixtures/books/README.md` for full provenance, per-file account/
 transaction counts, and hashes. Every file here was opened and re-saved by
 the real GnuCash engine as an external oracle, with zero errors.
+
+`business-desktop.gnucash` was written by desktop GnuCash 5.5 itself, through its Python bindings, with
+`scripts/make-business-fixture.py`: a customer, three invoices (one paid in two parts, one with sales tax, one
+draft), a credit note, and a vendor's bill that is paid. Every name and number in it is invented.
