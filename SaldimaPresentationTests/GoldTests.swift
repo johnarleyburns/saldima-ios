@@ -281,7 +281,7 @@ struct GoldTests {
 
     /// What the owner wants most: twelve statements, none of it in the book yet.
     @Test("twelve statements bring the bank account back, to the cent and to the day", arguments: months)
-    func twelve(_ book: String) async throws {
+    @MainActor func twelve(_ book: String) async throws {
         let gold = try Gold(book)
         _ = try await open(book)
         let (_, bank) = try await twoAccounts()
