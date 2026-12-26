@@ -5,10 +5,10 @@ import XCTest
 /// the demo book, in which one expense of $12.50 lies in Imbalance-USD.
 @MainActor
 final class TapTests: XCTestCase {
-    private func start(picturesOffer: Bool = false, answersOffer: Bool = true) -> XCUIApplication {
+    private func start(picturesOffer: Bool = false, answersOffer: Bool = true, _ more: String...) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-tap-tests", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-tap-tests", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + more
         app.launch()
         let copy = app.alerts.buttons["Only a copy"]
         XCTAssertTrue(copy.waitForExistence(timeout: 60), "the book did not open")
@@ -344,6 +344,64 @@ final class TapTests: XCTestCase {
         tap("Invoices and bills", in: app)
         expect("Invoices and bills", in: app)
         picture("40 from the front page")
+    }
+
+    func testADepositPaysAnInvoiceOnTheCashBasis() {
+        let app = start("-tap-deposit")
+        app.buttons["Settings"].firstMatch.tap()
+        expect("Settings", in: app)
+        tap("Invoices and bills", in: app)
+        expect("Invoices and bills", in: app)
+        picture("41 cash or accrual")
+        tap("When it is paid (cash basis)", in: app)
+        XCTAssertTrue(app.buttons["When it is paid (cash basis)"].waitForNonExistence(timeout: 10))
+        tap("Import from a file", in: app)
+        expect("Import invoices", in: app)
+        XCTAssertFalse(app.switches["Post them"].exists)
+        tap("Category", in: app)
+        expect("Category", in: app)
+        tap("Services", in: app)
+        XCTAssertTrue(app.navigationBars["Category"].waitForNonExistence(timeout: 10))
+        app.navigationBars["Import invoices"].buttons["Add"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '2 invoices added'")).firstMatch.waitForExistence(timeout: 10))
+        app.navigationBars["Import invoices"].buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Import invoices"].waitForNonExistence(timeout: 10))
+        picture("42 not paid")
+        app.navigationBars["Invoices and bills"].buttons.element(boundBy: 0).tap()
+        app.navigationBars["Settings"].buttons["Done"].tap()
+
+        app.tabBars.buttons["Review"].tap()
+        expect("Review", in: app)
+        app.buttons["Import statements"].firstMatch.tap()
+        expect("Import statements", in: app)
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Account' AND label != 'Accounts'")).firstMatch.tap()
+        tap("Business Checking", in: app)
+        app.buttons["Add"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '2 transactions to review'")).firstMatch
+            .waitForExistence(timeout: 10))
+        app.buttons["Done"].tap()
+        // One is the whole of an invoice, and the other a part of one.
+        XCTAssertTrue(app.buttons["Record payment, ZELLE FROM A CLIENT"].waitForExistence(timeout: 10))
+        picture("43 pays an invoice")
+        tap("Record payment, ZELLE FROM A CLIENT", in: app)
+        XCTAssertTrue(app.buttons["Record payment, ZELLE FROM A CLIENT"].waitForNonExistence(timeout: 10))
+        tap("Choose a category for DEPOSIT", in: app)
+        expect("Choose category", in: app)
+        picture("44 open invoices")
+        tap("Another Client", in: app)
+        tap("Record payment, DEPOSIT", in: app)
+        XCTAssertTrue(app.buttons["Record payment, DEPOSIT"].waitForNonExistence(timeout: 10))
+
+        app.tabBars.buttons["Accounts"].tap()
+        tap("Invoices and bills", in: app)
+        expect("Invoices and bills", in: app)
+        picture("45 one paid")
+        tap("Another Client", in: app)
+        expect("Invoice 1002", in: app)
+        picture("46 a part paid")
+        tap("Record a payment", in: app)
+        expect("Payment", in: app)
+        picture("47 the rest")
     }
 
     func testSettingsOpen() {

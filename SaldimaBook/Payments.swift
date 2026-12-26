@@ -75,8 +75,11 @@ extension BookStore {
         do {
             let target = found.posted == nil
                 ? try postPaidPart(of: found, payment, holder: holder, in: document, ids: ids) : guid
-            let transaction = try payment.existing.map { try adopt($0, for: target, payment, in: document) }
-                ?? enterPayment(target, payment, in: document, ids: ids)
+            let transaction = if let existing = payment.existing {
+                try adopt(existing, for: target, payment, in: document)
+            } else {
+                try enterPayment(target, payment, in: document, ids: ids)
+            }
             try save()
             return transaction
         } catch {
