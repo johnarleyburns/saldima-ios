@@ -265,7 +265,7 @@ public struct SavePartner: ToolCall, Equatable {
 public struct ImportDocuments: ToolCall, Equatable {
     public static let name = "import_documents"
 
-    public struct Item: Codable, Equatable, Sendable {
+    public struct Item: Encodable, Equatable, Sendable {
         public let document: SaveDocument
         /// Nil for a draft.
         public let posting: Posting?

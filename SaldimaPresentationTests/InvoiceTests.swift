@@ -87,9 +87,9 @@ struct InvoiceModelTests {
         try await phone.addBook()
         let tools = phone.tools
         let overview = OverviewModel(
-            tools: tools, cache: SecureCache(files: MemoryCacheFiles(), cryptography: PlainCryptography(), clock: phone.clock, key: Data()),
+            tools: tools, cache: SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32)),
             clock: phone.clock, when: phone.when)
-        await overview.load()
+        await overview.refresh()
         let model = BusinessModel(tools: tools, overview: overview, clock: phone.clock, ids: phone.ids, when: phone.when) {
             await overview.refreshAfterChange()
         }
