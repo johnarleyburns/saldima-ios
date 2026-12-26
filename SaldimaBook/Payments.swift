@@ -63,7 +63,7 @@ extension BookStore {
     @discardableResult
     public func settle(document guid: Guid, _ payment: PaymentDetails, holder: Guid, ids: any IDGenerator) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
-        let found = try self.document(guid)
+        _ = try self.document(guid)
         guard document.transaction(payment.id) == nil else { return payment.id }
         let transaction = try enterPayment(guid, payment, in: document, ids: ids)
         try save()
