@@ -4,7 +4,7 @@ import Testing
 
 import SaldimaClient
 import SaldimaCore
-import SaldimaPresentation
+@testable import SaldimaPresentation
 
 private func id(_ character: Character) -> Guid { Guid(String(repeating: character, count: 32))! }
 

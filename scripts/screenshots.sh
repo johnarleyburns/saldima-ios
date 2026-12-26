@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only
 # Takes the App Store pictures on a simulated iPhone or iPad, in light and dark.
-#   screenshots.sh iphone|ipad FOLDER
+#   screenshots.sh iphone|ipad FOLDER [LANGUAGE LOCALE]      such as: de de_DE
 set -uo pipefail
 cd "$(dirname "$0")/.."
 kind="$1"
 out="$2"
+export TEST_RUNNER_STORE_LANGUAGE="${3:-en}" TEST_RUNNER_STORE_LOCALE="${4:-en_US}"
 case "$kind" in
     iphone) wanted='iPhone \d+ Pro Max' size='1320x2868' ;;
     ipad) wanted='iPad Pro 13-inch.*' size='2064x2752' ;;

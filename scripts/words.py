@@ -21,7 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "Saldima/Resources/Localizable.xcstrings"
 FOLDERS = ["SaldimaCore", "SaldimaBook", "SaldimaClient", "SaldimaPresentation", "Saldima"]
-TEMPLATES = ["Templates.swift", "MoreTemplates.swift"]
+TEMPLATES = ["Templates.swift", "MoreTemplates.swift", "ShowcaseBook.swift"]
 
 # SwiftUI looks these up itself.
 VIEWS = re.compile(
@@ -131,7 +131,7 @@ def in_code():
                 if re.search(r"\bsay\($", before):
                     pass
                 elif path.endswith(tuple(f"/{one}" for one in TEMPLATES)):
-                    if not re.search(r"(name|description): $", before):
+                    if not re.search(r"(TemplateAccount\(name|^ {4,12}name|description): $", before, re.M) or not raw or pieces(raw)[1]:
                         continue
                 elif folder == "Saldima" and depth == 0 and VIEWS.search(before) and is_text(raw):
                     if pieces(raw)[1]:

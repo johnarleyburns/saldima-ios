@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import SaldimaCore
 import SwiftUI
 
 import SaldimaBook
+import SaldimaCore
 import SaldimaPresentation
 
 /// Starts a book without a file.

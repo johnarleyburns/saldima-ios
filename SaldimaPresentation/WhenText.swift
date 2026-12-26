@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import SaldimaCore
 import Foundation
 
 import SaldimaClient
+import SaldimaCore
 
 /// Says when something happened, in the phone's own time and language habits.
 public struct WhenText: Sendable {

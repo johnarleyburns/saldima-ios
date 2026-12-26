@@ -5,6 +5,25 @@ import XCTest
 /// `scripts/screenshots.sh` runs it; the tap tests leave it out.
 @MainActor
 final class StoreScreens: XCTestCase {
+    private static let language = ProcessInfo.processInfo.environment["STORE_LANGUAGE"] ?? "en"
+
+    /// The catalog of the app, read where the source is: the simulator runs on the same Mac.
+    private static let words: [String: String] = {
+        struct Catalog: Decodable {
+            struct Entry: Decodable { let localizations: [String: Translation]? }
+            struct Translation: Decodable { let stringUnit: Unit? }
+            struct Unit: Decodable { let value: String }
+            let strings: [String: Entry]
+        }
+        let file = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Saldima/Resources/Localizable.xcstrings")
+        guard let data = try? Data(contentsOf: file), let catalog = try? JSONDecoder().decode(Catalog.self, from: data) else { return [:] }
+        return catalog.strings.compactMapValues { $0.localizations?[language]?.stringUnit?.value }
+    }()
+
+    /// What the app shows for this English text.
+    private func t(_ english: String) -> String { Self.words[english] ?? english }
+
     private func picture(_ name: String) {
         // Whatever still moves comes to rest.
         Thread.sleep(forTimeInterval: 1.5)
@@ -14,7 +33,8 @@ final class StoreScreens: XCTestCase {
         add(picture)
     }
 
-    private func tap(_ words: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    private func tap(_ english: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let words = t(english)
         let found = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
         if !found.waitForExistence(timeout: 15) || !found.isHittable {
             for _ in 0..<6 where !(found.exists && found.isHittable) { app.swipeUp(velocity: .slow) }
@@ -26,7 +46,8 @@ final class StoreScreens: XCTestCase {
         found.tap()
     }
 
-    private func expect(_ title: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    private func expect(_ english: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let title = t(english)
         guard !app.navigationBars[title].waitForExistence(timeout: 15) else { return }
         picture("missing \(title)")
         XCTFail("\"\(title)\" did not open", file: file, line: line)
@@ -39,22 +60,22 @@ final class StoreScreens: XCTestCase {
 
     /// The tab bar is at the bottom of an iPhone and at the top of an iPad.
     private func tab(_ name: String, in app: XCUIApplication) {
-        let below = app.tabBars.buttons[name]
-        (below.exists ? below : app.buttons[name].firstMatch).tap()
+        let below = app.tabBars.buttons[t(name)]
+        (below.exists ? below : app.buttons[t(name)].firstMatch).tap()
     }
 
     func testPictures() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-tap-tests", "-showcase", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-tap-tests", "-showcase", "-AppleLanguages", "(\(Self.language))", "-AppleLocale", ProcessInfo.processInfo.environment["STORE_LOCALE"] ?? "en_US"]
         app.launch()
-        let copy = app.alerts.buttons["Only a copy"]
+        let copy = app.alerts.buttons[t("Only a copy")]
         XCTAssertTrue(copy.waitForExistence(timeout: 90), "the book did not open")
         copy.tap()
-        let later = app.buttons["Not now"].firstMatch
+        let later = app.buttons[t("Not now")].firstMatch
         XCTAssertTrue(later.waitForExistence(timeout: 20))
         later.tap()
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Net worth'")).firstMatch.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", t("Net worth"))).firstMatch.waitForExistence(timeout: 20))
         // The next offer: a backup.
         if later.waitForExistence(timeout: 5) { later.tap() }
         picture("01-accounts")
@@ -76,15 +97,15 @@ final class StoreScreens: XCTestCase {
         back(app)
 
         tab("Review", in: app)
-        app.buttons["Import statements"].firstMatch.tap()
+        app.buttons[t("Import statements")].firstMatch.tap()
         expect("Import statements", in: app)
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Account' AND label != 'Accounts'")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label != %@", t("Account"), t("Accounts"))).firstMatch.tap()
         tap("Business Checking", in: app)
-        app.navigationBars["Import statements"].buttons["Add"].tap()
-        let done = app.navigationBars["Import statements"].buttons["Done"]
+        app.navigationBars[t("Import statements")].buttons[t("Add")].tap()
+        let done = app.navigationBars[t("Import statements")].buttons[t("Done")]
         XCTAssertTrue(done.waitForExistence(timeout: 15))
         done.tap()
-        XCTAssertTrue(app.buttons["Record payment, Marlow Cycles"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons[t("Record payment, %@").replacingOccurrences(of: "%@", with: "Marlow Cycles")].waitForExistence(timeout: 15))
         picture("02-review")
 
         tab("Accounts", in: app)
@@ -92,7 +113,7 @@ final class StoreScreens: XCTestCase {
         expect("Invoices and bills", in: app)
         picture("03-invoices")
         tap("Tidewater Yoga", in: app)
-        expect("Invoice 1040", in: app)
+        XCTAssertTrue(app.navigationBars["\(t("Invoice")) 1040"].waitForExistence(timeout: 15))
         picture("07-invoice")
     }
 }
