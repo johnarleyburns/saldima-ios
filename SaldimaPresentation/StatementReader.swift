@@ -170,15 +170,15 @@ struct StatementReader {
             throw Doubt(text: "It was not clear whether this is money held or money owed.")
         }
         let sign: Int64 = kind == "owed" ? -1 : 1
-        func money(_ cents: Int64) -> Money { Money(num: cents * sign, denom: 100) }
+        func money(_ cents: Int64) throws -> Money { try Money(num: cents * sign, denom: 100) }
         return StatementFile(
-            rows: rows.map { row in
+            rows: try rows.map { row in
                 .init(
-                    date: row.day.rawValue, amount: money(row.cents),
+                    date: row.day.rawValue, amount: try money(row.cents),
                     text: row.text.split(whereSeparator: \.isWhitespace).joined(separator: " "))
             },
-            opening: .init(date: start.rawValue, amount: money(opening)),
-            balance: .init(date: end.rawValue, amount: money(closing)))
+            opening: .init(date: start.rawValue, amount: try money(opening)),
+            balance: .init(date: end.rawValue, amount: try money(closing)))
     }
 
     /// "1234.56", "-12.00" and also "$1,234.56", but nothing that could be read in two ways.

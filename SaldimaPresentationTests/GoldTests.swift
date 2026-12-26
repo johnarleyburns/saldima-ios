@@ -270,9 +270,9 @@ struct GoldTests {
         let reader = StatementReader(pages: try FakePages().pages(of: file))
         let read = try await reader.read(by: FakeAssistant { try PretendModel.answer($0) })
         #expect(read.rows.count == right.splits)
-        #expect(read.balance?.amount.normalized() == Money(num: right.balance, denom: 100).normalized())
+        #expect(read.balance?.amount.normalized() == (try Money(num: right.balance, denom: 100)).normalized())
         #expect(try zip(read.rows, lines).allSatisfy { row, line in
-            row.date == line.day && row.amount.normalized() == Money(num: line.cents, denom: 100).normalized()
+            row.date == line.day && row.amount.normalized() == (try Money(num: line.cents, denom: 100)).normalized()
         })
         for mistake in PretendModel.Mistake.allCases {
             await #expect(throws: StatementReader.Doubt.self) { try await reader.read(by: FakeAssistant { try PretendModel.answer($0, mistake) }) }
