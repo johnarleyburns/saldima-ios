@@ -27,6 +27,19 @@ public struct AssistantQuestion: Equatable, Sendable {
         self.schema = schema
         self.room = room
     }
+
+    /// For a model that cannot be held to a form: it is asked for instead.
+    public var instructionsWithForm: String {
+        instructions + "\n\nReturn only one JSON object, without any other text, that follows this JSON schema:\n" + schema
+    }
+
+    /// The JSON in an answer. Some wrap it in a code block or say a word first.
+    public static func json(in text: String) throws -> Data {
+        guard let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}"), start < end else {
+            throw AssistantTrouble.unreadable
+        }
+        return Data(text[start...end].utf8)
+    }
 }
 
 /// Why there is no answer, in words for a person.
@@ -57,6 +70,8 @@ public enum AssistantTrouble: Error, Equatable, Sendable {
 /// Services that people can use with a key of their own.
 public enum AssistantService: String, CaseIterable, Codable, Identifiable, Sendable {
     case claude, openAI, openCode
+    /// Apple's model in its Private Cloud Compute. It needs no key.
+    case apple
 
     public var id: Self { self }
 
@@ -65,17 +80,21 @@ public enum AssistantService: String, CaseIterable, Codable, Identifiable, Senda
         case .claude: "Claude"
         case .openAI: "OpenAI"
         case .openCode: "OpenCode"
+        case .apple: "Apple"
         }
     }
 
     /// Whom the data goes to.
     public var company: String { self == .claude ? "Anthropic" : name }
 
-    public var keyPage: URL {
+    public var needsKey: Bool { self != .apple }
+
+    public var keyPage: URL? {
         switch self {
         case .claude: URL(string: "https://platform.claude.com/settings/keys")!
         case .openAI: URL(string: "https://platform.openai.com/api-keys")!
         case .openCode: URL(string: "https://opencode.ai/docs/zen/")!
+        case .apple: nil
         }
     }
 }
@@ -107,6 +126,7 @@ struct KeyedAssistant: Assistant {
         case .claude: "https://api.anthropic.com/v1/models?limit=100"
         case .openAI: "https://api.openai.com/v1/models"
         case .openCode: "https://opencode.ai/inference/v1/models"
+        case .apple: throw AssistantTrouble.modelGone
         }
         let body = try await send(HTTPRequest(get: URL(string: address)!, headers: headers))
         guard let list = try? JSONDecoder().decode(ModelList.self, from: body) else { throw AssistantTrouble.unreadable }
@@ -152,6 +172,8 @@ struct KeyedAssistant: Assistant {
             let dialect: AssistantVersion.Dialect? = api["messages"] != nil ? .messages
                 : api["responses"] != nil ? .responses : api["chat-completions"] != nil ? .chat : nil
             return dialect.map { (created, .init(id: model.id, name: name, dialect: $0)) }
+        case .apple:
+            return nil
         }
     }
 
@@ -163,8 +185,7 @@ struct KeyedAssistant: Assistant {
         }
         // Not every model at OpenCode can be held to a form, so there it is asked for.
         let isHeld = service != .openCode
-        let instructions = isHeld ? question.instructions : question.instructions
-            + "\n\nReturn only one JSON object, without any other text, that follows this JSON schema:\n" + question.schema
+        let instructions = isHeld ? question.instructions : question.instructionsWithForm
         var body: [String: Any] = ["model": version.id]
         let path: String
         switch version.dialect {
@@ -193,12 +214,7 @@ struct KeyedAssistant: Assistant {
         headers["Content-Type"] = "application/json"
         let sent = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys, .withoutEscapingSlashes])
         let reply = try await send(HTTPRequest(post: URL(string: path)!, headers: headers, body: sent, patience: 600))
-        let text = try version.dialect.text(in: reply)
-        // Some wrap it in a code block or say a word first.
-        guard let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}"), start < end else {
-            throw AssistantTrouble.unreadable
-        }
-        return Data(text[start...end].utf8)
+        return try AssistantQuestion.json(in: version.dialect.text(in: reply))
     }
 
     private var headers: [String: String] {

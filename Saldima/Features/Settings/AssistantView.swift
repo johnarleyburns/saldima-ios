@@ -19,29 +19,31 @@ struct AssistantView: View {
                     }
                     .pickerStyle(.navigationLink)
                 } footer: {
-                    Text("Review offers to ask \(connected.name) for the categories that your book does not know. You see what is sent before the first time, and nothing is saved until you confirm it. \(connected.company) charges your account there.")
+                    Text("\(connected.name) can read PDF statements and suggest categories that your book does not know. You see what is sent before the first time, and nothing is saved until you confirm it." + (connected.needsKey ? " \(connected.company) charges your account there." : ""))
                 }
                 Section {
                     Button("Disconnect", role: .destructive) { Task { await model.disconnect() } }
                 } footer: {
-                    Text("This deletes the key from this iPhone. To make it invalid, delete it at \(connected.name) too.")
+                    if connected.needsKey { Text("This deletes the key from this iPhone. To make it invalid, delete it at \(connected.name) too.") }
                 }
             } else {
                 Section {
                     Picker("Service", selection: $service) {
-                        ForEach(AssistantService.allCases) { Text($0.name).tag($0) }
+                        ForEach(model.services) { Text($0.name).tag($0) }
                     }
-                    Link("Get a key from \(service.name)", destination: service.keyPage)
+                    if let page = service.keyPage { Link("Get a key from \(service.name)", destination: page) }
                 } footer: {
-                    Text("An assistant can suggest categories for transactions that are new to your book. Everything else in Saldima works without one. You need an API key and credit there, which is separate from a ChatGPT or Claude subscription.")
+                    Text("An assistant can read PDF statements and suggest categories for transactions that are new to your book. Everything else in Saldima works without one." + (service.needsKey ? " You need an API key and credit there, which is separate from a ChatGPT or Claude subscription." : " Apple's model runs in its Private Cloud Compute, costs nothing and has a daily limit. Apple cannot see what is sent."))
                 }
                 Section {
-                    SecureField("API key", text: $key)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    PasteButton(payloadType: String.self) { texts in
-                        guard let text = texts.first else { return }
-                        Task { @MainActor in key = text }
+                    if service.needsKey {
+                        SecureField("API key", text: $key)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        PasteButton(payloadType: String.self) { texts in
+                            guard let text = texts.first else { return }
+                            Task { @MainActor in key = text }
+                        }
                     }
                     Button { Task { await connect() } } label: {
                         HStack {
@@ -52,9 +54,11 @@ struct AssistantView: View {
                             }
                         }
                     }
-                    .disabled(key.isEmpty || model.isWorking)
+                    .disabled((service.needsKey && key.isEmpty) || model.isWorking)
                 } footer: {
-                    Text("The key stays in this iPhone's Keychain and goes only to \(service.company). Connecting sends nothing from your book.")
+                    Text(service.needsKey
+                        ? "The key stays in this iPhone's Keychain and goes only to \(service.company). Connecting sends nothing from your book."
+                        : "Connecting sends nothing from your book.")
                 }
             }
             if let problem = model.problem {

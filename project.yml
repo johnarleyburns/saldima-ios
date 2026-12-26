@@ -46,6 +46,9 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         SaldimaSourceCommit: "$(SALDIMA_SOURCE_COMMIT)"
+        # "YES" only once Apple has granted the Private Cloud Compute entitlement and it is
+        # in the provisioning profile. Without it, asking the model stops the app.
+        SaldimaAppleCloud: "NO"
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: Saldima uses the camera to photograph receipts.
         NSFaceIDUsageDescription: Saldima asks for Face ID before it shows your book.

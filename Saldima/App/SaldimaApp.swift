@@ -46,6 +46,7 @@ struct SaldimaApp: App {
                 backupPassword: BackupKeychain(),
                 assistantSecret: assistantSecret,
                 pages: PdfPages(),
+                apple: AppleCloudAssistant.ifOffered,
                 cryptography: cryptography,
                 clock: SystemClock()
             ),
