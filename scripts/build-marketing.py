@@ -244,7 +244,7 @@ def page(code, text, texts):
 {row(3, ["03-invoices", "07-invoice"], True)}
 {row(4, ["04-balance-sheet", "05-income-statement"], False)}
 <div class="more"><section><h2>{t['f1a']}</h2><p>{t['f1b']}</p></section>{more}</div>
-<div class="tablet"><div><picture><source srcset="{up}assets/ipad-dark/03-invoices.webp" media="(prefers-color-scheme: dark)"><img src="{up}assets/ipad-light/03-invoices.webp" width="1032" height="1376" alt="{t['f3a']}" loading="lazy"></picture></div><p>{t['madeUp']}</p></div>
+<div class="tablet"><div><picture><source srcset="{up}assets/ipad-dark/04-balance-sheet.webp" media="(prefers-color-scheme: dark)"><img src="{up}assets/ipad-light/04-balance-sheet.webp" width="1032" height="1376" alt="{t['f4a']}" loading="lazy"></picture></div><p>{t['madeUp']}</p></div>
 </main>
 <footer><div class="wrap"><p>{t['note']}</p>{f"<p>{t['english']}</p>" if text.get('english') else ''}</div></footer>
 <script>{SCRIPT % known}</script>
