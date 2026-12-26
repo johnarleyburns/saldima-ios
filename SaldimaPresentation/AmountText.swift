@@ -99,7 +99,8 @@ public struct NumberHabits: Equatable, Sendable {
         decimal = isPlain ? locale.decimalSeparator ?? "." : "."
         let found = locale.groupingSeparator ?? ""
         thousands = !isPlain || found.isEmpty || found == decimal ? (decimal == "." ? "," : ".") : found
-        isIndian = money.secondaryGroupingSize == 2
+        // "\u{A4}#,##,##0.00"
+        isIndian = (money.positiveFormat ?? "").contains(",##,")
         isSymbolLast = isPlain && (money.positiveFormat ?? "").trimmingCharacters(in: .controlCharacters).hasSuffix("\u{A4}")
         isRightToLeft = locale.language.characterDirection == .rightToLeft
     }
