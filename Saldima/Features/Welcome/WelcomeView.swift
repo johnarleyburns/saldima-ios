@@ -78,7 +78,7 @@ struct LockView: View {
         }
     }
 
-    private var message: LocalizedStringKey {
+    private var message: String {
         switch trouble {
         case nil: say("Locked")
         case .notRecognised: say("Not recognised. Try again, or use your passcode.")

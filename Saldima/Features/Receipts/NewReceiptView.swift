@@ -131,7 +131,7 @@ struct NewReceiptView: View {
         }
     }
 
-    private func row(_ title: LocalizedStringKey, _ value: String?, pick: @escaping () -> Void) -> some View {
+    private func row(_ title: String, _ value: String?, pick: @escaping () -> Void) -> some View {
         Button(action: pick) {
             LabeledContent {
                 Text(value ?? say("Choose")).foregroundStyle(value == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))

@@ -67,7 +67,7 @@ struct EntryView: View {
             if isSaved { dismiss() }
         }
         .sheet(item: $picking) { side in
-            CategoryPicker(app: app, title: LocalizedStringKey(model.title(of: side))) {
+            CategoryPicker(app: app, title: String(model.title(of: side))) {
                 model.choices(for: side, search: $0)
             } choose: {
                 model.choose($0, for: side)

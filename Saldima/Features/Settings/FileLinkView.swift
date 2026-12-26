@@ -81,7 +81,7 @@ extension View {
     /// After a file was opened.
     func offersToKeepInStep(_ link: FileLinkModel) -> some View {
         alert(
-            say(say("Keep in step with this file?")),
+            say("Keep in step with this file?"),
             isPresented: Binding(get: { link.offer != nil }, set: { if !$0 { link.declineOffer() } })
         ) {
             Button("Keep in step") { Task { await link.acceptOffer() } }

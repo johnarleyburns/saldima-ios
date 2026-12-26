@@ -138,7 +138,7 @@ struct SettingsView: View {
 }
 
 private extension LockDelay {
-    var name: LocalizedStringKey {
+    var name: String {
         switch self {
         case .immediately: say("Immediately")
         case .oneMinute: say("After 1 minute")

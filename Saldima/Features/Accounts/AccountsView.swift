@@ -249,7 +249,7 @@ struct TroubleView: View {
         }
     }
 
-    private var title: LocalizedStringKey {
+    private var title: String {
         switch trouble {
         case .offline: say("No connection")
         case .serverBusy: say("Saldima is not answering")
