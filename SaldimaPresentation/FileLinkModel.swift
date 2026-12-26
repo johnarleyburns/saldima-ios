@@ -151,7 +151,9 @@ public final class FileLinkModel {
 
     private func exchange() async {
         guard let book = books.open, let link = links[book.id] else { return }
-        (question, problem) = (nil, nil)
+        // What is asked stays on the screen until the answer is known again.
+        var asks: Question?, trouble: String?
+        defer { (question, problem) = (asks, trouble) }
         do {
             let (file, mark) = try await files.read(link.mark)
             links[book.id]?.mark = mark
@@ -163,18 +165,18 @@ public final class FileLinkModel {
                 // Saved again without a change, or the same change on both sides.
                 settle(book.id, file, own, given: [:])
             } else if isOutsideNew, isOwnNew {
-                question = .bothChanged
+                asks = .bothChanged
             } else if isOutsideNew {
                 let isUndone = link.given.contains { theirs[$0.key] == $0.value.before && $0.value.before != $0.value.after }
-                if isUndone { return question = .phoneWasOverwritten }
+                if isUndone { return asks = .phoneWasOverwritten }
                 try await take(file, for: book.id)
             } else {
-                try await give(own, replacing: file, for: book.id, changes: Self.changes(from: theirs, to: ours))
+                trouble = try await give(own, replacing: file, for: book.id, changes: Self.changes(from: theirs, to: ours))
             }
         } catch PhoneBooks.Failure.notABook {
-            problem = "\u{201C}\(link.name)\u{201D} is damaged or no longer a GnuCash book. Nothing was changed."
+            trouble = "\u{201C}\(link.name)\u{201D} is damaged or no longer a GnuCash book. Nothing was changed."
         } catch {
-            problem = "\u{201C}\(link.name)\u{201D} could not be reached. Was it moved or deleted?"
+            trouble = "\u{201C}\(link.name)\u{201D} could not be reached. Was it moved or deleted?"
         }
     }
 
@@ -183,7 +185,7 @@ public final class FileLinkModel {
         await decide { book, file, own in
             try await self.setAside(file, "\(book.name) (from the file)", receiptsOf: nil)
             let (theirs, ours) = (try await self.books.digests(of: file), try await self.books.digests(of: own))
-            try await self.give(own, replacing: file, for: book.id, changes: Self.changes(from: theirs, to: ours))
+            self.problem = try await self.give(own, replacing: file, for: book.id, changes: Self.changes(from: theirs, to: ours))
         }
     }
 
@@ -224,18 +226,22 @@ public final class FileLinkModel {
         settle(id, file, file, given: [:])
     }
 
-    private func give(_ own: Data, replacing file: Data, for id: String, changes: [String: Link.Change]) async throws {
-        guard let link = links[id] else { return }
+    /// Returns why it was not written, or nil when it was.
+    private func give(
+        _ own: Data, replacing file: Data, for id: String, changes: [String: Link.Change]
+    ) async throws -> String? {
+        guard let link = links[id] else { return nil }
         // Compressed or not, as the person's file was.
         let new = try file.starts(with: [0x1F, 0x8B]) ? own : books.plain(own)
         let (cryptography, expected) = (cryptography, digest(file))
         guard try await files.replace(link.mark, with: new, if: { cryptography.sha256($0) == expected }) else {
             // Someone was quicker. Next time both have something new.
-            return problem = "\u{201C}\(link.name)\u{201D} was being changed just now. Please try again."
+            return "\u{201C}\(link.name)\u{201D} was being changed just now. Please try again."
         }
         var given = link.given
         for (key, change) in changes { given[key] = .init(before: given[key].map(\.before) ?? change.before, after: change.after) }
         settle(id, new, own, given: given)
+        return nil
     }
 
     private func settle(_ id: String, _ file: Data, _ own: Data, given: [String: Link.Change]) {

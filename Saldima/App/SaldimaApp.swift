@@ -17,8 +17,13 @@ struct SaldimaApp: App {
         let bankKeys = BankKeychain()
         var books = URL.applicationSupportDirectory.appending(path: "Books", directoryHint: .isDirectory)
         var vault: any SecretVault = GuardedVault(keychain: keychain, cryptography: cryptography)
+        var transport: any HTTPTransport = URLSessionTransport()
+        var assistantSecret: any AssistantSecret = AssistantKeychain()
         #if DEBUG
-        if TapTestBook.isWanted { (books, vault) = (TapTestBook.folder(), TapTestVault()) }
+        if TapTestBook.isWanted {
+            (books, vault) = (TapTestBook.folder(), TapTestVault())
+            (transport, assistantSecret) = (TapTestAssistant(), TapTestAssistant.Secret())
+        }
         #endif
         // The Keychain outlives a deleted app. Without a folder this is a new
         // installation, so whatever is left there belongs to no book.
@@ -32,14 +37,15 @@ struct SaldimaApp: App {
         model = AppModel(
             parts: AppParts(
                 books: PhoneBooks(root: books),
-                transport: URLSessionTransport(),
+                transport: transport,
                 bankKeys: bankKeys,
                 vault: vault,
                 files: DiskCacheFiles(),
                 outsideFile: FilesOutsideFile(),
                 backupFolder: FilesBackupFolder(),
                 backupPassword: BackupKeychain(),
-                assistantSecret: AssistantKeychain(),
+                assistantSecret: assistantSecret,
+                pages: PdfPages(),
                 cryptography: cryptography,
                 clock: SystemClock()
             ),

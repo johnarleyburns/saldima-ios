@@ -1307,9 +1307,12 @@ public actor BookStore {
         try save()
     }
 
-    public func deleteTransaction(_ guid: Guid) throws {
+    public func deleteTransaction(_ guid: Guid) throws { try deleteTransactions([guid]) }
+
+    /// All of them with one save.
+    public func deleteTransactions(_ guids: [Guid]) throws {
         guard let document else { throw BookStoreError.cannotOpen }
-        document.deleteTransaction(guid)
+        for guid in guids { document.deleteTransaction(guid) }
         try save()
     }
 

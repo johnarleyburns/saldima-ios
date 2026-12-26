@@ -27,7 +27,7 @@ struct AppModelTests {
                 books: phone.books, transport: phone.bank.transport, bankKeys: phone.keys,
                 vault: GuardedVault(keychain: keychain, cryptography: cryptography), files: files, outsideFile: FakeOutsideFile(),
                 backupFolder: folder, backupPassword: password,
-                assistantSecret: FakeAssistantSecret(), cryptography: cryptography, clock: phone.clock,
+                assistantSecret: FakeAssistantSecret(), pages: FakePages(), cryptography: cryptography, clock: phone.clock,
                 ids: phone.ids, when: phone.when, passwordWork: 1),
             sourceCommit: "abc123")
         await app.start()

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
+import UIKit
 
 import SaldimaCore
 import SaldimaPresentation
@@ -9,15 +10,25 @@ struct ImportView: View {
     let app: AppModel
     @Bindable var model: ImportModel
     @State private var isPicking = false
+    @State private var asksToSend = false
+    @State private var isConnecting = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             Form {
                 files
+                if model.unread > 0, model.outcome == nil { pdfs }
                 if model.files.contains(where: \.isUsable), model.outcome == nil {
                     choices
                     if let totals = model.totals { check(totals) }
+                }
+                if !model.gaps.isEmpty {
+                    Section {
+                        ForEach(model.gaps, id: \.self) {
+                            Label($0, systemImage: "exclamationmark.triangle").foregroundStyle(Color.saldimaWarning)
+                        }
+                    }
                 }
                 if let outcome = model.outcome {
                     Section {
@@ -33,7 +44,11 @@ struct ImportView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: model.outcome == nil ? .cancellationAction : .confirmationAction) {
-                    Button(model.outcome == nil ? "Cancel" : "Done") { dismiss() }.disabled(model.isWorking)
+                    if model.reading != nil {
+                        Button("Stop") { model.stopReading() }
+                    } else {
+                        Button(model.outcome == nil ? "Cancel" : "Done") { dismiss() }.disabled(model.isWorking)
+                    }
                 }
                 if model.outcome == nil {
                     ToolbarItem(placement: .confirmationAction) {
@@ -47,6 +62,17 @@ struct ImportView: View {
             }
         }
         .interactiveDismissDisabled(model.isWorking)
+        // A year of statements takes minutes, and a locked phone stops it.
+        .onChange(of: model.reading != nil) { _, isReading in UIApplication.shared.isIdleTimerDisabled = isReading }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .sheet(isPresented: $isConnecting) {
+            NavigationStack {
+                AssistantView(model: app.assistant)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { isConnecting = false } } }
+            }
+            .coveredWhenAway(app)
+        }
+        .announces(model.reading)
         .announces(model.outcome)
         .announces(model.problem)
         .coveredWhenAway(app)
@@ -60,7 +86,7 @@ struct ImportView: View {
         }
         .task {
             #if DEBUG
-            if TapTestBook.isWanted { await model.read([TapTestBook.statement]) }
+            if TapTestBook.isWanted { await model.read([TapTestBook.statement, ("November.pdf", TapTestAssistant.pdf())]) }
             #endif
         }
     }
@@ -82,8 +108,38 @@ struct ImportView: View {
             }
         } footer: {
             if model.files.isEmpty {
-                Text("On your bank's website, download the account's transactions as QFX, OFX, QIF or CSV. You can pick several files of one account at once.")
+                Text("On your bank's website, download the account's transactions as QFX, OFX, QIF or CSV. PDF statements can be read by an assistant. You can pick several files of one account at once.")
             }
+        }
+    }
+
+    /// PDFs are made for people. Only an assistant can read them.
+    private var pdfs: some View {
+        Section {
+            if let reading = model.reading {
+                LabeledContent(reading) { ProgressView() }
+            } else if let assistant = app.assistant.assistant, let service = app.assistant.service {
+                Button(model.unread == 1 ? "Read 1 PDF with \(service.name)" : "Read \(model.unread) PDFs with \(service.name)", systemImage: "sparkles") {
+                    if app.assistant.isAllowed(.statements) { Task { await model.read(with: assistant) } } else { asksToSend = true }
+                }
+                .disabled(model.isWorking)
+                .confirmationDialog("Send these statements to \(service.company)?", isPresented: $asksToSend, titleVisibility: .visible) {
+                    Button("Send and read") {
+                        Task {
+                            await app.assistant.allow(.statements)
+                            await model.read(with: assistant)
+                        }
+                    }
+                } message: {
+                    Text("It gets all the words on them: your name and address, every transaction with its day and amount, and the balances. Account and card numbers are taken out before. You are not asked again for later statements.")
+                }
+            } else {
+                Button("Connect an assistant", systemImage: "sparkles") { isConnecting = true }
+            }
+        } footer: {
+            Text(app.assistant.service == nil
+                ? "A PDF can be read by Claude, OpenAI or OpenCode with your own key. Without one, download the same statement as CSV, OFX or QFX."
+                : "Saldima checks the answer. If the transactions do not add up to the closing balance to the cent, nothing is taken from that statement.")
         }
     }
 
@@ -110,7 +166,7 @@ struct ImportView: View {
         Section {
             LabeledContent("Money in", value: totals.moneyIn)
             LabeledContent("Money out", value: totals.moneyOut)
-            Toggle("Turn around", isOn: $model.isTurnedAround)
+            if model.canTurnAround { Toggle("Turn around", isOn: $model.isTurnedAround) }
             if !model.warnings.isEmpty {
                 DisclosureGroup("\(model.warnings.count) lines left out") {
                     ForEach(Array(model.warnings.enumerated()), id: \.offset) { Text($0.element).font(.callout) }

@@ -2,6 +2,7 @@
 import Foundation
 import Synchronization
 
+import SaldimaBook
 import SaldimaPresentation
 
 public actor FakeAssistantSecret: AssistantSecret {
@@ -27,5 +28,16 @@ public final class FakeAssistant: Assistant {
     public func answer(_ question: AssistantQuestion) async throws -> Data {
         asked.withLock { $0.append(question) }
         return Data(try answers(question).utf8)
+    }
+}
+
+/// A PDF whose words follow its first line, with a form feed between pages.
+public struct FakePages: StatementPages {
+    public init() {}
+
+    public func pages(of pdf: Data) throws -> [String] {
+        let text = String(decoding: pdf, as: UTF8.self)
+        guard !text.contains("LOCKED") else { throw ImportFormatError("This PDF is locked with a password.") }
+        return text.split(separator: "\n", maxSplits: 1).last.map { $0.split(separator: "\u{C}").map(String.init) } ?? []
     }
 }

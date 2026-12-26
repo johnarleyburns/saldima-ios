@@ -10,12 +10,13 @@ extension LocalBook {
     func addStatement(_ call: AddStatement) async throws -> AddStatement.Reply {
         let (book, store) = try opened()
         try await checkReconcilable(call.accountId, in: store)
-        guard !call.lines.isEmpty else { throw Self.invalid("There are no transactions in this file.") }
+        guard !call.lines.isEmpty || call.opening != nil else { throw Self.invalid("There are no transactions in this file.") }
         // What the file holds, and not its name, tells one from another.
         let batch = Self.digest(call.file)
         let record = try record(of: book)
         let old = record.files?.first { $0.account == call.accountId }
-        var source = BankRecord.Files(id: old?.id ?? ids.guid(), account: call.accountId, balance: old?.balance, balanceOn: old?.balanceOn)
+        var source = BankRecord.Files(id: old?.id ?? ids.guid(), account: call.accountId, balance: old?.balance, balanceOn: old?.balanceOn,
+            statements: old?.statements)
         if let balance = call.balance, balance.on.rawValue >= source.balanceOn ?? "" {
             (source.balance, source.balanceOn) = (balance.amount.rawValue, balance.on.rawValue)
         }
@@ -32,8 +33,12 @@ extension LocalBook {
             throw ToolFailure(
                 code: .internal, message: "The file could not be kept on this iPhone. Is there enough space?", retryable: true)
         }
-        let final = source
-        let new = try change(book) { $0.add(rows, of: batch, to: final) }
+        let days = call.lines.map(\.date), final = source
+        let from = [call.opening?.on, days.min()].compactMap(\.self).min(), through = [call.balance?.on, days.max()].compactMap(\.self).max()
+        let statement = BankRecord.Statement(
+            batch: batch, name: call.fileName, from: (from ?? through)?.rawValue ?? "", through: (through ?? from)?.rawValue ?? "",
+            opening: call.opening?.amount.rawValue, closing: call.balance?.amount.rawValue, lines: [])
+        let new = try change(book) { $0.add(rows, of: statement, to: final) }
         return .init(new: new, known: rows.count - new)
     }
 
@@ -105,7 +110,87 @@ extension LocalBook {
         return account
     }
 
-    private static func digest(_ data: Data) -> String {
+    // MARK: One statement after the other
+
+    func listStatements() async throws -> ListStatements.Reply {
+        let (book, store) = try opened()
+        let record = try record(of: book)
+        let accounts = Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, $0.account.name) })
+        let transactions = Dictionary(try await store.transactions().map { ($0.guid, $0) }, uniquingKeysWith: { first, _ in first })
+        let rows = Dictionary(uniqueKeysWithValues: record.rows.map { ($0.id, $0) })
+        let found = (record.files ?? []).flatMap { file in
+            (file.statements ?? []).compactMap { one -> ListStatements.Statement? in
+                guard let name = accounts[file.account], let from = Day(one.from), let through = Day(one.through) else { return nil }
+                let lines = one.lines.compactMap { rows[$0] }
+                return .init(
+                    id: one.batch, accountId: file.account, accountName: name, name: one.name, from: from, through: through,
+                    opening: one.opening.flatMap(Amount.init), closing: one.closing.flatMap(Amount.init), lines: one.lines,
+                    waiting: lines.count { $0.status == .pending },
+                    isReconciled: lines.count == one.lines.count && lines.allSatisfy { row in
+                        guard let transaction = row.transaction.flatMap({ transactions[$0] }) else { return false }
+                        return transaction.splits.contains { $0.accountGuid == file.account && $0.reconcileState == "y" }
+                    })
+            }
+        }
+        return .init(statements: found.sorted { ($0.through, $0.from, $0.id) < ($1.through, $1.from, $1.id) }, undoTo: books.setAsideAt(book))
+    }
+
+    func finishStatement(_ id: String) async throws -> FinishStatement.Reply {
+        let (book, store) = try opened()
+        guard let one = try await listStatements().statements.first(where: { $0.id == id }) else {
+            throw ToolFailure(code: .notFound, message: "That statement is no longer here.", retryable: false)
+        }
+        if one.isReconciled { return .init(reconciled: 0) }
+        guard let closing = one.closing else {
+            throw Self.invalid("This file does not say what was in the account, so it cannot be reconciled by itself. Use Reconcile in the account.")
+        }
+        guard one.waiting == 0 else { throw Self.invalid("Some of its transactions still need a decision.") }
+        try await checkReconcilable(one.accountId, in: store)
+        let wanted = Set(one.lines)
+        let own = Set(try record(of: book).rows.filter { wanted.contains($0.id) }.compactMap(\.transaction))
+        var starting = Money.zero, total = Money.zero, sides: [(transaction: Guid, split: Guid, state: String)] = []
+        for transaction in try await store.transactions() where !transaction.voided {
+            for split in transaction.splits where split.accountGuid == one.accountId {
+                if split.reconcileState == "y" {
+                    starting = try Self.sum(starting, split.value)
+                } else if own.contains(transaction.guid), let id = split.guid {
+                    total = try Self.sum(total, split.value)
+                    sides.append((transaction.guid, id, "y"))
+                }
+            }
+        }
+        let end = try Self.sum(starting, total)
+        guard end.normalized() == (try Money.parseExact(closing.rawValue)).normalized() else {
+            let have = try Self.cents(starting), then = try Self.cents(end)
+            throw Self.invalid(one.opening.map { $0 != have } ?? true
+                ? "The reconciled balance in your book is \(have.rawValue)\(one.opening.map { ", but this statement opens with \($0.rawValue)" } ?? ""). Reconcile what came before it first."
+                : "With its transactions the account has \(then.rawValue), but the statement says \(closing.rawValue). Nothing was marked.")
+        }
+        let day = one.through.rawValue
+        try await saving { [sides] in try await store.setReconcileStates(sides, on: day) }
+        return .init(reconciled: sides.count)
+    }
+
+    func setAside(goBack: Bool) throws -> SetAside.Reply {
+        let book = try opened().id
+        do {
+            guard goBack else {
+                try books.setAside(book)
+                return .init()
+            }
+            guard let old = try books.aside(book) else { throw Self.invalid("There is nothing to go back to.") }
+            try replaceBook(with: old.file)
+            try books.saveBank(old.bank ?? JSONEncoder().encode(BankRecord()), of: book)
+            books.dropAside(book)
+            return .init()
+        } catch let failure as ToolFailure {
+            throw failure
+        } catch {
+            throw ToolFailure(code: .internal, message: "That did not work. Is there enough space on this iPhone?", retryable: true)
+        }
+    }
+
+    static func digest(_ data: Data) -> String {
         var value: UInt64 = 0xCBF2_9CE4_8422_2325
         for byte in data { value = (value ^ UInt64(byte)) &* 0x100_0000_01B3 }
         return "\(String(value, radix: 36))-\(data.count)"

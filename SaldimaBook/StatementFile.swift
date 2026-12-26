@@ -5,23 +5,31 @@ import SaldimaCore
 
 /// A bank's own file, read as a whole: what a single line cannot tell, like whether
 /// 03/04 is in March or in April, is decided for all of its lines together.
-public struct StatementFile: Equatable, Sendable {
-    public struct Row: Equatable, Sendable {
+public struct StatementFile: Codable, Equatable, Sendable {
+    public struct Row: Codable, Equatable, Sendable {
         public let date: String
         /// What the account gets. A payment is negative.
         public let amount: Money
         public let text: String
+
+        public init(date: String, amount: Money, text: String) {
+            self.date = date
+            self.amount = amount
+            self.text = text
+        }
     }
 
     public let rows: [Row]
     /// What the bank says was in the account, and on which day.
     public let balance: Balance?
+    /// What was in it before the first line, and the first day.
+    public let opening: Balance?
     /// Lines that were left out, and why.
     public let warnings: [String]
     /// Every date could be read either way, so the person has to say.
     public let hasUnclearDates: Bool
 
-    public struct Balance: Equatable, Sendable {
+    public struct Balance: Codable, Equatable, Sendable {
         public let date: String
         public let amount: Money
 
@@ -29,6 +37,15 @@ public struct StatementFile: Equatable, Sendable {
             self.date = date
             self.amount = amount
         }
+    }
+
+    /// What was read in another way.
+    public init(rows: [Row], opening: Balance?, balance: Balance?) {
+        self.rows = rows
+        self.opening = opening
+        self.balance = balance
+        warnings = []
+        hasUnclearDates = false
     }
 
     /// `dayFirst` is used only when the file itself does not tell.
@@ -63,6 +80,7 @@ public struct StatementFile: Equatable, Sendable {
         }
         rows = result.rows.map { Row(date: $0.date, amount: $0.amount, text: Self.words($0)) }
         self.balance = balance
+        opening = nil
         warnings = result.warnings
         hasUnclearDates = isUnclear
     }

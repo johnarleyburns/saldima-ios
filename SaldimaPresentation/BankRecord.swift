@@ -36,6 +36,19 @@ struct BankRecord: Codable, Equatable, Sendable {
         /// What the bank said last.
         var balance: String?
         var balanceOn: String?
+        /// Not there in books from before December 26, 2026.
+        var statements: [Statement]?
+    }
+
+    /// One file, and which lines it stands for. Some of them came another way.
+    struct Statement: Codable, Equatable, Sendable {
+        let batch: String
+        let name: String
+        let from: String
+        let through: String
+        let opening: String?
+        let closing: String?
+        var lines: [Guid]
     }
 
     enum Status: String, Codable, Sendable {
@@ -79,17 +92,41 @@ struct BankRecord: Codable, Equatable, Sendable {
     /// Adds the lines of a file, but not those that came another way: in a file
     /// before, or from the bank service. Each of those stands for one line only, so
     /// two coffees on one day stay two. Says how many are new.
-    mutating func add(_ lines: [Row], of batch: String, to source: Files) -> Int {
+    mutating func add(_ lines: [Row], of statement: Statement, to source: Files) -> Int {
+        let batch = statement.batch
         if let index = files?.firstIndex(where: { $0.id == source.id }) { files?[index] = source } else { files = (files ?? []) + [source] }
         var others = rows.filter { $0.batch != batch && account(of: $0.link) == source.account }
         // The same file again.
-        guard !rows.contains(where: { $0.batch == batch }) else { return 0 }
-        var new: [Row] = []
+        guard !rows.contains(where: { $0.batch == batch }),
+              files?.contains(where: { $0.statements?.contains { $0.batch == batch } ?? false }) != true else { return 0 }
+        var new: [Row] = [], statement = statement
         for line in lines {
-            if let twin = Self.nearest(to: line, in: others) { others.remove(at: twin) } else { new.append(line) }
+            if let twin = Self.nearest(to: line, in: others) {
+                statement.lines.append(others.remove(at: twin).id)
+            } else {
+                new.append(line)
+                statement.lines.append(line.id)
+            }
         }
         rows += new
+        if let index = files?.firstIndex(where: { $0.id == source.id }) {
+            let before = files?[index].statements ?? []
+            files?[index].statements = before + [statement]
+        }
         return new.count
+    }
+
+    /// The line with this new id stands for the old one from now on.
+    private mutating func replace(_ old: Guid, with new: Guid) {
+        files = files?.map { file in
+            var file = file
+            file.statements = file.statements?.map { one in
+                var one = one
+                one.lines = one.lines.map { $0 == old ? new : $0 }
+                return one
+            }
+            return file
+        }
     }
 
     /// The same amount, on the same day in two files, or up to three days apart
@@ -119,6 +156,7 @@ struct BankRecord: Codable, Equatable, Sendable {
             if fromFiles[twin].status == .pending {
                 // The bank service knows it better: this one waits instead.
                 if let place = rows.firstIndex(where: { $0.id == fromFiles[twin].id }) { rows[place].status = .matched }
+                replace(fromFiles[twin].id, with: new[index].id)
             } else {
                 new[index].status = fromFiles[twin].status == .skipped ? .skipped : .matched
                 new[index].transaction = fromFiles[twin].transaction
