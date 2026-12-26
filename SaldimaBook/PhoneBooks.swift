@@ -268,6 +268,36 @@ public struct PhoneBooks: Sendable {
         try write(data, to: file(of: id).deletingLastPathComponent().appendingPathComponent(Self.bankName))
     }
 
+    // MARK: Before many changes
+
+    /// Keeps the book and its bank list as they are now, to go back to. Only the last
+    /// time counts, and it is in no copy or backup.
+    public func setAside(_ id: String) throws {
+        let folder = try file(of: id).deletingLastPathComponent().appendingPathComponent("aside", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        // The book last: without it there is nothing to go back to.
+        if let bank = try bank(of: id) { try write(bank, to: folder.appendingPathComponent(Self.bankName)) }
+        try write(Data(contentsOf: file(of: id)), to: folder.appendingPathComponent(Self.bookName))
+    }
+
+    public func setAsideAt(_ id: String) -> Date? {
+        (try? file(of: id)).flatMap {
+            let place = $0.deletingLastPathComponent().appendingPathComponent("aside/\(Self.bookName)")
+            return try? FileManager.default.attributesOfItem(atPath: place.path)[.modificationDate] as? Date
+        }
+    }
+
+    public func aside(_ id: String) throws -> (file: Data, bank: Data?)? {
+        let folder = try file(of: id).deletingLastPathComponent().appendingPathComponent("aside", isDirectory: true)
+        guard let file = try? Data(contentsOf: folder.appendingPathComponent(Self.bookName)) else { return nil }
+        return (file, try? Data(contentsOf: folder.appendingPathComponent(Self.bankName)))
+    }
+
+    public func dropAside(_ id: String) {
+        guard let file = try? file(of: id) else { return }
+        try? FileManager.default.removeItem(at: file.deletingLastPathComponent().appendingPathComponent("aside", isDirectory: true))
+    }
+
     /// In which books it was asked whether to link a bank.
     public var bankOffers: Data? { try? Data(contentsOf: root.appendingPathComponent("bank-offers.json")) }
 

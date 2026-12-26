@@ -243,7 +243,7 @@ public final class ImportModel: Identifiable {
         var (new, known) = (0, 0)
         do {
             for source in sources {
-                guard let statement = try? source.statement.get(), !statement.rows.isEmpty else { continue }
+                guard let statement = try? source.statement.get(), !statement.rows.isEmpty || statement.opening != nil else { continue }
                 let isTurned = isTurned(source)
                 func amount(_ money: Money) -> Amount? {
                     (try? (isTurned ? money.negated() : money).formatted(fraction: 100)).flatMap(Amount.init)
@@ -251,11 +251,14 @@ public final class ImportModel: Identifiable {
                 let lines = statement.rows.compactMap { row in
                     Day(row.date).flatMap { day in amount(row.amount).map { AddStatement.Line(date: day, amount: $0, text: row.text) } }
                 }
-                let balance = statement.balance.flatMap { balance in
-                    Day(balance.date).flatMap { day in amount(balance.amount).map { AddStatement.Balance(on: day, amount: $0) } }
+                func known(_ balance: StatementFile.Balance?) -> AddStatement.Balance? {
+                    balance.flatMap { balance in
+                        Day(balance.date).flatMap { day in amount(balance.amount).map { .init(on: day, amount: $0) } }
+                    }
                 }
                 let reply = try await tools.call(AddStatement(
-                    accountId: account, lines: lines, balance: balance, file: source.data, fileName: source.name))
+                    accountId: account, lines: lines, opening: known(statement.opening), balance: known(statement.balance),
+                    file: source.data, fileName: source.name))
                 (new, known) = (new + reply.new, known + reply.known)
             }
         } catch {

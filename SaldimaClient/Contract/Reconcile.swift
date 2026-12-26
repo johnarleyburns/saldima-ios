@@ -34,14 +34,17 @@ public struct AddStatement: ToolCall, Equatable {
 
     public let accountId: Guid
     public let lines: [Line]
+    /// Before the first line, on the first day.
+    public let opening: Balance?
     public let balance: Balance?
     /// Kept beside the book as it is.
     public let file: Data
     public let fileName: String
 
-    public init(accountId: Guid, lines: [Line], balance: Balance?, file: Data, fileName: String) {
+    public init(accountId: Guid, lines: [Line], opening: Balance? = nil, balance: Balance?, file: Data, fileName: String) {
         self.accountId = accountId
         self.lines = lines
+        self.opening = opening
         self.balance = balance
         self.file = file
         self.fileName = fileName

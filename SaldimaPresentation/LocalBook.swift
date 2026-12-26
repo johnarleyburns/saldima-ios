@@ -63,6 +63,7 @@ public actor LocalBook: ToolCaller {
         case let call as ClaimSimplefinToken: return (try await claim(call.setupToken), [])
         case let call as AddStatement: return (try await addStatement(call), [])
         case let call as GetReconciliation: return (try await reconciliation(call), [])
+        case is ListStatements: return (try await listStatements(), [])
         case let call as Reconcile: return (try await reconcile(call), [])
         case let call as AddBankAccount: return (try await addBankAccount(call), [])
         case let call as CreateBankLink: return (try await createLink(call), [])

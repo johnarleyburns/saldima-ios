@@ -116,6 +116,10 @@ public final class Session {
         }
     }
 
+    public func statements() -> StatementsModel {
+        StatementsModel(tools: tools, review: review, clock: clock, when: when) { [weak self] in await self?.bookChanged() }
+    }
+
     public func reconciling(_ account: Overview.Account) -> ReconcileModel {
         ReconcileModel(account, tools: tools, clock: clock, when: when) { [weak self] in await self?.bookChanged() }
     }

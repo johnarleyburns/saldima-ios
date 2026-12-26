@@ -279,6 +279,75 @@ struct GoldTests {
         }
     }
 
+    /// What the owner wants most: twelve statements, none of it in the book yet.
+    @Test("twelve statements bring the bank account back, to the cent and to the day", arguments: months)
+    func twelve(_ book: String) async throws {
+        let gold = try Gold(book)
+        _ = try await open(book)
+        let (_, bank) = try await twoAccounts()
+        let right = try #require(gold.accounts[bank.rawValue])
+        let original = try stored()
+        let own = try await original.transactions().filter { $0.splits.contains { $0.accountGuid == bank } }.sorted { ($0.date, $0.guid.rawValue) < ($1.date, $1.guid.rawValue) }
+        let lines = try own.flatMap { transaction in
+            try transaction.splits.filter { $0.accountGuid == bank }.map { split in
+                PretendModel.Line(
+                    day: String(transaction.date.prefix(10)), text: "NO \(transaction.guid.rawValue.prefix(8).map { "abcdefghijklmnop".map(String.init)[Int(String($0), radix: 16) ?? 0] }.joined())",
+                    cents: try cents(try #require(Amount(try split.value.formatted(fraction: 100)))))
+            }
+        }
+        #expect(lines.count == right.splits)
+        for transaction in own { try await original.deleteTransaction(transaction.guid) }
+        await original.close()
+
+        let tools = phone.tools
+        #expect(try await tools.call(GetAccountActivity(accountId: bank)).entries.isEmpty)
+        let cache = SecureCache(
+            files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32))
+        let overview = OverviewModel(tools: tools, cache: cache, clock: phone.clock, when: phone.when)
+        await overview.refresh()
+
+        // Whole days, about as many lines on each.
+        let days = Set(lines.map(\.day)).sorted(), size = max(1, (days.count + 11) / 12)
+        var files: [(name: String, data: Data)] = [], balance: Int64 = 0
+        for start in stride(from: 0, to: days.count, by: size) {
+            let part = days[start..<min(start + size, days.count)], own = lines.filter { part.contains($0.day) }
+            files.append(("\(files.count + 1).pdf", PretendModel.pdf(from: part.first!, to: part.last!, opening: balance, own)))
+            balance += own.reduce(0) { $0 + $1.cents }
+        }
+        #expect(balance == right.balance)
+        let model = ImportModel(to: bank, tools: tools, overview: overview, clock: phone.clock, when: phone.when, pages: FakePages())
+        await model.read(files.shuffled())
+        // Now and then it gets something wrong at first.
+        await model.read(with: FakeAssistant { question in
+            try PretendModel.answer(question, question.material.contains("what_was_wrong") || question.material.count % 3 > 0 ? nil : .doublesOne)
+        })
+        #expect(model.unread == 0 && model.problem == nil && model.gaps.isEmpty)
+        await model.add()
+        let review = ReviewModel(tools: tools, overview: overview, clock: phone.clock, when: phone.when)
+        await review.load()
+        await review.ask(FakeAssistant { question in
+            let count = question.material.components(separatedBy: "\"money\"").count - 1
+            return "{\"answers\":[\((1...max(1, count)).map { "{\"id\":\($0),\"category\":\($0 % 2 + 1),\"sure\":true}" }.joined(separator: ","))]}"
+        })
+        let statements = StatementsModel(tools: tools, review: review, clock: phone.clock, when: phone.when)
+        await statements.load()
+        await statements.saveReady()
+        // What the model put into the bank account itself is nobody's category.
+        while statements.reconciled < statements.total, statements.problem == nil, review.undecided > 0 {
+            let other = try #require(overview.overview?.accounts.first { ["EXPENSE", "INCOME"].contains($0.type) && !$0.placeholder })
+            for row in review.rows where row.choice == .undecided { review.choose(other.id, for: row.id) }
+            await statements.saveReady()
+        }
+        #expect(statements.problem == nil && statements.reconciled == files.count)
+
+        let after = try await tools.call(GetReconciliation(accountId: bank, through: try #require(Day(days.last!))))
+        #expect(try cents(after.starting) == right.balance && after.lines.isEmpty)
+        let back = try await stored().transactions().flatMap { transaction in
+            try transaction.splits.filter { $0.accountGuid == bank }.map { "\(transaction.date.prefix(10)) \(try $0.value.formatted(fraction: 100))" }
+        }.sorted()
+        #expect(back == lines.map { "\($0.day) \(StatementReader.text($0.cents))" }.sorted())
+    }
+
     private func twoAccounts() async throws -> (income: Guid, bank: Guid) {
         func flat(_ accounts: [Account]) -> [Account] { accounts.flatMap { [$0] + flat($0.children) } }
         let accounts = flat(try await stored().accounts())

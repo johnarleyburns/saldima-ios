@@ -10,7 +10,13 @@ struct ReviewView: View {
     let session: Session
     @State private var picking: ReviewRow?
     @State private var asksToMatch = false
-    @State private var asksToSend = false
+    @State private var statements: StatementsModel
+
+    init(app: AppModel, session: Session) {
+        self.app = app
+        self.session = session
+        _statements = State(initialValue: session.statements())
+    }
     @State private var importing: ImportModel?
 
     private var model: ReviewModel { session.review }
@@ -36,7 +42,9 @@ struct ReviewView: View {
         .task(id: session.overview.overview?.book.id) {
             if session.overview.overview == nil { await session.overview.load() }
             await model.load()
+            await statements.load()
         }
+        .onChange(of: importing == nil) { _, isClosed in if isClosed { Task { await statements.load() } } }
         .alert("Not recorded", isPresented: Binding(
             get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })
         ) {
@@ -58,8 +66,17 @@ struct ReviewView: View {
         if model.isKnown {
             List {
                 if model.hasBank { Section { BankRefreshRow(bank: session.bank) } }
+                if statements.total > 0 {
+                    Section {
+                        NavigationLink {
+                            StatementsView(app: app, session: session, model: statements)
+                        } label: {
+                            LabeledContent("Statements", value: "\(statements.reconciled) of \(statements.total) reconciled")
+                        }
+                    }
+                }
                 matches
-                suggestions
+                AskAssistant(app: app, model: model)
                 if model.trouble != nil {
                     Label("Could not update. Pull down to try again.", systemImage: "exclamationmark.circle")
                         .font(.callout).foregroundStyle(.secondary)
@@ -121,31 +138,6 @@ struct ReviewView: View {
         }
     }
 
-    /// Only for who has connected an assistant.
-    @ViewBuilder private var suggestions: some View {
-        if let asking = model.asking {
-            LabeledContent(asking) { ProgressView() }
-        } else if let assistant = app.assistant.assistant, let service = app.assistant.service, model.undecided > 0 {
-            Button("Ask \(service.name) for categories", systemImage: "sparkles") {
-                if app.assistant.isAllowed(.categories) { Task { await model.ask(assistant) } } else { asksToSend = true }
-            }
-            .confirmationDialog("Send this to \(service.company)?", isPresented: $asksToSend, titleVisibility: .visible) {
-                Button("Send and ask") {
-                    Task {
-                        await app.assistant.allow(.categories)
-                        await model.ask(assistant)
-                    }
-                }
-            } message: {
-                Text("It gets the names of the transactions that have no category, as your bank writes them, whether money came in or went out, and the names of your accounts. Names of people can be among them. Amounts, dates and balances are not sent, and long numbers are taken out. You are not asked again.")
-            }
-        }
-        if let asked = model.asked { Label(asked, systemImage: "sparkles").foregroundStyle(.secondary) }
-        if let problem = model.askingProblem {
-            Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
-        }
-    }
-
     @ViewBuilder private var bottom: some View {
         VStack(spacing: Spacing.s) {
             if let skipped = model.lastSkipped {
@@ -171,7 +163,7 @@ struct ReviewView: View {
     }
 }
 
-private struct ReviewCard: View {
+struct ReviewCard: View {
     let row: ReviewRow
     let model: ReviewModel
     let pick: () -> Void

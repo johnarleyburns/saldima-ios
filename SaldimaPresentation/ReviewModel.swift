@@ -312,6 +312,26 @@ public final class ReviewModel {
         await overview.refreshAfterChange()
     }
 
+    /// Records these as they are shown: tied to what is in the book, or with their
+    /// category. True when none of them waits any more.
+    func settle(_ ids: Set<Guid>) async -> Bool {
+        guard asking == nil, !isMatchingAll, let book else { return false }
+        while await loadWholeQueue(), book == self.book {
+            let open = rows.filter { ids.contains($0.id) }
+            if open.isEmpty { return true }
+            // What the book has comes first: a row can lose its twin to a nearer one, and is then something new.
+            var round = Self.nearest(open)
+            if round.isEmpty { round = open.filter { !$0.isDoubtful }.compactMap(importing) }
+            guard !round.isEmpty, await commit(Array(round.prefix(Self.most)), thenRefresh: false) else { return false }
+        }
+        return false
+    }
+
+    /// The rows with these ids, in the order of their days, and whether each is decided.
+    func rows(_ ids: Set<Guid>) -> [ReviewRow] { rows.filter { ids.contains($0.id) }.reversed() }
+
+    func loadAll() async -> Bool { await loadWholeQueue() }
+
     /// The most the server takes, or gives, at a time.
     private static let most = 200
 

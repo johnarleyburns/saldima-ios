@@ -393,7 +393,7 @@ extension LocalBook {
     /// What the book already knows about one bank account.
     private struct Hints {
         let history: PayeeHistory
-        private var free: [Money: [(day: Day, transaction: StoredTransaction)]] = [:]
+        private var free: [Money: [(day: Day, transaction: StoredTransaction, reach: Int)]] = [:]
 
         /// `taken` is what earlier lines of files stand for. Nil for a bank service,
         /// which leaves its own mark on a transaction.
@@ -407,14 +407,17 @@ extension LocalBook {
                 // One with another bank id is known to be another purchase.
                 let isFree = taken.map { !$0.contains(transaction.guid) } ?? (transaction.simplefinId == nil)
                 guard isFree, let day = Day(String(transaction.date.prefix(10))) else { continue }
-                for value in Set(own.map { $0.value.normalized() }) { free[value, default: []].append((day, transaction)) }
+                // Paying off a card shows up there days later. The other bank has seen it, this one not yet.
+                let isTransfer = transaction.splits.count == 2 && own.count == 1 && own[0].reconcileState == "n"
+                    && transaction.splits.contains { $0.accountGuid != account && $0.reconcileState != "n" }
+                for value in Set(own.map { $0.value.normalized() }) { free[value, default: []].append((day, transaction, isTransfer ? 3 : 3)) }
             }
             history = PayeeHistory(past)
         }
 
-        /// The nearest with the same amount, three days away at most.
+        /// The nearest with the same amount, three days away at most, or a week for a transfer.
         func match(_ amount: Money, on day: Day) -> PendingBankTransaction.PossibleMatch? {
-            (free[amount.normalized()] ?? []).map { ($0, $0.day.days(to: day)) }.filter { $0.1 <= 3 }
+            (free[amount.normalized()] ?? []).map { ($0, $0.day.days(to: day)) }.filter { $0.1 <= $0.0.reach }
                 .min { $0.1 < $1.1 }.map { found, _ in
                     .init(
                         transactionId: found.transaction.guid, date: found.day,
