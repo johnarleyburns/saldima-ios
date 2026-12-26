@@ -57,7 +57,7 @@ struct NumberHabitsTests {
         ("de_DE", "1.234,50", "1234.50"), ("de_DE", "1.234", "1234"), ("de_DE", "12,5", "12.5"), ("de_DE", "12.50", "12.50"),
         ("en_US", "1,234.50", "1234.50"), ("en_US", "1,234", "1234"), ("en_US", "12,50", "12.50"),
     ])
-    func reads(locale: String, typed: String, meant: String) {
+    @MainActor func reads(locale: String, typed: String, meant: String) {
         #expect(NewReceiptModel.amount(from: typed, habits: NumberHabits(Locale(identifier: locale))) == Amount(meant))
     }
 
