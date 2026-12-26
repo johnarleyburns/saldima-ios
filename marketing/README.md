@@ -12,4 +12,5 @@
 GnuCash 5.5 comes in 60 translations. Left out here, because the texts could not be written well enough:
 Assamese, Bodo, Dogri, Kashmiri, Kinyarwanda, Konkani, Maithili and Manipuri. The App Store knows none of them.
 
+The words of the app are in `Saldima/Resources/Localizable.xcstrings`; `scripts/words.py` explains how to add to them.
 When the app itself speaks a language, take the `english` line out of that language's file.

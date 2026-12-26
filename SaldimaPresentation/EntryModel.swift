@@ -234,8 +234,8 @@ public final class EntryModel: Identifiable {
         switch (side, fields.kind) {
         case (.money, .expense): say("Paid from")
         case (.money, .income): say("Paid into")
-        case (.money, .transfer): say("From")
-        case (_, .transfer): say("To")
+        case (.money, .transfer): say("From", about: "account")
+        case (_, .transfer): say("To", about: "account")
         case (_, _): say("Category")
         }
     }

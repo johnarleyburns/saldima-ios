@@ -102,7 +102,7 @@ final class StoreScreens: XCTestCase {
         tab("Review", in: app)
         app.buttons[t("Import statements")].firstMatch.tap()
         expect("Import statements", in: app)
-        app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label != %@", t("Account"), t("Accounts"))).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label MATCHES %@", t("Account") + "[,\u{60C}\u{3001}].*")).firstMatch.tap()
         tap("Business Checking", in: app)
         app.navigationBars[t("Import statements")].buttons[t("Add")].tap()
         let done = app.navigationBars[t("Import statements")].buttons[t("Done")]
