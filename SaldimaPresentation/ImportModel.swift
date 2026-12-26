@@ -251,13 +251,13 @@ public final class ImportModel: Identifiable {
                 let lines = statement.rows.compactMap { row in
                     Day(row.date).flatMap { day in amount(row.amount).map { AddStatement.Line(date: day, amount: $0, text: row.text) } }
                 }
-                func known(_ balance: StatementFile.Balance?) -> AddStatement.Balance? {
+                func printed(_ balance: StatementFile.Balance?) -> AddStatement.Balance? {
                     balance.flatMap { balance in
                         Day(balance.date).flatMap { day in amount(balance.amount).map { .init(on: day, amount: $0) } }
                     }
                 }
                 let reply = try await tools.call(AddStatement(
-                    accountId: account, lines: lines, opening: known(statement.opening), balance: known(statement.balance),
+                    accountId: account, lines: lines, opening: printed(statement.opening), balance: printed(statement.balance),
                     file: source.data, fileName: source.name))
                 (new, known) = (new + reply.new, known + reply.known)
             }
