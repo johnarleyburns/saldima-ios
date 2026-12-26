@@ -1,0 +1,302 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+
+import SaldimaCore
+
+// Customers, vendors, invoices and bills. Only the book on the phone answers these.
+
+/// What can be said about a customer or a vendor.
+public struct PartnerCard: Codable, Equatable, Hashable, Sendable {
+    public var name: String
+    public var contact: String
+    /// Up to four lines.
+    public var address: [String]
+    public var phone: String
+    public var email: String
+    public var notes: String
+
+    public init(name: String = "", contact: String = "", address: [String] = [], phone: String = "", email: String = "", notes: String = "") {
+        self.name = name
+        self.contact = contact
+        self.address = address
+        self.phone = phone
+        self.email = email
+        self.notes = notes
+    }
+}
+
+public struct ListBusiness: ToolCall, Equatable {
+    public static let name = "list_business"
+
+    public let kind: BusinessKind
+
+    public init(kind: BusinessKind) { self.kind = kind }
+
+    public struct Partner: Codable, Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let number: String
+        public let card: PartnerCard
+        public let isActive: Bool
+
+        public init(id: Guid, number: String, card: PartnerCard, isActive: Bool) {
+            self.id = id
+            self.number = number
+            self.card = card
+            self.isActive = isActive
+        }
+    }
+
+    public struct Line: Codable, Equatable, Sendable {
+        public let id: Guid?
+        public let date: Day
+        public let text: String
+        /// "1.5"
+        public let quantity: String
+        public let price: String
+        public let amount: Amount
+        public let accountId: Guid?
+
+        public init(id: Guid?, date: Day, text: String, quantity: String, price: String, amount: Amount, accountId: Guid?) {
+            self.id = id
+            self.date = date
+            self.text = text
+            self.quantity = quantity
+            self.price = price
+            self.amount = amount
+            self.accountId = accountId
+        }
+    }
+
+    public struct Payment: Codable, Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let date: Day
+        public let amount: Amount
+        public let account: String
+
+        public init(id: Guid, date: Day, amount: Amount, account: String) {
+            self.id = id
+            self.date = date
+            self.amount = amount
+            self.account = account
+        }
+    }
+
+    public struct Document: Codable, Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let number: String
+        public let partnerId: Guid
+        public let partnerName: String
+        public let opened: Day
+        /// Nil while it is a draft, which no account knows of.
+        public let posted: Day?
+        public let due: Day?
+        public let reference: String
+        public let notes: String
+        public let isCreditNote: Bool
+        /// Nil for a draft whose sales tax or discount only desktop GnuCash can work out.
+        public let total: Amount?
+        /// Still to be paid. Negative for a credit.
+        public let open: Amount
+        public let lines: [Line]
+        public let payments: [Payment]
+        /// Its lines can be changed here.
+        public let canEdit: Bool
+
+        public init(
+            id: Guid, number: String, partnerId: Guid, partnerName: String, opened: Day, posted: Day?, due: Day?, reference: String,
+            notes: String, isCreditNote: Bool, total: Amount?, open: Amount, lines: [Line], payments: [Payment], canEdit: Bool
+        ) {
+            self.id = id
+            self.number = number
+            self.partnerId = partnerId
+            self.partnerName = partnerName
+            self.opened = opened
+            self.posted = posted
+            self.due = due
+            self.reference = reference
+            self.notes = notes
+            self.isCreditNote = isCreditNote
+            self.total = total
+            self.open = open
+            self.lines = lines
+            self.payments = payments
+            self.canEdit = canEdit
+        }
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let currency: String
+        public let documents: [Document]
+        public let partners: [Partner]
+
+        public init(currency: String, documents: [Document], partners: [Partner]) {
+            self.currency = currency
+            self.documents = documents
+            self.partners = partners
+        }
+    }
+}
+
+public enum PartnerChoice: Codable, Equatable, Sendable {
+    case known(Guid)
+    case new(PartnerCard, number: String)
+}
+
+/// A new draft, or a changed one.
+public struct SaveDocument: ToolCall, Equatable {
+    public static let name = "save_document"
+
+    public struct Line: Codable, Equatable, Sendable {
+        public let id: Guid?
+        public let date: Day
+        public let text: String
+        public let action: String
+        public let quantity: String
+        public let price: String
+        public let accountId: Guid?
+
+        public init(id: Guid? = nil, date: Day, text: String, action: String = "", quantity: String, price: String, accountId: Guid?) {
+            self.id = id
+            self.date = date
+            self.text = text
+            self.action = action
+            self.quantity = quantity
+            self.price = price
+            self.accountId = accountId
+        }
+    }
+
+    public let kind: BusinessKind
+    /// Chosen by the caller, so that trying again makes no second one.
+    public let id: Guid
+    public let partner: PartnerChoice
+    /// Empty for the next one.
+    public let number: String
+    public let opened: Day
+    public let reference: String
+    public let notes: String
+    public let lines: [Line]
+
+    public init(
+        kind: BusinessKind, id: Guid, partner: PartnerChoice, number: String, opened: Day, reference: String, notes: String, lines: [Line]
+    ) {
+        self.kind = kind
+        self.id = id
+        self.partner = partner
+        self.number = number
+        self.opened = opened
+        self.reference = reference
+        self.notes = notes
+        self.lines = lines
+    }
+
+    public typealias Reply = BusinessDone
+}
+
+public struct BusinessDone: Codable, Equatable, Sendable {
+    public let id: Guid
+
+    public init(id: Guid) { self.id = id }
+}
+
+/// Posts a draft, takes that back, or deletes a draft.
+public struct MoveDocument: ToolCall, Equatable {
+    public static let name = "move_document"
+
+    public enum Step: Codable, Equatable, Sendable {
+        case post(on: Day, due: Day)
+        case unpost
+        case delete
+    }
+
+    public let id: Guid
+    public let step: Step
+
+    public init(id: Guid, step: Step) {
+        self.id = id
+        self.step = step
+    }
+
+    public typealias Reply = BusinessDone
+}
+
+public struct PayDocument: ToolCall, Equatable {
+    public static let name = "pay_document"
+
+    public let id: Guid
+    public let paymentId: Guid
+    public let amount: Amount
+    public let date: Day
+    /// The bank account, say.
+    public let accountId: Guid
+    public let number: String
+    public let memo: String
+
+    public init(id: Guid, paymentId: Guid, amount: Amount, date: Day, accountId: Guid, number: String = "", memo: String = "") {
+        self.id = id
+        self.paymentId = paymentId
+        self.amount = amount
+        self.date = date
+        self.accountId = accountId
+        self.number = number
+        self.memo = memo
+    }
+
+    public typealias Reply = BusinessDone
+}
+
+/// Changes a customer or a vendor, or deletes one that nothing belongs to.
+public struct SavePartner: ToolCall, Equatable {
+    public static let name = "save_partner"
+
+    public let id: Guid
+    /// Nil deletes it.
+    public let card: PartnerCard?
+
+    public init(id: Guid, card: PartnerCard?) {
+        self.id = id
+        self.card = card
+    }
+
+    public typealias Reply = BusinessDone
+}
+
+/// Many at once, from a file: all of them or none.
+public struct ImportDocuments: ToolCall, Equatable {
+    public static let name = "import_documents"
+
+    public struct Item: Codable, Equatable, Sendable {
+        public let document: SaveDocument
+        /// Nil for a draft.
+        public let posting: Posting?
+
+        public struct Posting: Codable, Equatable, Sendable {
+            public let on: Day
+            public let due: Day
+
+            public init(on: Day, due: Day) {
+                self.on = on
+                self.due = due
+            }
+        }
+
+        public init(document: SaveDocument, posting: Posting?) {
+            self.document = document
+            self.posting = posting
+        }
+    }
+
+    public let kind: BusinessKind
+    public let items: [Item]
+
+    public init(kind: BusinessKind, items: [Item]) {
+        self.kind = kind
+        self.items = items
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let count: Int
+
+        public init(count: Int) { self.count = count }
+    }
+}

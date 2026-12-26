@@ -39,6 +39,10 @@ extension LocalBook {
         var changes: [SplitChange] = [], removed: Set<Guid> = [], added: [StoredSplit] = []
         if let sides = call.sides {
             guard sides.count >= 2 else { throw Self.invalid("A transaction needs two sides.") }
+            // Its amount belongs to an invoice, which would no longer add up.
+            guard found.lots.isEmpty || !Self.differ(sides, found) else {
+                throw Self.invalid("This paid an invoice or a bill. Delete it and record the payment again.")
+            }
             let foreign = Set(try await store.foreignAccounts().keys)
             let kept = Set(sides.compactMap(\.splitId))
             removed = Set(found.splits.compactMap(\.guid)).subtracting(kept)
@@ -102,6 +106,15 @@ extension LocalBook {
         try await checkIsFree(try await stored(id, in: store), in: store)
         try await saving { try await store.deleteTransaction(id) }
         return .init(transactionId: id)
+    }
+
+    private static func differ(_ sides: [ChangeEntry.Side], _ found: StoredTransaction) -> Bool {
+        sides.count != found.splits.count || sides.contains { side in
+            !found.splits.contains { split in
+                split.guid == side.splitId && split.accountGuid == side.accountId
+                    && (try? money(side.amount).normalized()) == split.value.normalized()
+            }
+        }
     }
 
     private static func money(_ amount: Amount) throws -> Money { try Money.parseHalfUp(amount.rawValue, fraction: 100) }

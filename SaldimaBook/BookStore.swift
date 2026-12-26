@@ -97,8 +97,6 @@ public struct StoredSplit: Sendable, Hashable, Identifiable {
     public let reconcileDate: String?
     /// Pre-void value, set only while the parent transaction is voided.
     public let voidFormerValue: Money?
-    /// The invoice or bill it belongs to, by GnuCash's word a "lot".
-    public let lot: Guid?
 
     public var id: Guid { guid ?? accountGuid }
 
@@ -109,8 +107,7 @@ public struct StoredSplit: Sendable, Hashable, Identifiable {
         memo: String = "",
         reconcileState: String = "n",
         reconcileDate: String? = nil,
-        voidFormerValue: Money? = nil,
-        lot: Guid? = nil
+        voidFormerValue: Money? = nil
     ) {
         self.accountGuid = accountGuid
         self.value = value
@@ -119,7 +116,6 @@ public struct StoredSplit: Sendable, Hashable, Identifiable {
         self.reconcileState = reconcileState
         self.reconcileDate = reconcileDate
         self.voidFormerValue = voidFormerValue
-        self.lot = lot
     }
 }
 
@@ -141,6 +137,9 @@ public struct StoredTransaction: Sendable, Hashable, Identifiable {
     /// sync from before this tagging shipped). See
     /// `XMLBookDocument.setTransactionSimplefinId`.
     public let simplefinId: String?
+    /// What its sides come to in the invoices and bills they belong to, by the id of
+    /// GnuCash's "lot". Hardly any transaction has one.
+    public let lots: [Guid: Money]
 
     public var id: Guid { guid }
 
@@ -153,8 +152,10 @@ public struct StoredTransaction: Sendable, Hashable, Identifiable {
         voided: Bool = false,
         voidReason: String? = nil,
         voidTime: String? = nil,
-        simplefinId: String? = nil
+        simplefinId: String? = nil,
+        lots: [Guid: Money] = [:]
     ) {
+        self.lots = lots
         self.guid = guid
         self.date = date
         self.description = description
@@ -836,15 +837,15 @@ public actor BookStore {
                         memo: $0.memo,
                         reconcileState: $0.reconcileState,
                         reconcileDate: $0.reconcileDate,
-                        voidFormerValue: $0.voidFormerValue,
-                        lot: $0.lot
+                        voidFormerValue: $0.voidFormerValue
                     )
                 },
                 docLink: row.docLink,
                 voided: row.voided,
                 voidReason: row.voidReason,
                 voidTime: row.voidTime,
-                simplefinId: row.simplefinId
+                simplefinId: row.simplefinId,
+                lots: row.lots
             )
         }
         stored = (document.changes, transactions)

@@ -371,14 +371,15 @@ extension LocalBook {
         let page = rows[start...].prefix(max(1, call.limit ?? 50))
 
         let postable = Set(try await postable(in: store).map(\.account.guid))
-        let transactions = try await store.transactions().filter { !$0.voided }
+        let transactions = try await store.transactions()
+        let amounts = Set(try page.map { try Money.parseExact($0.amount).normalized() })
         var hints: [String: Hints] = [:]
         let items = try page.compactMap { row -> PendingBankTransaction? in
             guard let account = record.account(of: row.link), let day = Day(row.date), let amount = Amount(row.amount)
             else { return nil }
             let isFromFile = row.batch != nil, key = "\(account) \(isFromFile)"
             let hint = hints[key] ?? Hints(
-                transactions, account: account, taken: isFromFile ? Self.taken(by: row.link, record) : nil)
+                transactions, account: account, amounts: amounts, taken: isFromFile ? Self.taken(by: row.link, record) : nil)
             hints[key] = hint
             let guess = hint.history.account(for: row.payee).flatMap { $0 != account && postable.contains($0) ? $0 : nil }
             return .init(
@@ -397,18 +398,21 @@ extension LocalBook {
 
         /// `taken` is what earlier lines of files stand for. Nil for a bank service,
         /// which leaves its own mark on a transaction.
-        init(_ transactions: [StoredTransaction], account: Guid, taken: Set<Guid>?) {
+        /// Only what has one of `amounts` can match, and a large book has a lot that has not.
+        init(_ transactions: [StoredTransaction], account: Guid, amounts: Set<Money>, taken: Set<Guid>?) {
             var past: [(description: String, account: Guid)] = []
             for transaction in transactions {
-                let own = transaction.splits.filter { $0.accountGuid == account }
+                guard !transaction.voided, transaction.splits.contains(where: { $0.accountGuid == account }) else { continue }
+                for split in transaction.splits where split.accountGuid != account {
+                    past.append((transaction.description, split.accountGuid))
+                }
+                let own = transaction.splits.filter { $0.accountGuid == account && amounts.contains($0.value.normalized()) }
                 guard !own.isEmpty else { continue }
-                past += transaction.splits.filter { $0.accountGuid != account }
-                    .map { (transaction.description, $0.accountGuid) }
                 // One with another bank id is known to be another purchase.
                 let isFree = taken.map { !$0.contains(transaction.guid) } ?? (transaction.simplefinId == nil)
                 guard isFree, let day = Day(String(transaction.date.prefix(10))) else { continue }
                 // Paying off a card shows up there days later. The other bank has seen it, this one not yet.
-                let isTransfer = transaction.splits.count == 2 && own.count == 1 && own[0].reconcileState == "n"
+                let isTransfer = transaction.splits.count == 2 && own[0].reconcileState == "n"
                     && transaction.splits.contains { $0.accountGuid != account && $0.reconcileState != "n" }
                 for value in Set(own.map { $0.value.normalized() }) { free[value, default: []].append((day, transaction, isTransfer ? 7 : 3)) }
             }

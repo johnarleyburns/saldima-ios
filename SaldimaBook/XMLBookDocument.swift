@@ -190,8 +190,6 @@ final class XMLBookDocument {
         let voidFormerValue: Money?
         /// The amount in the account's own unit.
         let quantity: Money?
-        /// The invoice or bill it belongs to, by GnuCash's word a "lot".
-        let lot: Guid?
 
         init(
             accountGuid: Guid,
@@ -201,8 +199,7 @@ final class XMLBookDocument {
             reconcileState: String = "n",
             reconcileDate: String? = nil,
             voidFormerValue: Money? = nil,
-            quantity: Money? = nil,
-            lot: Guid? = nil
+            quantity: Money? = nil
         ) {
             self.accountGuid = accountGuid
             self.value = value
@@ -212,7 +209,6 @@ final class XMLBookDocument {
             self.reconcileDate = reconcileDate
             self.voidFormerValue = voidFormerValue
             self.quantity = quantity
-            self.lot = lot
         }
     }
 
@@ -242,6 +238,9 @@ final class XMLBookDocument {
         let simplefinId: String?
         /// Only moves a finished year's profit into equity.
         let isClosing: Bool
+        /// The invoices and bills that its sides belong to, in GnuCash's words their
+        /// "lots", with what each side is. Hardly any transaction has one.
+        let lots: [Guid: Money]
 
         init(
             guid: Guid,
@@ -253,7 +252,8 @@ final class XMLBookDocument {
             voidReason: String? = nil,
             voidTime: String? = nil,
             simplefinId: String? = nil,
-            isClosing: Bool = false
+            isClosing: Bool = false,
+            lots: [Guid: Money] = [:]
         ) {
             self.guid = guid
             self.date = date
@@ -265,6 +265,7 @@ final class XMLBookDocument {
             self.voidTime = voidTime
             self.simplefinId = simplefinId
             self.isClosing = isClosing
+            self.lots = lots
         }
     }
 
@@ -668,9 +669,13 @@ final class XMLBookDocument {
                 reconcileState: reconcileState,
                 reconcileDate: reconcileDate,
                 voidFormerValue: readNumericSlot(splitNode, key: "void-former-value"),
-                quantity: firstChild(splitNode, localName: "quantity").map(decodedText).flatMap(rational),
-                lot: guidValue(splitNode, localName: "lot")
+                quantity: firstChild(splitNode, localName: "quantity").map(decodedText).flatMap(rational)
             )
+        }
+        var lots: [Guid: Money] = [:]
+        for side in children(splitsContainer ?? node, localName: "split") {
+            guard let lot = guidValue(side, localName: "lot"), let value = rational(text(side, "value")) else { continue }
+            lots[lot] = (try? Money.add(lots[lot] ?? .zero, value)) ?? value
         }
         let docLink = firstChild(node, localName: "slots")
             .map { children($0, localName: "slot") }
@@ -690,7 +695,8 @@ final class XMLBookDocument {
             voidReason: readStringSlot(node, key: "void-reason"),
             voidTime: readStringSlot(node, key: "void-time"),
             simplefinId: readStringSlot(node, key: Self.simplefinIdSlotKey),
-            isClosing: closing != nil && closing != "0" && closing != "false"
+            isClosing: closing != nil && closing != "0" && closing != "false",
+            lots: lots
         )
     }
 

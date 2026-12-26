@@ -87,7 +87,7 @@ public struct StatementFile: Codable, Equatable, Sendable {
 
     // MARK: Text
 
-    private static func text(of data: Data) -> String {
+    static func text(of data: Data) -> String {
         if data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF]) {
             return String(data: data, encoding: .utf16) ?? ""
         }
@@ -111,7 +111,7 @@ public struct StatementFile: Codable, Equatable, Sendable {
     // MARK: Dates
 
     /// The three numbers of 3/4/26, 03.04.2026 or Quicken's 3/ 4'26. Nil for others.
-    private static func numbers(_ text: String) -> (Int, Int, String)? {
+    static func numbers(_ text: String) -> (Int, Int, String)? {
         let parts = text.filter { !$0.isWhitespace && $0 != "\"" }
             .split(whereSeparator: { "/.-'".contains($0) }).map(String.init)
         guard parts.count == 3, parts[0].count <= 2, let first = Int(parts[0]), let second = Int(parts[1]), Int(parts[2]) != nil
@@ -120,7 +120,7 @@ public struct StatementFile: Codable, Equatable, Sendable {
     }
 
     /// Nil while every date could be either.
-    private static func dayFirst(_ dates: [String]) throws -> Bool? {
+    static func dayFirst(_ dates: [String]) throws -> Bool? {
         let numbers = dates.compactMap(numbers)
         let isDay = numbers.contains { $0.0 > 12 }, isMonth = numbers.contains { $0.1 > 12 }
         guard !(isDay && isMonth) else {
@@ -129,7 +129,7 @@ public struct StatementFile: Codable, Equatable, Sendable {
         return isDay ? true : isMonth ? false : nil
     }
 
-    private static func date(_ text: String, dayFirst: Bool) -> String? {
+    static func date(_ text: String, dayFirst: Bool) -> String? {
         guard let (first, second, year) = numbers(text) else { return parseImportDate(text) }
         return parseImportDate(dayFirst ? "\(second)/\(first)/\(year)" : "\(first)/\(second)/\(year)")
     }

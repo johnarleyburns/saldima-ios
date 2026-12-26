@@ -356,6 +356,7 @@ private struct TransactionScanner {
         var guid: Guid?, date: String?, description: String?
         var hasCurrency = false, hasDatePosted = false, hasSplits = false, hasSlots = false
         var splits: [XMLBookDocument.SplitRow] = []
+        var lots: [Guid: Money] = [:]
         var split = Split()
         var slots: [(key: String, value: String?)] = []
         var key: String?, value: String?
@@ -398,8 +399,8 @@ private struct TransactionScanner {
                         splits.append(.init(
                             accountGuid: account, value: value, guid: split.id, memo: split.memo ?? "",
                             reconcileState: split.state.flatMap { $0.isEmpty ? nil : $0 } ?? "n",
-                            reconcileDate: split.reconcileDate, voidFormerValue: split.former, quantity: split.quantity,
-                            lot: split.lot))
+                            reconcileDate: split.reconcileDate, voidFormerValue: split.former, quantity: split.quantity))
+                        if let lot = split.lot { lots[lot] = (try? Money.add(lots[lot] ?? .zero, value)) ?? value }
                     }
                 case .transaction:
                     guard let guid, let description, hasCurrency, hasSplits else { return nil }
@@ -409,7 +410,7 @@ private struct TransactionScanner {
                         guid: guid, date: date ?? "", description: description, splits: splits,
                         docLink: slot("assoc_uri"), voided: slot("void-time") != nil, voidReason: slot("void-reason"),
                         voidTime: slot("void-time"), simplefinId: slot(XMLBookDocument.simplefinIdSlotKey),
-                        isClosing: closing != nil && closing != "0" && closing != "false")
+                        isClosing: closing != nil && closing != "0" && closing != "false", lots: lots)
                     return (row, at)
                 default: break
                 }

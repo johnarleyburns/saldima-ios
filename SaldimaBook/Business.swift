@@ -3,12 +3,7 @@ import Foundation
 
 import SaldimaCore
 
-/// Invoices go to customers, bills come from vendors. GnuCash keeps both alike.
-public enum BusinessKind: String, CaseIterable, Codable, Sendable {
-    case invoice, bill
-
-    /// The type of the account that holds what is still to be paid.
-    public var accountType: String { self == .invoice ? "RECEIVABLE" : "PAYABLE" }
+extension BusinessKind {
     var counter: String { self == .invoice ? "gncInvoice" : "gncBill" }
     var partnerCounter: String { self == .invoice ? "gncCustomer" : "gncVendor" }
 }
@@ -196,9 +191,7 @@ extension BookStore {
         let lots = Set(rows.compactMap(\.lot))
         var inLot: [Guid: [(transaction: StoredTransaction, value: Money)]] = [:]
         for transaction in try transactions() {
-            for split in transaction.splits {
-                if let lot = split.lot, lots.contains(lot) { inLot[lot, default: []].append((transaction, split.value)) }
-            }
+            for (lot, value) in transaction.lots where lots.contains(lot) { inLot[lot, default: []].append((transaction, value)) }
         }
         return try rows.map { row in
             let own = lines[row.guid] ?? []
