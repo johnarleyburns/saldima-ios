@@ -183,7 +183,7 @@ public struct PartnerText: Equatable, Sendable {
 
     var card: PartnerCard {
         PartnerCard(
-            name: name, contact: contact, address: address.split(separator: "\n", maxSplits: 3).map { $0.replacing("\n", with: ", ") },
+            name: name, contact: contact, address: address.split(separator: "\n", maxSplits: 3).map { String($0).replacing("\n", with: ", ") },
             phone: phone, email: email, notes: notes)
     }
 }

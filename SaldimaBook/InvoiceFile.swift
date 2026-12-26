@@ -158,7 +158,7 @@ public struct InvoiceFile: Equatable, Sendable {
     }
 
     /// "1,234.50", "1.234,50", "0.125" and "$20". Nil when it is not a number.
-    static func number(_ text: String) -> Money? {
+    public static func number(_ text: String) -> Money? {
         var digits = text.filter { !$0.isWhitespace && !"$\u{20AC}\u{A3}'\u{2019}\"".contains($0) }
         let isNegative = digits.hasPrefix("-") || (digits.hasPrefix("(") && digits.hasSuffix(")"))
         digits = digits.filter { !"-()".contains($0) }

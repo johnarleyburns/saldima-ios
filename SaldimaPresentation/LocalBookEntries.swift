@@ -108,13 +108,13 @@ extension LocalBook {
         return .init(transactionId: id)
     }
 
-    private static func differ(_ sides: [ChangeEntry.Side], _ found: StoredTransaction) -> Bool {
-        sides.count != found.splits.count || sides.contains { side in
-            !found.splits.contains { split in
-                split.guid == side.splitId && split.accountGuid == side.accountId
-                    && (try? money(side.amount).normalized()) == split.value.normalized()
-            }
+    private static func differ(_ sides: [EntrySide], _ found: StoredTransaction) -> Bool {
+        guard sides.count == found.splits.count else { return true }
+        for side in sides {
+            guard let split = found.splits.first(where: { $0.guid == side.splitId }), split.accountGuid == side.accountId,
+                  let value = try? money(side.amount), value.normalized() == split.value.normalized() else { return true }
         }
+        return false
     }
 
     private static func money(_ amount: Amount) throws -> Money { try Money.parseHalfUp(amount.rawValue, fraction: 100) }
