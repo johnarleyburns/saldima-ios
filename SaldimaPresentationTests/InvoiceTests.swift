@@ -130,7 +130,7 @@ struct InvoiceModelTests {
         let draft = try #require(model.documents.first)
         #expect(model.documents.count == 1 && model.partners.count == 1 && draft.number == "000001")
         #expect(model.sections.map(\.title) == ["Drafts"] && draft.canEdit)
-        #expect(try await sums(tools)["RECEIVABLE"] == nil)
+        #expect(try await sums(tools)["RECEIVABLE"] == "0.00")
 
         let days = model.postingDays(draft)
         await model.post(draft.id, on: days.day, due: days.due)
@@ -211,7 +211,7 @@ struct InvoiceModelTests {
         await first.add()
         #expect(first.outcome == "2 invoices added as drafts." && first.problem == nil)
         #expect(model.documents.map(\.number).sorted() == ["1001", "1002"] && model.partners.map(\.number) == ["2", "1"])
-        #expect(try await sums(tools)["RECEIVABLE"] == nil)
+        #expect(try await sums(tools)["RECEIVABLE"] == "0.00")
 
         let second = InvoiceImportModel(model)
         second.read(Data(file.utf8))
@@ -245,6 +245,7 @@ struct InvoiceModelTests {
         await first.add()
         let second = InvoiceImportModel(model)
         second.read(Data("id,owner_id,owner_name,date_opened,price\n1003,1,Somebody Else,2027-05-03,5\n1001,9,Somebody Else,2027-05-03,5\n".utf8))
+        #expect(second.usable == 1 && second.rows.last?.summary.hasSuffix("Your book has 1001 for Example Client") == true)
         await second.add()
         #expect(second.problem == nil && model.partners.count == 3)
         #expect(model.documents.first { $0.number == "1003" }?.partnerName == "Somebody Else")

@@ -111,11 +111,10 @@ public final class InvoiceImportModel: Identifiable {
             return .unusable(item.partnerNumber.isEmpty ? "It does not say for whom it is." : "There is no customer \(item.partnerNumber) in your book.")
         }
         guard let old = business.documents.first(where: { $0.number == item.number }) else { return .new }
-        if old.posted != nil {
-            return partner == .known(old.partnerId) ? .posted : .unusable("Your book has \(old.number) for \(old.partnerName).")
-        }
+        guard partner == .known(old.partnerId) else { return .unusable("Your book has \(old.number) for \(old.partnerName)") }
+        if old.posted != nil { return .posted }
         let new = lines(item)
-        let isSame = partner == .known(old.partnerId) && old.opened.rawValue == item.opened && old.reference == item.reference
+        let isSame = old.opened.rawValue == item.opened && old.reference == item.reference
             && old.notes == item.notes && old.lines.count == new.count && zip(old.lines, new).allSatisfy { was, now in
                 was.text == now.text && was.date == now.date && was.accountId == now.accountId
                     && InvoiceNumber.money(was.quantity)?.normalized() == InvoiceNumber.money(now.quantity)?.normalized()

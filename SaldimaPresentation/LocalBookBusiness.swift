@@ -67,11 +67,12 @@ extension LocalBook {
 
     private func fields(_ call: SaveDocument, in store: BookStore) async throws -> BookStore.DocumentFields {
         let old = try await store.documents()
-        let number = Self.short(call.number)
+        let known = old.first { $0.id == call.id }
+        // One that was left empty keeps what it was given.
+        let number = Self.short(call.number).isEmpty ? known?.number ?? "" : Self.short(call.number)
         guard number.isEmpty || !old.contains(where: { $0.kind == call.kind && $0.number == number && $0.id != call.id }) else {
             throw Self.invalid("There is another \(call.kind.rawValue) with the number \(number).")
         }
-        let known = old.first { $0.id == call.id }
         var partner = call.id, terms = known?.terms
         switch call.partner {
         case .known(let id):
