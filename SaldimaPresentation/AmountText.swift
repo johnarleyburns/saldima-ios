@@ -94,8 +94,6 @@ public struct NumberHabits: Equatable, Sendable {
         money.locale = locale
         money.numberStyle = .currency
         let marks: Set = [".", ","]
-        let locale = Locale(identifier: "en_US")
-        money.locale = locale
         // Where people write other digits, these are not theirs either.
         let isPlain = marks.contains(locale.decimalSeparator ?? "")
         decimal = isPlain ? locale.decimalSeparator ?? "." : "."
