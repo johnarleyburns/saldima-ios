@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # Invoices and bills as CSV
 
 One row for each line of an invoice. Rows with the same `id` are one invoice; what is said about the whole
