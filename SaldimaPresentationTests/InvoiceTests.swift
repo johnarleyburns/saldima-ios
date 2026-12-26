@@ -379,4 +379,35 @@ struct InvoiceModelTests {
         #expect(try await earned() == "300.00")
         #expect(model.document(id)?.open.rawValue == "300.00")
     }
+
+    @Test("the book for the App Store pictures is healthy, and shows each kind of thing in Review", arguments: ["2027-01-02", "2027-06-16", "2028-02-29"])
+    func showcase(today: String) async throws {
+        phone.clock.set(try #require(phone.when.date(of: try #require(Day(today)))))
+        let made = try await phone.books.makeShowcase(today: today, ids: phone.ids)
+        try await phone.books.add(made.book, named: "Juniper Lane Studio.gnucash", clock: phone.clock, ids: phone.ids)
+        let tools = phone.tools
+        let overview = OverviewModel(
+            tools: tools, cache: SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32)),
+            clock: phone.clock, when: phone.when)
+        await overview.refresh()
+        let model = BusinessModel(tools: tools, overview: overview, clock: phone.clock, ids: phone.ids, when: phone.when)
+        await model.load()
+        #expect(model.sections.map(\.title) == ["Not paid", "Paid"] && model.summary == "$5,450.00 to come in, $742.50 to pay")
+        let accounts = try #require(overview.overview?.accounts)
+        // Nobody would run a studio like that otherwise.
+        #expect(accounts.filter { $0.type == "BANK" }.allSatisfy { !$0.balance.rawValue.hasPrefix("-") })
+        #expect(accounts.allSatisfy { !$0.name.hasPrefix("Imbalance") })
+        let bank = try #require(accounts.first { $0.name == "Business Checking" }?.id)
+        let importing = ImportModel(to: bank, tools: tools, overview: overview, clock: phone.clock, when: phone.when)
+        await importing.read([("Checking.csv", made.bank)])
+        await importing.add()
+        let review = ReviewModel(tools: tools, overview: overview, clock: phone.clock, when: phone.when)
+        review.openDocuments = { model.open($0) }
+        await overview.refresh()
+        await review.load()
+        let choices = Dictionary(uniqueKeysWithValues: review.rows.map { ($0.title, $0.choice) })
+        #expect(choices["Marlow Cycles"] == .payment("Pays invoice 1042, Marlow Cycles") && choices["Garden Gate Nursery"] == .undecided)
+        #expect(choices["Northwind Bakery, retainer"] == .category("Design Services"))
+        #expect(review.matchable == 1 && review.rows.count == 4)
+    }
 }
