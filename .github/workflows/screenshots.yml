@@ -41,7 +41,19 @@ jobs:
           xcodegen generate
       - name: Take the pictures
         run: bash scripts/screenshots.sh "${{ matrix.device }}" pictures
+      - name: Keep them
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pictures-${{ matrix.device }}
+          path: pictures
       - name: Print them for whoever cannot download files
         if: always()
+        # Twice: a long log loses a line now and then.
         run: |
-          tar -cf - pictures | base64 | fold -w 4000 | sed 's/^/TAR /'
+          for pass in 1 2; do
+            find pictures -name '*.jpg' | sort | while read -r file; do
+              base64 -i "$file" | tr -d '\n' | fold -w 3000 | awk -v name="$file" -v pass="$pass" '{ print "PIC", name, NR, $0 } END { print "END", name, NR }'
+              sleep 1
+            done
+          done

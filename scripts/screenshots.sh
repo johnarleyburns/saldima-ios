@@ -52,7 +52,7 @@ for test in json.loads(Path("shots/manifest.json").read_text()):
         info = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(file)], capture_output=True, text=True).stdout
         found = "x".join(re.findall(r"pixel\w+: (\d+)", info))
         print(out.name, name, found, "" if found == size else f"error: must be {size}")
-        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "88", str(file), "--out", str(file.with_suffix(".jpg"))],
+        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "85", str(file), "--out", str(file.with_suffix(".jpg"))],
                        capture_output=True, check=True)
         file.unlink()
 PY

@@ -4,28 +4,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+python3 scripts/build-marketing.py --check
 python3 - <<'PY'
 import plistlib
 import re
 import sys
 
 text = open("docs/app-store.md", encoding="utf-8").read()
-limits = {
-    "name": 30, "subtitle": 30, "promotional": 170, "keywords": 100,
-    "description": 4000, "whatsnew": 4000, "notes": 4000,
-}
 found = dict(re.findall(r"```text (\w+)\n(.*?)\n```", text, re.S))
 problems = []
-for name, limit in limits.items():
-    length = len(found.get(name, ""))
-    if not 0 < length <= limit:
-        problems.append(f"{name}: {length} characters, must be 1 to {limit}")
-for name in ("name", "subtitle", "keywords"):
-    if "gnucash" in found.get(name, "").lower():
-        problems.append(f"{name}: must not use GnuCash's name")
-for name, body in found.items():
-    if re.search(r"[$€£]\s?\d", body):
-        problems.append(f"{name}: names a price")
+if not 0 < len(found.get("notes", "")) <= 4000:
+    problems.append("notes: must be 1 to 4000 characters")
 
 with open("Saldima/Resources/PrivacyInfo.xcprivacy", "rb") as file:
     manifest = plistlib.load(file)

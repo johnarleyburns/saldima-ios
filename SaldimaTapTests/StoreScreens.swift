@@ -55,6 +55,8 @@ final class StoreScreens: XCTestCase {
         XCTAssertTrue(later.waitForExistence(timeout: 20))
         later.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Net worth'")).firstMatch.waitForExistence(timeout: 20))
+        // The next offer: a backup.
+        if later.waitForExistence(timeout: 5) { later.tap() }
         picture("01-accounts")
 
         tap("Net worth", in: app)

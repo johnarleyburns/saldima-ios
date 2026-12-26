@@ -69,14 +69,17 @@ enum ShowcaseBook {
             ]
         }
         let project = projects[month % projects.count]
-        return charges(step) + [
+        // Last month's bill.
+        let bill = month == 0 ? [] : [
+            Entry(day: 20, text: "Business Card payment", from: bank, to: card, cents: charges(step - 1).reduce(0) { $0 + $1.cents }),
+        ]
+        return charges(step) + bill + [
             Entry(day: 1, text: "Harbor Workspace, rent", from: bank, to: "Rent", cents: 1_450_00),
             Entry(day: 3, text: "Northwind Bakery, retainer", from: "Design Services", to: bank, cents: 2_400_00),
             Entry(day: 8, text: project.0, from: "Design Services", to: bank, cents: project.1),
             Entry(day: 11, text: "Print shop, online orders", from: "Print Sales", to: bank, cents: 612_50 + step * 137_25 % 480_00),
             Entry(day: 14, text: "Studio assistant", from: bank, to: "Payroll", cents: 1_650_00),
             Entry(day: 18, text: "Transfer to savings", from: bank, to: "Business Savings", cents: 600_00),
-            Entry(day: 25, text: "Business Card payment", from: bank, to: card, cents: charges(step).reduce(0) { $0 + $1.cents }),
             Entry(day: 27, text: "Owner's draw", from: bank, to: "Owner's Draw", cents: 1_800_00),
         ]
     }
