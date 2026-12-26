@@ -151,7 +151,9 @@ public final class FileLinkModel {
 
     private func exchange() async {
         guard let book = books.open, let link = links[book.id] else { return }
-        (question, problem) = (nil, nil)
+        // What is asked stays on the screen until the answer is known again.
+        var asks: Question?, trouble: String?
+        defer { (question, problem) = (asks, trouble) }
         do {
             let (file, mark) = try await files.read(link.mark)
             links[book.id]?.mark = mark
@@ -163,18 +165,18 @@ public final class FileLinkModel {
                 // Saved again without a change, or the same change on both sides.
                 settle(book.id, file, own, given: [:])
             } else if isOutsideNew, isOwnNew {
-                question = .bothChanged
+                asks = .bothChanged
             } else if isOutsideNew {
                 let isUndone = link.given.contains { theirs[$0.key] == $0.value.before && $0.value.before != $0.value.after }
-                if isUndone { return question = .phoneWasOverwritten }
+                if isUndone { return asks = .phoneWasOverwritten }
                 try await take(file, for: book.id)
             } else {
                 try await give(own, replacing: file, for: book.id, changes: Self.changes(from: theirs, to: ours))
             }
         } catch PhoneBooks.Failure.notABook {
-            problem = "\u{201C}\(link.name)\u{201D} is damaged or no longer a GnuCash book. Nothing was changed."
+            trouble = "\u{201C}\(link.name)\u{201D} is damaged or no longer a GnuCash book. Nothing was changed."
         } catch {
-            problem = "\u{201C}\(link.name)\u{201D} could not be reached. Was it moved or deleted?"
+            trouble = "\u{201C}\(link.name)\u{201D} could not be reached. Was it moved or deleted?"
         }
     }
 
