@@ -104,7 +104,16 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [ ] 3.5 Questions about the book, and entries proposed by an assistant.
 - [ ] 3.6 Siri, when Apple opens it to App Store apps. 3.7 Support purchases.
 
-## 4. Business: payments, credit notes, jobs, employees, sales tax, aging, printed invoices
+## 4. Business
+
+- [x] 4.1 Customers, vendors, invoices, bills, payments, and import from a CSV file. GnuCash itself opens what
+  the app wrote and is asked for every total, open amount, due day and payment (`scripts/desktop-check.py`).
+  The CSV columns are GnuCash's own, or any order with headings (`docs/invoice-csv.md`).
+- [ ] 4.2 Match a bank deposit or withdrawal in Review to an open invoice or bill, so that a payment is never
+  entered twice. Aging and what is due.
+- [ ] 4.3 Sales tax and discounts on lines, credit notes, terms, payments of more than is open.
+- [ ] 4.4 Printed invoices (PDF), jobs, employees and their vouchers.
+
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV
 ## 6. Investments and currencies: currencies without cents or with three decimals, securities, lots, gains, splits, trading accounts, quotes
 ## 7. The remaining tools: year-end close, repair, formulas, forecast, loans, checks, MT940, SQLite
