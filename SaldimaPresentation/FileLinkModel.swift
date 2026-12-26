@@ -171,7 +171,7 @@ public final class FileLinkModel {
                 if isUndone { return asks = .phoneWasOverwritten }
                 try await take(file, for: book.id)
             } else {
-                try await give(own, replacing: file, for: book.id, changes: Self.changes(from: theirs, to: ours))
+                trouble = try await give(own, replacing: file, for: book.id, changes: Self.changes(from: theirs, to: ours))
             }
         } catch PhoneBooks.Failure.notABook {
             trouble = "\u{201C}\(link.name)\u{201D} is damaged or no longer a GnuCash book. Nothing was changed."
@@ -185,7 +185,7 @@ public final class FileLinkModel {
         await decide { book, file, own in
             try await self.setAside(file, "\(book.name) (from the file)", receiptsOf: nil)
             let (theirs, ours) = (try await self.books.digests(of: file), try await self.books.digests(of: own))
-            try await self.give(own, replacing: file, for: book.id, changes: Self.changes(from: theirs, to: ours))
+            self.problem = try await self.give(own, replacing: file, for: book.id, changes: Self.changes(from: theirs, to: ours))
         }
     }
 
@@ -226,18 +226,22 @@ public final class FileLinkModel {
         settle(id, file, file, given: [:])
     }
 
-    private func give(_ own: Data, replacing file: Data, for id: String, changes: [String: Link.Change]) async throws {
-        guard let link = links[id] else { return }
+    /// Returns why it was not written, or nil when it was.
+    private func give(
+        _ own: Data, replacing file: Data, for id: String, changes: [String: Link.Change]
+    ) async throws -> String? {
+        guard let link = links[id] else { return nil }
         // Compressed or not, as the person's file was.
         let new = try file.starts(with: [0x1F, 0x8B]) ? own : books.plain(own)
         let (cryptography, expected) = (cryptography, digest(file))
         guard try await files.replace(link.mark, with: new, if: { cryptography.sha256($0) == expected }) else {
             // Someone was quicker. Next time both have something new.
-            return problem = "\u{201C}\(link.name)\u{201D} was being changed just now. Please try again."
+            return "\u{201C}\(link.name)\u{201D} was being changed just now. Please try again."
         }
         var given = link.given
         for (key, change) in changes { given[key] = .init(before: given[key].map(\.before) ?? change.before, after: change.after) }
         settle(id, new, own, given: given)
+        return nil
     }
 
     private func settle(_ id: String, _ file: Data, _ own: Data, given: [String: Link.Change]) {

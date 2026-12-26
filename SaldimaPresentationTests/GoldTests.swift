@@ -296,7 +296,7 @@ struct GoldTests {
             }
         }
         #expect(lines.count == right.splits)
-        for transaction in own { try await original.deleteTransaction(transaction.guid) }
+        try await original.deleteTransactions(own.map(\.guid))
         await original.close()
 
         let tools = phone.tools

@@ -410,7 +410,7 @@ extension LocalBook {
                 // Paying off a card shows up there days later. The other bank has seen it, this one not yet.
                 let isTransfer = transaction.splits.count == 2 && own.count == 1 && own[0].reconcileState == "n"
                     && transaction.splits.contains { $0.accountGuid != account && $0.reconcileState != "n" }
-                for value in Set(own.map { $0.value.normalized() }) { free[value, default: []].append((day, transaction, isTransfer ? 3 : 3)) }
+                for value in Set(own.map { $0.value.normalized() }) { free[value, default: []].append((day, transaction, isTransfer ? 7 : 3)) }
             }
             history = PayeeHistory(past)
         }
