@@ -80,7 +80,7 @@ public struct DocumentLine: Equatable, Sendable {
         let exact = try Money.multiply(quantity, price)
         let (scaled, isTooMuch) = exact.num.magnitude.multipliedReportingOverflow(by: UInt64(fraction) * 2)
         guard !isTooMuch else { throw MoneyError.overflow }
-        let units = Int64(scaled / (UInt64(exact.denom) * 2))
+        let units = Int64((scaled + UInt64(exact.denom)) / (UInt64(exact.denom) * 2))
         return try Money(num: exact.num < 0 ? -units : units, denom: fraction)
     }
 }

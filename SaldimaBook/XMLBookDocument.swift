@@ -2997,7 +2997,7 @@ extension XMLBookDocument {
         slots.addChild(Self.kvpSlot("trans-date-due", moment))
         setStringSlot(slots, key: "trans-read-only", value: "Generated from an invoice. Try unposting the invoice.")
         setStringSlot(slots, key: "trans-txn-type", value: "I")
-
+        join(side, of: posted, to: lot)
 
         let lots = firstChild(holder, localName: "lots") ?? {
             let new = XNode(name: "act:lots")
@@ -3039,7 +3039,7 @@ extension XMLBookDocument {
         guard let node = transactionIndex[transaction] else { return }
         invalidateTransactionsCache()
         setStringSlot(findOrCreateSlots(node, tag: "trn"), key: "trans-txn-type", value: "P")
-
+        join(side, of: node, to: lot)
     }
 
     func unpost(_ document: DocumentRow) {
