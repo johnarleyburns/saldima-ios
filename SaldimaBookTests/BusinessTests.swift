@@ -243,4 +243,128 @@ struct BusinessTests {
         #expect(try await store.partners(.bill).map(\.fields.name) == ["Paper House"])
         await store.close()
     }
+
+    // MARK: The cash basis
+
+    private func details(_ desk: Desk, _ cents: Int64, _ day: String, existing: Guid? = nil, isCleared: Bool = false) throws -> PaymentDetails {
+        .init(id: ids.guid(), amount: try money(cents), day: day, account: desk.bank, isCleared: isCleared, existing: existing)
+    }
+
+    @Test("on the cash basis an unpaid invoice is no income, and a paid one is on the day of the payment")
+    func cash() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        let id = try await invoice(desk, [line("Tax return", 100, 300_00, desk.fees)])
+        #expect(try await desk.store.isCashBasis() == nil)
+        await #expect(throws: BusinessError.notPosted) {
+            try await desk.store.settle(document: id, details(desk, 300_00, "2027-02-10"), holder: desk.receivable, ids: ids)
+        }
+        try await desk.store.setCashBasis(true)
+        await #expect(throws: BusinessError.tooMuch) {
+            try await desk.store.settle(document: id, details(desk, 300_01, "2027-02-10"), holder: desk.receivable, ids: ids)
+        }
+        #expect(try await desk.store.transactions().isEmpty)
+        let payment = try details(desk, 300_00, "2027-02-10")
+        try await desk.store.settle(document: id, payment, holder: desk.receivable, ids: ids)
+        // Trying again pays once.
+        try await desk.store.settle(document: id, payment, holder: desk.receivable, ids: ids)
+        let again = try BookStore(url: desk.url), found = try await again.document(id)
+        #expect(try await again.isCashBasis() == true)
+        #expect(found.posted == "2027-02-10" && found.open.num == 0 && found.payments.map(\.day) == ["2027-02-10"])
+        let income = try await again.transactions().filter { $0.splits.contains { $0.accountGuid == desk.fees } }
+        #expect(income.map { String($0.date.prefix(10)) } == ["2027-02-10"])
+        #expect(try await balance(desk, desk.bank) == 300_00)
+        #expect(try await balance(desk, desk.receivable) == 0)
+
+        #expect(try await desk.store.takeBack(payment: payment.id, ids: ids) == .deleted)
+        #expect(try await desk.store.transactions().isEmpty && desk.store.document(id).posted == nil)
+    }
+
+    @Test("a part that is paid counts by itself, split over the categories, and the rest waits")
+    func parts() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        try await desk.store.setCashBasis(true)
+        let other = try await desk.store.createAccount(.init(name: "Copies", type: .income), ids: ids)
+        let id = try await invoice(desk, [line("Tax return", 100, 200_00, desk.fees), line("Copies", 100, 100_00, other)])
+        let first = try details(desk, 100_00, "2027-02-10"), second = try details(desk, 50_00, "2027-03-10"), last = try details(desk, 150_00, "2028-01-02")
+        try await desk.store.settle(document: id, first, holder: desk.receivable, ids: ids)
+        #expect(try await balance(desk, desk.fees) == -66_67)
+        #expect(try await balance(desk, other) == -33_33)
+        #expect(try await balance(desk, desk.receivable) == 0)
+        #expect(try await cents(desk.store.document(id).total) == 200_00)
+        try await desk.store.settle(document: id, second, holder: desk.receivable, ids: ids)
+        #expect(try await desk.store.documents().map(\.number).sorted() == ["1001", "1001-1", "1001-2"])
+        try await desk.store.settle(document: id, last, holder: desk.receivable, ids: ids)
+        // To the cent, and each in its own year.
+        #expect(try await balance(desk, desk.fees) == -200_00)
+        #expect(try await balance(desk, other) == -100_00)
+        #expect(try await balance(desk, desk.bank) == 300_00)
+        let late = try await desk.store.transactions().filter { $0.date >= "2028" }.flatMap(\.splits)
+        #expect(late.filter { $0.accountGuid != desk.bank && $0.accountGuid != desk.receivable }.reduce(0) { $0 + (cents($1.value) ?? 0) } == -150_00)
+
+        // Backwards, and never out of order.
+        await #expect(throws: BusinessError.paidLater) { try await desk.store.takeBack(payment: first.id, ids: ids) }
+        for payment in [last, first, second] { try await desk.store.takeBack(payment: payment.id, ids: ids) }
+        let found = try await desk.store.document(id)
+        #expect(try await desk.store.transactions().isEmpty && desk.store.documents().count == 1)
+        #expect(found.lines.map(\.text) == ["Tax return", "Copies"] && cents(found.total) == 300_00)
+    }
+
+    @Test("a payment that is in the book already becomes the invoice's, and income is not counted twice", arguments: [true, false])
+    func adopted(isCash: Bool) async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        try await desk.store.setCashBasis(isCash)
+        func post(_ day: String, _ cents: Int64, from: Guid) async throws -> Guid {
+            let id = ids.guid()
+            _ = try await desk.store.post(
+                date: day, description: "ZELLE FROM EXAMPLE", splits: [
+                    StoredSplit(accountGuid: desk.bank, value: try money(cents)), StoredSplit(accountGuid: from, value: try money(-cents)),
+                ], number: "", notes: "", as: id, ids: ids)
+            return id
+        }
+        let paid = try await post("2027-02-10", 300_00, from: desk.fees)
+        let early = try await post("2026-11-10", 300_00, from: desk.fees), more = try await post("2027-02-11", 300_01, from: desk.fees)
+        let transfer = try await post("2027-02-12", 300_00, from: desk.receivable)
+        let id = try await invoice(desk, [line("Tax return", 100, 300_00, desk.fees)])
+        if !isCash { try await desk.store.post(document: id, on: "2027-01-05", due: "2027-02-05", account: desk.receivable, ids: ids) }
+        #expect(try await desk.store.possiblePayments(for: id).map(\.transaction) == [paid])
+        for wrong in [more, transfer] {
+            await #expect(throws: BusinessError.self) {
+                try await desk.store.settle(document: id, details(desk, 1, "2027-01-01", existing: wrong), holder: desk.receivable, ids: ids)
+            }
+        }
+        let before = try await balance(desk, desk.bank)
+        // The amount and the day are the transaction's own.
+        try await desk.store.settle(document: id, details(desk, 1, "2027-01-01", existing: paid), holder: desk.receivable, ids: ids)
+        #expect(try await balance(desk, desk.bank) == before)
+        #expect(try await balance(desk, desk.fees) == -900_01)
+        let found = try await desk.store.document(id)
+        #expect(found.open.num == 0 && found.payments.map(\.id) == [paid] && found.posted == (isCash ? "2027-02-10" : "2027-01-05"))
+
+        #expect(try await desk.store.takeBack(payment: paid, ids: ids) == .kept)
+        #expect(try await balance(desk, desk.bank) == before)
+        #expect(try await desk.store.transactions().first { $0.guid == paid }?.lots.isEmpty == true)
+        #expect(try await balance(desk, desk.fees) == (isCash ? -900_01 : -1_200_01))
+        #expect(try await desk.store.possiblePayments(for: id).map(\.transaction).contains(paid))
+        _ = early
+    }
+
+    @Test("a payment that a statement was reconciled with stays in the bank account")
+    func reconciled() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        try await desk.store.setCashBasis(true)
+        let id = try await invoice(desk, [line("Paper", 100, 25_00, desk.supplies)], .bill)
+        let payment = try details(desk, 25_00, "2027-02-10", isCleared: true)
+        try await desk.store.settle(document: id, payment, holder: desk.payable, ids: ids)
+        let side = try #require(try await desk.store.transactions().first { $0.guid == payment.id }?.splits.first { $0.accountGuid == desk.bank })
+        #expect(side.reconcileState == "c" && cents(side.value) == -25_00)
+        try await desk.store.setSplitReconcileState(transactionGuid: payment.id, splitGuid: try #require(side.guid), state: "y", reconcileDate: "2027-02-28")
+        #expect(try await desk.store.takeBack(payment: payment.id, ids: ids) == .kept)
+        #expect(try await balance(desk, desk.bank) == -25_00)
+        #expect(try await balance(desk, desk.supplies) == 25_00)
+        #expect(try await desk.store.transactions().flatMap(\.splits).contains { $0.accountGuid == desk.bank && $0.reconcileState == "y" })
+    }
 }
