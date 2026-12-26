@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
-import SaldimaPresentation
 import SaldimaCore
+import SaldimaPresentation
 
 /// One transaction: where the money went, and the receipt.
 struct TransactionView: View {

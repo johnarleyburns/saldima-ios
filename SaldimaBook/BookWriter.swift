@@ -2,6 +2,7 @@
 
 import CSQLite
 import Foundation
+
 import SaldimaCore
 
 /// The book's default currency commodity. Amounts in the file are rationals

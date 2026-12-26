@@ -2,8 +2,8 @@
 import SwiftUI
 
 import SaldimaClient
-import SaldimaPresentation
 import SaldimaCore
+import SaldimaPresentation
 
 /// Decide what each bank transaction is.
 struct ReviewView: View {

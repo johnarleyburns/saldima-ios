@@ -2,8 +2,8 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-import SaldimaPresentation
 import SaldimaCore
+import SaldimaPresentation
 
 /// Where backups go, and whether they are locked.
 struct BackupView: View {

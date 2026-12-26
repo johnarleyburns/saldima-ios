@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
-import SaldimaPresentation
 import SaldimaCore
+import SaldimaPresentation
 
 /// The whole balance sheet or income statement. Every account opens.
 struct StatementView: View {

@@ -3,8 +3,8 @@ import PDFKit
 import UIKit
 
 import SaldimaBook
-import SaldimaPresentation
 import SaldimaCore
+import SaldimaPresentation
 
 /// The words of a PDF, line by line. Scanned pages are read on the phone too, so no
 /// picture of a statement ever leaves it.

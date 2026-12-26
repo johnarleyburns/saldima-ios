@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
-import SaldimaPresentation
 import SaldimaCore
+import SaldimaPresentation
 
 /// Every transaction with a photo, by month.
 struct ReceiptsView: View {

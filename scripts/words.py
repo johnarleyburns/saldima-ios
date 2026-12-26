@@ -5,7 +5,8 @@
     scripts/words.py check          every text that people see can be translated, and is
     scripts/words.py update         takes new texts into the catalog, and old ones out
     scripts/words.py list de        prints what German lacks, one numbered line each
-    scripts/words.py add de FILE    takes "12|Text" and "12.few|Text" lines, numbered as printed
+    scripts/words.py add de FILE    takes one line for each printed one, in the same order. Forms of a
+                                    counted text stand between broken bars, "#21" says that line 21 follows
 
 In code, a text goes through say("..."), or straight into a SwiftUI view that
 looks it up itself. A text with values in it always goes through say, where a
@@ -223,25 +224,34 @@ def main(command="check", language=None, file=None):
         for one, text in english.items():
             catalog["strings"][one].setdefault("localizations", {})["en"] = {"stringUnit": {"state": "translated", "value": text}}
         save(catalog)
-    numbered = list(enumerate(sorted(keys), 1))
+    numbered = list(enumerate((one for one in sorted(keys) if not language or not values(catalog["strings"].get(one, {}), language)), 1))
     if command == "list":
         for number, one in numbered:
-            if not values(catalog["strings"].get(one, {}), language):
-                print(f"{number}|{one}".replace("\n", "\\n"))
+            print(f"{number}|{one}".replace("\n", "\\n"))
     if command == "add":
         found = {}
+        number = 1
         for line in open(file, encoding="utf-8"):
-            if "|" not in line:
+            text = line.rstrip("\n")
+            if re.fullmatch(r"#\d+", text):
+                if int(text[1:]) != number:
+                    sys.exit(f"{text} is line {number}")
                 continue
-            place, text = line.rstrip("\n").split("|", 1)
-            number, _, form = place.strip().partition(".")
-            found.setdefault(int(number), {})[form] = text.replace("\\n", "\n")
+            forms = text.replace("\\n", "\n").split("\u00a6")
+            names = FORMS.get(language, ["one", "other"]) if len(forms) > 1 else [""]
+            if len(forms) != len(names):
+                sys.exit(f"line {number} needs {len(names)} forms: {text}")
+            found[number] = dict(zip(names, forms))
+            number += 1
+
         def unit(text):
             return {"stringUnit": {"state": "translated", "value": text}}
         for number, one in numbered:
             if texts := found.get(number):
                 catalog["strings"][one].setdefault("localizations", {})[language] = (
                     unit(texts[""]) if "" in texts else {"variations": {"plural": {form: unit(text) for form, text in texts.items()}}})
+        if len(found) != len(numbered):
+            sys.exit(f"{len(found)} lines for {len(numbered)} texts")
         save(catalog)
 
 

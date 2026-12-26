@@ -195,6 +195,6 @@ public final class BackupModel {
     static func fileName(_ book: String, on day: String, isLocked: Bool) -> String {
         let plain = String(book.map { "/:\\".contains($0) || $0.isNewline ? " " : $0 })
         let name = plain.trimmingCharacters(in: .whitespaces).drop { $0 == "." }
-        return "\(name.isEmpty ? say("Book") : name) \(day).zip\(isLocked ? ".age" : "")"
+        return "\(name.isEmpty ? say("Book") : String(name)) \(day).zip\(isLocked ? ".age" : "")"
     }
 }

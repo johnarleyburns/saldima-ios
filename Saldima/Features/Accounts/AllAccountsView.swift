@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
-import SaldimaPresentation
 import SaldimaCore
+import SaldimaPresentation
 
 /// Every account. Groups open and close, and nothing is indented: names need the room.
 struct AllAccountsView: View {

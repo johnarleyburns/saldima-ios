@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
-import SaldimaPresentation
 import SaldimaCore
+import SaldimaPresentation
 
 /// Tick what is on the statement until the difference is zero.
 struct ReconcileView: View {

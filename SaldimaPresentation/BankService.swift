@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Foundation
+
 import SaldimaCore
 
 /// A service that reads a person's own bank and hands out a SimpleFIN setup token.

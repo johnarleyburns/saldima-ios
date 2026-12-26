@@ -2,8 +2,8 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-import SaldimaPresentation
 import SaldimaCore
+import SaldimaPresentation
 
 struct SettingsView: View {
     let app: AppModel
