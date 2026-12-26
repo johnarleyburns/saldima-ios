@@ -382,9 +382,8 @@ struct InvoiceModelTests {
 
     @Test("the book for the App Store pictures is healthy, and shows each kind of thing in Review", arguments: ["2027-01-02", "2027-06-16", "2028-02-29"])
     func showcase(today: String) async throws {
-        phone.clock.set(try #require(phone.when.date(of: try #require(Day(today)))))
         let made = try await phone.books.makeShowcase(today: today, ids: phone.ids)
-        try await phone.books.add(made.book, named: "Juniper Lane Studio.gnucash", clock: phone.clock, ids: phone.ids)
+        _ = try await phone.books.add(made.book, named: "Juniper Lane Studio.gnucash", clock: phone.clock, ids: phone.ids)
         let tools = phone.tools
         let overview = OverviewModel(
             tools: tools, cache: SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32)),
