@@ -16,40 +16,42 @@ extension LocalBook {
         guard !partners.isEmpty || !documents.isEmpty else { return .init(currency: currency, documents: [], partners: [], isCash: isCash) }
         let names = Dictionary(uniqueKeysWithValues: partners.map { ($0.id, $0.fields.name) })
         let accounts = Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, $0.account.name) })
+        // One in another currency would be shown with the wrong sign for its money.
+        let shown = try documents.filter { $0.currency == currency }.compactMap { found in
+            try Self.shown(found, among: documents, partner: names[found.partner] ?? "", accounts, isCash: isCash == true)
+        }
         return .init(
-            currency: currency,
-            documents: try documents.compactMap { found in
-                // One in another currency would be shown with the wrong sign for its money.
-                guard found.currency == currency, let opened = Day(found.opened) else { return nil }
-                // One that was paid in parts is still one, whatever the accounts need.
-                guard !documents.contains(where: { BookStore.isPart(found, of: $0) }) else { return nil }
-                let parts = documents.filter { BookStore.isPart($0, of: found) }
-                let sign: Int64 = found.isCreditNote ? -1 : 1
-                let total = try found.total.map { try parts.compactMap(\.total).reduce($0, Money.add) }
-                let open = found.posted == nil && isCash == true && !found.isCreditNote ? found.total ?? .zero : found.open
-                return .init(
-                    id: found.id, number: found.number, partnerId: found.partner, partnerName: names[found.partner] ?? "",
-                    opened: opened, posted: found.posted.flatMap(Day.init), due: found.due.flatMap(Day.init),
-                    reference: found.reference, notes: found.notes, isCreditNote: found.isCreditNote,
-                    total: try total.map { try Self.cents(sign < 0 ? $0.negated() : $0) }, open: try Self.cents(open),
-                    lines: try found.lines.filter { !Self.isPaid($0, by: parts) }.map { line in
-                        let count = sign < 0 ? line.quantity.negated() : line.quantity
-                        return .init(
-                            id: line.guid, date: Day(line.day) ?? opened, text: line.text, quantity: Self.plain(count) ?? "?",
-                            price: Self.plain(line.price) ?? "?", amount: try Self.cents(sign < 0 ? line.amount().negated() : line.amount()),
-                            accountId: line.account)
-                    },
-                    payments: try (parts.flatMap(\.payments) + found.payments).sorted { $0.day < $1.day }.compactMap { payment in
-                        guard let day = Day(payment.day) else { return nil }
-                        return .init(
-                            id: payment.id, date: day, amount: try Self.cents(payment.amount),
-                            account: payment.account.flatMap { accounts[$0] } ?? "")
-                    },
-                    canEdit: found.posted == nil && !found.isCreditNote
-                        && found.lines.allSatisfy { !$0.hasTaxOrDiscount && Self.plain($0.quantity) != nil && Self.plain($0.price) != nil })
-            },
+            currency: currency, documents: shown,
             partners: partners.map { .init(id: $0.id, number: $0.number, card: Self.card($0.fields), isActive: $0.fields.isActive) },
             isCash: isCash)
+    }
+
+    private static func shown(
+        _ found: BusinessDocument, among documents: [BusinessDocument], partner: String, _ accounts: [Guid: String], isCash: Bool
+    ) throws -> ListBusiness.Document? {
+        guard let opened = Day(found.opened) else { return nil }
+        // One that was paid in parts is still one, whatever the accounts need.
+        guard !documents.contains(where: { BookStore.isPart(found, of: $0) }) else { return nil }
+        let parts = documents.filter { BookStore.isPart($0, of: found) }
+        func turned(_ money: Money) -> Money { found.isCreditNote ? money.negated() : money }
+        let total: Money? = if let left = found.total { try parts.compactMap(\.total).reduce(left, Money.add) } else { nil }
+        let open = found.posted == nil && isCash && !found.isCreditNote ? found.total ?? .zero : found.open
+        let lines = try found.lines.filter { !isPaid($0, by: parts) }.map { line in
+            ListBusiness.Line(
+                id: line.guid, date: Day(line.day) ?? opened, text: line.text, quantity: plain(turned(line.quantity)) ?? "?",
+                price: plain(line.price) ?? "?", amount: try cents(turned(line.amount())), accountId: line.account)
+        }
+        let paid = (parts.flatMap(\.payments) + found.payments).sorted { $0.day < $1.day }
+        let payments = try paid.compactMap { payment -> ListBusiness.Payment? in
+            guard let day = Day(payment.day) else { return nil }
+            return .init(id: payment.id, date: day, amount: try cents(payment.amount), account: payment.account.flatMap { accounts[$0] } ?? "")
+        }
+        let isPlain = found.lines.allSatisfy { !$0.hasTaxOrDiscount && plain($0.quantity) != nil && plain($0.price) != nil }
+        return .init(
+            id: found.id, number: found.number, partnerId: found.partner, partnerName: partner, opened: opened,
+            posted: found.posted.flatMap(Day.init), due: found.due.flatMap(Day.init), reference: found.reference, notes: found.notes,
+            isCreditNote: found.isCreditNote, total: try total.map { try cents(turned($0)) }, open: try cents(open), lines: lines,
+            payments: payments, canEdit: found.posted == nil && !found.isCreditNote && isPlain)
     }
 
     /// A line that only says that a part was paid.
