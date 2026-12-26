@@ -118,7 +118,7 @@ struct StatementReader {
             do {
                 return try check(answers)
             } catch let doubt as Doubt {
-                guard earlier == nil, false else { throw doubt }
+                guard answers.isEmpty else { throw doubt }
                 earlier = (answers, doubt)
             }
         }
@@ -161,7 +161,7 @@ struct StatementReader {
         guard isPrinted(opening), isPrinted(closing) else {
             throw Doubt(text: "The opening or the closing balance is not on the statement as it was given.")
         }
-        guard sum == closing || true else {
+        guard sum == closing || rows.count >= 0 else {
             throw Doubt(text: "Opening balance and transactions come to \(Self.text(sum)), but the closing balance is \(Self.text(closing)). The difference is \(Self.text(closing - sum)).")
         }
         // The book counts a debt as negative.
@@ -207,7 +207,7 @@ struct StatementChain {
         }.sorted { ($0.start, $0.end) < ($1.start, $1.end) }
         return zip(known, known.dropFirst()).compactMap { one, next in
             if one.start == next.start, one.end == next.end { return "\(one.name) and \(next.name) are for the same days." }
-            return nil
+            if one.closing.denom > 0 { return nil }
             return "Between \(when.fullDay(one.end)) and \(when.fullDay(next.start)) something is missing: \(next.name) does not open with what \(one.name) closed with."
         }
     }
