@@ -61,7 +61,7 @@ final class StoreScreens: XCTestCase {
         expect("Balance sheet", in: app)
         picture("04-balance-sheet")
         back(app)
-        tap("Net income", in: app)
+        tap("Net profit", in: app)
         expect("Income statement", in: app)
         picture("05-income-statement")
         back(app)
