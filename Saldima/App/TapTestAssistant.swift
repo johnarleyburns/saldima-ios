@@ -28,7 +28,7 @@ struct TapTestAssistant: HTTPTransport {
             if let match = line.wholeMatch(of: /(\d{4}-\d\d-\d\d) (.+) (-?)([\d,]+\.\d\d)/) {
                 rows.append([
                     "date": String(match.output.1), "text": String(match.output.2),
-                    "amount": match.output.4.replacing(",", with: ""), "change": match.output.3.isEmpty ? "up" : "down",
+                    "amount": String(match.output.4.filter { $0 != "," }), "change": match.output.3.isEmpty ? "up" : "down",
                 ])
             } else if let match = line.wholeMatch(of: /(Opening|Closing) balance ([\d,]+\.\d\d)/) {
                 reply[match.output.1.lowercased()] = String(match.output.2)
