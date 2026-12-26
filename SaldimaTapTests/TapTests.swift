@@ -258,6 +258,29 @@ final class TapTests: XCTestCase {
         expect("Business Checking", in: app)
     }
 
+    func testAPdfIsReadByAnAssistant() {
+        let app = start()
+        app.tabBars.buttons["Review"].tap()
+        app.buttons["Import statements"].firstMatch.tap()
+        expect("Import statements", in: app)
+        tap("Connect an assistant", in: app)
+        expect("Assistant", in: app)
+        app.secureTextFields.firstMatch.tap()
+        app.typeText("pretend-key-0123456789")
+        app.buttons["Connect"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Disconnect"].waitForExistence(timeout: 10))
+        picture("27 connected")
+        app.navigationBars["Assistant"].buttons["Done"].tap()
+        tap("Read 1 PDF with Claude", in: app)
+        XCTAssertTrue(app.buttons["Send and read"].waitForExistence(timeout: 10))
+        picture("28 before sending")
+        app.buttons["Send and read"].tap()
+        let done = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '3 transactions, Nov 1, 2026 to Nov 30, 2026. It adds up'"))
+        let isRead = done.firstMatch.waitForExistence(timeout: 20)
+        picture("29 pdf read")
+        XCTAssertTrue(isRead, "the PDF was not read, or its columns came apart")
+    }
+
     func testSettingsOpen() {
         let app = start()
         app.buttons["Settings"].firstMatch.tap()

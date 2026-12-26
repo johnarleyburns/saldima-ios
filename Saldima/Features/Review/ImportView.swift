@@ -86,7 +86,7 @@ struct ImportView: View {
         }
         .task {
             #if DEBUG
-            if TapTestBook.isWanted { await model.read([TapTestBook.statement]) }
+            if TapTestBook.isWanted { await model.read([TapTestBook.statement, ("November.pdf", TapTestAssistant.pdf())]) }
             #endif
         }
     }
