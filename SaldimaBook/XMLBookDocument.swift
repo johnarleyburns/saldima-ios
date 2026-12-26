@@ -275,6 +275,7 @@ final class XMLBookDocument {
         let guid: Guid?
     }
 
+    private let root: XNode
     private let book: XNode
     private var accountIndex: [Guid: XNode] = [:]
     private var transactionIndex: [Guid: XNode] = [:]

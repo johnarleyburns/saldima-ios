@@ -425,9 +425,8 @@ extension BookStore {
                 case .new(let partner, let number):
                     // The same new customer can be on several.
                     let key = "\(number)\n\(partner.name.lowercased())"
-                    let guid = try added[key] ?? add(kind, partner, number: number, as: ids.guid(), to: document)
-                    added[key] = guid
-                    fields.partner = guid
+                    if added[key] == nil { added[key] = try add(kind, partner, number: number, as: ids.guid(), to: document) }
+                    if let guid = added[key] { fields.partner = guid }
                 }
                 let guid = new.replaces ?? ids.guid()
                 try write(kind, fields, as: guid, to: document, ids: ids)
