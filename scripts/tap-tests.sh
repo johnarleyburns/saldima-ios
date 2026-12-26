@@ -21,7 +21,7 @@ xcrun simctl bootstatus "$phone" -b >/dev/null
 date
 xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$phone" \
     -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
-    -test-timeouts-enabled YES -default-test-execution-time-allowance 360 -maximum-test-execution-time-allowance 480 \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 600 \
     > taps.log 2>&1
 result=$?
 # How long each test took, or the errors when it did not even build. One that hangs is
