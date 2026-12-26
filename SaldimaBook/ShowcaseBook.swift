@@ -104,7 +104,7 @@ enum ShowcaseBook {
         let accounts = Dictionary(
             flat(try await store.accounts()).map { ($0.name, $0.guid) }, uniquingKeysWith: { first, _ in first })
         func account(_ name: String) throws -> Guid {
-            guard let found = accounts[name] else { throw BookStoreError.cannotOpen }
+            guard let found = accounts[say(Phrase(stringLiteral: name))] else { throw BookStoreError.cannotOpen }
             return found
         }
         func money(_ cents: Int64) throws -> Money { try Money(num: cents, denom: 100) }

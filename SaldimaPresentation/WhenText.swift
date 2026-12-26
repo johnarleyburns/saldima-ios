@@ -2,14 +2,25 @@
 import Foundation
 
 import SaldimaClient
+import SaldimaCore
 
 /// Says when something happened, in the phone's own time and language habits.
 public struct WhenText: Sendable {
     private let calendar: Calendar
     private let locale: Locale
 
+    /// The one that GnuCash uses, with the week as the phone has it.
+    public static var bookCalendar: Calendar { gregorian(like: .autoupdatingCurrent) }
+
+    private static func gregorian(like phone: Calendar) -> Calendar {
+        var book = Calendar(identifier: .gregorian)
+        (book.locale, book.timeZone) = (phone.locale, phone.timeZone)
+        (book.firstWeekday, book.minimumDaysInFirstWeek) = (phone.firstWeekday, phone.minimumDaysInFirstWeek)
+        return book
+    }
+
     public init(calendar: Calendar = .autoupdatingCurrent, locale: Locale = .autoupdatingCurrent) {
-        self.calendar = calendar
+        self.calendar = Self.gregorian(like: calendar)
         self.locale = locale
     }
 
@@ -20,8 +31,8 @@ public struct WhenText: Sendable {
             [.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)
         ).day
         let day = switch days {
-        case 0: "today"
-        case 1: "yesterday"
+        case 0: say("today")
+        case 1: say("yesterday")
         default: plainDay(date, now: now)
         }
         return "\(day), \(time)"

@@ -53,6 +53,10 @@ Fixtures/               sample books, vectors, contract and recorded replies
 Packages build on Linux and never import SwiftUI, UIKit, Security, StoreKit or Vision. A
 decision that matters belongs in a package, where it is tested.
 
+Every text that people see goes through `say("...")`, or straight into a SwiftUI view that looks it up itself.
+Whole sentences, never pieces put together; a number is `\(count: n)`. A new text needs its translation in
+every language of the catalog, in the same pull request: `scripts/words.py update`, then `list` and `add`.
+
 ## The gold standard
 
 - The Gronewald books (`Fixtures/books`, 102,429 transactions in the full one) prove that the app is
@@ -81,6 +85,7 @@ decision that matters belongs in a package, where it is tested.
 | --- | --- |
 | `swift test -Xswiftc -warnings-as-errors` | All tests. Linux needs `libsqlite3-dev` and `zlib1g-dev` |
 | `bash scripts/check-swift6.sh` (and `-observable`, `-spdx`, `-seams`, `-licenses`) | Guards |
+| `python3 scripts/words.py check` (`update`, `list de`, `add de FILE`) | Texts and their translations |
 | `bash scripts/pull-contract.sh`, `pull-vectors.sh` | Refresh fixtures from the pinned web commit |
 
 Without Swift at hand, the `linux` job in `ci.yml` runs the same tests on the pull request.

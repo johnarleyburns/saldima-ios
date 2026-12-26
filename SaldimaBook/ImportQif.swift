@@ -25,7 +25,7 @@ private struct QifSplitInProgress {
 private func finishSplit(_ record: inout QifRecord, _ split: QifSplitInProgress?) {
     guard let split else { return }
     guard let amount = split.amount else {
-        record.warnings.append("record: split \"\(split.category)\" has no amount")
+        record.warnings.append(say("record: split \"\(split.category)\" has no amount"))
         return
     }
     record.splits.append(ImportSplit(category: split.category, amount: amount))
@@ -45,12 +45,12 @@ func parseQif(_ text: String, date readDate: (String) -> String?) throws -> Impo
 
     func finish() {
         for warning in record.warnings {
-            warnings.append("record \(recordNumber): \(warning)")
+            warnings.append(say("record \(count: recordNumber): \(warning)"))
         }
         if let date = readDate(record.date) {
             if let amount = record.amount {
                 if amount == Money.zero {
-                    warnings.append("record \(recordNumber): skipped (zero amount)")
+                    warnings.append(say("record \(count: recordNumber): skipped (zero amount)"))
                 } else {
                     rows.append(
                         ImportRow(
@@ -65,10 +65,10 @@ func parseQif(_ text: String, date readDate: (String) -> String?) throws -> Impo
                     )
                 }
             } else {
-                warnings.append("record \(recordNumber): skipped (no valid amount)")
+                warnings.append(say("record \(count: recordNumber): skipped (no valid amount)"))
             }
         } else {
-            warnings.append("record \(recordNumber): skipped (no valid date)")
+            warnings.append(say("record \(count: recordNumber): skipped (no valid date)"))
         }
         recordNumber += 1
         record = QifRecord()
@@ -98,7 +98,7 @@ func parseQif(_ text: String, date readDate: (String) -> String?) throws -> Impo
         }
         if raw.hasPrefix("$") {
             if split == nil {
-                record.warnings.append("record: split amount without a category")
+                record.warnings.append(say("record: split amount without a category"))
             } else {
                 split?.amount = parseImportAmount(value)
             }
@@ -118,6 +118,6 @@ func parseQif(_ text: String, date readDate: (String) -> String?) throws -> Impo
         finish()
     }
 
-    guard !rows.isEmpty else { throw ImportFormatError("No QIF transactions found.") }
+    guard !rows.isEmpty else { throw ImportFormatError(say("No QIF transactions found.")) }
     return ImportResult(source: .qif, rows: rows, warnings: warnings)
 }

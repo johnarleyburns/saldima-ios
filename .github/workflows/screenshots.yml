@@ -5,6 +5,10 @@ name: screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      languages:
+        description: "Languages with their regions, such as: de/de_DE ar/ar_SA"
+        default: en/en_US
   pull_request:
     paths:
       - SaldimaTapTests/StoreScreens.swift
@@ -40,7 +44,15 @@ jobs:
           brew install xcodegen
           xcodegen generate
       - name: Take the pictures
-        run: bash scripts/screenshots.sh "${{ matrix.device }}" pictures
+        env:
+          LANGUAGES: ${{ inputs.languages || 'en/en_US ar/ar_SA' }}
+          DEVICE: ${{ matrix.device }}
+        run: |
+          result=0
+          for one in $LANGUAGES; do
+            bash scripts/screenshots.sh "$DEVICE" "pictures/${one%/*}" "${one%/*}" "${one#*/}" || result=1
+          done
+          exit "$result"
       - name: Keep them
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

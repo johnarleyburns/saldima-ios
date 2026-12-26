@@ -28,11 +28,11 @@ enum AccentChoice: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .green: "Green"
-        case .indigo: "Indigo"
-        case .teal: "Teal"
-        case .orange: "Amber"
-        case .violet: "Violet"
+        case .green: say("Green")
+        case .indigo: say("Indigo")
+        case .teal: say("Teal")
+        case .orange: say("Amber")
+        case .violet: say("Violet")
         }
     }
 
@@ -65,9 +65,9 @@ enum AppearanceChoice: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .system: "System"
-        case .light: "Light"
-        case .dark: "Dark"
+        case .system: say("System")
+        case .light: say("Light")
+        case .dark: say("Dark")
         }
     }
 

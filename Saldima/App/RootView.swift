@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaCore
 import SaldimaPresentation
 
 struct RootView: View {
@@ -81,7 +82,7 @@ private struct PasswordAlert: ViewModifier {
                 model.forgetLockedFile()
             }
         } message: {
-            Text(model.isWrongPassword ? "That is not the password. Please try again." : "Enter the password you chose for your backups.")
+            Text(model.isWrongPassword ? say("That is not the password. Please try again.") : say("Enter the password you chose for your backups."))
         }
     }
 }

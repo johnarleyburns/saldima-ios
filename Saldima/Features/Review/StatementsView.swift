@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaCore
 import SaldimaPresentation
 
 /// Every statement that was imported, by account and month.
@@ -43,7 +44,7 @@ struct StatementsView: View {
                         .confirmationDialog("Go back to before the last save?", isPresented: $asksToGoBack, titleVisibility: .visible) {
                             Button("Go back", role: .destructive) { Task { await model.goBack() } }
                         } message: {
-                            Text("The book and its list of bank transactions return to how they were \(model.undo ?? ""). Whatever you entered since then is gone too.")
+                            Text(say("The book and its list of bank transactions return to how they were \(model.undo ?? ""). Whatever you entered since then is gone too."))
                         }
                 }
             }
@@ -52,7 +53,7 @@ struct StatementsView: View {
         .safeAreaInset(edge: .bottom) {
             if model.ready > 0, model.saving == nil {
                 Button { Task { await model.saveReady() } } label: {
-                    Text(model.ready == 1 ? "Save the one that is ready" : "Save \(model.ready) that are ready").frame(maxWidth: .infinity)
+                    Text(model.ready == 1 ? say("Save the one that is ready") : say("Save \(count: model.ready) that are ready")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.glassProminent)
                 .foregroundStyle(Color.saldimaOnAccent)
@@ -82,11 +83,11 @@ private struct StatementRow: View {
 
     private var words: String {
         switch row.state {
-        case .undecided(let count): count == 1 ? "1 needs a category" : "\(count) need a category"
-        case .ready: "Ready to save"
-        case .waits: "Ready, after the one before it"
-        case .noBalance: "Saved. The file has no closing balance, so use Reconcile in the account."
-        case .reconciled: "Reconciled"
+        case .undecided(let count): count == 1 ? say("1 needs a category") : say("\(count: count) need a category")
+        case .ready: say("Ready to save")
+        case .waits: say("Ready, after the one before it")
+        case .noBalance: say("Saved. The file has no closing balance, so use Reconcile in the account.")
+        case .reconciled: say("Reconciled")
         }
     }
 
@@ -125,7 +126,7 @@ private struct StatementLinesView: View {
         }
         .listSectionSpacing(.compact)
         .disabled(model.saving != nil)
-        .navigationTitle(model.row(id)?.title ?? "Statement")
+        .navigationTitle(model.row(id)?.title ?? say("Statement"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(model.saving != nil)
         .savesStatements(model)
@@ -140,7 +141,7 @@ private struct StatementLinesView: View {
             }
         }
         .sheet(item: $picking) { row in
-            CategoryPicker(app: app, title: "Choose category", subtitle: "\(row.title) \u{B7} \(row.amount)") {
+            CategoryPicker(app: app, title: say("Choose category"), subtitle: "\(row.title) \u{B7} \(row.amount)") {
                 CategoryList(session.overview.overview?.accounts ?? [], for: row.item, search: $0)
             } choose: {
                 session.review.choose($0, for: row.id)

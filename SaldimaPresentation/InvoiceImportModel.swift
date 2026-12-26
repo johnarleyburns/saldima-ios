@@ -64,7 +64,7 @@ public final class InvoiceImportModel: Identifiable {
             file = try InvoiceFile(data, dayFirst: isDayFirst, today: business.when.dayOf(business.clock.now()).rawValue)
             problem = nil
         } catch {
-            (file, problem) = (nil, (error as? ImportFormatError)?.message ?? "This file could not be read.")
+            (file, problem) = (nil, (error as? ImportFormatError)?.message ?? say("This file could not be read."))
         }
     }
 
@@ -108,12 +108,12 @@ public final class InvoiceImportModel: Identifiable {
 
     private func fate(_ item: InvoiceFile.Item) -> Fate {
         if let problem = item.problem { return .unusable(problem) }
-        if item.lines.isEmpty { return .unusable("It has no lines.") }
+        if item.lines.isEmpty { return .unusable(say("It has no lines.")) }
         guard let partner = partner(of: item) else {
-            return .unusable(item.partnerNumber.isEmpty ? "It does not say for whom it is." : "There is no customer \(item.partnerNumber) in your book.")
+            return .unusable(item.partnerNumber.isEmpty ? say("It does not say for whom it is.") : say("There is no customer \(item.partnerNumber) in your book."))
         }
         guard let old = business.documents.first(where: { $0.number == item.number }) else { return .new }
-        guard partner == .known(old.partnerId) else { return .unusable("Your book has \(old.number) for \(old.partnerName)") }
+        guard partner == .known(old.partnerId) else { return .unusable(say("Your book has \(old.number) for \(old.partnerName)")) }
         if old.posted != nil { return .posted }
         let new = lines(item)
         let isSame = old.opened.rawValue == item.opened && old.reference == item.reference
@@ -122,27 +122,27 @@ public final class InvoiceImportModel: Identifiable {
                     && InvoiceNumber.money(was.quantity)?.normalized() == InvoiceNumber.money(now.quantity)?.normalized()
                     && InvoiceNumber.money(was.price)?.normalized() == InvoiceNumber.money(now.price)?.normalized()
             }
-        return isSame ? .same : old.canEdit ? .changes(old) : .unusable("The draft in your book can only be changed in desktop GnuCash.")
+        return isSame ? .same : old.canEdit ? .changes(old) : .unusable(say("The draft in your book can only be changed in desktop GnuCash."))
     }
 
     public var rows: [Row] {
         (file?.items ?? []).map { item in
             let fate = fate(item)
-            let count = item.lines.count == 1 ? "1 line" : "\(item.lines.count) lines"
+            let count = item.lines.count == 1 ? say("1 line") : say("\(count: item.lines.count) lines")
             var said: String, isUsable = true
             switch fate {
             case .new:
-                said = if case .new = partner(of: item) { kind == .invoice ? "New customer" : "New vendor" } else { "" }
-            case .changes: said = "Changes the draft in your book"
-            case .same: (said, isUsable) = (posts ? "Is in your book, and will be posted" : "Is in your book already", posts)
-            case .posted: (said, isUsable) = ("Is posted already, and stays as it is", false)
+                said = if case .new = partner(of: item) { kind == .invoice ? say("New customer") : say("New vendor") } else { "" }
+            case .changes: said = say("Changes the draft in your book")
+            case .same: (said, isUsable) = (posts ? say("Is in your book, and will be posted") : say("Is in your book already"), posts)
+            case .posted: (said, isUsable) = (say("Is posted already, and stays as it is"), false)
             case .unusable(let why): (said, isUsable) = (why, false)
             }
             let day = Day(item.opened).map(business.when.fullDay) ?? ""
             let amounts = item.lines.compactMap { try? DocumentLine(day: "", text: "", quantity: $0.quantity, price: $0.price, account: nil).amount() }
             let total = (try? amounts.reduce(Money.zero, Money.add)).flatMap { try? $0.formatted(fraction: 100) }.flatMap(Amount.init)
             let name = item.partnerName.isEmpty
-                ? business.partners.first { $0.number == item.partnerNumber }?.card.name ?? "Customer \(item.partnerNumber)" : item.partnerName
+                ? business.partners.first { $0.number == item.partnerNumber }?.card.name ?? say("Customer \(item.partnerNumber)") : item.partnerName
             return Row(
                 id: item.number, title: "\(item.number)  \(name)", summary: [day, count, said].filter { !$0.isEmpty }.joined(separator: ", "),
                 amount: total.map(business.money) ?? "", isUsable: isUsable)
@@ -193,7 +193,16 @@ public final class InvoiceImportModel: Identifiable {
             (problem, business.problem) = (business.problem, nil)
             return
         }
-        let word = kind == .invoice ? "invoice" : "bill"
-        outcome = "\(items.count) \(word)\(items.count == 1 ? "" : "s") \(posts ? "added and posted" : "added as drafts")."
+        let count = items.count
+        outcome = switch (kind, posts, count) {
+        case (.invoice, true, 1): say("1 invoice added and posted.")
+        case (.invoice, true, _): say("\(count: count) invoices added and posted.")
+        case (.invoice, false, 1): say("1 invoice added as a draft.")
+        case (.invoice, false, _): say("\(count: count) invoices added as drafts.")
+        case (.bill, true, 1): say("1 bill added and posted.")
+        case (.bill, true, _): say("\(count: count) bills added and posted.")
+        case (.bill, false, 1): say("1 bill added as a draft.")
+        case (.bill, false, _): say("\(count: count) bills added as drafts.")
+        }
     }
 }

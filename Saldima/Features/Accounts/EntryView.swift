@@ -36,7 +36,7 @@ struct EntryView: View {
                 details
             }
             .disabled(model.isSaving)
-            .navigationTitle(model.isNew ? "New entry" : "Edit")
+            .navigationTitle(model.isNew ? say("New entry") : say("Edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -67,7 +67,7 @@ struct EntryView: View {
             if isSaved { dismiss() }
         }
         .sheet(item: $picking) { side in
-            CategoryPicker(app: app, title: LocalizedStringKey(model.title(of: side))) {
+            CategoryPicker(app: app, title: String(model.title(of: side))) {
                 model.choices(for: side, search: $0)
             } choose: {
                 model.choose($0, for: side)
@@ -79,7 +79,7 @@ struct EntryView: View {
         Section {
             if model.canChangeSides {
                 LabeledContent("Amount") {
-                    TextField("0.00", text: $model.amount)
+                    TextField(AmountText.zero, text: $model.amount)
                         .keyboardType(.decimalPad)
                         .focused($typesAmount)
                         .multilineTextAlignment(.trailing)
@@ -102,7 +102,7 @@ struct EntryView: View {
                 ForEach(model.lines, id: \.self) { line($0) }
                     .onDelete { places in places.map { model.lines[$0] }.forEach(model.removeLine) }
             }
-            Button(model.isSplit ? "Add a line" : "Split\u{2026}") { model.addLine() }
+            Button(model.isSplit ? say("Add a line") : say("Split\u{2026}")) { model.addLine() }
         } footer: {
             if let text = model.difference ?? model.warning { Text(text) }
         }
@@ -118,14 +118,14 @@ struct EntryView: View {
     private func line(_ id: Guid) -> some View {
         HStack {
             Button { picking = .line(id) } label: {
-                Text(model.accountName(on: .line(id)) ?? "Choose").frame(maxWidth: .infinity, alignment: .leading)
+                Text(model.accountName(on: .line(id)) ?? say("Choose")).frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(.borderless)
             TextField(model.rest, text: $model[amount: id])
                 .keyboardType(.numbersAndPunctuation)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 120)
-                .accessibilityLabel("Amount for \(model.accountName(on: .line(id)) ?? "this line")")
+                .accessibilityLabel(say("Amount for \(model.accountName(on: .line(id)) ?? say("this line"))"))
         }
     }
 
@@ -144,14 +144,14 @@ struct EntryView: View {
     }
 
     private func memo(_ side: EntryModel.Side) -> some View {
-        TextField("Memo for \(model.accountName(on: side) ?? model.title(of: side))", text: $model[memo: side])
+        TextField(say("Memo for \(model.accountName(on: side) ?? model.title(of: side))"), text: $model[memo: side])
     }
 
     private func row(_ side: EntryModel.Side) -> some View {
         Button { picking = side } label: {
             LabeledContent {
                 let name = model.accountName(on: side)
-                Text(name ?? "Choose").foregroundStyle(name == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                Text(name ?? say("Choose")).foregroundStyle(name == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             } label: {
                 Text(model.title(of: side)).foregroundStyle(Color.primary)
             }

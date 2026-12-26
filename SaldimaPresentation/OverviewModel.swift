@@ -38,7 +38,7 @@ public final class OverviewModel {
 
         public var id: String { name }
         public var spoken: String {
-            amount.hasPrefix("\u{2212}") ? "\(name), minus \(amount.dropFirst())" : "\(name), \(amount)"
+            "\(name), \(AmountText.spoken(amount))"
         }
     }
 
@@ -157,8 +157,8 @@ public final class OverviewModel {
         guard let overview, let updatedAt else { return nil }
         let now = clock.now()
         return (
-            "Updated \(when.moment(updatedAt, now: now))",
-            overview.freshness.bankUpdatedAt.map { "Bank \(when.moment($0.date, now: now))" })
+            say("Updated \(when.moment(updatedAt, now: now))"),
+            overview.freshness.bankUpdatedAt.map { say("Bank \(when.moment($0.date, now: now))") })
     }
 
     /// Nil until something is known: an unknown balance is never shown as zero.
@@ -172,12 +172,12 @@ public final class OverviewModel {
             // The three that add up: what there is, less what is owed.
             balance: Statement(
                 period: when.fullDay(overview.asOf),
-                lines: [line("Assets", totals.assets), line("Liabilities", totals.liabilities)],
-                total: line("Net worth", totals.netWorth)),
+                lines: [line(say("Assets"), totals.assets), line(say("Liabilities"), totals.liabilities)],
+                total: line(say("Net worth"), totals.netWorth)),
             income: Statement(
-                period: "\(when.fullDay(summary.incomeFrom)) to today",
-                lines: [line("Income", summary.income), line("Expenses", summary.expenses)],
-                total: line("Net profit", summary.netProfit)),
+                period: say("\(when.fullDay(summary.incomeFrom)) to today"),
+                lines: [line(say("Income"), summary.income), line(say("Expenses"), summary.expenses)],
+                total: line(say("Net profit"), summary.netProfit)),
             unplaced: overview.accounts.filter {
                 LocalBook.isUnplaced($0.name) && AmountText.direction($0.balance) != .zero
             }.map { account in
@@ -185,13 +185,13 @@ public final class OverviewModel {
                     name: account.name, amount: AmountText.text(account.balance, currency: account.currency)))
             },
             caveat: totals.complete
-                ? nil : "Some foreign balances have no exchange rate and are not counted.")
+                ? nil : say("Some foreign balances have no exchange rate and are not counted."))
     }
 
     /// The line under the title when the numbers may be old.
     public var staleness: String? {
         guard let trouble, let updatedAt else { return nil }
-        return "\(trouble.short) Balances from \(when.moment(updatedAt, now: clock.now()))."
+        return say("\(trouble.short) Balances from \(when.moment(updatedAt, now: clock.now())).")
     }
 
     private func fetch(_ turn: Int) async {

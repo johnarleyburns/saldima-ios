@@ -2,6 +2,7 @@
 import Foundation
 
 import SaldimaClient
+import SaldimaCore
 
 /// Any large model, whoever runs it. It gets a question and returns JSON. What
 /// that JSON means, and whether it can be true, is checked by whoever asked.
@@ -55,14 +56,14 @@ public enum AssistantTrouble: Error, Equatable, Sendable {
 
     public func text(_ name: String) -> String {
         switch self {
-        case .offline: "No connection to \(name). Please try again when you are online."
-        case .wrongKey: "\(name) does not accept this key. Was it copied whole, and is it still valid?"
-        case .noCredit: "Your account at \(name) has no credit left. Add some on its website."
-        case .busy: "\(name) is busy, or you have reached a limit there. Please try again in a few minutes."
-        case .tooLong: "That was too much for this model at once. Choose a larger one in Settings."
-        case .refused: "\(name) did not want to answer this."
-        case .modelGone: "This model cannot be used with your key. Choose another one in Settings."
-        case .unreadable: "The answer from \(name) could not be used. Nothing was changed. Please try again."
+        case .offline: say("No connection to \(name). Please try again when you are online.")
+        case .wrongKey: say("\(name) does not accept this key. Was it copied whole, and is it still valid?")
+        case .noCredit: say("Your account at \(name) has no credit left. Add some on its website.")
+        case .busy: say("\(name) is busy, or you have reached a limit there. Please try again in a few minutes.")
+        case .tooLong: say("That was too much for this model at once. Choose a larger one in Settings.")
+        case .refused: say("\(name) did not want to answer this.")
+        case .modelGone: say("This model cannot be used with your key. Choose another one in Settings.")
+        case .unreadable: say("The answer from \(name) could not be used. Nothing was changed. Please try again.")
         }
     }
 }

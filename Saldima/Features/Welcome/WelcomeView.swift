@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaCore
 import SaldimaPresentation
 
 struct WelcomeView: View {
@@ -77,12 +78,12 @@ struct LockView: View {
         }
     }
 
-    private var message: LocalizedStringKey {
+    private var message: String {
         switch trouble {
-        case nil: "Locked"
-        case .notRecognised: "Not recognised. Try again, or use your passcode."
-        case .noPasscode: "Turn your iPhone's passcode back on to open Saldima."
-        case .failed: "Could not unlock. Try again."
+        case nil: say("Locked")
+        case .notRecognised: say("Not recognised. Try again, or use your passcode.")
+        case .noPasscode: say("Turn your iPhone's passcode back on to open Saldima.")
+        case .failed: say("Could not unlock. Try again.")
         }
     }
 }

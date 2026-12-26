@@ -23,12 +23,8 @@ public struct ActivityRow: Equatable, Identifiable, Sendable {
 
     /// For VoiceOver: signs on their own are easily missed.
     public var spoken: String {
-        let said = switch amount.first {
-        case "\u{2212}": "minus \(amount.dropFirst())"
-        case "+": "plus \(amount.dropFirst())"
-        default: amount
-        }
-        let parts: [String?] = [title, said, detail, entry.hasReceipt ? "has a receipt" : nil]
+        let said = AmountText.spoken(amount)
+        let parts: [String?] = [title, said, detail, entry.hasReceipt ? say("has a receipt") : nil]
         return parts.compactMap(\.self).joined(separator: ", ")
     }
 }
@@ -133,8 +129,8 @@ public final class ActivityModel {
                 activity.balance, currency: activity.currency, negated: activity.creditNormal, sign: sign)
         }
         return switch direction {
-        case .positive where isDebt: "You owe \(text(.none))"
-        case .negative where isDebt: "\(text(.none)) in your favor"
+        case .positive where isDebt: say("You owe \(text(.none))")
+        case .negative where isDebt: say("\(text(.none)) in your favor")
         default: text(.negativeOnly)
         }
     }
@@ -159,16 +155,16 @@ public final class ActivityModel {
 
     public var staleness: String? {
         guard let trouble, let updatedAt else { return nil }
-        return "\(trouble.short) From \(when.moment(updatedAt, now: clock.now()))."
+        return say("\(trouble.short) From \(when.moment(updatedAt, now: clock.now())).")
     }
 
     private func row(_ entry: AccountActivity.Entry, in activity: AccountActivity) -> ActivityRow {
         let after = AmountText.text(
             entry.runningBalance, currency: activity.currency, negated: activity.creditNormal)
-        let other = entry.voided ? "Voided" : entry.counterAccount?.name ?? "Split"
+        let other = entry.voided ? say("Voided") : entry.counterAccount?.name ?? say("Split")
         return ActivityRow(
             entry: entry,
-            title: entry.description.isEmpty ? "No description" : entry.description,
+            title: entry.description.isEmpty ? say("No description") : entry.description,
             detail: "\(other) \u{B7} \(after)",
             amount: AmountText.text(
                 entry.amount, currency: activity.currency, negated: activity.creditNormal, sign: .both)

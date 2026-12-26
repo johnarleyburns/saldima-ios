@@ -7,7 +7,7 @@ import SaldimaPresentation
 /// Picks one account out of a grouped, searchable list.
 struct CategoryPicker: View {
     let app: AppModel
-    let title: LocalizedStringKey
+    let title: String
     var subtitle = ""
     /// The list for what was typed.
     let list: (String) -> CategoryList

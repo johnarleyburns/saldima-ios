@@ -45,7 +45,7 @@ actor SystemKeychain: Keychain {
         return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 let context = LAContext()
-                context.localizedReason = "Open your book"
+                context.localizedReason = say("Open your book")
                 let query = Self.query(.guarded, [
                     kSecReturnData: true, kSecUseAuthenticationContext: context,
                 ])

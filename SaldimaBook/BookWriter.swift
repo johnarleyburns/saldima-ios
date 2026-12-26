@@ -2,6 +2,7 @@
 
 import CSQLite
 import Foundation
+
 import SaldimaCore
 
 /// The book's default currency commodity. Amounts in the file are rationals
@@ -67,7 +68,7 @@ public enum BookWriter {
                 accounts.append(
                     SnapshotAccount(
                         guid: guid,
-                        name: account.name,
+                        name: say(Phrase(stringLiteral: account.name)),
                         type: account.type.rawValue,
                         parentGuid: parent,
                         commodityCode: currency.code,

@@ -3,6 +3,7 @@ import Foundation
 import Observation
 
 import SaldimaClient
+import SaldimaCore
 
 /// The books on this phone, and going from one to another.
 @MainActor
@@ -52,14 +53,14 @@ public final class BooksModel {
 
     private static func explanation(of error: any Error) -> String? {
         if let failure = error as? ToolFailure, failure.code == .notFound {
-            return "That book is no longer on this iPhone."
+            return say("That book is no longer on this iPhone.")
         }
         return switch LoadTrouble(error) {
         case nil: nil
-        case .offline: "No connection. Try again when you are online."
-        case .serverBusy: "Saldima is not answering. Try again in a minute."
+        case .offline: say("No connection. Try again when you are online.")
+        case .serverBusy: say("Saldima is not answering. Try again in a minute.")
         case .refused(let message): message
-        case .unexpected: "That did not work. Please try again."
+        case .unexpected: say("That did not work. Please try again.")
         }
     }
 }

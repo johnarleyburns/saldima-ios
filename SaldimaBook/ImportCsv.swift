@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Foundation
+
 import SaldimaCore
 
 /// Ported from the web track's `packages/importers/src/csv.ts` (parsing
@@ -209,10 +210,10 @@ public func detectCsvMap(_ header: [String]) throws -> CsvColumnMap {
     let referenceIndex = take(referenceNames)
 
     guard let dateIndex else {
-        throw ImportFormatError("No date column found. Columns: \(columnsDescription(header)).")
+        throw ImportFormatError(say("No date column found. Columns: \(columnsDescription(header))."))
     }
     guard valueIndex != nil || outflowIndex != nil || inflowIndex != nil else {
-        throw ImportFormatError("No amount, debit or credit column found. Columns: \(columnsDescription(header)).")
+        throw ImportFormatError(say("No amount, debit or credit column found. Columns: \(columnsDescription(header))."))
     }
 
     return CsvColumnMap(
@@ -233,7 +234,7 @@ private func cell(_ row: [String], _ index: Int?) -> String {
 
 public func parseCsv(_ text: String, map: CsvColumnMap? = nil) throws -> ImportResult {
     let table = parseCsvTable(text)
-    guard !table.header.isEmpty else { throw ImportFormatError("The CSV file is empty.") }
+    guard !table.header.isEmpty else { throw ImportFormatError(say("The CSV file is empty.")) }
     return try parseCsv(table, map: try map ?? detectCsvMap(table.header)) { parseImportDate($0) }
 }
 
@@ -246,7 +247,7 @@ func parseCsv(_ table: CsvTable, map columns: CsvColumnMap, date readDate: (Stri
         let line = offset + 2
         guard let date = readDate(cell(row, columns.dateIndex)) else {
             if row.contains(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
-                warnings.append("row \(line): skipped (invalid date)")
+                warnings.append(say("row \(count: line): skipped (invalid date)"))
             }
             continue
         }
@@ -260,11 +261,11 @@ func parseCsv(_ table: CsvTable, map columns: CsvColumnMap, date readDate: (Stri
             let outAmount = outflowText.isEmpty ? nil : parseImportAmount(outflowText)
             let inAmount = inflowText.isEmpty ? nil : parseImportAmount(inflowText)
             if !outflowText.isEmpty, outAmount == nil {
-                warnings.append("row \(line): skipped (invalid debit)")
+                warnings.append(say("row \(count: line): skipped (invalid debit)"))
                 continue
             }
             if !inflowText.isEmpty, inAmount == nil {
-                warnings.append("row \(line): skipped (invalid credit)")
+                warnings.append(say("row \(count: line): skipped (invalid credit)"))
                 continue
             }
             if outflowText.isEmpty, inflowText.isEmpty {
@@ -275,11 +276,11 @@ func parseCsv(_ table: CsvTable, map columns: CsvColumnMap, date readDate: (Stri
         }
 
         guard let amount else {
-            warnings.append("row \(line): skipped (invalid amount)")
+            warnings.append(say("row \(count: line): skipped (invalid amount)"))
             continue
         }
         if amount == Money.zero {
-            warnings.append("row \(line): skipped (zero amount)")
+            warnings.append(say("row \(count: line): skipped (zero amount)"))
             continue
         }
 
@@ -295,6 +296,6 @@ func parseCsv(_ table: CsvTable, map columns: CsvColumnMap, date readDate: (Stri
         )
     }
 
-    guard !rows.isEmpty else { throw ImportFormatError("No usable CSV transactions found.") }
+    guard !rows.isEmpty else { throw ImportFormatError(say("No usable CSV transactions found.")) }
     return ImportResult(source: .csv, rows: rows, warnings: warnings)
 }

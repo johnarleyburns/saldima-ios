@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaCore
 import SaldimaPresentation
 
 /// Every transaction with a photo, by month.
@@ -48,7 +49,7 @@ struct ReceiptsView: View {
                 if let unfinished = model.unfinished {
                     Section("Not saved yet") {
                         Button { adding = unfinished } label: {
-                            Label(unfinished.shop.isEmpty ? "Receipt" : unfinished.shop, systemImage: "pencil")
+                            Label(unfinished.shop.isEmpty ? say("Receipt") : unfinished.shop, systemImage: "pencil")
                         }
                         .swipeActions {
                             Button("Discard", role: .destructive) { Task { await model.discardUnfinished() } }

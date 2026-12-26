@@ -1,0 +1,172 @@
+{
+ "sourceLanguage": "en",
+ "strings": {
+  "NSCameraUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima uses the camera to photograph receipts."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يستخدم Saldima الكاميرا لتصوير الإيصالات."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima nimmt die Kamera, um Belege zu fotografieren."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima usa la cámara para fotografiar recibos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima utilise l’appareil photo pour photographier les reçus."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima usa la fotocamera per fotografare le ricevute."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldimaはレシートの撮影にカメラを使用します。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima는 영수증을 촬영하기 위해 카메라를 사용합니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima gebruikt de camera om bonnen te fotograferen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O Saldima usa a câmera para fotografar recibos."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima использует камеру, чтобы фотографировать чеки."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima 使用相机拍摄收据。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima 使用相機拍攝收據。"
+     }
+    }
+   }
+  },
+  "NSFaceIDUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima asks for Face ID before it shows your book."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يطلب Saldima بصمة الوجه Face ID قبل عرض دفترك."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima fragt nach Face ID, bevor dein Buch gezeigt wird."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima pide Face ID antes de mostrar tu libro."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima demande Face ID avant d’afficher votre livre."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima chiede Face ID prima di mostrare il tuo libro."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldimaは帳簿を表示する前にFace IDで確認します。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima는 장부를 표시하기 전에 Face ID를 요청합니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima vraagt om Face ID voordat je boek wordt getoond."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O Saldima pede o Face ID antes de mostrar seu livro."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima запрашивает Face ID, прежде чем показать вашу книгу."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima 在显示账簿前会要求面容 ID 验证。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima 在顯示帳簿前會要求Face ID 驗證。"
+     }
+    }
+   }
+  }
+ },
+ "version": "1.0"
+}

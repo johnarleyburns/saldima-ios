@@ -2,6 +2,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+import SaldimaCore
 import SaldimaPresentation
 
 struct SettingsView: View {
@@ -43,19 +44,19 @@ struct SettingsView: View {
                     NavigationLink {
                         AssistantView(model: app.assistant)
                     } label: {
-                        LabeledContent("Assistant", value: app.assistant.service?.name ?? "Off")
+                        LabeledContent("Assistant", value: app.assistant.service?.name ?? say("Off"))
                     }
                 }
                 Section {
                     NavigationLink {
                         BackupView(backup: app.backup)
                     } label: {
-                        LabeledContent("Backup", value: app.backup.folderName ?? "Off")
+                        LabeledContent("Backup", value: app.backup.folderName ?? say("Off"))
                     }
                     NavigationLink {
                         FileLinkView(link: app.link)
                     } label: {
-                        LabeledContent("GnuCash file", value: app.link.fileName ?? "Off")
+                        LabeledContent("GnuCash file", value: app.link.fileName ?? say("Off"))
                     }
                 }
                 Section {
@@ -71,7 +72,7 @@ struct SettingsView: View {
                     .disabled(isCopying)
                     Button("Remove this book\u{2026}", role: .destructive) { asksToRemove = true }
                         .confirmationDialog(
-                            "Remove \(bookName) from this iPhone?", isPresented: $asksToRemove, titleVisibility: .visible
+                            say("Remove \(bookName) from this iPhone?"), isPresented: $asksToRemove, titleVisibility: .visible
                         ) {
                             Button("Remove", role: .destructive) {
                                 Task { problem = await app.removeOpenBook() }
@@ -88,7 +89,7 @@ struct SettingsView: View {
                 Section {
                 } footer: {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("Version \(version)")
+                        Text(say("Version \(version)"))
                         Link("Source code", destination: app.sourceURL)
                         Link("Privacy", destination: URL(string: "https://saldima.com/privacy")!)
                     }
@@ -111,18 +112,18 @@ struct SettingsView: View {
             isPresented: Binding(get: { copy != nil }, set: { if !$0 { copy = nil } }),
             document: copy, contentType: .zip, defaultFilename: copyName
         ) { result in
-            if case .failure = result { problem = "The copy was not saved. Please try again." }
+            if case .failure = result { problem = say("The copy was not saved. Please try again.") }
         }
     }
 
-    private var bookName: String { session.overview.bookName ?? "This book" }
+    private var bookName: String { session.overview.bookName ?? say("This book") }
 
     private func makeCopy() async {
         isCopying = true
         problem = nil
         defer { isCopying = false }
         guard let made = await session.copyToKeep() else {
-            return problem = "The book could not be read. Please try again."
+            return problem = say("The book could not be read. Please try again.")
         }
         copyName = made.name
         copy = BookCopy(data: made.data)
@@ -137,12 +138,12 @@ struct SettingsView: View {
 }
 
 private extension LockDelay {
-    var name: LocalizedStringKey {
+    var name: String {
         switch self {
-        case .immediately: "Immediately"
-        case .oneMinute: "After 1 minute"
-        case .fiveMinutes: "After 5 minutes"
-        case .fifteenMinutes: "After 15 minutes"
+        case .immediately: say("Immediately")
+        case .oneMinute: say("After 1 minute")
+        case .fiveMinutes: say("After 5 minutes")
+        case .fifteenMinutes: say("After 15 minutes")
         }
     }
 }

@@ -3,6 +3,7 @@ import Foundation
 import Observation
 
 import SaldimaClient
+import SaldimaCore
 
 /// Where the person's own key is kept: in the Keychain, on this phone only.
 public protocol AssistantSecret: Sendable {
@@ -72,12 +73,12 @@ public final class AssistantModel {
                 try await keep(Connection(service: service, key: "", version: version, versions: [version]))
                 problem = nil
             } catch {
-                problem = "That could not be kept on this iPhone. It needs a passcode for that."
+                problem = say("That could not be kept on this iPhone. It needs a passcode for that.")
             }
             return
         }
         guard key.count > 10, key.allSatisfy({ $0.isASCII && !$0.isWhitespace }) else {
-            return problem = "That does not look like a key. Copy it once more from \(service.name)."
+            return problem = say("That does not look like a key. Copy it once more from \(service.name).")
         }
         (isWorking, problem) = (true, nil)
         defer { isWorking = false }
@@ -88,7 +89,7 @@ public final class AssistantModel {
             problem = trouble.text(service.name)
         } catch is CancellationError {
         } catch {
-            problem = "The key could not be kept on this iPhone. It needs a passcode for that."
+            problem = say("The key could not be kept on this iPhone. It needs a passcode for that.")
         }
     }
 
@@ -104,7 +105,7 @@ public final class AssistantModel {
             try await secret.forget()
             close()
         } catch {
-            problem = "The key could not be deleted. Please try again."
+            problem = say("The key could not be deleted. Please try again.")
         }
     }
 

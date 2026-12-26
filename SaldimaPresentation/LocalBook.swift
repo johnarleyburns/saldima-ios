@@ -90,7 +90,7 @@ public actor LocalBook: ToolCaller {
 
     func opened() throws -> (id: String, store: BookStore) {
         guard let id = books.open?.id else {
-            throw ToolFailure(code: .notFound, message: "There is no book on this iPhone.", retryable: false)
+            throw ToolFailure(code: .notFound, message: say("There is no book on this iPhone."), retryable: false)
         }
         if let current, current.id == id { return current }
         current = nil
@@ -100,7 +100,7 @@ public actor LocalBook: ToolCaller {
             return opened
         } catch {
             throw ToolFailure(
-                code: .internal, message: "This book could not be read. Nothing in it was changed.", retryable: true)
+                code: .internal, message: say("This book could not be read. Nothing in it was changed."), retryable: true)
         }
     }
 
@@ -128,7 +128,7 @@ public actor LocalBook: ToolCaller {
 
     private func switchBook(_ id: String) async throws -> SwitchBook.Reply {
         guard let book = books.all.first(where: { $0.id == id }) else {
-            throw ToolFailure(code: .notFound, message: "That book is no longer on this iPhone.", retryable: false)
+            throw ToolFailure(code: .notFound, message: say("That book is no longer on this iPhone."), retryable: false)
         }
         try books.setOpen(id)
         return SwitchBook.Reply(
@@ -298,7 +298,7 @@ public actor LocalBook: ToolCaller {
     private func activity(_ call: GetAccountActivity) async throws -> AccountActivity {
         let store = try opened().store
         guard let account = try await store.account(call.accountId), account.accountType != "ROOT" else {
-            throw ToolFailure(code: .notFound, message: "That account is no longer in your book.", retryable: false)
+            throw ToolFailure(code: .notFound, message: say("That account is no longer in your book."), retryable: false)
         }
         let foreign = try await store.foreignAccounts()[account.guid]
         let currency = try await currency(of: store)
@@ -401,7 +401,7 @@ public actor LocalBook: ToolCaller {
 
     func stored(_ id: Guid, in store: BookStore) async throws -> StoredTransaction {
         guard let found = try await store.transactions().first(where: { $0.guid == id }) else {
-            throw ToolFailure(code: .notFound, message: "That transaction is no longer in your book.", retryable: false)
+            throw ToolFailure(code: .notFound, message: say("That transaction is no longer in your book."), retryable: false)
         }
         return found
     }
@@ -417,7 +417,7 @@ public actor LocalBook: ToolCaller {
         let path = try await stored(id, in: store).docLink ?? ""
         guard let photo = books.receipt(path, of: book) else {
             throw ToolFailure(
-                code: .notFound, message: "The photo of this receipt is not on this iPhone.", retryable: false)
+                code: .notFound, message: say("The photo of this receipt is not on this iPhone."), retryable: false)
         }
         let type = photo.starts(with: [0x89, 0x50, 0x4E, 0x47]) ? "image/png" : "image/jpeg"
         return (
@@ -428,16 +428,16 @@ public actor LocalBook: ToolCaller {
     private func createReceipt(_ call: CreateReceipt) async throws -> CreateReceipt.Reply {
         let (book, store) = try opened()
         let amount = try Money.parseHalfUp(call.amount.rawValue, fraction: 100)
-        guard amount.num > 0 else { throw Self.invalid("The amount must be more than zero.") }
+        guard amount.num > 0 else { throw Self.invalid(say("The amount must be more than zero.")) }
         let description = call.description.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !description.isEmpty else { throw Self.invalid("Add a shop name or description.") }
-        guard call.expenseAccountId != call.paymentAccountId else { throw Self.invalid("Choose two different accounts.") }
+        guard !description.isEmpty else { throw Self.invalid(say("Add a shop name or description.")) }
+        guard call.expenseAccountId != call.paymentAccountId else { throw Self.invalid(say("Choose two different accounts.")) }
         for id in [call.expenseAccountId, call.paymentAccountId] {
             guard let account = try await store.account(id), account.accountType != "ROOT" else {
-                throw ToolFailure(code: .notFound, message: "That account is no longer in your book.", retryable: false)
+                throw ToolFailure(code: .notFound, message: say("That account is no longer in your book."), retryable: false)
             }
             guard !account.placeholder else {
-                throw Self.invalid("\"\(account.name)\" only groups other accounts. Choose one inside it.")
+                throw Self.invalid(say("\"\(account.name)\" only groups other accounts. Choose one inside it."))
             }
         }
         let transactions = try await store.transactions()
@@ -457,7 +457,7 @@ public actor LocalBook: ToolCaller {
             }
             return .init(possibleMatches: matches.sorted { $0.0 < $1.0 }.map(\.1), dryRun: true)
         }
-        guard let image = call.image else { throw Self.invalid("Add a photo of the receipt.") }
+        guard let image = call.image else { throw Self.invalid(say("Add a photo of the receipt.")) }
         // The photo's name comes from the key, so a second try finds the first.
         let path = path(for: call.idempotencyKey, image)
         if let done = transactions.first(where: { $0.docLink == path }) {
@@ -483,7 +483,7 @@ public actor LocalBook: ToolCaller {
         if found.docLink == path { return .init(transactionId: found.guid, replaced: false) }
         let hasLink = found.docLink?.isEmpty == false
         guard !hasLink || call.replace == true else {
-            throw ToolFailure(code: .conflict, message: "That transaction already has a receipt.", retryable: false)
+            throw ToolFailure(code: .conflict, message: say("That transaction already has a receipt."), retryable: false)
         }
         try await saving {
             try books.saveReceipt(Self.bytes(of: call.image), at: path, of: book)
@@ -500,7 +500,7 @@ public actor LocalBook: ToolCaller {
         } catch {
             current = nil
             throw ToolFailure(
-                code: .internal, message: "That could not be saved on this iPhone. Is there enough space?", retryable: true)
+                code: .internal, message: say("That could not be saved on this iPhone. Is there enough space?"), retryable: true)
         }
     }
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Foundation
+
 import SaldimaCore
 
 /// Ported from the web track's `packages/importers/src/plan.ts`. Builds
@@ -46,7 +47,7 @@ private func description(for row: ImportRow) -> String {
     let parts = [row.payee, row.memo]
         .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         .filter { !$0.isEmpty }
-    let joined = parts.isEmpty ? "Imported transaction" : parts.joined(separator: " — ")
+    let joined = parts.isEmpty ? say("Imported transaction") : parts.joined(separator: " — ")
     return String(joined.prefix(200))
 }
 

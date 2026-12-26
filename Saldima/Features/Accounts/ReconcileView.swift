@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaCore
 import SaldimaPresentation
 
 /// Tick what is on the statement until the difference is zero.
@@ -15,7 +16,7 @@ struct ReconcileView: View {
                 Section {
                     DatePicker("Statement date", selection: $model.pickedDate, displayedComponents: .date)
                     LabeledContent(model.endingTitle) {
-                        TextField("0.00", text: $model.ending)
+                        TextField(AmountText.zero, text: $model.ending)
                             .keyboardType(.numbersAndPunctuation)
                             .multilineTextAlignment(.trailing)
                     }
@@ -84,7 +85,7 @@ struct ReconcileView: View {
                 Text("On the statement")
                 Spacer()
                 if !model.rows.isEmpty {
-                    Button(model.areAllTicked ? "Untick all" : "Tick all") { model.tickAll(!model.areAllTicked) }.font(.callout)
+                    Button(model.areAllTicked ? say("Untick all") : say("Tick all")) { model.tickAll(!model.areAllTicked) }.font(.callout)
                 }
             }
         }
@@ -94,7 +95,7 @@ struct ReconcileView: View {
         HStack {
             if let difference = model.difference {
                 Label(
-                    model.isBalanced ? "It adds up" : "Difference",
+                    model.isBalanced ? say("It adds up") : say("Difference"),
                     systemImage: model.isBalanced ? "checkmark.circle.fill" : "circle.dashed")
                 Spacer()
                 Text(difference).font(.saldimaAmountLarge)

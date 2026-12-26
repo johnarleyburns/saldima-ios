@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaCore
 import SaldimaPresentation
 
 struct AccountsView: View {
@@ -158,7 +159,7 @@ struct AccountsView: View {
                 if session.business.isUsed {
                     Section {
                         NavigationLink(value: Route.invoices) {
-                            SaldimaRow(title: "Invoices and bills", subtitle: session.business.summary) {
+                            SaldimaRow(title: say("Invoices and bills"), subtitle: session.business.summary) {
                                 EmptyView()
                             } trailing: {
                                 EmptyView()
@@ -248,20 +249,20 @@ struct TroubleView: View {
         }
     }
 
-    private var title: LocalizedStringKey {
+    private var title: String {
         switch trouble {
-        case .offline: "No connection"
-        case .serverBusy: "Saldima is not answering"
-        case .refused, .unexpected: "Something went wrong"
+        case .offline: say("No connection")
+        case .serverBusy: say("Saldima is not answering")
+        case .refused, .unexpected: say("Something went wrong")
         }
     }
 
     private var explanation: String {
         switch trouble {
-        case .offline: "This will appear when you are online."
-        case .serverBusy: "This is usually over in a minute."
+        case .offline: say("This will appear when you are online.")
+        case .serverBusy: say("This is usually over in a minute.")
         case .refused(let message): message
-        case .unexpected: "Please try again. If it keeps happening, update the app."
+        case .unexpected: say("Please try again. If it keeps happening, update the app.")
         }
     }
 }

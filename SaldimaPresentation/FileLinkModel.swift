@@ -79,7 +79,7 @@ public final class FileLinkModel {
     public var fileName: String? { link?.name }
 
     public var last: String {
-        guard let link else { return "Never" }
+        guard let link else { return say("Never") }
         let text = when.moment(link.at, now: clock.now())
         return text.prefix(1).uppercased() + text.dropFirst()
     }
@@ -108,7 +108,7 @@ public final class FileLinkModel {
             let (mark, name) = try await files.remember(url)
             let (file, fresh) = try await files.read(mark)
             guard (try? BookFile.detect(prefix: file.prefix(4096))) == .xml else {
-                return problem = "Only a GnuCash file saved as XML can be kept in step. In GnuCash, use Save As and pick XML."
+                return problem = say("Only a GnuCash file saved as XML can be kept in step. In GnuCash, use Save As and pick XML.")
             }
             let own = try Data(contentsOf: books.file(of: book.id))
             let same = try await books.digests(of: file) == books.digests(of: own)
@@ -122,9 +122,9 @@ public final class FileLinkModel {
             }
             keep()
         } catch PhoneBooks.Failure.notABook {
-            problem = "That is not a GnuCash book."
+            problem = say("That is not a GnuCash book.")
         } catch {
-            problem = "That file cannot be used. Please pick another one."
+            problem = say("That file cannot be used. Please pick another one.")
         }
     }
 
@@ -174,16 +174,16 @@ public final class FileLinkModel {
                 trouble = try await give(own, replacing: file, for: book.id, changes: Self.changes(from: theirs, to: ours))
             }
         } catch PhoneBooks.Failure.notABook {
-            trouble = "\u{201C}\(link.name)\u{201D} is damaged or no longer a GnuCash book. Nothing was changed."
+            trouble = say("\u{201C}\(link.name)\u{201D} is damaged or no longer a GnuCash book. Nothing was changed.")
         } catch {
-            trouble = "\u{201C}\(link.name)\u{201D} could not be reached. Was it moved or deleted?"
+            trouble = say("\u{201C}\(link.name)\u{201D} could not be reached. Was it moved or deleted?")
         }
     }
 
     /// This phone's book counts. The file's becomes a book of its own here first.
     public func keepThisBook() async {
         await decide { book, file, own in
-            try await self.setAside(file, "\(book.name) (from the file)", receiptsOf: nil)
+            try await self.setAside(file, say("\(book.name) (from the file)"), receiptsOf: nil)
             let (theirs, ours) = (try await self.books.digests(of: file), try await self.books.digests(of: own))
             self.problem = try await self.give(own, replacing: file, for: book.id, changes: Self.changes(from: theirs, to: ours))
         }
@@ -192,7 +192,7 @@ public final class FileLinkModel {
     /// The file counts. This phone's book is kept beside it, with its receipts.
     public func keepTheFile() async {
         await decide { book, file, own in
-            try await self.setAside(own, "\(book.name) (from this iPhone)", receiptsOf: book.id)
+            try await self.setAside(own, say("\(book.name) (from this iPhone)"), receiptsOf: book.id)
             try await self.take(file, for: book.id)
         }
     }
@@ -207,7 +207,7 @@ public final class FileLinkModel {
                 try await work(book, file, Data(contentsOf: books.file(of: book.id)))
                 question = nil
             } catch {
-                problem = "That did not work, and nothing was replaced. Please try again."
+                problem = say("That did not work, and nothing was replaced. Please try again.")
             }
             running = nil
         }
@@ -236,7 +236,7 @@ public final class FileLinkModel {
         let (cryptography, expected) = (cryptography, digest(file))
         guard try await files.replace(link.mark, with: new, if: { cryptography.sha256($0) == expected }) else {
             // Someone was quicker. Next time both have something new.
-            return "\u{201C}\(link.name)\u{201D} was being changed just now. Please try again."
+            return say("\u{201C}\(link.name)\u{201D} was being changed just now. Please try again.")
         }
         var given = link.given
         for (key, change) in changes { given[key] = .init(before: given[key].map(\.before) ?? change.before, after: change.after) }

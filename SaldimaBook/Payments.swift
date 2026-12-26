@@ -104,17 +104,18 @@ extension BookStore {
         let shares = try Self.shares(of: payment.amount, in: found.lines)
         let taken = Set(document.documents().filter { $0.kind == found.kind }.map(\.number))
         let number = (1...).lazy.map { "\(found.number)-\($0)" }.first { !taken.contains($0) } ?? found.number
+        let words = found.kind == .invoice ? say("Part of invoice \(found.number)") : say("Part of bill \(found.number)")
         let one = try Money(num: 1, denom: 1), part = ids.guid()
         try write(
             found.kind, .init(
                 partner: found.partner, number: number, opened: payment.day, reference: found.number,
                 lines: shares.map {
-                    .init(day: payment.day, text: "Part of \(found.kind.rawValue) \(found.number)", quantity: one, price: $0.amount, account: $0.account)
+                    .init(day: payment.day, text: words, quantity: one, price: $0.amount, account: $0.account)
                 }), as: part, to: document, ids: ids)
         // The draft keeps what is left, account by account.
         document.setLines(
             found.lines + shares.map {
-                .init(day: payment.day, text: "Paid on \(payment.day)", action: number, quantity: one, price: $0.amount.negated(), account: $0.account)
+                .init(day: payment.day, text: say("Paid on \(payment.day)"), action: number, quantity: one, price: $0.amount.negated(), account: $0.account)
             }, of: found.id, found.kind, ids: ids)
         try enter(part, on: payment.day, due: payment.day, account: holder, in: document, ids: ids)
         return part

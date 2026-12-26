@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaCore
 import SaldimaPresentation
 
 /// Asks for categories. Only for who has connected an assistant.
@@ -13,10 +14,10 @@ struct AskAssistant: View {
         if let asking = model.asking {
             LabeledContent(asking) { ProgressView() }
         } else if let assistant = app.assistant.assistant, let service = app.assistant.service, model.undecided > 0 {
-            Button("Ask \(service.name) for categories", systemImage: "sparkles") {
+            Button(say("Ask \(service.name) for categories"), systemImage: "sparkles") {
                 if app.assistant.isAllowed(.categories) { Task { await model.ask(assistant) } } else { asksToSend = true }
             }
-            .confirmationDialog("Send this to \(service.company)?", isPresented: $asksToSend, titleVisibility: .visible) {
+            .confirmationDialog(say("Send this to \(service.company)?"), isPresented: $asksToSend, titleVisibility: .visible) {
                 Button("Send and ask") {
                     Task {
                         await app.assistant.allow(.categories)

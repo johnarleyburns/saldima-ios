@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaCore
 import SaldimaPresentation
 
 /// The whole balance sheet or income statement. Every account opens.
@@ -55,7 +56,7 @@ struct StatementView: View {
     }
 
     @ViewBuilder private var period: some View {
-        Picker(model.kind == .income ? "Period" : "As of", selection: Binding(
+        Picker(model.kind == .income ? say("Period") : say("As of"), selection: Binding(
             get: { model.period }, set: { model.choose($0) }
         )) {
             ForEach(model.periods) { Text(model.name(of: $0)).tag($0) }
@@ -64,7 +65,7 @@ struct StatementView: View {
             if model.kind == .income {
                 DatePicker("From", selection: $model.pickedFrom, displayedComponents: .date)
             }
-            DatePicker(model.kind == .income ? "To" : "Day", selection: $model.pickedTo, displayedComponents: .date)
+            DatePicker(model.kind == .income ? say("To") : say("Day"), selection: $model.pickedTo, displayedComponents: .date)
         }
     }
 

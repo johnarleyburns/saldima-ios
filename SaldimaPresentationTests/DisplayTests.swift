@@ -4,7 +4,7 @@ import Testing
 
 import SaldimaClient
 import SaldimaCore
-import SaldimaPresentation
+@testable import SaldimaPresentation
 
 private func id(_ character: Character) -> Guid { Guid(String(repeating: character, count: 32))! }
 
@@ -29,6 +29,48 @@ struct AmountTextTests {
         #expect(AmountText.text(amount, currency: "EUR") == "\u{2212}\u{20AC}2,150.00")
         #expect(AmountText.text(amount, currency: "CHF") == "\u{2212}CHF 2,150.00")
         #expect(AmountText.text(try #require(Amount("0")), currency: "USD", negated: true, sign: .both) == "$0")
+    }
+}
+
+@Suite("Numbers where people live")
+struct NumberHabitsTests {
+    private func text(_ amount: String, _ currency: String, _ locale: String) -> String {
+        AmountText.text(Amount(amount)!, currency: currency, habits: NumberHabits(Locale(identifier: locale)))
+            .replacing("\u{A0}", with: "_").replacing("\u{202F}", with: "_").replacing("\u{2019}", with: "'")
+    }
+
+    @Test("an amount is written as in the shops there", arguments: [
+        ("en_US", "USD", "\u{2212}$1,234,567.50"),
+        ("de_DE", "EUR", "\u{2212}1.234.567,50_\u{20AC}"),
+        ("de_CH", "EUR", "\u{2212}\u{20AC}1'234'567.50"),
+        ("fr_FR", "EUR", "\u{2212}1_234_567,50_\u{20AC}"),
+        ("en_IN", "INR", "\u{2212}INR 12,34,567.50"),
+        ("pt_BR", "USD", "\u{2212}$1.234.567,50"),
+        // An amount reads from left to right, also between Hebrew words.
+        ("he_IL", "USD", "\u{200E}\u{2212}1,234,567.50_$"),
+    ])
+    func writes(locale: String, currency: String, shown: String) {
+        #expect(text("-1234567.50", currency, locale) == shown)
+    }
+
+    @Test("what was typed is understood as it is meant there", arguments: [
+        ("de_DE", "1.234,50", "1234.50"), ("de_DE", "1.234", "1234"), ("de_DE", "12,5", "12.5"), ("de_DE", "12.50", "12.50"),
+        ("en_US", "1,234.50", "1234.50"), ("en_US", "1,234", "1234"), ("en_US", "12,50", "12.50"),
+    ])
+    @MainActor func reads(locale: String, typed: String, meant: String) {
+        #expect(NewReceiptModel.amount(from: typed, habits: NumberHabits(Locale(identifier: locale))) == Amount(meant))
+    }
+
+    @Test("a price keeps all its digits", arguments: [("0,125", "0.125"), ("1.234,5", "1234.5"), ("1.234", "1234"), ("12.50", "12.50"), ("-3", "-3")])
+    func prices(typed: String, plain: String) {
+        let germany = NumberHabits(Locale(identifier: "de_DE"))
+        #expect(AmountText.plain(typed, habits: germany) == plain)
+    }
+
+    @Test("a field is filled in as this person would type it")
+    func fills() {
+        #expect(AmountText.typed("1234.50", habits: NumberHabits(Locale(identifier: "de_DE"))) == "1234,50")
+        #expect(AmountText.typed("1234.50", habits: NumberHabits(Locale(identifier: "en_US"))) == "1234.50")
     }
 }
 
@@ -70,6 +112,22 @@ struct WhenTextTests {
 
     private func dates() throws -> BookDates {
         BookDates(when: when, now: try at("2026-12-24T20:00:00Z"))
+    }
+
+    /// Saudi Arabia, Thailand and Japan count years in another way, and the first
+    /// one has other months too. A book does not.
+    @Test("a day in the book is one of the book's own calendar, whatever the phone's is", arguments: [
+        Calendar.Identifier.islamicUmmAlQura, .buddhist, .japanese, .persian,
+    ])
+    func calendars(identifier: Calendar.Identifier) throws {
+        var calendar = Calendar(identifier: identifier)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/Chicago"))
+        let when = WhenText(calendar: calendar, locale: Locale(identifier: "en_US"))
+        let evening = try at("2026-12-25T03:00:00Z")
+        #expect(when.dayOf(evening) == Day("2026-12-24"))
+        #expect(when.date(of: Day("2026-12-24")!).map(when.dayOf) == Day("2026-12-24"))
+        #expect(when.shortDay(Day("2026-12-24")!, now: evening) == "Dec 24")
+        #expect(when.shortDay(evening, now: evening) == "Dec 24")
     }
 
     @Test("says how current the book is")

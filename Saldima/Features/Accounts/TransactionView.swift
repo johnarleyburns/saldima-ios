@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaCore
 import SaldimaPresentation
 
 /// One transaction: where the money went, and the receipt.
@@ -49,7 +50,7 @@ struct TransactionView: View {
                     LabeledContent("Saving the photo") { ProgressView() }
                 } else {
                     ReceiptPhotoMenu(source: $source) {
-                        Label(model.receipt == .none ? "Add photo" : "Replace photo", systemImage: "camera")
+                        Label(model.receipt == .none ? say("Add photo") : say("Replace photo"), systemImage: "camera")
                     }
                 }
             }

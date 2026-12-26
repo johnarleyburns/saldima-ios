@@ -2,6 +2,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+import SaldimaCore
 import SaldimaPresentation
 
 /// Where backups go, and whether they are locked.
@@ -49,8 +50,8 @@ struct BackupView: View {
             }
         } footer: {
             Text(usesPassword
-                ? "Nobody can open a locked backup without the password, and nobody can recover it. Write it down."
-                : "Anyone who gets the file can read your books.")
+                ? say("Nobody can open a locked backup without the password, and nobody can recover it. Write it down.")
+                : say("Anyone who gets the file can read your books."))
         }
         Section {
             Button("Choose a folder") { isPicking = true }
@@ -64,9 +65,9 @@ struct BackupView: View {
         Section {
             LabeledContent("Folder", value: folder)
             LabeledContent("Last backup", value: backup.last)
-            LabeledContent("Locked", value: backup.isLocked ? "With your password" : "No")
+            LabeledContent("Locked", value: backup.isLocked ? say("With your password") : say("No"))
         } footer: {
-            Text("One file for each day with changes, for the last \(BackupModel.limit) of them. To go back to one, open it with \u{201C}Open a GnuCash file or backup\u{201D} in the Books menu.")
+            Text(say("One file for each day with changes, for the last \(count: BackupModel.limit) of them. To go back to one, open it with \u{201C}Open a GnuCash file or backup\u{201D} in the Books menu."))
         }
         Section {
             Button { Task { await backup.run(everything: true) } } label: {

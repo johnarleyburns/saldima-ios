@@ -93,7 +93,7 @@ public final class StatementsModel {
                     if state != .noBalance { isOpen = isOpen || state != .ready }
                 }
                 return Row(
-                    id: one.id, title: title(of: one), period: "\(when.fullDay(one.from)) to \(when.fullDay(one.through))",
+                    id: one.id, title: title(of: one), period: say("\(when.fullDay(one.from)) to \(when.fullDay(one.through))"),
                     closing: one.closing.map { AmountText.text($0, currency: review.currency) }, state: state, account: account, lines: lines, through: one.through)
             }
             return Section(id: account, title: all[0].accountName, rows: rows)
@@ -142,22 +142,22 @@ public final class StatementsModel {
 
     private func run(_ work: () async -> Int) async {
         guard saving == nil else { return }
-        (saving, problem, outcome) = ("Saving", nil, nil)
+        (saving, problem, outcome) = (say("Saving"), nil, nil)
         do {
             _ = try await tools.call(SetAside(goBack: false))
         } catch {
-            (saving, problem) = (nil, "The book could not be set aside first, so nothing was saved. Is there enough space on this iPhone?")
+            (saving, problem) = (nil, say("The book could not be set aside first, so nothing was saved. Is there enough space on this iPhone?"))
             return
         }
         let done = await work()
         saving = nil
-        if done > 0 { outcome = done == 1 ? "1 statement is saved and reconciled." : "\(done) statements are saved and reconciled." }
+        if done > 0 { outcome = done == 1 ? say("1 statement is saved and reconciled.") : say("\(count: done) statements are saved and reconciled.") }
         await onChange()
         await load()
     }
 
     private func finish(_ row: Row) async -> Bool {
-        saving = "Saving \(row.title)"
+        saving = say("Saving \(row.title)")
         guard await review.settle(row.lines) else {
             await load()
             // Something needs a person after all.
@@ -170,7 +170,7 @@ public final class StatementsModel {
             isDone = true
         } catch {
             problem = if case .refused(let message) = LoadTrouble(error) { "\(row.title): \(message)" } else {
-                "\(row.title) could not be reconciled. Please try again."
+                say("\(row.title) could not be reconciled. Please try again.")
             }
         }
         await load()
@@ -180,14 +180,14 @@ public final class StatementsModel {
     /// Goes back to how the book was before the last time something was saved here.
     public func goBack() async {
         guard saving == nil else { return }
-        (saving, problem, outcome) = ("Going back", nil, nil)
+        (saving, problem, outcome) = (say("Going back"), nil, nil)
         defer { saving = nil }
         do {
             _ = try await tools.call(SetAside(goBack: true))
             review.startOver()
-            outcome = "The book is as it was."
+            outcome = say("The book is as it was.")
         } catch {
-            problem = if case .refused(let message) = LoadTrouble(error) { message } else { "That did not work. Please try again." }
+            problem = if case .refused(let message) = LoadTrouble(error) { message } else { say("That did not work. Please try again.") }
         }
         await onChange()
         await load()

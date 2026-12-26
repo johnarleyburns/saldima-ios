@@ -11,14 +11,14 @@ extension LocalBook {
         let store = try opened().store
         if try await store.transactions().contains(where: { $0.guid == call.id }) { return .init(transactionId: call.id) }
         let description = Self.tidy(call.description)
-        guard !description.isEmpty else { throw Self.invalid("Add a description.") }
+        guard !description.isEmpty else { throw Self.invalid(say("Add a description.")) }
         guard call.sides.count >= 2, Set(call.sides.map(\.accountId)).count >= 2 else {
-            throw Self.invalid("Choose two different accounts.")
+            throw Self.invalid(say("Choose two different accounts."))
         }
         let splits = try call.sides.map { side in
             StoredSplit(accountGuid: side.accountId, value: try Self.money(side.amount), memo: Self.tidy(side.memo))
         }
-        guard splits.allSatisfy({ $0.value.num != 0 }) else { throw Self.invalid("The amount must be more than zero.") }
+        guard splits.allSatisfy({ $0.value.num != 0 }) else { throw Self.invalid(say("The amount must be more than zero.")) }
         guard try splits.reduce(Money.zero, { try Self.sum($0, $1.value) }).num == 0 else { throw Self.unequal }
         try await check(call.sides.map(\.accountId), in: store)
         try await saving {
@@ -36,14 +36,14 @@ extension LocalBook {
         // It counts on the day that it was paid.
         if call.date.rawValue != found.date.prefix(10), try await store.isCashBasis() == true { try await checkPaysNothing(found, in: store) }
         let description = Self.tidy(call.description)
-        guard !description.isEmpty || found.description.isEmpty else { throw Self.invalid("Add a description.") }
+        guard !description.isEmpty || found.description.isEmpty else { throw Self.invalid(say("Add a description.")) }
 
         var changes: [SplitChange] = [], removed: Set<Guid> = [], added: [StoredSplit] = []
         if let sides = call.sides {
-            guard sides.count >= 2 else { throw Self.invalid("A transaction needs two sides.") }
+            guard sides.count >= 2 else { throw Self.invalid(say("A transaction needs two sides.")) }
             // Its amount belongs to an invoice, which would no longer add up.
             guard found.lots.isEmpty || !Self.differ(sides, found) else {
-                throw Self.invalid("This paid an invoice or a bill. Open that, take the payment back, and record it again.")
+                throw Self.invalid(say("This paid an invoice or a bill. Open that, take the payment back, and record it again."))
             }
             let foreign = Set(try await store.foreignAccounts().keys)
             let kept = Set(sides.compactMap(\.splitId))
@@ -54,13 +54,13 @@ extension LocalBook {
                 let value = try Self.money(side.amount), memo = Self.tidy(side.memo)
                 total = try Self.sum(total, value)
                 guard let id = side.splitId else {
-                    guard value.num != 0 else { throw Self.invalid("The amount must be more than zero.") }
+                    guard value.num != 0 else { throw Self.invalid(say("The amount must be more than zero.")) }
                     added.append(StoredSplit(accountGuid: side.accountId, value: value, guid: ids.guid(), memo: memo))
                     accounts.append(side.accountId)
                     continue
                 }
                 guard let split = found.splits.first(where: { $0.guid == id }) else {
-                    throw ToolFailure(code: .conflict, message: "This transaction has changed. Open it again.", retryable: false)
+                    throw ToolFailure(code: .conflict, message: say("This transaction has changed. Open it again."), retryable: false)
                 }
                 let isMoved = side.accountId != split.accountGuid, isOther = value.normalized() != split.value.normalized()
                 if isMoved { accounts.append(side.accountId) }
@@ -70,7 +70,7 @@ extension LocalBook {
                 }
             }
             guard foreign.isDisjoint(with: touched) else {
-                throw Self.invalid("The part in another currency can only be changed in desktop GnuCash for now.")
+                throw Self.invalid(say("The part in another currency can only be changed in desktop GnuCash for now."))
             }
             guard total.num == 0 else { throw Self.unequal }
             try await check(accounts, in: store)
@@ -91,7 +91,7 @@ extension LocalBook {
         try await checkIsFree(found, in: store)
         try await checkPaysNothing(found, in: store)
         let reason = Self.tidy(call.reason)
-        guard !reason.isEmpty else { throw Self.invalid("Say why it is voided.") }
+        guard !reason.isEmpty else { throw Self.invalid(say("Say why it is voided.")) }
         // "2027-06-16 09:30:00 +0000", as GnuCash writes a moment.
         let now = clock.now().formatted(.iso8601).replacing("T", with: " ").replacing("Z", with: " +0000")
         try await saving { try await store.voidTransaction(call.transactionId, reason: reason, voidTime: now) }
@@ -100,7 +100,7 @@ extension LocalBook {
 
     func unvoidEntry(_ id: Guid) async throws -> UnvoidEntry.Reply {
         let store = try opened().store
-        guard try await stored(id, in: store).voided else { throw Self.invalid("This transaction is not voided.") }
+        guard try await stored(id, in: store).voided else { throw Self.invalid(say("This transaction is not voided.")) }
         try await saving { try await store.unvoidTransaction(id) }
         return .init(transactionId: id)
     }
@@ -120,7 +120,9 @@ extension LocalBook {
         let all = try await store.documents()
         guard let paid = all.first(where: { $0.payments.contains { $0.id == found.guid } }) else { return }
         let whole = all.first { BookStore.isPart(paid, of: $0) } ?? paid
-        throw Self.invalid("This paid \(whole.kind.rawValue) \(whole.number). Open that and take the payment back.")
+        throw Self.invalid(whole.kind == .invoice
+            ? say("This paid invoice \(whole.number). Open that and take the payment back.")
+            : say("This paid bill \(whole.number). Open that and take the payment back."))
     }
 
     private static func differ(_ sides: [EntrySide], _ found: StoredTransaction) -> Bool {
@@ -133,7 +135,7 @@ extension LocalBook {
     }
 
     private static func money(_ amount: Amount) throws -> Money { try Money.parseHalfUp(amount.rawValue, fraction: 100) }
-    private static var unequal: ToolFailure { invalid("The two sides are not the same amount.") }
+    private static var unequal: ToolFailure { invalid(say("The two sides are not the same amount.")) }
 
     private static func tidy(_ text: String) -> String {
         String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500))
@@ -142,7 +144,7 @@ extension LocalBook {
     private func checkIsFree(_ found: StoredTransaction, in store: BookStore) async throws {
         guard !found.voided, try await store.readOnlyReason(of: found.guid) == nil else {
             throw ToolFailure(
-                code: .conflict, message: "GnuCash has locked this transaction, so it cannot be changed.", retryable: false)
+                code: .conflict, message: say("GnuCash has locked this transaction, so it cannot be changed."), retryable: false)
         }
     }
 
@@ -151,13 +153,13 @@ extension LocalBook {
         let foreign = try await store.foreignAccounts()
         for id in accounts {
             guard let account = try await store.account(id), account.accountType != "ROOT" else {
-                throw ToolFailure(code: .notFound, message: "That account is no longer in your book.", retryable: false)
+                throw ToolFailure(code: .notFound, message: say("That account is no longer in your book."), retryable: false)
             }
             guard !account.placeholder else {
-                throw Self.invalid("\"\(account.name)\" only groups other accounts. Choose one inside it.")
+                throw Self.invalid(say("\"\(account.name)\" only groups other accounts. Choose one inside it."))
             }
             guard foreign[id] == nil else {
-                throw Self.invalid("\"\(account.name)\" is in another currency. That is not possible here yet.")
+                throw Self.invalid(say("\"\(account.name)\" is in another currency. That is not possible here yet."))
             }
         }
     }

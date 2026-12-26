@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaCore
 import SaldimaPresentation
 
 /// Every account. Groups open and close, and nothing is indented: names need the room.
@@ -45,7 +46,7 @@ struct AccountRowView: View {
                 // Nothing to see in it, so all of it opens and closes.
                 Button(action: turn) { label }
                     .buttonStyle(.plain)
-                    .accessibilityValue(row.branch == .open ? "Expanded" : "Collapsed")
+                    .accessibilityValue(row.branch == .open ? say("Expanded") : say("Collapsed"))
             } else {
                 NavigationLink(value: Route.account(row.id)) { label }
                     .navigationLinkIndicatorVisibility(.hidden)
@@ -70,13 +71,16 @@ struct AccountRowView: View {
     /// Main groups, groups inside them, accounts.
     private var weight: Font.Weight { row.depth == 0 ? .bold : row.branch == .none ? .regular : .semibold }
 
+    @Environment(\.layoutDirection) private var direction
+
     /// Keeps its width without a branch, so that names line up.
     private var chevron: some View {
         Button(action: turn) {
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .rotationEffect(.degrees(row.branch == .open ? 90 : 0))
+                // Down in either case: the arrow itself points left in Arabic and Hebrew.
+                .rotationEffect(.degrees(row.branch == .open ? (direction == .rightToLeft ? -90 : 90) : 0))
                 // As large as a finger, whatever the arrow is.
                 .frame(width: 36, height: 44)
                 .contentShape(Rectangle())
@@ -85,6 +89,6 @@ struct AccountRowView: View {
         .opacity(row.branch == .none ? 0 : 1)
         .disabled(row.branch == .none)
         .accessibilityHidden(row.branch == .none || row.isGroup)
-        .accessibilityLabel(row.branch == .open ? "Collapse \(row.name)" : "Expand \(row.name)")
+        .accessibilityLabel(row.branch == .open ? say("Collapse \(row.name)") : say("Expand \(row.name)"))
     }
 }

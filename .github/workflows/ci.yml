@@ -78,6 +78,8 @@ jobs:
         run: bash scripts/check-licenses.sh
       - name: App Store text guard
         run: bash scripts/check-app-store.sh
+      - name: Translations guard
+        run: python3 scripts/words.py check
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project

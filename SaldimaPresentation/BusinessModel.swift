@@ -70,9 +70,10 @@ public final class BusinessModel {
     public var summary: String {
         let parts = BusinessKind.allCases.compactMap { kind -> String? in
             guard let known = known[kind], let open = Self.sum(known.documents.map(\.open)), open.num != 0 else { return nil }
-            return "\(text(open, known.currency)) \(kind == .invoice ? "to come in" : "to pay")"
+            let amount = text(open, known.currency)
+            return kind == .invoice ? say("\(amount) to come in") : say("\(amount) to pay")
         }
-        return parts.isEmpty ? "Nothing open" : parts.joined(separator: ", ")
+        return parts.isEmpty ? say("Nothing open") : parts.joined(separator: ", ")
     }
 
     public var documents: [Document] { known[kind]?.documents ?? [] }
@@ -87,7 +88,7 @@ public final class BusinessModel {
             // Unpaid ones are drafts to GnuCash, and just unpaid to anybody else.
             let paid = documents.filter { $0.posted != nil && Self.isZero($0.open) }.sorted { ($0.opened, $0.number) > ($1.opened, $1.number) }
             let unpaid = documents.filter { $0.posted == nil || !Self.isZero($0.open) }.sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }
-            return [("Not paid", unpaid), ("Paid", paid)].compactMap { title, all in
+            return [(say("Not paid"), unpaid), (say("Paid"), paid)].compactMap { title, all in
                 all.isEmpty ? nil : Section(title: title, rows: all.map(row))
             }
         }
@@ -95,7 +96,7 @@ public final class BusinessModel {
             .sorted { ($0.due ?? $0.opened, $0.number) < ($1.due ?? $1.opened, $1.number) }
         let drafts = documents.filter { $0.posted == nil }.sorted { ($0.opened, $0.number) > ($1.opened, $1.number) }
         let done = documents.filter { $0.posted != nil && Self.isZero($0.open) }.sorted { ($0.opened, $0.number) > ($1.opened, $1.number) }
-        return [("Open", open), ("Drafts", drafts), ("Paid", done)].compactMap { title, all in
+        return [(say("Open", about: "invoices"), open), (say("Drafts"), drafts), (say("Paid"), done)].compactMap { title, all in
             all.isEmpty ? nil : Section(title: title, rows: all.map(row))
         }
     }
@@ -103,17 +104,17 @@ public final class BusinessModel {
     private func row(_ one: Document) -> Row {
         let isOpen = !Self.isZero(one.open), today = when.dayOf(clock.now())
         let isLate = isOpen && one.due.map { $0 < today } ?? false && !one.open.rawValue.hasPrefix("-")
-        let day = if isOpen, let due = one.due { isLate ? "overdue since \(when.fullDay(due))" : "due \(when.fullDay(due))" } else {
+        let day = if isOpen, let due = one.due { isLate ? say("overdue since \(when.fullDay(due))") : say("due \(when.fullDay(due))") } else {
             when.fullDay(one.opened)
         }
         return Row(
-            id: one.id, title: one.partnerName.isEmpty ? "No name" : one.partnerName,
+            id: one.id, title: one.partnerName.isEmpty ? say("No name") : one.partnerName,
             subtitle: "\(Self.word(one, kind)) \(one.number), \(day)",
-            amount: isOpen ? money(one.open) : one.total.map(money) ?? "With sales tax", isLate: isLate)
+            amount: isOpen ? money(one.open) : one.total.map(money) ?? say("With sales tax"), isLate: isLate)
     }
 
     public static func word(_ one: Document, _ kind: BusinessKind) -> String {
-        one.isCreditNote ? "Credit note" : kind == .invoice ? "Invoice" : "Bill"
+        one.isCreditNote ? say("Credit note") : kind == .invoice ? say("Invoice") : say("Bill")
     }
 
     public func money(_ amount: Amount) -> String { AmountText.text(amount, currency: known[kind]?.currency ?? "USD") }
@@ -181,7 +182,7 @@ public final class BusinessModel {
         do {
             try await work(tools)
         } catch {
-            problem = if case .refused(let message) = LoadTrouble(error) { message } else { "That was not saved. Please try again." }
+            problem = if case .refused(let message) = LoadTrouble(error) { message } else { say("That was not saved. Please try again.") }
             return false
         }
         await load()
@@ -248,8 +249,8 @@ public final class DocumentFormModel: Identifiable {
         notes = old?.notes ?? ""
         lines = old?.lines.map { line in
             DocumentFormLine(
-                id: line.id ?? business.ids.guid(), known: line.id, date: line.date, text: line.text, quantity: line.quantity,
-                price: line.price, account: line.accountId)
+                id: line.id ?? business.ids.guid(), known: line.id, date: line.date, text: line.text, quantity: AmountText.typed(line.quantity),
+                price: AmountText.typed(line.price), account: line.accountId)
         } ?? []
         if lines.isEmpty { addLine() }
     }
@@ -277,7 +278,8 @@ public final class DocumentFormModel: Identifiable {
     private func isEmpty(_ line: DocumentFormLine) -> Bool { line.text.isEmpty && line.price.isEmpty }
 
     private func amount(_ line: DocumentFormLine) -> Money? {
-        guard let quantity = InvoiceNumber.money(line.quantity), let price = InvoiceNumber.money(line.price) else { return nil }
+        guard let quantity = InvoiceNumber.money(AmountText.plain(line.quantity)),
+              let price = InvoiceNumber.money(AmountText.plain(line.price)) else { return nil }
         return try? DocumentLine(day: "", text: "", quantity: quantity, price: price, account: nil).amount()
     }
 
@@ -303,7 +305,8 @@ public final class DocumentFormModel: Identifiable {
         let call = SaveDocument(
             kind: kind, id: documentId, partner: choice, number: number, opened: day, reference: reference, notes: notes,
             lines: lines.filter { !isEmpty($0) }.map {
-                .init(id: $0.known, date: $0.date ?? day, text: $0.text, quantity: $0.quantity, price: $0.price, accountId: $0.account)
+                .init(id: $0.known, date: $0.date ?? day, text: $0.text, quantity: AmountText.plain($0.quantity),
+                      price: AmountText.plain($0.price), accountId: $0.account)
             })
         isSaved = await business.run { _ = try await $0.call(call) }
     }
@@ -334,7 +337,7 @@ public final class PaymentFormModel: Identifiable {
         kind = business.kind(of: document.id)
         paymentId = business.ids.guid()
         date = business.clock.now()
-        amount = document.open.rawValue.replacing("-", with: "")
+        amount = AmountText.typed(document.open.rawValue.replacing("-", with: ""))
         // Where the last one went.
         let last = business.documents.flatMap(\.payments).max { $0.date < $1.date }?.account
         account = accounts.first { $0.name == last }?.id ?? accounts.first?.id
@@ -347,7 +350,7 @@ public final class PaymentFormModel: Identifiable {
 
     public var accounts: [CategoryList.Row] {
         guard let book = business.overview.overview else { return [] }
-        return CategoryList.receiving(book, search: "").sections.filter { $0.title != "Other" }.flatMap(\.rows)
+        return CategoryList.receiving(book, search: "").sections.filter { $0.title != say("Other") }.flatMap(\.rows)
             .filter { !LocalBook.isUnplaced($0.name) }
     }
 
@@ -356,7 +359,7 @@ public final class PaymentFormModel: Identifiable {
         known = (try? await business.tools.call(ListPossiblePayments(documentId: document.id)).items) ?? []
     }
 
-    public func title(_ item: ListPossiblePayments.Item) -> String { item.description.isEmpty ? "No description" : item.description }
+    public func title(_ item: ListPossiblePayments.Item) -> String { item.description.isEmpty ? say("No description") : item.description }
     public func detail(_ item: ListPossiblePayments.Item) -> String {
         [business.dayText(item.date), business.accountName(item.accountId)].compactMap(\.self).joined(separator: ", ")
     }

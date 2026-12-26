@@ -91,7 +91,8 @@ extension LocalBook {
         // One that was left empty keeps what it was given.
         let number = Self.short(call.number).isEmpty ? known?.number ?? "" : Self.short(call.number)
         guard number.isEmpty || !old.contains(where: { $0.kind == call.kind && $0.number == number && $0.id != call.id }) else {
-            throw Self.invalid("There is another \(call.kind.rawValue) with the number \(number).")
+            throw Self.invalid(call.kind == .invoice
+                ? say("There is another invoice with the number \(number).") : say("There is another bill with the number \(number)."))
         }
         var partner = call.id, terms = known?.terms
         switch call.partner {
@@ -104,7 +105,7 @@ extension LocalBook {
         }
         let lines = try call.lines.map { line in
             guard let quantity = InvoiceNumber.money(line.quantity), let price = InvoiceNumber.money(line.price) else {
-                throw Self.invalid("\"\(line.text)\" needs a quantity and a price.")
+                throw Self.invalid(say("\"\(line.text)\" needs a quantity and a price."))
             }
             let before = known?.lines.first { $0.guid != nil && $0.guid == line.id }
             return DocumentLine(
@@ -113,10 +114,11 @@ extension LocalBook {
         }
         // What was paid already stays paid.
         let parts = known.map { known in old.filter { BookStore.isPart($0, of: known) } } ?? []
-        guard parts.isEmpty || partner == known?.partner else { throw Self.invalid("A part of it is paid, so it stays with \(call.kind == .invoice ? "this customer" : "this vendor").") }
+        guard parts.isEmpty || partner == known?.partner else { throw Self.invalid(call.kind == .invoice
+            ? say("A part of it is paid, so it stays with this customer.") : say("A part of it is paid, so it stays with this vendor.")) }
         let paid = known?.lines.filter { Self.isPaid($0, by: parts) } ?? []
         if !paid.isEmpty, try (lines + paid).reduce(Money.zero, { try Money.add($0, $1.amount()) }).num <= 0 {
-            throw Self.invalid("The total must be more than what was paid already.")
+            throw Self.invalid(say("The total must be more than what was paid already."))
         }
         return .init(
             partner: partner, number: number, opened: call.opened.rawValue, reference: Self.short(call.reference),
@@ -157,7 +159,7 @@ extension LocalBook {
 
     func settle(_ found: BusinessDocument, _ payment: PaymentDetails, in store: BookStore) async throws -> Guid {
         if try await store.transactions().contains(where: { $0.guid == payment.id }) { return payment.id }
-        if found.posted == nil, try await store.isCashBasis() != true { throw Self.invalid("It is a draft. Post it first.") }
+        if found.posted == nil, try await store.isCashBasis() != true { throw Self.invalid(say("It is a draft. Post it first.")) }
         var done = payment.id
         try await checked {
             let account = if let known = found.account { known } else { try await self.holder(found.kind, in: store) }
@@ -297,13 +299,13 @@ extension LocalBook {
         let top = all.first { $0.accountType == (kind == .invoice ? "ASSET" : "LIABILITY") }
         return try await store.createAccount(
             .init(
-                name: kind == .invoice ? "Accounts Receivable" : "Accounts Payable",
+                name: kind == .invoice ? say("Accounts Receivable") : say("Accounts Payable"),
                 type: kind == .invoice ? .receivable : .payable, parentGuid: top?.guid), ids: ids)
     }
 
     func find(_ id: Guid, in store: BookStore) async throws -> BusinessDocument {
         guard let found = try await store.documents().first(where: { $0.id == id }) else {
-            throw ToolFailure(code: .notFound, message: "It is no longer in your book.", retryable: false)
+            throw ToolFailure(code: .notFound, message: say("It is no longer in your book."), retryable: false)
         }
         return found
     }
@@ -321,30 +323,31 @@ extension LocalBook {
         guard let refusal else { return }
         throw switch refusal {
         case .unknownDocument, .unknownPartner:
-            ToolFailure(code: .notFound, message: "It is no longer in your book.", retryable: false)
-        case .nameMissing: Self.invalid("Enter a name.")
-        case .partnerInUse: Self.invalid("There are invoices or bills with this name, so it cannot be deleted.")
-        case .posted: Self.invalid("It is posted. Take that back first.")
-        case .notPosted: Self.invalid("It is a draft. Post it first.")
-        case .noLines: Self.invalid("Add a line first.")
-        case .lineWithoutAccount: Self.invalid("Every line needs a category.")
-        case .taxOrDiscount: Self.invalid("It has sales tax or a discount, so only desktop GnuCash can post it for now.")
-        case .otherCurrency: Self.invalid("It is in another currency. That is not possible here yet.")
-        case .hasPayments: Self.invalid("It has payments. Take those back first.")
-        case .tooMuch: Self.invalid("That is more than what is open.")
-        case .paidLater: Self.invalid("More was paid after this. Take the last payment back first.")
-        case .nothingToPay: Self.invalid("There is nothing left to pay.")
-        case .wrongAccount: Self.invalid("Choose a bank account, a card or cash.")
+            ToolFailure(code: .notFound, message: say("It is no longer in your book."), retryable: false)
+        case .nameMissing: Self.invalid(say("Enter a name."))
+        case .partnerInUse: Self.invalid(say("There are invoices or bills with this name, so it cannot be deleted."))
+        case .posted: Self.invalid(say("It is posted. Take that back first."))
+        case .notPosted: Self.invalid(say("It is a draft. Post it first."))
+        case .noLines: Self.invalid(say("Add a line first."))
+        case .lineWithoutAccount: Self.invalid(say("Every line needs a category."))
+        case .taxOrDiscount: Self.invalid(say("It has sales tax or a discount, so only desktop GnuCash can post it for now."))
+        case .otherCurrency: Self.invalid(say("It is in another currency. That is not possible here yet."))
+        case .hasPayments: Self.invalid(say("It has payments. Take those back first."))
+        case .tooMuch: Self.invalid(say("That is more than what is open."))
+        case .paidLater: Self.invalid(say("More was paid after this. Take the last payment back first."))
+        case .nothingToPay: Self.invalid(say("There is nothing left to pay."))
+        case .wrongAccount: Self.invalid(say("Choose a bank account, a card or cash."))
         }
     }
 
     private static func gone(_ kind: BusinessKind) -> ToolFailure {
         ToolFailure(
-            code: .notFound, message: "That \(kind == .invoice ? "customer" : "vendor") is no longer in your book.", retryable: false)
+            code: .notFound, message: kind == .invoice
+                ? say("That customer is no longer in your book.") : say("That vendor is no longer in your book."), retryable: false)
     }
 
     private static func nameless(_ kind: BusinessKind) -> ToolFailure {
-        invalid(kind == .invoice ? "Choose a customer." : "Choose a vendor.")
+        invalid(kind == .invoice ? say("Choose a customer.") : say("Choose a vendor."))
     }
 
     private static func short(_ text: String) -> String { String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1_000)) }
