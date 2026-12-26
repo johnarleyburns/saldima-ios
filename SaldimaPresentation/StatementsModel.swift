@@ -94,7 +94,7 @@ public final class StatementsModel {
                 }
                 return Row(
                     id: one.id, title: title(of: one), period: "\(when.fullDay(one.from)) to \(when.fullDay(one.through))",
-                    closing: one.closing.map(\.rawValue), state: state, account: account, lines: lines, through: one.through)
+                    closing: one.closing.map { AmountText.text($0, currency: review.currency) }, state: state, account: account, lines: lines, through: one.through)
             }
             return Section(id: account, title: all[0].accountName, rows: rows)
         }.sorted { ($0.title, $0.id.rawValue) < ($1.title, $1.id.rawValue) }

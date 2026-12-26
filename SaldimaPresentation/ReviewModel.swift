@@ -124,6 +124,8 @@ public final class ReviewModel {
         rows.count { if case .match = $0.choice { true } else { false } }
     }
 
+    var currency: String { overview.overview?.book.currency ?? "USD" }
+
     private var book: String? { overview.overview?.book.id }
 
     private func rows(of queue: Queue, hiding hidden: Set<Guid>) -> [ReviewRow] {
