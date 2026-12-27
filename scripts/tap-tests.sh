@@ -27,14 +27,17 @@ watch_app() {
         if [ "${use:-0}" -gt 80 ]; then busy=$((busy + 1)); else busy=0; fi
         if [ "$busy" = 3 ]; then
             echo "busy for 30 seconds: $(date)"
-            sample "$id" 2 -mayDie 2>/dev/null | grep -m 60 -E "Saldima|SwiftUI|Thread_" | cut -c1-200
+            sample "$id" 3 -mayDie -file sample.txt >/dev/null 2>&1
+            # The main thread, and what is on top of the stacks.
+            awk '/Thread_/ { n++ } n == 1' sample.txt | sed 's/  \[0x[^]]*\]//; s/^[ +!:|]*//' | cut -c1-170 | head -150
+            sed -n '/Sort by top of stack/,/Binary Images/p' sample.txt | head -30
         fi
     done
 }
 watch_app > busy.log 2>&1 &
 watcher=$!
 xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$phone" \
-    -skip-testing:SaldimaTapTests/StoreScreens -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
+    -only-testing:SaldimaTapTests/TapTests/testAPurchaseIsSplitCopiedAndVoided -only-testing:SaldimaTapTests/TapTests/testADepositPaysAnInvoiceOnTheCashBasis -test-iterations 4 -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 600 \
     > taps.log 2>&1
 result=$?
