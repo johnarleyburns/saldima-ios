@@ -17,10 +17,7 @@ struct JobsView: View {
             List {
                 ForEach(model.jobs) { job in
                     Button { open(job) } label: {
-                        SaldimaRow(
-                            title: job.name, subtitle: [model.partnerName(job.partnerId), job.isActive ? "" : say("Done", about: "a job")]
-                                .filter { !$0.isEmpty }.joined(separator: ", ")
-                        ) { EmptyView() } trailing: { EmptyView() }
+                        SaldimaRow(title: job.name, subtitle: detail(job)) { EmptyView() } trailing: { EmptyView() }
                     }
                     .buttonStyle(.plain)
                 }
@@ -38,6 +35,13 @@ struct JobsView: View {
         }
         .coveredWhenAway(app)
         .sheet(item: $edited) { JobFormView(app: app, model: model, job: $0) }
+    }
+
+    private func detail(_ job: JobCard) -> String {
+        let name = model.partnerName(job.partnerId)
+        guard !job.isActive else { return name }
+        let done = say("Done", about: "a job")
+        return "\(name), \(done)"
     }
 
     private func open(_ job: JobCard) {
