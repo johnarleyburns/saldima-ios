@@ -135,6 +135,7 @@ extension DocumentFormView {
         LabeledContent("Discount") {
             HStack {
                 TextField("0", text: line.discount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                    .accessibilityLabel("Discount")
                 Picker("Discount in", selection: line.isPercent) {
                     Text(verbatim: "%").tag(true)
                     Text("Money").tag(false)
@@ -172,6 +173,7 @@ struct TaxFormView: View {
                         LabeledContent("Rate") {
                             HStack {
                                 TextField("0", text: part.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                    .accessibilityLabel("Rate")
                                 Picker("Rate in", selection: part.isPercent) {
                                     Text(verbatim: "%").tag(true)
                                     Text("Money").tag(false)

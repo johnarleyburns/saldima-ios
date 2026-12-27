@@ -116,7 +116,10 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 4.2b What is due, by how late it is (GnuCash's steps) and by who owes it, and one deposit or withdrawal for
   several invoices or bills, the last of them in part. An unpaid one keeps its due day in the slot `saldima/due`;
   without one the app takes 30 days, as it does when it posts.
-- [ ] 4.3 Sales tax and discounts on lines, credit notes, terms, payments of more than is open.
+- [x] 4.3a Sales tax and discounts on lines, typed or from a CSV file. GnuCash itself posted 420 made-up invoices
+  (`scripts/tax-answers.py`), and the app puts the same cents into the same accounts. A posted invoice keeps the
+  rate it had, in a hidden copy as GnuCash makes it. On the cash basis, a part paid is a part of the tax.
+- [ ] 4.3b Credit notes, terms, payments of more than is open.
 - [ ] 4.4 Printed invoices (PDF), jobs, employees and their vouchers.
 
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV

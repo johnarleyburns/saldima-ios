@@ -366,7 +366,7 @@ final class TapTests: XCTestCase {
         fold.tap()
         tap("New sales tax", in: app)
         expect("Sales tax", in: app)
-        fill("0", with: "8.25", in: app)
+        fill("Rate", with: "8.25", in: app)
         picture("39b new sales tax")
         app.navigationBars["Sales tax"].buttons["Save"].tap()
         XCTAssertTrue(app.navigationBars["Sales tax"].waitForNonExistence(timeout: 10))
