@@ -124,11 +124,12 @@ final class TapTests: XCTestCase {
 
     /// A field by its label, or by the grey words in it.
     private func fill(_ words: String, with text: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        let named = NSPredicate(format: "label == %@ OR placeholderValue == %@", words, words)
+        let named = NSPredicate(format: "label == %@ OR placeholderValue == %@ OR identifier == %@", words, words, words)
         let field = app.textFields.matching(named).firstMatch
         let found = field.waitForExistence(timeout: 5) ? field : app.textViews.matching(named).firstMatch
         guard found.waitForExistence(timeout: 2) else {
             picture("missing field \(words)")
+            print(app.textFields.debugDescription)
             return XCTFail("there is no field \"\(words)\"", file: file, line: line)
         }
         found.tap()
@@ -366,7 +367,7 @@ final class TapTests: XCTestCase {
         fold.tap()
         tap("New sales tax", in: app)
         expect("Sales tax", in: app)
-        fill("Rate", with: "8.25", in: app)
+        fill("rate", with: "8.25", in: app)
         picture("39b new sales tax")
         app.navigationBars["Sales tax"].buttons["Save"].tap()
         XCTAssertTrue(app.navigationBars["Sales tax"].waitForNonExistence(timeout: 10))

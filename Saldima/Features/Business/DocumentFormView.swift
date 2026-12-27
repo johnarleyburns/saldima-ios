@@ -174,6 +174,7 @@ struct TaxFormView: View {
                             HStack {
                                 TextField("0", text: part.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                                     .accessibilityLabel("Rate")
+                                    .accessibilityIdentifier("rate")
                                 Picker("Rate in", selection: part.isPercent) {
                                     Text(verbatim: "%").tag(true)
                                     Text("Money").tag(false)

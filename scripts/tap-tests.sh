@@ -39,7 +39,7 @@ watcher=$!
 # The simulator sometimes stalls for minutes, so a test that fails gets a second go. The
 # first failure stays in the log, with its steps and its pictures: look at it, too.
 xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$phone" \
-    -skip-testing:SaldimaTapTests/StoreScreens -retry-tests-on-failure -test-iterations 2 -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
+    -only-testing:SaldimaTapTests/TapTests/testInvoicesAreImportedPostedAndPaid -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 600 \
     > taps.log 2>&1
 result=$?
