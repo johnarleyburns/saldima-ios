@@ -304,7 +304,7 @@ struct BusinessTests {
         defer { try? FileManager.default.removeItem(at: desk.url) }
         let id = try await invoice(desk, [line("Goods", 100, 100_00, desk.fees)])
         let partner = try await desk.store.document(id).partner
-        let note = try await credit(desk, 130_00, of: partner)
+        let note = try await credit(desk, 140_00, of: partner)
         #expect(try await desk.store.document(note).isCreditNote)
         for one in [id, note] {
             try await desk.store.post(document: one, on: "2027-01-08", due: "2027-01-08", account: desk.receivable, ids: ids)
@@ -656,7 +656,7 @@ struct BusinessTests {
         try await desk.store.saveDraft(.invoice, .init(partner: customer, opened: "2027-01-07", lines: [taken, line("Work", 100, 100_00, desk.fees)]), as: invoice, ids: ids)
         var made = try await desk.store.document(invoice), source = try await desk.store.document(bill)
         #expect(cents(made.total) == 235_00 && made.lines.map(\.text) == ["Theirs", "Work"] && made.lines[0].other == bill)
-        #expect(cents(source.total) == 130_00 && source.lines.map(\.text) == ["Ours", "Theirs", "Waits"] && source.lines[1].other == invoice)
+        #expect(cents(source.total) == 140_00 && source.lines.map(\.text) == ["Ours", "Theirs", "Waits"] && source.lines[1].other == invoice)
         #expect(try await desk.store.costs().map(\.line.text) == ["Waits"])
         let xml = try #require(BookText.xml(of: Data(contentsOf: desk.url))).replacing(#/>\s+</#, with: "><")
         // In the order in which GnuCash 5.5 writes one.
@@ -665,7 +665,7 @@ struct BusinessTests {
 
         try await desk.store.post(document: invoice, on: "2027-01-07", due: "2027-02-06", account: desk.receivable, ids: ids)
         #expect(try await balance(desk, desk.fees) == -235_00)
-        #expect(try await balance(desk, desk.supplies) == 130_00)
+        #expect(try await balance(desk, desk.supplies) == 140_00)
         // The bill cannot be changed under it, and the invoice gives the line back.
         try await desk.store.unpost(document: bill)
         await #expect(throws: BusinessError.onInvoice) { try await desk.store.deleteDraft(bill) }
@@ -674,7 +674,7 @@ struct BusinessTests {
         made = try await desk.store.document(invoice)
         try await desk.store.saveDraft(.invoice, .init(partner: customer, opened: "2027-01-07", lines: [made.lines[1]]), as: invoice, ids: ids)
         source = try await desk.store.document(bill)
-        #expect(source.lines.count == 3 && source.lines.allSatisfy { $0.other == nil } && cents(source.total) == 130_00)
+        #expect(source.lines.count == 3 && source.lines.allSatisfy { $0.other == nil } && cents(source.total) == 140_00)
         try await desk.store.setCashBasis(true)
         let again = try await desk.store.costs()
         #expect(again.count == 2 && again.compactMap { cents($0.line.price) }.sorted() == [20_00, 30_00])
