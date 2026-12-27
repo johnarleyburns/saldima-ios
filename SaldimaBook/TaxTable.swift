@@ -21,22 +21,25 @@ public struct TaxTableEntry: Sendable, Hashable {
     }
 }
 
-/// GnuCash's sales tax tables. The file is read and written; invoices do not use them yet.
-/// Links to the table it was made from (`taxtable:parent`, `taxtable:child`) stay in the file.
+/// GnuCash's sales tax tables. A posted invoice has a hidden copy of the one on its lines, so
+/// that a new rate does not change it.
 public struct TaxTable: Sendable, Hashable, Identifiable {
     public let guid: Guid
     public let name: String
     public let refcount: Int
     public let invisible: Bool
+    /// Set on a hidden copy: the table it was made from.
+    public let parent: Guid?
     public let entries: [TaxTableEntry]
 
     public var id: Guid { guid }
 
-    public init(guid: Guid, name: String, refcount: Int = 0, invisible: Bool = false, entries: [TaxTableEntry] = []) {
+    public init(guid: Guid, name: String, refcount: Int = 0, invisible: Bool = false, parent: Guid? = nil, entries: [TaxTableEntry] = []) {
         self.guid = guid
         self.name = name
         self.refcount = refcount
         self.invisible = invisible
         self.entries = entries
+        self.parent = parent
     }
 }

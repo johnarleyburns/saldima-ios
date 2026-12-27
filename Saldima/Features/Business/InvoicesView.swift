@@ -18,6 +18,7 @@ struct InvoicesView: View {
     @State private var importing: InvoiceImportModel?
     @State private var showsPartners = false
     @State private var showsDue = false
+    @State private var showsTaxes = false
 
     var body: some View {
         List {
@@ -91,6 +92,7 @@ struct InvoicesView: View {
                     Button("Import from a file", systemImage: "square.and.arrow.down") { importing = InvoiceImportModel(model) }
                     Divider()
                     Button(model.kind == .invoice ? say("Customers") : say("Vendors"), systemImage: "person.2") { showsPartners = true }
+                    Button("Sales taxes", systemImage: "percent") { showsTaxes = true }
                     if let isCash = model.isCash {
                         Picker(model.kind == .invoice ? say("Counts as income") : say("Counts as an expense"), selection: Binding(
                             get: { isCash }, set: { new in Task { await model.setCash(new) } })
@@ -110,6 +112,7 @@ struct InvoicesView: View {
         .sheet(item: $importing) { InvoiceImportView(app: app, model: $0) }
         .sheet(isPresented: $showsDue) { DueView(app: app, model: model) }
         .sheet(isPresented: $showsPartners) { PartnersView(app: app, model: model) }
+        .sheet(isPresented: $showsTaxes) { TaxesView(app: app, model: model) }
     }
 
     private var newWord: String { model.kind == .invoice ? say("New invoice") : say("New bill") }
@@ -218,8 +221,8 @@ private struct DocumentView: View {
             ForEach(Array(one.lines.enumerated()), id: \.offset) { _, line in
                 SaldimaRow(
                     title: line.text.isEmpty ? say("No description") : line.text,
-                    subtitle: [line.quantity == "1" ? nil : "\(line.quantity) \u{D7} \(line.price)", model.accountName(line.accountId)]
-                        .compactMap(\.self).joined(separator: ", ")
+                    subtitle: ([line.quantity == "1" ? nil : "\(line.quantity) \u{D7} \(line.price)", model.accountName(line.accountId)]
+                        .compactMap(\.self) + model.extras(line)).joined(separator: ", ")
                 ) {
                     EmptyView()
                 } trailing: {
@@ -227,11 +230,14 @@ private struct DocumentView: View {
                 }
                 .accessibilityElement(children: .combine)
             }
+            ForEach(Array(one.taxes.enumerated()), id: \.offset) { _, tax in
+                LabeledContent(tax.account) { Text(model.money(tax.amount)).font(.saldimaAmount) }
+            }
             if let total = one.total {
                 LabeledContent("Total") { Text(model.money(total)).font(.saldimaAmount) }.fontWeight(.semibold)
             }
         } footer: {
-            if one.posted == nil, !one.canEdit { Text("This draft can only be changed and posted in desktop GnuCash for now.") }
+            if one.posted == nil, !one.canEdit { Text("This draft can only be changed in desktop GnuCash.") }
         }
         if one.posted != nil || !one.payments.isEmpty || model.canPay(one) { payments(one) }
         if one.posted == nil {

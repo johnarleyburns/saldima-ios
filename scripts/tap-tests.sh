@@ -19,22 +19,22 @@ date
 xcrun simctl boot "$phone" || true
 xcrun simctl bootstatus "$phone" -b >/dev/null
 date
-# If the app itself is stuck, says where. Looks only, every ten seconds.
+# When a test says nothing for 25 seconds, writes down what the app does just then. Only looks.
 watch_app() {
-    local busy=0 id use
-    while sleep 10; do
-        read -r id use < <(ps -Ao pid,pcpu,comm | awk '/\/Saldima$/ { print $1, int($2) }') || { busy=0; continue; }
-        if [ "${use:-0}" -gt 80 ]; then busy=$((busy + 1)); else busy=0; fi
-        if [ "$busy" = 3 ]; then
-            echo "busy for 30 seconds: $(date)"
-            sample "$id" 3 -mayDie -file sample.txt >/dev/null 2>&1
-            # The main thread, and what is on top of the stacks.
-            awk '/Thread_/ { n++ } n == 1' sample.txt | sed 's/  \[0x[^]]*\]//; s/^[ +!:|]*//' | cut -c1-170 | head -150
-            sed -n '/Sort by top of stack/,/Binary Images/p' sample.txt | head -30
-        fi
+    local quiet id use
+    while sleep 5; do
+        quiet=$(($(date +%s) - $(stat -f %m taps.log 2>/dev/null || date +%s)))
+        read -r id use < <(ps -Ao pid,pcpu,comm | awk '/\/Saldima$/ { print $1, int($2) }') || continue
+        [ "$quiet" -ge 25 ] && [ -n "$id" ] || continue
+        echo "quiet for $quiet seconds, the app at $use %: $(date), after: $(grep '^ *t = ' taps.log | tail -1 | cut -c1-140)"
+        rm -f sample.txt
+        sample "$id" 2 -mayDie -file sample.txt >/dev/null 2>sample.err || head -c 500 sample.err
+        # The main thread, without the many small branches.
+        awk '/Thread_/ { n++ } n == 1' sample.txt | sed 's/  \[0x[^]]*\]//; s/^[ +!:|]*//' | awk '$1 > 40' | cut -c1-150 | head -90
+        sleep 40
     done
 }
-watch_app > busy.log 2>&1 &
+watch_app > quiet.log 2>&1 &
 watcher=$!
 # The simulator sometimes stalls for minutes, so a test that fails gets a second go. The
 # first failure stays in the log, with its steps and its pictures: look at it, too.
@@ -44,7 +44,7 @@ xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$ph
     > taps.log 2>&1
 result=$?
 kill "$watcher" 2>/dev/null
-head -c 20000 busy.log
+head -c 30000 quiet.log
 # The last steps of a test that failed.
 awk '/^Test Case .*started/ { steps = "" } /^ +t = / { steps = steps "\n" substr($0, 1, 160) }
     /^Test Case .*failed/ { print $0; n = split(steps, line, "\n"); for (i = (n > 45 ? n - 45 : 1); i <= n; i++) print line[i] }' taps.log

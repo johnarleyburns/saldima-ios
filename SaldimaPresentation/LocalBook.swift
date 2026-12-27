@@ -70,6 +70,7 @@ public actor LocalBook: ToolCaller {
         case let call as TakeBackPayment: return (try await takeBack(call.paymentId), [])
         case let call as SetCashBasis: return (try await setCashBasis(call.isCash), [])
         case let call as ListPossiblePayments: return (try await possiblePayments(call.documentId), [])
+        case let call as SaveTaxRate: return (try await saveTaxRate(call), [])
         case let call as SavePartner: return (try await savePartner(call), [])
         case let call as ImportDocuments: return (try await importDocuments(call), [])
         case is ListStatements: return (try await listStatements(), [])

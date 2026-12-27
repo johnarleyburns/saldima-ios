@@ -148,6 +148,49 @@ public final class BusinessModel {
     }
 
     public var documents: [Document] { known[kind]?.documents ?? [] }
+    public var taxRates: [TaxRate] { (known[kind]?.taxRates ?? []).filter { !$0.isHidden } }
+
+    /// What lines come to, by the book's own rules. Nil while something is missing.
+    func worked(_ lines: [SaveDocument.Line]) -> WorkedLines? {
+        try? WorkedLines(lines.map { line in
+            guard let quantity = InvoiceNumber.money(line.quantity), let price = InvoiceNumber.money(line.price) else { throw MoneyError.invalidDecimal }
+            return DocumentLine(
+                day: "", text: "", quantity: quantity, price: price, account: nil, discount: try LocalBook.discount(line.discount),
+                tax: line.tax.map { LineTax(table: $0.id, isIncluded: $0.isIncluded) })
+        }) { id in
+            guard let found = known[kind]?.taxRates.first(where: { $0.id == id }) else { return nil }
+            let parts = found.parts.compactMap { part -> TaxTableEntry? in
+                guard let amount = InvoiceNumber.money(part.amount), let account = part.accountId else { return nil }
+                return .init(accountGuid: account, type: part.isPercent ? .percent : .value, amount: amount)
+            }
+            return parts.count == found.parts.count ? TaxTable(guid: id, name: found.name, entries: parts) : nil
+        }
+    }
+
+    /// "Texas (8.25%)"
+    public func name(of rate: TaxRate) -> String {
+        rate.parts.isEmpty ? rate.name : "\(rate.name) (\(rate.parts.map(text).joined(separator: " + ")))"
+    }
+
+    private func text(_ part: TaxRate.Part) -> String {
+        part.isPercent ? AmountText.typed(part.amount) + "%" : Amount(Self.padded(part.amount)).map(money) ?? part.amount
+    }
+
+    private static func padded(_ text: String) -> String {
+        InvoiceNumber.money(text).flatMap { try? $0.roundedHalfUp(toFraction: 100).formatted(fraction: 100) } ?? text
+    }
+
+    /// "10% off", "Texas (8.25%)". Empty when there is neither.
+    public func extras(_ line: ListBusiness.Line) -> [String] { extras(line.discount, line.tax) }
+
+    func extras(_ discount: DiscountText?, _ tax: TaxChoice?) -> [String] {
+        let off = discount.map { discount in
+            say("\(text(TaxRate.Part(amount: discount.amount, isPercent: discount.isPercent, accountId: nil))) off")
+        }
+        let tax = tax.flatMap { tax in known.values.lazy.flatMap(\.taxRates).first { $0.id == tax.id } }.map(name)
+        return [off, tax].compactMap(\.self)
+    }
+
     public var partners: [ListBusiness.Partner] { known[kind]?.partners ?? [] }
     public func document(_ id: Guid) -> Document? { known.values.lazy.flatMap(\.documents).first { $0.id == id } }
     public func kind(of id: Guid) -> BusinessKind {
@@ -180,7 +223,7 @@ public final class BusinessModel {
         return Row(
             id: one.id, title: one.partnerName.isEmpty ? say("No name") : one.partnerName,
             subtitle: "\(Self.word(one, kind)) \(one.number), \(day)",
-            amount: isOpen ? money(one.open) : one.total.map(money) ?? say("With sales tax"), isLate: isLate)
+            amount: isOpen ? money(one.open) : one.total.map(money) ?? "?", isLate: isLate)
     }
 
     public static func word(_ one: Document, _ kind: BusinessKind) -> String {
@@ -239,6 +282,7 @@ public final class BusinessModel {
         let card = text.card
         await run { _ = try await $0.call(SavePartner(id: id, card: card)) }
     }
+    public func deleteTax(_ id: Guid) async { await run { _ = try await $0.call(SaveTaxRate(id: id, title: "", parts: nil)) } }
     public func deletePartner(_ id: Guid) async { await run { _ = try await $0.call(SavePartner(id: id, card: nil)) } }
 
     private func move(_ id: Guid, _ step: MoveDocument.Step) async { await run { _ = try await $0.call(MoveDocument(id: id, step: step)) } }
@@ -287,6 +331,12 @@ public struct DocumentFormLine: Equatable, Identifiable, Sendable {
     public var quantity = "1"
     public var price = ""
     public var account: Guid?
+    /// Empty for none.
+    public var discount = ""
+    public var isPercent = true
+    public var order = DiscountText.Order.beforeTax
+    public var tax: Guid?
+    public var isTaxIncluded = false
 }
 
 /// A new draft, or one that is changed.
@@ -327,7 +377,9 @@ public final class DocumentFormModel: Identifiable {
         lines = old?.lines.map { line in
             DocumentFormLine(
                 id: line.id ?? business.ids.guid(), known: line.id, date: line.date, text: line.text, quantity: AmountText.typed(line.quantity),
-                price: AmountText.typed(line.price), account: line.accountId)
+                price: AmountText.typed(line.price), account: line.accountId, discount: line.discount.map { AmountText.typed($0.amount) } ?? "",
+                isPercent: line.discount?.isPercent ?? true, order: line.discount?.order ?? .beforeTax, tax: line.tax?.id,
+                isTaxIncluded: line.tax?.isIncluded ?? false)
         } ?? []
         if lines.isEmpty { addLine() }
     }
@@ -341,7 +393,9 @@ public final class DocumentFormModel: Identifiable {
     /// The next line is most often for the same thing.
     public func addLine() {
         let habit = lines.last?.account ?? business.documents.sorted { $0.opened > $1.opened }.lazy.flatMap(\.lines).compactMap(\.accountId).first
-        lines.append(DocumentFormLine(id: business.ids.guid(), known: nil, date: nil, account: habit))
+        let last = lines.last
+        lines.append(DocumentFormLine(
+            id: business.ids.guid(), known: nil, date: nil, account: habit, tax: last?.tax, isTaxIncluded: last?.isTaxIncluded ?? false))
     }
 
     /// Income for an invoice, expenses for a bill.
@@ -354,25 +408,44 @@ public final class DocumentFormModel: Identifiable {
 
     private func isEmpty(_ line: DocumentFormLine) -> Bool { line.text.isEmpty && line.price.isEmpty }
 
-    private func amount(_ line: DocumentFormLine) -> Money? {
-        guard let quantity = InvoiceNumber.money(AmountText.plain(line.quantity)),
-              let price = InvoiceNumber.money(AmountText.plain(line.price)) else { return nil }
-        return try? DocumentLine(day: "", text: "", quantity: quantity, price: price, account: nil).amount()
+    private func call(_ line: DocumentFormLine) -> SaveDocument.Line {
+        let off = line.discount.trimmingCharacters(in: .whitespaces)
+        return .init(
+            id: line.known, date: line.date ?? business.when.dayOf(opened), text: line.text, quantity: AmountText.plain(line.quantity),
+            price: AmountText.plain(line.price), accountId: line.account,
+            discount: off.isEmpty || kind == .bill ? nil : .init(amount: AmountText.plain(off), isPercent: line.isPercent, order: line.order),
+            tax: line.tax.map { .init(id: $0, isIncluded: line.isTaxIncluded) })
     }
 
-    public func amountText(_ line: DocumentFormLine) -> String? { amount(line).flatMap(text) }
-
-    public var total: String? {
-        let amounts = lines.filter { !isEmpty($0) }.map(amount)
-        guard !amounts.isEmpty, !amounts.contains(nil) else { return nil }
-        return (try? amounts.compactMap(\.self).reduce(Money.zero, Money.add)).flatMap(text)
+    private var worked: WorkedLines? {
+        let filled = lines.filter { !isEmpty($0) }
+        return filled.isEmpty ? nil : business.worked(filled.map(call))
     }
+
+    public var total: String? { worked.flatMap { text($0.total) } }
+
+    /// What the taxes add, for whoever has them.
+    public var taxText: String? {
+        guard let worked, !worked.taxes.isEmpty else { return nil }
+        return (try? worked.taxes.reduce(Money.zero) { try Money.add($0, $1.amount) }).flatMap(text)
+    }
+
+    /// The ones to choose from. A draft can have one of its own.
+    public var taxRates: [TaxRate] { business.taxRates }
+    public func name(of rate: TaxRate) -> String { business.name(of: rate) }
+
+    /// "10% off, Texas (8.25%)", for a line whose details are folded away.
+    public func extras(_ line: DocumentFormLine) -> String {
+        business.extras(call(line).discount, call(line).tax).joined(separator: ", ")
+    }
+
+    public func newTax() -> TaxFormModel { TaxFormModel(business) }
 
     private func text(_ money: Money) -> String? { (try? money.formatted(fraction: 100)).flatMap(Amount.init).map(business.money) }
 
     public var canSave: Bool {
         !isWorking && (partner != nil || !newName.trimmingCharacters(in: .whitespaces).isEmpty)
-            && lines.allSatisfy { isEmpty($0) || amount($0) != nil }
+            && (lines.allSatisfy(isEmpty) || worked != nil)
     }
 
     public func save() async {
@@ -382,11 +455,68 @@ public final class DocumentFormModel: Identifiable {
         let call = SaveDocument(
             kind: kind, id: documentId, partner: choice, number: number, opened: day, due: business.when.dayOf(due), reference: reference,
             notes: notes,
-            lines: lines.filter { !isEmpty($0) }.map {
-                .init(id: $0.known, date: $0.date ?? day, text: $0.text, quantity: AmountText.plain($0.quantity),
-                      price: AmountText.plain($0.price), accountId: $0.account)
-            })
+            lines: lines.filter { !isEmpty($0) }.map(call))
         isSaved = await business.run { _ = try await $0.call(call) }
+    }
+}
+
+/// A sales tax, new or changed.
+@MainActor
+@Observable
+public final class TaxFormModel: Identifiable {
+    public struct Part: Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public var amount = ""
+        public var isPercent = true
+        /// Nil for an account that the app chooses or makes.
+        public var account: Guid?
+    }
+
+    public let taxId: Guid
+    public let isNew: Bool
+    public private(set) var isSaved = false
+    public var name: String
+    public var parts: [Part]
+    private let business: BusinessModel
+
+    public init(_ business: BusinessModel, editing old: TaxRate? = nil) {
+        self.business = business
+        isNew = old == nil
+        taxId = old?.id ?? business.ids.guid()
+        name = old?.name ?? say("Sales tax")
+        parts = old?.parts.map {
+            Part(id: business.ids.guid(), amount: AmountText.typed($0.amount), isPercent: $0.isPercent, account: $0.accountId)
+        } ?? [Part(id: business.ids.guid())]
+    }
+
+    public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
+    public var problem: String? { business.problem }
+    public var isWorking: Bool { business.isWorking }
+
+    /// Where it can wait until it is paid.
+    public var accounts: [Overview.Account] {
+        guard let book = business.overview.overview else { return [] }
+        return book.accounts.filter { $0.type == "LIABILITY" && !$0.placeholder && $0.currency == book.book.currency }
+    }
+
+    public func addPart() { parts.append(Part(id: business.ids.guid(), account: parts.last?.account)) }
+
+    public var canSave: Bool {
+        !isWorking && !name.trimmingCharacters(in: .whitespaces).isEmpty && !parts.isEmpty
+            && parts.allSatisfy { InvoiceNumber.money(AmountText.plain($0.amount)) != nil }
+    }
+
+    public func save() async {
+        guard canSave else { return }
+        let call = SaveTaxRate(
+            id: taxId, title: name,
+            parts: parts.map { .init(amount: AmountText.plain($0.amount), isPercent: $0.isPercent, accountId: $0.account) })
+        isSaved = await business.run { _ = try await $0.call(call) }
+    }
+
+    public func delete() async {
+        await business.deleteTax(taxId)
+        isSaved = business.problem == nil
     }
 }
 

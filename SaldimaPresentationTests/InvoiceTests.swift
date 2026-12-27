@@ -72,7 +72,9 @@ struct InvoiceFileTests {
             ,A,2027-01-05,5,1,,,
 
             """)
-        #expect(file.items.map { $0.problem != nil } == [true, true, true, true, false])
+        #expect(file.items.map { $0.problem != nil } == [true, false, false, true, false])
+        #expect(file.items[1].lines.first?.discount == LineDiscount(amount: try Money(num: 10, denom: 1), isPercent: true))
+        #expect(file.items[2].lines.first?.tax == "Sales")
         #expect(file.warnings == ["Row 7 has no invoice number."])
         #expect(throws: ImportFormatError.self) { try read("Date,Description,Amount\n2027-01-05,Shop,5\n") }
     }
@@ -234,6 +236,77 @@ struct InvoiceModelTests {
         fifth.read(Data(file.utf8))
         fifth.posts = true
         #expect(fifth.usable == 0)
+    }
+
+    @Test("sales tax and a discount, from the form to the payment")
+    func salesTax() async throws {
+        let (tools, overview, model) = try await desk()
+        let form = DocumentFormModel(model)
+        (form.newName, form.lines[0].text, form.lines[0].price) = ("Example Client", "Goods", "100")
+        form.lines[0].account = try income(overview)
+        #expect(form.taxRates.isEmpty && form.total == "$100.00" && form.taxText == nil)
+        let tax = form.newTax()
+        #expect(!tax.canSave)
+        (tax.name, tax.parts[0].amount) = ("Texas", "8.25")
+        await tax.save()
+        #expect(tax.isSaved && tax.problem == nil)
+        form.lines[0].tax = tax.taxId
+        #expect(form.taxRates.map(form.name) == ["Texas (8.25%)"] && form.total == "$108.25" && form.taxText == "$8.25")
+        form.lines[0].discount = "ten"
+        #expect(!form.canSave && form.total == nil)
+        form.lines[0].discount = "10"
+        #expect(form.total == "$97.43" && form.extras(form.lines[0]) == "10% off, Texas (8.25%)")
+        form.lines[0].isPercent = false
+        #expect(form.total == "$97.43" && form.extras(form.lines[0]) == "$10.00 off, Texas (8.25%)")
+        form.lines[0].isTaxIncluded = true
+        #expect(form.total == "$89.18")
+        form.lines[0].isTaxIncluded = false
+        form.addLine()
+        #expect(form.lines[1].tax == tax.taxId)
+        await form.save()
+        #expect(form.isSaved && form.problem == nil)
+
+        let draft = try #require(model.documents.first)
+        #expect(draft.total?.rawValue == "97.43" && draft.canEdit && draft.lines.map(\.amount.rawValue) == ["90.00"])
+        #expect(draft.taxes.map(\.account) == ["Sales tax"] && draft.taxes.map(\.amount.rawValue) == ["7.43"])
+        let again = DocumentFormModel(model, editing: draft)
+        #expect(again.lines[0].discount == "10" && !again.lines[0].isPercent && again.lines[0].tax == tax.taxId && again.total == "$97.43")
+        let days = model.postingDays(draft)
+        await model.post(draft.id, on: days.day, due: days.due)
+        #expect(model.problem == nil)
+        #expect(try await sums(tools)["RECEIVABLE"] == "97.43")
+
+        // Hidden for new ones, and still named on this one.
+        #expect(model.taxRates.count == 1)
+        #expect(try model.extras(#require(model.document(draft.id)?.lines.first)) == ["$10.00 off", "Texas (8.25%)"])
+        await model.deleteTax(tax.taxId)
+        #expect(model.problem?.contains("cannot be deleted") == true)
+        let same = TaxFormModel(model)
+        (same.name, same.parts[0].amount) = ("texas", "5")
+        await same.save()
+        #expect(!same.isSaved && same.problem == "There is a sales tax with this name already.")
+    }
+
+    @Test("a file with sales tax waits for the tax, and is then taken as it is")
+    func importsTax() async throws {
+        let (_, overview, model) = try await desk()
+        let text = "id,owner_name,date_opened,desc,price,discount,taxable,tax_table\n7,A,2027-05-01,Goods,100,10%,Y,Texas\n"
+        let first = InvoiceImportModel(model)
+        first.read(Data(text.utf8))
+        #expect(first.usable == 0 && first.rows.first?.summary.contains("Your book has no sales tax \"Texas\"") == true)
+        let tax = TaxFormModel(model)
+        (tax.name, tax.parts[0].amount) = ("Texas", "8.25")
+        await tax.save()
+        let second = InvoiceImportModel(model)
+        second.read(Data(text.utf8))
+        second.fallback = try income(overview)
+        #expect(second.usable == 1 && second.rows.first?.amount == "$97.43")
+        await second.add()
+        #expect(model.documents.first?.total?.rawValue == "97.43")
+        let third = InvoiceImportModel(model)
+        third.read(Data(text.utf8))
+        third.fallback = second.fallback
+        #expect(third.usable == 0)
     }
 
     @Test("another program's customer 1 is not taken for this book's")

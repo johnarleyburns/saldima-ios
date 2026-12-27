@@ -99,16 +99,24 @@ public final class InvoiceImportModel: Identifiable {
             Day(line.day).map { day in
                 .init(
                     date: day, text: line.text, action: line.action, quantity: Self.text(line.quantity), price: Self.text(line.price),
-                    accountId: account(line.account) ?? fallback)
+                    accountId: account(line.account) ?? fallback,
+                    discount: kind == .invoice ? line.discount.map(LocalBook.shown) : nil,
+                    tax: tax(line.tax).map { TaxChoice(id: $0.id, isIncluded: line.isTaxIncluded) })
             }
         }
     }
+
+    private func tax(_ name: String) -> TaxRate? { business.taxRates.first { $0.name.lowercased() == name.lowercased() } }
+
+    /// Without the tax, the invoice would be for less.
+    private func missingTax(_ item: InvoiceFile.Item) -> String? { item.lines.map(\.tax).first { !$0.isEmpty && tax($0) == nil } }
 
     private static func text(_ money: Money) -> String { (try? money.formatted(fraction: max(money.denom, 1))) ?? "0" }
 
     private func fate(_ item: InvoiceFile.Item) -> Fate {
         if let problem = item.problem { return .unusable(problem) }
         if item.lines.isEmpty { return .unusable(say("It has no lines.")) }
+        if let name = missingTax(item) { return .unusable(say("Your book has no sales tax \"\(name)\". Add it first.")) }
         guard let partner = partner(of: item) else {
             return .unusable(item.partnerNumber.isEmpty ? say("It does not say for whom it is.") : say("There is no customer \(item.partnerNumber) in your book."))
         }
@@ -121,6 +129,7 @@ public final class InvoiceImportModel: Identifiable {
                 was.text == now.text && was.date == now.date && was.accountId == now.accountId
                     && InvoiceNumber.money(was.quantity)?.normalized() == InvoiceNumber.money(now.quantity)?.normalized()
                     && InvoiceNumber.money(was.price)?.normalized() == InvoiceNumber.money(now.price)?.normalized()
+                    && was.discount == now.discount && was.tax == now.tax
             }
         return isSame ? .same : old.canEdit ? .changes(old) : .unusable(say("The draft in your book can only be changed in desktop GnuCash."))
     }
@@ -139,8 +148,8 @@ public final class InvoiceImportModel: Identifiable {
             case .unusable(let why): (said, isUsable) = (why, false)
             }
             let day = Day(item.opened).map(business.when.fullDay) ?? ""
-            let amounts = item.lines.compactMap { try? DocumentLine(day: "", text: "", quantity: $0.quantity, price: $0.price, account: nil).amount() }
-            let total = (try? amounts.reduce(Money.zero, Money.add)).flatMap { try? $0.formatted(fraction: 100) }.flatMap(Amount.init)
+            let worked = item.problem == nil && missingTax(item) == nil ? business.worked(lines(item))?.total : nil
+            let total = worked.flatMap { try? $0.formatted(fraction: 100) }.flatMap(Amount.init)
             let name = item.partnerName.isEmpty
                 ? business.partners.first { $0.number == item.partnerNumber }?.card.name ?? say("Customer \(item.partnerNumber)") : item.partnerName
             return Row(
