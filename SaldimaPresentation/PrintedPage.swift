@@ -127,7 +127,7 @@ extension BusinessModel {
                     discount: line.discount.map { discount in
                         discount.isPercent ? AmountText.typed(discount.amount) + "%" : price(discount.amount)
                     } ?? "", isTaxed: line.tax != nil, amount: money(line.amount))
-            }, sums: sums, left: .init(name: say("Still open"), value: isDraft ? money(due) : openText(one)), notes: withNotes ? one.notes : "")
+            }, sums: sums, left: .init(name: say("Amount due"), value: isDraft ? money(due) : openText(one)), notes: withNotes ? one.notes : "")
     }
 
     private func text(_ money: Money) -> String { (try? money.formatted(fraction: 100)).flatMap(Amount.init).map(self.money) ?? "?" }

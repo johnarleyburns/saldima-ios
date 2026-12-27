@@ -245,8 +245,9 @@ extension BookStore {
             let entries = row.lot.flatMap { inLot[$0] } ?? []
             let open = try entries.reduce(Money.zero) { try Money.add($0, turned($1.value)) }
             let worked = try? WorkedLines(own) { tables[$0] }
+            let card: Money = cards.contains(row.owner) ? try Self.byCard(own, worked).normalized() : .zero
             let total: Money? = if let id = row.transaction, let entry = entries.first(where: { $0.transaction.guid == id }) {
-                turned(entry.value)
+                try Money.add(turned(entry.value), card)
             } else {
                 worked?.total
             }
@@ -256,7 +257,7 @@ extension BookStore {
                     try? billTermDueDate(postingDate: row.opened, term: $0)
                 } ?? row.due, reference: row.reference, notes: row.notes,
                 currency: row.currency, terms: row.terms, isCreditNote: row.isCreditNote, lines: own, worked: worked, total: total?.normalized(),
-                open: open.normalized(), card: cards.contains(row.owner) ? try Self.byCard(own, worked).normalized() : .zero, transaction: row.transaction, account: row.account,
+                open: open.normalized(), card: card, transaction: row.transaction, account: row.account,
                 payments: entries.filter { $0.transaction.guid != row.transaction }.map { entry in
                     .init(
                         id: entry.transaction.guid, day: entry.transaction.date, amount: turned(entry.value).negated(),

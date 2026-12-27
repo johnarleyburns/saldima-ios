@@ -131,10 +131,12 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   (owner, 2026-12-27: "just follow exactly what gnucash does").
 - [x] 4.4b Jobs for customers and by vendors, with GnuCash's own number and reference. An invoice for a job can be
   posted, paid and taken back like any other, and GnuCash reads both (`scripts/desktop-check.py`).
-- [ ] 4.4c Employees and their expense vouchers. What GnuCash 5.5 does (tried 2026-12-27): a voucher is a `GncInvoice`
-  whose owner is a `gncEmployee`, with lines as on a bill, and `b-pay` CASH or CARD. Posting it (action "Expense") puts
-  what was paid in cash into Accounts Payable, and what was paid by card into the card of the employee (`ccard`). Only
-  the cash part is open. A line can be billed to a customer (`billable`, `billto`).
+- [x] 4.4c Employees and their expense vouchers, posted as GnuCash 5.5 posts them (tried 2026-12-27, and compared in
+  `scripts/desktop-check.py`): what the employee paid is owed, and each line paid with the card of the business is a
+  charge on that card. GnuCash takes the sales tax of a card line for paid by the employee. The app posts such a line
+  the same way, but offers no sales tax for it. A printed voucher says what the card paid, which GnuCash's page does not.
+- [ ] 4.4d Lines of a bill or voucher that a customer pays for (`billable`, `billto`). One that is on a bill and on an
+  invoice is read as a line of the invoice only. And the hours per day and the rate of an employee, which stay as they are.
 
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV
 

@@ -10679,6 +10679,83 @@
     }
    }
   },
+  "Amount due": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Offener Betrag"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importe pendiente"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Montant dû"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importo dovuto"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ご請求残高"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "청구 잔액"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Te betalen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Valor devido"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "К оплате"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "应付金额"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "應付金額"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المبلغ المستحق"
+     }
+    }
+   }
+  },
   "Amount for %@": {
    "extractionState": "manual",
    "localizations": {
@@ -32016,83 +32093,6 @@
      "stringUnit": {
       "state": "translated",
       "value": "Она всё ещё аннулирована. Попробуйте ещё раз."
-     }
-    }
-   }
-  },
-  "It stands on the invoices that you print or send, and is kept in your book.": {
-   "extractionState": "manual",
-   "localizations": {
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "يظهر على الفواتير التي تطبعها أو ترسلها، ويُحفظ في دفترك."
-     }
-    },
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Steht auf den Rechnungen, die Sie drucken oder senden, und bleibt in Ihrem Buch."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Aparece en las facturas que imprime o envía, y se guarda en su libro."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Figure sur les factures que vous imprimez ou envoyez, et est conservé dans votre livre."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Compare sulle fatture che stampi o invii, e resta nel tuo libro."
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "印刷または送信する請求書に記載され、帳簿に保存されます。"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "인쇄하거나 보내는 청구서에 표시되며 장부에 보관됩니다."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Staat op de facturen die u afdrukt of verstuurt, en wordt in uw boek bewaard."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Aparece nas faturas que você imprime ou envia, e fica guardado no seu livro."
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Указывается в счетах, которые вы печатаете или отправляете, и хранится в вашей книге."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "会显示在您打印或发送的发票上，并保存在您的账簿中。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "會顯示在您列印或傳送的發票上，並儲存在您的帳簿中。"
      }
     }
    }
@@ -72447,6 +72447,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Этого счёта больше нет в вашей книге"
+     }
+    }
+   }
+  },
+  "This appears on the invoices you print or send, and is kept in your book.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يظهر على الفواتير التي تطبعها أو ترسلها، ويُحفظ في دفترك."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Steht auf den Rechnungen, die Sie drucken oder senden, und bleibt in Ihrem Buch."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aparece en las facturas que imprime o envía, y se guarda en su libro."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Figure sur les factures que vous imprimez ou envoyez, et est conservé dans votre livre."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compare sulle fatture che stampi o invii, e resta nel tuo libro."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "印刷または送信する請求書に記載され、帳簿に保存されます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "인쇄하거나 보내는 청구서에 표시되며 장부에 보관됩니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Staat op de facturen die u afdrukt of verstuurt, en wordt in uw boek bewaard."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aparece nas faturas que você imprime ou envia, e fica guardado no seu livro."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Указывается в счетах, которые вы печатаете или отправляете, и хранится в вашей книге."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "会显示在您打印或发送的发票上，并保存在您的账簿中。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "會顯示在您列印或傳送的發票上，並儲存在您的帳簿中。"
      }
     }
    }
