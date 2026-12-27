@@ -497,6 +497,7 @@ public final class DocumentFormModel: Identifiable {
                 id: business.ids.guid(), known: cost.id, date: cost.date, text: cost.text, quantity: AmountText.typed(cost.quantity),
                 price: AmountText.typed(cost.price), account: account, isShared: true)
         }
+        guard !new.isEmpty else { return }
         lines.removeAll(where: isEmpty)
         lines += new
     }

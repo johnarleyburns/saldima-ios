@@ -397,7 +397,7 @@ extension BookStore {
         let lines = document.documentLines(), isCash = document.isCashBasis == true
         return document.documents().filter { $0.posted != nil || isCash }.flatMap { row -> [Cost] in
             guard let owner = row.chargeTo, let customer = customer(of: owner, in: document) else { return [] }
-            return (lines[row.guid] ?? []).filter { $0.isCharged && $0.other == $0.guid }
+            return (lines[row.guid] ?? []).filter { $0.isCharged && $0.other == nil }
                 .map { .init(line: $0, document: row.guid, customer: customer, job: owner == customer ? nil : owner) }
         }.sorted { ($0.line.day, $0.line.guid?.rawValue ?? "") < ($1.line.day, $1.line.guid?.rawValue ?? "") }
     }
