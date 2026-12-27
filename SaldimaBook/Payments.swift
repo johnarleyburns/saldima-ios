@@ -92,7 +92,7 @@ extension BookStore {
         guard payment.amount.num > 0 else { throw BusinessError.nothingToPay }
         guard Self.isDate(payment.day) else { throw JournalError.invalidDate }
         var placed = payment.amount
-        if payment.keepsRest, placed.num < 0, payment.existing == nil, found.allSatisfy({ !$0.isCreditNote && $0.partner == first.partner }) {
+        if payment.keepsRest, payment.existing == nil, found.allSatisfy({ !$0.isCreditNote && $0.partner == first.partner }) {
             let open = try found.reduce(Money.zero) { try Money.add($0, $1.posted == nil ? $1.total ?? .zero : $1.open) }
             if try Money.subtract(placed, open).num > 0 { placed = open }
         }
