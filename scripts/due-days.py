@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Asks the GnuCash program when invoices are due, and writes down its answers.
 
-    due-days.py > Fixtures/desktop/due-days.json
+    due-days.py > Fixtures/answers/due-days.json
 
 The app's own calculation must give the same. Needs Ubuntu's gnucash and python3-gnucash.
 """

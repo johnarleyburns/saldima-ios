@@ -68,7 +68,7 @@ public enum BillTermDateError: Error, Equatable, Sendable {
     case invalidDate
 }
 
-/// The last day to pay. `Fixtures/desktop/due-days.json` has what GnuCash answers.
+/// The last day to pay. `Fixtures/answers/due-days.json` has what GnuCash answers.
 public func billTermDueDate(postingDate: String, term: BillTerm) throws -> String {
     try day(term.dueDays, after: postingDate, term)
 }

@@ -141,7 +141,7 @@ struct BillTermTests {
     @Test("GnuCash gives the same day, 400 times")
     func sameAsDesktop() throws {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Fixtures/desktop/due-days.json")
+            .appendingPathComponent("Fixtures/answers/due-days.json")
         let asked = try JSONDecoder().decode([Asked].self, from: Data(contentsOf: file))
         #expect(asked.count == 400)
         for one in asked {
