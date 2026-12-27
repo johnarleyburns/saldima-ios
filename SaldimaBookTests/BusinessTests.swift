@@ -482,6 +482,54 @@ struct BusinessTests {
         await store.close()
     }
 
+    @Test("an invoice for a job is the customer's, posted, paid in part, or turned back into a draft")
+    func jobs() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        let partner = try await desk.store.addPartner(.invoice, .init(name: "Example & Sons"), ids: ids), other = try await desk.store.addPartner(.invoice, .init(name: "B"), ids: ids)
+        var job = Job(id: ids.guid(), kind: .invoice, partner: partner, name: "Roof & walls", reference: "PO 77")
+        await #expect(throws: BusinessError.nameMissing) { try await desk.store.saveJob(.init(id: ids.guid(), kind: .invoice, partner: partner, name: "")) }
+        await #expect(throws: BusinessError.unknownPartner) { try await desk.store.saveJob(.init(id: ids.guid(), kind: .bill, partner: partner, name: "A")) }
+        try await desk.store.saveJob(job)
+        job.number = "000001"
+        #expect(try await desk.store.jobs() == [job])
+        // As GnuCash 5.5 writes one.
+        let xml = try #require(BookText.xml(of: Data(contentsOf: desk.url))).replacing(#/>\s+</#, with: "><")
+        #expect(xml.contains("<job:id>000001</job:id><job:name>Roof &amp; walls</job:name><job:reference>PO 77</job:reference><job:owner version=\"2.0.0\"><owner:type>gncCustomer</owner:type><owner:id type=\"guid\">\(partner.rawValue)</owner:id></job:owner><job:active>1</job:active></gnc:GncJob>"))
+
+        let id = ids.guid(), lines = [try line("Shingles", 100, 500_00, desk.fees)]
+        await #expect(throws: BusinessError.unknownJob) {
+            try await desk.store.saveDraft(.invoice, .init(partner: other, opened: "2027-01-05", lines: lines, job: .some(job.id)), as: id, ids: ids)
+        }
+        try await desk.store.saveDraft(.invoice, .init(partner: partner, opened: "2027-01-05", lines: lines, job: .some(job.id)), as: id, ids: ids)
+        #expect(try await desk.store.document(id).job == job.id && desk.store.document(id).partner == partner)
+        await #expect(throws: BusinessError.jobInUse) { try await desk.store.deleteJob(job.id) }
+        await #expect(throws: BusinessError.partnerInUse) { try await desk.store.deletePartner(partner) }
+        await #expect(throws: BusinessError.jobInUse) { try await desk.store.saveJob(.init(id: job.id, kind: .invoice, partner: other, name: "Roof")) }
+        // Whoever says nothing about it leaves it alone, and another customer has other jobs.
+        try await desk.store.saveDraft(.invoice, .init(partner: partner, opened: "2027-01-06", lines: lines), as: id, ids: ids)
+        #expect(try await desk.store.document(id).job == job.id)
+        try await desk.store.saveDraft(.invoice, .init(partner: other, opened: "2027-01-06", lines: lines), as: id, ids: ids)
+        #expect(try await desk.store.document(id).job == nil)
+        try await desk.store.saveDraft(.invoice, .init(partner: partner, opened: "2027-01-06", lines: lines, job: .some(job.id)), as: id, ids: ids)
+
+        job.isActive = false
+        job.name = "Roof"
+        try await desk.store.saveJob(job)
+        #expect(try await desk.store.jobs() == [job])
+        // A part that is paid belongs to the same job.
+        try await desk.store.setCashBasis(true)
+        try await desk.store.settle(document: id, details(desk, 200_00, "2027-02-10"), holder: desk.receivable, ids: ids)
+        #expect(try await desk.store.documents().map(\.job) == [job.id, job.id])
+        try await desk.store.saveJob(.init(id: ids.guid(), kind: .invoice, partner: partner, name: "Another"))
+        let second = try #require(await desk.store.jobs().first { $0.id != job.id })
+        #expect(second.number == "000002")
+        try await desk.store.deleteJob(second.id)
+        #expect(try await desk.store.jobs().map(\.id) == [job.id])
+        try await desk.store.saveDraft(.invoice, .init(partner: partner, opened: "2027-01-06", lines: desk.store.document(id).lines, job: .some(nil)), as: id, ids: ids)
+        #expect(try await desk.store.document(id).job == nil)
+    }
+
     // MARK: The cash basis
 
     private func details(_ desk: Desk, _ cents: Int64, _ day: String, existing: Guid? = nil, isCleared: Bool = false) throws -> PaymentDetails {

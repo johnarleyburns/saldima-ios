@@ -71,6 +71,7 @@ public actor LocalBook: ToolCaller {
         case let call as SetCashBasis: return (try await setCashBasis(call.isCash), [])
         case let call as ListPossiblePayments: return (try await possiblePayments(call.documentId), [])
         case let call as SaveTerms: return (try await saveTerms(call), [])
+        case let call as SaveJob: return (try await saveJob(call), [])
         case let call as SaveBusinessCard: return (try await saveBusinessCard(call.card), [])
         case let call as UseAhead: return (try await useAhead(call), [])
         case let call as UseCredit: return (try await useCredit(call), [])

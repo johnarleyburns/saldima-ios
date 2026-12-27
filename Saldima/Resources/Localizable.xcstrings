@@ -7907,6 +7907,12 @@
     }
    }
   },
+  "A job keeps the bills for one piece of work together. First add its vendor, with a bill.": {
+   "extractionState": "manual"
+  },
+  "A job keeps the invoices for one piece of work together. First add its customer, with an invoice.": {
+   "extractionState": "manual"
+  },
   "A line has no price.": {
    "extractionState": "manual",
    "localizations": {
@@ -13296,6 +13302,9 @@
      }
     }
    }
+  },
+  "Can be chosen for new ones": {
+   "extractionState": "manual"
   },
   "Cancel": {
    "extractionState": "manual",
@@ -21074,6 +21083,9 @@
     }
    }
   },
+  "Delete this job?": {
+   "extractionState": "manual"
+  },
   "Delete this sales tax?": {
    "extractionState": "manual",
    "localizations": {
@@ -22302,6 +22314,17 @@
      "stringUnit": {
       "state": "translated",
       "value": "Готово"
+     }
+    }
+   }
+  },
+  "Done (a job)": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Done"
      }
     }
    }
@@ -31398,6 +31421,12 @@
     }
    }
   },
+  "Job": {
+   "extractionState": "manual"
+  },
+  "Jobs": {
+   "extractionState": "manual"
+  },
   "Keep %@ for the next one": {
    "extractionState": "manual",
    "localizations": {
@@ -37942,6 +37971,9 @@
      }
     }
    }
+  },
+  "New job": {
+   "extractionState": "manual"
   },
   "New payment terms": {
    "extractionState": "manual",
@@ -68133,82 +68165,8 @@
     }
    }
   },
-  "There are invoices or bills with this name, so it cannot be deleted.": {
-   "extractionState": "manual",
-   "localizations": {
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Es gibt Rechnungen mit diesem Namen, deshalb kann er nicht gelöscht werden."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Hay facturas con este nombre, así que no se puede eliminar."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Des factures portent ce nom, il ne peut donc pas être supprimé."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Ci sono fatture con questo nome, quindi non può essere eliminato."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Há faturas ou contas com este nome, então ele não pode ser excluído."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Er zijn facturen met deze naam, dus die kan niet worden verwijderd."
-     }
-    },
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "هناك فواتير بهذا الاسم، لذا لا يمكن حذفه."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "有发票或账单使用此名称，因此无法删除。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "有發票或帳單使用此名稱，因此無法刪除。"
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "この名前の請求書があるため、削除できません。"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "이 이름의 청구서가 있어 삭제할 수 없습니다."
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Есть счета с этим именем, поэтому удалить его нельзя."
-     }
-    }
-   }
+  "There are invoices or bills for this job, so it cannot be deleted or given to somebody else.": {
+   "extractionState": "manual"
   },
   "There are invoices or bills with this sales tax, so it cannot be deleted.": {
    "extractionState": "manual",
@@ -68286,6 +68244,9 @@
      }
     }
    }
+  },
+  "There are invoices, bills or jobs with this name, so it cannot be deleted.": {
+   "extractionState": "manual"
   },
   "There are invoices, bills, customers or vendors with these terms, so they cannot be deleted.": {
    "extractionState": "manual",
@@ -68825,6 +68786,9 @@
      }
     }
    }
+  },
+  "There is another job with the number %@.": {
+   "extractionState": "manual"
   },
   "There is no book on this iPhone.": {
    "extractionState": "manual",
@@ -71058,6 +71022,9 @@
      }
     }
    }
+  },
+  "This job is no longer in your book. Choose another.": {
+   "extractionState": "manual"
   },
   "This looks like the same purchase.": {
    "extractionState": "manual",

@@ -21,6 +21,7 @@ struct InvoicesView: View {
     @State private var showsTaxes = false
     @State private var showsTerms = false
     @State private var showsOwn = false
+    @State private var showsJobs = false
 
     var body: some View {
         List {
@@ -105,6 +106,7 @@ struct InvoicesView: View {
                     Button("Import from a file", systemImage: "square.and.arrow.down") { importing = InvoiceImportModel(model) }
                     Divider()
                     Button(model.kind == .invoice ? say("Customers") : say("Vendors"), systemImage: "person.2") { showsPartners = true }
+                    Button("Jobs", systemImage: "hammer") { showsJobs = true }
                     Button("Sales taxes", systemImage: "percent") { showsTaxes = true }
                     Button("Payment terms", systemImage: "calendar") { showsTerms = true }
                     Button("Your business", systemImage: "building.2") { showsOwn = true }
@@ -129,6 +131,7 @@ struct InvoicesView: View {
         .sheet(isPresented: $showsPartners) { PartnersView(app: app, model: model) }
         .sheet(isPresented: $showsTaxes) { TaxesView(app: app, model: model) }
         .sheet(isPresented: $showsTerms) { TermsView(app: app, model: model) }
+        .sheet(isPresented: $showsJobs) { JobsView(app: app, model: model) }
         .sheet(isPresented: $showsOwn) { OwnBusinessView(app: app, model: model) }
     }
 
@@ -230,6 +233,7 @@ private struct DocumentView: View {
         let isInvoice = model.kind(of: id) == .invoice
         Section {
             LabeledContent(isInvoice ? say("Customer") : say("Vendor"), value: one.partnerName)
+            if let job = model.job(one.jobId) { LabeledContent("Job", value: job.name) }
             LabeledContent("Date", value: model.dayText(one.opened))
             if let posted = one.posted, posted != one.opened { LabeledContent("Posted", value: model.dayText(posted)) }
             if let due = one.due, !one.isCreditNote { LabeledContent("Due", value: model.dayText(due)) }

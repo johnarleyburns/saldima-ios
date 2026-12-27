@@ -45,7 +45,9 @@ def look_at_documents(book, expected):
     query.set_book(book)
     for result in query.run():
         document = Invoice(instance=result)
-        owner, kind = document.GetOwner(), "invoice"
+        owner, kind, job = document.GetOwner(), "invoice", None
+        if type(owner).__name__ == "Job":
+            owner, job = owner.GetOwner(), owner.GetName()
         if type(owner).__name__ == "Vendor":
             document, kind = Bill(instance=result), "bill"
         cents = lambda value: value.num() * 100 // value.denom()
@@ -53,7 +55,7 @@ def look_at_documents(book, expected):
         left = cents(lot.get_balance()) if lot else 0
         found[f"{kind} {document.GetID()}"] = {
             "kind": kind, "total": cents(document.GetTotal()), "open": left if kind == "invoice" else -left,
-            "due": str(document.GetDateDue())[:10] if lot else None, "partner": owner.GetName(),
+            "due": str(document.GetDateDue())[:10] if lot else None, "partner": owner.GetName(), "job": job,
             "lines": [entry.GetDescription() for entry in document.GetEntries()], "paid": bool(lot) and document.IsPaid(),
         }
     query.destroy()

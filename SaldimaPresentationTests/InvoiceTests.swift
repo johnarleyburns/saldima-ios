@@ -360,6 +360,49 @@ struct InvoiceModelTests {
         #expect(try await sums(tools) == ["RECEIVABLE": "-5.00", "BANK": "375.00"])
     }
 
+    @Test("a customer's jobs can be chosen for a new invoice, with their reference")
+    func jobs() async throws {
+        let (_, overview, model) = try await desk()
+        #expect(model.newJob() == nil)
+        let first = DocumentFormModel(model)
+        (first.newName, first.lines[0].text, first.lines[0].price, first.lines[0].account) = ("Example Client", "Goods", "100", try income(overview))
+        #expect(first.jobs.isEmpty)
+        await first.save()
+        var job = try #require(model.newJob())
+        #expect(await !model.saveJob(job) && model.problem == "Enter a name.")
+        (job.name, job.reference) = ("Roof", "PO 77")
+        #expect(await model.saveJob(job) && model.jobs.map(\.number) == ["000001"])
+        var twin = try #require(model.newJob())
+        (twin.name, twin.number) = ("Fence", "000001")
+        #expect(await !model.saveJob(twin) && model.problem == "There is another job with the number 000001.")
+
+        let form = DocumentFormModel(model)
+        form.partner = job.partnerId
+        #expect(form.jobs.map(\.name) == ["Roof"])
+        form.job = job.id
+        #expect(form.reference == "PO 77")
+        form.job = nil
+        #expect(form.reference.isEmpty)
+        form.reference = "Mine"
+        form.job = job.id
+        #expect(form.reference == "Mine")
+        (form.lines[0].text, form.lines[0].price) = ("Shingles", "500")
+        await form.save()
+        let made = try #require(model.documents.first { $0.total?.rawValue == "500.00" })
+        #expect(form.isSaved && model.job(made.jobId)?.name == "Roof" && made.partnerName == "Example Client")
+
+        // One that is done is not offered any more, but stays where it is.
+        job = try #require(model.jobs.first)
+        job.isActive = false
+        #expect(await model.saveJob(job))
+        let again = DocumentFormModel(model, editing: made), new = DocumentFormModel(model)
+        new.partner = job.partnerId
+        #expect(again.job == job.id && again.jobs.count == 1 && again.reference == "Mine" && new.jobs.isEmpty)
+        #expect(await !model.deleteJob(job.id) && model.problem?.contains("cannot be deleted") == true)
+        again.partner = nil
+        #expect(again.job == nil)
+    }
+
     @Test("payment terms say when something is due, and a customer has them for new invoices")
     func terms() async throws {
         let (_, overview, model) = try await desk()

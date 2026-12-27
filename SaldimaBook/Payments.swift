@@ -156,7 +156,7 @@ extension BookStore {
                 partner: found.partner, number: number, opened: payment.day, reference: found.number,
                 lines: shares.map {
                     .init(day: payment.day, text: words, quantity: one, price: $0.amount, account: $0.account)
-                }, isCreditNote: found.isCreditNote), as: part, to: document, ids: ids)
+                }, isCreditNote: found.isCreditNote, job: .some(found.job)), as: part, to: document, ids: ids)
         // The draft keeps what is left, account by account.
         document.setLines(
             found.lines + shares.map {

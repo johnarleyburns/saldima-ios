@@ -2811,6 +2811,7 @@ extension XMLBookDocument {
         let kind: BusinessKind
         let number: String
         let owner: Guid
+        let job: Guid?
         let opened: String
         let posted: String?
         let reference: String
@@ -2965,6 +2966,16 @@ extension XMLBookDocument {
         }
     }
 
+    // MARK: Jobs
+
+    private static let jobOrder = ["guid", "id", "name", "reference", "owner", "active", "slots"]
+
+    func jobs() -> [Job] { [] }
+
+    func setJob(_ job: Job) {}
+
+    func deleteJob(_ guid: Guid) {}
+
     // MARK: Invoices and bills
 
     func documents() -> [DocumentRow] {
@@ -2978,6 +2989,7 @@ extension XMLBookDocument {
         guard let guid = guidValue(node, localName: "guid"), var owner = firstChild(node, localName: "owner"),
               var id = guidValue(owner, localName: "id") else { return nil }
         // A job stands for whoever it is done for.
+        let job = text(owner, "type") == "gncJob" ? id : nil
         if text(owner, "type") == "gncJob", let job = jobs[id], let real = firstChild(job, localName: "owner"),
            let realId = guidValue(real, localName: "id") { (owner, id) = (real, realId) }
         let kind: BusinessKind
@@ -2989,7 +3001,7 @@ extension XMLBookDocument {
         let credit = firstChild(node, localName: "slots").flatMap { findSlot($0, key: "credit-note") }
             .flatMap { firstChild($0, localName: "value") }.map(decodedText)
         return DocumentRow(
-            guid: guid, kind: kind, number: text(node, "id"), owner: id, opened: day(node, "opened") ?? "",
+            guid: guid, kind: kind, number: text(node, "id"), owner: id, job: job, opened: day(node, "opened") ?? "",
             posted: day(node, "posted"), reference: text(node, "billing_id"), notes: text(node, "notes"),
             currency: firstChild(node, localName: "currency").map { text($0, "id") } ?? "",
             terms: guidValue(node, localName: "terms"), due: readStringSlot(node, key: Self.dueKey), isCreditNote: credit != nil && credit != "0",
@@ -3004,7 +3016,7 @@ extension XMLBookDocument {
     func addDocument(_ guid: Guid, _ kind: BusinessKind, owner: Guid, currency: String) {
         let node = XNode(name: "gnc:GncInvoice", attributes: ["version": "2.0.0"])
         node.addChild(leaf("invoice:guid", guid.rawValue, attributes: ["type": "guid"]))
-        node.addChild(Self.documentOwner(kind, owner))
+        node.addChild(Self.ownerNode("invoice", Self.ownerType(kind), owner))
         node.addChild(leaf("invoice:active", "1"))
         node.addChild(Self.currencyNode("invoice:currency", currency))
         book.addChild(node)
@@ -3016,16 +3028,18 @@ extension XMLBookDocument {
         findOrCreateSlots(node, tag: "invoice").addChild(Self.kvpSlot("credit-note", leaf("slot:value", "1", attributes: ["type": "integer"])))
     }
 
-    private static func documentOwner(_ kind: BusinessKind, _ guid: Guid) -> XNode {
-        let owner = XNode(name: "invoice:owner", attributes: ["version": "2.0.0"])
-        owner.addChild(leaf("owner:type", kind == .invoice ? "gncCustomer" : "gncVendor"))
+    private static func ownerType(_ kind: BusinessKind) -> String { kind == .invoice ? "gncCustomer" : "gncVendor" }
+
+    private static func ownerNode(_ prefix: String, _ type: String, _ guid: Guid) -> XNode {
+        let owner = XNode(name: "\(prefix):owner", attributes: ["version": "2.0.0"])
+        owner.addChild(leaf("owner:type", type))
         owner.addChild(leaf("owner:id", guid.rawValue, attributes: ["type": "guid"]))
         return owner
     }
 
     /// An owner that did not change stays as it is written, for it can be a job.
     func changeDocument(
-        _ guid: Guid, number: String, owner: (kind: BusinessKind, guid: Guid)?, opened: String, reference: String, notes: String,
+        _ guid: Guid, number: String, owner: (kind: BusinessKind, guid: Guid, job: Guid?)?, opened: String, reference: String, notes: String,
         terms: Guid?, due: String?
     ) {
         guard let node = documentNode(guid) else { return }
@@ -3037,7 +3051,7 @@ extension XMLBookDocument {
         }
         if let owner {
             firstChild(node, localName: "owner")?.detach()
-            put(Self.documentOwner(owner.kind, owner.guid), into: node, Self.documentOrder)
+            put(Self.ownerNode("invoice", owner.job == nil ? Self.ownerType(owner.kind) : "gncJob", owner.job ?? owner.guid), into: node, Self.documentOrder)
         }
         set(node, "invoice", "id", number, in: Self.documentOrder)
         if day(node, "opened") != opened { setDay(node, "invoice", "opened", opened, in: Self.documentOrder) }
