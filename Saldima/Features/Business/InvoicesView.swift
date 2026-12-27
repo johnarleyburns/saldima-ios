@@ -19,6 +19,7 @@ struct InvoicesView: View {
     @State private var showsPartners = false
     @State private var showsDue = false
     @State private var showsTaxes = false
+    @State private var showsTerms = false
 
     var body: some View {
         List {
@@ -89,10 +90,15 @@ struct InvoicesView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu("Add", systemImage: "plus") {
                     Button(newWord, systemImage: "doc.badge.plus", action: start)
+                    Button("New credit note", systemImage: "arrow.uturn.backward") {
+                        model.problem = nil
+                        form = DocumentFormModel(model, isCreditNote: true)
+                    }
                     Button("Import from a file", systemImage: "square.and.arrow.down") { importing = InvoiceImportModel(model) }
                     Divider()
                     Button(model.kind == .invoice ? say("Customers") : say("Vendors"), systemImage: "person.2") { showsPartners = true }
                     Button("Sales taxes", systemImage: "percent") { showsTaxes = true }
+                    Button("Payment terms", systemImage: "calendar") { showsTerms = true }
                     if let isCash = model.isCash {
                         Picker(model.kind == .invoice ? say("Counts as income") : say("Counts as an expense"), selection: Binding(
                             get: { isCash }, set: { new in Task { await model.setCash(new) } })
@@ -113,6 +119,7 @@ struct InvoicesView: View {
         .sheet(isPresented: $showsDue) { DueView(app: app, model: model) }
         .sheet(isPresented: $showsPartners) { PartnersView(app: app, model: model) }
         .sheet(isPresented: $showsTaxes) { TaxesView(app: app, model: model) }
+        .sheet(isPresented: $showsTerms) { TermsView(app: app, model: model) }
     }
 
     private var newWord: String { model.kind == .invoice ? say("New invoice") : say("New bill") }
@@ -213,7 +220,8 @@ private struct DocumentView: View {
             LabeledContent(isInvoice ? say("Customer") : say("Vendor"), value: one.partnerName)
             LabeledContent("Date", value: model.dayText(one.opened))
             if let posted = one.posted, posted != one.opened { LabeledContent("Posted", value: model.dayText(posted)) }
-            if let due = one.due { LabeledContent("Due", value: model.dayText(due)) }
+            if let due = one.due, !one.isCreditNote { LabeledContent("Due", value: model.dayText(due)) }
+            if let terms = model.terms(one.termsId) { LabeledContent("Payment terms", value: terms.name) }
             if !one.reference.isEmpty { LabeledContent("Reference", value: one.reference) }
             if !one.notes.isEmpty { Text(one.notes) }
         }
@@ -255,7 +263,8 @@ private struct DocumentView: View {
                         }
                 }
             } footer: {
-                Text(model.isCash == true
+                Text(model.isCash == true && one.isCreditNote ? say("It counts once the money is given back, or once it is used for another one.")
+                    : model.isCash == true
                     ? (isInvoice ? say("It counts as income once it is paid. Until then it is in no account.")
                         : say("It counts as an expense once it is paid. Until then it is in no account."))
                     : say("A draft is in no account yet."))
@@ -281,8 +290,18 @@ private struct DocumentView: View {
                 .swipeActions { Button("Take back") { unwanted = paid.id } }
                 .contextMenu { Button("Take back", systemImage: "arrow.uturn.backward") { unwanted = paid.id } }
             }
-            LabeledContent("Still open") { Text(model.money(one.open)).font(.saldimaAmount) }
-            if model.canPay(one) { Button("Record a payment") { payment = PaymentFormModel(one, model) } }
+            LabeledContent("Still open") { Text(model.openText(one)).font(.saldimaAmount) }
+            let uses = model.uses(of: one)
+            if !uses.isEmpty {
+                Menu(model.kind(of: id) == .invoice ? say("Use it for an invoice") : say("Use it for a bill")) {
+                    ForEach(uses) { other in
+                        Button(say("\(other.number), \(model.money(other.open)) open")) { Task { await model.use(id, for: other.id) } }
+                    }
+                }
+            }
+            if model.canPay(one) {
+                Button(one.isCreditNote ? say("Record money given back") : say("Record a payment")) { payment = PaymentFormModel(one, model) }
+            }
         }
         .confirmationDialog(
             "Take this payment back?", isPresented: Binding(get: { unwanted != nil }, set: { if !$0 { unwanted = nil } }),
@@ -323,9 +342,16 @@ private struct PostView: View {
                 }
                 Section {
                     DatePicker("Date", selection: $day, displayedComponents: .date)
-                    DatePicker("Due", selection: $due, in: day..., displayedComponents: .date)
+                    if let terms = model.terms(document.termsId) {
+                        LabeledContent("Payment terms", value: terms.name)
+                    } else if !document.isCreditNote {
+                        DatePicker("Due", selection: $due, in: day..., displayedComponents: .date)
+                    }
                 } footer: {
-                    Text(model.kind(of: document.id) == .invoice
+                    Text(document.isCreditNote ? (model.kind(of: document.id) == .invoice
+                        ? say("The total is taken off your income on this date, and off what your customer owes you.")
+                        : say("The total is taken off your expenses on this date, and off what you owe."))
+                        : model.kind(of: document.id) == .invoice
                         ? say("The total counts as income on this date, and as money your customer owes you.")
                         : say("The total counts as an expense on this date, and as money you owe."))
                 }
@@ -412,6 +438,12 @@ private struct PartnerView: View {
                     TextField("Phone", text: $card.phone).keyboardType(.phonePad)
                     TextField("Email", text: $card.email).keyboardType(.emailAddress).textInputAutocapitalization(.never)
                     TextField("Notes", text: $card.notes, axis: .vertical)
+                    if !model.terms.isEmpty {
+                        Picker("Payment terms", selection: $card.terms) {
+                            Text("None").tag(Guid?.none)
+                            ForEach(model.terms) { Text($0.name).tag(Guid?.some($0.id)) }
+                        }
+                    }
                 }
                 Section {
                     Button("Delete", role: .destructive) { asksToDelete = true }

@@ -4,8 +4,7 @@ import SaldimaCore
 
 /// When an invoice or a bill is to be paid: GnuCash's billing terms.
 ///
-/// A term that belongs to a posted invoice has links to the one it was made from
-/// (`billterm:parent`, `billterm:child`). They are not fields here, and stay in the file.
+/// A posted invoice has a hidden copy of its own, so that a change does not move its due day.
 public struct BillTerm: Sendable, Hashable, Identifiable {
     public let guid: Guid
     public let name: String
@@ -28,6 +27,8 @@ public struct BillTerm: Sendable, Hashable, Identifiable {
     /// fall in (`bt-prox:cutoff-day`) -- only meaningful for `.proximo`;
     /// `nil` for `.days`.
     public let cutoffDay: Int?
+    /// Set on a hidden copy: the terms it was made from.
+    public let parent: Guid?
 
     public var id: Guid { guid }
 
@@ -41,7 +42,7 @@ public struct BillTerm: Sendable, Hashable, Identifiable {
         dueDays: Int,
         discountDays: Int = 0,
         discount: Money = .zero,
-        cutoffDay: Int? = nil
+        cutoffDay: Int? = nil, parent: Guid? = nil
     ) {
         self.guid = guid
         self.name = name
@@ -53,6 +54,13 @@ public struct BillTerm: Sendable, Hashable, Identifiable {
         self.discountDays = discountDays
         self.discount = discount
         self.cutoffDay = cutoffDay
+        self.parent = parent
+    }
+
+    /// Asks for the same.
+    func isSame(as other: BillTerm) -> Bool {
+        (type, dueDays, discountDays, cutoffDay ?? 0) == (other.type, other.dueDays, other.discountDays, other.cutoffDay ?? 0)
+            && discount.normalized() == other.discount.normalized()
     }
 }
 

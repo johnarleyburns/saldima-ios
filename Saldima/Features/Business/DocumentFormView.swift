@@ -17,6 +17,7 @@ struct DocumentFormView: View {
     /// The line that a new sales tax is for.
     @State private var taxing: Line?
     @State private var tax: TaxFormModel?
+    @State private var terms: TermsFormModel?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -34,7 +35,13 @@ struct DocumentFormView: View {
                     }
                     if model.partner == nil { TextField(model.kind == .invoice ? say("Customer name") : say("Vendor name"), text: $model.newName) }
                     DatePicker("Date", selection: $model.opened, displayedComponents: .date)
-                    DatePicker("Due", selection: $model.due, in: model.opened..., displayedComponents: .date)
+                    if model.isCreditNote {
+                        EmptyView()
+                    } else if model.termsDue != nil {
+                        LabeledContent("Due", value: model.dueText)
+                    } else {
+                        DatePicker("Due", selection: $model.due, in: model.opened..., displayedComponents: .date)
+                    }
                 }
                 ForEach($model.lines) { line in
                     Section { fields(line) }
@@ -49,6 +56,13 @@ struct DocumentFormView: View {
                         TextField(model.kind == .invoice ? say("Number (the next one if empty)") : say("Number on the bill"), text: $model.number)
                         TextField("Reference", text: $model.reference)
                         TextField("Notes", text: $model.notes, axis: .vertical)
+                        if !model.isCreditNote {
+                            Picker("Payment terms", selection: $model.terms) {
+                                Text("None").tag(Guid?.none)
+                                ForEach(model.allTerms) { Text($0.name).tag(Guid?.some($0.id)) }
+                            }
+                            Button("New payment terms") { terms = model.newTerms() }
+                        }
                     }
                 }
             }
@@ -73,6 +87,7 @@ struct DocumentFormView: View {
                 if let place = model.lines.firstIndex(where: { $0.id == line.id }) { model.lines[place].account = account }
             }
         }
+        .sheet(item: $terms) { new in TermsFormView(app: app, model: new) { model.terms = new.termsId } }
         .sheet(item: $tax) { new in
             TaxFormView(app: app, model: new) {
                 if let place = model.lines.firstIndex(where: { $0.id == taxing?.id }) { model.lines[place].tax = new.taxId }
@@ -83,6 +98,7 @@ struct DocumentFormView: View {
     private var who: String { model.kind == .invoice ? say("Customer") : say("Vendor") }
 
     private var title: String {
+        if model.isCreditNote { return model.isNew ? say("New credit note") : say("Edit credit note") }
         if model.isNew { return model.kind == .invoice ? say("New invoice") : say("New bill") }
         return model.kind == .invoice ? say("Edit invoice") : say("Edit bill")
     }
@@ -227,6 +243,110 @@ struct TaxFormView: View {
     }
 }
 
+/// When something is to be paid.
+struct TermsFormView: View {
+    let app: AppModel
+    @Bindable var model: TermsFormModel
+    let done: () -> Void
+    @State private var asksToDelete = false
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let problem = model.problem {
+                    Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
+                }
+                Section {
+                    TextField("Name", text: $model.name)
+                    Picker("Due", selection: $model.isDays) {
+                        Text("After some days").tag(true)
+                        Text("On a day of the next month").tag(false)
+                    }
+                    number(model.isDays ? say("Days") : say("Day of the month"), $model.days, id: "days")
+                }
+                Section {
+                    DisclosureGroup("More") {
+                        if !model.isDays { number(say("Last day that counts for the next month"), $model.cutoff, signed: true) }
+                        number(say("Percent off for paying early"), $model.discount)
+                        number(model.isDays ? say("Days to pay early") : say("Day to pay early"), $model.discountDays)
+                    }
+                } footer: {
+                    Text(model.isDays
+                        ? say("The discount is a note for you and your customer. The app takes nothing off by itself.")
+                        : say("What is dated after that day is due a month later. 0 is the last day of the month. The discount is a note, and nothing is taken off by itself."))
+                }
+                if !model.isNew {
+                    Section {
+                        Button("Delete", role: .destructive) { asksToDelete = true }
+                            .confirmationDialog("Delete these payment terms?", isPresented: $asksToDelete, titleVisibility: .visible) {
+                                Button("Delete", role: .destructive) { Task { await model.delete() } }
+                            }
+                    } footer: {
+                        Text("A change is for drafts and new invoices. What is posted stays as it is.")
+                    }
+                }
+            }
+            .disabled(model.isWorking)
+            .navigationTitle("Payment terms")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { Task { await model.save() } }.disabled(!model.canSave)
+                }
+            }
+        }
+        .announces(model.problem)
+        .coveredWhenAway(app)
+        .onChange(of: model.isSaved) { _, isSaved in
+            guard isSaved else { return }
+            done()
+            dismiss()
+        }
+    }
+
+    private func number(_ title: String, _ text: Binding<String>, signed: Bool = false, id: String = "") -> some View {
+        LabeledContent(title) {
+            TextField("0", text: text).keyboardType(signed ? .numbersAndPunctuation : .decimalPad).multilineTextAlignment(.trailing)
+                .accessibilityLabel(title)
+                .accessibilityIdentifier(id)
+        }
+    }
+}
+
+/// All payment terms of the book.
+struct TermsView: View {
+    let app: AppModel
+    let model: BusinessModel
+    @State private var form: TermsFormModel?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(model.terms) { terms in
+                    Button { open(terms) } label: {
+                        SaldimaRow(title: terms.name, subtitle: model.detail(of: terms)) { EmptyView() } trailing: { EmptyView() }
+                    }
+                    .buttonStyle(.plain)
+                }
+                Button("New payment terms") { open(nil) }
+            }
+            .navigationTitle("Payment terms")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+        .coveredWhenAway(app)
+        .sheet(item: $form) { TermsFormView(app: app, model: $0) {} }
+    }
+
+    private func open(_ terms: PaymentTerms?) {
+        model.problem = nil
+        form = TermsFormModel(model, editing: terms)
+    }
+}
+
 /// All sales taxes of the book.
 struct TaxesView: View {
     let app: AppModel
@@ -296,7 +416,7 @@ struct PaymentFormView: View {
                             TextField(AmountText.zero, text: $model.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                         }
                         DatePicker("Date", selection: $model.date, displayedComponents: .date)
-                        Picker(model.kind == .invoice ? say("Paid into") : say("Paid from"), selection: $model.account) {
+                        Picker(model.comesIn ? say("Paid into") : say("Paid from"), selection: $model.account) {
                             Text("Choose").tag(Guid?.none)
                             ForEach(model.accounts) { Text($0.name).tag(Guid?.some($0.id)) }
                         }

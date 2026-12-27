@@ -81,7 +81,7 @@ extension BookStore {
         }
         var payment = payment
         if let existing = payment.existing {
-            guard found.count == 1 else { throw BusinessError.wrongAccount }
+            guard found.count == 1, !first.isCreditNote else { throw BusinessError.wrongAccount }
             let side = try income(existing, for: first)
             (payment.amount, payment.day, payment.account) = (side.amount, side.day, side.bank)
         }
@@ -124,27 +124,29 @@ extension BookStore {
     private func postPaidPart(
         of found: BusinessDocument, _ payment: PaymentDetails, holder: Guid, in document: XMLBookDocument, ids: any IDGenerator
     ) throws -> Guid {
-        guard document.isCashBasis == true, !found.isCreditNote else { throw BusinessError.notPosted }
+        guard document.isCashBasis == true else { throw BusinessError.notPosted }
         guard !found.lines.isEmpty else { throw BusinessError.noLines }
         guard let total = found.total, let worked = found.worked else { throw BusinessError.unknownTax }
-        guard total.num > 0 else { throw BusinessError.nothingToPay }
-        let left = try Money.subtract(total, payment.amount)
+        func turned(_ money: Money) -> Money { found.isCreditNote ? money.negated() : money }
+        let whole = turned(total)
+        guard whole.num > 0 else { throw BusinessError.nothingToPay }
+        let left = try Money.subtract(whole, payment.amount)
         guard left.num >= 0 else { throw BusinessError.tooMuch }
         guard left.num > 0 else {
             try enter(found.id, on: payment.day, due: payment.day, account: holder, in: document, ids: ids)
             return found.id
         }
-        let shares = try Self.shares(of: payment.amount, in: Self.shares(found.lines, worked))
+        let shares = try Self.shares(of: payment.amount, in: Self.shares(found.lines, worked).map { .init(account: $0.account, amount: turned($0.amount)) })
         let taken = Set(document.documents().filter { $0.kind == found.kind }.map(\.number))
         let number = (1...).lazy.map { "\(found.number)-\($0)" }.first { !taken.contains($0) } ?? found.number
-        let words = found.kind == .invoice ? say("Part of invoice \(found.number)") : say("Part of bill \(found.number)")
-        let one = try Money(num: 1, denom: 1), part = ids.guid()
+        let words = found.isCreditNote ? say("Part of credit note \(found.number)") : found.kind == .invoice ? say("Part of invoice \(found.number)") : say("Part of bill \(found.number)")
+        let one = try Money(num: found.isCreditNote ? -1 : 1, denom: 1), part = ids.guid()
         try write(
             found.kind, .init(
                 partner: found.partner, number: number, opened: payment.day, reference: found.number,
                 lines: shares.map {
                     .init(day: payment.day, text: words, quantity: one, price: $0.amount, account: $0.account)
-                }), as: part, to: document, ids: ids)
+                }, isCreditNote: found.isCreditNote), as: part, to: document, ids: ids)
         // The draft keeps what is left, account by account.
         document.setLines(
             found.lines + shares.map {
@@ -211,6 +213,45 @@ extension BookStore {
             document.setSplitReconcileState(transactionGuid: payment.id, splitGuid: bank, state: "c", reconcileDate: nil)
         }
         return payment.id
+    }
+
+    // MARK: Paid with a credit note
+
+    /// Takes a credit note off an invoice, as far as both of them go. No money moves. On
+    /// the cash basis, both are posted for that much on the same day, so nothing is earned by it.
+    @discardableResult
+    public func use(credit: Guid, for invoice: Guid, on day: String, as id: Guid, holder: Guid, ids: any IDGenerator) throws -> Guid {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard document.transaction(id) == nil else { return id }
+        guard Self.isDate(day) else { throw JournalError.invalidDate }
+        let note = try self.document(credit), bill = try self.document(invoice)
+        guard note.isCreditNote, !bill.isCreditNote, note.kind == bill.kind, note.partner == bill.partner else { throw BusinessError.unknownDocument }
+        let left = (note.posted == nil ? note.total ?? .zero : note.open).negated(), wanted = bill.posted == nil ? bill.total ?? .zero : bill.open
+        let amount = try Money.subtract(left, wanted).num > 0 ? wanted : left
+        guard amount.num > 0 else { throw BusinessError.nothingToPay }
+        let holder = note.account ?? bill.account ?? holder
+        let details = PaymentDetails(id: id, amount: amount, day: day, account: holder)
+        do {
+            let ends = try [note, bill].map { one in
+                let posted = one.posted == nil ? try postPaidPart(of: one, details, holder: holder, in: document, ids: ids) : one.id
+                guard let row = document.documents().first(where: { $0.guid == posted }), let lot = row.lot, row.account == holder else {
+                    throw BusinessError.wrongAccount
+                }
+                return (side: ids.guid(), lot: lot, value: (one.kind == .invoice) == one.isCreditNote ? amount : amount.negated())
+            }
+            document.postTransaction(
+                guid: id, date: day, description: document.owners(note.kind).first { $0.guid == note.partner }?.fields.name ?? "",
+                splits: ends.map { (accountGuid: holder, value: $0.value, splitGuid: $0.side) })
+            let memo = say("Credit note \(note.number) for \(bill.number)")
+            document.setDetails(id, number: "", notes: nil, memos: Dictionary(uniqueKeysWithValues: ends.map { ($0.side, memo) }))
+            document.setAction("Lot Link", of: id)
+            document.markOffset(id, ends.map { ($0.side, $0.lot) })
+            try save()
+            return id
+        } catch {
+            try? reload()
+            throw error
+        }
     }
 
     // MARK: Paid by something that is in the book already

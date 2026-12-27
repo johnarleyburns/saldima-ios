@@ -291,6 +291,108 @@ struct BusinessTests {
         #expect(try await balance(desk, desk.receivable) == 0)
     }
 
+    private func credit(_ desk: Desk, _ cents: Int64, of partner: Guid, _ number: String = "CN1") async throws -> Guid {
+        try await desk.store.saveDraft(
+            .invoice, .init(
+                partner: partner, number: number, opened: "2027-01-08", lines: [line("Back", -100, cents, desk.fees)], isCreditNote: true),
+            as: ids.guid(), ids: ids)
+    }
+
+    @Test("a credit note is taken off an invoice, the rest is given back, and both can be undone")
+    func creditNote() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        let id = try await invoice(desk, [line("Goods", 100, 100_00, desk.fees)])
+        let partner = try await desk.store.document(id).partner
+        let note = try await credit(desk, 130_00, of: partner)
+        #expect(try await desk.store.document(note).isCreditNote)
+        for one in [id, note] {
+            try await desk.store.post(document: one, on: "2027-01-08", due: "2027-01-08", account: desk.receivable, ids: ids)
+        }
+        #expect(try await balance(desk, desk.receivable) == -30_00)
+        #expect(try await balance(desk, desk.fees) == 30_00)
+        let use = ids.guid()
+        for _ in 0..<2 {
+            try await desk.store.use(credit: note, for: id, on: "2027-01-09", as: use, holder: desk.receivable, ids: ids)
+        }
+        let paid = try await desk.store.document(id), left = try await desk.store.document(note)
+        #expect(paid.open.num == 0 && cents(left.open) == -30_00)
+        #expect(paid.payments.map(\.account) == [nil] && cents(paid.payments.first?.amount) == 100_00)
+        #expect(try await balance(desk, desk.receivable) == -30_00)
+
+        try await desk.store.settle(document: note, details(desk, 30_00, "2027-01-10"), holder: desk.receivable, ids: ids)
+        #expect(try await desk.store.document(note).open.num == 0)
+        #expect(try await balance(desk, desk.bank) == -30_00)
+        #expect(try await balance(desk, desk.receivable) == 0)
+        #expect(try await desk.store.takeBack(payment: use, ids: ids) == .deleted)
+        #expect(try await cents(desk.store.document(id).open) == 100_00)
+        #expect(try await cents(desk.store.document(note).open) == -100_00)
+        await #expect(throws: BusinessError.unknownDocument) {
+            try await desk.store.use(credit: id, for: note, on: "2027-01-09", as: ids.guid(), holder: desk.receivable, ids: ids)
+        }
+    }
+
+    @Test("on the cash basis, a credit note that is used for an invoice earns and costs nothing")
+    func creditOnCash() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        try await desk.store.setCashBasis(true)
+        let id = try await invoice(desk, [line("Goods", 100, 100_00, desk.fees)])
+        let note = try await credit(desk, 30_00, of: desk.store.document(id).partner)
+        let use = ids.guid()
+        try await desk.store.use(credit: note, for: id, on: "2027-01-09", as: use, holder: desk.receivable, ids: ids)
+        #expect(try await balance(desk, desk.fees) == 0)
+        #expect(try await balance(desk, desk.receivable) == 0)
+        #expect(try await cents(desk.store.document(id).total) == 70_00)
+        try await desk.store.settle(document: id, details(desk, 70_00, "2027-02-10"), holder: desk.receivable, ids: ids)
+        #expect(try await balance(desk, desk.fees) == -70_00)
+        #expect(try await balance(desk, desk.receivable) == 0)
+        // The rest was paid on top of it.
+        await #expect(throws: BusinessError.paidLater) { try await desk.store.takeBack(payment: use, ids: ids) }
+
+        // A part given back counts for that part only.
+        let other = try await credit(desk, 50_00, of: desk.store.document(id).partner, "CN2")
+        let back = try details(desk, 20_00, "2027-03-01")
+        try await desk.store.settle(document: other, back, holder: desk.receivable, ids: ids)
+        #expect(try await balance(desk, desk.fees) == -50_00)
+        #expect(try await cents(desk.store.document(other).total) == -30_00)
+        try await desk.store.takeBack(payment: back.id, ids: ids)
+        #expect(try await balance(desk, desk.fees) == -70_00)
+        #expect(try await cents(desk.store.document(other).total) == -50_00)
+    }
+
+    @Test("a posted invoice keeps its terms when they change")
+    func frozenTerms() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        let terms = ids.guid()
+        try await desk.store.saveBillTerm(terms, .init(name: "Net", type: .days, dueDays: 10))
+        let partner = try await desk.store.addPartner(.invoice, .init(name: "A"), ids: ids)
+        try await desk.store.changePartner(partner, .init(name: "A"), terms: .some(terms))
+        #expect(try await desk.store.partners(.invoice).first?.terms == terms)
+        func draft(_ number: String) async throws -> Guid {
+            try await desk.store.saveDraft(
+                .invoice, .init(partner: partner, number: number, opened: "2027-01-05", terms: terms, lines: [line("x", 100, 1_00, desk.fees)]),
+                as: ids.guid(), ids: ids)
+        }
+        let first = try await draft("1"), second = try await draft("2")
+        // The customer and both drafts.
+        #expect(try await desk.store.billTerm(terms)?.refcount == 3)
+        #expect(try await desk.store.document(first).due == "2027-01-15")
+        try await desk.store.post(document: first, on: "2027-01-06", due: "2099-01-01", account: desk.receivable, ids: ids)
+        try await desk.store.saveBillTerm(terms, .init(name: "Net", type: .days, dueDays: 20))
+        let posted = try await desk.store.document(first), hidden = try #require(posted.terms)
+        #expect(posted.due == "2027-01-16" && hidden != terms)
+        #expect(try await desk.store.billTerm(hidden).map { $0.invisible && $0.parent == terms && $0.dueDays == 10 } == true)
+        #expect(try await desk.store.billTerm(terms)?.refcount == 2)
+        #expect(try await desk.store.document(second).due == "2027-01-25")
+        await #expect(throws: BillTermEditError.billTermInUse) { try await desk.store.deleteBillTerm(terms) }
+        try await desk.store.unpost(document: first)
+        #expect(try await desk.store.document(first).terms == hidden)
+        try await desk.store.changePartner(partner, .init(name: "A"), terms: .some(nil))
+        #expect(try await desk.store.partners(.invoice).first?.terms == nil)
+    }
+
     @Test("days written by GnuCash in any part of the world", arguments: [
         ("2027-01-05 06:00:00 +0000", "2027-01-05"), ("2027-01-04 23:00:00 +0000", "2027-01-05"),
         ("2027-01-05 10:59:00 +0000", "2027-01-05"), ("2026-12-31 13:00:00 +0000", "2027-01-01"), ("2027-01-05", "2027-01-05"),

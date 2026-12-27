@@ -113,7 +113,7 @@ public struct BusinessDocument: Equatable, Identifiable, Sendable {
         public let id: Guid
         public let day: String
         public let amount: Money
-        /// The bank account, say.
+        /// The bank account, say. Nil when it was no money, but a credit note.
         public let account: Guid?
     }
 }
@@ -130,6 +130,7 @@ public enum BusinessError: Error, Equatable, Sendable {
     case unknownTax
     case taxInUse
     case taxMissing
+    case unknownTerms
     case otherCurrency
     case hasPayments
     /// More than what is open.
@@ -165,13 +166,16 @@ extension BookStore {
         return guid
     }
 
-    public func changePartner(_ guid: Guid, _ fields: PartnerFields) throws {
+    /// `terms` are for new invoices. Without them, those it has stay.
+    public func changePartner(_ guid: Guid, _ fields: PartnerFields, terms: Guid?? = nil) throws {
         guard let document else { throw BookStoreError.cannotOpen }
         guard let old = BusinessKind.allCases.flatMap(document.owners).first(where: { $0.guid == guid }) else {
             throw BusinessError.unknownPartner
         }
         guard !fields.name.isEmpty else { throw BusinessError.nameMissing }
+        if case .some(.some(let new)) = terms, document.billTerm(new) == nil { throw BusinessError.unknownTerms }
         document.changeOwner(guid, number: old.number, fields)
+        if let terms { document.setTerms(terms, ofOwner: guid) }
         try save()
     }
 
@@ -217,7 +221,9 @@ extension BookStore {
             }
             return BusinessDocument(
                 id: row.guid, kind: row.kind, number: row.number, partner: row.owner, opened: row.opened, posted: row.posted,
-                due: row.transaction.flatMap(document.dueDay) ?? row.due, reference: row.reference, notes: row.notes,
+                due: row.transaction.flatMap(document.dueDay) ?? row.terms.flatMap(document.billTerm).flatMap {
+                    try? billTermDueDate(postingDate: row.opened, term: $0)
+                } ?? row.due, reference: row.reference, notes: row.notes,
                 currency: row.currency, terms: row.terms, isCreditNote: row.isCreditNote, lines: own, worked: worked, total: total?.normalized(),
                 open: open.normalized(), transaction: row.transaction, account: row.account,
                 payments: entries.filter { $0.transaction.guid != row.transaction }.map { entry in
@@ -244,11 +250,14 @@ extension BookStore {
         public var terms: Guid?
         public var due: String?
         public var lines: [DocumentLine]
+        /// Then the quantities are negative. Only counts for a new one.
+        public var isCreditNote: Bool
 
         public init(
             partner: Guid, number: String = "", opened: String, reference: String = "", notes: String = "", terms: Guid? = nil,
-            due: String? = nil, lines: [DocumentLine]
+            due: String? = nil, lines: [DocumentLine], isCreditNote: Bool = false
         ) {
+            self.isCreditNote = isCreditNote
             self.due = due
             self.partner = partner
             self.number = number
@@ -277,6 +286,7 @@ extension BookStore {
             guard document.account(account) != nil else { throw JournalError.unknownAccount(account) }
             guard foreign[account] == nil else { throw BusinessError.otherCurrency }
         }
+        if let terms = fields.terms, document.billTerm(terms) == nil { throw BusinessError.unknownTerms }
         for tax in fields.lines.compactMap(\.tax) where document.taxTable(tax.table) == nil { throw BusinessError.unknownTax }
         let currency = document.currency()?.code ?? "USD"
         let all = document.documents(), old = all.first { $0.guid == guid }
@@ -286,6 +296,7 @@ extension BookStore {
             guard old.currency == currency else { throw BusinessError.otherCurrency }
         } else {
             document.addDocument(guid, kind, owner: fields.partner, currency: currency)
+            if fields.isCreditNote { document.markCreditNote(guid) }
         }
         let number = fields.number.isEmpty
             ? next(kind.counter, taken: all.filter { $0.kind == kind }.map(\.number), in: document) : fields.number
@@ -335,6 +346,7 @@ extension BookStore {
             sides.append((share.account, value))
         }
         document.freezeTaxes(of: guid, ids: ids)
+        document.freezeTerms(of: guid, ids: ids)
         let due = try row.terms.flatMap(document.billTerm).map { try billTermDueDate(postingDate: day, term: $0) } ?? due
         let owner = document.owners(row.kind).first { $0.guid == row.owner }?.fields.name ?? ""
         let transaction = ids.guid(), side = ids.guid()

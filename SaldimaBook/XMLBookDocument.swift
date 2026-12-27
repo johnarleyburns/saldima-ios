@@ -1953,7 +1953,8 @@ final class XMLBookDocument {
                 dueDays: dueDays,
                 discountDays: discDays,
                 discount: discount,
-                cutoffDay: nil
+                cutoffDay: nil,
+                parent: guidValue(node, localName: "parent")
             )
         }
         guard let proximoNode = firstChild(node, localName: "proximo") else { return nil }
@@ -1971,7 +1972,8 @@ final class XMLBookDocument {
             dueDays: dueDay,
             discountDays: discDay,
             discount: discount,
-            cutoffDay: cutoffDay
+            cutoffDay: cutoffDay,
+            parent: guidValue(node, localName: "parent")
         )
     }
 
@@ -2000,7 +2002,7 @@ final class XMLBookDocument {
             discount: discount,
             cutoffDay: cutoffDay
         )
-        book.addChild(node)
+        addSideBySide(node)
         billTermIndex[guid] = node
         return billTermRow(node)!
     }
@@ -2043,6 +2045,8 @@ final class XMLBookDocument {
         children(book, localName: "GncInvoice").contains { guidValue($0, localName: "terms") == guid }
             || (children(book, localName: "GncCustomer") + children(book, localName: "GncVendor"))
             .contains { guidValue($0, localName: "terms") == guid }
+            // A posted invoice stands on a hidden copy.
+            || billTerms().contains { $0.parent == guid }
     }
 
     // MARK: - Reading: tax tables
@@ -2085,15 +2089,15 @@ final class XMLBookDocument {
     @discardableResult
     func createTaxTable(guid: Guid, name: String, entries: [TaxTableEntry]) -> TaxTable {
         let node = Self.taxTableNode(guid: guid, name: name, refcount: 0, invisible: false, entries: entries)
-        addTaxTable(node)
+        addSideBySide(node)
         taxTableIndex[guid] = node
         return taxTableRow(node)!
     }
 
-    /// Side by side: with anything between a table and its hidden copies, GnuCash counts
+    /// With anything between a sales tax, or terms, and the hidden copies, GnuCash counts
     /// wrong when it reads the file, and says so.
-    private func addTaxTable(_ node: XNode) {
-        guard let last = children(book, localName: "GncTaxTable").last?.indexInParent else { return book.addChild(node) }
+    private func addSideBySide(_ node: XNode) {
+        guard let last = children(book, localName: node.local).last?.indexInParent else { return book.addChild(node) }
         book.insertChild(node, at: last + 1)
     }
 
@@ -2125,22 +2129,61 @@ final class XMLBookDocument {
         namedTaxTables()[guid] != nil || taxTables().contains { $0.parent == guid }
     }
 
-    /// GnuCash counts who uses a table, except for the hidden copies.
-    private func countingTaxes(_ change: () -> Void) {
-        guard !taxTableIndex.isEmpty else { return change() }
-        let before = namedTaxTables()
+    /// The terms that invoices, customers and vendors name.
+    private func namedTerms() -> [Guid: Int] {
+        ["GncInvoice", "GncCustomer", "GncVendor"].flatMap { children(book, localName: $0) }
+            .compactMap { guidValue($0, localName: "terms") }.reduce(into: [:]) { $0[$1, default: 0] += 1 }
+    }
+
+    /// GnuCash counts who uses a sales tax or terms, except for the hidden copies.
+    private func counting(_ change: () -> Void) {
+        let hasTaxes = !taxTableIndex.isEmpty, hasTerms = !billTermIndex.isEmpty
+        let before = (hasTaxes ? namedTaxTables() : [:], hasTerms ? namedTerms() : [:])
         change()
-        let after = namedTaxTables()
-        for (guid, node) in taxTableIndex {
-            let difference = (after[guid] ?? 0) - (before[guid] ?? 0)
-            guard difference != 0, let table = taxTableRow(node), !table.invisible else { continue }
-            setChildText(node, localName: "refcount", tag: "taxtable:refcount", value: String(max(0, table.refcount + difference)))
+        func count(_ index: [Guid: XNode], _ prefix: String, _ before: [Guid: Int], _ after: [Guid: Int]) {
+            for (guid, node) in index {
+                let difference = (after[guid] ?? 0) - (before[guid] ?? 0)
+                guard difference != 0, text(node, "invisible") != "1" else { continue }
+                setChildText(
+                    node, localName: "refcount", tag: "\(prefix):refcount", value: String(max(0, (Int(text(node, "refcount")) ?? 0) + difference)))
+            }
         }
+        if hasTaxes { count(taxTableIndex, "taxtable", before.0, namedTaxTables()) }
+        if hasTerms { count(billTermIndex, "billterm", before.1, namedTerms()) }
+    }
+
+    /// A posted invoice keeps the terms it had, in a hidden copy.
+    func freezeTerms(of document: Guid, ids: any IDGenerator) {
+        guard let node = documentNode(document), let terms = guidValue(node, localName: "terms").flatMap(billTerm), terms.parent == terms.guid,
+              let own = billTermIndex[terms.guid] else { return }
+        counting {
+            var copy = guidValue(own, localName: "child").flatMap(billTerm).flatMap { $0.isSame(as: terms) ? $0.guid : nil }
+            if copy == nil {
+                let guid = ids.guid(), place = terms.type == .days ? "days" : "proximo"
+                let new = Self.billTermNode(
+                    guid: guid, name: terms.name, description: terms.description, refcount: 0, invisible: true, type: terms.type,
+                    dueDays: terms.dueDays, discountDays: terms.discountDays, discount: terms.discount, cutoffDay: terms.cutoffDay)
+                insert(leaf("billterm:parent", terms.guid.rawValue, attributes: ["type": "guid"]), into: new, before: place)
+                addSideBySide(new)
+                billTermIndex[guid] = new
+                firstChild(own, localName: "child")?.detach()
+                insert(leaf("billterm:child", guid.rawValue, attributes: ["type": "guid"]), into: own, before: place)
+                copy = guid
+            }
+            if let copy { set(node, "invoice", "terms", copy.rawValue, in: Self.documentOrder, type: "guid") }
+        }
+    }
+
+    /// Back to the ones that can be chosen, where they are still the same.
+    private func thawTerms(of node: XNode) {
+        guard let terms = guidValue(node, localName: "terms").flatMap(billTerm), let parent = terms.parent.flatMap(billTerm),
+              parent.isSame(as: terms) else { return }
+        counting { set(node, "invoice", "terms", parent.guid.rawValue, in: Self.documentOrder, type: "guid") }
     }
 
     /// Its lines get hidden copies of their taxes, which stay as they are now.
     func freezeTaxes(of document: Guid, ids: any IDGenerator) {
-        countingTaxes {
+        counting {
             for (line, name, table) in taxedLines(of: document) where table.parent == nil {
                 setChildText(line, localName: name, tag: "entry:\(name)", value: copy(of: table, ids: ids).rawValue)
             }
@@ -2149,7 +2192,7 @@ final class XMLBookDocument {
 
     /// Back to the ones that can be chosen, where the rate is still the same.
     private func thawTaxes(of document: Guid) {
-        countingTaxes {
+        counting {
             for (line, name, table) in taxedLines(of: document) {
                 guard let parent = table.parent.flatMap(taxTable), parent.entries == table.entries else { continue }
                 setChildText(line, localName: name, tag: "entry:\(name)", value: parent.guid.rawValue)
@@ -2172,7 +2215,7 @@ final class XMLBookDocument {
         let guid = ids.guid()
         let new = Self.taxTableNode(guid: guid, name: table.name, refcount: 0, invisible: true, entries: table.entries)
         insert(leaf("taxtable:parent", table.guid.rawValue, attributes: ["type": "guid"]), into: new, before: "entries")
-        addTaxTable(new)
+        addSideBySide(new)
         taxTableIndex[guid] = new
         firstChild(node, localName: "child")?.detach()
         insert(leaf("taxtable:child", guid.rawValue, attributes: ["type": "guid"]), into: node, before: "entries")
@@ -2908,7 +2951,13 @@ extension XMLBookDocument {
         set(address, "addr", "email", fields.email, in: Self.addressOrder)
     }
 
-    func deleteOwner(_ guid: Guid) { ownerNode(guid)?.detach() }
+    func deleteOwner(_ guid: Guid) { counting { ownerNode(guid)?.detach() } }
+
+    /// What new invoices of this customer get.
+    func setTerms(_ terms: Guid?, ofOwner guid: Guid) {
+        guard let node = ownerNode(guid) else { return }
+        counting { set(node, node.local == "GncCustomer" ? "cust" : "vendor", "terms", terms?.rawValue ?? "", in: Self.ownerOrder, type: "guid") }
+    }
 
     func ownerInUse(_ guid: Guid) -> Bool {
         (children(book, localName: "GncInvoice") + children(book, localName: "GncJob")).contains { node in
@@ -2961,6 +3010,12 @@ extension XMLBookDocument {
         book.addChild(node)
     }
 
+    /// GnuCash keeps the quantities of a credit note negative, and shows them the other way round.
+    func markCreditNote(_ guid: Guid) {
+        guard let node = documentNode(guid) else { return }
+        findOrCreateSlots(node, tag: "invoice").addChild(Self.kvpSlot("credit-note", leaf("slot:value", "0", attributes: ["type": "integer"])))
+    }
+
     private static func documentOwner(_ kind: BusinessKind, _ guid: Guid) -> XNode {
         let owner = XNode(name: "invoice:owner", attributes: ["version": "2.0.0"])
         owner.addChild(leaf("owner:type", kind == .invoice ? "gncCustomer" : "gncVendor"))
@@ -2986,15 +3041,17 @@ extension XMLBookDocument {
         }
         set(node, "invoice", "id", number, in: Self.documentOrder)
         if day(node, "opened") != opened { setDay(node, "invoice", "opened", opened, in: Self.documentOrder) }
-        set(node, "invoice", "terms", terms?.rawValue ?? "", in: Self.documentOrder, type: "guid")
+        counting { set(node, "invoice", "terms", terms?.rawValue ?? "", in: Self.documentOrder, type: "guid") }
         set(node, "invoice", "billing_id", reference, in: Self.documentOrder)
         set(node, "invoice", "notes", notes, in: Self.documentOrder)
     }
 
     /// With its lines.
     func deleteDocument(_ guid: Guid) {
-        countingTaxes { for line in entryNodes(of: guid) { line.detach() } }
-        documentNode(guid)?.detach()
+        counting {
+            for line in entryNodes(of: guid) { line.detach() }
+            documentNode(guid)?.detach()
+        }
     }
 
     // MARK: Lines
@@ -3038,7 +3095,7 @@ extension XMLBookDocument {
 
     /// Changes, adds and removes lines, so that these are left, in this order.
     func setLines(_ lines: [DocumentLine], of document: Guid, _ kind: BusinessKind, ids: any IDGenerator) {
-        countingTaxes { writeLines(lines, of: document, kind, ids: ids) }
+        counting { writeLines(lines, of: document, kind, ids: ids) }
     }
 
     private func writeLines(_ lines: [DocumentLine], of document: Guid, _ kind: BusinessKind, ids: any IDGenerator) {
@@ -3159,6 +3216,14 @@ extension XMLBookDocument {
         join(side, of: node, to: lot)
     }
 
+    /// A credit note that pays for an invoice: GnuCash's own kind of transaction between the two.
+    func markOffset(_ transaction: Guid, _ sides: [(guid: Guid, lot: Guid)]) {
+        guard let node = transactionIndex[transaction] else { return }
+        invalidateTransactionsCache()
+        setStringSlot(findOrCreateSlots(node, tag: "trn"), key: "trans-txn-type", value: "L")
+        for side in sides { join(side.guid, of: node, to: side.lot) }
+    }
+
     func unmarkPayment(_ transaction: Guid, side: Guid) {
         guard let node = transactionIndex[transaction] else { return }
         invalidateTransactionsCache()
@@ -3183,6 +3248,7 @@ extension XMLBookDocument {
         guard let node = documentNode(document.guid) else { return }
         for name in ["posted", "posttxn", "postlot", "postacc"] { firstChild(node, localName: name)?.detach() }
         thawTaxes(of: document.guid)
+        thawTerms(of: node)
         if let transaction = document.transaction { deleteTransaction(transaction) }
         if let holder = document.account.flatMap({ accountIndex[$0] }), let lots = firstChild(holder, localName: "lots") {
             children(lots, localName: "lot").first { guidValue($0, localName: "id") == document.lot }?.detach()
