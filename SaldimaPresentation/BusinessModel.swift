@@ -240,6 +240,8 @@ public final class BusinessModel {
     }
 
     public var partners: [ListBusiness.Partner] { known[kind]?.partners ?? [] }
+    var ownCard: BusinessCard? { known.values.first?.own }
+    func partner(_ id: Guid) -> PartnerCard? { known.values.lazy.flatMap(\.partners).first { $0.id == id }?.card }
     public func document(_ id: Guid) -> Document? { known.values.lazy.flatMap(\.documents).first { $0.id == id } }
     public func kind(of id: Guid) -> BusinessKind {
         known[.bill]?.documents.contains { $0.id == id } == true ? .bill : .invoice

@@ -20,6 +20,7 @@ struct InvoicesView: View {
     @State private var showsDue = false
     @State private var showsTaxes = false
     @State private var showsTerms = false
+    @State private var showsOwn = false
 
     var body: some View {
         List {
@@ -106,6 +107,7 @@ struct InvoicesView: View {
                     Button(model.kind == .invoice ? say("Customers") : say("Vendors"), systemImage: "person.2") { showsPartners = true }
                     Button("Sales taxes", systemImage: "percent") { showsTaxes = true }
                     Button("Payment terms", systemImage: "calendar") { showsTerms = true }
+                    Button("Your business", systemImage: "building.2") { showsOwn = true }
                     if let isCash = model.isCash {
                         Picker(model.kind == .invoice ? say("Counts as income") : say("Counts as an expense"), selection: Binding(
                             get: { isCash }, set: { new in Task { await model.setCash(new) } })
@@ -127,6 +129,7 @@ struct InvoicesView: View {
         .sheet(isPresented: $showsPartners) { PartnersView(app: app, model: model) }
         .sheet(isPresented: $showsTaxes) { TaxesView(app: app, model: model) }
         .sheet(isPresented: $showsTerms) { TermsView(app: app, model: model) }
+        .sheet(isPresented: $showsOwn) { OwnBusinessView(app: app, model: model) }
     }
 
     private var newWord: String { model.kind == .invoice ? say("New invoice") : say("New bill") }
@@ -180,6 +183,7 @@ private struct DocumentView: View {
     @State private var form: DocumentFormModel?
     @State private var payment: PaymentFormModel?
     @State private var isPosting = false
+    @State private var isPrinting = false
     @State private var asksToDelete = false
     @State private var unwanted: Guid?
     @Environment(\.dismiss) private var dismiss
@@ -212,6 +216,7 @@ private struct DocumentView: View {
         .onAppear { model.problem = nil }
         .sheet(item: $form) { DocumentFormView(app: app, model: $0) }
         .sheet(item: $payment) { PaymentFormView(app: app, model: $0) }
+        .sheet(isPresented: $isPrinting) { PrintView(app: app, model: model, id: id) }
         .sheet(isPresented: $isPosting) {
             if let one = model.document(id) { PostView(app: app, model: model, document: one) }
         }
@@ -250,6 +255,7 @@ private struct DocumentView: View {
             }
             if let total = one.total {
                 LabeledContent("Total") { Text(model.money(total)).font(.saldimaAmount) }.fontWeight(.semibold)
+                if !one.lines.isEmpty { Button("Print or send") { isPrinting = true } }
             }
         } footer: {
             if one.posted == nil, !one.canEdit { Text("This draft can only be changed in desktop GnuCash.") }

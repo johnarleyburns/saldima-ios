@@ -35,6 +35,8 @@ URLSessionTransport.swift|Authorization
 SaldimaApp.swift|Books
 SaldimaApp.swift|SaldimaSourceCommit
 ImportView.swift|November.pdf
+PrintedPage.swift|<
+PrintedPage.swift|\n            <!DOCTYPE
 ReceiptText.swift
 TapTestAssistant.swift
 TapTestBook.swift
