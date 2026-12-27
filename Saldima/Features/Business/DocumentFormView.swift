@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaClient
 import SaldimaCore
 import SaldimaPresentation
 
@@ -13,6 +14,9 @@ struct DocumentFormView: View {
     let app: AppModel
     @Bindable var model: DocumentFormModel
     @State private var picking: Line?
+    /// The line that a new sales tax is for.
+    @State private var taxing: Line?
+    @State private var tax: TaxFormModel?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -37,6 +41,7 @@ struct DocumentFormView: View {
                 }
                 Section {
                     Button("Add a line") { model.addLine() }
+                    if let taxes = model.taxText { LabeledContent("Sales tax") { Text(taxes).font(.saldimaAmount) } }
                     if let total = model.total { LabeledContent("Total") { Text(total).font(.saldimaAmount) }.fontWeight(.semibold) }
                 }
                 Section {
@@ -68,6 +73,11 @@ struct DocumentFormView: View {
                 if let place = model.lines.firstIndex(where: { $0.id == line.id }) { model.lines[place].account = account }
             }
         }
+        .sheet(item: $tax) { new in
+            TaxFormView(app: app, model: new) {
+                if let place = model.lines.firstIndex(where: { $0.id == taxing?.id }) { model.lines[place].tax = new.taxId }
+            }
+        }
     }
 
     private var who: String { model.kind == .invoice ? say("Customer") : say("Vendor") }
@@ -93,9 +103,149 @@ struct DocumentFormView: View {
                 Text("Category").foregroundStyle(Color.primary)
             }
         }
+        DisclosureGroup {
+            if model.kind == .invoice { discount(line) }
+            Picker("Sales tax", selection: line.tax) {
+                Text("None").tag(Guid?.none)
+                ForEach(model.taxRates) { Text(model.name(of: $0)).tag(Guid?.some($0.id)) }
+            }
+            if line.wrappedValue.tax != nil {
+                Toggle("The price includes the tax", isOn: line.isTaxIncluded)
+            }
+            Button("New sales tax") {
+                taxing = Line(id: line.wrappedValue.id)
+                tax = model.newTax()
+            }
+        } label: {
+            let extras = model.extras(line.wrappedValue)
+            LabeledContent(model.kind == .invoice ? say("Discount and tax") : say("Sales tax")) { Text(extras) }
+        }
         if model.lines.count > 1 {
             Button("Remove this line", role: .destructive) { model.lines.removeAll { $0.id == line.wrappedValue.id } }
         }
+    }
+}
+
+extension DocumentFormView {
+    @ViewBuilder private func discount(_ line: Binding<DocumentFormLine>) -> some View {
+        LabeledContent("Discount") {
+            HStack {
+                TextField("0", text: line.discount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                Picker("Discount in", selection: line.isPercent) {
+                    Text(verbatim: "%").tag(true)
+                    Text("Money").tag(false)
+                }
+                .labelsHidden()
+            }
+        }
+        if !line.wrappedValue.discount.isEmpty, line.wrappedValue.tax != nil {
+            Picker("Tax is on", selection: line.order) {
+                Text("The price after the discount").tag(DiscountText.Order.beforeTax)
+                Text("The full price").tag(DiscountText.Order.together)
+                Text("The full price, and the discount on both").tag(DiscountText.Order.afterTax)
+            }
+        }
+    }
+}
+
+/// A sales tax: what it is called, how much it is, and where it waits until it is paid.
+struct TaxFormView: View {
+    let app: AppModel
+    @Bindable var model: TaxFormModel
+    let done: () -> Void
+    @State private var asksToDelete = false
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let problem = model.problem {
+                    Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
+                }
+                Section { TextField("Name", text: $model.name) }
+                ForEach($model.parts) { part in
+                    Section {
+                        LabeledContent("Rate") {
+                            HStack {
+                                TextField("0", text: part.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                Picker("Rate in", selection: part.isPercent) {
+                                    Text(verbatim: "%").tag(true)
+                                    Text("Money").tag(false)
+                                }
+                                .labelsHidden()
+                            }
+                        }
+                        Picker("Account", selection: part.account) {
+                            Text("Choose for me").tag(Guid?.none)
+                            ForEach(model.accounts) { Text($0.name).tag(Guid?.some($0.id)) }
+                        }
+                        if model.parts.count > 1 {
+                            Button("Remove this part", role: .destructive) { model.parts.removeAll { $0.id == part.wrappedValue.id } }
+                        }
+                    }
+                }
+                Section {
+                    Button("Add a part") { model.addPart() }
+                } footer: {
+                    Text("What you collect waits in the account until you pay it to the state. Use parts when it goes to several places.")
+                }
+                if !model.isNew {
+                    Section {
+                        Button("Delete", role: .destructive) { asksToDelete = true }
+                            .confirmationDialog("Delete this sales tax?", isPresented: $asksToDelete, titleVisibility: .visible) {
+                                Button("Delete", role: .destructive) { Task { await model.delete() } }
+                            }
+                    } footer: {
+                        Text("A new rate is for drafts and new invoices. What is posted stays as it is.")
+                    }
+                }
+            }
+            .disabled(model.isWorking)
+            .navigationTitle("Sales tax")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { Task { await model.save() } }.disabled(!model.canSave)
+                }
+            }
+        }
+        .announces(model.problem)
+        .coveredWhenAway(app)
+        .onChange(of: model.isSaved) { _, isSaved in
+            guard isSaved else { return }
+            done()
+            dismiss()
+        }
+    }
+}
+
+/// All sales taxes of the book.
+struct TaxesView: View {
+    let app: AppModel
+    let model: BusinessModel
+    @State private var form: TaxFormModel?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(model.taxRates) { rate in
+                    Button(model.name(of: rate)) { open(rate) }.foregroundStyle(Color.primary)
+                }
+                Button("New sales tax") { open(nil) }
+            }
+            .navigationTitle("Sales taxes")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+        .coveredWhenAway(app)
+        .sheet(item: $form) { TaxFormView(app: app, model: $0) {} }
+    }
+
+    private func open(_ rate: TaxRate?) {
+        model.problem = nil
+        form = TaxFormModel(model, editing: rate)
     }
 }
 

@@ -219,6 +219,73 @@ struct BusinessTests {
         }
     }
 
+    private func rate(_ desk: Desk, _ hundredths: Int64, into account: Guid, as guid: Guid? = nil) async throws -> Guid {
+        let guid = guid ?? ids.guid()
+        try await desk.store.saveTaxTable(guid, name: "State", [.init(accountGuid: account, type: .percent, amount: money(hundredths))])
+        return guid
+    }
+
+    @Test("sales tax goes to its own account, and a new rate leaves what is posted alone")
+    func salesTax() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        let holder = try await desk.store.createAccount(.init(name: "Sales tax", type: .liability), ids: ids)
+        let table = try await rate(desk, 8_25, into: holder)
+        var taxed = try line("Goods", 100, 100_00, desk.fees)
+        taxed.tax = LineTax(table: table)
+        taxed.discount = LineDiscount(amount: try money(10_00), isPercent: true)
+        let id = try await invoice(desk, [taxed, line("Work", 100, 50_00, desk.fees)])
+        let draft = try await desk.store.document(id)
+        #expect(cents(draft.total) == 147_43 && draft.lines.first?.discount == taxed.discount && draft.lines.first?.tax == taxed.tax)
+        #expect(try await desk.store.taxTables().map(\.refcount) == [1])
+        await #expect(throws: BusinessError.taxInUse) { try await desk.store.deleteTaxTable(table) }
+
+        try await desk.store.post(document: id, on: "2027-01-06", due: "2027-02-05", account: desk.receivable, ids: ids)
+        #expect(try await balance(desk, holder) == -7_43)
+        #expect(try await balance(desk, desk.fees) == -140_00)
+        #expect(try await balance(desk, desk.receivable) == 147_43)
+        let tables = try await desk.store.taxTables(), hidden = try #require(tables.first { $0.invisible })
+        #expect(tables.count == 2 && hidden.parent == table && tables.first { $0.guid == table }?.refcount == 0)
+
+        _ = try await rate(desk, 9_00, into: holder, as: table)
+        let posted = try await desk.store.document(id)
+        #expect(cents(posted.worked?.total) == 147_43 && cents(posted.total) == 147_43)
+        // The next one gets the new rate, and a hidden copy of its own.
+        let partner = posted.partner
+        var next = try line("Goods", 100, 100_00, desk.fees)
+        next.tax = LineTax(table: table, isIncluded: true)
+        let second = try await desk.store.saveDraft(
+            .invoice, .init(partner: partner, number: "1002", opened: "2027-01-07", lines: [next]), as: ids.guid(), ids: ids)
+        try await desk.store.post(document: second, on: "2027-01-07", due: "2027-02-05", account: desk.receivable, ids: ids)
+        #expect(try await balance(desk, holder) == -15_69)
+        #expect(try await desk.store.taxTables().count { $0.invisible } == 2)
+        // Taken back, it can be chosen again. The first one keeps its old rate.
+        try await desk.store.unpost(document: second)
+        #expect(try await desk.store.document(second).lines.first?.tax?.table == table)
+        try await desk.store.unpost(document: id)
+        #expect(try await desk.store.document(id).lines.first?.tax?.table == hidden.guid)
+        #expect(try await cents(desk.store.document(id).total) == 147_43)
+    }
+
+    @Test("on the cash basis, a part paid is a part of the tax too")
+    func partOfTheTax() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        try await desk.store.setCashBasis(true)
+        let holder = try await desk.store.createAccount(.init(name: "Sales tax", type: .liability), ids: ids)
+        var taxed = try line("Goods", 100, 100_00, desk.fees)
+        taxed.tax = LineTax(table: try await rate(desk, 10_00, into: holder))
+        let id = try await invoice(desk, [taxed])
+        try await desk.store.settle(document: id, details(desk, 33_00, "2027-02-10"), holder: desk.receivable, ids: ids)
+        #expect(try await balance(desk, desk.fees) == -30_00)
+        #expect(try await balance(desk, holder) == -3_00)
+        #expect(try await cents(desk.store.document(id).total) == 77_00)
+        try await desk.store.settle(document: id, details(desk, 77_00, "2027-03-10"), holder: desk.receivable, ids: ids)
+        #expect(try await balance(desk, desk.fees) == -100_00)
+        #expect(try await balance(desk, holder) == -10_00)
+        #expect(try await balance(desk, desk.receivable) == 0)
+    }
+
     @Test("days written by GnuCash in any part of the world", arguments: [
         ("2027-01-05 06:00:00 +0000", "2027-01-05"), ("2027-01-04 23:00:00 +0000", "2027-01-05"),
         ("2027-01-05 10:59:00 +0000", "2027-01-05"), ("2026-12-31 13:00:00 +0000", "2027-01-01"), ("2027-01-05", "2027-01-05"),
@@ -236,7 +303,7 @@ struct BusinessTests {
         let paid = try #require(all["1001"]), taxed = try #require(all["1002"]), credit = try #require(all["CN1"])
         #expect(paid.open.num == 0 && cents(paid.total) == 350_99 && paid.payments.count == 2 && paid.due == "2027-02-04")
         #expect(paid.posted == "2027-01-05" && paid.lines.map(\.text) == ["Copies", "More work", "Representation"])
-        #expect(cents(taxed.total) == 108_25 && taxed.open == taxed.total && taxed.lines[0].hasTaxOrDiscount)
+        #expect(cents(taxed.total) == 108_25 && taxed.open == taxed.total && taxed.lines[0].tax != nil && taxed.worked?.total == taxed.total)
         #expect(credit.isCreditNote && cents(credit.total) == -25_00 && credit.open == credit.total)
         #expect(all["1003"]?.posted == nil && all["B1"]?.kind == .bill && all["B1"]?.open.num == 0)
         #expect(try await store.partners(.invoice).first?.fields.address.first == "1 Hill Rd")

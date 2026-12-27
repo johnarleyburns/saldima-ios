@@ -126,7 +126,7 @@ extension BookStore {
     ) throws -> Guid {
         guard document.isCashBasis == true, !found.isCreditNote else { throw BusinessError.notPosted }
         guard !found.lines.isEmpty else { throw BusinessError.noLines }
-        guard let total = found.total else { throw BusinessError.taxOrDiscount }
+        guard let total = found.total, let worked = found.worked else { throw BusinessError.unknownTax }
         guard total.num > 0 else { throw BusinessError.nothingToPay }
         let left = try Money.subtract(total, payment.amount)
         guard left.num >= 0 else { throw BusinessError.tooMuch }
@@ -134,7 +134,7 @@ extension BookStore {
             try enter(found.id, on: payment.day, due: payment.day, account: holder, in: document, ids: ids)
             return found.id
         }
-        let shares = try Self.shares(of: payment.amount, in: found.lines)
+        let shares = try Self.shares(of: payment.amount, in: Self.shares(found.lines, worked))
         let taken = Set(document.documents().filter { $0.kind == found.kind }.map(\.number))
         let number = (1...).lazy.map { "\(found.number)-\($0)" }.first { !taken.contains($0) } ?? found.number
         let words = found.kind == .invoice ? say("Part of invoice \(found.number)") : say("Part of bill \(found.number)")
@@ -154,18 +154,13 @@ extension BookStore {
         return part
     }
 
-    /// The same part of every account on the lines. What rounding leaves goes to the largest.
-    static func shares(of amount: Money, in lines: [DocumentLine]) throws -> [(account: Guid, amount: Money)] {
+    /// The same part for every account, those of the taxes too. What rounding leaves goes to the largest.
+    static func shares(of amount: Money, in whole: [WorkedLines.Share]) throws -> [(account: Guid, amount: Money)] {
         func cents(_ money: Money) throws -> Int64 {
             guard money.denom > 0, 100 % money.denom == 0 else { throw MoneyError.overflow }
             return money.num * (100 / money.denom)
         }
-        var sums: [(account: Guid, cents: Int64)] = []
-        for line in lines {
-            guard let account = line.account else { throw BusinessError.lineWithoutAccount }
-            let value = try cents(line.amount().normalized())
-            if let index = sums.firstIndex(where: { $0.account == account }) { sums[index].cents += value } else { sums.append((account, value)) }
-        }
+        let sums = try whole.map { (account: $0.account, cents: try cents($0.amount.normalized())) }
         let whole = sums.reduce(0) { $0 + $1.cents }, wanted = try cents(amount.normalized())
         guard whole > 0 else { throw BusinessError.nothingToPay }
         var shares = try sums.map { sum in

@@ -2066,7 +2066,7 @@ final class XMLBookDocument {
         let entries = firstChild(node, localName: "entries").map { entriesNode in
             children(entriesNode, localName: "GncTaxTableEntry").compactMap(taxTableEntryRow)
         } ?? []
-        return TaxTable(guid: guid, name: name, refcount: refcount, invisible: invisible, entries: entries)
+        return TaxTable(guid: guid, name: name, refcount: refcount, invisible: invisible, parent: guidValue(node, localName: "parent"), entries: entries)
     }
 
     private func taxTableEntryRow(_ node: XNode) -> TaxTableEntry? {
@@ -2100,6 +2100,80 @@ final class XMLBookDocument {
             entriesNode.addChild(Self.taxTableEntryNode(entry))
         }
         node.addChild(entriesNode)
+    }
+
+    /// The tables that lines, customers and vendors name.
+    private func namedTaxTables() -> [Guid: Int] {
+        var counts: [Guid: Int] = [:]
+        for (name, fields) in [("GncEntry", ["i-taxtable", "b-taxtable"]), ("GncCustomer", ["taxtable"]), ("GncVendor", ["taxtable"])] {
+            for node in children(book, localName: name) {
+                for field in fields { if let table = guidValue(node, localName: field) { counts[table, default: 0] += 1 } }
+            }
+        }
+        return counts
+    }
+
+    /// Hidden copies of it count too, since a posted invoice stands on them.
+    func taxTableInUse(_ guid: Guid) -> Bool {
+        namedTaxTables()[guid] != nil || taxTables().contains { $0.parent == guid }
+    }
+
+    /// GnuCash counts who uses a table, except for the hidden copies.
+    private func countingTaxes(_ change: () -> Void) {
+        guard !taxTableIndex.isEmpty else { return change() }
+        let before = namedTaxTables()
+        change()
+        let after = namedTaxTables()
+        for (guid, node) in taxTableIndex {
+            let difference = (after[guid] ?? 0) - (before[guid] ?? 0)
+            guard difference != 0, let table = taxTableRow(node), !table.invisible else { continue }
+            setChildText(node, localName: "refcount", tag: "taxtable:refcount", value: String(max(0, table.refcount + difference)))
+        }
+    }
+
+    /// Its lines get hidden copies of their taxes, which stay as they are now.
+    func freezeTaxes(of document: Guid, ids: any IDGenerator) {
+        countingTaxes {
+            for (line, name, table) in taxedLines(of: document) where table.parent == nil {
+                setChildText(line, localName: name, tag: "entry:\(name)", value: copy(of: table, ids: ids).rawValue)
+            }
+        }
+    }
+
+    /// Back to the ones that can be chosen, where the rate is still the same.
+    private func thawTaxes(of document: Guid) {
+        countingTaxes {
+            for (line, name, table) in taxedLines(of: document) {
+                guard let parent = table.parent.flatMap(taxTable), parent.entries == table.entries else { continue }
+                setChildText(line, localName: name, tag: "entry:\(name)", value: parent.guid.rawValue)
+            }
+        }
+    }
+
+    private func taxedLines(of document: Guid) -> [(line: XNode, name: String, table: TaxTable)] {
+        entryNodes(of: document).flatMap { line in
+            ["i-taxtable", "b-taxtable"].compactMap { name in
+                guidValue(line, localName: name).flatMap(taxTable).map { (line, name, $0) }
+            }
+        }
+    }
+
+    /// The one there is, unless the rate has changed since.
+    private func copy(of table: TaxTable, ids: any IDGenerator) -> Guid {
+        guard let node = taxTableIndex[table.guid] else { return table.guid }
+        if let known = guidValue(node, localName: "child").flatMap(taxTable), known.entries == table.entries { return known.guid }
+        let guid = ids.guid()
+        let new = Self.taxTableNode(guid: guid, name: table.name, refcount: 0, invisible: true, entries: table.entries)
+        insert(leaf("taxtable:parent", table.guid.rawValue, attributes: ["type": "guid"]), into: new, before: "entries")
+        book.addChild(new)
+        taxTableIndex[guid] = new
+        firstChild(node, localName: "child")?.detach()
+        insert(leaf("taxtable:child", guid.rawValue, attributes: ["type": "guid"]), into: node, before: "entries")
+        return guid
+    }
+
+    private func insert(_ new: XNode, into node: XNode, before name: String) {
+        node.insertChild(new, at: firstChild(node, localName: name)?.indexInParent ?? node.children.count)
     }
 
     func deleteTaxTable(_ guid: Guid) {
@@ -2713,6 +2787,7 @@ extension XMLBookDocument {
     private static let entryOrder = [
         "guid", "date", "entered", "description", "action", "notes", "qty", "i-acct", "i-price", "i-discount", "invoice",
         "i-disc-type", "i-disc-how", "i-taxable", "i-taxincluded", "i-taxtable", "b-acct", "b-price", "bill",
+        "billable", "b-taxable", "b-taxincluded", "b-taxtable", "b-pay",
     ]
 
     private static func ownerTag(_ kind: BusinessKind) -> (node: String, prefix: String) {
@@ -2911,7 +2986,7 @@ extension XMLBookDocument {
 
     /// With its lines.
     func deleteDocument(_ guid: Guid) {
-        for line in entryNodes(of: guid) { line.detach() }
+        countingTaxes { for line in entryNodes(of: guid) { line.detach() } }
         documentNode(guid)?.detach()
     }
 
@@ -2932,13 +3007,19 @@ extension XMLBookDocument {
             else { continue }
             let mark = isBill ? "b" : "i"
             let taxed = text(node, "\(mark)-taxable") == "1" && firstChild(node, localName: "\(mark)-taxtable") != nil
-            let discount = isBill ? .zero : rational(text(node, "i-discount")) ?? .zero
+            let tax = taxed ? guidValue(node, localName: "\(mark)-taxtable").map {
+                LineTax(table: $0, isIncluded: text(node, "\(mark)-taxincluded") == "1")
+            } : nil
+            let off = isBill ? .zero : rational(text(node, "i-discount")) ?? .zero
+            let discount = off.num == 0 ? nil : LineDiscount(
+                amount: off, isPercent: text(node, "i-disc-type") != "VALUE",
+                order: LineDiscount.Order(rawValue: text(node, "i-disc-how")) ?? .beforeTax)
             found[document, default: []].append((
                 firstChild(node, localName: "entered").flatMap { firstChild($0, localName: "date") }.map(decodedText) ?? "",
                 DocumentLine(
                     guid: guid, day: day(node, "date") ?? "", text: text(node, "description"), action: text(node, "action"),
                     quantity: rational(text(node, "qty")) ?? .zero, price: rational(text(node, "\(mark)-price")) ?? .zero,
-                    account: guidValue(node, localName: "\(mark)-acct"), hasTaxOrDiscount: taxed || discount.num != 0)))
+                    account: guidValue(node, localName: "\(mark)-acct"), discount: discount, tax: tax)))
         }
         return found.mapValues { lines in
             lines.sorted {
@@ -2950,6 +3031,10 @@ extension XMLBookDocument {
 
     /// Changes, adds and removes lines, so that these are left, in this order.
     func setLines(_ lines: [DocumentLine], of document: Guid, _ kind: BusinessKind, ids: any IDGenerator) {
+        countingTaxes { writeLines(lines, of: document, kind, ids: ids) }
+    }
+
+    private func writeLines(_ lines: [DocumentLine], of document: Guid, _ kind: BusinessKind, ids: any IDGenerator) {
         let old = Dictionary(
             entryNodes(of: document).compactMap { node in guidValue(node, localName: "guid").map { ($0, node) } },
             uniquingKeysWith: { first, _ in first })
@@ -2970,6 +3055,16 @@ extension XMLBookDocument {
             set(node, "entry", "qty", "\(line.quantity.num)/\(line.quantity.denom)", in: Self.entryOrder)
             set(node, "entry", "\(mark)-acct", line.account?.rawValue ?? "", in: Self.entryOrder, type: "guid")
             set(node, "entry", "\(mark)-price", "\(line.price.num)/\(line.price.denom)", in: Self.entryOrder)
+            if kind == .invoice {
+                set(node, "entry", "i-discount", line.discount.map { "\($0.amount.num)/\($0.amount.denom)" } ?? "", in: Self.entryOrder)
+                if let discount = line.discount {
+                    set(node, "entry", "i-disc-type", discount.isPercent ? "PERCENT" : "VALUE", in: Self.entryOrder)
+                    set(node, "entry", "i-disc-how", discount.order.rawValue, in: Self.entryOrder)
+                }
+            }
+            set(node, "entry", "\(mark)-taxable", line.tax == nil ? "0" : "1", in: Self.entryOrder)
+            if let tax = line.tax { set(node, "entry", "\(mark)-taxincluded", tax.isIncluded ? "1" : "0", in: Self.entryOrder) }
+            set(node, "entry", "\(mark)-taxtable", line.tax?.table.rawValue ?? "", in: Self.entryOrder, type: "guid")
         }
     }
 
@@ -3080,6 +3175,7 @@ extension XMLBookDocument {
     func unpost(_ document: DocumentRow) {
         guard let node = documentNode(document.guid) else { return }
         for name in ["posted", "posttxn", "postlot", "postacc"] { firstChild(node, localName: name)?.detach() }
+        thawTaxes(of: document.guid)
         if let transaction = document.transaction { deleteTransaction(transaction) }
         if let holder = document.account.flatMap({ accountIndex[$0] }), let lots = firstChild(holder, localName: "lots") {
             children(lots, localName: "lot").first { guidValue($0, localName: "id") == document.lot }?.detach()

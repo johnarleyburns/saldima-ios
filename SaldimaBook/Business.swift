@@ -53,12 +53,13 @@ public struct DocumentLine: Equatable, Sendable {
     public var price: Money
     /// Where the income or the expense goes.
     public var account: Guid?
-    /// Made in desktop GnuCash. What it comes to is not known here yet.
-    public var hasTaxOrDiscount: Bool
+    /// Only on an invoice. GnuCash has none on bills.
+    public var discount: LineDiscount?
+    public var tax: LineTax?
 
     public init(
         guid: Guid? = nil, day: String, text: String, action: String = "", quantity: Money, price: Money, account: Guid?,
-        hasTaxOrDiscount: Bool = false
+        discount: LineDiscount? = nil, tax: LineTax? = nil
     ) {
         self.guid = guid
         self.day = day
@@ -67,10 +68,11 @@ public struct DocumentLine: Equatable, Sendable {
         self.quantity = quantity
         self.price = price
         self.account = account
-        self.hasTaxOrDiscount = hasTaxOrDiscount
+        self.discount = discount
+        self.tax = tax
     }
 
-    /// GnuCash rounds each line by itself, and half a cent away from zero.
+    /// Quantity times price, before any discount or tax. Half a cent goes away from zero.
     public func amount(fraction: Int64 = 100) throws -> Money {
         let exact = try Money.multiply(quantity, price)
         let (scaled, isTooMuch) = exact.num.magnitude.multipliedReportingOverflow(by: UInt64(fraction) * 2)
@@ -96,7 +98,9 @@ public struct BusinessDocument: Equatable, Identifiable, Sendable {
     public let terms: Guid?
     public let isCreditNote: Bool
     public let lines: [DocumentLine]
-    /// Nil for a draft with sales tax or a discount from desktop GnuCash.
+    /// What they come to. Nil when that cannot be worked out: a tax is missing, say.
+    public let worked: WorkedLines?
+    /// Nil for a draft that cannot be worked out.
     public let total: Money?
     /// What is still to be paid. Negative when it is a credit.
     public let open: Money
@@ -123,7 +127,9 @@ public enum BusinessError: Error, Equatable, Sendable {
     case notPosted
     case noLines
     case lineWithoutAccount
-    case taxOrDiscount
+    case unknownTax
+    case taxInUse
+    case taxMissing
     case otherCurrency
     case hasPayments
     /// More than what is open.
@@ -191,6 +197,7 @@ extension BookStore {
         let rows = document.documents()
         guard !rows.isEmpty else { return [] }
         let lines = document.documentLines()
+        let tables = Dictionary(document.taxTables().map { ($0.guid, $0) }, uniquingKeysWith: { first, _ in first })
         let lots = Set(rows.compactMap(\.lot))
         var inLot: [Guid: [(transaction: StoredTransaction, value: Money)]] = [:]
         for transaction in try transactions() {
@@ -202,15 +209,16 @@ extension BookStore {
             func turned(_ money: Money) -> Money { row.kind == .invoice ? money : money.negated() }
             let entries = row.lot.flatMap { inLot[$0] } ?? []
             let open = try entries.reduce(Money.zero) { try Money.add($0, turned($1.value)) }
+            let worked = try? WorkedLines(own) { tables[$0] }
             let total: Money? = if let id = row.transaction, let entry = entries.first(where: { $0.transaction.guid == id }) {
                 turned(entry.value)
             } else {
-                own.contains(where: \.hasTaxOrDiscount) ? nil : try own.reduce(Money.zero) { try Money.add($0, $1.amount()) }
+                worked?.total
             }
             return BusinessDocument(
                 id: row.guid, kind: row.kind, number: row.number, partner: row.owner, opened: row.opened, posted: row.posted,
                 due: row.transaction.flatMap(document.dueDay) ?? row.due, reference: row.reference, notes: row.notes,
-                currency: row.currency, terms: row.terms, isCreditNote: row.isCreditNote, lines: own, total: total?.normalized(),
+                currency: row.currency, terms: row.terms, isCreditNote: row.isCreditNote, lines: own, worked: worked, total: total?.normalized(),
                 open: open.normalized(), transaction: row.transaction, account: row.account,
                 payments: entries.filter { $0.transaction.guid != row.transaction }.map { entry in
                     .init(
@@ -269,6 +277,7 @@ extension BookStore {
             guard document.account(account) != nil else { throw JournalError.unknownAccount(account) }
             guard foreign[account] == nil else { throw BusinessError.otherCurrency }
         }
+        for tax in fields.lines.compactMap(\.tax) where document.taxTable(tax.table) == nil { throw BusinessError.unknownTax }
         let currency = document.currency()?.code ?? "USD"
         let all = document.documents(), old = all.first { $0.guid == guid }
         if let old {
@@ -315,19 +324,17 @@ extension BookStore {
         }
         let lines = document.documentLines()[guid] ?? []
         guard !lines.isEmpty else { throw BusinessError.noLines }
-        guard !lines.contains(where: \.hasTaxOrDiscount) else { throw BusinessError.taxOrDiscount }
         // One side for each account, as GnuCash does it unless told otherwise.
         var sides: [(account: Guid, value: Money)] = [], total = Money.zero
-        for line in lines {
-            guard let account = line.account else { throw BusinessError.lineWithoutAccount }
-            let amount = try line.amount(), value = row.kind == .invoice ? amount.negated() : amount
+        let foreign = document.foreignAccounts()
+        for share in try Self.shares(lines, WorkedLines(lines, table: document.taxTable)) {
+            guard document.account(share.account) != nil else { throw JournalError.unknownAccount(share.account) }
+            guard foreign[share.account] == nil else { throw BusinessError.otherCurrency }
+            let value = row.kind == .invoice ? share.amount.negated() : share.amount
             total = try Money.add(total, value.negated())
-            if let index = sides.firstIndex(where: { $0.account == account }) {
-                sides[index].value = try Money.add(sides[index].value, value)
-            } else {
-                sides.append((account, value))
-            }
+            sides.append((share.account, value))
         }
+        document.freezeTaxes(of: guid, ids: ids)
         let due = try row.terms.flatMap(document.billTerm).map { try billTermDueDate(postingDate: day, term: $0) } ?? due
         let owner = document.owners(row.kind).first { $0.guid == row.owner }?.fields.name ?? ""
         let transaction = ids.guid(), side = ids.guid()
@@ -341,6 +348,64 @@ extension BookStore {
         document.markPosted(
             row, day: day, due: due, transaction: transaction, side: side, lot: ids.guid(), account: account,
             title: "\(word) \(row.number)")
+    }
+
+    /// What goes to which account: the lines first, then the taxes. One entry for each account.
+    static func shares(_ lines: [DocumentLine], _ worked: WorkedLines) throws -> [WorkedLines.Share] {
+        var shares: [WorkedLines.Share] = []
+        func add(_ account: Guid, _ amount: Money) throws {
+            if let index = shares.firstIndex(where: { $0.account == account }) {
+                shares[index] = .init(account: account, amount: try Money.add(shares[index].amount, amount))
+            } else {
+                shares.append(.init(account: account, amount: amount))
+            }
+        }
+        for (line, net) in zip(lines, worked.nets) {
+            guard let account = line.account else { throw BusinessError.lineWithoutAccount }
+            try add(account, net)
+        }
+        for tax in worked.taxes where tax.amount.num != 0 { try add(tax.account, tax.amount) }
+        return shares
+    }
+
+    /// What lines come to that are not in the book yet.
+    public func worth(_ lines: [DocumentLine]) throws -> Money {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return try WorkedLines(lines, table: document.taxTable).total
+    }
+
+    // MARK: Sales taxes
+
+    /// Those that can be chosen. The ones that posted invoices keep for themselves are hidden.
+    public func taxTables() throws -> [TaxTable] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.taxTables().sorted { ($0.name.lowercased(), $0.guid.rawValue) < ($1.name.lowercased(), $1.guid.rawValue) }
+    }
+
+    /// New, or changed. What is posted keeps the tax it had.
+    public func saveTaxTable(_ guid: Guid, name: String, _ entries: [TaxTableEntry]) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard !name.isEmpty else { throw BusinessError.nameMissing }
+        guard !entries.isEmpty else { throw BusinessError.taxMissing }
+        let foreign = document.foreignAccounts()
+        for entry in entries {
+            guard document.account(entry.accountGuid) != nil else { throw JournalError.unknownAccount(entry.accountGuid) }
+            guard foreign[entry.accountGuid] == nil else { throw BusinessError.otherCurrency }
+        }
+        if document.taxTable(guid) == nil {
+            document.createTaxTable(guid: guid, name: name, entries: entries)
+        } else {
+            document.updateTaxTable(guid, name: name, invisible: false, entries: entries)
+        }
+        try save()
+    }
+
+    public func deleteTaxTable(_ guid: Guid) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard document.taxTable(guid) != nil else { throw BusinessError.unknownTax }
+        guard !document.taxTableInUse(guid) else { throw BusinessError.taxInUse }
+        document.deleteTaxTable(guid)
+        try save()
     }
 
     /// Back to a draft. Payments go first.

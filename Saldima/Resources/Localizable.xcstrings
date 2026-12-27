@@ -617,6 +617,83 @@
     }
    }
   },
+  "\"%@\" is not a discount.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "«%@» ليس خصمًا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "„%@“ ist kein Rabatt."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "«%@» no es un descuento."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "« %@ » n’est pas une remise."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "«%@» non è uno sconto."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "「%@」は割引ではありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\"은(는) 할인이 아닙니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" is geen korting."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "“%@” não é um desconto."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "«%@» — это не скидка."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "“%@”不是折扣。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "「%@」不是折扣。"
+     }
+    }
+   }
+  },
   "\"%@\" is not a price.": {
    "extractionState": "manual",
    "localizations": {
@@ -2846,6 +2923,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "По последнему останется %@."
+     }
+    }
+   }
+  },
+  "%@ off": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "خصم %@"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ Rabatt"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ de descuento"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ de remise"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ di sconto"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@割引"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 할인"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ korting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ de desconto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Скидка %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "优惠 %@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "優惠 %@"
      }
     }
    }
@@ -7522,6 +7676,83 @@
     }
    }
   },
+  "A new rate is for drafts and new invoices. What is posted stays as it is.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تسري النسبة الجديدة على المسودات والفواتير الجديدة. وما رُحِّل يبقى كما هو."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ein neuer Satz gilt für Entwürfe und neue Rechnungen. Was gebucht ist, bleibt, wie es ist."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una tasa nueva vale para los borradores y las facturas nuevas. Lo contabilizado queda como está."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un nouveau taux vaut pour les brouillons et les nouvelles factures. Ce qui est comptabilisé reste tel quel."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una nuova aliquota vale per le bozze e le nuove fatture. Ciò che è registrato resta com’è."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新しい税率は下書きと新しい請求書に使われます。転記済みのものは変わりません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "새 세율은 초안과 새 청구서에 적용됩니다. 전기된 것은 그대로 유지됩니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een nieuw tarief geldt voor concepten en nieuwe facturen. Wat geboekt is, blijft zoals het is."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uma taxa nova vale para rascunhos e faturas novas. O que já foi lançado fica como está."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Новая ставка действует для черновиков и новых счетов. Проведённое остаётся как есть."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新税率用于草稿和新发票。已过账的保持不变。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新稅率用於草稿和新發票。已過帳的保持不變。"
+     }
+    }
+   }
+  },
   "A part of it is paid, so it stays with this customer.": {
    "extractionState": "manual",
    "localizations": {
@@ -8596,6 +8827,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Сначала добавьте строку."
+     }
+    }
+   }
+  },
+  "Add a part": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إضافة جزء"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Teil hinzufügen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Añadir una parte"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajouter une partie"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiungi una parte"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "区分を追加"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "부분 추가"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voeg een deel toe"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Adicionar uma parte"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Добавить часть"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "添加一部分"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "加入一部分"
      }
     }
    }
@@ -14683,6 +14991,83 @@
     }
    }
   },
+  "Choose for me": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الاختيار نيابةً عني"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Für mich wählen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elegir por mí"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choisir pour moi"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scegli per me"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "自動で選ぶ"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "자동으로 선택"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kies voor mij"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolher por mim"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Выбрать за меня"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "替我选择"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "替我選擇"
+     }
+    }
+   }
+  },
   "Choose other files": {
    "extractionState": "manual",
    "localizations": {
@@ -19611,6 +19996,83 @@
     }
    }
   },
+  "Delete this sales tax?": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هل تريد حذف ضريبة المبيعات هذه؟"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese Umsatzsteuer löschen?"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Eliminar este impuesto?"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Supprimer cette taxe ?"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eliminare questa imposta?"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この売上税を削除しますか？"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 판매세를 삭제할까요?"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze omzetbelasting verwijderen?"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apagar este imposto?"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Удалить этот налог?"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "删除此销售税？"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "刪除此銷售稅？"
+     }
+    }
+   }
+  },
   "Delete this transaction?": {
    "extractionState": "manual",
    "localizations": {
@@ -20377,6 +20839,237 @@
      "stringUnit": {
       "state": "translated",
       "value": "Отключить"
+     }
+    }
+   }
+  },
+  "Discount": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الخصم"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rabatt"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Descuento"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remise"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sconto"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "割引"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "할인"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Korting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desconto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Скидка"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣"
+     }
+    }
+   }
+  },
+  "Discount and tax": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الخصم والضريبة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rabatt und Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Descuento e impuesto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remise et taxe"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sconto e imposta"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "割引と税"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "할인 및 세금"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Korting en belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desconto e imposto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Скидка и налог"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣和税"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣和稅"
+     }
+    }
+   }
+  },
+  "Discount in": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الخصم بوحدة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rabatt in"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Descuento en"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remise en"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sconto in"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "割引の単位"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "할인 단위"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Korting in"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desconto em"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Скидка в"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣单位"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣單位"
      }
     }
    }
@@ -21763,6 +22456,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Введите имя."
+     }
+    }
+   }
+  },
+  "Enter a rate.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أدخل نسبة."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gib einen Satz ein."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Introduce una tasa."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saisissez un taux."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inserisci un’aliquota."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "税率を入力してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "세율을 입력하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voer een tarief in."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Informe uma taxa."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Введите ставку."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请输入税率。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請輸入稅率。"
      }
     }
    }
@@ -27548,83 +28318,6 @@
     }
    }
   },
-  "It has a discount, which cannot be imported yet.": {
-   "extractionState": "manual",
-   "localizations": {
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Sie enthält einen Rabatt, der noch nicht importiert werden kann."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Tiene un descuento, que todavía no se puede importar."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Elle comporte une remise, qui ne peut pas encore être importée."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Ha uno sconto, che non si può ancora importare."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Tem um desconto, que ainda não pode ser importado."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Er zit korting op, en dat kan nog niet worden geïmporteerd."
-     }
-    },
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "فيها خصم لا يمكن استيراده بعد."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "含有折扣，暂时无法导入。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "含有折扣，暫時無法匯入。"
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "値引きがあり、まだ読み込めません。"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "할인이 있어 아직 가져올 수 없습니다."
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "В нём есть скидка, её пока нельзя импортировать."
-     }
-    }
-   }
-  },
   "It has no lines.": {
    "extractionState": "manual",
    "localizations": {
@@ -27779,156 +28472,79 @@
     }
    }
   },
-  "It has sales tax or a discount, so only desktop GnuCash can post it for now.": {
+  "It has sales tax, and does not say which.": {
    "extractionState": "manual",
    "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "عليها ضريبة مبيعات ولا تذكر أيّها."
+     }
+    },
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Sie enthält Umsatzsteuer oder einen Rabatt, deshalb kann sie vorerst nur GnuCash auf dem Computer buchen."
+      "value": "Sie enthält Umsatzsteuer, sagt aber nicht welche."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Tiene impuestos sobre ventas o un descuento, así que de momento solo GnuCash de escritorio puede contabilizarla."
+      "value": "Lleva impuesto sobre las ventas y no dice cuál."
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Elle comporte une taxe de vente ou une remise : seul GnuCash sur ordinateur peut la comptabiliser pour l’instant."
+      "value": "Elle comporte une taxe de vente et ne dit pas laquelle."
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ha un’imposta sulle vendite o uno sconto, quindi per ora può registrarla solo GnuCash sul computer."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Tem imposto sobre vendas ou desconto, então por enquanto só o GnuCash do computador pode lançá-la."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Er zit verkoopbelasting of korting op, dus voorlopig kan alleen GnuCash op de computer hem boeken."
-     }
-    },
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "فيها ضريبة مبيعات أو خصم، لذا لا يرحّلها حاليًا إلا GnuCash على الكمبيوتر."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "含有销售税或折扣，目前只有桌面版 GnuCash 可以过账。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "含有銷售稅或折扣，目前只有桌面版 GnuCash 可以過帳。"
+      "value": "Ha un’imposta sulle vendite e non dice quale."
      }
     },
     "ja": {
      "stringUnit": {
       "state": "translated",
-      "value": "売上税または値引きがあるため、今のところデスクトップ版GnuCashでのみ転記できます。"
+      "value": "売上税がありますが、どの税か書かれていません。"
      }
     },
     "ko": {
      "stringUnit": {
       "state": "translated",
-      "value": "판매세나 할인이 있어 현재는 데스크탑 GnuCash에서만 전기할 수 있습니다."
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "В нём есть налог с продаж или скидка, поэтому пока его может провести только GnuCash на компьютере."
-     }
-    }
-   }
-  },
-  "It has sales tax, which cannot be imported yet.": {
-   "extractionState": "manual",
-   "localizations": {
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Sie enthält Umsatzsteuer, die noch nicht importiert werden kann."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Tiene impuestos sobre ventas, que todavía no se pueden importar."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Elle comporte une taxe de vente, qui ne peut pas encore être importée."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Ha un’imposta sulle vendite, che non si può ancora importare."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Tem imposto sobre vendas, que ainda não pode ser importado."
+      "value": "판매세가 있지만 어떤 세금인지 나와 있지 않습니다."
      }
     },
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Er zit verkoopbelasting op, en dat kan nog niet worden geïmporteerd."
+      "value": "Er zit omzetbelasting op, maar er staat niet welke."
      }
     },
-    "ar": {
+    "pt-BR": {
      "stringUnit": {
       "state": "translated",
-      "value": "فيها ضريبة مبيعات لا يمكن استيرادها بعد."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "含有销售税，暂时无法导入。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "含有銷售稅，暫時無法匯入。"
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "売上税があり、まだ読み込めません。"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "판매세가 있어 아직 가져올 수 없습니다."
+      "value": "Tem imposto sobre vendas e não diz qual."
      }
     },
     "ru": {
      "stringUnit": {
       "state": "translated",
-      "value": "В нём есть налог с продаж, его пока нельзя импортировать."
+      "value": "В нём есть налог с продаж, но не указано какой."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它有销售税，但没有说明是哪一种。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它有銷售稅，但沒有說明是哪一種。"
      }
     }
    }
@@ -28853,6 +29469,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Он действует один раз. Этот iPhone хранит подключение в Связке ключей и сам обращается к сервису. Новому iPhone нужен новый код."
+     }
+    }
+   }
+  },
+  "Its sales tax is no longer in your book. Choose another.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم تعد ضريبتها في دفترك. اختر غيرها."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ihre Umsatzsteuer ist nicht mehr in deinem Buch. Wähle eine andere."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Su impuesto ya no está en tu libro. Elige otro."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sa taxe n’est plus dans votre livre. Choisissez-en une autre."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La sua imposta non è più nel tuo libro. Scegline un’altra."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この売上税はもう帳簿にありません。別のものを選んでください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 판매세는 더 이상 장부에 없습니다. 다른 것을 선택하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De omzetbelasting staat niet meer in je boek. Kies een andere."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O imposto dela não está mais no seu livro. Escolha outro."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Его налога больше нет в вашей книге. Выберите другой."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它的销售税已不在您的账簿中。请选择其他的。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它的銷售稅已不在您的帳簿中。請選擇其他的。"
      }
     }
    }
@@ -33092,6 +33785,83 @@
     }
    }
   },
+  "Money": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مبلغ"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Geld"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dinero"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Montant"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Denaro"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "金額"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "금액"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Geld"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dinheiro"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Деньги"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "金额"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "金額"
+     }
+    }
+   }
+  },
   "Money in": {
    "extractionState": "manual",
    "localizations": {
@@ -35167,6 +35937,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Новый чек"
+     }
+    }
+   }
+  },
+  "New sales tax": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ضريبة مبيعات جديدة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Neue Umsatzsteuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nuevo impuesto sobre las ventas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nouvelle taxe de vente"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nuova imposta sulle vendite"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新しい売上税"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "새 판매세"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nieuwe omzetbelasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Novo imposto sobre vendas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Новый налог с продаж"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新销售税"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新銷售稅"
      }
     }
    }
@@ -37477,6 +38324,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Без пароля никто не откроет защищённую копию, и никто не сможет его восстановить. Запишите его."
+     }
+    }
+   }
+  },
+  "None": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا شيء"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Keine"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ninguno"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aucune"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessuna"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "なし"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "없음"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Geen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nenhum"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Нет"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "无"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "無"
      }
     }
    }
@@ -45957,6 +46881,160 @@
     }
    }
   },
+  "Rate": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "النسبة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Satz"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tasa"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Taux"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aliquota"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "税率"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "세율"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tarief"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Taxa"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ставка"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "税率"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "稅率"
+     }
+    }
+   }
+  },
+  "Rate in": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "النسبة بوحدة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Satz in"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tasa en"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Taux en"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aliquota in"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "税率の単位"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "세율 단위"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tarief in"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Taxa em"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ставка в"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "税率单位"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "稅率單位"
+     }
+    }
+   }
+  },
   "Read %lld PDFs with %@": {
    "extractionState": "manual",
    "localizations": {
@@ -47955,6 +49033,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Удалить эту строку"
+     }
+    }
+   }
+  },
+  "Remove this part": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إزالة هذا الجزء"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diesen Teil entfernen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quitar esta parte"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Retirer cette partie"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rimuovi questa parte"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この区分を削除"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 부분 제거"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verwijder dit deel"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remover esta parte"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Убрать эту часть"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "移除此部分"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "移除此部分"
      }
     }
    }
@@ -50419,6 +51574,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "Налог с продаж к уплате"
+     }
+    }
+   }
+  },
+  "Sales tax": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ضريبة المبيعات"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Umsatzsteuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impuesto sobre las ventas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Taxe de vente"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imposta sulle vendite"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "売上税"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "판매세"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Omzetbelasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imposto sobre vendas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Налог с продаж"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "销售税"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銷售稅"
+     }
+    }
+   }
+  },
+  "Sales taxes": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ضرائب المبيعات"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Umsatzsteuern"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impuestos sobre las ventas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Taxes de vente"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imposte sulle vendite"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "売上税"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "판매세"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Omzetbelastingen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impostos sobre vendas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Налоги с продаж"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "销售税"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銷售稅"
      }
     }
    }
@@ -56352,6 +57661,83 @@
     }
    }
   },
+  "Tax is on": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تُحسب الضريبة على"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Steuer auf"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El impuesto se aplica a"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La taxe porte sur"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "L’imposta è su"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "課税の対象"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "과세 대상"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Belasting over"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O imposto incide sobre"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Налог берётся с"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "计税依据"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "計稅依據"
+     }
+    }
+   }
+  },
   "Tax preparer": {
    "extractionState": "manual",
    "localizations": {
@@ -61049,6 +62435,83 @@
     }
    }
   },
+  "The discount is not a number.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الخصم ليس رقمًا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Der Rabatt ist keine Zahl."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El descuento no es un número."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La remise n’est pas un nombre."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lo sconto non è un numero."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "割引が数値ではありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "할인이 숫자가 아닙니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De korting is geen getal."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O desconto não é um número."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Скидка не является числом."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣不是数字。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣不是數字。"
+     }
+    }
+   }
+  },
   "The draft in your book can only be changed in desktop GnuCash.": {
    "extractionState": "manual",
    "localizations": {
@@ -61199,6 +62662,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "Не удалось сохранить файл на этом iPhone. Достаточно ли места?"
+     }
+    }
+   }
+  },
+  "The full price": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "السعر الكامل"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den vollen Preis"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El precio completo"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le prix plein"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il prezzo pieno"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "割引前の価格"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "할인 전 가격"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De volle prijs"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O preço cheio"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Полная цена"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣前的价格"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣前的價格"
+     }
+    }
+   }
+  },
+  "The full price, and the discount on both": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "السعر الكامل، والخصم على كليهما"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den vollen Preis, und der Rabatt auf beides"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El precio completo, y el descuento a ambos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le prix plein, et la remise sur les deux"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il prezzo pieno, e lo sconto su entrambi"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "割引前の価格（割引は税込の額から）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "할인 전 가격, 할인은 세금 포함 금액에 적용"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De volle prijs, en de korting over beide"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O preço cheio, e o desconto sobre ambos"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Полная цена, а скидка с обоих"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣前的价格，折扣按含税额计算"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣前的價格，折扣按含稅額計算"
      }
     }
    }
@@ -62281,6 +63898,237 @@
     }
    }
   },
+  "The price after the discount": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "السعر بعد الخصم"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den Preis nach dem Rabatt"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El precio después del descuento"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le prix après la remise"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il prezzo dopo lo sconto"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "割引後の価格"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "할인 후 가격"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De prijs na de korting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O preço depois do desconto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Цена после скидки"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣后的价格"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "折扣後的價格"
+     }
+    }
+   }
+  },
+  "The price includes the tax": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "السعر يشمل الضريبة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Der Preis enthält die Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El precio incluye el impuesto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le prix comprend la taxe"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il prezzo include l’imposta"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "価格に税を含む"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "가격에 세금 포함"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De prijs is inclusief belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O preço inclui o imposto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Цена включает налог"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "价格含税"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "價格含稅"
+     }
+    }
+   }
+  },
+  "The rate is not a number.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "النسبة ليست رقمًا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Der Satz ist keine Zahl."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La tasa no es un número."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le taux n’est pas un nombre."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "L’aliquota non è un numero."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "税率が数値ではありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "세율이 숫자가 아닙니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het tarief is geen getal."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A taxa não é um número."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ставка не является числом."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "税率不是数字。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "稅率不是數字。"
+     }
+    }
+   }
+  },
   "The receipt could not be loaded.": {
    "extractionState": "manual",
    "localizations": {
@@ -63128,6 +64976,83 @@
     }
    }
   },
+  "There are invoices or bills with this sales tax, so it cannot be deleted.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "توجد فواتير عليها هذه الضريبة، لذلك لا يمكن حذفها."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es gibt Rechnungen mit dieser Umsatzsteuer, darum kann sie nicht gelöscht werden."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hay facturas con este impuesto, así que no se puede eliminar."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Des factures portent cette taxe, elle ne peut donc pas être supprimée."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ci sono fatture con questa imposta, quindi non può essere eliminata."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この売上税を使う請求書があるため、削除できません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 판매세를 쓰는 청구서가 있어 삭제할 수 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er zijn facturen met deze omzetbelasting, dus hij kan niet worden verwijderd."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Há faturas com este imposto, por isso ele não pode ser apagado."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Есть счета с этим налогом, поэтому его нельзя удалить."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "有发票使用此销售税，因此无法删除。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "有發票使用此銷售稅，因此無法刪除。"
+     }
+    }
+   }
+  },
   "There are no invoices in this file.": {
    "extractionState": "manual",
    "localizations": {
@@ -63278,6 +65203,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "В этом файле нет операций."
+     }
+    }
+   }
+  },
+  "There is a sales tax with this name already.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "توجد ضريبة مبيعات بهذا الاسم."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es gibt schon eine Umsatzsteuer mit diesem Namen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ya hay un impuesto con este nombre."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il y a déjà une taxe de ce nom."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "C’è già un’imposta con questo nome."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この名前の売上税はすでにあります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 이름의 판매세가 이미 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er is al een omzetbelasting met deze naam."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Já existe um imposto com este nome."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Налог с таким названием уже есть."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已有同名的销售税。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已有同名的銷售稅。"
      }
     }
    }
@@ -65053,79 +67055,79 @@
     }
    }
   },
-  "This draft can only be changed and posted in desktop GnuCash for now.": {
+  "This draft can only be changed in desktop GnuCash.": {
    "extractionState": "manual",
    "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يمكن تغيير هذه المسودة إلا في GnuCash على الكمبيوتر."
+     }
+    },
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Dieser Entwurf lässt sich vorerst nur in GnuCash auf dem Computer ändern und buchen."
+      "value": "Dieser Entwurf kann nur in GnuCash am Computer geändert werden."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Este borrador solo se puede cambiar y contabilizar de momento en GnuCash de escritorio."
+      "value": "Este borrador solo se puede cambiar en GnuCash de escritorio."
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ce brouillon ne peut être modifié et comptabilisé pour l’instant que dans GnuCash sur ordinateur."
+      "value": "Ce brouillon ne peut être modifié que dans GnuCash sur ordinateur."
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Questa bozza si può modificare e registrare per ora solo in GnuCash sul computer."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Este rascunho só pode ser alterado e lançado no GnuCash do computador por enquanto."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Dit concept kan voorlopig alleen in GnuCash op de computer worden gewijzigd en geboekt."
-     }
-    },
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "لا يمكن تغيير هذه المسودة وترحيلها حاليًا إلا في GnuCash على الكمبيوتر."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "目前只能在桌面版 GnuCash 中更改此草稿并过账。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "目前只能在桌面版 GnuCash 中更改此草稿並過帳。"
+      "value": "Questa bozza si può modificare solo in GnuCash sul computer."
      }
     },
     "ja": {
      "stringUnit": {
       "state": "translated",
-      "value": "この下書きは、今のところデスクトップ版GnuCashでのみ変更と転記ができます。"
+      "value": "この下書きはパソコン版のGnuCashでのみ変更できます。"
      }
     },
     "ko": {
      "stringUnit": {
       "state": "translated",
-      "value": "이 초안은 현재 데스크탑 GnuCash에서만 변경하고 전기할 수 있습니다."
+      "value": "이 초안은 컴퓨터용 GnuCash에서만 변경할 수 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dit concept kan alleen in GnuCash op de computer worden gewijzigd."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este rascunho só pode ser alterado no GnuCash do computador."
      }
     },
     "ru": {
      "stringUnit": {
       "state": "translated",
-      "value": "Этот черновик пока можно изменить и провести только в GnuCash на компьютере."
+      "value": "Этот черновик можно изменить только в GnuCash на компьютере."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此草稿只能在电脑版 GnuCash 中更改。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此草稿只能在電腦版 GnuCash 中更改。"
      }
     }
    }
@@ -70834,6 +72836,83 @@
     }
    }
   },
+  "What you collect waits in the account until you pay it to the state. Use parts when it goes to several places.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ما تحصّله ينتظر في الحساب حتى تدفعه إلى الدولة. استخدم أجزاءً عندما يذهب إلى عدة جهات."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Was du einnimmst, wartet auf dem Konto, bis du es an den Staat zahlst. Nimm mehrere Teile, wenn es an verschiedene Stellen geht."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lo que cobras espera en la cuenta hasta que lo pagas al Estado. Usa partes cuando va a varios sitios."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce que vous encaissez attend sur le compte jusqu’à ce que vous le versiez à l’État. Utilisez des parties quand cela va à plusieurs endroits."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ciò che incassi attende sul conto finché non lo versi allo Stato. Usa più parti quando va in posti diversi."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "受け取った税は、納めるまでこの勘定科目に置かれます。納付先が複数あるときは区分を使います。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "받은 세금은 납부할 때까지 이 계정에 남아 있습니다. 여러 곳에 내야 하면 부분을 나누세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wat je int, wacht op de rekening tot je het aan de staat betaalt. Gebruik delen als het naar meerdere plekken gaat."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O que você recebe espera na conta até ser pago ao governo. Use partes quando vai para vários lugares."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Собранное ждёт на счёте, пока вы не заплатите его государству. Используйте части, если оно идёт в несколько мест."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您收取的税款留在该账户中，直到缴给政府。需要缴给多处时，请分成几部分。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您收取的稅款會留在該帳戶中，直到繳給政府。需要繳給多處時，請分成幾部分。"
+     }
+    }
+   }
+  },
   "When does a bill count as an expense?": {
    "extractionState": "manual",
    "localizations": {
@@ -71369,83 +73448,6 @@
      "stringUnit": {
       "state": "translated",
       "value": "С его операциями на счёте %@, а в выписке %@. Ничего не отмечено."
-     }
-    }
-   }
-  },
-  "With sales tax": {
-   "extractionState": "manual",
-   "localizations": {
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Mit Umsatzsteuer"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Con impuestos sobre ventas"
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Avec taxe de vente"
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Con imposta sulle vendite"
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Com imposto sobre vendas"
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Met verkoopbelasting"
-     }
-    },
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "مع ضريبة المبيعات"
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "含销售税"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "含銷售稅"
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "売上税込み"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "판매세 포함"
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "С налогом с продаж"
      }
     }
    }
@@ -72062,6 +74064,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "В вашей книге %@: %@"
+     }
+    }
+   }
+  },
+  "Your book has no sales tax \"%@\". Add it first.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا توجد في دفترك ضريبة المبيعات «%@». أضفها أولًا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dein Buch hat keine Umsatzsteuer „%@“. Füge sie zuerst hinzu."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu libro no tiene el impuesto «%@». Añádelo primero."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre livre n’a pas de taxe « %@ ». Ajoutez-la d’abord."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il tuo libro non ha l’imposta «%@». Aggiungila prima."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿に売上税「%@」がありません。先に追加してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부에 판매세 \"%@\"이(가) 없습니다. 먼저 추가하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je boek heeft geen omzetbelasting \"%@\". Voeg die eerst toe."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seu livro não tem o imposto “%@”. Adicione-o primeiro."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В вашей книге нет налога «%@». Сначала добавьте его."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的账簿中没有销售税“%@”。请先添加。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的帳簿中沒有銷售稅「%@」。請先加入。"
      }
     }
    }

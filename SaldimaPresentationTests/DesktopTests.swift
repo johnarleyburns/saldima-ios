@@ -150,6 +150,21 @@ struct DesktopTests {
                         }), as: ids.guid(), ids: ids)
             }
             _ = try await save(.invoice, [("Draft", 100, 5_00)])
+            // Sales tax and discounts: a draft, one posted, and one posted after the rate has changed.
+            let city = try await store.createAccount(.init(name: "City tax", type: .liability), ids: ids), table = ids.guid()
+            for (number, percent) in [("T1", 6_25), ("T2", 7_75), ("T3", 7_75)] as [(String, Int64)] {
+                try await store.saveTaxTable(table, name: "Sales tax", [
+                    .init(accountGuid: city, type: .percent, amount: money(percent)), .init(accountGuid: city, type: .value, amount: money(1_10)),
+                ])
+                let lines = try LineDiscount.Order.allCases.enumerated().map { index, order in
+                    DocumentLine(
+                        day: "2027-01-05", text: "Taxed \(index)", quantity: try money(133), price: try money(49_99 + Int64(index)), account: income,
+                        discount: .init(amount: try money(12_50), isPercent: index != 1, order: order), tax: .init(table: table, isIncluded: index == 2))
+                }
+                let taxed = try await store.saveDraft(
+                    .invoice, .init(partner: client, number: number, opened: "2027-01-05", lines: lines), as: ids.guid(), ids: ids)
+                if number != "T3" { try await store.post(document: taxed, on: "2027-01-06", due: "2027-02-05", account: receivable, ids: ids) }
+            }
             let part = try await save(.invoice, [("Zebra first", 150, 33_33), ("Apple second", 125, 80_00)])
             let back = try await save(.invoice, [("Taken back", 100, 7_00)]), full = try await save(.invoice, [("Paid", 100, 9_00)])
             let bill = try await save(.bill, [("Paper", 200, 12_50)])

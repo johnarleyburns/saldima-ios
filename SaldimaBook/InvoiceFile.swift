@@ -30,6 +30,10 @@ public struct InvoiceFile: Equatable, Sendable {
             public let price: Money
             /// "Income:Fees".
             public let account: String
+            public let discount: LineDiscount?
+            /// The name of the sales tax. Empty for none.
+            public let tax: String
+            public let isTaxIncluded: Bool
         }
     }
 
@@ -140,13 +144,27 @@ public struct InvoiceFile: Equatable, Sendable {
                     fail(say("\"\(quantity)\" is not a quantity."))
                     return nil
                 }
-                if let discount = Self.number(cell(row, .discount)), discount.num != 0 { fail(say("It has a discount, which cannot be imported yet.")) }
-                if ["y", "yes", "x", "1", "true"].contains(cell(row, .taxable).lowercased()), !cell(row, .taxTable).isEmpty {
-                    fail(say("It has sales tax, which cannot be imported yet."))
+                func isYes(_ column: Column) -> Bool { ["y", "yes", "x", "1", "true"].contains(cell(row, column).lowercased()) }
+                var discount: LineDiscount?
+                if !cell(row, .discount).isEmpty {
+                    let text = cell(row, .discount)
+                    // "10%" says it all. Without a sign or a type, GnuCash takes it as a part of a hundred.
+                    guard let off = Self.number(text.filter { $0 != "%" }) else {
+                        fail(say("\"\(text)\" is not a discount."))
+                        return nil
+                    }
+                    let how = cell(row, .discountHow)
+                    if off.num != 0 {
+                        discount = .init(
+                            amount: off, isPercent: text.contains("%") || !cell(row, .discountType).uppercased().hasPrefix("V"),
+                            order: how == "=" ? .together : how == "<" ? .afterTax : .beforeTax)
+                    }
                 }
+                let tax = isYes(.taxable) ? cell(row, .taxTable) : ""
+                if isYes(.taxable), tax.isEmpty { fail(say("It has sales tax, and does not say which.")) }
                 return .init(
                     day: day(cell(row, .day)) ?? opened, text: cell(row, .text), action: cell(row, .action), quantity: count,
-                    price: amount, account: cell(row, .account))
+                    price: amount, account: cell(row, .account), discount: discount, tax: tax, isTaxIncluded: isYes(.taxIncluded))
             }
             let posted = day(first(.posted)), due = day(first(.due))
             return Item(

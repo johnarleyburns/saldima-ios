@@ -122,6 +122,19 @@ final class TapTests: XCTestCase {
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Imbalance'")).firstMatch.exists)
     }
 
+    /// A field by its label, or by the grey words in it.
+    private func fill(_ words: String, with text: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let named = NSPredicate(format: "label == %@ OR placeholderValue == %@", words, words)
+        let field = app.textFields.matching(named).firstMatch
+        let found = field.waitForExistence(timeout: 5) ? field : app.textViews.matching(named).firstMatch
+        guard found.waitForExistence(timeout: 2) else {
+            picture("missing field \(words)")
+            return XCTFail("there is no field \"\(words)\"", file: file, line: line)
+        }
+        found.tap()
+        app.typeText(text)
+    }
+
     /// A field by its label. SwiftUI has two kinds of them, which look the same.
     private func type(_ text: String, into label: String, in app: XCUIApplication) {
         let named = NSPredicate(format: "label == %@", label)
@@ -341,6 +354,19 @@ final class TapTests: XCTestCase {
         tap("New invoice", in: app)
         expect("New invoice", in: app)
         picture("39 new invoice")
+        fill("Customer name", with: "Taxed client", in: app)
+        fill("What it is for", with: "Goods", in: app)
+        fill("0.00", with: "100", in: app)
+        tap("Discount and tax", in: app)
+        tap("New sales tax", in: app)
+        expect("Sales tax", in: app)
+        fill("0", with: "8.25", in: app)
+        picture("39b new sales tax")
+        app.navigationBars["Sales tax"].buttons["Save"].tap()
+        XCTAssertTrue(app.navigationBars["Sales tax"].waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '$108.25' OR value CONTAINS '$108.25'")).firstMatch
+            .waitForExistence(timeout: 10))
+        picture("39c with sales tax")
         app.navigationBars["New invoice"].buttons["Cancel"].tap()
         XCTAssertTrue(app.navigationBars["New invoice"].waitForNonExistence(timeout: 10))
         app.navigationBars["Invoices and bills"].buttons.element(boundBy: 0).tap()

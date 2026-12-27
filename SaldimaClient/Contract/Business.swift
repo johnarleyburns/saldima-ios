@@ -25,6 +25,84 @@ public struct PartnerCard: Codable, Equatable, Hashable, Sendable {
     }
 }
 
+/// Taken off a line of an invoice.
+public struct DiscountText: Codable, Equatable, Hashable, Sendable {
+    public enum Order: String, Codable, CaseIterable, Sendable {
+        case beforeTax, together, afterTax
+    }
+
+    /// "10", of a hundred or in money.
+    public var amount: String
+    public var isPercent: Bool
+    public var order: Order
+
+    public init(amount: String, isPercent: Bool, order: Order = .beforeTax) {
+        self.amount = amount
+        self.isPercent = isPercent
+        self.order = order
+    }
+}
+
+/// Sales tax on a line.
+public struct TaxChoice: Codable, Equatable, Hashable, Sendable {
+    public var id: Guid
+    /// The price has it in it.
+    public var isIncluded: Bool
+
+    public init(id: Guid, isIncluded: Bool) {
+        self.id = id
+        self.isIncluded = isIncluded
+    }
+}
+
+/// A sales tax, which can have several parts.
+public struct TaxRate: Codable, Equatable, Identifiable, Sendable {
+    public struct Part: Codable, Equatable, Hashable, Sendable {
+        /// "8.25", of a hundred or in money.
+        public var amount: String
+        public var isPercent: Bool
+        /// Where it waits until it is paid to the state. Nil for the app's own choice.
+        public var accountId: Guid?
+
+        public init(amount: String, isPercent: Bool, accountId: Guid?) {
+            self.amount = amount
+            self.isPercent = isPercent
+            self.accountId = accountId
+        }
+    }
+
+    public let id: Guid
+    public let name: String
+    public let parts: [Part]
+    /// Only on posted invoices, from which a new rate is kept away.
+    public let isHidden: Bool
+
+    public init(id: Guid, name: String, parts: [Part], isHidden: Bool = false) {
+        self.id = id
+        self.name = name
+        self.parts = parts
+        self.isHidden = isHidden
+    }
+}
+
+/// A new sales tax, a changed one, or none any more.
+public struct SaveTaxRate: ToolCall, Equatable {
+    public static let name = "save_tax_rate"
+
+    public let id: Guid
+    public let title: String
+    /// Nil deletes it.
+    public let parts: [TaxRate.Part]?
+
+    public init(id: Guid, title: String, parts: [TaxRate.Part]?) {
+        self.id = id
+        self.title = title
+        self.parts = parts
+    }
+
+    public typealias Reply = BusinessDone
+}
+
 public struct ListBusiness: ToolCall, Equatable {
     public static let name = "list_business"
 
@@ -53,10 +131,18 @@ public struct ListBusiness: ToolCall, Equatable {
         /// "1.5"
         public let quantity: String
         public let price: String
+        /// After the discount, and without the tax.
         public let amount: Amount
         public let accountId: Guid?
+        public let discount: DiscountText?
+        public let tax: TaxChoice?
 
-        public init(id: Guid?, date: Day, text: String, quantity: String, price: String, amount: Amount, accountId: Guid?) {
+        public init(
+            id: Guid?, date: Day, text: String, quantity: String, price: String, amount: Amount, accountId: Guid?,
+            discount: DiscountText? = nil, tax: TaxChoice? = nil
+        ) {
+            self.discount = discount
+            self.tax = tax
             self.id = id
             self.date = date
             self.text = text
@@ -64,6 +150,17 @@ public struct ListBusiness: ToolCall, Equatable {
             self.price = price
             self.amount = amount
             self.accountId = accountId
+        }
+    }
+
+    /// What a sales tax comes to on one invoice.
+    public struct Tax: Codable, Equatable, Sendable {
+        public let account: String
+        public let amount: Amount
+
+        public init(account: String, amount: Amount) {
+            self.account = account
+            self.amount = amount
         }
     }
 
@@ -94,7 +191,7 @@ public struct ListBusiness: ToolCall, Equatable {
         public let reference: String
         public let notes: String
         public let isCreditNote: Bool
-        /// Nil for a draft whose sales tax or discount only desktop GnuCash can work out.
+        /// Nil for a draft that cannot be worked out, because its sales tax is not in the book.
         public let total: Amount?
         /// Still to be paid. Negative for a credit. Zero for a draft, unless the book counts
         /// only what is paid: then a draft is an invoice that waits for its money.
@@ -103,11 +200,14 @@ public struct ListBusiness: ToolCall, Equatable {
         public let payments: [Payment]
         /// Its lines can be changed here.
         public let canEdit: Bool
+        public let taxes: [Tax]
 
         public init(
             id: Guid, number: String, partnerId: Guid, partnerName: String, opened: Day, posted: Day?, due: Day?, reference: String,
-            notes: String, isCreditNote: Bool, total: Amount?, open: Amount, lines: [Line], payments: [Payment], canEdit: Bool
+            notes: String, isCreditNote: Bool, total: Amount?, open: Amount, lines: [Line], payments: [Payment], canEdit: Bool,
+            taxes: [Tax] = []
         ) {
+            self.taxes = taxes
             self.id = id
             self.number = number
             self.partnerId = partnerId
@@ -132,8 +232,10 @@ public struct ListBusiness: ToolCall, Equatable {
         public let partners: [Partner]
         /// True: they count once they are paid. False: on their own date. Nil: nobody has said.
         public let isCash: Bool?
+        public let taxRates: [TaxRate]
 
-        public init(currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil) {
+        public init(currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil, taxRates: [TaxRate] = []) {
+            self.taxRates = taxRates
             self.isCash = isCash
             self.currency = currency
             self.documents = documents
@@ -159,8 +261,15 @@ public struct SaveDocument: ToolCall, Equatable {
         public let quantity: String
         public let price: String
         public let accountId: Guid?
+        public let discount: DiscountText?
+        public let tax: TaxChoice?
 
-        public init(id: Guid? = nil, date: Day, text: String, action: String = "", quantity: String, price: String, accountId: Guid?) {
+        public init(
+            id: Guid? = nil, date: Day, text: String, action: String = "", quantity: String, price: String, accountId: Guid?,
+            discount: DiscountText? = nil, tax: TaxChoice? = nil
+        ) {
+            self.discount = discount
+            self.tax = tax
             self.id = id
             self.date = date
             self.text = text

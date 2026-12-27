@@ -13,7 +13,10 @@ extension LocalBook {
         let partners = try await store.partners(kind)
         let documents = try await store.documents().filter { $0.kind == kind }
         let isCash = try await store.isCashBasis()
-        guard !partners.isEmpty || !documents.isEmpty else { return .init(currency: currency, documents: [], partners: [], isCash: isCash) }
+        let taxes = try await store.taxTables().map(Self.shown)
+        guard !partners.isEmpty || !documents.isEmpty else {
+            return .init(currency: currency, documents: [], partners: [], isCash: isCash, taxRates: taxes)
+        }
         let names = Dictionary(uniqueKeysWithValues: partners.map { ($0.id, $0.fields.name) })
         let accounts = Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, $0.account.name) })
         // One in another currency would be shown with the wrong sign for its money.
@@ -23,7 +26,37 @@ extension LocalBook {
         return .init(
             currency: currency, documents: shown,
             partners: partners.map { .init(id: $0.id, number: $0.number, card: Self.card($0.fields), isActive: $0.fields.isActive) },
-            isCash: isCash)
+            isCash: isCash, taxRates: taxes)
+    }
+
+    private static func shown(_ table: TaxTable) -> TaxRate {
+        .init(
+            id: table.guid, name: table.name,
+            parts: table.entries.map { .init(amount: plain($0.amount) ?? "?", isPercent: $0.type == .percent, accountId: $0.accountGuid) },
+            isHidden: table.invisible)
+    }
+
+    static func shown(_ discount: LineDiscount) -> DiscountText {
+        let order: DiscountText.Order = switch discount.order {
+        case .beforeTax: .beforeTax
+        case .together: .together
+        case .afterTax: .afterTax
+        }
+        return .init(amount: plain(discount.amount) ?? "?", isPercent: discount.isPercent, order: order)
+    }
+
+    static func discount(_ text: DiscountText?) throws -> LineDiscount? {
+        guard let text, let amount = InvoiceNumber.money(text.amount) else {
+            if text == nil { return nil }
+            throw invalid(say("The discount is not a number."))
+        }
+        guard amount.num != 0 else { return nil }
+        let order: LineDiscount.Order = switch text.order {
+        case .beforeTax: .beforeTax
+        case .together: .together
+        case .afterTax: .afterTax
+        }
+        return .init(amount: amount, isPercent: text.isPercent, order: order)
     }
 
     private static func shown(
@@ -36,10 +69,12 @@ extension LocalBook {
         func turned(_ money: Money) -> Money { found.isCreditNote ? money.negated() : money }
         let total: Money? = if let left = found.total { try parts.compactMap(\.total).reduce(left, Money.add) } else { nil }
         let open = found.posted == nil && isCash && !found.isCreditNote ? found.total ?? .zero : found.open
-        let lines = try found.lines.filter { !isPaid($0, by: parts) }.map { line in
+        let nets = try found.worked?.nets ?? found.lines.map { try $0.amount() }
+        let lines = try zip(found.lines, nets).filter { !isPaid($0.0, by: parts) }.map { line, net in
             ListBusiness.Line(
                 id: line.guid, date: Day(line.day) ?? opened, text: line.text, quantity: plain(turned(line.quantity)) ?? "?",
-                price: plain(line.price) ?? "?", amount: try cents(turned(line.amount())), accountId: line.account)
+                price: plain(line.price) ?? "?", amount: try cents(turned(net)), accountId: line.account,
+                discount: line.discount.map(shown), tax: line.tax.map { .init(id: $0.table, isIncluded: $0.isIncluded) })
         }
         let paid = (parts.flatMap(\.payments) + found.payments).sorted { $0.day < $1.day }
         let payments = try paid.compactMap { payment -> ListBusiness.Payment? in
@@ -49,12 +84,17 @@ extension LocalBook {
         // Where nobody said when, a month is what the app offers for posting too.
         let waits = isCash && found.posted == nil && open.num > 0
         let due = try found.due ?? (waits ? addDays(found.opened, 30) : nil)
-        let isPlain = found.lines.allSatisfy { !$0.hasTaxOrDiscount && plain($0.quantity) != nil && plain($0.price) != nil }
+        let isPlain = found.worked != nil && found.lines.allSatisfy { line in
+            plain(line.quantity) != nil && plain(line.price) != nil && line.discount.map { plain($0.amount) != nil } ?? true
+        }
         return .init(
             id: found.id, number: found.number, partnerId: found.partner, partnerName: partner, opened: opened,
             posted: found.posted.flatMap(Day.init), due: due.flatMap(Day.init), reference: found.reference, notes: found.notes,
             isCreditNote: found.isCreditNote, total: try total.map { try cents(turned($0)) }, open: try cents(open), lines: lines,
-            payments: payments, canEdit: found.posted == nil && !found.isCreditNote && isPlain)
+            payments: payments, canEdit: found.posted == nil && !found.isCreditNote && isPlain,
+            taxes: try (found.worked?.taxes ?? []).filter { $0.amount.num != 0 }.map {
+                .init(account: accounts[$0.account] ?? "", amount: try cents(turned($0.amount)))
+            })
     }
 
     /// A line that only says that a part was paid.
@@ -113,14 +153,16 @@ extension LocalBook {
             let before = known?.lines.first { $0.guid != nil && $0.guid == line.id }
             return DocumentLine(
                 guid: line.id, day: line.date.rawValue, text: Self.short(line.text), action: before?.action ?? Self.short(line.action),
-                quantity: quantity, price: price, account: line.accountId)
+                quantity: quantity, price: price, account: line.accountId,
+                discount: call.kind == .invoice ? try Self.discount(line.discount) : nil,
+                tax: line.tax.map { LineTax(table: $0.id, isIncluded: $0.isIncluded) })
         }
         // What was paid already stays paid.
         let parts = known.map { known in old.filter { BookStore.isPart($0, of: known) } } ?? []
         guard parts.isEmpty || partner == known?.partner else { throw Self.invalid(call.kind == .invoice
             ? say("A part of it is paid, so it stays with this customer.") : say("A part of it is paid, so it stays with this vendor.")) }
         let paid = known?.lines.filter { Self.isPaid($0, by: parts) } ?? []
-        if !paid.isEmpty, try (lines + paid).reduce(Money.zero, { try Money.add($0, $1.amount()) }).num <= 0 {
+        if !paid.isEmpty, try await store.worth(lines + paid).num <= 0 {
             throw Self.invalid(say("The total must be more than what was paid already."))
         }
         return .init(
@@ -274,6 +316,34 @@ extension LocalBook {
             })
     }
 
+    func saveTaxRate(_ call: SaveTaxRate) async throws -> BusinessDone {
+        let store = try opened().store
+        let name = Self.short(call.title)
+        guard let parts = call.parts else {
+            try await checked { try await store.deleteTaxTable(call.id) }
+            return .init(id: call.id)
+        }
+        // GnuCash finds them by their names.
+        guard try await !store.taxTables().contains(where: { !$0.invisible && $0.guid != call.id && $0.name.lowercased() == name.lowercased() }) else {
+            throw Self.invalid(say("There is a sales tax with this name already."))
+        }
+        let amounts = try parts.map { part in
+            guard let amount = InvoiceNumber.money(part.amount) else { throw Self.invalid(say("The rate is not a number.")) }
+            return amount
+        }
+        try await checked {
+            guard !name.isEmpty else { throw BusinessError.nameMissing }
+            guard !amounts.isEmpty else { throw BusinessError.taxMissing }
+            var entries: [TaxTableEntry] = []
+            for (part, amount) in zip(parts, amounts) {
+                let account = if let known = part.accountId { known } else { try await self.taxHolder(in: store) }
+                entries.append(.init(accountGuid: account, type: part.isPercent ? .percent : .value, amount: amount))
+            }
+            try await store.saveTaxTable(call.id, name: name, entries)
+        }
+        return .init(id: call.id)
+    }
+
     func savePartner(_ call: SavePartner) async throws -> BusinessDone {
         let store = try opened().store
         var known: Partner?
@@ -327,6 +397,17 @@ extension LocalBook {
                 type: kind == .invoice ? .receivable : .payable, parentGuid: top?.guid), ids: ids)
     }
 
+    /// Where sales tax waits until it is paid: the account of another tax, one with that name, or a new one.
+    private func taxHolder(in store: BookStore) async throws -> Guid {
+        let foreign = try await store.foreignAccounts(), name = say("Sales tax")
+        let all = Self.flat(try await store.accounts()).map(\.account).filter { !$0.placeholder && foreign[$0.guid] == nil }
+        let used = Set(try await store.taxTables().flatMap(\.entries).map(\.accountGuid))
+        if let known = all.first(where: { used.contains($0.guid) && $0.accountType == "LIABILITY" }) { return known.guid }
+        if let known = all.first(where: { $0.accountType == "LIABILITY" && $0.name.lowercased() == name.lowercased() }) { return known.guid }
+        let top = Self.flat(try await store.accounts()).map(\.account).first { $0.accountType == "LIABILITY" }
+        return try await store.createAccount(.init(name: name, type: .liability, parentGuid: top?.guid), ids: ids)
+    }
+
     func find(_ id: Guid, in store: BookStore) async throws -> BusinessDocument {
         guard let found = try await store.documents().first(where: { $0.id == id }) else {
             throw ToolFailure(code: .notFound, message: say("It is no longer in your book."), retryable: false)
@@ -354,7 +435,9 @@ extension LocalBook {
         case .notPosted: Self.invalid(say("It is a draft. Post it first."))
         case .noLines: Self.invalid(say("Add a line first."))
         case .lineWithoutAccount: Self.invalid(say("Every line needs a category."))
-        case .taxOrDiscount: Self.invalid(say("It has sales tax or a discount, so only desktop GnuCash can post it for now."))
+        case .unknownTax: Self.invalid(say("Its sales tax is no longer in your book. Choose another."))
+        case .taxInUse: Self.invalid(say("There are invoices or bills with this sales tax, so it cannot be deleted."))
+        case .taxMissing: Self.invalid(say("Enter a rate."))
         case .otherCurrency: Self.invalid(say("It is in another currency. That is not possible here yet."))
         case .hasPayments: Self.invalid(say("It has payments. Take those back first."))
         case .tooMuch: Self.invalid(say("That is more than what is open."))
@@ -390,7 +473,7 @@ extension LocalBook {
     }
 
     /// "1.5". Nil for a third, say, which no decimal can write.
-    private static func plain(_ money: Money) -> String? {
+    static func plain(_ money: Money) -> String? {
         let value = money.normalized()
         for fraction in [Int64(1), 10, 100, 1_000, 10_000, 100_000, 1_000_000] where fraction % value.denom == 0 {
             return try? value.formatted(fraction: fraction)
