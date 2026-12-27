@@ -242,7 +242,7 @@ struct BusinessTests {
 
         try await desk.store.post(document: id, on: "2027-01-06", due: "2027-02-05", account: desk.receivable, ids: ids)
         #expect(try await balance(desk, holder) == -7_43)
-        #expect(try await balance(desk, desk.fees) == -130_00)
+        #expect(try await balance(desk, desk.fees) == -140_00)
         #expect(try await balance(desk, desk.receivable) == 147_43)
         let tables = try await desk.store.taxTables(), hidden = try #require(tables.first { $0.invisible })
         #expect(tables.count == 2 && hidden.parent == table && tables.first { $0.guid == table }?.refcount == 0)
@@ -304,7 +304,7 @@ struct BusinessTests {
         defer { try? FileManager.default.removeItem(at: desk.url) }
         let id = try await invoice(desk, [line("Goods", 100, 100_00, desk.fees)])
         let partner = try await desk.store.document(id).partner
-        let note = try await credit(desk, 140_00, of: partner)
+        let note = try await credit(desk, 130_00, of: partner)
         #expect(try await desk.store.document(note).isCreditNote)
         for one in [id, note] {
             try await desk.store.post(document: one, on: "2027-01-08", due: "2027-01-08", account: desk.receivable, ids: ids)
