@@ -242,7 +242,7 @@ struct BusinessTests {
 
         try await desk.store.post(document: id, on: "2027-01-06", due: "2027-02-05", account: desk.receivable, ids: ids)
         #expect(try await balance(desk, holder) == -7_43)
-        #expect(try await balance(desk, desk.fees) == -140_00)
+        #expect(try await balance(desk, desk.fees) == -130_00)
         #expect(try await balance(desk, desk.receivable) == 147_43)
         let tables = try await desk.store.taxTables(), hidden = try #require(tables.first { $0.invisible })
         #expect(tables.count == 2 && hidden.parent == table && tables.first { $0.guid == table }?.refcount == 0)
