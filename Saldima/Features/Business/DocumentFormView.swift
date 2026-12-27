@@ -118,7 +118,11 @@ struct DocumentFormView: View {
             }
         } label: {
             let extras = model.extras(line.wrappedValue)
-            LabeledContent(model.kind == .invoice ? say("Discount and tax") : say("Sales tax")) { Text(extras) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(model.kind == .invoice ? say("Discount and tax") : say("Sales tax"))
+                if !extras.isEmpty { Text(extras).font(.saldimaCaption).foregroundStyle(.secondary) }
+            }
+            .accessibilityElement(children: .combine)
         }
         if model.lines.count > 1 {
             Button("Remove this line", role: .destructive) { model.lines.removeAll { $0.id == line.wrappedValue.id } }

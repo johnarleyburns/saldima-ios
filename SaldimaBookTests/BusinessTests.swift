@@ -259,6 +259,10 @@ struct BusinessTests {
         try await desk.store.post(document: second, on: "2027-01-07", due: "2027-02-05", account: desk.receivable, ids: ids)
         #expect(try await balance(desk, holder) == -15_69)
         #expect(try await desk.store.taxTables().count { $0.invisible } == 2)
+        // GnuCash wants them side by side in the file.
+        let kinds = try String(contentsOf: desk.url, encoding: .utf8).split(separator: "<gnc:Gnc").dropFirst().map { $0.prefix { $0.isLetter } }
+        let places = kinds.indices.filter { kinds[$0] == "TaxTable" || kinds[$0] == "TaxTableEntry" }
+        #expect(places.count == 6 && places.last.map { $0 - (places.first ?? 0) } == 5)
         // Taken back, it can be chosen again. The first one keeps its old rate.
         try await desk.store.unpost(document: second)
         #expect(try await desk.store.document(second).lines.first?.tax?.table == table)

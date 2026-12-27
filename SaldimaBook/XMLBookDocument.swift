@@ -2085,9 +2085,16 @@ final class XMLBookDocument {
     @discardableResult
     func createTaxTable(guid: Guid, name: String, entries: [TaxTableEntry]) -> TaxTable {
         let node = Self.taxTableNode(guid: guid, name: name, refcount: 0, invisible: false, entries: entries)
-        book.addChild(node)
+        addTaxTable(node)
         taxTableIndex[guid] = node
         return taxTableRow(node)!
+    }
+
+    /// Side by side: with anything between a table and its hidden copies, GnuCash counts
+    /// wrong when it reads the file, and says so.
+    private func addTaxTable(_ node: XNode) {
+        guard let last = children(book, localName: "GncTaxTable").last?.indexInParent else { return book.addChild(node) }
+        book.insertChild(node, at: last + 1)
     }
 
     func updateTaxTable(_ guid: Guid, name: String, invisible: Bool, entries: [TaxTableEntry]) {
@@ -2165,7 +2172,7 @@ final class XMLBookDocument {
         let guid = ids.guid()
         let new = Self.taxTableNode(guid: guid, name: table.name, refcount: 0, invisible: true, entries: table.entries)
         insert(leaf("taxtable:parent", table.guid.rawValue, attributes: ["type": "guid"]), into: new, before: "entries")
-        book.addChild(new)
+        addTaxTable(new)
         taxTableIndex[guid] = new
         firstChild(node, localName: "child")?.detach()
         insert(leaf("taxtable:child", guid.rawValue, attributes: ["type": "guid"]), into: node, before: "entries")

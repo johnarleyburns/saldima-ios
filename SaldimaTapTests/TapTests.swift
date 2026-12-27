@@ -357,7 +357,13 @@ final class TapTests: XCTestCase {
         fill("Customer name", with: "Taxed client", in: app)
         fill("What it is for", with: "Goods", in: app)
         fill("0.00", with: "100", in: app)
-        tap("Discount and tax", in: app)
+        let fold = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Discount and tax'")).firstMatch
+        for _ in 0..<4 where !(fold.exists && fold.isHittable) { app.swipeUp(velocity: .slow) }
+        guard fold.exists else {
+            picture("missing the fold")
+            return XCTFail("there is no \"Discount and tax\"")
+        }
+        fold.tap()
         tap("New sales tax", in: app)
         expect("Sales tax", in: app)
         fill("0", with: "8.25", in: app)
