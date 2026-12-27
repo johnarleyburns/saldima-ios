@@ -76,7 +76,7 @@ struct PrintTests {
             #expect(value("Tax") == (answer("Tax") == "$0.00" ? nil : answer("Tax")))
             #expect(value("Still open") == answer("Amount Due"))
             let paid = printed.filter { $0.count == 3 && $0[1].hasPrefix("Payment") }
-            #expect(try page.sums.filter { $0.name.hasPrefix("Payment") }.map(\.value) == paid.map { $0[2].replacing("-", with: "\u{2212}") })
+            #expect(page.sums.filter { $0.name.hasPrefix("Payment") }.map(\.value) == paid.map { $0[2].replacing("-", with: "\u{2212}") })
         }
     }
 
