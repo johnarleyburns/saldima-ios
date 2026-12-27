@@ -142,6 +142,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV
 
+- [x] 5.1a The numbers of the first five: Balance Sheet, Income Statement, Profit & Loss, Account Summary, Trial Balance.
+  162 pages with many sets of options have the lines that GnuCash draws (`scripts/report-answers.py`).
+- [ ] 5.1b Their screens: one list of reports, options behind one button, PDF and CSV.
 - [ ] 5.1 All of GnuCash's standard reports, written anew, none of its files copied (owner, 2026-12-26). The 62 are
   listed in `docs/REPORTS.md`, with how each is compared with the program. No release before all are ticked.
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
