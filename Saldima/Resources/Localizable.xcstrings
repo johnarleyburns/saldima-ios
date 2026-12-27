@@ -8908,6 +8908,83 @@
     }
    }
   },
+  "Account summary": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kontenübersicht"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resumen de cuentas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Résumé des comptes"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Riepilogo dei conti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "勘定科目の概要"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "계정 요약"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rekeningoverzicht"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resumo das contas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сводка по счетам"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "科目汇总"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "科目摘要"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ملخص الحسابات"
+     }
+    }
+   }
+  },
   "Accounting/tax practice accounts: client fees, E&O insurance and trust funds.": {
    "extractionState": "manual",
    "localizations": {
@@ -9212,6 +9289,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Дебиторская задолженность"
+     }
+    }
+   }
+  },
+  "Accounts with others in them": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Konten mit Unterkonten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cuentas con subcuentas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comptes avec sous-comptes"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conti con sottoconti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "下位科目のある科目"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "하위 계정이 있는 계정"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rekeningen met subrekeningen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contas com subcontas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Счета с вложенными счетами"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "含下级科目的科目"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "含下級科目的科目"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "حسابات تضم حسابات أخرى"
      }
     }
    }
@@ -10140,6 +10294,391 @@
     }
    }
   },
+  "Adjusted, credit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Berichtigt, Haben"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustado, haber"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajusté, crédit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rettificato, avere"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "修正後、貸方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "수정 후, 대변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aangepast, credit"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustado, crédito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "После корректировки, кредит"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "调整后，贷方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "調整後，貸方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بعد التسوية، دائن"
+     }
+    }
+   }
+  },
+  "Adjusted, debit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Berichtigt, Soll"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustado, debe"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajusté, débit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rettificato, dare"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "修正後、借方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "수정 후, 차변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aangepast, debet"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustado, débito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "После корректировки, дебет"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "调整后，借方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "調整後，借方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بعد التسوية، مدين"
+     }
+    }
+   }
+  },
+  "Adjusting entries": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Berichtigungsbuchungen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Asientos de ajuste"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Écritures d’ajustement"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scritture di rettifica"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "決算整理仕訳"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "수정 분개"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Correctieboekingen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lançamentos de ajuste"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Корректирующие проводки"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "调整分录"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "調整分錄"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قيود التسوية"
+     }
+    }
+   }
+  },
+  "Adjustments, credit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Berichtigungen, Haben"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustes, haber"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustements, crédit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rettifiche, avere"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "整理記入、貸方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "수정, 대변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Correcties, credit"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustes, crédito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Корректировки, кредит"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "调整，贷方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "調整，貸方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "التسويات، دائن"
+     }
+    }
+   }
+  },
+  "Adjustments, debit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Berichtigungen, Soll"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustes, debe"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustements, débit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rettifiche, dare"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "整理記入、借方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "수정, 차변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Correcties, debet"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustes, débito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Корректировки, дебет"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "调整，借方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "調整，借方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "التسويات، مدين"
+     }
+    }
+   }
+  },
   "Advertising": {
    "extractionState": "manual",
    "localizations": {
@@ -10521,6 +11060,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "若干天後"
+     }
+    }
+   }
+  },
+  "All": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alle"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tous"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tutti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "すべて"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "모두"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alle"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todos"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Все"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "全部"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "全部"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الكل"
      }
     }
    }
@@ -11526,6 +12142,83 @@
     }
    }
   },
+  "As the book is": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wie im Buch"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Como está el libro"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tel que dans le livre"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Com’è nel libro"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿のとおり"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부 그대로"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zoals in het boek"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Como está no livro"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Как в книге"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "按账簿现状"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "依帳簿現況"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كما هو الدفتر"
+     }
+    }
+   }
+  },
   "Ask %@ for categories": {
    "extractionState": "manual",
    "localizations": {
@@ -11907,6 +12600,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Активы"
+     }
+    }
+   }
+  },
+  "Assets and liabilities": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vermögen und Schulden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Activo y pasivo"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Actif et passif"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Attività e passività"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "資産と負債"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "자산과 부채"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bezittingen en schulden"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ativos e passivos"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Активы и обязательства"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "资产和负债"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "資產與負債"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الأصول والخصوم"
      }
     }
    }
@@ -12450,6 +13220,160 @@
     }
    }
   },
+  "Balance sheet, credit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bilanz, Haben"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balance, haber"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bilan, crédit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stato patrimoniale, avere"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "貸借対照表、貸方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "재무상태표, 대변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balans, credit"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balanço, crédito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Баланс, кредит"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "资产负债表，贷方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "資產負債表，貸方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الميزانية، دائن"
+     }
+    }
+   }
+  },
+  "Balance sheet, debit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bilanz, Soll"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balance, debe"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bilan, débit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stato patrimoniale, dare"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "貸借対照表、借方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "재무상태표, 차변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balans, debet"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balanço, débito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Баланс, дебет"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "资产负债表，借方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "資產負債表，借方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الميزانية، مدين"
+     }
+    }
+   }
+  },
   "Bank": {
    "extractionState": "manual",
    "localizations": {
@@ -12754,6 +13678,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Банковские операции ждут с"
+     }
+    }
+   }
+  },
+  "Before adjusting and closing": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vor Berichtigung und Abschluss"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Antes de ajustes y cierre"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Avant ajustements et clôture"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prima di rettifiche e chiusura"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "整理・締切前"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "수정 및 마감 전"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vóór correcties en afsluiting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Antes de ajustes e encerramento"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "До корректировок и закрытия"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "调整和结账前"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "調整與結帳前"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قبل التسوية والإقفال"
      }
     }
    }
@@ -14063,6 +15064,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Отменить"
+     }
+    }
+   }
+  },
+  "Capitals count": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Groß- und Kleinschreibung beachten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Distinguir mayúsculas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Respecter les majuscules"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Distingui le maiuscole"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "大文字と小文字を区別"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "대소문자 구분"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hoofdletters tellen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diferenciar maiúsculas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Учитывать регистр"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "区分大小写"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "區分大小寫"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مراعاة حالة الأحرف"
      }
     }
    }
@@ -17455,6 +18533,83 @@
     }
    }
   },
+  "Closing entries": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abschlussbuchungen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Asientos de cierre"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Écritures de clôture"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scritture di chiusura"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "締切仕訳"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "마감 분개"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Afsluitboekingen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lançamentos de encerramento"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Закрывающие проводки"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "结账分录"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "結帳分錄"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قيود الإقفال"
+     }
+    }
+   }
+  },
   "Collapse %@": {
    "extractionState": "manual",
    "localizations": {
@@ -20227,6 +21382,83 @@
     }
    }
   },
+  "Credit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Haben"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Haber"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crédit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Avere"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "貸方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "대변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Credit"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crédito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Кредит"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "贷方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "貸方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "دائن"
+     }
+    }
+   }
+  },
   "Credit Card": {
    "extractionState": "manual",
    "localizations": {
@@ -21686,6 +22918,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "提前付款天數"
+     }
+    }
+   }
+  },
+  "Debit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Soll"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Debe"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Débit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dare"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "借方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "차변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Debet"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Débito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Дебет"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "借方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "借方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مدين"
+     }
+    }
+   }
+  },
+  "Deeper accounts at the last level": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tiefere Konten auf der letzten Ebene"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cuentas más profundas en el último nivel"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comptes plus profonds au dernier niveau"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conti più profondi all’ultimo livello"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "深い科目を最後の階層に表示"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "더 깊은 계정을 마지막 단계에 표시"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diepere rekeningen op het laatste niveau"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contas mais profundas no último nível"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Более глубокие счета на последнем уровне"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "更深的科目显示在最后一级"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "更深的科目顯示在最後一層"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الحسابات الأعمق في المستوى الأخير"
      }
     }
    }
@@ -26085,6 +27471,83 @@
     }
    }
   },
+  "Equity after liabilities": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eigenkapital nach Verbindlichkeiten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Patrimonio después del pasivo"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Capitaux propres après le passif"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Patrimonio netto dopo le passività"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "負債の後に純資産"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "부채 다음에 자본"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eigen vermogen na schulden"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Patrimônio depois dos passivos"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Капитал после обязательств"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "权益排在负债之后"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "權益排在負債之後"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "حقوق الملكية بعد الخصوم"
+     }
+    }
+   }
+  },
   "Estimated Taxes Payable": {
    "extractionState": "manual",
    "localizations": {
@@ -29710,6 +31173,160 @@
     }
    }
   },
+  "Income and expenses": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erträge und Aufwendungen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ingresos y gastos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Revenus et dépenses"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entrate e uscite"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "収益と費用"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "수익과 비용"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inkomsten en uitgaven"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Receitas e despesas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Доходы и расходы"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收入和支出"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收入與支出"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الإيرادات والمصروفات"
+     }
+    }
+   }
+  },
+  "Income before expenses": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erträge vor Aufwendungen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ingresos antes de gastos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Revenus avant dépenses"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entrate prima delle uscite"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "費用の前に収益"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "비용보다 수익 먼저"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inkomsten vóór uitgaven"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Receitas antes das despesas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Доходы перед расходами"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收入排在支出之前"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收入排在支出之前"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الإيرادات قبل المصروفات"
+     }
+    }
+   }
+  },
   "Income statement": {
    "extractionState": "manual",
    "localizations": {
@@ -29783,6 +31400,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "Отчёт о прибылях и убытках"
+     }
+    }
+   }
+  },
+  "Income statement, credit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gewinn- und Verlustrechnung, Haben"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resultados, haber"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Résultat, crédit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conto economico, avere"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "損益計算書、貸方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "손익계산서, 대변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resultatenrekening, credit"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resultado, crédito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Отчёт о прибылях, кредит"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "利润表，贷方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "損益表，貸方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قائمة الدخل، دائن"
+     }
+    }
+   }
+  },
+  "Income statement, debit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gewinn- und Verlustrechnung, Soll"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resultados, debe"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Résultat, débit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conto economico, dare"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "損益計算書、借方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "손익계산서, 차변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resultatenrekening, debet"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resultado, débito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Отчёт о прибылях, дебет"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "利润表，借方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "損益表，借方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قائمة الدخل، مدين"
      }
     }
    }
@@ -34788,6 +36559,237 @@
      "stringUnit": {
       "state": "translated",
       "value": "Пени за просрочку"
+     }
+    }
+   }
+  },
+  "Leave zeros blank": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nullen weglassen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dejar los ceros en blanco"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Laisser les zéros vides"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lascia vuoti gli zeri"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ゼロを空白にする"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "0은 비워 두기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nullen leeg laten"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deixar zeros em branco"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Не показывать нули"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "零值留空"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "零值留白"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ترك الأصفار فارغة"
+     }
+    }
+   }
+  },
+  "Level": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ebene"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nivel"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Niveau"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Livello"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "階層"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "단계"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Niveau"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nível"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Уровень"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "级别"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "層級"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المستوى"
+     }
+    }
+   }
+  },
+  "Levels": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ebenen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Niveles"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Niveaux"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Livelli"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "階層"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "단계 수"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Niveaus"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Níveis"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Уровни"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "级数"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "層數"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المستويات"
      }
     }
    }
@@ -41029,6 +43031,83 @@
     }
    }
   },
+  "No amount": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kein Betrag"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin importe"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aucun montant"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessun importo"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "金額なし"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "금액 없음"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Geen bedrag"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sem valor"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Без суммы"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "不显示金额"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "不顯示金額"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بلا مبلغ"
+     }
+    }
+   }
+  },
   "No amount, debit or credit column found. Columns: %@.": {
    "extractionState": "manual",
    "localizations": {
@@ -46733,6 +48812,83 @@
     }
    }
   },
+  "Options": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Optionen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opciones"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Options"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opzioni"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "オプション"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "옵션"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opties"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opções"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Параметры"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "选项"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "選項"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الخيارات"
+     }
+    }
+   }
+  },
   "Other": {
    "extractionState": "manual",
    "localizations": {
@@ -51122,6 +53278,83 @@
     }
    }
   },
+  "Print or export": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Drucken oder exportieren"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imprimir o exportar"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imprimer ou exporter"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stampa o esporta"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "印刷または書き出し"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "인쇄 또는 내보내기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Afdrukken of exporteren"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imprimir ou exportar"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Напечатать или экспортировать"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "打印或导出"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "列印或輸出"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "طباعة أو تصدير"
+     }
+    }
+   }
+  },
   "Print or send": {
    "extractionState": "manual",
    "localizations": {
@@ -51734,6 +53967,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Профессиональные услуги (юридические/медицинские)"
+     }
+    }
+   }
+  },
+  "Profit and loss": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gewinn und Verlust"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pérdidas y ganancias"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pertes et profits"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Profitti e perdite"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "損益"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "손익"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Winst en verlies"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lucros e perdas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прибыли и убытки"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "损益"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "損益"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الأرباح والخسائر"
      }
     }
    }
@@ -53971,6 +56281,83 @@
     }
    }
   },
+  "Regular expression": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Regulärer Ausdruck"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Expresión regular"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Expression régulière"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Espressione regolare"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "正規表現"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "정규식"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reguliere expressie"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Expressão regular"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Регулярное выражение"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "正则表达式"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "正規表示式"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تعبير نمطي"
+     }
+    }
+   }
+  },
   "Remove": {
    "extractionState": "manual",
    "localizations": {
@@ -54891,6 +57278,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "Заменить фото"
+     }
+    }
+   }
+  },
+  "Reports": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Berichte"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Informes"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rapports"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rapporti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "レポート"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "보고서"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rapporten"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Relatórios"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Отчёты о книге"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "报表"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "報表"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "التقارير"
+     }
+    }
+   }
+  },
+  "Reset the options": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Optionen zurücksetzen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Restablecer las opciones"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Réinitialiser les options"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ripristina le opzioni"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "オプションをリセット"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "옵션 재설정"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opties herstellen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Redefinir as opções"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сбросить параметры"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "重置选项"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "重設選項"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إعادة ضبط الخيارات"
      }
     }
    }
@@ -61132,6 +63673,83 @@
     }
    }
   },
+  "Spreadsheet (CSV)": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tabelle (CSV)"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hoja de cálculo (CSV)"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tableur (CSV)"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Foglio di calcolo (CSV)"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "スプレッドシート（CSV）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "스프레드시트(CSV)"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spreadsheet (CSV)"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Planilha (CSV)"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Таблица (CSV)"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "电子表格（CSV）"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "試算表（CSV）"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "جدول بيانات (CSV)"
+     }
+    }
+   }
+  },
   "Start": {
    "extractionState": "manual",
    "localizations": {
@@ -62283,6 +64901,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Расходы на субподряд"
+     }
+    }
+   }
+  },
+  "Subtotals": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zwischensummen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Subtotales"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sous-totaux"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Subtotali"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "小計"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "소계"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Subtotalen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Subtotais"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Промежуточные итоги"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "小计"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "小計"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المجاميع الفرعية"
      }
     }
    }
@@ -70911,6 +73606,160 @@
     }
    }
   },
+  "The words for closing or adjusting entries are not a valid pattern.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Wörter für Abschluss- oder Berichtigungsbuchungen sind kein gültiges Muster."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Las palabras para los asientos de cierre o de ajuste no son un patrón válido."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les mots pour les écritures de clôture ou d’ajustement ne sont pas un motif valide."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le parole per le scritture di chiusura o di rettifica non sono un modello valido."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "締切仕訳または決算整理仕訳の語句が有効なパターンではありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "마감 또는 수정 분개에 쓰인 단어가 올바른 패턴이 아닙니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De woorden voor afsluit- of correctieboekingen zijn geen geldig patroon."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "As palavras para lançamentos de encerramento ou de ajuste não são um padrão válido."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Слова для закрывающих или корректирующих проводок не образуют правильный шаблон."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "用于结账或调整分录的文字不是有效的模式。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "用於結帳或調整分錄的文字不是有效的模式。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كلمات قيود الإقفال أو التسوية ليست نمطًا صالحًا."
+     }
+    }
+   }
+  },
+  "Their own amount": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nur ihr eigener Betrag"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solo su propio importe"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leur propre montant"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solo il proprio importo"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "その科目だけの金額"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "자체 금액만"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alleen hun eigen bedrag"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Só o próprio valor"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Только собственная сумма"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "仅自身金额"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "僅自身金額"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مبلغها وحدها"
+     }
+    }
+   }
+  },
   "There are invoices or bills for this job, so it cannot be deleted or given to somebody else.": {
    "extractionState": "manual",
    "localizations": {
@@ -75685,6 +78534,160 @@
     }
    }
   },
+  "Title: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Titel: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Título: %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Titre : %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Titolo: %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "見出し：%@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "제목: %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Titel: %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Título: %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Заголовок: %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "标题：%@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "標題：%@"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "العنوان: %@"
+     }
+    }
+   }
+  },
+  "Titles and totals": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Titel und Summen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Títulos y totales"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Titres et totaux"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Titoli e totali"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "見出しと合計"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "제목과 합계"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Titels en totalen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Títulos e totais"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Заголовки и итоги"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "标题和合计"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "標題與合計"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "العناوين والمجاميع"
+     }
+    }
+   }
+  },
   "To": {
    "extractionState": "manual",
    "localizations": {
@@ -76076,6 +79079,83 @@
     }
    }
   },
+  "Total %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Summe %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Total %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Total %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Totale %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 合計"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 합계"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Totaal %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Total de %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Итого %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@合计"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@合計"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إجمالي %@"
+     }
+    }
+   }
+  },
   "Total assets": {
    "extractionState": "manual",
    "localizations": {
@@ -76461,6 +79541,83 @@
     }
    }
   },
+  "Total: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Summe: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Total: %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Total : %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Totale: %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "合計：%@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "합계: %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Totaal: %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Total: %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Итог: %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "合计：%@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "合計：%@"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الإجمالي: %@"
+     }
+    }
+   }
+  },
   "Transfer": {
    "extractionState": "manual",
    "localizations": {
@@ -76688,6 +79845,237 @@
      "stringUnit": {
       "state": "translated",
       "value": "Поездки"
+     }
+    }
+   }
+  },
+  "Trial balance": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Summen- und Saldenliste"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balance de comprobación"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balance générale"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bilancio di verifica"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "試算表"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "시산표"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Proefbalans"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balancete"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Оборотно-сальдовая ведомость"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "试算平衡表"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "試算平衡表"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ميزان المراجعة"
+     }
+    }
+   }
+  },
+  "Trial balance, credit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldenliste, Haben"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comprobación, haber"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balance générale, crédit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bilancio di verifica, avere"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "試算表、貸方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "시산표, 대변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Proefbalans, credit"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balancete, crédito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ведомость, кредит"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "试算平衡表，贷方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "試算平衡表，貸方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ميزان المراجعة، دائن"
+     }
+    }
+   }
+  },
+  "Trial balance, debit": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldenliste, Soll"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comprobación, debe"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balance générale, débit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bilancio di verifica, dare"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "試算表、借方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "시산표, 차변"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Proefbalans, debet"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balancete, débito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ведомость, дебет"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "试算平衡表，借方"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "試算平衡表，借方"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ميزان المراجعة، مدين"
      }
     }
    }
@@ -77689,6 +81077,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Снять все отметки"
+     }
+    }
+   }
+  },
+  "Unused accounts": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Unbenutzte Konten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cuentas sin usar"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comptes inutilisés"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conti non usati"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未使用の科目"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "사용하지 않은 계정"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ongebruikte rekeningen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contas não usadas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Неиспользуемые счета"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未使用的科目"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未使用的科目"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الحسابات غير المستخدمة"
      }
     }
    }
@@ -80773,6 +84238,83 @@
     }
    }
   },
+  "With what is in them": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mit allem darin"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Con lo que contienen"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Avec leur contenu"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Con ciò che contengono"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "下位科目を含む金額"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "하위 계정 포함"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Met wat erin zit"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Com o que há nelas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Вместе с вложенными"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "包含下级科目"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "包含下級科目"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مع ما تضمه"
+     }
+    }
+   }
+  },
   "With your password": {
    "extractionState": "manual",
    "localizations": {
@@ -80846,6 +84388,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "Вашим паролем"
+     }
+    }
+   }
+  },
+  "Words in the description": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wörter in der Beschreibung"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Palabras en la descripción"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mots dans la description"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parole nella descrizione"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "摘要に含まれる語句"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "설명에 들어 있는 단어"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Woorden in de omschrijving"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Palavras na descrição"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Слова в описании"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "说明中的文字"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "說明中的文字"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كلمات في الوصف"
+     }
+    }
+   }
+  },
+  "Work sheet for the end of a year": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abschlussübersicht zum Jahresende"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hoja de trabajo de fin de año"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Feuille de travail de fin d’année"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Foglio di lavoro di fine anno"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "年度末の精算表"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "연말 정산표"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Werkblad voor het jaareinde"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Planilha de trabalho de fim de ano"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Рабочая таблица на конец года"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "年末工作底稿"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "年末工作底稿"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ورقة عمل نهاية السنة"
      }
     }
    }

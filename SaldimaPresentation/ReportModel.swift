@@ -141,16 +141,82 @@ public final class ReportModel {
     }
 
     /// Of the amounts, when there are more than one.
-    public var columns: [String] { [] }
+    public var columns: [String] {
+        guard report == .trialBalance else { return [] }
+        guard choices.trial == .workSheet else { return [say("Debit"), say("Credit")] }
+        return [
+            say("Trial balance, debit"), say("Trial balance, credit"), say("Adjustments, debit"), say("Adjustments, credit"), say("Adjusted, debit"),
+            say("Adjusted, credit"), say("Income statement, debit"), say("Income statement, credit"), say("Balance sheet, debit"),
+            say("Balance sheet, credit"),
+        ]
+    }
 
-    public var rows: [Row] { [] }
+    public var rows: [Row] {
+        guard let reply else { return [] }
+        return reply.rows.enumerated().map { index, row in
+            var account: Guid?, isHeading = false, isTotal = true
+            switch row.kind {
+            case .account(let id): (account, isTotal) = (id, false)
+            case .heading: (isHeading, isTotal) = (true, false)
+            default: break
+            }
+            return Row(
+                id: index, title: Self.title(of: row), depth: row.depth,
+                amounts: row.amounts.map { $0.map { AmountText.text($0, currency: reply.currency) } ?? "" }, account: account, isHeading: isHeading,
+                isTotal: isTotal)
+        }
+    }
+
+    private static func title(of row: RunReport.Row) -> String {
+        switch row.kind {
+        case .heading(let part): title(of: part)
+        case .account: row.name
+        case .subtotal: say("Total \(row.name)")
+        case .total(let part): total(of: part)
+        case .earnings: say("Retained earnings")
+        case .liabilitiesAndEquity: say("Liabilities and equity")
+        case .net: say("Net profit")
+        case .sums: say("Total")
+        }
+    }
 
     // MARK: To take away
 
     /// Numbers without a currency sign, so that any spreadsheet can count them.
-    public var csv: String { "" }
+    public var csv: String {
+        let head = ([say("Level"), say("Name")] + (columns.isEmpty ? [say("Amount")] : columns)).map(Self.field)
+        let lines = (reply?.rows ?? []).map { row in
+            [String(row.depth), Self.field(Self.title(of: row))] + row.amounts.map { $0?.rawValue ?? "" }
+        }
+        return ([head] + lines).map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
+    }
 
-    static func field(_ text: String) -> String { text }
+    /// A name that starts like a formula would be worked out by a spreadsheet, so it gets an apostrophe.
+    static func field(_ text: String) -> String {
+        let isFormula = text.first.map { "=+-@\t\r".contains($0) } ?? false
+        let safe = isFormula ? "'" + text : text
+        guard isFormula || safe.contains(where: { ",\"\n\r".contains($0) }) else { return safe }
+        return "\"" + safe.replacing("\"", with: "\"\"") + "\""
+    }
 
-    public func html(isRightToLeft: Bool = false) -> String { "" }
+    /// Pages of HTML that need nothing from anywhere else.
+    public func html(isRightToLeft: Bool = false) -> String {
+        let start = isRightToLeft ? "right" : "left", end = isRightToLeft ? "left" : "right"
+        let head = columns.isEmpty ? "" : "<tr><th></th>" + columns.map { "<th class=\"n\">\(PrintedPage.safe($0))</th>" }.joined() + "</tr>"
+        let body = rows.map { row in
+            let style = row.isHeading ? " class=\"h\"" : row.isTotal ? " class=\"t\"" : ""
+            let amounts = row.amounts.map { "<td class=\"n\">\(PrintedPage.safe($0))</td>" }.joined()
+            return "<tr\(style)><td style=\"padding-\(start): \(row.depth * 14)pt\">\(PrintedPage.safe(row.title))</td>\(amounts)</tr>"
+        }.joined()
+        return """
+            <!DOCTYPE html><html dir="\(isRightToLeft ? "rtl" : "ltr")"><head><meta charset="utf-8"><style>
+            body { font-family: -apple-system, sans-serif; font-size: \(columns.count > 2 ? 6 : 10)pt; color: #000; background: #fff; margin: 0; }
+            h1 { font-size: 18pt; margin: 0; } p { margin: 2pt 0 14pt 0; } table { border-collapse: collapse; width: 100%; }
+            td, th { vertical-align: top; text-align: \(start); padding: 2.5pt 0; } th { border-bottom: 1pt solid #000; }
+            td.n, th.n { text-align: \(end); padding-\(start): 6pt; } td.n { white-space: nowrap; }
+            .h td { font-weight: bold; padding-top: 12pt; } .t td { font-weight: bold; border-top: 0.5pt solid #888; } tr { page-break-inside: avoid; }
+            </style></head><body><h1>\(PrintedPage.safe(title))</h1><p>\(PrintedPage.safe(covers))</p><table>\(head)\(body)</table>
+            \(caveat.map { "<p>\(PrintedPage.safe($0))</p>" } ?? "")</body></html>
+            """
+    }
 }

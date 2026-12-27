@@ -89,6 +89,11 @@ public struct ReportBook: Sendable {
         self.foreign = foreign
     }
 
+    /// Whether anything happened by then in an account that is kept in something else, such as shares.
+    public func leavesSomeOut(until day: String) -> Bool {
+        !foreign.isEmpty && transactions.contains { $0.date.prefix(10) <= day && $0.splits.contains { foreign.contains($0.accountGuid) } }
+    }
+
     /// What each account got from the transactions that count.
     func balances(where counts: (_ day: Substring, _ transaction: StoredTransaction) -> Bool) throws -> Balances {
         var own: [Guid: Money] = [:]

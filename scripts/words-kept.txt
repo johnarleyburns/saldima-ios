@@ -38,5 +38,7 @@ ImportView.swift|November.pdf
 PrintedPage.swift|<
 PrintedPage.swift|\n            <!DOCTYPE
 ReceiptText.swift
+ReportModel.swift|<
+ReportModel.swift|\n            <!DOCTYPE
 TapTestAssistant.swift
 TapTestBook.swift

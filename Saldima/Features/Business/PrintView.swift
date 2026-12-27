@@ -40,9 +40,7 @@ struct PrintView: View {
                 }
                 ToolbarItem(placement: .primaryAction) {
                     if let pdf, let title = wanted.page?.title {
-                        ShareLink(item: PdfFile(data: pdf, name: title), preview: SharePreview(title, image: Image(systemName: "doc.richtext"))) {
-                            Label("Share", systemImage: "square.and.arrow.up")
-                        }
+                        PdfFile(data: pdf, name: title).link
                     }
                 }
             }
@@ -57,7 +55,7 @@ struct PrintView: View {
 }
 
 /// Made only when somebody shares it, so that no copy lies about.
-private struct PdfFile: Transferable {
+struct PdfFile: Transferable {
     let data: Data
     let name: String
 
@@ -65,9 +63,13 @@ private struct PdfFile: Transferable {
         DataRepresentation(exportedContentType: .pdf, exporting: \.data)
             .suggestedFileName { $0.name.replacing("/", with: "-") + ".pdf" }
     }
+
+    var link: some View {
+        ShareLink(item: self, preview: SharePreview(name, image: Image(systemName: "doc.richtext"))) { Label("Share", systemImage: "square.and.arrow.up") }
+    }
 }
 
-private struct PdfView: UIViewRepresentable {
+struct PdfView: UIViewRepresentable {
     let pdf: Data
 
     func makeUIView(context: Context) -> PDFView {

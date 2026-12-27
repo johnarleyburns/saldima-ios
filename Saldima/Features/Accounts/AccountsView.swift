@@ -155,6 +155,7 @@ struct AccountsView: View {
                 }
                 Section {
                     NavigationLink("Show all accounts", value: Route.allAccounts)
+                    NavigationLink("Reports", value: Route.reports)
                 }
                 if session.business.isUsed {
                     Section {
