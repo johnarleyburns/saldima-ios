@@ -17,6 +17,10 @@ If these disagree, stop and write it under "Open questions" in the plan.
 
 - The book on the phone is the book: one GnuCash XML file per company, receipts beside it.
 - What we do not model in a GnuCash file is kept and written back untouched.
+- Saldima contains none of GnuCash's code, texts, translations or report files (owner, 2026-12-26). Go by
+  its files, its manual and what the program answers when it is run. Do not open its report code at all.
+  Do not write "clean room" for the engine: some of its file format was looked up in the source.
+- Every standard report, listed in `docs/REPORTS.md`, and the person's own Scheme reports.
 - Everything works offline except bank refresh, price quotes and assistants.
 - No sign-in, analytics, ads, crash SDK or third-party packages. Settings links to the public source.
 - The only purchases are optional support consumables. They never unlock anything.

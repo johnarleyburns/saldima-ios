@@ -9,6 +9,23 @@ want, ask an assistant about your book.
 **Compatible with GnuCash.** Saldima is an independent project, not affiliated with or endorsed by
 the GnuCash project.
 
+## None of GnuCash's code
+
+Saldima contains no code, translations or report files from GnuCash. It was written from scratch to
+read and write the same files, going by its files, its documentation and what the program does. Every
+change is checked against the program itself: GnuCash opens the books that Saldima wrote, and must find
+the same balances. What Saldima does not know in a file is kept as it was.
+
+Where a detail of the file format was not documented, it was looked up in GnuCash's source. Nothing was
+copied from it, and the reports are made without looking at how GnuCash writes its own.
+
+## Reports
+
+The aim is every standard report of GnuCash, written anew, and reports in Scheme that you wrote for
+GnuCash yourself. [`docs/REPORTS.md`](docs/REPORTS.md) says which are done; the app is not released
+before all of them are. A report counts as done when a test compares its numbers with those that
+GnuCash gives for the same book.
+
 ## Status
 
 Not released. The app is moving from hosted Saldima books to a book kept on the phone, in the steps

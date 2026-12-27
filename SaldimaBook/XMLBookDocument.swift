@@ -1069,9 +1069,8 @@ final class XMLBookDocument {
 
     /// The budget's own per-account KVP frame (`bgt:slots` -> one `slot`
     /// keyed by the account's guid, `type="frame"`, holding one nested
-    /// `slot` per set period keyed by its number) -- the exact shape
-    /// `make_period_data_path` writes in desktop GnuCash's own
-    /// `gnc-budget.cpp`. `nil` if the account has never had an amount set.
+    /// `slot` per set period keyed by its number).
+    /// `nil` if the account has never had an amount set.
     private func findBudgetAccountFrame(_ budgetNode: XNode, accountGuid: Guid) -> XNode? {
         guard let slots = firstChild(budgetNode, localName: "slots"),
               let accountSlot = findSlot(slots, key: accountGuid.rawValue)
