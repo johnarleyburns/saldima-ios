@@ -232,12 +232,13 @@ extension BookStore {
         let holder = note.account ?? bill.account ?? holder
         let details = PaymentDetails(id: id, amount: amount, day: day, account: holder)
         do {
-            let ends = try [note, bill].map { one in
+            var ends: [(side: Guid, lot: Guid, value: Money)] = []
+            for one in [note, bill] {
                 let posted = one.posted == nil ? try postPaidPart(of: one, details, holder: holder, in: document, ids: ids) : one.id
                 guard let row = document.documents().first(where: { $0.guid == posted }), let lot = row.lot, row.account == holder else {
                     throw BusinessError.wrongAccount
                 }
-                return (side: ids.guid(), lot: lot, value: (one.kind == .invoice) == one.isCreditNote ? amount : amount.negated())
+                ends.append((side: ids.guid(), lot: lot, value: (one.kind == .invoice) == one.isCreditNote ? amount : amount.negated()))
             }
             document.postTransaction(
                 guid: id, date: day, description: document.owners(note.kind).first { $0.guid == note.partner }?.fields.name ?? "",
