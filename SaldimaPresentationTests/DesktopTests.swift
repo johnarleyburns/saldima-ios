@@ -232,13 +232,13 @@ struct DesktopTests {
             let source = ids.guid(), charged = ids.guid()
             try await store.saveDraft(
                 .bill, .init(
-                    partner: vendor, number: "C1", opened: "2027-01-05",
+                    partner: vendor, number: "X1", opened: "2027-01-05",
                     lines: ["Theirs", "Waits"].map { .init(day: "2027-01-05", text: $0, quantity: try money(300), price: try money(30_00), account: expense, isCharged: true) },
                     chargeTo: .some(client)), as: source, ids: ids)
             try await store.post(document: source, on: "2027-01-06", due: "2027-02-05", account: payable, ids: ids)
             var cost = try #require(await store.costs().first { $0.line.text == "Theirs" }?.line)
             (cost.price, cost.account) = (try money(45_00), income)
-            try await store.saveDraft(.invoice, .init(partner: client, number: "C2", opened: "2027-01-07", lines: [cost]), as: charged, ids: ids)
+            try await store.saveDraft(.invoice, .init(partner: client, number: "X2", opened: "2027-01-07", lines: [cost]), as: charged, ids: ids)
             try await store.post(document: charged, on: "2027-01-07", due: "2027-02-06", account: receivable, ids: ids)
             let part = try await save(.invoice, [("Zebra first", 150, 33_33), ("Apple second", 125, 80_00)])
             let back = try await save(.invoice, [("Taken back", 100, 7_00)]), full = try await save(.invoice, [("Paid", 100, 9_00)])
