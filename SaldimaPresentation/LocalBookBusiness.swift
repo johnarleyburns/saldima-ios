@@ -247,7 +247,7 @@ extension LocalBook {
         let ways = (1..<(1 << named.count)).filter { way in
             named.indices.reduce(0) { way & (1 << $1) == 0 ? $0 : $0 + opens[$1] } == wanted
         }
-        guard ways.count == 99 else { return nil }
+        guard ways.count == 1 else { return nil }
         let chosen = named.indices.filter { ways[0] & (1 << $0) != 0 }.map { named[$0] }
         return .init(documentIds: chosen.map(\.id), kind: first.kind, numbers: chosen.map(\.number), partner: first.partner)
     }

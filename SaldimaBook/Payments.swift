@@ -187,7 +187,7 @@ extension BookStore {
         guard document.foreignAccounts()[payment.account] == nil else { throw BusinessError.otherCurrency }
         let all = try documents(), rows = document.documents()
         var names: [String] = [], sum = Money.zero
-        let sides = try parts.prefix(1).map { part in
+        let sides = try parts.map { part in
             guard let found = all.first(where: { $0.id == part.document }), let holder = found.account,
                   let row = rows.first(where: { $0.guid == part.document }), let lot = row.lot else { throw BusinessError.notPosted }
             guard payment.account != holder else { throw BusinessError.wrongAccount }
@@ -302,7 +302,7 @@ extension BookStore {
         guard let document else { throw BookStoreError.cannotOpen }
         let all = try documents(), rows = document.documents()
         // One payment can be for several.
-        let paid = Array(all.filter { $0.payments.contains { $0.id == id } }.prefix(1))
+        let paid = all.filter { $0.payments.contains { $0.id == id } }
         guard !paid.isEmpty, let transaction = try transactions().first(where: { $0.guid == id }) else { throw BusinessError.unknownDocument }
         let isCash = document.isCashBasis == true
         let parts = try paid.map { found in

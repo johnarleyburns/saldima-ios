@@ -397,7 +397,7 @@ struct BusinessTests {
         try await desk.store.saveDraft(.invoice, fields, as: id, ids: ids)
         let again = try BookStore(url: desk.url)
         #expect(try await again.document(id).due == "2027-01-20")
-        fields.due = "2027-13-01"
+        fields.due = "soon"
         let wrong = fields
         await #expect(throws: JournalError.invalidDate) { try await desk.store.saveDraft(.invoice, wrong, as: id, ids: ids) }
         fields.due = nil

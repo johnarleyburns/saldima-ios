@@ -232,9 +232,9 @@ public struct CommitPendingBankTransactions: ToolCall, Equatable {
         public let action: Action
         public let accountId: Guid?
         public let transactionId: Guid?
-        public let documentIds: [Guid]
+        public let documentIds: [Guid]?
 
-        private init(_ id: Guid, _ action: Action, accountId: Guid? = nil, transactionId: Guid? = nil, documentIds: [Guid] = []) {
+        private init(_ id: Guid, _ action: Action, accountId: Guid? = nil, transactionId: Guid? = nil, documentIds: [Guid]? = nil) {
             self.documentIds = documentIds
             self.id = id
             self.action = action

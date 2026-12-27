@@ -90,7 +90,7 @@ public final class BusinessModel {
     }
 
     private func isLate(_ one: Document) -> Bool {
-        guard let due = one.due, due > when.dayOf(clock.now()) else { return false }
+        guard let due = one.due, due < when.dayOf(clock.now()) else { return false }
         return !Self.isZero(one.open) && !one.open.rawValue.hasPrefix("-")
     }
 
