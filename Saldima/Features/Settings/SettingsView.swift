@@ -91,7 +91,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(say("Version \(version)"))
                         Link("Source code", destination: app.sourceURL)
-                        Link("Privacy", destination: URL(string: "https://saldima.com/privacy")!)
+                        Link("Privacy", destination: URL(string: "https://johnarleyburns.github.io/saldima-ios/privacy.html")!)
                     }
                     .padding(.top, Spacing.m)
                 }
