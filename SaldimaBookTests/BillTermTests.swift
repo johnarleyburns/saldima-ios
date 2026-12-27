@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import Foundation
 import Testing
 
 @testable import SaldimaBook
 import SaldimaCore
 
-/// `billTermDueDate`/`billTermDiscountDate` port real GnuCash's
-/// `gncBillTermComputeDueDate`/`compute_time`/`compute_monthyear`
-/// (`libgnucash/engine/gncBillTerm.c`) -- these cases are chosen to match
-/// that source's own worked examples and edge cases, not invented: the
-/// days-type flat offset, the proximo-type cutoff/month selection (both
-/// the positive-cutoff and relative-to-month-end negative-cutoff forms),
-/// the day-of-month clamp for a short due month, and year rollover.
+/// When something is due, by its billing terms.
 @Suite("BillTerm due/discount date computation")
 struct BillTermTests {
     private func daysTerm(dueDays: Int, discountDays: Int = 0, discount: Money = .zero) -> BillTerm {
@@ -68,22 +63,16 @@ struct BillTermTests {
         #expect(try billTermDueDate(postingDate: "2026-12-20", term: term) == "2027-01-19")
     }
 
-    // MARK: - Proximo type: due month selection (`compute_monthyear`)
+    // MARK: - Proximo type: due month selection
 
     @Test("proximo: posting day at or before the cutoff is due next month")
     func proximoBeforeCutoffDueNextMonth() throws {
-        // Real source's own worked example: cutoff = 19, due day = 20,
-        // post date 14-06-2010 (day <= cutoff) -> due 20-07-2010.
         let term = proximoTerm(dueDay: 20, cutoffDay: 19)
         #expect(try billTermDueDate(postingDate: "2010-06-14", term: term) == "2010-07-20")
     }
 
     @Test("proximo: posting day after the cutoff is due the month after next")
     func proximoAfterCutoffDueMonthAfterNext() throws {
-        // Real source's own worked example: cutoff = 19, due day = 20,
-        // post date 22-06-2010 (day > cutoff) -> due 20-08-2010 (the
-        // month after next -- the source comment's own "20-02-2010" looks
-        // like a typo for 20-08-2010 given the stated algorithm).
         let term = proximoTerm(dueDay: 20, cutoffDay: 19)
         #expect(try billTermDueDate(postingDate: "2010-06-22", term: term) == "2010-08-20")
     }
@@ -141,6 +130,23 @@ struct BillTermTests {
         let term = daysTerm(dueDays: 30)
         #expect(throws: BillTermDateError.invalidDate) {
             try billTermDueDate(postingDate: "not-a-date", term: term)
+        }
+    }
+
+    private struct Asked: Decodable {
+        let posted: String, kind: String, due: Int, cutoff: Int, answer: String
+    }
+
+    /// `scripts/due-days.py` asked GnuCash 5.5 itself.
+    @Test("GnuCash gives the same day, 400 times")
+    func sameAsDesktop() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Fixtures/desktop/due-days.json")
+        let asked = try JSONDecoder().decode([Asked].self, from: Data(contentsOf: file))
+        #expect(asked.count == 400)
+        for one in asked {
+            let term = one.kind == "days" ? daysTerm(dueDays: one.due) : proximoTerm(dueDay: one.due, cutoffDay: one.cutoff)
+            #expect(try billTermDueDate(postingDate: one.posted, term: term) == one.answer, "\(one)")
         }
     }
 }

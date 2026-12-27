@@ -18,7 +18,8 @@ contains no code copied from, the projects below.
 - GnuCash (https://www.gnucash.org) — the file format, accounting model and
   desktop application this product is compatible with. GnuCash is licensed
   under GPL-2.0-or-later. Used as a behavioural reference only; no GnuCash code
-  is linked into Saldima or shipped to users.
+  is linked into Saldima or shipped to users. In tests, the program itself is run
+  and its answers compared.
 - gnucash-web (https://github.com/joshuabach/gnucash-web) — a GPLv3 reference
   for screens and scope. Behavioural reference only; no code copied.
 - piecash (https://pypi.org/project/piecash) — a GPLv3 Python library.
