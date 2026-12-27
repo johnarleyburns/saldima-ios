@@ -327,7 +327,8 @@ struct InvoiceModelTests {
         let form = DocumentFormModel(model)
         (form.newName, form.lines[0].text, form.lines[0].price) = ("Example Client", "Goods", "100")
         form.lines[0].account = try income(overview)
-        form.opened = try #require(model.when.date(of: #require(Day("2027-06-20"))))
+        let day = try #require(Day("2027-06-20"))
+        form.opened = try #require(model.when.date(of: day))
         let terms = form.newTerms()
         #expect(!terms.canSave)
         (terms.name, terms.days, terms.discount, terms.discountDays) = ("Net 10", "10", "2", "5")
@@ -346,7 +347,7 @@ struct InvoiceModelTests {
         #expect(next.terms == terms.termsId)
 
         // On a day of the next month.
-        let edited = TermsFormModel(model, editing: try #require(model.terms.first))
+        let edited = TermsFormModel(model, editing: model.terms.first)
         #expect(edited.discount == "2" && edited.discountDays == "5" && edited.days == "10")
         (edited.isDays, edited.days, edited.cutoff) = (false, "15", "0")
         await edited.save()
