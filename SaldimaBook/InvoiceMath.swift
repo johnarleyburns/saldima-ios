@@ -51,7 +51,7 @@ public struct WorkedLines: Equatable, Sendable {
     public let taxes: [Share]
     public let total: Money
 
-    init(_ lines: [DocumentLine], table: (Guid) -> TaxTable?) throws {
+    public init(_ lines: [DocumentLine], table: (Guid) -> TaxTable?) throws {
         var nets: [Money] = [], sums: [(account: Guid, amount: Exact)] = [], total = Money.zero
         for var line in lines {
             (line.tax, line.discount) = (nil, nil) // STUB
