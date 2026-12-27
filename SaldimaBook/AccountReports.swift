@@ -84,7 +84,7 @@ extension ReportBook {
             if options.hasSubtotals, lines.count > before { lines.append(.init(.subtotal(node.id), name: node.name, depth: place, shown(total))) }
         }
         for root in roots where parts.contains(root.part) { draw(root, 0) }
-        return []
+        return lines
     }
 
     private func section(
@@ -151,7 +151,6 @@ extension ReportBook {
             ]
         }
         var lines: [ReportLine] = [], sums = Array(repeating: (debit: Money.zero, credit: Money.zero), count: columns.count)
-        _ = roots.count
         func draw(_ node: Node, _ depth: Int) throws {
             var amounts: [Money?] = []
             for (index, column) in columns.enumerated() {
@@ -163,7 +162,7 @@ extension ReportBook {
             lines.append(.init(.account(node.id), name: node.name, depth: depth, amounts: amounts))
             for child in node.children { try draw(child, depth + 1) }
         }
-        
+        for root in roots { try draw(root, 0) }
         lines.append(.init(.sums, amounts: sums.flatMap { [$0.debit, $0.credit] }))
         guard options.variation == .workSheet else { return lines }
         // The profit fills the smaller side of both, and then they are even.
