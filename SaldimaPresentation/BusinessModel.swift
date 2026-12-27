@@ -163,6 +163,28 @@ public final class BusinessModel {
 
     public func deleteTerms(_ id: Guid) async { await run { _ = try await $0.call(SaveTerms(id: id, terms: nil)) } }
 
+    // MARK: Paid ahead
+
+    /// Who paid more than was open, and how much of it is left.
+    public var ahead: [Row] {
+        (known[kind]?.ahead ?? []).map { one in
+            Row(
+                id: one.partnerId, title: partners.first { $0.id == one.partnerId }?.card.name ?? say("No name"), subtitle: "",
+                amount: money(one.amount), isLate: false)
+        }
+    }
+
+    /// "$30.00", when this one can be paid with it.
+    public func ahead(for one: Document) -> String? {
+        guard !one.isCreditNote, canPay(one) else { return nil }
+        return known[kind(of: one.id)]?.ahead.first { $0.partnerId == one.partnerId }.map { money($0.amount) }
+    }
+
+    public func useAhead(for id: Guid) async {
+        let call = UseAhead(documentId: id, date: when.dayOf(clock.now()))
+        await run { _ = try await $0.call(call) }
+    }
+
     // MARK: Credit notes
 
     /// What a credit note can be taken off: whatever the same customer still has to pay.
@@ -637,6 +659,7 @@ public final class PaymentFormModel: Identifiable {
     public var account: Guid?
     public var number = ""
     public var memo = ""
+    public var keepsRest = false
     /// What is in the book already and may be this payment.
     public private(set) var known: [ListPossiblePayments.Item] = []
     /// It is this one of them.
@@ -669,6 +692,13 @@ public final class PaymentFormModel: Identifiable {
             .filter { !LocalBook.isUnplaced($0.name) }
     }
 
+    /// "$30.00", when it is more than is open.
+    public var rest: String? {
+        guard !document.isCreditNote, let typed = NewReceiptModel.amount(from: amount).flatMap({ try? Money.parseExact($0.rawValue) }),
+              let open = try? Money.parseExact(document.open.rawValue), let rest = try? Money.subtract(typed, open), rest.num > 0 else { return nil }
+        return (try? rest.formatted(fraction: 100)).flatMap(Amount.init).map(business.money)
+    }
+
     /// Looks for a payment that came with the bank's transactions, so that it is not entered twice.
     public func load() async {
         known = (try? await business.tools.call(ListPossiblePayments(documentId: document.id)).items) ?? []
@@ -692,7 +722,7 @@ public final class PaymentFormModel: Identifiable {
         guard canSave, let account, let amount = NewReceiptModel.amount(from: amount) else { return }
         let call = PayDocument(
             id: document.id, paymentId: paymentId, amount: amount, date: business.when.dayOf(date), accountId: account, number: number,
-            memo: memo)
+            memo: memo, keepsRest: keepsRest && rest != nil)
         isSaved = await business.run { _ = try await $0.call(call) }
     }
 }

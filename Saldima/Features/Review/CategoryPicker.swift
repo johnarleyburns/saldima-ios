@@ -66,7 +66,7 @@ struct CategoryPicker: View {
 
 /// Ticks the invoices or bills that one transaction paid.
 private struct SeveralView: View {
-    let model: SeveralModel
+    @Bindable var model: SeveralModel
     let close: () -> Void
 
     var body: some View {
@@ -88,6 +88,9 @@ private struct SeveralView: View {
                 }
             } footer: {
                 Text(model.status)
+            }
+            if let rest = model.rest {
+                Section { Toggle(say("Keep \(rest) for the next one"), isOn: $model.keepsRest) }
             }
         }
         .navigationTitle(model.kind == .invoice ? say("Several invoices") : say("Several bills"))

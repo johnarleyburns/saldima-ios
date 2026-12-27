@@ -420,6 +420,7 @@ struct PaymentFormView: View {
                             Text("Choose").tag(Guid?.none)
                             ForEach(model.accounts) { Text($0.name).tag(Guid?.some($0.id)) }
                         }
+                        if let rest = model.rest { Toggle(say("Keep \(rest) for the next one"), isOn: $model.keepsRest) }
                     } footer: {
                         Text(say("\(model.open) is open. If this payment waits in Review, record it there instead."))
                     }

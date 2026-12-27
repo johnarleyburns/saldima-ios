@@ -170,6 +170,22 @@ struct DesktopTests {
             try await store.saveBillTerm(terms, .init(name: "Net 10", type: .proximo, dueDays: 20, cutoffDay: -3))
             _ = try await write("C3", 12_34, isCredit: true)
             _ = try await write("C4", 43_21, isCredit: false)
+            // Paid ahead: more than was open, half of it used for the next one, and the same with a bill.
+            func pay(_ kind: BusinessKind, _ number: String, _ partner: Guid, _ account: Guid, _ holder: Guid, paid: Int64?) async throws {
+                let id = try await store.saveDraft(
+                    kind, .init(
+                        partner: partner, number: number, opened: "2027-01-10",
+                        lines: [.init(day: "2027-01-10", text: number, quantity: money(1_00), price: money(25_00), account: account)]), as: ids.guid(), ids: ids)
+                try await store.post(document: id, on: "2027-01-10", due: "2027-02-05", account: holder, ids: ids)
+                guard let paid else { return try await store.useAhead(for: id, on: "2027-01-12", ids: ids) }
+                try await store.settle(
+                    document: id, .init(id: ids.guid(), amount: money(paid), day: "2027-01-11", account: bank, memo: "ahead", keepsRest: true),
+                    holder: holder, ids: ids)
+            }
+            try await pay(.invoice, "A1", client, income, receivable, paid: 75_00)
+            try await pay(.invoice, "A2", client, income, receivable, paid: nil)
+            try await pay(.bill, "A3", vendor, expense, payable, paid: 40_00)
+            try await pay(.bill, "A4", vendor, expense, payable, paid: nil)
             // Sales tax and discounts: a draft, one posted, and one posted after the rate has changed.
             let city = try await store.createAccount(.init(name: "City tax", type: .liability), ids: ids), table = ids.guid()
             for (number, percent) in [("T1", 6_25), ("T2", 7_75), ("T3", 7_75)] as [(String, Int64)] {

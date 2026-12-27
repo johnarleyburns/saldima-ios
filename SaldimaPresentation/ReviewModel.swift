@@ -66,6 +66,8 @@ public final class ReviewModel {
     private var notTheSame: Set<Guid> = []
     /// Invoices and bills that a person chose.
     private var paying: [Guid: [Guid]] = [:]
+    /// Those whose rest stays with the customer or vendor.
+    private var keeping: Set<Guid> = []
     /// The ones that wait for money, and what to do when one was paid.
     var openDocuments: @MainActor (BusinessKind) -> [ListBusiness.Document] = { _ in [] }
     var onPaid: @MainActor () async -> Void = {}
@@ -216,11 +218,12 @@ public final class ReviewModel {
     /// For one deposit that pays several invoices. Nil when they are not worth it.
     public func several(for row: ReviewRow) -> SeveralModel? {
         let kind = Self.kind(of: row.item), open = openDocuments(kind)
-        guard open.count > 1, let paid = try? Money.parseExact(row.item.amount.rawValue.replacing("-", with: "")),
-              let sum = BusinessModel.sum(open.map(\.open)), let left = try? Money.subtract(sum, paid), left.num >= 0 else { return nil }
+        guard !open.isEmpty, let paid = try? Money.parseExact(row.item.amount.rawValue.replacing("-", with: "")),
+              let sum = BusinessModel.sum(open.map(\.open)), let left = try? Money.subtract(sum, paid), open.count > 1 || left.num < 0 else { return nil }
         return SeveralModel(paid, kind, open, chosen: Set(payment(of: row.item)?.documentIds ?? []), currency: currency, when: when) { [weak self] in
             self?.paying[row.id] = $0
             self?.chosen[row.id] = nil
+            if $1 { self?.keeping.insert(row.id) } else { self?.keeping.remove(row.id) }
         }
     }
 
@@ -291,6 +294,7 @@ public final class ReviewModel {
         chosen = [:]
         notTheSame = []
         paying = [:]
+        keeping = []
         advice = [:]
         (asked, askingProblem) = (nil, nil)
         away = []
@@ -348,12 +352,14 @@ public final class ReviewModel {
         } else {
             (chosen[id], paying[id]) = (choice, nil)
         }
+        keeping.remove(id)
     }
 
     public func pay(_ id: Guid) async {
         guard let row = rows.first(where: { $0.id == id }), case .payment = row.choice, let found = payment(of: row.item),
-              await commit([.pay(id, found.documentIds)]) else { return }
+              await commit([.pay(id, found.documentIds, keepsRest: keeping.contains(id))]) else { return }
         paying[id] = nil
+        keeping.remove(id)
         await onPaid()
         // Another deposit of the same amount may have been offered the same invoice.
         await fetch(.pending, from: nil)

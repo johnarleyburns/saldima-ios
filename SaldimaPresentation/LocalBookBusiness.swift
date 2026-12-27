@@ -26,7 +26,8 @@ extension LocalBook {
         return .init(
             currency: currency, documents: shown,
             partners: partners.map { .init(id: $0.id, number: $0.number, card: Self.card($0.fields), isActive: $0.fields.isActive, termsId: $0.terms) },
-            isCash: isCash, taxRates: taxes, terms: terms)
+            isCash: isCash, taxRates: taxes, terms: terms,
+            ahead: try await store.ahead().filter { $0.kind == kind }.map { .init(partnerId: $0.partner, amount: try Self.cents($0.amount)) })
     }
 
     private static func shown(_ table: TaxTable) -> TaxRate {
@@ -220,7 +221,7 @@ extension LocalBook {
         let done = try await settle(
             [try await find(call.id, in: store)], .init(
                 id: call.paymentId, amount: amount, day: call.date.rawValue, account: call.accountId, number: Self.short(call.number),
-                memo: Self.short(call.memo), existing: call.existing), in: store)
+                memo: Self.short(call.memo), existing: call.existing, keepsRest: call.keepsRest), in: store)
         return .init(id: done)
     }
 
@@ -373,6 +374,14 @@ extension LocalBook {
             try await store.use(credit: call.creditId, for: call.documentId, on: call.date.rawValue, as: call.useId, holder: account, ids: self.ids)
         }
         return .init(id: call.useId)
+    }
+
+    func useAhead(_ call: UseAhead) async throws -> BusinessDone {
+        let store = try opened().store
+        let found = try await find(call.documentId, in: store)
+        if found.posted == nil, try await store.isCashBasis() != true { throw Self.invalid(say("It is a draft. Post it first.")) }
+        try await checked { try await store.useAhead(for: call.documentId, on: call.date.rawValue, ids: self.ids) }
+        return .init(id: call.documentId)
     }
 
     func saveTaxRate(_ call: SaveTaxRate) async throws -> BusinessDone {
