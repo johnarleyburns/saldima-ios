@@ -385,6 +385,7 @@ final class TapTests: XCTestCase {
         expect("New expense voucher", in: app)
         fill("Employee name", with: "Pat Example", in: app)
         fill("What it is for", with: "Taxi", in: app)
+        fill("0.00", with: "25", in: app)
         picture("38d new voucher")
         app.navigationBars["New expense voucher"].buttons["Save"].tap()
         XCTAssertTrue(app.navigationBars["New expense voucher"].waitForNonExistence(timeout: 10))
