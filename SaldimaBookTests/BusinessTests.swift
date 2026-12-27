@@ -260,7 +260,8 @@ struct BusinessTests {
         #expect(try await balance(desk, holder) == -15_69)
         #expect(try await desk.store.taxTables().count { $0.invisible } == 2)
         // GnuCash wants them side by side in the file.
-        let kinds = try String(contentsOf: desk.url, encoding: .utf8).split(separator: "<gnc:Gnc").dropFirst().map { $0.prefix { $0.isLetter } }
+        let plain = try Gzip.inflate(Data(contentsOf: desk.url))
+        let kinds = String(decoding: plain, as: UTF8.self).split(separator: "<gnc:Gnc").dropFirst().map { $0.prefix { $0.isLetter } }
         let places = kinds.indices.filter { kinds[$0] == "TaxTable" || kinds[$0] == "TaxTableEntry" }
         #expect(places.count == 6 && places.last.map { $0 - (places.first ?? 0) } == 5)
         // Taken back, it can be chosen again. The first one keeps its old rate.
