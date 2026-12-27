@@ -48,7 +48,11 @@ final class TapTests: XCTestCase {
             picture("missing \(title)")
             return XCTFail("\"\(title)\" did not open", file: file, line: line)
         }
-        if bar.waitForNonExistence(timeout: 2) { XCTFail("\"\(title)\" closed by itself", file: file, line: line) }
+        if bar.waitForNonExistence(timeout: 2) {
+            picture("missing \(title) closed")
+            let isBack = bar.waitForExistence(timeout: 5)
+            XCTFail("\"\(title)\" closed by itself\(isBack ? ", and came back" : "")", file: file, line: line)
+        }
     }
 
     private func back(_ app: XCUIApplication) {
