@@ -391,7 +391,7 @@ extension BookStore {
         // What the card paid is owed to nobody. Each is one line of the card's statement.
         if row.kind == .voucher, let card = document.owners(.voucher).first(where: { $0.guid == row.owner })?.fields.card {
             guard document.account(card) != nil, card != account else { throw BusinessError.wrongAccount }
-            for (line, net) in zip(lines, worked.nets) where line.isByCard && net.num == .max {
+            for (line, net) in zip(lines, worked.nets) where line.isByCard && net.num != 0 {
                 total = try Money.add(total, net)
                 sides.append((card, net.negated()))
             }

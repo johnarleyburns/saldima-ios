@@ -3060,6 +3060,7 @@ extension XMLBookDocument {
         switch text(owner, "type") {
         case "gncCustomer": kind = .invoice
         case "gncVendor": kind = .bill
+        case "gncEmployee": kind = .voucher
         default: return nil
         }
         let credit = firstChild(node, localName: "slots").flatMap { findSlot($0, key: "credit-note") }
