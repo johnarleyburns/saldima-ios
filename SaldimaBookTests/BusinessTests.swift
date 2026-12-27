@@ -502,7 +502,8 @@ struct BusinessTests {
             try await desk.store.saveDraft(.invoice, .init(partner: other, opened: "2027-01-05", lines: lines, job: .some(job.id)), as: id, ids: ids)
         }
         try await desk.store.saveDraft(.invoice, .init(partner: partner, opened: "2027-01-05", lines: lines, job: .some(job.id)), as: id, ids: ids)
-        #expect(try await desk.store.document(id).job == job.id && desk.store.document(id).partner == partner)
+        let made = try await desk.store.document(id)
+        #expect(made.job == job.id && made.partner == partner)
         await #expect(throws: BusinessError.jobInUse) { try await desk.store.deleteJob(job.id) }
         await #expect(throws: BusinessError.partnerInUse) { try await desk.store.deletePartner(partner) }
         await #expect(throws: BusinessError.jobInUse) { try await desk.store.saveJob(.init(id: job.id, kind: .invoice, partner: other, name: "Roof")) }
