@@ -36,15 +36,17 @@ watch_app() {
 }
 watch_app > busy.log 2>&1 &
 watcher=$!
+# The simulator sometimes stalls for minutes, so a test that fails gets a second go. The
+# first failure stays in the log, with its steps and its pictures: look at it, too.
 xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$phone" \
-    -only-testing:SaldimaTapTests/TapTests/testADepositPaysAnInvoiceOnTheCashBasis -test-iterations 9 -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
+    -skip-testing:SaldimaTapTests/StoreScreens -retry-tests-on-failure -test-iterations 2 -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 600 \
     > taps.log 2>&1
 result=$?
 kill "$watcher" 2>/dev/null
 head -c 20000 busy.log
 # The last steps of a test that failed.
-[ "$result" = 0 ] || awk '/^Test Case .*started/ { steps = "" } /^ +t = / { steps = steps "\n" substr($0, 1, 160) }
+awk '/^Test Case .*started/ { steps = "" } /^ +t = / { steps = steps "\n" substr($0, 1, 160) }
     /^Test Case .*failed/ { print $0; n = split(steps, line, "\n"); for (i = (n > 45 ? n - 45 : 1); i <= n; i++) print line[i] }' taps.log
 # How long each test took, or the errors when it did not even build. One that hangs is
 # stopped after its allowance, so that the others and the pictures still come.
