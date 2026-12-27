@@ -49,10 +49,8 @@ struct PrintTests {
         let answers = try JSONDecoder().decode(Answers.self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/printed.json")))
         #expect(answers.pages.count == 5)
         for (number, printed) in answers.pages {
-            let id = try #require(BusinessKind.allCases.lazy.flatMap { kind in
-                model.kind = kind
-                return model.documents
-            }.first { $0.number == number }?.id)
+            model.kind = number == "B1" ? .bill : .invoice
+            let id = try #require(model.documents.first { $0.number == number }?.id)
             let page = try #require(model.page(for: id))
             func answer(_ name: String) -> String? { printed.first { $0.first == name && $0.count == 2 }?.last }
             func value(_ name: String) -> String? { (page.facts + page.sums + [page.left]).first { $0.name == name }?.value }
