@@ -123,7 +123,14 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   the two. Payment terms, also for a customer. A posted invoice keeps the terms it had.
 - [x] 4.3c Payments of more than is open. The rest stays with the customer, and pays a later invoice. On the cash
   basis it is income once an invoice uses it.
-- [ ] 4.4 Printed invoices (PDF), jobs, employees and their vouchers.
+- [x] 4.4a Invoices, bills and credit notes as a PDF, to print or to send. A page says what GnuCash's own "Printable
+  Invoice" says for the same book (`scripts/print-answers.py` runs the program and writes it down): no notes unless
+  asked for, and never the name of a bank account. Whose business it is lies in the book where GnuCash keeps it. The
+  pages are HTML that is laid out on paper, as the reports of 5.1 and 5.2 will be. Money that a customer paid ahead stays
+  a credit in Accounts Receivable, and is income once an invoice uses it, on the cash basis too, just as GnuCash has it
+  (owner, 2026-12-27: "just follow exactly what gnucash does").
+- [ ] 4.4b Jobs.
+- [ ] 4.4c Employees and their expense vouchers.
 
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV
 

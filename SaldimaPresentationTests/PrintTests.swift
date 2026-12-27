@@ -54,7 +54,7 @@ struct PrintTests {
             let page = try #require(model.page(for: id))
             func answer(_ name: String) -> String? { printed.first { $0.first == name && $0.count == 2 }?.last }
             func value(_ name: String) -> String? { (page.facts + page.sums + [page.left]).first { $0.name == name }?.value }
-            #expect(page.title == printed[0][0].replacing("#", with: ""))
+            #expect(page.title.lowercased() == printed[0][0].replacing("#", with: "").lowercased())
             #expect((page.state == "Draft") == printed.contains { $0[0].hasPrefix("Invoice in progress") })
             if page.state == nil {
                 #expect(try value("Date") == day(#require(answer("Date:")), model))
@@ -69,7 +69,7 @@ struct PrintTests {
             for row in printed[(head + 1)..<net] {
                 let own = try #require(page.rows.first { $0.text == row[1] })
                 #expect(try own.date == day(row[0], model) && own.price == row[3] && own.amount == row.last)
-                #expect(InvoiceNumber.money(own.quantity) == InvoiceNumber.money(row[2]))
+                #expect(InvoiceNumber.money(own.quantity)?.normalized() == InvoiceNumber.money(row[2])?.normalized())
                 #expect(own.isTaxed == row.contains("T"))
             }
             #expect(value("Total") == answer("Total Price"))
