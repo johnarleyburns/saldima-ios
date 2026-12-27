@@ -186,6 +186,7 @@ public enum TermsChoice: Codable, Equatable, Sendable {
 }
 
 public typealias JobChoice = TermsChoice
+public typealias ChargeChoice = TermsChoice
 
 /// Work for a customer, or by a vendor, that several invoices or bills belong to.
 public struct JobCard: Codable, Equatable, Identifiable, Sendable {
@@ -312,11 +313,18 @@ public struct ListBusiness: ToolCall, Equatable {
         public let tax: TaxChoice?
         /// Only on a voucher: the card of the business paid it.
         public let isByCard: Bool
+        /// Only on a bill or voucher: a customer is to pay for it.
+        public let isCharged: Bool
+        /// It is on a bill or voucher and on an invoice.
+        public let isShared: Bool
 
         public init(
             id: Guid?, date: Day, text: String, quantity: String, price: String, amount: Amount, accountId: Guid?,
-            discount: DiscountText? = nil, tax: TaxChoice? = nil, isByCard: Bool = false
+            discount: DiscountText? = nil, tax: TaxChoice? = nil, isByCard: Bool = false, isCharged: Bool = false,
+            isShared: Bool = false
         ) {
+            self.isCharged = isCharged
+            self.isShared = isShared
             self.isByCard = isByCard
             self.discount = discount
             self.tax = tax
@@ -393,12 +401,18 @@ public struct ListBusiness: ToolCall, Equatable {
         public let jobId: Guid?
         /// What the card of the business paid of a voucher. Nil for nothing.
         public let card: Amount?
+        /// The customer or the job that pays for what is on a bill or voucher.
+        public let chargeToId: Guid?
+        /// The number of the invoice that has a line of this bill or voucher, which can then not be changed.
+        public let chargedOn: String?
 
         public init(
             id: Guid, number: String, partnerId: Guid, partnerName: String, opened: Day, posted: Day?, due: Day?, reference: String,
             notes: String, isCreditNote: Bool, total: Amount?, open: Amount, lines: [Line], payments: [Payment], canEdit: Bool,
-            taxes: [Tax] = [], termsId: Guid? = nil, jobId: Guid? = nil, card: Amount? = nil
+            taxes: [Tax] = [], termsId: Guid? = nil, jobId: Guid? = nil, card: Amount? = nil, chargeToId: Guid? = nil, chargedOn: String? = nil
         ) {
+            self.chargeToId = chargeToId
+            self.chargedOn = chargedOn
             self.card = card
             self.jobId = jobId
             self.termsId = termsId
@@ -421,6 +435,28 @@ public struct ListBusiness: ToolCall, Equatable {
         }
     }
 
+    /// From a bill or voucher, and still to be put on an invoice.
+    public struct Cost: Codable, Equatable, Identifiable, Sendable {
+        /// The line's own.
+        public let id: Guid
+        public let partnerId: Guid
+        public let jobId: Guid?
+        public let date: Day
+        public let text: String
+        public let quantity: String
+        public let price: String
+
+        public init(id: Guid, partnerId: Guid, jobId: Guid?, date: Day, text: String, quantity: String, price: String) {
+            self.id = id
+            self.partnerId = partnerId
+            self.jobId = jobId
+            self.date = date
+            self.text = text
+            self.quantity = quantity
+            self.price = price
+        }
+    }
+
     public struct Reply: Codable, Equatable, Sendable {
         public let currency: String
         public let documents: [Document]
@@ -432,11 +468,14 @@ public struct ListBusiness: ToolCall, Equatable {
         public let ahead: [Ahead]
         public let own: BusinessCard
         public let jobs: [JobCard]
+        /// Only with invoices.
+        public let costs: [Cost]
 
         public init(
             currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil, taxRates: [TaxRate] = [], terms: [PaymentTerms] = [],
-            ahead: [Ahead] = [], own: BusinessCard = .init(), jobs: [JobCard] = []
+            ahead: [Ahead] = [], own: BusinessCard = .init(), jobs: [JobCard] = [], costs: [Cost] = []
         ) {
+            self.costs = costs
             self.jobs = jobs
             self.own = own
             self.ahead = ahead
@@ -470,11 +509,13 @@ public struct SaveDocument: ToolCall, Equatable {
         public let discount: DiscountText?
         public let tax: TaxChoice?
         public let isByCard: Bool
+        public let isCharged: Bool
 
         public init(
             id: Guid? = nil, date: Day, text: String, action: String = "", quantity: String, price: String, accountId: Guid?,
-            discount: DiscountText? = nil, tax: TaxChoice? = nil, isByCard: Bool = false
+            discount: DiscountText? = nil, tax: TaxChoice? = nil, isByCard: Bool = false, isCharged: Bool = false
         ) {
+            self.isCharged = isCharged
             self.isByCard = isByCard
             self.discount = discount
             self.tax = tax
@@ -506,11 +547,14 @@ public struct SaveDocument: ToolCall, Equatable {
     public let isCreditNote: Bool
     /// Nil keeps what it has.
     public let job: JobChoice?
+    /// Of a bill or voucher. Nil keeps what it has.
+    public let chargeTo: ChargeChoice?
 
     public init(
         kind: BusinessKind, id: Guid, partner: PartnerChoice, number: String, opened: Day, due: Day? = nil, reference: String, notes: String,
-        lines: [Line], terms: TermsChoice? = nil, isCreditNote: Bool = false, job: JobChoice? = nil
+        lines: [Line], terms: TermsChoice? = nil, isCreditNote: Bool = false, job: JobChoice? = nil, chargeTo: ChargeChoice? = nil
     ) {
+        self.chargeTo = chargeTo
         self.job = job
         self.terms = terms
         self.isCreditNote = isCreditNote

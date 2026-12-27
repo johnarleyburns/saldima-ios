@@ -2201,10 +2201,10 @@ final class XMLBookDocument {
     }
 
     private func taxedLines(of document: Guid) -> [(line: XNode, name: String, table: TaxTable)] {
-        entryNodes(of: document).flatMap { line in
-            ["i-taxtable", "b-taxtable"].compactMap { name in
-                guidValue(line, localName: name).flatMap(taxTable).map { (line, name, $0) }
-            }
+        // One line can be on a bill and on an invoice, with a tax for each.
+        entryNodes(of: document).compactMap { line in
+            let name = guidValue(line, localName: "invoice") == document ? "i-taxtable" : "b-taxtable"
+            return guidValue(line, localName: name).flatMap(taxTable).map { (line, name, $0) }
         }
     }
 
@@ -2824,6 +2824,8 @@ extension XMLBookDocument {
         let transaction: Guid?
         let lot: Guid?
         let account: Guid?
+        /// The customer, or the job, who is to pay for what is on a bill or voucher.
+        let chargeTo: Guid?
     }
 
     private static let ownerOrder = [
@@ -2836,12 +2838,12 @@ extension XMLBookDocument {
     private static let addressOrder = ["name", "addr1", "addr2", "addr3", "addr4", "phone", "fax", "email"]
     private static let documentOrder = [
         "guid", "id", "owner", "opened", "posted", "terms", "billing_id", "notes", "active", "posttxn", "postlot",
-        "postacc", "currency", "charge-amt", "slots",
+        "postacc", "currency", "charge-amt", "billto", "slots",
     ]
     private static let entryOrder = [
         "guid", "date", "entered", "description", "action", "notes", "qty", "i-acct", "i-price", "i-discount", "invoice",
         "i-disc-type", "i-disc-how", "i-taxable", "i-taxincluded", "i-taxtable", "b-acct", "b-price", "bill",
-        "billable", "b-taxable", "b-taxincluded", "b-taxtable", "b-pay",
+        "billable", "billto", "b-taxable", "b-taxincluded", "b-taxtable", "b-pay",
     ]
 
     private static func ownerTag(_ kind: BusinessKind) -> (node: String, prefix: String) {
@@ -2997,8 +2999,12 @@ extension XMLBookDocument {
     }
 
     func ownerInUse(_ guid: Guid) -> Bool {
-        (children(book, localName: "GncInvoice") + children(book, localName: "GncJob")).contains { node in
-            firstChild(node, localName: "owner").flatMap { guidValue($0, localName: "id") } == guid
+        isNamed(guid, by: "GncJob", ["owner"]) || isNamed(guid, by: "GncInvoice", ["owner", "billto"]) || isNamed(guid, by: "GncEntry", ["billto"])
+    }
+
+    private func isNamed(_ guid: Guid, by name: String, _ parts: [String]) -> Bool {
+        children(book, localName: name).contains { node in
+            parts.contains { firstChild(node, localName: $0).flatMap { guidValue($0, localName: "id") } == guid }
         }
     }
 
@@ -3071,7 +3077,8 @@ extension XMLBookDocument {
             currency: firstChild(node, localName: "currency").map { text($0, "id") } ?? "",
             terms: guidValue(node, localName: "terms"), due: readStringSlot(node, key: Self.dueKey), isCreditNote: credit != nil && credit != "0",
             transaction: guidValue(node, localName: "posttxn"), lot: guidValue(node, localName: "postlot"),
-            account: guidValue(node, localName: "postacc"))
+            account: guidValue(node, localName: "postacc"),
+            chargeTo: kind == .invoice ? nil : firstChild(node, localName: "billto").flatMap { guidValue($0, localName: "id") })
     }
 
     private func documentNode(_ guid: Guid) -> XNode? {
@@ -3095,8 +3102,8 @@ extension XMLBookDocument {
 
     private static func ownerType(_ kind: BusinessKind) -> String { kind.pick("gncCustomer", "gncVendor", "gncEmployee") }
 
-    private static func ownerNode(_ prefix: String, _ type: String, _ guid: Guid) -> XNode {
-        let owner = XNode(name: "\(prefix):owner", attributes: ["version": "2.0.0"])
+    private static func ownerNode(_ prefix: String, _ type: String, _ guid: Guid, as name: String = "owner") -> XNode {
+        let owner = XNode(name: "\(prefix):\(name)", attributes: ["version": "2.0.0"])
         owner.addChild(leaf("owner:type", type))
         owner.addChild(leaf("owner:id", guid.rawValue, attributes: ["type": "guid"]))
         return owner
@@ -3128,7 +3135,7 @@ extension XMLBookDocument {
     /// With its lines.
     func deleteDocument(_ guid: Guid) {
         counting {
-            for line in entryNodes(of: guid) { line.detach() }
+            for line in entryNodes(of: guid) { takeOff(line, guid) }
             documentNode(guid)?.detach()
         }
     }
@@ -3137,7 +3144,7 @@ extension XMLBookDocument {
 
     private func entryNodes(of document: Guid) -> [XNode] {
         children(book, localName: "GncEntry").filter {
-            (guidValue($0, localName: "invoice") ?? guidValue($0, localName: "bill")) == document
+            guidValue($0, localName: "invoice") == document || guidValue($0, localName: "bill") == document
         }
     }
 
@@ -3145,25 +3152,27 @@ extension XMLBookDocument {
     func documentLines() -> [Guid: [DocumentLine]] {
         var found: [Guid: [(entered: String, line: DocumentLine)]] = [:]
         for node in children(book, localName: "GncEntry") {
-            let isBill = guidValue(node, localName: "invoice") == nil
-            guard let document = guidValue(node, localName: isBill ? "bill" : "invoice"), let guid = guidValue(node, localName: "guid")
-            else { continue }
-            let mark = isBill ? "b" : "i"
-            let taxed = text(node, "\(mark)-taxable") == "1" && firstChild(node, localName: "\(mark)-taxtable") != nil
-            let tax = taxed ? guidValue(node, localName: "\(mark)-taxtable").map {
-                LineTax(table: $0, isIncluded: text(node, "\(mark)-taxincluded") == "1")
-            } : nil
-            let off = isBill ? .zero : rational(text(node, "i-discount")) ?? .zero
-            let discount = off.num == 0 ? nil : LineDiscount(
-                amount: off, isPercent: text(node, "i-disc-type") != "VALUE",
-                order: LineDiscount.Order(rawValue: text(node, "i-disc-how")) ?? .beforeTax)
-            found[document, default: []].append((
-                firstChild(node, localName: "entered").flatMap { firstChild($0, localName: "date") }.map(decodedText) ?? "",
-                DocumentLine(
-                    guid: guid, day: day(node, "date") ?? "", text: text(node, "description"), action: text(node, "action"),
-                    quantity: rational(text(node, "qty")) ?? .zero, price: rational(text(node, "\(mark)-price")) ?? .zero,
-                    account: guidValue(node, localName: "\(mark)-acct"), discount: discount, tax: tax,
-                    isByCard: isBill && text(node, "b-pay") == "CARD")))
+            for isBill in [false, true] {
+                guard let document = guidValue(node, localName: isBill ? "bill" : "invoice"), let guid = guidValue(node, localName: "guid")
+                else { continue }
+                let mark = isBill ? "b" : "i"
+                let taxed = text(node, "\(mark)-taxable") == "1" && firstChild(node, localName: "\(mark)-taxtable") != nil
+                let tax = taxed ? guidValue(node, localName: "\(mark)-taxtable").map {
+                    LineTax(table: $0, isIncluded: text(node, "\(mark)-taxincluded") == "1")
+                } : nil
+                let off = isBill ? .zero : rational(text(node, "i-discount")) ?? .zero
+                let discount = off.num == 0 ? nil : LineDiscount(
+                    amount: off, isPercent: text(node, "i-disc-type") != "VALUE",
+                    order: LineDiscount.Order(rawValue: text(node, "i-disc-how")) ?? .beforeTax)
+                found[document, default: []].append((
+                    firstChild(node, localName: "entered").flatMap { firstChild($0, localName: "date") }.map(decodedText) ?? "",
+                    DocumentLine(
+                        guid: guid, day: day(node, "date") ?? "", text: text(node, "description"), action: text(node, "action"),
+                        quantity: rational(text(node, "qty")) ?? .zero, price: rational(text(node, "\(mark)-price")) ?? .zero,
+                        account: guidValue(node, localName: "\(mark)-acct"), discount: discount, tax: tax,
+                        isByCard: isBill && text(node, "b-pay") == "CARD", isCharged: isBill && text(node, "billable") == "1",
+                        other: guidValue(node, localName: isBill ? "invoice" : "bill"))))
+            }
         }
         return found.mapValues { lines in
             lines.sorted {
@@ -3182,21 +3191,26 @@ extension XMLBookDocument {
         let old = Dictionary(
             entryNodes(of: document).compactMap { node in guidValue(node, localName: "guid").map { ($0, node) } },
             uniquingKeysWith: { first, _ in first })
-        for (guid, node) in old where !lines.contains(where: { $0.guid == guid }) { node.detach() }
+        for (guid, node) in old where !lines.contains(where: { $0.guid == guid }) { takeOff(node, document) }
+        let charge = kind == .invoice ? nil : documentNode(document).flatMap { firstChild($0, localName: "billto") }
         let mark = kind == .invoice ? "i" : "b"
         for (index, line) in lines.enumerated() {
-            let known = line.guid.flatMap { old[$0] }
+            let known = line.guid.flatMap { old[$0] ?? (kind == .invoice ? charged($0, on: document) : nil) }
             let node = known ?? newEntry(ids.guid(), of: document, kind)
-            if known == nil || day(node, "date") != line.day { setDay(node, "entry", "date", line.day, in: Self.entryOrder) }
-            // GnuCash sorts by the day, and then by when it was entered.
-            firstChild(node, localName: "entered")?.detach()
-            let entered = XNode(name: "entry:entered")
-            let second = index % 60, minute = index / 60 % 60
-            entered.addChild(leaf("ts:date", "\(line.day) 11:\(minute < 10 ? "0" : "")\(minute):\(second < 10 ? "0" : "")\(second) +0000"))
-            put(entered, into: node, Self.entryOrder)
-            set(node, "entry", "description", line.text, in: Self.entryOrder)
-            set(node, "entry", "action", line.action, in: Self.entryOrder)
-            set(node, "entry", "qty", "\(line.quantity.num)/\(line.quantity.denom)", in: Self.entryOrder)
+            // What stands on the bill too is changed there.
+            let isShared = kind == .invoice && firstChild(node, localName: "bill") != nil
+            if !isShared {
+                if known == nil || day(node, "date") != line.day { setDay(node, "entry", "date", line.day, in: Self.entryOrder) }
+                // GnuCash sorts by the day, and then by when it was entered.
+                firstChild(node, localName: "entered")?.detach()
+                let entered = XNode(name: "entry:entered")
+                let second = index % 60, minute = index / 60 % 60
+                entered.addChild(leaf("ts:date", "\(line.day) 11:\(minute < 10 ? "0" : "")\(minute):\(second < 10 ? "0" : "")\(second) +0000"))
+                put(entered, into: node, Self.entryOrder)
+                set(node, "entry", "description", line.text, in: Self.entryOrder)
+                set(node, "entry", "action", line.action, in: Self.entryOrder)
+                set(node, "entry", "qty", "\(line.quantity.num)/\(line.quantity.denom)", in: Self.entryOrder)
+            }
             set(node, "entry", "\(mark)-acct", line.account?.rawValue ?? "", in: Self.entryOrder, type: "guid")
             set(node, "entry", "\(mark)-price", "\(line.price.num)/\(line.price.denom)", in: Self.entryOrder)
             if kind == .invoice {
@@ -3209,8 +3223,47 @@ extension XMLBookDocument {
             set(node, "entry", "\(mark)-taxable", line.tax == nil ? "0" : "1", in: Self.entryOrder)
             if let tax = line.tax { set(node, "entry", "\(mark)-taxincluded", tax.isIncluded ? "1" : "0", in: Self.entryOrder) }
             set(node, "entry", "\(mark)-taxtable", line.tax?.table.rawValue ?? "", in: Self.entryOrder, type: "guid")
+            if kind != .invoice, line.other == nil { charge(node, to: line.isCharged ? charge : nil) }
             if kind == .voucher { set(node, "entry", "b-pay", line.isByCard ? "CARD" : "CASH", in: Self.entryOrder) }
         }
+    }
+
+    /// A line that a customer pays for has the price of the bill, until the invoice says another.
+    private func charge(_ node: XNode, to owner: XNode?) {
+        set(node, "entry", "billable", owner == nil ? "0" : "1", in: Self.entryOrder)
+        firstChild(node, localName: "billto")?.detach()
+        if let owner, let id = guidValue(owner, localName: "id") {
+            put(Self.ownerNode("entry", text(owner, "type"), id, as: "billto"), into: node, Self.entryOrder)
+        }
+        set(node, "entry", "i-price", owner == nil ? "" : text(node, "b-price"), in: Self.entryOrder)
+    }
+
+    /// The line of a bill, if no invoice has it yet. Now this one has.
+    private func charged(_ guid: Guid, on invoice: Guid) -> XNode? {
+        guard let node = children(book, localName: "GncEntry").first(where: { guidValue($0, localName: "guid") == guid }),
+              firstChild(node, localName: "bill") != nil, firstChild(node, localName: "invoice") == nil else { return nil }
+        put(leaf("entry:invoice", invoice.rawValue, attributes: ["type": "guid"]), into: node, Self.entryOrder)
+        for (name, value) in [("i-disc-type", "PERCENT"), ("i-disc-how", "PRETAX"), ("i-taxable", "0"), ("i-taxincluded", "0")] {
+            set(node, "entry", name, value, in: Self.entryOrder)
+        }
+        return node
+    }
+
+    /// A line that is on a bill too stays there, and can go on another invoice.
+    private func takeOff(_ node: XNode, _ document: Guid) {
+        guard guidValue(node, localName: "invoice") == document, firstChild(node, localName: "bill") != nil else { return node.detach() }
+        for name in ["invoice", "i-acct", "i-discount", "i-disc-type", "i-disc-how", "i-taxable", "i-taxincluded", "i-taxtable"] {
+            firstChild(node, localName: name)?.detach()
+        }
+        set(node, "entry", "i-price", text(node, "b-price"), in: Self.entryOrder)
+    }
+
+    /// Who pays for the lines of a bill or voucher that say so.
+    func setCharge(_ document: Guid, to owner: Guid?) {
+        guard let node = documentNode(document) else { return }
+        firstChild(node, localName: "billto")?.detach()
+        guard let owner else { return }
+        put(Self.ownerNode("invoice", jobNode(owner) == nil ? "gncCustomer" : "gncJob", owner, as: "billto"), into: node, Self.documentOrder)
     }
 
     private func newEntry(_ guid: Guid, of document: Guid, _ kind: BusinessKind) -> XNode {

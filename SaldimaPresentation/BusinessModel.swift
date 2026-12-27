@@ -186,6 +186,21 @@ public final class BusinessModel {
     /// For the customer who comes first, until another is chosen.
     public func newJob() -> JobCard? { partners.first(where: \.isActive).map { .init(id: ids.guid(), partnerId: $0.id, name: "") } }
 
+    // MARK: Costs that customers pay for
+
+    var costs: [ListBusiness.Cost] { known[.invoice]?.costs ?? [] }
+
+    /// Every customer, and each of the jobs.
+    func chargeChoices(with chosen: Guid?) -> [(id: Guid, name: String)] {
+        let jobs = known[.invoice]?.jobs ?? []
+        return (known[.invoice]?.partners ?? []).flatMap { customer -> [(id: Guid, name: String)] in
+            let own = customer.isActive || customer.id == chosen ? [(id: customer.id, name: customer.card.name)] : []
+            return own + jobs.filter { $0.partnerId == customer.id && ($0.isActive || $0.id == chosen) }.map { ($0.id, "\(customer.card.name), \($0.name)") }
+        }
+    }
+
+    public func chargeName(_ one: Document) -> String? { one.chargeToId.flatMap { id in chargeChoices(with: id).first { $0.id == id }?.name } }
+
     // MARK: Paid ahead
 
     /// Who paid more than was open, and how much of it is left.
@@ -437,6 +452,10 @@ public struct DocumentFormLine: Equatable, Identifiable, Sendable {
     public var tax: Guid?
     public var isTaxIncluded = false
     /// With the card of the business, and not by the employee.
+    /// The customer pays for it.
+    public var isCharged = true
+    /// It comes from a bill or voucher, which says what it is and how much of it.
+    public var isShared = false
     public var isByCard = false {
         // GnuCash takes the tax of such a line for paid by the employee, who would get it back.
         didSet { if isByCard { tax = nil } }
@@ -455,9 +474,33 @@ public final class DocumentFormModel: Identifiable {
         didSet {
             // A new one gets those of its customer.
             if isNew, partner != oldValue { terms = business.partners.first { $0.id == partner }?.termsId }
-            if partner != oldValue { job = nil }
+            guard partner != oldValue else { return }
+            job = nil
+            // Those costs were another customer's.
+            lines.removeAll(where: \.isShared)
+            if lines.isEmpty { addLine() }
         }
     }
+    /// The customer, or the job, who pays for this bill or voucher.
+    public var chargeTo: Guid?
+    public var chargeChoices: [(id: Guid, name: String)] { kind == .invoice ? [] : business.chargeChoices(with: chargeTo) }
+
+    /// What the customer still has to pay of bills and vouchers.
+    public var costs: [ListBusiness.Cost] {
+        guard kind == .invoice, !isCreditNote else { return [] }
+        return business.costs.filter { cost in cost.partnerId == partner && (job == nil || cost.jobId == nil || cost.jobId == job) && !lines.contains { $0.known == cost.id } }
+    }
+
+    public func addCosts() {
+        let account = lines.last?.account, new = costs.map { cost in
+            DocumentFormLine(
+                id: business.ids.guid(), known: cost.id, date: cost.date, text: cost.text, quantity: AmountText.typed(cost.quantity),
+                price: AmountText.typed(cost.price), account: account, isShared: true)
+        }
+        lines.removeAll(where: isEmpty)
+        lines += new
+    }
+
     /// One of the customer's.
     public var job: Guid? {
         didSet {
@@ -506,6 +549,7 @@ public final class DocumentFormModel: Identifiable {
         opened = old.flatMap { business.when.date(of: $0.opened) } ?? business.clock.now()
         chosenDue = old?.due.flatMap { business.when.date(of: $0) }
         job = old?.jobId
+        chargeTo = old?.chargeToId
         reference = old?.reference ?? ""
         notes = old?.notes ?? ""
         lines = old?.lines.map { line in
@@ -513,7 +557,8 @@ public final class DocumentFormModel: Identifiable {
                 id: line.id ?? business.ids.guid(), known: line.id, date: line.date, text: line.text, quantity: AmountText.typed(line.quantity),
                 price: AmountText.typed(line.price), account: line.accountId, discount: line.discount.map { AmountText.typed($0.amount) } ?? "",
                 isPercent: line.discount?.isPercent ?? true, order: line.discount?.order ?? .beforeTax, tax: line.tax?.id,
-                isTaxIncluded: line.tax?.isIncluded ?? false, isByCard: line.isByCard)
+                isTaxIncluded: line.tax?.isIncluded ?? false,
+                isCharged: line.isCharged || old?.chargeToId == nil, isShared: line.isShared, isByCard: line.isByCard)
         } ?? []
         if lines.isEmpty { addLine() }
     }
@@ -548,7 +593,8 @@ public final class DocumentFormModel: Identifiable {
             id: line.known, date: line.date ?? business.when.dayOf(opened), text: line.text, quantity: AmountText.plain(line.quantity),
             price: AmountText.plain(line.price), accountId: line.account,
             discount: off.isEmpty || kind != .invoice ? nil : .init(amount: AmountText.plain(off), isPercent: line.isPercent, order: line.order),
-            tax: line.tax.map { .init(id: $0, isIncluded: line.isTaxIncluded) }, isByCard: line.isByCard)
+            tax: line.tax.map { .init(id: $0, isIncluded: line.isTaxIncluded) }, isByCard: line.isByCard,
+            isCharged: chargeTo != nil && line.isCharged)
     }
 
     private var worked: WorkedLines? {
@@ -589,7 +635,8 @@ public final class DocumentFormModel: Identifiable {
         let call = SaveDocument(
             kind: kind, id: documentId, partner: choice, number: number, opened: day, due: business.when.dayOf(due), reference: reference,
             notes: notes,
-            lines: lines.filter { !isEmpty($0) }.map(call), terms: TermsChoice(terms), isCreditNote: isCreditNote, job: JobChoice(job))
+            lines: lines.filter { !isEmpty($0) }.map(call), terms: TermsChoice(terms), isCreditNote: isCreditNote, job: JobChoice(job),
+            chargeTo: kind == .invoice ? nil : ChargeChoice(chargeTo))
         isSaved = await business.run { _ = try await $0.call(call) }
     }
 }

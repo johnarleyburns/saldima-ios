@@ -11,7 +11,7 @@ extension LocalBook {
         let store = try opened().store
         let currency = try await currency(of: store)
         let partners = try await store.partners(kind)
-        let documents = try await store.documents().filter { $0.kind == kind }
+        let all = try await store.documents(), documents = all.filter { $0.kind == kind }
         let isCash = try await store.isCashBasis()
         let taxes = try await store.taxTables().map(Self.shown), terms = try await store.billTerms().map(Self.shown)
         let own = Self.card(try await store.ownBusiness())
@@ -22,7 +22,7 @@ extension LocalBook {
         let accounts = Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, $0.account.name) })
         // One in another currency would be shown with the wrong sign for its money.
         let shown = try documents.filter { $0.currency == currency }.compactMap { found in
-            try Self.shown(found, among: documents, partner: names[found.partner] ?? "", accounts, isCash: isCash == true)
+            try Self.shown(found, among: all, partner: names[found.partner] ?? "", accounts, isCash: isCash == true)
         }
         return .init(
             currency: currency, documents: shown,
@@ -31,7 +31,7 @@ extension LocalBook {
             ahead: try await store.ahead().filter { $0.kind == kind }.map { .init(partnerId: $0.partner, amount: try Self.cents($0.amount)) }, own: own,
             jobs: try await store.jobs().filter { $0.kind == kind }.map {
                 .init(id: $0.id, partnerId: $0.partner, name: $0.name, reference: $0.reference, number: $0.number, isActive: $0.isActive)
-            })
+            }, costs: kind == .invoice ? try await store.costs().compactMap(Self.shown) : [])
     }
 
     func saveJob(_ call: SaveJob) async throws -> BusinessDone {
@@ -71,6 +71,11 @@ extension LocalBook {
             .name: card.name, .address: card.address, .contact: card.contact, .phone: card.phone, .fax: card.fax, .email: card.email,
             .website: card.website, .taxNumber: card.taxNumber,
         ]
+    }
+
+    private static func shown(_ cost: BookStore.Cost) -> ListBusiness.Cost? {
+        guard let id = cost.line.guid, let day = Day(cost.line.day), let quantity = plain(cost.line.quantity), let price = plain(cost.line.price) else { return nil }
+        return .init(id: id, partnerId: cost.customer, jobId: cost.job, date: day, text: cost.line.text, quantity: quantity, price: price)
     }
 
     private static func shown(_ table: TaxTable) -> TaxRate {
@@ -131,7 +136,8 @@ extension LocalBook {
             ListBusiness.Line(
                 id: line.guid, date: Day(line.day) ?? opened, text: line.text, quantity: plain(turned(line.quantity)) ?? "?",
                 price: plain(line.price) ?? "?", amount: try cents(turned(net)), accountId: line.account,
-                discount: line.discount.map(shown), tax: line.tax.map { .init(id: $0.table, isIncluded: $0.isIncluded) }, isByCard: line.isByCard)
+                discount: line.discount.map(shown), tax: line.tax.map { .init(id: $0.table, isIncluded: $0.isIncluded) }, isByCard: line.isByCard,
+                isCharged: line.isCharged, isShared: line.other != nil)
         }
         // No money moved: a credit note was used for an invoice.
         func other(_ payment: Guid) -> String {
@@ -150,14 +156,17 @@ extension LocalBook {
         let isPlain = found.worked != nil && found.lines.allSatisfy { line in
             plain(line.quantity) != nil && plain(line.price) != nil && line.discount.map { plain($0.amount) != nil } ?? true
         }
+        let invoice = found.kind == .invoice ? nil : found.lines.lazy.compactMap(\.other).first
+        let chargedOn = invoice.map { id in documents.first { $0.id == id }?.number ?? "" }
         return .init(
             id: found.id, number: found.number, partnerId: found.partner, partnerName: partner, opened: opened,
             posted: found.posted.flatMap(Day.init), due: due.flatMap(Day.init), reference: found.reference, notes: found.notes,
             isCreditNote: found.isCreditNote, total: try total.map { try cents(turned($0)) }, open: try cents(open), lines: lines,
-            payments: payments, canEdit: found.posted == nil && isPlain,
+            payments: payments, canEdit: found.posted == nil && isPlain && chargedOn == nil,
             taxes: try (found.worked?.taxes ?? []).filter { $0.amount.num != 0 }.map {
                 .init(account: accounts[$0.account] ?? "", amount: try cents(turned($0.amount)))
-            }, termsId: found.terms, jobId: found.job, card: found.card.num == 0 ? nil : try cents(found.card))
+            }, termsId: found.terms, jobId: found.job, card: found.card.num == 0 ? nil : try cents(found.card),
+            chargeToId: found.chargeTo, chargedOn: chargedOn)
     }
 
     /// A line that only says that a part was paid.
@@ -221,7 +230,7 @@ extension LocalBook {
                 guid: line.id, day: line.date.rawValue, text: Self.short(line.text), action: before?.action ?? Self.short(line.action),
                 quantity: isCredit ? quantity.negated() : quantity, price: price, account: line.accountId,
                 discount: call.kind == .invoice ? try Self.discount(line.discount) : nil,
-                tax: line.tax.map { LineTax(table: $0.id, isIncluded: $0.isIncluded) }, isByCard: call.kind == .voucher && line.isByCard)
+                tax: line.tax.map { LineTax(table: $0.id, isIncluded: $0.isIncluded) }, isByCard: call.kind == .voucher && line.isByCard, isCharged: call.kind != .invoice && line.isCharged)
         }
         // What was paid already stays paid.
         let parts = known.map { known in old.filter { BookStore.isPart($0, of: known) } } ?? []
@@ -235,7 +244,7 @@ extension LocalBook {
         return .init(
             partner: partner, number: number, opened: call.opened.rawValue, reference: Self.short(call.reference),
             notes: Self.short(call.notes), terms: terms, due: call.due?.rawValue ?? known.flatMap { $0.posted == nil ? $0.due : nil },
-            lines: lines + paid, isCreditNote: isCredit, job: call.job.map(\.id))
+            lines: lines + paid, isCreditNote: isCredit, job: call.job.map(\.id), chargeTo: call.chargeTo.map(\.id))
     }
 
     func moveDocument(_ call: MoveDocument) async throws -> BusinessDone {
@@ -561,6 +570,7 @@ extension LocalBook {
         case .nothingToPay: Self.invalid(say("There is nothing left to pay."))
         case .wrongAccount: Self.invalid(say("Choose a bank account, a card or cash."))
         case .partlyByCard: Self.invalid(say("A part of it was paid by card, so pay back all of the rest at once."))
+        case .onInvoice: Self.invalid(say("A line of it is on an invoice. Take it off there first."))
         case .reconciled: Self.invalid(say("Its card statement is reconciled, so it stays as it is."))
         }
     }
