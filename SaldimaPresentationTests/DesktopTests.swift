@@ -35,13 +35,14 @@ struct DesktopTests {
             /// By number: what it comes to, what is open, and when it is due.
             let documents: [String: Document]
         }
-        struct Document: Encodable { let kind: String, total: Int64?, open: Int64, due: String?, partner: String, lines: [String] }
+        struct Document: Encodable { let job: String?, kind: String, total: Int64?, open: Int64, due: String?, partner: String, lines: [String] }
         func cents(_ money: Money) -> Int64 { money.num * (100 / money.denom) }
         let partners = Dictionary(
             uniqueKeysWithValues: try await (store.partners(.invoice) + store.partners(.bill)).map { ($0.id, $0.fields.name) })
+        let jobs = Dictionary(uniqueKeysWithValues: try await store.jobs().map { ($0.id, $0.name) })
         let documents = try await store.documents().map { found in
             ("\(found.kind.rawValue) \(found.number)", Document(
-                kind: found.kind.rawValue, total: found.total.map { cents($0) * (found.isCreditNote ? -1 : 1) }, open: cents(found.open),
+                job: found.job.flatMap { jobs[$0] }, kind: found.kind.rawValue, total: found.total.map { cents($0) * (found.isCreditNote ? -1 : 1) }, open: cents(found.open),
                 // GnuCash keeps this one as a moment, and tells another day in another part of the world.
                 // For a draft only the app knows it.
                 due: found.posted == nil ? nil : written == nil || found.transaction.map { written?.contains($0) == true } == true ? found.due : nil,
@@ -200,6 +201,19 @@ struct DesktopTests {
                 let taxed = try await store.saveDraft(
                     .invoice, .init(partner: client, number: number, opened: "2027-01-05", lines: lines), as: ids.guid(), ids: ids)
                 if number != "T3" { try await store.post(document: taxed, on: "2027-01-06", due: "2027-02-05", account: receivable, ids: ids) }
+            }
+            // For jobs: one posted and paid, and one that is a draft.
+            for (kind, partner, account, holder) in [(BusinessKind.invoice, client, income, receivable), (.bill, vendor, expense, payable)] {
+                let job = ids.guid()
+                try await store.saveJob(.init(id: job, kind: kind, partner: partner, name: "Roof \(kind.rawValue)", reference: "PO 77"))
+                for number in ["J1", "J2"] {
+                    let line = DocumentLine(day: "2027-01-05", text: "Shingles", quantity: try money(100), price: try money(500_00), account: account)
+                    let made = try await store.saveDraft(
+                        kind, .init(partner: partner, number: number, opened: "2027-01-05", lines: [line], job: .some(job)), as: ids.guid(), ids: ids)
+                    guard number == "J1" else { continue }
+                    try await store.post(document: made, on: "2027-01-06", due: "2027-02-05", account: holder, ids: ids)
+                    try await store.pay(document: made, money(500_00), on: "2027-01-22", account: bank, ids: ids)
+                }
             }
             let part = try await save(.invoice, [("Zebra first", 150, 33_33), ("Apple second", 125, 80_00)])
             let back = try await save(.invoice, [("Taken back", 100, 7_00)]), full = try await save(.invoice, [("Paid", 100, 9_00)])

@@ -163,6 +163,27 @@ public final class BusinessModel {
 
     public func deleteTerms(_ id: Guid) async { await run { _ = try await $0.call(SaveTerms(id: id, terms: nil)) } }
 
+    // MARK: Jobs
+
+    public var jobs: [JobCard] { known[kind]?.jobs ?? [] }
+    public func job(_ id: Guid?) -> JobCard? { known.values.lazy.flatMap(\.jobs).first { $0.id == id } }
+    public func partnerName(_ id: Guid) -> String { partner(id)?.name ?? "" }
+
+    @discardableResult
+    public func saveJob(_ job: JobCard) async -> Bool {
+        let kind = kind
+        return await run { _ = try await $0.call(SaveJob(id: job.id, kind: kind, job: job)) }
+    }
+
+    @discardableResult
+    public func deleteJob(_ id: Guid) async -> Bool {
+        let kind = kind
+        return await run { _ = try await $0.call(SaveJob(id: id, kind: kind, job: nil)) }
+    }
+
+    /// For the customer who comes first, until another is chosen.
+    public func newJob() -> JobCard? { partners.first(where: \.isActive).map { .init(id: ids.guid(), partnerId: $0.id, name: "") } }
+
     // MARK: Paid ahead
 
     /// Who paid more than was open, and how much of it is left.
@@ -411,8 +432,18 @@ public final class DocumentFormModel: Identifiable {
         didSet {
             // A new one gets those of its customer.
             if isNew, partner != oldValue { terms = business.partners.first { $0.id == partner }?.termsId }
+            if partner != oldValue { job = nil }
         }
     }
+    /// One of the customer's.
+    public var job: Guid? {
+        didSet {
+            // The customer's own order number, say, unless something else stands there.
+            if job != oldValue, reference.isEmpty || reference == business.job(oldValue)?.reference { reference = business.job(job)?.reference ?? "" }
+        }
+    }
+    /// Those to choose from. One that is done stays with what it has.
+    public var jobs: [JobCard] { business.jobs.filter { $0.partnerId == partner && ($0.isActive || $0.id == job) } }
     public var terms: Guid?
     /// Typed instead of chosen: someone new.
     public var newName = ""
@@ -448,6 +479,7 @@ public final class DocumentFormModel: Identifiable {
         number = old?.number ?? ""
         opened = old.flatMap { business.when.date(of: $0.opened) } ?? business.clock.now()
         chosenDue = old?.due.flatMap { business.when.date(of: $0) }
+        job = old?.jobId
         reference = old?.reference ?? ""
         notes = old?.notes ?? ""
         lines = old?.lines.map { line in
@@ -531,7 +563,7 @@ public final class DocumentFormModel: Identifiable {
         let call = SaveDocument(
             kind: kind, id: documentId, partner: choice, number: number, opened: day, due: business.when.dayOf(due), reference: reference,
             notes: notes,
-            lines: lines.filter { !isEmpty($0) }.map(call), terms: TermsChoice(terms), isCreditNote: isCreditNote)
+            lines: lines.filter { !isEmpty($0) }.map(call), terms: TermsChoice(terms), isCreditNote: isCreditNote, job: JobChoice(job))
         isSaved = await business.run { _ = try await $0.call(call) }
     }
 }

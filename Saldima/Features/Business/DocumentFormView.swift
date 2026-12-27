@@ -34,6 +34,12 @@ struct DocumentFormView: View {
                         }
                     }
                     if model.partner == nil { TextField(model.kind == .invoice ? say("Customer name") : say("Vendor name"), text: $model.newName) }
+                    if !model.jobs.isEmpty {
+                        Picker("Job", selection: $model.job) {
+                            Text("None").tag(Guid?.none)
+                            ForEach(model.jobs) { Text($0.name).tag(Guid?.some($0.id)) }
+                        }
+                    }
                     DatePicker("Date", selection: $model.opened, displayedComponents: .date)
                     if model.isCreditNote {
                         EmptyView()

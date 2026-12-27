@@ -129,8 +129,12 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   pages are HTML that is laid out on paper, as the reports of 5.1 and 5.2 will be. Money that a customer paid ahead stays
   a credit in Accounts Receivable, and is income once an invoice uses it, on the cash basis too, just as GnuCash has it
   (owner, 2026-12-27: "just follow exactly what gnucash does").
-- [ ] 4.4b Jobs.
-- [ ] 4.4c Employees and their expense vouchers.
+- [x] 4.4b Jobs for customers and by vendors, with GnuCash's own number and reference. An invoice for a job can be
+  posted, paid and taken back like any other, and GnuCash reads both (`scripts/desktop-check.py`).
+- [ ] 4.4c Employees and their expense vouchers. What GnuCash 5.5 does (tried 2026-12-27): a voucher is a `GncInvoice`
+  whose owner is a `gncEmployee`, with lines as on a bill, and `b-pay` CASH or CARD. Posting it (action "Expense") puts
+  what was paid in cash into Accounts Payable, and what was paid by card into the card of the employee (`ccard`). Only
+  the cash part is open. A line can be billed to a customer (`billable`, `billto`).
 
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV
 

@@ -132,6 +132,8 @@ def in_code():
                 line = source.count("\n", 0, start) + 1
                 if re.search(r"\bsay\($", before):
                     pass
+                elif re.search(r"\bsay\(\".*\", about: $", before):
+                    continue
                 elif path.endswith(tuple(f"/{one}" for one in TEMPLATES)):
                     if not re.search(r"(TemplateAccount\(name|^ {4,12}name|description): $", before, re.M) or not raw or pieces(raw)[1]:
                         continue

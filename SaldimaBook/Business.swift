@@ -87,6 +87,8 @@ public struct BusinessDocument: Equatable, Identifiable, Sendable {
     public let kind: BusinessKind
     public let number: String
     public let partner: Guid
+    /// What it is for, when the customer has several jobs.
+    public let job: Guid?
     public let opened: String
     /// Nil while it is a draft, which no account knows of.
     public let posted: String?
@@ -131,6 +133,8 @@ public enum BusinessError: Error, Equatable, Sendable {
     case taxInUse
     case taxMissing
     case unknownTerms
+    case unknownJob
+    case jobInUse
     case otherCurrency
     case hasPayments
     /// More than what is open.
@@ -187,7 +191,7 @@ extension BookStore {
     }
 
     /// GnuCash's own way to count, six digits long, past any that were given by hand.
-    private func next(_ counter: String, taken: [String], in document: XMLBookDocument) -> String {
+    func next(_ counter: String, taken: [String], in document: XMLBookDocument) -> String {
         let highest = taken.compactMap { $0.count <= 12 ? Int64($0) : nil }.max() ?? 0
         let next = max(document.counter(counter), highest) + 1
         document.setCounter(counter, next)
@@ -220,7 +224,7 @@ extension BookStore {
                 worked?.total
             }
             return BusinessDocument(
-                id: row.guid, kind: row.kind, number: row.number, partner: row.owner, opened: row.opened, posted: row.posted,
+                id: row.guid, kind: row.kind, number: row.number, partner: row.owner, job: row.job, opened: row.opened, posted: row.posted,
                 due: row.transaction.flatMap(document.dueDay) ?? row.terms.flatMap(document.billTerm).flatMap {
                     try? billTermDueDate(postingDate: row.opened, term: $0)
                 } ?? row.due, reference: row.reference, notes: row.notes,
@@ -252,11 +256,14 @@ extension BookStore {
         public var lines: [DocumentLine]
         /// Then the quantities are negative. Only counts for a new one.
         public var isCreditNote: Bool
+        /// Nil keeps the job it has, as long as its partner stays.
+        public var job: Guid??
 
         public init(
             partner: Guid, number: String = "", opened: String, reference: String = "", notes: String = "", terms: Guid? = nil,
-            due: String? = nil, lines: [DocumentLine], isCreditNote: Bool = false
+            due: String? = nil, lines: [DocumentLine], isCreditNote: Bool = false, job: Guid?? = nil
         ) {
+            self.job = job
             self.isCreditNote = isCreditNote
             self.due = due
             self.partner = partner
@@ -290,6 +297,8 @@ extension BookStore {
         for tax in fields.lines.compactMap(\.tax) where document.taxTable(tax.table) == nil { throw BusinessError.unknownTax }
         let currency = document.currency()?.code ?? "USD"
         let all = document.documents(), old = all.first { $0.guid == guid }
+        let job = fields.job ?? (old?.owner == fields.partner ? old?.job : nil)
+        if let job, !document.jobs().contains(where: { $0.id == job && $0.partner == fields.partner }) { throw BusinessError.unknownJob }
         if let old {
             guard old.posted == nil else { throw BusinessError.posted }
             guard old.kind == kind else { throw BusinessError.unknownDocument }
@@ -301,7 +310,7 @@ extension BookStore {
         let number = fields.number.isEmpty
             ? next(kind.counter, taken: all.filter { $0.kind == kind }.map(\.number), in: document) : fields.number
         document.changeDocument(
-            guid, number: number, owner: old == nil || old?.owner == fields.partner ? nil : (kind, fields.partner),
+            guid, number: number, owner: old?.owner == fields.partner && old?.job == job ? nil : (kind, fields.partner, job),
             opened: fields.opened, reference: fields.reference, notes: fields.notes, terms: fields.terms,
             due: fields.due)
         document.setLines(fields.lines, of: guid, kind, ids: ids)

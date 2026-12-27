@@ -28,7 +28,26 @@ extension LocalBook {
             currency: currency, documents: shown,
             partners: partners.map { .init(id: $0.id, number: $0.number, card: Self.card($0.fields), isActive: $0.fields.isActive, termsId: $0.terms) },
             isCash: isCash, taxRates: taxes, terms: terms,
-            ahead: try await store.ahead().filter { $0.kind == kind }.map { .init(partnerId: $0.partner, amount: try Self.cents($0.amount)) }, own: own)
+            ahead: try await store.ahead().filter { $0.kind == kind }.map { .init(partnerId: $0.partner, amount: try Self.cents($0.amount)) }, own: own,
+            jobs: try await store.jobs().filter { $0.kind == kind }.map {
+                .init(id: $0.id, partnerId: $0.partner, name: $0.name, reference: $0.reference, number: $0.number, isActive: $0.isActive)
+            })
+    }
+
+    func saveJob(_ call: SaveJob) async throws -> BusinessDone {
+        let store = try opened().store
+        let all = try await store.jobs()
+        let number = Self.short(call.job?.number ?? "")
+        guard number.isEmpty || !all.contains(where: { $0.number == number && $0.id != call.id }) else {
+            throw Self.invalid(say("There is another job with the number \(number)."))
+        }
+        try await checked {
+            guard let job = call.job else { return try await store.deleteJob(call.id) }
+            try await store.saveJob(.init(
+                id: call.id, kind: call.kind, partner: job.partnerId, number: number, name: Self.short(job.name), reference: Self.short(job.reference),
+                isActive: job.isActive))
+        }
+        return .init(id: call.id)
     }
 
     func saveBusinessCard(_ card: BusinessCard) async throws -> SaveBusinessCard.Reply {
@@ -138,7 +157,7 @@ extension LocalBook {
             payments: payments, canEdit: found.posted == nil && isPlain,
             taxes: try (found.worked?.taxes ?? []).filter { $0.amount.num != 0 }.map {
                 .init(account: accounts[$0.account] ?? "", amount: try cents(turned($0.amount)))
-            }, termsId: found.terms)
+            }, termsId: found.terms, jobId: found.job)
     }
 
     /// A line that only says that a part was paid.
@@ -214,7 +233,7 @@ extension LocalBook {
         return .init(
             partner: partner, number: number, opened: call.opened.rawValue, reference: Self.short(call.reference),
             notes: Self.short(call.notes), terms: terms, due: call.due?.rawValue ?? known.flatMap { $0.posted == nil ? $0.due : nil },
-            lines: lines + paid, isCreditNote: isCredit)
+            lines: lines + paid, isCreditNote: isCredit, job: call.job.map(\.id))
     }
 
     func moveDocument(_ call: MoveDocument) async throws -> BusinessDone {
@@ -522,7 +541,7 @@ extension LocalBook {
         case .unknownDocument, .unknownPartner:
             ToolFailure(code: .notFound, message: say("It is no longer in your book."), retryable: false)
         case .nameMissing: Self.invalid(say("Enter a name."))
-        case .partnerInUse: Self.invalid(say("There are invoices or bills with this name, so it cannot be deleted."))
+        case .partnerInUse: Self.invalid(say("There are invoices, bills or jobs with this name, so it cannot be deleted."))
         case .posted: Self.invalid(say("It is posted. Take that back first."))
         case .notPosted: Self.invalid(say("It is a draft. Post it first."))
         case .noLines: Self.invalid(say("Add a line first."))
@@ -530,6 +549,8 @@ extension LocalBook {
         case .unknownTax: Self.invalid(say("Its sales tax is no longer in your book. Choose another."))
         case .taxInUse: Self.invalid(say("There are invoices or bills with this sales tax, so it cannot be deleted."))
         case .unknownTerms: Self.invalid(say("Its payment terms are no longer in your book. Choose others."))
+        case .unknownJob: Self.invalid(say("This job is no longer in your book. Choose another."))
+        case .jobInUse: Self.invalid(say("There are invoices or bills for this job, so it cannot be deleted or given to somebody else."))
         case .taxMissing: Self.invalid(say("Enter a rate."))
         case .otherCurrency: Self.invalid(say("It is in another currency. That is not possible here yet."))
         case .hasPayments: Self.invalid(say("It has payments. Take those back first."))

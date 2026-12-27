@@ -180,6 +180,45 @@ public enum TermsChoice: Codable, Equatable, Sendable {
     public var id: Guid? { if case .known(let id) = self { id } else { nil } }
 }
 
+public typealias JobChoice = TermsChoice
+
+/// Work for a customer, or by a vendor, that several invoices or bills belong to.
+public struct JobCard: Codable, Equatable, Identifiable, Sendable {
+    public let id: Guid
+    public var partnerId: Guid
+    public var name: String
+    public var reference: String
+    /// Empty for the next one.
+    public var number: String
+    public var isActive: Bool
+
+    public init(id: Guid, partnerId: Guid, name: String, reference: String = "", number: String = "", isActive: Bool = true) {
+        self.id = id
+        self.partnerId = partnerId
+        self.name = name
+        self.reference = reference
+        self.number = number
+        self.isActive = isActive
+    }
+}
+
+public struct SaveJob: ToolCall, Equatable {
+    public static let name = "save_job"
+
+    public let id: Guid
+    public let kind: BusinessKind
+    /// Nil deletes it.
+    public let job: JobCard?
+
+    public init(id: Guid, kind: BusinessKind, job: JobCard?) {
+        self.id = id
+        self.kind = kind
+        self.job = job
+    }
+
+    public typealias Reply = BusinessDone
+}
+
 public struct SaveTerms: ToolCall, Equatable {
     public static let name = "save_terms"
 
@@ -343,12 +382,14 @@ public struct ListBusiness: ToolCall, Equatable {
         public let canEdit: Bool
         public let taxes: [Tax]
         public let termsId: Guid?
+        public let jobId: Guid?
 
         public init(
             id: Guid, number: String, partnerId: Guid, partnerName: String, opened: Day, posted: Day?, due: Day?, reference: String,
             notes: String, isCreditNote: Bool, total: Amount?, open: Amount, lines: [Line], payments: [Payment], canEdit: Bool,
-            taxes: [Tax] = [], termsId: Guid? = nil
+            taxes: [Tax] = [], termsId: Guid? = nil, jobId: Guid? = nil
         ) {
+            self.jobId = jobId
             self.termsId = termsId
             self.taxes = taxes
             self.id = id
@@ -379,11 +420,13 @@ public struct ListBusiness: ToolCall, Equatable {
         public let terms: [PaymentTerms]
         public let ahead: [Ahead]
         public let own: BusinessCard
+        public let jobs: [JobCard]
 
         public init(
             currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil, taxRates: [TaxRate] = [], terms: [PaymentTerms] = [],
-            ahead: [Ahead] = [], own: BusinessCard = .init()
+            ahead: [Ahead] = [], own: BusinessCard = .init(), jobs: [JobCard] = []
         ) {
+            self.jobs = jobs
             self.own = own
             self.ahead = ahead
             self.terms = terms
@@ -448,11 +491,14 @@ public struct SaveDocument: ToolCall, Equatable {
     public let terms: TermsChoice?
     /// Its quantities are typed without a minus. Only counts for a new one.
     public let isCreditNote: Bool
+    /// Nil keeps what it has.
+    public let job: JobChoice?
 
     public init(
         kind: BusinessKind, id: Guid, partner: PartnerChoice, number: String, opened: Day, due: Day? = nil, reference: String, notes: String,
-        lines: [Line], terms: TermsChoice? = nil, isCreditNote: Bool = false
+        lines: [Line], terms: TermsChoice? = nil, isCreditNote: Bool = false, job: JobChoice? = nil
     ) {
+        self.job = job
         self.terms = terms
         self.isCreditNote = isCreditNote
         self.due = due

@@ -7907,6 +7907,160 @@
     }
    }
   },
+  "A job keeps the bills for one piece of work together. First add its vendor, with a bill.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ein Auftrag fasst die Eingangsrechnungen für eine Arbeit zusammen. Legen Sie zuerst den Lieferanten mit einer Eingangsrechnung an."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un trabajo agrupa las facturas de proveedor de un mismo encargo. Primero añada su proveedor con una factura."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un chantier regroupe les factures fournisseur d’un même travail. Ajoutez d’abord son fournisseur, avec une facture."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una commessa riunisce le fatture passive di uno stesso lavoro. Aggiungi prima il fornitore, con una fattura."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "案件は、1つの仕事に関する仕入先からの請求書をまとめます。まず請求書を登録して仕入先を追加してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "작업은 한 가지 일에 대한 매입 청구서를 함께 묶습니다. 먼저 청구서를 입력해 공급업체를 추가하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een opdracht houdt de inkoopfacturen voor één klus bij elkaar. Voeg eerst de leverancier toe, met een factuur."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Um trabalho reúne as contas a pagar de um mesmo serviço. Primeiro adicione o fornecedor, com uma conta."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Проект объединяет счета поставщика за одну работу. Сначала добавьте поставщика вместе со счётом."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "项目把同一项工作的供应商账单归在一起。请先通过一张账单添加供应商。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "專案把同一項工作的供應商帳單歸在一起。請先透過一張帳單加入供應商。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يجمع المشروع فواتير المورد الخاصة بعمل واحد. أضف المورد أولاً مع فاتورة."
+     }
+    }
+   }
+  },
+  "A job keeps the invoices for one piece of work together. First add its customer, with an invoice.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ein Auftrag fasst die Rechnungen für eine Arbeit zusammen. Legen Sie zuerst den Kunden mit einer Rechnung an."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un trabajo agrupa las facturas de un mismo encargo. Primero añada su cliente con una factura."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un chantier regroupe les factures d’un même travail. Ajoutez d’abord son client, avec une facture."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una commessa riunisce le fatture di uno stesso lavoro. Aggiungi prima il cliente, con una fattura."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "案件は、1つの仕事に関する請求書をまとめます。まず請求書を作成して顧客を追加してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "작업은 한 가지 일에 대한 청구서를 함께 묶습니다. 먼저 청구서를 작성해 고객을 추가하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een opdracht houdt de facturen voor één klus bij elkaar. Voeg eerst de klant toe, met een factuur."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Um trabalho reúne as faturas de um mesmo serviço. Primeiro adicione o cliente, com uma fatura."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Проект объединяет счета клиенту за одну работу. Сначала добавьте клиента вместе со счётом."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "项目把同一项工作的发票归在一起。请先通过一张发票添加客户。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "專案把同一項工作的發票歸在一起。請先透過一張發票加入客戶。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يجمع المشروع الفواتير الخاصة بعمل واحد. أضف العميل أولاً مع فاتورة."
+     }
+    }
+   }
+  },
   "A line has no price.": {
    "extractionState": "manual",
    "localizations": {
@@ -13293,6 +13447,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "По счёту"
+     }
+    }
+   }
+  },
+  "Can be chosen for new ones": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Für neue auswählbar"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se puede elegir para nuevas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Proposé pour les nouvelles factures"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Selezionabile per le nuove"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新規作成時に選択可能"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "새 항목에 선택 가능"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Te kiezen voor nieuwe"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Disponível para novas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можно выбирать для новых"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "可用于新建"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "可用於新建"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يمكن اختياره للجديدة"
      }
     }
    }
@@ -21074,6 +21305,83 @@
     }
    }
   },
+  "Delete this job?": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diesen Auftrag löschen?"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Eliminar este trabajo?"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Supprimer ce chantier ?"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eliminare questa commessa?"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この案件を削除しますか？"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 작업을 삭제할까요?"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze opdracht verwijderen?"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Excluir este trabalho?"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Удалить этот проект?"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "删除此项目？"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "刪除此專案？"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هل تريد حذف هذا المشروع؟"
+     }
+    }
+   }
+  },
   "Delete this sales tax?": {
    "extractionState": "manual",
    "localizations": {
@@ -22302,6 +22610,89 @@
      "stringUnit": {
       "state": "translated",
       "value": "Готово"
+     }
+    }
+   }
+  },
+  "Done (a job)": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Done"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abgeschlossen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terminado"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terminé"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conclusa"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "完了"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "완료됨"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Afgerond"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Concluído"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Завершён"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已完成"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已完成"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مكتمل"
      }
     }
    }
@@ -31398,6 +31789,160 @@
     }
    }
   },
+  "Job": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Auftrag"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trabajo"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chantier"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Commessa"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "案件"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "작업"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opdracht"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trabalho"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Проект"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "项目"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "專案"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مشروع"
+     }
+    }
+   }
+  },
+  "Jobs": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aufträge"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trabajos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chantiers"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Commesse"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "案件"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "작업"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opdrachten"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trabalhos"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Проекты"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "项目"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "專案"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المشاريع"
+     }
+    }
+   }
+  },
   "Keep %@ for the next one": {
    "extractionState": "manual",
    "localizations": {
@@ -37939,6 +38484,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Новый счёт"
+     }
+    }
+   }
+  },
+  "New job": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Neuer Auftrag"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nuevo trabajo"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nouveau chantier"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nuova commessa"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新規案件"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "새 작업"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nieuwe opdracht"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Novo trabalho"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Новый проект"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新建项目"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新增專案"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مشروع جديد"
      }
     }
    }
@@ -68133,79 +68755,79 @@
     }
    }
   },
-  "There are invoices or bills with this name, so it cannot be deleted.": {
+  "There are invoices or bills for this job, so it cannot be deleted or given to somebody else.": {
    "extractionState": "manual",
    "localizations": {
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Es gibt Rechnungen mit diesem Namen, deshalb kann er nicht gelöscht werden."
+      "value": "Zu diesem Auftrag gibt es Rechnungen oder Eingangsrechnungen. Er kann daher weder gelöscht noch jemand anderem zugeordnet werden."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Hay facturas con este nombre, así que no se puede eliminar."
+      "value": "Hay facturas de este trabajo, así que no se puede eliminar ni asignar a otra persona."
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Des factures portent ce nom, il ne peut donc pas être supprimé."
+      "value": "Il y a des factures pour ce chantier : il ne peut être ni supprimé ni attribué à quelqu’un d’autre."
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ci sono fatture con questo nome, quindi non può essere eliminato."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Há faturas ou contas com este nome, então ele não pode ser excluído."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Er zijn facturen met deze naam, dus die kan niet worden verwijderd."
-     }
-    },
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "هناك فواتير بهذا الاسم، لذا لا يمكن حذفه."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "有发票或账单使用此名称，因此无法删除。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "有發票或帳單使用此名稱，因此無法刪除。"
+      "value": "Ci sono fatture per questa commessa, quindi non può essere eliminata né assegnata ad altri."
      }
     },
     "ja": {
      "stringUnit": {
       "state": "translated",
-      "value": "この名前の請求書があるため、削除できません。"
+      "value": "この案件の請求書があるため、削除したり別の相手に変更したりできません。"
      }
     },
     "ko": {
      "stringUnit": {
       "state": "translated",
-      "value": "이 이름의 청구서가 있어 삭제할 수 없습니다."
+      "value": "이 작업의 청구서가 있어 삭제하거나 다른 상대로 바꿀 수 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er zijn facturen voor deze opdracht. Daarom kan die niet worden verwijderd of aan iemand anders worden gegeven."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Há faturas ou contas deste trabalho, por isso ele não pode ser excluído nem passado para outra pessoa."
      }
     },
     "ru": {
      "stringUnit": {
       "state": "translated",
-      "value": "Есть счета с этим именем, поэтому удалить его нельзя."
+      "value": "По этому проекту есть счета, поэтому его нельзя удалить или передать другому."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此项目已有发票或账单，因此不能删除，也不能改给他人。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此專案已有發票或帳單，因此不能刪除，也不能改給他人。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "توجد فواتير لهذا المشروع، لذا لا يمكن حذفه أو إسناده إلى شخص آخر."
      }
     }
    }
@@ -68283,6 +68905,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "有發票使用此銷售稅，因此無法刪除。"
+     }
+    }
+   }
+  },
+  "There are invoices, bills or jobs with this name, so it cannot be deleted.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zu diesem Namen gibt es Rechnungen, Eingangsrechnungen oder Aufträge. Er kann daher nicht gelöscht werden."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hay facturas o trabajos con este nombre, así que no se puede eliminar."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il y a des factures ou des chantiers à ce nom : il ne peut pas être supprimé."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ci sono fatture o commesse con questo nome, quindi non può essere eliminato."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この名前の請求書または案件があるため、削除できません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 이름의 청구서나 작업이 있어 삭제할 수 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er zijn facturen of opdrachten met deze naam. Daarom kan die niet worden verwijderd."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Há faturas, contas ou trabalhos com este nome, por isso ele não pode ser excluído."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "С этим именем есть счета или проекты, поэтому его нельзя удалить."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此名称下已有发票、账单或项目，因此不能删除。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此名稱下已有發票、帳單或專案，因此不能刪除。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "توجد فواتير أو مشاريع بهذا الاسم، لذا لا يمكن حذفه."
      }
     }
    }
@@ -68822,6 +69521,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Уже есть другой счёт с номером %@."
+     }
+    }
+   }
+  },
+  "There is another job with the number %@.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es gibt schon einen Auftrag mit der Nummer %@."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ya hay otro trabajo con el número %@."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il y a déjà un chantier avec le numéro %@."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esiste già una commessa con il numero %@."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "番号%@の案件がすでにあります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "번호가 %@인 작업이 이미 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er is al een opdracht met nummer %@."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Já existe outro trabalho com o número %@."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Проект с номером %@ уже есть."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已有编号为 %@ 的项目。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已有編號為 %@ 的專案。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يوجد مشروع آخر بالرقم %@."
      }
     }
    }
@@ -71055,6 +71831,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Обычно это проходит за минуту."
+     }
+    }
+   }
+  },
+  "This job is no longer in your book. Choose another.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dieser Auftrag ist nicht mehr in Ihrem Buch. Wählen Sie einen anderen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este trabajo ya no está en su libro. Elija otro."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce chantier n’est plus dans votre livre. Choisissez-en un autre."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questa commessa non è più nel tuo libro. Scegline un’altra."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この案件は帳簿にありません。別の案件を選んでください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 작업은 더 이상 장부에 없습니다. 다른 작업을 선택하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze opdracht staat niet meer in uw boek. Kies een andere."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este trabalho não está mais no seu livro. Escolha outro."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Этого проекта больше нет в вашей книге. Выберите другой."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此项目已不在您的账簿中。请选择其他项目。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此專案已不在您的帳簿中。請選擇其他專案。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم يعد هذا المشروع في دفترك. اختر مشروعًا آخر."
      }
     }
    }
