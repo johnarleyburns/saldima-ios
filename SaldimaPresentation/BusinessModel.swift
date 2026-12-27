@@ -150,12 +150,38 @@ public final class BusinessModel {
     public var documents: [Document] { known[kind]?.documents ?? [] }
     public var taxRates: [TaxRate] { (known[kind]?.taxRates ?? []).filter { !$0.isHidden } }
 
+    public var terms: [PaymentTerms] { (known[kind]?.terms ?? []).filter { !$0.isHidden } }
+    public func terms(_ id: Guid?) -> PaymentTerms? { known.values.lazy.flatMap(\.terms).first { $0.id == id } }
+
+    /// "Net 10", and what is off for paying early.
+    public func detail(of terms: PaymentTerms) -> String {
+        let due = terms.isDays ? say("Due after \(count: terms.dueDays) days") : say("Due on day \(count: terms.dueDays) of the month")
+        guard let off = InvoiceNumber.money(terms.discount), off.num != 0 else { return due }
+        let percent = AmountText.typed(terms.discount) + "%"
+        return due + ", " + (terms.isDays ? say("\(percent) off within \(count: terms.discountDays) days") : say("\(percent) off until day \(count: terms.discountDays)"))
+    }
+
+    public func deleteTerms(_ id: Guid) async { await run { _ = try await $0.call(SaveTerms(id: id, terms: nil)) } }
+
+    // MARK: Credit notes
+
+    /// What a credit note can be taken off: whatever the same customer still has to pay.
+    public func uses(of credit: Document) -> [Document] {
+        guard credit.isCreditNote, canPay(credit) else { return [] }
+        return open(kind(of: credit.id)).filter { $0.partnerId == credit.partnerId }
+    }
+
+    public func use(_ credit: Guid, for document: Guid) async {
+        let call = UseCredit(creditId: credit, documentId: document, useId: ids.guid(), date: when.dayOf(clock.now()))
+        await run { _ = try await $0.call(call) }
+    }
+
     /// What lines come to, by the book's own rules. Nil while something is missing.
-    func worked(_ lines: [SaveDocument.Line]) -> WorkedLines? {
+    func worked(_ lines: [SaveDocument.Line], isCredit: Bool = false) -> WorkedLines? {
         try? WorkedLines(lines.map { line in
             guard let quantity = InvoiceNumber.money(line.quantity), let price = InvoiceNumber.money(line.price) else { throw MoneyError.invalidDecimal }
             return DocumentLine(
-                day: "", text: "", quantity: quantity, price: price, account: nil, discount: try LocalBook.discount(line.discount),
+                day: "", text: "", quantity: isCredit ? quantity.negated() : quantity, price: price, account: nil, discount: try LocalBook.discount(line.discount),
                 tax: line.tax.map { LineTax(table: $0.id, isIncluded: $0.isIncluded) })
         }) { id in
             guard let found = known[kind]?.taxRates.first(where: { $0.id == id }) else { return nil }
@@ -261,7 +287,14 @@ public final class BusinessModel {
     /// On the cash basis, only a payment posts one.
     public func canPost(_ one: Document) -> Bool { isCash != true && one.posted == nil && one.canEdit && !one.lines.isEmpty }
 
-    public func canPay(_ one: Document) -> Bool { !one.isCreditNote && !Self.isZero(one.open) && !one.open.rawValue.hasPrefix("-") }
+    /// Money for an invoice, or money given back for a credit note.
+    public func canPay(_ one: Document) -> Bool { !Self.isZero(one.open) && one.isCreditNote == one.open.rawValue.hasPrefix("-") }
+
+    /// Without the minus of a credit note, whose name says it.
+    public func openText(_ one: Document) -> String {
+        let text = one.open.rawValue
+        return money(one.isCreditNote && text.hasPrefix("-") ? Amount(String(text.dropFirst())) ?? one.open : one.open)
+    }
 
     /// Its own date, and when it is due, or thirty days on.
     public func postingDays(_ one: Document) -> (day: Date, due: Date) {
@@ -280,7 +313,7 @@ public final class BusinessModel {
 
     public func savePartner(_ id: Guid, _ text: PartnerText) async {
         let card = text.card
-        await run { _ = try await $0.call(SavePartner(id: id, card: card)) }
+        await run { _ = try await $0.call(SavePartner(id: id, card: card, terms: TermsChoice(text.terms))) }
     }
     public func deleteTax(_ id: Guid) async { await run { _ = try await $0.call(SaveTaxRate(id: id, title: "", parts: nil)) } }
     public func deletePartner(_ id: Guid) async { await run { _ = try await $0.call(SavePartner(id: id, card: nil)) } }
@@ -308,11 +341,14 @@ public final class BusinessModel {
 /// A customer or vendor as it is typed, with the address in one piece.
 public struct PartnerText: Equatable, Sendable {
     public var name, contact, address, phone, email, notes: String
+    /// For new invoices.
+    public var terms: Guid?
 
     public init(_ partner: ListBusiness.Partner) {
         let card = partner.card
         (name, contact, phone, email, notes) = (card.name, card.contact, card.phone, card.email, card.notes)
         address = card.address.joined(separator: "\n")
+        terms = partner.termsId
     }
 
     var card: PartnerCard {
@@ -345,26 +381,42 @@ public struct DocumentFormLine: Equatable, Identifiable, Sendable {
 public final class DocumentFormModel: Identifiable {
     public let kind: BusinessKind
     public let isNew: Bool
+    public let isCreditNote: Bool
     public private(set) var isSaved = false
-    public var partner: Guid?
+    public var partner: Guid? {
+        didSet {
+            // A new one gets those of its customer.
+            if isNew, partner != oldValue { terms = business.partners.first { $0.id == partner }?.termsId }
+        }
+    }
+    public var terms: Guid?
     /// Typed instead of chosen: someone new.
     public var newName = ""
     public var number = ""
     public var opened: Date
     /// A month after its date, until somebody says otherwise.
     public var due: Date {
-        get { max(chosenDue ?? opened.addingTimeInterval(30 * 86_400), opened) }
+        get { termsDue ?? max(chosenDue ?? opened.addingTimeInterval(30 * 86_400), opened) }
         set { chosenDue = newValue }
     }
     private var chosenDue: Date?
+    /// Set when terms say it.
+    public var termsDue: Date? {
+        business.terms(terms).flatMap { LocalBook.due(business.when.dayOf(opened), $0) }.flatMap(business.when.date)
+    }
+    public var dueText: String { business.dayText(business.when.dayOf(due)) }
+    public var allTerms: [PaymentTerms] { business.terms + [business.terms(terms)].compactMap(\.self).filter(\.isHidden) }
+    public func newTerms() -> TermsFormModel { TermsFormModel(business) }
     public var reference = ""
     public var notes = ""
     public var lines: [DocumentFormLine]
     private let documentId: Guid
     private let business: BusinessModel
 
-    public init(_ business: BusinessModel, editing old: BusinessModel.Document? = nil) {
+    public init(_ business: BusinessModel, editing old: BusinessModel.Document? = nil, isCreditNote: Bool = false) {
         self.business = business
+        self.isCreditNote = old?.isCreditNote ?? isCreditNote
+        terms = old?.termsId
         kind = old.map { business.kind(of: $0.id) } ?? business.kind
         isNew = old == nil
         documentId = old?.id ?? business.ids.guid()
@@ -419,15 +471,15 @@ public final class DocumentFormModel: Identifiable {
 
     private var worked: WorkedLines? {
         let filled = lines.filter { !isEmpty($0) }
-        return filled.isEmpty ? nil : business.worked(filled.map(call))
+        return filled.isEmpty ? nil : business.worked(filled.map(call), isCredit: isCreditNote)
     }
 
-    public var total: String? { worked.flatMap { text($0.total) } }
+    public var total: String? { worked.flatMap { text(isCreditNote ? $0.total.negated() : $0.total) } }
 
     /// What the taxes add, for whoever has them.
     public var taxText: String? {
         guard let worked, !worked.taxes.isEmpty else { return nil }
-        return (try? worked.taxes.reduce(Money.zero) { try Money.add($0, $1.amount) }).flatMap(text)
+        return (try? worked.taxes.reduce(Money.zero) { try Money.add($0, $1.amount) }).flatMap { text(isCreditNote ? $0.negated() : $0) }
     }
 
     /// The ones to choose from. A draft can have one of its own.
@@ -455,8 +507,61 @@ public final class DocumentFormModel: Identifiable {
         let call = SaveDocument(
             kind: kind, id: documentId, partner: choice, number: number, opened: day, due: business.when.dayOf(due), reference: reference,
             notes: notes,
-            lines: lines.filter { !isEmpty($0) }.map(call))
+            lines: lines.filter { !isEmpty($0) }.map(call), terms: TermsChoice(terms), isCreditNote: isCreditNote)
         isSaved = await business.run { _ = try await $0.call(call) }
+    }
+}
+
+/// Payment terms, new or changed.
+@MainActor
+@Observable
+public final class TermsFormModel: Identifiable {
+    public let termsId: Guid
+    public let isNew: Bool
+    public private(set) var isSaved = false
+    public var name: String
+    public var isDays: Bool
+    public var days: String
+    public var cutoff: String
+    public var discount: String
+    public var discountDays: String
+    private let business: BusinessModel
+
+    public init(_ business: BusinessModel, editing old: PaymentTerms? = nil) {
+        self.business = business
+        isNew = old == nil
+        termsId = old?.id ?? business.ids.guid()
+        name = old?.name ?? ""
+        isDays = old?.isDays ?? true
+        days = old.map { String($0.dueDays) } ?? ""
+        cutoff = old.map { String($0.cutoffDay) } ?? "0"
+        discount = old.flatMap { InvoiceNumber.money($0.discount)?.num == 0 ? nil : AmountText.typed($0.discount) } ?? ""
+        discountDays = old.flatMap { $0.discountDays == 0 ? nil : String($0.discountDays) } ?? ""
+    }
+
+    public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
+    public var problem: String? { business.problem }
+    public var isWorking: Bool { business.isWorking }
+
+    private func number(_ text: String) -> Int? {
+        let text = text.trimmingCharacters(in: .whitespaces)
+        return text.isEmpty ? 0 : Int(text)
+    }
+
+    public var canSave: Bool {
+        !isWorking && !name.trimmingCharacters(in: .whitespaces).isEmpty && Int(days) != nil && number(cutoff) != nil && number(discountDays) != nil
+    }
+
+    public func save() async {
+        guard canSave, let due = Int(days), let cutoff = number(cutoff), let early = number(discountDays) else { return }
+        let terms = PaymentTerms(
+            id: termsId, name: name, isDays: isDays, dueDays: due, cutoffDay: cutoff, discountDays: early, discount: AmountText.plain(discount))
+        isSaved = await business.run { _ = try await $0.call(SaveTerms(id: termsId, terms: terms)) }
+    }
+
+    public func delete() async {
+        await business.deleteTerms(termsId)
+        isSaved = business.problem == nil
     }
 }
 
@@ -554,7 +659,9 @@ public final class PaymentFormModel: Identifiable {
     public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
     public var problem: String? { business.problem }
     public var isWorking: Bool { business.isWorking }
-    public var open: String { business.money(document.open) }
+    public var open: String { business.openText(document) }
+    /// The other way round for a credit note.
+    public var comesIn: Bool { (kind == .invoice) != document.isCreditNote }
 
     public var accounts: [CategoryList.Row] {
         guard let book = business.overview.overview else { return [] }

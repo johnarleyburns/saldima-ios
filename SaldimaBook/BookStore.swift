@@ -1658,6 +1658,16 @@ public actor BookStore {
         try save()
     }
 
+    /// New, or changed. What is posted keeps the terms it had.
+    public func saveBillTerm(_ guid: Guid, _ draft: BillTermDraft) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard document.billTerm(guid) == nil else { return try updateBillTerm(guid, with: draft) }
+        document.createBillTerm(
+            guid: guid, name: try validateBillTerm(draft), description: draft.description, type: draft.type, dueDays: draft.dueDays,
+            discountDays: draft.discountDays, discount: draft.discount, cutoffDay: draft.cutoffDay)
+        try save()
+    }
+
     public func deleteBillTerm(_ guid: Guid) throws {
         guard let document else { throw BookStoreError.cannotOpen }
         guard document.billTerm(guid) != nil else { throw BillTermEditError.unknownBillTerm(guid) }

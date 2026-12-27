@@ -103,6 +103,81 @@ public struct SaveTaxRate: ToolCall, Equatable {
     public typealias Reply = BusinessDone
 }
 
+/// When something is to be paid.
+public struct PaymentTerms: Codable, Equatable, Identifiable, Sendable {
+    public let id: Guid
+    public var name: String
+    /// So many days after the date. Otherwise it is a day of the next month.
+    public var isDays: Bool
+    public var dueDays: Int
+    /// What is dated later than this day of the month is due a month later. Zero or less
+    /// counts from the end of the month.
+    public var cutoffDay: Int
+    /// Less to pay for whoever pays by then. The app shows it, and takes nothing off by itself.
+    public var discountDays: Int
+    /// "2", of a hundred.
+    public var discount: String
+    /// Only on posted invoices, from which a change is kept away.
+    public let isHidden: Bool
+
+    public init(
+        id: Guid, name: String, isDays: Bool, dueDays: Int, cutoffDay: Int = 0, discountDays: Int = 0, discount: String = "0", isHidden: Bool = false
+    ) {
+        self.id = id
+        self.name = name
+        self.isDays = isDays
+        self.dueDays = dueDays
+        self.cutoffDay = cutoffDay
+        self.discountDays = discountDays
+        self.discount = discount
+        self.isHidden = isHidden
+    }
+}
+
+public enum TermsChoice: Codable, Equatable, Sendable {
+    case none
+    case known(Guid)
+
+    public init(_ id: Guid?) { self = id.map { .known($0) } ?? .none }
+
+    public var id: Guid? { if case .known(let id) = self { id } else { nil } }
+}
+
+public struct SaveTerms: ToolCall, Equatable {
+    public static let name = "save_terms"
+
+    public let id: Guid
+    /// Nil deletes them.
+    public let terms: PaymentTerms?
+
+    public init(id: Guid, terms: PaymentTerms?) {
+        self.id = id
+        self.terms = terms
+    }
+
+    public typealias Reply = BusinessDone
+}
+
+/// Takes a credit note off an invoice of the same customer, as far as both go.
+public struct UseCredit: ToolCall, Equatable {
+    public static let name = "use_credit"
+
+    public let creditId: Guid
+    public let documentId: Guid
+    /// Chosen by the caller, so that trying again uses it once.
+    public let useId: Guid
+    public let date: Day
+
+    public init(creditId: Guid, documentId: Guid, useId: Guid, date: Day) {
+        self.creditId = creditId
+        self.documentId = documentId
+        self.useId = useId
+        self.date = date
+    }
+
+    public typealias Reply = BusinessDone
+}
+
 public struct ListBusiness: ToolCall, Equatable {
     public static let name = "list_business"
 
@@ -115,8 +190,11 @@ public struct ListBusiness: ToolCall, Equatable {
         public let number: String
         public let card: PartnerCard
         public let isActive: Bool
+        /// For new invoices.
+        public let termsId: Guid?
 
-        public init(id: Guid, number: String, card: PartnerCard, isActive: Bool) {
+        public init(id: Guid, number: String, card: PartnerCard, isActive: Bool, termsId: Guid? = nil) {
+            self.termsId = termsId
             self.id = id
             self.number = number
             self.card = card
@@ -201,12 +279,14 @@ public struct ListBusiness: ToolCall, Equatable {
         /// Its lines can be changed here.
         public let canEdit: Bool
         public let taxes: [Tax]
+        public let termsId: Guid?
 
         public init(
             id: Guid, number: String, partnerId: Guid, partnerName: String, opened: Day, posted: Day?, due: Day?, reference: String,
             notes: String, isCreditNote: Bool, total: Amount?, open: Amount, lines: [Line], payments: [Payment], canEdit: Bool,
-            taxes: [Tax] = []
+            taxes: [Tax] = [], termsId: Guid? = nil
         ) {
+            self.termsId = termsId
             self.taxes = taxes
             self.id = id
             self.number = number
@@ -233,8 +313,12 @@ public struct ListBusiness: ToolCall, Equatable {
         /// True: they count once they are paid. False: on their own date. Nil: nobody has said.
         public let isCash: Bool?
         public let taxRates: [TaxRate]
+        public let terms: [PaymentTerms]
 
-        public init(currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil, taxRates: [TaxRate] = []) {
+        public init(
+            currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil, taxRates: [TaxRate] = [], terms: [PaymentTerms] = []
+        ) {
+            self.terms = terms
             self.taxRates = taxRates
             self.isCash = isCash
             self.currency = currency
@@ -292,11 +376,17 @@ public struct SaveDocument: ToolCall, Equatable {
     public let reference: String
     public let notes: String
     public let lines: [Line]
+    /// Nil keeps what it has. A new one then gets those of its customer.
+    public let terms: TermsChoice?
+    /// Its quantities are typed without a minus. Only counts for a new one.
+    public let isCreditNote: Bool
 
     public init(
         kind: BusinessKind, id: Guid, partner: PartnerChoice, number: String, opened: Day, due: Day? = nil, reference: String, notes: String,
-        lines: [Line]
+        lines: [Line], terms: TermsChoice? = nil, isCreditNote: Bool = false
     ) {
+        self.terms = terms
+        self.isCreditNote = isCreditNote
         self.due = due
         self.kind = kind
         self.id = id
@@ -376,8 +466,11 @@ public struct SavePartner: ToolCall, Equatable {
     public let id: Guid
     /// Nil deletes it.
     public let card: PartnerCard?
+    /// Nil keeps them.
+    public let terms: TermsChoice?
 
-    public init(id: Guid, card: PartnerCard?) {
+    public init(id: Guid, card: PartnerCard?, terms: TermsChoice? = nil) {
+        self.terms = terms
         self.id = id
         self.card = card
     }

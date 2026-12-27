@@ -150,6 +150,26 @@ struct DesktopTests {
                         }), as: ids.guid(), ids: ids)
             }
             _ = try await save(.invoice, [("Draft", 100, 5_00)])
+            // Credit notes: one used for an invoice and then given back in part, one waiting. And terms that changed.
+            let terms = ids.guid()
+            try await store.saveBillTerm(terms, .init(name: "Net 10", type: .days, dueDays: 10, discountDays: 5, discount: money(2_00)))
+            try await store.changePartner(client, store.partners(.invoice)[0].fields, terms: .some(terms))
+            func write(_ number: String, _ cents: Int64, isCredit: Bool) async throws -> Guid {
+                let id = try await store.saveDraft(
+                    .invoice, .init(
+                        partner: client, number: number, opened: "2027-01-05", terms: terms,
+                        lines: [.init(day: "2027-01-05", text: number, quantity: money(isCredit ? -1_00 : 1_00), price: money(cents), account: income)],
+                        isCreditNote: isCredit), as: ids.guid(), ids: ids)
+                try await store.post(document: id, on: "2027-01-06", due: "2027-02-05", account: receivable, ids: ids)
+                return id
+            }
+            let owed = try await write("C1", 60_00, isCredit: false), credit = try await write("C2", 100_00, isCredit: true)
+            try await store.use(credit: credit, for: owed, on: "2027-01-08", as: ids.guid(), holder: receivable, ids: ids)
+            try await store.settle(
+                document: credit, .init(id: ids.guid(), amount: money(15_00), day: "2027-01-09", account: bank), holder: receivable, ids: ids)
+            try await store.saveBillTerm(terms, .init(name: "Net 10", type: .proximo, dueDays: 20, cutoffDay: -3))
+            _ = try await write("C3", 12_34, isCredit: true)
+            _ = try await write("C4", 43_21, isCredit: false)
             // Sales tax and discounts: a draft, one posted, and one posted after the rate has changed.
             let city = try await store.createAccount(.init(name: "City tax", type: .liability), ids: ids), table = ids.guid()
             for (number, percent) in [("T1", 6_25), ("T2", 7_75), ("T3", 7_75)] as [(String, Int64)] {

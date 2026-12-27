@@ -287,6 +287,75 @@ struct InvoiceModelTests {
         #expect(!same.isSaved && same.problem == "There is a sales tax with this name already.")
     }
 
+    @Test("a credit note is written, used for an invoice, and the rest is given back", arguments: [false, true])
+    func creditNote(isCash: Bool) async throws {
+        let (tools, overview, model) = try await desk()
+        await model.setCash(isCash)
+        func write(_ price: String, isCredit: Bool) async throws -> Guid {
+            let form = DocumentFormModel(model, isCreditNote: isCredit)
+            if let known = model.partners.first { form.partner = known.id } else { form.newName = "Example Client" }
+            (form.lines[0].text, form.lines[0].price, form.lines[0].account) = ("Goods", price, try income(overview))
+            #expect(form.total == "$\(price)" && form.isCreditNote == isCredit)
+            let before = Set(model.documents.map(\.id))
+            await form.save()
+            #expect(form.isSaved && form.problem == nil)
+            let id = try #require(model.documents.first { !before.contains($0.id) }?.id)
+            if !isCash { await model.post(id, on: phone.clock.now(), due: phone.clock.now()) }
+            return id
+        }
+        let invoice = try await write("100.00", isCredit: false), note = try await write("130.00", isCredit: true)
+        let written = try #require(model.document(note))
+        #expect(written.isCreditNote && written.total?.rawValue == "130.00" && written.open.rawValue == "-130.00")
+        #expect(written.lines.first?.quantity == "1" && model.openText(written) == "$130.00" && model.uses(of: written).map(\.id) == [invoice])
+        await model.use(note, for: invoice)
+        #expect(model.problem == nil)
+        let paid = try #require(model.document(invoice)), left = try #require(model.document(note))
+        #expect(paid.open.rawValue == "0.00" && paid.payments.map(\.account) == ["Credit note \(note == left.id ? left.number : "")"])
+        #expect(left.open.rawValue == "-30.00" && left.payments.map(\.amount.rawValue) == ["100.00"])
+        #expect(left.payments.map(\.account) == ["Invoice \(paid.number)"] && model.uses(of: left).isEmpty)
+        let back = PaymentFormModel(left, model)
+        #expect(!back.comesIn && back.amount == "30.00" && back.open == "$30.00")
+        await back.save()
+        #expect(back.isSaved && back.problem == nil)
+        #expect(try await sums(tools) == ["RECEIVABLE": "0.00", "BANK": "-30.00"])
+        #expect(model.document(note)?.open.rawValue == "0.00" && model.summary == "Nothing open")
+    }
+
+    @Test("payment terms say when something is due, and a customer has them for new invoices")
+    func terms() async throws {
+        let (_, overview, model) = try await desk()
+        let form = DocumentFormModel(model)
+        (form.newName, form.lines[0].text, form.lines[0].price) = ("Example Client", "Goods", "100")
+        form.lines[0].account = try income(overview)
+        let day = try #require(Day("2027-06-20"))
+        form.opened = try #require(model.when.date(of: day))
+        let terms = form.newTerms()
+        #expect(!terms.canSave)
+        (terms.name, terms.days, terms.discount, terms.discountDays) = ("Net 10", "10", "2", "5")
+        await terms.save()
+        #expect(terms.isSaved && model.terms.map(model.detail) == ["Due after 10 days, 2% off within 5 days"])
+        form.terms = terms.termsId
+        #expect(form.dueText == "Jun 30, 2027")
+        await form.save()
+        let draft = try #require(model.documents.first), partner = try #require(model.partners.first)
+        #expect(draft.due?.rawValue == "2027-06-30" && draft.termsId == terms.termsId && partner.termsId == nil)
+        var card = PartnerText(partner)
+        card.terms = terms.termsId
+        await model.savePartner(partner.id, card)
+        let next = DocumentFormModel(model)
+        next.partner = partner.id
+        #expect(next.terms == terms.termsId)
+
+        // On a day of the next month.
+        let edited = TermsFormModel(model, editing: model.terms.first)
+        #expect(edited.discount == "2" && edited.discountDays == "5" && edited.days == "10")
+        (edited.isDays, edited.days, edited.cutoff) = (false, "15", "0")
+        await edited.save()
+        #expect(model.document(draft.id)?.due?.rawValue == "2027-07-15")
+        await model.deleteTerms(terms.termsId)
+        #expect(model.problem?.contains("cannot be deleted") == true)
+    }
+
     @Test("a file with sales tax waits for the tax, and is then taken as it is")
     func importsTax() async throws {
         let (_, overview, model) = try await desk()
