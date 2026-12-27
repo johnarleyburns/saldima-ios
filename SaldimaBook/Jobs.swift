@@ -41,7 +41,8 @@ extension BookStore {
         let all = document.jobs(), old = all.first { $0.id == job.id }
         if let old, old.partner != job.partner, document.documents().contains(where: { $0.job == job.id }) { throw BusinessError.jobInUse }
         var job = job
-        if job.number.isEmpty { job.number = old?.number ?? next("gncJob", taken: all.map(\.number), in: document) }
+        if job.number.isEmpty, let old { job.number = old.number }
+        if job.number.isEmpty { job.number = next("gncJob", taken: all.map(\.number), in: document) }
         document.setJob(job)
         try save()
     }
