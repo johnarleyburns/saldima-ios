@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SaldimaCore
+
+/// The reports that GnuCash has too, under its names.
+public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
+    case balanceSheet, accountSummary, trialBalance, incomeStatement, profitAndLoss
+
+    public var id: Self { self }
+}
+
+/// The parts of a statement.
+public enum StatementPart: String, Codable, CaseIterable, Identifiable, Sendable {
+    case assets, liabilities, equity, income, expenses
+
+    public var id: Self { self }
+}
+
+/// Everything that can be chosen. Each report looks at what it knows, and starts as GnuCash starts.
+public struct ReportChoices: Codable, Equatable, Sendable {
+    public enum Parents: String, Codable, CaseIterable, Identifiable, Sendable {
+        case own, total, hidden
+        public var id: Self { self }
+    }
+
+    public enum Trial: String, Codable, CaseIterable, Identifiable, Sendable {
+        case current, beforeAdjusting, workSheet
+        public var id: Self { self }
+    }
+
+    /// Finds entries by their description.
+    public struct Pattern: Codable, Equatable, Sendable {
+        public var text: String
+        public var isCaseSensitive = false
+        public var isRegularExpression = false
+
+        public init(_ text: String) { self.text = text }
+    }
+
+    /// Nil for all.
+    public var levels: Int? = 3
+    public var isFlat = false
+    public var parents = Parents.own
+    public var hasSubtotals = false
+    public var showsUnused = true
+    public var blanksZeros = false
+    public var hasEquityLast = true
+    public var hasIncomeFirst = true
+    public var untitled: Set<StatementPart> = []
+    public var untotalled: Set<StatementPart> = []
+    public var trial = Trial.current
+    public var closing = Pattern("Closing Entries")
+    public var adjusting = Pattern("Adjusting Entries")
+
+    public init() {}
+}
+
+public struct RunReport: ToolCall, Equatable {
+    public static let name = "run_report"
+
+    public let report: ReportName
+    /// One that is of a single day looks only at the last.
+    public let from: Day
+    public let to: Day
+    public let choices: ReportChoices
+
+    public init(_ report: ReportName, from: Day, to: Day, choices: ReportChoices = .init()) {
+        self.report = report
+        self.from = from
+        self.to = to
+        self.choices = choices
+    }
+
+    public struct Row: Codable, Equatable, Sendable {
+        public enum Kind: Codable, Equatable, Sendable {
+            case heading(StatementPart)
+            case account(Guid)
+            case subtotal(Guid)
+            case total(StatementPart)
+            case earnings, liabilitiesAndEquity, net, sums
+        }
+
+        public let kind: Kind
+        /// Of the account.
+        public let name: String
+        public let depth: Int
+        /// Nil for a blank.
+        public let amounts: [Amount?]
+
+        public init(kind: Kind, name: String, depth: Int, amounts: [Amount?]) {
+            self.kind = kind
+            self.name = name
+            self.depth = depth
+            self.amounts = amounts
+        }
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let currency: String
+        public let rows: [Row]
+        /// False when something in another currency could not be counted.
+        public let complete: Bool
+
+        public init(currency: String, rows: [Row], complete: Bool) {
+            self.currency = currency
+            self.rows = rows
+            self.complete = complete
+        }
+    }
+}
