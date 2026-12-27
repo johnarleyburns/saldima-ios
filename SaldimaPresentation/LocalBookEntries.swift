@@ -120,9 +120,10 @@ extension LocalBook {
         let all = try await store.documents()
         guard let paid = all.first(where: { $0.payments.contains { $0.id == found.guid } }) else { return }
         let whole = all.first { BookStore.isPart(paid, of: $0) } ?? paid
-        throw Self.invalid(whole.kind == .invoice
-            ? say("This paid invoice \(whole.number). Open that and take the payment back.")
-            : say("This paid bill \(whole.number). Open that and take the payment back."))
+        throw Self.invalid(whole.kind.pick(
+            say("This paid invoice \(whole.number). Open that and take the payment back."),
+            say("This paid bill \(whole.number). Open that and take the payment back."),
+            say("This paid expense voucher \(whole.number). Open that and take the payment back.")))
     }
 
     private static func differ(_ sides: [EntrySide], _ found: StoredTransaction) -> Bool {

@@ -50,12 +50,15 @@ def look_at_documents(book, expected):
             owner, job = owner.GetOwner(), owner.GetName()
         if type(owner).__name__ == "Vendor":
             document, kind = Bill(instance=result), "bill"
+        name = owner.GetName()
+        if type(owner).__name__ == "Employee":
+            document, kind, name = Bill(instance=result), "voucher", owner.GetAddr().GetName()
         cents = lambda value: value.num() * 100 // value.denom()
         lot = document.GetPostedLot() if document.IsPosted() else None
         left = cents(lot.get_balance()) if lot else 0
         found[f"{kind} {document.GetID()}"] = {
             "kind": kind, "total": cents(document.GetTotal()), "open": left if kind == "invoice" else -left,
-            "due": str(document.GetDateDue())[:10] if lot else None, "partner": owner.GetName(), "job": job,
+            "due": str(document.GetDateDue())[:10] if lot else None, "partner": name, "job": job,
             "lines": [entry.GetDescription() for entry in document.GetEntries()], "paid": bool(lot) and document.IsPaid(),
         }
     query.destroy()

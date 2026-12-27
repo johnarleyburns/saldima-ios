@@ -26,8 +26,7 @@ struct InvoicesView: View {
     var body: some View {
         List {
             Picker("Kind", selection: $model.kind) {
-                Text("Invoices").tag(BusinessKind.invoice)
-                Text("Bills").tag(BusinessKind.bill)
+                ForEach(model.kinds) { Text($0.pick(say("Invoices"), say("Bills"), say("Vouchers"))).tag($0) }
             }
             .pickerStyle(.segmented)
             .listRowBackground(Color.clear)
@@ -37,7 +36,9 @@ struct InvoicesView: View {
                     Button("When it is paid (cash basis)") { Task { await model.setCash(true) } }
                     Button("On its own date (accrual basis)") { Task { await model.setCash(false) } }
                 } header: {
-                    Text(model.kind == .invoice ? say("When does an invoice count as income?") : say("When does a bill count as an expense?"))
+                    Text(model.kind.pick(
+                        say("When does an invoice count as income?"), say("When does a bill count as an expense?"),
+                        say("When does an expense voucher count as an expense?")))
                 } footer: {
                     Text("Use what your tax return uses. It holds for invoices and bills, and can be changed later.")
                 }
@@ -80,11 +81,12 @@ struct InvoicesView: View {
             if model.isKnown, model.sections.isEmpty {
                 Section {
                     Button(newWord, action: start)
-                    Button("Import from a file") { importing = InvoiceImportModel(model) }
+                    if model.kind != .voucher { Button("Import from a file") { importing = InvoiceImportModel(model) } }
                 } footer: {
-                    Text(model.kind == .invoice
-                        ? say("Write an invoice, see who still owes you, and record payments as they come in.")
-                        : say("Enter a bill when it arrives, see what is due, and record it when you pay."))
+                    Text(model.kind.pick(
+                        say("Write an invoice, see who still owes you, and record payments as they come in."),
+                        say("Enter a bill when it arrives, see what is due, and record it when you pay."),
+                        say("Enter what an employee spent for your business, and record it when you pay it back.")))
                 }
             }
         }
@@ -99,14 +101,20 @@ struct InvoicesView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu("Add", systemImage: "plus") {
                     Button(newWord, systemImage: "doc.badge.plus", action: start)
-                    Button("New credit note", systemImage: "arrow.uturn.backward") {
-                        model.problem = nil
-                        form = DocumentFormModel(model, isCreditNote: true)
+                    if model.kind != .voucher {
+                        Button("New credit note", systemImage: "arrow.uturn.backward") {
+                            model.problem = nil
+                            form = DocumentFormModel(model, isCreditNote: true)
+                        }
+                        Button("New expense voucher", systemImage: "person.text.rectangle") {
+                            model.kind = .voucher
+                            start()
+                        }
+                        Button("Import from a file", systemImage: "square.and.arrow.down") { importing = InvoiceImportModel(model) }
                     }
-                    Button("Import from a file", systemImage: "square.and.arrow.down") { importing = InvoiceImportModel(model) }
                     Divider()
-                    Button(model.kind == .invoice ? say("Customers") : say("Vendors"), systemImage: "person.2") { showsPartners = true }
-                    Button("Jobs", systemImage: "hammer") { showsJobs = true }
+                    Button(model.kind.pick(say("Customers"), say("Vendors"), say("Employees")), systemImage: "person.2") { showsPartners = true }
+                    if model.kind != .voucher { Button("Jobs", systemImage: "hammer") { showsJobs = true } }
                     Button("Sales taxes", systemImage: "percent") { showsTaxes = true }
                     Button("Payment terms", systemImage: "calendar") { showsTerms = true }
                     Button("Your business", systemImage: "building.2") { showsOwn = true }
@@ -135,7 +143,7 @@ struct InvoicesView: View {
         .sheet(isPresented: $showsOwn) { OwnBusinessView(app: app, model: model) }
     }
 
-    private var newWord: String { model.kind == .invoice ? say("New invoice") : say("New bill") }
+    private var newWord: String { model.kind.pick(say("New invoice"), say("New bill"), say("New expense voucher")) }
 
     private func start() {
         model.problem = nil
@@ -157,7 +165,7 @@ private struct DueView: View {
                         LabeledContent { Text(age.amount).font(.saldimaAmount) } label: { late(age.title, age.isLate) }
                     }
                 }
-                Section(model.kind == .invoice ? say("Customers") : say("Vendors")) {
+                Section(model.kind.pick(say("Customers"), say("Vendors"), say("Employees"))) {
                     ForEach(model.debtors) { row in
                         SaldimaRow(title: row.title, subtitle: row.subtitle) { EmptyView() } trailing: {
                             Text(row.amount).font(.saldimaAmount)
@@ -232,7 +240,7 @@ private struct DocumentView: View {
     @ViewBuilder private func content(_ one: BusinessModel.Document) -> some View {
         let isInvoice = model.kind(of: id) == .invoice
         Section {
-            LabeledContent(isInvoice ? say("Customer") : say("Vendor"), value: one.partnerName)
+            LabeledContent(model.kind(of: id).pick(say("Customer"), say("Vendor"), say("Employee")), value: one.partnerName)
             if let job = model.job(one.jobId) { LabeledContent("Job", value: job.name) }
             LabeledContent("Date", value: model.dayText(one.opened))
             if let posted = one.posted, posted != one.opened { LabeledContent("Posted", value: model.dayText(posted)) }
@@ -246,7 +254,7 @@ private struct DocumentView: View {
                 SaldimaRow(
                     title: line.text.isEmpty ? say("No description") : line.text,
                     subtitle: ([line.quantity == "1" ? nil : "\(line.quantity) \u{D7} \(line.price)", model.accountName(line.accountId)]
-                        .compactMap(\.self) + model.extras(line)).joined(separator: ", ")
+                        .compactMap(\.self) + model.extras(line) + (line.isByCard ? [say("Paid by card")] : [])).joined(separator: ", ")
                 ) {
                     EmptyView()
                 } trailing: {
@@ -257,6 +265,7 @@ private struct DocumentView: View {
             ForEach(Array(one.taxes.enumerated()), id: \.offset) { _, tax in
                 LabeledContent(tax.account) { Text(model.money(tax.amount)).font(.saldimaAmount) }
             }
+            if let card = one.card { LabeledContent("Paid by card") { Text(model.money(card)).font(.saldimaAmount) } }
             if let total = one.total {
                 LabeledContent("Total") { Text(model.money(total)).font(.saldimaAmount) }.fontWeight(.semibold)
                 if !one.lines.isEmpty { Button("Print or send") { isPrinting = true } }
@@ -270,7 +279,7 @@ private struct DocumentView: View {
                 if model.canPost(one) { Button("Post\u{2026}") { isPosting = true } }
                 if one.payments.isEmpty {
                     Button("Delete", role: .destructive) { asksToDelete = true }
-                        .confirmationDialog(isInvoice ? say("Delete this invoice?") : say("Delete this bill?"), isPresented: $asksToDelete, titleVisibility: .visible) {
+                        .confirmationDialog(model.kind(of: id).pick(say("Delete this invoice?"), say("Delete this bill?"), say("Delete this expense voucher?")), isPresented: $asksToDelete, titleVisibility: .visible) {
                             Button("Delete", role: .destructive) {
                                 Task {
                                     await model.delete(id)
@@ -329,9 +338,10 @@ private struct DocumentView: View {
         ) { payment in
             Button("Take back") { Task { await model.takeBack(payment: payment) } }
         } message: { _ in
-            Text(model.kind(of: id) == .invoice
-                ? say("The invoice is open again. What came from your bank goes back to Review, and what was in your book before stays there.")
-                : say("The bill is open again. What came from your bank goes back to Review, and what was in your book before stays there."))
+            Text(model.kind(of: id).pick(
+                say("The invoice is open again. What came from your bank goes back to Review, and what was in your book before stays there."),
+                say("The bill is open again. What came from your bank goes back to Review, and what was in your book before stays there."),
+                say("The expense voucher is open again. What came from your bank goes back to Review, and what was in your book before stays there.")))
         }
     }
 }
@@ -364,7 +374,7 @@ private struct PostView: View {
                     DatePicker("Date", selection: $day, displayedComponents: .date)
                     if let terms = model.terms(document.termsId) {
                         LabeledContent("Payment terms", value: terms.name)
-                    } else if !document.isCreditNote {
+                    } else if !document.isCreditNote, model.kind(of: document.id) != .voucher {
                         DatePicker("Due", selection: $due, in: day..., displayedComponents: .date)
                     }
                 } footer: {
@@ -424,11 +434,13 @@ private struct PartnersView: View {
             .overlay {
                 if model.partners.isEmpty {
                     ContentUnavailableView(
-                        model.kind == .invoice ? say("No customers yet") : say("No vendors yet"), systemImage: "person.2",
-                        description: Text(model.kind == .invoice ? say("They are added with their first invoice.") : say("They are added with their first bill.")))
+                        model.kind.pick(say("No customers yet"), say("No vendors yet"), say("No employees yet")), systemImage: "person.2",
+                        description: Text(model.kind.pick(
+                            say("They are added with their first invoice."), say("They are added with their first bill."),
+                            say("They are added with their first expense voucher."))))
                 }
             }
-            .navigationTitle(model.kind == .invoice ? say("Customers") : say("Vendors"))
+            .navigationTitle(model.kind.pick(say("Customers"), say("Vendors"), say("Employees")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
@@ -453,12 +465,19 @@ private struct PartnerView: View {
                 }
                 Section {
                     TextField("Name", text: $card.name)
-                    TextField("Contact", text: $card.contact)
+                    if model.kind != .voucher { TextField("Contact", text: $card.contact) }
                     TextField("Address", text: $card.address, axis: .vertical).lineLimit(1...4)
                     TextField("Phone", text: $card.phone).keyboardType(.phonePad)
                     TextField("Email", text: $card.email).keyboardType(.emailAddress).textInputAutocapitalization(.never)
-                    TextField("Notes", text: $card.notes, axis: .vertical)
-                    if !model.terms.isEmpty {
+                    if model.kind == .voucher {
+                        Picker("Card of the business", selection: $card.cardAccount) {
+                            Text("None").tag(Guid?.none)
+                            ForEach(model.cards, id: \.id) { Text($0.name).tag(Guid?.some($0.id)) }
+                        }
+                    } else {
+                        TextField("Notes", text: $card.notes, axis: .vertical)
+                    }
+                    if !model.terms.isEmpty, model.kind != .voucher {
                         Picker("Payment terms", selection: $card.terms) {
                             Text("None").tag(Guid?.none)
                             ForEach(model.terms) { Text($0.name).tag(Guid?.some($0.id)) }
@@ -473,7 +492,7 @@ private struct PartnerView: View {
                 }
             }
             .disabled(model.isWorking)
-            .navigationTitle(model.kind == .invoice ? say("Customer") : say("Vendor"))
+            .navigationTitle(model.kind.pick(say("Customer"), say("Vendor"), say("Employee")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

@@ -2830,6 +2830,9 @@ extension XMLBookDocument {
         "guid", "name", "id", "addr", "shipaddr", "notes", "terms", "taxincluded", "active", "discount", "credit",
         "currency", "use-tt", "taxtable", "slots",
     ]
+    private static let employeeOrder = [
+        "guid", "username", "id", "addr", "language", "acl", "active", "workday", "rate", "currency", "ccard", "slots",
+    ]
     private static let addressOrder = ["name", "addr1", "addr2", "addr3", "addr4", "phone", "fax", "email"]
     private static let documentOrder = [
         "guid", "id", "owner", "opened", "posted", "terms", "billing_id", "notes", "active", "posttxn", "postlot",
@@ -2842,7 +2845,7 @@ extension XMLBookDocument {
     ]
 
     private static func ownerTag(_ kind: BusinessKind) -> (node: String, prefix: String) {
-        kind == .invoice ? ("GncCustomer", "cust") : ("GncVendor", "vendor")
+        kind.pick(("GncCustomer", "cust"), ("GncVendor", "vendor"), ("GncEmployee", "employee"))
     }
 
     /// Sets it where GnuCash puts it. Nothing takes it away.
@@ -2903,15 +2906,19 @@ extension XMLBookDocument {
         guard let guid = guidValue(node, localName: "guid") else { return nil }
         let address = firstChild(node, localName: "addr")
         func part(_ name: String) -> String { address.map { text($0, name) } ?? "" }
+        // An employee has the name with the address, and another one to sign in with, which counts when that is empty.
+        let isEmployee = kind == .voucher, name = isEmployee ? part("name") : text(node, "name")
         return OwnerRow(
             guid: guid, kind: kind,
             fields: PartnerFields(
-                name: text(node, "name"), contact: part("name"), address: (1...4).map { part("addr\($0)") },
-                phone: part("phone"), email: part("email"), notes: text(node, "notes"), isActive: text(node, "active") != "0"),
+                name: isEmployee && name.isEmpty ? text(node, "username") : name, contact: isEmployee ? "" : part("name"), address: (1...4).map { part("addr\($0)") },
+                phone: part("phone"), email: part("email"), notes: text(node, "notes"), isActive: text(node, "active") != "0",
+                card: guidValue(node, localName: "ccard")),
             number: text(node, "id"), terms: guidValue(node, localName: "terms"))
     }
 
     func addOwner(_ guid: Guid, _ kind: BusinessKind, number: String, _ fields: PartnerFields, currency: String) {
+        guard kind != .voucher else { return addEmployee(guid, number: number, fields, currency: currency) }
         let (name, prefix) = Self.ownerTag(kind)
         let node = XNode(name: "gnc:\(name)", attributes: ["version": "2.0.0"])
         node.addChild(leaf("\(prefix):guid", guid.rawValue, attributes: ["type": "guid"]))
@@ -2931,19 +2938,47 @@ extension XMLBookDocument {
         changeOwner(guid, number: number, fields)
     }
 
+    private func addEmployee(_ guid: Guid, number: String, _ fields: PartnerFields, currency: String) {
+        let node = XNode(name: "gnc:GncEmployee", attributes: ["version": "2.0.0"])
+        node.addChild(leaf("employee:guid", guid.rawValue, attributes: ["type": "guid"]))
+        node.addChild(leaf("employee:username", fields.name))
+        node.addChild(leaf("employee:id", number))
+        node.addChild(XNode(name: "employee:addr", attributes: ["version": "2.0.0"]))
+        node.addChild(leaf("employee:active", "1"))
+        node.addChild(leaf("employee:workday", "0/1"))
+        node.addChild(leaf("employee:rate", "0/1"))
+        node.addChild(Self.currencyNode("employee:currency", currency))
+        book.addChild(node)
+        changeOwner(guid, number: number, fields)
+    }
+
+    private func changeEmployee(_ node: XNode, number: String, _ fields: PartnerFields) {
+        let old = ownerRow(node, .voucher)?.fields.name
+        if text(node, "username").isEmpty || text(node, "username") == old { set(node, "employee", "username", fields.name, in: Self.employeeOrder) }
+        set(node, "employee", "id", number, in: Self.employeeOrder)
+        set(node, "employee", "active", fields.isActive ? "1" : "0", in: Self.employeeOrder)
+        set(node, "employee", "ccard", fields.card?.rawValue ?? "", in: Self.employeeOrder, type: "guid")
+        setAddress(of: node, "employee", name: fields.name, fields, in: Self.employeeOrder)
+    }
+
     func changeOwner(_ guid: Guid, number: String, _ fields: PartnerFields) {
         guard let node = ownerNode(guid) else { return }
+        guard node.local != "GncEmployee" else { return changeEmployee(node, number: number, fields) }
         let prefix = node.local == "GncCustomer" ? "cust" : "vendor"
         set(node, prefix, "name", fields.name, in: Self.ownerOrder)
         set(node, prefix, "id", number, in: Self.ownerOrder)
         set(node, prefix, "notes", fields.notes, in: Self.ownerOrder)
         set(node, prefix, "active", fields.isActive ? "1" : "0", in: Self.ownerOrder)
+        setAddress(of: node, prefix, name: fields.contact, fields, in: Self.ownerOrder)
+    }
+
+    private func setAddress(of node: XNode, _ prefix: String, name: String, _ fields: PartnerFields, in order: [String]) {
         let address = firstChild(node, localName: "addr") ?? {
             let new = XNode(name: "\(prefix):addr", attributes: ["version": "2.0.0"])
-            put(new, into: node, Self.ownerOrder)
+            put(new, into: node, order)
             return new
         }()
-        set(address, "addr", "name", fields.contact, in: Self.addressOrder)
+        set(address, "addr", "name", name, in: Self.addressOrder)
         for index in 0..<4 {
             let line = fields.address.indices.contains(index) ? fields.address[index] : ""
             set(address, "addr", "addr\(index + 1)", line, in: Self.addressOrder)
@@ -2956,7 +2991,8 @@ extension XMLBookDocument {
 
     /// What new invoices of this customer get.
     func setTerms(_ terms: Guid?, ofOwner guid: Guid) {
-        guard let node = ownerNode(guid) else { return }
+        // GnuCash has none for employees.
+        guard let node = ownerNode(guid), node.local != "GncEmployee" else { return }
         counting { set(node, node.local == "GncCustomer" ? "cust" : "vendor", "terms", terms?.rawValue ?? "", in: Self.ownerOrder, type: "guid") }
     }
 
@@ -3056,7 +3092,7 @@ extension XMLBookDocument {
         findOrCreateSlots(node, tag: "invoice").addChild(Self.kvpSlot("credit-note", leaf("slot:value", "1", attributes: ["type": "integer"])))
     }
 
-    private static func ownerType(_ kind: BusinessKind) -> String { kind == .invoice ? "gncCustomer" : "gncVendor" }
+    private static func ownerType(_ kind: BusinessKind) -> String { kind.pick("gncCustomer", "gncVendor", "gncEmployee") }
 
     private static func ownerNode(_ prefix: String, _ type: String, _ guid: Guid) -> XNode {
         let owner = XNode(name: "\(prefix):owner", attributes: ["version": "2.0.0"])
@@ -3125,7 +3161,8 @@ extension XMLBookDocument {
                 DocumentLine(
                     guid: guid, day: day(node, "date") ?? "", text: text(node, "description"), action: text(node, "action"),
                     quantity: rational(text(node, "qty")) ?? .zero, price: rational(text(node, "\(mark)-price")) ?? .zero,
-                    account: guidValue(node, localName: "\(mark)-acct"), discount: discount, tax: tax)))
+                    account: guidValue(node, localName: "\(mark)-acct"), discount: discount, tax: tax,
+                    isByCard: isBill && text(node, "b-pay") == "CARD")))
         }
         return found.mapValues { lines in
             lines.sorted {
@@ -3171,6 +3208,7 @@ extension XMLBookDocument {
             set(node, "entry", "\(mark)-taxable", line.tax == nil ? "0" : "1", in: Self.entryOrder)
             if let tax = line.tax { set(node, "entry", "\(mark)-taxincluded", tax.isIncluded ? "1" : "0", in: Self.entryOrder) }
             set(node, "entry", "\(mark)-taxtable", line.tax?.table.rawValue ?? "", in: Self.entryOrder, type: "guid")
+            if kind == .voucher { set(node, "entry", "b-pay", line.isByCard ? "CARD" : "CASH", in: Self.entryOrder) }
         }
     }
 
@@ -3246,7 +3284,7 @@ extension XMLBookDocument {
         guard let holder = accountIndex[account] else { return }
         let frame = XNode(name: "slot:value", attributes: ["type": "frame"])
         frame.addChild(Self.kvpSlot("owner-guid", leaf("slot:value", partner.rawValue, attributes: ["type": "guid"])))
-        frame.addChild(Self.kvpSlot("owner-type", leaf("slot:value", kind == .invoice ? "2" : "4", attributes: ["type": "integer"])))
+        frame.addChild(Self.kvpSlot("owner-type", leaf("slot:value", kind.pick("2", "4", "5"), attributes: ["type": "integer"])))
         let about = XNode(name: "lot:slots")
         about.addChild(Self.kvpSlot("gncOwner", frame))
         addLot(lot, about, to: holder)

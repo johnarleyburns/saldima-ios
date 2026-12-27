@@ -93,7 +93,7 @@ extension BookStore {
         guard Self.isDate(payment.day) else { throw JournalError.invalidDate }
         var placed = payment.amount
         if payment.keepsRest, payment.existing == nil, found.allSatisfy({ !$0.isCreditNote && $0.partner == first.partner }) {
-            let open = try found.reduce(Money.zero) { try Money.add($0, $1.posted == nil ? $1.total ?? .zero : $1.open) }
+            let open = try found.reduce(Money.zero) { try Money.add($0, $1.toPay) }
             if try Money.subtract(placed, open).num > 0 { placed = open }
         }
         let rest = try Money.subtract(payment.amount, placed)
@@ -121,7 +121,7 @@ extension BookStore {
     private static func spread(_ amount: Money, over found: [BusinessDocument]) throws -> [Money] {
         var left = amount
         let amounts = try found.map { one in
-            let open = one.posted == nil ? one.total ?? .zero : one.open
+            let open = one.toPay
             guard !one.isCreditNote, open.num > 0, left.num > 0 else { throw BusinessError.nothingToPay }
             let part = try Money.subtract(left, open).num > 0 ? open : left
             left = try Money.subtract(left, part)
@@ -136,9 +136,9 @@ extension BookStore {
     ) throws -> Guid {
         guard document.isCashBasis == true else { throw BusinessError.notPosted }
         guard !found.lines.isEmpty else { throw BusinessError.noLines }
-        guard let total = found.total, let worked = found.worked else { throw BusinessError.unknownTax }
+        guard found.total != nil, let worked = found.worked else { throw BusinessError.unknownTax }
         func turned(_ money: Money) -> Money { found.isCreditNote ? money.negated() : money }
-        let whole = turned(total)
+        let whole = turned(found.toPay)
         guard whole.num > 0 else { throw BusinessError.nothingToPay }
         let left = try Money.subtract(whole, payment.amount)
         guard left.num >= 0 else { throw BusinessError.tooMuch }
@@ -146,10 +146,12 @@ extension BookStore {
             try enter(found.id, on: payment.day, due: payment.day, account: holder, in: document, ids: ids)
             return found.id
         }
+        guard found.card.num == 0 else { throw BusinessError.partlyByCard }
         let shares = try Self.shares(of: payment.amount, in: Self.shares(found.lines, worked).map { .init(account: $0.account, amount: turned($0.amount)) })
         let taken = Set(document.documents().filter { $0.kind == found.kind }.map(\.number))
         let number = (1...).lazy.map { "\(found.number)-\($0)" }.first { !taken.contains($0) } ?? found.number
-        let words = found.isCreditNote ? say("Part of credit note \(found.number)") : found.kind == .invoice ? say("Part of invoice \(found.number)") : say("Part of bill \(found.number)")
+        let words = found.isCreditNote ? say("Part of credit note \(found.number)") : found.kind.pick(
+            say("Part of invoice \(found.number)"), say("Part of bill \(found.number)"), say("Part of expense voucher \(found.number)"))
         let one = try Money(num: found.isCreditNote ? -1 : 1, denom: 1), part = ids.guid()
         try write(
             found.kind, .init(
@@ -288,7 +290,7 @@ extension BookStore {
         guard let holder = found.account ?? parts.first?.account else { throw BusinessError.nothingToPay }
         let own = parts.filter { $0.account == holder }
         func size(_ money: Money) -> Money { money.num < 0 ? money.negated() : money }
-        let have = try own.reduce(Money.zero) { try Money.add($0, size($1.value)) }, open = found.posted == nil ? found.total ?? .zero : found.open
+        let have = try own.reduce(Money.zero) { try Money.add($0, size($1.value)) }, open = found.toPay
         var left = try Money.subtract(have, open).num > 0 ? open : have
         guard left.num > 0 else { throw BusinessError.nothingToPay }
         do {
@@ -319,7 +321,7 @@ extension BookStore {
         guard Self.isDate(day) else { throw JournalError.invalidDate }
         let note = try self.document(credit), bill = try self.document(invoice)
         guard note.isCreditNote, !bill.isCreditNote, note.kind == bill.kind, note.partner == bill.partner else { throw BusinessError.unknownDocument }
-        let left = (note.posted == nil ? note.total ?? .zero : note.open).negated(), wanted = bill.posted == nil ? bill.total ?? .zero : bill.open
+        let left = note.toPay.negated(), wanted = bill.toPay
         let amount = try Money.subtract(left, wanted).num > 0 ? wanted : left
         guard amount.num > 0 else { throw BusinessError.nothingToPay }
         let holder = note.account ?? bill.account ?? holder
@@ -386,7 +388,7 @@ extension BookStore {
     /// this: no more than is open, and no earlier than a week before it.
     public func possiblePayments(for guid: Guid) throws -> [PossiblePayment] {
         let found = try document(guid)
-        let open = found.posted == nil ? found.total ?? .zero : found.open
+        let open = found.toPay
         guard open.num > 0, !found.isCreditNote else { return [] }
         let first = try addDays(found.opened, -7)
         return try transactions().compactMap { transaction in
@@ -470,6 +472,7 @@ extension BookStore {
             document.dropEmptyAheadLots(Set(try aheadParts().map(\.lot)))
             for (found, row, parent) in parts where isCash || parent != nil {
                 guard found.payments.count == 1 else { continue }
+                try checkCard(found, in: document)
                 document.unpost(row)
                 if let parent {
                     document.deleteDocument(found.id)
