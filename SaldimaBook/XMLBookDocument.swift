@@ -3343,9 +3343,40 @@ extension XMLBookDocument {
 
     // MARK: Whose book it is
 
-    func ownBusiness() -> [OwnBusinessPart: String] { [:] }
+    /// The settings of the book are frames within frames.
+    private func frame(_ key: String, in slots: XNode) -> XNode? {
+        findSlot(slots, key: key).flatMap { firstChild($0, localName: "value") }
+    }
 
-    func setOwnBusiness(_ parts: [OwnBusinessPart: String]) {}
+    func ownBusiness() -> [OwnBusinessPart: String] {
+        guard let business = firstChild(book, localName: "slots").flatMap({ frame("options", in: $0) }).flatMap({ frame("Business", in: $0) }) else { return [:] }
+        var parts: [OwnBusinessPart: String] = [:]
+        for part in OwnBusinessPart.allCases {
+            guard let slot = findSlot(business, key: part.rawValue) else { continue }
+            let value = text(slot, "value")
+            if !value.isEmpty { parts[part] = value }
+        }
+        return parts
+    }
+
+    func setOwnBusiness(_ parts: [OwnBusinessPart: String]) {
+        let slots = bookSlots()
+        func made(_ key: String, in outer: XNode) -> XNode {
+            if let known = frame(key, in: outer) { return known }
+            let new = XNode(name: "slot:value", attributes: ["type": "frame"])
+            outer.addChild(Self.kvpSlot(key, new))
+            return new
+        }
+        let options = made("options", in: slots), business = made("Business", in: options)
+        for part in OwnBusinessPart.allCases {
+            findSlot(business, key: part.rawValue)?.detach()
+            guard let value = parts[part], !value.isEmpty else { continue }
+            business.addChild(Self.kvpSlot(part.rawValue, leaf("slot:value", value, attributes: ["type": "string"])))
+        }
+        if children(business, localName: "slot").isEmpty { findSlot(options, key: "Business")?.detach() }
+        if children(options, localName: "slot").isEmpty { findSlot(slots, key: "options")?.detach() }
+        if children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
 
     private func bookSlots() -> XNode {
         firstChild(book, localName: "slots") ?? {

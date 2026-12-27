@@ -90,7 +90,47 @@ extension BusinessModel {
 
     /// Nil when it is gone, or cannot be worked out.
     public func page(for id: Guid, withNotes: Bool = false) -> PrintedPage? {
-        nil
+        guard let one = document(id), let total = one.total, !one.lines.isEmpty else { return nil }
+        let isCash = isCash == true
+        // On the cash basis it is only posted by its payment, and that is not its date.
+        let isDraft = one.posted == nil && !isCash
+        var facts: [PrintedPage.Fact] = []
+        if !isDraft {
+            facts.append(.init(name: say("Date"), value: dayText(isCash ? one.opened : one.posted ?? one.opened)))
+            if let due = one.due, !one.isCreditNote { facts.append(.init(name: say("Due"), value: dayText(due))) }
+        }
+        if !one.reference.isEmpty { facts.append(.init(name: say("Reference"), value: one.reference)) }
+        let partner = partner(one.partnerId)
+        let place = partner.map { ([$0.contact] + $0.address).filter { !$0.isEmpty }.joined(separator: "\n") } ?? ""
+        let own = own
+        var sums: [PrintedPage.Fact] = []
+        if let tax = Self.sum(one.taxes.map(\.amount)), tax.num != 0, let net = Self.sum(one.lines.map(\.amount)) {
+            sums += [.init(name: say("Before tax"), value: text(net)), .init(name: say("Tax"), value: text(tax))]
+        }
+        sums.append(.init(name: say("Total"), value: money(total)))
+        for paid in one.payments {
+            guard let amount = Self.sum([paid.amount]) else { continue }
+            sums.append(.init(name: say("Payment on \(dayText(paid.date))"), value: text(amount.negated())))
+        }
+        return PrintedPage(
+            title: "\(Self.word(one, kind(of: id))) \(one.number)", state: isDraft ? say("Draft") : nil, facts: facts,
+            partner: [one.partnerName, place].filter { !$0.isEmpty },
+            own: [own.name, own.address, own.phone, own.fax, own.email, own.website, own.taxNumber].filter { !$0.isEmpty },
+            rows: one.lines.map { line in
+                PrintedPage.Row(
+                    date: dayText(line.date), text: line.text, quantity: AmountText.typed(line.quantity), price: price(line.price),
+                    discount: line.discount.map { discount in
+                        discount.isPercent ? AmountText.typed(discount.amount) + "%" : price(discount.amount)
+                    } ?? "", isTaxed: line.tax != nil, amount: money(line.amount))
+            }, sums: sums, left: .init(name: say("Still open"), value: isDraft ? money(total) : openText(one)), notes: withNotes ? one.notes : "")
+    }
+
+    private func text(_ money: Money) -> String { (try? money.formatted(fraction: 100)).flatMap(Amount.init).map(self.money) ?? "?" }
+
+    /// Some prices have more decimals than the currency. None is rounded on paper.
+    private func price(_ text: String) -> String {
+        guard let exact = InvoiceNumber.money(text), exact.denom > 0, 100 % exact.normalized().denom == 0 else { return AmountText.typed(text) }
+        return self.text(exact)
     }
 
     public func saveOwn(_ card: BusinessCard) async -> Bool { await run { _ = try await $0.call(SaveBusinessCard(card: card)) } }

@@ -349,6 +349,21 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '$0.00' OR value CONTAINS '$0.00'")).firstMatch
             .waitForExistence(timeout: 10))
         picture("38 paid")
+        // It is a PDF that says whose invoice it is.
+        tap("Print or send", in: app)
+        expect("Your business", in: app)
+        fill("Name", with: "Juniper Lane Studio", in: app)
+        fill("Tax number", with: "TAX-9", in: app)
+        picture("38a your business")
+        app.navigationBars["Your business"].buttons["Save"].tap()
+        XCTAssertTrue(app.navigationBars["Your business"].waitForNonExistence(timeout: 10))
+        expect("Print or send", in: app)
+        let page = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Juniper Lane Studio'")).firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 10), "the page does not say whose invoice it is")
+        picture("38b the page")
+        XCTAssertTrue(app.navigationBars["Print or send"].buttons["Share"].exists)
+        app.navigationBars["Print or send"].buttons["Close"].tap()
+        XCTAssertTrue(app.navigationBars["Print or send"].waitForNonExistence(timeout: 10))
         app.navigationBars["Invoice 1001"].buttons["Close"].tap()
         XCTAssertTrue(app.navigationBars["Invoice 1001"].waitForNonExistence(timeout: 10))
         app.navigationBars["Invoices and bills"].buttons["Add"].tap()
