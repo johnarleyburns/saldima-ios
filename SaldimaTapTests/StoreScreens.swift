@@ -102,13 +102,16 @@ final class StoreScreens: XCTestCase {
         tab("Review", in: app)
         app.buttons[t("Import statements")].firstMatch.tap()
         expect("Import statements", in: app)
-        app.buttons.matching(NSPredicate(format: "label MATCHES %@", t("Account") + "[,\u{60C}\u{3001}].*")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", t("Account"), t("Choose"))).firstMatch.tap()
         tap("Business Checking", in: app)
         app.navigationBars[t("Import statements")].buttons[t("Add")].tap()
         let done = app.navigationBars[t("Import statements")].buttons[t("Done")]
         XCTAssertTrue(done.waitForExistence(timeout: 15))
         done.tap()
-        XCTAssertTrue(app.buttons[t("Record payment, %@").replacingOccurrences(of: "%@", with: "Marlow Cycles")].waitForExistence(timeout: 15))
+        // In parts: from right to left, iOS puts invisible marks around the name.
+        let payment = t("Record payment, %@").components(separatedBy: "%@").first ?? ""
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", payment, "Marlow Cycles"))
+            .firstMatch.waitForExistence(timeout: 15))
         picture("02-review")
 
         tab("Accounts", in: app)
@@ -116,7 +119,7 @@ final class StoreScreens: XCTestCase {
         expect("Invoices and bills", in: app)
         picture("03-invoices")
         tap("Tidewater Yoga", in: app)
-        XCTAssertTrue(app.navigationBars["\(t("Invoice")) 1040"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.navigationBars.matching(NSPredicate(format: "identifier CONTAINS %@", "1040")).firstMatch.waitForExistence(timeout: 15))
         picture("07-invoice")
     }
 }

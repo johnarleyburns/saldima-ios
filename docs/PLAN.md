@@ -113,12 +113,39 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   account, and the payment posts it on its own day. A part that is paid is posted as an invoice of its own
   ("1001-1") and shown as one with the rest. A bank deposit or withdrawal in Review can pay an open invoice or
   bill, and one that is in the book as income already can become the payment, so nothing counts twice.
-- [ ] 4.2b Aging, what is due, and one deposit for several invoices.
+- [x] 4.2b What is due, by how late it is (GnuCash's steps) and by who owes it, and one deposit or withdrawal for
+  several invoices or bills, the last of them in part. An unpaid one keeps its due day in the slot `saldima/due`;
+  without one the app takes 30 days, as it does when it posts.
 - [ ] 4.3 Sales tax and discounts on lines, credit notes, terms, payments of more than is open.
 - [ ] 4.4 Printed invoices (PDF), jobs, employees and their vouchers.
 
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV
+
+- [ ] 5.1 GnuCash's standard reports, written anew. The licence would let us copy its own (GPL 2 or later goes with
+  the AGPL), but the App Store would not: only the owner of GPL code can allow Apple's terms, GnuCash has many
+  owners, and GNU Go and VLC were taken down for this.
+- [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash. The app ships
+  none of GnuCash's. And saved report settings. This needs an interpreter of
+  our own for the part of Guile and of the report functions that such files use, behaviour only, no code from
+  GnuCash. It reads the book and draws a page; it gets no network, no files and no writing. The person picks the
+  file and can see its text: Apple's guideline 2.5.2 forbids code that is downloaded to change the app, and has
+  been applied to script runners too, so this can be refused at review and must be easy to leave out.
+  Try it on real files first, to learn how much of Guile they need.
+
 ## 6. Investments and currencies: currencies without cents or with three decimals, securities, lots, gains, splits, trading accounts, quotes
+## 6b. Banks outside the US
+
+Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the way in the US.
+
+- [ ] 6b.1 FinTS 3.0 with PIN and TAN for German banks, from the phone straight to the bank, nothing in between.
+  The app must be registered with the Deutsche Kreditwirtschaft, which is free and takes weeks: owner's step.
+  Read only: accounts, balances and transactions, never a payment. PIN in the Keychain, or asked each time.
+- [ ] 6b.2 Enable Banking for about 30 European countries. Private people can use it free for accounts that they
+  link themselves, with an application and a key of their own, so the app needs no contract and no server. Its
+  terms leave out business use, which needs an agreement with them.
+- [ ] 6b.3 Akahu for New Zealand, with a person's own free app and token.
+- [ ] 6b.4 The file formats of banks elsewhere: CAMT.053 and MT940 (see 7).
+
 ## 7. The remaining tools: year-end close, repair, formulas, forecast, loans, checks, MT940, SQLite
 
 ## 8. Release

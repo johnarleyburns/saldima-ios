@@ -313,6 +313,98 @@ struct BusinessTests {
         #expect(found.lines.map(\.text) == ["Tax return", "Copies"] && cents(found.total) == 300_00)
     }
 
+    @Test("one deposit pays three invoices, the last in part, and gives all of them back", arguments: [true, false])
+    func several(isCash: Bool) async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        try await desk.store.setCashBasis(isCash)
+        let partner = try await desk.store.addPartner(.invoice, .init(name: "Example Client & Co"), ids: ids)
+        var all: [Guid] = []
+        for (number, price) in [("1001", Int64(100_00)), ("1002", 50_00), ("1003", 80_00)] {
+            let id = try await desk.store.saveDraft(
+                .invoice, .init(partner: partner, number: number, opened: "2027-01-05", lines: [line("Work", 100, price, desk.fees)]),
+                as: ids.guid(), ids: ids)
+            if !isCash { try await desk.store.post(document: id, on: "2027-01-06", due: "2027-02-05", account: desk.receivable, ids: ids) }
+            all.append(id)
+        }
+        func opens() async throws -> [Int64?] {
+            var opens: [Int64?] = []
+            for id in all {
+                let found = try await desk.store.document(id)
+                opens.append(cents(found.posted == nil ? found.total : found.open))
+            }
+            return opens
+        }
+        // More than all of them, or enough without the last, is a mistake.
+        await #expect(throws: BusinessError.tooMuch) {
+            try await desk.store.settle(documents: all, details(desk, 230_01, "2027-02-10"), holder: desk.receivable, ids: ids)
+        }
+        await #expect(throws: BusinessError.nothingToPay) {
+            try await desk.store.settle(documents: all, details(desk, 150_00, "2027-02-10"), holder: desk.receivable, ids: ids)
+        }
+        #expect(try await opens() == [100_00, 50_00, 80_00])
+        #expect(try await balance(desk, desk.bank) == 0)
+
+        let payment = try details(desk, 180_00, "2027-02-10")
+        for _ in 1...2 { try await desk.store.settle(documents: all, payment, holder: desk.receivable, ids: ids) }
+        #expect(try await opens() == [0, 0, 50_00])
+        #expect(try await balance(desk, desk.bank) == 180_00)
+        #expect(try await balance(desk, desk.receivable) == (isCash ? 0 : 50_00))
+        #expect(try await balance(desk, desk.fees) == (isCash ? -180_00 : -230_00))
+        // The bank sees one deposit.
+        let deposit = try #require(try await desk.store.transactions().first { $0.guid == payment.id })
+        #expect(deposit.splits.count == 4 && deposit.splits.count { $0.accountGuid == desk.bank } == 1)
+        let again = try BookStore(url: desk.url)
+        #expect(try await again.document(all[0]).payments.map { cents($0.amount) } == [100_00])
+
+        #expect(try await desk.store.takeBack(payment: payment.id, ids: ids) == .deleted)
+        #expect(try await opens() == [100_00, 50_00, 80_00])
+        #expect(try await desk.store.documents().count == 3)
+        #expect(try await balance(desk, desk.bank) == 0)
+    }
+
+    @Test("a payment for several that a statement was reconciled with stays, as the income of each")
+    func severalKept() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        try await desk.store.setCashBasis(true)
+        let other = try await desk.store.createAccount(.init(name: "Copies", type: .income), ids: ids)
+        let partner = try await desk.store.addPartner(.invoice, .init(name: "Client"), ids: ids)
+        var all: [Guid] = []
+        for (price, account) in [(Int64(100_00), desk.fees), (50_00, other)] {
+            all.append(try await desk.store.saveDraft(
+                .invoice, .init(partner: partner, opened: "2027-01-05", lines: [line("Work", 100, price, account)]), as: ids.guid(), ids: ids))
+        }
+        let payment = try details(desk, 150_00, "2027-02-10")
+        try await desk.store.settle(documents: all, payment, holder: desk.receivable, ids: ids)
+        let side = try #require(try await desk.store.transactions().first { $0.guid == payment.id }?.splits.first { $0.accountGuid == desk.bank }?.guid)
+        try await desk.store.setSplitReconcileState(transactionGuid: payment.id, splitGuid: side, state: "y", reconcileDate: "2027-02-28")
+        #expect(try await desk.store.takeBack(payment: payment.id, ids: ids) == .kept)
+        #expect(try await balance(desk, desk.bank) == 150_00)
+        #expect(try await balance(desk, desk.fees) == -100_00)
+        #expect(try await balance(desk, other) == -50_00)
+        #expect(try await balance(desk, desk.receivable) == 0)
+        for id in all { #expect(try await desk.store.document(id).posted == nil) }
+    }
+
+    @Test("a draft keeps the day on which it is due, in the file too")
+    func dueDay() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        let partner = try await desk.store.addPartner(.invoice, .init(name: "Client"), ids: ids), id = ids.guid()
+        var fields = BookStore.DocumentFields(
+            partner: partner, number: "1001", opened: "2027-01-05", due: "2027-01-20", lines: [try line("Work", 100, 10_00, desk.fees)])
+        try await desk.store.saveDraft(.invoice, fields, as: id, ids: ids)
+        let again = try BookStore(url: desk.url)
+        #expect(try await again.document(id).due == "2027-01-20")
+        fields.due = "soon"
+        let wrong = fields
+        await #expect(throws: JournalError.invalidDate) { try await desk.store.saveDraft(.invoice, wrong, as: id, ids: ids) }
+        fields.due = nil
+        try await desk.store.saveDraft(.invoice, fields, as: id, ids: ids)
+        #expect(try await desk.store.document(id).due == nil)
+    }
+
     @Test("a payment that is in the book already becomes the invoice's, and income is not counted twice", arguments: [true, false])
     func adopted(isCash: Bool) async throws {
         let desk = try await desk()

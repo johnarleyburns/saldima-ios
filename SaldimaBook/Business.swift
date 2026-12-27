@@ -88,6 +88,7 @@ public struct BusinessDocument: Equatable, Identifiable, Sendable {
     public let opened: String
     /// Nil while it is a draft, which no account knows of.
     public let posted: String?
+    /// For a draft, only when somebody said so.
     public let due: String?
     public let reference: String
     public let notes: String
@@ -208,7 +209,7 @@ extension BookStore {
             }
             return BusinessDocument(
                 id: row.guid, kind: row.kind, number: row.number, partner: row.owner, opened: row.opened, posted: row.posted,
-                due: row.transaction.flatMap(document.dueDay), reference: row.reference, notes: row.notes,
+                due: row.transaction.flatMap(document.dueDay) ?? row.due, reference: row.reference, notes: row.notes,
                 currency: row.currency, terms: row.terms, isCreditNote: row.isCreditNote, lines: own, total: total?.normalized(),
                 open: open.normalized(), transaction: row.transaction, account: row.account,
                 payments: entries.filter { $0.transaction.guid != row.transaction }.map { entry in
@@ -233,12 +234,14 @@ extension BookStore {
         public var reference: String
         public var notes: String
         public var terms: Guid?
+        public var due: String?
         public var lines: [DocumentLine]
 
         public init(
             partner: Guid, number: String = "", opened: String, reference: String = "", notes: String = "", terms: Guid? = nil,
-            lines: [DocumentLine]
+            due: String? = nil, lines: [DocumentLine]
         ) {
+            self.due = due
             self.partner = partner
             self.number = number
             self.opened = opened
@@ -260,7 +263,7 @@ extension BookStore {
 
     func write(_ kind: BusinessKind, _ fields: DocumentFields, as guid: Guid, to document: XMLBookDocument, ids: any IDGenerator) throws {
         guard document.owners(kind).contains(where: { $0.guid == fields.partner }) else { throw BusinessError.unknownPartner }
-        guard Self.isDate(fields.opened), fields.lines.allSatisfy({ Self.isDate($0.day) }) else { throw JournalError.invalidDate }
+        guard Self.isDate(fields.opened), fields.due.map(Self.isDate) ?? true, fields.lines.allSatisfy({ Self.isDate($0.day) }) else { throw JournalError.invalidDate }
         let foreign = document.foreignAccounts()
         for account in fields.lines.compactMap(\.account) {
             guard document.account(account) != nil else { throw JournalError.unknownAccount(account) }
@@ -279,7 +282,8 @@ extension BookStore {
             ? next(kind.counter, taken: all.filter { $0.kind == kind }.map(\.number), in: document) : fields.number
         document.changeDocument(
             guid, number: number, owner: old == nil || old?.owner == fields.partner ? nil : (kind, fields.partner),
-            opened: fields.opened, reference: fields.reference, notes: fields.notes, terms: fields.terms)
+            opened: fields.opened, reference: fields.reference, notes: fields.notes, terms: fields.terms,
+            due: fields.due)
         document.setLines(fields.lines, of: guid, kind, ids: ids)
     }
 
@@ -361,7 +365,8 @@ extension BookStore {
         guard amount.num > 0 else { throw BusinessError.nothingToPay }
         if let id, document.transaction(id) != nil { return id }
         let transaction = try enterPayment(
-            guid, .init(id: id ?? ids.guid(), amount: amount, day: day, account: account, number: number, memo: memo), in: document, ids: ids)
+            [(guid, amount)], .init(id: id ?? ids.guid(), amount: amount, day: day, account: account, number: number, memo: memo),
+            in: document, ids: ids)
         try save()
         return transaction
     }

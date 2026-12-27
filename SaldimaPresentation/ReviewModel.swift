@@ -65,7 +65,7 @@ public final class ReviewModel {
     private var chosen: [Guid: Guid] = [:]
     private var notTheSame: Set<Guid> = []
     /// Invoices and bills that a person chose.
-    private var paying: [Guid: Guid] = [:]
+    private var paying: [Guid: [Guid]] = [:]
     /// The ones that wait for money, and what to do when one was paid.
     var openDocuments: @MainActor (BusinessKind) -> [ListBusiness.Document] = { _ in [] }
     var onPaid: @MainActor () async -> Void = {}
@@ -163,7 +163,14 @@ public final class ReviewModel {
                 : say("Looks like \(match.description), \(day), already in your book."))
         }
         if let found = payment(of: item) {
-            return .payment((found.kind == .invoice ? say("Pays invoice \(found.number)") : say("Pays bill \(found.number)"))
+            let numbers = found.numbers.joined(separator: ", ")
+            let words = switch (found.kind, found.numbers.count) {
+            case (.invoice, 1): say("Pays invoice \(numbers)")
+            case (.invoice, _): say("Pays invoices \(numbers)")
+            case (.bill, 1): say("Pays bill \(numbers)")
+            case (.bill, _): say("Pays bills \(numbers)")
+            }
+            return .payment(words
                 + (found.partner.isEmpty ? "" : ", \(found.partner)"))
         }
         // An account that is gone cannot be confirmed.
@@ -176,9 +183,13 @@ public final class ReviewModel {
     /// A person's choice comes first, of either sort.
     private func payment(of item: PendingBankTransaction) -> PendingBankTransaction.Payment? {
         guard chosen[item.id] == nil else { return nil }
-        guard let id = paying[item.id] else { return item.payment }
-        let kind = Self.kind(of: item)
-        return openDocuments(kind).first { $0.id == id }.map { .init(documentId: id, kind: kind, number: $0.number, partner: $0.partnerName) }
+        guard let ids = paying[item.id] else { return item.payment }
+        let kind = Self.kind(of: item), found = openDocuments(kind).filter { ids.contains($0.id) }
+        // One of them may have been paid by something else since.
+        guard found.count == ids.count else { return nil }
+        var names: [String] = []
+        for one in found where !one.partnerName.isEmpty && !names.contains(one.partnerName) { names.append(one.partnerName) }
+        return .init(documentIds: found.map(\.id), kind: kind, numbers: found.map(\.number), partner: names.joined(separator: ", "))
     }
 
     private static func kind(of item: PendingBankTransaction) -> BusinessKind {
@@ -200,6 +211,17 @@ public final class ReviewModel {
         }
         guard !rows.isEmpty else { return accounts }
         return CategoryList([.init(title: kind == .invoice ? say("Open invoices") : say("Open bills"), rows: rows)] + accounts.sections)
+    }
+
+    /// For one deposit that pays several invoices. Nil when they are not worth it.
+    public func several(for row: ReviewRow) -> SeveralModel? {
+        let kind = Self.kind(of: row.item), open = openDocuments(kind)
+        guard open.count > 1, let paid = try? Money.parseExact(row.item.amount.rawValue.replacing("-", with: "")),
+              let sum = BusinessModel.sum(open.map(\.open)), let left = try? Money.subtract(sum, paid), left.num >= 0 else { return nil }
+        return SeveralModel(paid, kind, open, chosen: Set(payment(of: row.item)?.documentIds ?? []), currency: currency, when: when) { [weak self] in
+            self?.paying[row.id] = $0
+            self?.chosen[row.id] = nil
+        }
     }
 
     private func category(of item: PendingBankTransaction) -> Guid? {
@@ -322,7 +344,7 @@ public final class ReviewModel {
     /// An account, or an open invoice or bill.
     public func choose(_ choice: Guid, for id: Guid) {
         if BusinessKind.allCases.contains(where: { openDocuments($0).contains { $0.id == choice } }) {
-            (paying[id], chosen[id]) = (choice, nil)
+            (paying[id], chosen[id]) = ([choice], nil)
         } else {
             (chosen[id], paying[id]) = (choice, nil)
         }
@@ -330,7 +352,7 @@ public final class ReviewModel {
 
     public func pay(_ id: Guid) async {
         guard let row = rows.first(where: { $0.id == id }), case .payment = row.choice, let found = payment(of: row.item),
-              await commit([.pay(id, found.documentId)]) else { return }
+              await commit([.pay(id, found.documentIds)]) else { return }
         paying[id] = nil
         await onPaid()
         // Another deposit of the same amount may have been offered the same invoice.

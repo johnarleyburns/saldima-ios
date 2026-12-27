@@ -71,9 +71,80 @@ public final class BusinessModel {
         let parts = BusinessKind.allCases.compactMap { kind -> String? in
             guard let known = known[kind], let open = Self.sum(known.documents.map(\.open)), open.num != 0 else { return nil }
             let amount = text(open, known.currency)
+            if let late = Self.sum(late(known.documents).map(\.open)), late.num > 0 {
+                let overdue = text(late, known.currency)
+                return kind == .invoice ? say("\(amount) to come in, \(overdue) overdue") : say("\(amount) to pay, \(overdue) overdue")
+            }
             return kind == .invoice ? say("\(amount) to come in") : say("\(amount) to pay")
         }
         return parts.isEmpty ? say("Nothing open") : parts.joined(separator: ", ")
+    }
+
+    // MARK: What is due
+
+    public struct Age: Equatable, Identifiable, Sendable {
+        public let title: String
+        public let amount: String
+        public let isLate: Bool
+        public var id: String { title }
+    }
+
+    private func isLate(_ one: Document) -> Bool {
+        guard let due = one.due, due < when.dayOf(clock.now()) else { return false }
+        return !Self.isZero(one.open) && !one.open.rawValue.hasPrefix("-")
+    }
+
+    private func late(_ all: [Document]) -> [Document] { all.filter(isLate) }
+
+    private var unpaid: [Document] { documents.filter { !Self.isZero($0.open) } }
+
+    /// Nil when nothing is open.
+    public var due: (total: String, late: String)? {
+        guard let currency = known[kind]?.currency, !unpaid.isEmpty, let open = Self.sum(unpaid.map(\.open)),
+              let late = Self.sum(late(unpaid).map(\.open)) else { return nil }
+        let amount = text(open, currency)
+        return (
+            kind == .invoice ? say("\(amount) to come in") : say("\(amount) to pay"),
+            late.num > 0 ? say("\(text(late, currency)) overdue") : say("Nothing overdue"))
+    }
+
+    /// By how long ago it was due, in the steps of GnuCash's aging reports.
+    public var ages: [Age] {
+        guard let currency = known[kind]?.currency else { return [] }
+        let today = when.dayOf(clock.now())
+        let steps: [(String, ClosedRange<Int>)] = [
+            (say("Not due yet"), Int.min...0), (say("1 to 30 days late"), 1...30), (say("31 to 60 days late"), 31...60),
+            (say("61 to 90 days late"), 61...90), (say("More than 90 days late"), 91...Int.max),
+        ]
+        return steps.compactMap { title, days in
+            let these = unpaid.filter { one in
+                guard let due = one.due, due < today else { return days.contains(0) }
+                return days.contains(due.days(to: today))
+            }
+            guard !these.isEmpty, let sum = Self.sum(these.map(\.open)) else { return nil }
+            return Age(title: title, amount: text(sum, currency), isLate: !days.contains(0))
+        }
+    }
+
+    /// Who owes, or is owed, how much, with the most overdue first.
+    public var debtors: [Row] {
+        guard let currency = known[kind]?.currency else { return [] }
+        return Dictionary(grouping: unpaid, by: \.partnerId).compactMap { partner, all -> (row: Row, late: Money, open: Money)? in
+            guard let open = Self.sum(all.map(\.open)), let late = Self.sum(late(all).map(\.open)), let name = all.first?.partnerName else { return nil }
+            let numbers = all.sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }.map(\.number).joined(separator: ", ")
+            return (
+                Row(
+                    id: partner, title: name.isEmpty ? say("No name") : name,
+                    subtitle: late.num > 0 ? "\(numbers), \(say("\(text(late, currency)) overdue"))" : numbers,
+                    amount: text(open, currency), isLate: late.num > 0), late, open)
+        }
+        .sorted { one, other in
+            for (left, right) in [(one.late, other.late), (one.open, other.open)] {
+                if let difference = try? Money.subtract(left, right).num, difference != 0 { return difference > 0 }
+            }
+            return (one.row.title, one.row.id.rawValue) < (other.row.title, other.row.id.rawValue)
+        }
+        .map(\.row)
     }
 
     public var documents: [Document] { known[kind]?.documents ?? [] }
@@ -102,8 +173,7 @@ public final class BusinessModel {
     }
 
     private func row(_ one: Document) -> Row {
-        let isOpen = !Self.isZero(one.open), today = when.dayOf(clock.now())
-        let isLate = isOpen && one.due.map { $0 < today } ?? false && !one.open.rawValue.hasPrefix("-")
+        let isOpen = !Self.isZero(one.open), isLate = isLate(one)
         let day = if isOpen, let due = one.due { isLate ? say("overdue since \(when.fullDay(due))") : say("due \(when.fullDay(due))") } else {
             when.fullDay(one.opened)
         }
@@ -150,10 +220,10 @@ public final class BusinessModel {
 
     public func canPay(_ one: Document) -> Bool { !one.isCreditNote && !Self.isZero(one.open) && !one.open.rawValue.hasPrefix("-") }
 
-    /// Its own date, and thirty days on.
+    /// Its own date, and when it is due, or thirty days on.
     public func postingDays(_ one: Document) -> (day: Date, due: Date) {
         let day = when.date(of: one.opened) ?? clock.now()
-        return (day, day.addingTimeInterval(30 * 86_400))
+        return (day, one.due.flatMap(when.date) ?? day.addingTimeInterval(30 * 86_400))
     }
 
     public func post(_ id: Guid, on day: Date, due: Date) async {
@@ -231,6 +301,12 @@ public final class DocumentFormModel: Identifiable {
     public var newName = ""
     public var number = ""
     public var opened: Date
+    /// A month after its date, until somebody says otherwise.
+    public var due: Date {
+        get { max(chosenDue ?? opened.addingTimeInterval(30 * 86_400), opened) }
+        set { chosenDue = newValue }
+    }
+    private var chosenDue: Date?
     public var reference = ""
     public var notes = ""
     public var lines: [DocumentFormLine]
@@ -245,6 +321,7 @@ public final class DocumentFormModel: Identifiable {
         partner = old?.partnerId
         number = old?.number ?? ""
         opened = old.flatMap { business.when.date(of: $0.opened) } ?? business.clock.now()
+        chosenDue = old?.due.flatMap { business.when.date(of: $0) }
         reference = old?.reference ?? ""
         notes = old?.notes ?? ""
         lines = old?.lines.map { line in
@@ -303,7 +380,8 @@ public final class DocumentFormModel: Identifiable {
         let day = business.when.dayOf(opened)
         let choice: PartnerChoice = partner.map { .known($0) } ?? .new(PartnerCard(name: newName), number: "")
         let call = SaveDocument(
-            kind: kind, id: documentId, partner: choice, number: number, opened: day, reference: reference, notes: notes,
+            kind: kind, id: documentId, partner: choice, number: number, opened: day, due: business.when.dayOf(due), reference: reference,
+            notes: notes,
             lines: lines.filter { !isEmpty($0) }.map {
                 .init(id: $0.known, date: $0.date ?? day, text: $0.text, quantity: AmountText.plain($0.quantity),
                       price: AmountText.plain($0.price), accountId: $0.account)

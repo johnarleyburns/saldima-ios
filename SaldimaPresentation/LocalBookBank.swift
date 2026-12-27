@@ -495,15 +495,17 @@ extension LocalBook {
         guard let row = record.rows.first(where: { $0.id == item.id }), let account = record.account(of: row.link) else {
             throw ToolFailure(code: .notFound, message: say("That bank transaction is no longer here."), retryable: false)
         }
-        guard let id = item.documentId else { throw Self.invalid(say("Choose an invoice or a bill.")) }
+        guard let ids = item.documentIds, !ids.isEmpty else { throw Self.invalid(say("Choose an invoice or a bill.")) }
         if row.status == .imported, let done = row.transaction {
             return .init(results: [.init(id: row.id, status: .alreadyDone, transactionId: done)], pending: record.pending(), dryRun: dryRun)
         }
         guard row.status == .pending else {
             throw ToolFailure(code: .conflict, message: say("\"\(row.payee)\" was decided already."), retryable: false)
         }
-        let value = try Money.parseExact(row.amount), found = try await find(id, in: store)
-        guard (value.num > 0) == (found.kind == .invoice) else {
+        let value = try Money.parseExact(row.amount)
+        var found: [BusinessDocument] = []
+        for id in ids { found.append(try await find(id, in: store)) }
+        guard found.allSatisfy({ (value.num > 0) == ($0.kind == .invoice) }) else {
             throw Self.invalid(value.num > 0 ? say("Money that came in cannot pay a bill.") : say("Money that went out cannot pay an invoice."))
         }
         guard !dryRun else {

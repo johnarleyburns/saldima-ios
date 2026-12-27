@@ -43,7 +43,8 @@ struct DesktopTests {
             ("\(found.kind.rawValue) \(found.number)", Document(
                 kind: found.kind.rawValue, total: found.total.map { cents($0) * (found.isCreditNote ? -1 : 1) }, open: cents(found.open),
                 // GnuCash keeps this one as a moment, and tells another day in another part of the world.
-                due: written == nil || found.transaction.map { written?.contains($0) == true } == true ? found.due : nil,
+                // For a draft only the app knows it.
+                due: found.posted == nil ? nil : written == nil || found.transaction.map { written?.contains($0) == true } == true ? found.due : nil,
                 partner: partners[found.partner] ?? "", lines: found.lines.map(\.text)))
         }
         let days = transactions.filter { written?.contains($0.guid) ?? true }.map { ($0.guid.rawValue, $0.date) }
@@ -214,6 +215,17 @@ struct DesktopTests {
                 ], as: old, ids: ids)
             try await settle(save(.invoice, [(55_00, income)]), 1, "2027-01-01", receivable, existing: old)
             try await settle(save(.bill, [(25_00, expense)]), 25_00, "2027-02-05", payable)
+            // One deposit for three, the last in part, and two customers.
+            let second = try await store.addPartner(.invoice, .init(name: "Second client"), ids: ids)
+            var three = [try await save(.invoice, [(40_00, income)]), try await save(.invoice, [(60_00, other)])]
+            three.append(try await store.saveDraft(
+                .invoice, .init(
+                    partner: second, opened: "2027-01-07", due: "2027-02-20",
+                    lines: [.init(day: "2027-01-07", text: "Work", quantity: try money(100), price: try money(70_00), account: income)]),
+                as: ids.guid(), ids: ids))
+            try await store.settle(
+                documents: three, .init(id: ids.guid(), amount: money(150_00), day: "2027-02-06", account: bank, isCleared: true),
+                holder: receivable, ids: ids)
         }
         try check(file(), "USD")
         try await handOver("cash-basis", file())

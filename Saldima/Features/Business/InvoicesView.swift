@@ -17,6 +17,7 @@ struct InvoicesView: View {
     @State private var form: DocumentFormModel?
     @State private var importing: InvoiceImportModel?
     @State private var showsPartners = false
+    @State private var showsDue = false
 
     var body: some View {
         List {
@@ -35,6 +36,17 @@ struct InvoicesView: View {
                     Text(model.kind == .invoice ? say("When does an invoice count as income?") : say("When does a bill count as an expense?"))
                 } footer: {
                     Text("Use what your tax return uses. It holds for invoices and bills, and can be changed later.")
+                }
+            }
+            if let due = model.due {
+                Section {
+                    Button { showsDue = true } label: {
+                        SaldimaRow(title: due.total, subtitle: due.late) { EmptyView() } trailing: {
+                            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(.tertiary).accessibilityHidden(true)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
                 }
             }
             ForEach(model.sections) { section in
@@ -96,6 +108,7 @@ struct InvoicesView: View {
         .sheet(item: $shown) { DocumentView(app: app, model: model, id: $0.id) }
         .sheet(item: $form) { DocumentFormView(app: app, model: $0) }
         .sheet(item: $importing) { InvoiceImportView(app: app, model: $0) }
+        .sheet(isPresented: $showsDue) { DueView(app: app, model: model) }
         .sheet(isPresented: $showsPartners) { PartnersView(app: app, model: model) }
     }
 
@@ -104,6 +117,41 @@ struct InvoicesView: View {
     private func start() {
         model.problem = nil
         form = DocumentFormModel(model)
+    }
+}
+
+/// How long it has been due, and who owes it. GnuCash calls this the aging.
+private struct DueView: View {
+    let app: AppModel
+    let model: BusinessModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(model.ages) { age in
+                        LabeledContent { Text(age.amount).font(.saldimaAmount) } label: { late(age.title, age.isLate) }
+                    }
+                }
+                Section(model.kind == .invoice ? say("Customers") : say("Vendors")) {
+                    ForEach(model.debtors) { row in
+                        SaldimaRow(title: row.title, subtitle: row.subtitle) { EmptyView() } trailing: {
+                            Text(row.amount).font(.saldimaAmount)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+            .navigationTitle("What is due")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+        .coveredWhenAway(app)
+    }
+
+    @ViewBuilder private func late(_ title: String, _ isLate: Bool) -> some View {
+        if isLate { Text(title).foregroundStyle(Color.saldimaWarning) } else { Text(title) }
     }
 }
 

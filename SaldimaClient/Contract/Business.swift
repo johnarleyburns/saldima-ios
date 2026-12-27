@@ -89,6 +89,7 @@ public struct ListBusiness: ToolCall, Equatable {
         public let opened: Day
         /// Nil while it is a draft, which no account knows of.
         public let posted: Day?
+        /// On the cash basis, one that waits for money always has it.
         public let due: Day?
         public let reference: String
         public let notes: String
@@ -177,13 +178,17 @@ public struct SaveDocument: ToolCall, Equatable {
     /// Empty for the next one.
     public let number: String
     public let opened: Day
+    /// Nil keeps what it has.
+    public let due: Day?
     public let reference: String
     public let notes: String
     public let lines: [Line]
 
     public init(
-        kind: BusinessKind, id: Guid, partner: PartnerChoice, number: String, opened: Day, reference: String, notes: String, lines: [Line]
+        kind: BusinessKind, id: Guid, partner: PartnerChoice, number: String, opened: Day, due: Day? = nil, reference: String, notes: String,
+        lines: [Line]
     ) {
+        self.due = due
         self.kind = kind
         self.id = id
         self.partner = partner
