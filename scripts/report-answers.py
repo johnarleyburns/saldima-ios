@@ -113,7 +113,8 @@ with tempfile.TemporaryDirectory() as home:
         add("Account Summary", {"General/Date": random.choice(["2026-12-31", "2025-12-30"]), "Display/Account Code": False, **options}, tree)
     for variation in ["current", "pre-adj", "work-sheet"]:
         for start, end in [("2026-01-01", "2026-12-31"), ("2025-01-01", "2025-12-31"), ("2026-07-01", "2026-12-31")]:
-            for levels in ["1", "2", "all"]:
+            # With more levels, GnuCash moves the first two amounts of the work sheet out of their columns.
+            for levels in ["1"] if variation == "work-sheet" else ["1", "2", "all"]:
                 add("Trial Balance", {
                     "General/Start of Adjusting/Closing": start, "General/Date of Report": end,
                     "General/Report variation": variation, "Accounts/Levels of Subaccounts": levels}, lambda rows: columns(rows, 10 if variation == "work-sheet" else 2))

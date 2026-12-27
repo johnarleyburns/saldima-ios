@@ -1,0 +1,194 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+import Testing
+
+@testable import SaldimaBook
+import SaldimaCore
+
+/// Every line that GnuCash 5.5 drew for `reports-desktop.gnucash`, from scripts/report-answers.py.
+@Suite("Reports of accounts")
+struct AccountReportTests {
+    enum Choice: Decodable, Hashable {
+        case yes(Bool), text(String)
+
+        init(from decoder: any Decoder) throws {
+            let one = try decoder.singleValueContainer()
+            self = if let flag = try? one.decode(Bool.self) { .yes(flag) } else { .text(try one.decode(String.self)) }
+        }
+    }
+
+    enum Cell: Decodable {
+        case depth(Int), text(String)
+
+        init(from decoder: any Decoder) throws {
+            let one = try decoder.singleValueContainer()
+            self = if let depth = try? one.decode(Int.self) { .depth(depth) } else { .text(try one.decode(String.self)) }
+        }
+
+        var text: String { switch self { case .depth(let depth): String(depth); case .text(let text): text } }
+    }
+
+    struct Case: Decodable {
+        let report: String
+        let options: [String: Choice]
+        let rows: [[Cell]]
+
+        func text(_ key: String) -> String? { if case .text(let text) = options[key] { text } else { nil } }
+        func flag(_ key: String, _ usual: Bool) -> Bool { if case .yes(let flag) = options[key] { flag } else { usual } }
+
+        var table: AccountTableOptions {
+            var table = AccountTableOptions()
+            if let levels = text("Accounts/Levels of Subaccounts") { table.levels = Int(levels) }
+            table.isFlat = flag("Accounts/Flatten list to depth limit", false)
+            table.parents = switch text("Display/Parent account balances") {
+            case "recursive-bal": .total
+            case "omit-bal": .hidden
+            default: .own
+            }
+            table.hasSubtotals = text("Display/Parent account subtotals") == "t"
+            table.showsUnused = flag("Display/Include accounts with zero total balances", true)
+            table.blanksZeros = flag("Display/Omit zero balance figures", false)
+            return table
+        }
+
+        func parts(_ words: (ReportPart) -> String?) -> Set<ReportPart> {
+            Set(ReportPart.allCases.filter { part in words(part).map { flag("Display/\($0)", true) } ?? true })
+        }
+    }
+
+    private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+
+    private func book(_ name: String = "reports-desktop") async throws -> ReportBook {
+        let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/\(name).gnucash"))
+        let book = try await store.reportBook()
+        await store.close()
+        return book
+    }
+
+    private func dollars(_ money: Money?) throws -> String {
+        guard let money else { return "" }
+        let text = try money.formatted(fraction: 100), isNegative = text.hasPrefix("-"), parts = (isNegative ? text.dropFirst() : text[...]).split(separator: ".")
+        var whole = String(parts[0]), groups: [String] = []
+        while whole.count > 3 {
+            groups.insert(String(whole.suffix(3)), at: 0)
+            whole.removeLast(3)
+        }
+        return (isNegative ? "-$" : "$") + ([whole] + groups).joined(separator: ",") + "." + parts[1]
+    }
+
+    /// As GnuCash words it. It says a loss in words, and then without the minus.
+    private func words(_ line: ReportLine) throws -> (text: String, amounts: [String]) {
+        let amounts = try line.amounts.map(dollars), isLoss = amounts.first?.hasPrefix("-") == true
+        let size = amounts.map { $0.replacing("-", with: "") }
+        let names: [ReportPart: String] = [.assets: "Assets", .liabilities: "Liabilities", .equity: "Equity", .income: "Revenue", .expenses: "Expenses"]
+        return switch line.kind {
+        case .heading(.income): ("Revenues", amounts)
+        case .heading(let part): (names[part] ?? "", amounts)
+        case .account: (line.name, amounts)
+        case .subtotal: ("Total " + line.name, amounts)
+        case .total(let part): ("Total " + (names[part] ?? ""), amounts)
+        case .earnings: (isLoss ? "Retained Losses" : "Retained Earnings", size)
+        case .liabilitiesAndEquity: ("Total Liabilities & Equity", amounts)
+        case .net: (isLoss ? "Net loss for Period" : "Net income for Period", size)
+        case .sums, .balanced: ("", amounts)
+        }
+    }
+
+    private func answers() throws -> [Case] {
+        try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/reports.json")))
+    }
+
+    @Test("each line of each report is what GnuCash draws, with every option", arguments: ["Balance Sheet", "Income Statement", "Profit & Loss", "Account Summary"])
+    func trees(report: String) async throws {
+        let book = try await book(), cases = try answers().filter { $0.report == report }
+        #expect(cases.count >= 4)
+        for one in cases {
+            let lines: [ReportLine]
+            switch report {
+            case "Balance Sheet":
+                var options = BalanceSheetOptions()
+                options.table = one.table
+                options.hasEquityLast = one.flag("General/Use standard US layout", true)
+                options.headings = one.parts { "Label the \($0.rawValue) section" }
+                options.totals = one.parts { "Include \($0.rawValue) total" }
+                lines = try book.balanceSheet(on: #require(one.text("General/Balance Sheet Date")), options)
+            case "Account Summary": lines = try book.accountSummary(on: #require(one.text("General/Date")), one.table)
+            default:
+                var options = IncomeStatementOptions()
+                options.table = one.table
+                options.hasIncomeFirst = one.flag("Display/Display in standard, income first, order", true)
+                let names = [ReportPart.income: "revenue", .expenses: "expense"]
+                options.headings = one.parts { names[$0].map { "Label the \($0) section" } }
+                options.totals = one.parts { names[$0].map { "Include \($0) total" } }
+                lines = try book.incomeStatement(from: #require(one.text("General/Start Date")), to: #require(one.text("General/End Date")), options)
+            }
+            let mine = try lines.map { line in
+                let words = try words(line)
+                return [String(line.depth), words.text, words.amounts.first ?? ""]
+            }
+            let right = one.rows.map { $0.map(\.text) }.filter { $0[1] != "Account title" }
+            #expect(mine == right, "\(report) \(one.options)")
+        }
+    }
+
+    @Test("the trial balance is what GnuCash draws, in all three forms")
+    func trial() async throws {
+        let book = try await book(), cases = try answers().filter { $0.report == "Trial Balance" }
+        #expect(cases.count == 21)
+        for one in cases {
+            var options = TrialBalanceOptions()
+            options.variation = switch one.text("General/Report variation") {
+            case "pre-adj": .beforeAdjusting
+            case "work-sheet": .workSheet
+            default: .current
+            }
+            let lines = try book.trialBalance(from: #require(one.text("General/Start of Adjusting/Closing")), to: #require(one.text("General/Date of Report")), options)
+            let rows = one.rows.map { $0.map(\.text) }.drop { $0[0] != "Account Name" }.dropFirst()
+            #expect(lines.count == rows.count)
+            for (line, row) in zip(lines, rows) {
+                let amounts = try line.amounts.map(dollars)
+                if line.kind == .net {
+                    // GnuCash puts the first of the two under the adjustments. Here it stands where it belongs.
+                    #expect(row[0].hasPrefix("Net ") && amounts.filter { !$0.isEmpty } == row.dropFirst().filter { $0.hasPrefix("$") })
+                } else {
+                    #expect([line.name] + amounts == row, "\(one.options)")
+                }
+            }
+        }
+    }
+
+    @Test("a big book adds up in every report")
+    func big() async throws {
+        let book = try await book("gronewald-gl-2024-12")
+        let sheet = try book.balanceSheet(on: "2024-12-31")
+        let assets = try #require(sheet.first { $0.kind == .total(.assets) }?.amounts.first), other = try #require(sheet.last?.amounts.first)
+        #expect(sheet.last?.kind == .liabilitiesAndEquity && assets == other && assets?.num != 0)
+        let sums = try #require(try book.trialBalance(from: "2024-12-01", to: "2024-12-31").last)
+        #expect(sums.kind == .sums && sums.amounts[0] == sums.amounts[1] && sums.amounts[0]?.num != 0)
+    }
+
+    @Test("a closing entry is known by GnuCash's mark, by its words, or by a pattern")
+    func closing() async throws {
+        let shop = Account(guid: SystemIDGenerator().guid(), name: "Shop", accountType: "INCOME", parentGuid: nil, hidden: false, placeholder: false)
+        let bank = Account(guid: SystemIDGenerator().guid(), name: "Bank", accountType: "BANK", parentGuid: nil, hidden: false, placeholder: false)
+        func entry(_ text: String, _ cents: Int64) throws -> StoredTransaction {
+            .init(
+                guid: SystemIDGenerator().guid(), date: "2026-01-01", description: text,
+                splits: [
+                    .init(accountGuid: bank.guid, value: try Money(num: cents, denom: 100)), .init(accountGuid: shop.guid, value: try Money(num: -cents, denom: 100)),
+                ])
+        }
+        let all = try [entry("Sale", 100), entry("Year end", 10), entry("My closing entries", 1)]
+        func net(_ closing: EntryPattern, marked: Set<Guid> = []) throws -> Money?? {
+            var options = IncomeStatementOptions()
+            options.closing = closing
+            return try ReportBook(accounts: [shop, bank], transactions: all, closing: marked).incomeStatement(from: "2026-01-01", to: "2026-12-31", options).last?.amounts.first
+        }
+        #expect(try net(.closing) == Money(num: 110, denom: 100).normalized())
+        #expect(try net(.closing, marked: [all[1].guid]) == Money(num: 1, denom: 1).normalized())
+        #expect(try net(.init("closing", isCaseSensitive: true)) == Money(num: 110, denom: 100).normalized())
+        #expect(try net(.init("Closing", isCaseSensitive: true)) == Money(num: 111, denom: 100).normalized())
+        #expect(try net(.init("^(year|my) ", isRegularExpression: true)) == Money(num: 1, denom: 1).normalized())
+        #expect(throws: ReportError.badPattern) { _ = try net(.init("(", isRegularExpression: true)) }
+    }
+}
