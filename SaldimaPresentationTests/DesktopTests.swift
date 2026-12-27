@@ -43,7 +43,8 @@ struct DesktopTests {
             ("\(found.kind.rawValue) \(found.number)", Document(
                 kind: found.kind.rawValue, total: found.total.map { cents($0) * (found.isCreditNote ? -1 : 1) }, open: cents(found.open),
                 // GnuCash keeps this one as a moment, and tells another day in another part of the world.
-                due: written == nil || found.transaction.map { written?.contains($0) == true } == true ? found.due : nil,
+                // For a draft only the app knows it.
+                due: found.posted == nil ? nil : written == nil || found.transaction.map { written?.contains($0) == true } == true ? found.due : nil,
                 partner: partners[found.partner] ?? "", lines: found.lines.map(\.text)))
         }
         let days = transactions.filter { written?.contains($0.guid) ?? true }.map { ($0.guid.rawValue, $0.date) }

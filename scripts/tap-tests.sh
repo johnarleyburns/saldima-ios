@@ -19,11 +19,30 @@ date
 xcrun simctl boot "$phone" || true
 xcrun simctl bootstatus "$phone" -b >/dev/null
 date
+# If the app itself is stuck, says where. Looks only, every ten seconds.
+watch_app() {
+    local busy=0 id use
+    while sleep 10; do
+        read -r id use < <(ps -Ao pid,pcpu,comm | awk '/\/Saldima$/ { print $1, int($2) }') || { busy=0; continue; }
+        if [ "${use:-0}" -gt 80 ]; then busy=$((busy + 1)); else busy=0; fi
+        if [ "$busy" = 3 ]; then
+            echo "busy for 30 seconds: $(date)"
+            sample "$id" 2 -mayDie 2>/dev/null | grep -m 60 -E "Saldima|SwiftUI|Thread_" | cut -c1-200
+        fi
+    done
+}
+watch_app > busy.log 2>&1 &
+watcher=$!
 xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$phone" \
     -skip-testing:SaldimaTapTests/StoreScreens -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 600 \
     > taps.log 2>&1
 result=$?
+kill "$watcher" 2>/dev/null
+head -c 20000 busy.log
+# The last steps of a test that failed.
+[ "$result" = 0 ] || awk '/^Test Case .*started/ { steps = "" } /^ +t = / { steps = steps "\n" substr($0, 1, 160) }
+    /^Test Case .*failed/ { print $0; n = split(steps, line, "\n"); for (i = (n > 45 ? n - 45 : 1); i <= n; i++) print line[i] }' taps.log
 # How long each test took, or the errors when it did not even build. One that hangs is
 # stopped after its allowance, so that the others and the pictures still come.
 grep -E "^Test Case .*(started|passed|failed)|error:|exceeded" taps.log | sort -u | head -80
