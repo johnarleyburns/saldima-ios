@@ -2970,11 +2970,39 @@ extension XMLBookDocument {
 
     private static let jobOrder = ["guid", "id", "name", "reference", "owner", "active", "slots"]
 
-    func jobs() -> [Job] { [] }
+    private func jobNode(_ guid: Guid) -> XNode? {
+        children(book, localName: "GncJob").first { guidValue($0, localName: "guid") == guid }
+    }
 
-    func setJob(_ job: Job) {}
+    func jobs() -> [Job] {
+        children(book, localName: "GncJob").compactMap { node in
+            guard let guid = guidValue(node, localName: "guid"), let owner = firstChild(node, localName: "owner"),
+                  let partner = guidValue(owner, localName: "id"),
+                  let kind = BusinessKind.allCases.first(where: { Self.ownerType($0) == text(owner, "type") }) else { return nil }
+            return Job(
+                id: guid, kind: kind, partner: partner, number: text(node, "id"), name: text(node, "name"), reference: text(node, "reference"),
+                isActive: text(node, "active") != "0")
+        }
+    }
 
-    func deleteJob(_ guid: Guid) {}
+    func setJob(_ job: Job) {
+        let node = jobNode(job.id) ?? {
+            let new = XNode(name: "gnc:GncJob", attributes: ["version": "2.0.0"])
+            new.addChild(leaf("job:guid", job.id.rawValue, attributes: ["type": "guid"]))
+            book.addChild(new)
+            return new
+        }()
+        set(node, "job", "id", job.number, in: Self.jobOrder)
+        set(node, "job", "name", job.name, in: Self.jobOrder)
+        set(node, "job", "reference", job.reference, in: Self.jobOrder)
+        if firstChild(node, localName: "owner").flatMap({ guidValue($0, localName: "id") }) != job.partner {
+            firstChild(node, localName: "owner")?.detach()
+            put(Self.ownerNode("job", Self.ownerType(job.kind), job.partner), into: node, Self.jobOrder)
+        }
+        set(node, "job", "active", job.isActive ? "1" : "0", in: Self.jobOrder)
+    }
+
+    func deleteJob(_ guid: Guid) { jobNode(guid)?.detach() }
 
     // MARK: Invoices and bills
 
