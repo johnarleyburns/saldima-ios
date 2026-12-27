@@ -121,11 +121,10 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV
 
-- [ ] 5.1 GnuCash's standard reports, written anew. The licence would let us copy its own (GPL 2 or later goes with
-  the AGPL), but the App Store would not: only the owner of GPL code can allow Apple's terms, GnuCash has many
-  owners, and GNU Go and VLC were taken down for this.
-- [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash. The app ships
-  none of GnuCash's. And saved report settings. This needs an interpreter of
+- [ ] 5.1 All of GnuCash's standard reports, written anew, none of its files copied (owner, 2026-12-26). The 62 are
+  listed in `docs/REPORTS.md`, with how each is compared with the program. No release before all are ticked.
+- [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
+  2026-12-26). And saved report settings. This needs an interpreter of
   our own for the part of Guile and of the report functions that such files use, behaviour only, no code from
   GnuCash. It reads the book and draws a page; it gets no network, no files and no writing. The person picks the
   file and can see its text: Apple's guideline 2.5.2 forbids code that is downloaded to change the app, and has
