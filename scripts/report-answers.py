@@ -19,14 +19,20 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOOK = ROOT / "Fixtures/books/reports-desktop.gnucash"
 random.seed(20261227)
-# As `gnucash-cli --report show` says them.
 REPORTS = {}
-for name in ["Balance Sheet", "Income Statement", "Profit & Loss", "Trial Balance", "Account Summary"]:
-    shown = subprocess.run(["gnucash-cli", "--report", "show", "--name", name], capture_output=True, text=True).stdout
-    REPORTS[name] = re.search(r"guid: (\w{32})", shown)[1]
+
+
+def find_reports(home):
+    """The program tells the number of each of its reports."""
+    (home / "gnucash" / "saved-reports-2.8").write_text(
+        '(gnc:report-templates-for-each (lambda (guid one) (format #t "@@~a|~a~%" guid (gnc:report-template-name one))))')
+    told = subprocess.run(["gnucash-cli", "--report", "list"], env={**os.environ, "XDG_DATA_HOME": str(home)}, check=True, capture_output=True, text=True).stdout
+    REPORTS.update((name, guid) for guid, name in re.findall(r"@@(\w{32})\|(.*)", told))
 
 
 def scheme(value):
+    if isinstance(value, list):
+        return "(list " + " ".join(f'(gnc-account-lookup-by-name (gnc-get-current-root-account) "{name}")' for name in value) + ")"
     if isinstance(value, bool):
         return "#t" if value else "#f"
     if re.fullmatch(r"\d{4}-\d\d-\d\d", value):
@@ -98,6 +104,7 @@ cases = []
 with tempfile.TemporaryDirectory() as home:
     home = pathlib.Path(home)
     (home / "gnucash").mkdir()
+    find_reports(home)
 
     def add(name, options, read):
         cases.append({"report": name, "options": options, "rows": read(run(home, name, options))})
@@ -118,4 +125,12 @@ with tempfile.TemporaryDirectory() as home:
                 add("Trial Balance", {
                     "General/Start of Adjusting/Closing": start, "General/Date of Report": end,
                     "General/Report variation": variation, "Accounts/Levels of Subaccounts": levels}, lambda rows: columns(rows, 10 if variation == "work-sheet" else 2))
+    for start, end in [("2025-01-01", "2025-12-31"), ("2026-01-01", "2026-12-31"), ("2026-04-01", "2026-04-30"), ("2026-08-01", "2026-08-31"), ("2026-09-01", "2026-09-30")]:
+        days = {"General/Start Date": start, "General/End Date": end}
+        for chosen in [None, ["Opening"], ["Drawings", "Sales", "Online", "Rent"]]:
+            add("Equity Statement", {**days, **({"Accounts/Accounts": chosen} if chosen else {})}, tree)
+        for chosen in [None, ["Bank"], ["Bank", "Card"], ["Cash"], ["Assets"]]:
+            for below in [False, True]:
+                if chosen or not below:
+                    add("Cash Flow", {**days, "Accounts/Always show sub-accounts": below, **({"Accounts/Account": chosen} if chosen else {})}, tree)
 print("[\n" + ",\n".join(json.dumps(case, ensure_ascii=False, separators=(",", ":")) for case in cases) + "\n]")

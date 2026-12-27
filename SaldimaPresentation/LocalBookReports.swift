@@ -23,6 +23,14 @@ extension LocalBook {
                 (options.table, options.hasIncomeFirst, options.headings, options.totals) = (Self.table(choices), choices.hasIncomeFirst, titled, totalled)
                 options.closing = Self.pattern(choices.closing)
                 lines = try book.incomeStatement(from: from, to: to, options)
+            case .equityStatement:
+                var options = EquityStatementOptions()
+                (options.accounts, options.closing) = (choices.accounts, Self.pattern(choices.closing))
+                lines = try book.equityStatement(from: from, to: to, options)
+            case .cashFlow:
+                var options = CashFlowOptions()
+                (options.accounts, options.includesChildren) = (choices.accounts, choices.includesChildren)
+                lines = try book.cashFlow(from: from, to: to, options)
             case .trialBalance:
                 var options = TrialBalanceOptions()
                 options.variation = switch choices.trial {
@@ -82,6 +90,16 @@ extension LocalBook {
         case .liabilitiesAndEquity: .liabilitiesAndEquity
         case .net: .net
         case .sums, .balanced: .sums
+        case .capitalBefore: .capitalBefore
+        case .capitalAfter: .capitalAfter
+        case .investments: .investments
+        case .withdrawals: .withdrawals
+        case .growth: .growth
+        case .moneyIn: .moneyIn
+        case .totalIn: .totalIn
+        case .moneyOut: .moneyOut
+        case .totalOut: .totalOut
+        case .difference: .difference
         }
         return .init(kind: kind, name: line.name, depth: line.depth, amounts: try line.amounts.map { try $0.map(cents) })
     }

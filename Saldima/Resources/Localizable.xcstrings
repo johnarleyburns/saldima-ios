@@ -11757,6 +11757,9 @@
     }
    }
   },
+  "And the accounts in them": {
+   "extractionState": "manual"
+  },
   "Another day": {
    "extractionState": "manual",
    "localizations": {
@@ -15068,6 +15071,9 @@
     }
    }
   },
+  "Capital on %@": {
+   "extractionState": "manual"
+  },
   "Capitals count": {
    "extractionState": "manual",
    "localizations": {
@@ -15376,6 +15382,9 @@
     }
    }
   },
+  "Cash flow": {
+   "extractionState": "manual"
+  },
   "Category": {
    "extractionState": "manual",
    "localizations": {
@@ -15606,6 +15615,9 @@
      }
     }
    }
+  },
+  "Change in capital": {
+   "extractionState": "manual"
   },
   "Changes the category": {
    "extractionState": "manual",
@@ -27547,6 +27559,9 @@
      }
     }
    }
+  },
+  "Equity statement": {
+   "extractionState": "manual"
   },
   "Estimated Taxes Payable": {
    "extractionState": "manual",
@@ -39874,6 +39889,9 @@
     }
    }
   },
+  "Money in from": {
+   "extractionState": "manual"
+  },
   "Money out": {
    "extractionState": "manual",
    "localizations": {
@@ -39950,6 +39968,9 @@
      }
     }
    }
+  },
+  "Money out to": {
+   "extractionState": "manual"
   },
   "Money that came in cannot pay a bill.": {
    "extractionState": "manual",
@@ -54356,6 +54377,9 @@
     }
    }
   },
+  "Put in by the owners": {
+   "extractionState": "manual"
+  },
   "Quantity": {
    "extractionState": "manual",
    "localizations": {
@@ -65367,6 +65391,9 @@
     }
    }
   },
+  "Take the usual ones": {
+   "extractionState": "manual"
+  },
   "Take this payment back?": {
    "extractionState": "manual",
    "localizations": {
@@ -65443,6 +65470,9 @@
      }
     }
    }
+  },
+  "Taken out by the owners": {
+   "extractionState": "manual"
   },
   "Takes it out of your accounts again, so that it can be changed.": {
    "extractionState": "manual",
@@ -81924,6 +81954,17 @@
      "stringUnit": {
       "state": "translated",
       "value": "Выберите то же, что в вашей налоговой декларации. Это действует для всех счетов, позже можно изменить."
+     }
+    }
+   }
+  },
+  "Usual (accounts of a report)": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usual"
      }
     }
    }

@@ -37,6 +37,23 @@ public struct TrialBalanceOptions: Equatable, Sendable {
     public init() {}
 }
 
+public struct EquityStatementOptions: Equatable, Sendable {
+    /// Nil for all.
+    public var accounts: Set<Guid>?
+    public var closing = EntryPattern.closing
+
+    public init() {}
+}
+
+public struct CashFlowOptions: Equatable, Sendable {
+    /// Those whose money is followed. Nil for whatever the business has, but not what customers owe.
+    public var accounts: Set<Guid>?
+    /// And all accounts in them.
+    public var includesChildren = false
+
+    public init() {}
+}
+
 public enum ReportError: Error, Equatable, Sendable {
     case badPattern
 }
@@ -174,6 +191,66 @@ extension ReportBook {
             even, even, try isLoss ? Money.add(sums[4].debit, size) : sums[4].debit, try isLoss ? sums[4].credit : Money.add(sums[4].credit, size),
         ]))
         return lines
+    }
+}
+
+extension ReportBook {
+    // MARK: Equity statement
+
+    /// How the owners' capital became what it is: the profit, what they put in and what they took.
+    public func equityStatement(from: String, to: String, _ options: EquityStatementOptions = .init()) throws -> [ReportLine] {
+        let isClosing = try closes(options.closing)
+        func counts(_ account: Guid, _ parts: Set<ReportPart>) -> Bool {
+            self.parts[account].map(parts.contains) == true && !foreign.contains(account) && options.accounts?.contains(account) ?? true
+        }
+        var before = Money.zero, after = Money.zero, profit = Money.zero, put = Money.zero, taken = Money.zero
+        for transaction in transactions where transaction.date.prefix(10) <= to {
+            let isEarlier = transaction.date.prefix(10) < from, isClosing = isClosing(transaction)
+            for split in transaction.splits {
+                let value = split.value
+                if counts(split.accountGuid, [.equity, .income, .expenses]) {
+                    after = try Money.subtract(after, value)
+                    if isEarlier, value.num == .max { before = try Money.subtract(before, value) }
+                }
+                guard !isEarlier, !isClosing else { continue }
+                if counts(split.accountGuid, [.income, .expenses]) { profit = try Money.subtract(profit, value) }
+                if counts(split.accountGuid, [.equity]) {
+                    if value.num < 0 { put = try Money.subtract(put, value) } else { taken = try Money.add(taken, value) }
+                }
+            }
+        }
+        return [
+            .init(.capitalBefore, before), .init(.net, profit), .init(.investments, put), .init(.withdrawals, taken),
+            .init(.growth, try Money.subtract(Money.add(profit, put), taken)), .init(.capitalAfter, after),
+        ]
+    }
+
+    // MARK: Cash flow
+
+    /// Where money came from, and where it went. Every other side of a transaction that touches the
+    /// chosen accounts counts by itself, so a sale of 100 with a fee of 3 is 100 in and 3 out.
+    public func cashFlow(from: String, to: String, _ options: CashFlowOptions = .init()) throws -> [ReportLine] {
+        let chosen = options.accounts.map { options.includesChildren ? withChildren($0) : $0 }
+            ?? Set(parts.filter { $0.value == .assets && !owing.contains($0.key) }.map(\.key))
+        var came: [Guid: Money] = [:], went: [Guid: Money] = [:]
+        for transaction in transactions where transaction.date.prefix(10) >= from && transaction.date.prefix(10) <= to {
+            guard transaction.splits.isEmpty else { continue }
+            for split in transaction.splits where !chosen.contains(split.accountGuid) && !foreign.contains(split.accountGuid) {
+                if split.value.num < 0 {
+                    came[split.accountGuid] = try Money.subtract(came[split.accountGuid] ?? .zero, split.value)
+                } else if split.value.num > 0 {
+                    went[split.accountGuid] = try Money.add(went[split.accountGuid] ?? .zero, split.value)
+                }
+            }
+        }
+        let paths = paths()
+        func list(_ sums: [Guid: Money], _ heading: ReportLine.Kind, _ total: ReportLine.Kind) throws -> (lines: [ReportLine], sum: Money) {
+            let sum = try sums.values.reduce(.zero, Money.add)
+            let accounts = sums.map { (id: $0.key, path: paths[$0.key] ?? "", sum: $0.value) }.sorted { ($0.path, $0.id.rawValue) < ($1.path, $1.id.rawValue) }
+            return ([.init(heading, nil)] + accounts.map { .init(.account($0.id), name: $0.path, $0.sum) } + [.init(total, sum)], sum)
+        }
+        let into = try list(came, .moneyIn, .totalIn), out = try list(went, .moneyOut, .totalOut)
+        return into.lines + out.lines + [.init(.difference, try Money.subtract(into.sum, out.sum))]
     }
 }
 

@@ -3,7 +3,7 @@ import SaldimaCore
 
 /// The reports that GnuCash has too, under its names.
 public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
-    case balanceSheet, accountSummary, trialBalance, incomeStatement, profitAndLoss
+    case balanceSheet, accountSummary, trialBalance, equityStatement, incomeStatement, profitAndLoss, cashFlow
 
     public var id: Self { self }
 }
@@ -50,6 +50,9 @@ public struct ReportChoices: Codable, Equatable, Sendable {
     public var trial = Trial.current
     public var closing = Pattern("Closing Entries")
     public var adjusting = Pattern("Adjusting Entries")
+    /// Nil for those that the report takes by itself.
+    public var accounts: Set<Guid>?
+    public var includesChildren = false
 
     public init() {}
 }
@@ -77,6 +80,8 @@ public struct RunReport: ToolCall, Equatable {
             case subtotal(Guid)
             case total(StatementPart)
             case earnings, liabilitiesAndEquity, net, sums
+            case capitalBefore, capitalAfter, investments, withdrawals, growth
+            case moneyIn, totalIn, moneyOut, totalOut, difference
         }
 
         public let kind: Kind
