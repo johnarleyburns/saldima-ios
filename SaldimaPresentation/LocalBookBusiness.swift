@@ -14,8 +14,9 @@ extension LocalBook {
         let documents = try await store.documents().filter { $0.kind == kind }
         let isCash = try await store.isCashBasis()
         let taxes = try await store.taxTables().map(Self.shown), terms = try await store.billTerms().map(Self.shown)
+        let own = Self.card(try await store.ownBusiness())
         guard !partners.isEmpty || !documents.isEmpty else {
-            return .init(currency: currency, documents: [], partners: [], isCash: isCash, taxRates: taxes, terms: terms)
+            return .init(currency: currency, documents: [], partners: [], isCash: isCash, taxRates: taxes, terms: terms, own: own)
         }
         let names = Dictionary(uniqueKeysWithValues: partners.map { ($0.id, $0.fields.name) })
         let accounts = Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, $0.account.name) })
@@ -27,7 +28,30 @@ extension LocalBook {
             currency: currency, documents: shown,
             partners: partners.map { .init(id: $0.id, number: $0.number, card: Self.card($0.fields), isActive: $0.fields.isActive, termsId: $0.terms) },
             isCash: isCash, taxRates: taxes, terms: terms,
-            ahead: try await store.ahead().filter { $0.kind == kind }.map { .init(partnerId: $0.partner, amount: try Self.cents($0.amount)) })
+            ahead: try await store.ahead().filter { $0.kind == kind }.map { .init(partnerId: $0.partner, amount: try Self.cents($0.amount)) }, own: own)
+    }
+
+    func saveBusinessCard(_ card: BusinessCard) async throws -> SaveBusinessCard.Reply {
+        let store = try opened().store
+        var card = card
+        for part in [\BusinessCard.name, \.contact, \.phone, \.fax, \.email, \.website, \.taxNumber] { card[keyPath: part] = Self.short(card[keyPath: part]) }
+        card.address = card.address.split(separator: "\n").map { Self.short(String($0)) }.filter { !$0.isEmpty }.joined(separator: "\n")
+        let parts = Self.parts(card)
+        try await saving { try await store.setOwnBusiness(parts) }
+        return .init()
+    }
+
+    private static func card(_ parts: [OwnBusinessPart: String]) -> BusinessCard {
+        .init(
+            name: parts[.name] ?? "", address: parts[.address] ?? "", contact: parts[.contact] ?? "", phone: parts[.phone] ?? "",
+            fax: parts[.fax] ?? "", email: parts[.email] ?? "", website: parts[.website] ?? "", taxNumber: parts[.taxNumber] ?? "")
+    }
+
+    private static func parts(_ card: BusinessCard) -> [OwnBusinessPart: String] {
+        [
+            .name: card.name, .address: card.address, .contact: card.contact, .phone: card.phone, .fax: card.fax, .email: card.email,
+            .website: card.website, .taxNumber: card.taxNumber,
+        ]
     }
 
     private static func shown(_ table: TaxTable) -> TaxRate {

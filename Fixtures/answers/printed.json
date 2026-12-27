@@ -1,0 +1,422 @@
+{
+ "own": {
+  "Company Name": "Juniper & Sons",
+  "Company Address": "5 High St\nSpringfield",
+  "Company Contact Person": "Bo Example",
+  "Company Phone Number": "555 0100",
+  "Company Fax Number": "555 0101",
+  "Company Email Address": "bo@example.test",
+  "Company Website URL": "https://example.test",
+  "Company ID": "TAX-9"
+ },
+ "pages": {
+  "1001": [
+   [
+    "Invoice #1001"
+   ],
+   [
+    "Date:",
+    "01/05/27"
+   ],
+   [
+    "Due Date:",
+    "02/04/27"
+   ],
+   [
+    "Example Client"
+   ],
+   [
+    "Pat Example\n1 Hill Rd"
+   ],
+   [
+    "Juniper & Sons"
+   ],
+   [
+    "5 High St\nSpringfield"
+   ],
+   [
+    "555 0100"
+   ],
+   [
+    "555 0101"
+   ],
+   [
+    "bo@example.test"
+   ],
+   [
+    "https://example.test"
+   ],
+   [
+    "TAX-9"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Total"
+   ],
+   [
+    "01/05/27",
+    "Copies",
+    "3.00",
+    "$0.33",
+    "0.00 %",
+    "$0.99"
+   ],
+   [
+    "01/05/27",
+    "More work",
+    "1.00",
+    "$50.00",
+    "0.00 %",
+    "$50.00"
+   ],
+   [
+    "01/05/27",
+    "Representation",
+    "1.50",
+    "$200.00",
+    "0.00 %",
+    "$300.00"
+   ],
+   [
+    "Net Price",
+    "$350.99"
+   ],
+   [
+    "Tax",
+    "$0.00"
+   ],
+   [
+    "Total Price",
+    "$350.99"
+   ],
+   [
+    "01/20/27",
+    "Payment, thank you!",
+    "-$100.00"
+   ],
+   [
+    "01/25/27",
+    "Payment, thank you!",
+    "-$250.99"
+   ],
+   [
+    "Amount Due",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "CN1": [
+   [
+    "Credit Note #CN1"
+   ],
+   [
+    "Date:",
+    "01/07/27"
+   ],
+   [
+    "Due Date:",
+    "01/07/27"
+   ],
+   [
+    "Example Client"
+   ],
+   [
+    "Pat Example\n1 Hill Rd"
+   ],
+   [
+    "Juniper & Sons"
+   ],
+   [
+    "5 High St\nSpringfield"
+   ],
+   [
+    "555 0100"
+   ],
+   [
+    "555 0101"
+   ],
+   [
+    "bo@example.test"
+   ],
+   [
+    "https://example.test"
+   ],
+   [
+    "TAX-9"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Total"
+   ],
+   [
+    "01/05/27",
+    "Back",
+    "1.00",
+    "$25.00",
+    "0.00 %",
+    "$25.00"
+   ],
+   [
+    "Net Price",
+    "$25.00"
+   ],
+   [
+    "Tax",
+    "$0.00"
+   ],
+   [
+    "Total Price",
+    "$25.00"
+   ],
+   [
+    "Amount Due",
+    "$25.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "B1": [
+   [
+    "Bill #B1"
+   ],
+   [
+    "Date:",
+    "01/08/27"
+   ],
+   [
+    "Due Date:",
+    "02/08/27"
+   ],
+   [
+    "Paper House"
+   ],
+   [
+    "Juniper & Sons"
+   ],
+   [
+    "5 High St\nSpringfield"
+   ],
+   [
+    "555 0100"
+   ],
+   [
+    "555 0101"
+   ],
+   [
+    "bo@example.test"
+   ],
+   [
+    "https://example.test"
+   ],
+   [
+    "TAX-9"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Total"
+   ],
+   [
+    "01/05/27",
+    "Paper",
+    "2.00",
+    "$12.50",
+    "$25.00"
+   ],
+   [
+    "Net Price",
+    "$25.00"
+   ],
+   [
+    "Tax",
+    "$0.00"
+   ],
+   [
+    "Total Price",
+    "$25.00"
+   ],
+   [
+    "01/09/27",
+    "Payment, thank you!",
+    "-$25.00"
+   ],
+   [
+    "Amount Due",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "1002": [
+   [
+    "Invoice #1002"
+   ],
+   [
+    "Date:",
+    "01/06/27"
+   ],
+   [
+    "Due Date:",
+    "02/05/27"
+   ],
+   [
+    "Example Client"
+   ],
+   [
+    "Pat Example\n1 Hill Rd"
+   ],
+   [
+    "Juniper & Sons"
+   ],
+   [
+    "5 High St\nSpringfield"
+   ],
+   [
+    "555 0100"
+   ],
+   [
+    "555 0101"
+   ],
+   [
+    "bo@example.test"
+   ],
+   [
+    "https://example.test"
+   ],
+   [
+    "TAX-9"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Total"
+   ],
+   [
+    "01/05/27",
+    "Taxed",
+    "1.00",
+    "$100.00",
+    "0.00 %",
+    "T",
+    "$100.00"
+   ],
+   [
+    "Net Price",
+    "$100.00"
+   ],
+   [
+    "Tax",
+    "$8.25"
+   ],
+   [
+    "Total Price",
+    "$108.25"
+   ],
+   [
+    "Amount Due",
+    "$108.25"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "1003": [
+   [
+    "Invoice #1003"
+   ],
+   [
+    "Invoice in progress…"
+   ],
+   [
+    "Example Client"
+   ],
+   [
+    "Pat Example\n1 Hill Rd"
+   ],
+   [
+    "Juniper & Sons"
+   ],
+   [
+    "5 High St\nSpringfield"
+   ],
+   [
+    "555 0100"
+   ],
+   [
+    "555 0101"
+   ],
+   [
+    "bo@example.test"
+   ],
+   [
+    "https://example.test"
+   ],
+   [
+    "TAX-9"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Total"
+   ],
+   [
+    "01/05/27",
+    "Draft",
+    "1.00",
+    "$100.00",
+    "0.00 %",
+    "$100.00"
+   ],
+   [
+    "Net Price",
+    "$100.00"
+   ],
+   [
+    "Tax",
+    "$0.00"
+   ],
+   [
+    "Total Price",
+    "$100.00"
+   ],
+   [
+    "Amount Due",
+    "$100.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ }
+}

@@ -25,6 +25,43 @@ public struct PartnerCard: Codable, Equatable, Hashable, Sendable {
     }
 }
 
+/// Whose book it is, as it stands on what is printed.
+public struct BusinessCard: Codable, Equatable, Hashable, Sendable {
+    public var name: String
+    /// In lines.
+    public var address: String
+    public var contact: String
+    public var phone: String
+    public var fax: String
+    public var email: String
+    public var website: String
+    public var taxNumber: String
+
+    public init(
+        name: String = "", address: String = "", contact: String = "", phone: String = "", fax: String = "", email: String = "", website: String = "",
+        taxNumber: String = ""
+    ) {
+        self.name = name
+        self.address = address
+        self.contact = contact
+        self.phone = phone
+        self.fax = fax
+        self.email = email
+        self.website = website
+        self.taxNumber = taxNumber
+    }
+}
+
+public struct SaveBusinessCard: ToolCall, Equatable {
+    public static let name = "save_business_card"
+
+    public let card: BusinessCard
+
+    public init(card: BusinessCard) { self.card = card }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}
+
 /// Taken off a line of an invoice.
 public struct DiscountText: Codable, Equatable, Hashable, Sendable {
     public enum Order: String, Codable, CaseIterable, Sendable {
@@ -341,11 +378,13 @@ public struct ListBusiness: ToolCall, Equatable {
         public let taxRates: [TaxRate]
         public let terms: [PaymentTerms]
         public let ahead: [Ahead]
+        public let own: BusinessCard
 
         public init(
             currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil, taxRates: [TaxRate] = [], terms: [PaymentTerms] = [],
-            ahead: [Ahead] = []
+            ahead: [Ahead] = [], own: BusinessCard = .init()
         ) {
+            self.own = own
             self.ahead = ahead
             self.terms = terms
             self.taxRates = taxRates

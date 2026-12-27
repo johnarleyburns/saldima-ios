@@ -3341,6 +3341,12 @@ extension XMLBookDocument {
         }
     }
 
+    // MARK: Whose book it is
+
+    func ownBusiness() -> [OwnBusinessPart: String] { [:] }
+
+    func setOwnBusiness(_ parts: [OwnBusinessPart: String]) {}
+
     private func bookSlots() -> XNode {
         firstChild(book, localName: "slots") ?? {
             let new = XNode(name: "book:slots")
