@@ -150,5 +150,7 @@ public final class ReportModel {
     /// Numbers without a currency sign, so that any spreadsheet can count them.
     public var csv: String { "" }
 
+    static func field(_ text: String) -> String { text }
+
     public func html(isRightToLeft: Bool = false) -> String { "" }
 }
