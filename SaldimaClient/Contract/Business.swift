@@ -178,6 +178,21 @@ public struct UseCredit: ToolCall, Equatable {
     public typealias Reply = BusinessDone
 }
 
+/// Pays an invoice or a bill with what was paid ahead.
+public struct UseAhead: ToolCall, Equatable {
+    public static let name = "use_ahead"
+
+    public let documentId: Guid
+    public let date: Day
+
+    public init(documentId: Guid, date: Day) {
+        self.documentId = documentId
+        self.date = date
+    }
+
+    public typealias Reply = BusinessDone
+}
+
 public struct ListBusiness: ToolCall, Equatable {
     public static let name = "list_business"
 
@@ -238,6 +253,17 @@ public struct ListBusiness: ToolCall, Equatable {
 
         public init(account: String, amount: Amount) {
             self.account = account
+            self.amount = amount
+        }
+    }
+
+    /// More than was open, kept for the next invoice or bill.
+    public struct Ahead: Codable, Equatable, Sendable {
+        public let partnerId: Guid
+        public let amount: Amount
+
+        public init(partnerId: Guid, amount: Amount) {
+            self.partnerId = partnerId
             self.amount = amount
         }
     }
@@ -314,10 +340,13 @@ public struct ListBusiness: ToolCall, Equatable {
         public let isCash: Bool?
         public let taxRates: [TaxRate]
         public let terms: [PaymentTerms]
+        public let ahead: [Ahead]
 
         public init(
-            currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil, taxRates: [TaxRate] = [], terms: [PaymentTerms] = []
+            currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil, taxRates: [TaxRate] = [], terms: [PaymentTerms] = [],
+            ahead: [Ahead] = []
         ) {
+            self.ahead = ahead
             self.terms = terms
             self.taxRates = taxRates
             self.isCash = isCash
@@ -442,10 +471,14 @@ public struct PayDocument: ToolCall, Equatable {
     /// It is this transaction, which is in the book already. Its own amount, day and
     /// account count then.
     public let existing: Guid?
+    /// More than is open is kept for the next one. Otherwise it is refused.
+    public let keepsRest: Bool
 
     public init(
-        id: Guid, paymentId: Guid, amount: Amount, date: Day, accountId: Guid, number: String = "", memo: String = "", existing: Guid? = nil
+        id: Guid, paymentId: Guid, amount: Amount, date: Day, accountId: Guid, number: String = "", memo: String = "", existing: Guid? = nil,
+        keepsRest: Bool = false
     ) {
+        self.keepsRest = keepsRest
         self.existing = existing
         self.id = id
         self.paymentId = paymentId

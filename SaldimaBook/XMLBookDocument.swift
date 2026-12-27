@@ -3169,10 +3169,17 @@ extension XMLBookDocument {
         let moment = XNode(name: "slot:value", attributes: ["type": "timespec"])
         moment.addChild(leaf("ts:date", Self.timestamp(due)))
         slots.addChild(Self.kvpSlot("trans-date-due", moment))
-        setStringSlot(slots, key: "trans-read-only", value: "Generated from an invoice. Try unposting the invoice.")
+        setStringSlot(slots, key: "trans-read-only", value: "This belongs to an invoice or a bill. Turn that back into a draft first.")
         setStringSlot(slots, key: "trans-txn-type", value: "I")
         join(side, of: posted, to: lot)
 
+        let about = XNode(name: "lot:slots")
+        about.addChild(Self.invoiceSlot(document.guid))
+        setStringSlot(about, key: "title", value: title)
+        addLot(lot, about, to: holder)
+    }
+
+    private func addLot(_ lot: Guid, _ about: XNode, to holder: XNode) {
         let lots = firstChild(holder, localName: "lots") ?? {
             let new = XNode(name: "act:lots")
             holder.addChild(new)
@@ -3180,11 +3187,67 @@ extension XMLBookDocument {
         }()
         let entry = XNode(name: "gnc:lot", attributes: ["version": "2.0.0"])
         entry.addChild(leaf("lot:id", lot.rawValue, attributes: ["type": "guid"]))
-        let about = XNode(name: "lot:slots")
-        about.addChild(Self.invoiceSlot(document.guid))
-        setStringSlot(about, key: "title", value: title)
         entry.addChild(about)
         lots.addChild(entry)
+    }
+
+    private func dropLot(_ lot: Guid?, of account: Guid) {
+        guard let lot, let holder = accountIndex[account], let lots = firstChild(holder, localName: "lots") else { return }
+        children(lots, localName: "lot").first { guidValue($0, localName: "id") == lot }?.detach()
+        if children(lots, localName: "lot").isEmpty { lots.detach() }
+    }
+
+    // MARK: Paid ahead
+
+    /// Holds what a customer paid ahead, or what was paid ahead to a vendor.
+    func addAheadLot(_ lot: Guid, _ kind: BusinessKind, partner: Guid, account: Guid) {
+        guard let holder = accountIndex[account] else { return }
+        let frame = XNode(name: "slot:value", attributes: ["type": "frame"])
+        frame.addChild(Self.kvpSlot("owner-guid", leaf("slot:value", partner.rawValue, attributes: ["type": "guid"])))
+        frame.addChild(Self.kvpSlot("owner-type", leaf("slot:value", kind == .invoice ? "2" : "4", attributes: ["type": "integer"])))
+        let about = XNode(name: "lot:slots")
+        about.addChild(Self.kvpSlot("gncOwner", frame))
+        addLot(lot, about, to: holder)
+    }
+
+    /// Whose money is in a lot that belongs to no invoice.
+    func aheadLots() -> [Guid: (partner: Guid, account: Guid)] {
+        var found: [Guid: (partner: Guid, account: Guid)] = [:]
+        for (account, node) in accountIndex {
+            guard ["RECEIVABLE", "PAYABLE"].contains(text(node, "type")), let lots = firstChild(node, localName: "lots") else { continue }
+            for lot in children(lots, localName: "lot") {
+                guard let guid = guidValue(lot, localName: "id"), let about = firstChild(lot, localName: "slots"), findSlot(about, key: "gncInvoice") == nil,
+                      let frame = findSlot(about, key: "gncOwner").flatMap({ firstChild($0, localName: "value") }),
+                      let partner = findSlot(frame, key: "owner-guid").flatMap({ guidValue($0, localName: "value") }) else { continue }
+                found[guid] = (partner, account)
+            }
+        }
+        return found
+    }
+
+    /// Gives this much of a side to an invoice, and the rest stays where it is.
+    func moveAhead(_ transaction: Guid, from lot: Guid, _ amount: Money, to invoice: Guid, newSide: Guid) {
+        guard let node = transactionIndex[transaction], let container = firstChild(node, localName: "splits"),
+              let split = splitNodes(node).first(where: { guidValue($0, localName: "lot") == lot }), let side = guidValue(split, localName: "id"),
+              let whole = rational(text(split, "value")), let rest = try? Money.subtract(whole, amount) else { return }
+        invalidateTransactionsCache()
+        guard rest.num != 0 else { return join(side, of: node, to: invoice) }
+        let new = XNode(name: "trn:split")
+        new.addChild(leaf("split:id", newSide.rawValue, attributes: ["type": "guid"]))
+        if firstChild(split, localName: "memo") != nil { new.addChild(leaf("split:memo", text(split, "memo"))) }
+        new.addChild(leaf("split:action", "Payment"))
+        new.addChild(leaf("split:reconciled-state", "n"))
+        for (part, money) in [(new, amount), (split, rest)] {
+            for name in ["value", "quantity"] { setChildText(part, localName: name, tag: "split:\(name)", value: "\(money.num)/\(money.denom)") }
+        }
+        new.addChild(leaf("split:account", text(split, "account"), attributes: ["type": "guid"]))
+        container.addChild(new)
+        join(newSide, of: node, to: invoice)
+    }
+
+    /// Lots that hold nothing any more.
+    func dropEmptyAheadLots(_ used: Set<Guid>) {
+        for (lot, owner) in aheadLots() where !used.contains(lot) { dropLot(lot, of: owner.account) }
     }
 
     private static func invoiceSlot(_ document: Guid) -> XNode {
@@ -3250,10 +3313,7 @@ extension XMLBookDocument {
         thawTaxes(of: document.guid)
         thawTerms(of: node)
         if let transaction = document.transaction { deleteTransaction(transaction) }
-        if let holder = document.account.flatMap({ accountIndex[$0] }), let lots = firstChild(holder, localName: "lots") {
-            children(lots, localName: "lot").first { guidValue($0, localName: "id") == document.lot }?.detach()
-            if children(lots, localName: "lot").isEmpty { lots.detach() }
-        }
+        if let account = document.account { dropLot(document.lot, of: account) }
     }
 
     func dueDay(of transaction: Guid) -> String? {

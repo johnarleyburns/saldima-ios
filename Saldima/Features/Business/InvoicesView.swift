@@ -68,6 +68,13 @@ struct InvoicesView: View {
                     }
                 }
             }
+            if !model.ahead.isEmpty {
+                Section("Paid ahead") {
+                    ForEach(model.ahead) { row in
+                        LabeledContent(row.title) { Text(row.amount).font(.saldimaAmount) }
+                    }
+                }
+            }
             if model.isKnown, model.sections.isEmpty {
                 Section {
                     Button(newWord, action: start)
@@ -298,6 +305,9 @@ private struct DocumentView: View {
                         Button(say("\(other.number), \(model.money(other.open)) open")) { Task { await model.use(id, for: other.id) } }
                     }
                 }
+            }
+            if let ahead = model.ahead(for: one) {
+                Button(say("Use the \(ahead) that was paid ahead")) { Task { await model.useAhead(for: id) } }
             }
             if model.canPay(one) {
                 Button(one.isCreditNote ? say("Record money given back") : say("Record a payment")) { payment = PaymentFormModel(one, model) }

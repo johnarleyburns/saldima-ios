@@ -23,11 +23,13 @@ public final class SeveralModel {
     private var chosen: Set<Guid>
     private let currency: String
     private let when: WhenText
-    private let onDone: @MainActor ([Guid]) -> Void
+    private let onDone: @MainActor ([Guid], Bool) -> Void
+    /// What is left over stays with the customer or vendor.
+    public var keepsRest = false
 
     init(
         _ paid: Money, _ kind: BusinessKind, _ documents: [ListBusiness.Document], chosen: Set<Guid>, currency: String, when: WhenText,
-        onDone: @escaping @MainActor ([Guid]) -> Void
+        onDone: @escaping @MainActor ([Guid], Bool) -> Void
     ) {
         self.paid = paid
         self.kind = kind
@@ -72,16 +74,23 @@ public final class SeveralModel {
         }
     }
 
+    /// "$30.00", when it can be kept for whoever paid. That has to be one of them.
+    public var rest: String? {
+        guard case .left(let money) = fit, Set(documents.filter { chosen.contains($0.id) }.map(\.partnerId)).count == 1 else { return nil }
+        return text(money)
+    }
+
     public var canFinish: Bool {
         switch fit {
         case .exact, .open: true
+        case .left: keepsRest && rest != nil
         default: false
         }
     }
 
     public func finish() {
         guard canFinish else { return }
-        onDone(documents.map(\.id).filter(chosen.contains))
+        onDone(documents.map(\.id).filter(chosen.contains), keepsRest && rest != nil)
     }
 
     private func text(_ money: Money) -> String {

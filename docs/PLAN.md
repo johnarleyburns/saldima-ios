@@ -119,7 +119,10 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 4.3a Sales tax and discounts on lines, typed or from a CSV file. GnuCash itself posted 420 made-up invoices
   (`scripts/tax-answers.py`), and the app puts the same cents into the same accounts. A posted invoice keeps the
   rate it had, in a hidden copy as GnuCash makes it. On the cash basis, a part paid is a part of the tax.
-- [ ] 4.3b Credit notes, terms, payments of more than is open.
+- [x] 4.3b Credit notes: given back in money, or used for an invoice, with GnuCash's own kind of transaction between
+  the two. Payment terms, also for a customer. A posted invoice keeps the terms it had.
+- [x] 4.3c Payments of more than is open. The rest stays with the customer, and pays a later invoice. On the cash
+  basis it is income once an invoice uses it.
 - [ ] 4.4 Printed invoices (PDF), jobs, employees and their vouchers.
 
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV

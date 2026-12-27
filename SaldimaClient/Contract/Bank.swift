@@ -233,8 +233,13 @@ public struct CommitPendingBankTransactions: ToolCall, Equatable {
         public let accountId: Guid?
         public let transactionId: Guid?
         public let documentIds: [Guid]?
+        /// What is more than is open stays with the customer or vendor.
+        public let keepsRest: Bool?
 
-        private init(_ id: Guid, _ action: Action, accountId: Guid? = nil, transactionId: Guid? = nil, documentIds: [Guid]? = nil) {
+        private init(
+            _ id: Guid, _ action: Action, accountId: Guid? = nil, transactionId: Guid? = nil, documentIds: [Guid]? = nil, keepsRest: Bool? = nil
+        ) {
+            self.keepsRest = keepsRest
             self.documentIds = documentIds
             self.id = id
             self.action = action
@@ -250,7 +255,9 @@ public struct CommitPendingBankTransactions: ToolCall, Equatable {
             Item(id, .match, transactionId: transaction)
         }
 
-        public static func pay(_ id: Guid, _ documents: [Guid]) -> Item { Item(id, .pay, documentIds: documents) }
+        public static func pay(_ id: Guid, _ documents: [Guid], keepsRest: Bool = false) -> Item {
+            Item(id, .pay, documentIds: documents, keepsRest: keepsRest ? true : nil)
+        }
         public static func skip(_ id: Guid) -> Item { Item(id, .skip) }
         public static func restore(_ id: Guid) -> Item { Item(id, .restore) }
     }

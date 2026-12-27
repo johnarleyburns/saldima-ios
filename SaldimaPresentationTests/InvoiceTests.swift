@@ -321,6 +321,45 @@ struct InvoiceModelTests {
         #expect(model.document(note)?.open.rawValue == "0.00" && model.summary == "Nothing open")
     }
 
+    @Test("a deposit of more than is open: the rest is kept, and pays the next invoice")
+    func ahead() async throws {
+        let (tools, _, model, review) = try await review(
+            [("2027-06-02", "MOBILE DEPOSIT", "350.00")], invoices: [("1001", "Martha Quinn", "300"), ("1002", "Martha Quinn", "20")])
+        let deposit = try #require(review.rows.first)
+        let list = try #require(review.several(for: deposit))
+        #expect(list.rest == nil && !list.canFinish)
+        for row in list.rows { list.toggle(row.id) }
+        #expect(list.rest == "$30.00" && !list.canFinish)
+        list.keepsRest = true
+        #expect(list.canFinish)
+        list.finish()
+        await review.pay(deposit.id)
+        #expect(review.problem == nil && review.rows.isEmpty)
+        #expect(model.ahead.map(\.title) == ["Martha Quinn"] && model.ahead.map(\.amount) == ["$30.00"])
+        #expect(try await sums(tools) == ["RECEIVABLE": "-30.00", "BANK": "350.00"])
+
+        // The next one, by hand, is paid with it and with too much again.
+        let form = DocumentFormModel(model)
+        form.partner = model.partners.first?.id
+        (form.lines[0].text, form.lines[0].price) = ("More", "50")
+        await form.save()
+        let next = try #require(model.documents.first { $0.total?.rawValue == "50.00" })
+        #expect(model.ahead(for: next) == "$30.00")
+        await model.useAhead(for: next.id)
+        let left = try #require(model.document(next.id))
+        #expect(model.problem == nil && left.open.rawValue == "20.00" && model.ahead.isEmpty && model.ahead(for: left) == nil)
+        let payment = PaymentFormModel(left, model)
+        #expect(payment.rest == nil)
+        payment.amount = "25"
+        #expect(payment.rest == "$5.00")
+        await payment.save()
+        #expect(!payment.isSaved && payment.problem == "That is more than what is open.")
+        payment.keepsRest = true
+        await payment.save()
+        #expect(payment.isSaved && model.ahead.map(\.amount) == ["$5.00"])
+        #expect(try await sums(tools) == ["RECEIVABLE": "-5.00", "BANK": "375.00"])
+    }
+
     @Test("payment terms say when something is due, and a customer has them for new invoices")
     func terms() async throws {
         let (_, overview, model) = try await desk()

@@ -361,6 +361,70 @@ struct BusinessTests {
         #expect(try await cents(desk.store.document(other).total) == -50_00)
     }
 
+    private func openInvoice(_ desk: Desk, _ number: String, _ cents: Int64, for partner: Guid, isPosted: Bool = true) async throws -> Guid {
+        let id = try await desk.store.saveDraft(
+            .invoice, .init(partner: partner, number: number, opened: "2027-02-01", lines: [line("More", 100, cents, desk.fees)]), as: ids.guid(), ids: ids)
+        if isPosted { try await desk.store.post(document: id, on: "2027-02-01", due: "2027-03-01", account: desk.receivable, ids: ids) }
+        return id
+    }
+
+    @Test("what is paid ahead stays with the customer, pays the next two invoices, and is all undone together")
+    func ahead() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        let id = try await invoice(desk, [line("Goods", 100, 100_00, desk.fees)]), partner = try await desk.store.document(id).partner
+        try await desk.store.post(document: id, on: "2027-01-06", due: "2027-02-05", account: desk.receivable, ids: ids)
+        var payment = try details(desk, 150_00, "2027-01-20")
+        await #expect(throws: BusinessError.tooMuch) {
+            try await desk.store.settle(document: id, details(desk, 150_00, "2027-01-20"), holder: desk.receivable, ids: ids)
+        }
+        payment.keepsRest = true
+        try await desk.store.settle(document: id, payment, holder: desk.receivable, ids: ids)
+        #expect(try await desk.store.document(id).open.num == 0)
+        #expect(try await cents(desk.store.document(id).payments.first?.amount) == 100_00)
+        #expect(try await desk.store.ahead() == [.init(partner: partner, kind: .invoice, amount: Money(num: 50, denom: 1))])
+        #expect(try await balance(desk, desk.receivable) == -50_00)
+        #expect(try await balance(desk, desk.bank) == 150_00)
+
+        let second = try await openInvoice(desk, "1002", 30_00, for: partner), third = try await openInvoice(desk, "1003", 40_00, for: partner)
+        try await desk.store.useAhead(for: second, on: "2027-02-02", ids: ids)
+        #expect(try await desk.store.document(second).open.num == 0)
+        #expect(try await cents(desk.store.ahead().first?.amount) == 20_00)
+        try await desk.store.useAhead(for: third, on: "2027-02-02", ids: ids)
+        #expect(try await cents(desk.store.document(third).open) == 20_00)
+        #expect(try await desk.store.ahead().isEmpty)
+        #expect(try await desk.store.document(third).payments.map(\.id) == [payment.id])
+        #expect(try await balance(desk, desk.receivable) == 20_00)
+        await #expect(throws: BusinessError.nothingToPay) { try await desk.store.useAhead(for: third, on: "2027-02-03", ids: ids) }
+
+        try await desk.store.takeBack(payment: payment.id, ids: ids)
+        #expect(try await balance(desk, desk.bank) == 0)
+        #expect(try await balance(desk, desk.receivable) == 170_00)
+        #expect(try await desk.store.ahead().isEmpty)
+    }
+
+    @Test("on the cash basis, money paid ahead is income once an invoice uses it")
+    func aheadOnCash() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        try await desk.store.setCashBasis(true)
+        let id = try await invoice(desk, [line("Goods", 100, 100_00, desk.fees)]), partner = try await desk.store.document(id).partner
+        var payment = try details(desk, 150_00, "2027-01-20", isCleared: true)
+        payment.keepsRest = true
+        try await desk.store.settle(document: id, payment, holder: desk.receivable, ids: ids)
+        #expect(try await balance(desk, desk.fees) == -100_00)
+        let next = try await openInvoice(desk, "1002", 80_00, for: partner, isPosted: false)
+        try await desk.store.useAhead(for: next, on: "2027-02-02", ids: ids)
+        #expect(try await balance(desk, desk.fees) == -150_00)
+        #expect(try await balance(desk, desk.receivable) == 0)
+        #expect(try await cents(desk.store.document(next).total) == 30_00)
+        try await desk.store.takeBack(payment: payment.id, ids: ids)
+        #expect(try await balance(desk, desk.fees) == 0)
+        #expect(try await balance(desk, desk.bank) == 0)
+        #expect(try await cents(desk.store.document(next).total) == 80_00)
+        #expect(try await cents(desk.store.document(id).total) == 100_00)
+    }
+
     @Test("a posted invoice keeps its terms when they change")
     func frozenTerms() async throws {
         let desk = try await desk()

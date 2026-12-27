@@ -516,7 +516,7 @@ extension LocalBook {
                 // Its own id, so that trying again pays once.
                 id: row.id, amount: value.num < 0 ? value.negated() : value, day: row.date, account: account,
                 memo: String(row.payee.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200)), isCleared: true,
-                bankId: row.batch == nil ? row.bankId : nil), in: store)
+                bankId: row.batch == nil ? row.bankId : nil, keepsRest: item.keepsRest == true), in: store)
         let after = try change(book) { record in
             guard let index = record.rows.firstIndex(where: { $0.id == row.id }) else { return record }
             record.rows[index].status = .imported
