@@ -3192,7 +3192,7 @@ extension XMLBookDocument {
             entryNodes(of: document).compactMap { node in guidValue(node, localName: "guid").map { ($0, node) } },
             uniquingKeysWith: { first, _ in first })
         for (guid, node) in old where !lines.contains(where: { $0.guid == guid }) { takeOff(node, document) }
-        let charge = kind == .invoice ? nil : documentNode(document).flatMap { firstChild($0, localName: "billto") }
+        let payer = kind == .invoice ? nil : documentNode(document).flatMap { firstChild($0, localName: "billto") }
         let mark = kind == .invoice ? "i" : "b"
         for (index, line) in lines.enumerated() {
             let known = line.guid.flatMap { old[$0] ?? (kind == .invoice ? charged($0, on: document) : nil) }
@@ -3223,7 +3223,7 @@ extension XMLBookDocument {
             set(node, "entry", "\(mark)-taxable", line.tax == nil ? "0" : "1", in: Self.entryOrder)
             if let tax = line.tax { set(node, "entry", "\(mark)-taxincluded", tax.isIncluded ? "1" : "0", in: Self.entryOrder) }
             set(node, "entry", "\(mark)-taxtable", line.tax?.table.rawValue ?? "", in: Self.entryOrder, type: "guid")
-            if kind != .invoice, line.other == nil { charge(node, to: line.isCharged ? charge : nil) }
+            if kind != .invoice, line.other == nil { charge(node, to: line.isCharged ? payer : nil) }
             if kind == .voucher { set(node, "entry", "b-pay", line.isByCard ? "CARD" : "CASH", in: Self.entryOrder) }
         }
     }
