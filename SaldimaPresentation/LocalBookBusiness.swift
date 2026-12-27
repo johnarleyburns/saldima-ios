@@ -46,10 +46,13 @@ extension LocalBook {
             guard let day = Day(payment.day) else { return nil }
             return .init(id: payment.id, date: day, amount: try cents(payment.amount), account: payment.account.flatMap { accounts[$0] } ?? "")
         }
+        // Where nobody said when, a month is what the app offers for posting too.
+        let waits = isCash && found.posted == nil && open.num > 0
+        let due = try found.due ?? (waits ? addDays(found.opened, 30) : nil)
         let isPlain = found.lines.allSatisfy { !$0.hasTaxOrDiscount && plain($0.quantity) != nil && plain($0.price) != nil }
         return .init(
             id: found.id, number: found.number, partnerId: found.partner, partnerName: partner, opened: opened,
-            posted: found.posted.flatMap(Day.init), due: found.due.flatMap(Day.init), reference: found.reference, notes: found.notes,
+            posted: found.posted.flatMap(Day.init), due: due.flatMap(Day.init), reference: found.reference, notes: found.notes,
             isCreditNote: found.isCreditNote, total: try total.map { try cents(turned($0)) }, open: try cents(open), lines: lines,
             payments: payments, canEdit: found.posted == nil && !found.isCreditNote && isPlain)
     }
@@ -122,7 +125,8 @@ extension LocalBook {
         }
         return .init(
             partner: partner, number: number, opened: call.opened.rawValue, reference: Self.short(call.reference),
-            notes: Self.short(call.notes), terms: terms, lines: lines + paid)
+            notes: Self.short(call.notes), terms: terms, due: call.due?.rawValue ?? known.flatMap { $0.posted == nil ? $0.due : nil },
+            lines: lines + paid)
     }
 
     func moveDocument(_ call: MoveDocument) async throws -> BusinessDone {
@@ -151,19 +155,21 @@ extension LocalBook {
         let store = try opened().store
         let amount = try Money.parseHalfUp(call.amount.rawValue, fraction: 100)
         let done = try await settle(
-            try await find(call.id, in: store), .init(
+            [try await find(call.id, in: store)], .init(
                 id: call.paymentId, amount: amount, day: call.date.rawValue, account: call.accountId, number: Self.short(call.number),
                 memo: Self.short(call.memo), existing: call.existing), in: store)
         return .init(id: done)
     }
 
-    func settle(_ found: BusinessDocument, _ payment: PaymentDetails, in store: BookStore) async throws -> Guid {
+    /// With several, each gets what is open, in this order.
+    func settle(_ found: [BusinessDocument], _ payment: PaymentDetails, in store: BookStore) async throws -> Guid {
+        guard let first = found.first else { throw Self.invalid(say("Choose an invoice or a bill.")) }
         if try await store.transactions().contains(where: { $0.guid == payment.id }) { return payment.id }
-        if found.posted == nil, try await store.isCashBasis() != true { throw Self.invalid(say("It is a draft. Post it first.")) }
+        if found.contains(where: { $0.posted == nil }), try await store.isCashBasis() != true { throw Self.invalid(say("It is a draft. Post it first.")) }
         var done = payment.id
         try await checked {
-            let account = if let known = found.account { known } else { try await self.holder(found.kind, in: store) }
-            done = try await store.settle(document: found.id, payment, holder: account, ids: self.ids)
+            let account = if let known = found.compactMap(\.account).first { known } else { try await self.holder(first.kind, in: store) }
+            done = try await store.settle(documents: found.map(\.id), payment, holder: account, ids: self.ids)
         }
         return done
     }
@@ -222,10 +228,28 @@ extension LocalBook {
         // Some pay a few days before the invoice is written.
         let same = waiting.filter { $0.kind == kind && $0.open == amount && ($0.opened <= day || $0.opened.days(to: day) <= 7) }
         let named = same.filter { isNamed($0.partner, in: payee) }
+        if same.isEmpty { return several(amount, on: day, payee, waiting.filter { $0.kind == kind }) }
         let left = named.isEmpty ? same : named
         guard let first = left.min(by: { ($0.opened, $0.number) < ($1.opened, $1.number) }),
               left.allSatisfy({ $0.partner == first.partner }) else { return nil }
-        return .init(documentId: first.id, kind: kind, number: first.number, partner: first.partner)
+        return .init(documentIds: [first.id], kind: kind, numbers: [first.number], partner: first.partner)
+    }
+
+    /// Those of one customer, whom the bank names, that come to this amount in only one way.
+    private static func several(_ amount: Money, on day: Day, _ payee: String, _ waiting: [Waiting]) -> PendingBankTransaction.Payment? {
+        let named = waiting.filter { isNamed($0.partner, in: payee) && ($0.opened <= day || $0.opened.days(to: day) <= 7) }
+            .sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }
+        // Beyond a dozen, some of them come to almost any amount.
+        guard let first = named.first, (2...12).contains(named.count), named.allSatisfy({ $0.partner == first.partner }) else { return nil }
+        func cents(_ money: Money) -> Int64? { money.denom > 0 && 100 % money.denom == 0 ? money.num * (100 / money.denom) : nil }
+        let opens = named.compactMap { cents($0.open) }
+        guard let wanted = cents(amount), opens.count == named.count else { return nil }
+        let ways = (1..<(1 << named.count)).filter { way in
+            named.indices.reduce(0) { way & (1 << $1) == 0 ? $0 : $0 + opens[$1] } == wanted
+        }
+        guard ways.count == 99 else { return nil }
+        let chosen = named.indices.filter { ways[0] & (1 << $0) != 0 }.map { named[$0] }
+        return .init(documentIds: chosen.map(\.id), kind: first.kind, numbers: chosen.map(\.number), partner: first.partner)
     }
 
     /// Banks shorten names and turn them round, so one longer word is enough.

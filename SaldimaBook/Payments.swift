@@ -62,23 +62,43 @@ extension BookStore {
     /// part is posted, as an invoice of its own ("1001-1"), and the draft goes down by it.
     @discardableResult
     public func settle(document guid: Guid, _ payment: PaymentDetails, holder: Guid, ids: any IDGenerator) throws -> Guid {
+        try settle(documents: [guid], payment, holder: holder, ids: ids)
+    }
+
+    /// Several with one payment, in this order: each gets what is open, and the last one
+    /// what is left. That is one side in the bank account and one for each of them.
+    @discardableResult
+    public func settle(documents guids: [Guid], _ payment: PaymentDetails, holder: Guid, ids: any IDGenerator) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
-        let found = try self.document(guid)
+        let all = try documents()
+        let found = try guids.map { guid in
+            guard let one = all.first(where: { $0.id == guid }) else { throw BusinessError.unknownDocument }
+            return one
+        }
         guard document.transaction(payment.id) == nil else { return payment.id }
+        guard let first = found.first, Set(guids).count == guids.count, found.allSatisfy({ $0.kind == first.kind }) else {
+            throw BusinessError.unknownDocument
+        }
         var payment = payment
         if let existing = payment.existing {
-            let side = try income(existing, for: found)
+            guard found.count == 1 else { throw BusinessError.wrongAccount }
+            let side = try income(existing, for: first)
             (payment.amount, payment.day, payment.account) = (side.amount, side.day, side.bank)
         }
         guard payment.amount.num > 0 else { throw BusinessError.nothingToPay }
         guard Self.isDate(payment.day) else { throw JournalError.invalidDate }
+        let amounts = found.count == 1 ? [payment.amount] : try Self.spread(payment.amount, over: found)
         do {
-            let target = found.posted == nil
-                ? try postPaidPart(of: found, payment, holder: holder, in: document, ids: ids) : guid
+            var targets: [(document: Guid, amount: Money)] = []
+            for (one, amount) in zip(found, amounts) {
+                var part = payment
+                part.amount = amount
+                targets.append((one.posted == nil ? try postPaidPart(of: one, part, holder: holder, in: document, ids: ids) : one.id, amount))
+            }
             let transaction = if let existing = payment.existing {
-                try adopt(existing, for: target, payment, in: document)
+                try adopt(existing, for: targets[0].document, payment, in: document)
             } else {
-                try enterPayment(target, payment, in: document, ids: ids)
+                try enterPayment(targets, payment, in: document, ids: ids)
             }
             try save()
             return transaction
@@ -86,6 +106,19 @@ extension BookStore {
             try? reload()
             throw error
         }
+    }
+
+    private static func spread(_ amount: Money, over found: [BusinessDocument]) throws -> [Money] {
+        var left = amount
+        let amounts = try found.map { one in
+            let open = one.posted == nil ? one.total ?? .zero : one.open
+            guard !one.isCreditNote, open.num > 0, left.num > 0 else { throw BusinessError.nothingToPay }
+            let part = try Money.subtract(left, open).num > 0 ? open : left
+            left = try Money.subtract(left, part)
+            return part
+        }
+        guard left.num == 0 else { throw BusinessError.tooMuch }
+        return amounts
     }
 
     private func postPaidPart(
@@ -147,31 +180,40 @@ extension BookStore {
     }
 
     /// A new transaction between the bank and what is owed.
-    func enterPayment(_ guid: Guid, _ payment: PaymentDetails, in document: XMLBookDocument, ids: any IDGenerator) throws -> Guid {
-        let found = try self.document(guid)
-        guard let holder = found.account, let row = document.documents().first(where: { $0.guid == guid }), let lot = row.lot else {
-            throw BusinessError.notPosted
-        }
-        guard document.account(payment.account) != nil, payment.account != holder else { throw BusinessError.wrongAccount }
+    func enterPayment(
+        _ parts: [(document: Guid, amount: Money)], _ payment: PaymentDetails, in document: XMLBookDocument, ids: any IDGenerator
+    ) throws -> Guid {
+        guard document.account(payment.account) != nil else { throw BusinessError.wrongAccount }
         guard document.foreignAccounts()[payment.account] == nil else { throw BusinessError.otherCurrency }
-        guard found.open.num != 0 else { throw BusinessError.nothingToPay }
-        let isCredit = found.open.num < 0
-        guard try Money.subtract(isCredit ? found.open.negated() : found.open, payment.amount).num >= 0 else { throw BusinessError.tooMuch }
-        // A customer's money comes in, a vendor's goes out, and a credit turns both.
-        let value = (row.kind == .invoice) != isCredit ? payment.amount : payment.amount.negated()
-        let side = ids.guid(), other = ids.guid()
+        let all = try documents(), rows = document.documents()
+        var names: [String] = [], sum = Money.zero
+        let sides = try parts.prefix(1).map { part in
+            guard let found = all.first(where: { $0.id == part.document }), let holder = found.account,
+                  let row = rows.first(where: { $0.guid == part.document }), let lot = row.lot else { throw BusinessError.notPosted }
+            guard payment.account != holder else { throw BusinessError.wrongAccount }
+            guard found.open.num != 0 else { throw BusinessError.nothingToPay }
+            let isCredit = found.open.num < 0
+            guard try Money.subtract(isCredit ? found.open.negated() : found.open, part.amount).num >= 0 else { throw BusinessError.tooMuch }
+            // A customer's money comes in, a vendor's goes out, and a credit turns both.
+            let value = (row.kind == .invoice) != isCredit ? part.amount : part.amount.negated()
+            sum = try Money.add(sum, value)
+            let name = document.owners(row.kind).first { $0.guid == row.owner }?.fields.name ?? ""
+            if !names.contains(name) { names.append(name) }
+            return (guid: ids.guid(), holder: holder, value: value.negated(), lot: lot)
+        }
+        let bank = ids.guid()
         document.postTransaction(
-            guid: payment.id, date: payment.day, description: document.owners(row.kind).first { $0.guid == row.owner }?.fields.name ?? "",
-            splits: [
-                (accountGuid: payment.account, value: value, splitGuid: other),
-                (accountGuid: holder, value: value.negated(), splitGuid: side),
-            ])
-        document.setDetails(payment.id, number: payment.number, notes: nil, memos: [side: payment.memo, other: payment.memo])
+            guid: payment.id, date: payment.day, description: names.joined(separator: ", "),
+            splits: [(accountGuid: payment.account, value: sum, splitGuid: bank)]
+                + sides.map { (accountGuid: $0.holder, value: $0.value, splitGuid: $0.guid) })
+        var memos = [bank: payment.memo]
+        for side in sides { memos[side.guid] = payment.memo }
+        document.setDetails(payment.id, number: payment.number, notes: nil, memos: memos)
         document.setAction("Payment", of: payment.id)
-        document.markPayment(payment.id, side: side, lot: lot)
+        for side in sides { document.markPayment(payment.id, side: side.guid, lot: side.lot) }
         if let bankId = payment.bankId { document.setTransactionSimplefinId(payment.id, simplefinId: bankId) }
         if payment.isCleared {
-            document.setSplitReconcileState(transactionGuid: payment.id, splitGuid: other, state: "c", reconcileDate: nil)
+            document.setSplitReconcileState(transactionGuid: payment.id, splitGuid: bank, state: "c", reconcileDate: nil)
         }
         return payment.id
     }
@@ -258,29 +300,36 @@ extension BookStore {
     @discardableResult
     public func takeBack(payment id: Guid, ids: any IDGenerator) throws -> TakenBack {
         guard let document else { throw BookStoreError.cannotOpen }
-        let all = try documents()
-        guard let found = all.first(where: { $0.payments.contains { $0.id == id } }), let holder = found.account,
-              let row = document.documents().first(where: { $0.guid == found.id }),
-              let transaction = try transactions().first(where: { $0.guid == id }) else { throw BusinessError.unknownDocument }
+        let all = try documents(), rows = document.documents()
+        // One payment can be for several.
+        let paid = Array(all.filter { $0.payments.contains { $0.id == id } }.prefix(1))
+        guard !paid.isEmpty, let transaction = try transactions().first(where: { $0.guid == id }) else { throw BusinessError.unknownDocument }
         let isCash = document.isCashBasis == true
-        let parent = all.first { Self.isPart(found, of: $0) }
-        // The rest of it was settled on top of this.
-        guard parent == nil || parent?.posted == nil else { throw BusinessError.paidLater }
-        let sides = document.sides(of: id)
-        let isKept = sides.contains { $0.account != holder && ($0.action != "Payment" || $0.state == "y") }
+        let parts = try paid.map { found in
+            guard let row = rows.first(where: { $0.guid == found.id }) else { throw BusinessError.unknownDocument }
+            let parent = all.first { Self.isPart(found, of: $0) }
+            // The rest of it was settled on top of this.
+            guard parent == nil || parent?.posted == nil else { throw BusinessError.paidLater }
+            return (found: found, row: row, parent: parent)
+        }
+        let holders = Set(paid.compactMap(\.account)), sides = document.sides(of: id)
+        let isKept = sides.contains { !holders.contains($0.account) && ($0.action != "Payment" || $0.state == "y") }
         do {
             if isKept {
-                guard let side = sides.first(where: { $0.account == holder }),
-                      let split = transaction.splits.first(where: { $0.guid == side.guid }),
-                      let category = Self.mainAccount(found.lines) else { throw BusinessError.wrongAccount }
-                document.unmarkPayment(id, side: side.guid)
-                document.changeTransaction(
-                    id, date: transaction.date, description: transaction.description,
-                    splits: [SplitChange(guid: side.guid, accountGuid: category, value: split.value, memo: nil)])
+                var changes: [SplitChange] = []
+                for (found, row, _) in parts {
+                    guard let side = sides.first(where: { $0.lot != nil && $0.lot == row.lot }),
+                          let split = transaction.splits.first(where: { $0.guid == side.guid }),
+                          let category = Self.mainAccount(found.lines) else { throw BusinessError.wrongAccount }
+                    document.unmarkPayment(id, side: side.guid)
+                    changes.append(SplitChange(guid: side.guid, accountGuid: category, value: split.value, memo: nil))
+                }
+                document.changeTransaction(id, date: transaction.date, description: transaction.description, splits: changes)
             } else {
                 document.deleteTransaction(id)
             }
-            if isCash || parent != nil, found.payments.count == 1 {
+            for (found, row, parent) in parts where isCash || parent != nil {
+                guard found.payments.count == 1 else { continue }
                 document.unpost(row)
                 if let parent {
                     document.deleteDocument(found.id)

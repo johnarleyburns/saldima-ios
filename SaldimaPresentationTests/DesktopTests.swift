@@ -214,6 +214,17 @@ struct DesktopTests {
                 ], as: old, ids: ids)
             try await settle(save(.invoice, [(55_00, income)]), 1, "2027-01-01", receivable, existing: old)
             try await settle(save(.bill, [(25_00, expense)]), 25_00, "2027-02-05", payable)
+            // One deposit for three, the last in part, and two customers.
+            let second = try await store.addPartner(.invoice, .init(name: "Second client"), ids: ids)
+            var three = [try await save(.invoice, [(40_00, income)]), try await save(.invoice, [(60_00, other)])]
+            three.append(try await store.saveDraft(
+                .invoice, .init(
+                    partner: second, opened: "2027-01-07", due: "2027-02-20",
+                    lines: [.init(day: "2027-01-07", text: "Work", quantity: try money(100), price: try money(70_00), account: income)]),
+                as: ids.guid(), ids: ids))
+            try await store.settle(
+                documents: three, .init(id: ids.guid(), amount: money(150_00), day: "2027-02-06", account: bank, isCleared: true),
+                holder: receivable, ids: ids)
         }
         try check(file(), "USD")
         try await handOver("cash-basis", file())

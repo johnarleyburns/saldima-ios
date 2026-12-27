@@ -30,6 +30,7 @@ struct DocumentFormView: View {
                     }
                     if model.partner == nil { TextField(model.kind == .invoice ? say("Customer name") : say("Vendor name"), text: $model.newName) }
                     DatePicker("Date", selection: $model.opened, displayedComponents: .date)
+                    DatePicker("Due", selection: $model.due, in: model.opened..., displayedComponents: .date)
                 }
                 ForEach($model.lines) { line in
                     Section { fields(line) }

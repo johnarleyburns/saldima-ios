@@ -350,6 +350,69 @@ struct InvoiceModelTests {
         #expect(try await sums(tools)["BANK"] == "0.00")
     }
 
+    @Test("one deposit is offered the two invoices that it can only be, and the person can tick others")
+    func several() async throws {
+        let (tools, _, model, review) = try await review(
+            [("2027-06-02", "ZELLE FROM MARTHA QUINN", "375.00"), ("2027-06-03", "MOBILE DEPOSIT", "450.00")],
+            invoices: [("1001", "Martha Quinn", "300"), ("1002", "Paul Reyes", "400"), ("1003", "Martha Quinn", "75"), ("1004", "Martha Quinn", "20")])
+        let zelle = try #require(review.rows.first { $0.title.hasPrefix("ZELLE") }), deposit = try #require(review.rows.first { $0.title == "MOBILE DEPOSIT" })
+        #expect(zelle.choice == .payment("Pays invoices 1001, 1003, Martha Quinn") && deposit.choice == .undecided)
+        let list = try #require(review.several(for: deposit))
+        #expect(list.rows.map(\.title) == ["1001  Martha Quinn", "1002  Paul Reyes", "1003  Martha Quinn", "1004  Martha Quinn"])
+        #expect(!list.canFinish)
+        func tick(_ numbers: String...) { for row in list.rows where numbers.contains(String(row.title.prefix(4))) { list.toggle(row.id) } }
+        tick("1002")
+        #expect(list.status.hasPrefix("$50.00") && !list.canFinish)
+        tick("1001")
+        #expect(list.status == "$250.00 of the last one stays open." && list.canFinish)
+        tick("1003")
+        #expect(list.status == "Take one away. The others use up the money." && !list.canFinish)
+        tick("1001")
+        #expect(list.status == "$25.00 of the last one stays open.")
+        list.finish()
+        #expect(review.rows.first { $0.id == deposit.id }?.choice == .payment("Pays invoices 1002, 1003, Paul Reyes, Martha Quinn"))
+        await review.pay(deposit.id)
+        #expect(review.problem == nil && review.rows.map(\.title) == ["ZELLE FROM MARTHA QUINN"])
+        func open(_ number: String) -> String? { model.documents.first { $0.number == number }?.open.rawValue }
+        #expect(open("1002") == "0.00" && open("1003") == "25.00" && open("1001") == "300.00")
+        // 375 is no longer what any of hers come to.
+        #expect(review.rows.first?.choice == .undecided)
+        #expect(try await sums(tools) == ["RECEIVABLE": "0.00", "BANK": "450.00"])
+        let payment = try #require(model.documents.first { $0.number == "1002" }?.payments.first?.id)
+        #expect(model.documents.first { $0.number == "1003" }?.payments.map(\.id) == [payment])
+        await model.takeBack(payment: payment)
+        await review.loadAgain()
+        #expect(open("1002") == "400.00" && open("1003") == "75.00" && review.rows.count == 2)
+    }
+
+    @Test("what is due, by how late it is and by who owes it", arguments: [true, false])
+    func aging(isCash: Bool) async throws {
+        let (tools, overview, model) = try await desk()
+        await model.setCash(isCash)
+        #expect(model.due == nil && model.ages.isEmpty)
+        let fees = try income(overview)
+        // Today is June 16.
+        for (number, name, price, opened, due) in [
+            ("1001", "Quinn", "100", "2027-01-05", "2027-01-20"), ("1002", "Quinn", "30", "2027-05-20", "2027-06-16"),
+            ("1003", "Reyes", "70", "2027-05-01", "2027-06-15"), ("1004", "Ortiz", "500", "2027-06-10", ""),
+        ] {
+            let id = phone.ids.guid(), day = try #require(Day(opened)), last = Day(due)
+            _ = try await tools.call(SaveDocument(
+                kind: .invoice, id: id, partner: .new(.init(name: name), number: ""), number: number, opened: day, due: last, reference: "",
+                notes: "", lines: [.init(date: day, text: "Work", quantity: "1", price: price, accountId: fees)]))
+            if !isCash { _ = try await tools.call(MoveDocument(id: id, step: .post(on: day, due: last ?? #require(Day("2027-07-10"))))) }
+        }
+        await model.load()
+        #expect(model.summary == "$700.00 to come in, $170.00 overdue")
+        #expect(model.due?.total == "$700.00 to come in" && model.due?.late == "$170.00 overdue")
+        #expect(model.ages.map { "\($0.title) \($0.amount)" } == [
+            "Not due yet $530.00", "1 to 30 days late $70.00", "More than 90 days late $100.00",
+        ])
+        #expect(model.debtors.map(\.title) == ["Quinn", "Reyes", "Ortiz"])
+        #expect(model.debtors.first?.subtitle == "1001, 1002, $100.00 overdue" && model.debtors.first?.amount == "$130.00")
+        #expect(model.documents.first { $0.number == "1004" }?.due == Day("2027-07-10"))
+    }
+
     @Test("a payment that was entered as income before is found, and then counted once")
     func found() async throws {
         let (tools, overview, model) = try await desk()
@@ -391,7 +454,7 @@ struct InvoiceModelTests {
         await overview.refresh()
         let model = BusinessModel(tools: tools, overview: overview, clock: phone.clock, ids: phone.ids, when: phone.when)
         await model.load()
-        #expect(model.sections.map(\.title) == ["Not paid", "Paid"] && model.summary == "$5,450.00 to come in, $742.50 to pay")
+        #expect(model.sections.map(\.title) == ["Not paid", "Paid"] && model.summary == "$5,450.00 to come in, $400.00 overdue, $742.50 to pay")
         let accounts = try #require(overview.overview?.accounts)
         // Nobody would run a studio like that otherwise.
         #expect(accounts.filter { $0.type == "BANK" }.allSatisfy { !$0.balance.rawValue.hasPrefix("-") })

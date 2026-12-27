@@ -2773,6 +2773,9 @@
     }
    }
   },
+  "%@ of the last one stays open.": {
+   "extractionState": "manual"
+  },
   "%@ open, %@": {
    "extractionState": "manual",
    "localizations": {
@@ -2849,6 +2852,9 @@
      }
     }
    }
+  },
+  "%@ overdue": {
+   "extractionState": "manual"
   },
   "%@ says that a payment is due. Sign in there to see it.": {
    "extractionState": "manual",
@@ -3235,6 +3241,9 @@
     }
    }
   },
+  "%@ to come in, %@ overdue": {
+   "extractionState": "manual"
+  },
   "%@ to pay": {
    "extractionState": "manual",
    "localizations": {
@@ -3311,6 +3320,9 @@
      }
     }
    }
+  },
+  "%@ to pay, %@ overdue": {
+   "extractionState": "manual"
   },
   "%@ to today": {
    "extractionState": "manual",
@@ -6136,6 +6148,9 @@
     }
    }
   },
+  "1 to 30 days late": {
+   "extractionState": "manual"
+  },
   "1 transaction": {
    "extractionState": "manual",
    "localizations": {
@@ -6520,6 +6535,12 @@
      }
     }
    }
+  },
+  "31 to 60 days late": {
+   "extractionState": "manual"
+  },
+  "61 to 90 days late": {
+   "extractionState": "manual"
   },
   "A CSV file with one row for each line, as desktop GnuCash imports it. With headings, the columns can be in any order: id, owner_name, date_opened, desc, quantity, price, account, due_date.": {
    "extractionState": "manual",
@@ -33092,6 +33113,9 @@
     }
    }
   },
+  "More than 90 days late": {
+   "extractionState": "manual"
+  },
   "More was paid after this. Take the last payment back first.": {
    "extractionState": "manual",
    "localizations": {
@@ -36865,6 +36889,9 @@
     }
    }
   },
+  "Not due yet": {
+   "extractionState": "manual"
+  },
   "Not finished": {
    "extractionState": "manual",
    "localizations": {
@@ -37788,6 +37815,9 @@
      }
     }
    }
+  },
+  "Nothing overdue": {
+   "extractionState": "manual"
   },
   "Nothing skipped": {
    "extractionState": "manual",
@@ -42261,6 +42291,9 @@
     }
    }
   },
+  "Pays bills %@": {
+   "extractionState": "manual"
+  },
   "Pays invoice %@": {
    "extractionState": "manual",
    "localizations": {
@@ -42337,6 +42370,9 @@
      }
     }
    }
+  },
+  "Pays invoices %@": {
+   "extractionState": "manual"
   },
   "Period": {
    "extractionState": "manual",
@@ -51347,6 +51383,12 @@
     }
    }
   },
+  "Several bills": {
+   "extractionState": "manual"
+  },
+  "Several invoices": {
+   "extractionState": "manual"
+  },
   "Shop": {
    "extractionState": "manual",
    "localizations": {
@@ -54811,6 +54853,9 @@
      }
     }
    }
+  },
+  "Take one away. The others use up the money.": {
+   "extractionState": "manual"
   },
   "Take this payment back?": {
    "extractionState": "manual",
@@ -69447,6 +69492,9 @@
      }
     }
    }
+  },
+  "What is due": {
+   "extractionState": "manual"
   },
   "What is in your book stays.": {
    "extractionState": "manual",

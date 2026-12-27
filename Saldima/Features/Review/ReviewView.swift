@@ -59,7 +59,7 @@ struct ReviewView: View {
                 model.choices(for: row, search: $0)
             } choose: {
                 model.choose($0, for: row.id)
-            }
+            } several: { model.several(for: row) }
         }
     }
 

@@ -2694,6 +2694,8 @@ extension XMLBookDocument {
         let notes: String
         let currency: String
         let terms: Guid?
+        /// What a person said, while it is not posted.
+        let due: String?
         let isCreditNote: Bool
         let transaction: Guid?
         let lot: Guid?
@@ -2860,7 +2862,7 @@ extension XMLBookDocument {
             guid: guid, kind: kind, number: text(node, "id"), owner: id, opened: day(node, "opened") ?? "",
             posted: day(node, "posted"), reference: text(node, "billing_id"), notes: text(node, "notes"),
             currency: firstChild(node, localName: "currency").map { text($0, "id") } ?? "",
-            terms: guidValue(node, localName: "terms"), isCreditNote: credit != nil && credit != "0",
+            terms: guidValue(node, localName: "terms"), due: readStringSlot(node, key: Self.dueKey), isCreditNote: credit != nil && credit != "0",
             transaction: guidValue(node, localName: "posttxn"), lot: guidValue(node, localName: "postlot"),
             account: guidValue(node, localName: "postacc"))
     }
@@ -2888,9 +2890,15 @@ extension XMLBookDocument {
     /// An owner that did not change stays as it is written, for it can be a job.
     func changeDocument(
         _ guid: Guid, number: String, owner: (kind: BusinessKind, guid: Guid)?, opened: String, reference: String, notes: String,
-        terms: Guid?
+        terms: Guid?, due: String?
     ) {
         guard let node = documentNode(guid) else { return }
+        // GnuCash only knows it for a posted one, and keeps this as it is.
+        if due != nil || firstChild(node, localName: "slots") != nil {
+            let slots = findOrCreateSlots(node, tag: "invoice")
+            setStringSlot(slots, key: Self.dueKey, value: due)
+            if children(slots, localName: "slot").isEmpty { slots.detach() }
+        }
         if let owner {
             firstChild(node, localName: "owner")?.detach()
             put(Self.documentOwner(owner.kind, owner.guid), into: node, Self.documentOrder)
@@ -3062,11 +3070,11 @@ extension XMLBookDocument {
         if children(slots, localName: "slot").isEmpty { slots.detach() }
     }
 
-    func sides(of transaction: Guid) -> [(guid: Guid, account: Guid, action: String, state: String)] {
+    func sides(of transaction: Guid) -> [(guid: Guid, account: Guid, action: String, state: String, lot: Guid?)] {
         guard let node = transactionIndex[transaction] else { return [] }
         return splitNodes(node).compactMap { split in
             guard let guid = guidValue(split, localName: "id"), let account = guidValue(split, localName: "account") else { return nil }
-            return (guid, account, text(split, "action"), text(split, "reconciled-state"))
+            return (guid, account, text(split, "action"), text(split, "reconciled-state"), guidValue(split, localName: "lot"))
         }
     }
 
@@ -3091,6 +3099,7 @@ extension XMLBookDocument {
     // MARK: Cash or accrual
 
     private static let cashBasisKey = "saldima/cash-basis"
+    private static let dueKey = "saldima/due"
 
     var isCashBasis: Bool? {
         get {

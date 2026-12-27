@@ -116,7 +116,7 @@ public final class InvoiceImportModel: Identifiable {
         guard partner == .known(old.partnerId) else { return .unusable(say("Your book has \(old.number) for \(old.partnerName)")) }
         if old.posted != nil { return .posted }
         let new = lines(item)
-        let isSame = old.opened.rawValue == item.opened && old.reference == item.reference
+        let isSame = old.opened.rawValue == item.opened && (item.due == nil || item.due == old.due?.rawValue) && old.reference == item.reference
             && old.notes == item.notes && old.lines.count == new.count && zip(old.lines, new).allSatisfy { was, now in
                 was.text == now.text && was.date == now.date && was.accountId == now.accountId
                     && InvoiceNumber.money(was.quantity)?.normalized() == InvoiceNumber.money(now.quantity)?.normalized()
@@ -184,7 +184,8 @@ public final class InvoiceImportModel: Identifiable {
             let due = item.due.flatMap(Day.init) ?? (try? addDays(on.rawValue, 30)).flatMap(Day.init) ?? on
             items.append(.init(
                 document: SaveDocument(
-                    kind: kind, id: id, partner: partner, number: item.number, opened: opened, reference: item.reference, notes: item.notes,
+                    kind: kind, id: id, partner: partner, number: item.number, opened: opened, due: item.due.flatMap(Day.init),
+                    reference: item.reference, notes: item.notes,
                     lines: lines(item)),
                 posting: posts ? .init(on: on, due: max(on, due)) : nil))
         }

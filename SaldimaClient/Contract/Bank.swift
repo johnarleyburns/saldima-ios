@@ -131,19 +131,20 @@ public struct PendingBankTransaction: Codable, Equatable, Identifiable, Sendable
     public let suggestion: Suggestion?
     /// Something already in the book that may be the same purchase.
     public let possibleMatch: PossibleMatch?
-    /// An open invoice or bill of the same amount.
+    /// The open invoices or bills that it can only be for.
     public let payment: Payment?
 
     public struct Payment: Codable, Equatable, Sendable {
-        public let documentId: Guid
+        /// The oldest first.
+        public let documentIds: [Guid]
         public let kind: BusinessKind
-        public let number: String
+        public let numbers: [String]
         public let partner: String
 
-        public init(documentId: Guid, kind: BusinessKind, number: String, partner: String) {
-            self.documentId = documentId
+        public init(documentIds: [Guid], kind: BusinessKind, numbers: [String], partner: String) {
+            self.documentIds = documentIds
             self.kind = kind
-            self.number = number
+            self.numbers = numbers
             self.partner = partner
         }
     }
@@ -223,7 +224,7 @@ public struct CommitPendingBankTransactions: ToolCall, Equatable {
             case match
             case skip
             case restore
-            /// It pays an invoice or bill. One at a time.
+            /// It pays invoices or bills. One transaction at a time.
             case pay
         }
 
@@ -231,10 +232,10 @@ public struct CommitPendingBankTransactions: ToolCall, Equatable {
         public let action: Action
         public let accountId: Guid?
         public let transactionId: Guid?
-        public let documentId: Guid?
+        public let documentIds: [Guid]
 
-        private init(_ id: Guid, _ action: Action, accountId: Guid? = nil, transactionId: Guid? = nil, documentId: Guid? = nil) {
-            self.documentId = documentId
+        private init(_ id: Guid, _ action: Action, accountId: Guid? = nil, transactionId: Guid? = nil, documentIds: [Guid] = []) {
+            self.documentIds = documentIds
             self.id = id
             self.action = action
             self.accountId = accountId
@@ -249,7 +250,7 @@ public struct CommitPendingBankTransactions: ToolCall, Equatable {
             Item(id, .match, transactionId: transaction)
         }
 
-        public static func pay(_ id: Guid, _ document: Guid) -> Item { Item(id, .pay, documentId: document) }
+        public static func pay(_ id: Guid, _ documents: [Guid]) -> Item { Item(id, .pay, documentIds: documents) }
         public static func skip(_ id: Guid) -> Item { Item(id, .skip) }
         public static func restore(_ id: Guid) -> Item { Item(id, .restore) }
     }
