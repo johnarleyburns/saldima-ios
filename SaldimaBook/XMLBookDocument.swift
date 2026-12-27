@@ -2154,7 +2154,7 @@ final class XMLBookDocument {
 
     /// A posted invoice keeps the terms it had, in a hidden copy.
     func freezeTerms(of document: Guid, ids: any IDGenerator) {
-        guard let node = documentNode(document), let terms = guidValue(node, localName: "terms").flatMap(billTerm), terms.parent == terms.guid,
+        guard let node = documentNode(document), let terms = guidValue(node, localName: "terms").flatMap(billTerm), terms.parent == nil,
               let own = billTermIndex[terms.guid] else { return }
         counting {
             var copy = guidValue(own, localName: "child").flatMap(billTerm).flatMap { $0.isSame(as: terms) ? $0.guid : nil }
@@ -3013,7 +3013,7 @@ extension XMLBookDocument {
     /// GnuCash keeps the quantities of a credit note negative, and shows them the other way round.
     func markCreditNote(_ guid: Guid) {
         guard let node = documentNode(guid) else { return }
-        findOrCreateSlots(node, tag: "invoice").addChild(Self.kvpSlot("credit-note", leaf("slot:value", "0", attributes: ["type": "integer"])))
+        findOrCreateSlots(node, tag: "invoice").addChild(Self.kvpSlot("credit-note", leaf("slot:value", "1", attributes: ["type": "integer"])))
     }
 
     private static func documentOwner(_ kind: BusinessKind, _ guid: Guid) -> XNode {
