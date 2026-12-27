@@ -53,8 +53,7 @@ public struct WorkedLines: Equatable, Sendable {
 
     public init(_ lines: [DocumentLine], table: (Guid) -> TaxTable?) throws {
         var nets: [Money] = [], sums: [(account: Guid, amount: Exact)] = [], total = Money.zero
-        for var line in lines {
-            (line.tax, line.discount) = (nil, nil) // STUB
+        for line in lines {
             let (net, taxes) = try Self.work(line, table)
             let rounded = try net.cents()
             nets.append(rounded)
