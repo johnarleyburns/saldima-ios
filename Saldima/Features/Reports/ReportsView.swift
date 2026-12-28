@@ -39,6 +39,8 @@ struct ReportView: View {
         List {
             Section { period }
             if model.isKnown {
+                if let picture = model.picture { Section { ReportChart(picture: picture, title: model.title) } }
+                if let nothing = model.nothingToDraw { Text(nothing).foregroundStyle(.secondary) }
                 Section {
                     ForEach(model.rows) { row($0) }
                 } footer: {
@@ -124,7 +126,7 @@ struct ReportView: View {
     @ViewBuilder private func words(_ row: ReportModel.Row) -> some View {
         let columns = model.columns
         Group {
-            if model.report.isLedger {
+            if model.report.isLedger || model.report.isChart {
                 line(row)
             } else if columns.isEmpty {
                 ViewThatFits(in: .horizontal) {
@@ -162,7 +164,7 @@ private struct ReportOptionsView: View {
     @Bindable var model: ReportModel
     @Environment(\.dismiss) private var dismiss
 
-    private var hasTable: Bool { !model.report.isLedger && ![.trialBalance, .equityStatement, .cashFlow].contains(model.report) }
+    private var hasTable: Bool { !model.report.isLedger && !model.report.isChart && ![.trialBalance, .equityStatement, .cashFlow].contains(model.report) }
     private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss }
     private var parts: [StatementPart] {
@@ -173,6 +175,7 @@ private struct ReportOptionsView: View {
         NavigationStack {
             Form {
                 if model.report.isLedger { LedgerOptions(report: model.report, accounts: accounts, choices: $model.ledger) }
+                if model.report.isChart { ChartOptionsForm(model: model, accounts: accounts) }
                 if hasTable { table }
                 if choosesAccounts {
                     Section {

@@ -40,10 +40,13 @@ public final class ReportModel {
     public var choices = ReportChoices()
     /// Of a report that lists transactions.
     public var ledger: LedgerChoices
+    /// Of a report that is drawn.
+    public var chart = ChartChoices()
     private let start: LedgerChoices
     private var custom: (from: Day, to: Day)
     private var reply: RunReport.Reply?
     private(set) var listed: RunLedger.Reply?
+    private(set) var drawn: RunChart.Reply?
     private var turn = 0
     private let tools: any ToolCaller
     private let clock: any Clock
@@ -79,6 +82,12 @@ public final class ReportModel {
         case .reconciliationReport: say("Reconciliation report")
         case .generalJournal: say("General journal")
         case .taxStatement: say("Sales tax statement")
+        case .netWorth: say("Net worth")
+        case .incomeAndExpenses: say("Income and expenses")
+        case .assetChart: say("Assets")
+        case .liabilityChart: say("Liabilities")
+        case .incomeChart: say("Income")
+        case .expenseChart: say("Expenses")
         case .register: say("Account report")
         }
     }
@@ -89,6 +98,7 @@ public final class ReportModel {
             (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance, .equityStatement]),
             (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow]),
             (say("Transactions"), [.transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement]),
+            (say("Charts"), [.netWorth, .incomeAndExpenses, .assetChart, .liabilityChart, .incomeChart, .expenseChart]),
         ]
     }
 
@@ -116,7 +126,9 @@ public final class ReportModel {
 
     // MARK: Days
 
-    public var isOfOneDay: Bool { report == .balanceSheet || report == .accountSummary }
+    public var isOfOneDay: Bool {
+        report == .balanceSheet || report == .accountSummary || chart.isDivided && (report == .assetChart || report == .liabilityChart)
+    }
 
     public var periods: [StatementPeriod] { isOfOneDay ? [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom] : StatementPeriod.allCases }
 
@@ -153,12 +165,14 @@ public final class ReportModel {
     public struct Question: Equatable {
         let report: RunReport
         let ledger: RunLedger?
+        let chart: RunChart?
     }
 
     public var question: Question {
         .init(
             report: RunReport(report, from: days.from, to: days.to, choices: choices),
-            ledger: report.isLedger ? RunLedger(report, from: days.from, to: days.to, choices: ledger) : nil)
+            ledger: report.isLedger ? RunLedger(report, from: days.from, to: days.to, choices: ledger) : nil,
+            chart: report.isChart ? RunChart(report, from: days.from, to: days.to, choices: chart) : nil)
     }
 
     public func load() async {
@@ -170,23 +184,29 @@ public final class ReportModel {
                 let new = try await tools.call(ledger)
                 guard turn == self.turn else { return }
                 (listed, trouble) = (new, nil)
+            } else if let chart = question.chart {
+                let new = try await tools.call(chart)
+                guard turn == self.turn else { return }
+                (drawn, trouble) = (new, nil)
             } else {
                 let new = try await tools.call(question.report)
                 guard turn == self.turn else { return }
                 (reply, trouble) = (new, nil)
             }
         } catch {
-            if turn == self.turn, let found = LoadTrouble(error) { (reply, listed, trouble) = (nil, nil, found) }
+            if turn == self.turn, let found = LoadTrouble(error) { (reply, listed, drawn, trouble) = (nil, nil, nil, found) }
         }
     }
 
-    public var isKnown: Bool { reply != nil || listed != nil }
-    public var isChanged: Bool { report.isLedger ? ledger != start : choices != ReportChoices() }
+    public var isKnown: Bool { reply != nil || listed != nil || drawn != nil }
+    public var isChanged: Bool { report.isLedger ? ledger != start : report.isChart ? chart != ChartChoices() : choices != ReportChoices() }
 
-    public func resetOptions() { (choices, ledger) = (ReportChoices(), start) }
+    public func resetOptions() { (choices, ledger, chart) = (ReportChoices(), start, ChartChoices()) }
 
     public var caveat: String? {
-        (reply?.complete ?? listed?.complete) == false ? say("Some foreign balances have no exchange rate and are not counted.") : nil
+        let isShort = (reply?.complete ?? listed?.complete ?? drawn?.complete) == false
+        let caveats = [chartCaveat, isShort ? say("Some foreign balances have no exchange rate and are not counted.") : nil].compactMap(\.self)
+        return caveats.isEmpty ? nil : caveats.joined(separator: " ")
     }
 
     /// Of the amounts, when there are more than one.
@@ -201,7 +221,7 @@ public final class ReportModel {
     }
 
     public var rows: [Row] {
-        guard let reply else { return listed.map(ledgerRows) ?? [] }
+        guard let reply else { return listed.map(ledgerRows) ?? drawn.map(chartRows) ?? [] }
         return reply.rows.enumerated().map { index, row in
             var account: Guid?, isHeading = false, isTotal = true
             switch row.kind {
@@ -245,6 +265,7 @@ public final class ReportModel {
     /// Numbers without a currency sign, so that any spreadsheet can count them.
     public var csv: String {
         if let listed { return ledgerCsv(listed) }
+        if let drawn { return chartCsv(drawn) }
         let head = ([say("Level"), say("Name")] + (columns.isEmpty ? [say("Amount")] : columns)).map(Self.field)
         let lines = (reply?.rows ?? []).map { row in
             [String(row.depth), Self.field(title(of: row))] + row.amounts.map { $0?.rawValue ?? "" }
@@ -265,6 +286,10 @@ public final class ReportModel {
         let start = isRightToLeft ? "right" : "left", end = isRightToLeft ? "left" : "right"
         let head = columns.isEmpty ? "" : "<tr><th></th>" + columns.map { "<th class=\"n\">\(PrintedPage.safe($0))</th>" }.joined() + "</tr>"
         if let listed { return page(ledgerTables(listed, start: start), columns: 8, start: start, end: end, isRightToLeft: isRightToLeft) }
+        if let drawn {
+            let table = chartTable(drawn)
+            return page(table.html, columns: table.columns, start: start, end: end, isRightToLeft: isRightToLeft)
+        }
         let body = rows.map { row in
             let style = row.isHeading ? " class=\"h\"" : row.isTotal ? " class=\"t\"" : ""
             let amounts = row.amounts.map { "<td class=\"n\">\(PrintedPage.safe($0))</td>" }.joined()

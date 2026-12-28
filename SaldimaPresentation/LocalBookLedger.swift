@@ -75,7 +75,7 @@ extension LocalBook {
         }
     }
 
-    private static func withPaths(_ accounts: [Account], _ above: String = "") -> [(account: Account, path: String)] {
+    static func withPaths(_ accounts: [Account], _ above: String = "") -> [(account: Account, path: String)] {
         accounts.flatMap { account in
             let path = above.isEmpty ? account.name : above + ":" + account.name
             return [(account, path)] + withPaths(account.children, path)
