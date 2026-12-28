@@ -131,6 +131,8 @@ struct SalesTaxReportTests {
                     rows.append(
                         (hasGroups ? [""] : []) + [Self.day(line.day)] + (hasNumber ? [line.number] : [])
                             + [line.description, line.memo.isEmpty && hasNotes ? line.notes : line.memo] + amounts)
+                // GnuCash draws no total without an amount.
+                case .total where amounts.allSatisfy(\.isEmpty): continue
                 case .total(_, let group): rows.append(["", "Total For " + words(group)] + Array(repeating: "", count: words3 - 1) + amounts)
                 case .grandTotal:
                     if one.flag("Display/Grand Total", true) { rows.append(["Grand Total"] + Array(repeating: "", count: words3 - 1 + (hasGroups ? 1 : 0)) + amounts) }
@@ -164,10 +166,9 @@ struct SalesTaxReportTests {
                     if !line.notes.isEmpty { rows.append(row("", "", line.notes, "", [])) }
                 case .otherSide: rows.append(row("", "", line.memo, line.account.flatMap { opened.paths[$0] } ?? "", try sides(line)))
                 case .grandTotal:
-                    if shows("Totals", false) {
-                        rows.append(["Total Debits", try Self.dollars(line.moneyIn)])
-                        rows.append(["Total Credits", try Self.dollars(isSingle ? line.moneyOut?.negated() : line.moneyOut)])
-                    }
+                    // GnuCash has them whether they are asked for or not.
+                    rows.append(["Total Debits", try Self.dollars(line.moneyIn)])
+                    rows.append(["Total Credits", try Self.dollars(isSingle ? line.moneyOut?.negated() : line.moneyOut)])
                 default: Issue.record("no groups here")
                 }
             }

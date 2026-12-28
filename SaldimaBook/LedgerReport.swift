@@ -178,7 +178,7 @@ public struct LedgerLine: Equatable, Sendable {
     public var balance: Money?
     /// Since the start of the inner group, of the outer group, and of the report.
     public var runningInner: Money?, runningOuter: Money?, runningGrand: Money?
-    /// One for each column of a tax statement. Nil for nothing.
+    /// One for each column of a tax statement. Nil where there is nothing of that kind.
     public var columns: [Money?] = []
 
     /// Whether what is shown of a total has the other sign than in the book.
@@ -287,7 +287,7 @@ extension ReportBook {
             var line = try self.line(.entry, entry, options.signs)
             if let tax = options.tax {
                 let amounts = try taxAmounts(entry.transaction, tax, taxed)
-                line.columns = amounts.map { $0.num == 0 ? nil : $0.normalized() }
+                line.columns = amounts.map { $0?.normalized() }
                 for level in sums.indices { try sums[level].add(amounts) }
                 try grand.add(amounts)
             }
@@ -372,7 +372,7 @@ extension ReportBook {
     // MARK: -
 
     struct Sums {
-        var columns: [Money] = []
+        var columns: [Money?] = []
         var sum = Money.zero, moneyIn = Money.zero, moneyOut = Money.zero
         /// All of its lines are turned round to read, so it is too.
         var isTurned = true
@@ -383,15 +383,15 @@ extension ReportBook {
             if money.num > 0 { moneyIn = try Money.add(moneyIn, money) } else { moneyOut = try Money.add(moneyOut, money.negated()) }
         }
 
-        mutating func add(_ more: [Money]) throws {
-            columns = columns.isEmpty ? more : try zip(columns, more).map { try Money.add($0, $1) }
+        mutating func add(_ more: [Money?]) throws {
+            columns = columns.isEmpty ? more : try zip(columns, more).map { one, other in one == nil && other == nil ? nil : try Money.add(one ?? .zero, other ?? .zero) }
         }
 
         func line(_ kind: LedgerLine.Kind) -> LedgerLine {
             var line = LedgerLine(kind)
             (line.amount, line.shown, line.moneyIn, line.moneyOut) = (sum.normalized(), (isTurned ? sum.negated() : sum).normalized(), moneyIn.normalized(), moneyOut.normalized())
             line.isTurned = isTurned
-            line.columns = columns.map { $0.num == 0 ? nil : $0.normalized() }
+            line.columns = columns.map { $0?.normalized() }
             return line
         }
     }

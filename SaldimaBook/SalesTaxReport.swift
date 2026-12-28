@@ -72,34 +72,41 @@ public struct TaxOptions: Equatable, Sendable {
         return columns
     }
 
-    /// What one transaction says in each column.
-    func amounts(_ transaction: StoredTransaction, _ columns: [Column], _ isOwed: (Guid) -> Bool) throws -> [Money] {
+    /// What one transaction says in each column. Nil where it has no side of that kind, which is not the same as nothing.
+    func amounts(_ transaction: StoredTransaction, _ columns: [Column], _ isOwed: (Guid) -> Bool) throws -> [Money?] {
         var bySide: [Guid: Money] = [:]
         for split in transaction.splits {
             bySide[split.accountGuid] = try Money.add(bySide[split.accountGuid] ?? .zero, transaction.voided ? split.voidFormerValue ?? split.value : split.value)
         }
-        func sum(_ accounts: [Guid]) throws -> Money { try accounts.compactMap { bySide[$0] }.reduce(.zero, Money.add) }
+        func sum(_ accounts: [Guid]) throws -> Money? {
+            let found = accounts.compactMap { bySide[$0] }
+            return found.isEmpty ? nil : try found.reduce(.zero, Money.add)
+        }
+        func difference(_ one: Column, _ other: Column) throws -> Money? {
+            let (first, second) = (try amount(one), try amount(other))
+            return first == nil && second == nil ? nil : try Money.subtract(first ?? .zero, second ?? .zero)
+        }
         let forSales = taxes.filter(isOwed), forPurchases = taxes.filter { !isOwed($0) }
-        func amount(_ column: Column) throws -> Money {
+        func amount(_ column: Column) throws -> Money? {
             switch column {
-            case .netSales, .box("6"): return try sum(sales).negated()
-            case .salesTax, .box("1A"), .box("3"): return try sum(forSales).negated()
-            case .grossSales, .box("G1"): return try sum(sales + forSales).negated()
+            case .netSales, .box("6"): return try sum(sales)?.negated()
+            case .salesTax, .box("1A"), .box("3"): return try sum(forSales)?.negated()
+            case .grossSales, .box("G1"): return try sum(sales + forSales)?.negated()
             case .netPurchases, .box("7"): return try sum(purchases)
             case .purchaseTax, .box("1B"): return try sum(forPurchases)
             case .grossPurchases: return try sum(purchases + forPurchases)
-            case .grossBalance: return try Money.subtract(amount(.grossSales), amount(.grossPurchases))
-            case .netBalance: return try Money.subtract(amount(.netSales), amount(.netPurchases))
-            case .payable: return try Money.subtract(amount(.salesTax), amount(.purchaseTax))
-            case .sale(let id): return (bySide[id] ?? .zero).negated()
-            case .purchase(let id): return bySide[id] ?? .zero
-            case .box("1"): return try sum(forSales.filter { !euTaxes.contains($0) }).negated()
-            case .box("2"): return try sum(forSales.filter { euTaxes.contains($0) }).negated()
+            case .grossBalance: return try difference(.grossSales, .grossPurchases)
+            case .netBalance: return try difference(.netSales, .netPurchases)
+            case .payable: return try difference(.salesTax, .purchaseTax)
+            case .sale(let id): return bySide[id]?.negated()
+            case .purchase(let id): return bySide[id]
+            case .box("1"): return try sum(forSales.filter { !euTaxes.contains($0) })?.negated()
+            case .box("2"): return try sum(forSales.filter { euTaxes.contains($0) })?.negated()
             case .box("4"): return try sum(forPurchases.filter { !euTaxes.contains($0) })
-            case .box("5"): return try Money.subtract(amount(.box("3")), amount(.box("4")))
-            case .box("8"): return try sum(sales.filter { euGoods.contains($0) }).negated()
+            case .box("5"): return try difference(.box("3"), .box("4"))
+            case .box("8"): return try sum(sales.filter { euGoods.contains($0) })?.negated()
             case .box("9"): return try sum(purchases.filter { euGoods.contains($0) })
-            case .box: return .zero
+            case .box: return nil
             }
         }
         return try columns.map { try amount($0) }
@@ -110,7 +117,7 @@ extension ReportBook {
     /// What the amounts of each line of this statement are.
     public func taxColumns(_ options: TaxOptions) -> [TaxOptions.Column] { options.columns { parts[$0]?.isCreditNormal ?? false } }
 
-    func taxAmounts(_ transaction: StoredTransaction, _ options: TaxOptions, _ columns: [TaxOptions.Column]) throws -> [Money] {
+    func taxAmounts(_ transaction: StoredTransaction, _ options: TaxOptions, _ columns: [TaxOptions.Column]) throws -> [Money?] {
         try options.amounts(transaction, columns) { parts[$0]?.isCreditNormal ?? false }
     }
 
