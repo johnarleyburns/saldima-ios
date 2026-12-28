@@ -63,7 +63,8 @@ struct ReportModelTests {
         #expect(sheet.choices.parents == .own)
         let weeks = ReportModel(.balanceSheet, tools: phone.tools, clock: phone.clock, when: phone.when)
         weeks.choose(.custom)
-        weeks.pickedFrom = try #require(phone.when.date(of: #require(Day("2020-01-01"))))
+        let start = try #require(Day("2020-01-01"))
+        weeks.pickedFrom = try #require(phone.when.date(of: start))
         weeks.choices.step = .week
         await weeks.load()
         #expect(weeks.trouble != nil && !weeks.isKnown)
