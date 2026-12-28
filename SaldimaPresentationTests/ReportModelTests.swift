@@ -49,7 +49,7 @@ struct ReportModelTests {
         #expect(text(income) == [
             "Income |  |  |  | ", "Income | $0.00 | $1,030.00 | $1.23 | $900.00", "Total income | $0.00 | $1,030.00 | $1.23 | $900.00",
             "Expenses |  |  |  | ", "Expenses | $0.00 | $140.00 | $50.00 | $950.25", "Total expenses | $0.00 | $140.00 | $50.00 | $950.25",
-            "Net profit | $0.00 | $890.00 | -$48.77 | -$50.25",
+            "Net profit | $0.00 | $890.00 | \u{2212}$48.77 | \u{2212}$50.25",
         ])
         #expect(income.csv.contains("\n0,Net profit,0.00,890.00,-48.77,-50.25\n") && income.html().contains(">Oct 1 \u{2013} Dec 31, 2026</th>"))
         let months = try await model(.profitAndLoss) { ($0.step, $0.isNewestFirst, $0.hasWhole) = (.month, false, true) }

@@ -49,6 +49,8 @@ extension LocalBook {
                 (options.closing, options.adjusting) = (Self.pattern(choices.closing), Self.pattern(choices.adjusting))
                 lines = try book.trialBalance(from: from, to: to, options)
             }
+        } catch ReportError.tooManyColumns {
+            throw Self.invalid(say("That is too many columns. Take longer steps or fewer days."))
         } catch ReportError.badPattern {
             throw Self.invalid(say("The words for closing or adjusting entries are not a valid pattern."))
         }
@@ -61,12 +63,12 @@ extension LocalBook {
         (options.levels, options.addsUp, options.showsUnused, options.blanksZeros) = (choices.levels, choices.parents == .total, choices.showsUnused, choices.blanksZeros)
         (options.headings, options.totals) = (Self.parts(without: choices.untitled), Self.parts(without: choices.untotalled))
         (options.isNewestFirst, options.hasWhole) = (choices.isNewestFirst, choices.hasWhole)
+        options.mostColumns = 60
         let table = if call.report == .balanceSheet {
             try book.balanceSheets(from: from, to: to, every: step, options)
         } else {
             try book.incomeStatements(from: from, to: to, every: step, closing: Self.pattern(choices.closing), options)
         }
-        guard table.columns.count <= 60 else { throw Self.invalid(say("That is too many columns. Take longer steps or fewer days.")) }
         let rows = try table.lines.map(Self.row).map { row in
             // The titles are not above the accounts, but beside them, as with one column.
             RunReport.Row(kind: row.kind, name: row.name, depth: max(row.depth - 1, 0), amounts: row.amounts)

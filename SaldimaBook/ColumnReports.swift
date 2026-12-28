@@ -17,6 +17,8 @@ public struct ColumnOptions: Equatable, Sendable {
     public var isNewestFirst = true
     /// An income statement also with a column for all the days.
     public var hasWhole = false
+    /// More are refused before anything is counted.
+    public var mostColumns = Int.max
 
     public init() {}
 }
@@ -76,6 +78,7 @@ extension ReportBook {
     /// The first day, a day after each step, and the last day.
     public func balanceSheets(from: String, to: String, every step: ChartOptions.Step, _ options: ColumnOptions = .init()) throws -> ColumnTable {
         var days = Self.points(from: from, to: to, step, isFlow: false).map(\.to)
+        guard days.count <= options.mostColumns else { throw ReportError.tooManyColumns }
         if options.isNewestFirst { days.reverse() }
         let columns = try days.map { day in try balances { date, _ in date <= day } }
         let earnings = try columns.map { try Money.subtract($0.sum(.income), $0.sum(.expenses)) }
@@ -93,6 +96,7 @@ extension ReportBook {
         from: String, to: String, every step: ChartOptions.Step, closing: EntryPattern? = .closing, _ options: ColumnOptions = .init()
     ) throws -> ColumnTable {
         var spans = Self.points(from: from, to: to, step, isFlow: true).map { ColumnTable.Column(from: $0.from ?? from, to: $0.to) }
+        guard spans.count <= options.mostColumns else { throw ReportError.tooManyColumns }
         if options.isNewestFirst { spans.reverse() }
         if options.hasWhole, spans.count > 1 { spans.insert(.init(from: from, to: to), at: options.isNewestFirst ? 0 : spans.count) }
         let isClosing = try closing.map(closes) ?? { _ in false }
