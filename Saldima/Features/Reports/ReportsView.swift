@@ -1,0 +1,247 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import CoreTransferable
+import SwiftUI
+import UniformTypeIdentifiers
+
+import SaldimaClient
+import SaldimaCore
+import SaldimaPresentation
+
+/// Every report, in GnuCash's groups.
+struct ReportsView: View {
+    var body: some View {
+        List {
+            ForEach(ReportModel.groups, id: \.title) { group in
+                Section(group.title) {
+                    ForEach(group.reports) { NavigationLink(ReportModel.title(of: $0), value: Route.report($0)) }
+                }
+            }
+        }
+        .navigationTitle("Reports")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct ReportView: View {
+    let app: AppModel
+    let session: Session
+    @State private var model: ReportModel
+    @State private var showsOptions = false
+    @State private var isPrinting = false
+
+    init(app: AppModel, session: Session, report: ReportName) {
+        self.app = app
+        self.session = session
+        _model = State(initialValue: session.report(report))
+    }
+
+    var body: some View {
+        List {
+            Section { period }
+            if model.isKnown {
+                Section {
+                    ForEach(model.rows) { row($0) }
+                } footer: {
+                    if let caveat = model.caveat { Text(caveat) }
+                }
+            } else if let trouble = model.trouble {
+                TroubleView(trouble: trouble) { await model.load() }
+            } else {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+        .navigationTitle(model.title)
+        .navigationSubtitle(model.covers)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { Button("Options", systemImage: "slider.horizontal.3") { showsOptions = true } }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("Share", systemImage: "square.and.arrow.up") {
+                    Button("PDF", systemImage: "doc.richtext") { isPrinting = true }
+                    ShareLink(item: CsvFile(text: model.csv, name: model.title), preview: SharePreview(model.title, image: Image(systemName: "tablecells"))) {
+                        Label("Spreadsheet (CSV)", systemImage: "tablecells")
+                    }
+                }
+                .disabled(!model.isKnown)
+            }
+        }
+        .task(id: model.question) { await model.load() }
+        .onChange(of: session.overview.changes) { Task { await model.load() } }
+        .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, model: model) }
+        .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, model: model) }
+    }
+
+    @ViewBuilder private var period: some View {
+        Picker(model.isOfOneDay ? say("As of") : say("Period"), selection: Binding(get: { model.period }, set: { model.choose($0) })) {
+            ForEach(model.periods) { Text(model.name(of: $0)).tag($0) }
+        }
+        if model.period == .custom {
+            if !model.isOfOneDay { DatePicker("From", selection: $model.pickedFrom, displayedComponents: .date) }
+            DatePicker(model.isOfOneDay ? say("Day") : say("To"), selection: $model.pickedTo, displayedComponents: .date)
+        }
+    }
+
+    @ViewBuilder private func row(_ row: ReportModel.Row) -> some View {
+        if let id = row.account, session.overview.account(id) != nil {
+            NavigationLink(value: Route.account(id)) { words(row) }
+        } else {
+            words(row)
+        }
+    }
+
+    /// With more than one amount, each stands below the name with its own column's name.
+    @ViewBuilder private func words(_ row: ReportModel.Row) -> some View {
+        let columns = model.columns
+        Group {
+            if columns.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(row.title)
+                        Spacer(minLength: Spacing.m)
+                        Text(row.amounts.first ?? "").font(.saldimaRowAmount).fixedSize()
+                    }
+                    VStack(alignment: .leading) {
+                        Text(row.title)
+                        Text(row.amounts.first ?? "").font(.saldimaRowAmount)
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(row.title)
+                    ForEach(Array(zip(columns, row.amounts).enumerated()), id: \.offset) { _, one in
+                        if !one.1.isEmpty { LabeledContent(one.0) { Text(one.1).font(.saldimaRowAmount) }.font(.saldimaCaption) }
+                    }
+                }
+            }
+        }
+        .fontWeight(row.isHeading || row.isTotal ? .semibold : nil)
+        // Not deeper, or no room is left for the name.
+        .padding(.leading, CGFloat(min(row.depth, 4)) * Spacing.s)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(row.isHeading ? .isHeader : [])
+    }
+}
+
+/// What can be chosen for this report. It changes at once.
+private struct ReportOptionsView: View {
+    let app: AppModel
+    @Bindable var model: ReportModel
+    @Environment(\.dismiss) private var dismiss
+
+    private var hasTable: Bool { model.report != .trialBalance }
+    private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss }
+    private var parts: [StatementPart] {
+        model.report == .balanceSheet ? [.assets, .liabilities, .equity] : isIncome ? [.income, .expenses] : []
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if hasTable { table }
+                if model.report == .trialBalance {
+                    Section {
+                        Picker("Kind", selection: $model.choices.trial) {
+                            Text("As the book is").tag(ReportChoices.Trial.current)
+                            Text("Before adjusting and closing").tag(ReportChoices.Trial.beforeAdjusting)
+                            Text("Work sheet for the end of a year").tag(ReportChoices.Trial.workSheet)
+                        }
+                        .pickerStyle(.inline)
+                    }
+                }
+                if !hasTable || isIncome { pattern(say("Closing entries"), $model.choices.closing) }
+                if !hasTable { pattern(say("Adjusting entries"), $model.choices.adjusting) }
+                if !parts.isEmpty {
+                    Section {
+                        DisclosureGroup("Titles and totals") {
+                            ForEach(parts) { part in
+                                Toggle(say("Title: \(ReportModel.title(of: part))"), isOn: shown(part, \.untitled))
+                                Toggle(say("Total: \(ReportModel.title(of: part))"), isOn: shown(part, \.untotalled))
+                            }
+                        }
+                    }
+                }
+                if model.isChanged {
+                    Section { Button("Reset the options") { model.choices = ReportChoices() } }
+                }
+            }
+            .navigationTitle("Options")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+        .coveredWhenAway(app)
+    }
+
+    @ViewBuilder private var table: some View {
+        Section {
+            Picker("Levels", selection: $model.choices.levels) {
+                Text("All").tag(Int?.none)
+                ForEach(1..<7) { Text($0, format: .number).tag(Int?.some($0)) }
+            }
+            if model.report != .accountSummary {
+                Toggle("Deeper accounts at the last level", isOn: $model.choices.isFlat)
+            }
+            Picker("Accounts with others in them", selection: $model.choices.parents) {
+                Text("Their own amount").tag(ReportChoices.Parents.own)
+                Text("With what is in them").tag(ReportChoices.Parents.total)
+                Text("No amount").tag(ReportChoices.Parents.hidden)
+            }
+            Toggle("Subtotals", isOn: $model.choices.hasSubtotals)
+            Toggle("Unused accounts", isOn: $model.choices.showsUnused)
+            Toggle("Leave zeros blank", isOn: $model.choices.blanksZeros)
+            if model.report == .balanceSheet { Toggle("Equity after liabilities", isOn: $model.choices.hasEquityLast) }
+            if isIncome { Toggle("Income before expenses", isOn: $model.choices.hasIncomeFirst) }
+        }
+    }
+
+    private func pattern(_ title: String, _ pattern: Binding<ReportChoices.Pattern>) -> some View {
+        Section {
+            DisclosureGroup(title) {
+                TextField("Words in the description", text: pattern.text).textInputAutocapitalization(.never).autocorrectionDisabled()
+                Toggle("Capitals count", isOn: pattern.isCaseSensitive)
+                Toggle("Regular expression", isOn: pattern.isRegularExpression)
+            }
+        }
+    }
+
+    private func shown(_ part: StatementPart, _ path: WritableKeyPath<ReportChoices, Set<StatementPart>>) -> Binding<Bool> {
+        Binding(get: { !model.choices[keyPath: path].contains(part) }, set: { isShown in
+            if isShown { model.choices[keyPath: path].remove(part) } else { model.choices[keyPath: path].insert(part) }
+        })
+    }
+}
+
+private struct ReportPrintView: View {
+    let app: AppModel
+    let model: ReportModel
+    @State private var pdf: Data?
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.layoutDirection) private var direction
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let pdf { PdfView(pdf: pdf).ignoresSafeArea(edges: .bottom) } else { ProgressView() }
+            }
+            .navigationTitle("Print or send")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .primaryAction) { if let pdf { PdfFile(data: pdf, name: model.title).link } }
+            }
+        }
+        .coveredWhenAway(app)
+        .onAppear { pdf = PagePrinter.pdf(model.html(isRightToLeft: direction == .rightToLeft), isLetter: locale.measurementSystem == .us) }
+    }
+}
+
+private struct CsvFile: Transferable {
+    let text: String
+    let name: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        // The mark at the start tells Excel that it is UTF-8.
+        DataRepresentation(exportedContentType: .commaSeparatedText) { Data(("\u{FEFF}" + $0.text).utf8) }
+            .suggestedFileName { $0.name + ".csv" }
+    }
+}

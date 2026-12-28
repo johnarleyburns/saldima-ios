@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SaldimaBook
+import SaldimaClient
+import SaldimaCore
+
+/// The reports that GnuCash has too.
+extension LocalBook {
+    func report(_ call: RunReport) async throws -> RunReport.Reply {
+        let store = try opened().store
+        let book = try await store.reportBook(), currency = try await currency(of: store)
+        let (from, to, choices) = (call.from.rawValue, call.to.rawValue, call.choices)
+        let titled = Self.parts(without: choices.untitled), totalled = Self.parts(without: choices.untotalled)
+        let lines: [ReportLine]
+        do {
+            switch call.report {
+            case .balanceSheet:
+                var options = BalanceSheetOptions()
+                (options.table, options.hasEquityLast, options.headings, options.totals) = (Self.table(choices), choices.hasEquityLast, titled, totalled)
+                lines = try book.balanceSheet(on: to, options)
+            case .accountSummary: lines = try book.accountSummary(on: to, Self.table(choices))
+            case .incomeStatement, .profitAndLoss:
+                var options = IncomeStatementOptions()
+                (options.table, options.hasIncomeFirst, options.headings, options.totals) = (Self.table(choices), choices.hasIncomeFirst, titled, totalled)
+                options.closing = Self.pattern(choices.closing)
+                lines = try book.incomeStatement(from: from, to: to, options)
+            case .trialBalance:
+                var options = TrialBalanceOptions()
+                options.variation = switch choices.trial {
+                case .current: .current
+                case .beforeAdjusting: .beforeAdjusting
+                case .workSheet: .workSheet
+                }
+                (options.closing, options.adjusting) = (Self.pattern(choices.closing), Self.pattern(choices.adjusting))
+                lines = try book.trialBalance(from: from, to: to, options)
+            }
+        } catch ReportError.badPattern {
+            throw Self.invalid(say("The words for closing or adjusting entries are not a valid pattern."))
+        }
+        return .init(currency: currency, rows: try lines.map(Self.row), complete: !book.leavesSomeOut(until: to))
+    }
+
+    private static func table(_ choices: ReportChoices) -> AccountTableOptions {
+        var table = AccountTableOptions()
+        table.levels = choices.levels
+        table.isFlat = choices.isFlat
+        table.parents = switch choices.parents {
+        case .own: .own
+        case .total: .total
+        case .hidden: .hidden
+        }
+        table.hasSubtotals = choices.hasSubtotals
+        table.showsUnused = choices.showsUnused
+        table.blanksZeros = choices.blanksZeros
+        return table
+    }
+
+    private static func pattern(_ pattern: ReportChoices.Pattern) -> EntryPattern {
+        EntryPattern(pattern.text, isCaseSensitive: pattern.isCaseSensitive, isRegularExpression: pattern.isRegularExpression)
+    }
+
+    private static func parts(without left: Set<StatementPart>) -> Set<ReportPart> {
+        Set(ReportPart.allCases.filter { !left.contains(part($0)) })
+    }
+
+    private static func part(_ part: ReportPart) -> StatementPart {
+        switch part {
+        case .assets: .assets
+        case .liabilities: .liabilities
+        case .equity: .equity
+        case .income: .income
+        case .expenses: .expenses
+        }
+    }
+
+    private static func row(_ line: ReportLine) throws -> RunReport.Row {
+        let kind: RunReport.Row.Kind = switch line.kind {
+        case .heading(let part): .heading(self.part(part))
+        case .account(let id): .account(id)
+        case .subtotal(let id): .subtotal(id)
+        case .total(let part): .total(self.part(part))
+        case .earnings: .earnings
+        case .liabilitiesAndEquity: .liabilitiesAndEquity
+        case .net: .net
+        case .sums, .balanced: .sums
+        }
+        return .init(kind: kind, name: line.name, depth: line.depth, amounts: try line.amounts.map { try $0.map(cents) })
+    }
+}

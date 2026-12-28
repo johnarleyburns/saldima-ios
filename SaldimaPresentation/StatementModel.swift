@@ -95,20 +95,22 @@ public final class StatementModel {
         kind == .income ? StatementPeriod.allCases : [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom]
     }
 
-    public func name(of period: StatementPeriod) -> String {
-        switch (period, kind) {
-        case (.thisMonth, .income): say("This month")
-        case (.lastMonth, .income): say("Last month")
-        case (.thisQuarter, .income): say("This quarter")
-        case (.lastQuarter, .income): say("Last quarter")
-        case (.thisYear, .income): say("This year")
-        case (.lastYear, .income): say("Last year")
-        case (.lastMonth, .balanceSheet): say("End of last month")
-        case (.lastQuarter, .balanceSheet): say("End of last quarter")
-        case (.lastYear, .balanceSheet): say("End of last year")
-        case (.custom, .income): say("Other dates")
-        case (.custom, .balanceSheet): say("Another day")
-        case (_, .balanceSheet): say("Today")
+    public func name(of period: StatementPeriod) -> String { Self.name(of: period, isOfOneDay: kind == .balanceSheet) }
+
+    static func name(of period: StatementPeriod, isOfOneDay: Bool) -> String {
+        switch (period, isOfOneDay) {
+        case (.thisMonth, false): say("This month")
+        case (.lastMonth, false): say("Last month")
+        case (.thisQuarter, false): say("This quarter")
+        case (.lastQuarter, false): say("Last quarter")
+        case (.thisYear, false): say("This year")
+        case (.lastYear, false): say("Last year")
+        case (.lastMonth, true): say("End of last month")
+        case (.lastQuarter, true): say("End of last quarter")
+        case (.lastYear, true): say("End of last year")
+        case (.custom, false): say("Other dates")
+        case (.custom, true): say("Another day")
+        case (_, true): say("Today")
         }
     }
 

@@ -35,6 +35,7 @@ struct StatementView: View {
                 } footer: {
                     if let caveat = model.caveat { Text(caveat) }
                 }
+                Section { NavigationLink("Print or export", value: Route.report(model.kind == .income ? .incomeStatement : .balanceSheet)) }
             } else if let trouble = model.trouble {
                 TroubleView(trouble: trouble) { await model.load() }
             } else {

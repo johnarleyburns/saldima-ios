@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
+import SaldimaClient
 import SaldimaCore
 import SaldimaPresentation
 
@@ -13,6 +14,8 @@ enum Route: Hashable {
     case account(Guid)
     case transaction(TransactionHeader)
     case statement(StatementModel.Kind)
+    case reports
+    case report(ReportName)
     case backup
     case invoices
 }
@@ -34,6 +37,10 @@ extension View {
                 TransactionView(app: app, session: session, model: session.transaction(header))
             case .statement(let kind):
                 StatementView(session: session, kind: kind)
+            case .reports:
+                ReportsView()
+            case .report(let report):
+                ReportView(app: app, session: session, report: report)
             case .backup:
                 BackupView(backup: app.backup)
             case .invoices:

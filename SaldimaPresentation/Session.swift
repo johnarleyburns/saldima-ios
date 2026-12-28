@@ -85,6 +85,8 @@ public final class Session {
             account: account, tools: tools, cache: cache, clock: clock, when: when)
     }
 
+    public func report(_ report: ReportName) -> ReportModel { ReportModel(report, tools: tools, clock: clock, when: when) }
+
     public func statement(_ kind: StatementModel.Kind) -> StatementModel {
         StatementModel(kind, tools: tools, clock: clock, when: when)
     }
