@@ -2,6 +2,7 @@
 import SwiftUI
 
 import SaldimaClient
+import SaldimaCore
 import SaldimaPresentation
 
 /// How often an entry happens. A part of the form for one.
