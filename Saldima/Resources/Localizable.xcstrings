@@ -15228,6 +15228,9 @@
     }
    }
   },
+  "Balance forecast": {
+   "extractionState": "manual"
+  },
   "Balance owed": {
    "extractionState": "manual",
    "localizations": {
@@ -36338,6 +36341,9 @@
     }
    }
   },
+  "Goal": {
+   "extractionState": "manual"
+  },
   "Going back": {
    "extractionState": "manual",
    "localizations": {
@@ -51429,6 +51435,15 @@
      }
     }
    }
+  },
+  "Next 12 months": {
+   "extractionState": "manual"
+  },
+  "Next 3 months": {
+   "extractionState": "manual"
+  },
+  "Next month": {
+   "extractionState": "manual"
   },
   "Next: %@, %@": {
    "extractionState": "manual",
@@ -68536,6 +68551,9 @@
     }
    }
   },
+  "Reserve": {
+   "extractionState": "manual"
+  },
   "Reset the options": {
    "extractionState": "manual",
    "localizations": {
@@ -72539,6 +72557,9 @@
      }
     }
    }
+  },
+  "Scheduled by account": {
+   "extractionState": "manual"
   },
   "Second %@": {
    "extractionState": "manual",
@@ -85102,6 +85123,9 @@
      }
     }
    }
+  },
+  "The least it will be from then on": {
+   "extractionState": "manual"
   },
   "The list of linked banks could not be read. Your book is fine.": {
    "extractionState": "manual",
@@ -98358,6 +98382,9 @@
      }
     }
    }
+  },
+  "What should always be left, and what you are saving for on top of it. Each is drawn as a line.": {
+   "extractionState": "manual"
   },
   "What you collect waits in the account until you pay it to the state. Use parts when it goes to several places.": {
    "extractionState": "manual",

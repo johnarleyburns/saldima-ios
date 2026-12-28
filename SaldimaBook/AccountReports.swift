@@ -148,6 +148,11 @@ extension ReportBook {
         try table(try balances { date, _ in date <= day }, Set(ReportPart.allCases), options, limitAddsUp: false)
     }
 
+    /// What the plans will move in each account.
+    public func plannedSummary(_ changes: [Guid: Money], _ options: AccountTableOptions = .init()) throws -> [ReportLine] {
+        try table(changes, Set(ReportPart.allCases), options, limitAddsUp: false)
+    }
+
     // MARK: Trial balance
 
     /// Two amounts for each column, debit and credit. The work sheet has five columns: before

@@ -51,7 +51,20 @@ public struct ChartChoices: Codable, Equatable, Sendable {
     /// Of an average balance: what only goes from one of its accounts to another is not money in and out.
     public var leavesOutInner = false
 
+    /// Of a forecast: the least that it will be from each day on.
+    public var hasLowest = false
+    /// Of a forecast: what should always be left, as a line, and what is saved for on top of it. Nil for no line.
+    public var reserve: Amount?
+    public var goal: Amount?
+
     public init() {}
+
+    /// As GnuCash starts this one.
+    public static func usual(for report: ReportName) -> ChartChoices {
+        var choices = ChartChoices()
+        if report == .balanceForecast { (choices.step, choices.look) = (.day, .line) }
+        return choices
+    }
 }
 
 public struct RunChart: ToolCall, Equatable {
@@ -81,6 +94,8 @@ public struct RunChart: ToolCall, Equatable {
             case other, net, moneyIn, moneyOut
             /// Of a balance.
             case average, highest, lowest
+            /// Of a forecast.
+            case balance, reserve, goal
             /// Seven amounts, Sunday first, and no points.
             case weekdays
         }

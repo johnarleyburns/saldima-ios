@@ -17,6 +17,7 @@ extension LocalBook {
                 var options = BalanceSheetOptions()
                 (options.table, options.hasEquityLast, options.headings, options.totals) = (Self.table(choices), choices.hasEquityLast, titled, totalled)
                 lines = try book.balanceSheet(on: to, options)
+            case .plannedSummary: lines = try book.plannedSummary(try await store.plannedChanges(from: from, to: to), Self.table(choices))
             case .accountSummary: lines = try book.accountSummary(on: to, Self.table(choices))
             case .incomeStatement, .profitAndLoss:
                 var options = IncomeStatementOptions()
@@ -32,7 +33,7 @@ extension LocalBook {
                 (options.accounts, options.includesChildren) = (choices.accounts, choices.includesChildren)
                 lines = try book.cashFlow(from: from, to: to, options)
             case .transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .register: throw Self.invalid(say("This report lists transactions."))
-            case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart: throw Self.invalid(say("This report is a chart."))
+            case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast: throw Self.invalid(say("This report is a chart."))
             case .party, .customerSummary: throw Self.invalid(say("This report is about customers."))
             case .trialBalance:
                 var options = TrialBalanceOptions()

@@ -6,6 +6,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case balanceSheet, accountSummary, trialBalance, equityStatement, incomeStatement, profitAndLoss, cashFlow
     case transactionReport, generalLedger, generalJournal, reconciliationReport, taxStatement
     case netWorth, incomeAndExpenses, cashFlowChart, averageBalance, assetChart, liabilityChart, incomeChart, expenseChart
+    /// What will be, with everything that is scheduled. The first is a chart.
+    case balanceForecast, plannedSummary
     /// What each customer brought in, asked for with `RunCustomers`.
     case customerSummary
     /// Of one account. It is opened from that account.
@@ -24,10 +26,12 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     /// It is drawn, and is asked for with `RunChart`.
     public var isChart: Bool {
         switch self {
-        case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart: true
+        case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast: true
         default: false
         }
     }
+    /// Its days are still to come.
+    public var looksAhead: Bool { self == .balanceForecast || self == .plannedSummary }
 }
 
 /// The parts of a statement.

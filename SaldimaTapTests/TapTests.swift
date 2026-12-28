@@ -644,6 +644,11 @@ final class TapTests: XCTestCase {
         tap("Scheduled", in: app)
         expect("Scheduled", in: app)
         picture("48b all scheduled")
+        back(app)
+        tap("Reports", in: app)
+        tap("Balance forecast", in: app)
+        expect("Balance forecast", in: app)
+        picture("48c forecast")
     }
 
     func testSettingsOpen() {
