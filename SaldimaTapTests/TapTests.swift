@@ -659,7 +659,7 @@ final class TapTests: XCTestCase {
         expect("New budget", in: app)
         picture("49 new budget")
         app.buttons["Save"].tap()
-        XCTAssertTrue(app.buttons["Plan another account"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Later"].waitForExistence(timeout: 20))
         picture("49a a month")
         tap("Supplies", in: app)
         expect("Supplies", in: app)
@@ -671,7 +671,7 @@ final class TapTests: XCTestCase {
         app.buttons["Done"].tap()
         expect("Accounts", in: app)
         tap("Budget", in: app)
-        XCTAssertTrue(app.buttons["Plan another account"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Later"].waitForExistence(timeout: 10))
         picture("49c budget")
     }
 

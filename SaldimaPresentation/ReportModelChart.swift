@@ -103,7 +103,7 @@ extension ReportModel {
         guard !lines.isEmpty else { return nil }
         return Picture(
             kind: isDivided ? .ring : chart.look == .line ? .line : chart.isStacked && isOfAccounts ? .stackedBars : .bars,
-            labels: drawn.points.map { short($0, until: drawn.points.last?.to) },
+            labels: drawn.points.map { short($0, from: drawn.points.first.map { $0.from ?? $0.to }, until: drawn.points.last?.to) },
             series: lines.enumerated().map { index, line in
                 let colour: Picture.Series.Colour = switch line.kind {
                 case .account: .one(index)
@@ -132,9 +132,11 @@ extension ReportModel {
         drawn.map(lacksShares) == true ? say("With a negative amount there is no whole to divide, so these are amounts.") : nil
     }
 
-    /// With the year when it is not the last one.
-    private func short(_ point: RunChart.Point, until last: Day?) -> String {
-        when.shortDay(point.from ?? point.to, now: last.flatMap(when.date) ?? .distantPast)
+    /// With the year when it is not the last one, unless each day comes only once anyway. The days with their years stand above.
+    private func short(_ point: RunChart.Point, from first: Day?, until last: Day?) -> String {
+        let day = point.from ?? point.to
+        let isPlain = first.map { first in last.map { first.days(to: $0) < 365 } ?? true } ?? false
+        return when.shortDay(day, now: (isPlain ? day : last).flatMap(when.date) ?? .distantPast)
     }
 
     private func title(_ point: RunChart.Point) -> String {
