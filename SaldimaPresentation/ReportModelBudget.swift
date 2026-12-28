@@ -19,7 +19,7 @@ extension ReportModel {
     }
 
     public var firstPeriod: Int {
-        get { planned?.first ?? 0 }
+        get { budgeting.first ?? planned?.first ?? 0 }
         set {
             let last = lastPeriod
             (budgeting.first, budgeting.last) = (newValue, max(newValue, last))
@@ -27,7 +27,7 @@ extension ReportModel {
     }
 
     public var lastPeriod: Int {
-        get { planned?.last ?? 0 }
+        get { budgeting.last ?? planned?.last ?? 0 }
         set {
             let first = firstPeriod
             (budgeting.first, budgeting.last) = (min(first, newValue), newValue)
