@@ -16,7 +16,7 @@ struct ReportGrid: View {
 
     var body: some View {
         ScrollView(.horizontal) {
-            Grid(alignment: .trailing, horizontalSpacing: Spacing.m, verticalSpacing: Spacing.m) {
+            Grid(alignment: .trailing, horizontalSpacing: Spacing.m - Spacing.xs, verticalSpacing: Spacing.m) {
                 GridRow(alignment: .bottom) {
                     // As high as the titles, or they would show beside it.
                     pinned(Color.clear.frame(maxHeight: .infinity)).gridCellUnsizedAxes(.vertical)
@@ -59,6 +59,8 @@ struct ReportGrid: View {
         let isRightToLeft = direction == .rightToLeft
         return content
             .frame(width: nameWidth, alignment: .leading)
+            // So that no amount touches a name while it slides away below it.
+            .padding(.trailing, Spacing.s)
             .background(Color(.secondarySystemGroupedBackground))
             .visualEffect { view, place in
                 let seen = place.bounds(of: .scrollView(axis: .horizontal)) ?? .zero
