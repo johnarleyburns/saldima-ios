@@ -67,6 +67,8 @@ extension LocalBook {
     func savePage(_ page: PageChoices) async throws -> SavePageChoices.Reply {
         var page = page
         for part in [\PageChoices.title, \.payable, \.contact] { page[keyPath: part] = Self.short(page[keyPath: part]) }
+        guard (page.logo?.count ?? 0) <= 2_000_000 else { throw Self.invalid(say("This picture is too large.")) }
+        page.logoHeight = page.logo == nil ? nil : page.logoHeight.map { min(max($0, 20), 200) }
         page.closing = String(page.closing.trimmingCharacters(in: .whitespacesAndNewlines).prefix(2000))
         let id = try opened().id, data = try JSONEncoder().encode(page)
         try await saving { try books.savePage(data, of: id) }

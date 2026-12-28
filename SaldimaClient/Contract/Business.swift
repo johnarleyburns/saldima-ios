@@ -95,6 +95,9 @@ public struct PageChoices: Codable, Equatable, Hashable, Sendable {
     /// Such as "Please make all checks payable to", and before the contact of the business.
     public var payable = ""
     public var contact = ""
+    /// A picture above everything, and how high it is in points. Files from before there was one lack both.
+    public var logo: Data?
+    public var logoHeight: Int?
 
     public init() {}
 }

@@ -34,7 +34,7 @@ The two multicolumn statements are the option "Side by side" of the balance shee
 (`scripts/column-answers.py`, `SaldimaBook/ColumnReports.swift`); only the link to a chart is missing. The Transaction Breakdown Report is
 compared on 144 pages (`scripts/breakdown-answers.py`, `SaldimaBook/BreakdownReport.swift`). Invoices are printed in three
 styles, the Printable Invoice, the Tax Invoice and the Receipt, compared on 20 pages (`scripts/style-answers.py`, `SaldimaPresentation/PrintedPage.swift`).
-Missing of these are a picture, the choice of what stands where, fonts and colours. What is missing: the picture on paper, other currencies and price
+A logo stands at the top. Missing of these are the choice of what stands where, fonts and colours. What is missing: the drawing of a chart on paper, other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 

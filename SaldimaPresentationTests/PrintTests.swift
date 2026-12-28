@@ -127,6 +127,13 @@ struct PrintTests {
         var page = PageChoices()
         (page.style, page.title, page.payable, page.contact, page.closing) = (.receipt, " Rechnung ", "Pay to", "Questions to", "Thank you\n<b>all</b>")
         page.parts = [.quantity, .price]
+        // A file from before there were logos still counts.
+        let old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(page)) as? [String: Any]
+        #expect(old?["logo"] == nil && old?["logoHeight"] == nil)
+        (page.logo, page.logoHeight) = (Data(repeating: 1, count: 2_000_001), 500)
+        #expect(await model.savePage(page) == false)
+        #expect(model.problem == "This picture is too large.")
+        page.logo = Data([1, 2, 3])
         #expect(await model.saveOwn(Self.card))
         #expect(await model.savePage(page))
         let id = try #require(model.documents.first { $0.number == "1001" }?.id), mine = try #require(model.page(for: id)), html = mine.html()
@@ -134,10 +141,13 @@ struct PrintTests {
         #expect(mine.closing == ["Pay to Juniper & Sons", "Questions to Bo Example 555 0100 bo@example.test", "Thank you\n<b>all</b>"])
         #expect(html.contains("3 \u{D7} $0.33") && html.contains("Thank you<br>&lt;b&gt;all") && !html.contains("01/05"))
         #expect(mine.sums.map(\.name) == ["Total"])
+        // The room for it. The picture itself is drawn by whoever prints.
+        #expect(mine.logo == Data([1, 2, 3]) && mine.logoHeight == 200 && html.contains("<body><div style=\"height: 212pt\"></div>"))
         // On a bill it is the word of whoever sent it.
         model.kind = .bill
         let bill = try #require(model.documents.first).id
-        #expect(model.page(for: bill)?.closing.isEmpty == true)
+        let printed = try #require(model.page(for: bill))
+        #expect(printed.closing.isEmpty && printed.logo == nil && !printed.html().contains("height: 212pt"))
         let book = try #require(phone.books.open), copy = try phone.books.archive(book.id, clock: phone.clock)
         let again = try await phone.books.add(copy, named: "Copy.zip", clock: phone.clock, ids: phone.ids)
         #expect(again.id != book.id && phone.books.page(of: again.id) == phone.books.page(of: book.id) && phone.books.page(of: again.id) != nil)

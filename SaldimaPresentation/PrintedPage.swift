@@ -49,6 +49,10 @@ public struct PrintedPage: Equatable, Sendable {
     var parts = PageChoices().parts
     /// Below everything, a paragraph each.
     public internal(set) var closing: [String] = []
+    /// Whoever prints the page draws it into the room that is left for it at the top.
+    public internal(set) var logo: Data?
+    public internal(set) var logoHeight = Self.logoHeights[1]
+    public static let logoHeights = [40, 64, 100]
 
     public static func title(of style: PageChoices.Style) -> String {
         switch style {
@@ -104,6 +108,7 @@ public struct PrintedPage: Equatable, Sendable {
         func lines(_ all: [String]) -> String {
             all.enumerated().map { $0.offset == 0 ? "<b>\(Self.safe($0.element))</b>" : Self.safe($0.element) }.joined(separator: "<br>")
         }
+        let room = logo == nil ? "" : "<div style=\"height: \(logoHeight + 12)pt\"></div>"
         let start = isRightToLeft ? "right" : "left", end = isRightToLeft ? "left" : "right"
         func cell(_ tag: String, _ text: String, isNumber: Bool = false) -> String {
             "<" + tag + (isNumber ? " class=\"n\"" : "") + ">" + Self.safe(text) + "</" + tag + ">"
@@ -115,7 +120,7 @@ public struct PrintedPage: Equatable, Sendable {
         let sums = (sums.map { ($0, "") } + [(left, " class=\"left\"")]).map { fact, style in
             "<tr\(style)><td>\(Self.safe(fact.name))</td><td class=\"n\">\(Self.safe(fact.value))</td></tr>"
         }.joined()
-        if isNarrow { return receipt(sums: sums, isRightToLeft: isRightToLeft, start: start, end: end) }
+        if isNarrow { return receipt(room: room, sums: sums, isRightToLeft: isRightToLeft, start: start, end: end) }
         return """
             <!DOCTYPE html><html dir="\(isRightToLeft ? "rtl" : "ltr")"><head><meta charset="utf-8"><style>
             body { font-family: -apple-system, sans-serif; font-size: 10pt; color: #000; background: #fff; margin: 0; }
@@ -126,7 +131,7 @@ public struct PrintedPage: Equatable, Sendable {
             .rows th:first-child, .rows td:first-child { padding-\(start): 0; white-space: nowrap; }
             .sums { margin-top: 10pt; } .left td { font-weight: bold; font-size: 12pt; border-top: 1pt solid #000; }
             tr { page-break-inside: avoid; } p { margin-top: 24pt; }
-            </style></head><body>
+            </style></head><body>\(room)
             <table class="wide"><tr><td><h1>\(Self.safe(title))</h1>\(state.map(Self.safe) ?? "")</td><td class="n">\(lines(own))</td></tr>
             <tr><td style="padding-top: 24pt">\(lines(partner))</td>
             <td style="padding-top: 24pt"><table class="facts" align="\(end)">\(facts)</table></td></tr></table>
@@ -137,7 +142,7 @@ public struct PrintedPage: Equatable, Sendable {
             """
     }
 
-    private func receipt(sums: String, isRightToLeft: Bool, start: String, end: String) -> String {
+    private func receipt(room: String, sums: String, isRightToLeft: Bool, start: String, end: String) -> String {
         let items = rows.map { row in
             let times = [parts.contains(.quantity) ? row.quantity + (row.unit.isEmpty || !parts.contains(.action) ? "" : " " + row.unit) : "", parts.contains(.price) ? row.price : ""]
                 .filter { !$0.isEmpty }.joined(separator: " \u{D7} ")
@@ -153,7 +158,7 @@ public struct PrintedPage: Equatable, Sendable {
             h1 { font-size: 11pt; margin: 6pt 0 0 0; } p { margin: 4pt 0; } .n { text-align: \(end); white-space: nowrap; padding-\(start): 6pt; }
             .own { text-align: center; } .items { margin-top: 8pt; } .items td { border-top: 0.5pt solid #bbb; } .sums { margin-top: 4pt; border-top: 1pt solid #000; }
             .left td { font-weight: bold; font-size: 10pt; } tr { page-break-inside: avoid; }
-            </style></head><body><div class="own">\(block(own))</div><h1>\(Self.safe(title))</h1>
+            </style></head><body>\(room)<div class="own">\(block(own))</div><h1>\(Self.safe(title))</h1>
             \(block((state.map { [$0] } ?? []) + facts.map { $0.name + ": " + $0.value }))\(block(partner))
             <table class="items">\(items)</table><table class="sums">\(sums)</table>
             \(([notes] + closing).filter { !$0.isEmpty }.map { "<p>" + Self.safe($0) + "</p>" }.joined())
@@ -224,6 +229,7 @@ extension BusinessModel {
             if !look.payable.isEmpty { page.closing.append([look.payable, own.name].filter { !$0.isEmpty }.joined(separator: " ")) }
             if !look.contact.isEmpty { page.closing.append([look.contact, own.contact, own.phone, own.email].filter { !$0.isEmpty }.joined(separator: " ")) }
             page.closing.append(look.closing)
+            (page.logo, page.logoHeight) = (look.logo, look.logoHeight ?? page.logoHeight)
         }
         return page
     }

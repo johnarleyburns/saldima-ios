@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import PDFKit
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -50,7 +51,12 @@ struct PrintView: View {
         .coveredWhenAway(app)
         .onAppear { if model.own.name.isEmpty { showsOwn = true } }
         .onChange(of: wanted, initial: true) {
-            pdf = wanted.page.map { PagePrinter.pdf($0.html(isRightToLeft: wanted.isRightToLeft), isLetter: locale.measurementSystem == .us, isNarrow: $0.isNarrow) }
+            pdf = wanted.page.map { page in
+                let logo = page.logo.flatMap(UIImage.init).map { image in
+                    PagePrinter.Logo(image: image, height: CGFloat(page.logoHeight), place: page.isNarrow ? 0.5 : wanted.isRightToLeft ? 1 : 0)
+                }
+                return PagePrinter.pdf(page.html(isRightToLeft: wanted.isRightToLeft), isLetter: locale.measurementSystem == .us, isNarrow: page.isNarrow, logo: logo)
+            }
         }
         .sheet(isPresented: $showsOptions) { PageOptionsView(app: app, model: model) }
         .sheet(isPresented: $showsOwn) { OwnBusinessView(app: app, model: model) }
@@ -105,7 +111,15 @@ enum PagePrinter {
         override var printableRect: CGRect { paper.insetBy(dx: margin, dy: margin) }
     }
 
-    static func pdf(_ html: String, isLetter: Bool, isNarrow: Bool = false) -> Data {
+    /// A picture at the top of the first page. In the HTML it would come too late to be printed.
+    struct Logo {
+        let image: UIImage
+        let height: CGFloat
+        /// 0 is left, 1 is right.
+        let place: CGFloat
+    }
+
+    static func pdf(_ html: String, isLetter: Bool, isNarrow: Bool = false, logo: Logo? = nil) -> Data {
         let sheets = Sheets(isLetter: isLetter, isNarrow: isNarrow)
         sheets.addPrintFormatter(UIMarkupTextPrintFormatter(markupText: html), startingAtPageAt: 0)
         return UIGraphicsPDFRenderer(bounds: sheets.paperRect).pdfData { context in
@@ -113,6 +127,11 @@ enum PagePrinter {
             for page in 0..<sheets.numberOfPages {
                 context.beginPage()
                 sheets.drawPage(at: page, in: sheets.paperRect)
+                if page == 0, let logo, logo.image.size.width > 0, logo.image.size.height > 0 {
+                    let room = sheets.printableRect, scale = min(logo.height / logo.image.size.height, room.width / logo.image.size.width)
+                    let size = CGSize(width: logo.image.size.width * scale, height: logo.image.size.height * scale)
+                    logo.image.draw(in: CGRect(origin: CGPoint(x: room.minX + (room.width - size.width) * logo.place, y: room.minY), size: size))
+                }
             }
         }
     }
@@ -123,6 +142,8 @@ private struct PageOptionsView: View {
     let app: AppModel
     let model: BusinessModel
     @State private var page = PageChoices()
+    @State private var picked: PhotosPickerItem?
+    @State private var failed = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -134,6 +155,19 @@ private struct PageOptionsView: View {
                 Section {
                     Picker("Style", selection: $page.style) {
                         ForEach(PageChoices.Style.allCases) { Text(PrintedPage.title(of: $0)) }
+                    }
+                }
+                Section {
+                    if let logo = page.logo.flatMap(UIImage.init) {
+                        Image(uiImage: logo).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: 80).accessibilityLabel("Logo")
+                        Picker("Size of the logo", selection: Binding(get: { page.logoHeight ?? PrintedPage.logoHeights[1] }, set: { page.logoHeight = $0 })) {
+                            Text("Small").tag(PrintedPage.logoHeights[0])
+                            Text("Medium").tag(PrintedPage.logoHeights[1])
+                            Text("Large").tag(PrintedPage.logoHeights[2])
+                        }
+                        Button("Remove the logo", role: .destructive) { (page.logo, page.logoHeight) = (nil, nil) }
+                    } else {
+                        PhotosPicker(selection: $picked, matching: .images) { Label("Choose a logo", systemImage: "photo") }
                     }
                 }
                 Section {
@@ -165,10 +199,33 @@ private struct PageOptionsView: View {
         }
         .announces(model.problem)
         .coveredWhenAway(app)
+        .onChange(of: picked) { _, item in
+            guard let item else { return }
+            picked = nil
+            Task {
+                let data = try? await item.loadTransferable(type: Data.self)
+                page.logo = data.flatMap(UIImage.init).flatMap(Self.small)
+                failed = page.logo == nil
+            }
+        }
+        .alert("That photo could not be used", isPresented: $failed) { Button("OK") {} }
         .onAppear {
             model.problem = nil
             page = model.pageChoices
         }
+    }
+
+    /// Large enough for paper, small enough for the book's backup.
+    private static func small(_ image: UIImage) -> Data? {
+        let longest = max(image.size.width, image.size.height)
+        guard longest > 0 else { return nil }
+        let scale = min(1, 900 / longest), size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let drawn = UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+        // PNG keeps what is see-through. A photo is much smaller as JPEG.
+        guard let png = drawn.pngData(), png.count <= 500_000 else { return drawn.jpegData(compressionQuality: 0.85) }
+        return png
     }
 }
 
