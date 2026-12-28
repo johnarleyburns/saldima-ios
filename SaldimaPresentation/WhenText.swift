@@ -94,7 +94,8 @@ public struct WhenText: Sendable {
             return date.formatted(Date.FormatStyle(locale: locale, calendar: utc, timeZone: .gmt).month(.abbreviated).year())
         }
         if from == to || first.hasSuffix("-01-01") && last.hasSuffix("-12-31") && first.prefix(4) == last.prefix(4) { return span(from, to) }
-        return "\(date(of: to).map { shortDay(from, now: $0) } ?? fullDay(from)) \u{2013} \(fullDay(to))"
+        // A line ends only between the two.
+        return [date(of: to).map { shortDay(from, now: $0) } ?? fullDay(from), fullDay(to)].map { $0.replacing(" ", with: "\u{A0}") }.joined(separator: "\u{A0}\u{2013} ")
     }
 
     /// The days of a week in this person's order, with their number from Sunday on.

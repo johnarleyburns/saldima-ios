@@ -38,8 +38,11 @@ public final class ReportModel {
     public private(set) var trouble: LoadTrouble?
     public private(set) var period: StatementPeriod
     public var choices = ReportChoices() {
-        // Side by side an account always says something.
-        didSet { if choices.step != nil, choices.parents == .hidden { choices.parents = .own } }
+        didSet {
+            // Side by side an account always says something, and at first what is in it, as GnuCash has it.
+            if choices.step != nil, choices.parents == .hidden { choices.parents = .own }
+            if (choices.step == nil) != (oldValue.step == nil), choices.parents == oldValue.parents { choices.parents = choices.step == nil ? .own : .total }
+        }
     }
     /// Of a report that lists transactions.
     public var ledger: LedgerChoices
