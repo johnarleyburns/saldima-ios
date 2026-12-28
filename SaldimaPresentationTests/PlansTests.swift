@@ -152,7 +152,7 @@ struct PlansTests {
         await plans.load()
         #expect(plans.all.first?.plan.description == "Window cleaning" && plans.all.first?.plan.asks == ["hours"])
         // Two lines, of which one takes the rest.
-        let lines = try change(desk, "Cleaning")
+        let lines = try change(desk, "Window cleaning")
         lines.addLine()
         lines.choose(desk.expense, for: .line(lines.lines[0]))
         lines.choose(desk.income, for: .line(lines.lines[1]))
@@ -164,7 +164,7 @@ struct PlansTests {
         let sides = try #require(plans.all.first?.plan.sides)
         #expect(sides.map(\.debit) == ["hours * 25.50 - (3 + i)", "3 + i", ""] && sides.last?.credit == "hours * 25.50")
         // And back to a number.
-        let plain = try change(desk, "Cleaning")
+        let plain = try change(desk, "Window cleaning")
         plain.removeLine(plain.lines[1])
         plain.usesFormulas = false
         plain.amount = "40"

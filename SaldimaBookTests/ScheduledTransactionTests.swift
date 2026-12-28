@@ -381,6 +381,7 @@ struct WholePlanTests {
         #expect(try await again.transactions().isEmpty)
         // The rest of it can change.
         draft.enabled = false
+        draft.templateSplits = []
         try await again.changeScheduledTransaction(plan, to: draft, ids: ids)
         #expect(try await again.scheduledTransaction(plan)?.enabled == false)
         #expect(try xml(other).contains(">amount<"))
