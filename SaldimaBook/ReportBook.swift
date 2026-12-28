@@ -27,6 +27,9 @@ public enum ReportPart: String, CaseIterable, Sendable {
     /// A debt, a sale and capital are negative in the book, and read as positive.
     public var isCreditNormal: Bool { self != .assets && self != .expenses }
 
+    /// As it reads, or back again.
+    public func turned(_ money: Money) -> Money { natural(money) }
+
     func natural(_ money: Money) -> Money { isCreditNormal ? money.negated() : money }
 }
 

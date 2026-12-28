@@ -18308,6 +18308,15 @@
     }
    }
   },
+  "Budget by account": {
+   "extractionState": "manual"
+  },
+  "Budget over time": {
+   "extractionState": "manual"
+  },
+  "Budget report": {
+   "extractionState": "manual"
+  },
   "Business Card": {
    "extractionState": "manual",
    "localizations": {
@@ -31404,6 +31413,9 @@
     }
    }
   },
+  "Each period with all before it": {
+   "extractionState": "manual"
+  },
   "Each purchase account by itself": {
    "extractionState": "manual",
    "localizations": {
@@ -39186,6 +39198,9 @@
      }
     }
    }
+  },
+  "Happened": {
+   "extractionState": "manual"
   },
   "Health Insurance": {
    "extractionState": "manual",
@@ -65841,6 +65856,12 @@
     }
    }
   },
+  "Planned balance sheet": {
+   "extractionState": "manual"
+  },
+  "Planned income statement": {
+   "extractionState": "manual"
+  },
   "Platform Fees (Airbnb/VRBO)": {
    "extractionState": "manual",
    "localizations": {
@@ -92110,6 +92131,9 @@
     }
    }
   },
+  "There is no budget yet. Make one under Budget in Settings.": {
+   "extractionState": "manual"
+  },
   "There is no customer %@ in your book.": {
    "extractionState": "manual",
    "localizations": {
@@ -95729,6 +95753,9 @@
     }
    }
   },
+  "This report is about a budget.": {
+   "extractionState": "manual"
+  },
   "This report is about customers.": {
    "extractionState": "manual",
    "localizations": {
@@ -95882,6 +95909,9 @@
      }
     }
    }
+  },
+  "This report is not about a budget.": {
+   "extractionState": "manual"
   },
   "This report lists transactions.": {
    "extractionState": "manual",
@@ -102439,6 +102469,9 @@
      }
     }
    }
+  },
+  "What there was before, and what is new": {
+   "extractionState": "manual"
   },
   "What you collect waits in the account until you pay it to the state. Use parts when it goes to several places.": {
    "extractionState": "manual",

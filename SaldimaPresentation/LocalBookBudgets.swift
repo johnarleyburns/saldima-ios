@@ -104,3 +104,69 @@ extension LocalBook {
         return day
     }
 }
+
+// MARK: - Reports
+
+extension LocalBook {
+    func budgetReport(_ call: RunBudget) async throws -> RunBudget.Reply {
+        let store = try opened().store, cards = try await budgets(), today = when.dayOf(clock.now())
+        let card = cards.budgets.first { $0.id == call.budgeting.budget } ?? cards.budgets.first { $0.periods.contains { $0.from <= today && today <= $0.to } } ?? cards.budgets.last
+        guard let card, !card.periods.isEmpty else {
+            return .init(currency: cards.currency, budgets: cards.budgets, budget: nil, first: 0, last: 0, rows: [], lines: [], complete: true)
+        }
+        let book = try await store.budgetBook(card.id), end = card.periods.count - 1
+        var (first, last) = (min(max(call.budgeting.first ?? 0, 0), end), min(max(call.budgeting.last ?? end, 0), end))
+        if last < first { last = first }
+        var lines: [RunBudget.Line] = [], rows: [RunReport.Row] = []
+        let choices = call.choices, range = first...last
+        switch call.report {
+        case .budgetReport:
+            var options = BudgetReportOptions()
+            (options.range, options.accounts, options.includesChildren, options.levels) = (range, choices.accounts, choices.includesChildren, choices.levels)
+            (options.isFlat, options.showsUnused, options.addsUp) = (choices.isFlat, choices.showsUnused, call.budgeting.addsUp)
+            (options.hasBefore, options.hasAfter, options.hasTotal) = (false, false, true)
+            lines = try book.table(options).rows.map { row in
+                .init(
+                    account: row.account, name: row.name, part: Self.part(row.part), depth: row.depth, cells: try row.cells.dropLast().map(Self.cell),
+                    total: try Self.cell(row.cells[row.cells.count - 1]))
+            }
+        case .budgetFlow:
+            (first, last) = (first, first)
+            for (part, found) in try book.flow(first) where !found.isEmpty {
+                func line(_ account: Guid?, _ name: String, _ planned: Money, _ happened: Money) throws -> RunBudget.Line {
+                    let cell = try Self.cell(.init(budget: part.turned(planned), actual: part.turned(happened)))
+                    return .init(account: account, name: name, part: Self.part(part), depth: 0, cells: [cell], total: cell)
+                }
+                lines += try found.map { try line($0.account, $0.path, $0.budget, $0.actual) }
+                lines.append(try line(nil, "", found.map(\.budget).reduce(.zero, Money.add), found.map(\.actual).reduce(.zero, Money.add)))
+            }
+        case .budgetChart:
+            let cells = try call.budgeting.account.map { try book.line(of: $0, range, addsUp: call.budgeting.addsUp) } ?? book.expenses(range, addsUp: call.budgeting.addsUp)
+            var account: Account?
+            if let id = call.budgeting.account { account = try await store.account(id) }
+            if !cells.isEmpty {
+                let shown = try cells.map(Self.cell)
+                lines = [.init(
+                    account: account?.guid, name: account?.name ?? "", part: account.flatMap { ReportPart(accountType: $0.accountType) }.map(Self.part) ?? .expenses, depth: 0,
+                    cells: shown, total: shown[shown.count - 1])]
+            }
+        case .budgetIncome:
+            var options = IncomeStatementOptions()
+            (options.table, options.hasIncomeFirst) = (Self.table(choices), choices.hasIncomeFirst)
+            (options.headings, options.totals) = (Self.parts(without: choices.untitled), Self.parts(without: choices.untotalled))
+            rows = try book.incomeStatement(range, options).map(Self.row)
+        case .budgetBalance:
+            (first, last) = (0, end)
+            var options = BudgetBook.BalanceOptions()
+            (options.table, options.tellsNew) = (Self.table(choices), call.budgeting.tellsNew)
+            rows = try book.balanceSheet(options).map(Self.row)
+        default: throw Self.invalid(say("This report is not about a budget."))
+        }
+        return .init(
+            currency: cards.currency, budgets: cards.budgets, budget: card, first: first, last: last, rows: rows, lines: lines, complete: !book.leavesSomeOut)
+    }
+
+    private static func cell(_ cell: BudgetTable.Cell) throws -> RunBudget.Cell {
+        .init(planned: try cents(cell.budget), happened: try cents(cell.actual), difference: try cents(cell.difference))
+    }
+}

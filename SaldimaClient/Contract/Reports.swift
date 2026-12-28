@@ -8,6 +8,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case netWorth, incomeAndExpenses, cashFlowChart, averageBalance, assetChart, liabilityChart, incomeChart, expenseChart
     /// What will be, with everything that is scheduled. The first is a chart.
     case balanceForecast, plannedSummary
+    /// About a budget, asked for with `RunBudget`.
+    case budgetReport, budgetIncome, budgetBalance, budgetFlow, budgetChart
     /// What each customer brought in, asked for with `RunCustomers`.
     case customerSummary
     /// Of one account. It is opened from that account.
@@ -27,6 +29,12 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     public var isChart: Bool {
         switch self {
         case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast: true
+        default: false
+        }
+    }
+    public var isBudget: Bool {
+        switch self {
+        case .budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart: true
         default: false
         }
     }
@@ -81,6 +89,13 @@ public struct ReportChoices: Codable, Equatable, Sendable {
     public var includesChildren = false
 
     public init() {}
+
+    /// As GnuCash starts this one.
+    public static func usual(for report: ReportName) -> ReportChoices {
+        var choices = ReportChoices()
+        if report == .budgetReport { choices.levels = 2 }
+        return choices
+    }
 }
 
 public struct RunReport: ToolCall, Equatable {

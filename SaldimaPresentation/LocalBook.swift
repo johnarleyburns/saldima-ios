@@ -61,6 +61,7 @@ public actor LocalBook: ToolCaller {
         case let call as UnvoidEntry: return (try await unvoidEntry(call.transactionId), [])
         case is ListBudgets: return (try await budgets(), [])
         case let call as GetBudget: return (try await budget(call), [])
+        case let call as RunBudget: return (try await budgetReport(call), [])
         case let call as CreateBudget: return (try await createBudget(call), [])
         case let call as ChangeBudget: return (try await changeBudget(call), [])
         case let call as DeleteBudget: return (try await deleteBudget(call.id), [])

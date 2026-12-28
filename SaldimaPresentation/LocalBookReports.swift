@@ -34,6 +34,7 @@ extension LocalBook {
                 lines = try book.cashFlow(from: from, to: to, options)
             case .transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .register: throw Self.invalid(say("This report lists transactions."))
             case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast: throw Self.invalid(say("This report is a chart."))
+            case .budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart: throw Self.invalid(say("This report is about a budget."))
             case .party, .customerSummary: throw Self.invalid(say("This report is about customers."))
             case .trialBalance:
                 var options = TrialBalanceOptions()
@@ -51,7 +52,7 @@ extension LocalBook {
         return .init(currency: currency, rows: try lines.map(Self.row), complete: !book.leavesSomeOut(until: to))
     }
 
-    private static func table(_ choices: ReportChoices) -> AccountTableOptions {
+    static func table(_ choices: ReportChoices) -> AccountTableOptions {
         var table = AccountTableOptions()
         table.levels = choices.levels
         table.isFlat = choices.isFlat
@@ -70,7 +71,7 @@ extension LocalBook {
         EntryPattern(pattern.text, isCaseSensitive: pattern.isCaseSensitive, isRegularExpression: pattern.isRegularExpression)
     }
 
-    private static func parts(without left: Set<StatementPart>) -> Set<ReportPart> {
+    static func parts(without left: Set<StatementPart>) -> Set<ReportPart> {
         Set(ReportPart.allCases.filter { !left.contains(part($0)) })
     }
 
@@ -84,7 +85,7 @@ extension LocalBook {
         }
     }
 
-    private static func row(_ line: ReportLine) throws -> RunReport.Row {
+    static func row(_ line: ReportLine) throws -> RunReport.Row {
         let kind: RunReport.Row.Kind = switch line.kind {
         case .heading(let part): .heading(self.part(part))
         case .account(let id): .account(id)
