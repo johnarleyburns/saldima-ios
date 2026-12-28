@@ -21,7 +21,7 @@ struct HomeView: View {
             Tab("Review", systemImage: "checkmark.circle", value: Place.review) {
                 ReviewView(app: app, session: session)
             }
-            .badge(session.review.pending)
+            .badge(session.review.pending + session.plans.waiting)
             Tab("Receipts", systemImage: "receipt", value: Place.receipts) {
                 ReceiptsView(app: app, session: session)
             }

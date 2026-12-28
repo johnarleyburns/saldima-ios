@@ -103,6 +103,7 @@ struct TransactionView: View {
                 Button("Unvoid", systemImage: "arrow.uturn.backward") { Task { await model.unvoid() } }
             } else {
                 Button("Copy", systemImage: "plus.square.on.square") { entry = session.copy(of: model) }
+                Button("Repeat\u{2026}", systemImage: "repeat") { entry = session.plan(like: model) }
             }
             if model.canChange {
                 Button("Void\u{2026}", systemImage: "nosign") { (reason, asksToVoid) = ("", true) }

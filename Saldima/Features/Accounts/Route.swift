@@ -20,6 +20,7 @@ enum Route: Hashable {
     case register(Guid)
     case backup
     case invoices
+    case plans
 }
 
 extension View {
@@ -49,6 +50,8 @@ extension View {
                 BackupView(backup: app.backup)
             case .invoices:
                 InvoicesView(app: app, model: session.business)
+            case .plans:
+                PlansView(app: app, session: session)
             }
         }
     }

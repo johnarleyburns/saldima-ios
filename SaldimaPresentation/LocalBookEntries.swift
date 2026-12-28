@@ -12,21 +12,25 @@ extension LocalBook {
         if try await store.transactions().contains(where: { $0.guid == call.id }) { return .init(transactionId: call.id) }
         let description = Self.tidy(call.description)
         guard !description.isEmpty else { throw Self.invalid(say("Add a description.")) }
-        guard call.sides.count >= 2, Set(call.sides.map(\.accountId)).count >= 2 else {
-            throw Self.invalid(say("Choose two different accounts."))
-        }
-        let splits = try call.sides.map { side in
-            StoredSplit(accountGuid: side.accountId, value: try Self.money(side.amount), memo: Self.tidy(side.memo))
-        }
-        guard splits.allSatisfy({ $0.value.num != 0 }) else { throw Self.invalid(say("The amount must be more than zero.")) }
-        guard try splits.reduce(Money.zero, { try Self.sum($0, $1.value) }).num == 0 else { throw Self.unequal }
-        try await check(call.sides.map(\.accountId), in: store)
+        let splits = try await checked(call.sides, in: store)
         try await saving {
             _ = try await store.post(
                 date: call.date.rawValue, description: description, splits: splits, number: Self.tidy(call.number),
                 notes: Self.tidy(call.notes), as: call.id, ids: ids)
         }
         return .init(transactionId: call.id)
+    }
+
+    /// The sides of something new, if they are fit for the book.
+    func checked(_ sides: [EntrySide], in store: BookStore) async throws -> [StoredSplit] {
+        guard sides.count >= 2, Set(sides.map(\.accountId)).count >= 2 else { throw Self.invalid(say("Choose two different accounts.")) }
+        let splits = try sides.map { side in
+            StoredSplit(accountGuid: side.accountId, value: try Self.money(side.amount), memo: Self.tidy(side.memo))
+        }
+        guard splits.allSatisfy({ $0.value.num != 0 }) else { throw Self.invalid(say("The amount must be more than zero.")) }
+        guard try splits.reduce(Money.zero, { try Self.sum($0, $1.value) }).num == 0 else { throw Self.unequal }
+        try await check(sides.map(\.accountId), in: store)
+        return splits
     }
 
     func changeEntry(_ call: ChangeEntry) async throws -> ChangeEntry.Reply {

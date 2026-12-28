@@ -41,11 +41,11 @@ struct XMLBookDocumentScheduledTests {
             advanceRemindDays: 0,
             start: "2026-01-01",
             end: nil,
-            recurrence: recurrence,
-            templateSplits: [
+            recurrences: [recurrence],
+            template: .init(description: "Paycheck", number: "", notes: "", splits: [
                 ScheduledSplitRow(accountGuid: bank, value: try Money(num: 100_000, denom: 100)),
                 ScheduledSplitRow(accountGuid: salary, value: try Money(num: -100_000, denom: 100)),
-            ],
+            ]),
             currencyCode: "USD",
             currencyFraction: 100,
             ids: SeededIDGenerator(start: 900)
@@ -144,11 +144,11 @@ struct XMLBookDocumentScheduledTests {
             advanceRemindDays: 0,
             start: "2026-01-01",
             end: nil,
-            recurrence: Recurrence(periodType: .month, start: "2026-01-01"),
-            templateSplits: [
+            recurrences: [Recurrence(periodType: .month, start: "2026-01-01")],
+            template: .init(description: "Rent", number: "", notes: "", splits: [
                 ScheduledSplitRow(accountGuid: bank, value: try Money(num: -150_000, denom: 100)),
                 ScheduledSplitRow(accountGuid: salary, value: try Money(num: 150_000, denom: 100)),
-            ],
+            ]),
             currencyCode: "USD",
             currencyFraction: 100,
             ids: SeededIDGenerator(start: 900)
@@ -175,11 +175,11 @@ struct XMLBookDocumentScheduledTests {
             advanceRemindDays: 5,
             start: "2026-01-06",
             end: .occurrences(12),
-            recurrence: recurrence,
-            templateSplits: [
+            recurrences: [recurrence],
+            template: .init(description: "Biweekly thing", number: "", notes: "", splits: [
                 ScheduledSplitRow(accountGuid: bank, value: try Money(num: 2_500, denom: 100)),
                 ScheduledSplitRow(accountGuid: salary, value: try Money(num: -2_500, denom: 100)),
-            ],
+            ]),
             currencyCode: "USD",
             currencyFraction: 100,
             ids: SeededIDGenerator(start: 900)
@@ -221,11 +221,11 @@ struct XMLBookDocumentScheduledTests {
             advanceRemindDays: 0,
             start: "2026-01-01",
             end: .date("2026-12-31"),
-            recurrence: Recurrence(periodType: .month, start: "2026-01-01"),
-            templateSplits: [
+            recurrences: [Recurrence(periodType: .month, start: "2026-01-01")],
+            template: .init(description: "Ends on a date", number: "", notes: "", splits: [
                 ScheduledSplitRow(accountGuid: bank, value: try Money(num: 1_000, denom: 100)),
                 ScheduledSplitRow(accountGuid: salary, value: try Money(num: -1_000, denom: 100)),
-            ],
+            ]),
             currencyCode: "USD",
             currencyFraction: 100,
             ids: SeededIDGenerator(start: 900)
@@ -252,11 +252,11 @@ struct XMLBookDocumentScheduledTests {
             advanceRemindDays: 0,
             start: "2026-01-01",
             end: nil,
-            recurrence: Recurrence(periodType: .month, start: "2026-01-01"),
-            templateSplits: [
+            recurrences: [Recurrence(periodType: .month, start: "2026-01-01")],
+            template: .init(description: "Advances", number: "", notes: "", splits: [
                 ScheduledSplitRow(accountGuid: bank, value: try Money(num: 1_000, denom: 100)),
                 ScheduledSplitRow(accountGuid: salary, value: try Money(num: -1_000, denom: 100)),
-            ],
+            ]),
             currencyCode: "USD",
             currencyFraction: 100,
             ids: SeededIDGenerator(start: 900)
@@ -292,11 +292,11 @@ struct XMLBookDocumentScheduledTests {
             advanceRemindDays: 0,
             start: "2026-01-01",
             end: nil,
-            recurrence: recurrence,
-            templateSplits: [
+            recurrences: [recurrence],
+            template: .init(description: "Original", number: "", notes: "", splits: [
                 ScheduledSplitRow(accountGuid: bank, value: try Money(num: 1_000, denom: 100)),
                 ScheduledSplitRow(accountGuid: salary, value: try Money(num: -1_000, denom: 100)),
-            ],
+            ]),
             currencyCode: "USD",
             currencyFraction: 100,
             ids: SeededIDGenerator(start: 900)

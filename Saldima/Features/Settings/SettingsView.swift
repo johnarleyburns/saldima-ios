@@ -39,6 +39,7 @@ struct SettingsView: View {
                 }
                 Section {
                     NavigationLink("Invoices and bills") { InvoicesView(app: app, model: session.business) }
+                    NavigationLink("Scheduled") { PlansView(app: app, session: session) }
                 }
                 Section {
                     NavigationLink {

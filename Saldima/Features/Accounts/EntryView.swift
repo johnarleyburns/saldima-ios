@@ -33,10 +33,11 @@ struct EntryView: View {
                 } else {
                     Section {} footer: { Text("The accounts and amounts of this one can only be changed in desktop GnuCash for now.") }
                 }
+                if let repeats = model.repeats { RepeatSections(model: repeats, first: model.date) }
                 details
             }
             .disabled(model.isSaving)
-            .navigationTitle(model.isNew ? say("New entry") : say("Edit"))
+            .navigationTitle(!model.isNew ? say("Edit") : model.repeats == nil ? say("New entry") : say("New scheduled entry"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -89,7 +90,8 @@ struct EntryView: View {
                 TextField("Shop, person or reason", text: $model.what, axis: .vertical)
                     .multilineTextAlignment(.trailing)
             }
-            DatePicker("Date", selection: $model.pickedDate, displayedComponents: .date)
+            DatePicker(model.repeats == nil ? say("Date") : say("Starts"), selection: $model.pickedDate, displayedComponents: .date)
+                .disabled(!model.canChangeDate)
         }
     }
 
@@ -133,6 +135,9 @@ struct EntryView: View {
     private var details: some View {
         Section {
             DisclosureGroup("More") {
+                if let repeats = model.repeats {
+                    TextField("Name of the schedule", text: Binding(get: { repeats.name }, set: { repeats.name = $0 }))
+                }
                 TextField("Number", text: $model.number)
                 TextField("Notes", text: $model.notes, axis: .vertical)
                 if model.canChangeSides {

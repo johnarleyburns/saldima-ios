@@ -39,6 +39,7 @@ struct AccountsView: View {
             await model.load()
             await books.load()
             await session.business.load()
+            await session.plans.load()
         }
         .alert(
             "Not opened",
@@ -161,6 +162,17 @@ struct AccountsView: View {
                     Section {
                         NavigationLink(value: Route.invoices) {
                             SaldimaRow(title: say("Invoices and bills"), subtitle: session.business.summary) {
+                                EmptyView()
+                            } trailing: {
+                                EmptyView()
+                            }
+                        }
+                    }
+                }
+                if session.plans.isUsed {
+                    Section {
+                        NavigationLink(value: Route.plans) {
+                            SaldimaRow(title: say("Scheduled"), subtitle: session.plans.summary) {
                                 EmptyView()
                             } trailing: {
                                 EmptyView()

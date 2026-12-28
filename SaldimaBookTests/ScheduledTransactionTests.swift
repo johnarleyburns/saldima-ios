@@ -299,3 +299,87 @@ struct ScheduledTransactionTests {
         #expect(due.contains { $0.scheduledTransactionGuid == guid } == false)
     }
 }
+
+@Suite("Whole plans")
+struct WholePlanTests {
+    private func open() async throws -> (store: BookStore, url: URL, bank: Guid, pay: Guid, food: Guid) {
+        let url = try scheduleBook(), store = try BookStore(url: url), roots = try await store.accounts()
+        func id(_ name: String) throws -> Guid { try #require(account(named: name, in: roots)).guid }
+        return (store, url, try id("Checking"), try id("Salary"), try id("Groceries"))
+    }
+
+    private func xml(_ url: URL) throws -> String { try #require(BookText.xml(of: Data(contentsOf: url))) }
+
+    @Test("what a plan enters has its words, number, notes and memos, and says which plan it came from")
+    func entered() async throws {
+        let (store, url, bank, pay, _) = try await open(), ids = SeededIDGenerator(start: 900)
+        let plan = try await store.createScheduledTransaction(ScheduledTransactionDraft(
+            name: "Pay", start: "2026-01-05", recurrence: Recurrence(periodType: .month, start: "2026-01-05"), also: [Recurrence(periodType: .endOfMonth, start: "2026-01-31")],
+            templateSplits: [.init(accountGuid: bank, value: try Money(num: 100, denom: 1), memo: "Into the bank"), .init(accountGuid: pay, value: try Money(num: -100, denom: 1))],
+            text: "From work", number: "7", notes: "Both days"), ids: ids)
+        #expect(try await store.dueScheduledInstances(asOf: "2026-02-04").map(\.date) == ["2026-01-05", "2026-01-31"])
+        let entry = try await store.approveScheduledInstance(plan, date: "2026-01-05", ids: ids)
+        let found = try #require(try await store.transactions().first { $0.guid == entry })
+        #expect(found.description == "From work")
+        let (number, notes) = try await store.numberAndNotes(of: entry)
+        #expect(number == "7" && notes == "Both days")
+        #expect(found.splits.map(\.memo) == ["Into the bank", ""])
+        #expect(try xml(url).contains("<slot:key>from-sched-xaction</slot:key>"))
+        let kept = try #require(try await store.scheduledTransaction(plan))
+        #expect(kept.isPlain && kept.text == "From work" && kept.name == "Pay" && kept.recurrences.count == 2 && kept.templateSplits.first?.memo == "Into the bank")
+    }
+
+    @Test("everything about a plan can change, and what it entered so far stays")
+    func changed() async throws {
+        let (store, url, bank, pay, food) = try await open(), ids = SeededIDGenerator(start: 900)
+        var draft = ScheduledTransactionDraft(
+            name: "Food", start: "2026-01-05", end: .occurrences(6), recurrence: Recurrence(periodType: .month, start: "2026-01-05"),
+            templateSplits: [.init(accountGuid: food, value: try Money(num: 100, denom: 1)), .init(accountGuid: bank, value: try Money(num: -100, denom: 1))], notes: "Old")
+        let plan = try await store.createScheduledTransaction(draft, ids: ids)
+        for day in ["2026-01-05", "2026-02-05"] { _ = try await store.approveScheduledInstance(plan, date: day, ids: ids) }
+        // Four are left, and saying so changes nothing.
+        draft.end = .occurrences(4)
+        try await store.changeScheduledTransaction(plan, to: draft, ids: ids)
+        #expect(try await store.scheduledTransaction(plan)?.end == .occurrences(6))
+        #expect(try await store.scheduledTransaction(plan)?.remaining == 4)
+        draft.end = .occurrences(6)
+        try await store.changeScheduledTransaction(plan, to: draft, ids: ids)
+        #expect(try await store.scheduledTransaction(plan)?.remaining == 6)
+
+        draft.recurrences = [Recurrence(periodType: .week, multiplier: 2, start: "2026-01-05")]
+        (draft.end, draft.notes, draft.text) = (.date("2026-03-31"), "", "Market")
+        draft.templateSplits = [
+            .init(accountGuid: food, value: try Money(num: 30, denom: 1)), .init(accountGuid: pay, value: try Money(num: 12, denom: 1)),
+            .init(accountGuid: bank, value: try Money(num: -42, denom: 1)),
+        ]
+        try await store.changeScheduledTransaction(plan, to: draft, ids: ids)
+        let again = try BookStore(url: url), now = try #require(try await again.scheduledTransaction(plan))
+        #expect(now.last == "2026-02-05" && now.instanceCount == 2 && now.end == .date("2026-03-31") && now.remaining == nil)
+        #expect(now.text == "Market" && now.notes.isEmpty && now.templateSplits.map(\.accountGuid) == [food, pay, bank])
+        #expect(try await again.plannedEntries(from: "2026-01-01", to: "2026-12-31").map(\.day) == ["2026-02-16", "2026-03-02", "2026-03-16", "2026-03-30"])
+        #expect(!(try xml(url).contains("rem-occur")))
+        #expect(try await again.transactions().count == 2)
+    }
+
+    @Test("a plan with a formula stays as it is, and is never entered with a wrong amount")
+    func formula() async throws {
+        let (store, url, bank, _, food) = try await open(), ids = SeededIDGenerator(start: 900)
+        var draft = ScheduledTransactionDraft(
+            name: "Power", autoCreate: true, start: "2026-01-05", recurrence: Recurrence(periodType: .month, start: "2026-01-05"),
+            templateSplits: [.init(accountGuid: food, value: try Money(num: 100, denom: 1)), .init(accountGuid: bank, value: try Money(num: -100, denom: 1))])
+        let plan = try await store.createScheduledTransaction(draft, ids: ids)
+        let text = try xml(url).replacing("type=\"string\">100.00<", with: "type=\"string\">amount<").replacing("type=\"numeric\">100/1<", with: "type=\"numeric\">0/1<")
+        let other = url.deletingLastPathComponent().appendingPathComponent("formula-\(UUID().uuidString).gnucash")
+        try Data(text.utf8).write(to: other)
+        let again = try BookStore(url: other)
+        #expect(try await again.scheduledTransaction(plan)?.isPlain == false)
+        await #expect(throws: ScheduledTransactionError.notPlain) { try await again.approveScheduledInstance(plan, date: "2026-01-05", ids: ids) }
+        try await again.processDueScheduledTransactions(asOf: "2026-01-05", ids: ids)
+        #expect(try await again.transactions().isEmpty)
+        // The rest of it can change.
+        draft.enabled = false
+        try await again.changeScheduledTransaction(plan, to: draft, ids: ids)
+        #expect(try await again.scheduledTransaction(plan)?.enabled == false)
+        #expect(try xml(other).contains(">amount<"))
+    }
+}
