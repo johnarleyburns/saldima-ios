@@ -150,7 +150,7 @@ extension ReportBook {
 
     /// What the plans will move in each account.
     public func plannedSummary(_ changes: [Guid: Money], _ options: AccountTableOptions = .init()) throws -> [ReportLine] {
-        try table(changes, Set(ReportPart.allCases), options, limitAddsUp: false)
+        try table(Balances(own: changes.filter { !foreign.contains($0.key) }, parts: parts), Set(ReportPart.allCases), options, limitAddsUp: false)
     }
 
     // MARK: Trial balance
