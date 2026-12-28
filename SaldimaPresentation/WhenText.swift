@@ -79,6 +79,13 @@ public struct WhenText: Sendable {
             Date.FormatStyle(locale: locale, calendar: utc, timeZone: .gmt).month(.wide).year())
     }
 
+    /// The days of a week in this person's order, with their number from Sunday on.
+    var weekdays: [(index: Int, name: String, short: String)] {
+        var named = Calendar(identifier: .gregorian)
+        named.locale = locale
+        return (0..<7).map { ($0 + calendar.firstWeekday - 1) % 7 }.map { ($0, named.standaloneWeekdaySymbols[$0], named.shortStandaloneWeekdaySymbols[$0]) }
+    }
+
     /// Nothing of the month comes after this day.
     func endsMonth(_ day: Day) -> Bool {
         guard let (date, _, utc) = parts(of: day) else { return false }

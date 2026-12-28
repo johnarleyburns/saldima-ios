@@ -18,8 +18,16 @@ public struct ChartChoices: Codable, Equatable, Sendable {
         public var id: Self { self }
     }
 
-    /// How the whole is divided between the accounts, instead of how it changed.
-    public var isDivided = false
+    public enum View: String, Codable, CaseIterable, Identifiable, Sendable {
+        case overTime
+        /// How the whole is divided between the accounts.
+        case divided
+        /// Only of income and expenses.
+        case weekdays
+        public var id: Self { self }
+    }
+
+    public var view = View.overTime
     /// Nil for all.
     public var levels: Int? = 2
     /// Nil for all of the kind.
@@ -38,6 +46,10 @@ public struct ChartChoices: Codable, Equatable, Sendable {
     public var hasBoth = true
     /// What is left of them.
     public var hasNet = true
+    /// Of an average balance: the accounts in the chosen ones too.
+    public var includesChildren = true
+    /// Of an average balance: what only goes from one of its accounts to another is not money in and out.
+    public var leavesOutInner = false
 
     public init() {}
 }
@@ -66,13 +78,17 @@ public struct RunChart: ToolCall, Equatable {
         public enum Kind: Codable, Hashable, Sendable {
             case account(Guid)
             case part(StatementPart)
-            case other, net
+            case other, net, moneyIn, moneyOut
+            /// Of a balance.
+            case average, highest, lowest
+            /// Seven amounts, Sunday first, and no points.
+            case weekdays
         }
 
         public let kind: Kind
         /// Of the account.
         public let name: String
-        /// One for each point.
+        /// One for each point. An average balance has it first, and then what belongs to it.
         public let amounts: [Amount]
         /// Of the whole, which is one. Empty when a negative amount leaves no whole to divide.
         public let shares: [Double]

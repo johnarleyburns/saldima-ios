@@ -49,17 +49,27 @@ extension ReportModel {
     }
 
     /// Two lines and what is left of them, instead of accounts.
-    public var hasNet: Bool { report == .netWorth || report == .incomeAndExpenses }
+    public var hasNet: Bool { report == .netWorth || report == .incomeAndExpenses || report == .cashFlowChart }
+    /// The accounts of one kind.
+    public var isOfAccounts: Bool { !hasNet && report != .averageBalance }
     /// Something that comes and goes, and not a balance.
-    public var isFlow: Bool { report == .incomeAndExpenses || report == .incomeChart || report == .expenseChart }
-    private var isDivided: Bool { !hasNet && chart.isDivided }
+    public var isFlow: Bool { report != .netWorth && report != .assetChart && report != .liabilityChart }
+    /// What is shown. Not each report has every way.
+    public var chartView: ChartChoices.View { !isOfAccounts || chart.view == .weekdays && !isFlow ? .overTime : chart.view }
+    private var isDivided: Bool { chartView == .divided }
 
     private func name(of line: RunChart.Series) -> String {
         switch line.kind {
         case .account: line.name
         case .other: say("Other", about: "the smaller accounts together")
         case .part(let part): Self.title(of: part)
-        case .net: report == .netWorth ? say("Net worth") : say("Net profit")
+        case .net: report == .netWorth ? say("Net worth") : report == .cashFlowChart ? say("Difference") : say("Net profit")
+        case .moneyIn: say("Money in")
+        case .moneyOut: say("Money out")
+        case .average: say("Average")
+        case .highest: say("Highest")
+        case .lowest: say("Lowest")
+        case .weekdays: say("Amount")
         }
     }
 
@@ -67,6 +77,7 @@ extension ReportModel {
         reply.series.filter { line in
             switch line.kind {
             case .part: chart.hasBoth
+            case .moneyIn, .moneyOut: report == .averageBalance || chart.hasBoth
             case .net: chart.hasNet
             default: true
             }
@@ -74,21 +85,29 @@ extension ReportModel {
     }
 
     /// Parts of a whole were asked for, but something is negative.
-    private func lacksShares(_ reply: RunChart.Reply) -> Bool { chart.hasShares && !hasNet && !isDivided && reply.series.contains { $0.shares.isEmpty } }
-    private func showsShares(_ reply: RunChart.Reply) -> Bool { chart.hasShares && !hasNet && !isDivided && !lacksShares(reply) }
+    private func lacksShares(_ reply: RunChart.Reply) -> Bool { chart.hasShares && isOfAccounts && chartView == .overTime && reply.series.contains { $0.shares.isEmpty } }
+    private func showsShares(_ reply: RunChart.Reply) -> Bool { chart.hasShares && isOfAccounts && chartView == .overTime && !lacksShares(reply) }
 
     public var picture: Picture? {
         guard let drawn, !drawn.series.isEmpty else { return nil }
-        let isShare = showsShares(drawn), lines = shown(drawn)
+        if chartView == .weekdays {
+            guard let line = drawn.series.first, line.amounts.count == 7 else { return nil }
+            return Picture(
+                kind: .bars, labels: when.weekdays.map(\.short),
+                series: [.init(id: 0, name: title, colour: .one(0), values: when.weekdays.map { Double(line.amounts[$0.index].rawValue) ?? 0 })], isShare: false)
+        }
+        let isShare = showsShares(drawn), lines = report == .averageBalance ? drawn.series.filter { $0.kind == .average } : shown(drawn)
         guard !lines.isEmpty else { return nil }
         return Picture(
-            kind: isDivided ? .ring : chart.look == .line ? .line : chart.isStacked && !hasNet ? .stackedBars : .bars,
+            kind: isDivided ? .ring : chart.look == .line ? .line : chart.isStacked && isOfAccounts ? .stackedBars : .bars,
             labels: drawn.points.map { short($0, until: drawn.points.last?.to) },
             series: lines.enumerated().map { index, line in
                 let colour: Picture.Series.Colour = switch line.kind {
                 case .account: .one(index)
                 case .other: .rest
-                case .net: .one(0)
+                case .net, .average, .weekdays: .one(0)
+                case .moneyIn, .highest: .good
+                case .moneyOut, .lowest: .bad
                 case .part(let part): part == .assets || part == .income ? .good : .bad
                 }
                 // Debts and expenses are drawn upwards, beside what they take from.
@@ -138,16 +157,32 @@ extension ReportModel {
             } + [Row(id: lines.count, title: say("Total"), depth: 0, amounts: [text(total)], account: nil, isHeading: false, isTotal: true)]
         }
         guard !lines.isEmpty else { return [] }
-        return reply.points.enumerated().map { index, point in
+        func plain(_ title: String, _ amount: String, isTotal: Bool = false, _ index: Int) -> Row {
+            Row(id: index, title: title, depth: 0, amounts: [amount], account: nil, isHeading: false, isTotal: isTotal)
+        }
+        if chartView == .weekdays {
+            guard let line = lines.first, line.amounts.count == 7, let total = reply.totals.first else { return [] }
+            return when.weekdays.enumerated().map { plain($0.element.name, text(line.amounts[$0.element.index]), $0.offset) } + [plain(say("Total"), text(total), isTotal: true, 7)]
+        }
+        let rows = reply.points.enumerated().map { index, point in
             let hasTotal = hasNet ? chart.hasNet : true
             var row = Row(
                 id: index, title: title(point), depth: 0, amounts: [hasTotal ? text(reply.totals[index]) : ""], account: nil, isHeading: false, isTotal: false)
             // One line alone is the total, and said already.
-            row.parts = (lines.count > 1 || !hasTotal ? lines.filter { $0.kind != .net } : []).map { line in
+            row.parts = (lines.count > 1 || !hasTotal ? lines.filter { $0.kind != .net && $0.kind != .average } : []).map { line in
                 Part(title: name(of: line), amount: isShare ? percent(line.shares[index]) : text(line.amounts[index]))
             }
             return row
         }
+        guard report == .cashFlowChart else { return rows }
+        var last = plain(say("Total"), chart.hasNet ? sum(reply.totals).map(text) ?? "" : "", isTotal: true, rows.count)
+        last.parts = lines.filter { $0.kind != .net }.map { Part(title: name(of: $0), amount: sum($0.amounts).map(text) ?? "") }
+        return rows + [last]
+    }
+
+    private func sum(_ amounts: [Amount]) -> Amount? {
+        guard let sum = try? amounts.map({ try Money.parseExact($0.rawValue) }).reduce(.zero, Money.add) else { return nil }
+        return (try? sum.formatted(fraction: 100)).flatMap(Amount.init)
     }
 
     // MARK: To take away
@@ -160,7 +195,10 @@ extension ReportModel {
                 + lines.map { [name(of: $0), amount($0.amounts[0]), $0.shares.first.map(share) ?? ""] }
                 + (reply.totals.first.map { [[say("Total"), amount($0), ""]] } ?? [])
         }
-        let hasTotal = !hasNet && lines.count > 1
+        if chartView == .weekdays {
+            return [[say("Day"), say("Amount")]] + (lines.first.map { line in when.weekdays.map { [$0.name, amount(line.amounts[$0.index])] } } ?? [])
+        }
+        let hasTotal = isOfAccounts && lines.count > 1
         let head = (isFlow ? [say("From"), say("To")] : [say("Day")]) + lines.map(name) + (hasTotal ? [say("Total")] : [])
         return [head] + reply.points.enumerated().map { index, point in
             (isFlow ? [point.from.map(day) ?? "", day(point.to)] : [day(point.to)])
@@ -170,7 +208,7 @@ extension ReportModel {
 
     func chartCsv(_ reply: RunChart.Reply) -> String {
         // A share is a plain number too, so that a spreadsheet can count it.
-        let words = isDivided ? 1 : isFlow ? 2 : 1
+        let words = isFlow && chartView == .overTime ? 2 : 1
         let lines = table(reply, day: { $0.rawValue }, amount: { $0.rawValue }, share: { String((($0 * 10_000).rounded()) / 10_000) })
         return lines.enumerated().map { index, line in
             line.enumerated().map { index == 0 || $0.offset < words ? Self.field($0.element) : $0.element }.joined(separator: ",")
@@ -178,7 +216,7 @@ extension ReportModel {
     }
 
     func chartTable(_ reply: RunChart.Reply) -> (html: String, columns: Int) {
-        let words = isFlow && !isDivided ? 2 : 1
+        let words = isFlow && chartView == .overTime ? 2 : 1
         let lines = table(reply, day: when.fullDay, amount: { AmountText.text($0, currency: reply.currency) }, share: percent)
         func row(_ line: [String], _ tag: String, _ style: String) -> String {
             "<tr" + style + ">" + line.enumerated().map { "<\(tag)\($0.offset < words ? "" : " class=\"n\"")>\(PrintedPage.safe($0.element))</\(tag)>" }.joined() + "</tr>"
