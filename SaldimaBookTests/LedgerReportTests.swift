@@ -165,7 +165,13 @@ struct LedgerReportTests {
             }
             let isSingle = one.text("Display/Amount") == "single"
             if isSingle {
-                columns.append(("Amount", { try dollars($0.shown) }))
+                columns.append(("Amount", { line in
+                    // GnuCash's totals keep the sign of the book.
+                    switch line.kind {
+                    case .total, .grandTotal: try dollars(line.amount)
+                    default: try dollars(line.shown)
+                    }
+                }))
             } else {
                 func side(_ line: LedgerLine, isIn: Bool) throws -> String {
                     if isReconciliation, let money = isIn ? line.moneyIn : line.moneyOut { return money.num == 0 ? "" : try dollars(money) }
@@ -243,7 +249,7 @@ struct LedgerReportTests {
                 let place = zip(mine, one.rows).enumerated().first { $0.element.0 != $0.element.1 }
                 if wrong <= 12 { Issue.record("\(one.report) \(one.options)\nline \(place?.offset ?? -1) of \(mine.count), \(one.rows.count)\nmine  \(place?.element.0 ?? [])\nright \(place?.element.1 ?? [])") }
             }
-            guard one.flag("Display/Subtotal Table", false), page.options.first.makesGroups, let summary = try book.ledgerSummary(of: lines, page.options, order: plain) else { continue }
+            guard one.flag("Display/Subtotal Table", false), page.options.first.makesGroups, let summary = try book.ledgerSummary(of: lines, page.options, isAsShown: false, order: plain) else { continue }
             let table = try page.draw(summary)
             #expect(table == one.table, "\(one.options)")
         }

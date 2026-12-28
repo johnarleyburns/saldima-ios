@@ -26,7 +26,8 @@ Where GnuCash 5.5 slips, the app does not follow the drawing:
 - Transaction Report: GnuCash forgets the descending order of the register when the first key is a date or the state.
   Beside a date, the state or the notes it puts number 103 before 11. "Don't change any displayed amounts" still turns
   them. A subtotal table by the day of reconciling keeps only the last amount of a month that comes twice. West of
-  Greenwich a week starts on Saturday. The app does what is written, and its week starts on Sunday.
+  Greenwich a week starts on Saturday. In the order of codes it puts all accounts without one together, below the
+  name of one of them. Where lines are turned to read as positive, its totals are not. The app does what is written, and its week starts on Sunday.
 
 And where an option does nothing in GnuCash 5.5, it is not offered: "Depth limit behavior" of the Account Summary, and
 "Account Display Depth" of the Cash Flow, and "Show Account Description" of the Transaction Report. Its "Table for
