@@ -41,7 +41,7 @@ extension BudgetBook {
             func walk(_ node: ReportBook.Node, isCovered: Bool) throws {
                 let note = shown.count == 1 ? notes[node.id]?[shown.lowerBound] ?? "" : ""
                 if own(node) {
-                    let planned = try shown.compactMap { amounts[node.id]?[$0] }
+                    let planned = shown.compactMap { amounts[node.id]?[$0] }
                     rows.append(.init(
                         account: node.id, name: node.name, planned: planned.isEmpty ? nil : part.natural(try planned.reduce(.zero, Money.add)).normalized(),
                         happened: part.natural(try happened(node)).normalized(), note: note))
