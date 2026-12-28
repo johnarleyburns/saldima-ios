@@ -25,7 +25,9 @@ the days of the week are compared on 354 pages (`scripts/flow-answers.py`, `Sald
 are eight reports, each as bars or a line; accounts over time, divided or by the day of the week. GnuCash draws income by the day of the week
 as negative, the app does not. The Customer, Vendor, Employee and
 Job Reports and the Customer Summary are compared on 231 pages (`scripts/party-answers.py`, `SaldimaBook/PartyReport.swift`). The first four
-open from the customer, vendor, employee or job itself. Of these are missing: what each payment paid in amounts, and the links of documents. What is missing: the picture on paper, other currencies and price
+open from the customer, vendor, employee or job itself. Of these are missing: what each payment paid in amounts, and the links of documents. The Balance Forecast
+and the Future Scheduled Transactions Summary are compared on 206 pages (`scripts/forecast-answers.py`, `SaldimaBook/ForecastReport.swift`), and have
+no screens yet. What is missing: the picture on paper, other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 

@@ -107,11 +107,14 @@ public func nextInstance(_ recurrence: Recurrence, after refDate: String) throws
 
     case .day, .week:
         let periodDays = recurrence.periodType == .week ? recurrence.multiplier * 7 : recurrence.multiplier
-        let diff = refDays - startDays
-        let k = diff < 0 ? 0 : diff / periodDays + 1
-        let candidateDays = startDays + k * periodDays
-        let candidate = civilFromDays(candidateDays)
-        return formatDate(applyWeekendAdjust(candidate, recurrence.weekendAdjust))
+        // Two days earlier, as one that was moved to Monday can still be to come.
+        let diff = refDays - 2 - startDays
+        var k = diff < 0 ? 0 : diff / periodDays
+        while true {
+            let moved = applyWeekendAdjust(civilFromDays(startDays + k * periodDays), recurrence.weekendAdjust)
+            if daysFromCivil(moved) > refDays { return formatDate(moved) }
+            k += 1
+        }
 
     default:
         // month, endOfMonth, nthWeekday, lastWeekday, year.
@@ -134,12 +137,17 @@ public func nextInstance(_ recurrence: Recurrence, after refDate: String) throws
                 targetYear: targetYear,
                 targetMonth: targetMonth
             )
-            if daysFromCivil(resolved) > refDays {
-                return formatDate(applyWeekendAdjust(resolved, recurrence.weekendAdjust))
-            }
+            // The day that counts is the moved one, or a Saturday that was moved to its Friday comes back forever.
+            let moved = applyWeekendAdjust(resolved, recurrence.weekendAdjust)
+            if daysFromCivil(moved) > refDays { return formatDate(moved) }
             k += 1
         }
     }
+}
+
+/// The same for a plan with several rules, such as the 5th and the 20th of each month.
+public func nextInstance(_ recurrences: [Recurrence], after refDate: String) throws -> String? {
+    try recurrences.compactMap { try nextInstance($0, after: refDate) }.min()
 }
 
 /// Plain calendar-day arithmetic (`days` may be negative), used for the

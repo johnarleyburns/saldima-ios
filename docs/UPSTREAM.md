@@ -67,6 +67,11 @@ General Journal: the page is the same with each choice.
 `party-desktop.gnucash`, Customer Report of "Bob & Sons" (C2): the payment of February 20, 2026, of which a part was paid ahead, is described as
 "Too muchToo much".
 
+### 10. Balance Forecast: what is scheduled for the first day counts twice
+
+`schedule-desktop.gnucash`, account Rent, start April 1, 2026, end May 31, 2026, interval half a year. In the book are $1,200.00. Scheduled are $10.00 for
+February 28 and April 28, and $1,200.00 for April 1 and May 1, which makes $3,620.00. It is drawn as $4,820.00. With March 31 as the start it is right.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

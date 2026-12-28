@@ -65,6 +65,26 @@ def look_at_documents(book, expected):
     return found
 
 
+def look_at_plans(path, planned):
+    """What GnuCash itself will enter from the plans in 2027, account by account."""
+    import tempfile
+
+    import gnucash_reports
+
+    with tempfile.TemporaryDirectory() as home:
+        home = Path(home)
+        (home / "gnucash").mkdir()
+        gnucash_reports.find_reports(home)
+        rows = gnucash_reports.run(home, path.resolve(), "Future Scheduled Transactions Summary", {
+            "General/Start Date": "2027-01-01", "General/End Date": "2027-12-31", "Accounts/Levels of Subaccounts": "all"})
+    found = {}
+    for row in rows:
+        cells = [cell.replace("\u00a0", " ").strip() for cell in row if cell.strip()]
+        if len(cells) == 2 and "$" in cells[1]:
+            found[cells[0]] = round(float(cells[1].replace("$", "").replace(",", "").replace("-", "")) * 100)
+    return [f"{name}: GnuCash plans {found.get(name)}, the app {cents}" for name, cents in planned.items() if found.get(name) != cents]
+
+
 def main(folder):
     failed = False
     books = sorted(Path(folder).glob("*.gnucash"))
@@ -94,6 +114,8 @@ def main(folder):
             ]
             if document["open"] == 0 and document.get("due") and not seen.get("paid"):
                 wrong.append(f"{name}: GnuCash does not take it for paid")
+        if right.get("planned"):
+            wrong += look_at_plans(path, right["planned"])
         problems = wrong + complaints[:5] + (run.stderr.splitlines()[-3:] if run.returncode else [])
         failed = failed or bool(problems)
         print(f"DESKTOP {path.name}: {'WRONG' if problems else 'same'}, {found['transactions']} transactions,"
