@@ -501,7 +501,7 @@ extension ReportBook {
         return one == other ? .orderedSame : one < other ? .orderedAscending : .orderedDescending
     }
 
-    private static func compare(_ one: Money, _ other: Money) -> ComparisonResult {
+    static func compare(_ one: Money, _ other: Money) -> ComparisonResult {
         let (left, right) = (one.num.multipliedFullWidth(by: other.denom), other.num.multipliedFullWidth(by: one.denom))
         return left == right ? .orderedSame : left < right ? .orderedAscending : .orderedDescending
     }
@@ -627,13 +627,13 @@ extension ReportBook {
         }
     }
 
-    private static let utc: Calendar = {
+    static let utc: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .gmt
         return calendar
     }()
 
-    private static func text(_ date: Date) -> String {
+    static func text(_ date: Date) -> String {
         let day = utc.dateComponents([.year, .month, .day], from: date)
         func padded(_ number: Int?, _ width: Int) -> String {
             let digits = String(number ?? 0)
