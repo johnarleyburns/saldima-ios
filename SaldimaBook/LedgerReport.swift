@@ -99,6 +99,10 @@ public struct LedgerOptions: Equatable, Sendable {
     public var closing = Closing.without
     /// With the other lines of each transaction below it.
     public var hasOtherSides = false
+    /// Sales, purchases and tax instead of the amount of the line, and each transaction only once.
+    public var tax: TaxOptions?
+    /// What was voided counts as nothing, not as what it was.
+    var hasVoidsAsNothing = false
 
     public init(accounts: Set<Guid> = []) { self.accounts = accounts }
 
@@ -114,6 +118,13 @@ public struct LedgerOptions: Equatable, Sendable {
     public static func reconciliation(_ accounts: Set<Guid>) -> LedgerOptions {
         var options = LedgerOptions(accounts: accounts)
         (options.first, options.second, options.day) = (Sort(.state), Sort(.date, period: .none), .reconciled)
+        return options
+    }
+
+    /// GnuCash's Register: an account as its page shows it.
+    public static func register(_ accounts: Set<Guid>) -> LedgerOptions {
+        var options = LedgerOptions(accounts: accounts)
+        (options.first, options.voids, options.closing, options.hasVoidsAsNothing) = (Sort(.none), .with, .with, true)
         return options
     }
 
@@ -167,6 +178,8 @@ public struct LedgerLine: Equatable, Sendable {
     public var balance: Money?
     /// Since the start of the inner group, of the outer group, and of the report.
     public var runningInner: Money?, runningOuter: Money?, runningGrand: Money?
+    /// One for each column of a tax statement. Nil for nothing.
+    public var columns: [Money?] = []
 
     /// Whether what is shown of a total has the other sign than in the book.
     var isTurned = false
@@ -206,7 +219,7 @@ extension ReportBook {
     /// Compares names and texts. The usual one is that of the phone's language.
     public typealias Order = @Sendable (String, String) -> ComparisonResult
 
-    private struct Entry {
+    struct Entry {
         let transaction: StoredTransaction
         let split: StoredSplit
         let details: TransactionDetails
@@ -215,6 +228,20 @@ extension ReportBook {
         let amount: Money
         let other: LedgerLine.Other?
         var balance = Money.zero
+
+        init(
+            transaction: StoredTransaction, split: StoredSplit, details: TransactionDetails, day: String, reconciled: String?, amount: Money,
+            other: LedgerLine.Other?, balance: Money = .zero
+        ) {
+            (self.transaction, self.split, self.details, self.day, self.reconciled) = (transaction, split, details, day, reconciled)
+            (self.amount, self.other, self.balance) = (amount, other, balance)
+        }
+
+        init(_ transaction: StoredTransaction, _ split: StoredSplit, _ details: TransactionDetails, amount: Money) {
+            self.init(
+                transaction: transaction, split: split, details: details, day: String(transaction.date.prefix(10)), reconciled: ReportBook.day(split),
+                amount: amount, other: nil)
+        }
 
         var others: [StoredSplit] { transaction.splits.filter { $0.guid != split.guid } }
     }
@@ -228,6 +255,11 @@ extension ReportBook {
         let sorts = [options.first, options.second]
         // The order of the register holds wherever the keys are the same.
         for sort in sorts.reversed() { entries = try sorted(entries, by: sort, paths: paths, order: order) }
+        let taxed = options.tax.map(taxColumns) ?? []
+        if options.tax != nil {
+            var seen: Set<Guid> = []
+            entries = entries.filter { seen.insert($0.transaction.guid).inserted }
+        }
 
         let levels = sorts.filter(\.makesGroups), carries = options.carriesBalance
         var lines: [LedgerLine] = [], open: [LedgerLine.Group] = [], sums = Array(repeating: Sums(), count: levels.count), grand = Sums()
@@ -253,6 +285,12 @@ extension ReportBook {
             for level in sums.indices { try sums[level].add(entry.amount, isTurned: turned) }
             try grand.add(entry.amount, isTurned: turned)
             var line = try self.line(.entry, entry, options.signs)
+            if let tax = options.tax {
+                let amounts = try taxAmounts(entry.transaction, tax, taxed)
+                line.columns = amounts.map { $0.num == 0 ? nil : $0.normalized() }
+                for level in sums.indices { try sums[level].add(amounts) }
+                try grand.add(amounts)
+            }
             line.runningInner = levels.count > 1 ? sums[1].sum : nil
             line.runningOuter = sums.first?.sum
             line.runningGrand = grand.sum
@@ -333,7 +371,8 @@ extension ReportBook {
 
     // MARK: -
 
-    private struct Sums {
+    struct Sums {
+        var columns: [Money] = []
         var sum = Money.zero, moneyIn = Money.zero, moneyOut = Money.zero
         /// All of its lines are turned round to read, so it is too.
         var isTurned = true
@@ -344,10 +383,15 @@ extension ReportBook {
             if money.num > 0 { moneyIn = try Money.add(moneyIn, money) } else { moneyOut = try Money.add(moneyOut, money.negated()) }
         }
 
+        mutating func add(_ more: [Money]) throws {
+            columns = columns.isEmpty ? more : try zip(columns, more).map { try Money.add($0, $1) }
+        }
+
         func line(_ kind: LedgerLine.Kind) -> LedgerLine {
             var line = LedgerLine(kind)
             (line.amount, line.shown, line.moneyIn, line.moneyOut) = (sum.normalized(), (isTurned ? sum.negated() : sum).normalized(), moneyIn.normalized(), moneyOut.normalized())
             line.isTurned = isTurned
+            line.columns = columns.map { $0.num == 0 ? nil : $0.normalized() }
             return line
         }
     }
@@ -361,7 +405,7 @@ extension ReportBook {
         }
     }
 
-    private static func day(_ split: StoredSplit) -> String? { split.reconcileState == "y" ? split.reconcileDate.map { localDay($0) } : nil }
+    static func day(_ split: StoredSplit) -> String? { split.reconcileState == "y" ? split.reconcileDate.map { localDay($0) } : nil }
 
     private func chosen(
         from: String, to: String, _ options: LedgerOptions, details: [Guid: TransactionDetails], paths: [Guid: String], order: @escaping Order
@@ -379,7 +423,7 @@ extension ReportBook {
                 let others = transaction.splits.filter { $0.guid != split.guid }
                 entries.append(Entry(
                     transaction: transaction, split: split, details: more, day: day, reconciled: Self.day(split),
-                    amount: transaction.voided ? split.voidFormerValue ?? split.value : split.value,
+                    amount: transaction.voided && !options.hasVoidsAsNothing ? split.voidFormerValue ?? split.value : split.value,
                     other: others.count > 1 ? .split : others.first.map { .account($0.accountGuid) }))
             }
         }
@@ -437,6 +481,11 @@ extension ReportBook {
         let values = Self.compare(one.split.value, other.split.value)
         if values != .orderedSame { return values == .orderedAscending }
         return (one.split.guid?.description ?? "") < (other.split.guid?.description ?? "")
+    }
+
+    func inRegisterOrder(_ transactions: [StoredTransaction], _ details: [Guid: TransactionDetails], _ order: Order) -> [StoredTransaction] {
+        transactions.map { Entry($0, $0.splits[0], details[$0.guid] ?? TransactionDetails(), amount: .zero) }
+            .sorted { precedes($0, $1, order) }.map(\.transaction)
     }
 
     private static func compare(number one: String, _ other: String) -> ComparisonResult {
@@ -525,7 +574,7 @@ extension ReportBook {
         }
     }
 
-    private func line(_ kind: LedgerLine.Kind, _ entry: Entry, _ signs: LedgerOptions.Signs) throws -> LedgerLine {
+    func line(_ kind: LedgerLine.Kind, _ entry: Entry, _ signs: LedgerOptions.Signs) throws -> LedgerLine {
         var line = LedgerLine(kind)
         line.transaction = entry.transaction.guid
         (line.day, line.entered, line.number, line.description) = (entry.day, entry.details.entered, entry.details.number, entry.transaction.description)
