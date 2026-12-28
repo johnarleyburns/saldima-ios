@@ -54,6 +54,7 @@ struct DocumentFormView: View {
                 }
                 Section {
                     Button("Add a line") { model.addLine() }
+                    if !model.costs.isEmpty { Button(say("Add costs for this customer (\(count: model.costs.count))")) { model.addCosts() } }
                     if let taxes = model.taxText { LabeledContent("Sales tax") { Text(taxes).font(.saldimaAmount) } }
                     if let total = model.total { LabeledContent("Total") { Text(total).font(.saldimaAmount) }.fontWeight(.semibold) }
                 }
@@ -62,6 +63,12 @@ struct DocumentFormView: View {
                         TextField(model.kind == .bill ? say("Number on the bill") : say("Number (the next one if empty)"), text: $model.number)
                         TextField("Reference", text: $model.reference)
                         TextField("Notes", text: $model.notes, axis: .vertical)
+                        if !model.chargeChoices.isEmpty {
+                            Picker("Charge to a customer", selection: $model.chargeTo) {
+                                Text("None").tag(Guid?.none)
+                                ForEach(model.chargeChoices, id: \.id) { Text($0.name).tag(Guid?.some($0.id)) }
+                            }
+                        }
                         if !model.isCreditNote, model.kind != .voucher {
                             Picker("Payment terms", selection: $model.terms) {
                                 Text("None").tag(Guid?.none)
@@ -110,9 +117,14 @@ struct DocumentFormView: View {
     }
 
     @ViewBuilder private func fields(_ line: Binding<DocumentFormLine>) -> some View {
-        TextField("What it is for", text: line.text, axis: .vertical)
-        LabeledContent("Quantity") {
-            TextField("1", text: line.quantity).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+        if line.wrappedValue.isShared {
+            Text(line.wrappedValue.text.isEmpty ? say("No description") : line.wrappedValue.text)
+            LabeledContent("Quantity", value: line.wrappedValue.quantity)
+        } else {
+            TextField("What it is for", text: line.text, axis: .vertical)
+            LabeledContent("Quantity") {
+                TextField("1", text: line.quantity).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+            }
         }
         LabeledContent("Price") {
             TextField(AmountText.zero, text: line.price).keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
@@ -126,6 +138,7 @@ struct DocumentFormView: View {
             }
         }
         if let card = model.card { Toggle(say("Paid with \(card)"), isOn: line.isByCard) }
+        if model.chargeTo != nil { Toggle("The customer pays for it", isOn: line.isCharged) }
         if !line.wrappedValue.isByCard { details(line) }
         if model.lines.count > 1 {
             Button("Remove this line", role: .destructive) { model.lines.removeAll { $0.id == line.wrappedValue.id } }

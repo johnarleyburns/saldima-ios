@@ -50,7 +50,7 @@ extension BookStore {
     public func deleteJob(_ guid: Guid) throws {
         guard let document else { throw BookStoreError.cannotOpen }
         guard document.jobs().contains(where: { $0.id == guid }) else { throw BusinessError.unknownJob }
-        guard !document.documents().contains(where: { $0.job == guid }) else { throw BusinessError.jobInUse }
+        guard !document.documents().contains(where: { $0.job == guid }), !document.ownerInUse(guid) else { throw BusinessError.jobInUse }
         document.deleteJob(guid)
         try save()
     }

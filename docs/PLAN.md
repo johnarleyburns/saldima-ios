@@ -135,8 +135,10 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   `scripts/desktop-check.py`): what the employee paid is owed, and each line paid with the card of the business is a
   charge on that card. GnuCash takes the sales tax of a card line for paid by the employee. The app posts such a line
   the same way, but offers no sales tax for it. A printed voucher says what the card paid, which GnuCash's page does not.
-- [ ] 4.4d Lines of a bill or voucher that a customer pays for (`billable`, `billto`). One that is on a bill and on an
-  invoice is read as a line of the invoice only. And the hours per day and the rate of an employee, which stay as they are.
+- [x] 4.4d Lines of a bill or voucher that a customer, or one of the customer's jobs, pays for. They are offered on the
+  next invoice, with a price of their own there, and stay on the bill, as one line in the book like GnuCash has it.
+  While an invoice has one, the bill cannot be changed. An employee's rate and hours per day, which GnuCash only offers
+  as a first price for a line, stay as they are.
 
 ## 5. Reports and budgets: the remaining reports, charts, PDF and CSV
 

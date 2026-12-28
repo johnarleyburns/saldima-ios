@@ -619,6 +619,75 @@ struct BusinessTests {
         #expect(cents(try await desk.store.document(own).toPay) == 20_00)
     }
 
+    // MARK: Costs that a customer pays for
+
+    @Test("a line of a bill goes on the customer's invoice, stays on the bill, and comes back")
+    func costs() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        let customer = try await desk.store.addPartner(.invoice, .init(name: "Example Client"), ids: ids), other = try await desk.store.addPartner(.invoice, .init(name: "B"), ids: ids)
+        let vendor = try await desk.store.addPartner(.bill, .init(name: "Paper House"), ids: ids), job = ids.guid(), bill = ids.guid()
+        try await desk.store.saveJob(.init(id: job, kind: .invoice, partner: customer, name: "Roof"))
+        func bought(_ text: String, _ quantity: Int64, _ price: Int64, isCharged: Bool) throws -> DocumentLine {
+            .init(day: "2027-01-05", text: text, quantity: try money(quantity), price: try money(price), account: desk.supplies, isCharged: isCharged)
+        }
+        let lines = [try bought("Ours", 100, 10_00, isCharged: false), try bought("Theirs", 300, 30_00, isCharged: true), try bought("Waits", 200, 20_00, isCharged: true)]
+        await #expect(throws: BusinessError.unknownPartner) {
+            try await desk.store.saveDraft(.bill, .init(partner: vendor, opened: "2027-01-05", lines: lines, chargeTo: .some(vendor)), as: bill, ids: ids)
+        }
+        try await desk.store.saveDraft(.bill, .init(partner: vendor, opened: "2027-01-05", lines: lines, chargeTo: .some(job)), as: bill, ids: ids)
+        #expect(try await desk.store.document(bill).chargeTo == job)
+        await #expect(throws: BusinessError.partnerInUse) { try await desk.store.deletePartner(customer) }
+        await #expect(throws: BusinessError.jobInUse) { try await desk.store.deleteJob(job) }
+        // A draft is no cost yet.
+        #expect(try await desk.store.costs().isEmpty)
+        try await desk.store.post(document: bill, on: "2027-01-06", due: "2027-02-05", account: desk.payable, ids: ids)
+        let waiting = try await desk.store.costs()
+        #expect(Set(waiting.map(\.line.text)) == ["Theirs", "Waits"] && waiting.allSatisfy { $0.customer == customer && $0.job == job && $0.document == bill })
+        var taken = try #require(waiting.first { $0.line.text == "Theirs" }?.line)
+        #expect(cents(taken.price) == 30_00)
+
+        // With a price and an account of its own there. What it is stays as the bill says it.
+        (taken.price, taken.account, taken.text) = (try money(45_00), desk.fees, "Changed")
+        let invoice = ids.guid()
+        await #expect(throws: BusinessError.unknownPartner) {
+            try await desk.store.saveDraft(.invoice, .init(partner: other, opened: "2027-01-07", lines: [taken]), as: invoice, ids: ids)
+        }
+        try await desk.store.saveDraft(.invoice, .init(partner: customer, opened: "2027-01-07", lines: [taken, line("Work", 100, 100_00, desk.fees)]), as: invoice, ids: ids)
+        var made = try await desk.store.document(invoice), source = try await desk.store.document(bill)
+        #expect(cents(made.total) == 235_00 && made.lines.map(\.text) == ["Theirs", "Work"] && made.lines[0].other == bill)
+        #expect(cents(source.total) == 140_00 && source.lines.map(\.text) == ["Ours", "Theirs", "Waits"] && source.lines[1].other == invoice)
+        #expect(try await desk.store.costs().map(\.line.text) == ["Waits"])
+        let xml = try #require(BookText.xml(of: Data(contentsOf: desk.url))).replacing(#/>\s+</#, with: "><")
+        // In the order in which GnuCash 5.5 writes one.
+        #expect(xml.contains("<entry:bill type=\"guid\">\(bill.rawValue)</entry:bill><entry:billable>1</entry:billable><entry:billto version=\"2.0.0\"><owner:type>gncJob</owner:type><owner:id type=\"guid\">\(job.rawValue)</owner:id></entry:billto><entry:b-taxable>0<"))
+        #expect(xml.contains("</invoice:currency><invoice:billto version=\"2.0.0\"><owner:type>gncJob<"))
+
+        try await desk.store.post(document: invoice, on: "2027-01-07", due: "2027-02-06", account: desk.receivable, ids: ids)
+        #expect(try await balance(desk, desk.fees) == -235_00)
+        #expect(try await balance(desk, desk.supplies) == 140_00)
+        // The bill cannot be changed under it, and the invoice gives the line back.
+        try await desk.store.unpost(document: bill)
+        await #expect(throws: BusinessError.onInvoice) { try await desk.store.deleteDraft(bill) }
+        await #expect(throws: BusinessError.onInvoice) { try await desk.store.saveDraft(.bill, .init(partner: vendor, opened: "2027-01-05", lines: lines), as: bill, ids: ids) }
+        try await desk.store.unpost(document: invoice)
+        made = try await desk.store.document(invoice)
+        try await desk.store.saveDraft(.invoice, .init(partner: customer, opened: "2027-01-07", lines: [made.lines[1]]), as: invoice, ids: ids)
+        source = try await desk.store.document(bill)
+        #expect(source.lines.count == 3 && source.lines.allSatisfy { $0.other == nil } && cents(source.total) == 140_00)
+        try await desk.store.setCashBasis(true)
+        let again = try await desk.store.costs()
+        #expect(again.count == 2 && again.compactMap { cents($0.line.price) }.sorted() == [20_00, 30_00])
+        try await desk.store.saveDraft(.invoice, .init(partner: customer, opened: "2027-01-07", lines: again.map(\.line)), as: invoice, ids: ids)
+        try await desk.store.deleteDraft(invoice)
+        #expect(try await desk.store.document(bill).lines.count == 3)
+        // Nobody pays for it any more.
+        try await desk.store.saveDraft(.bill, .init(partner: vendor, opened: "2027-01-05", lines: desk.store.document(bill).lines, chargeTo: .some(nil)), as: bill, ids: ids)
+        #expect(try await desk.store.costs().isEmpty)
+        try await desk.store.deleteJob(job)
+        try await desk.store.deletePartner(customer)
+    }
+
     // MARK: The cash basis
 
     private func details(_ desk: Desk, _ cents: Int64, _ day: String, existing: Guid? = nil, isCleared: Bool = false) throws -> PaymentDetails {

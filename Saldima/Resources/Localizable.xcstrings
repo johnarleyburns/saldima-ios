@@ -8138,6 +8138,160 @@
     }
    }
   },
+  "A line of it is on an invoice. Take it off there first.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eine Zeile davon steht auf einer Rechnung. Nehmen Sie sie zuerst dort heraus."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una línea está en una factura. Quítela primero de allí."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Une de ses lignes est sur une facture. Retirez-la d’abord de là."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una sua riga è su una fattura. Toglila prima da lì."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この中の明細が請求書に載っています。先にそちらから外してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "항목 하나가 청구서에 들어 있습니다. 먼저 그 청구서에서 빼세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een regel ervan staat op een factuur. Haal die daar eerst af."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uma linha está em uma fatura. Retire-a de lá primeiro."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Одна из строк есть в счёте клиенту. Сначала уберите её оттуда."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中一行已在发票上。请先从那里移除。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中一行已在發票上。請先從那裡移除。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أحد بنوده موجود في فاتورة. أزله من هناك أولاً."
+     }
+    }
+   }
+  },
+  "A line of it is on invoice %@. Take it off there before you change this.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eine Zeile davon steht auf Rechnung %@. Nehmen Sie sie dort heraus, bevor Sie hier etwas ändern."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una línea está en la factura %@. Quítela de allí antes de cambiar esto."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Une de ses lignes est sur la facture %@. Retirez-la de là avant de modifier ceci."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una sua riga è sulla fattura %@. Toglila da lì prima di modificare."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この中の明細が請求書 %@ に載っています。変更する前に、そちらから外してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "항목 하나가 청구서 %@에 들어 있습니다. 변경하기 전에 그 청구서에서 빼세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een regel ervan staat op factuur %@. Haal die daar af voordat u dit wijzigt."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uma linha está na fatura %@. Retire-a de lá antes de alterar isto."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Одна из строк есть в счёте клиенту %@. Уберите её оттуда, прежде чем менять это."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中一行已在发票 %@ 上。更改前请先从那里移除。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中一行已在發票 %@ 上。變更前請先從那裡移除。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أحد بنوده موجود في الفاتورة %@. أزله من هناك قبل تغيير هذا."
+     }
+    }
+   }
+  },
   "A new rate is for drafts and new invoices. What is posted stays as it is.": {
    "extractionState": "manual",
    "localizations": {
@@ -9751,6 +9905,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Укажите магазин или описание."
+     }
+    }
+   }
+  },
+  "Add costs for this customer (%lld)": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kosten für diesen Kunden hinzufügen (%lld)"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Añadir los gastos de este cliente (%lld)"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajouter les frais de ce client (%lld)"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiungi i costi per questo cliente (%lld)"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この顧客の費用を追加（%lld）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 고객의 비용 추가 (%lld)"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kosten voor deze klant toevoegen (%lld)"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Adicionar custos deste cliente (%lld)"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Добавить расходы этого клиента (%lld)"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "添加此客户的费用（%lld）"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "加入此客戶的費用（%lld）"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إضافة تكاليف هذا العميل (%lld)"
      }
     }
    }
@@ -14448,6 +14679,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "Изменяет черновик в вашей книге"
+     }
+    }
+   }
+  },
+  "Charge to a customer": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Einem Kunden berechnen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cobrar a un cliente"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Refacturer à un client"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Addebita a un cliente"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "顧客に請求する"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "고객에게 청구"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aan een klant doorberekenen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cobrar de um cliente"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Выставить клиенту"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "向客户收取"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "向客戶收取"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تحميل على عميل"
+     }
+    }
+   }
+  },
+  "Charged to": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wird berechnet an"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se cobra a"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Refacturé à"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Addebitato a"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請求先"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "청구 대상"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Doorberekend aan"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cobrado de"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Выставляется клиенту"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收取对象"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收取對象"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "محمّل على"
      }
     }
    }
@@ -67519,6 +67904,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Копия не сохранена. Попробуйте ещё раз."
+     }
+    }
+   }
+  },
+  "The customer pays for it": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Der Kunde bezahlt das"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lo paga el cliente"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le client paie"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paga il cliente"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "顧客が負担"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "고객이 부담"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De klant betaalt dit"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O cliente paga"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Платит клиент"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "由客户支付"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "由客戶支付"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يدفعه العميل"
      }
     }
    }

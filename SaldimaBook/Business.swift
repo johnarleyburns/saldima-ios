@@ -61,11 +61,18 @@ public struct DocumentLine: Equatable, Sendable {
     public var tax: LineTax?
     /// Only on a voucher: with the card of the business, so the employee gets nothing back for it.
     public var isByCard: Bool
+    /// Only on a bill or voucher: a customer is to pay for it.
+    public var isCharged: Bool
+    /// The invoice that a line of a bill is on as well, and the other way round.
+    public var other: Guid?
 
     public init(
         guid: Guid? = nil, day: String, text: String, action: String = "", quantity: Money, price: Money, account: Guid?,
-        discount: LineDiscount? = nil, tax: LineTax? = nil, isByCard: Bool = false
+        discount: LineDiscount? = nil, tax: LineTax? = nil, isByCard: Bool = false, isCharged: Bool = false,
+        other: Guid? = nil
     ) {
+        self.isCharged = isCharged
+        self.other = other
         self.isByCard = isByCard
         self.guid = guid
         self.day = day
@@ -114,6 +121,8 @@ public struct BusinessDocument: Equatable, Identifiable, Sendable {
     public let open: Money
     /// What the card of the business has paid.
     public let card: Money
+    /// The customer, or the job, who is to pay for the lines of a bill or voucher that say so.
+    public let chargeTo: Guid?
     public let transaction: Guid?
     public let account: Guid?
     /// The transactions that paid it, the oldest first.
@@ -161,6 +170,8 @@ public enum BusinessError: Error, Equatable, Sendable {
     case partlyByCard
     /// The card's statement was reconciled with it.
     case reconciled
+    /// A line of it is on an invoice too.
+    case onInvoice
 }
 
 extension BookStore {
@@ -257,7 +268,7 @@ extension BookStore {
                     try? billTermDueDate(postingDate: row.opened, term: $0)
                 } ?? row.due, reference: row.reference, notes: row.notes,
                 currency: row.currency, terms: row.terms, isCreditNote: row.isCreditNote, lines: own, worked: worked, total: total?.normalized(),
-                open: open.normalized(), card: card, transaction: row.transaction, account: row.account,
+                open: open.normalized(), card: card, chargeTo: row.chargeTo, transaction: row.transaction, account: row.account,
                 payments: entries.filter { $0.transaction.guid != row.transaction }.map { entry in
                     .init(
                         id: entry.transaction.guid, day: entry.transaction.date, amount: turned(entry.value).negated(),
@@ -292,11 +303,14 @@ extension BookStore {
         public var isCreditNote: Bool
         /// Nil keeps the job it has, as long as its partner stays.
         public var job: Guid??
+        /// Of a bill or voucher. Nil keeps the one it has.
+        public var chargeTo: Guid??
 
         public init(
             partner: Guid, number: String = "", opened: String, reference: String = "", notes: String = "", terms: Guid? = nil,
-            due: String? = nil, lines: [DocumentLine], isCreditNote: Bool = false, job: Guid?? = nil
+            due: String? = nil, lines: [DocumentLine], isCreditNote: Bool = false, job: Guid?? = nil, chargeTo: Guid?? = nil
         ) {
+            self.chargeTo = chargeTo
             self.job = job
             self.isCreditNote = isCreditNote
             self.due = due
@@ -337,6 +351,7 @@ extension BookStore {
             guard old.posted == nil else { throw BusinessError.posted }
             guard old.kind == kind else { throw BusinessError.unknownDocument }
             guard old.currency == currency else { throw BusinessError.otherCurrency }
+            if kind != .invoice, try isOnInvoice(guid, in: document) { throw BusinessError.onInvoice }
         } else {
             document.addDocument(guid, kind, owner: fields.partner, currency: currency)
             if fields.isCreditNote { document.markCreditNote(guid) }
@@ -347,13 +362,51 @@ extension BookStore {
             guid, number: number, owner: old?.owner == fields.partner && old?.job == job ? nil : (kind, fields.partner, job),
             opened: fields.opened, reference: fields.reference, notes: fields.notes, terms: fields.terms,
             due: fields.due)
+        if kind == .invoice {
+            // The costs that it takes over have to be this customer's.
+            let own = Set(document.documentLines()[guid]?.compactMap(\.guid) ?? []), costs = try costs()
+            for line in fields.lines.compactMap(\.guid) where !own.contains(line) {
+                if let cost = costs.first(where: { $0.line.guid == line }), cost.customer != fields.partner { throw BusinessError.unknownPartner }
+            }
+        } else if case .some(let owner) = fields.chargeTo {
+            if let owner, customer(of: owner, in: document) == nil { throw BusinessError.unknownPartner }
+            document.setCharge(guid, to: owner)
+        }
         document.setLines(fields.lines, of: guid, kind, ids: ids)
+    }
+
+    private func isOnInvoice(_ bill: Guid, in document: XMLBookDocument) throws -> Bool {
+        document.documentLines()[bill]?.contains { $0.other != nil } == true
+    }
+
+    private func customer(of owner: Guid, in document: XMLBookDocument) -> Guid? {
+        document.jobs().first { $0.id == owner && $0.kind == .invoice }?.partner ?? document.owners(.invoice).first { $0.guid == owner }?.guid
+    }
+
+    /// A line of a bill or voucher that a customer is to pay for, and that is on no invoice yet.
+    public struct Cost: Equatable, Sendable {
+        public let line: DocumentLine
+        public let document: Guid
+        public let customer: Guid
+        public let job: Guid?
+    }
+
+    /// Those of drafts wait for the draft, unless the book counts only what is paid: then every unpaid bill is one.
+    public func costs() throws -> [Cost] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        let lines = document.documentLines(), isCash = document.isCashBasis == true
+        return document.documents().filter { $0.posted != nil || isCash }.flatMap { row -> [Cost] in
+            guard let owner = row.chargeTo, let customer = customer(of: owner, in: document) else { return [] }
+            return (lines[row.guid] ?? []).filter { $0.isCharged && $0.other == nil }
+                .map { .init(line: $0, document: row.guid, customer: customer, job: owner == customer ? nil : owner) }
+        }.sorted { ($0.line.day, $0.line.guid?.rawValue ?? "") < ($1.line.day, $1.line.guid?.rawValue ?? "") }
     }
 
     public func deleteDraft(_ guid: Guid) throws {
         guard let document else { throw BookStoreError.cannotOpen }
         guard let old = document.documents().first(where: { $0.guid == guid }) else { throw BusinessError.unknownDocument }
         guard old.posted == nil else { throw BusinessError.posted }
+        if old.kind != .invoice, try isOnInvoice(guid, in: document) { throw BusinessError.onInvoice }
         document.deleteDocument(guid)
         try save()
     }

@@ -241,6 +241,7 @@ private struct DocumentView: View {
         let isInvoice = model.kind(of: id) == .invoice
         Section {
             LabeledContent(model.kind(of: id).pick(say("Customer"), say("Vendor"), say("Employee")), value: one.partnerName)
+            if let name = model.chargeName(one) { LabeledContent("Charged to", value: name) }
             if let job = model.job(one.jobId) { LabeledContent("Job", value: job.name) }
             LabeledContent("Date", value: model.dayText(one.opened))
             if let posted = one.posted, posted != one.opened { LabeledContent("Posted", value: model.dayText(posted)) }
@@ -271,7 +272,11 @@ private struct DocumentView: View {
                 if !one.lines.isEmpty { Button("Print or send") { isPrinting = true } }
             }
         } footer: {
-            if one.posted == nil, !one.canEdit { Text("This draft can only be changed in desktop GnuCash.") }
+            if let number = one.chargedOn {
+                Text(say("A line of it is on invoice \(number). Take it off there before you change this."))
+            } else if one.posted == nil, !one.canEdit {
+                Text("This draft can only be changed in desktop GnuCash.")
+            }
         }
         if one.posted != nil || !one.payments.isEmpty || model.canPay(one) { payments(one) }
         if one.posted == nil {

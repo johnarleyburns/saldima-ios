@@ -461,6 +461,54 @@ struct InvoiceModelTests {
         #expect(model.canPost(paid) && !model.canPay(paid))
     }
 
+    @Test("what was bought for a customer is offered on the next invoice")
+    func costs() async throws {
+        let (_, overview, model) = try await desk()
+        await model.setCash(true)
+        let spending = try #require(overview.overview?.accounts.first { $0.type == "EXPENSE" && !$0.placeholder }?.id)
+        let first = DocumentFormModel(model)
+        (first.newName, first.lines[0].text, first.lines[0].price, first.lines[0].account) = ("Example Client", "Work", "100", try income(overview))
+        #expect(first.chargeChoices.isEmpty)
+        await first.save()
+        let customer = try #require(model.partners.first?.id)
+        model.kind = .bill
+        let bill = DocumentFormModel(model)
+        (bill.newName, bill.lines[0].text, bill.lines[0].price, bill.lines[0].account) = ("Paper House", "Paper", "12.50", spending)
+        bill.lines[0].quantity = "2"
+        bill.addLine()
+        (bill.lines[1].text, bill.lines[1].price, bill.lines[1].isCharged) = ("Pens", "5", false)
+        #expect(bill.chargeChoices.map(\.name) == ["Example Client"])
+        bill.chargeTo = customer
+        await bill.save()
+        #expect(bill.isSaved && model.documents.first.flatMap(model.chargeName) == "Example Client")
+
+        model.kind = .invoice
+        let form = DocumentFormModel(model)
+        #expect(form.costs.isEmpty)
+        form.partner = customer
+        #expect(form.costs.map(\.text) == ["Paper"])
+        form.addCosts()
+        #expect(form.costs.isEmpty && form.lines.map(\.text) == ["Paper"] && form.lines[0].isShared && form.total == "$25.00")
+        form.partner = nil
+        #expect(form.lines.count == 1 && !form.lines[0].isShared)
+        form.partner = customer
+        form.addCosts()
+        (form.lines[0].price, form.lines[0].account) = ("15", try income(overview))
+        await form.save()
+        #expect(form.isSaved && form.problem == nil && model.costs.isEmpty)
+        let made = try #require(model.documents.first { $0.total?.rawValue == "30.00" })
+        #expect(DocumentFormModel(model, editing: made).lines[0].isShared)
+        model.kind = .bill
+        let source = try #require(model.documents.first)
+        #expect(source.total?.rawValue == "30.00" && source.chargedOn == made.number && !source.canEdit)
+        await model.delete(source.id)
+        #expect(model.problem == "A line of it is on an invoice. Take it off there first.")
+        // It can still be paid.
+        let payment = PaymentFormModel(source, model)
+        await payment.save()
+        #expect(payment.isSaved && model.document(source.id)?.open.rawValue == "0.00")
+    }
+
     @Test("a withdrawal for an employee pays back the voucher")
     func voucherFromBank() async throws {
         let day = try #require(Day("2027-06-01")), later = try #require(Day("2027-06-03"))
