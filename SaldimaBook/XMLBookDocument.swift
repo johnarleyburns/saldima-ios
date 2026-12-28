@@ -56,8 +56,12 @@ struct ScheduledTransactionRow: Sendable, Hashable, Identifiable {
     let last: String?
     let end: ScheduledEnd?
     let templateAccountGuid: Guid
-    let recurrence: Recurrence
+    /// Hardly any has more than one. The 5th and the 20th of each month are two.
+    let recurrences: [Recurrence]
+    /// How often it still happens, when that was limited.
+    let remaining: Int?
     let templateSplits: [ScheduledSplitRow]
+    var recurrence: Recurrence { recurrences[0] }
     var id: Guid { guid }
 }
 
@@ -730,12 +734,8 @@ final class XMLBookDocument {
               let startNode = firstChild(node, localName: "start"),
               let start = gdateValue(startNode),
               let scheduleNode = firstChild(node, localName: "schedule"),
-              let recurrenceNode = firstChild(scheduleNode, localName: "recurrence"),
-              let multiplier = firstChild(recurrenceNode, localName: "mult").map(decodedText).flatMap(Int.init),
-              let periodTypeText = firstChild(recurrenceNode, localName: "period_type").map(decodedText),
-              let periodType = PeriodType(xmlValue: periodTypeText),
-              let recurrenceStartNode = firstChild(recurrenceNode, localName: "start"),
-              let recurrenceStart = gdateValue(recurrenceStartNode)
+              case let recurrences = children(scheduleNode, localName: "recurrence").compactMap(recurrence), !recurrences.isEmpty,
+              recurrences.count == children(scheduleNode, localName: "recurrence").count
         else {
             return nil
         }
@@ -755,15 +755,6 @@ final class XMLBookDocument {
             end = .date(endDate)
         }
 
-        let weekendAdjustText = firstChild(recurrenceNode, localName: "weekend_adj").map(decodedText)
-        let weekendAdjust = weekendAdjustText.flatMap { WeekendAdjust(rawValue: $0) } ?? .none
-        let recurrence = Recurrence(
-            periodType: periodType,
-            multiplier: multiplier,
-            start: recurrenceStart,
-            weekendAdjust: weekendAdjust
-        )
-
         return ScheduledTransactionRow(
             guid: guid,
             name: name,
@@ -777,9 +768,18 @@ final class XMLBookDocument {
             last: last,
             end: end,
             templateAccountGuid: templateAccountGuid,
-            recurrence: recurrence,
+            recurrences: recurrences,
+            remaining: firstChild(node, localName: "rem-occur").map(decodedText).flatMap(Int.init),
             templateSplits: templateTransactionSplits(forTemplateAccount: templateAccountGuid)
         )
+    }
+
+    private func recurrence(_ node: XNode) -> Recurrence? {
+        guard let multiplier = firstChild(node, localName: "mult").map(decodedText).flatMap(Int.init),
+              let periodType = firstChild(node, localName: "period_type").map(decodedText).flatMap(PeriodType.init(xmlValue:)),
+              let start = firstChild(node, localName: "start").flatMap(gdateValue) else { return nil }
+        let weekend = firstChild(node, localName: "weekend_adj").map(decodedText).flatMap { WeekendAdjust(rawValue: $0) }
+        return Recurrence(periodType: periodType, multiplier: multiplier, start: start, weekendAdjust: weekend ?? .none)
     }
 
     /// Finds the one template transaction whose splits post to
@@ -897,7 +897,8 @@ final class XMLBookDocument {
         let templateAccountGuid = ids.guid()
         wrapper.addChild(Self.templateAccountNode(
             guid: templateAccountGuid,
-            name: templateAccountGuid.rawValue,
+            // GnuCash finds the account of a plan by this name. With any other it says that there is none, and never enters anything.
+            name: guid.rawValue,
             type: "BANK",
             parentGuid: templateRootGuid
         ))
@@ -987,8 +988,7 @@ final class XMLBookDocument {
     /// Records that an instance due on `date` was posted or skipped:
     /// `sx:last` is inserted once, right after `sx:start`, then only ever
     /// overwritten in place -- never duplicated -- and `sx:instanceCount`
-    /// increments. Never touches `sx:rem-occur` (write-only, kept for file
-    /// compatibility; the real exhaustion check compares `instanceCount`).
+    /// increments. What is left of a limited number, `sx:rem-occur`, goes down, or GnuCash would go on.
     func advanceScheduledTransaction(_ guid: Guid, to date: String) {
         guard let node = scheduledTransactionIndex[guid] else { return }
         if let lastNode = firstChild(node, localName: "last") {
@@ -1000,6 +1000,9 @@ final class XMLBookDocument {
         }
         let currentCount = firstChild(node, localName: "instanceCount").map(decodedText).flatMap(Int.init) ?? 0
         setChildText(node, localName: "instanceCount", tag: "sx:instanceCount", value: String(currentCount + 1))
+        if let left = firstChild(node, localName: "rem-occur").map(decodedText).flatMap(Int.init), left > 0 {
+            setChildText(node, localName: "rem-occur", tag: "sx:rem-occur", value: String(left - 1))
+        }
     }
 
     // MARK: - Reading: budgets

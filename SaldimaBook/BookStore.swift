@@ -249,9 +249,13 @@ public struct ScheduledTransaction: Sendable, Hashable, Identifiable {
     public let start: String
     public let last: String?
     public let end: ScheduledEndCondition?
-    public let recurrence: Recurrence
+    /// More than one for the 5th and the 20th of each month, say.
+    public let recurrences: [Recurrence]
+    /// How often it still happens, when that was limited.
+    public let remaining: Int?
     public let templateSplits: [ScheduledSplit]
 
+    public var recurrence: Recurrence { recurrences[0] }
     public var id: Guid { guid }
 }
 
@@ -1116,7 +1120,8 @@ public actor BookStore {
                 case .date(let date): return .date(date)
                 }
             },
-            recurrence: row.recurrence,
+            recurrences: row.recurrences,
+            remaining: row.remaining,
             templateSplits: row.templateSplits.map { ScheduledSplit(accountGuid: $0.accountGuid, value: $0.value) }
         )
     }
@@ -1217,23 +1222,22 @@ public actor BookStore {
     /// just the next one, so a missed auto-create instance is caught up),
     /// classifies each by `autoCreate`/`autoCreateNotify` against the
     /// create/remind horizon, and stops at the first reminder per
-    /// schedule. A schedule whose occurrence count is exhausted
-    /// (`instanceCount >= end.occurrences`) is skipped entirely.
+    /// schedule. A schedule with no occurrence left is skipped entirely.
     public func dueScheduledInstances(asOf: String) throws -> [DueScheduledInstance] {
         guard let document else { throw BookStoreError.cannotOpen }
         var due: [DueScheduledInstance] = []
         for row in document.scheduledTransactions() where row.enabled {
-            if case .occurrences(let maxOccurrences) = row.end, row.instanceCount >= maxOccurrences {
-                continue
-            }
+            var left = row.remaining
             let createBoundary = try addDays(asOf, row.advanceCreateDays)
             let remindBoundary = try addDays(createBoundary, row.advanceRemindDays)
-            var current = row.last ?? "0001-01-01"
+            var current = try row.last ?? addDays(row.start, -1)
             var iterations = 0
             while true {
                 iterations += 1
                 guard iterations <= 1000 else { break }
-                guard let next = try nextInstance(row.recurrence, after: current) else { break }
+                if left == 0 { break }
+                left = left.map { $0 - 1 }
+                guard let next = try nextInstance(row.recurrences, after: current) else { break }
                 if case .date(let endDate) = row.end, next > endDate { break }
                 if next > remindBoundary { break }
                 let action: ScheduledTransactionAction
