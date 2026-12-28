@@ -13,9 +13,11 @@ public struct BudgetCard: Codable, Equatable, Identifiable, Sendable {
     public let name: String
     public let notes: String
     public let periods: [Period]
+    /// Nil for one that only GnuCash can say.
+    public let step: CreateBudget.Step?
 
-    public init(id: Guid, name: String, notes: String, periods: [Period]) {
-        (self.id, self.name, self.notes, self.periods) = (id, name, notes, periods)
+    public init(id: Guid, name: String, notes: String, periods: [Period], step: CreateBudget.Step?) {
+        (self.id, self.name, self.notes, self.periods, self.step) = (id, name, notes, periods, step)
     }
 }
 
@@ -84,8 +86,11 @@ public struct CreateBudget: ToolCall, Equatable {
     public let step: Step
     public let count: Int
     public let start: Start
+    /// Takes the amounts, the notes and the periods of this one instead.
+    public let copied: Guid?
 
-    public init(id: Guid, title: String, first: Day, step: Step, count: Int, start: Start) {
+    public init(id: Guid, title: String, first: Day, step: Step, count: Int, start: Start, copied: Guid? = nil) {
+        self.copied = copied
         (self.id, self.title, self.first, self.step, self.count, self.start) = (id, title, first, step, count, start)
     }
 
@@ -95,15 +100,19 @@ public struct CreateBudget: ToolCall, Equatable {
     }
 }
 
-/// Its days stay as they are.
 public struct ChangeBudget: ToolCall, Equatable {
     public static let name = "change_budget"
     public let id: Guid
     public let title: String
     public let notes: String
+    public let first: Day
+    /// Nil keeps the kind of its periods.
+    public let step: CreateBudget.Step?
     public let count: Int
 
-    public init(id: Guid, title: String, notes: String, count: Int) { (self.id, self.title, self.notes, self.count) = (id, title, notes, count) }
+    public init(id: Guid, title: String, notes: String, first: Day, step: CreateBudget.Step?, count: Int) {
+        (self.id, self.title, self.notes, self.first, self.step, self.count) = (id, title, notes, first, step, count)
+    }
 
     public typealias Reply = CreateBudget.Reply
 }

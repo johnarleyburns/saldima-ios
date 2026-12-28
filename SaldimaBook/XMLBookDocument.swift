@@ -341,6 +341,7 @@ final class XMLBookDocument {
         document.dropSecondRoot()
         document.fillInCurrency()
         document.fillInDays()
+        document.mendBudgetSigns()
         return document
     }
 
@@ -1243,8 +1244,44 @@ final class XMLBookDocument {
     }
 
     /// GnuCash's word for amounts that have the signs of their accounts. Without it, it turns some of them around.
+    private static let naturalSigns = "Use natural signs in budget amounts"
+
+    /// GnuCash before 3.8 wrote amounts as they were drawn on its screen, which depended on a setting. Newer ones look at the
+    /// signs once and turn them around, and so does this: with more accounts of expenses below zero than above it, income and
+    /// expenses. Otherwise, unless income is mostly below zero already, all accounts whose amounts read turned around. The rule was
+    /// found by giving GnuCash 5.5 budgets made at random (scripts/budget-signs.py), and none of its code was read.
+    func mendBudgetSigns() {
+        guard !budgetIndex.isEmpty, firstChild(book, localName: "slots").flatMap({ findSlot($0, key: "features") }).flatMap({ firstChild($0, localName: "value") })
+            .flatMap({ findSlot($0, key: Self.naturalSigns) }) == nil else { return }
+        let parts = Dictionary(accounts().compactMap { one in ReportPart(accountType: one.accountType).map { (one.guid, $0) } }, uniquingKeysWith: { first, _ in first })
+        for (budget, node) in budgetIndex {
+            guard let slots = firstChild(node, localName: "slots") else { continue }
+            let amounts = budgetCells(budget).amounts
+            func signs(_ part: ReportPart) -> Int {
+                amounts.filter { parts[$0.key] == part }.values.map { cells in
+                    ((try? cells.values.reduce(.zero, Money.add)) ?? .zero).num.signum()
+                }.reduce(0) { $0 + Int($1) }
+            }
+            let turned: Set<ReportPart> = signs(.expenses) < 0 ? [.income, .expenses] : signs(.income) < 0 ? [] : [.income, .liabilities, .equity]
+            for (account, cells) in amounts where parts[account].map(turned.contains) == true {
+                guard let frame = findSlot(slots, key: account.rawValue).flatMap({ firstChild($0, localName: "value") }) else { continue }
+                for (period, amount) in cells {
+                    let value = findSlot(frame, key: String(period)).flatMap { firstChild($0, localName: "value") }
+                    value?.text = "\(-amount.num)/\(amount.denom)"
+                }
+            }
+        }
+        markBudgetSigns()
+    }
+
+    func changeBudgetDays(_ guid: Guid, _ recurrence: Recurrence) {
+        guard let node = budgetIndex[guid], let old = firstChild(node, localName: "recurrence"), let place = old.indexInParent else { return }
+        old.detach()
+        node.insertChild(Self.buildBudgetRecurrenceNode(recurrence), at: place)
+    }
+
     private func markBudgetSigns() {
-        let slots = bookSlots(), key = "Use natural signs in budget amounts"
+        let slots = bookSlots(), key = Self.naturalSigns
         let features = findSlot(slots, key: "features").flatMap { firstChild($0, localName: "value") } ?? {
             let made = XNode(name: "slot:value", attributes: ["type": "frame"])
             slots.addChild(Self.kvpSlot("features", made))

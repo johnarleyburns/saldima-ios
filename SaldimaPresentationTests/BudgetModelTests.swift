@@ -88,11 +88,29 @@ struct BudgetModelTests {
         #expect(await model.plan("", note: "", for: expense.id, .one))
         #expect(model.sections.first { $0.part == .expenses }?.rows.first.map { $0.detail + $0.note } == "Not planned")
         #expect(await !model.plan("abc", note: "", for: expense.id, .one) && model.problem == "That is not an amount.")
-        #expect(await model.change("Better", notes: "For the bank", count: 2) && model.budget?.name == "Better" && model.budget?.periods.count == 2)
-        #expect(await !model.change("", notes: "", count: 2) && model.problem == "Give the budget a name.")
+        #expect(await model.change("Better", notes: "For the bank", first: model.firstDate, step: .quarter, count: 2) && model.budget?.name == "Better" && model.budget?.periods.count == 2)
+        #expect(await !model.change("", notes: "", first: model.firstDate, step: .quarter, count: 2) && model.problem == "Give the budget a name.")
         // Another launch has it all.
         let again = try await open().model
         #expect(again.budget?.notes == "For the bank" && again.isUsed)
+    }
+
+    @Test("a copy is for the year after, and the days of a budget can change")
+    func copy() async throws {
+        let (model, overview, _) = try await model { _, _ in }
+        #expect(await model.create("Budget 2027", first: try day("2027-01-01"), step: .month, count: 12, start: .empty))
+        let expense = try #require(overview.overview?.accounts.first { $0.type == "EXPENSE" && !$0.placeholder })
+        #expect(await model.plan("40", note: "Paper", for: expense.id, .onwards))
+        let next = model.next, old = try #require(model.budget?.id)
+        #expect(next.title == "Budget 2028" && phone.when.dayOf(next.first).rawValue == "2028-01-01")
+        #expect(await model.create(next.title, first: next.first, step: .week, count: 12, start: .empty, copied: old))
+        #expect(model.budgets.count == 2 && model.budget?.name == "Budget 2028" && model.budget?.step == .month && model.periodTitle == "January 2028")
+        await model.choose(period: 5)
+        #expect(text(model).last == "$0.00 of $40.00, $40.00 left" && model.sections[0].rows[0].note == "Paper")
+        #expect(await model.change("Weeks", notes: "", first: try day("2028-02-07"), step: .twoWeeks, count: 12))
+        await model.choose(period: 5)
+        #expect(model.periodTitle == "Apr 17, 2028 to Apr 30, 2028" && text(model).last == "$0.00 of $40.00, $40.00 left")
+        #expect(model.next.title == "Copy of Weeks")
     }
 
     @Test("nothing is counted twice, and what has no plan is still said")

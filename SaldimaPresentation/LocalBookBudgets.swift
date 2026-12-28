@@ -12,7 +12,7 @@ extension LocalBook {
         var cards: [BudgetCard] = []
         for one in try await store.budgets() {
             let periods = try await store.budgetPeriods(one).map { BudgetCard.Period(from: try Self.dayOf($0.from), to: try Self.dayOf($0.to)) }
-            cards.append(.init(id: one.guid, name: one.name, notes: one.description, periods: periods))
+            cards.append(.init(id: one.guid, name: one.name, notes: one.description, periods: periods, step: Self.step(of: one.recurrence)))
         }
         return .init(currency: try await store.bookCurrency()?.code ?? "USD", budgets: cards)
     }
@@ -39,16 +39,16 @@ extension LocalBook {
         let title = Self.trimmed(call.title)
         guard !title.isEmpty else { throw Self.invalid(say("Give the budget a name.")) }
         guard (1...60).contains(call.count) else { throw Self.invalid(say("A budget has 1 to 60 periods.")) }
-        let (period, every): (PeriodType, Int) = switch call.step {
-        case .week: (.week, 1)
-        case .twoWeeks: (.week, 2)
-        case .month: (.month, 1)
-        case .quarter: (.month, 3)
-        case .year: (.year, 1)
+        var days = Self.recurrence(call.step, from: call.first), notes = ""
+        if let copied = call.copied {
+            guard let old = try await store.budget(copied) else { throw Self.goneBudget }
+            days = old.recurrence
+            (days.start, notes) = (call.first.rawValue, old.description)
         }
-        let draft = BudgetDraft(name: title, periodCount: call.count, recurrence: Recurrence(periodType: period, multiplier: every, start: call.first.rawValue))
+        let draft = BudgetDraft(name: title, description: notes, periodCount: call.count, recurrence: days)
         try await saving {
             _ = try await store.createBudget(draft, as: call.id, ids: ids)
+            if let copied = call.copied { return try await store.saveBudgetAmounts(call.id, edits: store.budgetEdits(from: copied, periods: call.count)) }
             guard call.start != .empty else { return }
             try await store.saveBudgetAmounts(call.id, edits: store.budgetBook(call.id).lastYear(isEven: call.start == .lastYearEven))
         }
@@ -57,10 +57,15 @@ extension LocalBook {
 
     func changeBudget(_ call: ChangeBudget) async throws -> ChangeBudget.Reply {
         let store = try opened().store, title = Self.trimmed(call.title)
-        _ = try await found(call.id, in: store)
+        guard let old = try await store.budget(call.id) else { throw Self.goneBudget }
         guard !title.isEmpty else { throw Self.invalid(say("Give the budget a name.")) }
         guard (1...60).contains(call.count) else { throw Self.invalid(say("A budget has 1 to 60 periods.")) }
-        try await saving { try await store.updateBudget(call.id, with: .init(name: title, description: Self.trimmed(call.notes), periodCount: call.count)) }
+        var days = call.step.map { Self.recurrence($0, from: call.first) } ?? old.recurrence
+        (days.start, days.weekendAdjust) = (call.first.rawValue, old.recurrence.weekendAdjust)
+        let draft = BudgetEditDraft(
+            name: title, description: Self.trimmed(call.notes), periodCount: call.count,
+            recurrence: call.first.rawValue == old.recurrence.start && call.step == Self.step(of: old.recurrence) ? nil : days)
+        try await saving { try await store.updateBudget(call.id, with: draft) }
         return .init(id: call.id)
     }
 
@@ -89,6 +94,28 @@ extension LocalBook {
         }
         try await saving { try await store.saveBudgetAmounts(call.budget, edits: edits) }
         return .init(id: call.budget)
+    }
+
+    private static func recurrence(_ step: CreateBudget.Step, from first: Day) -> Recurrence {
+        let (period, every): (PeriodType, Int) = switch step {
+        case .week: (.week, 1)
+        case .twoWeeks: (.week, 2)
+        case .month: (.month, 1)
+        case .quarter: (.month, 3)
+        case .year: (.year, 1)
+        }
+        return Recurrence(periodType: period, multiplier: every, start: first.rawValue)
+    }
+
+    private static func step(of days: Recurrence) -> CreateBudget.Step? {
+        switch (days.periodType, days.multiplier) {
+        case (.week, 1): .week
+        case (.week, 2): .twoWeeks
+        case (.month, 1): .month
+        case (.month, 3): .quarter
+        case (.year, 1), (.month, 12): .year
+        default: nil
+        }
     }
 
     private func found(_ id: Guid, in store: BookStore) async throws -> BudgetBook {

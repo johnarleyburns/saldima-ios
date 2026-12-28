@@ -173,6 +173,38 @@ struct BudgetReportTests {
         }
     }
 
+    @Test("the amounts of a budget from before GnuCash 3.8 are turned around as GnuCash does, once")
+    func oldSigns() async throws {
+        struct Case: Decodable { let before: [String: [Int64]], after: [String: [Int64]] }
+        let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/budget-signs.json")))
+        #expect(cases.count == 250)
+        let file = try Data(contentsOf: Self.root.appendingPathComponent("Fixtures/books/reports-desktop.gnucash"))
+        let ids = Dictionary(uniqueKeysWithValues: try XMLBookDocument.parse(data: BookText.xml(of: file).map { Data($0.utf8) } ?? file).accounts().map { ($0.name, $0.guid.rawValue) })
+        func slot(_ key: String, _ kind: String, _ value: String) -> String { "<slot><slot:key>\(key)</slot:key><slot:value type=\"\(kind)\">\(value)</slot:value></slot>" }
+        var budgets = ""
+        for (index, one) in cases.enumerated() {
+            let accounts = try one.before.map { name, cents in
+                slot(try #require(ids[name]), "frame", cents.enumerated().map { slot(String($0.offset), "numeric", "\($0.element)/100") }.joined())
+            }.joined()
+            budgets += "<gnc:budget version=\"2.0.0\"><bgt:id type=\"guid\">\(String(repeating: "0", count: 29) + String(1000 + index).suffix(3))</bgt:id><bgt:name>\(index)</bgt:name>"
+                + "<bgt:num-periods>3</bgt:num-periods><bgt:recurrence version=\"1.0.0\"><recurrence:mult>1</recurrence:mult><recurrence:period_type>month</recurrence:period_type>"
+                + "<recurrence:start><gdate>2026-01-01</gdate></recurrence:start></bgt:recurrence><bgt:slots>\(accounts)</bgt:slots></gnc:budget>"
+        }
+        let xml = try #require(BookText.xml(of: file)).replacing("</gnc:book>", with: budgets + "</gnc:book>")
+        let once = try XMLBookDocument.parse(data: Data(xml.utf8)), twice = try XMLBookDocument.parse(data: once.serialize())
+        #expect(once.budgets().count == 250)
+        for document in [once, twice] {
+            for budget in document.budgets() {
+                let one = cases[try #require(Int(budget.name))], found = document.budgetCells(budget.guid).amounts
+                for (name, cents) in one.after {
+                    let id = try #require(ids[name].flatMap(Guid.init))
+                    let mine = try cents.indices.map { try Money.subtract(found[id]?[$0] ?? .zero, Money(num: cents[$0], denom: 100)).num }
+                    #expect(mine.allSatisfy { $0 == 0 }, "\(one.before) \(name)")
+                }
+            }
+        }
+    }
+
     @Test("a budget that the app makes says that its amounts have the signs of their accounts, and notes are read")
     func signs() async throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("budget-\(UUID().uuidString).gnucash")

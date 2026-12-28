@@ -105,6 +105,7 @@ struct BudgetView: View {
                 }
             }
             Button("Edit\u{2026}", systemImage: "pencil") { form = .change }
+            Button("Copy\u{2026}", systemImage: "plus.square.on.square") { form = .copy }
             Button("New budget\u{2026}", systemImage: "plus") { form = .new }
             Button("Delete\u{2026}", systemImage: "trash", role: .destructive) { asksToDelete = true }
         }
@@ -187,7 +188,7 @@ private struct PlanAmountView: View {
 
 struct BudgetForm: View {
     enum Kind: Identifiable {
-        case new, change
+        case new, change, copy
         var id: Self { self }
     }
 
@@ -211,8 +212,8 @@ struct BudgetForm: View {
                     if kind == .change { TextField("Notes", text: $notes, axis: .vertical) }
                 }
                 Section {
-                    if kind == .new {
-                        DatePicker("Starts", selection: $first, displayedComponents: .date)
+                    DatePicker("Starts", selection: $first, displayedComponents: .date)
+                    if kind == .new || kind == .change && model.budget?.step != nil {
                         Picker("Each period", selection: $step) {
                             Text("Week").tag(CreateBudget.Step.week)
                             Text("Two weeks").tag(CreateBudget.Step.twoWeeks)
@@ -236,7 +237,7 @@ struct BudgetForm: View {
                 }
             }
             .disabled(model.isWorking)
-            .navigationTitle(kind == .new ? say("New budget") : say("Edit"))
+            .navigationTitle(kind == .change ? say("Edit") : say("New budget"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -251,7 +252,9 @@ struct BudgetForm: View {
         .onAppear {
             model.problem = nil
             if kind == .change, let budget = model.budget {
-                (title, notes, count) = (budget.name, budget.notes, budget.periods.count)
+                (title, notes, count, first, step) = (budget.name, budget.notes, budget.periods.count, model.firstDate, budget.step ?? .month)
+            } else if kind == .copy, let budget = model.budget {
+                (title, first, count) = (model.next.title, model.next.first, budget.periods.count)
             } else {
                 (title, first) = (model.usualTitle, model.usualStart)
             }
@@ -259,6 +262,10 @@ struct BudgetForm: View {
     }
 
     private func save() async -> Bool {
-        kind == .new ? await model.create(title, first: first, step: step, count: count, start: start) : await model.change(title, notes: notes, count: count)
+        switch kind {
+        case .new: await model.create(title, first: first, step: step, count: count, start: start)
+        case .copy: await model.create(title, first: first, step: step, count: count, start: .empty, copied: model.budget?.id)
+        case .change: await model.change(title, notes: notes, first: first, step: model.budget?.step == nil ? nil : step, count: count)
+        }
     }
 }
