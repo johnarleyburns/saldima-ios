@@ -86,7 +86,8 @@ final class TapTests: XCTestCase {
         back(app)
         tap("Transaction breakdown", in: app)
         expect("Transaction breakdown", in: app)
-        tap("Account", in: app)
+        // The tab below is called Accounts.
+        app.staticTexts["Choose"].firstMatch.tap()
         tap("Supplies", in: app)
         XCTAssertTrue(app.staticTexts["Total"].firstMatch.waitForExistence(timeout: 10))
         picture("52 breakdown")
