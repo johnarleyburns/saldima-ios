@@ -119,7 +119,7 @@ extension ReportBook {
         from: String, to: String, details: [Guid: TransactionDetails], order: @escaping Order = { $0.localizedCompare($1) }
     ) throws -> [LedgerLine] {
         let kept = transactions.filter { transaction in
-            (from...to).contains(transaction.date.prefix(10)) && !transaction.voided && !transaction.splits.isEmpty
+            (from...to).contains(String(transaction.date.prefix(10))) && !transaction.voided && !transaction.splits.isEmpty
                 && !transaction.splits.contains { foreign.contains($0.accountGuid) }
         }
         var lines: [LedgerLine] = [], total = Sums()
