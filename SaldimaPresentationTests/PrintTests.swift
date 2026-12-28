@@ -91,7 +91,8 @@ struct PrintTests {
         #expect(answers.count >= 4)
         for style in [PageChoices.Style.usual, .tax] {
             page.style = style
-            #expect(await model.savePage(page) && model.pageChoices == page)
+            #expect(await model.savePage(page))
+            #expect(model.pageChoices == page)
             for (name, one) in answers {
                 let number = name.split(separator: " ").last.map(String.init) ?? "", printed = style == .tax ? one.tax : one.all
                 // One that was never posted has no date there.
@@ -101,7 +102,8 @@ struct PrintTests {
                 #expect(end - head - 1 == mine.rows.count, "\(name)")
                 func value(_ title: String) -> String? { mine.facts.first { $0.name == title }?.value }
                 if style == .usual {
-                    #expect(printed.contains([try #require(value("Customer number"))]), "\(name)")
+                    let partner = try #require(value("Customer number"))
+                    #expect(printed.contains([partner]), "\(name)")
                     #expect((printed.first { $0[0] == "Job number:" }?.last).map { number in value("Job")?.hasPrefix(number + " ") == true } ?? (value("Job") == nil), "\(name)")
                     let taxes = printed[end...].drop { $0[0] != "Net Price" }.dropFirst().prefix { $0[0] != "Total Price" }
                     #expect(mine.sums.drop { $0.name != "Before tax" }.dropFirst().prefix { $0.name != "Total" }.map { [$0.name, $0.value] } == Array(taxes), "\(name)")
@@ -125,7 +127,8 @@ struct PrintTests {
         var page = PageChoices()
         (page.style, page.title, page.payable, page.contact, page.closing) = (.receipt, " Rechnung ", "Pay to", "Questions to", "Thank you\n<b>all</b>")
         page.parts = [.quantity, .price]
-        #expect(await model.saveOwn(Self.card) && model.savePage(page))
+        #expect(await model.saveOwn(Self.card))
+        #expect(await model.savePage(page))
         let id = try #require(model.documents.first { $0.number == "1001" }?.id), mine = try #require(model.page(for: id)), html = mine.html()
         #expect(mine.isNarrow && mine.title == "Rechnung 1001" && mine.facts.map(\.name) == ["Date"])
         #expect(mine.closing == ["Pay to Juniper & Sons", "Questions to Bo Example 555 0100 bo@example.test", "Thank you\n<b>all</b>"])
@@ -133,7 +136,8 @@ struct PrintTests {
         #expect(mine.sums.map(\.name) == ["Total"])
         // On a bill it is the word of whoever sent it.
         model.kind = .bill
-        #expect(try #require(model.page(for: #require(model.documents.first).id)).closing.isEmpty)
+        let bill = try #require(model.documents.first).id
+        #expect(model.page(for: bill)?.closing.isEmpty == true)
         let book = try #require(phone.books.open), copy = try phone.books.archive(book.id, clock: phone.clock)
         let again = try await phone.books.add(copy, named: "Copy.zip", clock: phone.clock, ids: phone.ids)
         #expect(again.id != book.id && phone.books.page(of: again.id) == phone.books.page(of: book.id) && phone.books.page(of: again.id) != nil)
