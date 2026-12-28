@@ -26,6 +26,17 @@ GnuCash yourself. [`docs/REPORTS.md`](docs/REPORTS.md) says which are done; the 
 before all of them are. A report counts as done when a test compares its numbers with those that
 GnuCash gives for the same book.
 
+## Banks
+
+- **Today:** SimpleFIN, with a setup token of your own. SimpleFIN Bridge covers the USA and Canada, and some
+  services in other countries hand out the same kind of token. Statements can also be read from OFX, QIF, CSV
+  and PDF files, which works with any bank.
+- **German banks (FinTS):** the registration was sent to the Deutsche Kreditwirtschaft on December 27, 2026,
+  and we are waiting for the product number. Without it German banks do not let an app in. The number will not
+  be in this repo.
+- **Planned after that:** free services where you link your own accounts with a key of your own: Enable Banking
+  (Europe), Akahu (New Zealand) and Meu Pluggy (Brazil). See 6b in [`docs/PLAN.md`](docs/PLAN.md).
+
 ## Status
 
 Not released. The app is moving from hosted Saldima books to a book kept on the phone, in the steps

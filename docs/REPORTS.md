@@ -11,7 +11,7 @@ How one is made, so that it stays our own work:
 3. Write the report. It is ticked when all of its numbers and options agree.
 
 Compared so far, and not ticked yet: Balance Sheet, Income Statement, Profit & Loss, Account Summary, Trial Balance,
-Equity Statement and Cash Flow. `scripts/report-answers.py` lets GnuCash draw 222 pages of them with many sets of options, and the app's own
+Equity Statement and Cash Flow. `scripts/report-answers.py` lets GnuCash draw 221 pages of them with many sets of options, and the app's own
 (`SaldimaBook/AccountReports.swift`) have the same lines and amounts. What is missing: other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
