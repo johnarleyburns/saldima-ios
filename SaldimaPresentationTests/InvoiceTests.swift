@@ -403,6 +403,75 @@ struct InvoiceModelTests {
         #expect(again.job == nil)
     }
 
+    @Test("what an employee spent, partly with the card of the business, is written, printed and paid back", arguments: [true, false])
+    func voucher(isCash: Bool) async throws {
+        let (tools, overview, model) = try await desk()
+        await model.setCash(isCash)
+        #expect(model.kinds == [.invoice, .bill])
+        _ = try await tools.call(AddBankAccount(name: "Company card", isCard: true))
+        await overview.refreshAfterChange()
+        let card = try #require(model.cards.first)
+        let spending = try #require(overview.overview?.accounts.first { $0.type == "EXPENSE" && !$0.placeholder }?.id)
+        model.kind = .voucher
+        let first = DocumentFormModel(model)
+        (first.newName, first.lines[0].text, first.lines[0].price, first.lines[0].account) = ("Pat Example", "Taxi", "25.50", spending)
+        #expect(first.card == nil && first.dueText == "Jun 16, 2027")
+        await first.save()
+        #expect(first.isSaved && model.kinds == [.invoice, .bill, .voucher] && model.partners.map(\.card.name) == ["Pat Example"])
+        let pat = try #require(model.partners.first)
+        var text = PartnerText(pat)
+        text.cardAccount = card.id
+        await model.savePartner(pat.id, text)
+        #expect(model.problem == nil && model.partners.first?.card.cardAccountId == card.id)
+
+        let draft = try #require(model.documents.first), form = DocumentFormModel(model, editing: draft)
+        #expect(form.card == card.name)
+        form.addLine()
+        (form.lines[1].text, form.lines[1].price, form.lines[1].tax) = ("Meal", "24", phone.ids.guid())
+        form.lines[1].isByCard = true
+        #expect(form.lines[1].tax == nil && form.total == "$49.50")
+        await form.save()
+        var made = try #require(model.documents.first)
+        #expect(form.isSaved && made.card?.rawValue == "24.00" && made.lines.map(\.isByCard) == [false, true] && made.total?.rawValue == "49.50")
+        let page = try #require(model.page(for: made.id))
+        #expect(page.title == "Expense voucher 000001" && page.left.value == "$25.50" && page.sums.last?.name == "Paid by card")
+        if isCash {
+            #expect(!model.canPost(made))
+        } else {
+            let days = model.postingDays(made)
+            #expect(model.canPost(made) && days.day == days.due)
+            await model.post(made.id, on: days.day, due: days.due)
+        }
+        made = try #require(model.documents.first)
+        #expect(model.problem == nil && made.open.rawValue == "25.50" && model.summary.hasPrefix("$25.50 to pay"))
+        let payment = PaymentFormModel(made, model)
+        #expect(payment.amount == "25.50" && !payment.comesIn)
+        await payment.save()
+        #expect(payment.isSaved && model.document(made.id)?.open.rawValue == "0.00")
+        let accounts = try await tools.call(GetOverview()).accounts
+        #expect(accounts.first { $0.id == spending }?.balance.rawValue.hasSuffix("49.50") == true)
+        #expect(accounts.first { $0.id == card.id }?.balance.rawValue.hasSuffix("24.00") == true)
+
+        // One that the card paid all of can be posted at once, on either basis.
+        let last = DocumentFormModel(model)
+        last.partner = pat.id
+        (last.lines[0].text, last.lines[0].price, last.lines[0].account, last.lines[0].isByCard) = ("Hotel", "99", spending, true)
+        await last.save()
+        let paid = try #require(model.documents.first { $0.number == "000002" })
+        #expect(model.canPost(paid) && !model.canPay(paid))
+    }
+
+    @Test("a withdrawal for an employee pays back the voucher")
+    func voucherFromBank() async throws {
+        let day = try #require(Day("2027-06-01")), later = try #require(Day("2027-06-03"))
+        let voucher = LocalBook.Waiting(id: phone.ids.guid(), kind: .voucher, number: "7", partner: "Pat Example", opened: day, open: try Money(num: 25_50, denom: 100).normalized())
+        let bill = LocalBook.Waiting(id: phone.ids.guid(), kind: .bill, number: "8", partner: "Paper House", opened: day, open: try Money(num: 25_50, denom: 100).normalized())
+        #expect(LocalBook.payment(try Money(num: -25_50, denom: 100), on: later, "ZELLE PAT EXAMPLE", [voucher, bill])?.kind == .voucher)
+        #expect(LocalBook.payment(try Money(num: -25_50, denom: 100), on: later, "PAPER HOUSE", [voucher, bill])?.kind == .bill)
+        #expect(LocalBook.payment(try Money(num: -25_50, denom: 100), on: later, "SOMEBODY", [voucher, bill]) == nil)
+        #expect(LocalBook.payment(try Money(num: 25_50, denom: 100), on: later, "PAT EXAMPLE", [voucher, bill]) == nil)
+    }
+
     @Test("payment terms say when something is due, and a customer has them for new invoices")
     func terms() async throws {
         let (_, overview, model) = try await desk()

@@ -112,6 +112,11 @@ extension BusinessModel {
             guard let amount = Self.sum([paid.amount]) else { continue }
             sums.append(.init(name: say("Payment on \(dayText(paid.date))"), value: text(amount.negated())))
         }
+        var due = total
+        if let card = one.card, let paid = Self.sum([card]), let whole = Self.sum([total]), let rest = try? Money.subtract(whole, paid) {
+            sums.append(.init(name: say("Paid by card"), value: text(paid.negated())))
+            due = (try? rest.formatted(fraction: 100)).flatMap(Amount.init) ?? total
+        }
         return PrintedPage(
             title: "\(Self.word(one, kind(of: id))) \(one.number)", state: isDraft ? say("Draft") : nil, facts: facts,
             partner: [one.partnerName, place].filter { !$0.isEmpty },
@@ -122,7 +127,7 @@ extension BusinessModel {
                     discount: line.discount.map { discount in
                         discount.isPercent ? AmountText.typed(discount.amount) + "%" : price(discount.amount)
                     } ?? "", isTaxed: line.tax != nil, amount: money(line.amount))
-            }, sums: sums, left: .init(name: say("Still open"), value: isDraft ? money(total) : openText(one)), notes: withNotes ? one.notes : "")
+            }, sums: sums, left: .init(name: say("Amount due"), value: isDraft ? money(due) : openText(one)), notes: withNotes ? one.notes : "")
     }
 
     private func text(_ money: Money) -> String { (try? money.formatted(fraction: 100)).flatMap(Amount.init).map(self.money) ?? "?" }

@@ -209,6 +209,8 @@ public final class InvoiceImportModel: Identifiable {
         case (.invoice, true, _): say("\(count: count) invoices added and posted.")
         case (.invoice, false, 1): say("1 invoice added as a draft.")
         case (.invoice, false, _): say("\(count: count) invoices added as drafts.")
+        // No file has any.
+        case (.voucher, _, _): ""
         case (.bill, true, 1): say("1 bill added and posted.")
         case (.bill, true, _): say("\(count: count) bills added and posted.")
         case (.bill, false, 1): say("1 bill added as a draft.")

@@ -68,11 +68,13 @@ public final class BusinessModel {
 
     /// "$350.00 to come in", and what is to be paid.
     public var summary: String {
-        let parts = BusinessKind.allCases.compactMap { kind -> String? in
-            guard let known = known[kind], let open = Self.sum(known.documents.map(\.open)), open.num != 0 else { return nil }
-            let amount = text(open, known.currency)
-            if let late = Self.sum(late(known.documents).map(\.open)), late.num > 0 {
-                let overdue = text(late, known.currency)
+        // What goes to employees is to be paid like any bill.
+        let parts = [[BusinessKind.invoice], [.bill, .voucher]].compactMap { kinds -> String? in
+            let kind = kinds[0], all = kinds.flatMap { known[$0]?.documents ?? [] }
+            guard let currency = known[kind]?.currency, let open = Self.sum(all.map(\.open)), open.num != 0 else { return nil }
+            let amount = text(open, currency)
+            if let late = Self.sum(late(all).map(\.open)), late.num > 0 {
+                let overdue = text(late, currency)
                 return kind == .invoice ? say("\(amount) to come in, \(overdue) overdue") : say("\(amount) to pay, \(overdue) overdue")
             }
             return kind == .invoice ? say("\(amount) to come in") : say("\(amount) to pay")
@@ -265,7 +267,7 @@ public final class BusinessModel {
     func partner(_ id: Guid) -> PartnerCard? { known.values.lazy.flatMap(\.partners).first { $0.id == id }?.card }
     public func document(_ id: Guid) -> Document? { known.values.lazy.flatMap(\.documents).first { $0.id == id } }
     public func kind(of id: Guid) -> BusinessKind {
-        known[.bill]?.documents.contains { $0.id == id } == true ? .bill : .invoice
+        BusinessKind.allCases.first { known[$0]?.documents.contains { $0.id == id } == true } ?? .invoice
     }
 
     public var sections: [Section] {
@@ -298,7 +300,7 @@ public final class BusinessModel {
     }
 
     public static func word(_ one: Document, _ kind: BusinessKind) -> String {
-        one.isCreditNote ? say("Credit note") : kind == .invoice ? say("Invoice") : say("Bill")
+        one.isCreditNote ? say("Credit note") : kind.pick(say("Invoice"), say("Bill"), say("Expense voucher"))
     }
 
     public func money(_ amount: Amount) -> String { AmountText.text(amount, currency: known[kind]?.currency ?? "USD") }
@@ -329,8 +331,20 @@ public final class BusinessModel {
             .sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }
     }
 
-    /// On the cash basis, only a payment posts one.
-    public func canPost(_ one: Document) -> Bool { isCash != true && one.posted == nil && one.canEdit && !one.lines.isEmpty }
+    /// On the cash basis, only a payment posts one, unless there is nothing left to pay: then a card has paid it all.
+    public func canPost(_ one: Document) -> Bool {
+        (isCash != true || (one.card != nil && Self.isZero(one.open))) && one.posted == nil && one.canEdit && !one.lines.isEmpty
+    }
+
+    /// Vouchers show up once there is one, or an employee.
+    public var kinds: [BusinessKind] {
+        BusinessKind.allCases.filter { $0 != .voucher || kind == .voucher || known[.voucher].map { !$0.partners.isEmpty } == true }
+    }
+
+    /// The cards that an employee can have.
+    public var cards: [(id: Guid, name: String)] {
+        (overview.overview?.accounts ?? []).filter { $0.type == "CREDIT" && !$0.placeholder }.map { ($0.id, $0.name) }
+    }
 
     /// Money for an invoice, or money given back for a credit note.
     public func canPay(_ one: Document) -> Bool { !Self.isZero(one.open) && one.isCreditNote == one.open.rawValue.hasPrefix("-") }
@@ -344,6 +358,7 @@ public final class BusinessModel {
     /// Its own date, and when it is due, or thirty days on.
     public func postingDays(_ one: Document) -> (day: Date, due: Date) {
         let day = when.date(of: one.opened) ?? clock.now()
+        if kind(of: one.id) == .voucher { return (day, day) }
         return (day, one.due.flatMap(when.date) ?? day.addingTimeInterval(30 * 86_400))
     }
 
@@ -388,18 +403,21 @@ public struct PartnerText: Equatable, Sendable {
     public var name, contact, address, phone, email, notes: String
     /// For new invoices.
     public var terms: Guid?
+    /// Of an employee.
+    public var cardAccount: Guid?
 
     public init(_ partner: ListBusiness.Partner) {
         let card = partner.card
         (name, contact, phone, email, notes) = (card.name, card.contact, card.phone, card.email, card.notes)
         address = card.address.joined(separator: "\n")
         terms = partner.termsId
+        cardAccount = card.cardAccountId
     }
 
     var card: PartnerCard {
         PartnerCard(
             name: name, contact: contact, address: address.split(separator: "\n", maxSplits: 3).map { String($0).replacing("\n", with: ", ") },
-            phone: phone, email: email, notes: notes)
+            phone: phone, email: email, notes: notes, cardAccountId: cardAccount)
     }
 }
 
@@ -418,6 +436,11 @@ public struct DocumentFormLine: Equatable, Identifiable, Sendable {
     public var order = DiscountText.Order.beforeTax
     public var tax: Guid?
     public var isTaxIncluded = false
+    /// With the card of the business, and not by the employee.
+    public var isByCard = false {
+        // GnuCash takes the tax of such a line for paid by the employee, who would get it back.
+        didSet { if isByCard { tax = nil } }
+    }
 }
 
 /// A new draft, or one that is changed.
@@ -443,6 +466,8 @@ public final class DocumentFormModel: Identifiable {
         }
     }
     /// Those to choose from. One that is done stays with what it has.
+    /// The name of the card that this employee has. Without one, everything is paid back.
+    public var card: String? { business.partners.first { $0.id == partner }?.card.cardAccountId.flatMap(business.accountName) }
     public var jobs: [JobCard] { business.jobs.filter { $0.partnerId == partner && ($0.isActive || $0.id == job) } }
     public var terms: Guid?
     /// Typed instead of chosen: someone new.
@@ -451,7 +476,8 @@ public final class DocumentFormModel: Identifiable {
     public var opened: Date
     /// A month after its date, until somebody says otherwise.
     public var due: Date {
-        get { termsDue ?? max(chosenDue ?? opened.addingTimeInterval(30 * 86_400), opened) }
+        // An employee waits for nothing.
+        get { kind == .voucher ? opened : termsDue ?? max(chosenDue ?? opened.addingTimeInterval(30 * 86_400), opened) }
         set { chosenDue = newValue }
     }
     private var chosenDue: Date?
@@ -487,7 +513,7 @@ public final class DocumentFormModel: Identifiable {
                 id: line.id ?? business.ids.guid(), known: line.id, date: line.date, text: line.text, quantity: AmountText.typed(line.quantity),
                 price: AmountText.typed(line.price), account: line.accountId, discount: line.discount.map { AmountText.typed($0.amount) } ?? "",
                 isPercent: line.discount?.isPercent ?? true, order: line.discount?.order ?? .beforeTax, tax: line.tax?.id,
-                isTaxIncluded: line.tax?.isIncluded ?? false)
+                isTaxIncluded: line.tax?.isIncluded ?? false, isByCard: line.isByCard)
         } ?? []
         if lines.isEmpty { addLine() }
     }
@@ -521,8 +547,8 @@ public final class DocumentFormModel: Identifiable {
         return .init(
             id: line.known, date: line.date ?? business.when.dayOf(opened), text: line.text, quantity: AmountText.plain(line.quantity),
             price: AmountText.plain(line.price), accountId: line.account,
-            discount: off.isEmpty || kind == .bill ? nil : .init(amount: AmountText.plain(off), isPercent: line.isPercent, order: line.order),
-            tax: line.tax.map { .init(id: $0, isIncluded: line.isTaxIncluded) })
+            discount: off.isEmpty || kind != .invoice ? nil : .init(amount: AmountText.plain(off), isPercent: line.isPercent, order: line.order),
+            tax: line.tax.map { .init(id: $0, isIncluded: line.isTaxIncluded) }, isByCard: line.isByCard)
     }
 
     private var worked: WorkedLines? {

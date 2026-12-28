@@ -38,7 +38,7 @@ struct DesktopTests {
         struct Document: Encodable { let job: String?, kind: String, total: Int64?, open: Int64, due: String?, partner: String, lines: [String] }
         func cents(_ money: Money) -> Int64 { money.num * (100 / money.denom) }
         let partners = Dictionary(
-            uniqueKeysWithValues: try await (store.partners(.invoice) + store.partners(.bill)).map { ($0.id, $0.fields.name) })
+            uniqueKeysWithValues: try await (store.partners(.invoice) + store.partners(.bill) + store.partners(.voucher)).map { ($0.id, $0.fields.name) })
         let jobs = Dictionary(uniqueKeysWithValues: try await store.jobs().map { ($0.id, $0.name) })
         let documents = try await store.documents().map { found in
             ("\(found.kind.rawValue) \(found.number)", Document(
@@ -214,6 +214,19 @@ struct DesktopTests {
                     try await store.post(document: made, on: "2027-01-06", due: "2027-02-05", account: holder, ids: ids)
                     try await store.pay(document: made, money(500_00), on: "2027-01-22", account: bank, ids: ids)
                 }
+            }
+            // What an employee paid, partly with the card of the business.
+            let card = try await store.createAccount(.init(name: "Company card", type: .credit), ids: ids)
+            let employee = try await store.addPartner(.voucher, .init(name: "Pat Example", card: card), ids: ids)
+            for number in ["V1", "V2", "V3"] {
+                let lines = try [("Taxi", 25_50, false), ("Meal", 24_00, true), ("Hotel", 99_00, true)].filter { number != "V2" || $0.2 }.map { text, price, isByCard in
+                    DocumentLine(day: "2027-01-05", text: text, quantity: try money(100), price: try money(Int64(price)), account: expense, isByCard: isByCard)
+                }
+                let made = try await store.saveDraft(
+                    .voucher, .init(partner: employee, number: number, opened: "2027-01-05", lines: lines), as: ids.guid(), ids: ids)
+                guard number != "V3" else { continue }
+                try await store.post(document: made, on: "2027-01-06", due: "2027-01-06", account: payable, ids: ids)
+                if number == "V1" { try await store.pay(document: made, money(25_50), on: "2027-01-23", account: bank, ids: ids) }
             }
             let part = try await save(.invoice, [("Zebra first", 150, 33_33), ("Apple second", 125, 80_00)])
             let back = try await save(.invoice, [("Taken back", 100, 7_00)]), full = try await save(.invoice, [("Paid", 100, 9_00)])

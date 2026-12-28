@@ -8292,6 +8292,83 @@
     }
    }
   },
+  "A part of it is paid, so it stays with this employee.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ein Teil davon ist bezahlt, daher bleibt es bei diesem Mitarbeiter."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una parte está pagada, así que se queda con este empleado."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Une partie est payée : elle reste donc avec cet employé."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una parte è pagata, quindi resta a questo dipendente."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "一部が支払い済みのため、この従業員のままになります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "일부가 지급되어 이 직원에게 그대로 남습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een deel is betaald, dus deze blijft bij deze werknemer."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uma parte está paga, por isso continua com este funcionário."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Часть уже оплачена, поэтому он остаётся за этим сотрудником."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中一部分已付款，因此仍归这位员工。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中一部分已付款，因此仍歸這位員工。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "دُفع جزء منه، لذا يبقى مع هذا الموظف."
+     }
+    }
+   }
+  },
   "A part of it is paid, so it stays with this vendor.": {
    "extractionState": "manual",
    "localizations": {
@@ -8365,6 +8442,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Часть оплачена, поэтому поставщик не меняется."
+     }
+    }
+   }
+  },
+  "A part of it was paid by card, so pay back all of the rest at once.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ein Teil davon wurde mit Karte bezahlt. Erstatten Sie daher den ganzen Rest auf einmal."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una parte se pagó con tarjeta, así que reembolse todo el resto de una vez."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Une partie a été payée par carte : remboursez donc tout le reste en une fois."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una parte è stata pagata con carta, quindi rimborsa tutto il resto in una volta."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "一部がカードで支払われているため、残りは一度に全額精算してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "일부가 카드로 결제되었으므로 나머지는 한 번에 모두 환급하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een deel is met de kaart betaald. Betaal daarom de hele rest in één keer terug."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uma parte foi paga com cartão, por isso reembolse todo o restante de uma vez."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Часть оплачена картой, поэтому возместите весь остаток сразу."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中一部分已用卡支付，因此请一次性报销其余全部金额。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中一部分已用卡支付，因此請一次核銷其餘全部金額。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "دُفع جزء منه بالبطاقة، لذا سدّد كل المبلغ المتبقي دفعة واحدة."
      }
     }
    }
@@ -10521,6 +10675,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Сумма"
+     }
+    }
+   }
+  },
+  "Amount due": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Offener Betrag"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importe pendiente"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Montant dû"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importo dovuto"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ご請求残高"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "청구 잔액"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Te betalen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Valor devido"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "К оплате"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "应付金额"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "應付金額"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المبلغ المستحق"
      }
     }
    }
@@ -13605,6 +13836,83 @@
     }
    }
   },
+  "Card of the business": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Firmenkarte"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tarjeta del negocio"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Carte de l’entreprise"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Carta aziendale"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "事業用カード"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "사업용 카드"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kaart van het bedrijf"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cartão da empresa"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Карта компании"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "企业卡"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "企業卡"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بطاقة النشاط التجاري"
+     }
+    }
+   }
+  },
   "Cards": {
    "extractionState": "manual",
    "localizations": {
@@ -15449,6 +15757,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Выберите счёт, отличный от самого банковского счёта."
+     }
+    }
+   }
+  },
+  "Choose an employee.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wählen Sie einen Mitarbeiter."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elija un empleado."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choisissez un employé."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scegli un dipendente."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "従業員を選んでください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "직원을 선택하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kies een werknemer."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolha um funcionário."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Выберите сотрудника."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请选择一位员工。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請選擇一位員工。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اختر موظفًا."
      }
     }
    }
@@ -21228,6 +21613,83 @@
     }
    }
   },
+  "Delete this expense voucher?": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese Spesenabrechnung löschen?"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Eliminar esta nota de gastos?"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Supprimer cette note de frais ?"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eliminare questa nota spese?"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この経費精算書を削除しますか？"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 경비 정산서를 삭제할까요?"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze declaratie verwijderen?"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Excluir este relatório de despesas?"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Удалить этот авансовый отчёт?"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "删除此报销单？"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "刪除此報銷單？"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هل تريد حذف كشف المصروفات هذا؟"
+     }
+    }
+   }
+  },
   "Delete this invoice?": {
    "extractionState": "manual",
    "localizations": {
@@ -23621,6 +24083,83 @@
     }
    }
   },
+  "Edit expense voucher": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spesenabrechnung bearbeiten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Editar nota de gastos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modifier la note de frais"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modifica nota spese"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "経費精算書を編集"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "경비 정산서 편집"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Declaratie bewerken"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Editar relatório de despesas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Изменить авансовый отчёт"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "编辑报销单"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "編輯報銷單"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تعديل كشف المصروفات"
+     }
+    }
+   }
+  },
   "Edit invoice": {
    "extractionState": "manual",
    "localizations": {
@@ -23771,6 +24310,237 @@
      "stringUnit": {
       "state": "translated",
       "value": "Эл. почта"
+     }
+    }
+   }
+  },
+  "Employee": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mitarbeiter"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Empleado"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Employé"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dipendente"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "従業員"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "직원"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Werknemer"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Funcionário"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сотрудник"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "员工"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "員工"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الموظف"
+     }
+    }
+   }
+  },
+  "Employee name": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Name des Mitarbeiters"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nombre del empleado"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nom de l’employé"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nome del dipendente"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "従業員名"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "직원 이름"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Naam van de werknemer"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nome do funcionário"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Имя сотрудника"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "员工姓名"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "員工姓名"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اسم الموظف"
+     }
+    }
+   }
+  },
+  "Employees": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mitarbeiter"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Empleados"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Employés"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dipendenti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "従業員"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "직원"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Werknemers"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Funcionários"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сотрудники"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "员工"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "員工"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الموظفون"
      }
     }
    }
@@ -24622,6 +25392,83 @@
     }
    }
   },
+  "Enter what an employee spent for your business, and record it when you pay it back.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erfassen Sie, was ein Mitarbeiter für Ihr Unternehmen ausgegeben hat, und wann Sie es erstatten."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anote lo que un empleado gastó para su negocio y regístrelo cuando se lo reembolse."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saisissez ce qu’un employé a dépensé pour votre entreprise, puis enregistrez le remboursement."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inserisci quanto un dipendente ha speso per la tua attività e registra il rimborso quando lo paghi."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "従業員が事業のために使った金額を入力し、払い戻したときに記録します。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "직원이 사업을 위해 쓴 금액을 입력하고, 환급할 때 기록하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voer in wat een werknemer voor uw bedrijf heeft uitgegeven, en leg vast wanneer u het terugbetaalt."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Informe o que um funcionário gastou para a sua empresa e registre quando reembolsar."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Введите, что сотрудник потратил для вашей компании, и отметьте, когда возместите это."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "输入员工为您的企业花费的金额，并在报销时记录。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "輸入員工為您的企業花費的金額，並在核銷時記錄。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أدخل ما أنفقه موظف لصالح نشاطك التجاري، وسجّله عند سداده له."
+     }
+    }
+   }
+  },
   "Equipment Loan": {
    "extractionState": "manual",
    "localizations": {
@@ -25388,6 +26235,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "Расход"
+     }
+    }
+   }
+  },
+  "Expense voucher": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spesenabrechnung"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nota de gastos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Note de frais"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nota spese"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "経費精算書"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "경비 정산서"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Declaratie"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Relatório de despesas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Авансовый отчёт"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "报销单"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "報銷單"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كشف مصروفات"
+     }
+    }
+   }
+  },
+  "Expense voucher %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spesenabrechnung %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nota de gastos %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Note de frais %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nota spese %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "経費精算書 %@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "경비 정산서 %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Declaratie %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Relatório de despesas %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Авансовый отчёт %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "报销单 %@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "報銷單 %@"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كشف المصروفات %@"
      }
     }
    }
@@ -31096,83 +32097,6 @@
     }
    }
   },
-  "It stands on the invoices that you print or send, and is kept in your book.": {
-   "extractionState": "manual",
-   "localizations": {
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "يظهر على الفواتير التي تطبعها أو ترسلها، ويُحفظ في دفترك."
-     }
-    },
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Steht auf den Rechnungen, die Sie drucken oder senden, und bleibt in Ihrem Buch."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Aparece en las facturas que imprime o envía, y se guarda en su libro."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Figure sur les factures que vous imprimez ou envoyez, et est conservé dans votre livre."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Compare sulle fatture che stampi o invii, e resta nel tuo libro."
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "印刷または送信する請求書に記載され、帳簿に保存されます。"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "인쇄하거나 보내는 청구서에 표시되며 장부에 보관됩니다."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Staat op de facturen die u afdrukt of verstuurt, en wordt in uw boek bewaard."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Aparece nas faturas que você imprime ou envia, e fica guardado no seu livro."
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Указывается в счетах, которые вы печатаете или отправляете, и хранится в вашей книге."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "会显示在您打印或发送的发票上，并保存在您的账簿中。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "會顯示在您列印或傳送的發票上，並儲存在您的帳簿中。"
-     }
-    }
-   }
-  },
   "It stays in the book and counts for nothing. You can take this back.": {
    "extractionState": "manual",
    "localizations": {
@@ -31631,6 +32555,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Он действует один раз. Этот iPhone хранит подключение в Связке ключей и сам обращается к сервису. Новому iPhone нужен новый код."
+     }
+    }
+   }
+  },
+  "Its card statement is reconciled, so it stays as it is.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Kartenabrechnung dazu ist abgeglichen, daher bleibt sie, wie sie ist."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El extracto de su tarjeta está conciliado, así que se queda como está."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le relevé de sa carte est rapproché : elle reste donc telle quelle."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "L’estratto conto della carta è riconciliato, quindi resta com’è."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "カードの明細が照合済みのため、このままになります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "카드 명세서가 이미 대조되어 그대로 유지됩니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het kaartafschrift is afgestemd, dus deze blijft zoals die is."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A fatura do cartão está conciliada, por isso ele fica como está."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Выписка по карте уже сверена, поэтому он остаётся как есть."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其银行卡对账单已核对，因此保持不变。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其信用卡帳單已核對，因此保持不變。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تمت تسوية كشف حساب البطاقة، لذا يبقى كما هو."
      }
     }
    }
@@ -38411,6 +39412,83 @@
     }
    }
   },
+  "New expense voucher": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Neue Spesenabrechnung"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nueva nota de gastos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nouvelle note de frais"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nuova nota spese"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新規経費精算書"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "새 경비 정산서"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nieuwe declaratie"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Novo relatório de despesas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Новый авансовый отчёт"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新建报销单"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新增報銷單"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كشف مصروفات جديد"
+     }
+    }
+   }
+  },
   "New invoice": {
    "extractionState": "manual",
    "localizations": {
@@ -40332,6 +41410,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Без описания"
+     }
+    }
+   }
+  },
+  "No employees yet": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Noch keine Mitarbeiter"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todavía no hay empleados"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aucun employé pour l’instant"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ancora nessun dipendente"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "従業員はまだいません"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "아직 직원이 없습니다"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nog geen werknemers"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nenhum funcionário ainda"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сотрудников пока нет"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "还没有员工"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "還沒有員工"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يوجد موظفون بعد"
      }
     }
    }
@@ -44423,6 +45578,83 @@
     }
    }
   },
+  "Open expense vouchers": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Offene Spesenabrechnungen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Notas de gastos abiertas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Notes de frais ouvertes"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Note spese aperte"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未精算の経費精算書"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "미지급 경비 정산서"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Open declaraties"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Relatórios de despesas em aberto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Неоплаченные авансовые отчёты"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未付报销单"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未付報銷單"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كشوف مصروفات غير مسددة"
+     }
+    }
+   }
+  },
   "Open invoices": {
    "extractionState": "manual",
    "localizations": {
@@ -45655,6 +46887,83 @@
     }
    }
   },
+  "Paid by card": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mit Karte bezahlt"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pagado con tarjeta"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Payé par carte"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pagato con carta"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "カード払い"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "카드로 결제"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Met kaart betaald"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pago com cartão"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Оплачено картой"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已用卡支付"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已用卡支付"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مدفوع بالبطاقة"
+     }
+    }
+   }
+  },
   "Paid from": {
    "extractionState": "manual",
    "localizations": {
@@ -45886,6 +47195,83 @@
     }
    }
   },
+  "Paid with %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bezahlt mit %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pagado con %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Payé avec %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pagato con %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@で支払い"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@(으)로 결제"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Betaald met %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pago com %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Оплачено: %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "用%@支付"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "以%@支付"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مدفوع ببطاقة %@"
+     }
+    }
+   }
+  },
   "Part of bill %@": {
    "extractionState": "manual",
    "localizations": {
@@ -46036,6 +47422,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "貸項通知單 %@ 的一部分"
+     }
+    }
+   }
+  },
+  "Part of expense voucher %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Teil der Spesenabrechnung %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parte de la nota de gastos %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Partie de la note de frais %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parte della nota spese %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "経費精算書 %@ の一部"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "경비 정산서 %@의 일부"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deel van declaratie %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parte do relatório de despesas %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Часть авансового отчёта %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "报销单 %@ 的一部分"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "報銷單 %@ 的一部分"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "جزء من كشف المصروفات %@"
      }
     }
    }
@@ -47037,6 +48500,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Зарплата — кухня"
+     }
+    }
+   }
+  },
+  "Pays back expense voucher %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erstattet Spesenabrechnung %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reembolsa la nota de gastos %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rembourse la note de frais %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rimborsa la nota spese %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "経費精算書 %@ の精算"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "경비 정산서 %@ 환급"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Betaalt declaratie %@ terug"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reembolsa o relatório de despesas %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Возмещает авансовый отчёт %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "支付报销单 %@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "支付報銷單 %@"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يسدد كشف المصروفات %@"
      }
     }
    }
@@ -62595,6 +64135,83 @@
     }
    }
   },
+  "That employee is no longer in your book.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dieser Mitarbeiter ist nicht mehr in Ihrem Buch."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ese empleado ya no está en su libro."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cet employé n’est plus dans votre livre."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quel dipendente non è più nel tuo libro."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "その従業員は帳簿にありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "그 직원은 더 이상 장부에 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die werknemer staat niet meer in uw boek."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esse funcionário não está mais no seu livro."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Этого сотрудника больше нет в вашей книге."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "该员工已不在您的账簿中。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "該員工已不在您的帳簿中。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم يعد هذا الموظف في دفترك."
+     }
+    }
+   }
+  },
   "That file cannot be used. Please pick another one.": {
    "extractionState": "manual",
    "localizations": {
@@ -66291,6 +67908,83 @@
     }
    }
   },
+  "The expense voucher is open again. What came from your bank goes back to Review, and what was in your book before stays there.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Spesenabrechnung ist wieder offen. Was von Ihrer Bank kam, geht zurück zur Prüfung, und was vorher in Ihrem Buch war, bleibt dort."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La nota de gastos vuelve a estar abierta. Lo que vino de su banco vuelve a Revisar, y lo que ya estaba en su libro se queda allí."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La note de frais est de nouveau ouverte. Ce qui venait de votre banque retourne à la vérification, et ce qui était déjà dans votre livre y reste."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La nota spese è di nuovo aperta. Ciò che veniva dalla banca torna in Verifica, e ciò che era già nel tuo libro vi resta."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "経費精算書は未精算に戻ります。銀行から届いた取引は確認に戻り、以前から帳簿にあったものはそのまま残ります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "경비 정산서가 다시 미지급 상태가 됩니다. 은행에서 온 거래는 검토로 돌아가고, 이전부터 장부에 있던 것은 그대로 남습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De declaratie staat weer open. Wat van uw bank kwam, gaat terug naar Controleren, en wat al in uw boek stond, blijft daar."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O relatório de despesas está em aberto de novo. O que veio do banco volta para Revisar, e o que já estava no seu livro continua lá."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Авансовый отчёт снова не оплачен. То, что пришло из банка, вернётся на проверку, а то, что было в книге раньше, останется там."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "报销单重新变为未付。来自银行的交易会回到审核，之前已在账簿中的内容会保留。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "報銷單重新變為未付。來自銀行的交易會回到審核，之前已在帳簿中的內容會保留。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "عاد كشف المصروفات غير مسدد. ما جاء من مصرفك يعود إلى المراجعة، وما كان في دفترك من قبل يبقى فيه."
+     }
+    }
+   }
+  },
   "The file could not be kept on this iPhone. Is there enough space?": {
    "extractionState": "manual",
    "localizations": {
@@ -69448,6 +71142,83 @@
     }
    }
   },
+  "There is another expense voucher with the number %@.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es gibt schon eine Spesenabrechnung mit der Nummer %@."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ya hay otra nota de gastos con el número %@."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il y a déjà une note de frais avec le numéro %@."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esiste già una nota spese con il numero %@."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "番号%@の経費精算書がすでにあります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "번호가 %@인 경비 정산서가 이미 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er is al een declaratie met nummer %@."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Já existe outro relatório de despesas com o número %@."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Авансовый отчёт с номером %@ уже есть."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已有编号为 %@ 的报销单。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已有編號為 %@ 的報銷單。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يوجد كشف مصروفات آخر بالرقم %@."
+     }
+    }
+   }
+  },
   "There is another invoice with the number %@.": {
    "extractionState": "manual",
    "localizations": {
@@ -70064,6 +71835,83 @@
     }
    }
   },
+  "They are added with their first expense voucher.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sie werden mit ihrer ersten Spesenabrechnung angelegt."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se añaden con su primera nota de gastos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ils sont ajoutés avec leur première note de frais."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vengono aggiunti con la loro prima nota spese."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "最初の経費精算書を作成すると追加されます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "첫 경비 정산서와 함께 추가됩니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ze worden toegevoegd met hun eerste declaratie."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eles são adicionados com o primeiro relatório de despesas."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Они добавляются вместе с первым авансовым отчётом."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "添加第一张报销单时会同时添加员工。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "加入第一張報銷單時會同時加入員工。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تتم إضافتهم مع أول كشف مصروفات لهم."
+     }
+    }
+   }
+  },
   "They are added with their first invoice.": {
    "extractionState": "manual",
    "localizations": {
@@ -70599,6 +72447,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Этого счёта больше нет в вашей книге"
+     }
+    }
+   }
+  },
+  "This appears on the invoices you print or send, and is kept in your book.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يظهر على الفواتير التي تطبعها أو ترسلها، ويُحفظ في دفترك."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Steht auf den Rechnungen, die Sie drucken oder senden, und bleibt in Ihrem Buch."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aparece en las facturas que imprime o envía, y se guarda en su libro."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Figure sur les factures que vous imprimez ou envoyez, et est conservé dans votre livre."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compare sulle fatture che stampi o invii, e resta nel tuo libro."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "印刷または送信する請求書に記載され、帳簿に保存されます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "인쇄하거나 보내는 청구서에 표시되며 장부에 보관됩니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Staat op de facturen die u afdrukt of verstuurt, en wordt in uw boek bewaard."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aparece nas faturas que você imprime ou envia, e fica guardado no seu livro."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Указывается в счетах, которые вы печатаете или отправляете, и хранится в вашей книге."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "会显示在您打印或发送的发票上，并保存在您的账簿中。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "會顯示在您列印或傳送的發票上，並儲存在您的帳簿中。"
      }
     }
    }
@@ -72293,6 +74218,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Этим оплачен счёт поставщика %@. Откройте его и отмените платёж."
+     }
+    }
+   }
+  },
+  "This paid expense voucher %@. Open that and take the payment back.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Damit wurde Spesenabrechnung %@ bezahlt. Öffnen Sie diese und nehmen Sie die Zahlung zurück."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esto pagó la nota de gastos %@. Ábrala y retire el pago."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ceci a payé la note de frais %@. Ouvrez-la et annulez le paiement."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo ha pagato la nota spese %@. Aprila e annulla il pagamento."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "これは経費精算書 %@ の支払いです。それを開いて支払いを取り消してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 거래로 경비 정산서 %@이(가) 지급되었습니다. 그 정산서를 열어 지급을 취소하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dit heeft declaratie %@ betaald. Open die en neem de betaling terug."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Isto pagou o relatório de despesas %@. Abra-o e desfaça o pagamento."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Этим оплачен авансовый отчёт %@. Откройте его и отмените платёж."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "这笔交易支付了报销单 %@。请打开它并撤回付款。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "這筆交易支付了報銷單 %@。請打開它並撤回付款。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "سددت هذه المعاملة كشف المصروفات %@. افتحه وتراجع عن الدفعة."
      }
     }
    }
@@ -76923,6 +78925,83 @@
     }
    }
   },
+  "Vouchers": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spesen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gastos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Frais"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spese"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "経費精算"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "경비"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Declaraties"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Despesas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Отчёты"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "报销单"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "報銷單"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المصروفات"
+     }
+    }
+   }
+  },
   "Waiting since %@": {
    "extractionState": "manual",
    "localizations": {
@@ -77612,6 +79691,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Когда счёт поставщика считается расходом?"
+     }
+    }
+   }
+  },
+  "When does an expense voucher count as an expense?": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wann zählt eine Spesenabrechnung als Ausgabe?"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Cuándo cuenta una nota de gastos como gasto?"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quand une note de frais compte-t-elle comme dépense ?"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quando una nota spese conta come spesa?"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "経費精算書はいつ費用になりますか？"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "경비 정산서는 언제 비용으로 계산되나요?"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wanneer telt een declaratie als uitgave?"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quando um relatório de despesas conta como despesa?"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Когда авансовый отчёт считается расходом?"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "报销单何时计为支出？"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "報銷單何時計為支出？"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "متى يُحتسب كشف المصروفات كمصروف؟"
      }
     }
    }

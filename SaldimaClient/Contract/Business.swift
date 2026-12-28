@@ -14,8 +14,13 @@ public struct PartnerCard: Codable, Equatable, Hashable, Sendable {
     public var phone: String
     public var email: String
     public var notes: String
+    /// The card of the business that an employee has.
+    public var cardAccountId: Guid?
 
-    public init(name: String = "", contact: String = "", address: [String] = [], phone: String = "", email: String = "", notes: String = "") {
+    public init(
+        name: String = "", contact: String = "", address: [String] = [], phone: String = "", email: String = "", notes: String = "", cardAccountId: Guid? = nil
+    ) {
+        self.cardAccountId = cardAccountId
         self.name = name
         self.contact = contact
         self.address = address
@@ -305,11 +310,14 @@ public struct ListBusiness: ToolCall, Equatable {
         public let accountId: Guid?
         public let discount: DiscountText?
         public let tax: TaxChoice?
+        /// Only on a voucher: the card of the business paid it.
+        public let isByCard: Bool
 
         public init(
             id: Guid?, date: Day, text: String, quantity: String, price: String, amount: Amount, accountId: Guid?,
-            discount: DiscountText? = nil, tax: TaxChoice? = nil
+            discount: DiscountText? = nil, tax: TaxChoice? = nil, isByCard: Bool = false
         ) {
+            self.isByCard = isByCard
             self.discount = discount
             self.tax = tax
             self.id = id
@@ -383,12 +391,15 @@ public struct ListBusiness: ToolCall, Equatable {
         public let taxes: [Tax]
         public let termsId: Guid?
         public let jobId: Guid?
+        /// What the card of the business paid of a voucher. Nil for nothing.
+        public let card: Amount?
 
         public init(
             id: Guid, number: String, partnerId: Guid, partnerName: String, opened: Day, posted: Day?, due: Day?, reference: String,
             notes: String, isCreditNote: Bool, total: Amount?, open: Amount, lines: [Line], payments: [Payment], canEdit: Bool,
-            taxes: [Tax] = [], termsId: Guid? = nil, jobId: Guid? = nil
+            taxes: [Tax] = [], termsId: Guid? = nil, jobId: Guid? = nil, card: Amount? = nil
         ) {
+            self.card = card
             self.jobId = jobId
             self.termsId = termsId
             self.taxes = taxes
@@ -458,11 +469,13 @@ public struct SaveDocument: ToolCall, Equatable {
         public let accountId: Guid?
         public let discount: DiscountText?
         public let tax: TaxChoice?
+        public let isByCard: Bool
 
         public init(
             id: Guid? = nil, date: Day, text: String, action: String = "", quantity: String, price: String, accountId: Guid?,
-            discount: DiscountText? = nil, tax: TaxChoice? = nil
+            discount: DiscountText? = nil, tax: TaxChoice? = nil, isByCard: Bool = false
         ) {
+            self.isByCard = isByCard
             self.discount = discount
             self.tax = tax
             self.id = id

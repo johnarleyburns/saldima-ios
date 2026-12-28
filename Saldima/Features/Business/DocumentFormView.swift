@@ -33,7 +33,7 @@ struct DocumentFormView: View {
                             ForEach(model.partners) { Text($0.card.name).tag(Guid?.some($0.id)) }
                         }
                     }
-                    if model.partner == nil { TextField(model.kind == .invoice ? say("Customer name") : say("Vendor name"), text: $model.newName) }
+                    if model.partner == nil { TextField(model.kind.pick(say("Customer name"), say("Vendor name"), say("Employee name")), text: $model.newName) }
                     if !model.jobs.isEmpty {
                         Picker("Job", selection: $model.job) {
                             Text("None").tag(Guid?.none)
@@ -41,7 +41,7 @@ struct DocumentFormView: View {
                         }
                     }
                     DatePicker("Date", selection: $model.opened, displayedComponents: .date)
-                    if model.isCreditNote {
+                    if model.isCreditNote || model.kind == .voucher {
                         EmptyView()
                     } else if model.termsDue != nil {
                         LabeledContent("Due", value: model.dueText)
@@ -59,10 +59,10 @@ struct DocumentFormView: View {
                 }
                 Section {
                     DisclosureGroup("More") {
-                        TextField(model.kind == .invoice ? say("Number (the next one if empty)") : say("Number on the bill"), text: $model.number)
+                        TextField(model.kind == .bill ? say("Number on the bill") : say("Number (the next one if empty)"), text: $model.number)
                         TextField("Reference", text: $model.reference)
                         TextField("Notes", text: $model.notes, axis: .vertical)
-                        if !model.isCreditNote {
+                        if !model.isCreditNote, model.kind != .voucher {
                             Picker("Payment terms", selection: $model.terms) {
                                 Text("None").tag(Guid?.none)
                                 ForEach(model.allTerms) { Text($0.name).tag(Guid?.some($0.id)) }
@@ -101,12 +101,12 @@ struct DocumentFormView: View {
         }
     }
 
-    private var who: String { model.kind == .invoice ? say("Customer") : say("Vendor") }
+    private var who: String { model.kind.pick(say("Customer"), say("Vendor"), say("Employee")) }
 
     private var title: String {
         if model.isCreditNote { return model.isNew ? say("New credit note") : say("Edit credit note") }
-        if model.isNew { return model.kind == .invoice ? say("New invoice") : say("New bill") }
-        return model.kind == .invoice ? say("Edit invoice") : say("Edit bill")
+        if model.isNew { return model.kind.pick(say("New invoice"), say("New bill"), say("New expense voucher")) }
+        return model.kind.pick(say("Edit invoice"), say("Edit bill"), say("Edit expense voucher"))
     }
 
     @ViewBuilder private func fields(_ line: Binding<DocumentFormLine>) -> some View {
@@ -125,6 +125,14 @@ struct DocumentFormView: View {
                 Text("Category").foregroundStyle(Color.primary)
             }
         }
+        if let card = model.card { Toggle(say("Paid with \(card)"), isOn: line.isByCard) }
+        if !line.wrappedValue.isByCard { details(line) }
+        if model.lines.count > 1 {
+            Button("Remove this line", role: .destructive) { model.lines.removeAll { $0.id == line.wrappedValue.id } }
+        }
+    }
+
+    private func details(_ line: Binding<DocumentFormLine>) -> some View {
         DisclosureGroup {
             if model.kind == .invoice { discount(line) }
             Picker("Sales tax", selection: line.tax) {
@@ -145,9 +153,6 @@ struct DocumentFormView: View {
                 if !extras.isEmpty { Text(extras).font(.saldimaCaption).foregroundStyle(.secondary) }
             }
             .accessibilityElement(children: .combine)
-        }
-        if model.lines.count > 1 {
-            Button("Remove this line", role: .destructive) { model.lines.removeAll { $0.id == line.wrappedValue.id } }
         }
     }
 }

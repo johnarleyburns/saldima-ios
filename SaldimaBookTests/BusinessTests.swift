@@ -531,6 +531,94 @@ struct BusinessTests {
         #expect(try await desk.store.document(id).job == nil)
     }
 
+    // MARK: Vouchers
+
+    private func spent(_ text: String, _ price: Int64, _ desk: Desk, card: Bool, quantity: Int64 = 100, tax: LineTax? = nil) throws -> DocumentLine {
+        .init(day: "2027-01-05", text: text, quantity: try money(quantity), price: try money(price), account: desk.supplies, tax: tax, isByCard: card)
+    }
+
+    private struct Posted: Equatable { let account: Guid, cents: Int64 }
+
+    /// The numbers are what GnuCash 5.5 posted for the same lines.
+    @Test("what an employee paid is owed, and what the card paid is on the card, as GnuCash posts it")
+    func vouchers() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        let card = try await desk.store.createAccount(.init(name: "Company card", type: .credit), ids: ids)
+        let holder = try await desk.store.createAccount(.init(name: "Tax", type: .liability), ids: ids), table = ids.guid()
+        try await desk.store.saveTaxTable(table, name: "Texas", [.init(accountGuid: holder, type: .percent, amount: money(8_25))])
+        await #expect(throws: BusinessError.wrongAccount) { try await desk.store.addPartner(.voucher, .init(name: "A", card: desk.bank), ids: ids) }
+        let pat = try await desk.store.addPartner(.voucher, .init(name: "Pat Example", address: ["1 Main St"], card: card), ids: ids)
+        let bare = try await desk.store.addPartner(.voucher, .init(name: "No Card"), ids: ids)
+        #expect(try await desk.store.partners(.voucher).map(\.number) == ["000002", "000001"])
+        #expect(try await desk.store.partners(.voucher).last?.fields == .init(name: "Pat Example", address: ["1 Main St", "", "", ""], card: card))
+
+        func posted(_ partner: Guid, _ lines: [DocumentLine]) async throws -> (BusinessDocument, [Posted]) {
+            let id = ids.guid()
+            try await desk.store.saveDraft(.voucher, .init(partner: partner, opened: "2027-01-05", lines: lines), as: id, ids: ids)
+            try await desk.store.post(document: id, on: "2027-01-06", due: "2027-01-06", account: desk.payable, ids: ids)
+            let made = try await desk.store.document(id), transactions = try await desk.store.transactions()
+            let found = try #require(transactions.first { $0.guid == made.transaction })
+            return (made, found.splits.map { Posted(account: $0.accountGuid, cents: $0.value.num * (100 / $0.value.denom)) }.sorted { ($0.cents, $0.account.rawValue) < ($1.cents, $1.account.rawValue) })
+        }
+        let (mixed, all) = try await posted(pat, [
+            spent("card, tax on top", 33_33, desk, card: true, tax: .init(table: table, isIncluded: false)),
+            spent("own, tax on top", 11_11, desk, card: false, tax: .init(table: table, isIncluded: false)),
+            spent("card, tax in it", 27_77, desk, card: true, tax: .init(table: table, isIncluded: true)), spent("a cent", 1, desk, card: true),
+        ])
+        #expect(all == [
+            .init(account: card, cents: -33_33), .init(account: card, cents: -25_65), .init(account: desk.payable, cents: -16_89),
+            .init(account: card, cents: -1), .init(account: holder, cents: 5_78), .init(account: desk.supplies, cents: 70_10),
+        ])
+        #expect(mixed.kind == .voucher && mixed.number == "000001" && cents(mixed.total) == 75_88 && cents(mixed.open) == 16_89 && cents(mixed.card) == 58_99)
+        let (whole, sides) = try await posted(pat, [spent("card", 50_00, desk, card: true)])
+        #expect(whole.open.num == 0 && sides.map(\.cents) == [-50_00, 0, 50_00])
+        let (owed, both) = try await posted(bare, [spent("card", 50_00, desk, card: true), spent("own", 7_00, desk, card: false)])
+        #expect(cents(owed.open) == 57_00 && owed.card.num == 0 && both.map(\.cents) == [-57_00, 57_00])
+        let (back, given) = try await posted(pat, [spent("own", 50_00, desk, card: false), spent("back", 20_00, desk, card: true, quantity: -100)])
+        #expect(cents(back.open) == 50_00 && given.map(\.cents) == [-50_00, 20_00, 30_00])
+
+        let xml = try #require(BookText.xml(of: Data(contentsOf: desk.url))).replacing(#/>\s+</#, with: "><")
+        #expect(xml.contains("<employee:username>Pat Example</employee:username><employee:id>000001</employee:id><employee:addr version=\"2.0.0\"><addr:name>Pat Example</addr:name><addr:addr1>1 Main St</addr:addr1></employee:addr><employee:active>1</employee:active>"))
+        #expect(xml.contains("<employee:ccard type=\"guid\">\(card.rawValue)</employee:ccard></gnc:GncEmployee>"))
+        #expect(xml.contains("<entry:b-pay>CARD</entry:b-pay>") && xml.contains("Expense 000001"))
+
+        // The card's statement is done, so its charges stay.
+        let transactions = try await desk.store.transactions()
+        let charge = try #require(transactions.first { $0.guid == whole.transaction }), side = try #require(charge.splits.first { $0.accountGuid == card }?.guid)
+        try await desk.store.unpost(document: back.id)
+        #expect(try await balance(desk, card) == -58_99 - 50_00)
+        try await desk.store.setSplitReconcileState(transactionGuid: charge.guid, splitGuid: side, state: "y", reconcileDate: "2027-01-31")
+        await #expect(throws: BusinessError.reconciled) { try await desk.store.unpost(document: whole.id) }
+    }
+
+    @Test("on the cash basis, a voucher counts when the employee gets the money, and one that a card paid in parts is paid back at once")
+    func voucherCash() async throws {
+        let desk = try await desk()
+        defer { try? FileManager.default.removeItem(at: desk.url) }
+        let card = try await desk.store.createAccount(.init(name: "Company card", type: .credit), ids: ids)
+        let pat = try await desk.store.addPartner(.voucher, .init(name: "Pat", card: card), ids: ids)
+        try await desk.store.setCashBasis(true)
+        let id = ids.guid(), own = ids.guid()
+        try await desk.store.saveDraft(
+            .voucher, .init(partner: pat, opened: "2027-01-05", lines: [spent("own", 30_00, desk, card: false), spent("card", 20_00, desk, card: true)]), as: id, ids: ids)
+        try await desk.store.saveDraft(.voucher, .init(partner: pat, opened: "2027-01-05", lines: [spent("own", 30_00, desk, card: false)]), as: own, ids: ids)
+        #expect(cents(try await desk.store.document(id).toPay) == 30_00)
+        await #expect(throws: BusinessError.partlyByCard) { try await desk.store.settle(document: id, details(desk, 10_00, "2027-02-01"), holder: desk.payable, ids: ids) }
+        await #expect(throws: BusinessError.tooMuch) { try await desk.store.settle(document: id, details(desk, 50_00, "2027-02-01"), holder: desk.payable, ids: ids) }
+        let paid = try await desk.store.settle(document: id, details(desk, 30_00, "2027-02-01"), holder: desk.payable, ids: ids)
+        #expect(try await balance(desk, desk.supplies) == 50_00)
+        #expect(try await balance(desk, card) == -20_00)
+        #expect(try await balance(desk, desk.bank) == -30_00)
+        #expect(try await balance(desk, desk.payable) == 0)
+        try await desk.store.takeBack(payment: paid, ids: ids)
+        #expect(try await balance(desk, desk.supplies) == 0)
+        #expect(try await balance(desk, card) == 0)
+        try await desk.store.settle(document: own, details(desk, 10_00, "2027-02-02"), holder: desk.payable, ids: ids)
+        #expect(try await balance(desk, desk.supplies) == 10_00)
+        #expect(cents(try await desk.store.document(own).toPay) == 20_00)
+    }
+
     // MARK: The cash basis
 
     private func details(_ desk: Desk, _ cents: Int64, _ day: String, existing: Guid? = nil, isCleared: Bool = false) throws -> PaymentDetails {

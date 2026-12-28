@@ -4,11 +4,11 @@ import Foundation
 import SaldimaCore
 
 extension BusinessKind {
-    var counter: String { self == .invoice ? "gncInvoice" : "gncBill" }
-    var partnerCounter: String { self == .invoice ? "gncCustomer" : "gncVendor" }
+    var counter: String { pick("gncInvoice", "gncBill", "gncExpVoucher") }
+    var partnerCounter: String { pick("gncCustomer", "gncVendor", "gncEmployee") }
 }
 
-/// What a person can say about a customer or a vendor.
+/// What a person can say about a customer, a vendor or an employee.
 public struct PartnerFields: Equatable, Sendable {
     public var name: String
     public var contact: String
@@ -18,11 +18,14 @@ public struct PartnerFields: Equatable, Sendable {
     public var email: String
     public var notes: String
     public var isActive: Bool
+    /// The card of the business that an employee has.
+    public var card: Guid?
 
     public init(
         name: String, contact: String = "", address: [String] = [], phone: String = "", email: String = "", notes: String = "",
-        isActive: Bool = true
+        isActive: Bool = true, card: Guid? = nil
     ) {
+        self.card = card
         self.name = name
         self.contact = contact
         self.address = address
@@ -35,7 +38,7 @@ public struct PartnerFields: Equatable, Sendable {
 
 public struct Partner: Equatable, Identifiable, Sendable {
     public let id: Guid
-    /// A customer gets invoices, a vendor sends bills.
+    /// A customer gets invoices, a vendor sends bills, an employee has vouchers.
     public let kind: BusinessKind
     public let number: String
     public let fields: PartnerFields
@@ -56,11 +59,14 @@ public struct DocumentLine: Equatable, Sendable {
     /// Only on an invoice. GnuCash has none on bills.
     public var discount: LineDiscount?
     public var tax: LineTax?
+    /// Only on a voucher: with the card of the business, so the employee gets nothing back for it.
+    public var isByCard: Bool
 
     public init(
         guid: Guid? = nil, day: String, text: String, action: String = "", quantity: Money, price: Money, account: Guid?,
-        discount: LineDiscount? = nil, tax: LineTax? = nil
+        discount: LineDiscount? = nil, tax: LineTax? = nil, isByCard: Bool = false
     ) {
+        self.isByCard = isByCard
         self.guid = guid
         self.day = day
         self.text = text
@@ -106,6 +112,8 @@ public struct BusinessDocument: Equatable, Identifiable, Sendable {
     public let total: Money?
     /// What is still to be paid. Negative when it is a credit.
     public let open: Money
+    /// What the card of the business has paid.
+    public let card: Money
     public let transaction: Guid?
     public let account: Guid?
     /// The transactions that paid it, the oldest first.
@@ -117,6 +125,12 @@ public struct BusinessDocument: Equatable, Identifiable, Sendable {
         public let amount: Money
         /// The bank account, say. Nil when it was no money, but a credit note.
         public let account: Guid?
+    }
+
+    /// What a payment can be for: all that is open, or of a draft what no card has paid.
+    public var toPay: Money {
+        guard posted == nil else { return open }
+        return ((try? Money.subtract(total ?? .zero, card)) ?? .zero).normalized()
     }
 }
 
@@ -143,6 +157,10 @@ public enum BusinessError: Error, Equatable, Sendable {
     /// Another payment came after this one, and stands on it.
     case paidLater
     case wrongAccount
+    /// A part was paid by card, so the rest cannot be paid in parts.
+    case partlyByCard
+    /// The card's statement was reconciled with it.
+    case reconciled
 }
 
 extension BookStore {
@@ -165,9 +183,16 @@ extension BookStore {
 
     private func add(_ kind: BusinessKind, _ fields: PartnerFields, number: String, as guid: Guid, to document: XMLBookDocument) throws -> Guid {
         guard !fields.name.isEmpty else { throw BusinessError.nameMissing }
+        try check(fields.card, in: document)
         let number = number.isEmpty ? next(kind.partnerCounter, taken: document.owners(kind).map(\.number), in: document) : number
         document.addOwner(guid, kind, number: number, fields, currency: document.currency()?.code ?? "USD")
         return guid
+    }
+
+    private func check(_ card: Guid?, in document: XMLBookDocument) throws {
+        guard let card else { return }
+        guard document.account(card)?.type == "CREDIT" else { throw BusinessError.wrongAccount }
+        guard document.foreignAccounts()[card] == nil else { throw BusinessError.otherCurrency }
     }
 
     /// `terms` are for new invoices. Without them, those it has stay.
@@ -177,6 +202,7 @@ extension BookStore {
             throw BusinessError.unknownPartner
         }
         guard !fields.name.isEmpty else { throw BusinessError.nameMissing }
+        try check(fields.card, in: document)
         if case .some(.some(let new)) = terms, document.billTerm(new) == nil { throw BusinessError.unknownTerms }
         document.changeOwner(guid, number: old.number, fields)
         if let terms { document.setTerms(terms, ofOwner: guid) }
@@ -205,6 +231,7 @@ extension BookStore {
         let rows = document.documents()
         guard !rows.isEmpty else { return [] }
         let lines = document.documentLines()
+        let cards = Set(document.owners(.voucher).filter { $0.fields.card != nil }.map(\.guid))
         let tables = Dictionary(document.taxTables().map { ($0.guid, $0) }, uniquingKeysWith: { first, _ in first })
         let lots = Set(rows.compactMap(\.lot))
         var inLot: [Guid: [(transaction: StoredTransaction, value: Money)]] = [:]
@@ -218,8 +245,9 @@ extension BookStore {
             let entries = row.lot.flatMap { inLot[$0] } ?? []
             let open = try entries.reduce(Money.zero) { try Money.add($0, turned($1.value)) }
             let worked = try? WorkedLines(own) { tables[$0] }
+            let card: Money = cards.contains(row.owner) ? try Self.byCard(own, worked).normalized() : .zero
             let total: Money? = if let id = row.transaction, let entry = entries.first(where: { $0.transaction.guid == id }) {
-                turned(entry.value)
+                try Money.add(turned(entry.value), card)
             } else {
                 worked?.total
             }
@@ -229,13 +257,19 @@ extension BookStore {
                     try? billTermDueDate(postingDate: row.opened, term: $0)
                 } ?? row.due, reference: row.reference, notes: row.notes,
                 currency: row.currency, terms: row.terms, isCreditNote: row.isCreditNote, lines: own, worked: worked, total: total?.normalized(),
-                open: open.normalized(), transaction: row.transaction, account: row.account,
+                open: open.normalized(), card: card, transaction: row.transaction, account: row.account,
                 payments: entries.filter { $0.transaction.guid != row.transaction }.map { entry in
                     .init(
                         id: entry.transaction.guid, day: entry.transaction.date, amount: turned(entry.value).negated(),
                         account: entry.transaction.splits.first { $0.accountGuid != row.account }?.accountGuid)
                 }.sorted { ($0.day, $0.id.rawValue) < ($1.day, $1.id.rawValue) })
         }
+    }
+
+    /// Without the sales tax, which GnuCash takes for paid by the employee.
+    private static func byCard(_ lines: [DocumentLine], _ worked: WorkedLines?) throws -> Money {
+        guard let worked else { return .zero }
+        return try zip(lines, worked.nets).filter(\.0.isByCard).reduce(.zero) { try Money.add($0, $1.1) }
     }
 
     public func document(_ guid: Guid) throws -> BusinessDocument {
@@ -347,12 +381,21 @@ extension BookStore {
         // One side for each account, as GnuCash does it unless told otherwise.
         var sides: [(account: Guid, value: Money)] = [], total = Money.zero
         let foreign = document.foreignAccounts()
-        for share in try Self.shares(lines, WorkedLines(lines, table: document.taxTable)) {
+        let worked = try WorkedLines(lines, table: document.taxTable)
+        for share in try Self.shares(lines, worked) {
             guard document.account(share.account) != nil else { throw JournalError.unknownAccount(share.account) }
             guard foreign[share.account] == nil else { throw BusinessError.otherCurrency }
             let value = row.kind == .invoice ? share.amount.negated() : share.amount
             total = try Money.add(total, value.negated())
             sides.append((share.account, value))
+        }
+        // What the card paid is owed to nobody. Each is one line of the card's statement.
+        if row.kind == .voucher, let card = document.owners(.voucher).first(where: { $0.guid == row.owner })?.fields.card {
+            guard document.account(card) != nil, card != account else { throw BusinessError.wrongAccount }
+            for (line, net) in zip(lines, worked.nets) where line.isByCard && net.num != 0 {
+                total = try Money.add(total, net)
+                sides.append((card, net.negated()))
+            }
         }
         document.freezeTaxes(of: guid, ids: ids)
         document.freezeTerms(of: guid, ids: ids)
@@ -364,7 +407,7 @@ extension BookStore {
             splits: [(accountGuid: account, value: total, splitGuid: side)]
                 + sides.map { (accountGuid: $0.account, value: $0.value, splitGuid: ids.guid()) })
         document.setDetails(transaction, number: row.number, notes: nil, memos: [:])
-        let word = row.isCreditNote ? "Credit Note" : row.kind == .invoice ? "Invoice" : "Bill"
+        let word = row.isCreditNote ? "Credit Note" : row.kind.pick("Invoice", "Bill", "Expense")
         document.setAction(word, of: transaction)
         document.markPosted(
             row, day: day, due: due, transaction: transaction, side: side, lot: ids.guid(), account: account,
@@ -435,9 +478,16 @@ extension BookStore {
         let found = try self.document(guid)
         guard found.posted != nil else { throw BusinessError.notPosted }
         guard found.payments.isEmpty else { throw BusinessError.hasPayments }
+        try checkCard(found, in: document)
         guard let row = document.documents().first(where: { $0.guid == guid }) else { throw BusinessError.unknownDocument }
         document.unpost(row)
         try save()
+    }
+
+    /// Taking it away would leave a hole in a statement that is done.
+    func checkCard(_ found: BusinessDocument, in document: XMLBookDocument) throws {
+        guard let transaction = found.transaction else { return }
+        if document.sides(of: transaction).contains(where: { $0.account != found.account && $0.state == "y" }) { throw BusinessError.reconciled }
     }
 
     /// All of what is open, or a part, of one that is posted.

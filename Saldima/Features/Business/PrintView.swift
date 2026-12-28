@@ -131,7 +131,7 @@ struct OwnBusinessView: View {
                     TextField("Website", text: $card.website).keyboardType(.URL).textInputAutocapitalization(.never)
                     TextField("Tax number", text: $card.taxNumber)
                 } footer: {
-                    Text("It stands on the invoices that you print or send, and is kept in your book.")
+                    Text("This appears on the invoices you print or send, and is kept in your book.")
                 }
                 Section {
                     DisclosureGroup("More") {

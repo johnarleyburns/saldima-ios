@@ -125,19 +125,19 @@ extension LocalBook {
         let parts = documents.filter { BookStore.isPart($0, of: found) }
         func turned(_ money: Money) -> Money { found.isCreditNote ? money.negated() : money }
         let total: Money? = if let left = found.total { try parts.compactMap(\.total).reduce(left, Money.add) } else { nil }
-        let open = found.posted == nil && isCash ? found.total ?? .zero : found.open
+        let open = found.posted == nil && isCash ? found.toPay : found.open
         let nets = try found.worked?.nets ?? found.lines.map { try $0.amount() }
         let lines = try zip(found.lines, nets).filter { !isPaid($0.0, by: parts) }.map { line, net in
             ListBusiness.Line(
                 id: line.guid, date: Day(line.day) ?? opened, text: line.text, quantity: plain(turned(line.quantity)) ?? "?",
                 price: plain(line.price) ?? "?", amount: try cents(turned(net)), accountId: line.account,
-                discount: line.discount.map(shown), tax: line.tax.map { .init(id: $0.table, isIncluded: $0.isIncluded) })
+                discount: line.discount.map(shown), tax: line.tax.map { .init(id: $0.table, isIncluded: $0.isIncluded) }, isByCard: line.isByCard)
         }
         // No money moved: a credit note was used for an invoice.
         func other(_ payment: Guid) -> String {
             guard let one = documents.first(where: { $0.isCreditNote != found.isCreditNote && $0.payments.contains { $0.id == payment } }) else { return "" }
             let number = documents.first { BookStore.isPart(one, of: $0) }?.number ?? one.number
-            return one.isCreditNote ? say("Credit note \(number)") : one.kind == .invoice ? say("Invoice \(number)") : say("Bill \(number)")
+            return one.isCreditNote ? say("Credit note \(number)") : one.kind.pick(say("Invoice \(number)"), say("Bill \(number)"), say("Expense voucher \(number)"))
         }
         let paid = (parts.flatMap(\.payments) + found.payments).sorted { $0.day < $1.day }
         let payments = try paid.compactMap { payment -> ListBusiness.Payment? in
@@ -157,7 +157,7 @@ extension LocalBook {
             payments: payments, canEdit: found.posted == nil && isPlain,
             taxes: try (found.worked?.taxes ?? []).filter { $0.amount.num != 0 }.map {
                 .init(account: accounts[$0.account] ?? "", amount: try cents(turned($0.amount)))
-            }, termsId: found.terms, jobId: found.job)
+            }, termsId: found.terms, jobId: found.job, card: found.card.num == 0 ? nil : try cents(found.card))
     }
 
     /// A line that only says that a part was paid.
@@ -197,8 +197,9 @@ extension LocalBook {
         // One that was left empty keeps what it was given.
         let number = Self.short(call.number).isEmpty ? known?.number ?? "" : Self.short(call.number)
         guard number.isEmpty || !old.contains(where: { $0.kind == call.kind && $0.number == number && $0.id != call.id }) else {
-            throw Self.invalid(call.kind == .invoice
-                ? say("There is another invoice with the number \(number).") : say("There is another bill with the number \(number)."))
+            throw Self.invalid(call.kind.pick(
+                say("There is another invoice with the number \(number)."), say("There is another bill with the number \(number)."),
+                say("There is another expense voucher with the number \(number).")))
         }
         var partner = call.id, terms = known?.terms
         switch call.partner {
@@ -220,12 +221,13 @@ extension LocalBook {
                 guid: line.id, day: line.date.rawValue, text: Self.short(line.text), action: before?.action ?? Self.short(line.action),
                 quantity: isCredit ? quantity.negated() : quantity, price: price, account: line.accountId,
                 discount: call.kind == .invoice ? try Self.discount(line.discount) : nil,
-                tax: line.tax.map { LineTax(table: $0.id, isIncluded: $0.isIncluded) })
+                tax: line.tax.map { LineTax(table: $0.id, isIncluded: $0.isIncluded) }, isByCard: call.kind == .voucher && line.isByCard)
         }
         // What was paid already stays paid.
         let parts = known.map { known in old.filter { BookStore.isPart($0, of: known) } } ?? []
-        guard parts.isEmpty || partner == known?.partner else { throw Self.invalid(call.kind == .invoice
-            ? say("A part of it is paid, so it stays with this customer.") : say("A part of it is paid, so it stays with this vendor.")) }
+        guard parts.isEmpty || partner == known?.partner else { throw Self.invalid(call.kind.pick(
+            say("A part of it is paid, so it stays with this customer."), say("A part of it is paid, so it stays with this vendor."),
+            say("A part of it is paid, so it stays with this employee."))) }
         let paid = known?.lines.filter { Self.isPaid($0, by: parts) } ?? []
         if !paid.isEmpty, try await store.worth(lines + paid).num * (isCredit ? -1 : 1) <= 0 {
             throw Self.invalid(say("The total must be more than what was paid already."))
@@ -319,7 +321,7 @@ extension LocalBook {
         }
         return documents.compactMap { found in
             guard found.currency == currency, !found.isCreditNote, let opened = Day(found.opened) else { return nil }
-            let open = found.posted != nil ? found.open : isCash ? found.total ?? .zero : .zero
+            let open = found.posted != nil || isCash ? found.toPay : .zero
             guard open.num > 0 else { return nil }
             return .init(
                 id: found.id, kind: found.kind, number: found.number, partner: names[found.partner] ?? "", opened: opened,
@@ -330,16 +332,16 @@ extension LocalBook {
     /// The one that this can only be: of the same amount, and named by the bank when
     /// there are several. Of several for one customer, the oldest.
     static func payment(_ value: Money, on day: Day, _ payee: String, _ waiting: [Waiting]) -> PendingBankTransaction.Payment? {
-        let kind: BusinessKind = value.num > 0 ? .invoice : .bill
+        let waiting = waiting.filter { ($0.kind == .invoice) == (value.num > 0) }
         let amount = (value.num < 0 ? value.negated() : value).normalized()
         // Some pay a few days before the invoice is written.
-        let same = waiting.filter { $0.kind == kind && $0.open == amount && ($0.opened <= day || $0.opened.days(to: day) <= 7) }
+        let same = waiting.filter { $0.open == amount && ($0.opened <= day || $0.opened.days(to: day) <= 7) }
         let named = same.filter { isNamed($0.partner, in: payee) }
-        if same.isEmpty { return several(amount, on: day, payee, waiting.filter { $0.kind == kind }) }
+        if same.isEmpty { return several(amount, on: day, payee, waiting) }
         let left = named.isEmpty ? same : named
         guard let first = left.min(by: { ($0.opened, $0.number) < ($1.opened, $1.number) }),
-              left.allSatisfy({ $0.partner == first.partner }) else { return nil }
-        return .init(documentIds: [first.id], kind: kind, numbers: [first.number], partner: first.partner)
+              left.allSatisfy({ $0.partner == first.partner && $0.kind == first.kind }) else { return nil }
+        return .init(documentIds: [first.id], kind: first.kind, numbers: [first.number], partner: first.partner)
     }
 
     /// Those of one customer, whom the bank names, that come to this amount in only one way.
@@ -347,7 +349,7 @@ extension LocalBook {
         let named = waiting.filter { isNamed($0.partner, in: payee) && ($0.opened <= day || $0.opened.days(to: day) <= 7) }
             .sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }
         // Beyond a dozen, some of them come to almost any amount.
-        guard let first = named.first, (2...12).contains(named.count), named.allSatisfy({ $0.partner == first.partner }) else { return nil }
+        guard let first = named.first, (2...12).contains(named.count), named.allSatisfy({ $0.partner == first.partner && $0.kind == first.kind }) else { return nil }
         func cents(_ money: Money) -> Int64? { money.denom > 0 && 100 % money.denom == 0 ? money.num * (100 / money.denom) : nil }
         let opens = named.compactMap { cents($0.open) }
         guard let wanted = cents(amount), opens.count == named.count else { return nil }
@@ -368,7 +370,7 @@ extension LocalBook {
     func possiblePayments(_ id: Guid) async throws -> ListPossiblePayments.Reply {
         let store = try opened().store
         let found = try await find(id, in: store)
-        let open = (found.posted == nil ? found.total ?? .zero : found.open).normalized()
+        let open = found.toPay.normalized()
         let name = try await store.partners(found.kind).first { $0.id == found.partner }?.fields.name ?? ""
         let all = try await store.possiblePayments(for: id).map { (item: $0, isSame: $0.amount.normalized() == open, isNamed: Self.isNamed(name, in: $0.description)) }
         return .init(items: try all.filter { $0.isSame || $0.isNamed }
@@ -558,17 +560,20 @@ extension LocalBook {
         case .paidLater: Self.invalid(say("More was paid after this. Take the last payment back first."))
         case .nothingToPay: Self.invalid(say("There is nothing left to pay."))
         case .wrongAccount: Self.invalid(say("Choose a bank account, a card or cash."))
+        case .partlyByCard: Self.invalid(say("A part of it was paid by card, so pay back all of the rest at once."))
+        case .reconciled: Self.invalid(say("Its card statement is reconciled, so it stays as it is."))
         }
     }
 
     private static func gone(_ kind: BusinessKind) -> ToolFailure {
         ToolFailure(
-            code: .notFound, message: kind == .invoice
-                ? say("That customer is no longer in your book.") : say("That vendor is no longer in your book."), retryable: false)
+            code: .notFound, message: kind.pick(
+                say("That customer is no longer in your book."), say("That vendor is no longer in your book."), say("That employee is no longer in your book.")),
+            retryable: false)
     }
 
     private static func nameless(_ kind: BusinessKind) -> ToolFailure {
-        invalid(kind == .invoice ? say("Choose a customer.") : say("Choose a vendor."))
+        invalid(kind.pick(say("Choose a customer."), say("Choose a vendor."), say("Choose an employee.")))
     }
 
     private static func short(_ text: String) -> String { String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1_000)) }
@@ -576,14 +581,15 @@ extension LocalBook {
     private static func fields(_ card: PartnerCard) -> PartnerFields {
         PartnerFields(
             name: short(card.name), contact: short(card.contact), address: card.address.prefix(4).map(short), phone: short(card.phone),
-            email: short(card.email), notes: short(card.notes))
+            email: short(card.email), notes: short(card.notes), card: card.cardAccountId)
     }
 
     private static func card(_ fields: PartnerFields) -> PartnerCard {
         var address = fields.address
         while address.last?.isEmpty == true { address.removeLast() }
         return PartnerCard(
-            name: fields.name, contact: fields.contact, address: address, phone: fields.phone, email: fields.email, notes: fields.notes)
+            name: fields.name, contact: fields.contact, address: address, phone: fields.phone, email: fields.email, notes: fields.notes,
+            cardAccountId: fields.card)
     }
 
     /// "1.5". Nil for a third, say, which no decimal can write.
