@@ -495,7 +495,7 @@ extension ReportBook {
             .sorted { precedes($0, $1, order) }.map(\.transaction)
     }
 
-    private static func compare(number one: String, _ other: String) -> ComparisonResult {
+    static func compare(number one: String, _ other: String) -> ComparisonResult {
         let numbers = (Int(one.prefix(while: \.isNumber)) ?? 0, Int(other.prefix(while: \.isNumber)) ?? 0)
         if numbers.0 != numbers.1 { return numbers.0 < numbers.1 ? .orderedAscending : .orderedDescending }
         return one == other ? .orderedSame : one < other ? .orderedAscending : .orderedDescending

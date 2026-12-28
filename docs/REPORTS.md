@@ -23,7 +23,9 @@ The Income and GST Statement, the General Journal and the Register are compared 
 (`scripts/chart-answers.py`, `SaldimaBook/ChartReports.swift`). The average balance, the cash flow in bars and
 the days of the week are compared on 354 pages (`scripts/flow-answers.py`, `SaldimaBook/FlowReports.swift`). On the phone all these
 are eight reports, each as bars or a line; accounts over time, divided or by the day of the week. GnuCash draws income by the day of the week
-as negative, the app does not. What is missing: the picture on paper, other currencies and price
+as negative, the app does not. The Customer, Vendor, Employee and
+Job Reports and the Customer Summary are compared on 215 pages (`scripts/party-answers.py`, `SaldimaBook/PartyReport.swift`), and have no
+screens yet. Of these are missing: what each payment paid in amounts, and the links of documents. What is missing: the picture on paper, other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 
