@@ -271,8 +271,8 @@ public final class AppModel {
         Task {
             await assistant.open()
             await link.run()
-            // Never into a book that may be the older of two.
-            if link.question == nil { await session.plans.enterAutomatic() }
+            // Never into a book that may be the older of two. A session that was locked meanwhile is let go.
+            if link.question == nil, let plans = self.session?.plans { await plans.enterAutomatic() }
             await backup.run()
         }
     }
