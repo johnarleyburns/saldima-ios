@@ -36,7 +36,7 @@ def scheme(value, is_text=False):
     return value if value.isdigit() else "'" + value
 
 
-def run(home, book, name, options):
+def run(home, book, name, options, read=None):
     guid = REPORTS[name]
     sets = "".join(f'(gnc-set-option (gnc:optiondb o) "{key.split("/", 1)[0]}" "{key.split("/", 1)[1]}" {scheme(value, key in TEXTS)})' for key, value in options.items())
     (home / "gnucash" / "saved-reports-2.8").write_text(f"""
@@ -48,6 +48,8 @@ def run(home, book, name, options):
         env={**os.environ, "XDG_DATA_HOME": str(home), "LC_ALL": "C.UTF-8"}, check=True, capture_output=True)
     page = (home / "page.html").read_text()
     (home / "page.html").unlink()
+    if read:
+        return read(page)
     rows = []
     for row in page[page.index("<body"):].replace("\n", "").split("</tr>"):
         cells = []

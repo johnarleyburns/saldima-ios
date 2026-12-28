@@ -19,7 +19,8 @@ Equity Statement and Cash Flow. `scripts/report-answers.py` lets GnuCash draw 22
 The Transaction Report, the General Ledger and the Reconciliation Report too: `scripts/ledger-answers.py` lets GnuCash
 draw 317 pages of them, and `SaldimaBook/LedgerReport.swift` has every cell the same.
 The Income and GST Statement, the General Journal and the Register are compared the same way on 110 pages
-(`scripts/gst-answers.py`, `SaldimaBook/SalesTaxReport.swift`). What is missing: other currencies and price
+(`scripts/gst-answers.py`, `SaldimaBook/SalesTaxReport.swift`). The numbers of twelve charts (accounts over time, shares, net worth, income and expenses) are compared on 640 pages
+(`scripts/chart-answers.py`, `SaldimaBook/ChartReports.swift`). They have no screens yet. What is missing: other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 
