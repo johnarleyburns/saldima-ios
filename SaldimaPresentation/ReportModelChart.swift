@@ -181,7 +181,7 @@ extension ReportModel {
         let words = isFlow && !isDivided ? 2 : 1
         let lines = table(reply, day: when.fullDay, amount: { AmountText.text($0, currency: reply.currency) }, share: percent)
         func row(_ line: [String], _ tag: String, _ style: String) -> String {
-            "<tr\(style)>" + line.enumerated().map { "<\(tag)\($0.offset < words ? "" : " class=\"n\"")>\(PrintedPage.safe($0.element))</\(tag)>" }.joined() + "</tr>"
+            "<tr" + style + ">" + line.enumerated().map { "<\(tag)\($0.offset < words ? "" : " class=\"n\"")>\(PrintedPage.safe($0.element))</\(tag)>" }.joined() + "</tr>"
         }
         let body = lines.dropFirst().enumerated().map { row($0.element, "td", isDivided && $0.offset == lines.count - 2 ? " class=\"t\"" : "") }.joined()
         return ("<table>" + row(lines[0], "th", "") + body + "</table>", lines[0].count)
