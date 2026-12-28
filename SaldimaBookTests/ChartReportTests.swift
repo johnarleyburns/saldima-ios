@@ -108,9 +108,8 @@ struct ChartReportTests {
                     mine = try chart.series.map { series in
                         var text = name(series.name)
                         if one.flag("Display/Show Totals", true) { text += " - " + (try dollars(series.amounts[0])) }
-                        // Of the exact share, not of the one with two places.
                         if one.flag("Display/Show Percents", true) {
-                            let share = try #require(chart.series.isEmpty ? nil : series.shares.first)
+                            let share = try #require(series.shares.first)
                             text += " (" + (try Money.multiply(share, Money(num: 100, denom: 1)).formatted(fraction: 10)) + "%)"
                         }
                         return [.text(text), .number(try #require(Double(series.amounts[0].formatted(fraction: 100))))]

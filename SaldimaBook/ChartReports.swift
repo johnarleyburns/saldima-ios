@@ -38,7 +38,7 @@ public struct ChartData: Equatable, Sendable {
         public let name: Name
         /// One for each point, rounded.
         public let amounts: [Money]
-        /// Hundredths of a percent of each point's total. Empty where the parts of a whole make no sense, because one is negative.
+        /// Of each point's total, to a hundredth of a percent. Empty where the parts of a whole make no sense, because one is negative.
         public let shares: [Money]
     }
 
@@ -102,8 +102,8 @@ extension ReportBook {
     private func both(_ plus: ReportPart, _ minus: ReportPart, _ points: [ChartData.Point]) throws -> ChartData {
         var sums = [plus: [Money](repeating: .zero, count: points.count), minus: [Money](repeating: .zero, count: points.count)]
         for (id, amounts) in try own(points) {
-            guard let part = parts[id], sums[part] != nil else { continue }
-            for index in points.indices { sums[part]?[index] = try Money.add(sums[part]?[index] ?? .zero, amounts[index]) }
+            guard let part = parts[id], let sum = sums[part] else { continue }
+            sums[part] = try zip(sum, amounts).map(Money.add)
         }
         // In the book income is negative and an expense is not.
         func read(_ part: ReportPart) -> [Money] { (sums[part] ?? []).map { (plus == .income ? $0.negated() : $0).normalized() } }
@@ -219,10 +219,13 @@ extension ReportBook {
         }
         guard let first = points.first, first.from == nil else { return sums }
         // What is in an account is all that came before.
-        for id in sums.keys {
-            for index in points.indices.dropFirst() { sums[id]?[index] = try Money.add(sums[id]?[index - 1] ?? .zero, sums[id]?[index] ?? .zero) }
+        return try sums.mapValues { amounts in
+            var sum = Money.zero
+            return try amounts.map { amount in
+                sum = try Money.add(sum, amount)
+                return sum
+            }
         }
-        return sums
     }
 
     // MARK: Days
