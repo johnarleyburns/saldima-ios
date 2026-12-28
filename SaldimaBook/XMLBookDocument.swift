@@ -2764,6 +2764,13 @@ extension XMLBookDocument {
         return (firstChild(node, localName: "num").map(decodedText) ?? "", slotText(node, key: "notes") ?? "")
     }
 
+    func details(of transaction: Guid) -> TransactionDetails {
+        guard let node = transactionIndex[transaction]?.peek else { return TransactionDetails() }
+        let entered = firstChild(node, localName: "date-entered").flatMap { firstChild($0, localName: "date") }.map(decodedText) ?? ""
+        return TransactionDetails(
+            number: firstChild(node, localName: "num").map(decodedText) ?? "", notes: slotText(node, key: "notes") ?? "", entered: ReportBook.localDay(entered))
+    }
+
     /// Entries that only move a finished year's profit into equity.
     func closingTransactions() -> Set<Guid> {
         Set(transactions().lazy.filter(\.isClosing).map(\.guid))

@@ -110,6 +110,18 @@ public struct ReportBook: Sendable {
         return paths
     }
 
+    func codes() -> [Guid: String] {
+        var codes: [Guid: String] = [:]
+        func walk(_ node: Node) {
+            codes[node.id] = node.code
+            for child in node.children { walk(child) }
+        }
+        for root in roots { walk(root) }
+        return codes
+    }
+
+    func isMarkedClosing(_ transaction: Guid) -> Bool { marked.contains(transaction) }
+
     /// These accounts and all in them.
     func withChildren(_ chosen: Set<Guid>) -> Set<Guid> {
         var found: Set<Guid> = []
