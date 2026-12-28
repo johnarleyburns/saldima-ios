@@ -469,6 +469,17 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(page.waitForExistence(timeout: 10), "the page does not say whose invoice it is")
         picture("38b the page")
         XCTAssertTrue(app.navigationBars["Print or send"].buttons["Share"].exists)
+        for (style, name) in [("Tax invoice", "53a tax invoice"), ("Receipt for a till", "53b receipt")] {
+            app.navigationBars["Print or send"].buttons["More"].firstMatch.tap()
+            app.buttons["Options"].firstMatch.tap()
+            expect("Options", in: app)
+            tap("Style", in: app)
+            app.buttons[style].firstMatch.tap()
+            if style == "Tax invoice" { picture("53 page options") }
+            app.navigationBars["Options"].buttons["Save"].tap()
+            XCTAssertTrue(app.navigationBars["Options"].waitForNonExistence(timeout: 10))
+            picture(name)
+        }
         app.navigationBars["Print or send"].buttons["Close"].tap()
         XCTAssertTrue(app.navigationBars["Print or send"].waitForNonExistence(timeout: 10))
         app.navigationBars["Invoice 1001"].buttons["Close"].tap()

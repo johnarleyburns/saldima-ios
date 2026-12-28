@@ -32,7 +32,9 @@ today, and what is planned for the first day counts once. The six budget reports
 five pages under Reports, as an income statement and a profit and loss are the same. Missing of these are the notes and the links to transactions.
 The two multicolumn statements are the option "Side by side" of the balance sheet and the income statement, compared on 218 pages
 (`scripts/column-answers.py`, `SaldimaBook/ColumnReports.swift`); only the link to a chart is missing. The Transaction Breakdown Report is
-compared on 144 pages (`scripts/breakdown-answers.py`, `SaldimaBook/BreakdownReport.swift`). What is missing: the picture on paper, other currencies and price
+compared on 144 pages (`scripts/breakdown-answers.py`, `SaldimaBook/BreakdownReport.swift`). Invoices are printed in three
+styles, the Printable Invoice, the Tax Invoice and the Receipt, compared on 20 pages (`scripts/style-answers.py`, `SaldimaPresentation/PrintedPage.swift`).
+Missing of these are a picture, the choice of what stands where, fonts and colours. What is missing: the picture on paper, other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 
@@ -118,8 +120,8 @@ Later versions of GnuCash can add some. The list is compared again before the re
 - [ ] Employee Report
 - [ ] Job Report
 - [ ] Printable Invoice
-- [ ] Easy Invoice
-- [ ] Fancy Invoice
+- [x] Easy Invoice (the same as the Printable Invoice, with another place for the date of today)
+- [x] Fancy Invoice (the same, without it)
 - [ ] Tax Invoice
 - [ ] Australian Tax Invoice
 - [ ] Receipt

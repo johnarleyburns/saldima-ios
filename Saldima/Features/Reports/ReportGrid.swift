@@ -10,8 +10,8 @@ struct ReportGrid: View {
     let rows: [ReportModel.Row]
     /// Nil for an account that is gone.
     let opens: (ReportModel.Row) -> (() -> Void)?
-    @ScaledMetric(relativeTo: .body) private var nameWidth = 128
-    @ScaledMetric(relativeTo: .caption) private var titleWidth = 92
+    @ScaledMetric(relativeTo: .body) private var nameWidth = 120
+    @ScaledMetric(relativeTo: .caption) private var titleWidth = 80
     @Environment(\.layoutDirection) private var direction
 
     var body: some View {
