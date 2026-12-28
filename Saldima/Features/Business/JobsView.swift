@@ -75,6 +75,9 @@ private struct JobFormView: View {
                 }
                 if !isNew {
                     Section {
+                        NavigationLink("Invoices and payments") { ReportView(app: app, overview: model.overview, model: model.report(on: job)) }
+                    }
+                    Section {
                         Button("Delete", role: .destructive) { asksToDelete = true }
                             .confirmationDialog("Delete this job?", isPresented: $asksToDelete, titleVisibility: .visible) {
                                 Button("Delete", role: .destructive) { Task { if await model.deleteJob(job.id) { dismiss() } } }

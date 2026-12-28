@@ -33,6 +33,7 @@ extension LocalBook {
                 lines = try book.cashFlow(from: from, to: to, options)
             case .transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .register: throw Self.invalid(say("This report lists transactions."))
             case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart: throw Self.invalid(say("This report is a chart."))
+            case .party, .customerSummary: throw Self.invalid(say("This report is about customers."))
             case .trialBalance:
                 var options = TrialBalanceOptions()
                 options.variation = switch choices.trial {

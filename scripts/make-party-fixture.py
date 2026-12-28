@@ -120,6 +120,11 @@ document("1202", cleo, "2026-07-15", "2026-08-14", [("New", 100, 4000, sales, Fa
 document("1203", cleo, "2026-09-01", None, [("Not sent", 100, 9900, sales, False)])
 g1 = document("1301", gone, "2026-01-15", "2026-02-14", [("Last", 100, 6000, sales, False)])
 pay(g1, 6000, "2026-01-31")
+# Dora: a credit note that was set against an invoice. No money moved.
+dora = named(Customer(book, "C6", usd, "Dora"), "Dora Example")
+d1 = document("1401", dora, "2026-03-10", "2026-04-09", [("Boxes", 100, 9000, sales, False)])
+d2 = document("CN2", dora, "2026-04-15", "2026-04-15", [("One back", 100, 4000, sales, False)], credit=True)
+c.gncInvoiceAutoApplyPayments(d1.get_instance())
 # Vendors: bills, a job, a credit note.
 v1 = document("B1", house, "2025-12-01", "2025-12-31", [("Paper", 1000, 1200, paper, False)], kind=Bill)
 pay(v1, -12000, "2026-01-05", "Paid", "61")

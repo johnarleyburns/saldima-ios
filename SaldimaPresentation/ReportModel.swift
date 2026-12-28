@@ -42,18 +42,26 @@ public final class ReportModel {
     public var ledger: LedgerChoices
     /// Of a report that is drawn.
     public var chart = ChartChoices()
+    /// Of a report about one customer, vendor, employee or job.
+    public let party: Party?
+    public var isAgedByPosting = false
+    public var showsTax = false
+    /// Of the summary of all customers.
+    public var customers = CustomerChoices()
     private let start: LedgerChoices
     private var custom: (from: Day, to: Day)
     private var reply: RunReport.Reply?
     private(set) var listed: RunLedger.Reply?
     private(set) var drawn: RunChart.Reply?
+    private var told: RunParty.Reply?
+    private var ranked: RunCustomers.Reply?
     private var turn = 0
     private let tools: any ToolCaller
     private let clock: any Clock
     let when: WhenText
 
-    public init(_ report: ReportName, of account: Guid? = nil, tools: any ToolCaller, clock: any Clock, when: WhenText) {
-        self.report = report
+    public init(_ report: ReportName, of account: Guid? = nil, about party: Party? = nil, tools: any ToolCaller, clock: any Clock, when: WhenText) {
+        (self.report, self.party) = (report, party)
         var ledger = LedgerChoices.usual(for: report)
         if let account { ledger.accounts = [account] }
         (self.ledger, start) = (ledger, ledger)
@@ -90,7 +98,9 @@ public final class ReportModel {
         case .liabilityChart: say("Liabilities")
         case .incomeChart: say("Income")
         case .expenseChart: say("Expenses")
+        case .customerSummary: say("Customer summary")
         case .register: say("Account report")
+        case .party: say("Invoices and payments")
         }
     }
 
@@ -98,7 +108,7 @@ public final class ReportModel {
     public static var groups: [(title: String, reports: [ReportName])] {
         [
             (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance, .equityStatement]),
-            (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow]),
+            (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow, .customerSummary]),
             (say("Transactions"), [.transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement]),
             (say("Charts"), [.netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart]),
         ]
@@ -124,7 +134,7 @@ public final class ReportModel {
         }
     }
 
-    public var title: String { Self.title(of: report) }
+    public var title: String { party?.name ?? Self.title(of: report) }
 
     // MARK: Days
 
@@ -168,13 +178,17 @@ public final class ReportModel {
         let report: RunReport
         let ledger: RunLedger?
         let chart: RunChart?
+        let party: RunParty?
+        let customers: RunCustomers?
     }
 
     public var question: Question {
         .init(
             report: RunReport(report, from: days.from, to: days.to, choices: choices),
             ledger: report.isLedger ? RunLedger(report, from: days.from, to: days.to, choices: ledger) : nil,
-            chart: report.isChart ? RunChart(report, from: days.from, to: days.to, choices: chart) : nil)
+            chart: report.isChart ? RunChart(report, from: days.from, to: days.to, choices: chart) : nil,
+            party: party.map { RunParty($0.id, isJob: $0.isJob, from: days.from, to: days.to, isAgedByPosting: isAgedByPosting) },
+            customers: report == .customerSummary ? RunCustomers(from: days.from, to: days.to, choices: customers) : nil)
     }
 
     public func load() async {
@@ -190,23 +204,40 @@ public final class ReportModel {
                 let new = try await tools.call(chart)
                 guard turn == self.turn else { return }
                 (drawn, trouble) = (new, nil)
+            } else if let party = question.party {
+                let new = try await tools.call(party)
+                guard turn == self.turn else { return }
+                (told, trouble) = (new, nil)
+            } else if let customers = question.customers {
+                let new = try await tools.call(customers)
+                guard turn == self.turn else { return }
+                (ranked, trouble) = (new, nil)
             } else {
                 let new = try await tools.call(question.report)
                 guard turn == self.turn else { return }
                 (reply, trouble) = (new, nil)
             }
         } catch {
-            if turn == self.turn, let found = LoadTrouble(error) { (reply, listed, drawn, trouble) = (nil, nil, nil, found) }
+            if turn == self.turn, let found = LoadTrouble(error) { (reply, listed, drawn, told, ranked, trouble) = (nil, nil, nil, nil, nil, found) }
         }
     }
 
-    public var isKnown: Bool { reply != nil || listed != nil || drawn != nil }
-    public var isChanged: Bool { report.isLedger ? ledger != start : report.isChart ? chart != ChartChoices() : choices != ReportChoices() }
+    /// Its rows have details and more than one amount.
+    public var hasDetails: Bool { report.isLedger || report.isChart || report == .party || report == .customerSummary }
+    public var isKnown: Bool { reply != nil || listed != nil || drawn != nil || told != nil || ranked != nil }
+    public var isChanged: Bool {
+        if report == .party { return isAgedByPosting || showsTax }
+        if report == .customerSummary { return customers != CustomerChoices() }
+        return report.isLedger ? ledger != start : report.isChart ? chart != ChartChoices() : choices != ReportChoices()
+    }
 
-    public func resetOptions() { (choices, ledger, chart) = (ReportChoices(), start, ChartChoices()) }
+    public func resetOptions() {
+        (choices, ledger, chart, customers) = (ReportChoices(), start, ChartChoices(), CustomerChoices())
+        (isAgedByPosting, showsTax) = (false, false)
+    }
 
     public var caveat: String? {
-        let isShort = (reply?.complete ?? listed?.complete ?? drawn?.complete) == false
+        let isShort = (reply?.complete ?? listed?.complete ?? drawn?.complete ?? ranked?.complete) == false
         let caveats = [chartCaveat, isShort ? say("Some foreign balances have no exchange rate and are not counted.") : nil].compactMap(\.self)
         return caveats.isEmpty ? nil : caveats.joined(separator: " ")
     }
@@ -223,7 +254,7 @@ public final class ReportModel {
     }
 
     public var rows: [Row] {
-        guard let reply else { return listed.map(ledgerRows) ?? drawn.map(chartRows) ?? [] }
+        guard let reply else { return listed.map(ledgerRows) ?? drawn.map(chartRows) ?? told.map(partyRows) ?? ranked.map(customerRows) ?? [] }
         return reply.rows.enumerated().map { index, row in
             var account: Guid?, isHeading = false, isTotal = true
             switch row.kind {
@@ -268,6 +299,8 @@ public final class ReportModel {
     public var csv: String {
         if let listed { return ledgerCsv(listed) }
         if let drawn { return chartCsv(drawn) }
+        if let told { return partyCsv(told) }
+        if let ranked { return customerCsv(ranked) }
         let head = ([say("Level"), say("Name")] + (columns.isEmpty ? [say("Amount")] : columns)).map(Self.field)
         let lines = (reply?.rows ?? []).map { row in
             [String(row.depth), Self.field(title(of: row))] + row.amounts.map { $0?.rawValue ?? "" }
@@ -288,6 +321,8 @@ public final class ReportModel {
         let start = isRightToLeft ? "right" : "left", end = isRightToLeft ? "left" : "right"
         let head = columns.isEmpty ? "" : "<tr><th></th>" + columns.map { "<th class=\"n\">\(PrintedPage.safe($0))</th>" }.joined() + "</tr>"
         if let listed { return page(ledgerTables(listed, start: start), columns: 8, start: start, end: end, isRightToLeft: isRightToLeft) }
+        if let told { return page(partyTables(told), columns: 8, start: start, end: end, isRightToLeft: isRightToLeft) }
+        if let ranked { return page(customerTable(ranked), columns: 5, start: start, end: end, isRightToLeft: isRightToLeft) }
         if let drawn {
             let table = chartTable(drawn)
             return page(table.html, columns: table.columns, start: start, end: end, isRightToLeft: isRightToLeft)
