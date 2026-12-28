@@ -138,6 +138,32 @@ struct ReportModelChartTests {
         #expect(try await self.model(.assetChart) { $0.view = .weekdays }.chartView == .overTime)
     }
 
+    @Test("tomorrow's balance, with everything that is scheduled")
+    func forecast() async throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/schedule-desktop.gnucash")
+        _ = try await phone.books.add(Data(contentsOf: url), named: "Plans.gnucash", clock: phone.clock, ids: phone.ids)
+        let model = ReportModel(.balanceForecast, tools: phone.tools, clock: phone.clock, when: phone.when)
+        #expect(model.periods == [.nextMonth, .nextQuarter, .nextYear, .custom] && model.covers == "Jun 16, 2027 to Sep 16, 2027" && !model.isChanged)
+        await model.load()
+        #expect(model.picture?.kind == .line && model.picture?.labels.count == 93 && model.rows.count < 60 && model.rows.first?.title == "Jun 16, 2027")
+        model.choose(.custom)
+        (model.pickedTo, model.pickedFrom) = (try #require(phone.when.date(of: Day("2026-12-31")!)), try #require(phone.when.date(of: Day("2026-07-01")!)))
+        (model.chart.step, model.chart.hasLowest, model.chart.reserve, model.chart.goal) = (.month, true, Amount("500.00"), Amount("250.00"))
+        await model.load()
+        // GnuCash 5.16 says $11,719.53 for July, as it counts what is planned for the first day twice: rent and power.
+        #expect(text(model).first == "Jul 31, 2026 | $12,931.87 | Lowest $12,931.87" && text(model).last?.hasPrefix("Dec 31, 2026 | $17,501.62") == true)
+        #expect(model.picture?.series.map(\.name) == ["Balance", "Lowest", "Reserve", "Goal"] && model.picture?.series.last?.values.first == 750)
+        #expect(model.isChanged && model.csv.hasPrefix("Day,Balance,Lowest,Reserve,Goal\n2026-07-31,12931.87,"))
+        model.resetOptions()
+        #expect(!model.isChanged && model.chart.step == .day)
+
+        let summary = ReportModel(.plannedSummary, tools: phone.tools, clock: phone.clock, when: phone.when)
+        summary.choose(.custom)
+        (summary.pickedTo, summary.pickedFrom) = (try #require(phone.when.date(of: Day("2026-06-30")!)), try #require(phone.when.date(of: Day("2026-03-15")!)))
+        await summary.load()
+        #expect(["Bank | $3,870.67", "Savings | $275.00", "Salary | $8,400.00", "Rent | $3,620.00"].allSatisfy(text(summary).contains))
+    }
+
     @Test("with nothing there is nothing to draw")
     func empty() async throws {
         let model = try await model(.incomeChart)

@@ -66,7 +66,8 @@ public final class ReportModel {
         if let account { ledger.accounts = [account] }
         (self.ledger, start) = (ledger, ledger)
         // A tax is mostly paid for the quarter that is over.
-        period = report == .taxStatement ? .lastQuarter : .thisYear
+        period = report == .taxStatement ? .lastQuarter : report.looksAhead ? .nextQuarter : .thisYear
+        chart = .usual(for: report)
         self.tools = tools
         self.clock = clock
         self.when = when
@@ -98,6 +99,8 @@ public final class ReportModel {
         case .liabilityChart: say("Liabilities")
         case .incomeChart: say("Income")
         case .expenseChart: say("Expenses")
+        case .balanceForecast: say("Balance forecast")
+        case .plannedSummary: say("Scheduled by account")
         case .customerSummary: say("Customer summary")
         case .register: say("Account report")
         case .party: say("Invoices and payments")
@@ -109,8 +112,8 @@ public final class ReportModel {
         [
             (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance, .equityStatement]),
             (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow, .customerSummary]),
-            (say("Transactions"), [.transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement]),
-            (say("Charts"), [.netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart]),
+            (say("Transactions"), [.transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .plannedSummary]),
+            (say("Charts"), [.netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .balanceForecast, .assetChart, .liabilityChart, .incomeChart, .expenseChart]),
         ]
     }
 
@@ -142,7 +145,7 @@ public final class ReportModel {
         report == .balanceSheet || report == .accountSummary || chart.view == .divided && (report == .assetChart || report == .liabilityChart)
     }
 
-    public var periods: [StatementPeriod] { isOfOneDay ? [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom] : StatementPeriod.allCases }
+    public var periods: [StatementPeriod] { isOfOneDay ? [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom] : report.looksAhead ? StatementPeriod.future : StatementPeriod.past }
 
     public func name(of period: StatementPeriod) -> String { StatementModel.name(of: period, isOfOneDay: isOfOneDay) }
 
@@ -228,11 +231,11 @@ public final class ReportModel {
     public var isChanged: Bool {
         if report == .party { return isAgedByPosting || showsTax }
         if report == .customerSummary { return customers != CustomerChoices() }
-        return report.isLedger ? ledger != start : report.isChart ? chart != ChartChoices() : choices != ReportChoices()
+        return report.isLedger ? ledger != start : report.isChart ? chart != .usual(for: report) : choices != ReportChoices()
     }
 
     public func resetOptions() {
-        (choices, ledger, chart, customers) = (ReportChoices(), start, ChartChoices(), CustomerChoices())
+        (choices, ledger, chart, customers) = (ReportChoices(), start, .usual(for: report), CustomerChoices())
         (isAgedByPosting, showsTax) = (false, false)
     }
 

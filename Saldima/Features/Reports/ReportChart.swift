@@ -129,7 +129,7 @@ struct ChartOptionsForm: View {
                 }
             }
         }
-        if model.isOfAccounts || model.report == .averageBalance || model.report == .cashFlowChart {
+        if model.isOfAccounts || model.report == .averageBalance || model.report == .cashFlowChart || model.report == .balanceForecast {
             Section {
                 NavigationLink {
                     ReportAccountsView(accounts: accounts, chosen: $model.chart.accounts)
@@ -140,6 +140,15 @@ struct ChartOptionsForm: View {
                     if model.chart.accounts != nil { Toggle("And the accounts in them", isOn: $model.chart.includesChildren) }
                     Toggle("Leave out what stays between them", isOn: $model.chart.leavesOutInner)
                 }
+            }
+        }
+        if model.report == .balanceForecast {
+            Section {
+                Toggle("The least it will be from then on", isOn: $model.chart.hasLowest)
+                AmountField(title: say("Reserve"), amount: $model.chart.reserve)
+                AmountField(title: say("Goal"), amount: $model.chart.goal)
+            } footer: {
+                Text("What should always be left, and what you are saving for on top of it. Each is drawn as a line.")
             }
         }
         if model.isOfAccounts, model.chartView != .weekdays {
@@ -182,4 +191,24 @@ struct ChartOptionsForm: View {
     }
 
     private var steps: some View { ForEach(ChartChoices.Step.allCases) { Text(ReportModel.name(of: $0)).tag($0) } }
+}
+
+/// An amount that need not be there.
+private struct AmountField: View {
+    let title: String
+    @Binding var amount: Amount?
+    @State private var text = ""
+
+    var body: some View {
+        LabeledContent(title) {
+            TextField(say("None"), text: $text)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .accessibilityLabel(title)
+        }
+        .onAppear { text = amount.map { AmountText.typed($0.rawValue) } ?? "" }
+        .onChange(of: text) { amount = AmountText.read(text) }
+        // Taken back with all the others.
+        .onChange(of: amount) { if amount == nil, AmountText.read(text) != nil { text = "" } }
+    }
 }

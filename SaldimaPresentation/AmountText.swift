@@ -36,6 +36,9 @@ public enum AmountText {
     public static let zero = typed("0.00")
 
     /// "12.50" as this person would type it.
+    /// What somebody typed, or nil when it is no amount.
+    @MainActor public static func read(_ text: String) -> Amount? { NewReceiptModel.amount(from: text) }
+
     public static func typed(_ digits: String, habits: NumberHabits = .current) -> String { digits.replacing(".", with: habits.decimal) }
 
     /// The other way round: "1.234,50" from Germany is "1234.50".

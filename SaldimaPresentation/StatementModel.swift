@@ -9,6 +9,11 @@ import SaldimaCore
 /// calendar, so no time zone can shift it.
 public enum StatementPeriod: String, CaseIterable, Identifiable, Sendable {
     case thisMonth, lastMonth, thisQuarter, lastQuarter, thisYear, lastYear, custom
+    /// For a forecast. These begin today.
+    case nextMonth, nextQuarter, nextYear
+
+    static let past: [Self] = [.thisMonth, .lastMonth, .thisQuarter, .lastQuarter, .thisYear, .lastYear, .custom]
+    static let future: [Self] = [.nextMonth, .nextQuarter, .nextYear, .custom]
 
     public var id: Self { self }
 
@@ -27,6 +32,17 @@ public enum StatementPeriod: String, CaseIterable, Identifiable, Sendable {
             return (from, to)
         }
         let now = year * 12 + month - 1
+        // To the day before the same one, or to the end of a shorter month.
+        func ahead(_ count: Int) -> (from: Day, to: Day)? {
+            guard let end = span(now + count, 1)?.to else { return nil }
+            return Day(Self.text((now + count) / 12, (now + count) % 12 + 1, parts[2])).map { (today, min($0, end)) }
+        }
+        switch self {
+        case .nextMonth: return ahead(1)
+        case .nextQuarter: return ahead(3)
+        case .nextYear: return ahead(12)
+        default: break
+        }
         let found: (from: Day, to: Day)? = switch self {
         case .thisMonth: span(now, 1)
         case .lastMonth: span(now - 1, 1)
@@ -34,7 +50,7 @@ public enum StatementPeriod: String, CaseIterable, Identifiable, Sendable {
         case .lastQuarter: span(now - now % 3 - 3, 3)
         case .thisYear: span(year * 12, 12)
         case .lastYear: span((year - 1) * 12, 12)
-        case .custom: nil
+        case .custom, .nextMonth, .nextQuarter, .nextYear: nil
         }
         // What is still to come is not counted.
         return found.map { ($0.from, min($0.to, today)) }
@@ -92,7 +108,7 @@ public final class StatementModel {
 
     /// A balance sheet is of one day: the last one of the period.
     public var periods: [StatementPeriod] {
-        kind == .income ? StatementPeriod.allCases : [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom]
+        kind == .income ? StatementPeriod.past : [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom]
     }
 
     public func name(of period: StatementPeriod) -> String { Self.name(of: period, isOfOneDay: kind == .balanceSheet) }
@@ -108,6 +124,9 @@ public final class StatementModel {
         case (.lastMonth, true): say("End of last month")
         case (.lastQuarter, true): say("End of last quarter")
         case (.lastYear, true): say("End of last year")
+        case (.nextMonth, _): say("Next month")
+        case (.nextQuarter, _): say("Next 3 months")
+        case (.nextYear, _): say("Next 12 months")
         case (.custom, false): say("Other dates")
         case (.custom, true): say("Another day")
         case (_, true): say("Today")

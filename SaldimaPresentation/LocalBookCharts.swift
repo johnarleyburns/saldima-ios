@@ -19,6 +19,7 @@ extension LocalBook {
         case .averageBalance:
             let chosen = choices.accounts.map { choices.includesChildren ? book.withChildren($0) : $0 } ?? Self.all([.assets, .liabilities], all.map(\.account))
             return try reply(book.averageBalances(of: chosen, from: from, to: to, step, leavesOutInner: choices.leavesOutInner), currency, book, to)
+        case .balanceForecast: return try await forecast(call, step, currency, book, all.map(\.account), store)
         case .assetChart: part = .assets
         case .liabilityChart: part = .liabilities
         case .incomeChart: part = .income
@@ -85,6 +86,27 @@ extension LocalBook {
                 try line(.average, \.average), try line(.highest, \.highest), try line(.lowest, \.lowest), try line(.moneyIn, \.gained), try line(.moneyOut, \.lost),
             ],
             totals: try periods.map { try Self.cents($0.average) }, complete: !book.leavesSomeOut(until: to))
+    }
+
+    /// The balance of these accounts with everything that is scheduled.
+    private func forecast(
+        _ call: RunChart, _ step: ChartOptions.Step, _ currency: String, _ book: ReportBook, _ accounts: [Account], _ store: BookStore
+    ) async throws -> RunChart.Reply {
+        let choices = call.choices, chosen = choices.accounts ?? Self.all([.assets], accounts)
+        let found = try await store.forecast(of: chosen.subtracting(try await store.foreignAccounts().keys), from: call.from.rawValue, to: call.to.rawValue, step)
+        func line(_ kind: RunChart.Series.Kind, _ amounts: [Money]) throws -> RunChart.Series { .init(kind: kind, name: "", amounts: try amounts.map(Self.cents), shares: []) }
+        var series = [try line(.balance, found.map(\.balance))]
+        if choices.hasLowest { series.append(try line(.lowest, found.map(\.lowest))) }
+        let reserve = try choices.reserve.map { try Money.parseHalfUp($0.rawValue, fraction: 100) }
+        if let reserve { series.append(try line(.reserve, found.map { _ in reserve })) }
+        if let goal = try choices.goal.map({ try Money.add(Money.parseHalfUp($0.rawValue, fraction: 100), reserve ?? .zero) }) { series.append(try line(.goal, found.map { _ in goal })) }
+        return .init(
+            currency: currency,
+            points: try found.map { point in
+                guard let day = Day(point.day) else { throw ClientError.badReply }
+                return .init(from: nil, to: day)
+            },
+            series: found.isEmpty ? [] : series, totals: try found.map { try Self.cents($0.balance) }, complete: !book.leavesSomeOut(until: call.to.rawValue))
     }
 
     /// GnuCash's usual ones: a cash flow is that of the assets, an average balance has the debts too.

@@ -51,9 +51,9 @@ extension ReportModel {
     /// Two lines and what is left of them, instead of accounts.
     public var hasNet: Bool { report == .netWorth || report == .incomeAndExpenses || report == .cashFlowChart }
     /// The accounts of one kind.
-    public var isOfAccounts: Bool { !hasNet && report != .averageBalance }
+    public var isOfAccounts: Bool { !hasNet && report != .averageBalance && report != .balanceForecast }
     /// Something that comes and goes, and not a balance.
-    public var isFlow: Bool { report != .netWorth && report != .assetChart && report != .liabilityChart }
+    public var isFlow: Bool { report != .netWorth && report != .assetChart && report != .liabilityChart && report != .balanceForecast }
     /// What is shown. Not each report has every way.
     public var chartView: ChartChoices.View { !isOfAccounts || chart.view == .weekdays && !isFlow ? .overTime : chart.view }
     private var isDivided: Bool { chartView == .divided }
@@ -70,6 +70,9 @@ extension ReportModel {
         case .highest: say("Highest")
         case .lowest: say("Lowest")
         case .weekdays: say("Amount")
+        case .balance: say("Balance")
+        case .reserve: say("Reserve")
+        case .goal: say("Goal")
         }
     }
 
@@ -104,7 +107,9 @@ extension ReportModel {
             series: lines.enumerated().map { index, line in
                 let colour: Picture.Series.Colour = switch line.kind {
                 case .account: .one(index)
-                case .other: .rest
+                case .other, .reserve: .rest
+                case .balance: .one(0)
+                case .goal: .good
                 case .net, .average, .weekdays: .one(0)
                 case .moneyIn, .highest: .good
                 case .moneyOut, .lowest: .bad
@@ -169,10 +174,14 @@ extension ReportModel {
             var row = Row(
                 id: index, title: title(point), depth: 0, amounts: [hasTotal ? text(reply.totals[index]) : ""], account: nil, isHeading: false, isTotal: false)
             // One line alone is the total, and said already.
-            row.parts = (lines.count > 1 || !hasTotal ? lines.filter { $0.kind != .net && $0.kind != .average } : []).map { line in
+            row.parts = (lines.count > 1 || !hasTotal ? lines.filter { ![.net, .average, .balance, .reserve, .goal].contains($0.kind) } : []).map { line in
                 Part(title: name(of: line), amount: isShare ? percent(line.shares[index]) : text(line.amounts[index]))
             }
             return row
+        }
+        if report == .balanceForecast {
+            // Only the days on which something happens.
+            return rows.enumerated().filter { index, _ in index == 0 || reply.totals[index] != reply.totals[index - 1] }.map(\.element)
         }
         guard report == .cashFlowChart else { return rows }
         var last = plain(say("Total"), chart.hasNet ? sum(reply.totals).map(text) ?? "" : "", isTotal: true, rows.count)
