@@ -33,6 +33,8 @@ public struct BudgetReportOptions: Equatable, Sendable {
     public var hasBefore = true
     public var hasAfter = true
     public var hasTotal = false
+    /// GnuCash calls an account unused when only accounts in it were used that were not chosen, and hides its amounts. For the tests.
+    var looksOnlyAtChosen = false
 
     public init() {}
 }
@@ -47,7 +49,6 @@ public struct BudgetTable: Equatable, Sendable {
         public let budget: Money
         public let actual: Money
         public var difference: Money { get throws { try Money.subtract(budget, actual) } }
-        var isEmpty: Bool { budget.num == 0 && actual.num == 0 }
     }
 
     public struct Row: Equatable, Sendable {
@@ -100,23 +101,30 @@ extension BudgetBook {
             case .after: return try sums(node, (range.upperBound + 1)..<all.upperBound)
             case .total:
                 // Periods that add up have the total in the last of them.
-                if options.addsUp { return try cell(node, shown.last ?? .total) }
+                if options.addsUp { return try sums(node, 0...range.upperBound) }
                 return try shown.map { try cell(node, $0) }.reduce(.init(budget: .zero, actual: .zero)) {
                     .init(budget: try Money.add($0.budget, $1.budget).normalized(), actual: try Money.add($0.actual, $1.actual).normalized())
                 }
             }
         }
+        func isChosen(_ node: ReportBook.Node, isIn: Bool) -> Bool {
+            isIn && options.includesChildren || (options.accounts?.contains(node.id) ?? (node.part != .equity && !book.holding.contains(node.id)))
+        }
+        // In any period of the budget, and not only in the ones that are shown.
+        func isUsed(_ node: ReportBook.Node, isIn: Bool) -> Bool {
+            let isChosen = isChosen(node, isIn: isIn)
+            if isChosen || !options.looksOnlyAtChosen, amounts[node.id]?.values.contains(where: { $0.num != 0 }) == true || actual[node.id]?.contains(where: { $0.num != 0 }) == true { return true }
+            return node.children.contains { isUsed($0, isIn: isIn || isChosen) }
+        }
         var rows: [BudgetTable.Row] = []
         func draw(_ node: ReportBook.Node, _ depth: Int, isIn: Bool) throws {
-            let isChosen = options.accounts.map { $0.contains(node.id) || isIn && options.includesChildren } ?? (node.part != .equity && !book.holding.contains(node.id))
+            let isChosen = isChosen(node, isIn: isIn), isUsed = options.showsUnused || isUsed(node, isIn: isIn)
             var depth = depth
             if isChosen {
                 let isDeep = options.levels.map { depth >= $0 } ?? false
-                if !isDeep || options.isFlat {
+                if isUsed, !isDeep || options.isFlat {
                     let cells = try columns.map { try cell(node, $0) }
-                    if options.showsUnused || !cells.allSatisfy(\.isEmpty) {
-                        rows.append(.init(account: node.id, name: node.name, part: node.part, depth: min(depth, options.levels.map { $0 - 1 } ?? depth), cells: cells))
-                    }
+                    rows.append(.init(account: node.id, name: node.name, part: node.part, depth: min(depth, options.levels.map { $0 - 1 } ?? depth), cells: cells))
                 }
                 depth += 1
             }

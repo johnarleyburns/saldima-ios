@@ -81,6 +81,7 @@ struct BudgetReportTests {
             options.addsUp = one.flag("General/Use accumulated amounts", false)
             options.hasBefore = one.flag("General/Include collapsed periods before selected.", true)
             options.hasAfter = one.flag("General/Include collapsed periods after selected.", true)
+            options.looksOnlyAtChosen = true
             options.hasTotal = one.flag("Display/Show Column with Totals", false)
             options.range = one.range("General/Exact start period", "General/Exact end period")
             let (hasBudget, hasActual, hasDifference) = (one.flag("Display/Show Budget", true), one.flag("Display/Show Actual", true), one.flag("Display/Show Difference", false))
