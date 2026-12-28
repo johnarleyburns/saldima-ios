@@ -27,7 +27,7 @@ struct ReportChart: View {
         }
     }
 
-    /// Not more than there is room for.
+    /// Not more than there is room for. The chart asks for all of them, so the others stay empty.
     private var marked: [String] {
         let most = size.isAccessibilitySize ? 2 : 4, step = max(1, Int((Double(picture.labels.count) / Double(most)).rounded(.up)))
         return stride(from: 0, to: picture.labels.count, by: step).map(String.init)
@@ -67,9 +67,10 @@ struct ReportChart: View {
         .chartXScale(domain: picture.labels.indices.map(String.init))
         .chartXAxis {
             AxisMarks(values: marked) { value in
-                AxisTick()
-                if let index = value.as(String.self).flatMap({ Int($0) }), picture.labels.indices.contains(index) {
-                    AxisValueLabel { Text(picture.labels[index]) }
+                if let point = value.as(String.self), marked.contains(point), let index = Int(point) {
+                    AxisTick()
+                    // As wide as it is, and not as its bar.
+                    AxisValueLabel(collisionResolution: .disabled) { Text(picture.labels[index]).fixedSize() }
                 }
             }
         }
