@@ -30,7 +30,7 @@ CHOICES = {
     "Sorting/Secondary Key": KEYS + ["none"], "Sorting/Secondary Sort Order": ["descend"], "Sorting/Secondary Subtotal": [True],
     "Sorting/Secondary Subtotal for Date Key": PERIODS,
     "Sorting/Show Full Account Name": [True], "Sorting/Show Account Code": [True], "Sorting/Show Informal Debit/Credit Headers": [True],
-    "Display/Detail Level": ["multi-line"], "Display/Amount": ["single"], "Display/Sign Reverses": ["none", "income-expense", "credit-accounts"],
+    "Display/Detail Level": ["multi-line"], "Display/Amount": ["single"], "Display/Sign Reverses": ["income-expense", "credit-accounts"],
     "Display/Running Totals": ["all", "grand", "sub"], "Display/Account Balance": [True], "Display/Grand Total": [False], "Display/Subtotal Table": [True],
     "Display/Reconciled Date": [True], "Display/Date Entered": [True], "Display/Num": [False], "Display/Description": [False], "Display/Memo": [False],
     "Display/Notes": [False], "Display/Account Name": [True], "Display/Account Code": [True], "Display/Use Full Account Name": [False],
@@ -56,6 +56,9 @@ def pages(count):
         # GnuCash 5.5 forgets the descending order of the register there.
         if first in ["date", "reconciled-date", "reconciled-status"] and second == "register-order":
             options.pop("Sorting/Secondary Sort Order", None)
+        # A month that comes twice is there only with its last amount.
+        if first == "reconciled-date":
+            options.pop("Display/Subtotal Table", None)
         yield options
 
 

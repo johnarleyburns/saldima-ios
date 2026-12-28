@@ -85,9 +85,9 @@ public struct LedgerOptions: Equatable, Sendable {
     public var second = Sort(.register, hasSubtotals: false)
     public var day = Day.posted
     public var signs = Signs.creditAccounts
-    /// Only transactions that touch one of these.
+    /// Only lines with one of these on the other side.
     public var with: Set<Guid>?
-    /// No transactions that touch one of these.
+    /// No lines with one of these on the other side.
     public var without: Set<Guid>?
     /// In the full name of the account.
     public var accountSearch = Search()
@@ -212,6 +212,8 @@ extension ReportBook {
         let amount: Money
         let other: LedgerLine.Other?
         var balance = Money.zero
+
+        var others: [StoredSplit] { transaction.splits.filter { $0.guid != split.guid } }
     }
 
     public func ledger(
@@ -240,7 +242,7 @@ extension ReportBook {
                 for level in changed..<groups.count {
                     open.append(groups[level])
                     var heading = LedgerLine(.heading(level, groups[level]))
-                    if level == 0, carries { heading.balance = try read(Money.subtract(entry.balance, entry.split.value), entry.split.accountGuid, .creditAccounts) }
+                    if level == 0, carries { heading.balance = try read(Money.subtract(entry.balance, entry.split.value), entry.split.accountGuid, options.signs) }
                     lines.append(heading)
                 }
             }
@@ -338,7 +340,7 @@ extension ReportBook {
     private static func rank(_ group: LedgerLine.Group, _ key: LedgerOptions.Key) -> Int {
         switch group {
         case .split: key == .otherAccountCode ? 1 : -1
-        case .state(let state): ["y": 0, "c": 1, "n": 2][state] ?? 3
+        case .state(let state): ["v": 0, "y": 1, "c": 2, "n": 3][state] ?? 4
         default: 0
         }
     }
@@ -393,8 +395,8 @@ extension ReportBook {
             case .with: true
             }
             return isInTime && isThere && isKind && (options.state ?? entry.split.reconcileState) == entry.split.reconcileState
-                && (options.with.map { with in transaction.splits.contains { with.contains($0.accountGuid) } } ?? true)
-                && !(options.without.map { without in transaction.splits.contains { without.contains($0.accountGuid) } } ?? false)
+                && (options.with.map { with in entry.others.contains { with.contains($0.accountGuid) } } ?? true)
+                && !(options.without.map { without in entry.others.contains { without.contains($0.accountGuid) } } ?? false)
                 && (said.map { $0([transaction.description, entry.details.notes, entry.split.memo]) } ?? true)
         }
         return (wanted, bySide)
@@ -466,7 +468,7 @@ extension ReportBook {
             }
         case .date: compare = plain { sort.period == .none ? $0.day : Self.period(sort.period, $0.day).from }
         case .reconciledDay: compare = plain { $0.reconciled ?? "" }
-        case .state: compare = plain { ["y": 0, "c": 1, "n": 2][$0.split.reconcileState] ?? 3 }
+        case .state: compare = plain { ["v": 0, "y": 1, "c": 2, "n": 3][$0.split.reconcileState] ?? 4 }
         case .amount: compare = { Self.compare($0.amount, $1.amount) }
         case .description: compare = texts { $0.transaction.description }
         case .number: compare = { Self.compare(number: $0.details.number, $1.details.number) }
@@ -505,7 +507,7 @@ extension ReportBook {
         (line.memo, line.notes, line.state, line.reconciled) = (entry.split.memo, entry.details.notes, entry.split.reconcileState, entry.reconciled)
         (line.account, line.other, line.amount) = (entry.split.accountGuid, entry.other, entry.amount.normalized())
         line.shown = read(entry.amount, entry.split.accountGuid, signs)
-        line.balance = read(entry.balance, entry.split.accountGuid, .creditAccounts)
+        line.balance = read(entry.balance, entry.split.accountGuid, signs)
         return line
     }
 

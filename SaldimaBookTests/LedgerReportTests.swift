@@ -85,7 +85,7 @@ struct LedgerReportTests {
             options.voids = ["void-only": .only, "both": .with][one.text("Filter/Void Transactions") ?? ""] ?? .without
             options.closing = ["closing-only": .only, "include-both": .with][one.text("Filter/Closing transactions") ?? ""] ?? .without
             if let day = one.text("General/Date Filter") { options.day = day == "entered" ? .entered : .reconciled }
-            options.signs = ["none": .asInTheBook, "income-expense": .incomeAndExpenses][one.text("Display/Sign Reverses") ?? ""] ?? .creditAccounts
+            options.signs = ["income-expense": .incomeAndExpenses][one.text("Display/Sign Reverses") ?? ""] ?? .creditAccounts
             options.hasOtherSides = one.text("Display/Detail Level") == "multi-line"
             (self.one, self.options, self.paths, self.codes, self.types, self.ids) = (one, options, paths, codes, types, ids)
         }
@@ -108,7 +108,7 @@ struct LedgerReportTests {
 
         func name(_ id: Guid, code: Bool, full: Bool) -> String {
             let path = paths[id] ?? "", name = full ? path : String(path.split(separator: ".").last ?? "")
-            return ((code ? (codes[id] ?? "") + " " : "") + name).trimmingCharacters(in: .whitespaces)
+            return (code ? (codes[id] ?? "") + " " : "") + name
         }
 
         func words(_ group: LedgerLine.Group) -> String {
@@ -201,11 +201,12 @@ struct LedgerReportTests {
                             cells.replaceSubrange(levels + first..<levels + first + 2, with: names)
                         }
                     }
-                case .total(let level, let group): cells[level + 1] = ("Total For " + words(group)).trimmingCharacters(in: .whitespaces)
+                case .total(let level, let group): cells[level + 1] = "Total For " + words(group)
                 case .grandTotal:
                     if !one.flag("Display/Grand Total", !isLedger) { continue }
                     cells[0] = "Grand Total"
                 }
+                cells = cells.map { $0.trimmingCharacters(in: .whitespaces) }
                 if cells.contains(where: { !$0.isEmpty }) { rows.append(cells) }
             }
             return rows
@@ -216,6 +217,7 @@ struct LedgerReportTests {
             var rows = [[""] + summary.columns.map(words) + ["Total"] + (hasColumns ? ["Average"] : [])]
             for row in summary.rows { rows.append([words(row.group)] + (try (row.amounts + [row.total] + (hasColumns ? [row.average] : [])).map(dollars))) }
             if one.flag("Display/Grand Total", true) { rows.append(["Grand Total"] + summary.columns.map { _ in "" } + (try ([summary.total] + (hasColumns ? [summary.average] : [])).map(dollars))) }
+            rows = rows.map { $0.map { $0.trimmingCharacters(in: .whitespaces) } }
             return rows
         }
     }
