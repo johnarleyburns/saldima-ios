@@ -67,11 +67,11 @@ struct ReportModelLedgerTests {
     func choices() async throws {
         let bank = try await id("Bank"), sales = try await id("Sales")
         func texts(_ change: (inout LedgerChoices) -> Void) async throws -> [String] {
-            let model = try await model(.transactionReport) {
+            let shown = try await model(.transactionReport) {
                 $0.accounts = [bank, sales]
                 change(&$0)
             }
-            return text(model) + [model.csv, model.html()]
+            return text(shown) + [shown.csv, shown.html()]
         }
         let usual = try await texts { _ in }
         let changes: [(inout LedgerChoices) -> Void] = [
@@ -106,7 +106,8 @@ struct ReportModelLedgerTests {
         func titles(_ closing: LedgerChoices.Which) async throws -> [String] {
             let model = ReportModel(.transactionReport, tools: phone.tools, clock: phone.clock, when: phone.when)
             model.choose(.custom)
-            model.pickedFrom = try #require(phone.when.date(of: #require(Day("2025-01-01"))))
+            let start = try #require(Day("2025-01-01"))
+            model.pickedFrom = try #require(phone.when.date(of: start))
             (model.ledger.accounts, model.ledger.closing) = ([rent], closing)
             await model.load()
             return model.rows.map(\.title)
