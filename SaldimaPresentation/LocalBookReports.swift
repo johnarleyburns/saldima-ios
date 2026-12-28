@@ -69,7 +69,7 @@ extension LocalBook {
             throw Self.invalid(say("These touch too many accounts. Take fewer days, or allow more columns under Options."))
         }
         guard !found.rows.isEmpty else { return .init(currency: currency, rows: [], complete: true) }
-        let names = book.names
+        let names = book.names()
         let rows = try found.rows.map { row in
             guard let day = Day(row.day) else { throw ClientError.badReply }
             return RunReport.Row(kind: .entry(row.transaction, day: day, number: row.number), name: row.description, depth: 0, amounts: try row.amounts.map { try $0.map(Self.cents) })

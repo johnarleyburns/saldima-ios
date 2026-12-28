@@ -82,6 +82,14 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(net.exists)
         tap("Sales", in: app)
         expect("Sales", in: app)
+        back(app)
+        back(app)
+        tap("Transaction breakdown", in: app)
+        expect("Transaction breakdown", in: app)
+        tap("Account", in: app)
+        tap("Supplies", in: app)
+        XCTAssertTrue(app.staticTexts["Total"].firstMatch.waitForExistence(timeout: 10))
+        picture("52 breakdown")
     }
 
     func testStatementsOpenAndSoDoTheirAccounts() {

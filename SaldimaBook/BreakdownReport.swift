@@ -22,17 +22,6 @@ public struct Breakdown: Equatable, Sendable {
 }
 
 extension ReportBook {
-    /// Of each account by itself.
-    public var names: [Guid: String] {
-        var names: [Guid: String] = [:]
-        func walk(_ node: Node) {
-            names[node.id] = node.name
-            for child in node.children { walk(child) }
-        }
-        for root in roots { walk(root) }
-        return names
-    }
-
     /// `words` have to be in the description just like that. More than `mostColumns` accounts are refused.
     public func breakdown(
         of account: Guid, from: String, to: String, words: String = "", mostColumns: Int = 10, details: [Guid: TransactionDetails] = [:], order: @escaping Order = { $0.localizedCompare($1) }
