@@ -91,15 +91,24 @@ extension ReportModel {
     private func table(_ reply: RunBudget.Reply, amount: (Amount) -> String) -> [[String]] {
         let words = [say("Planned"), say("Happened"), say("Difference")]
         func cells(_ cell: RunBudget.Cell) -> [String] { [amount(cell.planned), amount(cell.happened), amount(cell.difference)] }
+        var lines: [[String]] = []
         if report == .budgetChart {
-            guard let line = reply.lines.first else { return [] }
-            return [[say("Period")] + words] + line.cells.enumerated().map { [title(ofPeriod: reply.first + $0.offset)] + cells($0.element) }
+            lines.append([say("Period")] + words)
+            for (index, cell) in (reply.lines.first?.cells ?? []).enumerated() { lines.append([title(ofPeriod: reply.first + index)] + cells(cell)) }
+            return lines
         }
-        guard reply.last > reply.first else { return [[say("Name")] + words] + reply.lines.map { [name($0)] + cells($0.total) } }
-        var head: [String] = [say("Name")]
-        for period in reply.first...reply.last { head += words.map { "\(title(ofPeriod: period)), \($0)" } }
-        head += words.map { say("Total: \($0)") }
-        return [head] + reply.lines.map { line -> [String] in [name(line)] + line.cells.flatMap(cells) + cells(line.total) }
+        let hasPeriods = reply.last > reply.first
+        var head = [say("Name")]
+        if hasPeriods {
+            for period in reply.first...reply.last { head += words.map { "\(title(ofPeriod: period)), \($0)" } }
+        }
+        lines.append(head + words.map { hasPeriods ? say("Total: \($0)") : $0 })
+        for line in reply.lines {
+            var row = [name(line)]
+            if hasPeriods { for cell in line.cells { row += cells(cell) } }
+            lines.append(row + cells(line.total))
+        }
+        return lines
     }
 
     func budgetCsv(_ reply: RunBudget.Reply) -> String {
