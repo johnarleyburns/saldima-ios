@@ -78,6 +78,12 @@ February 28 and April 28, and $1,200.00 for April 1 and May 1, which makes $3,62
 $5,080.00. "New Equity" should be the new earnings of $1,700.50 less $170.00, which is $1,530.50. It is drawn as $1,870.50, "Unallocated Assets" leave the
 $170.00 out, and so the report says $8,931.00 of assets and $9,101.00 of liabilities and equity. Both should be $8,761.00. Without a plan for equity both sides agree.
 
+### 12. Income Statement (Multicolumn): a closed year has no profit
+
+`reports-desktop.gnucash`, start January 1, 2025, end December 31, 2026, period one year. The entries that close 2025 are counted, so its net income is $0.00.
+The Income Statement and the Profit & Loss leave them out, and say what the year really brought. With half a year as the period, the second half of 2025
+shows -$1,500.50 of income. There is no option for it, and nothing says so.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

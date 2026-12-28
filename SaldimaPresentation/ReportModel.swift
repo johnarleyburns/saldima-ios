@@ -37,7 +37,10 @@ public final class ReportModel {
     public let report: ReportName
     public private(set) var trouble: LoadTrouble?
     public private(set) var period: StatementPeriod
-    public var choices = ReportChoices()
+    public var choices = ReportChoices() {
+        // Side by side an account always says something.
+        didSet { if choices.step != nil, choices.parents == .hidden { choices.parents = .own } }
+    }
     /// Of a report that lists transactions.
     public var ledger: LedgerChoices
     /// Of a report that is drawn.
@@ -160,7 +163,7 @@ public final class ReportModel {
     // MARK: Days
 
     public var isOfOneDay: Bool {
-        report == .balanceSheet || report == .accountSummary || chart.view == .divided && (report == .assetChart || report == .liabilityChart)
+        report == .balanceSheet && choices.step == nil || report == .accountSummary || chart.view == .divided && (report == .assetChart || report == .liabilityChart)
     }
 
     public var periods: [StatementPeriod] { isOfOneDay ? [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom] : report.looksAhead ? StatementPeriod.future : StatementPeriod.past }
@@ -280,6 +283,7 @@ public final class ReportModel {
 
     /// Of the amounts, when there are more than one.
     public var columns: [String] {
+        if let reply, !reply.columns.isEmpty { return reply.columns.map { when.column($0.from, $0.to) } }
         guard report == .trialBalance else { return [] }
         guard choices.trial == .workSheet else { return [say("Debit"), say("Credit")] }
         return [
@@ -288,6 +292,11 @@ public final class ReportModel {
             say("Balance sheet, credit"),
         ]
     }
+
+    /// It can have a column for each month, quarter and so on.
+    public var canBeSideBySide: Bool { [.balanceSheet, .incomeStatement, .profitAndLoss].contains(report) }
+    /// It has them.
+    public var isSideBySide: Bool { reply?.columns.isEmpty == false }
 
     /// The lines of a statement, real or planned.
     private var statement: (lines: [RunReport.Row], currency: String)? {

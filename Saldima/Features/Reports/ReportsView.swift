@@ -25,12 +25,17 @@ struct ReportsView: View {
 struct ReportView: View {
     let app: AppModel
     let overview: OverviewModel
+    private let session: Session?
     @State private var model: ReportModel
+    /// From a table, in which a line cannot be a link by itself.
+    @State private var opened: Guid?
     @State private var showsOptions = false
     @State private var isPrinting = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(app: AppModel, session: Session, report: ReportName, account: Guid? = nil) {
         self.app = app
+        self.session = session
         overview = session.overview
         _model = State(initialValue: session.report(report, of: account))
     }
@@ -39,6 +44,7 @@ struct ReportView: View {
     init(app: AppModel, overview: OverviewModel, model: ReportModel) {
         self.app = app
         self.overview = overview
+        session = nil
         _model = State(initialValue: model)
     }
 
@@ -49,7 +55,14 @@ struct ReportView: View {
                 if let picture = model.picture { Section { ReportChart(picture: picture, title: model.title) } }
                 if let nothing = model.nothingToDraw { Text(nothing).foregroundStyle(.secondary) }
                 Section {
-                    ForEach(model.rows) { row($0) }
+                    // With very large letters there is no room for a table.
+                    if model.isSideBySide, !typeSize.isAccessibilitySize {
+                        ReportGrid(columns: model.columns, rows: model.rows) { row in
+                            row.account.flatMap { overview.account($0) }.map { account in { opened = account.id } }
+                        }
+                    } else {
+                        ForEach(model.rows) { row($0) }
+                    }
                 } footer: {
                     if let caveat = model.caveat { Text(caveat) }
                 }
@@ -76,6 +89,9 @@ struct ReportView: View {
         }
         .task(id: model.question) { await model.load() }
         .onChange(of: overview.changes) { Task { await model.load() } }
+        .navigationDestination(item: $opened) { id in
+            if let session, let account = overview.account(id) { ActivityView(app: app, session: session, account: account) }
+        }
         .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model) }
         .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, model: model) }
     }
@@ -307,24 +323,37 @@ private struct ReportOptionsView: View {
     }
 
     @ViewBuilder private var table: some View {
+        let isSideBySide = model.canBeSideBySide && model.choices.step != nil
+        if model.canBeSideBySide {
+            Section {
+                Picker("Side by side", selection: $model.choices.step) {
+                    Text("None").tag(ChartChoices.Step?.none)
+                    ForEach(ChartChoices.Step.allCases.filter { $0 != .day }) { Text(ReportModel.name(of: $0)).tag(ChartChoices.Step?.some($0)) }
+                }
+                if isSideBySide {
+                    Toggle("Newest first", isOn: $model.choices.isNewestFirst)
+                    if isIncome { Toggle("A column for all of it too", isOn: $model.choices.hasWhole) }
+                }
+            }
+        }
         Section {
             Picker("Levels", selection: $model.choices.levels) {
                 Text("All").tag(Int?.none)
                 ForEach(1..<7) { Text($0, format: .number).tag(Int?.some($0)) }
             }
-            if model.report != .accountSummary {
+            if model.report != .accountSummary, !isSideBySide {
                 Toggle("Deeper accounts at the last level", isOn: $model.choices.isFlat)
             }
             Picker("Accounts with others in them", selection: $model.choices.parents) {
                 Text("Their own amount").tag(ReportChoices.Parents.own)
                 Text("With what is in them").tag(ReportChoices.Parents.total)
-                Text("No amount").tag(ReportChoices.Parents.hidden)
+                if !isSideBySide { Text("No amount").tag(ReportChoices.Parents.hidden) }
             }
-            Toggle("Subtotals", isOn: $model.choices.hasSubtotals)
+            if !isSideBySide { Toggle("Subtotals", isOn: $model.choices.hasSubtotals) }
             Toggle("Unused accounts", isOn: $model.choices.showsUnused)
             Toggle("Leave zeros blank", isOn: $model.choices.blanksZeros)
-            if model.report == .balanceSheet { Toggle("Equity after liabilities", isOn: $model.choices.hasEquityLast) }
-            if isIncome { Toggle("Income before expenses", isOn: $model.choices.hasIncomeFirst) }
+            if model.report == .balanceSheet, !isSideBySide { Toggle("Equity after liabilities", isOn: $model.choices.hasEquityLast) }
+            if isIncome, !isSideBySide { Toggle("Income before expenses", isOn: $model.choices.hasIncomeFirst) }
         }
     }
 

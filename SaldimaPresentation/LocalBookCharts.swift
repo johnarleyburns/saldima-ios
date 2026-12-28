@@ -114,7 +114,7 @@ extension LocalBook {
         Set(accounts.filter { ReportPart(accountType: $0.accountType).map(parts.contains) == true }.map(\.guid))
     }
 
-    private static func step(_ step: ChartChoices.Step) -> ChartOptions.Step {
+    static func step(_ step: ChartChoices.Step) -> ChartOptions.Step {
         switch step {
         case .day: .day
         case .week: .week

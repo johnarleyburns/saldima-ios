@@ -60,6 +60,30 @@ final class TapTests: XCTestCase {
         (named.exists ? named : app.navigationBars.buttons.element(boundBy: 0)).firstMatch.tap()
     }
 
+    func testStatementsStandSideBySide() {
+        let app = start()
+        tap("Reports", in: app)
+        tap("Income statement", in: app)
+        expect("Income statement", in: app)
+        app.navigationBars["Income statement"].buttons["Options"].tap()
+        expect("Options", in: app)
+        tap("Side by side", in: app)
+        app.buttons["Month"].firstMatch.tap()
+        XCTAssertTrue(app.switches["Newest first"].waitForExistence(timeout: 10))
+        picture("50 side by side")
+        app.navigationBars["Options"].buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Options"].waitForNonExistence(timeout: 10))
+        let net = app.staticTexts["Net profit"].firstMatch
+        XCTAssertTrue(app.staticTexts["Total income"].firstMatch.waitForExistence(timeout: 10))
+        picture("50a months")
+        app.staticTexts["Total income"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 2, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: app.staticTexts["Total income"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)))
+        picture("50b months to the side")
+        XCTAssertTrue(net.exists)
+        tap("Sales", in: app)
+        expect("Sales", in: app)
+    }
+
     func testStatementsOpenAndSoDoTheirAccounts() {
         let app = start()
         picture("1 front page")

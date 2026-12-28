@@ -12,6 +12,9 @@ extension LocalBook {
         let titled = Self.parts(without: choices.untitled), totalled = Self.parts(without: choices.untotalled)
         let lines: [ReportLine]
         do {
+            if let step = choices.step, [.balanceSheet, .incomeStatement, .profitAndLoss].contains(call.report) {
+                return try columns(call, every: Self.step(step), of: book, currency: currency)
+            }
             switch call.report {
             case .balanceSheet:
                 var options = BalanceSheetOptions()
@@ -50,6 +53,29 @@ extension LocalBook {
             throw Self.invalid(say("The words for closing or adjusting entries are not a valid pattern."))
         }
         return .init(currency: currency, rows: try lines.map(Self.row), complete: !book.leavesSomeOut(until: to))
+    }
+
+    private func columns(_ call: RunReport, every step: ChartOptions.Step, of book: ReportBook, currency: String) throws -> RunReport.Reply {
+        let (from, to, choices) = (call.from.rawValue, call.to.rawValue, call.choices)
+        var options = ColumnOptions()
+        (options.levels, options.addsUp, options.showsUnused, options.blanksZeros) = (choices.levels, choices.parents == .total, choices.showsUnused, choices.blanksZeros)
+        (options.headings, options.totals) = (Self.parts(without: choices.untitled), Self.parts(without: choices.untotalled))
+        (options.isNewestFirst, options.hasWhole) = (choices.isNewestFirst, choices.hasWhole)
+        let table = if call.report == .balanceSheet {
+            try book.balanceSheets(from: from, to: to, every: step, options)
+        } else {
+            try book.incomeStatements(from: from, to: to, every: step, closing: Self.pattern(choices.closing), options)
+        }
+        guard table.columns.count <= 60 else { throw Self.invalid(say("That is too many columns. Take longer steps or fewer days.")) }
+        let rows = try table.lines.map(Self.row).map { row in
+            // The titles are not above the accounts, but beside them, as with one column.
+            RunReport.Row(kind: row.kind, name: row.name, depth: max(row.depth - 1, 0), amounts: row.amounts)
+        }
+        let days = try table.columns.map { one in
+            guard let from = Day(one.from), let to = Day(one.to) else { throw ClientError.badReply }
+            return RunReport.Column(from: from, to: to)
+        }
+        return .init(currency: currency, rows: rows, complete: !book.leavesSomeOut(until: to), columns: days)
     }
 
     static func table(_ choices: ReportChoices) -> AccountTableOptions {
