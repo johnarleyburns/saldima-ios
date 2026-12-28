@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+import Testing
+
+@testable import SaldimaBook
+import SaldimaCore
+
+/// Every line that GnuCash 5.16 drew side by side for `reports-desktop.gnucash`, from scripts/column-answers.py.
+@Suite("Statements side by side")
+struct ColumnReportTests {
+    private enum Choice: Decodable {
+        case yes(Bool), text(String)
+
+        init(from decoder: any Decoder) throws {
+            let one = try decoder.singleValueContainer()
+            self = if let flag = try? one.decode(Bool.self) { .yes(flag) } else { .text(try one.decode(String.self)) }
+        }
+    }
+
+    private enum Cell: Decodable {
+        case depth(Int), text(String)
+
+        init(from decoder: any Decoder) throws {
+            let one = try decoder.singleValueContainer()
+            self = if let depth = try? one.decode(Int.self) { .depth(depth) } else { .text(try one.decode(String.self)) }
+        }
+
+        var text: String { switch self { case .depth(let depth): String(depth); case .text(let text): text } }
+    }
+
+    private struct Case: Decodable {
+        let report: String
+        let options: [String: Choice]
+        let days: [String]
+        let rows: [[Cell]]
+
+        func text(_ key: String) -> String? { if case .text(let text) = options[key] { text } else { nil } }
+        func flag(_ key: String, _ usual: Bool) -> Bool { if case .yes(let flag) = options[key] { flag } else { usual } }
+    }
+
+    private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+
+    private func dollars(_ money: Money?) throws -> String {
+        guard let money else { return "" }
+        let text = try money.formatted(fraction: 100), isNegative = text.hasPrefix("-"), parts = (isNegative ? text.dropFirst() : text[...]).split(separator: ".")
+        var whole = String(parts[0]), groups: [String] = []
+        while whole.count > 3 {
+            groups.insert(String(whole.suffix(3)), at: 0)
+            whole.removeLast(3)
+        }
+        return (isNegative ? "-$" : "$") + ([whole] + groups).joined(separator: ",") + "." + parts[1]
+    }
+
+    private func words(_ line: ReportLine) -> String {
+        let names: [ReportPart: String] = [.assets: "Asset", .liabilities: "Liability", .equity: "Equity", .income: "Income", .expenses: "Expense"]
+        return switch line.kind {
+        case .heading(let part): names[part] ?? ""
+        case .account: line.name
+        case .subtotal: "Total For " + line.name
+        case .total(let part): "Total For " + (names[part] ?? "")
+        case .earnings: "Retained Earnings"
+        case .liabilitiesAndEquity: "Total For Liability and Equity"
+        case .net: "Total For Net Income"
+        default: "?"
+        }
+    }
+
+    private func american(_ day: String) -> String { "\(day.dropFirst(5).prefix(2))/\(day.suffix(2))/\(day.dropFirst(2).prefix(2))" }
+
+    @Test("each line and each column is what GnuCash draws, with every option", arguments: ["Income Statement (Multicolumn)", "Balance Sheet (Multicolumn)"])
+    func columns(report: String) async throws {
+        let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/reports-desktop.gnucash"))
+        let book = try await store.reportBook()
+        await store.close()
+        let all = try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/columns.json")))
+        let cases = all.filter { $0.report == report }
+        #expect(cases.count >= 100)
+        let steps: [String: ChartOptions.Step] = [
+            "YearDelta": .year, "HalfYearDelta": .halfYear, "QuarterDelta": .quarter, "MonthDelta": .month, "TwoWeekDelta": .twoWeeks, "WeekDelta": .week,
+        ]
+        for one in cases {
+            var options = ColumnOptions()
+            options.levels = one.text("Accounts/Levels of Subaccounts").flatMap(Int.init)
+            options.addsUp = one.flag("Display/Parent account amounts include children", true)
+            options.showsUnused = one.flag("Display/Include accounts with zero total balances", true)
+            options.blanksZeros = one.flag("Display/Omit zero balance figures", false)
+            if !one.flag("Display/Label sections", true) { options.headings = [] }
+            if !one.flag("Display/Include totals", true) { options.totals = [] }
+            options.isNewestFirst = one.flag("General/Period order is most recent first", true)
+            options.hasWhole = one.flag("General/If more than 1 period column, include overall period?", false)
+            let from = try #require(one.text("General/Start Date")), to = try #require(one.text("General/End Date"))
+            let step = try #require(steps[one.text("General/Period duration") ?? ""]), isIncome = report.hasPrefix("Income")
+            let table = try isIncome ? book.incomeStatements(from: from, to: to, every: step, options) : book.balanceSheets(from: from, to: to, every: step, options)
+            let days = table.columns.map { isIncome ? "\(american($0.from)) to \(american($0.to))" : american($0.to) }
+            #expect(days == one.days, "\(one.options)")
+            let mine = try table.lines.map { line in try [String(line.depth), words(line)] + line.amounts.map(dollars) }
+            // A title above a single line says nothing.
+            let right = one.rows.map { $0.map(\.text) }.filter { $0[1] != "Net Income" }
+            #expect(mine == right, "\(one.options)")
+        }
+    }
+}
