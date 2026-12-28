@@ -99,8 +99,8 @@ struct XMLBookDocumentScheduledTests {
             advanceRemindDays: 0,
             start: "2026-01-01",
             end: nil,
-            recurrence: recurrence,
-            templateSplits: makeSplits(),
+            recurrences: [recurrence],
+            template: .init(description: "Plan", number: "", notes: "", splits: makeSplits()),
             currencyCode: "USD",
             currencyFraction: 100,
             ids: SeededIDGenerator(start: 900)
@@ -115,8 +115,8 @@ struct XMLBookDocumentScheduledTests {
             advanceRemindDays: 0,
             start: "2026-01-05",
             end: nil,
-            recurrence: recurrence,
-            templateSplits: makeSplits(),
+            recurrences: [recurrence],
+            template: .init(description: "Plan", number: "", notes: "", splits: makeSplits()),
             currencyCode: "USD",
             currencyFraction: 100,
             ids: SeededIDGenerator(start: 950)
@@ -340,13 +340,13 @@ struct XMLBookDocumentScheduledTests {
         document.createScheduledTransaction(
             guid: keep, name: "Keep", enabled: true, autoCreate: false, autoCreateNotify: false,
             advanceCreateDays: 0, advanceRemindDays: 0, start: "2026-01-01", end: nil,
-            recurrence: recurrence, templateSplits: makeSplits(),
+            recurrences: [recurrence], template: .init(description: "Plan", number: "", notes: "", splits: makeSplits()),
             currencyCode: "USD", currencyFraction: 100, ids: SeededIDGenerator(start: 900)
         )
         document.createScheduledTransaction(
             guid: remove, name: "Remove", enabled: true, autoCreate: false, autoCreateNotify: false,
             advanceCreateDays: 0, advanceRemindDays: 0, start: "2026-01-01", end: nil,
-            recurrence: recurrence, templateSplits: makeSplits(),
+            recurrences: [recurrence], template: .init(description: "Plan", number: "", notes: "", splits: makeSplits()),
             currencyCode: "USD", currencyFraction: 100, ids: SeededIDGenerator(start: 950)
         )
 

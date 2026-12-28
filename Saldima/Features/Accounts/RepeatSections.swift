@@ -35,7 +35,7 @@ struct RepeatSections: View {
                 Stepper(model.daysAhead == 0 ? say("Due on its day") : say("Due \(count: model.daysAhead) days before"), value: $model.daysAhead, in: 0...365)
                 Stepper(model.remindDays == 0 ? say("No reminder") : say("Shown \(count: model.remindDays) days before that"), value: $model.remindDays, in: 0...365)
             }
-            Toggle("On", isOn: $model.isOn)
+            Toggle("Active", isOn: $model.isOn)
         } footer: {
             Text("Without asking, it is entered when you open the app on or after its day.")
         }
@@ -55,7 +55,7 @@ struct RepeatSections: View {
     }
 
     @ViewBuilder private var monthly: some View {
-        Picker("On", selection: Binding(get: { model.monthly(from: first) }, set: { model.choose($0) })) {
+        Picker("Each time on", selection: Binding(get: { model.monthly(from: first) }, set: { model.choose($0) })) {
             ForEach(model.monthlyChoices(from: first), id: \.self) { Text(model.title($0, from: first)) }
         }
         if model.canHaveSecond(from: first) {

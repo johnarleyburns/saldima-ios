@@ -41,7 +41,8 @@ struct PlansTests {
         (model.what, model.amount) = (what, amount)
         model.choose(desk.expense, for: .other)
         model.choose(desk.bank, for: .money)
-        model.pickedDate = try #require(phone.when.date(of: try #require(Day(day))))
+        let first = try #require(Day(day))
+        model.pickedDate = try #require(phone.when.date(of: first))
         return model
     }
 

@@ -308,7 +308,10 @@ struct WholePlanTests {
         return (store, url, try id("Checking"), try id("Salary"), try id("Groceries"))
     }
 
-    private func xml(_ url: URL) throws -> String { try #require(BookText.xml(of: Data(contentsOf: url))) }
+    private func xml(_ url: URL) throws -> String {
+        let file = try Data(contentsOf: url)
+        return try #require(BookText.xml(of: file))
+    }
 
     @Test("what a plan enters has its words, number, notes and memos, and says which plan it came from")
     func entered() async throws {
