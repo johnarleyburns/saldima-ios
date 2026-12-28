@@ -45,18 +45,24 @@ struct FlowReportTests {
             case "Average Balance":
                 let periods = try book.averageBalances(
                     of: #require(chosen), from: from, to: to, step, leavesOutInner: one.flag("Accounts/Exclude transactions between selected accounts", false))
-                mine = [["Period start", "Period end", "Average", "Maximum", "Minimum", "Gain", "Loss", "Profit"].map { .text($0) }] + (try periods.map { period in
-                    try ([short(period.from), short(period.to)] + [
-                        period.average, period.highest, period.lowest, period.gained, period.lost, Money.subtract(period.gained, period.lost),
-                    ].map(dollars)).map { .text($0) }
-                })
+                var rows = [["Period start", "Period end", "Average", "Maximum", "Minimum", "Gain", "Loss", "Profit"]]
+                for period in periods {
+                    let profit = try Money.subtract(period.gained, period.lost)
+                    let amounts: [Money] = [period.average, period.highest, period.lowest, period.gained, period.lost, profit]
+                    rows.append([short(period.from), short(period.to)] + (try amounts.map(dollars)))
+                }
+                mine = rows.map { $0.map { .text($0) } }
             case "Cash Flow Barchart":
                 let chart = try book.cashFlowOverTime(of: #require(chosen), from: from, to: to, step)
                 let names: [(ChartData.Name, String)] = [(.moneyIn, "Money In"), (.moneyOut, "Money Out"), (.net, "Net Flow")]
                 let shown = names.filter { one.flag("Display/Show \($0.1)", true) }, series = shown.compactMap { name in chart.series.first { $0.name == name.0 } }
-                mine = chart.points.isEmpty ? [] : [([ "Date"] + shown.map(\.1)).map { .text($0) }] + (try chart.points.enumerated().map { index, point in
-                    try ([short(point.from ?? "")] + series.map { try dollars($0.amounts[index]) }).map { .text($0) }
-                }) + [try (["Total"] + series.map { try dollars($0.amounts.reduce(.zero, Money.add)) }).map { .text($0) }]
+                var rows: [[String]] = []
+                if !chart.points.isEmpty {
+                    rows.append(["Date"] + shown.map(\.1))
+                    for (index, point) in chart.points.enumerated() { rows.append([short(point.from ?? "")] + (try series.map { try dollars($0.amounts[index]) })) }
+                    rows.append(["Total"] + (try series.map { try dollars($0.amounts.reduce(.zero, Money.add)) }))
+                }
+                mine = rows.map { $0.map { .text($0) } }
             default:
                 let isIncome = one.report.hasPrefix("Income"), sums = try book.weekdays(isIncome ? .income : .expenses, of: chosen, from: from, to: to)
                 let days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
