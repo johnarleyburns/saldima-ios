@@ -79,6 +79,8 @@ public struct ReportBook: Sendable {
     let owing: Set<Guid>
     /// Banks, cash and cards.
     let holding: Set<Guid>
+    /// The place of each account when nobody asks what it is in.
+    let places: [Guid: Int]
     /// Marked by GnuCash as closing a year, whatever their description is.
     private let marked: Set<Guid>
 
@@ -87,9 +89,12 @@ public struct ReportBook: Sendable {
         let types = ["STOCK", "MUTUAL", "CASH", "ASSET", "RECEIVABLE", "CREDIT", "LIABILITY", "PAYABLE", "INCOME", "EXPENSE", "EQUITY", "BANK"]
         var parts: [Guid: ReportPart] = [:], owing: Set<Guid> = [], holding: Set<Guid> = []
         // By code, then by type, then by name.
-        func nodes(_ accounts: [Account]) -> [Node] {
+        func inOrder(_ accounts: [Account]) -> [(account: Account, rank: Int, name: String)] {
             accounts.map { (account: $0, rank: types.firstIndex(of: $0.accountType) ?? types.count, name: $0.name.lowercased()) }
                 .sorted { ($0.account.code, $0.rank, $0.name, $0.account.name) < ($1.account.code, $1.rank, $1.name, $1.account.name) }
+        }
+        func nodes(_ accounts: [Account]) -> [Node] {
+            inOrder(accounts)
                 .compactMap { one in
                     guard let part = ReportPart(accountType: one.account.accountType) else { return nil }
                     parts[one.account.guid] = part
@@ -99,6 +104,8 @@ public struct ReportBook: Sendable {
                 }
         }
         roots = nodes(accounts)
+        func flat(_ accounts: [Account]) -> [Account] { accounts.flatMap { [$0] + flat($0.children) } }
+        places = Dictionary(inOrder(flat(accounts)).enumerated().map { ($0.element.account.guid, $0.offset) }, uniquingKeysWith: min)
         self.parts = parts
         self.owing = owing
         self.holding = holding
