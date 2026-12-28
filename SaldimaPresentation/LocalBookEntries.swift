@@ -154,7 +154,7 @@ extension LocalBook {
     }
 
     /// Every one can hold a transaction in the book's currency.
-    private func check(_ accounts: [Guid], in store: BookStore) async throws {
+    func check(_ accounts: [Guid], in store: BookStore) async throws {
         let foreign = try await store.foreignAccounts()
         for id in accounts {
             guard let account = try await store.account(id), account.accountType != "ROOT" else {

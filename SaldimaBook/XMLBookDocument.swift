@@ -32,6 +32,8 @@ struct ScheduledSplitRow: Sendable, Hashable {
     let value: Money
     var memo = ""
     var action = ""
+    /// Instead of the value.
+    var formula: ScheduledFormula?
 }
 
 /// A schedule's end condition -- mutually exclusive on disk
@@ -64,12 +66,36 @@ struct ScheduledTransactionRow: Sendable, Hashable, Identifiable {
     let remaining: Int?
     /// Nil when it says more than fixed amounts do, such as a formula with a letter that GnuCash asks for each time.
     let template: ScheduledTemplate?
+    /// Then this is what it says.
+    var worked: ScheduledFormulas?
+    /// Put off in desktop GnuCash. Each comes after its day.
+    var postponed: [ScheduledDelay] = []
     var templateSplits: [ScheduledSplitRow] { template?.splits ?? [] }
     var recurrence: Recurrence { recurrences[0] }
     var id: Guid { guid }
 }
 
 /// What each transaction of a plan will say.
+struct ScheduledDelay: Sendable, Hashable {
+    let after: String
+    /// Which time it is.
+    let count: Int
+}
+
+/// What a plan enters when its amounts have to be worked out first.
+struct ScheduledFormulas: Sendable, Hashable {
+    struct Side: Sendable, Hashable {
+        let accountGuid: Guid
+        let debit, credit: String
+        let memo, action: String
+    }
+
+    let description: String
+    let number: String
+    let notes: String
+    let sides: [Side]
+}
+
 struct ScheduledTemplate: Sendable, Hashable {
     let description: String
     let number: String
@@ -768,6 +794,7 @@ final class XMLBookDocument {
             end = .date(endDate)
         }
 
+        let template = scheduledTemplate(of: templateAccountGuid)
         return ScheduledTransactionRow(
             guid: guid,
             name: name,
@@ -783,7 +810,12 @@ final class XMLBookDocument {
             templateAccountGuid: templateAccountGuid,
             recurrences: recurrences,
             remaining: firstChild(node, localName: "rem-occur").map(decodedText).flatMap(Int.init),
-            template: scheduledTemplate(of: templateAccountGuid)
+            template: template,
+            worked: template == nil ? scheduledFormulas(of: templateAccountGuid) : nil,
+            postponed: children(node, localName: "deferredInstance").compactMap { one in
+                guard let after = firstChild(one, localName: "last").flatMap(gdateValue) else { return nil }
+                return .init(after: after, count: firstChild(one, localName: "instanceCount").map(decodedText).flatMap(Int.init) ?? 0)
+            }
         )
     }
 
@@ -823,10 +855,14 @@ final class XMLBookDocument {
             func amount(_ side: String) -> Money? {
                 let formula = (frameStringValue(frame, key: side + "-formula") ?? "").trimmingCharacters(in: .whitespaces)
                 if formula.isEmpty { return .zero }
+                // With a letter the number beside it is only what it would be without.
+                guard !formula.contains(where: { $0.isLetter || $0 == "_" }) else { return nil }
                 if let number = frameRationalValue(frame, key: side + "-numeric"), number.num != 0 { return number }
                 return try? Money.parseExact(formula)
             }
-            guard let debit = amount("debit"), let credit = amount("credit"), let value = try? Money.subtract(debit, credit) else { return nil }
+            // Less than a cent has to be rounded first, as a formula is.
+            guard let debit = amount("debit"), let credit = amount("credit"), let value = try? Money.subtract(debit, credit).normalized(),
+                  ((currency()?.fraction ?? 100) % value.denom) == 0 else { return nil }
             return ScheduledSplitRow(
                 accountGuid: accountGuid, value: value, memo: firstChild(splitNode, localName: "memo").map(decodedText) ?? "",
                 action: firstChild(splitNode, localName: "action").map(decodedText) ?? "")
@@ -835,6 +871,32 @@ final class XMLBookDocument {
         return ScheduledTemplate(
             description: firstChild(one, localName: "description").map(decodedText) ?? "", number: firstChild(one, localName: "num").map(decodedText) ?? "",
             notes: readStringSlot(one, key: "notes") ?? "", splits: splits)
+    }
+
+    private func scheduledFormulas(of account: Guid) -> ScheduledFormulas? {
+        let found = templateTransactions(of: account)
+        guard found.count == 1, let one = found.first else { return nil }
+        if let code = firstChild(one, localName: "currency").flatMap({ firstChild($0, localName: "id") }).map(decodedText), let own = currency()?.code, code != own { return nil }
+        let nodes = children(firstChild(one, localName: "splits") ?? one, localName: "split")
+        let sides = nodes.compactMap { node -> ScheduledFormulas.Side? in
+            guard let slot = firstChild(node, localName: "slots").flatMap({ children($0, localName: "slot").first { firstChild($0, localName: "key").map(decodedText) == "sched-xaction" } }),
+                  let frame = firstChild(slot, localName: "value"), let account = frameGuidValue(frame, key: "account") else { return nil }
+            return .init(
+                accountGuid: account, debit: frameStringValue(frame, key: "debit-formula") ?? "", credit: frameStringValue(frame, key: "credit-formula") ?? "",
+                memo: firstChild(node, localName: "memo").map(decodedText) ?? "", action: firstChild(node, localName: "action").map(decodedText) ?? "")
+        }
+        guard !sides.isEmpty, sides.count == nodes.count else { return nil }
+        return .init(
+            description: firstChild(one, localName: "description").map(decodedText) ?? "", number: firstChild(one, localName: "num").map(decodedText) ?? "",
+            notes: readStringSlot(one, key: "notes") ?? "", sides: sides)
+    }
+
+    /// One that was put off is entered or skipped now.
+    func dropPostponed(_ delay: ScheduledDelay, of guid: Guid) {
+        guard let node = scheduledTransactionIndex[guid] else { return }
+        children(node, localName: "deferredInstance").first { one in
+            firstChild(one, localName: "last").flatMap(gdateValue) == delay.after && firstChild(one, localName: "instanceCount").map(decodedText).flatMap(Int.init) ?? 0 == delay.count
+        }?.detach()
     }
 
     private func frameSlotValue(_ frame: XNode, key: String) -> XNode? {
@@ -942,12 +1004,19 @@ final class XMLBookDocument {
         ))
 
         reindex()
+        if template.splits.contains(where: { $0.formula != nil }) { countFromOne(guid) }
         return scheduledTransaction(guid)!
+    }
+
+    /// "i" in a formula is 1 the first time.
+    private func countFromOne(_ guid: Guid) {
+        guard let node = scheduledTransactionIndex[guid], firstChild(node, localName: "instanceCount").map(decodedText) ?? "0" == "0" else { return }
+        setChildText(node, localName: "instanceCount", tag: "sx:instanceCount", value: "1")
     }
 
     private func templateSplitNodes(_ splits: [ScheduledSplitRow], _ account: Guid, _ fraction: Int64, ids: any IDGenerator) -> [XNode] {
         splits.map { split in
-            let node = Self.templateSplitNode(guid: ids.guid(), templateAccountGuid: account, realAccountGuid: split.accountGuid, value: split.value, fraction: fraction)
+            let node = Self.templateSplitNode(guid: ids.guid(), templateAccountGuid: account, realAccountGuid: split.accountGuid, value: split.value, formula: split.formula, fraction: fraction)
             setText(split.action, in: node, localName: "action", tag: "split:action", after: "id")
             setText(split.memo, in: node, localName: "memo", tag: "split:memo", after: "id")
             return node
@@ -987,6 +1056,9 @@ final class XMLBookDocument {
         }
         guard let template, template != old.template, let transaction = templateTransactions(of: old.templateAccountGuid).first else { return }
         setWords(of: transaction, template)
+        // Without any, only the words are new.
+        guard !template.splits.isEmpty else { return }
+        if template.splits.contains(where: { $0.formula != nil }) { countFromOne(guid) }
         if template.splits != old.template?.splits, let container = firstChild(transaction, localName: "splits") {
             for one in children(container, localName: "split") { one.detach() }
             for one in templateSplitNodes(template.splits, old.templateAccountGuid, fraction, ids: ids) { container.addChild(one) }
@@ -994,7 +1066,9 @@ final class XMLBookDocument {
     }
 
     /// Writes down one transaction of a plan, as GnuCash does, with the plan that it came from.
-    func enterScheduledTransaction(_ row: ScheduledTransactionRow, _ template: ScheduledTemplate, on date: String, ids: any IDGenerator) -> Guid {
+    func enterScheduledTransaction(
+        _ row: ScheduledTransactionRow, _ template: ScheduledTemplate, on date: String, postponed: ScheduledDelay? = nil, ids: any IDGenerator
+    ) -> Guid {
         let guid = ids.guid(), placed = template.splits.map { (id: ids.guid(), split: $0) }
         _ = postTransaction(
             guid: guid, date: date, description: template.description, splits: placed.map { (accountGuid: $0.split.accountGuid, value: $0.split.value, splitGuid: $0.id) })
@@ -1010,7 +1084,7 @@ final class XMLBookDocument {
                 setText(one.split.action, in: split, localName: "action", tag: "split:action", after: one.split.memo.isEmpty ? "id" : "memo")
             }
         }
-        advanceScheduledTransaction(row.guid, to: date)
+        if let postponed { dropPostponed(postponed, of: row.guid) } else { advanceScheduledTransaction(row.guid, to: date) }
         return guid
     }
 
@@ -2717,6 +2791,7 @@ final class XMLBookDocument {
         templateAccountGuid: Guid,
         realAccountGuid: Guid,
         value: Money,
+        formula: ScheduledFormula?,
         fraction: Int64
     ) -> XNode {
         let node = XNode(name: "trn:split")
@@ -2728,14 +2803,16 @@ final class XMLBookDocument {
 
         let isDebit = value.num >= 0
         let magnitude = isDebit ? value : value.negated()
-        let formula = (try? magnitude.formatted(fraction: fraction)) ?? "0"
-        let numericText = "\(magnitude.num)/\(magnitude.denom)"
+        let plain = (try? magnitude.formatted(fraction: fraction)) ?? "0"
+        let debit = formula?.debit ?? (isDebit ? plain : ""), credit = formula?.credit ?? (isDebit ? "" : plain)
+        // Beside a formula GnuCash finds the number itself.
+        let numericText = formula == nil ? "\(magnitude.num)/\(magnitude.denom)" : "0/1"
 
         let frame = XNode(name: "slot:value", attributes: ["type": "frame"])
         frame.addChild(kvpSlot("account", leaf("slot:value", realAccountGuid.rawValue, attributes: ["type": "guid"])))
         frame.addChild(kvpSlot(
             "credit-formula",
-            leaf("slot:value", isDebit ? "" : formula, attributes: ["type": "string"])
+            leaf("slot:value", credit, attributes: ["type": "string"])
         ))
         frame.addChild(kvpSlot(
             "credit-numeric",
@@ -2743,7 +2820,7 @@ final class XMLBookDocument {
         ))
         frame.addChild(kvpSlot(
             "debit-formula",
-            leaf("slot:value", isDebit ? formula : "", attributes: ["type": "string"])
+            leaf("slot:value", debit, attributes: ["type": "string"])
         ))
         frame.addChild(kvpSlot(
             "debit-numeric",

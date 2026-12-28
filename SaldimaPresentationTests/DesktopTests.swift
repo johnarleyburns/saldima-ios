@@ -397,6 +397,12 @@ struct DesktopTests {
                 name: "Changed", start: "2027-01-12", end: .date("2027-09-30"), recurrence: Recurrence(periodType: .nthWeekday, start: "2027-01-12"),
                 templateSplits: [.init(accountGuid: food, value: try Money(num: 3, denom: 1)), .init(accountGuid: bank, value: try Money(num: -3, denom: 1))]), ids: SystemIDGenerator())
             _ = try await plan("On the 31st", 10_00, Recurrence(periodType: .month, start: "2027-01-31", weekendAdjust: .back))
+            // GnuCash works these out by itself, and "i" is 0 in what it says beforehand.
+            _ = try await store.createScheduledTransaction(ScheduledTransactionDraft(
+                name: "Shared", start: "2027-02-03", recurrence: Recurrence(periodType: .month, start: "2027-02-03"),
+                templateSplits: [
+                    .init(accountGuid: food, value: .zero, formula: .init(debit: "(20 + 5) * 3.10")), .init(accountGuid: bank, value: .zero, formula: .init(credit: "pmt( 1 : 1 : 38.75 : 0 : 0 )")),
+                ]), ids: SystemIDGenerator())
             // Entered once by the app, so three are left for GnuCash.
             let few = try await plan("Four times", 5_01, Recurrence(periodType: .month, start: "2027-01-10"), end: .occurrences(4))
             _ = try await store.approveScheduledInstance(few, date: "2027-01-10", ids: SystemIDGenerator())

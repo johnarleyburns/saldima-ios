@@ -93,7 +93,7 @@ extension LocalBook {
         _ call: RunChart, _ step: ChartOptions.Step, _ currency: String, _ book: ReportBook, _ accounts: [Account], _ store: BookStore
     ) async throws -> RunChart.Reply {
         let choices = call.choices, chosen = choices.accounts ?? Self.all([.assets], accounts)
-        let found = try await store.forecast(of: chosen.subtracting(try await store.foreignAccounts().keys), from: call.from.rawValue, to: call.to.rawValue, step)
+        let found = try await store.forecast(of: chosen.subtracting(try await store.foreignAccounts().keys), from: call.from.rawValue, to: call.to.rawValue, step, hasDecimalComma: Self.hasDecimalComma)
         func line(_ kind: RunChart.Series.Kind, _ amounts: [Money]) throws -> RunChart.Series { .init(kind: kind, name: "", amounts: try amounts.map(Self.cents), shares: []) }
         var series = [try line(.balance, found.map(\.balance))]
         if choices.hasLowest { series.append(try line(.lowest, found.map(\.lowest))) }

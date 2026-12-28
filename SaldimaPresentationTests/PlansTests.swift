@@ -72,7 +72,7 @@ struct PlansTests {
         let found = try await desk.tools.call(SearchTransactions(query: "Rent")).transactions
         #expect(found.map(\.date.rawValue).sorted() == ["2027-04-01", "2027-06-01"])
         // Sent again by a finger that was faster than the screen.
-        await #expect(throws: ToolFailure.self) { try await desk.tools.call(EnterPlanned(plan: plans.all[0].id, day: Day("2027-06-01")!)) }
+        await #expect(throws: ToolFailure.self) { try await desk.tools.call(EnterPlanned(plan: plans.all[0].plan.id, day: Day("2027-06-01")!)) }
     }
 
     @Test("what needs no asking is entered when the app is opened, once")
@@ -88,6 +88,119 @@ struct PlansTests {
         #expect(plans.due.isEmpty && plans.all.first?.subtitle == "Every 3 days \u{B7} next Jun 19")
         await plans.enterAutomatic()
         #expect(try await desk.tools.call(SearchTransactions(query: "Web site")).transactions.count == 3)
+    }
+
+    @Test("a formula is worked out, and a letter in it is asked for")
+    func formulas() async throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/formula-desktop.gnucash")
+        _ = try await phone.books.add(Data(contentsOf: url), named: "Formulas.gnucash", clock: phone.clock, ids: phone.ids)
+        let tools = phone.tools, cache = SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32))
+        let overview = OverviewModel(tools: tools, cache: cache, clock: phone.clock, when: phone.when)
+        await overview.refresh()
+        let plans = PlansModel(tools: tools, overview: overview, clock: phone.clock, when: phone.when)
+        await plans.load()
+        func row(_ name: String) throws -> PlansModel.Row { try #require(plans.due.first { $0.title == name }) }
+        let loan = try row("Loan")
+        #expect(loan.amount == "$103.28" && loan.isReady && plans.canEnter(loan) && !loan.plan.isPlain)
+        await plans.enter(loan)
+        #expect(plans.problem == nil)
+        let hours = try row("Hours")
+        #expect(hours.amount.isEmpty && !hours.isReady && hours.plan.asks == ["extra", "hours"] && !plans.canEnter(hours))
+        plans["hours", of: hours] = "7.5"
+        #expect(!plans.canEnter(hours))
+        plans["extra", of: hours] = "1 / 0"
+        #expect(plans.canEnter(hours))
+        await plans.enter(hours)
+        #expect(plans.problem == "No amount comes out of that. Check the numbers." && plans["hours", of: hours] == "7.5")
+        plans["extra", of: hours] = "2 + 1"
+        await plans.enter(hours)
+        #expect(plans.problem == nil && plans["hours", of: hours].isEmpty)
+        let made = try #require(try await tools.call(SearchTransactions(query: "Hours")).transactions.first)
+        #expect(made.date.rawValue == "2026-01-05" && made.splits.contains { $0.amount.rawValue == "194.25" })
+        #expect(try !row("Broken").plan.canEnter)
+        // The one that was put off, and nothing of what came after it.
+        #expect(plans.due.filter { $0.title == "Postponed" }.map(\.amount).first == "$3.75")
+        #expect(Set(plans.due.map(\.id)).count == plans.due.count)
+    }
+
+    @Test("a formula is typed in the form, asked for when it is due, and changed again")
+    func typing() async throws {
+        let desk = try await desk(), plans = desk.plans
+        let new = try form(desk, "Cleaning", "hours * 25.50", on: "2027-06-10")
+        #expect(!new.canSave)
+        new.usesFormulas = true
+        #expect(new.canSave)
+        new.amount = "hours * (25.50"
+        #expect(!new.canSave)
+        new.amount = "hours * 25.50"
+        await new.save()
+        #expect(new.isSaved && new.problem == nil)
+        await plans.load()
+        let row = try #require(plans.due.first)
+        #expect(row.amount.isEmpty && row.plan.asks == ["hours"] && row.plan.canEnter && !row.plan.isPlain)
+        plans["hours", of: row] = "2"
+        await plans.enter(row)
+        #expect(plans.problem == nil)
+        let made = try #require(try await desk.tools.call(SearchTransactions(query: "Cleaning")).transactions.first)
+        #expect(made.splits.contains { $0.accountGuid == desk.expense && $0.amount.rawValue == "51.00" })
+
+        // Only the words, and the formulas stay.
+        let words = try change(desk, "Cleaning")
+        #expect(words.usesFormulas && words.amount == "hours * 25.50" && words.kind == .expense && !words.hasChanges && words.canChangeSides)
+        words.what = "Window cleaning"
+        await words.save()
+        await plans.load()
+        #expect(plans.all.first?.plan.description == "Window cleaning" && plans.all.first?.plan.asks == ["hours"])
+        // Two lines, of which one takes the rest.
+        let lines = try change(desk, "Window cleaning")
+        lines.addLine()
+        lines.choose(desk.expense, for: .line(lines.lines[0]))
+        lines.choose(desk.income, for: .line(lines.lines[1]))
+        #expect(!lines.canSave || lines.difference == nil)
+        lines[amount: lines.lines[1]] = "3 + i"
+        await lines.save()
+        #expect(lines.isSaved && lines.problem == nil)
+        await plans.load()
+        let sides = try #require(plans.all.first?.plan.sides)
+        #expect(sides.map(\.debit) == ["hours * 25.50 - (3 + i)", "3 + i", ""] && sides.last?.credit == "hours * 25.50")
+        // And back to a number.
+        let plain = try change(desk, "Window cleaning")
+        plain.removeLine(plain.lines[1])
+        plain.usesFormulas = false
+        plain.amount = "40"
+        await plain.save()
+        await plans.load()
+        #expect(plans.all.first?.plan.isPlain == true && plans.all.first?.amount == "$40.00")
+    }
+
+    @Test("a loan is three numbers, and each payment has its own interest")
+    func loan() async throws {
+        let desk = try await desk(), plans = desk.plans
+        let form = try form(desk, "House", "", on: "2027-05-10")
+        var loan = try #require(form.newLoan)
+        #expect(loan.perYear == 12 && loan.formulas == nil && loan.payment(currency: "USD") == nil)
+        (loan.owed, loan.percent, loan.payments) = ("1200", "6", "12")
+        #expect(loan.payment(currency: "USD") == "$103.28")
+        form.take(loan)
+        #expect(form.isSplit && form.usesFormulas && !form.canSave && form.repeats?.ending == .afterTimes && form.repeats?.times == 12)
+        // What was chosen before is the category of the interest, so only the debt is missing.
+        #expect(form.account(on: .line(form.lines[1])) == desk.expense && form.account(on: .line(form.lines[0])) == nil)
+        form.choose(desk.income, for: .line(form.lines[0]))
+        await form.save()
+        #expect(form.isSaved && form.problem == nil)
+        await plans.load()
+        #expect(plans.due.first?.amount == "$103.28" && plans.ready == 2)
+        await plans.enterAll()
+        let made = try await desk.tools.call(SearchTransactions(query: "House")).transactions.sorted { $0.date < $1.date }
+        #expect(made.map { one in one.splits.first { $0.accountGuid == desk.expense }?.amount.rawValue } == ["6.00", "5.51"])
+        #expect(made.map { one in one.splits.first { $0.accountGuid == desk.income }?.amount.rawValue } == ["97.28", "97.77"])
+        // Every second week makes 26 payments a year, and every fifth month no whole number.
+        form.repeats?.often = .weekly
+        form.repeats?.every = 2
+        #expect(form.newLoan?.perYear == 26)
+        form.repeats?.often = .monthly
+        form.repeats?.every = 5
+        #expect(form.newLoan == nil)
     }
 
     @Test("a plan is changed with the same form, and says so when it is off")

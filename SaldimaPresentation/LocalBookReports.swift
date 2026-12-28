@@ -20,7 +20,7 @@ extension LocalBook {
                 var options = BalanceSheetOptions()
                 (options.table, options.hasEquityLast, options.headings, options.totals) = (Self.table(choices), choices.hasEquityLast, titled, totalled)
                 lines = try book.balanceSheet(on: to, options)
-            case .plannedSummary: lines = try book.plannedSummary(try await store.plannedChanges(from: from, to: to), Self.table(choices))
+            case .plannedSummary: lines = try book.plannedSummary(try await store.plannedChanges(from: from, to: to, hasDecimalComma: Self.hasDecimalComma), Self.table(choices))
             case .accountSummary: lines = try book.accountSummary(on: to, Self.table(choices))
             case .incomeStatement, .profitAndLoss:
                 var options = IncomeStatementOptions()

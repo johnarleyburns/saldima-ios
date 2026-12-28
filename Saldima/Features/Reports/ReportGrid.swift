@@ -18,10 +18,11 @@ struct ReportGrid: View {
         ScrollView(.horizontal) {
             Grid(alignment: .trailing, horizontalSpacing: Spacing.m, verticalSpacing: Spacing.m) {
                 GridRow(alignment: .bottom) {
-                    pinned(Color.clear.frame(height: 1))
+                    // As high as the titles, or they would show beside it.
+                    pinned(Color.clear.frame(maxHeight: .infinity)).gridCellUnsizedAxes(.vertical)
                     ForEach(columns.indices, id: \.self) { index in
                         Text(columns[index]).font(.saldimaCaption).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
-                            .frame(maxWidth: titleWidth, alignment: .trailing).fixedSize(horizontal: false, vertical: true)
+                            .frame(width: titleWidth, alignment: .trailing).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .accessibilityHidden(true)

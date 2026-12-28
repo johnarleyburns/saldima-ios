@@ -212,17 +212,19 @@ public enum AccountEditError: Error, Equatable, Sendable {
 
 /// One template split of a scheduled transaction: Milestone-1 scope,
 /// mirroring the web's locked design (`johnarleyburns/saldima#98`) -- a
-/// real posting account and a fixed, signed numeric amount. Formulas are
-/// written to the file for compatibility but never evaluated.
+/// real posting account and a fixed, signed numeric amount, or a formula.
 public struct ScheduledSplit: Sendable, Hashable {
     public let accountGuid: Guid
     public let value: Money
     public let memo: String
+    /// Instead of the value.
+    public let formula: ScheduledFormula?
 
-    public init(accountGuid: Guid, value: Money, memo: String = "") {
+    public init(accountGuid: Guid, value: Money, memo: String = "", formula: ScheduledFormula? = nil) {
         self.accountGuid = accountGuid
         self.value = value
         self.memo = memo
+        self.formula = formula
     }
 }
 
@@ -260,8 +262,14 @@ public struct ScheduledTransaction: Sendable, Hashable, Identifiable {
     public let text: String
     public let number: String
     public let notes: String
-    /// Fixed amounts between accounts in the book's currency. Only such a plan can be entered here.
+    /// Fixed amounts between accounts in the book's currency.
     public let isPlain: Bool
+    /// It is plain, or has formulas that can be worked out.
+    public var canEnter = true
+    /// The letters in its formulas, which mean something else each time.
+    public var asks: [String] = []
+    /// Its sides when it is not plain and can be entered.
+    public var formulaSplits: [ScheduledSplit] = []
 
     public var recurrence: Recurrence { recurrences[0] }
     public var id: Guid { guid }
@@ -367,6 +375,10 @@ public struct DueScheduledInstance: Sendable, Hashable, Identifiable {
     public let name: String
     public let date: String
     public let action: ScheduledTransactionAction
+    /// Which time it is, as GnuCash counts.
+    public var count = 0
+    /// Put off in desktop GnuCash, which the ones after it do not wait for.
+    public var isPostponed = false
 
     public var id: String { "\(scheduledTransactionGuid.rawValue)-\(date)" }
 }
@@ -1137,7 +1149,8 @@ public actor BookStore {
     }
 
     private static func toScheduledTransaction(_ row: ScheduledTransactionRow, _ foreign: Set<Guid>) -> ScheduledTransaction {
-        ScheduledTransaction(
+        let isPlain = isPlain(row, foreign), formulas = isPlain ? [] : formulas(of: row, foreign)
+        return ScheduledTransaction(
             guid: row.guid,
             name: row.name,
             enabled: row.enabled,
@@ -1157,10 +1170,15 @@ public actor BookStore {
             recurrences: row.recurrences,
             remaining: row.remaining,
             templateSplits: row.templateSplits.map { ScheduledSplit(accountGuid: $0.accountGuid, value: $0.value, memo: $0.memo) },
-            text: row.template?.description ?? row.name,
-            number: row.template?.number ?? "",
-            notes: row.template?.notes ?? "",
-            isPlain: isPlain(row, foreign)
+            text: row.template?.description ?? row.worked?.description ?? row.name,
+            number: row.template?.number ?? row.worked?.number ?? "",
+            notes: row.template?.notes ?? row.worked?.notes ?? "",
+            isPlain: isPlain,
+            canEnter: isPlain || formulas != nil,
+            asks: (formulas ?? []).reduce(into: Set<String>()) { $0.formUnion($1.letters) }.sorted(),
+            formulaSplits: formulas == nil || isPlain ? [] : (row.worked?.sides ?? []).map {
+                .init(accountGuid: $0.accountGuid, value: .zero, memo: $0.memo, formula: .init(debit: $0.debit, credit: $0.credit))
+            }
         )
     }
 
@@ -1210,21 +1228,21 @@ public actor BookStore {
     private static func template(_ draft: ScheduledTransactionDraft, _ name: String) -> ScheduledTemplate {
         .init(
             description: draft.text ?? name, number: draft.number, notes: draft.notes,
-            splits: draft.templateSplits.map { ScheduledSplitRow(accountGuid: $0.accountGuid, value: $0.value, memo: $0.memo) })
+            splits: draft.templateSplits.map { ScheduledSplitRow(accountGuid: $0.accountGuid, value: $0.value, memo: $0.memo, formula: $0.formula) })
     }
 
-    /// Everything about a plan. With a number of times, that is how often it still happens. What a plan that is not plain
-    /// enters stays as it is.
+    /// Everything about a plan. With a number of times, that is how often it still happens. Without any sides, those of a
+    /// plan that is not plain stay as they are.
     public func changeScheduledTransaction(_ guid: Guid, to draft: ScheduledTransactionDraft, ids: any IDGenerator) throws {
         guard let document else { throw BookStoreError.cannotOpen }
         guard let old = document.scheduledTransaction(guid) else { throw ScheduledTransactionError.unknownScheduledTransaction(guid) }
-        let keeps = !Self.isPlain(old, Set(document.foreignAccounts().keys))
+        let keeps = draft.templateSplits.isEmpty && !Self.isPlain(old, Set(document.foreignAccounts().keys))
         let name = try validateScheduledDraft(draft, sides: !keeps)
-        var template = keeps ? nil : Self.template(draft, name)
+        var template = Self.template(draft, name)
         // The same amounts keep what else GnuCash has beside them.
         func plain(_ splits: [ScheduledSplitRow]) -> [ScheduledSplit] { splits.map { .init(accountGuid: $0.accountGuid, value: $0.value.normalized(), memo: $0.memo) } }
-        if let now = template, let before = old.template, plain(now.splits) == plain(before.splits) {
-            template = .init(description: now.description, number: now.number, notes: now.notes, splits: before.splits)
+        if let before = old.template, !template.splits.contains(where: { $0.formula != nil }), plain(template.splits) == plain(before.splits) {
+            template = .init(description: template.description, number: template.number, notes: template.notes, splits: before.splits)
         }
         document.updateScheduledTransaction(
             guid, name: name, enabled: draft.enabled, autoCreate: draft.autoCreate, autoCreateNotify: draft.autoCreateNotify,
@@ -1250,9 +1268,11 @@ public actor BookStore {
             guard known.contains(split.accountGuid) else {
                 throw ScheduledTransactionError.unknownAccount(split.accountGuid)
             }
+            for text in [split.formula?.debit, split.formula?.credit].compactMap(\.self) where !text.allSatisfy(\.isWhitespace) { _ = try Formula(text) }
             total = try Money.add(total, split.value)
         }
-        guard total == .zero else { throw ScheduledTransactionError.unbalanced }
+        // What formulas come to is only known when it is entered.
+        guard total == .zero || draft.templateSplits.contains(where: { $0.formula != nil }) else { throw ScheduledTransactionError.unbalanced }
         return name
     }
 
@@ -1298,8 +1318,12 @@ public actor BookStore {
         guard let document else { throw BookStoreError.cannotOpen }
         var due: [DueScheduledInstance] = []
         for row in document.scheduledTransactions() where row.enabled {
-            var left = row.remaining
+            var left = row.remaining, count = row.instanceCount
             let createBoundary = try addDays(asOf, row.advanceCreateDays)
+            for one in row.postponed {
+                guard let day = try nextInstance(row.recurrences, after: one.after) else { continue }
+                due.append(.init(scheduledTransactionGuid: row.guid, name: row.name, date: day, action: .needsApproval, count: one.count, isPostponed: true))
+            }
             let remindBoundary = try addDays(createBoundary, row.advanceRemindDays)
             var current = try row.last ?? addDays(row.start, -1)
             var iterations = 0
@@ -1321,8 +1345,10 @@ public actor BookStore {
                     scheduledTransactionGuid: row.guid,
                     name: row.name,
                     date: next,
-                    action: action
+                    action: action,
+                    count: count
                 ))
+                count += 1
                 if action == .reminder { break }
                 current = next
             }
@@ -1330,30 +1356,106 @@ public actor BookStore {
         return due
     }
 
-    /// Posts a real transaction from a schedule's template splits (fixed
-    /// numeric amounts only -- formulas are never evaluated) and advances
-    /// the schedule past `date`.
+    /// Nil when one of them cannot be read, or an account is in another currency.
+    private static func formulas(of row: ScheduledTransactionRow, _ foreign: Set<Guid>) -> [Formula]? {
+        guard let worked = row.worked, foreign.isDisjoint(with: worked.sides.map(\.accountGuid)) else { return nil }
+        return try? worked.sides.flatMap { [$0.debit, $0.credit] }.filter { !$0.allSatisfy(\.isWhitespace) }.map { try Formula($0) }
+    }
+
+    /// What a plan enters this time, and what is missing for both sides to be the same.
+    /// `letters` says what was typed for each letter. `hasDecimalComma`: how this person writes numbers.
+    private func worked(
+        _ row: ScheduledTransactionRow, count: Int, letters: [String: String], hasDecimalComma: Bool
+    ) throws -> (template: ScheduledTemplate, left: Money) {
+        guard let document else { throw BookStoreError.cannotOpen }
+        let foreign = Set(document.foreignAccounts().keys)
+        if let template = row.template, Self.isPlain(row, foreign) { return (template, .zero) }
+        guard let formulas = row.worked, foreign.isDisjoint(with: formulas.sides.map(\.accountGuid)) else { throw ScheduledTransactionError.notPlain }
+        var known = try letters.mapValues { try Formula($0, hasDecimalComma: hasDecimalComma).value([:]) }
+        known[Formula.count] = .init(num: Int128(count), denom: 1)
+        let cents = (try bookCurrency() ?? .usd).fraction
+        func value(_ text: String) throws -> ReportBook.Ratio {
+            if text.allSatisfy(\.isWhitespace) { return .init(num: 0, denom: 1) }
+            return try Formula(text, hasDecimalComma: hasDecimalComma).value(known)
+        }
+        var left = Money.zero
+        let splits = try formulas.sides.map { side in
+            let amount = try value(side.debit).plus(value(side.credit).times(-1)).money(cents: cents)
+            left = try Money.subtract(left, amount)
+            return ScheduledSplitRow(accountGuid: side.accountGuid, value: amount, memo: side.memo, action: side.action)
+        }
+        return (.init(description: formulas.description, number: formulas.number, notes: formulas.notes, splits: splits), left.normalized())
+    }
+
+    /// The sides of the one that is due. Nil when a letter in it means nothing yet, or it cannot be entered at all.
+    public func sides(of due: DueScheduledInstance, hasDecimalComma: Bool = false) throws -> [ScheduledSplit]? {
+        guard let row = document?.scheduledTransaction(due.scheduledTransactionGuid) else { return nil }
+        return sides(of: row, count: due.count, hasDecimalComma: hasDecimalComma)
+    }
+
+    /// Tells what is wrong with what was typed, before anything is saved.
+    public func check(_ due: DueScheduledInstance, letters: [String: String], hasDecimalComma: Bool = false) throws {
+        guard let row = document?.scheduledTransaction(due.scheduledTransactionGuid) else { throw ScheduledTransactionError.unknownScheduledTransaction(due.scheduledTransactionGuid) }
+        _ = try worked(row, count: due.count, letters: letters, hasDecimalComma: hasDecimalComma)
+    }
+
+    func sides(of row: ScheduledTransactionRow, count: Int, hasDecimalComma: Bool) -> [ScheduledSplit]? {
+        (try? worked(row, count: count, letters: [:], hasDecimalComma: hasDecimalComma))?.template.splits
+            .map { .init(accountGuid: $0.accountGuid, value: $0.value, memo: $0.memo) }
+    }
+
+    /// Where GnuCash puts what no side of a transaction says: a third of $100.00 leaves a cent.
+    private func imbalanceAccount(ids: any IDGenerator) throws -> Guid {
+        guard let document else { throw BookStoreError.cannotOpen }
+        let name = "Imbalance-" + (try bookCurrency() ?? .usd).code, all = document.accounts(), root = all.first { $0.type == "ROOT" }?.guid
+        if let there = all.first(where: { $0.name == name && $0.parentGuid == root }) { return there.guid }
+        let guid = ids.guid()
+        _ = document.createAccount(
+            guid: guid, name: name, type: "BANK", parentGuid: root, code: "", description: "", hidden: false, placeholder: false, commodityGuid: nil)
+        return guid
+    }
+
+    private func enter(
+        _ row: ScheduledTransactionRow, on date: String, count: Int, postponed: ScheduledDelay?, letters: [String: String], hasDecimalComma: Bool, ids: any IDGenerator
+    ) throws -> Guid {
+        guard let document else { throw BookStoreError.cannotOpen }
+        var (template, left) = try worked(row, count: count, letters: letters, hasDecimalComma: hasDecimalComma)
+        if left.num != 0 {
+            template = .init(
+                description: template.description, number: template.number, notes: template.notes,
+                splits: template.splits + [.init(accountGuid: try imbalanceAccount(ids: ids), value: left)])
+        }
+        return document.enterScheduledTransaction(row, template, on: date, postponed: postponed, ids: ids)
+    }
+
+    private func postponed(_ row: ScheduledTransactionRow, on date: String) throws -> ScheduledDelay? {
+        try row.postponed.first { try nextInstance(row.recurrences, after: $0.after) == date }
+    }
+
+    /// Posts a real transaction from what a plan says, with its formulas worked out, and advances the schedule past `date`.
+    /// One that was postponed is entered without that.
     @discardableResult
-    public func approveScheduledInstance(_ guid: Guid, date: String, ids: any IDGenerator) throws -> Guid {
+    public func approveScheduledInstance(
+        _ guid: Guid, date: String, letters: [String: String] = [:], hasDecimalComma: Bool = false, ids: any IDGenerator
+    ) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
         guard let row = document.scheduledTransaction(guid) else {
             throw ScheduledTransactionError.unknownScheduledTransaction(guid)
         }
-        guard let template = row.template, Self.isPlain(row, Set(document.foreignAccounts().keys)) else { throw ScheduledTransactionError.notPlain }
-        let txGuid = document.enterScheduledTransaction(row, template, on: date, ids: ids)
+        let postponed = try postponed(row, on: date)
+        let txGuid = try enter(
+            row, on: date, count: postponed?.count ?? row.instanceCount, postponed: postponed, letters: letters, hasDecimalComma: hasDecimalComma, ids: ids)
         try save()
         return txGuid
     }
 
-    /// Advances a schedule past `date` without posting anything --
-    /// **permanently**: there is no deferred/postponed instance list, the
-    /// same deliberate Milestone-1 simplification the web carries.
+    /// Advances a schedule past `date` without posting anything, for good. One that was postponed is forgotten.
     public func skipScheduledInstance(_ guid: Guid, date: String) throws {
         guard let document else { throw BookStoreError.cannotOpen }
-        guard document.scheduledTransaction(guid) != nil else {
+        guard let row = document.scheduledTransaction(guid) else {
             throw ScheduledTransactionError.unknownScheduledTransaction(guid)
         }
-        document.advanceScheduledTransaction(guid, to: date)
+        if let postponed = try postponed(row, on: date) { document.dropPostponed(postponed, of: guid) } else { document.advanceScheduledTransaction(guid, to: date) }
         try save()
     }
 
@@ -1364,13 +1466,15 @@ public actor BookStore {
     /// journal/register loads; there is no background job. Returns the
     /// review list: everything except the silent auto-posts.
     @discardableResult
-    public func processDueScheduledTransactions(asOf: String, ids: any IDGenerator) throws -> [DueScheduledInstance] {
+    public func processDueScheduledTransactions(asOf: String, hasDecimalComma: Bool = false, ids: any IDGenerator) throws -> [DueScheduledInstance] {
         guard let document else { throw BookStoreError.cannotOpen }
-        let due = try dueScheduledInstances(asOf: asOf), foreign = Set(document.foreignAccounts().keys)
+        let due = try dueScheduledInstances(asOf: asOf)
         var posted = false
         for instance in due where instance.action == .autoPost || instance.action == .autoPostNotify {
-            guard let row = document.scheduledTransaction(instance.scheduledTransactionGuid), let template = row.template, Self.isPlain(row, foreign) else { continue }
-            _ = document.enterScheduledTransaction(row, template, on: instance.date, ids: ids)
+            // One with a letter waits for somebody.
+            guard let row = document.scheduledTransaction(instance.scheduledTransactionGuid),
+                  sides(of: row, count: instance.count, hasDecimalComma: hasDecimalComma) != nil else { continue }
+            _ = try enter(row, on: instance.date, count: instance.count, postponed: nil, letters: [:], hasDecimalComma: hasDecimalComma, ids: ids)
             posted = true
         }
         if posted { try save() }

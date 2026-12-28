@@ -10,6 +10,7 @@ struct EntryView: View {
     @Bindable var model: EntryModel
     @State private var picking: EntryModel.Side?
     @State private var asksToLeave = false
+    @State private var loan: LoanModel?
     @FocusState private var typesAmount: Bool
     @Environment(\.dismiss) private var dismiss
 
@@ -34,6 +35,7 @@ struct EntryView: View {
                     Section {} footer: { Text("The accounts and amounts of this one can only be changed in desktop GnuCash for now.") }
                 }
                 if let repeats = model.repeats { RepeatSections(model: repeats, first: model.date) }
+                if model.repeats != nil, model.canChangeSides { formulas }
                 details
             }
             .disabled(model.isSaving)
@@ -67,6 +69,9 @@ struct EntryView: View {
         .onChange(of: model.isSaved) { _, isSaved in
             if isSaved { dismiss() }
         }
+        .sheet(isPresented: Binding(get: { loan != nil }, set: { if !$0 { loan = nil } })) {
+            if let loan { LoanView(app: app, currency: model.currency, loan: loan) { model.take($0) } }
+        }
         .sheet(item: $picking) { side in
             CategoryPicker(app: app, title: String(model.title(of: side))) {
                 model.choices(for: side, search: $0)
@@ -81,7 +86,8 @@ struct EntryView: View {
             if model.canChangeSides {
                 LabeledContent("Amount") {
                     TextField(AmountText.zero, text: $model.amount)
-                        .keyboardType(.decimalPad)
+                        .keyboardType(model.usesFormulas ? .asciiCapable : .decimalPad)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
                         .focused($typesAmount)
                         .multilineTextAlignment(.trailing)
                 }
@@ -92,6 +98,17 @@ struct EntryView: View {
             }
             DatePicker(model.repeats == nil ? say("Date") : say("Starts"), selection: $model.pickedDate, displayedComponents: .date)
                 .disabled(!model.canChangeDate)
+        }
+    }
+
+    private var formulas: some View {
+        Section {
+            Toggle("Amounts are formulas", isOn: $model.usesFormulas)
+            if let new = model.newLoan { Button("Pay back a loan\u{2026}") { loan = new } }
+        } footer: {
+            if model.usesFormulas {
+                Text("Such as hours * 25.50. You are asked for each word every time, and i is how often it has happened.")
+            }
         }
     }
 
@@ -124,9 +141,10 @@ struct EntryView: View {
             }
             .buttonStyle(.borderless)
             TextField(model.rest, text: $model[amount: id])
-                .keyboardType(.numbersAndPunctuation)
+                .keyboardType(model.usesFormulas ? .asciiCapable : .numbersAndPunctuation)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
                 .multilineTextAlignment(.trailing)
-                .frame(maxWidth: 120)
+                .frame(maxWidth: model.usesFormulas ? 200 : 120)
                 .accessibilityLabel(say("Amount for \(model.accountName(on: .line(id)) ?? say("this line"))"))
         }
     }
@@ -161,5 +179,45 @@ struct EntryView: View {
                 Text(model.title(of: side)).foregroundStyle(Color.primary)
             }
         }
+    }
+}
+
+/// Three numbers from the contract, which become the formulas of a payment.
+private struct LoanView: View {
+    let app: AppModel
+    let currency: String
+    @State var loan: LoanModel
+    let onDone: (LoanModel) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    field(say("Still owed"), AmountText.zero, $loan.owed, .decimalPad)
+                    field(say("Interest a year, in percent"), "0", $loan.percent, .decimalPad)
+                    field(say("Payments left"), "0", $loan.payments, .numberPad)
+                } footer: {
+                    if let payment = loan.payment(currency: currency) { Text(say("Each payment is \(payment).")) }
+                }
+            }
+            .navigationTitle("Loan")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        onDone(loan)
+                        dismiss()
+                    }
+                    .disabled(loan.payment(currency: currency) == nil)
+                }
+            }
+        }
+        .coveredWhenAway(app)
+    }
+
+    private func field(_ title: String, _ empty: String, _ text: Binding<String>, _ keyboard: UIKeyboardType) -> some View {
+        LabeledContent(title) { TextField(empty, text: text).keyboardType(keyboard).multilineTextAlignment(.trailing) }
     }
 }

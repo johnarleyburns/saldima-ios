@@ -13,11 +13,16 @@ echo "deb http://deb.debian.org/debian sid main" > "$folder/etc/apt/sources.list
 mount -t proc proc "$folder/proc"
 for shared in /home /tmp; do mkdir -p "$folder$shared"; mount --bind "$shared" "$folder$shared"; done
 chroot "$folder" apt-get update
-chroot "$folder" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends gnucash
+chroot "$folder" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends gnucash python3-gnucash
 mkdir "$folder/run-gnucash"
 cat > "$folder/run-gnucash/gnucash-cli" <<END
 #!/bin/sh
 exec chroot "$folder" /usr/bin/env HOME=/root PATH=/usr/bin:/bin /usr/bin/gnucash-cli "\$@"
 END
-chmod +x "$folder/run-gnucash/gnucash-cli"
+# Runs a script with the Python interface of the same version: run-gnucash/gnucash-python "$PWD/scripts/formula-answers.py"
+cat > "$folder/run-gnucash/gnucash-python" <<END
+#!/bin/sh
+exec chroot "$folder" /usr/bin/env HOME=/root PATH=/usr/bin:/bin TZ=UTC LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/gnucash /usr/bin/python3 -B "\$@"
+END
+chmod +x "$folder/run-gnucash/gnucash-cli" "$folder/run-gnucash/gnucash-python"
 "$folder/run-gnucash/gnucash-cli" --version
