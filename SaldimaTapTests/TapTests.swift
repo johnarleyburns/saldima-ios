@@ -140,7 +140,6 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Options"].waitForNonExistence(timeout: 10))
         back(app)
         expect("Reports", in: app)
-        app.swipeUp()
         tap("Sales tax statement", in: app)
         expect("Sales tax statement", in: app)
         picture("3g tax statement")
