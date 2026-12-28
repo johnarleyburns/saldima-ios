@@ -15,8 +15,10 @@ public final class PlansModel {
         public let subtitle: String
         public let amount: String
         /// The day to enter, for one that is due.
-        public let day: Day?
-        public var id: Guid { plan.id }
+        public fileprivate(set) var day: Day?
+        /// Everything about it is known, and it can be entered with one touch.
+        public var isReady = false
+        public var id: String { plan.id.rawValue + (day?.rawValue ?? "") }
         public var spoken: String { "\(title), \(AmountText.spoken(amount)), \(subtitle)" }
     }
 
@@ -26,6 +28,8 @@ public final class PlansModel {
     /// What was entered without asking, until it is entered again.
     public private(set) var entered: String?
 
+    /// What was typed for the letters of one that is due.
+    private var letters: [String: [String: String]] = [:]
     private var known: (book: String, reply: ListPlans.Reply)?
     private let tools: any ToolCaller
     private let overview: OverviewModel
@@ -64,14 +68,18 @@ public final class PlansModel {
         return reply.due.compactMap { one in
             reply.plans.first { $0.id == one.plan }.map { plan in
                 let day = when.shortDay(one.day, now: clock.now())
-                return row(plan, one.count == 1 ? day : say("\(day), and \(count: one.count - 1) more"), day: one.day)
+                return row(plan, one.count == 1 ? day : say("\(day), and \(count: one.count - 1) more"), due: one)
             }
         }
     }
 
     public var soon: [Row] {
         guard let reply else { return [] }
-        return reply.soon.compactMap { one in reply.plans.first { $0.id == one.plan }.map { row($0, when.shortDay(one.day, now: clock.now())) } }
+        return reply.soon.compactMap { one in reply.plans.first { $0.id == one.plan }.map { plan in
+            var found = row(plan, when.shortDay(one.day, now: clock.now()), due: one)
+            (found.day, found.isReady) = (nil, false)
+            return found
+        } }
     }
 
     public var all: [Row] {
@@ -83,13 +91,13 @@ public final class PlansModel {
         }
     }
 
-    private func row(_ plan: Plan, _ subtitle: String, day: Day? = nil) -> Row {
+    private func row(_ plan: Plan, _ subtitle: String, due: ListPlans.Due? = nil) -> Row {
         // Half of all that moves.
         let sum = BusinessModel.sum(plan.sides.map(\.amount).filter { !$0.rawValue.hasPrefix("-") })
-        let amount = sum.flatMap { try? $0.formatted(fraction: 100) }.flatMap(Amount.init)
+        let amount = due.map(\.amount) ?? (plan.isPlain ? sum.flatMap { try? $0.formatted(fraction: 100) }.flatMap(Amount.init) : nil)
         return Row(
             plan: plan, title: plan.name, subtitle: subtitle,
-            amount: plan.isPlain ? amount.map { AmountText.text($0, currency: reply?.currency ?? "USD") } ?? "" : "", day: day)
+            amount: amount.map { AmountText.text($0, currency: reply?.currency ?? "USD") } ?? "", day: due?.day, isReady: due?.amount != nil)
     }
 
     // MARK: Doing
@@ -115,6 +123,16 @@ public final class PlansModel {
         await load()
     }
 
+    public subscript(_ letter: String, of row: Row) -> String {
+        get { letters[row.id]?[letter] ?? "" }
+        set { letters[row.id, default: [:]][letter] = newValue }
+    }
+
+    /// Every letter that it asks for has something.
+    public func canEnter(_ row: Row) -> Bool {
+        row.plan.canEnter && row.plan.asks.allSatisfy { !self[$0, of: row].trimmingCharacters(in: .whitespaces).isEmpty }
+    }
+
     public func enter(_ row: Row) async { await decide(row, isSkipped: false) }
     public func skip(_ row: Row) async { await decide(row, isSkipped: true) }
 
@@ -122,13 +140,13 @@ public final class PlansModel {
     public func enterAll() async {
         guard !isWorking else { return }
         (isWorking, problem) = (true, nil)
-        while problem == nil, let row = due.first(where: \.plan.isPlain) { await send(row, isSkipped: false) }
+        while problem == nil, let row = due.first(where: \.isReady) { await send(row, isSkipped: false) }
         isWorking = false
         await onChange()
     }
 
     /// So many can be entered at once.
-    public var ready: Int { reply?.due.filter { one in reply?.plans.first { $0.id == one.plan }?.isPlain == true }.map(\.count).reduce(0, +) ?? 0 }
+    public var ready: Int { reply?.due.filter { $0.amount != nil }.map(\.count).reduce(0, +) ?? 0 }
 
     public func delete(_ plan: Plan) async {
         problem = nil
@@ -151,7 +169,8 @@ public final class PlansModel {
     private func send(_ row: Row, isSkipped: Bool) async {
         guard let day = row.day else { return }
         do {
-            _ = try await tools.call(EnterPlanned(plan: row.plan.id, day: day, isSkipped: isSkipped))
+            _ = try await tools.call(EnterPlanned(plan: row.plan.id, day: day, isSkipped: isSkipped, letters: isSkipped ? [:] : letters[row.id] ?? [:]))
+            letters[row.id] = nil
         } catch {
             problem = text(of: error)
         }

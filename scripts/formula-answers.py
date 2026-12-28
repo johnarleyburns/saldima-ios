@@ -97,7 +97,7 @@ def number():
 
 def formula(depth=0):
     kind = random.random()
-    if depth > 3 or kind < 0.3:
+    if depth > 2 or kind < 0.25:
         return number()
     if kind < 0.45:
         return random.choice(list(LETTERS))
@@ -122,7 +122,7 @@ ODD = [
     "2*pmt(0.01:12:1000:0:0)+1", "1 + 2 ", " 3", "1,234,567.89", "_a", "A", "a+A",
     "(10)", "((10))", "( 1,200 )", "(-10)", "(+10)", "(10+0)", "2*(3)", "5-(2)", "(2.5)+1", "(.5)", "-(3)", "(a)", "2*(3", "1+(2", "19.99+((3)",
     "ipmt(0.01:14:12:1000:0:0)", "ppmt(0.01:100:12:1000:50:1)", "ipmt(0.01:1.5:12:1000:0:0)", "ipmt(0.01:2:1:1000:0:0)"]
-texts = list(dict.fromkeys(ODD + [formula() for _ in range(900)]))
+texts = list(dict.fromkeys(ODD + [formula() for _ in range(1700)]))
 formulas = []
 for text in texts:
     formulas.append({"text": text, "is": work_out(text, LETTERS)})

@@ -57,16 +57,21 @@ public struct Plan: Codable, Equatable, Identifiable, Sendable {
     public let end: End
     public let rules: [Rule]
     public let sides: [Side]
-    /// False with a formula or another currency, which only GnuCash can enter.
+    /// False with a formula or another currency. Then its sides are empty, and stay as they are in the book.
     public let isPlain: Bool
+    /// False with another currency, or a formula that cannot be read. Only GnuCash can enter it.
+    public let canEnter: Bool
+    /// The letters in its formulas, which somebody has to fill in each time.
+    public let asks: [String]
 
     public init(
         id: Guid, name: String, description: String, number: String, notes: String, isOn: Bool, entersItself: Bool, daysAhead: Int, remindDays: Int,
-        start: Day, next: Day?, end: End, rules: [Rule], sides: [Side], isPlain: Bool
+        start: Day, next: Day?, end: End, rules: [Rule], sides: [Side], isPlain: Bool, canEnter: Bool = true, asks: [String] = []
     ) {
         (self.id, self.name, self.description, self.number, self.notes) = (id, name, description, number, notes)
         (self.isOn, self.entersItself, self.daysAhead, self.remindDays) = (isOn, entersItself, daysAhead, remindDays)
         (self.start, self.next, self.end, self.rules, self.sides, self.isPlain) = (start, next, end, rules, sides, isPlain)
+        (self.canEnter, self.asks) = (canEnter, asks)
     }
 }
 
@@ -81,8 +86,14 @@ public struct ListPlans: ToolCall, Equatable {
         public let day: Day
         /// With the ones after it that are due too.
         public let count: Int
+        /// What moves this time. Nil when nobody knows yet.
+        public let amount: Amount?
+        /// Put off in desktop GnuCash, and due by itself.
+        public let isPostponed: Bool
 
-        public init(plan: Guid, day: Day, count: Int) { (self.plan, self.day, self.count) = (plan, day, count) }
+        public init(plan: Guid, day: Day, count: Int, amount: Amount? = nil, isPostponed: Bool = false) {
+            (self.plan, self.day, self.count, self.amount, self.isPostponed) = (plan, day, count, amount, isPostponed)
+        }
     }
 
     public struct Reply: Codable, Equatable, Sendable {
@@ -126,8 +137,12 @@ public struct EnterPlanned: ToolCall, Equatable {
     public let plan: Guid
     public let day: Day
     public let isSkipped: Bool
+    /// What was typed for each letter that it asks for.
+    public let letters: [String: String]
 
-    public init(plan: Guid, day: Day, isSkipped: Bool = false) { (self.plan, self.day, self.isSkipped) = (plan, day, isSkipped) }
+    public init(plan: Guid, day: Day, isSkipped: Bool = false, letters: [String: String] = [:]) {
+        (self.plan, self.day, self.isSkipped, self.letters) = (plan, day, isSkipped, letters)
+    }
 
     public typealias Reply = SavePlan.Reply
 }

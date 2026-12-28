@@ -19,11 +19,17 @@ public struct PlannedEntry: Equatable, Sendable {
 
 extension BookStore {
     /// What the plans that are switched on will enter from one day to the other, in the order of the days. What should have
-    /// been entered already and was not is in it too, when the first day is early enough.
-    public func plannedEntries(from: String, to: String) throws -> [PlannedEntry] {
+    /// been entered already and was not is in it too, when the first day is early enough. A formula with a letter that nobody
+    /// has filled in moves nothing. GnuCash counts every one with a formula as the one before the first; here each has its own number.
+    public func plannedEntries(from: String, to: String, hasDecimalComma: Bool = false) throws -> [PlannedEntry] {
         var found: [PlannedEntry] = []
         for plan in try scheduledTransactions() where plan.enabled {
-            var day = try plan.last ?? addDays(plan.start, -1), left = plan.remaining
+            var day = try plan.last ?? addDays(plan.start, -1), left = plan.remaining, count = plan.instanceCount
+            func sides(_ day: String, _ count: Int) throws -> [ScheduledSplit] {
+                if plan.isPlain || !plan.canEnter || !plan.asks.isEmpty { return plan.templateSplits }
+                return try self.sides(
+                    of: .init(scheduledTransactionGuid: plan.guid, name: plan.name, date: day, action: .needsApproval, count: count), hasDecimalComma: hasDecimalComma) ?? []
+            }
             // A plan for each day of thirty years is as far as anybody looks.
             for _ in 0..<11_000 {
                 if left == 0 { break }
@@ -31,7 +37,8 @@ extension BookStore {
                 guard let next = try nextInstance(plan.recurrences, after: day), next <= to else { break }
                 if case .date(let end) = plan.end, next > end { break }
                 day = next
-                if next >= from { found.append(.init(plan: plan.guid, name: plan.name, day: next, sides: plan.templateSplits)) }
+                if next >= from { found.append(.init(plan: plan.guid, name: plan.name, day: next, sides: try sides(next, count))) }
+                count += 1
             }
         }
         return found.sorted { ($0.day, $0.name, $0.plan.rawValue) < ($1.day, $1.name, $1.plan.rawValue) }
@@ -40,7 +47,7 @@ extension BookStore {
     /// The balance of these accounts together at the end of each step, with what is in the book and what is planned.
     /// GnuCash counts what is planned for the very first day twice. With `countsFirstDayTwice` it is the same here, for the tests.
     public func forecast(
-        of accounts: Set<Guid>, from: String, to: String, _ step: ChartOptions.Step = .day, countsFirstDayTwice: Bool = false
+        of accounts: Set<Guid>, from: String, to: String, _ step: ChartOptions.Step = .day, hasDecimalComma: Bool = false, countsFirstDayTwice: Bool = false
     ) throws -> [ForecastPoint] {
         let days = ReportBook.points(from: from, to: to, step, isFlow: true).map(\.to)
         guard !days.isEmpty else { return [] }
@@ -54,7 +61,7 @@ extension BookStore {
             }
         }
         // What was planned before there was anything in the accounts is no debt of today.
-        let planned = try plannedEntries(from: min(first ?? from, from), to: to)
+        let planned = try plannedEntries(from: min(first ?? from, from), to: to, hasDecimalComma: hasDecimalComma)
         for entry in planned {
             for side in entry.sides where accounts.contains(side.accountGuid) {
                 try add(side.value, on: entry.day)
@@ -76,9 +83,9 @@ extension BookStore {
     }
 
     /// What the plans will move in each account, as it is in the book.
-    public func plannedChanges(from: String, to: String) throws -> [Guid: Money] {
+    public func plannedChanges(from: String, to: String, hasDecimalComma: Bool = false) throws -> [Guid: Money] {
         var sums: [Guid: Money] = [:]
-        for entry in try plannedEntries(from: from, to: to) {
+        for entry in try plannedEntries(from: from, to: to, hasDecimalComma: hasDecimalComma) {
             for side in entry.sides { sums[side.accountGuid] = try Money.add(sums[side.accountGuid] ?? .zero, side.value) }
         }
         return sums.mapValues { $0.normalized() }

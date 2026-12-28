@@ -116,17 +116,27 @@ struct PlansDue: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(row.spoken)
-            if !row.plan.isPlain {
-                Text("This one has a formula or another currency. Enter it in desktop GnuCash.").font(.callout).foregroundStyle(.secondary)
+            if !row.plan.canEnter {
+                Text("This one has another currency, or a formula that the app cannot read. Enter it in desktop GnuCash.").font(.callout).foregroundStyle(.secondary)
+            }
+            // Each has the name that it has in the formula.
+            ForEach(row.plan.canEnter ? row.plan.asks : [], id: \.self) { letter in
+                LabeledContent {
+                    TextField("0", text: Binding(get: { model[letter, of: row] }, set: { model[letter, of: row] = $0 }))
+                        .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing).accessibilityLabel(Text(verbatim: letter))
+                } label: {
+                    Text(verbatim: letter).accessibilityHidden(true)
+                }
             }
             HStack {
                 Button("Skip") { Task { await model.skip(row) } }.tint(.secondary)
                     .accessibilityLabel(say("Skip \(row.title)"))
                 Spacer()
-                if row.plan.isPlain {
+                if row.plan.canEnter {
                     Button("Enter", systemImage: "checkmark") { Task { await model.enter(row) } }
                         .accessibilityLabel(say("Enter \(row.title)"))
                         .mainButton()
+                        .disabled(!model.canEnter(row))
                 }
             }
         }

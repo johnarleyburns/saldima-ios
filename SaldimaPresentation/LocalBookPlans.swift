@@ -7,18 +7,29 @@ import SaldimaCore
 
 /// Transactions that happen again and again.
 extension LocalBook {
+    /// How formulas are written here.
+    static var hasDecimalComma: Bool { NumberHabits.current.decimal == "," }
+
     private var today: String { when.dayOf(clock.now()).rawValue }
 
     func plans() async throws -> ListPlans.Reply {
         let store = try opened().store, today = today
         let all = try await store.scheduledTransactions()
         var due: [ListPlans.Due] = [], soon: [ListPlans.Due] = []
-        for (id, found) in Dictionary(grouping: try await store.dueScheduledInstances(asOf: today), by: \.scheduledTransactionGuid) {
+        func one(_ found: DueScheduledInstance, count: Int) async throws -> ListPlans.Due {
+            // Half of all that moves.
+            let sides = try await store.sides(of: found, hasDecimalComma: Self.hasDecimalComma)
+            let sum = try sides?.map(\.value).filter { $0.num > 0 }.reduce(Money.zero, Money.add)
+            return .init(plan: found.scheduledTransactionGuid, day: try Self.day(found.date), count: count, amount: try sum.map(Self.cents), isPostponed: found.isPostponed)
+        }
+        let waiting = try await store.dueScheduledInstances(asOf: today)
+        for found in waiting where found.isPostponed { due.append(try await one(found, count: 1)) }
+        for (_, found) in Dictionary(grouping: waiting.filter { !$0.isPostponed }, by: \.scheduledTransactionGuid) {
             let waiting = found.filter { $0.action != .reminder }
             if let first = waiting.first {
-                due.append(.init(plan: id, day: try Self.day(first.date), count: waiting.count))
+                due.append(try await one(first, count: waiting.count))
             } else if let first = found.first {
-                soon.append(.init(plan: id, day: try Self.day(first.date), count: 1))
+                soon.append(try await one(first, count: 1))
             }
         }
         func order(_ list: [ListPlans.Due]) -> [ListPlans.Due] { list.sorted { ($0.day.rawValue, $0.plan.rawValue) < ($1.day.rawValue, $1.plan.rawValue) } }
@@ -65,28 +76,41 @@ extension LocalBook {
         let store = try opened().store
         guard let plan = try await store.scheduledTransaction(call.plan) else { throw Self.gonePlan }
         // One that was decided already, or that has another before it, would be entered twice or leave a gap.
-        guard let first = try await store.dueScheduledInstances(asOf: today).first(where: { $0.scheduledTransactionGuid == call.plan }), first.date == call.day.rawValue else {
+        let waiting = try await store.dueScheduledInstances(asOf: today).filter { $0.scheduledTransactionGuid == call.plan }
+        guard let first = waiting.first(where: { $0.isPostponed && $0.date == call.day.rawValue }) ?? waiting.first(where: { !$0.isPostponed }), first.date == call.day.rawValue else {
             throw ToolFailure(code: .conflict, message: say("This has changed. Pull down to look again."), retryable: false)
         }
         if call.isSkipped {
             try await saving { try await store.skipScheduledInstance(plan.guid, date: first.date) }
             return .init(id: plan.guid)
         }
-        guard plan.isPlain else { throw Self.invalid(say("This one has a formula or another currency. Enter it in desktop GnuCash.")) }
-        _ = try await checked(plan.templateSplits.map { .init(accountId: $0.accountGuid, amount: try Self.cents($0.value), memo: $0.memo) }, in: store)
-        return .init(id: try await saving { try await store.approveScheduledInstance(plan.guid, date: first.date, ids: ids) })
+        guard plan.canEnter else { throw Self.invalid(Self.onlyDesktop) }
+        if plan.isPlain { _ = try await checked(plan.templateSplits.map { .init(accountId: $0.accountGuid, amount: try Self.cents($0.value), memo: $0.memo) }, in: store) }
+        let letters = call.letters.mapValues { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.value.isEmpty }
+        do {
+            try await store.check(first, letters: letters, hasDecimalComma: Self.hasDecimalComma)
+        } catch FormulaError.unknown(let letter) {
+            throw Self.invalid(say("Fill in \u{201C}\(letter)\u{201D} first."))
+        } catch is FormulaError {
+            throw Self.invalid(say("No amount comes out of that. Check the numbers."))
+        }
+        return .init(id: try await saving {
+            try await store.approveScheduledInstance(plan.guid, date: first.date, letters: letters, hasDecimalComma: Self.hasDecimalComma, ids: ids)
+        })
     }
 
     func enterAutomatic() async throws -> EnterAutomatic.Reply {
         let store = try opened().store, today = today
-        let plain = Set(try await store.scheduledTransactions().filter(\.isPlain).map(\.guid))
-        let due = try await store.dueScheduledInstances(asOf: today).filter { plain.contains($0.scheduledTransactionGuid) && ($0.action == .autoPost || $0.action == .autoPostNotify) }
+        let ready = Set(try await store.scheduledTransactions().filter { $0.canEnter && $0.asks.isEmpty }.map(\.guid))
+        let due = try await store.dueScheduledInstances(asOf: today).filter { ready.contains($0.scheduledTransactionGuid) && ($0.action == .autoPost || $0.action == .autoPostNotify) }
         guard !due.isEmpty else { return .init(entries: []) }
-        _ = try await saving { try await store.processDueScheduledTransactions(asOf: today, ids: ids) }
+        _ = try await saving { try await store.processDueScheduledTransactions(asOf: today, hasDecimalComma: Self.hasDecimalComma, ids: ids) }
         return .init(entries: try due.map { .init(name: $0.name, day: try Self.day($0.date)) })
     }
 
     // MARK: From one to the other
+
+    static var onlyDesktop: String { say("This one has another currency, or a formula that the app cannot read. Enter it in desktop GnuCash.") }
 
     private static var gonePlan: ToolFailure { ToolFailure(code: .notFound, message: say("This is no longer in your book."), retryable: false) }
 
@@ -134,6 +158,6 @@ extension LocalBook {
             id: one.guid, name: one.name, description: one.text, number: one.number, notes: one.notes, isOn: one.enabled,
             entersItself: one.autoCreate, daysAhead: one.advanceCreateDays, remindDays: one.advanceRemindDays, start: try day(one.start),
             next: try one.nextDay().map(day), end: end, rules: rules,
-            sides: try one.templateSplits.map { .init(accountId: $0.accountGuid, amount: try cents($0.value), memo: $0.memo) }, isPlain: one.isPlain)
+            sides: try one.templateSplits.map { .init(accountId: $0.accountGuid, amount: try cents($0.value), memo: $0.memo) }, isPlain: one.isPlain, canEnter: one.canEnter, asks: one.asks)
     }
 }

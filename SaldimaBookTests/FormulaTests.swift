@@ -89,4 +89,70 @@ struct FormulaTests {
             #expect(try cents(text, true) == german, "\(text)")
         }
     }
+
+    private func flat(_ accounts: [Account]) -> [Account] { accounts.flatMap { [$0] + flat($0.children) } }
+
+    private func opened() throws -> (store: BookStore, url: URL) {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("formula-\(UUID().uuidString).gnucash")
+        try FileManager.default.copyItem(at: Self.root.appendingPathComponent("Fixtures/books/formula-desktop.gnucash"), to: url)
+        return (try BookStore(url: url), url)
+    }
+
+    @Test("what a plan asks for and what it enters is the same as in GnuCash")
+    func plans() async throws {
+        let answers = try answers(), (store, url) = try opened(), ids = SystemIDGenerator()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let plans = try await store.scheduledTransactions(), due = try await store.dueScheduledInstances(asOf: "2026-04-30")
+        // A second currency comes with investments. GnuCash enters "2 ^ 3" as nothing, and puts the other side into Imbalance.
+        let closed: Set = ["Euros", "Euros with a letter", "Broken"]
+        #expect(Set(plans.filter { !$0.canEnter }.map(\.name)) == closed)
+        #expect(plans.count == 19 && plans.first { $0.name == "Hours" }?.asks == ["extra", "hours"] && plans.first { $0.name == "Loan" }?.text == "Loan")
+        let letters = answers.values.mapValues { "\($0[0]) / \($0[1])" }
+        for one in answers.asked where !closed.contains(one.plan) {
+            // While one is postponed, GnuCash 5.16 offers the ones after it again, though they are entered.
+            if one.plan == "Postponed", !one.isPostponed { continue }
+            let plan = try #require(plans.first { $0.name == one.plan })
+            let mine = try #require(due.first { $0.scheduledTransactionGuid == plan.guid && $0.date == one.day }, "\(one)")
+            #expect(mine.count == one.count && mine.isPostponed == one.isPostponed && plan.asks == one.asks, "\(one)")
+            let entry = try await store.approveScheduledInstance(plan.guid, date: one.day, letters: letters.filter { plan.asks.contains($0.key) }, ids: ids)
+            guard !one.isPostponed else { continue }
+            let right = try #require(answers.entered.first { $0.plan == one.plan && $0.day == one.day })
+            let names = Dictionary(uniqueKeysWithValues: flat(try await store.accounts()).map { ($0.guid, $0.name) })
+            let made = try #require(try await store.transactions().first { $0.guid == entry })
+            let sides = made.splits.map { ($0.accountGuid, $0.value.normalized()) }.map { Answers.Entered.Side(account: names[$0.0] ?? "?", num: $0.1.num, denom: $0.1.denom) }.sorted()
+            let theirs = try right.sides.map { side in
+                let money = try Money(num: side.num, denom: side.denom).normalized()
+                return Answers.Entered.Side(account: side.account, num: money.num, denom: money.denom)
+            }
+            #expect(sides == theirs.sorted { ($0.account, $0.num) < ($1.account, $1.num) }, "\(one)")
+        }
+        let left = try await store.dueScheduledInstances(asOf: "2026-04-30").filter { one in !closed.contains(one.name) }
+        #expect(left.isEmpty)
+        let postponed = try #require(plans.first { $0.name == "Postponed" })
+        let made = try await store.transactions().filter { $0.description == "Postponed" }
+        #expect(made.map { String($0.date.prefix(10)) } == ["2026-03-05"] && made.first?.splits.contains { $0.value.normalized() == (try? Money(num: 375, denom: 100).normalized()) } == true)
+        // The ones after it were entered already, and it does not go back to them.
+        #expect(try await store.scheduledTransaction(postponed.guid)?.last == "2026-04-05")
+        #expect(try await store.scheduledTransaction(postponed.guid)?.instanceCount == 5)
+        await store.close()
+        let again = try BookStore(url: url)
+        #expect(try await again.dueScheduledInstances(asOf: "2026-04-30").allSatisfy { closed.contains($0.name) })
+        await again.close()
+    }
+
+    @Test("what needs no answer is entered by itself, and the rest waits")
+    func byThemselves() async throws {
+        let (store, url) = try opened()
+        defer { try? FileManager.default.removeItem(at: url) }
+        _ = try await store.processDueScheduledTransactions(asOf: "2026-04-30", ids: SystemIDGenerator())
+        #expect(try await store.transactions().filter { $0.description.hasPrefix("Itself") }.map(\.description) == Array(repeating: "Itself", count: 4))
+        #expect(try await store.dueScheduledInstances(asOf: "2026-04-30").contains { $0.name == "Itself, but asks" })
+        let asks = try #require(try await store.scheduledTransactions().first { $0.name == "Power" })
+        await #expect(throws: FormulaError.unknown("bill")) { try await store.approveScheduledInstance(asks.guid, date: "2026-01-05", ids: SystemIDGenerator()) }
+        // What is planned has the right number each time, and nothing where somebody has to be asked.
+        let ahead = try await store.plannedEntries(from: "2026-04-01", to: "2026-04-30")
+        func amount(_ name: String) -> [Money] { ahead.filter { $0.name == name }.flatMap(\.sides).map(\.value).filter { $0.num > 0 }.map { $0.normalized() } }
+        #expect(try amount("Growing") == [Money(num: 110, denom: 1)] && amount("Power").isEmpty)
+        await store.close()
+    }
 }

@@ -36717,6 +36717,83 @@
     }
    }
   },
+  "Fill in “%@” first.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "املأ «%@» أولاً."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fülle zuerst „%@“ aus."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rellena primero «%@»."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remplissez d’abord « %@ »."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compila prima «%@»."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "先に「%@」を入力してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "먼저 “%@”을(를) 입력하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vul eerst ‘%@’ in."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Preencha “%@” primeiro."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сначала заполните «%@»."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请先填写“%@”。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請先填寫「%@」。"
+     }
+    }
+   }
+  },
   "Finish": {
    "extractionState": "manual",
    "localizations": {
@@ -55507,6 +55584,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "بلا مبلغ"
+     }
+    }
+   }
+  },
+  "No amount comes out of that. Check the numbers.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا ينتج عن ذلك أي مبلغ. تحقق من الأرقام."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Daraus ergibt sich kein Betrag. Prüfe die Zahlen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De ahí no sale ningún importe. Revisa los números."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aucun montant n’en résulte. Vérifiez les nombres."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non ne risulta alcun importo. Controlla i numeri."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "金額を計算できません。数値を確認してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "금액을 계산할 수 없습니다. 숫자를 확인하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Daar komt geen bedrag uit. Controleer de getallen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Isso não resulta em nenhum valor. Confira os números."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Из этого не получается сумма. Проверьте числа."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "无法得出金额。请检查数字。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "無法得出金額。請檢查數字。"
      }
     }
    }
@@ -96114,79 +96268,79 @@
     }
    }
   },
-  "This one has a formula or another currency. Enter it in desktop GnuCash.": {
+  "This one has another currency, or a formula that the app cannot read. Enter it in desktop GnuCash.": {
    "extractionState": "manual",
    "localizations": {
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "تحتوي هذه على صيغة أو عملة أخرى. أدخلها في GnuCash على الكمبيوتر."
+      "value": "تستخدم هذه عملة أخرى، أو صيغة لا يستطيع التطبيق قراءتها. أدخلها في GnuCash على الكمبيوتر."
      }
     },
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Diese enthält eine Formel oder eine andere Währung. Buche sie in GnuCash am Computer."
+      "value": "Diese hat eine andere Währung oder eine Formel, die die App nicht lesen kann. Gib sie in GnuCash am Computer ein."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Esta tiene una fórmula u otra moneda. Regístrala en GnuCash de escritorio."
+      "value": "Esta tiene otra moneda o una fórmula que la app no puede leer. Introdúcela en GnuCash en el ordenador."
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Celle-ci contient une formule ou une autre devise. Saisissez-la dans GnuCash sur ordinateur."
+      "value": "Celle-ci a une autre devise, ou une formule que l’app ne peut pas lire. Saisissez-la dans GnuCash sur ordinateur."
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Questa contiene una formula o un’altra valuta. Registrala in GnuCash per computer."
+      "value": "Questa ha un’altra valuta o una formula che l’app non riesce a leggere. Inseriscila in GnuCash sul computer."
      }
     },
     "ja": {
      "stringUnit": {
       "state": "translated",
-      "value": "これには数式または別の通貨が含まれています。デスクトップ版GnuCashで入力してください。"
+      "value": "別の通貨、またはこのアプリで読めない数式が使われています。パソコンのGnuCashで入力してください。"
      }
     },
     "ko": {
      "stringUnit": {
       "state": "translated",
-      "value": "수식이나 다른 통화가 포함되어 있습니다. 데스크톱 GnuCash에서 입력하세요."
+      "value": "다른 통화이거나 앱에서 읽을 수 없는 수식이 있습니다. 컴퓨터의 GnuCash에서 입력하세요."
      }
     },
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Deze bevat een formule of een andere valuta. Voer hem in met GnuCash op de computer."
+      "value": "Deze heeft een andere valuta, of een formule die de app niet kan lezen. Voer hem in met GnuCash op de computer."
      }
     },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Esta tem uma fórmula ou outra moeda. Lance-a no GnuCash para computador."
+      "value": "Esta tem outra moeda ou uma fórmula que o app não consegue ler. Lance-a no GnuCash no computador."
      }
     },
     "ru": {
      "stringUnit": {
       "state": "translated",
-      "value": "Здесь есть формула или другая валюта. Внесите её в GnuCash на компьютере."
+      "value": "Здесь другая валюта или формула, которую приложение не может прочитать. Введите её в GnuCash на компьютере."
      }
     },
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "此交易含有公式或其他货币。请在桌面版 GnuCash 中记入。"
+      "value": "此项使用了其他货币，或包含本应用无法读取的公式。请在电脑版 GnuCash 中录入。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "此交易含有公式或其他貨幣。請在桌面版 GnuCash 中記入。"
+      "value": "此項使用了其他貨幣，或包含本 App 無法讀取的公式。請在電腦版 GnuCash 中輸入。"
      }
     }
    }

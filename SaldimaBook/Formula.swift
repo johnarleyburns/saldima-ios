@@ -95,11 +95,14 @@ extension ReportBook.Ratio {
     /// Twelve digits of it.
     init(rounding value: Double) throws {
         guard value.isFinite, abs(value) < 1e18 else { throw FormulaError.impossible }
-        guard abs(value) > 1e-18 else { return self.init(num: 0, denom: 1) }
+        guard abs(value) > 1e-18 else {
+            self.init(num: 0, denom: 1)
+            return
+        }
         let parts = String(format: "%.11e", value).split(separator: "e")
         guard parts.count == 2, let digits = Int128(parts[0].filter { $0 != "." }), let power = Int(parts[1]) else { throw FormulaError.impossible }
         func ten(_ count: Int) -> Int128 { (0..<count).reduce(1) { all, _ in all * 10 } }
-        self = power >= 11 ? .init(num: digits * ten(power - 11), denom: 1) : .init(num: digits, denom: ten(11 - power))
+        self.init(num: power >= 11 ? digits * ten(power - 11) : digits, denom: power >= 11 ? 1 : ten(11 - power))
     }
 
     var approximate: Double { Double(num) / Double(denom) }
