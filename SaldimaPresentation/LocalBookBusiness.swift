@@ -601,7 +601,7 @@ extension LocalBook {
         invalid(kind.pick(say("Choose a customer."), say("Choose a vendor."), say("Choose an employee.")))
     }
 
-    private static func short(_ text: String) -> String { String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1_000)) }
+    static func short(_ text: String) -> String { String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1_000)) }
 
     private static func fields(_ card: PartnerCard) -> PartnerFields {
         PartnerFields(

@@ -3748,13 +3748,7 @@ extension XMLBookDocument {
 
     func setOwnBusiness(_ parts: [OwnBusinessPart: String]) {
         let slots = bookSlots()
-        func made(_ key: String, in outer: XNode) -> XNode {
-            if let known = frame(key, in: outer) { return known }
-            let new = XNode(name: "slot:value", attributes: ["type": "frame"])
-            outer.addChild(Self.kvpSlot(key, new))
-            return new
-        }
-        let options = made("options", in: slots), business = made("Business", in: options)
+        let options = madeFrame("options", in: slots), business = madeFrame("Business", in: options)
         for part in OwnBusinessPart.allCases {
             findSlot(business, key: part.rawValue)?.detach()
             guard let value = parts[part], !value.isEmpty else { continue }
@@ -3763,6 +3757,58 @@ extension XMLBookDocument {
         if children(business, localName: "slot").isEmpty { findSlot(options, key: "Business")?.detach() }
         if children(options, localName: "slot").isEmpty { findSlot(slots, key: "options")?.detach() }
         if children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
+
+    // MARK: The American tax return
+
+    func taxFiler() -> TaxFiler {
+        guard let own = firstChild(book, localName: "slots").flatMap({ frame("tax_US", in: $0) }) else { return TaxFiler() }
+        return TaxFiler(name: findSlot(own, key: "name").map { text($0, "value") } ?? "", kind: findSlot(own, key: "type").map { text($0, "value") } ?? "")
+    }
+
+    func setTaxFiler(_ filer: TaxFiler) {
+        let slots = bookSlots(), own = madeFrame("tax_US", in: slots)
+        setStringSlot(own, key: "name", value: filer.name.isEmpty ? nil : filer.name)
+        setStringSlot(own, key: "type", value: filer.kind.isEmpty ? nil : filer.kind)
+        if children(own, localName: "slot").isEmpty { findSlot(slots, key: "tax_US")?.detach() }
+        if children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
+
+    func taxMarks() -> [Guid: TaxMark] {
+        accountIndex.compactMapValues { node in
+            // Older programs wrote a number.
+            guard ["true", "1"].contains(readStringSlot(node, key: "tax-related")) else { return nil }
+            guard let own = firstChild(node, localName: "slots").flatMap({ frame("tax-US", in: $0) }) else { return TaxMark(code: "") }
+            func value(_ key: String) -> String { findSlot(own, key: key).map { text($0, "value") } ?? "" }
+            let code = value("code")
+            return TaxMark(code: code.hasPrefix("N") ? String(code.dropFirst()) : code, copy: Int(value("copy-number")) ?? 1, isFromParent: value("payer-name-source") == "parent")
+        }
+    }
+
+    /// Nil takes the account off the return.
+    func setTaxMark(_ mark: TaxMark?, of account: Guid) {
+        guard let node = accountIndex[account] else { return }
+        let slots = findOrCreateSlots(node, tag: "act")
+        findSlot(slots, key: "tax-related")?.detach()
+        if let mark {
+            let own = madeFrame("tax-US", in: slots)
+            setStringSlot(own, key: "code", value: mark.code.isEmpty ? nil : "N" + mark.code)
+            setStringSlot(own, key: "payer-name-source", value: mark.isFromParent ? "parent" : nil)
+            findSlot(own, key: "copy-number")?.detach()
+            if mark.copy != 1 { own.addChild(Self.kvpSlot("copy-number", leaf("slot:value", String(mark.copy), attributes: ["type": "integer"]))) }
+            if children(own, localName: "slot").isEmpty { findSlot(slots, key: "tax-US")?.detach() }
+            setStringSlot(slots, key: "tax-related", value: "true")
+        } else {
+            findSlot(slots, key: "tax-US")?.detach()
+        }
+        if children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
+
+    private func madeFrame(_ key: String, in outer: XNode) -> XNode {
+        if let known = frame(key, in: outer) { return known }
+        let new = XNode(name: "slot:value", attributes: ["type": "frame"])
+        outer.addChild(Self.kvpSlot(key, new))
+        return new
     }
 
     private func bookSlots() -> XNode {

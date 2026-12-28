@@ -93,6 +93,28 @@ final class TapTests: XCTestCase {
         picture("52 breakdown")
     }
 
+    func testAccountsGoOnTheTaxReturn() {
+        let app = start()
+        tap("Reports", in: app)
+        tap("US tax return", in: app)
+        expect("US tax return", in: app)
+        tap("Accounts on the return", in: app)
+        expect("Accounts on the return", in: app)
+        for (account, line) in [("Services", "Other income-misc."), ("Supplies", "IRA contribution self")] {
+            tap(account, in: app)
+            expect(account, in: app)
+            tap(line, in: app)
+            picture("54 \(account) on a line")
+            back(app)
+            XCTAssertTrue(app.staticTexts["Form 1040: \(line)"].waitForExistence(timeout: 10) || app.buttons.containing(
+                NSPredicate(format: "label CONTAINS %@", line)).firstMatch.exists, "\(account) is on no line")
+        }
+        picture("54a accounts on the return")
+        back(app)
+        XCTAssertTrue(app.staticTexts["Form 1040"].firstMatch.waitForExistence(timeout: 10))
+        picture("54b tax return")
+    }
+
     func testStatementsOpenAndSoDoTheirAccounts() {
         let app = start()
         picture("1 front page")

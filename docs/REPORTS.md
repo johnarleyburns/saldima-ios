@@ -91,8 +91,8 @@ Later versions of GnuCash can add some. The list is compared again before the re
 - [ ] Expense Over Time
 - [ ] Income/Expense Chart
 - [ ] Income & Expense Linechart
-- [ ] Income vs. Day of Week
-- [ ] Expenses vs. Day of Week
+- [x] Income vs. Day of Week
+- [x] Expenses vs. Day of Week
 
 ## Transactions
 
@@ -128,7 +128,11 @@ Later versions of GnuCash can add some. The list is compared again before the re
 
 ## Taxes
 
-- [ ] Tax Schedule Report/TXF Export
+- [x] Tax Schedule Report/TXF Export, for a person's return (18 pages and their TXF files the same: `scripts/schedule-answers.py`, `SaldimaBook/TaxSchedule.swift`).
+      The names and numbers of the 331 lines come from the public description of the Tax Exchange Format (version 042), not from GnuCash.
+      Different on purpose: entries that close a year are left out, March 1 counts for the year that begins there, and sales of securities are left
+      out of the file until their days and costs are known here (6). Still missing: the lines of business returns (1065, 1120, 1120-S), of which only
+      the numbers are shown; the line numbers of this year's forms; the four quarters for estimated taxes by name; accounts in other currencies.
 
 ## Investments
 

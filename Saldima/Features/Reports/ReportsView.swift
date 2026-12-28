@@ -62,6 +62,9 @@ struct ReportView: View {
                         .pickerStyle(.navigationLink)
                     }
                     period
+                    if model.report == .taxReturn, let session {
+                        NavigationLink("Accounts on the return") { TaxReturnView(app: app, model: session.taxReturn()) }
+                    }
                 }
             }
             if model.isKnown {
@@ -96,6 +99,11 @@ struct ReportView: View {
                     Button("PDF", systemImage: "doc.richtext") { isPrinting = true }
                     ShareLink(item: CsvFile(text: model.csv, name: model.title), preview: SharePreview(model.title, image: Image(systemName: "tablecells"))) {
                         Label("Spreadsheet (CSV)", systemImage: "tablecells")
+                    }
+                    if let txf = model.txf {
+                        ShareLink(item: TxfFile(text: txf, name: model.title), preview: SharePreview(model.title, image: Image(systemName: "doc.text"))) {
+                            Label("For tax software (TXF)", systemImage: "doc.text")
+                        }
                     }
                 }
                 .disabled(!model.isKnown)
@@ -250,6 +258,7 @@ private struct ReportOptionsView: View {
                     }
                 }
                 if model.report == .customerSummary { customers }
+                if model.report == .taxReturn { tax }
                 if model.report.isBudget { budget }
                 if hasTable { table }
                 if model.report == .transactionBreakdown {
@@ -340,6 +349,21 @@ private struct ReportOptionsView: View {
         case .budgetBalance:
             Section { Toggle("What there was before, and what is new", isOn: $model.budgeting.tellsNew) }
         default: EmptyView()
+        }
+    }
+
+    private var tax: some View {
+        Section {
+            Toggle("Every transaction", isOn: $model.tax.showsTransactions)
+            Toggle("Lines without any money", isOn: $model.tax.showsUnused)
+            Toggle("Estimated taxes with the year they are for", isOn: $model.tax.movesEstimates)
+            NavigationLink {
+                ReportAccountsView(accounts: accounts.filter { ["INCOME", "EXPENSE"].contains($0.type) }, chosen: $model.tax.accounts)
+            } label: {
+                LabeledContent("Accounts", value: model.tax.accounts.map { "\($0.count)" } ?? say("Usual", about: "accounts of a report"))
+            }
+        } footer: {
+            Text("What is paid from March to the end of February counts for the year in which March was.")
         }
     }
 
@@ -468,5 +492,16 @@ private struct CsvFile: Transferable {
         // The mark at the start tells Excel that it is UTF-8.
         DataRepresentation(exportedContentType: .commaSeparatedText) { Data(("\u{FEFF}" + $0.text).utf8) }
             .suggestedFileName { $0.name + ".csv" }
+    }
+}
+
+/// What programs for tax returns read.
+private struct TxfFile: Transferable {
+    let text: String
+    let name: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: UTType(filenameExtension: "txf") ?? .plainText) { Data($0.text.utf8) }
+            .suggestedFileName { $0.name + ".txf" }
     }
 }

@@ -14,6 +14,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case budgetReport, budgetIncome, budgetBalance, budgetFlow, budgetChart
     /// What each customer brought in, asked for with `RunCustomers`.
     case customerSummary
+    /// What goes on the American tax return, asked for with `RunTaxReturn`.
+    case taxReturn
     /// Of one account. It is opened from that account.
     case register
     /// About one customer, vendor, employee or job, asked for with `RunParty`. It is opened from there.

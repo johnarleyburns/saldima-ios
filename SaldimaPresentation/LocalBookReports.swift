@@ -39,6 +39,7 @@ extension LocalBook {
             case .transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .register: throw Self.invalid(say("This report lists transactions."))
             case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast: throw Self.invalid(say("This report is a chart."))
             case .budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart: throw Self.invalid(say("This report is about a budget."))
+            case .taxReturn: throw Self.invalid(say("This report is about a tax return."))
             case .party, .customerSummary: throw Self.invalid(say("This report is about customers."))
             case .trialBalance:
                 var options = TrialBalanceOptions()

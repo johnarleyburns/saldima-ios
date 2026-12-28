@@ -96,6 +96,10 @@ public final class Session {
 
     public func report(_ report: ReportName, of account: Guid? = nil) -> ReportModel { ReportModel(report, of: account, tools: tools, clock: clock, when: when) }
 
+    public func taxReturn() -> TaxReturnModel {
+        TaxReturnModel(tools: tools) { [weak self] in await self?.bookChanged() }
+    }
+
     public func statement(_ kind: StatementModel.Kind) -> StatementModel {
         StatementModel(kind, tools: tools, clock: clock, when: when)
     }
