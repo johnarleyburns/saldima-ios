@@ -142,9 +142,6 @@ struct ReportView: View {
         let names = VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(row.title)
             if !row.detail.isEmpty { Text(row.detail).font(.saldimaCaption).foregroundStyle(.secondary) }
-            ForEach(row.parts.indices, id: \.self) { index in
-                LabeledContent(row.parts[index].title, value: row.parts[index].amount).font(.saldimaCaption)
-            }
         }
         let amounts = { (alignment: HorizontalAlignment) in
             VStack(alignment: alignment, spacing: Spacing.xs) {
@@ -152,15 +149,21 @@ struct ReportView: View {
                 if !row.balance.isEmpty { Text(row.balance).font(.saldimaCaption).foregroundStyle(.secondary) }
             }
         }
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline) {
-                names
-                Spacer(minLength: Spacing.m)
-                amounts(.trailing).fixedSize()
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    names
+                    Spacer(minLength: Spacing.m)
+                    amounts(.trailing).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    names
+                    amounts(.leading)
+                }
             }
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                names
-                amounts(.leading)
+            // As wide as the row, so that they stand below the amount.
+            ForEach(row.parts.indices, id: \.self) { index in
+                LabeledContent(row.parts[index].title, value: row.parts[index].amount).font(.saldimaCaption)
             }
         }
         .fontWeight(row.isHeading || row.isTotal ? .semibold : nil)
