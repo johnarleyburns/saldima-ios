@@ -119,6 +119,8 @@ struct ReportModelLedgerTests {
         #expect(text(model).suffix(2) == ["Total Sales | $1,120.50", "Total | $1,120.50"])
         let both = try await self.model(.transactionReport) { $0.accounts = [bank, sales] }
         #expect(text(both).last == "Total | \u{2212}$2,507.32")
+        let side = try await self.model(.transactionReport) { ($0.accounts, $0.hasSummary, $0.hasOnlyTotals) = ([bank, sales], true, true) }
+        #expect(text(side).prefix(3) == ["Bank | \u{2212}$1,386.82", "Sales | $1,120.50", "Total | \u{2212}$2,507.32"])
     }
 
     @Test("a closing entry is there only when it is wanted")

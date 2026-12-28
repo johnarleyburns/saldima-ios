@@ -318,15 +318,13 @@ extension ReportBook {
             wide.count < 2 ? nil : try Money.multiply(money, Money(num: 1, denom: Int64(wide.count))).rounded(toFraction: cents).normalized()
         }
         /// A row reads like its total in the ledger, and so do its parts.
-        func turned(_ money: Money, _ kind: (LedgerLine.Kind) -> Bool) -> Money {
-            let total = lines.first { kind($0.kind) }
-            return options.signs != .asInTheBook && total?.isTurned == true && isAsShown ? money.negated().normalized() : money
-        }
-        let total = turned(try totals.values.reduce(.zero, Money.add)) { $0 == .grandTotal }
+        var turnedGroups: Set<LedgerLine.Group> = []
+        for line in lines { if case .total(0, let group) = line.kind, line.isTurned, isAsShown { turnedGroups.insert(group) } }
+        let sum = try totals.values.reduce(.zero, Money.add), total = isAsShown && lines.last?.isTurned == true ? sum.negated().normalized() : sum
         return LedgerSummary(
             columns: wide,
             rows: try sorted(totals.keys, keys[0]).map { group in
-                func read(_ money: Money) -> Money { turned(money) { $0 == .total(0, group) } }
+                func read(_ money: Money) -> Money { turnedGroups.contains(group) ? money.negated().normalized() : money }
                 let total = read(totals[group] ?? .zero)
                 return .init(group: group, amounts: wide.map { cells[group]?[$0].map(read) }, total: total, average: try average(total))
             },
