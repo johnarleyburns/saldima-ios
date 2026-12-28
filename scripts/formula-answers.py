@@ -3,10 +3,9 @@
 """Lets GnuCash work out many formulas of scheduled transactions, and enter those of Fixtures/books/formula-desktop.gnucash,
 and writes down what comes out.
 
-    formula-answers.py > Fixtures/answers/formulas.json
+    /opt/gnucash/run-gnucash/gnucash-python "$PWD/scripts/formula-answers.py" > Fixtures/answers/formulas.json
 
-The app must say the same. Needs GnuCash 5.16 (see newer-gnucash.sh) with python3-gnucash beside it, and runs in its
-folder. The library is only called, as the program calls it. None of its code is read.
+The app must say the same. Needs GnuCash 5.16 (see newer-gnucash.sh). The library is only called, as the program calls it. None of its code is read.
 """
 import ctypes as C
 import json

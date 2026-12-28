@@ -84,6 +84,26 @@ $170.00 out, and so the report says $8,931.00 of assets and $9,101.00 of liabili
 The Income Statement and the Profit & Loss leave them out, and say what the year really brought. With half a year as the period, the second half of 2025
 shows -$1,500.50 of income. There is no option for it, and nothing says so.
 
+### 13. Scheduled transactions: while one is postponed, the ones after it are offered again
+
+`formula-desktop.gnucash`, "Growing", on April 30, 2026: March 5 and April 5 are due. Postpone March, create April. Ask again: March is postponed, and April
+5 is to be created once more, though "last" says April 5. Creating it enters it twice. It ends when March is created. Seen by calling
+`gnc_sx_get_instances` and `gnc_sx_instance_model_effect_change` of 5.16, as the assistant does; not yet tried in the window itself.
+
+### 14. Formulas of scheduled transactions: a missing bracket drops what stands before it
+
+"2 * (3" is 3, "1 + (2" is 2, and "19.99 + ((3)" is 3, with no word that something is wrong. What is entered is a wrong amount.
+
+### 15. The same: a long formula can end the program
+
+`(360) * .75 / ipmt(0.06/12 : 12:360 : 1200 : 0 : 1) * +rate / 1 / 7.125 / ppmt(0.01 : 1:360 : a * 100 : 50 : 1)`, with rate 1/200 and a 5/2, ends in an
+uncaught `std::overflow_error`, "Constructing GncInt128 with uint64_t 16298379523124798448 which is too big".
+
+### 16. Future Scheduled Transactions Summary: "i" is always 0
+
+`formula-desktop.gnucash`, "Growing" says "100 + i * 2.5", and is entered as $107.50 on March 5 and $110.00 on April 5, 2026. The report counts $100.00
+each time. The interest of a loan is wrong the same way.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.
