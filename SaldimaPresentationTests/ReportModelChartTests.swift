@@ -104,7 +104,7 @@ struct ReportModelChartTests {
     @Test("cash flow: what came, what went, and all of it together")
     func cashFlow() async throws {
         let model = try await model(.cashFlowChart) { $0.step = .halfYear }
-        #expect(text(model).last?.hasPrefix("Total | $2,500.98 | Money in $") == true && model.rows.last?.isTotal == true && model.rows.count == 3)
+        #expect(text(model).last == "Total | $2,500.98 | Money in $4,031.23 | Money out $1,530.25" && model.rows.last?.isTotal == true && model.rows.count == 3)
         #expect(model.picture?.series.map(\.name) == ["Money in", "Money out", "Difference"] && model.picture?.kind == .bars)
         let out = try await self.model(.cashFlowChart) { ($0.step, $0.hasNet) = (.year, false) }
         #expect(out.rows.first?.amounts == [""] && out.rows.first?.parts.count == 2 && out.csv.hasPrefix("From,To,Money in,Money out\n"))
@@ -118,6 +118,7 @@ struct ReportModelChartTests {
         #expect(text(model)[1] == "February 2026 | $7,964.79 | Highest $8,600.50 | Lowest $5,700.50 | Money in $2,900.00 | Money out $0.00")
         #expect(model.picture?.series.map(\.name) == ["Average"] && model.picture?.series[0].values.count == 12)
         #expect(try await text(self.model(.averageBalance) { ($0.accounts, $0.includesChildren) = ([bank], false) }) != text(model))
+        #expect(try await text(self.model(.averageBalance) { $0.step = .year })[0].hasPrefix("2026 | $5,876.64 | Highest $6,555.40"))
         let inner = try await self.model(.averageBalance) { ($0.accounts, $0.leavesOutInner) = ([bank], true) }
         #expect(text(inner)[8].hasSuffix("Money in $40.00 | Money out $0.00") && text(model)[8].hasSuffix("Money in $440.00 | Money out $400.00"))
         #expect(model.csv.hasPrefix("From,To,Average,Highest,Lowest,Money in,Money out\n2026-01-01,2026-01-31,5700.50,"))

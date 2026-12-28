@@ -15,9 +15,9 @@ extension LocalBook {
         case .netWorth: return try reply(book.netWorth(from: from, to: to, step), [:], currency, book, to)
         case .incomeAndExpenses: return try reply(book.incomeAndExpenses(from: from, to: to, step), [:], currency, book, to)
         case .cashFlowChart:
-            return try reply(book.cashFlowOverTime(of: choices.accounts ?? Self.money(all.map(\.account)), from: from, to: to, step), [:], currency, book, to)
+            return try reply(book.cashFlowOverTime(of: choices.accounts ?? Self.all([.assets], all.map(\.account)), from: from, to: to, step), [:], currency, book, to)
         case .averageBalance:
-            let chosen = choices.accounts.map { choices.includesChildren ? book.withChildren($0) : $0 } ?? Self.money(all.map(\.account))
+            let chosen = choices.accounts.map { choices.includesChildren ? book.withChildren($0) : $0 } ?? Self.all([.assets, .liabilities], all.map(\.account))
             return try reply(book.averageBalances(of: chosen, from: from, to: to, step, leavesOutInner: choices.leavesOutInner), currency, book, to)
         case .assetChart: part = .assets
         case .liabilityChart: part = .liabilities
@@ -87,8 +87,10 @@ extension LocalBook {
             totals: try periods.map { try Self.cents($0.average) }, complete: !book.leavesSomeOut(until: to))
     }
 
-    /// Money that comes and goes.
-    private static func money(_ accounts: [Account]) -> Set<Guid> { Set(accounts.filter { ReportPart.isMoney($0.accountType) }.map(\.guid)) }
+    /// GnuCash's usual ones: a cash flow is that of the assets, an average balance has the debts too.
+    private static func all(_ parts: Set<ReportPart>, _ accounts: [Account]) -> Set<Guid> {
+        Set(accounts.filter { ReportPart(accountType: $0.accountType).map(parts.contains) == true }.map(\.guid))
+    }
 
     private static func step(_ step: ChartChoices.Step) -> ChartOptions.Step {
         switch step {

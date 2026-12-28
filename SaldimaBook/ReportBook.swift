@@ -7,7 +7,7 @@ import SaldimaCore
 public enum ReportPart: String, CaseIterable, Sendable {
     case assets, liabilities, equity, income, expenses
 
-    init?(accountType: String) {
+    public init?(accountType: String) {
         switch accountType {
         case "ASSET", "BANK", "CASH", "STOCK", "MUTUAL", "RECEIVABLE": self = .assets
         case "LIABILITY", "CREDIT", "PAYABLE": self = .liabilities
