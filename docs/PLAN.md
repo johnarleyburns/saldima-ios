@@ -156,7 +156,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   They are written in the form for an entry, wait under Review, and the balance forecast looks ahead.
 - [x] 5.1f Formulas in them: worked out as GnuCash does, with the payments of a loan (`scripts/formula-answers.py`, 946 formulas and 19 plans), and
   letters are asked for where the plan waits. The ones that were postponed on the desktop come by themselves.
-- [ ] 5.1k What is left of them: typing a formula in the form for an entry, and the plan of a loan. Other currencies come with 6.
+- [x] 5.1k Formulas typed in the form for a scheduled entry, and a loan from three numbers: what is owed, the interest, and how many payments are left.
+- [ ] Schedules in other currencies come with 6.
 - [x] 5.1g Budgets: the six reports in the engine as GnuCash draws them, and a page with one period at a time, what was planned, what happened and
   what is left. Amounts and notes for one period or several, and a budget that begins with last year.
 - [x] 5.1h The budget reports under Reports: the budget report with each period in the spreadsheet, the planned income statement and balance sheet, one

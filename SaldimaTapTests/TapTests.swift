@@ -675,6 +675,53 @@ final class TapTests: XCTestCase {
         picture("48c forecast")
     }
 
+    func testAnAmountIsAFormula() {
+        let app = start()
+        app.buttons["Settings"].firstMatch.tap()
+        tap("Scheduled", in: app)
+        app.buttons["Add"].firstMatch.tap()
+        expect("New scheduled entry", in: app)
+        type("Cleaning", into: "Description", in: app)
+        tap("Category", in: app)
+        tap("Supplies", in: app)
+        tap("Paid from", in: app)
+        tap("Business Checking", in: app)
+        tap("Pay back a loan", in: app)
+        expect("Loan", in: app)
+        type("25000", into: "Still owed", in: app)
+        type("6.5", into: "Interest a year, in percent", in: app)
+        type("60", into: "Payments left", in: app)
+        picture("51 loan")
+        app.navigationBars["Loan"].buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Loan"].waitForNonExistence(timeout: 10))
+        for _ in 0..<4 { app.swipeDown() }
+        picture("51a loan in the form")
+        app.buttons["Cancel"].firstMatch.tap()
+        app.buttons["Discard"].firstMatch.tap()
+        expect("Scheduled", in: app)
+        app.buttons["Add"].firstMatch.tap()
+        expect("New scheduled entry", in: app)
+        type("Cleaning", into: "Description", in: app)
+        tap("Category", in: app)
+        tap("Supplies", in: app)
+        tap("Paid from", in: app)
+        tap("Business Checking", in: app)
+        let formulas = app.switches["Amounts are formulas"].firstMatch
+        for _ in 0..<6 where !(formulas.exists && formulas.isHittable) { app.swipeUp(velocity: .slow) }
+        formulas.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        for _ in 0..<4 { app.swipeDown() }
+        type("hours * 25.50", into: "Amount", in: app)
+        picture("51b formula")
+        app.buttons["Save"].tap()
+        expect("Scheduled", in: app)
+        XCTAssertTrue(app.buttons["Enter Cleaning"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Enter Cleaning"].isEnabled)
+        type("2", into: "hours", in: app)
+        picture("51c hours")
+        app.buttons["Enter Cleaning"].tap()
+        XCTAssertTrue(app.buttons["Enter Cleaning"].waitForNonExistence(timeout: 10))
+    }
+
     func testABudgetIsMadeAndChanged() {
         let app = start()
         app.buttons["Settings"].firstMatch.tap()
