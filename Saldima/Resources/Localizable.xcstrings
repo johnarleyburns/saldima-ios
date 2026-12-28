@@ -9063,7 +9063,81 @@
    }
   },
   "Account report": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kontobericht"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Informe de la cuenta"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rapport du compte"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rapporto del conto"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rekeningrapport"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Relatório da conta"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Отчёт по счёту"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "科目レポート"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "계정 보고서"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "账户报告"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳戶報告"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تقرير الحساب"
+     }
+    }
+   }
   },
   "Account summary": {
    "extractionState": "manual",
@@ -11376,10 +11450,158 @@
    }
   },
   "All expenses": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alle Aufwendungen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todos los gastos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toutes les charges"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tutti i costi"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alle kosten"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todas as despesas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Все расходы"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "すべての費用"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "모든 비용"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "所有支出"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "所有支出"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كل المصروفات"
+     }
+    }
+   }
   },
   "All income": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alle Erträge"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todos los ingresos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tous les produits"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tutti i ricavi"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alle opbrengsten"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todas as receitas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Все доходы"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "すべての収益"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "모든 수익"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "所有收入"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "所有收入"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كل الإيرادات"
+     }
+    }
+   }
   },
   "Already in your book?": {
    "extractionState": "manual",
@@ -13313,7 +13535,81 @@
    }
   },
   "Australia: Business Activity Statement": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Australien: Business Activity Statement"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Australia: Business Activity Statement"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Australie : Business Activity Statement"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Australia: Business Activity Statement"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Australië: Business Activity Statement"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Austrália: Business Activity Statement"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Австралия: Business Activity Statement"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "オーストラリア：Business Activity Statement"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "호주: Business Activity Statement"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "澳大利亚：Business Activity Statement"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "澳洲：Business Activity Statement"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أستراليا: Business Activity Statement"
+     }
+    }
+   }
   },
   "Average": {
    "extractionState": "manual",
@@ -14009,10 +14305,158 @@
    }
   },
   "Balance with tax": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Differenz mit Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diferencia con impuesto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Différence avec taxe"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Differenza con imposta"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verschil met belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diferença com imposto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Разница с налогом"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "税込の差額"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "세금 포함 차액"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "含税差额"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "含稅差額"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الفرق مع الضريبة"
+     }
+    }
+   }
   },
   "Balance without tax": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Differenz ohne Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diferencia sin impuesto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Différence hors taxe"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Differenza senza imposta"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verschil zonder belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diferença sem imposto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Разница без налога"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "税抜の差額"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "세금 제외 차액"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "不含税差额"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未稅差額"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الفرق دون الضريبة"
+     }
+    }
+   }
   },
   "Bank": {
    "extractionState": "manual",
@@ -24350,19 +24794,19 @@
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Dettes, revenus et capitaux propres inversés"
+      "value": "Dettes, produits et capitaux propres inversés"
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Debiti, entrate e patrimonio invertiti"
+      "value": "Debiti, ricavi e patrimonio invertiti"
      }
     },
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Schulden, inkomsten en eigen vermogen omgekeerd"
+      "value": "Schulden, opbrengsten en eigen vermogen omgekeerd"
      }
     },
     "pt-BR": {
@@ -24386,7 +24830,7 @@
     "ko": {
      "stringUnit": {
       "state": "translated",
-      "value": "부채, 수입, 자본의 부호 바꾸기"
+      "value": "부채, 수익, 자본의 부호 바꾸기"
      }
     },
     "zh-Hans": {
@@ -24404,7 +24848,7 @@
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "عكس إشارة الديون والدخل وحقوق الملكية"
+      "value": "عكس إشارة الديون والإيرادات وحقوق الملكية"
      }
     }
    }
@@ -27111,13 +27555,235 @@
    }
   },
   "Each purchase account by itself": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jedes Einkaufskonto einzeln"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cada cuenta de compras por separado"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chaque compte d’achats séparément"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ogni conto acquisti separatamente"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elke inkooprekening apart"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cada conta de compras em separado"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Каждый счёт покупок отдельно"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "仕入科目を個別に表示"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매입 계정을 따로 표시"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分别列出每个采购账户"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分別列出每個採購帳戶"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كل حساب مشتريات على حدة"
+     }
+    }
+   }
   },
   "Each sales account by itself": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jedes Verkaufskonto einzeln"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cada cuenta de ventas por separado"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chaque compte de ventes séparément"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ogni conto vendite separatamente"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elke verkooprekening apart"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cada conta de vendas em separado"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Каждый счёт продаж отдельно"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "売上科目を個別に表示"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매출 계정을 따로 표시"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分别列出每个销售账户"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分別列出每個銷售帳戶"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كل حساب مبيعات على حدة"
+     }
+    }
+   }
   },
   "Each tax account by itself": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jedes Steuerkonto einzeln"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cada cuenta de impuestos por separado"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chaque compte de taxe séparément"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ogni conto imposte separatamente"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elke belastingrekening apart"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cada conta de impostos em separado"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Каждый налоговый счёт отдельно"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "税の科目を個別に表示"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "세금 계정을 따로 표시"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分别列出每个税务账户"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分別列出每個稅務帳戶"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كل حساب ضريبة على حدة"
+     }
+    }
+   }
   },
   "Edit": {
    "extractionState": "manual",
@@ -30585,10 +31251,158 @@
    }
   },
   "For trade with the EU, write *EUVAT* into the description of a tax account and *EUGOODS* into that of a goods account, as for GnuCash.": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Für den Handel mit der EU schreiben Sie *EUVAT* in die Beschreibung eines Steuerkontos und *EUGOODS* in die eines Warenkontos, wie bei GnuCash."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para el comercio con la UE, escriba *EUVAT* en la descripción de una cuenta de impuestos y *EUGOODS* en la de una cuenta de bienes, como en GnuCash."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pour le commerce avec l’UE, écrivez *EUVAT* dans la description d’un compte de taxe et *EUGOODS* dans celle d’un compte de marchandises, comme pour GnuCash."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Per gli scambi con l’UE, scrivi *EUVAT* nella descrizione di un conto imposte e *EUGOODS* in quella di un conto merci, come per GnuCash."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Schrijf voor handel met de EU *EUVAT* in de omschrijving van een belastingrekening en *EUGOODS* in die van een goederenrekening, zoals voor GnuCash."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para o comércio com a UE, escreva *EUVAT* na descrição de uma conta de impostos e *EUGOODS* na de uma conta de mercadorias, como no GnuCash."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Для торговли с ЕС напишите *EUVAT* в описании налогового счёта и *EUGOODS* в описании счёта товаров, как для GnuCash."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "EUとの取引では、GnuCashと同じように、税の科目の説明に*EUVAT*、商品の科目の説明に*EUGOODS*と書いてください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "EU와의 거래에는 GnuCash와 같이 세금 계정의 설명에 *EUVAT*, 상품 계정의 설명에 *EUGOODS*를 적으세요."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "与欧盟贸易时，请像在 GnuCash 中一样，在税务账户的说明中写入 *EUVAT*，在货物账户的说明中写入 *EUGOODS*。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "與歐盟貿易時，請如同在 GnuCash 中，在稅務帳戶的說明中寫入 *EUVAT*，在貨物帳戶的說明中寫入 *EUGOODS*。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "للتجارة مع الاتحاد الأوروبي، اكتب *EUVAT* في وصف حساب الضريبة و*EUGOODS* في وصف حساب البضائع، كما في GnuCash."
+     }
+    }
+   }
   },
   "Form": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Formular"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Formulario"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Formulaire"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modulo"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Formulier"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Formulário"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Форма"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "様式"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "양식"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "表格"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "表單"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "النموذج"
+     }
+    }
+   }
   },
   "Freelancer / consultant": {
    "extractionState": "manual",
@@ -31213,7 +32027,81 @@
    }
   },
   "General journal": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Journal"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Libro diario"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Livre journal"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Libro giornale"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Journaal"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Livro diário"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Общий журнал"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "仕訳帳"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "분개장"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "日记账"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "日記帳"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "دفتر اليومية العام"
+     }
+    }
+   }
   },
   "General ledger": {
    "extractionState": "manual",
@@ -33466,19 +34354,19 @@
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Revenus et dépenses inversés"
+      "value": "Produits et charges inversés"
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Entrate e uscite invertite"
+      "value": "Ricavi e costi invertiti"
      }
     },
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Inkomsten en uitgaven omgekeerd"
+      "value": "Opbrengsten en kosten omgekeerd"
      }
     },
     "pt-BR": {
@@ -33502,7 +34390,7 @@
     "ko": {
      "stringUnit": {
       "state": "translated",
-      "value": "수입과 지출의 부호 바꾸기"
+      "value": "수익과 비용의 부호 바꾸기"
      }
     },
     "zh-Hans": {
@@ -33520,7 +34408,7 @@
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "عكس إشارة الدخل والمصروفات"
+      "value": "عكس إشارة الإيرادات والمصروفات"
      }
     }
    }
@@ -49157,7 +50045,81 @@
    }
   },
   "Of your sales taxes": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aus Ihren Umsatzsteuern"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De sus impuestos sobre las ventas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De vos taxes de vente"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Delle tue imposte sulle vendite"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Van je omzetbelastingen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dos seus impostos sobre vendas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Из ваших налогов с продаж"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "登録した売上税の科目"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "등록된 판매세의 계정"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的销售税所用账户"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的銷售稅所用帳戶"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "من ضرائب المبيعات لديك"
+     }
+    }
+   }
   },
   "Off": {
    "extractionState": "manual",
@@ -57713,13 +58675,235 @@
    }
   },
   "Purchases": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Einkäufe"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compras"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Achats"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Acquisti"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inkopen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compras"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Покупки"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "仕入"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매입"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "采购"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "採購"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المشتريات"
+     }
+    }
+   }
   },
   "Purchases with tax": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Einkäufe mit Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compras con impuesto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Achats avec taxe"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Acquisti con imposta"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inkopen met belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compras com imposto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Покупки с налогом"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "仕入（税込）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매입(세금 포함)"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "含税采购"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "含稅採購"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المشتريات مع الضريبة"
+     }
+    }
+   }
   },
   "Purchases without tax": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Einkäufe ohne Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compras sin impuesto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Achats hors taxe"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Acquisti senza imposta"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inkopen zonder belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compras sem imposto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Покупки без налога"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "仕入（税抜）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매입(세금 제외)"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "不含税采购"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未稅採購"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المشتريات دون الضريبة"
+     }
+    }
+   }
   },
   "Put in by the owners": {
    "extractionState": "manual",
@@ -63420,10 +64604,158 @@
    }
   },
   "Sales less purchases, with tax": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verkäufe minus Einkäufe, mit Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventas menos compras, con impuesto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventes moins achats, avec taxe"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vendite meno acquisti, con imposta"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verkopen min inkopen, met belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vendas menos compras, com imposto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Продажи минус покупки, с налогом"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "売上から仕入を引いた額（税込）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매출에서 매입을 뺀 금액(세금 포함)"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "销售减采购，含税"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銷售減採購，含稅"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المبيعات ناقص المشتريات، مع الضريبة"
+     }
+    }
+   }
   },
   "Sales less purchases, without tax": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verkäufe minus Einkäufe, ohne Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventas menos compras, sin impuesto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventes moins achats, hors taxe"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vendite meno acquisti, senza imposta"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verkopen min inkopen, zonder belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vendas menos compras, sem imposto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Продажи минус покупки, без налога"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "売上から仕入を引いた額（税抜）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매출에서 매입을 뺀 금액(세금 제외)"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "销售减采购，不含税"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銷售減採購，未稅"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المبيعات ناقص المشتريات، دون الضريبة"
+     }
+    }
+   }
   },
   "Sales tax": {
    "extractionState": "manual",
@@ -63503,7 +64835,81 @@
    }
   },
   "Sales tax statement": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Umsatzsteuerübersicht"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Informe de impuestos sobre las ventas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "État des taxes de vente"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prospetto delle imposte sulle vendite"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Overzicht omzetbelasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Demonstrativo de impostos sobre vendas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Отчёт о налоге с продаж"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "売上税の明細"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "판매세 명세서"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "销售税报表"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銷售稅報表"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بيان ضريبة المبيعات"
+     }
+    }
+   }
   },
   "Sales taxes": {
    "extractionState": "manual",
@@ -63583,13 +64989,235 @@
    }
   },
   "Sales with tax": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verkäufe mit Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventas con impuesto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventes avec taxe"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vendite con imposta"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verkopen met belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vendas com imposto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Продажи с налогом"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "売上（税込）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매출(세금 포함)"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "含税销售"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "含稅銷售"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المبيعات مع الضريبة"
+     }
+    }
+   }
   },
   "Sales without tax": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verkäufe ohne Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventas sin impuesto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventes hors taxe"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vendite senza imposta"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verkopen zonder belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vendas sem imposto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Продажи без налога"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "売上（税抜）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매출(세금 제외)"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "不含税销售"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未稅銷售"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المبيعات دون الضريبة"
+     }
+    }
+   }
   },
   "Sales, purchases and tax": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verkäufe, Einkäufe und Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventas, compras e impuesto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventes, achats et taxe"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vendite, acquisti e imposta"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verkopen, inkopen en belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vendas, compras e imposto"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Продажи, покупки и налог"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "売上・仕入・税"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매출, 매입, 세금"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "销售、采购和税"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銷售、採購和稅"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المبيعات والمشتريات والضريبة"
+     }
+    }
+   }
   },
   "Save": {
    "extractionState": "manual",
@@ -70451,10 +72079,158 @@
    }
   },
   "Tax on purchases": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Steuer auf Einkäufe"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impuesto sobre compras"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Taxe sur les achats"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imposta sugli acquisti"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Belasting op inkopen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imposto sobre compras"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Налог на покупки"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "仕入の税"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매입 세금"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "采购税"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "採購稅"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الضريبة على المشتريات"
+     }
+    }
+   }
   },
   "Tax on sales": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Steuer auf Verkäufe"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impuesto sobre ventas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Taxe sur les ventes"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imposta sulle vendite"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Belasting op verkopen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imposto sobre vendas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Налог на продажи"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "売上の税"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매출 세금"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "销售所含税"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銷售所含稅"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الضريبة على المبيعات"
+     }
+    }
+   }
   },
   "Tax preparer": {
    "extractionState": "manual",
@@ -70534,7 +72310,81 @@
    }
   },
   "Tax to pay": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zu zahlende Steuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impuesto por pagar"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Taxe à payer"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imposta da versare"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Te betalen belasting"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imposto a pagar"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Налог к уплате"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "納める税"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "납부할 세금"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "应缴税款"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "應繳稅款"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الضريبة المستحقة"
+     }
+    }
+   }
   },
   "Teal": {
    "extractionState": "manual",
@@ -85943,7 +87793,81 @@
    }
   },
   "United Kingdom: VAT Return": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vereinigtes Königreich: VAT Return"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reino Unido: VAT Return"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Royaume-Uni : VAT Return"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Regno Unito: VAT Return"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verenigd Koninkrijk: VAT Return"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reino Unido: VAT Return"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Великобритания: VAT Return"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "イギリス：VAT Return"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "영국: VAT Return"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "英国：VAT Return"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "英國：VAT Return"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المملكة المتحدة: VAT Return"
+     }
+    }
+   }
   },
   "Unlock": {
    "extractionState": "manual",

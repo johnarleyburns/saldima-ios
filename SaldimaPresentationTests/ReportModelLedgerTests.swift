@@ -191,7 +191,7 @@ struct ReportModelLedgerTests {
         let model = ReportModel(.taxStatement, tools: taxed.tools, clock: taxed.clock, when: taxed.when)
         #expect(model.period == .lastQuarter)
         model.choose(.lastYear)
-        model.ledger.taxes = ids(["Tax on sales", "Tax on purchases"])
+        model.ledger.taxes = ids(["Tax on sales", "City tax", "Tax on purchases"])
         await model.load()
         let first = try #require(model.rows.first)
         #expect(first.title == "Sale with tax" && first.amounts == [""])

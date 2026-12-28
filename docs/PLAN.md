@@ -147,7 +147,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 5.1b Their screens: one list of reports, options behind one button, PDF and CSV. And Equity Statement and Cash
   Flow, compared in the same way.
 - [x] 5.1c The Transaction Report, the General Ledger and the Reconciliation Report: 317 pages the same as GnuCash's.
-- [ ] 5.1d The General Journal, the Register and the Income and GST Statement.
+- [x] 5.1d The General Journal, the Register (from an account's page) and the Income and GST Statement with the forms of
+  Australia and the UK: 110 pages the same as GnuCash's.
 - [ ] 5.1 All of GnuCash's standard reports, written anew, none of its files copied (owner, 2026-12-26). The 62 are
   listed in `docs/REPORTS.md`, with how each is compared with the program. No release before all are ticked.
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,

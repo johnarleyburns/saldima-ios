@@ -37,7 +37,8 @@ struct LedgerOptions: View {
             Toggle("Grand total", isOn: $choices.hasGrandTotal)
         } footer: {
             if choices.taxForm == .unitedKingdom {
-                Text("For trade with the EU, write *EUVAT* into the description of a tax account and *EUGOODS* into that of a goods account, as for GnuCash.")
+                // The stars are part of the words, not of the style.
+                Text(verbatim: say("For trade with the EU, write *EUVAT* into the description of a tax account and *EUGOODS* into that of a goods account, as for GnuCash."))
             }
         }
         if choices.taxForm == .plain {
