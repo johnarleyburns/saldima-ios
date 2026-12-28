@@ -21,6 +21,7 @@ enum Route: Hashable {
     case backup
     case invoices
     case plans
+    case budget
 }
 
 extension View {
@@ -52,6 +53,8 @@ extension View {
                 InvoicesView(app: app, model: session.business)
             case .plans:
                 PlansView(app: app, session: session)
+            case .budget:
+                BudgetView(app: app, session: session)
             }
         }
     }

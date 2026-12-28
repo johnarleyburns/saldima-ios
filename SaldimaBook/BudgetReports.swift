@@ -15,6 +15,9 @@ public struct BudgetBook: Sendable {
     let amounts: [Guid: [Int: Money]]
     /// Of the account alone, for each period.
     let actual: [Guid: [Money]]
+
+    /// Whether anything happened by the end in an account that is kept in something else.
+    public var leavesSomeOut: Bool { periods.last.map { book.leavesSomeOut(until: $0.to) } ?? false }
 }
 
 public struct BudgetReportOptions: Equatable, Sendable {
@@ -66,7 +69,7 @@ public struct BudgetTable: Equatable, Sendable {
 
 extension BudgetBook {
     /// What is planned for an account: its own amount, or without one what is planned for the accounts in it.
-    private func planned(_ node: ReportBook.Node, _ period: Int) throws -> Money {
+    func planned(_ node: ReportBook.Node, _ period: Int) throws -> Money {
         if let own = amounts[node.id]?[period] { return own }
         return try node.children.reduce(.zero) { try Money.add($0, planned($1, period)) }
     }
@@ -205,12 +208,16 @@ extension BudgetBook {
 }
 
 extension BookStore {
+    public func budgetPeriods(_ budget: Budget) throws -> [(from: String, to: String)] {
+        var starts = [budget.recurrence.start]
+        while starts.count <= budget.periodCount, let next = try nextInstance(budget.recurrence, after: starts[starts.count - 1]) { starts.append(next) }
+        return try zip(starts, starts.dropFirst()).map { (from: $0, to: try addDays($1, -1)) }
+    }
+
     public func budgetBook(_ guid: Guid) throws -> BudgetBook {
         guard let document else { throw BookStoreError.cannotOpen }
         guard let budget = try budget(guid) else { throw BudgetError.unknownBudget(guid) }
-        var starts = [budget.recurrence.start]
-        while starts.count <= budget.periodCount, let next = try nextInstance(budget.recurrence, after: starts[starts.count - 1]) { starts.append(next) }
-        let periods = try zip(starts, starts.dropFirst()).map { (from: $0, to: try addDays($1, -1)) }
+        let periods = try budgetPeriods(budget)
         let book = try reportBook()
         var actual: [Guid: [Money]] = [:]
         for transaction in book.transactions {

@@ -79,6 +79,14 @@ public struct WhenText: Sendable {
             Date.FormatStyle(locale: locale, calendar: utc, timeZone: .gmt).month(.wide).year())
     }
 
+    /// Some days together. A whole month or year has a name of its own.
+    func span(_ from: Day, _ to: Day) -> String {
+        let (first, last) = (from.rawValue, to.rawValue)
+        if first.hasSuffix("-01"), endsMonth(to), first.prefix(7) == last.prefix(7) { return month(of: from) }
+        if first.hasSuffix("-01-01"), last.hasSuffix("-12-31"), first.prefix(4) == last.prefix(4) { return String(first.prefix(4)) }
+        return from == to ? fullDay(from) : say("\(fullDay(from)) to \(fullDay(to))")
+    }
+
     /// The days of a week in this person's order, with their number from Sunday on.
     var weekdays: [(index: Int, name: String, short: String)] {
         var named = Calendar(identifier: .gregorian)

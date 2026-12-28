@@ -70,8 +70,14 @@ struct ReportChart: View {
                 if let point = value.as(String.self), marked.contains(point), let index = Int(point) {
                     AxisTick()
                     // As wide as it is, and not as its bar.
-                    // The first one starts below its point, or a long one would be cut off.
-                    AxisValueLabel(anchor: index == 0 && picture.labels.count > 12 ? .topLeading : .top, collisionResolution: .disabled) { Text(picture.labels[index]).fixedSize() }
+                    // The first one starts at its point, or a long one would be cut off.
+                    AxisValueLabel(collisionResolution: .disabled) {
+                        if index == 0, picture.labels.count > 12 {
+                            Text(picture.labels[index]).fixedSize().frame(width: 1, alignment: .leading)
+                        } else {
+                            Text(picture.labels[index]).fixedSize()
+                        }
+                    }
                 }
             }
         }
@@ -205,7 +211,6 @@ private struct AmountField: View {
             TextField(say("None"), text: $text)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
-                .accessibilityLabel(title)
         }
         .onAppear { text = amount.map { AmountText.typed($0.rawValue) } ?? "" }
         .onChange(of: text) { amount = AmountText.read(text) }

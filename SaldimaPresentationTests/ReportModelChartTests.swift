@@ -150,6 +150,7 @@ struct ReportModelChartTests {
         (model.pickedTo, model.pickedFrom) = (try #require(phone.when.date(of: Day("2026-12-31")!)), try #require(phone.when.date(of: Day("2026-07-01")!)))
         (model.chart.step, model.chart.hasLowest, model.chart.reserve, model.chart.goal) = (.month, true, Amount("500.00"), Amount("250.00"))
         await model.load()
+        #expect(model.picture?.labels.first == "Jul 31")
         // GnuCash 5.16 says $11,719.53 for July, as it counts what is planned for the first day twice: rent and power.
         #expect(text(model).first == "Jul 31, 2026 | $12,931.87 | Lowest $12,931.87" && text(model).last?.hasPrefix("Dec 31, 2026 | $17,501.62") == true)
         #expect(model.picture?.series.map(\.name) == ["Balance", "Lowest", "Reserve", "Goal"] && model.picture?.series.last?.values.first == 750)

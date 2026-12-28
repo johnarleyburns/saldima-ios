@@ -651,6 +651,30 @@ final class TapTests: XCTestCase {
         picture("48c forecast")
     }
 
+    func testABudgetIsMadeAndChanged() {
+        let app = start()
+        app.buttons["Settings"].firstMatch.tap()
+        tap("Budget", in: app)
+        app.buttons["Make a budget"].firstMatch.tap()
+        expect("New budget", in: app)
+        picture("49 new budget")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Later"].waitForExistence(timeout: 20))
+        picture("49a a month")
+        tap("Supplies", in: app)
+        expect("Supplies", in: app)
+        type("250", into: "Planned", in: app)
+        picture("49b an amount")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'of $250.00'")).firstMatch.waitForExistence(timeout: 10))
+        back(app)
+        app.buttons["Done"].tap()
+        expect("Accounts", in: app)
+        tap("Budget", in: app)
+        XCTAssertTrue(app.buttons["Later"].waitForExistence(timeout: 10))
+        picture("49c budget")
+    }
+
     func testSettingsOpen() {
         let app = start()
         app.buttons["Settings"].firstMatch.tap()
