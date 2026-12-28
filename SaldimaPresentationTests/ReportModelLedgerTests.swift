@@ -81,7 +81,7 @@ struct ReportModelLedgerTests {
             { $0.voids = .with }, { $0.voids = .only }, { $0.hasOtherSides = true }, { $0.columns = [.day] }, { $0.columns.insert(.balance) },
             { $0.columns.insert(.running) }, { $0.columns.insert(.entered) }, { $0.columns.insert(.reconciled) }, { $0.columns.insert(.account) },
             { $0.columns.remove(.notes) }, { $0.columns = [] }, { $0.hasDebitAndCredit = false }, { $0.hasFullNames = true }, { $0.hasCodes = true }, { $0.hasGrandTotal = false },
-            { $0.hasOnlyTotals = true }, { $0.hasSummary = true }, { $0.accountSearch.text = "s"; $0.accountSearch.excludes = true },
+            { $0.hasOnlyTotals = true }, { $0.hasSummary = true }, { $0.search.text = "rent"; $0.search.excludes = true },
             { $0.search.text = "^(R|S)"; $0.search.isRegularExpression = true }, { $0.search.text = "RENT"; $0.search.ignoresCase = false },
         ]
         var seen: [[String]] = [usual]
