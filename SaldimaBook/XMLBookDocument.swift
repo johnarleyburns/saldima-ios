@@ -1253,7 +1253,7 @@ final class XMLBookDocument {
     func mendBudgetSigns() {
         guard !budgetIndex.isEmpty, firstChild(book, localName: "slots").flatMap({ findSlot($0, key: "features") }).flatMap({ firstChild($0, localName: "value") })
             .flatMap({ findSlot($0, key: Self.naturalSigns) }) == nil else { return }
-        let parts = Dictionary(accounts().compactMap { one in ReportPart(accountType: one.accountType).map { (one.guid, $0) } }, uniquingKeysWith: { first, _ in first })
+        let parts = Dictionary(accounts().compactMap { one in ReportPart(accountType: one.type).map { (one.guid, $0) } }, uniquingKeysWith: { first, _ in first })
         for (budget, node) in budgetIndex {
             guard let slots = firstChild(node, localName: "slots") else { continue }
             let amounts = budgetCells(budget).amounts
