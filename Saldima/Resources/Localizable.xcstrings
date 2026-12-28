@@ -2850,6 +2850,18 @@
     }
    }
   },
+  "%@ left": {
+   "extractionState": "manual"
+  },
+  "%@ more": {
+   "extractionState": "manual"
+  },
+  "%@ of %@": {
+   "extractionState": "manual"
+  },
+  "%@ of %@ spent, %@": {
+   "extractionState": "manual"
+  },
   "%@ of the last one stays open.": {
    "extractionState": "manual",
    "localizations": {
@@ -3234,6 +3246,9 @@
      }
     }
    }
+  },
+  "%@ over": {
+   "extractionState": "manual"
   },
   "%@ overdue": {
    "extractionState": "manual",
@@ -3773,6 +3788,9 @@
      }
     }
    }
+  },
+  "%@ to go": {
+   "extractionState": "manual"
   },
   "%@ to pay": {
    "extractionState": "manual",
@@ -5939,6 +5957,9 @@
     }
    }
   },
+  "%lld periods": {
+   "extractionState": "manual"
+  },
   "%lld scheduled transactions were entered by themselves.": {
    "extractionState": "manual",
    "localizations": {
@@ -7368,6 +7389,9 @@
     }
    }
   },
+  "1 period": {
+   "extractionState": "manual"
+  },
   "1 statement is saved and reconciled.": {
    "extractionState": "manual",
    "localizations": {
@@ -8368,6 +8392,9 @@
      }
     }
    }
+  },
+  "A budget has 1 to 60 periods.": {
+   "extractionState": "manual"
   },
   "A change is for drafts and new invoices. What is posted stays as it is.": {
    "extractionState": "manual",
@@ -16614,6 +16641,9 @@
     }
    }
   },
+  "Begin with": {
+   "extractionState": "manual"
+  },
   "Between %@ and %@ something is missing: %@ does not open with what %@ closed with.": {
    "extractionState": "manual",
    "localizations": {
@@ -17383,6 +17413,12 @@
      }
     }
    }
+  },
+  "Budget": {
+   "extractionState": "manual"
+  },
+  "Budget %@": {
+   "extractionState": "manual"
   },
   "Business Card": {
    "extractionState": "manual",
@@ -18769,6 +18805,9 @@
      }
     }
    }
+  },
+  "Changes what is planned": {
+   "extractionState": "manual"
   },
   "Charge to a customer": {
    "extractionState": "manual",
@@ -27548,6 +27587,9 @@
     }
    }
   },
+  "Delete this budget?": {
+   "extractionState": "manual"
+  },
   "Delete this expense voucher?": {
    "extractionState": "manual",
    "localizations": {
@@ -30172,6 +30214,12 @@
     }
    }
   },
+  "Each period": {
+   "extractionState": "manual"
+  },
+  "Each period gets this amount.": {
+   "extractionState": "manual"
+  },
   "Each purchase account by itself": {
    "extractionState": "manual",
    "localizations": {
@@ -30479,6 +30527,9 @@
      }
     }
    }
+  },
+  "Earlier": {
+   "extractionState": "manual"
   },
   "Earnings, before": {
    "extractionState": "manual",
@@ -31018,6 +31069,9 @@
      }
     }
    }
+  },
+  "Edit…": {
+   "extractionState": "manual"
   },
   "Email": {
    "extractionState": "manual",
@@ -33791,6 +33845,9 @@
     }
    }
   },
+  "Every time": {
+   "extractionState": "manual"
+  },
   "Every week": {
    "extractionState": "manual",
    "localizations": {
@@ -35177,6 +35234,9 @@
     }
    }
   },
+  "For": {
+   "extractionState": "manual"
+  },
   "For trade with the EU, write *EUVAT* into the description of a tax account and *EUGOODS* into that of a goods account, as for GnuCash.": {
    "extractionState": "manual",
    "localizations": {
@@ -36491,6 +36551,9 @@
      }
     }
    }
+  },
+  "Give the budget a name.": {
+   "extractionState": "manual"
   },
   "GnuCash file": {
    "extractionState": "manual",
@@ -44577,6 +44640,12 @@
     }
    }
   },
+  "Last year's amounts": {
+   "extractionState": "manual"
+  },
+  "Last year's average": {
+   "extractionState": "manual"
+  },
   "Late Fees": {
    "extractionState": "manual",
    "localizations": {
@@ -44654,6 +44723,9 @@
     }
    }
   },
+  "Later": {
+   "extractionState": "manual"
+  },
   "Leave it": {
    "extractionState": "manual",
    "localizations": {
@@ -44730,6 +44802,9 @@
      }
     }
    }
+  },
+  "Leave it empty to plan nothing.": {
+   "extractionState": "manual"
   },
   "Leave out": {
    "extractionState": "manual",
@@ -47040,6 +47115,9 @@
      }
     }
    }
+  },
+  "Make a budget": {
+   "extractionState": "manual"
   },
   "Marketing": {
    "extractionState": "manual",
@@ -50660,6 +50738,12 @@
     }
    }
   },
+  "New budget": {
+   "extractionState": "manual"
+  },
+  "New budget…": {
+   "extractionState": "manual"
+  },
   "New credit card": {
    "extractionState": "manual",
    "localizations": {
@@ -52738,6 +52822,9 @@
      }
     }
    }
+  },
+  "No budget yet": {
+   "extractionState": "manual"
   },
   "No connection": {
    "extractionState": "manual",
@@ -54818,6 +54905,9 @@
     }
    }
   },
+  "Not planned": {
+   "extractionState": "manual"
+  },
   "Not recognised. Try again, or use your passcode.": {
    "extractionState": "manual",
    "localizations": {
@@ -55279,6 +55369,9 @@
      }
     }
    }
+  },
+  "Nothing": {
+   "extractionState": "manual"
   },
   "Nothing is left to reconcile up to this day.": {
    "extractionState": "manual",
@@ -57974,6 +58067,9 @@
      }
     }
    }
+  },
+  "Only this time": {
+   "extractionState": "manual"
   },
   "Only what is in this account itself. Its sub-accounts are listed under Accounts.": {
    "extractionState": "manual",
@@ -63146,6 +63242,15 @@
     }
    }
   },
+  "Plan another account": {
+   "extractionState": "manual"
+  },
+  "Plan what comes in and goes out, and see what is left. It can begin with last year's amounts.": {
+   "extractionState": "manual"
+  },
+  "Planned": {
+   "extractionState": "manual"
+  },
   "Platform Fees (Airbnb/VRBO)": {
    "extractionState": "manual",
    "localizations": {
@@ -66071,6 +66176,9 @@
      }
     }
    }
+  },
+  "Reached": {
+   "extractionState": "manual"
   },
   "Read %lld PDFs with %@": {
    "extractionState": "manual",
@@ -81869,6 +81977,9 @@
     }
    }
   },
+  "That is not an amount.": {
+   "extractionState": "manual"
+  },
   "That is not the password. Please try again.": {
    "extractionState": "manual",
    "localizations": {
@@ -93188,6 +93299,9 @@
     }
    }
   },
+  "This time and all after it": {
+   "extractionState": "manual"
+  },
   "This transaction has changed. Open it again.": {
    "extractionState": "manual",
    "localizations": {
@@ -97506,6 +97620,9 @@
     }
    }
   },
+  "Used up": {
+   "extractionState": "manual"
+  },
   "Usual (accounts of a report)": {
    "extractionState": "manual",
    "localizations": {
@@ -99514,6 +99631,9 @@
     }
    }
   },
+  "What you earned and spent one year earlier. You can change every amount afterwards.": {
+   "extractionState": "manual"
+  },
   "When does a bill count as an expense?": {
    "extractionState": "manual",
    "localizations": {
@@ -100052,6 +100172,9 @@
      }
     }
    }
+  },
+  "Whole budget": {
+   "extractionState": "manual"
   },
   "With a negative amount there is no whole to divide, so these are amounts.": {
    "extractionState": "manual",
@@ -102054,6 +102177,9 @@
      }
     }
    }
+  },
+  "Your transactions stay as they are.": {
+   "extractionState": "manual"
   },
   "due %@": {
    "extractionState": "manual",

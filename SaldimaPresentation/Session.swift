@@ -15,6 +15,7 @@ public final class Session {
     public let receipts: ReceiptsModel
     public let business: BusinessModel
     public let plans: PlansModel
+    public let budgets: BudgetModel
     public let tools: any ToolCaller
     private let local: LocalBook
 
@@ -54,6 +55,7 @@ public final class Session {
             if review.isKnown { await review.loadAgain() }
         }
         plans = PlansModel(tools: tools, overview: overview, clock: parts.clock, when: parts.when)
+        budgets = BudgetModel(tools: tools, overview: overview, clock: parts.clock, ids: parts.ids, when: parts.when)
         review.openDocuments = { [business] in business.open($0) }
         review.onPaid = { [business] in await business.load() }
         plans.onChange = { [weak self] in await self?.bookChanged() }
@@ -66,6 +68,7 @@ public final class Session {
         await review.load()
         await business.load()
         await plans.load()
+        await budgets.load()
         if receipts.isKnown { await receipts.load() }
     }
 
@@ -75,6 +78,7 @@ public final class Session {
         await books.load()
         await business.load()
         await plans.load()
+        await budgets.load()
     }
 
     /// The open book and its receipts as one file, or nil if it cannot be read.
@@ -172,6 +176,7 @@ public final class Session {
         await overview.refreshAfterChange()
         // A payment is a transaction like any other.
         if business.isUsed { await business.load() }
+        if budgets.isUsed { await budgets.load() }
         if receipts.isKnown { await receipts.load() }
     }
 }

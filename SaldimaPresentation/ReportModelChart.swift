@@ -137,13 +137,8 @@ extension ReportModel {
         when.shortDay(point.from ?? point.to, now: last.flatMap(when.date) ?? .distantPast)
     }
 
-    /// A whole month or year has a name of its own.
     private func title(_ point: RunChart.Point) -> String {
-        guard let from = point.from else { return when.fullDay(point.to) }
-        let (first, last) = (from.rawValue, point.to.rawValue)
-        if first.hasSuffix("-01"), when.endsMonth(point.to), first.prefix(7) == last.prefix(7) { return when.month(of: from) }
-        if first.hasSuffix("-01-01"), last.hasSuffix("-12-31"), first.prefix(4) == last.prefix(4) { return String(first.prefix(4)) }
-        return from == point.to ? when.fullDay(from) : say("\(when.fullDay(from)) to \(when.fullDay(point.to))")
+        point.from.map { when.span($0, point.to) } ?? when.fullDay(point.to)
     }
 
     private func percent(_ share: Double) -> String { share.formatted(.percent.precision(.fractionLength(1)).locale(when.locale)) }

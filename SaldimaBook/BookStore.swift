@@ -1401,12 +1401,12 @@ public actor BookStore {
     /// recurrence is immutable after creation, the same convention
     /// scheduled transactions use.
     @discardableResult
-    public func createBudget(_ draft: BudgetDraft, ids: any IDGenerator) throws -> Guid {
+    public func createBudget(_ draft: BudgetDraft, as id: Guid? = nil, ids: any IDGenerator) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
         let name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { throw BudgetError.invalidName }
         guard draft.periodCount >= 1 else { throw BudgetError.invalidPeriodCount }
-        let guid = ids.guid()
+        let guid = id ?? ids.guid()
         document.createBudget(
             guid: guid,
             name: name,
@@ -1478,8 +1478,11 @@ public actor BookStore {
         public let periodIndex: Int
         /// `nil` clears the amount -- never written as a zero placeholder.
         public let amount: Money?
+        /// Nil keeps the one that is there, and an empty one takes it away.
+        public let note: String?
 
-        public init(accountGuid: Guid, periodIndex: Int, amount: Money?) {
+        public init(accountGuid: Guid, periodIndex: Int, amount: Money?, note: String? = nil) {
+            self.note = note
             self.accountGuid = accountGuid
             self.periodIndex = periodIndex
             self.amount = amount
@@ -1494,6 +1497,7 @@ public actor BookStore {
         guard document.budget(budgetGuid) != nil else { throw BudgetError.unknownBudget(budgetGuid) }
         for edit in edits {
             document.setBudgetAmount(budgetGuid, accountGuid: edit.accountGuid, periodIndex: edit.periodIndex, amount: edit.amount)
+            if let note = edit.note { document.setBudgetNote(budgetGuid, accountGuid: edit.accountGuid, periodIndex: edit.periodIndex, note: note) }
         }
         try save()
     }

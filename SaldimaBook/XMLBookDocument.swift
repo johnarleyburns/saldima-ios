@@ -1224,6 +1224,24 @@ final class XMLBookDocument {
         return (read(slots, rational), findSlot(slots, key: "notes").flatMap { firstChild($0, localName: "value") }.map { read($0) { $0 } } ?? [:])
     }
 
+    /// In "notes", then the account, then the period. Nothing empty stays.
+    func setBudgetNote(_ budget: Guid, accountGuid: Guid, periodIndex: Int, note: String) {
+        guard let node = budgetIndex[budget] else { return }
+        func frame(_ owner: XNode, _ key: String) -> XNode? {
+            if let there = findSlot(owner, key: key) { return firstChild(there, localName: "value") }
+            guard !note.isEmpty else { return nil }
+            let made = XNode(name: "slot:value", attributes: ["type": "frame"])
+            owner.addChild(Self.kvpSlot(key, made))
+            return made
+        }
+        guard !note.isEmpty || firstChild(node, localName: "slots") != nil else { return }
+        let slots = findOrCreateSlots(node, tag: "bgt")
+        guard let notes = frame(slots, "notes"), let own = frame(notes, accountGuid.rawValue) else { return }
+        setStringSlot(own, key: String(periodIndex), value: note.isEmpty ? nil : note)
+        if children(own, localName: "slot").isEmpty { findSlot(notes, key: accountGuid.rawValue)?.detach() }
+        if children(notes, localName: "slot").isEmpty { findSlot(slots, key: "notes")?.detach() }
+    }
+
     /// GnuCash's word for amounts that have the signs of their accounts. Without it, it turns some of them around.
     private func markBudgetSigns() {
         let slots = bookSlots(), key = "Use natural signs in budget amounts"
