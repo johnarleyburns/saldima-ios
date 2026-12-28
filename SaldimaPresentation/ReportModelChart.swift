@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+
+import SaldimaClient
+import SaldimaCore
+
+/// A report that is drawn, with its numbers below it.
+extension ReportModel {
+    /// What is drawn. The numbers in words are in `rows`.
+    public struct Picture: Equatable, Sendable {
+        public enum Kind: Equatable, Sendable { case bars, stackedBars, line, ring }
+
+        public struct Series: Equatable, Identifiable, Sendable {
+            public enum Colour: Equatable, Sendable { case one(Int), rest, good, bad }
+
+            public let id: Int
+            public let name: String
+            public let colour: Colour
+            /// Only for drawing. One for each point.
+            public let values: [Double]
+        }
+
+        public let kind: Kind
+        /// Short, below the picture.
+        public let labels: [String]
+        public let series: [Series]
+        /// The values are parts of one.
+        public let isShare: Bool
+    }
+
+    public static func name(of step: ChartChoices.Step) -> String {
+        switch step {
+        case .day: say("Day")
+        case .week: say("Week")
+        case .twoWeeks: say("Two weeks")
+        case .month: say("Month")
+        case .quarter: say("Quarter")
+        case .halfYear: say("Half year")
+        case .year: say("Year")
+        }
+    }
+
+    public static func name(of order: ChartChoices.Order) -> String {
+        switch order {
+        case .amount: say("Amount")
+        case .code: say("Account code")
+        case .name: say("Name")
+        }
+    }
+
+    /// Two lines and what is left of them, instead of accounts.
+    public var hasNet: Bool { report == .netWorth || report == .incomeAndExpenses }
+    /// Something that comes and goes, and not a balance.
+    public var isFlow: Bool { report == .incomeAndExpenses || report == .incomeChart || report == .expenseChart }
+    private var isDivided: Bool { !hasNet && chart.isDivided }
+
+    private func name(of line: RunChart.Series) -> String {
+        switch line.kind {
+        case .account: line.name
+        case .other: say("Other", about: "the smaller accounts together")
+        case .part(let part): Self.title(of: part)
+        case .net: report == .netWorth ? say("Net worth") : say("Net profit")
+        }
+    }
+
+    private func shown(_ reply: RunChart.Reply) -> [RunChart.Series] {
+        reply.series.filter { line in
+            switch line.kind {
+            case .part: chart.hasBoth
+            case .net: chart.hasNet
+            default: true
+            }
+        }
+    }
+
+    /// Parts of a whole were asked for, but something is negative.
+    private func lacksShares(_ reply: RunChart.Reply) -> Bool { chart.hasShares && !hasNet && !isDivided && reply.series.contains { $0.shares.isEmpty } }
+    private func showsShares(_ reply: RunChart.Reply) -> Bool { chart.hasShares && !hasNet && !isDivided && !lacksShares(reply) }
+
+    public var picture: Picture? {
+        guard let drawn, !drawn.series.isEmpty else { return nil }
+        let isShare = showsShares(drawn), lines = shown(drawn)
+        guard !lines.isEmpty else { return nil }
+        return Picture(
+            kind: isDivided ? .ring : chart.look == .line ? .line : chart.isStacked && !hasNet ? .stackedBars : .bars,
+            labels: drawn.points.map { short($0, until: drawn.points.last?.to) },
+            series: lines.enumerated().map { index, line in
+                let colour: Picture.Series.Colour = switch line.kind {
+                case .account: .one(index)
+                case .other: .rest
+                case .net: .one(0)
+                case .part(let part): part == .assets || part == .income ? .good : .bad
+                }
+                // Debts and expenses are drawn upwards, beside what they take from.
+                let isMinus = line.kind == .part(.liabilities) || line.kind == .part(.expenses)
+                return .init(id: index, name: name(of: line), colour: colour, values: isShare ? line.shares : line.amounts.map { (Double($0.rawValue) ?? 0) * (isMinus ? -1 : 1) })
+            },
+            isShare: isShare)
+    }
+
+    /// Instead of the picture.
+    public var nothingToDraw: String? {
+        guard let drawn, drawn.series.isEmpty else { return nil }
+        return say("There is nothing to draw in this time.")
+    }
+
+    var chartCaveat: String? {
+        drawn.map(lacksShares) == true ? say("With a negative amount there is no whole to divide, so these are amounts.") : nil
+    }
+
+    /// With the year when it is not the last one.
+    private func short(_ point: RunChart.Point, until last: Day?) -> String {
+        when.shortDay(point.from ?? point.to, now: last.flatMap(when.date) ?? .distantPast)
+    }
+
+    /// A whole month or year has a name of its own.
+    private func title(_ point: RunChart.Point) -> String {
+        guard let from = point.from else { return when.fullDay(point.to) }
+        let (first, last) = (from.rawValue, point.to.rawValue)
+        if first.hasSuffix("-01"), when.endsMonth(point.to), first.prefix(7) == last.prefix(7) { return when.month(of: from) }
+        if first.hasSuffix("-01-01"), last.hasSuffix("-12-31"), first.prefix(4) == last.prefix(4) { return String(first.prefix(4)) }
+        return from == point.to ? when.fullDay(from) : say("\(when.fullDay(from)) to \(when.fullDay(point.to))")
+    }
+
+    private func percent(_ share: Double) -> String { share.formatted(.percent.precision(.fractionLength(1)).locale(when.locale)) }
+
+    func chartRows(_ reply: RunChart.Reply) -> [Row] {
+        func text(_ amount: Amount) -> String { AmountText.text(amount, currency: reply.currency) }
+        let lines = shown(reply), isShare = showsShares(reply)
+        if isDivided {
+            guard !lines.isEmpty, let total = reply.totals.first else { return [] }
+            return lines.enumerated().map { index, line in
+                var account: Guid?
+                if case .account(let id) = line.kind { account = id }
+                var row = Row(id: index, title: name(of: line), depth: 0, amounts: [text(line.amounts[0])], account: account, isHeading: false, isTotal: false)
+                row.balance = line.shares.first.map(percent) ?? ""
+                return row
+            } + [Row(id: lines.count, title: say("Total"), depth: 0, amounts: [text(total)], account: nil, isHeading: false, isTotal: true)]
+        }
+        guard !lines.isEmpty else { return [] }
+        return reply.points.enumerated().map { index, point in
+            let hasTotal = hasNet ? chart.hasNet : true
+            var row = Row(
+                id: index, title: title(point), depth: 0, amounts: [hasTotal ? text(reply.totals[index]) : ""], account: nil, isHeading: false, isTotal: false)
+            // One line alone is the total, and said already.
+            row.parts = (lines.count > 1 || !hasTotal ? lines.filter { $0.kind != .net } : []).map { line in
+                Part(title: name(of: line), amount: isShare ? percent(line.shares[index]) : text(line.amounts[index]))
+            }
+            return row
+        }
+    }
+
+    // MARK: To take away
+
+    /// The names, and then a line for each day or account.
+    private func table(_ reply: RunChart.Reply, day: (Day) -> String, amount: (Amount) -> String, share: (Double) -> String) -> [[String]] {
+        let lines = shown(reply), isShare = showsShares(reply)
+        if isDivided {
+            return [[say("Name"), say("Amount"), say("Share", about: "percent of the whole")]]
+                + lines.map { [name(of: $0), amount($0.amounts[0]), $0.shares.first.map(share) ?? ""] }
+                + (reply.totals.first.map { [[say("Total"), amount($0), ""]] } ?? [])
+        }
+        let hasTotal = !hasNet && lines.count > 1
+        let head = (isFlow ? [say("From"), say("To")] : [say("Day")]) + lines.map(name) + (hasTotal ? [say("Total")] : [])
+        return [head] + reply.points.enumerated().map { index, point in
+            (isFlow ? [point.from.map(day) ?? "", day(point.to)] : [day(point.to)])
+                + lines.map { isShare ? share($0.shares[index]) : amount($0.amounts[index]) } + (hasTotal ? [amount(reply.totals[index])] : [])
+        }
+    }
+
+    func chartCsv(_ reply: RunChart.Reply) -> String {
+        // A share is a plain number too, so that a spreadsheet can count it.
+        let words = isDivided ? 1 : isFlow ? 2 : 1
+        let lines = table(reply, day: { $0.rawValue }, amount: { $0.rawValue }, share: { String((($0 * 10_000).rounded()) / 10_000) })
+        return lines.enumerated().map { index, line in
+            line.enumerated().map { index == 0 || $0.offset < words ? Self.field($0.element) : $0.element }.joined(separator: ",")
+        }.joined(separator: "\n") + "\n"
+    }
+
+    func chartTable(_ reply: RunChart.Reply) -> (html: String, columns: Int) {
+        let words = isFlow && !isDivided ? 2 : 1
+        let lines = table(reply, day: when.fullDay, amount: { AmountText.text($0, currency: reply.currency) }, share: percent)
+        func row(_ line: [String], _ tag: String, _ style: String) -> String {
+            "<tr\(style)>" + line.enumerated().map { "<\(tag)\($0.offset < words ? "" : " class=\"n\"")>\(PrintedPage.safe($0.element))</\(tag)>" }.joined() + "</tr>"
+        }
+        let body = lines.dropFirst().enumerated().map { row($0.element, "td", isDivided && $0.offset == lines.count - 2 ? " class=\"t\"" : "") }.joined()
+        return ("<table>" + row(lines[0], "th", "") + body + "</table>", lines[0].count)
+    }
+}

@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Charts
+import SwiftUI
+
+import SaldimaClient
+import SaldimaCore
+import SaldimaPresentation
+
+/// The picture of a report. Its numbers stand below it in words.
+struct ReportChart: View {
+    let picture: ReportModel.Picture
+    let title: String
+    @Environment(\.dynamicTypeSize) private var size
+
+    private struct Mark: Identifiable {
+        let id: Int
+        let series: String
+        let point: String
+        let value: Double
+    }
+
+    private var marks: [Mark] {
+        picture.series.flatMap { series in
+            series.values.enumerated().map { index, value in
+                Mark(id: series.id * 100_000 + index, series: series.name, point: String(index), value: value)
+            }
+        }
+    }
+
+    /// Not more than there is room for.
+    private var marked: [String] {
+        let most = size.isAccessibilitySize ? 2 : 4, step = max(1, Int((Double(picture.labels.count) / Double(most)).rounded(.up)))
+        return stride(from: 0, to: picture.labels.count, by: step).map(String.init)
+    }
+
+    var body: some View {
+        Group {
+            if picture.kind == .ring { ring } else { plot }
+        }
+        .chartForegroundStyleScale(domain: picture.series.map(\.name), range: picture.series.map(colour))
+        .chartLegend(position: .bottom, alignment: .leading, spacing: Spacing.s)
+        .frame(height: 260)
+        .padding(.vertical, Spacing.s)
+        .accessibilityLabel(title)
+    }
+
+    private var ring: some View {
+        Chart(marks) { mark in
+            SectorMark(angle: .value(mark.series, mark.value), innerRadius: .ratio(0.6), angularInset: 1)
+                .foregroundStyle(by: .value("Name", mark.series))
+        }
+    }
+
+    private var plot: some View {
+        Chart(marks) { mark in
+            switch picture.kind {
+            case .line:
+                LineMark(x: .value("Day", mark.point), y: .value("Amount", mark.value)).foregroundStyle(by: .value("Name", mark.series))
+                PointMark(x: .value("Day", mark.point), y: .value("Amount", mark.value)).foregroundStyle(by: .value("Name", mark.series)).symbolSize(16)
+            case .bars:
+                BarMark(x: .value("Day", mark.point), y: .value("Amount", mark.value)).foregroundStyle(by: .value("Name", mark.series))
+                    .position(by: .value("Name", mark.series))
+            case .stackedBars, .ring:
+                BarMark(x: .value("Day", mark.point), y: .value("Amount", mark.value)).foregroundStyle(by: .value("Name", mark.series))
+            }
+        }
+        .chartXScale(domain: picture.labels.indices.map(String.init))
+        .chartXAxis {
+            AxisMarks(values: marked) { value in
+                AxisTick()
+                if let index = value.as(String.self).flatMap({ Int($0) }), picture.labels.indices.contains(index) {
+                    AxisValueLabel { Text(picture.labels[index]) }
+                }
+            }
+        }
+        .chartYAxis {
+            AxisMarks { value in
+                AxisGridLine()
+                AxisValueLabel {
+                    if let number = value.as(Double.self) {
+                        if picture.isShare { Text(number, format: .percent.precision(.fractionLength(0))) } else { Text(number, format: .number.notation(.compactName)) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func colour(_ series: ReportModel.Picture.Series) -> Color {
+        switch series.colour {
+        case .one(let index): ChartPalette.categorical[index % ChartPalette.categorical.count]
+        case .rest: ChartPalette.other
+        case .good: ChartPalette.income
+        case .bad: ChartPalette.expense
+        }
+    }
+}
+
+/// What can be chosen for a chart.
+struct ChartOptionsForm: View {
+    @Bindable var model: ReportModel
+    let accounts: [Overview.Account]
+
+    private var isDivided: Bool { model.chart.isDivided && !model.hasNet }
+
+    var body: some View {
+        if !model.hasNet {
+            Section {
+                Picker("Show", selection: $model.chart.isDivided) {
+                    Text("How it changed").tag(false)
+                    Text("How it is divided").tag(true)
+                }
+            }
+        }
+        if !isDivided {
+            Section {
+                Picker("Drawn as", selection: $model.chart.look) {
+                    Text("Bars").tag(ChartChoices.Look.bars)
+                    Text("Line").tag(ChartChoices.Look.line)
+                }
+                Picker("A point for each", selection: $model.chart.step) { steps }
+                if model.hasNet {
+                    Toggle(model.report == .netWorth ? say("Assets and liabilities") : say("Income and expenses"), isOn: $model.chart.hasBoth)
+                    Toggle(model.report == .netWorth ? say("Net worth") : say("Net profit"), isOn: $model.chart.hasNet)
+                } else {
+                    if model.chart.look == .bars { Toggle("Accounts on top of each other", isOn: $model.chart.isStacked) }
+                    Toggle("Percent of the whole", isOn: $model.chart.hasShares)
+                }
+            }
+        }
+        if !model.hasNet {
+            Section {
+                NavigationLink {
+                    ReportAccountsView(accounts: accounts, chosen: $model.chart.accounts)
+                } label: {
+                    LabeledContent("Accounts", value: model.chart.accounts.map { "\($0.count)" } ?? say("Usual", about: "accounts of a report"))
+                }
+                Picker("Levels", selection: $model.chart.levels) {
+                    Text("All").tag(Int?.none)
+                    ForEach(1..<7) { Text($0, format: .number).tag(Int?.some($0)) }
+                }
+                Picker("Accounts at most", selection: Binding(get: { model.chart.maximum ?? (isDivided ? 7 : 8) }, set: { model.chart.maximum = $0 })) {
+                    ForEach(2..<25) { Text($0, format: .number).tag($0) }
+                }
+                Picker("In order of", selection: $model.chart.order) {
+                    ForEach(ChartChoices.Order.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
+                }
+                Toggle("Names with all they are in", isOn: $model.chart.hasLongNames)
+                if model.isFlow {
+                    Picker("Average for each", selection: $model.chart.average) {
+                        Text("None").tag(ChartChoices.Step?.none)
+                        ForEach(ChartChoices.Step.allCases.filter { [.day, .week, .month, .year].contains($0) }) { Text(ReportModel.name(of: $0)).tag(ChartChoices.Step?.some($0)) }
+                    }
+                }
+            }
+        }
+    }
+
+    private var steps: some View { ForEach(ChartChoices.Step.allCases) { Text(ReportModel.name(of: $0)).tag($0) } }
+}

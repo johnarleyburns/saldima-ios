@@ -7,7 +7,7 @@ import SaldimaCore
 /// Says when something happened, in the phone's own time and language habits.
 public struct WhenText: Sendable {
     private let calendar: Calendar
-    private let locale: Locale
+    let locale: Locale
 
     /// The one that GnuCash uses, with the week as the phone has it.
     public static var bookCalendar: Calendar { gregorian(like: .autoupdatingCurrent) }
@@ -77,6 +77,12 @@ public struct WhenText: Sendable {
         guard let (date, _, utc) = parts(of: day) else { return String(day.rawValue.prefix(7)) }
         return date.formatted(
             Date.FormatStyle(locale: locale, calendar: utc, timeZone: .gmt).month(.wide).year())
+    }
+
+    /// Nothing of the month comes after this day.
+    func endsMonth(_ day: Day) -> Bool {
+        guard let (date, _, utc) = parts(of: day) else { return false }
+        return utc.component(.day, from: date.addingTimeInterval(86400)) == 1
     }
 
     /// "Jan 1, 2026", for when the year is the point.
