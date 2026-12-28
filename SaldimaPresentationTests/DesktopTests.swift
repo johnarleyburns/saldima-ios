@@ -36,6 +36,8 @@ struct DesktopTests {
             let documents: [String: Document]
             /// What the plans move in 2027, by the name of the account, without a sign.
             let planned: [String: Int64]
+            /// What each budget comes to, by its name: income less expenses in cents.
+            let budgets: [String: Int64]
         }
         struct Document: Encodable { let job: String?, kind: String, total: Int64?, open: Int64, due: String?, partner: String, lines: [String] }
         func cents(_ money: Money) -> Int64 { money.num * (100 / money.denom) }
@@ -52,10 +54,15 @@ struct DesktopTests {
         }
         let names = Dictionary(uniqueKeysWithValues: flat(try await store.accounts()).map { ($0.guid, $0.name) })
         let planned = try await store.plannedChanges(from: "2027-01-01", to: "2027-12-31").map { (names[$0.key] ?? "", Int64(cents($0.value).magnitude)) }
+        var budgets: [String: Int64] = [:]
+        for one in try await store.budgets() {
+            let net = try await store.budgetBook(one.guid).incomeStatement().last?.amounts.first ?? nil
+            budgets[one.name] = cents(net ?? .zero)
+        }
         let days = transactions.filter { written?.contains($0.guid) ?? true }.map { ($0.guid.rawValue, $0.date) }
         try JSONEncoder().encode(Right(
             balances: balances, transactions: transactions.count, days: Dictionary(uniqueKeysWithValues: days),
-            documents: Dictionary(uniqueKeysWithValues: documents), planned: Dictionary(uniqueKeysWithValues: planned)))
+            documents: Dictionary(uniqueKeysWithValues: documents), planned: Dictionary(uniqueKeysWithValues: planned), budgets: budgets))
             .write(to: url.deletingPathExtension().appendingPathExtension("json"))
     }
 
@@ -397,6 +404,21 @@ struct DesktopTests {
         let store = try BookStore(url: phone.books.file(of: try #require(phone.books.open).id))
         #expect(try await store.plannedChanges(from: "2027-01-01", to: "2027-12-31").count == 2)
         try await handOver("plans", file())
+    }
+
+    @Test("a budget that the app made is one that GnuCash adds up to the same")
+    func budgets() async throws {
+        try await phone.addBook { store, ids in
+            let income = try need(ids, "INCOME"), food = try need(ids, "EXPENSE")
+            let budget = try await store.createBudget(BudgetDraft(name: "Next year", periodCount: 4, recurrence: Recurrence(periodType: .month, multiplier: 3, start: "2027-01-01")), ids: SystemIDGenerator())
+            try await store.saveBudgetAmounts(budget, edits: try (0..<4).flatMap { period in
+                [
+                    .init(accountGuid: income, periodIndex: period, amount: try Money(num: -1_000_00, denom: 100)),
+                    .init(accountGuid: food, periodIndex: period, amount: try Money(num: Int64(300_25 + period), denom: 100), note: period == 1 ? "Easter & more" : nil),
+                ]
+            })
+        }
+        try await handOver("budget", file())
     }
 
     @Test("a book in euros that also knows the dollar stays in euros")

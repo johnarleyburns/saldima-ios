@@ -8,6 +8,7 @@ Beside each `name.gnucash` lies `name.json`: the balance of every account in cen
 by GUID, the number of transactions, and the day of each that the app wrote. GnuCash
 must find the same, also in America, and must not complain about the file. Needs Ubuntu's gnucash and python3-gnucash.
 """
+import gzip
 import json
 import os
 import subprocess
@@ -85,6 +86,33 @@ def look_at_plans(path, planned):
     return [f"{name}: GnuCash plans {found.get(name)}, the app {cents}" for name, cents in planned.items() if found.get(name) != cents]
 
 
+def look_at_budgets(path, budgets):
+    """What GnuCash itself makes of each budget: income less expenses."""
+    import re
+    import tempfile
+
+    import gnucash_reports
+
+    raw = path.read_bytes()
+    text = (gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).decode()
+    gnucash_reports.BUDGETS.update((name, guid) for guid, name in re.findall(r'<bgt:id type="guid">(\w+)</bgt:id>\s*<bgt:name>(.*?)<', text))
+    wrong = []
+    with tempfile.TemporaryDirectory() as home:
+        home = Path(home)
+        (home / "gnucash").mkdir()
+        gnucash_reports.find_reports(home)
+        for name, cents in budgets.items():
+            rows = gnucash_reports.run(home, path.resolve(), "Budget Income Statement", {"General/Budget": name})
+            found = None
+            for row in rows:
+                cells = [cell.replace("\u00a0", " ").strip() for cell in row if cell.strip()]
+                if len(cells) == 2 and cells[0].startswith(("Net income for Budget", "Net loss for Budget")):
+                    found = round(float(cells[1].replace("$", "").replace(",", "")) * 100) * (-1 if cells[0].startswith("Net loss") else 1)
+            if found != cents:
+                wrong.append(f"{name}: GnuCash says {found}, the app {cents}")
+    return wrong
+
+
 def main(folder):
     failed = False
     books = sorted(Path(folder).glob("*.gnucash"))
@@ -116,6 +144,8 @@ def main(folder):
                 wrong.append(f"{name}: GnuCash does not take it for paid")
         if right.get("planned"):
             wrong += look_at_plans(path, right["planned"])
+        if right.get("budgets"):
+            wrong += look_at_budgets(path, right["budgets"])
         problems = wrong + complaints[:5] + (run.stderr.splitlines()[-3:] if run.returncode else [])
         failed = failed or bool(problems)
         print(f"DESKTOP {path.name}: {'WRONG' if problems else 'same'}, {found['transactions']} transactions,"
