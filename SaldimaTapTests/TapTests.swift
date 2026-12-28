@@ -673,6 +673,15 @@ final class TapTests: XCTestCase {
         tap("Budget", in: app)
         XCTAssertTrue(app.buttons["Later"].waitForExistence(timeout: 10))
         picture("49c budget")
+        back(app)
+        tap("Reports", in: app)
+        tap("Budget report", in: app)
+        expect("Budget report", in: app)
+        picture("49d budget report")
+        back(app)
+        tap("Budget over time", in: app)
+        expect("Budget over time", in: app)
+        picture("49e budget over time")
     }
 
     func testSettingsOpen() {

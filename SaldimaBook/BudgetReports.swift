@@ -51,6 +51,9 @@ public struct BudgetTable: Equatable, Sendable {
     public struct Cell: Equatable, Sendable {
         public let budget: Money
         public let actual: Money
+
+        public init(budget: Money, actual: Money) { (self.budget, self.actual) = (budget, actual) }
+
         public var difference: Money { get throws { try Money.subtract(budget, actual) } }
     }
 
@@ -204,6 +207,15 @@ extension BudgetBook {
         var options = BudgetReportOptions()
         (options.range, options.accounts, options.levels, options.addsUp, options.hasBefore, options.hasAfter) = (range, [account], nil, addsUp, false, false)
         return try table(options).rows.first?.cells ?? []
+    }
+
+    /// All expenses together over time.
+    public func expenses(_ range: ClosedRange<Int>, addsUp: Bool) throws -> [BudgetTable.Cell] {
+        try book.roots.filter { $0.part == .expenses }.reduce([]) { sums, root in
+            let cells = try line(of: root.id, range, addsUp: addsUp)
+            guard !sums.isEmpty else { return cells }
+            return try zip(sums, cells).map { .init(budget: try Money.add($0.budget, $1.budget).normalized(), actual: try Money.add($0.actual, $1.actual).normalized()) }
+        }
     }
 }
 

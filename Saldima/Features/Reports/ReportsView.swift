@@ -44,7 +44,7 @@ struct ReportView: View {
 
     var body: some View {
         List {
-            Section { period }
+            if model.report.isBudget { budget } else { Section { period } }
             if model.isKnown {
                 if let picture = model.picture { Section { ReportChart(picture: picture, title: model.title) } }
                 if let nothing = model.nothingToDraw { Text(nothing).foregroundStyle(.secondary) }
@@ -78,6 +78,27 @@ struct ReportView: View {
         .onChange(of: overview.changes) { Task { await model.load() } }
         .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model) }
         .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, model: model) }
+    }
+
+    /// Which budget, and which of its periods.
+    @ViewBuilder private var budget: some View {
+        if let shown = model.budget, model.hasPeriods || model.budgets.count > 1 {
+            Section {
+                if model.budgets.count > 1 {
+                    Picker("Budget", selection: Binding(get: { shown.id }, set: { model.chooseBudget($0) })) {
+                        ForEach(model.budgets) { Text($0.name).tag($0.id) }
+                    }
+                }
+                if model.hasPeriods {
+                    Picker(model.hasRange ? say("From") : say("Period"), selection: $model.firstPeriod) { periods(of: shown) }
+                    if model.hasRange { Picker("To", selection: $model.lastPeriod) { periods(of: shown) } }
+                }
+            }
+        }
+    }
+
+    private func periods(of budget: BudgetCard) -> some View {
+        ForEach(budget.periods.indices, id: \.self) { Text(model.title(ofPeriod: $0)).tag($0) }
     }
 
     @ViewBuilder private var period: some View {
@@ -173,7 +194,7 @@ private struct ReportOptionsView: View {
 
     private var hasTable: Bool { !model.hasDetails && ![.trialBalance, .equityStatement, .cashFlow].contains(model.report) }
     private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
-    private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss }
+    private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss || model.report == .budgetIncome }
     private var parts: [StatementPart] {
         model.report == .balanceSheet ? [.assets, .liabilities, .equity] : isIncome ? [.income, .expenses] : []
     }
@@ -190,6 +211,7 @@ private struct ReportOptionsView: View {
                     }
                 }
                 if model.report == .customerSummary { customers }
+                if model.report.isBudget { budget }
                 if hasTable { table }
                 if choosesAccounts {
                     Section {
@@ -213,7 +235,7 @@ private struct ReportOptionsView: View {
                         .pickerStyle(.inline)
                     }
                 }
-                if model.report == .trialBalance || model.report == .equityStatement || isIncome { pattern(say("Closing entries"), $model.choices.closing) }
+                if model.report == .trialBalance || model.report == .equityStatement || isIncome && !model.report.isBudget { pattern(say("Closing entries"), $model.choices.closing) }
                 if model.report == .trialBalance { pattern(say("Adjusting entries"), $model.choices.adjusting) }
                 if !parts.isEmpty {
                     Section {
@@ -234,6 +256,42 @@ private struct ReportOptionsView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .coveredWhenAway(app)
+    }
+
+    @ViewBuilder private var budget: some View {
+        switch model.report {
+        case .budgetReport:
+            Section {
+                Picker("Levels", selection: $model.choices.levels) {
+                    Text("All").tag(Int?.none)
+                    ForEach(1..<7) { Text($0, format: .number).tag(Int?.some($0)) }
+                }
+                Toggle("Deeper accounts at the last level", isOn: $model.choices.isFlat)
+                Toggle("Unused accounts", isOn: $model.choices.showsUnused)
+                NavigationLink {
+                    ReportAccountsView(accounts: accounts, chosen: $model.choices.accounts)
+                } label: {
+                    LabeledContent("Accounts", value: model.choices.accounts.map { "\($0.count)" } ?? say("Usual", about: "accounts of a report"))
+                }
+                Toggle("And the accounts in them", isOn: $model.choices.includesChildren)
+            }
+        case .budgetChart:
+            Section {
+                Picker("Drawn as", selection: $model.chart.look) {
+                    Text("Bars").tag(ChartChoices.Look.bars)
+                    Text("Line").tag(ChartChoices.Look.line)
+                }
+                Toggle("Each period with all before it", isOn: $model.budgeting.addsUp)
+                Picker("Account", selection: $model.budgeting.account) {
+                    Text("Expenses").tag(Guid?.none)
+                    ForEach(accounts, id: \.id) { Text($0.path).tag(Guid?.some($0.id)) }
+                }
+                .pickerStyle(.navigationLink)
+            }
+        case .budgetBalance:
+            Section { Toggle("What there was before, and what is new", isOn: $model.budgeting.tellsNew) }
+        default: EmptyView()
+        }
     }
 
     private var customers: some View {

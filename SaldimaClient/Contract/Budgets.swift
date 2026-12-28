@@ -138,3 +138,74 @@ public struct PlanAmount: ToolCall, Equatable {
 
     public typealias Reply = CreateBudget.Reply
 }
+
+/// What can be chosen for a report about a budget. It starts as GnuCash starts.
+public struct BudgetChoices: Codable, Equatable, Sendable {
+    /// Nil for the one that today is in.
+    public var budget: Guid?
+    /// Periods, counted from 0. Nil for the whole budget.
+    public var first: Int?
+    public var last: Int?
+    /// Each period with all before it.
+    public var addsUp = false
+    /// Of the chart. Nil for all expenses.
+    public var account: Guid?
+    /// Of the balance sheet: what there was before, and what the budget adds.
+    public var tellsNew = true
+
+    public init() {}
+}
+
+public struct RunBudget: ToolCall, Equatable {
+    public static let name = "run_budget"
+
+    public let report: ReportName
+    public let choices: ReportChoices
+    public let budgeting: BudgetChoices
+
+    public init(_ report: ReportName, choices: ReportChoices = .init(), budgeting: BudgetChoices = .init()) {
+        (self.report, self.choices, self.budgeting) = (report, choices, budgeting)
+    }
+
+    /// Income, debts and equity as positive.
+    public struct Cell: Codable, Equatable, Sendable {
+        public let planned: Amount
+        public let happened: Amount
+        public let difference: Amount
+
+        public init(planned: Amount, happened: Amount, difference: Amount) { (self.planned, self.happened, self.difference) = (planned, happened, difference) }
+    }
+
+    public struct Line: Codable, Equatable, Sendable {
+        /// Nil for the total of its part.
+        public let account: Guid?
+        public let name: String
+        public let part: StatementPart
+        public let depth: Int
+        /// One for each period that was asked for.
+        public let cells: [Cell]
+        public let total: Cell
+
+        public init(account: Guid?, name: String, part: StatementPart, depth: Int, cells: [Cell], total: Cell) {
+            (self.account, self.name, self.part, self.depth, self.cells, self.total) = (account, name, part, depth, cells, total)
+        }
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let currency: String
+        /// All there are, and which one this is. Nil when there is none.
+        public let budgets: [BudgetCard]
+        public let budget: BudgetCard?
+        public let first: Int
+        public let last: Int
+        /// Of a statement.
+        public let rows: [RunReport.Row]
+        public let lines: [Line]
+        public let complete: Bool
+
+        public init(currency: String, budgets: [BudgetCard], budget: BudgetCard?, first: Int, last: Int, rows: [RunReport.Row], lines: [Line], complete: Bool) {
+            (self.currency, self.budgets, self.budget, self.first, self.last) = (currency, budgets, budget, first, last)
+            (self.rows, self.lines, self.complete) = (rows, lines, complete)
+        }
+    }
+}

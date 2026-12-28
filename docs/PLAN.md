@@ -158,8 +158,10 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   currencies, and a loan's plan. A plan with any of these is shown, but can only be entered in desktop GnuCash.
 - [x] 5.1g Budgets: the six reports in the engine as GnuCash draws them, and a page with one period at a time, what was planned, what happened and
   what is left. Amounts and notes for one period or several, and a budget that begins with last year.
-- [ ] 5.1h The budget reports under Reports. Changing the days of a budget that is there, and one of its budgets as a copy. A budget from before
-  GnuCash 3.8 has other signs, which GnuCash turns around when it opens the book. The app does not yet.
+- [x] 5.1h The budget reports under Reports: the budget report with each period in the spreadsheet, the planned income statement and balance sheet, one
+  period by account, and a budget over time.
+- [ ] 5.1i Changing the days of a budget that is there, and a copy of one. A budget from before GnuCash 3.8 has other signs, which GnuCash
+  turns around when it opens the book. The app does not yet.
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
   2026-12-26). And saved report settings. This needs an interpreter of
   our own for the part of Guile and of the report functions that such files use, behaviour only, no code from

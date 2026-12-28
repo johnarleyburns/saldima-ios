@@ -28,7 +28,8 @@ Job Reports and the Customer Summary are compared on 231 pages (`scripts/party-a
 open from the customer, vendor, employee or job itself. Of these are missing: what each payment paid in amounts, and the links of documents. The Balance Forecast
 and the Future Scheduled Transactions Summary are compared on 206 pages (`scripts/forecast-answers.py`, `SaldimaBook/ForecastReport.swift`). They look ahead from
 today, and what is planned for the first day counts once. The six budget reports are compared on
-321 pages (`scripts/budget-answers.py`, `SaldimaBook/BudgetReports.swift`) and have no screens yet. What is missing: the picture on paper, other currencies and price
+321 pages (`scripts/budget-answers.py`, `SaldimaBook/BudgetReports.swift`) and have
+five pages under Reports, as an income statement and a profit and loss are the same. Missing of these are the notes and the links to transactions. What is missing: the picture on paper, other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 
@@ -94,12 +95,12 @@ Later versions of GnuCash can add some. The list is compared again before the re
 
 ## Budgets
 
-- [ ] Budget Report
-- [ ] Budget Balance Sheet
-- [ ] Budget Income Statement
-- [ ] Budget Profit & Loss
-- [ ] Budget Flow
-- [ ] Budget Chart
+- [x] Budget Report
+- [x] Budget Balance Sheet
+- [x] Budget Income Statement
+- [x] Budget Profit & Loss
+- [x] Budget Flow
+- [x] Budget Chart
 
 ## Business
 

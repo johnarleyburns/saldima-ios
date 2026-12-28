@@ -92,6 +92,7 @@ extension ReportModel {
     private func showsShares(_ reply: RunChart.Reply) -> Bool { chart.hasShares && isOfAccounts && chartView == .overTime && !lacksShares(reply) }
 
     public var picture: Picture? {
+        if report == .budgetChart { return budgetPicture }
         guard let drawn, !drawn.series.isEmpty else { return nil }
         if chartView == .weekdays {
             guard let line = drawn.series.first, line.amounts.count == 7 else { return nil }
@@ -124,6 +125,7 @@ extension ReportModel {
 
     /// Instead of the picture.
     public var nothingToDraw: String? {
+        if let noBudget { return noBudget }
         guard let drawn, drawn.series.isEmpty else { return nil }
         return say("There is nothing to draw in this time.")
     }
