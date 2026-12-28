@@ -49,7 +49,7 @@ struct PartyReportTests {
         if report.before.num != 0 { rows.append([short(from)] + blanks(8) + [try dollars(report.before), ""]) }
         for line in report.lines {
             let word = line.kind == .payment ? "Payment" : line.kind == .creditNote ? "Credit Note" : [.invoice: "Invoice", .bill: "Bill", .voucher: "Expense"][kind] ?? ""
-            var row = [short(line.day), try line.due.map(short) ?? "", line.number, word, line.text]
+            var row = [short(line.day), line.due.map(short) ?? "", line.number, word, line.text]
             row += [try line.net.map(dollars) ?? "", try line.tax.map(dollars) ?? ""]
             row += line.amount.num > 0 ? sides(try dollars(line.amount), "") : sides("", try dollars(line.amount.negated()))
             row += [try dollars(line.balance), line.kind == .payment ? line.paid.joined() : line.isSettled ? "Paid" : ""]
