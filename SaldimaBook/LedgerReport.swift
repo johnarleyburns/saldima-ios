@@ -219,7 +219,7 @@ extension ReportBook {
         order: @escaping Order = { $0.localizedCompare($1) }
     ) throws -> [LedgerLine] {
         let paths = paths()
-        var entries = try chosen(from: from, to: to, options, details: details, paths: paths, order: order)
+        var (entries, balances) = try chosen(from: from, to: to, options, details: details, paths: paths, order: order)
         let sorts = [options.first, options.second]
         // The order of the register holds wherever the keys are the same.
         for sort in sorts.reversed() { entries = try sorted(entries, by: sort, paths: paths, order: order) }
@@ -254,8 +254,9 @@ extension ReportBook {
             guard options.hasOtherSides else { continue }
             for split in entry.transaction.splits where split.guid != entry.split.guid {
                 lines.append(try self.line(.otherSide, Entry(
-                    transaction: entry.transaction, split: split, details: entry.details, day: entry.day,
-                    reconciled: Self.day(split), amount: entry.transaction.voided ? split.voidFormerValue ?? split.value : split.value, other: nil), options.signs))
+                    transaction: entry.transaction, split: split, details: entry.details, day: entry.day, reconciled: Self.day(split),
+                    amount: entry.transaction.voided ? split.voidFormerValue ?? split.value : split.value, other: nil,
+                    balance: split.guid.flatMap { balances[$0] } ?? .zero), options.signs))
             }
         }
         close(to: 0)
@@ -263,32 +264,56 @@ extension ReportBook {
         return lines
     }
 
-    /// The totals of a ledger beside each other.
-    public static func summary(of lines: [LedgerLine], cents: Int64 = 100) throws -> LedgerSummary? {
-        var columns: [LedgerLine.Group] = [], cells: [LedgerLine.Group: Money] = [:], rows: [(group: LedgerLine.Group, cells: [LedgerLine.Group: Money], total: Money)] = []
+    /// The totals of a ledger beside each other, always from first to last. Nil when nothing was added up.
+    public func ledgerSummary(
+        of lines: [LedgerLine], _ options: LedgerOptions, cents: Int64 = 100, order: @escaping Order = { $0.localizedCompare($1) }
+    ) throws -> LedgerSummary? {
+        let keys = [options.first, options.second].filter(\.makesGroups).map(\.key)
+        var cells: [LedgerLine.Group: [LedgerLine.Group: Money]] = [:], totals: [LedgerLine.Group: Money] = [:], columns: Set<LedgerLine.Group> = []
+        var inner: [(group: LedgerLine.Group, amount: Money)] = []
         for line in lines {
             switch line.kind {
-            case .total(1, let group):
-                if !columns.contains(group) { columns.append(group) }
-                cells[group] = line.amount
+            case .total(1, let group): inner.append((group, line.amount ?? .zero))
             case .total(_, let group):
-                rows.append((group, cells, line.amount ?? .zero))
-                cells = [:]
+                // A month can come twice, when the lines are in the order of their reconciling.
+                totals[group] = try Money.add(totals[group] ?? .zero, line.amount ?? .zero)
+                for one in inner {
+                    columns.insert(one.group)
+                    cells[group, default: [:]][one.group] = try Money.add(cells[group]?[one.group] ?? .zero, one.amount)
+                }
+                inner = []
             default: break
             }
         }
-        guard !rows.isEmpty, let total = lines.last?.amount else { return nil }
-        // Periods stand in their order, also when one was first met in a later row.
-        columns = columns.enumerated().sorted { one, other in
-            if case .period(_, let day, _) = one.element, case .period(_, let otherDay, _) = other.element { return day < otherDay }
-            return one.offset < other.offset
-        }.map(\.element)
-        func average(_ money: Money) throws -> Money? {
-            columns.isEmpty ? nil : try Money.multiply(money, Money(num: 1, denom: Int64(columns.count))).rounded(toFraction: cents).normalized()
+        guard !totals.isEmpty else { return nil }
+        let paths = paths(), codes = codes()
+        func sorted(_ groups: some Sequence<LedgerLine.Group>, _ key: LedgerOptions.Key) -> [LedgerLine.Group] {
+            groups.sorted { one, other in
+                let ranks = (Self.rank(one, key), Self.rank(other, key))
+                if ranks.0 != ranks.1 { return ranks.0 < ranks.1 }
+                let isByCode = key == .accountCode || key == .otherAccountCode
+                func text(_ group: LedgerLine.Group) -> String {
+                    switch group {
+                    case .account(let id): (isByCode ? codes[id] : paths[id]) ?? ""
+                    case .period(_, let from, _): from
+                    case .text(let text): text
+                    case .split, .state: ""
+                    }
+                }
+                return order(text(one), text(other)) == .orderedAscending
+            }
         }
+        let wide = keys.count > 1 ? sorted(columns, keys[1]) : []
+        func average(_ money: Money) throws -> Money? {
+            wide.count < 2 ? nil : try Money.multiply(money, Money(num: 1, denom: Int64(wide.count))).rounded(toFraction: cents).normalized()
+        }
+        let total = try totals.values.reduce(.zero, Money.add)
         return LedgerSummary(
-            columns: columns,
-            rows: try rows.map { row in .init(group: row.group, amounts: columns.map { row.cells[$0] }, total: row.total, average: try average(row.total)) },
+            columns: wide,
+            rows: try sorted(totals.keys, keys[0]).map { group in
+                let total = totals[group] ?? .zero
+                return .init(group: group, amounts: wide.map { cells[group]?[$0] }, total: total, average: try average(total))
+            },
             total: total, average: try average(total))
     }
 
@@ -309,16 +334,27 @@ extension ReportBook {
         }
     }
 
+    /// What has several other sides stands before all names, and after all codes.
+    private static func rank(_ group: LedgerLine.Group, _ key: LedgerOptions.Key) -> Int {
+        switch group {
+        case .split: key == .otherAccountCode ? 1 : -1
+        case .state(let state): ["y": 0, "c": 1, "n": 2][state] ?? 3
+        default: 0
+        }
+    }
+
     private static func day(_ split: StoredSplit) -> String? { split.reconcileState == "y" ? split.reconcileDate.map { localDay($0) } : nil }
 
     private func chosen(
         from: String, to: String, _ options: LedgerOptions, details: [Guid: TransactionDetails], paths: [Guid: String], order: @escaping Order
-    ) throws -> [Entry] {
+    ) throws -> (entries: [Entry], balances: [Guid: Money]) {
         let named = try options.accountSearch.matcher(), said = try options.search.matcher()
         let accounts = options.accounts.filter { account in !foreign.contains(account) && (named.map { $0([paths[account] ?? ""]) } ?? true) }
+        // The balances of the other sides are asked for too.
+        let counted = options.hasOtherSides ? Set(paths.keys) : accounts
         var entries: [Entry] = []
         for transaction in transactions {
-            let sides = transaction.splits.filter { accounts.contains($0.accountGuid) }
+            let sides = transaction.splits.filter { counted.contains($0.accountGuid) }
             if sides.isEmpty { continue }
             let more = details[transaction.guid] ?? TransactionDetails(), day = String(transaction.date.prefix(10))
             for split in sides {
@@ -330,13 +366,15 @@ extension ReportBook {
             }
         }
         entries.sort { precedes($0, $1, order) }
-        var balances: [Guid: Money] = [:]
+        var balances: [Guid: Money] = [:], bySide: [Guid: Money] = [:]
         for index in entries.indices {
             let account = entries[index].split.accountGuid
             entries[index].balance = try Money.add(balances[account] ?? .zero, entries[index].split.value)
             balances[account] = entries[index].balance
+            if options.hasOtherSides, let side = entries[index].split.guid { bySide[side] = entries[index].balance }
         }
-        return entries.filter { entry in
+        let wanted = entries.filter { entry in
+            guard accounts.contains(entry.split.accountGuid) else { return false }
             let transaction = entry.transaction, isClosing = isMarkedClosing(transaction.guid)
             let isInTime = switch options.day {
             case .posted: (from...to).contains(entry.day)
@@ -359,6 +397,7 @@ extension ReportBook {
                 && !(options.without.map { without in transaction.splits.contains { without.contains($0.accountGuid) } } ?? false)
                 && (said.map { $0([transaction.description, entry.details.notes, entry.split.memo]) } ?? true)
         }
+        return (wanted, bySide)
     }
 
     /// The order of GnuCash's register.
@@ -466,7 +505,7 @@ extension ReportBook {
         (line.memo, line.notes, line.state, line.reconciled) = (entry.split.memo, entry.details.notes, entry.split.reconcileState, entry.reconciled)
         (line.account, line.other, line.amount) = (entry.split.accountGuid, entry.other, entry.amount.normalized())
         line.shown = read(entry.amount, entry.split.accountGuid, signs)
-        if kind == .entry { line.balance = read(entry.balance, entry.split.accountGuid, .creditAccounts) }
+        line.balance = read(entry.balance, entry.split.accountGuid, .creditAccounts)
         return line
     }
 
@@ -518,7 +557,8 @@ extension ReportBook {
 }
 
 extension BookStore {
-    /// The number, the notes and the day of entry of each transaction that has a side in one of these accounts.
+    /// The number, the notes and the day of entry of each transaction that has a side in one of these accounts. A ledger
+    /// that shows the other sides needs them of all accounts, for the balances.
     public func transactionDetails(in accounts: Set<Guid>) throws -> [Guid: TransactionDetails] {
         guard let document else { throw BookStoreError.cannotOpen }
         var found: [Guid: TransactionDetails] = [:]

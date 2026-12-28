@@ -212,10 +212,10 @@ struct LedgerReportTests {
         }
 
         func draw(_ summary: LedgerSummary) throws -> [[String]] {
-            let hasColumns = !summary.columns.isEmpty
+            let hasColumns = summary.columns.count > 1
             var rows = [[""] + summary.columns.map(words) + ["Total"] + (hasColumns ? ["Average"] : [])]
             for row in summary.rows { rows.append([words(row.group)] + (try (row.amounts + [row.total] + (hasColumns ? [row.average] : [])).map(dollars))) }
-            rows.append(["Grand Total"] + summary.columns.map { _ in "" } + (try ([summary.total] + (hasColumns ? [summary.average] : [])).map(dollars)))
+            if one.flag("Display/Grand Total", true) { rows.append(["Grand Total"] + summary.columns.map { _ in "" } + (try ([summary.total] + (hasColumns ? [summary.average] : [])).map(dollars))) }
             return rows
         }
     }
@@ -241,7 +241,7 @@ struct LedgerReportTests {
                 let place = zip(mine, one.rows).enumerated().first { $0.element.0 != $0.element.1 }
                 if wrong <= 12 { Issue.record("\(one.report) \(one.options)\nline \(place?.offset ?? -1) of \(mine.count), \(one.rows.count)\nmine  \(place?.element.0 ?? [])\nright \(place?.element.1 ?? [])") }
             }
-            guard one.flag("Display/Subtotal Table", false), page.options.first.makesGroups, let summary = try ReportBook.summary(of: lines) else { continue }
+            guard one.flag("Display/Subtotal Table", false), page.options.first.makesGroups, let summary = try book.ledgerSummary(of: lines, page.options, order: plain) else { continue }
             let table = try page.draw(summary)
             #expect(table == one.table, "\(one.options)")
         }

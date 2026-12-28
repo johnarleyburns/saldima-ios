@@ -51,8 +51,11 @@ def pages(count):
         # The same key twice, and no order at all, are not offered.
         if first == second or first == second == "none" or (first.startswith("account") and second.startswith("account")):
             continue
-        if first.startswith("corresponding") and second.startswith("corresponding") or (first == "none" and second == "none"):
+        if first.startswith("corresponding") and second.startswith("corresponding") or (first == "none" and second in ["none", "register-order"]):
             continue
+        # GnuCash 5.5 forgets the descending order of the register there.
+        if first in ["date", "reconciled-date", "reconciled-status"] and second == "register-order":
+            options.pop("Sorting/Secondary Sort Order", None)
         yield options
 
 
