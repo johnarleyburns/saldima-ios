@@ -106,7 +106,7 @@ public final class BudgetModel {
     public var summary: String {
         guard let budget else { return "" }
         guard let now, now.budget == budget.id else { return budget.name }
-        guard let spent = now.reply.sections.first(where: { $0.part == .expenses }) else { return budget.name }
+        guard let spent = now.reply.sections.first(where: { $0.part == .expenses }), AmountText.direction(spent.planned) != .zero else { return budget.name }
         return say("\(text(spent.happened)) of \(text(spent.planned)) spent, \(now.title)")
     }
 
@@ -228,23 +228,35 @@ public final class BudgetModel {
         return await work(PlanAmount(budget: budget.id, accountId: account, periods: periods, amount: amount, note: period.map { .init(period: $0, text: note) }))
     }
 
-    public func create(_ title: String, first: Date, step: CreateBudget.Step, count: Int, start: CreateBudget.Start) async -> Bool {
+    public func create(_ title: String, first: Date, step: CreateBudget.Step, count: Int, start: CreateBudget.Start, copied: Guid? = nil) async -> Bool {
         let id = ids.guid()
-        guard await work(CreateBudget(id: id, title: title, first: when.dayOf(first), step: step, count: count, start: start), thenLoad: false) else { return false }
+        guard await work(CreateBudget(id: id, title: title, first: when.dayOf(first), step: step, count: count, start: start, copied: copied), thenLoad: false) else { return false }
         (chosen, place) = (id, nil)
         await load()
         return true
     }
 
-    public func change(_ title: String, notes: String, count: Int) async -> Bool {
+    public func change(_ title: String, notes: String, first: Date, step: CreateBudget.Step?, count: Int) async -> Bool {
         guard let budget else { return false }
-        return await work(ChangeBudget(id: budget.id, title: title, notes: notes, count: count))
+        return await work(ChangeBudget(id: budget.id, title: title, notes: notes, first: when.dayOf(first), step: step, count: count))
     }
 
     public func delete() async {
         guard let budget, await work(DeleteBudget(id: budget.id), thenLoad: false) else { return }
         (chosen, place) = (nil, nil)
         await load()
+    }
+
+    public var firstDate: Date { budget?.periods.first.flatMap { when.date(of: $0.from) } ?? usualStart }
+
+    /// A copy is mostly for the time after: "Budget 2026" becomes "Budget 2027" and begins a year later.
+    public var next: (title: String, first: Date) {
+        guard let budget, let first = budget.periods.first?.from, let last = budget.periods.last?.to else { return (usualTitle, usualStart) }
+        let year = String(first.rawValue.prefix(4)), after = String((Int(year) ?? 0) + 1)
+        guard budget.name.contains(year), (360...371).contains(first.days(to: last)), let day = Day(after + first.rawValue.dropFirst(4)), let date = when.date(of: day) else {
+            return (say("Copy of \(budget.name)"), firstDate)
+        }
+        return (budget.name.replacing(year, with: after), date)
     }
 
     /// The first day of this year, where most budgets begin.

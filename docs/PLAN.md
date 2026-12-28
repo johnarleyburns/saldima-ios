@@ -160,8 +160,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   what is left. Amounts and notes for one period or several, and a budget that begins with last year.
 - [x] 5.1h The budget reports under Reports: the budget report with each period in the spreadsheet, the planned income statement and balance sheet, one
   period by account, and a budget over time.
-- [ ] 5.1i Changing the days of a budget that is there, and a copy of one. A budget from before GnuCash 3.8 has other signs, which GnuCash
-  turns around when it opens the book. The app does not yet.
+- [x] 5.1i Changing the days of a budget, a copy for the next year, and the signs of budgets from before GnuCash 3.8, turned around by the rule
+  that GnuCash follows (`scripts/budget-signs.py`, 1,750 random budgets the same, 250 of them kept).
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
   2026-12-26). And saved report settings. This needs an interpreter of
   our own for the part of Guile and of the report functions that such files use, behaviour only, no code from

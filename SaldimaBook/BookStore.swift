@@ -425,8 +425,11 @@ public struct BudgetEditDraft: Sendable, Hashable {
     public var name: String
     public var description: String
     public var periodCount: Int
+    /// Nil keeps its days.
+    public var recurrence: Recurrence?
 
-    public init(name: String, description: String, periodCount: Int) {
+    public init(name: String, description: String, periodCount: Int, recurrence: Recurrence? = nil) {
+        self.recurrence = recurrence
         self.name = name
         self.description = description
         self.periodCount = periodCount
@@ -1428,6 +1431,7 @@ public actor BookStore {
         guard !name.isEmpty else { throw BudgetError.invalidName }
         guard draft.periodCount >= 1 else { throw BudgetError.invalidPeriodCount }
         document.updateBudget(guid, name: name, description: draft.description, periodCount: draft.periodCount)
+        if let days = draft.recurrence { document.changeBudgetDays(guid, days) }
         try save()
     }
 
@@ -1500,6 +1504,18 @@ public actor BookStore {
             if let note = edit.note { document.setBudgetNote(budgetGuid, accountGuid: edit.accountGuid, periodIndex: edit.periodIndex, note: note) }
         }
         try save()
+    }
+
+    /// Every amount and note of one budget, for another. What is beyond its periods is left out.
+    public func budgetEdits(from budget: Guid, periods: Int) throws -> [BudgetAmountEdit] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard document.budget(budget) != nil else { throw BudgetError.unknownBudget(budget) }
+        let (amounts, notes) = document.budgetCells(budget)
+        return Set(amounts.keys).union(notes.keys).flatMap { account in
+            Set((amounts[account] ?? [:]).keys).union((notes[account] ?? [:]).keys).filter { $0 < periods }.map {
+                BudgetAmountEdit(accountGuid: account, periodIndex: $0, amount: amounts[account]?[$0], note: notes[account]?[$0])
+            }
+        }
     }
 
     /// Builds a whole grid (every period's range, and every given
