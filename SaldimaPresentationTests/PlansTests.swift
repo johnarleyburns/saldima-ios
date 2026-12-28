@@ -72,7 +72,7 @@ struct PlansTests {
         let found = try await desk.tools.call(SearchTransactions(query: "Rent")).transactions
         #expect(found.map(\.date.rawValue).sorted() == ["2027-04-01", "2027-06-01"])
         // Sent again by a finger that was faster than the screen.
-        await #expect(throws: ToolFailure.self) { try await desk.tools.call(EnterPlanned(plan: plans.all[0].id, day: Day("2027-06-01")!)) }
+        await #expect(throws: ToolFailure.self) { try await desk.tools.call(EnterPlanned(plan: plans.all[0].plan.id, day: Day("2027-06-01")!)) }
     }
 
     @Test("what needs no asking is entered when the app is opened, once")
@@ -88,6 +88,39 @@ struct PlansTests {
         #expect(plans.due.isEmpty && plans.all.first?.subtitle == "Every 3 days \u{B7} next Jun 19")
         await plans.enterAutomatic()
         #expect(try await desk.tools.call(SearchTransactions(query: "Web site")).transactions.count == 3)
+    }
+
+    @Test("a formula is worked out, and a letter in it is asked for")
+    func formulas() async throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/formula-desktop.gnucash")
+        _ = try await phone.books.add(Data(contentsOf: url), named: "Formulas.gnucash", clock: phone.clock, ids: phone.ids)
+        let tools = phone.tools, cache = SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32))
+        let overview = OverviewModel(tools: tools, cache: cache, clock: phone.clock, when: phone.when)
+        await overview.refresh()
+        let plans = PlansModel(tools: tools, overview: overview, clock: phone.clock, when: phone.when)
+        await plans.load()
+        func row(_ name: String) throws -> PlansModel.Row { try #require(plans.due.first { $0.title == name }) }
+        let loan = try row("Loan")
+        #expect(loan.amount == "$103.28" && loan.isReady && plans.canEnter(loan) && !loan.plan.isPlain)
+        await plans.enter(loan)
+        #expect(plans.problem == nil)
+        let hours = try row("Hours")
+        #expect(hours.amount.isEmpty && !hours.isReady && hours.plan.asks == ["extra", "hours"] && !plans.canEnter(hours))
+        plans["hours", of: hours] = "7.5"
+        #expect(!plans.canEnter(hours))
+        plans["extra", of: hours] = "1 / 0"
+        #expect(plans.canEnter(hours))
+        await plans.enter(hours)
+        #expect(plans.problem == "No amount comes out of that. Check the numbers." && plans["hours", of: hours] == "7.5")
+        plans["extra", of: hours] = "2 + 1"
+        await plans.enter(hours)
+        #expect(plans.problem == nil && plans["hours", of: hours].isEmpty)
+        let made = try #require(try await tools.call(SearchTransactions(query: "Hours")).transactions.first)
+        #expect(made.date.rawValue == "2026-01-05" && made.splits.contains { $0.amount.rawValue == "194.25" })
+        #expect(try !row("Broken").plan.canEnter)
+        // The one that was put off, and nothing of what came after it.
+        #expect(plans.due.filter { $0.title == "Postponed" }.map(\.amount).first == "$3.75")
+        #expect(Set(plans.due.map(\.id)).count == plans.due.count)
     }
 
     @Test("a plan is changed with the same form, and says so when it is off")
