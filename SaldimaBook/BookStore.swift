@@ -212,17 +212,19 @@ public enum AccountEditError: Error, Equatable, Sendable {
 
 /// One template split of a scheduled transaction: Milestone-1 scope,
 /// mirroring the web's locked design (`johnarleyburns/saldima#98`) -- a
-/// real posting account and a fixed, signed numeric amount. Formulas are
-/// written to the file for compatibility but never evaluated.
+/// real posting account and a fixed, signed numeric amount, or a formula.
 public struct ScheduledSplit: Sendable, Hashable {
     public let accountGuid: Guid
     public let value: Money
     public let memo: String
+    /// Instead of the value.
+    public let formula: ScheduledFormula?
 
-    public init(accountGuid: Guid, value: Money, memo: String = "") {
+    public init(accountGuid: Guid, value: Money, memo: String = "", formula: ScheduledFormula? = nil) {
         self.accountGuid = accountGuid
         self.value = value
         self.memo = memo
+        self.formula = formula
     }
 }
 
@@ -266,6 +268,8 @@ public struct ScheduledTransaction: Sendable, Hashable, Identifiable {
     public var canEnter = true
     /// The letters in its formulas, which mean something else each time.
     public var asks: [String] = []
+    /// Its sides when it is not plain and can be entered.
+    public var formulaSplits: [ScheduledSplit] = []
 
     public var recurrence: Recurrence { recurrences[0] }
     public var id: Guid { guid }
@@ -1171,7 +1175,10 @@ public actor BookStore {
             notes: row.template?.notes ?? row.worked?.notes ?? "",
             isPlain: isPlain,
             canEnter: isPlain || formulas != nil,
-            asks: (formulas ?? []).reduce(into: Set<String>()) { $0.formUnion($1.letters) }.sorted()
+            asks: (formulas ?? []).reduce(into: Set<String>()) { $0.formUnion($1.letters) }.sorted(),
+            formulaSplits: formulas == nil || isPlain ? [] : (row.worked?.sides ?? []).map {
+                .init(accountGuid: $0.accountGuid, value: .zero, memo: $0.memo, formula: .init(debit: $0.debit, credit: $0.credit))
+            }
         )
     }
 
@@ -1221,21 +1228,21 @@ public actor BookStore {
     private static func template(_ draft: ScheduledTransactionDraft, _ name: String) -> ScheduledTemplate {
         .init(
             description: draft.text ?? name, number: draft.number, notes: draft.notes,
-            splits: draft.templateSplits.map { ScheduledSplitRow(accountGuid: $0.accountGuid, value: $0.value, memo: $0.memo) })
+            splits: draft.templateSplits.map { ScheduledSplitRow(accountGuid: $0.accountGuid, value: $0.value, memo: $0.memo, formula: $0.formula) })
     }
 
-    /// Everything about a plan. With a number of times, that is how often it still happens. What a plan that is not plain
-    /// enters stays as it is.
+    /// Everything about a plan. With a number of times, that is how often it still happens. Without any sides, those of a
+    /// plan that is not plain stay as they are.
     public func changeScheduledTransaction(_ guid: Guid, to draft: ScheduledTransactionDraft, ids: any IDGenerator) throws {
         guard let document else { throw BookStoreError.cannotOpen }
         guard let old = document.scheduledTransaction(guid) else { throw ScheduledTransactionError.unknownScheduledTransaction(guid) }
-        let keeps = !Self.isPlain(old, Set(document.foreignAccounts().keys))
+        let keeps = draft.templateSplits.isEmpty && !Self.isPlain(old, Set(document.foreignAccounts().keys))
         let name = try validateScheduledDraft(draft, sides: !keeps)
-        var template = keeps ? nil : Self.template(draft, name)
+        var template = Self.template(draft, name)
         // The same amounts keep what else GnuCash has beside them.
         func plain(_ splits: [ScheduledSplitRow]) -> [ScheduledSplit] { splits.map { .init(accountGuid: $0.accountGuid, value: $0.value.normalized(), memo: $0.memo) } }
-        if let now = template, let before = old.template, plain(now.splits) == plain(before.splits) {
-            template = .init(description: now.description, number: now.number, notes: now.notes, splits: before.splits)
+        if let before = old.template, !template.splits.contains(where: { $0.formula != nil }), plain(template.splits) == plain(before.splits) {
+            template = .init(description: template.description, number: template.number, notes: template.notes, splits: before.splits)
         }
         document.updateScheduledTransaction(
             guid, name: name, enabled: draft.enabled, autoCreate: draft.autoCreate, autoCreateNotify: draft.autoCreateNotify,
@@ -1261,9 +1268,11 @@ public actor BookStore {
             guard known.contains(split.accountGuid) else {
                 throw ScheduledTransactionError.unknownAccount(split.accountGuid)
             }
+            for text in [split.formula?.debit, split.formula?.credit].compactMap(\.self) where !text.allSatisfy(\.isWhitespace) { _ = try Formula(text) }
             total = try Money.add(total, split.value)
         }
-        guard total == .zero else { throw ScheduledTransactionError.unbalanced }
+        // What formulas come to is only known when it is entered.
+        guard total == .zero || draft.templateSplits.contains(where: { $0.formula != nil }) else { throw ScheduledTransactionError.unbalanced }
         return name
     }
 

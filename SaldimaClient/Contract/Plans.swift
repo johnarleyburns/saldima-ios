@@ -34,10 +34,15 @@ public struct Plan: Codable, Equatable, Identifiable, Sendable {
         public let accountId: Guid
         public let amount: Amount
         public let memo: String
+        /// Formulas for what goes in and what goes out, instead of the amount.
+        public let debit: String?
+        public let credit: String?
 
-        public init(accountId: Guid, amount: Amount, memo: String) {
-            (self.accountId, self.amount, self.memo) = (accountId, amount, memo)
+        public init(accountId: Guid, amount: Amount, memo: String, debit: String? = nil, credit: String? = nil) {
+            (self.accountId, self.amount, self.memo, self.debit, self.credit) = (accountId, amount, memo, debit, credit)
         }
+
+        public var isFormula: Bool { debit != nil || credit != nil }
     }
 
     public let id: Guid
@@ -57,7 +62,7 @@ public struct Plan: Codable, Equatable, Identifiable, Sendable {
     public let end: End
     public let rules: [Rule]
     public let sides: [Side]
-    /// False with a formula or another currency. Then its sides are empty, and stay as they are in the book.
+    /// False with a formula or another currency.
     public let isPlain: Bool
     /// False with another currency, or a formula that cannot be read. Only GnuCash can enter it.
     public let canEnter: Bool
@@ -109,7 +114,7 @@ public struct ListPlans: ToolCall, Equatable {
     }
 }
 
-/// A new plan, or everything about one that is there. The sides of one that is not plain are left alone.
+/// A new plan, or everything about one that is there. Without any sides, the ones of a plan that is not plain are left alone.
 public struct SavePlan: ToolCall, Equatable {
     public static let name = "save_plan"
     public let plan: Plan

@@ -54,6 +54,7 @@ public final class EntryModel: Identifiable {
         var moneySplit: Guid?
         var moneyMemo = ""
         var lines: [Line]
+        var usesFormulas = false
     }
 
     public private(set) var isSaving = false
@@ -149,9 +150,38 @@ public final class EntryModel: Identifiable {
         key = plan.id
         (self.tools, self.overview, self.cache, self.when, self.onSaved) = (tools, overview, cache, when, onSaved)
         self.ids = ids
-        let fields = Self.fields(of: transaction, overview, ids)
+        let fields = plan.sides.contains(where: \.isFormula) ? Self.fields(of: plan, overview, ids) : Self.fields(of: transaction, overview, ids)
         self.fields = fields
         start = fields
+    }
+
+    /// The same for one with formulas, which has no amounts to go by.
+    private static func fields(of plan: Plan, _ overview: OverviewModel, _ ids: any IDGenerator) -> Fields {
+        func isEmpty(_ text: String?) -> Bool { text?.allSatisfy(\.isWhitespace) ?? true }
+        func rank(_ side: Plan.Side) -> Int {
+            if !isEmpty(side.debit), !isEmpty(side.credit) { return 3 }
+            switch overview.account(side.accountId)?.type {
+            case "BANK", "CASH", "CREDIT": return 0
+            case "EXPENSE", "INCOME": return 2
+            default: return 1
+            }
+        }
+        var fields = Fields(what: plan.description, date: plan.start, number: plan.number, notes: plan.notes, lines: [])
+        fields.usesFormulas = true
+        guard let place = plan.sides.indices.min(by: { (rank(plan.sides[$0]), $0) < (rank(plan.sides[$1]), $1) }) else { return fields }
+        let money = plan.sides[place], isIn = isEmpty(money.credit)
+        var others = plan.sides
+        others.remove(at: place)
+        let hasCategory = others.contains { ["EXPENSE", "INCOME"].contains(overview.account($0.accountId)?.type) }
+        fields.kind = isIn ? .income : hasCategory ? .expense : .transfer
+        fields.amount = (isIn ? money.debit : money.credit) ?? ""
+        (fields.money, fields.moneyMemo) = (money.accountId, money.memo)
+        fields.lines = others.map { side in
+            let (own, other) = isIn ? (side.credit, side.debit) : (side.debit, side.credit)
+            let text = isEmpty(other) ? own ?? "" : isEmpty(own) ? "-(\(other ?? ""))" : "\(own ?? "") - (\(other ?? ""))"
+            return Line(id: ids.guid(), split: nil, account: side.accountId, amount: text, memo: side.memo)
+        }
+        return fields
     }
 
     /// Picks the side that money came from or went to. The others are its lines.
@@ -211,12 +241,37 @@ public final class EntryModel: Identifiable {
     /// Everything is in the book's currency. Others keep their accounts and amounts.
     public var canChangeSides: Bool {
         guard let original else { return true }
-        if let plan, !plan.isPlain { return false }
+        if let plan, !plan.canEnter { return false }
         guard let currency = overview.overview?.book.currency, !fields.lines.isEmpty else { return false }
         return original.splits.allSatisfy { overview.account($0.accountGuid)?.currency == currency }
     }
 
     public var isSplit: Bool { fields.lines.count > 1 }
+
+    /// The amounts are formulas, and are worked out each time.
+    public var usesFormulas: Bool {
+        get { fields.usesFormulas }
+        set { if repeats != nil { fields.usesFormulas = newValue } }
+    }
+
+    /// A loan is paid so often that a year has a whole number of payments.
+    public var newLoan: LoanModel? { repeats?.timesPerYear.map(LoanModel.init) }
+
+    /// The payment, with a line for what pays back and one for the interest.
+    public func take(_ loan: LoanModel) {
+        guard let formulas = loan.formulas else { return }
+        while fields.lines.count < 2 { fields.lines.append(Line(id: ids.guid())) }
+        fields.usesFormulas = true
+        fields.amount = formulas.whole
+        fields.lines = Array(fields.lines.prefix(2))
+        (fields.lines[0].amount, fields.lines[1].amount) = (formulas.back, formulas.interest)
+        if fields.kind == .income { kind = .expense }
+        // The category for the interest is one for spending. What pays back goes to the debt.
+        if let first = fields.lines[0].account, overview.account(first)?.type == "EXPENSE", fields.lines[1].account == nil {
+            (fields.lines[0].account, fields.lines[1].account) = (nil, first)
+        }
+        (repeats?.ending, repeats?.times) = (.afterTimes, loan.count ?? 1)
+    }
 
     public var kind: Kind {
         get { fields.kind }
@@ -258,6 +313,7 @@ public final class EntryModel: Identifiable {
     }
 
     public var date: Day { fields.date }
+    public var currency: String { overview.overview?.book.currency ?? "USD" }
 
     public func title(of side: Side) -> String {
         switch (side, fields.kind) {
@@ -322,6 +378,7 @@ public final class EntryModel: Identifiable {
 
     /// What an empty line gets: "12.00".
     public var rest: String {
+        if usesFormulas { return say("The rest") }
         guard let total = Self.cents(fromTyped: fields.amount) else { return Self.typed(0) }
         let typed = fields.lines.compactMap { Self.cents(fromTyped: $0.amount) }
         return Self.typed(typed.reduce(total) { $0.subtractingReportingOverflow($1).partialValue })
@@ -329,7 +386,7 @@ public final class EntryModel: Identifiable {
 
     /// Nil when the lines come to the amount.
     public var difference: String? {
-        guard isSplit, let total = Self.cents(fromTyped: fields.amount), lineCents == nil,
+        guard isSplit, !usesFormulas, let total = Self.cents(fromTyped: fields.amount), lineCents == nil,
               fields.lines.allSatisfy({ Self.cents(fromTyped: $0.amount) != nil }) else { return nil }
         let left = fields.lines.compactMap { Self.cents(fromTyped: $0.amount) }.reduce(total, -)
         guard left != 0, let amount = Amount(Self.text(abs(left))) else { return nil }
@@ -364,7 +421,7 @@ public final class EntryModel: Identifiable {
     public var canSave: Bool {
         guard !isSaving, !isSaved, isNew || hasChanges else { return false }
         guard !tidyWhat.isEmpty || original?.description.isEmpty == true else { return false }
-        return !canChangeSides || sides != nil
+        return !canChangeSides || (usesFormulas ? formulaSides != nil : sides != nil)
     }
 
     // MARK: Saving
@@ -410,7 +467,12 @@ public final class EntryModel: Identifiable {
     }
 
     private func planned(_ repeats: RepeatModel) -> Plan {
-        let sides = canChangeSides ? (sides ?? []).map { Plan.Side(accountId: $0.accountId, amount: $0.amount, memo: $0.memo) } : plan?.sides ?? []
+        // Formulas that nobody touched stay as they are.
+        let sides: [Plan.Side] = if !canChangeSides || plan?.isPlain == false && !movesMoney {
+            []
+        } else {
+            usesFormulas ? formulaSides ?? [] : (sides ?? []).map { Plan.Side(accountId: $0.accountId, amount: $0.amount, memo: $0.memo) }
+        }
         let name = repeats.name.trimmingCharacters(in: .whitespacesAndNewlines)
         return Plan(
             id: key, name: name.isEmpty ? tidyWhat : name, description: tidyWhat, number: fields.number, notes: fields.notes, isOn: repeats.isOn,
@@ -423,7 +485,7 @@ public final class EntryModel: Identifiable {
     /// Something besides the day and the words is different.
     private var movesMoney: Bool {
         (fields.kind, fields.amount, fields.money, fields.moneyMemo) != (start.kind, start.amount, start.money, start.moneyMemo)
-            || fields.lines != start.lines
+            || fields.lines != start.lines || fields.usesFormulas != start.usesFormulas
     }
 
     /// The part of each line in cents, or nil while they do not come to the amount.
@@ -459,6 +521,27 @@ public final class EntryModel: Identifiable {
             lines.append(.init(splitId: line.split, accountId: account, amount: amount, memo: line.memo))
         }
         return lines + [.init(splitId: fields.moneySplit, accountId: money, amount: whole, memo: fields.moneyMemo)]
+    }
+
+    /// The same with formulas. Whether they come to the same is only known each time.
+    private var formulaSides: [Plan.Side]? {
+        func text(_ typed: String) -> String { typed.trimmingCharacters(in: .whitespaces) }
+        let whole = text(fields.amount), isEmpty = fields.lines.map { text($0.amount).isEmpty }
+        guard let money = fields.money, LocalBook.isFormula(whole), let zero = Amount("0"), isEmpty.count(where: { $0 }) <= 1 || !isSplit,
+              fields.lines.contains(where: { $0.account != money }) else { return nil }
+        let typed = zip(fields.lines, isEmpty).filter { !$0.1 }.map { text($0.0.amount) }
+        guard !isSplit || typed.allSatisfy(LocalBook.isFormula) else { return nil }
+        let rest = !isSplit ? whole : ([whole] + typed.map { "(\($0))" }).joined(separator: " - ")
+        let isIn = fields.kind == .income
+        func side(_ account: Guid, _ formula: String, _ memo: String, isDebit: Bool) -> Plan.Side {
+            .init(accountId: account, amount: zero, memo: memo, debit: isDebit ? formula : "", credit: isDebit ? "" : formula)
+        }
+        var sides: [Plan.Side] = []
+        for (line, isEmpty) in zip(fields.lines, isEmpty) {
+            guard let account = line.account else { return nil }
+            sides.append(side(account, isEmpty || !isSplit ? rest : text(line.amount), line.memo, isDebit: !isIn))
+        }
+        return sides + [side(money, whole, fields.moneyMemo, isDebit: isIn)]
     }
 
     private func suggest() {

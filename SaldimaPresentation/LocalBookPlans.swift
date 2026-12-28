@@ -47,13 +47,20 @@ extension LocalBook {
         guard !name.isEmpty || !text.isEmpty else { throw Self.invalid(say("Add a description.")) }
         guard !plan.rules.isEmpty, plan.rules.allSatisfy({ (1...1000).contains($0.every) }) else { throw Self.invalid(say("Say how often it happens.")) }
         if case .on(let day) = plan.end, day < plan.start { throw Self.invalid(say("The last day is before the first one.")) }
-        let sides = there?.isPlain == false ? [] : try await checked(plan.sides.map { .init(accountId: $0.accountId, amount: $0.amount, memo: $0.memo) }, in: store)
+        let sides: [ScheduledSplit] = if plan.sides.isEmpty, there?.isPlain == false {
+            []
+        } else if plan.sides.contains(where: \.isFormula) {
+            try await formulas(plan.sides, in: store)
+        } else {
+            try await checked(plan.sides.map { .init(accountId: $0.accountId, amount: $0.amount, memo: $0.memo) }, in: store)
+                .map { .init(accountGuid: $0.accountGuid, value: $0.value, memo: $0.memo) }
+        }
         let rules = plan.rules.map(Self.recurrence)
         let draft = ScheduledTransactionDraft(
             name: name.isEmpty ? text : name, enabled: plan.isOn, autoCreate: plan.entersItself, autoCreateNotify: there?.autoCreateNotify ?? false,
             advanceCreateDays: max(0, plan.daysAhead), advanceRemindDays: max(0, plan.remindDays), start: plan.start.rawValue,
             end: Self.end(plan.end), recurrence: rules[0], also: Array(rules.dropFirst()),
-            templateSplits: sides.map { .init(accountGuid: $0.accountGuid, value: $0.value, memo: $0.memo) },
+            templateSplits: sides,
             text: text.isEmpty ? name : text, number: Self.words(plan.number), notes: Self.words(plan.notes))
         try await saving {
             if call.isNew {
@@ -64,6 +71,21 @@ extension LocalBook {
         }
         return .init(id: plan.id)
     }
+
+    private func formulas(_ sides: [Plan.Side], in store: BookStore) async throws -> [ScheduledSplit] {
+        guard Set(sides.map(\.accountId)).count >= 2 else { throw Self.invalid(say("Choose two different accounts.")) }
+        try await check(sides.map(\.accountId), in: store)
+        return try sides.map { side in
+            let debit = Self.words(side.debit ?? ""), credit = Self.words(side.credit ?? "")
+            for text in [debit, credit] where !text.isEmpty && !Self.isFormula(text) { throw Self.invalid(say("The app cannot work out \u{201C}\(text)\u{201D}.")) }
+            return .init(accountGuid: side.accountId, value: .zero, memo: Self.words(side.memo), formula: .init(debit: debit, credit: credit))
+        }
+    }
+
+    static func isFormula(_ text: String) -> Bool { (try? Formula(text)) != nil }
+
+    /// What a formula without letters comes to.
+    static func cents(of formula: String) -> Money? { try? Formula(formula, hasDecimalComma: hasDecimalComma).amount() }
 
     func deletePlan(_ id: Guid) async throws -> DeletePlan.Reply {
         let store = try opened().store
@@ -158,6 +180,8 @@ extension LocalBook {
             id: one.guid, name: one.name, description: one.text, number: one.number, notes: one.notes, isOn: one.enabled,
             entersItself: one.autoCreate, daysAhead: one.advanceCreateDays, remindDays: one.advanceRemindDays, start: try day(one.start),
             next: try one.nextDay().map(day), end: end, rules: rules,
-            sides: try one.templateSplits.map { .init(accountId: $0.accountGuid, amount: try cents($0.value), memo: $0.memo) }, isPlain: one.isPlain, canEnter: one.canEnter, asks: one.asks)
+            sides: try (one.templateSplits + one.formulaSplits).map {
+                .init(accountId: $0.accountGuid, amount: try cents($0.value), memo: $0.memo, debit: $0.formula?.debit, credit: $0.formula?.credit)
+            }, isPlain: one.isPlain, canEnter: one.canEnter, asks: one.asks)
     }
 }

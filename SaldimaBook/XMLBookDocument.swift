@@ -32,6 +32,8 @@ struct ScheduledSplitRow: Sendable, Hashable {
     let value: Money
     var memo = ""
     var action = ""
+    /// Instead of the value.
+    var formula: ScheduledFormula?
 }
 
 /// A schedule's end condition -- mutually exclusive on disk
@@ -1002,12 +1004,19 @@ final class XMLBookDocument {
         ))
 
         reindex()
+        if template.splits.contains(where: { $0.formula != nil }) { countFromOne(guid) }
         return scheduledTransaction(guid)!
+    }
+
+    /// "i" in a formula is 1 the first time.
+    private func countFromOne(_ guid: Guid) {
+        guard let node = scheduledTransactionIndex[guid], firstChild(node, localName: "instanceCount").map(decodedText) ?? "0" == "0" else { return }
+        setChildText(node, localName: "instanceCount", tag: "sx:instanceCount", value: "1")
     }
 
     private func templateSplitNodes(_ splits: [ScheduledSplitRow], _ account: Guid, _ fraction: Int64, ids: any IDGenerator) -> [XNode] {
         splits.map { split in
-            let node = Self.templateSplitNode(guid: ids.guid(), templateAccountGuid: account, realAccountGuid: split.accountGuid, value: split.value, fraction: fraction)
+            let node = Self.templateSplitNode(guid: ids.guid(), templateAccountGuid: account, realAccountGuid: split.accountGuid, value: split.value, formula: split.formula, fraction: fraction)
             setText(split.action, in: node, localName: "action", tag: "split:action", after: "id")
             setText(split.memo, in: node, localName: "memo", tag: "split:memo", after: "id")
             return node
@@ -1047,6 +1056,9 @@ final class XMLBookDocument {
         }
         guard let template, template != old.template, let transaction = templateTransactions(of: old.templateAccountGuid).first else { return }
         setWords(of: transaction, template)
+        // Without any, only the words are new.
+        guard !template.splits.isEmpty else { return }
+        if template.splits.contains(where: { $0.formula != nil }) { countFromOne(guid) }
         if template.splits != old.template?.splits, let container = firstChild(transaction, localName: "splits") {
             for one in children(container, localName: "split") { one.detach() }
             for one in templateSplitNodes(template.splits, old.templateAccountGuid, fraction, ids: ids) { container.addChild(one) }
@@ -2779,6 +2791,7 @@ final class XMLBookDocument {
         templateAccountGuid: Guid,
         realAccountGuid: Guid,
         value: Money,
+        formula: ScheduledFormula?,
         fraction: Int64
     ) -> XNode {
         let node = XNode(name: "trn:split")
@@ -2790,14 +2803,16 @@ final class XMLBookDocument {
 
         let isDebit = value.num >= 0
         let magnitude = isDebit ? value : value.negated()
-        let formula = (try? magnitude.formatted(fraction: fraction)) ?? "0"
-        let numericText = "\(magnitude.num)/\(magnitude.denom)"
+        let plain = (try? magnitude.formatted(fraction: fraction)) ?? "0"
+        let debit = formula?.debit ?? (isDebit ? plain : ""), credit = formula?.credit ?? (isDebit ? "" : plain)
+        // Beside a formula GnuCash finds the number itself.
+        let numericText = formula == nil ? "\(magnitude.num)/\(magnitude.denom)" : "0/1"
 
         let frame = XNode(name: "slot:value", attributes: ["type": "frame"])
         frame.addChild(kvpSlot("account", leaf("slot:value", realAccountGuid.rawValue, attributes: ["type": "guid"])))
         frame.addChild(kvpSlot(
             "credit-formula",
-            leaf("slot:value", isDebit ? "" : formula, attributes: ["type": "string"])
+            leaf("slot:value", credit, attributes: ["type": "string"])
         ))
         frame.addChild(kvpSlot(
             "credit-numeric",
@@ -2805,7 +2820,7 @@ final class XMLBookDocument {
         ))
         frame.addChild(kvpSlot(
             "debit-formula",
-            leaf("slot:value", isDebit ? formula : "", attributes: ["type": "string"])
+            leaf("slot:value", debit, attributes: ["type": "string"])
         ))
         frame.addChild(kvpSlot(
             "debit-numeric",

@@ -243,6 +243,18 @@ public final class RepeatModel {
         }
     }
 
+    /// So many a year. Nil when that is no whole number.
+    var timesPerYear: Int? {
+        let times = switch fields.often {
+        case .once: 0
+        case .daily: 365
+        case .weekly: 52 * max(1, fields.weekdays.count)
+        case .monthly: 12 * (fields.second == nil ? 1 : 2)
+        case .yearly: 1
+        }
+        return times > 0 && times.isMultiple(of: fields.every) ? times / fields.every : nil
+    }
+
     private static func rules(_ fields: Fields, from first: Day) -> [Plan.Rule] {
         let every = max(fields.every, 1)
         switch fields.often {

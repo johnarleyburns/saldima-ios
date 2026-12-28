@@ -38,6 +38,9 @@ public struct Formula: Equatable, Sendable {
         letters = reader.letters.subtracting([Self.count])
     }
 
+    /// Without any letters.
+    public func amount(cents: Int64 = 100) throws -> Money { try value([:]).money(cents: cents) }
+
     func value(_ letters: [String: ReportBook.Ratio]) throws -> ReportBook.Ratio {
         var known = letters
         return try Self.value(of: part, &known)
@@ -87,6 +90,14 @@ public struct Formula: Equatable, Sendable {
         let paid = payment(rate: n[0], times: n[2], owed: n[3], left: n[4], when: n[5])
         return n[0] * (n[3] * growth - paid * (growth - 1) / n[0])
     }
+}
+
+/// What stands on the two sides of a line of a plan. Mostly one of them is empty.
+public struct ScheduledFormula: Sendable, Hashable {
+    public var debit: String
+    public var credit: String
+
+    public init(debit: String = "", credit: String = "") { (self.debit, self.credit) = (debit, credit) }
 }
 
 extension ReportBook.Ratio {
