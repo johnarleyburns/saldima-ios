@@ -164,7 +164,8 @@ private struct Reader {
         skipSpace()
         guard next == nil else { throw FormulaError.notUnderstood }
         // As in books: (100) alone is less than nothing.
-        if case .number = found, text.first(where: { $0 != " " }) == "(", text.count(where: { $0 == "(" }) == 1 { return .negative(found) }
+        let bare = text.filter { $0 != " " && $0 != "\t" }
+        if case .number = found, bare.first == "(", bare.dropFirst().dropLast().allSatisfy({ $0.isNumber || $0 == "." || $0 == "," }) { return .negative(found) }
         return found
     }
 

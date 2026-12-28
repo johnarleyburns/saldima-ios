@@ -376,7 +376,7 @@ struct WholePlanTests {
         try Data(text.utf8).write(to: other)
         let again = try BookStore(url: other)
         #expect(try await again.scheduledTransaction(plan)?.isPlain == false)
-        await #expect(throws: ScheduledTransactionError.notPlain) { try await again.approveScheduledInstance(plan, date: "2026-01-05", ids: ids) }
+        await #expect(throws: FormulaError.unknown("amount")) { try await again.approveScheduledInstance(plan, date: "2026-01-05", ids: ids) }
         try await again.processDueScheduledTransactions(asOf: "2026-01-05", ids: ids)
         #expect(try await again.transactions().isEmpty)
         // The rest of it can change.

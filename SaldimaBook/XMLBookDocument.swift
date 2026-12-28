@@ -858,7 +858,9 @@ final class XMLBookDocument {
                 if let number = frameRationalValue(frame, key: side + "-numeric"), number.num != 0 { return number }
                 return try? Money.parseExact(formula)
             }
-            guard let debit = amount("debit"), let credit = amount("credit"), let value = try? Money.subtract(debit, credit) else { return nil }
+            // Less than a cent has to be rounded first, as a formula is.
+            guard let debit = amount("debit"), let credit = amount("credit"), let value = try? Money.subtract(debit, credit).normalized(),
+                  ((currency()?.fraction ?? 100) % value.denom) == 0 else { return nil }
             return ScheduledSplitRow(
                 accountGuid: accountGuid, value: value, memo: firstChild(splitNode, localName: "memo").map(decodedText) ?? "",
                 action: firstChild(splitNode, localName: "action").map(decodedText) ?? "")
