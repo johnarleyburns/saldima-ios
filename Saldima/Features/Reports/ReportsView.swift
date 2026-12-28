@@ -67,7 +67,7 @@ struct ReportView: View {
         }
         .task(id: model.question) { await model.load() }
         .onChange(of: session.overview.changes) { Task { await model.load() } }
-        .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, model: model) }
+        .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: session.overview.overview?.accounts ?? [], model: model) }
         .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, model: model) }
     }
 
@@ -125,10 +125,12 @@ struct ReportView: View {
 /// What can be chosen for this report. It changes at once.
 private struct ReportOptionsView: View {
     let app: AppModel
+    let accounts: [Overview.Account]
     @Bindable var model: ReportModel
     @Environment(\.dismiss) private var dismiss
 
-    private var hasTable: Bool { model.report != .trialBalance }
+    private var hasTable: Bool { ![.trialBalance, .equityStatement, .cashFlow].contains(model.report) }
+    private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss }
     private var parts: [StatementPart] {
         model.report == .balanceSheet ? [.assets, .liabilities, .equity] : isIncome ? [.income, .expenses] : []
@@ -138,6 +140,18 @@ private struct ReportOptionsView: View {
         NavigationStack {
             Form {
                 if hasTable { table }
+                if choosesAccounts {
+                    Section {
+                        NavigationLink {
+                            ReportAccountsView(accounts: accounts, chosen: $model.choices.accounts)
+                        } label: {
+                            LabeledContent("Accounts", value: model.choices.accounts.map { "\($0.count)" } ?? say("Usual", about: "accounts of a report"))
+                        }
+                        if model.report == .cashFlow, model.choices.accounts != nil {
+                            Toggle("And the accounts in them", isOn: $model.choices.includesChildren)
+                        }
+                    }
+                }
                 if model.report == .trialBalance {
                     Section {
                         Picker("Kind", selection: $model.choices.trial) {
@@ -148,8 +162,8 @@ private struct ReportOptionsView: View {
                         .pickerStyle(.inline)
                     }
                 }
-                if !hasTable || isIncome { pattern(say("Closing entries"), $model.choices.closing) }
-                if !hasTable { pattern(say("Adjusting entries"), $model.choices.adjusting) }
+                if model.report == .trialBalance || model.report == .equityStatement || isIncome { pattern(say("Closing entries"), $model.choices.closing) }
+                if model.report == .trialBalance { pattern(say("Adjusting entries"), $model.choices.adjusting) }
                 if !parts.isEmpty {
                     Section {
                         DisclosureGroup("Titles and totals") {
@@ -207,6 +221,34 @@ private struct ReportOptionsView: View {
         Binding(get: { !model.choices[keyPath: path].contains(part) }, set: { isShown in
             if isShown { model.choices[keyPath: path].remove(part) } else { model.choices[keyPath: path].insert(part) }
         })
+    }
+}
+
+/// Which accounts a report is about. With none chosen it takes its usual ones.
+private struct ReportAccountsView: View {
+    let accounts: [Overview.Account]
+    @Binding var chosen: Set<Guid>?
+
+    var body: some View {
+        List {
+            Section { Button("Take the usual ones") { chosen = nil }.disabled(chosen == nil) }
+            Section {
+                ForEach(accounts, id: \.id) { account in
+                    Toggle(isOn: Binding(get: { chosen?.contains(account.id) ?? false }, set: { isOn in
+                        var new = chosen ?? []
+                        if isOn { new.insert(account.id) } else { new.remove(account.id) }
+                        chosen = new.isEmpty ? nil : new
+                    })) {
+                        VStack(alignment: .leading) {
+                            Text(account.name)
+                            if account.path != account.name { Text(account.path).font(.saldimaCaption).foregroundStyle(.secondary) }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Accounts")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

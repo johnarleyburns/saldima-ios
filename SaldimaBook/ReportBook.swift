@@ -66,13 +66,15 @@ public struct ReportBook: Sendable {
     /// Kept in something else than the book's currency. They are not counted yet.
     let foreign: Set<Guid>
     let parts: [Guid: ReportPart]
+    /// What customers owe.
+    let owing: Set<Guid>
     /// Marked by GnuCash as closing a year, whatever their description is.
     private let marked: Set<Guid>
 
     public init(accounts: [Account], transactions: [StoredTransaction], foreign: Set<Guid> = [], closing: Set<Guid> = []) {
         marked = closing
         let types = ["STOCK", "MUTUAL", "CASH", "ASSET", "RECEIVABLE", "CREDIT", "LIABILITY", "PAYABLE", "INCOME", "EXPENSE", "EQUITY", "BANK"]
-        var parts: [Guid: ReportPart] = [:]
+        var parts: [Guid: ReportPart] = [:], owing: Set<Guid> = []
         // By code, then by type, then by name.
         func nodes(_ accounts: [Account]) -> [Node] {
             accounts.map { (account: $0, rank: types.firstIndex(of: $0.accountType) ?? types.count, name: $0.name.lowercased()) }
@@ -80,11 +82,13 @@ public struct ReportBook: Sendable {
                 .compactMap { one in
                     guard let part = ReportPart(accountType: one.account.accountType) else { return nil }
                     parts[one.account.guid] = part
+                    if one.account.accountType == "RECEIVABLE" { owing.insert(one.account.guid) }
                     return Node(id: one.account.guid, name: one.account.name, code: one.account.code, part: part, children: nodes(one.account.children))
                 }
         }
         roots = nodes(accounts)
         self.parts = parts
+        self.owing = owing
         self.transactions = transactions
         self.foreign = foreign
     }
@@ -92,6 +96,30 @@ public struct ReportBook: Sendable {
     /// Whether anything happened by then in an account that is kept in something else, such as shares.
     public func leavesSomeOut(until day: String) -> Bool {
         !foreign.isEmpty && transactions.contains { $0.date.prefix(10) <= day && $0.splits.contains { foreign.contains($0.accountGuid) } }
+    }
+
+    /// An account's name with all that it is in, such as "Expenses:Auto:Gas".
+    func paths(separator: String = ":") -> [Guid: String] {
+        var paths: [Guid: String] = [:]
+        func walk(_ node: Node, _ above: String) {
+            let path = above.isEmpty ? node.name : above + separator + node.name
+            paths[node.id] = path
+            for child in node.children { walk(child, path) }
+        }
+        for root in roots { walk(root, "") }
+        return paths
+    }
+
+    /// These accounts and all in them.
+    func withChildren(_ chosen: Set<Guid>) -> Set<Guid> {
+        var found: Set<Guid> = []
+        func walk(_ node: Node, _ isIn: Bool) {
+            let isIn = isIn || chosen.contains(node.id)
+            if isIn { found.insert(node.id) }
+            for child in node.children { walk(child, isIn) }
+        }
+        for root in roots { walk(root, false) }
+        return found
     }
 
     /// What each account got from the transactions that count.
@@ -168,6 +196,12 @@ public struct ReportLine: Equatable, Sendable {
         case sums
         /// The sums again, once the profit or the loss is in.
         case balanced
+        /// What belongs to the owners, before the first day and at the end of the last.
+        case capitalBefore, capitalAfter
+        case investments, withdrawals
+        /// What the capital grew by.
+        case growth
+        case moneyIn, totalIn, moneyOut, totalOut, difference
     }
 
     public let kind: Kind

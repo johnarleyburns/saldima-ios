@@ -50,14 +50,16 @@ public final class ReportModel {
         case .trialBalance: say("Trial balance")
         case .incomeStatement: say("Income statement")
         case .profitAndLoss: say("Profit and loss")
+        case .equityStatement: say("Equity statement")
+        case .cashFlow: say("Cash flow")
         }
     }
 
     /// In GnuCash's groups.
     public static var groups: [(title: String, reports: [ReportName])] {
         [
-            (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance]),
-            (say("Income and expenses"), [.incomeStatement, .profitAndLoss]),
+            (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance, .equityStatement]),
+            (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow]),
         ]
     }
 
@@ -157,26 +159,37 @@ public final class ReportModel {
             var account: Guid?, isHeading = false, isTotal = true
             switch row.kind {
             case .account(let id): (account, isTotal) = (id, false)
-            case .heading: (isHeading, isTotal) = (true, false)
-            default: break
+            case .heading, .moneyIn, .moneyOut: (isHeading, isTotal) = (true, false)
+            case .investments, .withdrawals: isTotal = false
+            default: isTotal = report != .equityStatement || row.kind != .net
             }
             return Row(
-                id: index, title: Self.title(of: row), depth: row.depth,
+                id: index, title: title(of: row), depth: row.depth,
                 amounts: row.amounts.map { $0.map { AmountText.text($0, currency: reply.currency) } ?? "" }, account: account, isHeading: isHeading,
                 isTotal: isTotal)
         }
     }
 
-    private static func title(of row: RunReport.Row) -> String {
+    private func title(of row: RunReport.Row) -> String {
         switch row.kind {
-        case .heading(let part): title(of: part)
+        case .heading(let part): Self.title(of: part)
         case .account: row.name
         case .subtotal: say("Total \(row.name)")
-        case .total(let part): total(of: part)
+        case .total(let part): Self.total(of: part)
         case .earnings: say("Retained earnings")
         case .liabilitiesAndEquity: say("Liabilities and equity")
         case .net: say("Net profit")
         case .sums: say("Total")
+        case .capitalBefore: say("Capital on \(when.fullDay(days.from))")
+        case .capitalAfter: say("Capital on \(when.fullDay(days.to))")
+        case .investments: say("Put in by the owners")
+        case .withdrawals: say("Taken out by the owners")
+        case .growth: say("Change in capital")
+        case .moneyIn: say("Money in from")
+        case .totalIn: say("Money in")
+        case .moneyOut: say("Money out to")
+        case .totalOut: say("Money out")
+        case .difference: say("Difference")
         }
     }
 
@@ -186,7 +199,7 @@ public final class ReportModel {
     public var csv: String {
         let head = ([say("Level"), say("Name")] + (columns.isEmpty ? [say("Amount")] : columns)).map(Self.field)
         let lines = (reply?.rows ?? []).map { row in
-            [String(row.depth), Self.field(Self.title(of: row))] + row.amounts.map { $0?.rawValue ?? "" }
+            [String(row.depth), Self.field(title(of: row))] + row.amounts.map { $0?.rawValue ?? "" }
         }
         return ([head] + lines).map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
     }

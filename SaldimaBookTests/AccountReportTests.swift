@@ -9,11 +9,13 @@ import SaldimaCore
 @Suite("Reports of accounts")
 struct AccountReportTests {
     enum Choice: Decodable, Hashable {
-        case yes(Bool), text(String)
+        case yes(Bool), text(String), names([String])
 
         init(from decoder: any Decoder) throws {
             let one = try decoder.singleValueContainer()
-            self = if let flag = try? one.decode(Bool.self) { .yes(flag) } else { .text(try one.decode(String.self)) }
+            self = if let flag = try? one.decode(Bool.self) { .yes(flag) } else if let names = try? one.decode([String].self) {
+                .names(names)
+            } else { .text(try one.decode(String.self)) }
         }
     }
 
@@ -91,6 +93,16 @@ struct AccountReportTests {
         case .liabilitiesAndEquity: ("Total Liabilities & Equity", amounts)
         case .net: (isLoss ? "Net loss for Period" : "Net income for Period", size)
         case .sums, .balanced: ("", amounts)
+        case .capitalBefore: ("Capital, before", amounts)
+        case .capitalAfter: ("Capital, after", amounts)
+        case .investments: ("Investments for Period", amounts)
+        case .withdrawals: ("Withdrawals for Period", amounts)
+        case .growth: (isLoss ? "Decrease in capital" : "Increase in capital", size)
+        case .moneyIn: ("Money into selected accounts comes from", amounts)
+        case .totalIn: ("Money In", amounts)
+        case .moneyOut: ("Money out of selected accounts goes to", amounts)
+        case .totalOut: ("Money Out", amounts)
+        case .difference: ("Difference", amounts)
         }
     }
 
@@ -127,6 +139,35 @@ struct AccountReportTests {
                 return [String(line.depth), words.text, words.amounts.first ?? ""]
             }
             let right = one.rows.map { $0.map(\.text) }.filter { $0[1] != "Account title" }
+            #expect(mine == right, "\(report) \(one.options)")
+        }
+    }
+
+    @Test("how capital grew and where money went is what GnuCash draws, for any accounts", arguments: ["Equity Statement", "Cash Flow"])
+    func flows(report: String) async throws {
+        let book = try await book(), cases = try answers().filter { $0.report == report }
+        #expect(cases.count >= 15)
+        let ids = Dictionary(uniqueKeysWithValues: book.paths().map { ($1.split(separator: ":").last.map(String.init) ?? "", $0) })
+        for one in cases {
+            let from = try #require(one.text("General/Start Date")), to = try #require(one.text("General/End Date"))
+            func chosen(_ key: String) -> Set<Guid>? { if case .names(let names) = one.options[key] { Set(names.compactMap { ids[$0] }) } else { nil } }
+            let lines: [ReportLine]
+            if report == "Cash Flow" {
+                var options = CashFlowOptions()
+                (options.accounts, options.includesChildren) = (chosen("Accounts/Account"), one.flag("Accounts/Always show sub-accounts", false))
+                lines = try book.cashFlow(from: from, to: to, options)
+            } else {
+                var options = EquityStatementOptions()
+                options.accounts = chosen("Accounts/Accounts")
+                lines = try book.equityStatement(from: from, to: to, options)
+            }
+            let mine = try lines.map { line in
+                let words = try words(line)
+                return [words.text.replacing(":", with: "."), words.amounts.first ?? ""]
+            }
+            // It has the day there.
+            var right = one.rows.map { $0.dropFirst().map(\.text) }
+            if report == "Equity Statement" { (right[0][0], right[right.count - 1][0]) = ("Capital, before", "Capital, after") }
             #expect(mine == right, "\(report) \(one.options)")
         }
     }
