@@ -27,7 +27,8 @@ as negative, the app does not. The Customer, Vendor, Employee and
 Job Reports and the Customer Summary are compared on 231 pages (`scripts/party-answers.py`, `SaldimaBook/PartyReport.swift`). The first four
 open from the customer, vendor, employee or job itself. Of these are missing: what each payment paid in amounts, and the links of documents. The Balance Forecast
 and the Future Scheduled Transactions Summary are compared on 206 pages (`scripts/forecast-answers.py`, `SaldimaBook/ForecastReport.swift`). They look ahead from
-today, and what is planned for the first day counts once. What is missing: the picture on paper, other currencies and price
+today, and what is planned for the first day counts once. The six budget reports are compared on
+321 pages (`scripts/budget-answers.py`, `SaldimaBook/BudgetReports.swift`) and have no screens yet. What is missing: the picture on paper, other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 

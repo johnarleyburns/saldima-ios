@@ -156,6 +156,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   They are written in the form for an entry, wait under Review, and the balance forecast looks ahead.
 - [ ] 5.1f What is left of them: formulas and letters that GnuCash asks for each time, the ones that were postponed on the desktop, other
   currencies, and a loan's plan. A plan with any of these is shown, but can only be entered in desktop GnuCash.
+- [ ] 5.1g Budgets. The engine has the six reports as GnuCash draws them. Missing are the screens: the budgets, one period at a time with what was
+  planned and what happened, writing the amounts and their notes, a budget made from last year, and the reports. A budget from before
+  GnuCash 3.8 has other signs, which GnuCash turns around when it opens the book. The app does not yet.
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
   2026-12-26). And saved report settings. This needs an interpreter of
   our own for the part of Guile and of the report functions that such files use, behaviour only, no code from
