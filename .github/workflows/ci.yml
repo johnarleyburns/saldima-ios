@@ -99,9 +99,13 @@ jobs:
         run: swift test -Xswiftc -warnings-as-errors
 
   taps:
-    name: Taps on a simulated iPhone
+    name: Taps on a simulated iPhone, part ${{ matrix.part }} of 2
     runs-on: xcode-27
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -114,7 +118,7 @@ jobs:
           brew install xcodegen
           xcodegen generate
       - name: Tap through the app
-        run: bash scripts/tap-tests.sh
+        run: bash scripts/tap-tests.sh ${{ matrix.part }}
 
   workflows:
     name: Workflows (actionlint)
