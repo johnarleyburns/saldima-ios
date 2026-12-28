@@ -17,8 +17,10 @@ struct ReportModelPartyTests {
     private func open() async throws -> BusinessModel {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/party-desktop.gnucash")
         _ = try await phone.books.add(Data(contentsOf: url), named: "Parties.gnucash", clock: phone.clock, ids: phone.ids)
-        let tools = phone.tools, overview = OverviewModel(tools: tools, clock: phone.clock, when: phone.when)
-        await overview.load()
+        let tools = phone.tools, overview = OverviewModel(
+            tools: tools, cache: SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32)),
+            clock: phone.clock, when: phone.when)
+        await overview.refresh()
         let business = BusinessModel(tools: tools, overview: overview, clock: phone.clock, ids: phone.ids, when: phone.when)
         await business.load()
         return business
