@@ -57,6 +57,16 @@ works.
 "Depth limit behavior" of the Account Summary (with one, two and three levels), "Account Display Depth" of the Cash Flow, and "Totals" of the
 General Journal: the page is the same with each choice.
 
+### 8. Customer, vendor, employee and job reports: the ages do not keep to their headings
+
+`party-desktop.gnucash`, Job Report of "New roof" (J1), whose invoice was due on March 31, 2026. Until April 30, 30 days later, it is drawn under
+"31-60 days", until May 30, 60 days later, under "61-90 days", and until June 29, 90 days later, under "91+ days". One day earlier each is right.
+
+### 9. The same reports: a memo stands twice when a payment has two sides
+
+`party-desktop.gnucash`, Customer Report of "Bob & Sons" (C2): the payment of February 20, 2026, of which a part was paid ahead, is described as
+"Too muchToo much".
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

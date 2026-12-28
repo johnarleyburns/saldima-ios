@@ -73,7 +73,7 @@ struct PartyReportTests {
         for one in cases {
             let party = try #require(found[one.party]), from = one.text("General/From")
             let report = try await store.partyReport(
-                on: party.id, isJob: kind == "Job", from: from, to: one.text("General/To"), isAgedByPosting: one.text("General/Due or Post Date") == "postdate")
+                on: party.id, isJob: kind == "Job", from: from, to: one.text("General/To"), isAgedByPosting: one.text("General/Due or Post Date") == "postdate", hasEdgesOfGnuCash: true)
             // The name and the address come first. A memo that both sides of a payment have is written twice there.
             let right = one.rows.dropFirst().map { $0.map { $0 == "Too muchToo much" ? "Too much" : $0 } }
             let mine = report.lines.isEmpty && report.before.num == 0 && right.isEmpty ? [] : try draw(report, from: from, party.kind)
@@ -84,6 +84,19 @@ struct PartyReportTests {
             }
         }
         #expect(wrong == 0)
+        await store.close()
+    }
+
+    @Test("30 days late are 30 days late, and what is due today is not late")
+    func edges() async throws {
+        let (store, _) = try await open(), job = try #require(try await store.jobs().first { $0.number == "J1" })
+        // Due on March 31, and 50.00 of 285.31 were paid.
+        let open = try Money(num: 23531, denom: 100)
+        for (day, place) in [("2026-03-31", -1), ("2026-04-30", 0), ("2026-05-01", 1), ("2026-05-30", 1), ("2026-05-31", 2), ("2026-06-29", 2), ("2026-06-30", 3)] {
+            let ages = try await store.partyReport(on: job.id, isJob: true, from: "2026-01-01", to: day).ages
+            let all = [ages.notDue] + ages.late, sum = try day < "2026-04-02" ? Money(num: 28531, denom: 100) : open
+            #expect(all.indices.filter { all[$0].num != 0 } == [place + 1] && all[place + 1] == sum, "\(day)")
+        }
         await store.close()
     }
 

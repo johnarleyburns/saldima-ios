@@ -68,8 +68,11 @@ public struct CustomerSummary: Equatable, Sendable {
 }
 
 extension BookStore {
-    /// By the due day, or by the day of posting, when `isAgedByPosting`.
-    public func partyReport(on party: Guid, isJob: Bool = false, from: String, to: String, isAgedByPosting: Bool = false) throws -> PartyReport {
+    /// Its age is counted from the due day, or from the day of posting, when `isAgedByPosting`. GnuCash calls what is due
+    /// today late, and what is 30 days late more than that. With `hasEdgesOfGnuCash` it is the same here, for the tests.
+    public func partyReport(
+        on party: Guid, isJob: Bool = false, from: String, to: String, isAgedByPosting: Bool = false, hasEdgesOfGnuCash: Bool = false
+    ) throws -> PartyReport {
         let documents = try documents().filter { $0.posted != nil && $0.transaction != nil && (isJob ? $0.job == party : $0.partner == party) }
         var all: [Guid: StoredTransaction] = [:]
         for one in try transactions() { all[one.guid] = one }
@@ -139,11 +142,11 @@ extension BookStore {
         }
         return PartyReport(
             before: before.normalized(), lines: lines, net: net.normalized(), tax: tax.normalized(), raised: raised.normalized(), lowered: lowered.normalized(),
-            balance: balance.normalized(), ages: try Self.ages(documents, ahead, until: to, byPosting: isAgedByPosting))
+            balance: balance.normalized(), ages: try Self.ages(documents, ahead, until: to, byPosting: isAgedByPosting, hasEdgesOfGnuCash))
     }
 
     private static func ages(
-        _ documents: [BusinessDocument], _ ahead: [(day: String, amount: Money)], until last: String, byPosting: Bool
+        _ documents: [BusinessDocument], _ ahead: [(day: String, amount: Money)], until last: String, byPosting: Bool, _ hasEdgesOfGnuCash: Bool
     ) throws -> PartyReport.Ages {
         var early = try ahead.filter { $0.day.prefix(10) <= last }.map(\.amount).reduce(.zero, Money.add).negated()
         var notDue = Money.zero, late = [Money](repeating: .zero, count: 4)
@@ -155,11 +158,11 @@ extension BookStore {
             }
             let open = try Money.subtract(Money.subtract(one.total ?? .zero, one.card), paid)
             let day = byPosting ? String(posted) : one.due.map { String($0.prefix(10)) } ?? String(posted)
-            guard day <= last else {
+            guard hasEdgesOfGnuCash ? day <= last : day < last else {
                 notDue = try Money.add(notDue, open)
                 continue
             }
-            let index = min(3, max(0, (ReportBook.daysApart(day, last) - 1) / 30))
+            let index = min(3, (ReportBook.daysApart(day, last) - (hasEdgesOfGnuCash ? 0 : 1)) / 30)
             late[index] = try Money.add(late[index], open)
         }
         return .init(ahead: early.normalized(), notDue: notDue.normalized(), late: late.map { $0.normalized() })
