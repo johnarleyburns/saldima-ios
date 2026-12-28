@@ -81,7 +81,7 @@ extension ReportBook {
         let owned = try zip(columns, earnings).map { try Money.add($0.sum(.equity), $1) }
         let lines = try section(columns, .assets, options, total: columns.map { try $0.sum(.assets) }) + section(columns, .liabilities, options, total: owed)
             + section(columns, .equity, options, total: owned, before: earnings.allSatisfy { $0.num == 0 } ? [] : [.init(.earnings, amounts: blanked(earnings, options))])
-            + [.init(.liabilitiesAndEquity, amounts: blanked(try zip(owed, owned).map(Money.add), options))]
+            + (options.totals.isEmpty ? [] : [.init(.liabilitiesAndEquity, amounts: blanked(try zip(owed, owned).map(Money.add), options))])
         return .init(columns: days.map { .init(from: $0, to: $0) }, lines: lines)
     }
 

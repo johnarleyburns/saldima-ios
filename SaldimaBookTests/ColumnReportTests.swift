@@ -96,7 +96,10 @@ struct ColumnReportTests {
             let mine = try table.lines.map { line in try [String(line.depth), words(line)] + line.amounts.map(dollars) }
             // A title above a single line says nothing.
             let right = one.rows.map { $0.map(\.text) }.filter { $0[1] != "Net Income" }
-            #expect(mine == right, "\(one.options)")
+            #expect(mine.count == right.count, "\(one.options)")
+            if let index = mine.indices.first(where: { $0 >= right.count || mine[$0] != right[$0] }) {
+                Issue.record("\(mine[index].prefix(6)) should be \(right.dropFirst(index).first?.prefix(6) ?? []): \(one.options)")
+            }
         }
     }
 }
