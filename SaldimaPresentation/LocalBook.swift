@@ -19,7 +19,7 @@ public actor LocalBook: ToolCaller {
     var claimed: (token: String, book: String, connection: Guid)?
     /// Decisions about bank transactions are being saved.
     var isRecording = false
-    private let when: WhenText
+    let when: WhenText
     private var current: (id: String, store: BookStore)?
 
     public init(
@@ -59,6 +59,11 @@ public actor LocalBook: ToolCaller {
         case let call as DeleteEntry: return (try await deleteEntry(call.transactionId), [])
         case let call as VoidEntry: return (try await voidEntry(call), [])
         case let call as UnvoidEntry: return (try await unvoidEntry(call.transactionId), [])
+        case is ListPlans: return (try await plans(), [])
+        case let call as SavePlan: return (try await savePlan(call), [])
+        case let call as DeletePlan: return (try await deletePlan(call.id), [])
+        case let call as EnterPlanned: return (try await enterPlanned(call), [])
+        case is EnterAutomatic: return (try await enterAutomatic(), [])
         case is ListBankLinks: return (try await listBankLinks(), [])
         case let call as ClaimSimplefinToken: return (try await claim(call.setupToken), [])
         case let call as RunReport: return (try await report(call), [])

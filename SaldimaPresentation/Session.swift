@@ -14,6 +14,7 @@ public final class Session {
     public let bank: BankModel
     public let receipts: ReceiptsModel
     public let business: BusinessModel
+    public let plans: PlansModel
     public let tools: any ToolCaller
     private let local: LocalBook
 
@@ -52,8 +53,10 @@ public final class Session {
             // One more or one less that a deposit can pay.
             if review.isKnown { await review.loadAgain() }
         }
+        plans = PlansModel(tools: tools, overview: overview, clock: parts.clock, when: parts.when)
         review.openDocuments = { [business] in business.open($0) }
         review.onPaid = { [business] in await business.load() }
+        plans.onChange = { [weak self] in await self?.bookChanged() }
     }
 
     /// The file outside has something new.
@@ -62,6 +65,7 @@ public final class Session {
         await overview.refreshAfterChange()
         await review.load()
         await business.load()
+        await plans.load()
         if receipts.isKnown { await receipts.load() }
     }
 
@@ -70,6 +74,7 @@ public final class Session {
         await overview.startOver()
         await books.load()
         await business.load()
+        await plans.load()
     }
 
     /// The open book and its receipts as one file, or nil if it cannot be read.
@@ -119,6 +124,30 @@ public final class Session {
         return EntryModel(
             copying: transaction, tools: tools, overview: overview, cache: cache, clock: clock, ids: ids, when: when
         ) { [weak self] in await self?.bookChanged() }
+    }
+
+    /// The same form for something that happens again and again.
+    public func newPlan() -> EntryModel {
+        EntryModel(
+            in: nil, repeats: RepeatModel(when: when), tools: tools, overview: overview, cache: cache, clock: clock, ids: ids, when: when
+        ) { [weak self] in await self?.plansChanged() }
+    }
+
+    /// A plan for more like the one that `model` shows.
+    public func plan(like model: TransactionModel) -> EntryModel? {
+        guard let transaction = model.transaction, !transaction.voided else { return nil }
+        return EntryModel(
+            copying: transaction, repeats: RepeatModel(when: when), tools: tools, overview: overview, cache: cache, clock: clock, ids: ids, when: when
+        ) { [weak self] in await self?.plansChanged() }
+    }
+
+    public func plan(changing plan: Plan) -> EntryModel {
+        EntryModel(planned: plan, tools: tools, overview: overview, cache: cache, ids: ids, when: when) { [weak self] in await self?.plansChanged() }
+    }
+
+    private func plansChanged() async {
+        await plans.enterAutomatic()
+        await plans.load()
     }
 
     /// Statements from the bank's own site. `account` is where it was asked for.

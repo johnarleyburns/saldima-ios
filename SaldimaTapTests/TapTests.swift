@@ -614,6 +614,38 @@ final class TapTests: XCTestCase {
         picture("47 the rest")
     }
 
+    func testTheRentIsPlannedAndEntered() {
+        let app = start()
+        app.buttons["Settings"].firstMatch.tap()
+        tap("Scheduled", in: app)
+        expect("Scheduled", in: app)
+        app.buttons["Add"].firstMatch.tap()
+        expect("New scheduled entry", in: app)
+        type("1200", into: "Amount", in: app)
+        type("Office rent", into: "Description", in: app)
+        tap("Category", in: app)
+        tap("Supplies", in: app)
+        tap("Paid from", in: app)
+        tap("Business Checking", in: app)
+        app.swipeUp(velocity: .slow)
+        picture("48 repeats")
+        app.buttons["Save"].tap()
+        expect("Scheduled", in: app)
+        XCTAssertTrue(app.buttons["Enter Office rent"].waitForExistence(timeout: 10))
+        picture("48a due")
+        app.buttons["Enter Office rent"].tap()
+        XCTAssertTrue(app.buttons["Enter Office rent"].waitForNonExistence(timeout: 10))
+        tap("Office rent", in: app)
+        expect("Edit", in: app)
+        app.buttons["Cancel"].tap()
+        back(app)
+        app.buttons["Done"].tap()
+        expect("Accounts", in: app)
+        tap("Scheduled", in: app)
+        expect("Scheduled", in: app)
+        picture("48b all scheduled")
+    }
+
     func testSettingsOpen() {
         let app = start()
         app.buttons["Settings"].firstMatch.tap()

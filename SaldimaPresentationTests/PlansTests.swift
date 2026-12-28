@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+import Testing
+
+import SaldimaBook
+import SaldimaClient
+import SaldimaCore
+@testable import SaldimaPresentation
+import SaldimaTestKit
+
+/// Scheduled transactions, on a real book in a real file. It is June 16, 2027, a Wednesday.
+@MainActor
+@Suite("Scheduled transactions on the phone")
+struct PlansTests {
+    private let phone = Phone()
+
+    private struct Desk {
+        let tools: LocalBook, overview: OverviewModel, plans: PlansModel, cache: SecureCache
+        let bank: Guid, expense: Guid, income: Guid
+    }
+
+    private func desk() async throws -> Desk {
+        try await phone.addBook { store, accounts in
+            try await phone.post(store, "2027-02-01", "Sale", from: try need(accounts, "INCOME"), to: try need(accounts, "BANK"), 500_00)
+            try await phone.post(store, "2027-03-01", "Paper", from: try need(accounts, "BANK"), to: try need(accounts, "EXPENSE"), 80_50)
+        }
+        let tools = phone.tools
+        let cache = SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32))
+        let overview = OverviewModel(tools: tools, cache: cache, clock: phone.clock, when: phone.when)
+        await overview.refresh()
+        let used = try #require(overview.overview).accounts.filter { AmountText.direction($0.balance) != .zero }
+        func id(_ type: String) throws -> Guid { try #require(used.first { $0.type == type }).id }
+        return Desk(
+            tools: tools, overview: overview, plans: PlansModel(tools: tools, overview: overview, clock: phone.clock, when: phone.when), cache: cache,
+            bank: try id("BANK"), expense: try id("EXPENSE"), income: try id("INCOME"))
+    }
+
+    private func form(_ desk: Desk, _ what: String, _ amount: String, on day: String) throws -> EntryModel {
+        let model = EntryModel(
+            in: nil, repeats: RepeatModel(when: phone.when), tools: desk.tools, overview: desk.overview, cache: desk.cache, clock: phone.clock, ids: phone.ids, when: phone.when)
+        (model.what, model.amount) = (what, amount)
+        model.choose(desk.expense, for: .other)
+        model.choose(desk.bank, for: .money)
+        let first = try #require(Day(day))
+        model.pickedDate = try #require(phone.when.date(of: first))
+        return model
+    }
+
+    private func change(_ desk: Desk, _ name: String) throws -> EntryModel {
+        let row = try #require(desk.plans.all.first { $0.title == name })
+        return EntryModel(planned: row.plan, tools: desk.tools, overview: desk.overview, cache: desk.cache, ids: phone.ids, when: phone.when)
+    }
+
+    @Test("the rent is due each month, one after the other, and is entered or skipped")
+    func rent() async throws {
+        let desk = try await desk(), plans = desk.plans
+        await plans.load()
+        #expect(plans.isKnown && !plans.isUsed && plans.waiting == 0)
+        let form = try form(desk, "Rent", "1,200", on: "2027-04-01")
+        #expect(form.canSave && form.isNew)
+        await form.save()
+        #expect(form.isSaved && form.problem == nil)
+        await plans.load()
+        #expect(plans.due.map(\.title) == ["Rent"] && plans.due.map(\.subtitle) == ["Apr 1, and 2 more"] && plans.due.first?.amount == "$1,200.00")
+        #expect(plans.ready == 3 && plans.waiting == 1 && plans.summary == "1 is due")
+        await plans.enter(try #require(plans.due.first))
+        #expect(plans.problem == nil && plans.due.map(\.subtitle) == ["May 1, and 1 more"])
+        await plans.skip(try #require(plans.due.first))
+        await plans.enterAll()
+        #expect(plans.due.isEmpty && plans.problem == nil && plans.summary == "Next: Rent, Jul 1")
+        #expect(plans.all.map(\.subtitle) == ["Every month \u{B7} next Jul 1"])
+        let found = try await desk.tools.call(SearchTransactions(query: "Rent")).transactions
+        #expect(found.map(\.date.rawValue).sorted() == ["2027-04-01", "2027-06-01"])
+        // Sent again by a finger that was faster than the screen.
+        await #expect(throws: ToolFailure.self) { try await desk.tools.call(EnterPlanned(plan: plans.all[0].id, day: Day("2027-06-01")!)) }
+    }
+
+    @Test("what needs no asking is entered when the app is opened, once")
+    func automatic() async throws {
+        let desk = try await desk(), plans = desk.plans
+        let form = try form(desk, "Web site", "12", on: "2027-06-10")
+        form.repeats?.often = .daily
+        form.repeats?.every = 3
+        form.repeats?.entersItself = true
+        await form.save()
+        await plans.enterAutomatic()
+        #expect(plans.entered == "3 scheduled transactions were entered by themselves.")
+        #expect(plans.due.isEmpty && plans.all.first?.subtitle == "Every 3 days \u{B7} next Jun 19")
+        await plans.enterAutomatic()
+        #expect(try await desk.tools.call(SearchTransactions(query: "Web site")).transactions.count == 3)
+    }
+
+    @Test("a plan is changed with the same form, and says so when it is off")
+    func changing() async throws {
+        let desk = try await desk(), plans = desk.plans
+        let new = try form(desk, "Gym", "30", on: "2027-07-05")
+        new.repeats?.second = 20
+        new.repeats?.ending = .afterTimes
+        new.repeats?.times = 5
+        await new.save()
+        await plans.load()
+        let form = try change(desk, "Gym"), repeats = try #require(form.repeats)
+        #expect(!form.isNew && !form.hasChanges && !form.canSave && form.amount == "30.00" && form.kind == .expense)
+        #expect(repeats.canChange && repeats.second == 20 && repeats.ending == .afterTimes && repeats.times == 5)
+        (repeats.isOn, repeats.name, form.amount) = (false, "Sports", "35")
+        #expect(form.canSave)
+        await form.save()
+        await plans.load()
+        #expect(plans.all.map(\.title) == ["Sports"] && plans.all.first?.subtitle == "Every month \u{B7} Off" && plans.all.first?.amount == "$35.00")
+        #expect(plans.all.first?.plan.description == "Gym" && plans.all.first?.plan.rules.count == 2)
+        await plans.delete(try #require(plans.all.first).plan)
+        #expect(!plans.isUsed && plans.problem == nil)
+    }
+
+    @Test("the last day cannot come before the first")
+    func order() async throws {
+        let desk = try await desk(), form = try form(desk, "Loan", "10", on: "2027-07-05")
+        form.repeats?.ending = .onDay
+        form.repeats?.setLast(try #require(phone.when.date(of: Day("2027-07-04")!)))
+        await form.save()
+        #expect(!form.isSaved && form.problem == "The last day is before the first one.")
+    }
+
+    @Test("the form says each rule that GnuCash's own form can say, and reads it back")
+    func rules() throws {
+        func rule(_ period: Plan.Rule.Period, _ day: String, _ every: Int = 1, _ weekend: Plan.Rule.Weekend = .none) -> Plan.Rule {
+            .init(period, every: every, start: Day(day)!, weekend: weekend)
+        }
+        let all: [(String, [Plan.Rule])] = [
+            ("2027-01-31", [rule(.month, "2027-01-31", 1, .back)]), ("2027-01-31", [rule(.endOfMonth, "2027-01-31")]),
+            ("2027-01-05", [rule(.month, "2027-01-05"), rule(.month, "2027-01-20")]), ("2027-01-20", [rule(.month, "2027-01-20"), rule(.month, "2027-02-05")]),
+            ("2027-01-15", [rule(.month, "2027-01-15"), rule(.endOfMonth, "2027-01-31")]), ("2027-01-12", [rule(.nthWeekday, "2027-01-12")]),
+            ("2027-01-29", [rule(.lastWeekday, "2027-01-29", 3)]), ("2027-01-04", [rule(.week, "2027-01-04"), rule(.week, "2027-01-07")]),
+            ("2027-01-02", [rule(.week, "2027-01-02", 2)]), ("2027-08-15", [rule(.year, "2027-08-15", 1, .forward)]), ("2027-01-01", [rule(.day, "2027-01-01", 10)]),
+            ("2027-09-09", [rule(.once, "2027-09-09")]), ("2027-01-31", [rule(.month, "2027-01-31"), rule(.month, "2027-02-15")]),
+        ]
+        for (first, rules) in all {
+            let model = RepeatModel(plan(from: first, rules), when: phone.when)
+            #expect(model.canChange && !model.hasChanges, "\(first)")
+            #expect(model.rules(from: Day(first)!) == rules, "\(first)")
+        }
+        // Three in a month is more than the form can say, and stays.
+        let three = [rule(.month, "2027-01-01"), rule(.month, "2027-01-10"), rule(.month, "2027-01-20")]
+        let model = RepeatModel(plan(from: "2027-01-01", three), when: phone.when)
+        #expect(!model.canChange && model.rules(from: Day("2027-01-01")!) == three)
+    }
+
+    private func plan(from first: String, _ rules: [Plan.Rule]) -> Plan {
+        Plan(
+            id: phone.ids.guid(), name: "Any", description: "Any", number: "", notes: "", isOn: true, entersItself: false, daysAhead: 0, remindDays: 0,
+            start: Day(first)!, next: nil, end: .never, rules: rules, sides: [], isPlain: true)
+    }
+
+    @Test("what can stay the same from month to month depends on the first day")
+    func months() throws {
+        let model = RepeatModel(when: phone.when), first = Day("2027-01-26")!
+        #expect(model.monthlyChoices(from: first).map { model.title($0, from: first) } == ["Day 26", "Fourth Tuesday", "Last Tuesday"])
+        model.choose(.lastWeekday)
+        #expect(model.monthly(from: first) == .lastWeekday && model.monthly(from: Day("2027-01-05")!) == .sameDay)
+        #expect(model.monthlyChoices(from: Day("2027-01-31")!) == [.sameDay, .lastDay, .lastWeekday])
+        model.often = .weekly
+        model.turn(weekday: 5, from: first)
+        #expect(model.rules(from: first).map(\.start.rawValue) == ["2027-01-26", "2027-01-29"])
+        model.turn(weekday: 2, from: first)
+        model.turn(weekday: 5, from: first)
+        #expect(model.isOn(weekday: 5, from: first) && model.everyText == "Every week")
+    }
+}

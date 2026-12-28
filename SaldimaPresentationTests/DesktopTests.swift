@@ -379,6 +379,16 @@ struct DesktopTests {
                     ids: SystemIDGenerator())
             }
             _ = try await plan("Market", 42_50, Recurrence(periodType: .week, start: "2027-01-02"))
+            _ = try await store.createScheduledTransaction(ScheduledTransactionDraft(
+                name: "Twice a month", start: "2027-01-15", recurrence: Recurrence(periodType: .month, start: "2027-01-15"),
+                also: [Recurrence(periodType: .endOfMonth, start: "2027-01-31")],
+                templateSplits: [.init(accountGuid: food, value: try Money(num: 7, denom: 1), memo: "Both"), .init(accountGuid: bank, value: try Money(num: -7, denom: 1))],
+                text: "Lunch", number: "3", notes: "For two"), ids: SystemIDGenerator())
+            // Written once and then made into something else.
+            let changed = try await plan("Changed", 99_00, Recurrence(periodType: .day, start: "2027-01-01"))
+            try await store.changeScheduledTransaction(changed, to: ScheduledTransactionDraft(
+                name: "Changed", start: "2027-01-12", end: .date("2027-09-30"), recurrence: Recurrence(periodType: .nthWeekday, start: "2027-01-12"),
+                templateSplits: [.init(accountGuid: food, value: try Money(num: 3, denom: 1)), .init(accountGuid: bank, value: try Money(num: -3, denom: 1))]), ids: SystemIDGenerator())
             _ = try await plan("On the 31st", 10_00, Recurrence(periodType: .month, start: "2027-01-31", weekendAdjust: .back))
             // Entered once by the app, so three are left for GnuCash.
             let few = try await plan("Four times", 5_01, Recurrence(periodType: .month, start: "2027-01-10"), end: .occurrences(4))

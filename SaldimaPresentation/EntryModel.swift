@@ -60,12 +60,16 @@ public final class EntryModel: Identifiable {
     public private(set) var isSaved = false
     public private(set) var problem: String?
 
+    /// How often it happens, for a plan.
+    public let repeats: RepeatModel?
+
     private var fields: Fields
     private var start: Fields
     /// Filled in from last time, and not by the person.
     private var guess: Guid?
     private var habits = NewReceiptModel.Habits()
     private let original: BookTransaction?
+    private let plan: Plan?
     private let key: Guid
     private let ids: any IDGenerator
     private let tools: any ToolCaller
@@ -76,10 +80,11 @@ public final class EntryModel: Identifiable {
 
     /// A new one, that starts from the account it was asked for in.
     public init(
-        in account: Overview.Account?, tools: any ToolCaller, overview: OverviewModel, cache: SecureCache,
+        in account: Overview.Account?, repeats: RepeatModel? = nil, tools: any ToolCaller, overview: OverviewModel, cache: SecureCache,
         clock: any Clock, ids: any IDGenerator, when: WhenText, onSaved: @escaping @MainActor () async -> Void = {}
     ) {
         original = nil
+        (self.repeats, plan) = (repeats, nil)
         key = ids.guid()
         (self.tools, self.overview, self.cache, self.when, self.onSaved) = (tools, overview, cache, when, onSaved)
         self.ids = ids
@@ -98,10 +103,11 @@ public final class EntryModel: Identifiable {
 
     /// A new one of today, like one that is in the book.
     public init(
-        copying transaction: BookTransaction, tools: any ToolCaller, overview: OverviewModel, cache: SecureCache,
+        copying transaction: BookTransaction, repeats: RepeatModel? = nil, tools: any ToolCaller, overview: OverviewModel, cache: SecureCache,
         clock: any Clock, ids: any IDGenerator, when: WhenText, onSaved: @escaping @MainActor () async -> Void = {}
     ) {
         original = nil
+        (self.repeats, plan) = (repeats, nil)
         key = ids.guid()
         (self.tools, self.overview, self.cache, self.when, self.onSaved) = (tools, overview, cache, when, onSaved)
         self.ids = ids
@@ -120,7 +126,27 @@ public final class EntryModel: Identifiable {
         ids: any IDGenerator, when: WhenText, onSaved: @escaping @MainActor () async -> Void = {}
     ) {
         original = transaction
+        (repeats, plan) = (nil, nil)
         key = transaction.guid
+        (self.tools, self.overview, self.cache, self.when, self.onSaved) = (tools, overview, cache, when, onSaved)
+        self.ids = ids
+        let fields = Self.fields(of: transaction, overview, ids)
+        self.fields = fields
+        start = fields
+    }
+
+    /// A plan that is in the book.
+    public init(
+        planned plan: Plan, tools: any ToolCaller, overview: OverviewModel, cache: SecureCache, ids: any IDGenerator, when: WhenText,
+        onSaved: @escaping @MainActor () async -> Void = {}
+    ) {
+        let transaction = BookTransaction(
+            guid: plan.id, date: plan.start, description: plan.description, num: plan.number, notes: plan.notes, voided: false,
+            splits: plan.sides.map { .init(splitId: ids.guid(), accountGuid: $0.accountId, accountPath: "", memo: $0.memo, amount: $0.amount, reconcileState: .new) })
+        original = transaction
+        self.plan = plan
+        repeats = RepeatModel(plan, when: when)
+        key = plan.id
         (self.tools, self.overview, self.cache, self.when, self.onSaved) = (tools, overview, cache, when, onSaved)
         self.ids = ids
         let fields = Self.fields(of: transaction, overview, ids)
@@ -178,11 +204,14 @@ public final class EntryModel: Identifiable {
     // MARK: The form
 
     public var isNew: Bool { original == nil }
-    public var hasChanges: Bool { fields != start }
+    public var hasChanges: Bool { fields != start || repeats?.hasChanges == true }
+    /// The first day of a new plan moves with it. The rules of one that GnuCash alone can say do not.
+    public var canChangeDate: Bool { repeats?.canChange ?? true }
 
     /// Everything is in the book's currency. Others keep their accounts and amounts.
     public var canChangeSides: Bool {
         guard let original else { return true }
+        if let plan, !plan.isPlain { return false }
         guard let currency = overview.overview?.book.currency, !fields.lines.isEmpty else { return false }
         return original.splits.allSatisfy { overview.account($0.accountGuid)?.currency == currency }
     }
@@ -356,7 +385,9 @@ public final class EntryModel: Identifiable {
         (isSaving, problem) = (true, nil)
         defer { isSaving = false }
         do {
-            if isNew {
+            if let repeats {
+                _ = try await tools.call(SavePlan(plan: planned(repeats), isNew: isNew))
+            } else if isNew {
                 guard let sides else { return }
                 _ = try await tools.call(CreateEntry(
                     id: key, date: fields.date, description: tidyWhat, number: fields.number, notes: fields.notes,
@@ -376,6 +407,15 @@ public final class EntryModel: Identifiable {
             return
         }
         await onSaved()
+    }
+
+    private func planned(_ repeats: RepeatModel) -> Plan {
+        let sides = canChangeSides ? (sides ?? []).map { Plan.Side(accountId: $0.accountId, amount: $0.amount, memo: $0.memo) } : plan?.sides ?? []
+        let name = repeats.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Plan(
+            id: key, name: name.isEmpty ? tidyWhat : name, description: tidyWhat, number: fields.number, notes: fields.notes, isOn: repeats.isOn,
+            entersItself: repeats.entersItself, daysAhead: repeats.daysAhead, remindDays: repeats.remindDays, start: fields.date, next: nil,
+            end: repeats.end(from: fields.date), rules: repeats.rules(from: fields.date), sides: sides, isPlain: plan?.isPlain ?? true)
     }
 
     private var tidyWhat: String { fields.what.trimmingCharacters(in: .whitespacesAndNewlines) }

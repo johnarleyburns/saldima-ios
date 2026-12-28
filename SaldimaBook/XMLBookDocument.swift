@@ -30,6 +30,8 @@ import SaldimaCore
 struct ScheduledSplitRow: Sendable, Hashable {
     let accountGuid: Guid
     let value: Money
+    var memo = ""
+    var action = ""
 }
 
 /// A schedule's end condition -- mutually exclusive on disk
@@ -60,9 +62,19 @@ struct ScheduledTransactionRow: Sendable, Hashable, Identifiable {
     let recurrences: [Recurrence]
     /// How often it still happens, when that was limited.
     let remaining: Int?
-    let templateSplits: [ScheduledSplitRow]
+    /// Nil when it says more than fixed amounts do, such as a formula with a letter that GnuCash asks for each time.
+    let template: ScheduledTemplate?
+    var templateSplits: [ScheduledSplitRow] { template?.splits ?? [] }
     var recurrence: Recurrence { recurrences[0] }
     var id: Guid { guid }
+}
+
+/// What each transaction of a plan will say.
+struct ScheduledTemplate: Sendable, Hashable {
+    let description: String
+    let number: String
+    let notes: String
+    let splits: [ScheduledSplitRow]
 }
 
 /// A GnuCash `GncBudget` (desktop's "Budgets"): a recurrence plus a count of
@@ -770,7 +782,7 @@ final class XMLBookDocument {
             templateAccountGuid: templateAccountGuid,
             recurrences: recurrences,
             remaining: firstChild(node, localName: "rem-occur").map(decodedText).flatMap(Int.init),
-            templateSplits: templateTransactionSplits(forTemplateAccount: templateAccountGuid)
+            template: scheduledTemplate(of: templateAccountGuid)
         )
     }
 
@@ -782,24 +794,22 @@ final class XMLBookDocument {
         return Recurrence(periodType: periodType, multiplier: multiplier, start: start, weekendAdjust: weekend ?? .none)
     }
 
-    /// Finds the one template transaction whose splits post to
-    /// `templateAccountGuid` and recovers each split's real posting account
-    /// and signed amount from its `sched-xaction` KVP frame -- the formula
-    /// strings are written for file compatibility but never read back
-    /// here, matching Milestone 1's "formulas are never evaluated" scope.
-    private func templateTransactionSplits(forTemplateAccount templateAccountGuid: Guid) -> [ScheduledSplitRow] {
+    private func templateTransactions(of account: Guid) -> [XNode] {
         guard let wrapper = firstChild(book, localName: "template-transactions") else { return [] }
-        guard
-            let templateTx = children(wrapper, localName: "transaction").first(where: { tx in
-                let splitsContainer = firstChild(tx, localName: "splits") ?? tx
-                return children(splitsContainer, localName: "split")
-                    .contains { guidValue($0, localName: "account") == templateAccountGuid }
-            })
-        else {
-            return []
+        return children(wrapper, localName: "transaction").filter { one in
+            children(firstChild(one, localName: "splits") ?? one, localName: "split").contains { guidValue($0, localName: "account") == account }
         }
-        let splitsContainer = firstChild(templateTx, localName: "splits") ?? templateTx
-        return children(splitsContainer, localName: "split").compactMap { splitNode -> ScheduledSplitRow? in
+    }
+
+    /// Finds the one template transaction whose splits post to this account of a plan and recovers each split's real
+    /// posting account and signed amount from its `sched-xaction` KVP frame. A formula counts only when it is a number:
+    /// GnuCash writes what it comes to beside it, and leaves zero there when it cannot know.
+    private func scheduledTemplate(of account: Guid) -> ScheduledTemplate? {
+        let found = templateTransactions(of: account)
+        guard found.count == 1, let one = found.first else { return nil }
+        if let code = firstChild(one, localName: "currency").flatMap({ firstChild($0, localName: "id") }).map(decodedText), let own = currency()?.code, code != own { return nil }
+        let nodes = children(firstChild(one, localName: "splits") ?? one, localName: "split")
+        let splits = nodes.compactMap { splitNode -> ScheduledSplitRow? in
             guard let splitSlots = firstChild(splitNode, localName: "slots"),
                   let schedSlot = children(splitSlots, localName: "slot").first(where: {
                       firstChild($0, localName: "key").map(decodedText) == "sched-xaction"
@@ -809,18 +819,21 @@ final class XMLBookDocument {
             else {
                 return nil
             }
-            let debitFormula = frameStringValue(frame, key: "debit-formula") ?? ""
-            let creditFormula = frameStringValue(frame, key: "credit-formula") ?? ""
-            let value: Money
-            if !debitFormula.isEmpty {
-                value = frameRationalValue(frame, key: "debit-numeric") ?? .zero
-            } else if !creditFormula.isEmpty {
-                value = (frameRationalValue(frame, key: "credit-numeric") ?? .zero).negated()
-            } else {
-                value = .zero
+            func amount(_ side: String) -> Money? {
+                let formula = (frameStringValue(frame, key: side + "-formula") ?? "").trimmingCharacters(in: .whitespaces)
+                if formula.isEmpty { return .zero }
+                if let number = frameRationalValue(frame, key: side + "-numeric"), number.num != 0 { return number }
+                return try? Money.parseExact(formula)
             }
-            return ScheduledSplitRow(accountGuid: accountGuid, value: value)
+            guard let debit = amount("debit"), let credit = amount("credit"), let value = try? Money.subtract(debit, credit) else { return nil }
+            return ScheduledSplitRow(
+                accountGuid: accountGuid, value: value, memo: firstChild(splitNode, localName: "memo").map(decodedText) ?? "",
+                action: firstChild(splitNode, localName: "action").map(decodedText) ?? "")
         }
+        guard splits.count == nodes.count, let sum = try? splits.reduce(Money.zero, { try Money.add($0, $1.value) }), sum.num == 0 else { return nil }
+        return ScheduledTemplate(
+            description: firstChild(one, localName: "description").map(decodedText) ?? "", number: firstChild(one, localName: "num").map(decodedText) ?? "",
+            notes: readStringSlot(one, key: "notes") ?? "", splits: splits)
     }
 
     private func frameSlotValue(_ frame: XNode, key: String) -> XNode? {
@@ -885,8 +898,8 @@ final class XMLBookDocument {
         advanceRemindDays: Int,
         start: String,
         end: ScheduledEnd?,
-        recurrence: Recurrence,
-        templateSplits: [ScheduledSplitRow],
+        recurrences: [Recurrence],
+        template: ScheduledTemplate,
         currencyCode: String,
         currencyFraction: Int64,
         ids: any IDGenerator
@@ -903,22 +916,15 @@ final class XMLBookDocument {
             parentGuid: templateRootGuid
         ))
 
-        let splitNodes = templateSplits.map { split in
-            Self.templateSplitNode(
-                guid: ids.guid(),
-                templateAccountGuid: templateAccountGuid,
-                realAccountGuid: split.accountGuid,
-                value: split.value,
-                fraction: currencyFraction
-            )
-        }
-        wrapper.addChild(Self.templateTransactionNode(
+        let transaction = Self.templateTransactionNode(
             guid: ids.guid(),
             currencyCode: currencyCode,
             start: start,
-            name: name,
-            splitNodes: splitNodes
-        ))
+            name: template.description,
+            splitNodes: templateSplitNodes(template.splits, templateAccountGuid, currencyFraction, ids: ids)
+        )
+        setWords(of: transaction, template)
+        wrapper.addChild(transaction)
 
         book.addChild(Self.schedxactionNode(
             guid: guid,
@@ -931,11 +937,80 @@ final class XMLBookDocument {
             start: start,
             end: end,
             templateAccountGuid: templateAccountGuid,
-            recurrence: recurrence
+            recurrences: recurrences
         ))
 
         reindex()
         return scheduledTransaction(guid)!
+    }
+
+    private func templateSplitNodes(_ splits: [ScheduledSplitRow], _ account: Guid, _ fraction: Int64, ids: any IDGenerator) -> [XNode] {
+        splits.map { split in
+            let node = Self.templateSplitNode(guid: ids.guid(), templateAccountGuid: account, realAccountGuid: split.accountGuid, value: split.value, fraction: fraction)
+            setText(split.action, in: node, localName: "action", tag: "split:action", after: "id")
+            setText(split.memo, in: node, localName: "memo", tag: "split:memo", after: "id")
+            return node
+        }
+    }
+
+    private func setWords(of node: XNode, _ template: ScheduledTemplate) {
+        setChildText(node, localName: "description", tag: "trn:description", value: template.description)
+        setText(template.number, in: node, localName: "num", tag: "trn:num", after: "currency")
+        guard !template.notes.isEmpty || firstChild(node, localName: "slots") != nil else { return }
+        let slots = firstChild(node, localName: "slots") ?? {
+            let made = XNode(name: "trn:slots")
+            // Before the splits, where GnuCash has it.
+            node.insertChild(made, at: firstChild(node, localName: "splits")?.indexInParent ?? node.children.count)
+            return made
+        }()
+        setStringSlot(slots, key: "notes", value: template.notes.isEmpty ? nil : template.notes)
+        if children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
+
+    /// Everything about a plan. What it has entered so far stays, and nil for `template` keeps what is there.
+    func changeScheduledTransaction(
+        _ guid: Guid, start: String, end: ScheduledEnd?, recurrences: [Recurrence], template: ScheduledTemplate?, fraction: Int64, ids: any IDGenerator
+    ) {
+        guard let node = scheduledTransactionIndex[guid], let old = scheduledTransactionRow(node) else { return }
+        if start != old.start, let there = firstChild(node, localName: "start") { firstChild(there, localName: "gdate")?.text = escapeXml(start) }
+        // A number is how often it still happens from now on.
+        let isSameEnd = if case .occurrences(let count) = end { count == old.remaining } else { end == old.end }
+        if !isSameEnd {
+            for name in ["num-occur", "rem-occur", "end"] { firstChild(node, localName: name)?.detach() }
+            let place = (firstChild(node, localName: "last") ?? firstChild(node, localName: "start"))?.indexInParent ?? 0
+            for (offset, one) in Self.endNodes(end).enumerated() { node.insertChild(one, at: place + 1 + offset) }
+        }
+        if recurrences != old.recurrences, let schedule = firstChild(node, localName: "schedule"), let place = schedule.indexInParent {
+            schedule.detach()
+            node.insertChild(Self.scheduleNode(recurrences), at: place)
+        }
+        guard let template, template != old.template, let transaction = templateTransactions(of: old.templateAccountGuid).first else { return }
+        setWords(of: transaction, template)
+        if template.splits != old.template?.splits, let container = firstChild(transaction, localName: "splits") {
+            for one in children(container, localName: "split") { one.detach() }
+            for one in templateSplitNodes(template.splits, old.templateAccountGuid, fraction, ids: ids) { container.addChild(one) }
+        }
+    }
+
+    /// Writes down one transaction of a plan, as GnuCash does, with the plan that it came from.
+    func enterScheduledTransaction(_ row: ScheduledTransactionRow, _ template: ScheduledTemplate, on date: String, ids: any IDGenerator) -> Guid {
+        let guid = ids.guid(), placed = template.splits.map { (id: ids.guid(), split: $0) }
+        _ = postTransaction(
+            guid: guid, date: date, description: template.description, splits: placed.map { (accountGuid: $0.split.accountGuid, value: $0.split.value, splitGuid: $0.id) })
+        setDetails(guid, number: template.number, notes: template.notes, memos: Dictionary(uniqueKeysWithValues: placed.map { ($0.id, $0.split.memo) }))
+        if let node = transactionIndex[guid] {
+            let slots = firstChild(node, localName: "slots") ?? {
+                let made = XNode(name: "trn:slots")
+                node.addChild(made)
+                return made
+            }()
+            slots.addChild(Self.kvpSlot("from-sched-xaction", leaf("slot:value", row.guid.rawValue, attributes: ["type": "guid"])))
+            for (split, one) in zip(children(firstChild(node, localName: "splits") ?? node, localName: "split"), placed) where !one.split.action.isEmpty {
+                setText(one.split.action, in: split, localName: "action", tag: "split:action", after: one.split.memo.isEmpty ? "id" : "memo")
+            }
+        }
+        advanceScheduledTransaction(row.guid, to: date)
+        return guid
     }
 
     /// Patches the same restricted field set the web's own
@@ -2654,7 +2729,7 @@ final class XMLBookDocument {
         start: String,
         end: ScheduledEnd?,
         templateAccountGuid: Guid,
-        recurrence: Recurrence
+        recurrences: [Recurrence]
     ) -> XNode {
         let node = XNode(name: "gnc:schedxaction", attributes: ["version": "2.0.0"])
         node.addChild(leaf("sx:id", guid.rawValue, attributes: ["type": "guid"]))
@@ -2666,28 +2741,32 @@ final class XMLBookDocument {
         node.addChild(leaf("sx:advanceRemindDays", String(advanceRemindDays)))
         node.addChild(leaf("sx:instanceCount", "0"))
         node.addChild(gdateNode(tag: "sx:start", date: start))
-        switch end {
-        case .occurrences(let count):
-            node.addChild(leaf("sx:num-occur", String(count)))
-            node.addChild(leaf("sx:rem-occur", String(count)))
-        case .date(let date):
-            node.addChild(gdateNode(tag: "sx:end", date: date))
-        case nil:
-            break
-        }
+        for one in endNodes(end) { node.addChild(one) }
         node.addChild(leaf("sx:templ-acct", templateAccountGuid.rawValue, attributes: ["type": "guid"]))
 
-        let schedule = XNode(name: "sx:schedule")
-        let recurrenceNode = XNode(name: "gnc:recurrence", attributes: ["version": "1.0.0"])
-        recurrenceNode.addChild(leaf("recurrence:mult", String(recurrence.multiplier)))
-        recurrenceNode.addChild(leaf("recurrence:period_type", recurrence.periodType.xmlValue))
-        recurrenceNode.addChild(gdateNode(tag: "recurrence:start", date: recurrence.start))
-        if recurrence.weekendAdjust != .none {
-            recurrenceNode.addChild(leaf("recurrence:weekend_adj", recurrence.weekendAdjust.rawValue))
-        }
-        schedule.addChild(recurrenceNode)
-        node.addChild(schedule)
+        node.addChild(scheduleNode(recurrences))
         return node
+    }
+
+    private static func endNodes(_ end: ScheduledEnd?) -> [XNode] {
+        switch end {
+        case .occurrences(let count): [leaf("sx:num-occur", String(count)), leaf("sx:rem-occur", String(count))]
+        case .date(let date): [gdateNode(tag: "sx:end", date: date)]
+        case nil: []
+        }
+    }
+
+    private static func scheduleNode(_ recurrences: [Recurrence]) -> XNode {
+        let schedule = XNode(name: "sx:schedule")
+        for one in recurrences {
+            let node = XNode(name: "gnc:recurrence", attributes: ["version": "1.0.0"])
+            node.addChild(leaf("recurrence:mult", String(one.multiplier)))
+            node.addChild(leaf("recurrence:period_type", one.periodType.xmlValue))
+            node.addChild(gdateNode(tag: "recurrence:start", date: one.start))
+            if one.weekendAdjust != .none { node.addChild(leaf("recurrence:weekend_adj", one.weekendAdjust.rawValue)) }
+            schedule.addChild(node)
+        }
+        return schedule
     }
 
     // MARK: - Tree helpers

@@ -217,10 +217,12 @@ public enum AccountEditError: Error, Equatable, Sendable {
 public struct ScheduledSplit: Sendable, Hashable {
     public let accountGuid: Guid
     public let value: Money
+    public let memo: String
 
-    public init(accountGuid: Guid, value: Money) {
+    public init(accountGuid: Guid, value: Money, memo: String = "") {
         self.accountGuid = accountGuid
         self.value = value
+        self.memo = memo
     }
 }
 
@@ -254,9 +256,22 @@ public struct ScheduledTransaction: Sendable, Hashable, Identifiable {
     /// How often it still happens, when that was limited.
     public let remaining: Int?
     public let templateSplits: [ScheduledSplit]
+    /// What each transaction will say.
+    public let text: String
+    public let number: String
+    public let notes: String
+    /// Fixed amounts between accounts in the book's currency. Only such a plan can be entered here.
+    public let isPlain: Bool
 
     public var recurrence: Recurrence { recurrences[0] }
     public var id: Guid { guid }
+
+    /// The day of the one that comes after what was entered or skipped. Nil when that was all.
+    public func nextDay() throws -> String? {
+        guard remaining != 0, let next = try nextInstance(recurrences, after: last ?? addDays(start, -1)) else { return nil }
+        if case .date(let day) = end, next > day { return nil }
+        return next
+    }
 }
 
 /// The fields a new schedule is created with. `enabled` defaults to `true`,
@@ -270,8 +285,12 @@ public struct ScheduledTransactionDraft: Sendable, Hashable {
     public var advanceRemindDays: Int
     public var start: String
     public var end: ScheduledEndCondition?
-    public var recurrence: Recurrence
+    public var recurrences: [Recurrence]
     public var templateSplits: [ScheduledSplit]
+    /// What each transaction will say, when that is not the name.
+    public var text: String?
+    public var number: String
+    public var notes: String
 
     public init(
         name: String,
@@ -283,8 +302,13 @@ public struct ScheduledTransactionDraft: Sendable, Hashable {
         start: String,
         end: ScheduledEndCondition? = nil,
         recurrence: Recurrence,
-        templateSplits: [ScheduledSplit]
+        also: [Recurrence] = [],
+        templateSplits: [ScheduledSplit],
+        text: String? = nil,
+        number: String = "",
+        notes: String = ""
     ) {
+        (self.text, self.number, self.notes) = (text, number, notes)
         self.name = name
         self.enabled = enabled
         self.autoCreate = autoCreate
@@ -293,7 +317,7 @@ public struct ScheduledTransactionDraft: Sendable, Hashable {
         self.advanceRemindDays = advanceRemindDays
         self.start = start
         self.end = end
-        self.recurrence = recurrence
+        recurrences = [recurrence] + also
         self.templateSplits = templateSplits
     }
 }
@@ -354,6 +378,8 @@ public enum ScheduledTransactionError: Error, Equatable, Sendable {
     case unknownAccount(Guid)
     case invalidRecurrence
     case unknownScheduledTransaction(Guid)
+    /// It has a formula, or an account in another currency.
+    case notPlain
 }
 
 /// Desktop GnuCash's "Budgets": a recurrence plus a count of periods.
@@ -1094,15 +1120,20 @@ public actor BookStore {
 
     public func scheduledTransactions() throws -> [ScheduledTransaction] {
         guard let document else { throw BookStoreError.cannotOpen }
-        return document.scheduledTransactions().map(Self.toScheduledTransaction)
+        let foreign = Set(document.foreignAccounts().keys)
+        return document.scheduledTransactions().map { Self.toScheduledTransaction($0, foreign) }
     }
 
     public func scheduledTransaction(_ guid: Guid) throws -> ScheduledTransaction? {
         guard let document else { throw BookStoreError.cannotOpen }
-        return document.scheduledTransaction(guid).map(Self.toScheduledTransaction)
+        return document.scheduledTransaction(guid).map { Self.toScheduledTransaction($0, Set(document.foreignAccounts().keys)) }
     }
 
-    private static func toScheduledTransaction(_ row: ScheduledTransactionRow) -> ScheduledTransaction {
+    private static func isPlain(_ row: ScheduledTransactionRow, _ foreign: Set<Guid>) -> Bool {
+        row.templateSplits.count >= 2 && foreign.isDisjoint(with: row.templateSplits.map(\.accountGuid))
+    }
+
+    private static func toScheduledTransaction(_ row: ScheduledTransactionRow, _ foreign: Set<Guid>) -> ScheduledTransaction {
         ScheduledTransaction(
             guid: row.guid,
             name: row.name,
@@ -1122,7 +1153,11 @@ public actor BookStore {
             },
             recurrences: row.recurrences,
             remaining: row.remaining,
-            templateSplits: row.templateSplits.map { ScheduledSplit(accountGuid: $0.accountGuid, value: $0.value) }
+            templateSplits: row.templateSplits.map { ScheduledSplit(accountGuid: $0.accountGuid, value: $0.value, memo: $0.memo) },
+            text: row.template?.description ?? row.name,
+            number: row.template?.number ?? "",
+            notes: row.template?.notes ?? "",
+            isPlain: isPlain(row, foreign)
         )
     }
 
@@ -1134,12 +1169,13 @@ public actor BookStore {
     @discardableResult
     public func createScheduledTransaction(
         _ draft: ScheduledTransactionDraft,
+        as id: Guid? = nil,
         ids: any IDGenerator
     ) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
         let name = try validateScheduledDraft(draft)
         let currency = try bookCurrency() ?? .usd
-        let guid = ids.guid()
+        let guid = id ?? ids.guid()
         document.createScheduledTransaction(
             guid: guid,
             name: name,
@@ -1149,14 +1185,9 @@ public actor BookStore {
             advanceCreateDays: draft.advanceCreateDays,
             advanceRemindDays: draft.advanceRemindDays,
             start: draft.start,
-            end: draft.end.map { (end: ScheduledEndCondition) -> ScheduledEnd in
-                switch end {
-                case .occurrences(let count): return .occurrences(count)
-                case .date(let date): return .date(date)
-                }
-            },
-            recurrence: draft.recurrence,
-            templateSplits: draft.templateSplits.map { ScheduledSplitRow(accountGuid: $0.accountGuid, value: $0.value) },
+            end: Self.end(draft.end),
+            recurrences: draft.recurrences,
+            template: Self.template(draft, name),
             currencyCode: currency.code,
             currencyFraction: currency.fraction,
             ids: ids
@@ -1165,14 +1196,51 @@ public actor BookStore {
         return guid
     }
 
-    private func validateScheduledDraft(_ draft: ScheduledTransactionDraft) throws -> String {
+    private static func end(_ end: ScheduledEndCondition?) -> ScheduledEnd? {
+        switch end {
+        case .occurrences(let count): .occurrences(count)
+        case .date(let date): .date(date)
+        case nil: nil
+        }
+    }
+
+    private static func template(_ draft: ScheduledTransactionDraft, _ name: String) -> ScheduledTemplate {
+        .init(
+            description: draft.text ?? name, number: draft.number, notes: draft.notes,
+            splits: draft.templateSplits.map { ScheduledSplitRow(accountGuid: $0.accountGuid, value: $0.value, memo: $0.memo) })
+    }
+
+    /// Everything about a plan. With a number of times, that is how often it still happens. What a plan that is not plain
+    /// enters stays as it is.
+    public func changeScheduledTransaction(_ guid: Guid, to draft: ScheduledTransactionDraft, ids: any IDGenerator) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard let old = document.scheduledTransaction(guid) else { throw ScheduledTransactionError.unknownScheduledTransaction(guid) }
+        let keeps = !Self.isPlain(old, Set(document.foreignAccounts().keys))
+        let name = try validateScheduledDraft(draft, sides: !keeps)
+        var template = keeps ? nil : Self.template(draft, name)
+        // The same amounts keep what else GnuCash has beside them.
+        func plain(_ splits: [ScheduledSplitRow]) -> [ScheduledSplit] { splits.map { .init(accountGuid: $0.accountGuid, value: $0.value.normalized(), memo: $0.memo) } }
+        if let now = template, let before = old.template, plain(now.splits) == plain(before.splits) {
+            template = .init(description: now.description, number: now.number, notes: now.notes, splits: before.splits)
+        }
+        document.updateScheduledTransaction(
+            guid, name: name, enabled: draft.enabled, autoCreate: draft.autoCreate, autoCreateNotify: draft.autoCreateNotify,
+            advanceCreateDays: draft.advanceCreateDays, advanceRemindDays: draft.advanceRemindDays)
+        document.changeScheduledTransaction(
+            guid, start: draft.start, end: Self.end(draft.end), recurrences: draft.recurrences, template: template,
+            fraction: (try bookCurrency() ?? .usd).fraction, ids: ids)
+        try save()
+    }
+
+    private func validateScheduledDraft(_ draft: ScheduledTransactionDraft, sides: Bool = true) throws -> String {
         guard let document else { throw BookStoreError.cannotOpen }
         let name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { throw ScheduledTransactionError.invalidName }
-        guard draft.templateSplits.count >= 2 else { throw ScheduledTransactionError.tooFewSplits }
-        guard draft.recurrence.multiplier >= 1, Self.isDate(draft.start), Self.isDate(draft.recurrence.start) else {
+        guard !draft.recurrences.isEmpty, Self.isDate(draft.start), draft.recurrences.allSatisfy({ $0.multiplier >= 1 && Self.isDate($0.start) }) else {
             throw ScheduledTransactionError.invalidRecurrence
         }
+        guard sides else { return name }
+        guard draft.templateSplits.count >= 2 else { throw ScheduledTransactionError.tooFewSplits }
         let known = Set(document.accounts().map(\.guid))
         var total = Money.zero
         for split in draft.templateSplits {
@@ -1268,14 +1336,8 @@ public actor BookStore {
         guard let row = document.scheduledTransaction(guid) else {
             throw ScheduledTransactionError.unknownScheduledTransaction(guid)
         }
-        let txGuid = ids.guid()
-        document.postTransaction(
-            guid: txGuid,
-            date: date,
-            description: row.name,
-            splits: row.templateSplits.map { (accountGuid: $0.accountGuid, value: $0.value, splitGuid: ids.guid()) }
-        )
-        document.advanceScheduledTransaction(guid, to: date)
+        guard let template = row.template, Self.isPlain(row, Set(document.foreignAccounts().keys)) else { throw ScheduledTransactionError.notPlain }
+        let txGuid = document.enterScheduledTransaction(row, template, on: date, ids: ids)
         try save()
         return txGuid
     }
@@ -1301,18 +1363,11 @@ public actor BookStore {
     @discardableResult
     public func processDueScheduledTransactions(asOf: String, ids: any IDGenerator) throws -> [DueScheduledInstance] {
         guard let document else { throw BookStoreError.cannotOpen }
-        let due = try dueScheduledInstances(asOf: asOf)
+        let due = try dueScheduledInstances(asOf: asOf), foreign = Set(document.foreignAccounts().keys)
         var posted = false
         for instance in due where instance.action == .autoPost || instance.action == .autoPostNotify {
-            guard let row = document.scheduledTransaction(instance.scheduledTransactionGuid) else { continue }
-            let txGuid = ids.guid()
-            document.postTransaction(
-                guid: txGuid,
-                date: instance.date,
-                description: row.name,
-                splits: row.templateSplits.map { (accountGuid: $0.accountGuid, value: $0.value, splitGuid: ids.guid()) }
-            )
-            document.advanceScheduledTransaction(instance.scheduledTransactionGuid, to: instance.date)
+            guard let row = document.scheduledTransaction(instance.scheduledTransactionGuid), let template = row.template, Self.isPlain(row, foreign) else { continue }
+            _ = document.enterScheduledTransaction(row, template, on: instance.date, ids: ids)
             posted = true
         }
         if posted { try save() }

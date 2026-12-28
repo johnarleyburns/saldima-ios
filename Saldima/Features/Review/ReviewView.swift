@@ -67,6 +67,7 @@ struct ReviewView: View {
         if model.isKnown {
             List {
                 if model.hasBank { Section { BankRefreshRow(bank: session.bank) } }
+                PlansDue(model: session.plans)
                 if statements.total > 0 {
                     Section {
                         NavigationLink {
@@ -89,7 +90,7 @@ struct ReviewView: View {
                     ProgressView().frame(maxWidth: .infinity).task { await model.loadMore() }
                         .id(model.rows.count)
                 }
-                if model.rows.isEmpty, !model.hasMore {
+                if model.rows.isEmpty, !model.hasMore, session.plans.due.isEmpty {
                     ContentUnavailableView(
                         "Nothing to review", systemImage: "checkmark.circle",
                         description: Text(model.hasBank
@@ -100,7 +101,10 @@ struct ReviewView: View {
             }
             .listSectionSpacing(.compact)
             .disabled(model.isMatchingAll || model.asking != nil)
-            .refreshable { await model.load() }
+            .refreshable {
+                await model.load()
+                await session.plans.load()
+            }
             .announces(model.matchedAll)
             .announces(model.asked)
             .announces(model.askingProblem)

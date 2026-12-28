@@ -115,6 +115,7 @@ public final class AppModel {
         // A session that was just opened loads by itself.
         if let session, session === before {
             await link.run()
+            if link.question == nil { await session.plans.enterAutomatic() }
             await session.overview.refresh()
         }
     }
@@ -191,7 +192,12 @@ public final class AppModel {
         } catch {
             return fail(.failed)
         }
-        if let session { await session.showOpenBook() } else { await guardBooks() }
+        if let session {
+            await session.showOpenBook()
+            await session.plans.enterAutomatic()
+        } else {
+            await guardBooks()
+        }
         return session != nil
     }
 
@@ -265,6 +271,8 @@ public final class AppModel {
         Task {
             await assistant.open()
             await link.run()
+            // Never into a book that may be the older of two. A session that was locked meanwhile is let go.
+            if link.question == nil, let plans = self.session?.plans { await plans.enterAutomatic() }
             await backup.run()
         }
     }
