@@ -71,6 +71,28 @@ struct ReportModelTests {
         #expect(weeks.trouble != nil && !weeks.isKnown)
     }
 
+    @Test("the transactions of an account, with a column for each account that they touch")
+    func breakdown() async throws {
+        let model = try await model(.transactionBreakdown)
+        #expect(model.nothingToDraw == "Choose an account." && !model.isChanged && model.title == "Transaction breakdown")
+        let accounts = try await phone.tools.call(GetOverview()).accounts
+        model.account = try #require(accounts.first { $0.name == "Rent" }).id
+        await model.load()
+        #expect(model.columns == ["Bank", "Card", "Loan", "Rent"] && model.isSideBySide && !model.isChanged && model.nothingToDraw == nil)
+        #expect(text(model).last == "Total | \u{2212}$1,100.00 | \u{2212}$200.00 | $120.00 | $1,020.00")
+        let first = try #require(model.rows.first)
+        #expect(first.title == "Rent" && first.detail == "Mar 1, 2026" && first.amounts == ["\u{2212}$850.00", "", "", "$850.00"] && first.transaction?.title == "Rent")
+        #expect(model.csv.hasPrefix("Date,Number,Description,Bank,Card,Loan,Rent\n2026-03-01,,Rent,-850.00,,,850.00\n") && model.html().contains("<small>Mar 1, 2026</small>"))
+        model.choices.words = "Card"
+        await model.load()
+        #expect(model.columns == ["Bank", "Card", "Rent"] && model.isChanged)
+        model.resetOptions()
+        #expect(model.account != nil && !model.isChanged)
+        model.account = try #require(accounts.first { $0.name == "Bank" }).id
+        await model.load()
+        #expect(model.trouble == .refused("These touch too many accounts. Take fewer days, or allow more columns under Options."))
+    }
+
     @Test("every choice reaches the report")
     func choices() async throws {
         let usual = try await model(.balanceSheet)

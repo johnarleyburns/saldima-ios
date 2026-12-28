@@ -28,7 +28,7 @@ struct ReportView: View {
     private let session: Session?
     @State private var model: ReportModel
     /// From a table, in which a line cannot be a link by itself.
-    @State private var opened: Guid?
+    @State private var opened: Route?
     @State private var showsOptions = false
     @State private var isPrinting = false
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -50,7 +50,20 @@ struct ReportView: View {
 
     var body: some View {
         List {
-            if model.report.isBudget { budget } else { Section { period } }
+            if model.report.isBudget {
+                budget
+            } else {
+                Section {
+                    if model.report == .transactionBreakdown {
+                        Picker("Account", selection: $model.account) {
+                            if model.account == nil { Text("Choose").tag(Guid?.none) }
+                            ForEach(overview.overview?.accounts.filter { !$0.placeholder } ?? [], id: \.id) { Text($0.path).tag(Guid?.some($0.id)) }
+                        }
+                        .pickerStyle(.navigationLink)
+                    }
+                    period
+                }
+            }
             if model.isKnown {
                 if let picture = model.picture { Section { ReportChart(picture: picture, title: model.title) } }
                 if let nothing = model.nothingToDraw { Text(nothing).foregroundStyle(.secondary) }
@@ -58,7 +71,8 @@ struct ReportView: View {
                     // With very large letters there is no room for a table.
                     if model.isSideBySide, !typeSize.isAccessibilitySize {
                         ReportGrid(columns: model.columns, rows: model.rows) { row in
-                            row.account.flatMap { overview.account($0) }.map { account in { opened = account.id } }
+                            if let transaction = row.transaction { return { opened = .transaction(transaction) } }
+                            return row.account.flatMap { overview.account($0) }.map { account in { opened = .account(account.id) } }
                         }
                     } else {
                         ForEach(model.rows) { row($0) }
@@ -89,8 +103,14 @@ struct ReportView: View {
         }
         .task(id: model.question) { await model.load() }
         .onChange(of: overview.changes) { Task { await model.load() } }
-        .navigationDestination(item: $opened) { id in
-            if let session, let account = overview.account(id) { ActivityView(app: app, session: session, account: account) }
+        .navigationDestination(item: $opened) { route in
+            if let session {
+                switch route {
+                case .account(let id): if let account = overview.account(id) { ActivityView(app: app, session: session, account: account) }
+                case .transaction(let header): TransactionView(app: app, session: session, model: session.transaction(header))
+                default: EmptyView()
+                }
+            }
         }
         .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model) }
         .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, model: model) }
@@ -211,7 +231,7 @@ private struct ReportOptionsView: View {
     @Bindable var model: ReportModel
     @Environment(\.dismiss) private var dismiss
 
-    private var hasTable: Bool { !model.hasDetails && ![.trialBalance, .equityStatement, .cashFlow].contains(model.report) }
+    private var hasTable: Bool { !model.hasDetails && ![.trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
     private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss || model.report == .budgetIncome }
     private var parts: [StatementPart] {
@@ -232,6 +252,16 @@ private struct ReportOptionsView: View {
                 if model.report == .customerSummary { customers }
                 if model.report.isBudget { budget }
                 if hasTable { table }
+                if model.report == .transactionBreakdown {
+                    Section {
+                        TextField("Words in the description", text: $model.choices.words).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        Stepper(value: $model.choices.mostColumns, in: 2...50) {
+                            LabeledContent("Columns, at most") { Text(model.choices.mostColumns, format: .number) }
+                        }
+                    } footer: {
+                        Text("There is a column for each account that the transactions touch.")
+                    }
+                }
                 if choosesAccounts {
                     Section {
                         NavigationLink {

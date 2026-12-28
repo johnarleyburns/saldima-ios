@@ -4,6 +4,8 @@ import SaldimaCore
 /// The reports that GnuCash has too, under its names.
 public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case balanceSheet, accountSummary, trialBalance, equityStatement, incomeStatement, profitAndLoss, cashFlow
+    /// One account's transactions, with a column for each account that they touch.
+    case transactionBreakdown
     case transactionReport, generalLedger, generalJournal, reconciliationReport, taxStatement
     case netWorth, incomeAndExpenses, cashFlowChart, averageBalance, assetChart, liabilityChart, incomeChart, expenseChart
     /// What will be, with everything that is scheduled. The first is a chart.
@@ -87,6 +89,9 @@ public struct ReportChoices: Codable, Equatable, Sendable {
     /// Nil for those that the report takes by itself.
     public var accounts: Set<Guid>?
     public var includesChildren = false
+    /// They have to be in the description, just like that.
+    public var words = ""
+    public var mostColumns = 10
     /// A statement with a column for each time this long.
     public var step: ChartChoices.Step?
     public var isNewestFirst = true
@@ -131,6 +136,8 @@ public struct RunReport: ToolCall, Equatable {
             /// Of a budget: what there was before it, and what it adds.
             case before(StatementPart), planned(StatementPart)
             case earningsBefore, earningsPlanned, unplaced
+            /// A transaction, named by its description.
+            case entry(Guid, day: Day, number: String)
         }
 
         public let kind: Kind
@@ -163,12 +170,15 @@ public struct RunReport: ToolCall, Equatable {
         public let complete: Bool
         /// Of a statement with several, one for each amount.
         public let columns: [Column]
+        /// Or the name of an account above each.
+        public let accounts: [String]
 
-        public init(currency: String, rows: [Row], complete: Bool, columns: [Column] = []) {
+        public init(currency: String, rows: [Row], complete: Bool, columns: [Column] = [], accounts: [String] = []) {
             self.currency = currency
             self.rows = rows
             self.complete = complete
             self.columns = columns
+            self.accounts = accounts
         }
     }
 }

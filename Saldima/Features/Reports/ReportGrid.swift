@@ -43,7 +43,11 @@ struct ReportGrid: View {
     }
 
     @ViewBuilder private func name(_ row: ReportModel.Row) -> some View {
-        let words = Text(row.title).lineLimit(2).multilineTextAlignment(.leading).padding(.leading, CGFloat(min(row.depth, 4)) * Spacing.s)
+        let words = VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(row.title).lineLimit(2)
+            if !row.detail.isEmpty { Text(row.detail).font(.saldimaCaption).foregroundStyle(.secondary).lineLimit(1) }
+        }
+        .multilineTextAlignment(.leading).padding(.leading, CGFloat(min(row.depth, 4)) * Spacing.s)
         if let open = opens(row) {
             Button(action: open) { words }.buttonStyle(.plain)
         } else {
