@@ -48,10 +48,14 @@ ACCOUNTS = [["Bank", "Card", "Sales"], ["Bank", "Cash", "Owed to us", "Loan", "C
 def pages(count):
     for options in some(CHOICES, count):
         first, second = options.get("Sorting/Primary Key", "account-name"), options.get("Sorting/Secondary Key", "register-order")
-        # The same key twice, and no order at all, are not offered.
-        if first == second or first == second == "none" or (first.startswith("account") and second.startswith("account")):
+        special = {"date", "reconciled-date", "reconciled-status", "notes"}
+        # Beside one of these, GnuCash 5.5 puts number 103 before 11, and without a first key it needs one of them.
+        if "number" in (first, second) and special & {first, second} or first == "none" and second not in special:
             continue
-        if first.startswith("corresponding") and second.startswith("corresponding") or (first == "none" and second in ["none", "register-order"]):
+        # The same key twice, and no order at all, are not offered.
+        if first == second or (first.startswith("account") and second.startswith("account")):
+            continue
+        if first.startswith("corresponding") and second.startswith("corresponding"):
             continue
         # GnuCash 5.5 forgets the descending order of the register there.
         if first in ["date", "reconciled-date", "reconciled-status"] and second == "register-order":

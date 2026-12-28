@@ -221,7 +221,7 @@ extension ReportBook {
         order: @escaping Order = { $0.localizedCompare($1) }
     ) throws -> [LedgerLine] {
         let paths = paths()
-        var (entries, balances) = try chosen(from: from, to: to, options, details: details, paths: paths, order: order)
+        var (entries, balances, before) = try chosen(from: from, to: to, options, details: details, paths: paths, order: order)
         let sorts = [options.first, options.second]
         // The order of the register holds wherever the keys are the same.
         for sort in sorts.reversed() { entries = try sorted(entries, by: sort, paths: paths, order: order) }
@@ -242,7 +242,7 @@ extension ReportBook {
                 for level in changed..<groups.count {
                     open.append(groups[level])
                     var heading = LedgerLine(.heading(level, groups[level]))
-                    if level == 0, carries { heading.balance = try read(Money.subtract(entry.balance, entry.split.value), entry.split.accountGuid, options.signs) }
+                    if level == 0, carries { heading.balance = read(before[entry.split.accountGuid] ?? .zero, entry.split.accountGuid, options.signs) }
                     lines.append(heading)
                 }
             }
@@ -349,7 +349,7 @@ extension ReportBook {
 
     private func chosen(
         from: String, to: String, _ options: LedgerOptions, details: [Guid: TransactionDetails], paths: [Guid: String], order: @escaping Order
-    ) throws -> (entries: [Entry], balances: [Guid: Money]) {
+    ) throws -> (entries: [Entry], balances: [Guid: Money], before: [Guid: Money]) {
         let named = try options.accountSearch.matcher(), said = try options.search.matcher()
         let accounts = options.accounts.filter { account in !foreign.contains(account) && (named.map { $0([paths[account] ?? ""]) } ?? true) }
         // The balances of the other sides are asked for too.
@@ -368,11 +368,12 @@ extension ReportBook {
             }
         }
         entries.sort { precedes($0, $1, order) }
-        var balances: [Guid: Money] = [:], bySide: [Guid: Money] = [:]
+        var balances: [Guid: Money] = [:], bySide: [Guid: Money] = [:], before: [Guid: Money] = [:]
         for index in entries.indices {
             let account = entries[index].split.accountGuid
             entries[index].balance = try Money.add(balances[account] ?? .zero, entries[index].split.value)
             balances[account] = entries[index].balance
+            if entries[index].day < from { before[account] = entries[index].balance }
             if options.hasOtherSides, let side = entries[index].split.guid { bySide[side] = entries[index].balance }
         }
         let wanted = entries.filter { entry in
@@ -399,7 +400,7 @@ extension ReportBook {
                 && !(options.without.map { without in entry.others.contains { without.contains($0.accountGuid) } } ?? false)
                 && (said.map { $0([transaction.description, entry.details.notes, entry.split.memo]) } ?? true)
         }
-        return (wanted, bySide)
+        return (wanted, bySide, before)
     }
 
     /// The order of GnuCash's register.

@@ -179,7 +179,7 @@ struct LedgerReportTests {
             let running = one.text("Display/Running Totals")
             if running == "all" || running == "sub" {
                 if levels > 1 { columns.append(("Running Secondary Subtotal", { try dollars($0.runningInner) })) }
-                if levels > 0 { columns.append((levels > 1 ? "Running Primary Subtotal" : "Running Subtotal", { try dollars($0.runningOuter) })) }
+                if levels > 0 { columns.append((!options.first.makesGroups ? "Running Secondary Subtotal" : levels > 1 ? "Running Primary Subtotal" : "Running Subtotal", { try dollars($0.runningOuter) })) }
             }
             if running == "all" || running == "grand" { columns.append((levels > 0 ? "Running Grand Total" : "Running Total", { try dollars($0.runningGrand) })) }
 
