@@ -47,7 +47,7 @@ struct ReportChart: View {
     private var ring: some View {
         Chart(marks) { mark in
             SectorMark(angle: .value(mark.series, mark.value), innerRadius: .ratio(0.6), angularInset: 1)
-                .foregroundStyle(by: .value("Name", mark.series))
+                .foregroundStyle(by: .value(say("Name"), mark.series))
         }
     }
 
@@ -55,13 +55,13 @@ struct ReportChart: View {
         Chart(marks) { mark in
             switch picture.kind {
             case .line:
-                LineMark(x: .value("Day", mark.point), y: .value("Amount", mark.value)).foregroundStyle(by: .value("Name", mark.series))
-                PointMark(x: .value("Day", mark.point), y: .value("Amount", mark.value)).foregroundStyle(by: .value("Name", mark.series)).symbolSize(16)
+                LineMark(x: .value(say("Day"), mark.point), y: .value(say("Amount"), mark.value)).foregroundStyle(by: .value(say("Name"), mark.series))
+                PointMark(x: .value(say("Day"), mark.point), y: .value(say("Amount"), mark.value)).foregroundStyle(by: .value(say("Name"), mark.series)).symbolSize(16)
             case .bars:
-                BarMark(x: .value("Day", mark.point), y: .value("Amount", mark.value)).foregroundStyle(by: .value("Name", mark.series))
-                    .position(by: .value("Name", mark.series))
+                BarMark(x: .value(say("Day"), mark.point), y: .value(say("Amount"), mark.value)).foregroundStyle(by: .value(say("Name"), mark.series))
+                    .position(by: .value(say("Name"), mark.series))
             case .stackedBars, .ring:
-                BarMark(x: .value("Day", mark.point), y: .value("Amount", mark.value)).foregroundStyle(by: .value("Name", mark.series))
+                BarMark(x: .value(say("Day"), mark.point), y: .value(say("Amount"), mark.value)).foregroundStyle(by: .value(say("Name"), mark.series))
             }
         }
         .chartXScale(domain: picture.labels.indices.map(String.init))
