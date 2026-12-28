@@ -78,10 +78,14 @@ struct RecurrenceTests {
     @Test("weekend adjust 'back' moves a Saturday to Friday and a Sunday to Friday")
     func weekendAdjustBack() throws {
         let recurrence = Recurrence(periodType: .day, start: "2026-01-01", weekendAdjust: .back)
-        // Candidate 2026-01-03 is a Saturday.
-        #expect(try nextInstance(recurrence, after: "2026-01-02") == "2026-01-02")
-        // Candidate 2026-01-04 is a Sunday.
-        #expect(try nextInstance(recurrence, after: "2026-01-03") == "2026-01-02")
+        // The Saturday and the Sunday after it belong to that Friday, so the next one is Monday. It never comes back itself.
+        #expect(try nextInstance(recurrence, after: "2026-01-01") == "2026-01-02")
+        #expect(try nextInstance(recurrence, after: "2026-01-02") == "2026-01-05")
+        #expect(try nextInstance(recurrence, after: "2026-01-03") == "2026-01-05")
+        // January 31, 2026 is a Saturday.
+        let monthly = Recurrence(periodType: .month, start: "2026-01-31", weekendAdjust: .back)
+        #expect(try nextInstance(monthly, after: "2026-01-29") == "2026-01-30")
+        #expect(try nextInstance(monthly, after: "2026-01-30") == "2026-02-27")
     }
 
     @Test("weekend adjust 'forward' moves a Saturday and a Sunday both to Monday")

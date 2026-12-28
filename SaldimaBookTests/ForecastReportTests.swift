@@ -80,7 +80,7 @@ struct ForecastReportTests {
         let store = try open(), rent = try #require(try await store.accounts().first { $0.name == "Expenses" }?.children.first { $0.name == "Rent" }?.guid)
         // On April 1: 1,200.00 paid, 10.00 planned for February 28, and today's 1,200.00.
         let point = try await store.forecast(of: [rent], from: "2026-04-01", to: "2026-04-01").first
-        #expect(point?.balance == Money(num: 2410, denom: 1))
+        #expect(try point?.balance == Money(num: 2410, denom: 1))
         await store.close()
     }
 
