@@ -105,7 +105,8 @@ struct ReportModelLedgerTests {
         let rent = try await id("Rent")
         func titles(_ closing: LedgerChoices.Which) async throws -> [String] {
             let model = ReportModel(.transactionReport, tools: phone.tools, clock: phone.clock, when: phone.when)
-            model.choose(.allTime)
+            model.choose(.custom)
+            model.pickedFrom = try #require(phone.when.date(of: #require(Day("2025-01-01"))))
             (model.ledger.accounts, model.ledger.closing) = ([rent], closing)
             await model.load()
             return model.rows.map(\.title)

@@ -9,7 +9,7 @@ import SaldimaCore
 extension LocalBook {
     func ledger(_ call: RunLedger) async throws -> RunLedger.Reply {
         let store = try opened().store
-        let book = try await store.reportBook(), currency = try await currency(of: store), all = try await Self.flat(store.accounts())
+        let book = try await store.reportBook(), currency = try await currency(of: store), all = try await Self.withPaths(store.accounts())
         let choices = call.choices, (from, to) = (call.from.rawValue, call.to.rawValue)
         // Money that comes and goes. The general ledger has everything.
         let usual = all.filter { call.report == .generalLedger || ReportPart.isMoney($0.account.accountType) }
@@ -38,10 +38,10 @@ extension LocalBook {
             complete: !book.leavesSomeOut(until: to))
     }
 
-    private static func flat(_ accounts: [Account], _ above: String = "") -> [(account: Account, path: String)] {
+    private static func withPaths(_ accounts: [Account], _ above: String = "") -> [(account: Account, path: String)] {
         accounts.flatMap { account in
             let path = above.isEmpty ? account.name : above + ":" + account.name
-            return [(account, path)] + flat(account.children, path)
+            return [(account, path)] + withPaths(account.children, path)
         }
     }
 
