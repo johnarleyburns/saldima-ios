@@ -1,0 +1,530 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+
+import SaldimaCore
+
+// GnuCash's Transaction Report, on which its General Ledger and its Reconciliation Report stand too. Every rule here
+// was found by running GnuCash 5.5 on a made-up book with many sets of options, and is held by Fixtures/answers/ledger.json.
+
+public struct LedgerOptions: Equatable, Sendable {
+    public enum Key: String, CaseIterable, Sendable {
+        case none, account, accountCode, date, reconciledDay, state, register, otherAccount, otherAccountCode
+        case amount, description, number, memo, notes
+
+        /// Lines with the same one can stand together. No two amounts or numbers belong together.
+        public var makesGroups: Bool {
+            switch self {
+            case .none, .register, .amount, .number: false
+            default: true
+            }
+        }
+
+        var isDate: Bool { self == .date || self == .reconciledDay }
+        var isAccount: Bool { self == .account || self == .accountCode }
+    }
+
+    public enum Period: String, CaseIterable, Sendable {
+        case none, day, week, month, quarter, year
+    }
+
+    public struct Sort: Equatable, Sendable {
+        public var key: Key
+        public var isDescending = false
+        /// For a date: what is added up together.
+        public var period = Period.month
+        /// For anything else.
+        public var hasSubtotals: Bool
+
+        public init(_ key: Key, isDescending: Bool = false, period: Period = .month, hasSubtotals: Bool = true) {
+            (self.key, self.isDescending, self.period, self.hasSubtotals) = (key, isDescending, period, hasSubtotals)
+        }
+
+        var makesGroups: Bool { key.isDate ? period != .none : hasSubtotals && key.makesGroups }
+    }
+
+    public enum Day: String, CaseIterable, Sendable {
+        case posted, reconciled, entered
+    }
+
+    public enum Voids: String, CaseIterable, Sendable {
+        case without, only, with
+    }
+
+    public enum Closing: String, CaseIterable, Sendable {
+        case without, only, with
+    }
+
+    /// Which amounts are turned round to read as positive.
+    public enum Signs: String, CaseIterable, Sendable {
+        case asInTheBook, incomeAndExpenses, creditAccounts
+    }
+
+    /// Words to look for, or a pattern.
+    public struct Search: Equatable, Sendable {
+        public var text = ""
+        public var isRegularExpression = false
+        /// Finds what does not have them.
+        public var excludes = false
+        public var ignoresCase = false
+
+        public init(_ text: String = "") { self.text = text }
+
+        func matcher() throws -> (([String]) -> Bool)? {
+            guard !text.isEmpty else { return nil }
+            var pattern = EntryPattern(text, isCaseSensitive: !ignoresCase)
+            pattern.isRegularExpression = isRegularExpression
+            guard let matches = pattern.matcher() else { throw ReportError.badPattern }
+            let excludes = excludes
+            return { $0.contains(where: matches) != excludes }
+        }
+    }
+
+    /// Whose lines are listed.
+    public var accounts: Set<Guid> = []
+    public var first = Sort(.account)
+    public var second = Sort(.register, hasSubtotals: false)
+    public var day = Day.posted
+    public var signs = Signs.creditAccounts
+    /// Only transactions that touch one of these.
+    public var with: Set<Guid>?
+    /// No transactions that touch one of these.
+    public var without: Set<Guid>?
+    /// In the full name of the account.
+    public var accountSearch = Search()
+    /// In the description, the notes or the memo.
+    public var search = Search()
+    /// "n", "c" or "y". Nil for all.
+    public var state: String?
+    public var voids = Voids.without
+    public var closing = Closing.without
+    /// With the other lines of each transaction below it.
+    public var hasOtherSides = false
+
+    public init(accounts: Set<Guid> = []) { self.accounts = accounts }
+
+    /// As GnuCash starts each of them.
+    public static func transactions(_ accounts: Set<Guid>) -> LedgerOptions { LedgerOptions(accounts: accounts) }
+
+    public static func generalLedger(_ accounts: Set<Guid>) -> LedgerOptions {
+        var options = LedgerOptions(accounts: accounts)
+        options.first = Sort(.accountCode)
+        return options
+    }
+
+    public static func reconciliation(_ accounts: Set<Guid>) -> LedgerOptions {
+        var options = LedgerOptions(accounts: accounts)
+        (options.first, options.second, options.day) = (Sort(.state), Sort(.date, period: .none), .reconciled)
+        return options
+    }
+
+    /// Whether each line follows the one before it in its account, so that the balance can be carried from the top.
+    var carriesBalance: Bool {
+        first.key.isAccount && first.hasSubtotals && (second.key == .register || second.key == .date) && !second.isDescending
+            && day == .posted && search.text.isEmpty && state == nil && voids == .without
+    }
+}
+
+public struct LedgerLine: Equatable, Sendable {
+    /// What the lines of a group have in common.
+    public enum Group: Hashable, Sendable {
+        case account(Guid)
+        /// The other side is more than one line.
+        case split
+        /// The first and the last day.
+        case period(LedgerOptions.Period, from: String, to: String)
+        case state(String)
+        case text(String)
+    }
+
+    public enum Kind: Equatable, Sendable {
+        /// Level 0 is the outer group.
+        case heading(Int, Group)
+        case entry
+        /// Another line of the transaction above it.
+        case otherSide
+        case total(Int, Group)
+        case grandTotal
+    }
+
+    public enum Other: Hashable, Sendable {
+        case account(Guid), split
+    }
+
+    public let kind: Kind
+    public var transaction: Guid?
+    public var day = "", entered = "", number = "", description = "", memo = "", notes = "", state = ""
+    /// Nil while it is not reconciled.
+    public var reconciled: String?
+    public var account: Guid?
+    public var other: Other?
+    /// As in the book: what comes in is positive.
+    public var amount: Money?
+    /// The way it reads, with the signs that were chosen.
+    public var shown: Money?
+    /// What came in and what went out, for a total.
+    public var moneyIn: Money?, moneyOut: Money?
+    /// Of the account after this line, or before the first one, the way it reads.
+    public var balance: Money?
+    /// Since the start of the inner group, of the outer group, and of the report.
+    public var runningInner: Money?, runningOuter: Money?, runningGrand: Money?
+
+    init(_ kind: Kind) { self.kind = kind }
+}
+
+/// The sums of each group, one row for each outer and one column for each inner group.
+public struct LedgerSummary: Equatable, Sendable {
+    public struct Row: Equatable, Sendable {
+        public let group: LedgerLine.Group
+        public let amounts: [Money?]
+        public let total: Money
+        /// Of all columns, also those without an amount.
+        public let average: Money?
+    }
+
+    public let columns: [LedgerLine.Group]
+    public let rows: [Row]
+    public let total: Money
+    public let average: Money?
+}
+
+/// What only this report asks of a transaction.
+public struct TransactionDetails: Equatable, Sendable {
+    public let number: String
+    public let notes: String
+    /// The day, here.
+    public let entered: String
+
+    public init(number: String = "", notes: String = "", entered: String = "") {
+        (self.number, self.notes, self.entered) = (number, notes, entered)
+    }
+}
+
+extension ReportBook {
+    /// Compares names and texts. The usual one is that of the phone's language.
+    public typealias Order = @Sendable (String, String) -> ComparisonResult
+
+    private struct Entry {
+        let transaction: StoredTransaction
+        let split: StoredSplit
+        let details: TransactionDetails
+        let day: String
+        let reconciled: String?
+        let amount: Money
+        let other: LedgerLine.Other?
+        var balance = Money.zero
+    }
+
+    public func ledger(
+        from: String, to: String, _ options: LedgerOptions, details: [Guid: TransactionDetails],
+        order: @escaping Order = { $0.localizedCompare($1) }
+    ) throws -> [LedgerLine] {
+        let paths = paths()
+        var entries = try chosen(from: from, to: to, options, details: details, paths: paths, order: order)
+        let sorts = [options.first, options.second]
+        // The order of the register holds wherever the keys are the same.
+        for sort in sorts.reversed() { entries = try sorted(entries, by: sort, paths: paths, order: order) }
+
+        let levels = sorts.filter(\.makesGroups), carries = options.carriesBalance
+        var lines: [LedgerLine] = [], open: [LedgerLine.Group] = [], sums = Array(repeating: Sums(), count: levels.count), grand = Sums()
+        func close(to level: Int) {
+            while open.count > level {
+                let depth = open.count - 1
+                lines.append(sums[depth].line(.total(depth, open.removeLast())))
+                sums[depth] = Sums()
+            }
+        }
+        for entry in entries {
+            let groups = levels.map { group(of: entry, $0) }
+            if let changed = groups.indices.first(where: { $0 >= open.count || open[$0] != groups[$0] }) {
+                close(to: changed)
+                for level in changed..<groups.count {
+                    open.append(groups[level])
+                    var heading = LedgerLine(.heading(level, groups[level]))
+                    if level == 0, carries { heading.balance = try read(Money.subtract(entry.balance, entry.split.value), entry.split.accountGuid, .creditAccounts) }
+                    lines.append(heading)
+                }
+            }
+            for level in sums.indices { try sums[level].add(entry.amount) }
+            try grand.add(entry.amount)
+            var line = try self.line(.entry, entry, options.signs)
+            line.runningInner = levels.count > 1 ? sums[1].sum : nil
+            line.runningOuter = sums.first?.sum
+            line.runningGrand = grand.sum
+            lines.append(line)
+            guard options.hasOtherSides else { continue }
+            for split in entry.transaction.splits where split.guid != entry.split.guid {
+                lines.append(try self.line(.otherSide, Entry(
+                    transaction: entry.transaction, split: split, details: entry.details, day: entry.day,
+                    reconciled: Self.day(split), amount: entry.transaction.voided ? split.voidFormerValue ?? split.value : split.value, other: nil), options.signs))
+            }
+        }
+        close(to: 0)
+        if !entries.isEmpty { lines.append(grand.line(.grandTotal)) }
+        return lines
+    }
+
+    /// The totals of a ledger beside each other.
+    public static func summary(of lines: [LedgerLine], cents: Int64 = 100) throws -> LedgerSummary? {
+        var columns: [LedgerLine.Group] = [], cells: [LedgerLine.Group: Money] = [:], rows: [(group: LedgerLine.Group, cells: [LedgerLine.Group: Money], total: Money)] = []
+        for line in lines {
+            switch line.kind {
+            case .total(1, let group):
+                if !columns.contains(group) { columns.append(group) }
+                cells[group] = line.amount
+            case .total(_, let group):
+                rows.append((group, cells, line.amount ?? .zero))
+                cells = [:]
+            default: break
+            }
+        }
+        guard !rows.isEmpty, let total = lines.last?.amount else { return nil }
+        // Periods stand in their order, also when one was first met in a later row.
+        columns = columns.enumerated().sorted { one, other in
+            if case .period(_, let day, _) = one.element, case .period(_, let otherDay, _) = other.element { return day < otherDay }
+            return one.offset < other.offset
+        }.map(\.element)
+        func average(_ money: Money) throws -> Money? {
+            columns.isEmpty ? nil : try Money.multiply(money, Money(num: 1, denom: Int64(columns.count))).rounded(toFraction: cents).normalized()
+        }
+        return LedgerSummary(
+            columns: columns,
+            rows: try rows.map { row in .init(group: row.group, amounts: columns.map { row.cells[$0] }, total: row.total, average: try average(row.total)) },
+            total: total, average: try average(total))
+    }
+
+    // MARK: -
+
+    private struct Sums {
+        var sum = Money.zero, moneyIn = Money.zero, moneyOut = Money.zero
+
+        mutating func add(_ money: Money) throws {
+            sum = try Money.add(sum, money)
+            if money.num > 0 { moneyIn = try Money.add(moneyIn, money) } else { moneyOut = try Money.add(moneyOut, money.negated()) }
+        }
+
+        func line(_ kind: LedgerLine.Kind) -> LedgerLine {
+            var line = LedgerLine(kind)
+            (line.amount, line.shown, line.moneyIn, line.moneyOut) = (sum.normalized(), sum.normalized(), moneyIn.normalized(), moneyOut.normalized())
+            return line
+        }
+    }
+
+    private static func day(_ split: StoredSplit) -> String? { split.reconcileState == "y" ? split.reconcileDate.map { localDay($0) } : nil }
+
+    private func chosen(
+        from: String, to: String, _ options: LedgerOptions, details: [Guid: TransactionDetails], paths: [Guid: String], order: @escaping Order
+    ) throws -> [Entry] {
+        let named = try options.accountSearch.matcher(), said = try options.search.matcher()
+        let accounts = options.accounts.filter { account in !foreign.contains(account) && (named.map { $0([paths[account] ?? ""]) } ?? true) }
+        var entries: [Entry] = []
+        for transaction in transactions {
+            let sides = transaction.splits.filter { accounts.contains($0.accountGuid) }
+            if sides.isEmpty { continue }
+            let more = details[transaction.guid] ?? TransactionDetails(), day = String(transaction.date.prefix(10))
+            for split in sides {
+                let others = transaction.splits.filter { $0.guid != split.guid }
+                entries.append(Entry(
+                    transaction: transaction, split: split, details: more, day: day, reconciled: Self.day(split),
+                    amount: transaction.voided ? split.voidFormerValue ?? split.value : split.value,
+                    other: others.count > 1 ? .split : others.first.map { .account($0.accountGuid) }))
+            }
+        }
+        entries.sort { precedes($0, $1, order) }
+        var balances: [Guid: Money] = [:]
+        for index in entries.indices {
+            let account = entries[index].split.accountGuid
+            entries[index].balance = try Money.add(balances[account] ?? .zero, entries[index].split.value)
+            balances[account] = entries[index].balance
+        }
+        return entries.filter { entry in
+            let transaction = entry.transaction, isClosing = isMarkedClosing(transaction.guid)
+            let isInTime = switch options.day {
+            case .posted: (from...to).contains(entry.day)
+            case .entered: (from...to).contains(entry.details.entered)
+            // What is not reconciled yet has no such day, and stays.
+            case .reconciled: entry.reconciled.map { (from...to).contains($0) } ?? true
+            }
+            let isThere = switch options.voids {
+            case .without: !transaction.voided
+            case .only: transaction.voided
+            case .with: true
+            }
+            let isKind = switch options.closing {
+            case .without: !isClosing
+            case .only: isClosing
+            case .with: true
+            }
+            return isInTime && isThere && isKind && (options.state ?? entry.split.reconcileState) == entry.split.reconcileState
+                && (options.with.map { with in transaction.splits.contains { with.contains($0.accountGuid) } } ?? true)
+                && !(options.without.map { without in transaction.splits.contains { without.contains($0.accountGuid) } } ?? false)
+                && (said.map { $0([transaction.description, entry.details.notes, entry.split.memo]) } ?? true)
+        }
+    }
+
+    /// The order of GnuCash's register.
+    private func precedes(_ one: Entry, _ other: Entry, _ order: Order) -> Bool {
+        if one.day != other.day { return one.day < other.day }
+        if one.transaction.guid != other.transaction.guid {
+            let closes = (isMarkedClosing(one.transaction.guid), isMarkedClosing(other.transaction.guid))
+            if closes.0 != closes.1 { return closes.1 }
+            let numbers = Self.compare(number: one.details.number, other.details.number)
+            if numbers != .orderedSame { return numbers == .orderedAscending }
+            if one.details.entered != other.details.entered { return one.details.entered < other.details.entered }
+            let texts = order(one.transaction.description, other.transaction.description)
+            return texts == .orderedSame ? one.transaction.guid.description < other.transaction.guid.description : texts == .orderedAscending
+        }
+        let memos = order(one.split.memo, other.split.memo)
+        if memos != .orderedSame { return memos == .orderedAscending }
+        if one.split.reconcileState != other.split.reconcileState { return one.split.reconcileState < other.split.reconcileState }
+        let values = Self.compare(one.split.value, other.split.value)
+        if values != .orderedSame { return values == .orderedAscending }
+        return (one.split.guid?.description ?? "") < (other.split.guid?.description ?? "")
+    }
+
+    private static func compare(number one: String, _ other: String) -> ComparisonResult {
+        let numbers = (Int(one.prefix(while: \.isNumber)) ?? 0, Int(other.prefix(while: \.isNumber)) ?? 0)
+        if numbers.0 != numbers.1 { return numbers.0 < numbers.1 ? .orderedAscending : .orderedDescending }
+        return one == other ? .orderedSame : one < other ? .orderedAscending : .orderedDescending
+    }
+
+    private static func compare(_ one: Money, _ other: Money) -> ComparisonResult {
+        let (left, right) = (one.num.multipliedFullWidth(by: other.denom), other.num.multipliedFullWidth(by: one.denom))
+        return left == right ? .orderedSame : left < right ? .orderedAscending : .orderedDescending
+    }
+
+    /// The day of a moment such as "2026-01-31 18:00:00 +0000", where the phone is.
+    static func localDay(_ moment: String, in zone: TimeZone = .current) -> String {
+        guard moment.count == 25, let date = try? Date(moment.prefix(10) + "T" + moment.dropFirst(11).prefix(8) + "Z", strategy: .iso8601) else {
+            return String(moment.prefix(10))
+        }
+        return text(date.addingTimeInterval(Double(zone.secondsFromGMT(for: date))))
+    }
+
+    private func sorted(_ entries: [Entry], by sort: LedgerOptions.Sort, paths: [Guid: String], order: @escaping Order) throws -> [Entry] {
+        if sort.key == .register { return sort.isDescending ? entries.reversed() : entries }
+        let compare: (Entry, Entry) -> ComparisonResult
+        func texts(_ text: @escaping (Entry) -> String) -> (Entry, Entry) -> ComparisonResult { { order(text($0), text($1)) } }
+        func plain<Value: Comparable>(_ value: @escaping (Entry) -> Value) -> (Entry, Entry) -> ComparisonResult {
+            { value($0) == value($1) ? .orderedSame : value($0) < value($1) ? .orderedAscending : .orderedDescending }
+        }
+        let codes = codes()
+        switch sort.key {
+        case .none, .register: return entries
+        case .account: compare = texts { paths[$0.split.accountGuid] ?? "" }
+        case .accountCode: compare = texts { codes[$0.split.accountGuid] ?? "" }
+        // What has several other sides stands before all names, and after all codes.
+        case .otherAccount:
+            compare = { one, other in
+                let names = [one, other].map { entry -> String? in if case .account(let id) = entry.other { paths[id] } else { nil } }
+                if let first = names[0], let second = names[1] { return order(first, second) }
+                return names[0] == names[1] ? .orderedSame : names[0] == nil ? .orderedAscending : .orderedDescending
+            }
+        case .otherAccountCode:
+            compare = { one, other in
+                let names = [one, other].map { entry -> String? in if case .account(let id) = entry.other { codes[id] } else { nil } }
+                if let first = names[0], let second = names[1] { return order(first, second) }
+                return names[0] == names[1] ? .orderedSame : names[0] == nil ? .orderedDescending : .orderedAscending
+            }
+        case .date: compare = plain { sort.period == .none ? $0.day : Self.period(sort.period, $0.day).from }
+        case .reconciledDay: compare = plain { $0.reconciled ?? "" }
+        case .state: compare = plain { ["y": 0, "c": 1, "n": 2][$0.split.reconcileState] ?? 3 }
+        case .amount: compare = { Self.compare($0.amount, $1.amount) }
+        case .description: compare = texts { $0.transaction.description }
+        case .number: compare = { Self.compare(number: $0.details.number, $1.details.number) }
+        case .memo: compare = texts { $0.split.memo }
+        case .notes: compare = texts { $0.details.notes }
+        }
+        let wanted: ComparisonResult = sort.isDescending ? .orderedDescending : .orderedAscending
+        return entries.enumerated().sorted { one, other in
+            let result = compare(one.element, other.element)
+            return result == .orderedSame ? one.offset < other.offset : result == wanted
+        }.map(\.element)
+    }
+
+    private func group(of entry: Entry, _ sort: LedgerOptions.Sort) -> LedgerLine.Group {
+        switch sort.key {
+        case .account, .accountCode: return .account(entry.split.accountGuid)
+        case .otherAccount, .otherAccountCode:
+            if case .account(let id) = entry.other { return .account(id) }
+            return .split
+        // GnuCash puts what was reconciled into the month of the transaction, not into that of the reconciling.
+        case .date, .reconciledDay:
+            let days = Self.period(sort.period, entry.day)
+            return .period(sort.period, from: days.from, to: days.to)
+        case .state: return .state(entry.split.reconcileState)
+        case .description: return .text(entry.transaction.description)
+        case .memo: return .text(entry.split.memo)
+        case .notes: return .text(entry.details.notes)
+        case .none, .register, .amount, .number: return .text("")
+        }
+    }
+
+    private func line(_ kind: LedgerLine.Kind, _ entry: Entry, _ signs: LedgerOptions.Signs) throws -> LedgerLine {
+        var line = LedgerLine(kind)
+        line.transaction = entry.transaction.guid
+        (line.day, line.entered, line.number, line.description) = (entry.day, entry.details.entered, entry.details.number, entry.transaction.description)
+        (line.memo, line.notes, line.state, line.reconciled) = (entry.split.memo, entry.details.notes, entry.split.reconcileState, entry.reconciled)
+        (line.account, line.other, line.amount) = (entry.split.accountGuid, entry.other, entry.amount.normalized())
+        line.shown = read(entry.amount, entry.split.accountGuid, signs)
+        if kind == .entry { line.balance = read(entry.balance, entry.split.accountGuid, .creditAccounts) }
+        return line
+    }
+
+    private func read(_ money: Money, _ account: Guid, _ signs: LedgerOptions.Signs) -> Money {
+        guard let part = parts[account] else { return money.normalized() }
+        let isTurned = switch signs {
+        case .asInTheBook: false
+        case .incomeAndExpenses: part == .income || part == .expenses
+        case .creditAccounts: part.isCreditNormal
+        }
+        return (isTurned ? money.negated() : money).normalized()
+    }
+
+    /// The first and the last day of what a day is in. A week starts on Sunday.
+    static func period(_ period: LedgerOptions.Period, _ day: String) -> (from: String, to: String) {
+        let numbers = day.split(separator: "-").compactMap { Int($0) }
+        guard numbers.count == 3 else { return (day, day) }
+        let (year, month) = (numbers[0], numbers[1])
+        func days(_ first: Int, _ count: Int) -> (String, String) {
+            let next = DateComponents(calendar: utc, year: year, month: first + count, day: 1).date ?? .distantPast
+            return (text(DateComponents(calendar: utc, year: year, month: first, day: 1).date ?? .distantPast), text(next.addingTimeInterval(-86400)))
+        }
+        switch period {
+        case .none, .day: return (day, day)
+        case .week:
+            guard let date = DateComponents(calendar: utc, year: year, month: month, day: numbers[2]).date else { return (day, day) }
+            let start = date.addingTimeInterval(-86400 * Double(utc.component(.weekday, from: date) - 1))
+            return (text(start), text(start.addingTimeInterval(6 * 86400)))
+        case .month: return days(month, 1)
+        case .quarter: return days((month - 1) / 3 * 3 + 1, 3)
+        case .year: return days(1, 12)
+        }
+    }
+
+    private static let utc: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }()
+
+    private static func text(_ date: Date) -> String {
+        let day = utc.dateComponents([.year, .month, .day], from: date)
+        func padded(_ number: Int?, _ width: Int) -> String {
+            let digits = String(number ?? 0)
+            return String(repeating: "0", count: max(0, width - digits.count)) + digits
+        }
+        return [padded(day.year, 4), padded(day.month, 2), padded(day.day, 2)].joined(separator: "-")
+    }
+}
+
+extension BookStore {
+    /// The number, the notes and the day of entry of each transaction that has a side in one of these accounts.
+    public func transactionDetails(in accounts: Set<Guid>) throws -> [Guid: TransactionDetails] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        var found: [Guid: TransactionDetails] = [:]
+        for transaction in try transactions() where transaction.splits.contains(where: { accounts.contains($0.accountGuid) }) {
+            found[transaction.guid] = document.details(of: transaction.guid)
+        }
+        return found
+    }
+}
