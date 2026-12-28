@@ -33,7 +33,7 @@ public struct BudgetReportOptions: Equatable, Sendable {
     public var hasBefore = true
     public var hasAfter = true
     public var hasTotal = false
-    /// GnuCash calls an account unused when only accounts in it were used that were not chosen, and hides its amounts. For the tests.
+    /// GnuCash calls an account unused when money moved only in accounts in it that were not chosen, and hides its amounts. For the tests.
     var looksOnlyAtChosen = false
 
     public init() {}
@@ -98,7 +98,10 @@ extension BudgetBook {
             switch column {
             case .period(let one): return try sums(node, options.addsUp ? 0...one : one...one)
             case .before: return try sums(node, 0..<range.lowerBound)
-            case .after: return try sums(node, (range.upperBound + 1)..<all.upperBound)
+            case .after:
+                // One period alone is a period like the others.
+                if options.addsUp, range.upperBound + 2 == all.upperBound { return try sums(node, all) }
+                return try sums(node, (range.upperBound + 1)..<all.upperBound)
             case .total:
                 // Periods that add up have the total in the last of them.
                 if options.addsUp { return try sums(node, 0...range.upperBound) }
@@ -113,7 +116,8 @@ extension BudgetBook {
         // In any period of the budget, and not only in the ones that are shown.
         func isUsed(_ node: ReportBook.Node, isIn: Bool) -> Bool {
             let isChosen = isChosen(node, isIn: isIn)
-            if isChosen || !options.looksOnlyAtChosen, amounts[node.id]?.values.contains(where: { $0.num != 0 }) == true || actual[node.id]?.contains(where: { $0.num != 0 }) == true { return true }
+            if amounts[node.id]?.values.contains(where: { $0.num != 0 }) == true { return true }
+            if isChosen || !options.looksOnlyAtChosen, actual[node.id]?.contains(where: { $0.num != 0 }) == true { return true }
             return node.children.contains { isUsed($0, isIn: isIn || isChosen) }
         }
         var rows: [BudgetTable.Row] = []
