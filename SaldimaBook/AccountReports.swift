@@ -62,7 +62,7 @@ extension ReportBook {
     // MARK: The table of accounts
 
     /// `limitAddsUp`: an account whose children are too deep to be shown says what is in them too.
-    private func table(
+    func table(
         _ balances: Balances, _ parts: Set<ReportPart>, _ options: AccountTableOptions, limitAddsUp: Bool = true
     ) throws -> [ReportLine] {
         var totals: [Guid: Money] = [:]
@@ -131,7 +131,10 @@ extension ReportBook {
 
     public func incomeStatement(from: String, to: String, _ options: IncomeStatementOptions = .init()) throws -> [ReportLine] {
         let isClosing = try closes(options.closing)
-        let balances = try balances { date, transaction in date >= from && date <= to && !isClosing(transaction) }
+        return try incomeStatement(try balances { date, transaction in date >= from && date <= to && !isClosing(transaction) }, options)
+    }
+
+    func incomeStatement(_ balances: Balances, _ options: IncomeStatementOptions) throws -> [ReportLine] {
         let sums = (income: try balances.sum(.income), expenses: try balances.sum(.expenses))
         func lines(_ part: ReportPart, _ total: Money) throws -> [ReportLine] {
             try section(part, balances, options.table, heading: options.headings.contains(part), total: options.totals.contains(part) ? total : nil)
@@ -150,7 +153,7 @@ extension ReportBook {
 
     /// What the plans will move in each account.
     public func plannedSummary(_ changes: [Guid: Money], _ options: AccountTableOptions = .init()) throws -> [ReportLine] {
-        try table(Balances(own: changes.filter { !foreign.contains($0.key) }, parts: parts), Set(ReportPart.allCases), options, limitAddsUp: false)
+        try table(balances(of: changes), Set(ReportPart.allCases), options, limitAddsUp: false)
     }
 
     // MARK: Trial balance

@@ -1,0 +1,216 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SaldimaCore
+
+// Every rule here was found by running GnuCash 5.16 on a made-up book with many sets of options, and is held by
+// Fixtures/answers/budgets.json.
+
+/// A budget beside what really happened.
+public struct BudgetBook: Sendable {
+    public let budget: Budget
+    /// The first day of each period and the last.
+    public let periods: [(from: String, to: String)]
+    public let notes: [Guid: [Int: String]]
+    let book: ReportBook
+    /// As they are in the book: what goes into an account is positive, so income is not.
+    let amounts: [Guid: [Int: Money]]
+    /// Of the account alone, for each period.
+    let actual: [Guid: [Money]]
+}
+
+public struct BudgetReportOptions: Equatable, Sendable {
+    /// Of all periods, counted from 0. Nil for the whole budget.
+    public var range: ClosedRange<Int>?
+    /// Nil for what GnuCash takes: all but banks, cash, cards and equity.
+    public var accounts: Set<Guid>?
+    public var includesChildren = false
+    /// Nil for all.
+    public var levels: Int? = 2
+    public var isFlat = false
+    public var showsUnused = true
+    /// Each period with all before it.
+    public var addsUp = false
+    /// What is before and after the chosen periods, put together.
+    public var hasBefore = true
+    public var hasAfter = true
+    public var hasTotal = false
+
+    public init() {}
+}
+
+public struct BudgetTable: Equatable, Sendable {
+    public enum Column: Equatable, Sendable {
+        case period(Int), before, after, total
+    }
+
+    /// Income, debts and equity are turned around, so that they read as positive.
+    public struct Cell: Equatable, Sendable {
+        public let budget: Money
+        public let actual: Money
+        public var difference: Money { get throws { try Money.subtract(budget, actual) } }
+        var isEmpty: Bool { budget.num == 0 && actual.num == 0 }
+    }
+
+    public struct Row: Equatable, Sendable {
+        public let account: Guid
+        public let name: String
+        public let part: ReportPart
+        public let depth: Int
+        /// One for each column.
+        public let cells: [Cell]
+    }
+
+    public let columns: [Column]
+    public let rows: [Row]
+}
+
+extension BudgetBook {
+    /// What is planned for an account: its own amount, or without one what is planned for the accounts in it.
+    private func planned(_ node: ReportBook.Node, _ period: Int) throws -> Money {
+        if let own = amounts[node.id]?[period] { return own }
+        return try node.children.reduce(.zero) { try Money.add($0, planned($1, period)) }
+    }
+
+    private func happened(_ node: ReportBook.Node, _ period: Int) throws -> Money {
+        try node.children.reduce(actual[node.id]?[period] ?? .zero) { try Money.add($0, happened($1, period)) }
+    }
+
+    private func sums(_ node: ReportBook.Node, _ periods: some Sequence<Int>) throws -> BudgetTable.Cell {
+        var budget = Money.zero, actual = Money.zero
+        for period in periods {
+            budget = try Money.add(budget, planned(node, period))
+            actual = try Money.add(actual, happened(node, period))
+        }
+        return .init(budget: node.part.natural(budget).normalized(), actual: node.part.natural(actual).normalized())
+    }
+
+    // MARK: Budget report
+
+    public func table(_ options: BudgetReportOptions = .init()) throws -> BudgetTable {
+        guard !periods.isEmpty else { return .init(columns: [], rows: []) }
+        let all = periods.indices, range = (options.range ?? all.lowerBound...(all.upperBound - 1)).clamped(to: 0...(all.upperBound - 1))
+        var columns = range.map(BudgetTable.Column.period)
+        if options.hasBefore, range.lowerBound > 0 { columns.insert(.before, at: 0) }
+        if options.hasAfter, range.upperBound < all.upperBound - 1 { columns.append(.after) }
+        let shown = columns
+        if options.hasTotal { columns.append(.total) }
+        func cell(_ node: ReportBook.Node, _ column: BudgetTable.Column) throws -> BudgetTable.Cell {
+            switch column {
+            case .period(let one): return try sums(node, options.addsUp ? 0...one : one...one)
+            case .before: return try sums(node, 0..<range.lowerBound)
+            case .after: return try sums(node, (range.upperBound + 1)..<all.upperBound)
+            case .total:
+                // Periods that add up have the total in the last of them.
+                if options.addsUp { return try cell(node, shown.last ?? .total) }
+                return try shown.map { try cell(node, $0) }.reduce(.init(budget: .zero, actual: .zero)) {
+                    .init(budget: try Money.add($0.budget, $1.budget).normalized(), actual: try Money.add($0.actual, $1.actual).normalized())
+                }
+            }
+        }
+        var rows: [BudgetTable.Row] = []
+        func draw(_ node: ReportBook.Node, _ depth: Int, isIn: Bool) throws {
+            let isChosen = options.accounts.map { $0.contains(node.id) || isIn && options.includesChildren } ?? (node.part != .equity && !book.holding.contains(node.id))
+            var depth = depth
+            if isChosen {
+                let isDeep = options.levels.map { depth >= $0 } ?? false
+                if !isDeep || options.isFlat {
+                    let cells = try columns.map { try cell(node, $0) }
+                    if options.showsUnused || !cells.allSatisfy(\.isEmpty) {
+                        rows.append(.init(account: node.id, name: node.name, part: node.part, depth: min(depth, options.levels.map { $0 - 1 } ?? depth), cells: cells))
+                    }
+                }
+                depth += 1
+            }
+            for child in node.children { try draw(child, depth, isIn: isIn || isChosen) }
+        }
+        for root in book.roots { try draw(root, 0, isIn: false) }
+        return .init(columns: columns, rows: rows)
+    }
+
+    // MARK: Statements
+
+    private func planned(_ range: ClosedRange<Int>?) throws -> [Guid: Money] {
+        try amounts.mapValues { try $0.filter { range?.contains($0.key) ?? periods.indices.contains($0.key) }.values.reduce(.zero, Money.add) }
+    }
+
+    /// What is earned and spent if all goes as planned. It counts each amount, also one of an account whose accounts have their own.
+    public func incomeStatement(_ range: ClosedRange<Int>? = nil, _ options: IncomeStatementOptions = .init()) throws -> [ReportLine] {
+        try book.incomeStatement(book.balances(of: planned(range)), options)
+    }
+
+    public struct BalanceOptions: Equatable, Sendable {
+        public var table = AccountTableOptions()
+        /// What there was before, and what the budget adds.
+        public var tellsNew = true
+        /// GnuCash takes what is planned for equity off instead of adding it, and then the two sides do not agree. For the tests.
+        var turnsEquity = false
+
+        public init() {}
+    }
+
+    /// The balance sheet at the end, if all goes as planned.
+    public func balanceSheet(_ options: BalanceOptions = .init()) throws -> [ReportLine] {
+        guard let first = periods.first?.from else { return [] }
+        let before = try book.balances { day, _ in day < first }, new = try book.balances(of: planned(nil))
+        let sum = try book.balances(of: before.own.merging(new.own) { try Money.add($0, $1) })
+        let earned = try Money.subtract(before.sum(.income), before.sum(.expenses)), planned = try Money.subtract(new.sum(.income), new.sum(.expenses))
+        let equity = try Money.add(planned, options.turnsEquity ? new.sum(.equity).negated() : new.sum(.equity))
+        // What comes in and was given no place among the assets.
+        let unplaced = try Money.subtract(Money.add(options.turnsEquity ? planned : equity, new.sum(.liabilities)), new.sum(.assets))
+        func part(_ part: ReportPart, _ added: Money, _ more: [ReportLine] = [], _ last: [ReportLine] = [], rest: Money = .zero, old: Money) throws -> (lines: [ReportLine], total: Money) {
+            let total = try Money.add(Money.add(old, added), rest)
+            let new = options.tellsNew ? more + [ReportLine(.before(part), old), ReportLine(.planned(part), added)] : []
+            return ([ReportLine(.heading(part), nil)] + (try book.table(sum, [part], options.table)) + new + last + [ReportLine(.total(part), total)], total)
+        }
+        let assets = try part(.assets, new.sum(.assets), [], [.init(.unplaced, unplaced)], rest: unplaced, old: before.sum(.assets))
+        let debts = try part(.liabilities, new.sum(.liabilities), old: before.sum(.liabilities))
+        let own = try part(.equity, equity, [.init(.earningsBefore, earned), .init(.earningsPlanned, planned)], old: Money.add(before.sum(.equity), earned))
+        return assets.lines + debts.lines + own.lines + [.init(.liabilitiesAndEquity, try Money.add(debts.total, own.total))]
+    }
+
+    // MARK: Flow and chart
+
+    /// One period of the accounts that no others are in, in the five parts. The amounts are as in the book.
+    public func flow(_ period: Int) throws -> [(part: ReportPart, rows: [(account: Guid, path: String, budget: Money, actual: Money)])] {
+        guard periods.indices.contains(period) else { return [] }
+        let paths = book.paths()
+        var found: [ReportPart: [(account: Guid, path: String, budget: Money, actual: Money)]] = [:]
+        func walk(_ node: ReportBook.Node) {
+            if node.children.isEmpty {
+                found[node.part, default: []].append((node.id, paths[node.id] ?? node.name, amounts[node.id]?[period] ?? .zero, actual[node.id]?[period] ?? .zero))
+            }
+            for child in node.children { walk(child) }
+        }
+        for root in book.roots { walk(root) }
+        return ReportPart.allCases.map { ($0, found[$0] ?? []) }
+    }
+
+    /// One account over time, as it reads.
+    public func line(of account: Guid, _ range: ClosedRange<Int>, addsUp: Bool) throws -> [BudgetTable.Cell] {
+        var options = BudgetReportOptions()
+        (options.range, options.accounts, options.levels, options.addsUp, options.hasBefore, options.hasAfter) = (range, [account], nil, addsUp, false, false)
+        return try table(options).rows.first?.cells ?? []
+    }
+}
+
+extension BookStore {
+    public func budgetBook(_ guid: Guid) throws -> BudgetBook {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard let budget = try budget(guid) else { throw BudgetError.unknownBudget(guid) }
+        var starts = [budget.recurrence.start]
+        while starts.count <= budget.periodCount, let next = try nextInstance(budget.recurrence, after: starts[starts.count - 1]) { starts.append(next) }
+        let periods = try zip(starts, starts.dropFirst()).map { (from: $0, to: try addDays($1, -1)) }
+        let book = try reportBook()
+        var actual: [Guid: [Money]] = [:]
+        for transaction in book.transactions {
+            let day = String(transaction.date.prefix(10))
+            guard let place = periods.firstIndex(where: { $0.from <= day && day <= $0.to }) else { continue }
+            for split in transaction.splits where !book.foreign.contains(split.accountGuid) {
+                var sums = actual[split.accountGuid] ?? Array(repeating: .zero, count: periods.count)
+                sums[place] = try Money.add(sums[place], split.value)
+                actual[split.accountGuid] = sums
+            }
+        }
+        let (amounts, notes) = document.budgetCells(guid)
+        return BudgetBook(budget: budget, periods: periods, notes: notes, book: book, amounts: amounts.filter { !book.foreign.contains($0.key) }, actual: actual)
+    }
+}
