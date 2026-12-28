@@ -207,7 +207,7 @@ struct LedgerReportTests {
                             cells.replaceSubrange(levels + first..<levels + first + 2, with: names)
                         }
                     }
-                case .total(let level, let group): cells[level + 1] = "Total For " + words(group)
+                case .total(let level, let group): cells[level + 1] = "Total For " + words(group).trimmingCharacters(in: .whitespaces)
                 case .grandTotal:
                     if !one.flag("Display/Grand Total", !isLedger) { continue }
                     cells[0] = "Grand Total"

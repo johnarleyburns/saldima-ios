@@ -33,11 +33,10 @@ Where GnuCash slips (`docs/UPSTREAM.md` is what we can tell its makers), the app
   them. West of Greenwich a week starts on Saturday. In the order of codes it puts all accounts without one together, below the
   name of one of them. Where lines are turned to read as positive, its totals are not. The app does what is written, and its week starts on Sunday.
 
-And where an option does nothing in GnuCash 5.5, it is not offered: "Depth limit behavior" of the Account Summary, and
-"Account Display Depth" of the Cash Flow, and "Show Account Description" of the Transaction Report. Its "Table for
-Exporting" is the CSV file here. "Totals" of the General Journal and the Register changes
+And where an option does nothing in GnuCash, it is not offered: "Depth limit behavior" of the Account Summary, and
+"Account Display Depth" of the Cash Flow. "Table for Exporting" of the Transaction Report is the CSV file here. "Totals" of the General Journal and the Register changes
 nothing, and the "Running Balance" of the journal adds up one side of each transaction without meaning: the app has the
-totals and no such balance. Still missing there: the informal names of debit and credit, shares, prices and links.
+totals and no such balance. Still missing there: the descriptions of accounts in the headings, the informal names of debit and credit, shares, prices and links.
 
 Later versions of GnuCash can add some. The list is compared again before the release.
 

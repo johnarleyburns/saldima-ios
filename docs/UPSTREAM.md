@@ -54,10 +54,11 @@ works.
 
 ### 7. Options that change nothing
 
-"Depth limit behavior" of the Account Summary, "Account Display Depth" of the Cash Flow, "Show Account Description" of the Transaction
-Report, "Totals" of the General Journal and of the Register. Seen in 5.5, to be looked at once more in the newest version.
+"Depth limit behavior" of the Account Summary (with one, two and three levels), "Account Display Depth" of the Cash Flow, and "Totals" of the
+General Journal: the page is the same with each choice.
 
 ## Known there, or mended already
 
+- "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.
 - Totals of the Transaction Report do not follow "Sign Reverses": GnuCash's own list of questions says so.
 - A subtotal table by the day of reconciling kept only the last amount of a month that came twice in 5.5. It is right in 5.16.
