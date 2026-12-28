@@ -118,7 +118,8 @@ public final class BudgetModel {
         return shown.reply.sections.map { section in
             Section(
                 part: section.part, title: ReportModel.title(of: section.part),
-                total: row(.init(accountId: budget.id, name: say("Total"), planned: section.planned, happened: section.happened, note: ""), section.part),
+                // Without any plan there is nothing to be over.
+                total: row(.init(accountId: budget.id, name: say("Total"), planned: section.rows.contains { $0.planned != nil } ? section.planned : nil, happened: section.happened, note: ""), section.part),
                 rows: section.rows.map { row($0, section.part) })
         }
     }

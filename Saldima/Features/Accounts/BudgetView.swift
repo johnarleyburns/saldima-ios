@@ -151,7 +151,6 @@ private struct PlanAmountView: View {
                 Section {
                     LabeledContent("Planned") {
                         TextField(AmountText.zero, text: $amount).keyboardType(.decimalPad).focused($types).multilineTextAlignment(.trailing)
-                            .accessibilityLabel("Planned")
                     }
                     if model.period != nil {
                         Picker("For", selection: $reach) {

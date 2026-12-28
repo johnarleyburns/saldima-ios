@@ -211,7 +211,6 @@ private struct AmountField: View {
             TextField(say("None"), text: $text)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
-                .accessibilityLabel(title)
         }
         .onAppear { text = amount.map { AmountText.typed($0.rawValue) } ?? "" }
         .onChange(of: text) { amount = AmountText.read(text) }
