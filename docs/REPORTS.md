@@ -10,17 +10,19 @@ How one is made, so that it stays our own work:
 2. Write a test that holds the numbers GnuCash gave, for more than one book and set of options.
 3. Write the report. It is ticked when all of its numbers and options agree.
 
-Compared so far, and not ticked yet: Balance Sheet, Income Statement, Profit & Loss, Account Summary and Trial Balance.
-`scripts/report-answers.py` lets GnuCash draw 162 pages of them with many sets of options, and the app's own
+Compared so far, and not ticked yet: Balance Sheet, Income Statement, Profit & Loss, Account Summary, Trial Balance,
+Equity Statement and Cash Flow. `scripts/report-answers.py` lets GnuCash draw 222 pages of them with many sets of options, and the app's own
 (`SaldimaBook/AccountReports.swift`) have the same lines and amounts. What is missing: other currencies and price
-sources, choosing accounts, two columns, the merchandising options of the trial balance, and their screens.
+sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
+balance.
 
 Where GnuCash 5.5 slips, the app does not follow the drawing:
 
 - Trial Balance, work sheet: with more than one level, GnuCash moves the first two amounts out of their columns, and
   the profit always stands under the adjustments. Here they are where they belong.
 
-And where an option does nothing in GnuCash 5.5, it is not offered: "Depth limit behavior" of the Account Summary.
+And where an option does nothing in GnuCash 5.5, it is not offered: "Depth limit behavior" of the Account Summary, and
+"Account Display Depth" of the Cash Flow.
 
 Later versions of GnuCash can add some. The list is compared again before the release.
 

@@ -203,15 +203,12 @@ extension ReportBook {
         func counts(_ account: Guid, _ parts: Set<ReportPart>) -> Bool {
             self.parts[account].map(parts.contains) == true && !foreign.contains(account) && options.accounts?.contains(account) ?? true
         }
-        var before = Money.zero, after = Money.zero, profit = Money.zero, put = Money.zero, taken = Money.zero
+        var before = Money.zero, profit = Money.zero, put = Money.zero, taken = Money.zero
         for transaction in transactions where transaction.date.prefix(10) <= to {
             let isEarlier = transaction.date.prefix(10) < from, isClosing = isClosing(transaction)
             for split in transaction.splits {
                 let value = split.value
-                if counts(split.accountGuid, [.equity, .income, .expenses]) {
-                    after = try Money.subtract(after, value)
-                    if isEarlier { before = try Money.subtract(before, value) }
-                }
+                if isEarlier, counts(split.accountGuid, [.equity, .income, .expenses]) { before = try Money.subtract(before, value) }
                 guard !isEarlier, !isClosing else { continue }
                 if counts(split.accountGuid, [.income, .expenses]) { profit = try Money.subtract(profit, value) }
                 if counts(split.accountGuid, [.equity]) {
@@ -219,9 +216,10 @@ extension ReportBook {
                 }
             }
         }
+        let growth = try Money.subtract(Money.add(profit, put), taken)
         return [
             .init(.capitalBefore, before), .init(.net, profit), .init(.investments, put), .init(.withdrawals, taken),
-            .init(.growth, try Money.subtract(Money.add(profit, put), taken)), .init(.capitalAfter, after),
+            .init(.growth, growth), .init(.capitalAfter, try Money.add(before, growth)),
         ]
     }
 

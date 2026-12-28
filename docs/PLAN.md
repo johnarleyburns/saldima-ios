@@ -144,7 +144,10 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 
 - [x] 5.1a The numbers of the first five: Balance Sheet, Income Statement, Profit & Loss, Account Summary, Trial Balance.
   162 pages with many sets of options have the lines that GnuCash draws (`scripts/report-answers.py`).
-- [ ] 5.1b Their screens: one list of reports, options behind one button, PDF and CSV.
+- [x] 5.1b Their screens: one list of reports, options behind one button, PDF and CSV. And Equity Statement and Cash
+  Flow, compared in the same way.
+- [ ] 5.1c The Transaction Report, on which the General Ledger, the General Journal, the Reconciliation Report and the
+  Income and GST Statement stand too.
 - [ ] 5.1 All of GnuCash's standard reports, written anew, none of its files copied (owner, 2026-12-26). The 62 are
   listed in `docs/REPORTS.md`, with how each is compared with the program. No release before all are ticked.
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
