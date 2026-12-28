@@ -100,6 +100,27 @@ struct ReportModelLedgerTests {
         #expect(ledger.trouble == .refused("The words to look for are not a valid pattern.") && !ledger.isKnown)
     }
 
+    /// GnuCash puts all of them together below the name of one.
+    @Test("accounts without a code stay apart, and a total reads like its lines")
+    func withoutCodes() async throws {
+        let bank = try await id("Bank"), sales = try await id("Sales"), codeless = Phone()
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Fixtures/books/reports-desktop.gnucash")
+        _ = try await codeless.books.add(Data(contentsOf: url), named: "Reports.gnucash", clock: codeless.clock, ids: codeless.ids)
+        for key in [LedgerChoices.Key.accountCode, .otherAccountCode] {
+            let model = ReportModel(.generalLedger, tools: codeless.tools, clock: codeless.clock, when: codeless.when)
+            model.choose(.lastYear)
+            model.ledger.first.key = key
+            await model.load()
+            let headings = model.rows.filter(\.isHeading).map(\.title)
+            #expect(headings.count > 3 && Set(headings).count == headings.count, "\(headings)")
+        }
+        let model = try await model(.transactionReport) { $0.accounts = [sales] }
+        #expect(text(model).suffix(2) == ["Total Sales | $1,120.50", "Total | $1,120.50"])
+        let both = try await self.model(.transactionReport) { $0.accounts = [bank, sales] }
+        #expect(text(both).last == "Total | \u{2212}$2,507.32")
+    }
+
     @Test("a closing entry is there only when it is wanted")
     func closing() async throws {
         let rent = try await id("Rent")
