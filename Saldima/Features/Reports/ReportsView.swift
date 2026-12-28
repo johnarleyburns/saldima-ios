@@ -24,15 +24,22 @@ struct ReportsView: View {
 
 struct ReportView: View {
     let app: AppModel
-    let session: Session
+    let overview: OverviewModel
     @State private var model: ReportModel
     @State private var showsOptions = false
     @State private var isPrinting = false
 
     init(app: AppModel, session: Session, report: ReportName, account: Guid? = nil) {
         self.app = app
-        self.session = session
+        overview = session.overview
         _model = State(initialValue: session.report(report, of: account))
+    }
+
+    /// About one customer or job, opened from there.
+    init(app: AppModel, overview: OverviewModel, model: ReportModel) {
+        self.app = app
+        self.overview = overview
+        _model = State(initialValue: model)
     }
 
     var body: some View {
@@ -68,8 +75,8 @@ struct ReportView: View {
             }
         }
         .task(id: model.question) { await model.load() }
-        .onChange(of: session.overview.changes) { Task { await model.load() } }
-        .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: session.overview.overview?.accounts ?? [], model: model) }
+        .onChange(of: overview.changes) { Task { await model.load() } }
+        .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model) }
         .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, model: model) }
     }
 
@@ -86,7 +93,7 @@ struct ReportView: View {
     @ViewBuilder private func row(_ row: ReportModel.Row) -> some View {
         if let transaction = row.transaction {
             NavigationLink(value: Route.transaction(transaction)) { words(row) }
-        } else if let id = row.account, session.overview.account(id) != nil {
+        } else if let id = row.account, overview.account(id) != nil {
             NavigationLink(value: Route.account(id)) { words(row) }
         } else {
             words(row)
@@ -126,7 +133,7 @@ struct ReportView: View {
     @ViewBuilder private func words(_ row: ReportModel.Row) -> some View {
         let columns = model.columns
         Group {
-            if model.report.isLedger || model.report.isChart {
+            if model.hasDetails {
                 line(row)
             } else if columns.isEmpty {
                 ViewThatFits(in: .horizontal) {
@@ -164,7 +171,7 @@ private struct ReportOptionsView: View {
     @Bindable var model: ReportModel
     @Environment(\.dismiss) private var dismiss
 
-    private var hasTable: Bool { !model.report.isLedger && !model.report.isChart && ![.trialBalance, .equityStatement, .cashFlow].contains(model.report) }
+    private var hasTable: Bool { !model.hasDetails && ![.trialBalance, .equityStatement, .cashFlow].contains(model.report) }
     private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss }
     private var parts: [StatementPart] {
@@ -176,6 +183,13 @@ private struct ReportOptionsView: View {
             Form {
                 if model.report.isLedger { LedgerOptions(report: model.report, accounts: accounts, choices: $model.ledger) }
                 if model.report.isChart { ChartOptionsForm(model: model, accounts: accounts) }
+                if model.report == .party {
+                    Section {
+                        Toggle("Count days from the invoice's own date", isOn: $model.isAgedByPosting)
+                        Toggle("Tax", isOn: $model.showsTax)
+                    }
+                }
+                if model.report == .customerSummary { customers }
                 if hasTable { table }
                 if choosesAccounts {
                     Section {
@@ -220,6 +234,18 @@ private struct ReportOptionsView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .coveredWhenAway(app)
+    }
+
+    private var customers: some View {
+        Section {
+            Picker("In order of", selection: $model.customers.order) {
+                ForEach(CustomerChoices.Order.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
+            }
+            Toggle("Last ones first", isOn: $model.customers.isDescending)
+            Toggle("Costs", isOn: $model.customers.showsCosts)
+            Toggle("Customers without sales", isOn: $model.customers.showsUnused)
+            Toggle("Customers no longer active", isOn: $model.customers.showsInactive)
+        }
     }
 
     @ViewBuilder private var table: some View {

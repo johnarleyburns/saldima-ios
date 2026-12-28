@@ -167,10 +167,14 @@ private struct DueView: View {
                 }
                 Section(model.kind.pick(say("Customers"), say("Vendors"), say("Employees"))) {
                     ForEach(model.debtors) { row in
-                        SaldimaRow(title: row.title, subtitle: row.subtitle) { EmptyView() } trailing: {
-                            Text(row.amount).font(.saldimaAmount)
+                        NavigationLink {
+                            ReportView(app: app, overview: model.overview, model: model.report(on: row.id))
+                        } label: {
+                            SaldimaRow(title: row.title, subtitle: row.subtitle) { EmptyView() } trailing: {
+                                Text(row.amount).font(.saldimaAmount)
+                            }
+                            .accessibilityElement(children: .combine)
                         }
-                        .accessibilityElement(children: .combine)
                     }
                 }
             }
@@ -488,6 +492,9 @@ private struct PartnerView: View {
                             ForEach(model.terms) { Text($0.name).tag(Guid?.some($0.id)) }
                         }
                     }
+                }
+                Section {
+                    NavigationLink("Invoices and payments") { ReportView(app: app, overview: model.overview, model: model.report(on: id)) }
                 }
                 Section {
                     Button("Delete", role: .destructive) { asksToDelete = true }

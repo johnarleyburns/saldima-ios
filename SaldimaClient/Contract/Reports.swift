@@ -6,8 +6,12 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case balanceSheet, accountSummary, trialBalance, equityStatement, incomeStatement, profitAndLoss, cashFlow
     case transactionReport, generalLedger, generalJournal, reconciliationReport, taxStatement
     case netWorth, incomeAndExpenses, cashFlowChart, averageBalance, assetChart, liabilityChart, incomeChart, expenseChart
+    /// What each customer brought in, asked for with `RunCustomers`.
+    case customerSummary
     /// Of one account. It is opened from that account.
     case register
+    /// About one customer, vendor, employee or job, asked for with `RunParty`. It is opened from there.
+    case party
 
     public var id: Self { self }
     /// It lists transactions, and is asked for with `RunLedger`.

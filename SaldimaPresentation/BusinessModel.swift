@@ -33,7 +33,7 @@ public final class BusinessModel {
 
     private var known: [BusinessKind: ListBusiness.Reply] = [:]
     let tools: any ToolCaller
-    let overview: OverviewModel
+    public let overview: OverviewModel
     let clock: any Clock
     let ids: any IDGenerator
     let when: WhenText
@@ -81,6 +81,18 @@ public final class BusinessModel {
         }
         return parts.isEmpty ? say("Nothing open") : parts.joined(separator: ", ")
     }
+
+    // MARK: Reports
+
+    /// Everything between the business and this customer, vendor or employee.
+    public func report(on partner: Guid) -> ReportModel {
+        let name = partnerName(partner)
+        return report(on: .init(id: partner, name: name.isEmpty ? say("No name") : name, kind: kind))
+    }
+
+    public func report(on job: JobCard) -> ReportModel { report(on: .init(id: job.id, name: job.name, kind: kind, isJob: true)) }
+
+    private func report(on party: ReportModel.Party) -> ReportModel { ReportModel(.party, about: party, tools: tools, clock: clock, when: when) }
 
     // MARK: What is due
 
