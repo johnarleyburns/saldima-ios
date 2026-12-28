@@ -4159,6 +4159,15 @@
     }
    }
   },
+  "%@, %@, was entered by itself.": {
+   "extractionState": "manual"
+  },
+  "%@, and %lld more": {
+   "extractionState": "manual"
+  },
+  "%lld are due": {
+   "extractionState": "manual"
+  },
   "%lld bills added and posted.": {
    "extractionState": "manual",
    "localizations": {
@@ -4972,6 +4981,9 @@
     }
    }
   },
+  "%lld more times": {
+   "extractionState": "manual"
+  },
   "%lld need a category": {
    "extractionState": "manual",
    "localizations": {
@@ -5476,6 +5488,9 @@
      }
     }
    }
+  },
+  "%lld scheduled transactions were entered by themselves.": {
+   "extractionState": "manual"
   },
   "%lld statements are saved and reconciled.": {
    "extractionState": "manual",
@@ -6366,6 +6381,9 @@
      }
     }
    }
+  },
+  "1 is due": {
+   "extractionState": "manual"
   },
   "1 line": {
    "extractionState": "manual",
@@ -11526,6 +11544,9 @@
     }
    }
   },
+  "After a number of times": {
+   "extractionState": "manual"
+  },
   "After some days": {
    "extractionState": "manual",
    "localizations": {
@@ -11602,6 +11623,9 @@
      }
     }
    }
+  },
+  "Ahead of time": {
+   "extractionState": "manual"
   },
   "All": {
    "extractionState": "manual",
@@ -12449,6 +12473,9 @@
      }
     }
    }
+  },
+  "And on": {
+   "extractionState": "manual"
   },
   "And the accounts in them": {
    "extractionState": "manual",
@@ -24699,6 +24726,9 @@
     }
    }
   },
+  "Daily": {
+   "extractionState": "manual"
+  },
   "Dark": {
    "extractionState": "manual",
    "localizations": {
@@ -25006,6 +25036,9 @@
      }
     }
    }
+  },
+  "Day %lld": {
+   "extractionState": "manual"
   },
   "Day first": {
    "extractionState": "manual",
@@ -26623,6 +26656,9 @@
      }
     }
    }
+  },
+  "Delete this schedule?": {
+   "extractionState": "manual"
   },
   "Delete this transaction?": {
    "extractionState": "manual",
@@ -28324,6 +28360,9 @@
     }
    }
   },
+  "Due %lld days before": {
+   "extractionState": "manual"
+  },
   "Due after %lld days": {
    "extractionState": "manual",
    "localizations": {
@@ -28477,6 +28516,9 @@
      }
     }
    }
+  },
+  "Due on its day": {
+   "extractionState": "manual"
   },
   "E&O Insurance": {
    "extractionState": "manual",
@@ -29941,6 +29983,15 @@
     }
    }
   },
+  "Ends": {
+   "extractionState": "manual"
+  },
+  "Enter": {
+   "extractionState": "manual"
+  },
+  "Enter %@": {
+   "extractionState": "manual"
+  },
   "Enter a bill when it arrives, see what is due, and record it when you pay.": {
    "extractionState": "manual",
    "localizations": {
@@ -30171,6 +30222,9 @@
      }
     }
    }
+  },
+  "Enter all %lld": {
+   "extractionState": "manual"
   },
   "Enter how many days.": {
    "extractionState": "manual",
@@ -30556,6 +30610,9 @@
      }
     }
    }
+  },
+  "Enter without asking": {
+   "extractionState": "manual"
   },
   "Entered %@": {
    "extractionState": "manual",
@@ -31173,6 +31230,21 @@
     }
    }
   },
+  "Every %lld days": {
+   "extractionState": "manual"
+  },
+  "Every %lld months": {
+   "extractionState": "manual"
+  },
+  "Every %lld weeks": {
+   "extractionState": "manual"
+  },
+  "Every %lld years": {
+   "extractionState": "manual"
+  },
+  "Every day": {
+   "extractionState": "manual"
+  },
   "Every line needs a category.": {
    "extractionState": "manual",
    "localizations": {
@@ -31249,6 +31321,15 @@
      }
     }
    }
+  },
+  "Every month": {
+   "extractionState": "manual"
+  },
+  "Every week": {
+   "extractionState": "manual"
+  },
+  "Every year": {
+   "extractionState": "manual"
   },
   "Everyday household accounts.": {
    "extractionState": "manual",
@@ -32097,6 +32178,9 @@
     }
    }
   },
+  "First %@": {
+   "extractionState": "manual"
+  },
   "First in order of": {
    "extractionState": "manual",
    "localizations": {
@@ -32559,6 +32643,9 @@
     }
    }
   },
+  "Fourth %@": {
+   "extractionState": "manual"
+  },
   "Freelancer / consultant": {
    "extractionState": "manual",
    "localizations": {
@@ -32635,6 +32722,9 @@
      }
     }
    }
+  },
+  "Friday before": {
+   "extractionState": "manual"
   },
   "From": {
    "extractionState": "manual",
@@ -35028,6 +35118,9 @@
      }
     }
    }
+  },
+  "How often this one happens can only be changed in desktop GnuCash.": {
+   "extractionState": "manual"
   },
   "Immediately": {
    "extractionState": "manual",
@@ -40573,6 +40666,9 @@
     }
    }
   },
+  "Last %@": {
+   "extractionState": "manual"
+  },
   "Last backup": {
    "extractionState": "manual",
    "localizations": {
@@ -40803,6 +40899,9 @@
      }
     }
    }
+  },
+  "Last day": {
+   "extractionState": "manual"
   },
   "Last day that counts for the next month": {
    "extractionState": "manual",
@@ -41419,6 +41518,9 @@
      }
     }
    }
+  },
+  "Leave it": {
+   "extractionState": "manual"
   },
   "Leave out": {
    "extractionState": "manual",
@@ -44962,6 +45064,9 @@
     }
    }
   },
+  "Monday after": {
+   "extractionState": "manual"
+  },
   "Money": {
    "extractionState": "manual",
    "localizations": {
@@ -45809,6 +45914,9 @@
     }
    }
   },
+  "Monthly": {
+   "extractionState": "manual"
+  },
   "More": {
    "extractionState": "manual",
    "localizations": {
@@ -46347,6 +46455,9 @@
      }
     }
    }
+  },
+  "Name of the schedule": {
+   "extractionState": "manual"
   },
   "Names with all they are in": {
    "extractionState": "manual",
@@ -47888,6 +47999,9 @@
     }
    }
   },
+  "New scheduled entry": {
+   "extractionState": "manual"
+  },
   "New transactions then come in by themselves, ready to check and file.": {
    "extractionState": "manual",
    "localizations": {
@@ -48349,6 +48463,9 @@
      }
     }
    }
+  },
+  "Next: %@, %@": {
+   "extractionState": "manual"
   },
   "No": {
    "extractionState": "manual",
@@ -49735,6 +49852,9 @@
      }
     }
    }
+  },
+  "No reminder": {
+   "extractionState": "manual"
   },
   "No statements": {
    "extractionState": "manual",
@@ -51584,6 +51704,12 @@
     }
    }
   },
+  "Nothing planned": {
+   "extractionState": "manual"
+  },
+  "Nothing scheduled": {
+   "extractionState": "manual"
+  },
   "Nothing skipped": {
    "extractionState": "manual",
    "localizations": {
@@ -52508,6 +52634,12 @@
     }
    }
   },
+  "On": {
+   "extractionState": "manual"
+  },
+  "On a day": {
+   "extractionState": "manual"
+  },
   "On a day of the next month": {
    "extractionState": "manual",
    "localizations": {
@@ -52584,6 +52716,9 @@
      }
     }
    }
+  },
+  "On a weekend": {
+   "extractionState": "manual"
   },
   "On its own date": {
    "extractionState": "manual",
@@ -52892,6 +53027,9 @@
      }
     }
    }
+  },
+  "Once": {
+   "extractionState": "manual"
   },
   "One file for each day with changes, for the last %lld of them. To go back to one, open it with “Open a GnuCash file or backup” in the Books menu.": {
    "extractionState": "manual",
@@ -64301,6 +64439,9 @@
     }
    }
   },
+  "Rent, salary, a loan: enter it once, and it is ready each time it is due.": {
+   "extractionState": "manual"
+  },
   "Rental Income": {
    "extractionState": "manual",
    "localizations": {
@@ -64531,6 +64672,12 @@
      }
     }
    }
+  },
+  "Repeats": {
+   "extractionState": "manual"
+  },
+  "Repeat…": {
+   "extractionState": "manual"
   },
   "Replace photo": {
    "extractionState": "manual",
@@ -68382,6 +68529,9 @@
     }
    }
   },
+  "Say how often it happens.": {
+   "extractionState": "manual"
+  },
   "Say why it is voided.": {
    "extractionState": "manual",
    "localizations": {
@@ -68535,6 +68685,12 @@
      }
     }
    }
+  },
+  "Scheduled": {
+   "extractionState": "manual"
+  },
+  "Second %@": {
+   "extractionState": "manual"
   },
   "Security Deposits Held": {
    "extractionState": "manual",
@@ -70390,6 +70546,9 @@
     }
    }
   },
+  "Shown %lld days before that": {
+   "extractionState": "manual"
+  },
   "Shows how current each account is": {
    "extractionState": "manual",
    "localizations": {
@@ -71776,6 +71935,9 @@
     }
    }
   },
+  "Soon": {
+   "extractionState": "manual"
+  },
   "Source code": {
    "extractionState": "manual",
    "localizations": {
@@ -72391,6 +72553,9 @@
      }
     }
    }
+  },
+  "Starts": {
+   "extractionState": "manual"
   },
   "State (reconciled or not)": {
    "extractionState": "manual",
@@ -80637,6 +80802,9 @@
     }
    }
   },
+  "The last day is before the first one.": {
+   "extractionState": "manual"
+  },
   "The last decision is still being saved. Try again in a moment.": {
    "extractionState": "manual",
    "localizations": {
@@ -84718,6 +84886,9 @@
     }
    }
   },
+  "Third %@": {
+   "extractionState": "manual"
+  },
   "This PDF is damaged.": {
    "extractionState": "manual",
    "localizations": {
@@ -85950,6 +86121,9 @@
     }
    }
   },
+  "This has changed. Pull down to look again.": {
+   "extractionState": "manual"
+  },
   "This iPhone could not keep the connection safely. Does it have a passcode?": {
    "extractionState": "manual",
    "localizations": {
@@ -86180,6 +86354,9 @@
      }
     }
    }
+  },
+  "This is no longer in your book.": {
+   "extractionState": "manual"
   },
   "This is usually over in a minute.": {
    "extractionState": "manual",
@@ -86565,6 +86742,9 @@
      }
     }
    }
+  },
+  "This one has a formula or another currency. Enter it in desktop GnuCash.": {
+   "extractionState": "manual"
   },
   "This paid an invoice or a bill. Open that, take the payment back, and record it again.": {
    "extractionState": "manual",
@@ -93200,6 +93380,9 @@
     }
    }
   },
+  "Weekly": {
+   "extractionState": "manual"
+  },
   "What is dated after that day is due a month later. 0 is the last day of the month. The discount is a note, and nothing is taken off by itself.": {
    "extractionState": "manual",
    "localizations": {
@@ -93430,6 +93613,9 @@
      }
     }
    }
+  },
+  "What it has entered so far stays in your book.": {
+   "extractionState": "manual"
   },
   "What it is for": {
    "extractionState": "manual",
@@ -94586,6 +94772,9 @@
     }
    }
   },
+  "Without asking, it is entered when you open the app on or after its day.": {
+   "extractionState": "manual"
+  },
   "Without tax": {
    "extractionState": "manual",
    "localizations": {
@@ -95201,6 +95390,9 @@
      }
     }
    }
+  },
+  "Yearly": {
+   "extractionState": "manual"
   },
   "You need an API key and credit there, which is separate from a ChatGPT or Claude subscription.": {
    "extractionState": "manual",
@@ -96126,6 +96318,9 @@
     }
    }
   },
+  "finished": {
+   "extractionState": "manual"
+  },
   "for %@": {
    "extractionState": "manual",
    "localizations": {
@@ -96433,6 +96628,9 @@
      }
     }
    }
+  },
+  "next %@": {
+   "extractionState": "manual"
   },
   "none": {
    "extractionState": "manual",

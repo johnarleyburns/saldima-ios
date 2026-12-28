@@ -82,7 +82,7 @@ extension LocalBook {
         let plain = Set(try await store.scheduledTransactions().filter(\.isPlain).map(\.guid))
         let due = try await store.dueScheduledInstances(asOf: today).filter { plain.contains($0.scheduledTransactionGuid) && ($0.action == .autoPost || $0.action == .autoPostNotify) }
         guard !due.isEmpty else { return .init(entries: []) }
-        try await saving { try await store.processDueScheduledTransactions(asOf: today, ids: ids) }
+        _ = try await saving { try await store.processDueScheduledTransactions(asOf: today, ids: ids) }
         return .init(entries: try due.map { .init(name: $0.name, day: try Self.day($0.date)) })
     }
 
