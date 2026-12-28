@@ -15,6 +15,8 @@ struct ColumnReportTests {
             let one = try decoder.singleValueContainer()
             self = if let flag = try? one.decode(Bool.self) { .yes(flag) } else { .text(try one.decode(String.self)) }
         }
+
+        var text: String { switch self { case .yes(let flag): String(flag); case .text(let text): text } }
     }
 
     private enum Cell: Decodable {
@@ -33,6 +35,8 @@ struct ColumnReportTests {
         let options: [String: Choice]
         let days: [String]
         let rows: [[Cell]]
+
+        var said: String { options.map { "\($0.key): \($0.value.text)" }.sorted().joined(separator: ", ") }
 
         func text(_ key: String) -> String? { if case .text(let text) = options[key] { text } else { nil } }
         func flag(_ key: String, _ usual: Bool) -> Bool { if case .yes(let flag) = options[key] { flag } else { usual } }
@@ -90,16 +94,32 @@ struct ColumnReportTests {
             options.hasWhole = one.flag("General/If more than 1 period column, include overall period?", false)
             let from = try #require(one.text("General/Start Date")), to = try #require(one.text("General/End Date"))
             let step = try #require(steps[one.text("General/Period duration") ?? ""]), isIncome = report.hasPrefix("Income")
-            let table = try isIncome ? book.incomeStatements(from: from, to: to, every: step, options) : book.balanceSheets(from: from, to: to, every: step, options)
+            let table = try isIncome ? book.incomeStatements(from: from, to: to, every: step, closing: nil, options) : book.balanceSheets(from: from, to: to, every: step, options)
             let days = table.columns.map { isIncome ? "\(american($0.from)) to \(american($0.to))" : american($0.to) }
-            #expect(days == one.days, "\(one.options)")
+            #expect(days == one.days, "\(one.said)")
             let mine = try table.lines.map { line in try [String(line.depth), words(line)] + line.amounts.map(dollars) }
             // A title above a single line says nothing.
             let right = one.rows.map { $0.map(\.text) }.filter { $0[1] != "Net Income" }
-            #expect(mine.count == right.count, "\(one.options)")
+            #expect(mine.count == right.count, "\(one.said)")
             if let index = mine.indices.first(where: { $0 >= right.count || mine[$0] != right[$0] }) {
-                Issue.record("\(mine[index].prefix(6)) should be \(right.dropFirst(index).first?.prefix(6) ?? []): \(one.options)")
+                Issue.record("\(mine[index].prefix(6)) should be \(right.dropFirst(index).first?.prefix(6) ?? []): \(one.said)")
             }
         }
+    }
+
+    @Test("a finished year keeps its profit, although the entries that close it are in the book")
+    func closed() async throws {
+        let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/reports-desktop.gnucash"))
+        let book = try await store.reportBook()
+        await store.close()
+        var options = ColumnOptions()
+        options.isNewestFirst = false
+        func net(_ closing: EntryPattern?) throws -> [Money?] {
+            try book.incomeStatements(from: "2025-01-01", to: "2026-12-31", every: .year, closing: closing, options).lines.last?.amounts ?? []
+        }
+        #expect(try net(nil).map(dollars) == ["$0.00", "$790.98"])
+        let kept = try net(.closing), alone = try book.incomeStatement(from: "2025-01-01", to: "2025-12-31").last?.amounts.first ?? nil
+        #expect(try kept.map(dollars) == [dollars(alone), "$790.98"])
+        #expect(alone?.num != 0)
     }
 }

@@ -53,11 +53,13 @@ extension ReportBook {
             let total = totals[node.id] ?? [], own = columns.map { $0[node.id] }
             guard options.showsUnused || total.contains(where: { $0.num != 0 }) else { return }
             let children = node.children.filter { $0.part == part }
-            let isCut = children.isEmpty || options.levels.map { depth >= $0 } ?? false
-            lines.append(.init(.account(node.id), name: node.name, depth: depth, amounts: shown(isCut || options.addsUp ? total : own)))
-            guard !isCut else { return }
-            if options.addsUp, own.contains(where: { $0.num != 0 }) { lines.append(.init(.account(node.id), name: node.name, depth: depth + 1, amounts: shown(own))) }
-            for child in children { draw(child, depth + 1) }
+            let isLast = options.levels.map { depth >= $0 } ?? false
+            lines.append(.init(.account(node.id), name: node.name, depth: depth, amounts: shown(options.addsUp ? total : own)))
+            guard !children.isEmpty else { return }
+            if !isLast {
+                if options.addsUp, own.contains(where: { $0.num != 0 }) { lines.append(.init(.account(node.id), name: node.name, depth: depth + 1, amounts: shown(own))) }
+                for child in children { draw(child, depth + 1) }
+            }
             if !options.addsUp { lines.append(.init(.subtotal(node.id), name: node.name, depth: depth, amounts: shown(total))) }
         }
         for root in roots where root.part == part { draw(root, 1) }
@@ -85,13 +87,15 @@ extension ReportBook {
         return .init(columns: days.map { .init(from: $0, to: $0) }, lines: lines)
     }
 
+    /// GnuCash counts what empties a finished year here, though not in its other income statements, so that such a year has no profit.
+    /// This does so only without a pattern.
     public func incomeStatements(
-        from: String, to: String, every step: ChartOptions.Step, closing: EntryPattern = .closing, _ options: ColumnOptions = .init()
+        from: String, to: String, every step: ChartOptions.Step, closing: EntryPattern? = .closing, _ options: ColumnOptions = .init()
     ) throws -> ColumnTable {
         var spans = Self.points(from: from, to: to, step, isFlow: true).map { ColumnTable.Column(from: $0.from ?? from, to: $0.to) }
         if options.isNewestFirst { spans.reverse() }
         if options.hasWhole, spans.count > 1 { spans.insert(.init(from: from, to: to), at: options.isNewestFirst ? 0 : spans.count) }
-        let isClosing = try closes(closing)
+        let isClosing = try closing.map(closes) ?? { _ in false }
         let columns = try spans.map { span in try balances { date, transaction in date >= span.from && date <= span.to && !isClosing(transaction) } }
         let income = try columns.map { try $0.sum(.income) }, expenses = try columns.map { try $0.sum(.expenses) }
         let lines = try section(columns, .income, options, total: income) + section(columns, .expenses, options, total: expenses)

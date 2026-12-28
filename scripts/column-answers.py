@@ -43,8 +43,11 @@ with tempfile.TemporaryDirectory() as home:
             lines = []
             # The names come first, each level in a column of its own, and then a column for each period.
             for row in rows[1 if isTitled else 0:]:
-                names, amounts = row[:len(row) - len(days)], row[len(row) - len(days):]
-                depth = next((index for index, name in enumerate(names) if name), 0)
+                depth = next((index for index, cell in enumerate(row) if cell), 0)
+                names, amounts = row[:depth + 1], row[len(row) - len(days):]
+                # One period alone has its amounts in columns of their own, a deeper one further to the left.
+                if len(days) == 1:
+                    amounts = ["".join(row[depth + 1:])]
                 lines.append([depth, names[depth], *amounts])
             cases.append({"report": report, "options": options, "days": days, "rows": lines})
 print("[\n" + ",\n".join(json.dumps(case, ensure_ascii=False, separators=(",", ":")) for case in cases) + "\n]")
