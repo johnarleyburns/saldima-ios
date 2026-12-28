@@ -160,4 +160,56 @@ struct ReportModelLedgerTests {
         #expect(side.html().contains("<th class=\"n\">February 2026</th>") && side.html().contains("<td class=\"n\">$19.97</td>"))
         #expect(text(side).prefix(5) == ["Cash | $59.90", "February 2026 | $50.00", "March 2026 | \u{2212}$30.10", "June 2026 | $40.00", "Average | $19.97"])
     }
+
+    @Test("the journal has every transaction once, with its sides below it")
+    func journal() async throws {
+        let model = try await model(.generalJournal)
+        #expect(text(model).prefix(3) == ["Paper shop | Jan 2, 2026 \u{B7} Ask for a discount", "Paper | two boxes | $25.99", "Card | $25.99"])
+        #expect(model.rows.prefix(3).map(\.depth) == [0, 1, 1] && model.rows[0].transaction?.title == "Paper shop")
+        #expect(text(model).last?.hasPrefix("Total | Debit: $") == true && !model.isChanged)
+        #expect(model.csv.hasPrefix("Group,Date,Description,Memo,Account,Debit,Credit\n,2026-01-02,Paper shop,Ask for a discount,,,\n,,,two boxes,Paper,25.99,\n,,,,Card,,25.99\n"))
+    }
+
+    @Test("an account's own report has what is voided too, and adds up both sides")
+    func register() async throws {
+        let sales = try await id("Sales"), model = ReportModel(.register, of: sales, tools: phone.tools, clock: phone.clock, when: phone.when)
+        model.choose(.lastYear)
+        await model.load()
+        #expect(!model.isChanged && model.trouble == nil)
+        #expect(text(model)[3] == "Sale to Ann | Feb 16, 2026 \u{B7} 12 \u{B7} Bank \u{B7} Voided | $0.00 | $820.50")
+        #expect(text(model).last == "Total | Debit: $0.00 \u{B7} Credit: $1,120.50 | $1,120.50")
+        #expect(!ReportModel.groups.flatMap(\.reports).contains(.register))
+    }
+
+    @Test("sales, purchases and the tax on both, for the quarter that is over")
+    func taxes() async throws {
+        let taxed = Phone(), url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Fixtures/books/gst-desktop.gnucash")
+        _ = try await taxed.books.add(Data(contentsOf: url), named: "Tax.gnucash", clock: taxed.clock, ids: taxed.ids)
+        let accounts = try await taxed.tools.call(GetOverview()).accounts
+        func ids(_ names: [String]) -> Set<Guid> { Set(accounts.filter { names.contains($0.name) }.map(\.id)) }
+        let model = ReportModel(.taxStatement, tools: taxed.tools, clock: taxed.clock, when: taxed.when)
+        #expect(model.period == .lastQuarter)
+        model.choose(.lastYear)
+        model.ledger.taxes = ids(["Tax on sales", "City tax", "Tax on purchases"])
+        await model.load()
+        let first = try #require(model.rows.first)
+        #expect(first.title == "Sale with tax" && first.amounts == [""])
+        #expect(first.parts == [.init(title: "Sales with tax", amount: "$110.00"), .init(title: "Sales without tax", amount: "$100.00"), .init(title: "Tax on sales", amount: "$10.00")])
+        #expect(model.rows.last?.parts.map(\.title) == ["Sales with tax", "Sales without tax", "Tax on sales", "Purchases with tax", "Purchases without tax", "Tax on purchases"])
+        #expect(model.csv.hasPrefix("Group,Date,Number,Description,Memo,Sales with tax,"))
+        var seen = [model.csv]
+        for change: (inout LedgerChoices) -> Void in [
+            { $0.taxDetails = [.eachSale] }, { $0.taxDetails = [.eachPurchase] }, { $0.taxDetails = [.eachTax] }, { $0.taxDetails = [.grossBalance] },
+            { $0.taxDetails = [.netBalance] }, { $0.taxDetails = [.payable] }, { $0.taxForm = .australia }, { $0.taxForm = .unitedKingdom },
+            { $0.sales = [] }, { $0.purchases = [] }, { $0.taxes = [] }, { $0.first.period = .month },
+        ] {
+            let before = model.ledger
+            change(&model.ledger)
+            await model.load()
+            #expect(model.trouble == nil && !seen.contains(model.csv))
+            seen.append(model.csv)
+            model.ledger = before
+        }
+    }
 }

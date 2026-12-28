@@ -9,6 +9,11 @@ import SaldimaCore
 @MainActor
 @Observable
 public final class ReportModel {
+    public struct Part: Equatable, Sendable {
+        public let title: String
+        public let amount: String
+    }
+
     public struct Row: Equatable, Identifiable, Sendable {
         public let id: Int
         public let title: String
@@ -23,16 +28,19 @@ public final class ReportModel {
         public var detail = ""
         /// Below the amount.
         public var balance = ""
+        /// Several amounts with their names, below each other.
+        public var parts: [Part] = []
         /// It opens too.
         public var transaction: TransactionHeader?
     }
 
     public let report: ReportName
     public private(set) var trouble: LoadTrouble?
-    public private(set) var period = StatementPeriod.thisYear
+    public private(set) var period: StatementPeriod
     public var choices = ReportChoices()
     /// Of a report that lists transactions.
     public var ledger: LedgerChoices
+    private let start: LedgerChoices
     private var custom: (from: Day, to: Day)
     private var reply: RunReport.Reply?
     private(set) var listed: RunLedger.Reply?
@@ -41,9 +49,13 @@ public final class ReportModel {
     private let clock: any Clock
     let when: WhenText
 
-    public init(_ report: ReportName, tools: any ToolCaller, clock: any Clock, when: WhenText) {
+    public init(_ report: ReportName, of account: Guid? = nil, tools: any ToolCaller, clock: any Clock, when: WhenText) {
         self.report = report
-        ledger = .usual(for: report)
+        var ledger = LedgerChoices.usual(for: report)
+        if let account { ledger.accounts = [account] }
+        (self.ledger, start) = (ledger, ledger)
+        // A tax is mostly paid for the quarter that is over.
+        period = report == .taxStatement ? .lastQuarter : .thisYear
         self.tools = tools
         self.clock = clock
         self.when = when
@@ -65,6 +77,9 @@ public final class ReportModel {
         case .transactionReport: say("Transaction report")
         case .generalLedger: say("General ledger")
         case .reconciliationReport: say("Reconciliation report")
+        case .generalJournal: say("General journal")
+        case .taxStatement: say("Sales tax statement")
+        case .register: say("Account report")
         }
     }
 
@@ -73,7 +88,7 @@ public final class ReportModel {
         [
             (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance, .equityStatement]),
             (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow]),
-            (say("Transactions"), [.transactionReport, .generalLedger, .reconciliationReport]),
+            (say("Transactions"), [.transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement]),
         ]
     }
 
@@ -166,9 +181,9 @@ public final class ReportModel {
     }
 
     public var isKnown: Bool { reply != nil || listed != nil }
-    public var isChanged: Bool { report.isLedger ? ledger != .usual(for: report) : choices != ReportChoices() }
+    public var isChanged: Bool { report.isLedger ? ledger != start : choices != ReportChoices() }
 
-    public func resetOptions() { (choices, ledger) = (ReportChoices(), .usual(for: report)) }
+    public func resetOptions() { (choices, ledger) = (ReportChoices(), start) }
 
     public var caveat: String? {
         (reply?.complete ?? listed?.complete) == false ? say("Some foreign balances have no exchange rate and are not counted.") : nil

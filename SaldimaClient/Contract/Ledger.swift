@@ -69,6 +69,18 @@ public struct LedgerChoices: Codable, Equatable, Sendable {
         public var id: Self { self }
     }
 
+    /// Whose form a tax statement has.
+    public enum TaxForm: String, Codable, CaseIterable, Identifiable, Sendable {
+        case plain, australia, unitedKingdom
+        public var id: Self { self }
+    }
+
+    /// More columns of a tax statement.
+    public enum TaxDetail: String, Codable, CaseIterable, Identifiable, Sendable {
+        case eachSale, eachPurchase, eachTax, grossBalance, netBalance, payable
+        public var id: Self { self }
+    }
+
     /// Nil for those that the report takes by itself.
     public var accounts: Set<Guid>?
     public var first = Sort(.account)
@@ -92,6 +104,12 @@ public struct LedgerChoices: Codable, Equatable, Sendable {
     public var hasOnlyTotals = false
     /// The totals beside each other, before the lines.
     public var hasSummary = false
+    /// Of a tax statement. Nil for all income, for all expenses, and for the accounts of the book's sales taxes.
+    public var sales: Set<Guid>?
+    public var purchases: Set<Guid>?
+    public var taxes: Set<Guid>?
+    public var taxForm = TaxForm.plain
+    public var taxDetails: Set<TaxDetail> = []
 
     public init() {}
 
@@ -106,6 +124,16 @@ public struct LedgerChoices: Codable, Equatable, Sendable {
         case .reconciliationReport:
             (choices.first, choices.second, choices.day) = (Sort(.state), Sort(.date, period: .none), .reconciled)
             choices.columns = [.day, .reconciled, .number, .description, .otherAccount]
+        case .generalJournal:
+            (choices.first, choices.second) = (Sort(.none), Sort(.register, hasSubtotals: false))
+            choices.columns = [.day, .description, .memo, .notes, .account]
+        case .taxStatement:
+            (choices.first, choices.second) = (Sort(.date, period: .none), Sort(.none))
+            choices.columns = [.day, .number, .description, .memo, .notes]
+        case .register:
+            choices.first = Sort(.none)
+            (choices.voids, choices.closing) = (.with, .with)
+            choices.columns = [.day, .number, .description, .memo, .otherAccount, .balance]
         default: break
         }
         return choices
@@ -155,8 +183,17 @@ public struct RunLedger: ToolCall, Equatable {
         public var moneyIn: Amount?, moneyOut: Amount?
         public var balance: Amount?
         public var runningGroup: Amount?, runningGrand: Amount?
+        /// One for each column of a tax statement.
+        public var columns: [Amount?] = []
 
         public init(_ kind: Kind) { self.kind = kind }
+    }
+
+    public enum TaxColumn: Codable, Hashable, Sendable {
+        case grossSales, netSales, salesTax, grossPurchases, netPurchases, purchaseTax, grossBalance, netBalance, payable
+        case account(Guid)
+        /// Of a form.
+        case box(String)
     }
 
     public struct Summary: Codable, Equatable, Sendable {
@@ -188,11 +225,13 @@ public struct RunLedger: ToolCall, Equatable {
         public let currency: String
         public let lines: [Line]
         public let summary: Summary?
+        public let columns: [TaxColumn]
         public let accounts: [Guid: AccountName]
         public let complete: Bool
 
-        public init(currency: String, lines: [Line], summary: Summary?, accounts: [Guid: AccountName], complete: Bool) {
+        public init(currency: String, lines: [Line], summary: Summary?, columns: [TaxColumn] = [], accounts: [Guid: AccountName], complete: Bool) {
             (self.currency, self.lines, self.summary, self.accounts, self.complete) = (currency, lines, summary, accounts, complete)
+            self.columns = columns
         }
     }
 }

@@ -14,7 +14,9 @@ Compared so far, and not ticked yet: Balance Sheet, Income Statement, Profit & L
 Equity Statement and Cash Flow. `scripts/report-answers.py` lets GnuCash draw 221 pages of them with many sets of options, and the app's own
 (`SaldimaBook/AccountReports.swift`) have the same lines and amounts.
 The Transaction Report, the General Ledger and the Reconciliation Report too: `scripts/ledger-answers.py` lets GnuCash
-draw 317 pages of them, and `SaldimaBook/LedgerReport.swift` has every cell the same. What is missing: other currencies and price
+draw 317 pages of them, and `SaldimaBook/LedgerReport.swift` has every cell the same.
+The Income and GST Statement, the General Journal and the Register are compared the same way on 110 pages
+(`scripts/gst-answers.py`, `SaldimaBook/SalesTaxReport.swift`). What is missing: other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 
@@ -31,7 +33,9 @@ Where GnuCash 5.5 slips, the app does not follow the drawing:
 
 And where an option does nothing in GnuCash 5.5, it is not offered: "Depth limit behavior" of the Account Summary, and
 "Account Display Depth" of the Cash Flow, and "Show Account Description" of the Transaction Report. Its "Table for
-Exporting" is the CSV file here. Still missing there: the informal names of debit and credit, shares, prices and links.
+Exporting" is the CSV file here. "Totals" of the General Journal and the Register changes
+nothing, and the "Running Balance" of the journal adds up one side of each transaction without meaning: the app has the
+totals and no such balance. Still missing there: the informal names of debit and credit, shares, prices and links.
 
 Later versions of GnuCash can add some. The list is compared again before the release.
 
