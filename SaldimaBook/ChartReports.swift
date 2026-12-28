@@ -38,7 +38,7 @@ public struct ChartData: Equatable, Sendable {
         public let name: Name
         /// One for each point, rounded.
         public let amounts: [Money]
-        /// Of each point's total, to a hundredth of a percent. Empty where the parts of a whole make no sense, because one is negative.
+        /// Of each point's total, much finer than anybody shows it, so that it is rounded only once. Empty where the parts of a whole make no sense, because one is negative.
         public let shares: [Money]
     }
 
@@ -145,7 +145,7 @@ extension ReportBook {
 
     private static func share(_ part: Money, of whole: Money) throws -> Money {
         guard whole.num != 0 else { return .zero }
-        return try Ratio(num: Int128(whole.num) * Int128(part.denom), denom: Int128(whole.denom)).divide(Money(num: part.num, denom: 1), cents: 10_000)
+        return try Ratio(num: Int128(whole.num) * Int128(part.denom), denom: Int128(whole.denom)).divide(Money(num: part.num, denom: 1), cents: 1_000_000_000)
     }
 
     private func sorted(_ lines: [Line], _ options: ChartOptions, order: @escaping Order) throws -> [Line] {
