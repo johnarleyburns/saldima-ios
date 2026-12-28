@@ -54,7 +54,7 @@ struct DocumentFormView: View {
                 }
                 Section {
                     Button("Add a line") { model.addLine() }
-                    if !model.costs.isEmpty { Button(say("Add costs for this customer (\(model.costs.count))")) { model.addCosts() } }
+                    if !model.costs.isEmpty { Button(say("Add costs for this customer (\(count: model.costs.count))")) { model.addCosts() } }
                     if let taxes = model.taxText { LabeledContent("Sales tax") { Text(taxes).font(.saldimaAmount) } }
                     if let total = model.total { LabeledContent("Total") { Text(total).font(.saldimaAmount) }.fontWeight(.semibold) }
                 }

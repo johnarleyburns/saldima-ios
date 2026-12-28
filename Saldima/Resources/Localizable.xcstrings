@@ -9909,79 +9909,79 @@
     }
    }
   },
-  "Add costs for this customer (%@)": {
+  "Add costs for this customer (%lld)": {
    "extractionState": "manual",
    "localizations": {
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Kosten für diesen Kunden hinzufügen (%@)"
+      "value": "Kosten für diesen Kunden hinzufügen (%lld)"
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Añadir los gastos de este cliente (%@)"
+      "value": "Añadir los gastos de este cliente (%lld)"
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ajouter les frais de ce client (%@)"
+      "value": "Ajouter les frais de ce client (%lld)"
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Aggiungi i costi per questo cliente (%@)"
+      "value": "Aggiungi i costi per questo cliente (%lld)"
      }
     },
     "ja": {
      "stringUnit": {
       "state": "translated",
-      "value": "この顧客の費用を追加（%@）"
+      "value": "この顧客の費用を追加（%lld）"
      }
     },
     "ko": {
      "stringUnit": {
       "state": "translated",
-      "value": "이 고객의 비용 추가 (%@)"
+      "value": "이 고객의 비용 추가 (%lld)"
      }
     },
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Kosten voor deze klant toevoegen (%@)"
+      "value": "Kosten voor deze klant toevoegen (%lld)"
      }
     },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Adicionar custos deste cliente (%@)"
+      "value": "Adicionar custos deste cliente (%lld)"
      }
     },
     "ru": {
      "stringUnit": {
       "state": "translated",
-      "value": "Добавить расходы этого клиента (%@)"
+      "value": "Добавить расходы этого клиента (%lld)"
      }
     },
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "添加此客户的费用（%@）"
+      "value": "添加此客户的费用（%lld）"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "加入此客戶的費用（%@）"
+      "value": "加入此客戶的費用（%lld）"
      }
     },
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "إضافة تكاليف هذا العميل (%@)"
+      "value": "إضافة تكاليف هذا العميل (%lld)"
      }
     }
    }
