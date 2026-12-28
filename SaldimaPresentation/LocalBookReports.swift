@@ -104,6 +104,11 @@ extension LocalBook {
         case .moneyOut: .moneyOut
         case .totalOut: .totalOut
         case .difference: .difference
+        case .before(let part): .before(self.part(part))
+        case .planned(let part): .planned(self.part(part))
+        case .earningsBefore: .earningsBefore
+        case .earningsPlanned: .earningsPlanned
+        case .unplaced: .unplaced
         }
         return .init(kind: kind, name: line.name, depth: line.depth, amounts: try line.amounts.map { try $0.map(cents) })
     }

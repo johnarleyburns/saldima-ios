@@ -1206,6 +1206,37 @@ final class XMLBookDocument {
         return rational(decodedText(valueNode))
     }
 
+    /// All of a budget at once, by account and period.
+    func budgetCells(_ budget: Guid) -> (amounts: [Guid: [Int: Money]], notes: [Guid: [Int: String]]) {
+        guard let node = budgetIndex[budget], let slots = firstChild(node, localName: "slots") else { return ([:], [:]) }
+        func read<Value>(_ owner: XNode, _ value: (String) -> Value?) -> [Guid: [Int: Value]] {
+            var found: [Guid: [Int: Value]] = [:]
+            for slot in children(owner, localName: "slot") {
+                guard let account = firstChild(slot, localName: "key").map(decodedText).flatMap(Guid.init), let frame = firstChild(slot, localName: "value") else { continue }
+                for cell in children(frame, localName: "slot") {
+                    guard let period = firstChild(cell, localName: "key").map(decodedText).flatMap(Int.init), let text = firstChild(cell, localName: "value").map(decodedText),
+                          let one = value(text) else { continue }
+                    found[account, default: [:]][period] = one
+                }
+            }
+            return found
+        }
+        return (read(slots, rational), findSlot(slots, key: "notes").flatMap { firstChild($0, localName: "value") }.map { read($0) { $0 } } ?? [:])
+    }
+
+    /// GnuCash's word for amounts that have the signs of their accounts. Without it, it turns some of them around.
+    private func markBudgetSigns() {
+        let slots = bookSlots(), key = "Use natural signs in budget amounts"
+        let features = findSlot(slots, key: "features").flatMap { firstChild($0, localName: "value") } ?? {
+            let made = XNode(name: "slot:value", attributes: ["type": "frame"])
+            slots.addChild(Self.kvpSlot("features", made))
+            return made
+        }()
+        guard findSlot(features, key: key) == nil else { return }
+        features.addChild(Self.kvpSlot(key, leaf(
+            "slot:value", "Store budget amounts unreversed (i.e. natural) signs (requires at least Gnucash 3.8)", attributes: ["type": "string"])))
+    }
+
     /// Sum of this account's split values whose transaction date falls in
     /// the period's `[start, end)` range. Desktop GnuCash computes
     /// "actual" the same way every time, live -- it's never stored.
@@ -1241,6 +1272,7 @@ final class XMLBookDocument {
         node.addChild(leaf("bgt:description", description))
         node.addChild(leaf("bgt:num-periods", String(periodCount)))
         node.addChild(Self.buildBudgetRecurrenceNode(recurrence))
+        if budgets().isEmpty { markBudgetSigns() }
         book.addChild(node)
         budgetIndex[guid] = node
         return budgetRow(node)!

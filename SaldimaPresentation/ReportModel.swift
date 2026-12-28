@@ -293,6 +293,11 @@ public final class ReportModel {
         case .moneyOut: say("Money out to")
         case .totalOut: say("Money out")
         case .difference: say("Difference")
+        case .before(let part): say("\(Self.title(of: part)), before")
+        case .planned(let part): say("\(Self.title(of: part)), planned")
+        case .earningsBefore: say("Earnings, before")
+        case .earningsPlanned: say("Earnings, planned")
+        case .unplaced: say("Assets not placed yet")
         }
     }
 

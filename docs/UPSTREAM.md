@@ -72,6 +72,12 @@ General Journal: the page is the same with each choice.
 `schedule-desktop.gnucash`, account Rent, start April 1, 2026, end May 31, 2026, interval half a year. In the book are $1,200.00. Scheduled are $10.00 for
 February 28 and April 28, and $1,200.00 for April 1 and May 1, which makes $3,620.00. It is drawn as $4,820.00. With March 31 as the start it is right.
 
+### 11. Budget Balance Sheet: what is planned for equity counts the wrong way round
+
+`budget-desktop.gnucash`, budget "Year 2026", which plans $250.00 of drawings and $80.00 of new capital. The two accounts are drawn right, as -$250.00 and
+$5,080.00. "New Equity" should be the new earnings of $1,700.50 less $170.00, which is $1,530.50. It is drawn as $1,870.50, "Unallocated Assets" leave the
+$170.00 out, and so the report says $8,931.00 of assets and $9,101.00 of liabilities and equity. Both should be $8,761.00. Without a plan for equity both sides agree.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

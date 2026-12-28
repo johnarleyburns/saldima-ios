@@ -74,13 +74,15 @@ public struct ReportBook: Sendable {
     let parts: [Guid: ReportPart]
     /// What customers owe.
     let owing: Set<Guid>
+    /// Banks, cash and cards.
+    let holding: Set<Guid>
     /// Marked by GnuCash as closing a year, whatever their description is.
     private let marked: Set<Guid>
 
     public init(accounts: [Account], transactions: [StoredTransaction], foreign: Set<Guid> = [], closing: Set<Guid> = []) {
         marked = closing
         let types = ["STOCK", "MUTUAL", "CASH", "ASSET", "RECEIVABLE", "CREDIT", "LIABILITY", "PAYABLE", "INCOME", "EXPENSE", "EQUITY", "BANK"]
-        var parts: [Guid: ReportPart] = [:], owing: Set<Guid> = []
+        var parts: [Guid: ReportPart] = [:], owing: Set<Guid> = [], holding: Set<Guid> = []
         // By code, then by type, then by name.
         func nodes(_ accounts: [Account]) -> [Node] {
             accounts.map { (account: $0, rank: types.firstIndex(of: $0.accountType) ?? types.count, name: $0.name.lowercased()) }
@@ -89,12 +91,14 @@ public struct ReportBook: Sendable {
                     guard let part = ReportPart(accountType: one.account.accountType) else { return nil }
                     parts[one.account.guid] = part
                     if one.account.accountType == "RECEIVABLE" { owing.insert(one.account.guid) }
+                    if ["BANK", "CASH", "CREDIT"].contains(one.account.accountType) { holding.insert(one.account.guid) }
                     return Node(id: one.account.guid, name: one.account.name, code: one.account.code, part: part, children: nodes(one.account.children))
                 }
         }
         roots = nodes(accounts)
         self.parts = parts
         self.owing = owing
+        self.holding = holding
         self.transactions = transactions
         self.foreign = foreign
     }
@@ -162,6 +166,8 @@ public struct ReportBook: Sendable {
         return { matches($0.description) }
     }
 
+    func balances(of own: [Guid: Money]) -> Balances { Balances(own: own.filter { !foreign.contains($0.key) }, parts: parts) }
+
     struct Balances {
         let own: [Guid: Money]
         let parts: [Guid: ReportPart]
@@ -220,6 +226,11 @@ public struct ReportLine: Equatable, Sendable {
         /// What the capital grew by.
         case growth
         case moneyIn, totalIn, moneyOut, totalOut, difference
+        /// Of a budget: what there was before it, and what it adds.
+        case before(ReportPart), planned(ReportPart)
+        case earningsBefore, earningsPlanned
+        /// Assets that the budget brings and gives no place.
+        case unplaced
     }
 
     public let kind: Kind

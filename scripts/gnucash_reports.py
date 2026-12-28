@@ -23,6 +23,10 @@ def find_reports(home):
     REPORTS.update((name, guid) for guid, name in re.findall(r"@@(\w{32})\|(.*)", told))
 
 
+# The ids of the budgets in the book, by name.
+BUDGETS = {}
+
+
 def scheme(value, is_text=False):
     if is_text:
         return json.dumps(value)
@@ -30,6 +34,8 @@ def scheme(value, is_text=False):
         return "(list " + " ".join(f'(gnc-account-lookup-by-name (gnc-get-current-root-account) "{name}")' for name in value) + ")"
     if isinstance(value, bool):
         return "#t" if value else "#f"
+    if value in BUDGETS:
+        return f'(gnc-budget-lookup "{BUDGETS[value]}" (gnc-get-current-book))'
     if re.fullmatch(r"\d{4}-\d\d-\d\d", value):
         year, month, day = (int(part) for part in value.split("-"))
         return f"(cons 'absolute (gnc-dmy2time64 {day} {month} {year}))"

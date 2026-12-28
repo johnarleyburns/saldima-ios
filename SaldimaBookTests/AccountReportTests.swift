@@ -103,6 +103,7 @@ struct AccountReportTests {
         case .moneyOut: ("Money out of selected accounts goes to", amounts)
         case .totalOut: ("Money Out", amounts)
         case .difference: ("Difference", amounts)
+        case .before, .planned, .earningsBefore, .earningsPlanned, .unplaced: ("Of a budget", amounts)
         }
     }
 

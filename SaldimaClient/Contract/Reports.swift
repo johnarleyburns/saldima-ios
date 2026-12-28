@@ -108,6 +108,9 @@ public struct RunReport: ToolCall, Equatable {
             case earnings, liabilitiesAndEquity, net, sums
             case capitalBefore, capitalAfter, investments, withdrawals, growth
             case moneyIn, totalIn, moneyOut, totalOut, difference
+            /// Of a budget: what there was before it, and what it adds.
+            case before(StatementPart), planned(StatementPart)
+            case earningsBefore, earningsPlanned, unplaced
         }
 
         public let kind: Kind
