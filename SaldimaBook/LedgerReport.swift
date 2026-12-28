@@ -168,6 +168,9 @@ public struct LedgerLine: Equatable, Sendable {
     /// Since the start of the inner group, of the outer group, and of the report.
     public var runningInner: Money?, runningOuter: Money?, runningGrand: Money?
 
+    /// Whether what is shown of a total has the other sign than in the book.
+    var isTurned = false
+
     init(_ kind: Kind) { self.kind = kind }
 }
 
@@ -246,8 +249,9 @@ extension ReportBook {
                     lines.append(heading)
                 }
             }
-            for level in sums.indices { try sums[level].add(entry.amount) }
-            try grand.add(entry.amount)
+            let turned = isTurned(entry.split.accountGuid, options.signs)
+            for level in sums.indices { try sums[level].add(entry.amount, isTurned: turned) }
+            try grand.add(entry.amount, isTurned: turned)
             var line = try self.line(.entry, entry, options.signs)
             line.runningInner = levels.count > 1 ? sums[1].sum : nil
             line.runningOuter = sums.first?.sum
@@ -268,7 +272,7 @@ extension ReportBook {
 
     /// The totals of a ledger beside each other, always from first to last. Nil when nothing was added up.
     public func ledgerSummary(
-        of lines: [LedgerLine], _ options: LedgerOptions, cents: Int64 = 100, order: @escaping Order = { $0.localizedCompare($1) }
+        of lines: [LedgerLine], _ options: LedgerOptions, cents: Int64 = 100, isAsShown: Bool = true, order: @escaping Order = { $0.localizedCompare($1) }
     ) throws -> LedgerSummary? {
         let keys = [options.first, options.second].filter(\.makesGroups).map(\.key)
         var cells: [LedgerLine.Group: [LedgerLine.Group: Money]] = [:], totals: [LedgerLine.Group: Money] = [:], columns: Set<LedgerLine.Group> = []
@@ -302,19 +306,27 @@ extension ReportBook {
                     case .split, .state: ""
                     }
                 }
-                return order(text(one), text(other)) == .orderedAscending
+                let result = order(text(one), text(other))
+                if result == .orderedSame, case .account(let id) = one, case .account(let otherId) = other {
+                    return order(paths[id] ?? "", paths[otherId] ?? "") == .orderedAscending
+                }
+                return result == .orderedAscending
             }
         }
         let wide = keys.count > 1 ? sorted(columns, keys[1]) : []
         func average(_ money: Money) throws -> Money? {
             wide.count < 2 ? nil : try Money.multiply(money, Money(num: 1, denom: Int64(wide.count))).rounded(toFraction: cents).normalized()
         }
-        let total = try totals.values.reduce(.zero, Money.add)
+        /// A row reads like its total in the ledger, and so do its parts.
+        var turnedGroups: Set<LedgerLine.Group> = []
+        for line in lines { if case .total(0, let group) = line.kind, line.isTurned, isAsShown { turnedGroups.insert(group) } }
+        let sum = try totals.values.reduce(.zero, Money.add), total = isAsShown && lines.last?.isTurned == true ? sum.negated().normalized() : sum
         return LedgerSummary(
             columns: wide,
             rows: try sorted(totals.keys, keys[0]).map { group in
-                let total = totals[group] ?? .zero
-                return .init(group: group, amounts: wide.map { cells[group]?[$0] }, total: total, average: try average(total))
+                func read(_ money: Money) -> Money { turnedGroups.contains(group) ? money.negated().normalized() : money }
+                let total = read(totals[group] ?? .zero)
+                return .init(group: group, amounts: wide.map { cells[group]?[$0].map(read) }, total: total, average: try average(total))
             },
             total: total, average: try average(total))
     }
@@ -323,15 +335,19 @@ extension ReportBook {
 
     private struct Sums {
         var sum = Money.zero, moneyIn = Money.zero, moneyOut = Money.zero
+        /// All of its lines are turned round to read, so it is too.
+        var isTurned = true
 
-        mutating func add(_ money: Money) throws {
+        mutating func add(_ money: Money, isTurned: Bool) throws {
+            self.isTurned = self.isTurned && isTurned
             sum = try Money.add(sum, money)
             if money.num > 0 { moneyIn = try Money.add(moneyIn, money) } else { moneyOut = try Money.add(moneyOut, money.negated()) }
         }
 
         func line(_ kind: LedgerLine.Kind) -> LedgerLine {
             var line = LedgerLine(kind)
-            (line.amount, line.shown, line.moneyIn, line.moneyOut) = (sum.normalized(), sum.normalized(), moneyIn.normalized(), moneyOut.normalized())
+            (line.amount, line.shown, line.moneyIn, line.moneyOut) = (sum.normalized(), (isTurned ? sum.negated() : sum).normalized(), moneyIn.normalized(), moneyOut.normalized())
+            line.isTurned = isTurned
             return line
         }
     }
@@ -453,7 +469,12 @@ extension ReportBook {
         switch sort.key {
         case .none, .register: return entries
         case .account: compare = texts { paths[$0.split.accountGuid] ?? "" }
-        case .accountCode: compare = texts { codes[$0.split.accountGuid] ?? "" }
+        // Accounts with the same code, or with none, still stand one after the other.
+        case .accountCode:
+            compare = { one, other in
+                let ids = (one.split.accountGuid, other.split.accountGuid), result = order(codes[ids.0] ?? "", codes[ids.1] ?? "")
+                return result == .orderedSame ? order(paths[ids.0] ?? "", paths[ids.1] ?? "") : result
+            }
         // What has several other sides stands before all names, and after all codes.
         case .otherAccount:
             compare = { one, other in
@@ -463,8 +484,11 @@ extension ReportBook {
             }
         case .otherAccountCode:
             compare = { one, other in
-                let names = [one, other].map { entry -> String? in if case .account(let id) = entry.other { codes[id] } else { nil } }
-                if let first = names[0], let second = names[1] { return order(first, second) }
+                let names = [one, other].map { entry -> Guid? in if case .account(let id) = entry.other { id } else { nil } }
+                if let first = names[0], let second = names[1] {
+                    let result = order(codes[first] ?? "", codes[second] ?? "")
+                    return result == .orderedSame ? order(paths[first] ?? "", paths[second] ?? "") : result
+                }
                 return names[0] == names[1] ? .orderedSame : names[0] == nil ? .orderedDescending : .orderedAscending
             }
         case .date: compare = plain { sort.period == .none ? $0.day : Self.period(sort.period, $0.day).from }
@@ -513,13 +537,16 @@ extension ReportBook {
     }
 
     private func read(_ money: Money, _ account: Guid, _ signs: LedgerOptions.Signs) -> Money {
-        guard let part = parts[account] else { return money.normalized() }
-        let isTurned = switch signs {
+        (isTurned(account, signs) ? money.negated() : money).normalized()
+    }
+
+    private func isTurned(_ account: Guid, _ signs: LedgerOptions.Signs) -> Bool {
+        guard let part = parts[account] else { return false }
+        return switch signs {
         case .asInTheBook: false
         case .incomeAndExpenses: part == .income || part == .expenses
         case .creditAccounts: part.isCreditNormal
         }
-        return (isTurned ? money.negated() : money).normalized()
     }
 
     /// The first and the last day of what a day is in. A week starts on Sunday.

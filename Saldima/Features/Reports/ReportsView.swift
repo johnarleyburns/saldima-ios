@@ -82,18 +82,48 @@ struct ReportView: View {
     }
 
     @ViewBuilder private func row(_ row: ReportModel.Row) -> some View {
-        if let id = row.account, session.overview.account(id) != nil {
+        if let transaction = row.transaction {
+            NavigationLink(value: Route.transaction(transaction)) { words(row) }
+        } else if let id = row.account, session.overview.account(id) != nil {
             NavigationLink(value: Route.account(id)) { words(row) }
         } else {
             words(row)
         }
     }
 
+    /// A transaction: its details below its name, and the balance below its amount.
+    @ViewBuilder private func line(_ row: ReportModel.Row) -> some View {
+        let names = VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(row.title)
+            if !row.detail.isEmpty { Text(row.detail).font(.saldimaCaption).foregroundStyle(.secondary) }
+        }
+        let amounts = { (alignment: HorizontalAlignment) in
+            VStack(alignment: alignment, spacing: Spacing.xs) {
+                Text(row.amounts.first ?? "").font(.saldimaRowAmount)
+                if !row.balance.isEmpty { Text(row.balance).font(.saldimaCaption).foregroundStyle(.secondary) }
+            }
+        }
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline) {
+                names
+                Spacer(minLength: Spacing.m)
+                amounts(.trailing).fixedSize()
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                names
+                amounts(.leading)
+            }
+        }
+        .fontWeight(row.isHeading || row.isTotal ? .semibold : nil)
+    }
+
     /// With more than one amount, each stands below the name with its own column's name.
     @ViewBuilder private func words(_ row: ReportModel.Row) -> some View {
         let columns = model.columns
         Group {
-            if columns.isEmpty {
+            if model.report.isLedger {
+                line(row)
+            } else if columns.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(row.title)
@@ -129,7 +159,7 @@ private struct ReportOptionsView: View {
     @Bindable var model: ReportModel
     @Environment(\.dismiss) private var dismiss
 
-    private var hasTable: Bool { ![.trialBalance, .equityStatement, .cashFlow].contains(model.report) }
+    private var hasTable: Bool { !model.report.isLedger && ![.trialBalance, .equityStatement, .cashFlow].contains(model.report) }
     private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss }
     private var parts: [StatementPart] {
@@ -139,6 +169,7 @@ private struct ReportOptionsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if model.report.isLedger { LedgerOptions(accounts: accounts, choices: $model.ledger) }
                 if hasTable { table }
                 if choosesAccounts {
                     Section {
@@ -175,7 +206,7 @@ private struct ReportOptionsView: View {
                     }
                 }
                 if model.isChanged {
-                    Section { Button("Reset the options") { model.choices = ReportChoices() } }
+                    Section { Button("Reset the options") { model.resetOptions() } }
                 }
             }
             .navigationTitle("Options")
@@ -225,7 +256,7 @@ private struct ReportOptionsView: View {
 }
 
 /// Which accounts a report is about. With none chosen it takes its usual ones.
-private struct ReportAccountsView: View {
+struct ReportAccountsView: View {
     let accounts: [Overview.Account]
     @Binding var chosen: Set<Guid>?
 

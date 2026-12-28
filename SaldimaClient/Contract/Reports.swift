@@ -4,8 +4,11 @@ import SaldimaCore
 /// The reports that GnuCash has too, under its names.
 public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case balanceSheet, accountSummary, trialBalance, equityStatement, incomeStatement, profitAndLoss, cashFlow
+    case transactionReport, generalLedger, reconciliationReport
 
     public var id: Self { self }
+    /// It lists transactions, and is asked for with `RunLedger`.
+    public var isLedger: Bool { self == .transactionReport || self == .generalLedger || self == .reconciliationReport }
 }
 
 /// The parts of a statement.

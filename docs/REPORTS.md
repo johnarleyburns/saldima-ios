@@ -12,7 +12,9 @@ How one is made, so that it stays our own work:
 
 Compared so far, and not ticked yet: Balance Sheet, Income Statement, Profit & Loss, Account Summary, Trial Balance,
 Equity Statement and Cash Flow. `scripts/report-answers.py` lets GnuCash draw 221 pages of them with many sets of options, and the app's own
-(`SaldimaBook/AccountReports.swift`) have the same lines and amounts. What is missing: other currencies and price
+(`SaldimaBook/AccountReports.swift`) have the same lines and amounts.
+The Transaction Report, the General Ledger and the Reconciliation Report too: `scripts/ledger-answers.py` lets GnuCash
+draw 317 pages of them, and `SaldimaBook/LedgerReport.swift` has every cell the same. What is missing: other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 
@@ -21,8 +23,15 @@ Where GnuCash 5.5 slips, the app does not follow the drawing:
 - Trial Balance, work sheet: with more than one level, GnuCash moves the first two amounts out of their columns, and
   the profit always stands under the adjustments. Here they are where they belong.
 
+- Transaction Report: GnuCash forgets the descending order of the register when the first key is a date or the state.
+  Beside a date, the state or the notes it puts number 103 before 11. "Don't change any displayed amounts" still turns
+  them. A subtotal table by the day of reconciling keeps only the last amount of a month that comes twice. West of
+  Greenwich a week starts on Saturday. In the order of codes it puts all accounts without one together, below the
+  name of one of them. Where lines are turned to read as positive, its totals are not. The app does what is written, and its week starts on Sunday.
+
 And where an option does nothing in GnuCash 5.5, it is not offered: "Depth limit behavior" of the Account Summary, and
-"Account Display Depth" of the Cash Flow.
+"Account Display Depth" of the Cash Flow, and "Show Account Description" of the Transaction Report. Its "Table for
+Exporting" is the CSV file here. Still missing there: the informal names of debit and credit, shares, prices and links.
 
 Later versions of GnuCash can add some. The list is compared again before the release.
 
