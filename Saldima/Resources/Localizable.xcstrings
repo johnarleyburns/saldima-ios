@@ -8911,6 +8911,9 @@
   "Account code": {
    "extractionState": "manual"
   },
+  "Account codes": {
+   "extractionState": "manual"
+  },
   "Account summary": {
    "extractionState": "manual",
    "localizations": {
@@ -11914,6 +11917,17 @@
     }
    }
   },
+  "Any (accounts)": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Any"
+     }
+    }
+   }
+  },
   "Anyone who gets the file can read your books.": {
    "extractionState": "manual",
    "localizations": {
@@ -12144,6 +12158,9 @@
      }
     }
    }
+  },
+  "As in the book": {
+   "extractionState": "manual"
   },
   "As in the register": {
    "extractionState": "manual"
@@ -23177,6 +23194,9 @@
     }
    }
   },
+  "Days are those of": {
+   "extractionState": "manual"
+  },
   "Days to pay early": {
    "extractionState": "manual",
    "localizations": {
@@ -23330,6 +23350,12 @@
      }
     }
    }
+  },
+  "Debit and credit on paper": {
+   "extractionState": "manual"
+  },
+  "Debts, income and equity turned": {
+   "extractionState": "manual"
   },
   "Deeper accounts at the last level": {
    "extractionState": "manual",
@@ -24485,6 +24511,9 @@
      }
     }
    }
+  },
+  "Details": {
+   "extractionState": "manual"
   },
   "Difference": {
    "extractionState": "manual",
@@ -27575,6 +27604,9 @@
   "Entered %@": {
    "extractionState": "manual"
   },
+  "Entering": {
+   "extractionState": "manual"
+  },
   "Equipment Loan": {
    "extractionState": "manual",
    "localizations": {
@@ -28961,6 +28993,9 @@
     }
    }
   },
+  "First in order of": {
+   "extractionState": "manual"
+  },
   "Folder": {
    "extractionState": "manual",
    "localizations": {
@@ -29582,6 +29617,9 @@
      }
     }
    }
+  },
+  "Full account names": {
+   "extractionState": "manual"
   },
   "Furnishings & Equipment": {
    "extractionState": "manual",
@@ -30355,6 +30393,9 @@
      }
     }
    }
+  },
+  "Grand total": {
+   "extractionState": "manual"
   },
   "Green": {
    "extractionState": "manual",
@@ -31514,6 +31555,9 @@
     }
    }
   },
+  "Include": {
+   "extractionState": "manual"
+  },
   "Income": {
    "extractionState": "manual",
    "localizations": {
@@ -31667,6 +31711,9 @@
      }
     }
    }
+  },
+  "Income and expenses turned": {
+   "extractionState": "manual"
   },
   "Income before expenses": {
    "extractionState": "manual",
@@ -36596,6 +36643,9 @@
     }
    }
   },
+  "Last ones first": {
+   "extractionState": "manual"
+  },
   "Last quarter": {
    "extractionState": "manual",
    "localizations": {
@@ -36980,6 +37030,12 @@
      }
     }
    }
+  },
+  "Leave out": {
+   "extractionState": "manual"
+  },
+  "Leave out what has them": {
+   "extractionState": "manual"
   },
   "Leave zeros blank": {
    "extractionState": "manual",
@@ -48075,6 +48131,9 @@
     }
    }
   },
+  "Only some transactions": {
+   "extractionState": "manual"
+  },
   "Only the newest receipts are listed. Older ones are in their accounts.": {
    "extractionState": "manual",
    "localizations": {
@@ -48151,6 +48210,12 @@
      }
     }
    }
+  },
+  "Only the totals": {
+   "extractionState": "manual"
+  },
+  "Only these": {
+   "extractionState": "manual"
   },
   "Only what is in this account itself. Its sub-accounts are listed under Accounts.": {
    "extractionState": "manual",
@@ -49700,6 +49765,15 @@
      }
     }
    }
+  },
+  "Other side is none of": {
+   "extractionState": "manual"
+  },
+  "Other side is one of": {
+   "extractionState": "manual"
+  },
+  "Other sides of each transaction": {
+   "extractionState": "manual"
   },
   "Owner's Draw": {
    "extractionState": "manual",
@@ -56403,6 +56477,9 @@
     }
    }
   },
+  "Reconciled or not": {
+   "extractionState": "manual"
+  },
   "Reconciled through %@": {
    "extractionState": "manual",
    "localizations": {
@@ -56481,6 +56558,9 @@
    }
   },
   "Reconciliation report": {
+   "extractionState": "manual"
+  },
+  "Reconciling": {
    "extractionState": "manual"
   },
   "Record a payment": {
@@ -62963,6 +63043,9 @@
     }
    }
   },
+  "Signs": {
+   "extractionState": "manual"
+  },
   "Skip": {
    "extractionState": "manual",
    "localizations": {
@@ -65591,6 +65674,9 @@
      }
     }
    }
+  },
+  "Subtotal for each": {
+   "extractionState": "manual"
   },
   "Subtotals": {
    "extractionState": "manual",
@@ -74293,6 +74379,9 @@
     }
    }
   },
+  "The transaction": {
+   "extractionState": "manual"
+  },
   "The two passwords are not the same.": {
    "extractionState": "manual",
    "localizations": {
@@ -74603,6 +74692,9 @@
      }
     }
    }
+  },
+  "Then in order of": {
+   "extractionState": "manual"
   },
   "There are invoices or bills for this job, so it cannot be deleted or given to somebody else.": {
    "extractionState": "manual",
@@ -80465,6 +80557,9 @@
     }
    }
   },
+  "Totals side by side": {
+   "extractionState": "manual"
+  },
   "Transaction report": {
    "extractionState": "manual"
   },
@@ -85331,6 +85426,9 @@
     }
    }
   },
+  "Words in the account's name": {
+   "extractionState": "manual"
+  },
   "Words in the description": {
    "extractionState": "manual",
    "localizations": {
@@ -85407,6 +85505,12 @@
      }
     }
    }
+  },
+  "Words in the transaction": {
+   "extractionState": "manual"
+  },
+  "Words to look for": {
+   "extractionState": "manual"
   },
   "Work sheet for the end of a year": {
    "extractionState": "manual",

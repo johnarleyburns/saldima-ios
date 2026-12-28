@@ -90,14 +90,14 @@ struct ReportModelLedgerTests {
             #expect(!seen.contains(found), "\(index)")
             seen.append(found)
         }
-        let model = try await model(.generalLedger) { $0.hasCodes = false }
-        #expect(model.isChanged)
-        model.resetOptions()
-        #expect(!model.isChanged)
-        model.ledger.search.text = "("
-        model.ledger.search.isRegularExpression = true
-        await model.load()
-        #expect(model.trouble == .refused("The words to look for are not a valid pattern.") && !model.isKnown)
+        let ledger = try await model(.generalLedger) { $0.hasCodes = false }
+        #expect(ledger.isChanged)
+        ledger.resetOptions()
+        #expect(!ledger.isChanged)
+        ledger.ledger.search.text = "("
+        ledger.ledger.search.isRegularExpression = true
+        await ledger.load()
+        #expect(ledger.trouble == .refused("The words to look for are not a valid pattern.") && !ledger.isKnown)
     }
 
     @Test("a closing entry is there only when it is wanted")
