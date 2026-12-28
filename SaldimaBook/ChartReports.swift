@@ -30,7 +30,8 @@ public struct ChartData: Equatable, Sendable {
         case account(Guid)
         case other
         case part(ReportPart)
-        /// Assets less debts, or income less expenses.
+        case moneyIn, moneyOut
+        /// Assets less debts, income less expenses, or money in less money out.
         case net
     }
 
@@ -245,7 +246,7 @@ extension ReportBook {
         }
     }
 
-    private static func date(_ day: String) -> Date? {
+    static func date(_ day: String) -> Date? {
         let numbers = day.split(separator: "-").compactMap { Int($0) }
         guard numbers.count == 3 else { return nil }
         return DateComponents(calendar: utc, year: numbers[0], month: numbers[1], day: numbers[2]).date
@@ -272,7 +273,7 @@ extension ReportBook {
         }
     }
 
-    private static func days(_ first: Date, _ last: Date) -> Int { Int((last.timeIntervalSince(first) / 86400).rounded()) }
+    static func days(_ first: Date, _ last: Date) -> Int { Int((last.timeIntervalSince(first) / 86400).rounded()) }
 
     /// Positive, and never rounded.
     struct Ratio: Equatable {
