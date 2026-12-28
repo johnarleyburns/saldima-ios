@@ -21696,6 +21696,83 @@
     }
    }
   },
+  "Choose an account.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اختر حسابًا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wähle ein Konto."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige una cuenta."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choisissez un compte."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scegli un conto."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "勘定科目を選んでください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "계정을 선택하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kies een rekening."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolha uma conta."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Выберите счёт."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请选择一个账户。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請選擇一個帳戶。"
+     }
+    }
+   }
+  },
   "Choose an employee.": {
    "extractionState": "manual",
    "localizations": {
@@ -23386,6 +23463,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Свёрнуто"
+     }
+    }
+   }
+  },
+  "Columns, at most": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الحد الأقصى للأعمدة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spalten, höchstens"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Columnas, como máximo"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Colonnes, au maximum"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Colonne, al massimo"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "列数の上限"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "최대 열 수"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kolommen, hoogstens"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Colunas, no máximo"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Столбцов, не более"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "最多列数"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "最多欄數"
      }
     }
    }
@@ -58822,6 +58976,83 @@
     }
    }
   },
+  "Nothing happened in this time.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم يحدث شيء في هذه الفترة."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In dieser Zeit ist nichts passiert."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No hubo movimientos en este periodo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il ne s’est rien passé pendant cette période."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In questo periodo non è successo nulla."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この期間には何もありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 기간에는 내역이 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In deze periode is er niets gebeurd."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nada aconteceu neste período."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "За это время ничего не произошло."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "这段时间没有任何交易。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "這段時間沒有任何交易。"
+     }
+    }
+   }
+  },
   "Nothing is left to reconcile up to this day.": {
    "extractionState": "manual",
    "localizations": {
@@ -93573,6 +93804,83 @@
     }
    }
   },
+  "There is a column for each account that the transactions touch.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لكل حساب تمسه المعاملات عمود خاص به."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jedes Konto, das die Buchungen berühren, hat eine eigene Spalte."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hay una columna por cada cuenta que tocan las transacciones."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chaque compte concerné par les transactions a sa colonne."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "C’è una colonna per ogni conto toccato dalle transazioni."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "取引に関係する勘定科目ごとに列があります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "거래와 관련된 계정마다 열이 하나씩 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elke rekening die de transacties raken heeft een eigen kolom."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Há uma coluna para cada conta envolvida nas transações."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Для каждого счёта, который затрагивают операции, есть свой столбец."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易涉及的每个账户各占一列。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易涉及的每個帳戶各佔一欄。"
+     }
+    }
+   }
+  },
   "There is a sales tax with this name already.": {
    "extractionState": "manual",
    "localizations": {
@@ -94493,6 +94801,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Это не счета. Файлу нужны столбцы «id» и «price» или 22 столбца GnuCash."
+     }
+    }
+   }
+  },
+  "These touch too many accounts. Take fewer days, or allow more columns under Options.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تمس هذه حسابات كثيرة جدًا. اختر أيامًا أقل، أو اسمح بأعمدة أكثر في «الخيارات»."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese berühren zu viele Konten. Nimm weniger Tage oder erlaube unter „Optionen“ mehr Spalten."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Estas tocan demasiadas cuentas. Elige menos días o permite más columnas en Opciones."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trop de comptes sont concernés. Choisissez moins de jours ou autorisez plus de colonnes dans Options."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Queste toccano troppi conti. Scegli meno giorni o consenti più colonne in Opzioni."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "関係する勘定科目が多すぎます。日数を減らすか、「オプション」で列数を増やしてください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "관련된 계정이 너무 많습니다. 날짜 범위를 줄이거나 옵션에서 열 수를 늘리세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze raken te veel rekeningen. Kies minder dagen, of sta meer kolommen toe onder Opties."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Estas envolvem contas demais. Escolha menos dias ou permita mais colunas em Opções."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Затронуто слишком много счетов. Возьмите меньше дней или разрешите больше столбцов в параметрах."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "涉及的账户太多。请减少天数，或在“选项”中允许更多列。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "涉及的帳戶太多。請減少天數，或在「選項」中允許更多欄。"
      }
     }
    }
@@ -99966,6 +100351,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "المجاميع جنباً إلى جنب"
+     }
+    }
+   }
+  },
+  "Transaction breakdown": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تفصيل المعاملات"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buchungen nach Konten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desglose de transacciones"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventilation des transactions"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dettaglio delle transazioni"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "取引の内訳"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "거래 내역 분석"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uitsplitsing van transacties"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Detalhamento das transações"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Разбивка операций"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易明细分解"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易明細分解"
      }
     }
    }

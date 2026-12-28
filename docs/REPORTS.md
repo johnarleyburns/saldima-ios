@@ -31,7 +31,8 @@ today, and what is planned for the first day counts once. The six budget reports
 321 pages (`scripts/budget-answers.py`, `SaldimaBook/BudgetReports.swift`) and have
 five pages under Reports, as an income statement and a profit and loss are the same. Missing of these are the notes and the links to transactions.
 The two multicolumn statements are the option "Side by side" of the balance sheet and the income statement, compared on 218 pages
-(`scripts/column-answers.py`, `SaldimaBook/ColumnReports.swift`); only the link to a chart is missing. What is missing: the picture on paper, other currencies and price
+(`scripts/column-answers.py`, `SaldimaBook/ColumnReports.swift`); only the link to a chart is missing. The Transaction Breakdown Report is
+compared on 144 pages (`scripts/breakdown-answers.py`, `SaldimaBook/BreakdownReport.swift`). What is missing: the picture on paper, other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 
@@ -94,7 +95,7 @@ Later versions of GnuCash can add some. The list is compared again before the re
 ## Transactions
 
 - [ ] Transaction Report
-- [ ] Transaction Breakdown Report (new in 5.16)
+- [x] Transaction Breakdown Report (new in 5.16)
 - [ ] Reconciliation Report
 - [x] Future Scheduled Transactions Summary
 

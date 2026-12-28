@@ -126,6 +126,7 @@ extension ReportModel {
     /// Instead of the picture.
     public var nothingToDraw: String? {
         if let noBudget { return noBudget }
+        if report == .transactionBreakdown, isKnown, rows.isEmpty { return account == nil ? say("Choose an account.") : say("Nothing happened in this time.") }
         guard let drawn, drawn.series.isEmpty else { return nil }
         return say("There is nothing to draw in this time.")
     }
