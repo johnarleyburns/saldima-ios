@@ -151,6 +151,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   Australia and the UK: 110 pages the same as GnuCash's.
 - [ ] 5.1 All of GnuCash's standard reports, written anew, none of its files copied (owner, 2026-12-26). The 62 are
   listed in `docs/REPORTS.md`, with how each is compared with the program. No release before all are ticked.
+- [ ] 5.1e Scheduled transactions, which the plan had forgotten. The engine reads and writes them as GnuCash does, with several rules in one
+  plan, weekends and a limited number (`scripts/forecast-answers.py`, 206 answers the same). Screens for the list, for writing one and for what is due
+  are missing, and the balance forecast on the phone.
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
   2026-12-26). And saved report settings. This needs an interpreter of
   our own for the part of Guile and of the report functions that such files use, behaviour only, no code from

@@ -96,7 +96,7 @@ struct ForecastReportTests {
         let plan = try await store.createScheduledTransaction(ScheduledTransactionDraft(
             name: "Aside", start: "2027-01-05", end: .occurrences(2), recurrence: Recurrence(periodType: .month, start: "2027-01-05"),
             templateSplits: [.init(accountGuid: savings, value: try Money(num: 10, denom: 1)), .init(accountGuid: bank, value: try Money(num: -10, denom: 1))]), ids: ids)
-        func text() throws -> String { String(decoding: try Data(contentsOf: url), as: UTF8.self) }
+        func text() throws -> String { try #require(BookText.xml(of: Data(contentsOf: url))) }
         #expect(try text().contains("<act:name>\(plan.rawValue)</act:name>"))
         #expect(try await store.plannedEntries(from: "2027-01-01", to: "2027-12-31").filter { $0.plan == plan }.map(\.day) == ["2027-01-05", "2027-02-05"])
         _ = try await store.approveScheduledInstance(plan, date: "2027-01-05", ids: ids)

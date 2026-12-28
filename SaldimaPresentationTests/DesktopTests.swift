@@ -34,6 +34,8 @@ struct DesktopTests {
             let balances: [String: Int64], transactions: Int, days: [String: String]
             /// By number: what it comes to, what is open, and when it is due.
             let documents: [String: Document]
+            /// What the plans move in 2027, by the name of the account, without a sign.
+            let planned: [String: Int64]
         }
         struct Document: Encodable { let job: String?, kind: String, total: Int64?, open: Int64, due: String?, partner: String, lines: [String] }
         func cents(_ money: Money) -> Int64 { money.num * (100 / money.denom) }
@@ -48,10 +50,12 @@ struct DesktopTests {
                 due: found.posted == nil ? nil : written == nil || found.transaction.map { written?.contains($0) == true } == true ? found.due : nil,
                 partner: partners[found.partner] ?? "", lines: found.lines.map(\.text)))
         }
+        let names = Dictionary(uniqueKeysWithValues: flat(try await store.accounts()).map { ($0.guid, $0.name) })
+        let planned = try await store.plannedChanges(from: "2027-01-01", to: "2027-12-31").map { (names[$0.key] ?? "", Int64(cents($0.value).magnitude)) }
         let days = transactions.filter { written?.contains($0.guid) ?? true }.map { ($0.guid.rawValue, $0.date) }
         try JSONEncoder().encode(Right(
             balances: balances, transactions: transactions.count, days: Dictionary(uniqueKeysWithValues: days),
-            documents: Dictionary(uniqueKeysWithValues: documents)))
+            documents: Dictionary(uniqueKeysWithValues: documents), planned: Dictionary(uniqueKeysWithValues: planned)))
             .write(to: url.deletingPathExtension().appendingPathExtension("json"))
     }
 
@@ -362,6 +366,27 @@ struct DesktopTests {
         let after = try #require(BookText.xml(of: file()))
         #expect(after.contains("2027-01-05 10:59:00 +0000") && after.contains("<gdate>2027-01-05</gdate>") && after.contains(">bank-1<"))
         try await handOver("repaired", file())
+    }
+
+    @Test("plans that the app wrote are plans that GnuCash carries out")
+    func plans() async throws {
+        try await phone.addBook { store, ids in
+            let bank = try need(ids, "BANK"), food = try need(ids, "EXPENSE")
+            func plan(_ name: String, _ cents: Int64, _ recurrence: Recurrence, end: ScheduledEndCondition? = nil) async throws -> Guid {
+                try await store.createScheduledTransaction(ScheduledTransactionDraft(
+                    name: name, start: recurrence.start, end: end, recurrence: recurrence,
+                    templateSplits: [.init(accountGuid: food, value: try Money(num: cents, denom: 100)), .init(accountGuid: bank, value: try Money(num: -cents, denom: 100))]),
+                    ids: SystemIDGenerator())
+            }
+            _ = try await plan("Market", 42_50, Recurrence(periodType: .week, start: "2027-01-02"))
+            _ = try await plan("On the 31st", 10_00, Recurrence(periodType: .month, start: "2027-01-31", weekendAdjust: .back))
+            // Entered once by the app, so three are left for GnuCash.
+            let few = try await plan("Four times", 5_01, Recurrence(periodType: .month, start: "2027-01-10"), end: .occurrences(4))
+            _ = try await store.approveScheduledInstance(few, date: "2027-01-10", ids: SystemIDGenerator())
+        }
+        let store = try BookStore(url: phone.books.file(of: try #require(phone.books.open).id))
+        #expect(try await store.plannedChanges(from: "2027-01-01", to: "2027-12-31").count == 2)
+        try await handOver("plans", file())
     }
 
     @Test("a book in euros that also knows the dollar stays in euros")
