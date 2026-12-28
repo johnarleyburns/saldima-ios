@@ -137,7 +137,8 @@ struct BudgetReportTests {
                 lines = try book.incomeStatement(range, options)
             }
             let period = name + (range.map { $0.count == 1 ? " Period \($0.lowerBound + 1)" : " Periods \($0.lowerBound + 1) - \($0.upperBound + 1)" } ?? "")
-            #expect(try lines.map { try words($0, period) } == one.words.map { $0.filter { !$0.isEmpty } }, "\(one.options)")
+            let mine = try lines.map { try words($0, period) }
+            #expect(mine == one.words.map { $0.filter { !$0.isEmpty } }, "\(one.options)")
         }
     }
 
@@ -166,7 +167,8 @@ struct BudgetReportTests {
             func numbers(_ amount: (BudgetTable.Cell) -> Money) throws -> [ChartReportTests.Cell] {
                 try cells.map { .number(try #require(Double(amount($0).formatted(fraction: 100))) * sign + 0) }
             }
-            #expect(one.pictures.count == 1 && Array(one.pictures[0].dropFirst()) == [try numbers(\.actual), try numbers(\.budget)], "\(one.options)")
+            let mine = [try numbers(\.actual), try numbers(\.budget)], right = Array(one.pictures[0].dropFirst())
+            #expect(one.pictures.count == 1 && right == mine, "\(one.options)")
         }
     }
 
