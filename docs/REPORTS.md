@@ -29,8 +29,8 @@ Where GnuCash 5.5 slips, the app does not follow the drawing:
   Greenwich a week starts on Saturday. The app does what is written, and its week starts on Sunday.
 
 And where an option does nothing in GnuCash 5.5, it is not offered: "Depth limit behavior" of the Account Summary, and
-"Account Display Depth" of the Cash Flow. "Show Account Description" and "Table for Exporting" of the Transaction Report
-are missing too, as are the "Informal Debit/Credit Headers", shares, prices and links.
+"Account Display Depth" of the Cash Flow, and "Show Account Description" of the Transaction Report. Its "Table for
+Exporting" is the CSV file here. Still missing there: the informal names of debit and credit, shares, prices and links.
 
 Later versions of GnuCash can add some. The list is compared again before the release.
 

@@ -146,8 +146,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   162 pages with many sets of options have the lines that GnuCash draws (`scripts/report-answers.py`).
 - [x] 5.1b Their screens: one list of reports, options behind one button, PDF and CSV. And Equity Statement and Cash
   Flow, compared in the same way.
-- [ ] 5.1c The Transaction Report, on which the General Ledger, the General Journal, the Reconciliation Report and the
-  Income and GST Statement stand too.
+- [x] 5.1c The Transaction Report, the General Ledger and the Reconciliation Report: 317 pages the same as GnuCash's.
+- [ ] 5.1d The General Journal, the Register and the Income and GST Statement.
 - [ ] 5.1 All of GnuCash's standard reports, written anew, none of its files copied (owner, 2026-12-26). The 62 are
   listed in `docs/REPORTS.md`, with how each is compared with the program. No release before all are ticked.
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
@@ -167,18 +167,34 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
   The app must be registered with the Deutsche Kreditwirtschaft, which is free and takes weeks: owner's step.
   Sent on December 27, 2026; waiting for the number, which stays out of this repo.
   Read only: accounts, balances and transactions, never a payment. PIN in the Keychain, or asked each time.
-- [ ] 6b.2 Enable Banking for about 30 European countries. Private people can use it free for accounts that they
-  link themselves, with an application and a key of their own, so the app needs no contract and no server. Its
-  terms leave out business accounts, which need an agreement with them. Since November 2026 private users get
-  help only from its AI assistant. A bank asks again for consent after at most 180 days.
+- [ ] 6b.2 Enable Banking for about 30 European countries, not the UK or Switzerland. Its terms were read on
+  December 27, 2026: free for private individuals, for accounts that they linked themselves, with an application and a
+  key of their own, so the app needs no contract and no server. No business accounts, and nothing commercial. The number of
+  accounts may be limited, and automatic use may not be excessive: only when the person refreshes. Since November
+  2026 private users get help only from its AI assistant. A bank asks again for consent after at most 180 days.
+  **Before it is built:** ask them whether an app may use a person's own application this way.
 - [ ] 6b.3 Akahu for New Zealand, with a person's own free app and token.
 - [ ] 6b.4 The file formats of banks elsewhere: CAMT.053 and MT940 (see 7). This is the way for Switzerland,
-  whose bLink is only for companies with a contract, and for Australia, where the law's data access is only for
-  accredited companies.
+  whose bLink is only for companies with a contract, and for all countries without a service of their own.
 - [ ] 6b.5 Meu Pluggy for Brazil: free for a person's own data, up to five connections.
+- [ ] 6b.6 Banks that hand their own customers a key, one small reader each, for the countries with nothing else. All free:
+  - Starling (UK): read-only key that does not expire, also for business accounts. Its FAQ forbids asking customers for
+    their keys, so ask Starling first.
+  - monobank (Ukraine): key from the bank's site, 31 days for each question, one question a minute.
+  - Up (Australia): key for personal use, not to be handed on. It would stay on the phone. Ask first as well.
+  - Investec (South Africa): a key for each account, read only if wanted.
+  - Not bunq: its key can also pay, and its site says that only the dearer plans have one.
+- What stays with files and SimpleFIN-like services for now:
+  - Canada: SimpleFIN Bridge. The law for open banking was passed in March 2026, most of it is not in force yet, and it is
+    for accredited companies.
+  - UK and Australia beyond those banks: the law gives access only to authorised companies. Synci, Redbark and BankSync are
+    the paid ways.
+  - India: the account aggregators hand data only to regulated companies.
+  - Japan: a bank's interface needs a contract with it, and that is for companies.
+  - France, Italy, Spain and the other EU countries: Enable Banking (6b.2).
 - Looked at on December 27, 2026 and left out: GoCardless Bank Account Data (once Nordigen, takes nobody new
   since 2025), Teller in the USA (free up to 100 connections, but for the maker's app as a whole, not for each
-  person), and tokens of single banks (Starling, Monzo, Investec), which each serve one bank only.
+  person), and Woob in France, which signs in with the person's password on the bank's site.
   Which countries use GnuCash most was not found in numbers.
 
 ## 7. The remaining tools: year-end close, repair, formulas, forecast, loans, checks, MT940, SQLite

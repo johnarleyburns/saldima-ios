@@ -40,5 +40,6 @@ PrintedPage.swift|\n            <!DOCTYPE
 ReceiptText.swift
 ReportModel.swift|<
 ReportModel.swift|\n            <!DOCTYPE
+ReportModelLedger.swift|<
 TapTestAssistant.swift
 TapTestBook.swift
