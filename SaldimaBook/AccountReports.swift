@@ -1,0 +1,185 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SaldimaCore
+
+// Every rule here was found by running GnuCash 5.5 on a made-up book with many sets of options,
+// and is held by Fixtures/answers/reports.json.
+
+public struct BalanceSheetOptions: Equatable, Sendable {
+    public var table = AccountTableOptions()
+    /// Equity after the liabilities. Elsewhere it often comes first.
+    public var hasEquityLast = true
+    public var headings = Set(ReportPart.allCases)
+    public var totals = Set(ReportPart.allCases)
+
+    public init() {}
+}
+
+public struct IncomeStatementOptions: Equatable, Sendable {
+    public var table = AccountTableOptions()
+    public var hasIncomeFirst = true
+    public var headings = Set(ReportPart.allCases)
+    public var totals = Set(ReportPart.allCases)
+    /// What empties a finished year is not counted.
+    public var closing = EntryPattern.closing
+
+    public init() {}
+}
+
+public struct TrialBalanceOptions: Equatable, Sendable {
+    public enum Variation: String, CaseIterable, Sendable {
+        case current, beforeAdjusting, workSheet
+    }
+
+    public var variation = Variation.current
+    public var adjusting = EntryPattern.adjusting
+    public var closing = EntryPattern.closing
+
+    public init() {}
+}
+
+public enum ReportError: Error, Equatable, Sendable {
+    case badPattern
+}
+
+extension ReportBook {
+    // MARK: The table of accounts
+
+    /// `limitAddsUp`: an account whose children are too deep to be shown says what is in them too.
+    private func table(
+        _ balances: Balances, _ parts: Set<ReportPart>, _ options: AccountTableOptions, limitAddsUp: Bool = true
+    ) throws -> [ReportLine] {
+        var totals: [Guid: Money] = [:]
+        @discardableResult
+        func add(_ node: Node) throws -> Money {
+            let total = try node.children.reduce(balances[node.id]) { try Money.add($0, add($1)) }
+            totals[node.id] = total
+            return total
+        }
+        for root in roots { try add(root) }
+
+        var lines: [ReportLine] = []
+        func shown(_ money: Money) -> Money? { options.blanksZeros && money.num == 0 ? nil : money }
+        func draw(_ node: Node, _ depth: Int) {
+            let total = node.part.natural(totals[node.id] ?? .zero), own = node.part.natural(balances[node.id])
+            guard options.showsUnused || total.num != 0 else { return }
+            let children = node.children.filter { parts.contains($0.part) }
+            let isLast = options.levels.map { depth + 1 >= $0 } ?? false
+            let isCut = isLast && !options.isFlat
+            let place = min(depth, options.levels.map { $0 - 1 } ?? depth)
+            let amount: Money? = if children.isEmpty {
+                shown(own)
+            } else if isCut, limitAddsUp {
+                shown(total)
+            } else {
+                switch options.parents {
+                case .own: shown(own)
+                case .total: shown(total)
+                case .hidden: nil
+                }
+            }
+            lines.append(.init(.account(node.id), name: node.name, depth: place, amount))
+            guard !isCut else { return }
+            let before = lines.count
+            for child in children { draw(child, depth + 1) }
+            if options.hasSubtotals, lines.count > before { lines.append(.init(.subtotal(node.id), name: node.name, depth: place, shown(total))) }
+        }
+        for root in roots where parts.contains(root.part) { draw(root, 0) }
+        return lines
+    }
+
+    private func section(
+        _ part: ReportPart, _ balances: Balances, _ options: AccountTableOptions, heading: Bool, total: Money?, before: [ReportLine] = []
+    ) throws -> [ReportLine] {
+        try (heading ? [ReportLine(.heading(part), nil)] : []) + table(balances, [part], options) + before
+            + (total.map { [ReportLine(.total(part), $0)] } ?? [])
+    }
+
+    // MARK: Balance sheet
+
+    public func balanceSheet(on day: String, _ options: BalanceSheetOptions = .init()) throws -> [ReportLine] {
+        let balances = try balances { date, _ in date <= day }
+        let earnings = try Money.subtract(balances.sum(.income), balances.sum(.expenses))
+        let owed = try balances.sum(.liabilities), owned = try Money.add(balances.sum(.equity), earnings)
+        func lines(_ part: ReportPart, _ total: Money, before: [ReportLine] = []) throws -> [ReportLine] {
+            try section(
+                part, balances, options.table, heading: options.headings.contains(part), total: options.totals.contains(part) ? total : nil, before: before)
+        }
+        let liabilities = try lines(.liabilities, owed)
+        let equity = try lines(.equity, owned, before: earnings.num == 0 ? [] : [.init(.earnings, earnings)])
+        return try lines(.assets, balances.sum(.assets)) + (options.hasEquityLast ? liabilities + equity : equity + liabilities)
+            + [.init(.liabilitiesAndEquity, try Money.add(owed, owned))]
+    }
+
+    // MARK: Income statement, also called profit and loss
+
+    public func incomeStatement(from: String, to: String, _ options: IncomeStatementOptions = .init()) throws -> [ReportLine] {
+        let isClosing = try closes(options.closing)
+        let balances = try balances { date, transaction in date >= from && date <= to && !isClosing(transaction) }
+        let sums = (income: try balances.sum(.income), expenses: try balances.sum(.expenses))
+        func lines(_ part: ReportPart, _ total: Money) throws -> [ReportLine] {
+            try section(part, balances, options.table, heading: options.headings.contains(part), total: options.totals.contains(part) ? total : nil)
+        }
+        let income = try lines(.income, sums.income), expenses = try lines(.expenses, sums.expenses)
+        return (options.hasIncomeFirst ? income + expenses : expenses + income) + [.init(.net, try Money.subtract(sums.income, sums.expenses))]
+    }
+
+    // MARK: Account summary
+
+    /// GnuCash 5.5 offers three ways to treat what is too deep, and draws the same with each: an
+    /// account at the last level says what any parent says.
+    public func accountSummary(on day: String, _ options: AccountTableOptions = .init()) throws -> [ReportLine] {
+        try table(try balances { date, _ in date <= day }, Set(ReportPart.allCases), options, limitAddsUp: false)
+    }
+
+    // MARK: Trial balance
+
+    /// Two amounts for each column, debit and credit. The work sheet has five columns: before
+    /// adjusting, what was adjusted, after adjusting, the income statement and the balance sheet.
+    public func trialBalance(from start: String, to end: String, _ options: TrialBalanceOptions = .init()) throws -> [ReportLine] {
+        let isClosing = try closes(options.closing), isAdjusting = try finds(options.adjusting)
+        var columns: [(Balances, Set<ReportPart>)] = []
+        let all = Set(ReportPart.allCases)
+        switch options.variation {
+        case .current: columns = [(try balances { date, _ in date <= end }, all)]
+        case .beforeAdjusting: columns = [(try balances { $0 <= end && ($0 < start || !(isClosing($1) || isAdjusting($1))) }, all)]
+        case .workSheet:
+            let adjusted = try balances { $0 <= end && ($0 < start || !isClosing($1)) }
+            columns = [
+                (try balances { $0 <= end && ($0 < start || !(isClosing($1) || isAdjusting($1))) }, all),
+                (try balances { $0 <= end && $0 >= start && isAdjusting($1) && !isClosing($1) }, all), (adjusted, all),
+                (adjusted, [.income, .expenses]), (adjusted, [.assets, .liabilities, .equity]),
+            ]
+        }
+        var lines: [ReportLine] = [], sums = Array(repeating: (debit: Money.zero, credit: Money.zero), count: columns.count)
+        func draw(_ node: Node, _ depth: Int) throws {
+            var amounts: [Money?] = []
+            for (index, column) in columns.enumerated() {
+                let value = column.1.contains(node.part) ? column.0[node.id] : .zero
+                amounts += [value.num > 0 ? value : nil, value.num < 0 ? value.negated() : nil]
+                if value.num > 0 { sums[index].debit = try Money.add(sums[index].debit, value) }
+                if value.num < 0 { sums[index].credit = try Money.add(sums[index].credit, value.negated()) }
+            }
+            lines.append(.init(.account(node.id), name: node.name, depth: depth, amounts: amounts))
+            for child in node.children { try draw(child, depth + 1) }
+        }
+        for root in roots { try draw(root, 0) }
+        lines.append(.init(.sums, amounts: sums.flatMap { [$0.debit, $0.credit] }))
+        guard options.variation == .workSheet else { return lines }
+        // The profit fills the smaller side of both, and then they are even.
+        let profit = try Money.subtract(sums[3].credit, sums[3].debit), size = profit.num < 0 ? profit.negated() : profit
+        let blank = [Money?](repeating: nil, count: 6), isLoss = profit.num < 0
+        lines.append(.init(.net, amounts: blank + (isLoss ? [nil, size, size, nil] : [size, nil, nil, size])))
+        let even = isLoss ? sums[3].debit : sums[3].credit
+        lines.append(.init(.balanced, amounts: blank + [
+            even, even, try isLoss ? Money.add(sums[4].debit, size) : sums[4].debit, try isLoss ? sums[4].credit : Money.add(sums[4].credit, size),
+        ]))
+        return lines
+    }
+}
+
+extension BookStore {
+    /// The book as reports read it.
+    public func reportBook() throws -> ReportBook {
+        ReportBook(accounts: try accounts(), transactions: try transactions(), foreign: Set(try foreignAccounts().keys), closing: try closingTransactions())
+    }
+}
