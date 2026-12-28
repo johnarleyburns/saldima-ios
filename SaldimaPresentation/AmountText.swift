@@ -37,7 +37,7 @@ public enum AmountText {
 
     /// "12.50" as this person would type it.
     /// What somebody typed, or nil when it is no amount.
-    public static func read(_ text: String) -> Amount? { NewReceiptModel.amount(from: text) }
+    @MainActor public static func read(_ text: String) -> Amount? { NewReceiptModel.amount(from: text) }
 
     public static func typed(_ digits: String, habits: NumberHabits = .current) -> String { digits.replacing(".", with: habits.decimal) }
 
