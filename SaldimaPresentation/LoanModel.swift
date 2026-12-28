@@ -2,6 +2,7 @@
 import Foundation
 
 import SaldimaBook
+import SaldimaClient
 import SaldimaCore
 
 /// A loan that is paid back with the same amount each time. It becomes three formulas.
@@ -26,7 +27,10 @@ public struct LoanModel: Equatable, Sendable {
 
     /// What is paid, and the parts of it that pay back and that are interest.
     public var formulas: (whole: String, back: String, interest: String)? {
-        start.map { ("pmt( \($0) : \(end) )", "ppmt( \($0) : i : \(end) )", "ipmt( \($0) : i : \(end) )") }
+        start.map { rate in
+            func part(_ name: String) -> String { name + "( " + [rate, "i", end].joined(separator: " : ") + " )" }
+            return ("pmt( " + [rate, end].joined(separator: " : ") + " )", part("ppmt"), part("ipmt"))
+        }
     }
 
     /// "$1,580.17", to see whether it is the one from the contract.

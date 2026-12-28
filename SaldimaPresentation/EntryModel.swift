@@ -270,7 +270,8 @@ public final class EntryModel: Identifiable {
         if let first = fields.lines[0].account, overview.account(first)?.type == "EXPENSE", fields.lines[1].account == nil {
             (fields.lines[0].account, fields.lines[1].account) = (nil, first)
         }
-        (repeats?.ending, repeats?.times) = (.afterTimes, loan.count ?? 1)
+        repeats?.ending = .afterTimes
+        repeats?.times = loan.count ?? 1
     }
 
     public var kind: Kind {

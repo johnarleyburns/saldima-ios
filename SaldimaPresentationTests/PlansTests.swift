@@ -198,7 +198,8 @@ struct PlansTests {
         form.repeats?.often = .weekly
         form.repeats?.every = 2
         #expect(form.newLoan?.perYear == 26)
-        (form.repeats?.often, form.repeats?.every) = (.monthly, 5)
+        form.repeats?.often = .monthly
+        form.repeats?.every = 5
         #expect(form.newLoan == nil)
     }
 

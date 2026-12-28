@@ -198,7 +198,7 @@ private struct LoanView: View {
                     field(say("Interest a year, in percent"), "0", $loan.percent, .decimalPad)
                     field(say("Payments left"), "0", $loan.payments, .numberPad)
                 } footer: {
-                    if let payment = loan.payment(currency: currency) { Text("Each payment is \(payment).") }
+                    if let payment = loan.payment(currency: currency) { Text(say("Each payment is \(payment).")) }
                 }
             }
             .navigationTitle("Loan")
