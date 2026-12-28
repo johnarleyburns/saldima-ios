@@ -54,13 +54,13 @@ extension ReportBook {
                 lowest = lowest.map { Self.compare($0, balance) == .orderedDescending ? balance : $0 } ?? balance
             }
             while next < days.count, days[next] <= period.to {
-                try stay(Self.days(since, days[next]))
+                try stay(Self.daysApart(since, days[next]))
                 since = days[next]
                 balance = try Money.add(balance, changes[days[next]] ?? .zero)
                 next += 1
             }
-            try stay(Self.days(since, period.to) + 1)
-            let count = Self.days(first, period.to) + 1
+            try stay(Self.daysApart(since, period.to) + 1)
+            let count = Self.daysApart(first, period.to) + 1
             return BalancePeriod(
                 from: first, to: period.to, average: try Ratio(num: Int128(count), denom: 1).divide(sum, cents: cents), highest: highest ?? .zero, lowest: lowest ?? .zero,
                 gained: flows[index].gained.normalized(), lost: flows[index].lost.normalized())
@@ -104,7 +104,7 @@ extension ReportBook {
         return sums.map { part.natural($0).normalized() }
     }
 
-    private static func days(_ first: String, _ last: String) -> Int {
+    static func daysApart(_ first: String, _ last: String) -> Int {
         guard let first = date(first), let last = date(last) else { return 0 }
         return days(first, last)
     }

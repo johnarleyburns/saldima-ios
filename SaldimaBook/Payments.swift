@@ -265,6 +265,13 @@ extension BookStore {
         }.sorted { ($0.day, $0.transaction.rawValue, $0.lot.rawValue) < ($1.day, $1.transaction.rawValue, $1.lot.rawValue) }
     }
 
+    /// Each payment of this customer or vendor, or the part of it, that is for no invoice yet.
+    func paidAhead(by partner: Guid) throws -> [(transaction: Guid, account: Guid, day: String, amount: Money)] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        let isCustomer = document.owners(.invoice).contains { $0.guid == partner }
+        return try aheadParts().filter { $0.partner == partner }.map { ($0.transaction, $0.account, $0.day, isCustomer ? $0.value.negated() : $0.value) }
+    }
+
     public func ahead() throws -> [Ahead] {
         guard let document else { throw BookStoreError.cannotOpen }
         var sums: [Guid: Money] = [:]
