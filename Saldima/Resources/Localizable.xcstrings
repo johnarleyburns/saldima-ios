@@ -8908,6 +8908,9 @@
     }
    }
   },
+  "Account code": {
+   "extractionState": "manual"
+  },
   "Account summary": {
    "extractionState": "manual",
    "localizations": {
@@ -12142,6 +12145,9 @@
     }
    }
   },
+  "As in the register": {
+   "extractionState": "manual"
+  },
   "As of": {
    "extractionState": "manual",
    "localizations": {
@@ -12912,6 +12918,9 @@
     }
    }
   },
+  "Average": {
+   "extractionState": "manual"
+  },
   "Back": {
    "extractionState": "manual",
    "localizations": {
@@ -13142,6 +13151,9 @@
      }
     }
    }
+  },
+  "Balance": {
+   "extractionState": "manual"
   },
   "Balance owed": {
    "extractionState": "manual",
@@ -13912,6 +13924,9 @@
      }
     }
    }
+  },
+  "Before: %@": {
+   "extractionState": "manual"
   },
   "Between %@ and %@ something is missing: %@ does not open with what %@ closed with.": {
    "extractionState": "manual",
@@ -18918,6 +18933,9 @@
     }
    }
   },
+  "Code of the other account": {
+   "extractionState": "manual"
+  },
   "Collapse %@": {
    "extractionState": "manual",
    "localizations": {
@@ -22921,6 +22939,12 @@
      }
     }
    }
+  },
+  "Day of entry": {
+   "extractionState": "manual"
+  },
+  "Day of reconciling": {
+   "extractionState": "manual"
   },
   "Day of the month": {
    "extractionState": "manual",
@@ -27548,6 +27572,9 @@
     }
    }
   },
+  "Entered %@": {
+   "extractionState": "manual"
+  },
   "Equipment Loan": {
    "extractionState": "manual",
    "localizations": {
@@ -29710,6 +29737,9 @@
     }
    }
   },
+  "General ledger": {
+   "extractionState": "manual"
+  },
   "Get a key from %@": {
    "extractionState": "manual",
    "localizations": {
@@ -30479,6 +30509,9 @@
      }
     }
    }
+  },
+  "Group": {
+   "extractionState": "manual"
   },
   "Guest Rental Income": {
    "extractionState": "manual",
@@ -40721,6 +40754,9 @@
     }
    }
   },
+  "Month": {
+   "extractionState": "manual"
+  },
   "Month first": {
    "extractionState": "manual",
    "localizations": {
@@ -45803,6 +45839,9 @@
     }
    }
   },
+  "Not reconciled": {
+   "extractionState": "manual"
+  },
   "Not recorded": {
    "extractionState": "manual",
    "localizations": {
@@ -49504,6 +49543,9 @@
      }
     }
    }
+  },
+  "Other account": {
+   "extractionState": "manual"
   },
   "Other dates": {
    "extractionState": "manual",
@@ -55049,6 +55091,9 @@
     }
    }
   },
+  "Quarter": {
+   "extractionState": "manual"
+  },
   "Rate": {
    "extractionState": "manual",
    "localizations": {
@@ -56434,6 +56479,9 @@
      }
     }
    }
+  },
+  "Reconciliation report": {
+   "extractionState": "manual"
   },
   "Record a payment": {
    "extractionState": "manual",
@@ -58975,6 +59023,15 @@
      }
     }
    }
+  },
+  "Running subtotal": {
+   "extractionState": "manual"
+  },
+  "Running total": {
+   "extractionState": "manual"
+  },
+  "Running total %@": {
+   "extractionState": "manual"
   },
   "Salary": {
    "extractionState": "manual",
@@ -62056,6 +62113,9 @@
     }
    }
   },
+  "Several accounts": {
+   "extractionState": "manual"
+  },
   "Several bills": {
    "extractionState": "manual",
    "localizations": {
@@ -64670,6 +64730,17 @@
      "stringUnit": {
       "state": "translated",
       "value": "Начальный остаток"
+     }
+    }
+   }
+  },
+  "State (reconciled or not)": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "State"
      }
     }
    }
@@ -74453,6 +74524,9 @@
     }
    }
   },
+  "The words to look for are not a valid pattern.": {
+   "extractionState": "manual"
+  },
   "Their own amount": {
    "extractionState": "manual",
    "localizations": {
@@ -78688,6 +78762,9 @@
     }
    }
   },
+  "This report lists transactions.": {
+   "extractionState": "manual"
+  },
   "This side was reconciled with a statement. Saving takes that mark away.": {
    "extractionState": "manual",
    "localizations": {
@@ -80387,6 +80464,12 @@
      }
     }
    }
+  },
+  "Transaction report": {
+   "extractionState": "manual"
+  },
+  "Transactions": {
+   "extractionState": "manual"
   },
   "Transfer": {
    "extractionState": "manual",
@@ -84013,6 +84096,9 @@
     }
    }
   },
+  "Week": {
+   "extractionState": "manual"
+  },
   "What is dated after that day is due a month later. 0 is the last day of the month. The discount is a note, and nothing is taken off by itself.": {
    "extractionState": "manual",
    "localizations": {
@@ -85475,6 +85561,9 @@
      }
     }
    }
+  },
+  "Year": {
+   "extractionState": "manual"
   },
   "You need an API key and credit there, which is separate from a ChatGPT or Claude subscription.": {
    "extractionState": "manual",

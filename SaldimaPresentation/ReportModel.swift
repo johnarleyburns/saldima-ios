@@ -19,21 +19,31 @@ public final class ReportModel {
         public let account: Guid?
         public let isHeading: Bool
         public let isTotal: Bool
+        /// Below the title: the day, the memo and so on.
+        public var detail = ""
+        /// Below the amount.
+        public var balance = ""
+        /// It opens too.
+        public var transaction: TransactionHeader?
     }
 
     public let report: ReportName
     public private(set) var trouble: LoadTrouble?
     public private(set) var period = StatementPeriod.thisYear
     public var choices = ReportChoices()
+    /// Of a report that lists transactions.
+    public var ledger: LedgerChoices
     private var custom: (from: Day, to: Day)
     private var reply: RunReport.Reply?
+    private(set) var listed: RunLedger.Reply?
     private var turn = 0
     private let tools: any ToolCaller
     private let clock: any Clock
-    private let when: WhenText
+    let when: WhenText
 
     public init(_ report: ReportName, tools: any ToolCaller, clock: any Clock, when: WhenText) {
         self.report = report
+        ledger = .usual(for: report)
         self.tools = tools
         self.clock = clock
         self.when = when
@@ -52,6 +62,9 @@ public final class ReportModel {
         case .profitAndLoss: say("Profit and loss")
         case .equityStatement: say("Equity statement")
         case .cashFlow: say("Cash flow")
+        case .transactionReport: say("Transaction report")
+        case .generalLedger: say("General ledger")
+        case .reconciliationReport: say("Reconciliation report")
         }
     }
 
@@ -60,6 +73,7 @@ public final class ReportModel {
         [
             (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance, .equityStatement]),
             (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow]),
+            (say("Transactions"), [.transactionReport, .generalLedger, .reconciliationReport]),
         ]
     }
 
@@ -121,25 +135,43 @@ public final class ReportModel {
     // MARK: What it says
 
     /// When this changes, it is time to load again.
-    public var question: RunReport { RunReport(report, from: days.from, to: days.to, choices: choices) }
+    public struct Question: Equatable {
+        let report: RunReport
+        let ledger: RunLedger?
+    }
+
+    public var question: Question {
+        .init(
+            report: RunReport(report, from: days.from, to: days.to, choices: choices),
+            ledger: report.isLedger ? RunLedger(report, from: days.from, to: days.to, choices: ledger) : nil)
+    }
 
     public func load() async {
         turn += 1
         let turn = turn
         do {
-            let new = try await tools.call(question)
-            guard turn == self.turn else { return }
-            (reply, trouble) = (new, nil)
+            let question = question
+            if let ledger = question.ledger {
+                let new = try await tools.call(ledger)
+                guard turn == self.turn else { return }
+                (listed, trouble) = (new, nil)
+            } else {
+                let new = try await tools.call(question.report)
+                guard turn == self.turn else { return }
+                (reply, trouble) = (new, nil)
+            }
         } catch {
-            if turn == self.turn, let found = LoadTrouble(error) { (reply, trouble) = (nil, found) }
+            if turn == self.turn, let found = LoadTrouble(error) { (reply, listed, trouble) = (nil, nil, found) }
         }
     }
 
-    public var isKnown: Bool { reply != nil }
-    public var isChanged: Bool { choices != ReportChoices() }
+    public var isKnown: Bool { reply != nil || listed != nil }
+    public var isChanged: Bool { report.isLedger ? ledger != .usual(for: report) : choices != ReportChoices() }
+
+    public func resetOptions() { (choices, ledger) = (ReportChoices(), .usual(for: report)) }
 
     public var caveat: String? {
-        reply?.complete == false ? say("Some foreign balances have no exchange rate and are not counted.") : nil
+        (reply?.complete ?? listed?.complete) == false ? say("Some foreign balances have no exchange rate and are not counted.") : nil
     }
 
     /// Of the amounts, when there are more than one.
@@ -154,7 +186,7 @@ public final class ReportModel {
     }
 
     public var rows: [Row] {
-        guard let reply else { return [] }
+        guard let reply else { return listed.map(ledgerRows) ?? [] }
         return reply.rows.enumerated().map { index, row in
             var account: Guid?, isHeading = false, isTotal = true
             switch row.kind {
@@ -197,6 +229,7 @@ public final class ReportModel {
 
     /// Numbers without a currency sign, so that any spreadsheet can count them.
     public var csv: String {
+        if let listed { return ledgerCsv(listed) }
         let head = ([say("Level"), say("Name")] + (columns.isEmpty ? [say("Amount")] : columns)).map(Self.field)
         let lines = (reply?.rows ?? []).map { row in
             [String(row.depth), Self.field(title(of: row))] + row.amounts.map { $0?.rawValue ?? "" }
@@ -216,19 +249,24 @@ public final class ReportModel {
     public func html(isRightToLeft: Bool = false) -> String {
         let start = isRightToLeft ? "right" : "left", end = isRightToLeft ? "left" : "right"
         let head = columns.isEmpty ? "" : "<tr><th></th>" + columns.map { "<th class=\"n\">\(PrintedPage.safe($0))</th>" }.joined() + "</tr>"
+        if let listed { return page(ledgerTables(listed, start: start), columns: 8, start: start, end: end, isRightToLeft: isRightToLeft) }
         let body = rows.map { row in
             let style = row.isHeading ? " class=\"h\"" : row.isTotal ? " class=\"t\"" : ""
             let amounts = row.amounts.map { "<td class=\"n\">\(PrintedPage.safe($0))</td>" }.joined()
             return "<tr\(style)><td style=\"padding-\(start): \(row.depth * 14)pt\">\(PrintedPage.safe(row.title))</td>\(amounts)</tr>"
         }.joined()
-        return """
+        return page("<table>\(head)\(body)</table>", columns: columns.count, start: start, end: end, isRightToLeft: isRightToLeft)
+    }
+
+    private func page(_ content: String, columns: Int, start: String, end: String, isRightToLeft: Bool) -> String {
+        """
             <!DOCTYPE html><html dir="\(isRightToLeft ? "rtl" : "ltr")"><head><meta charset="utf-8"><style>
-            body { font-family: -apple-system, sans-serif; font-size: \(columns.count > 2 ? 6 : 10)pt; color: #000; background: #fff; margin: 0; }
+            body { font-family: -apple-system, sans-serif; font-size: \(columns > 8 ? 6 : columns > 2 ? 8 : 10)pt; color: #000; background: #fff; margin: 0; }
             h1 { font-size: 18pt; margin: 0; } p { margin: 2pt 0 14pt 0; } table { border-collapse: collapse; width: 100%; }
             td, th { vertical-align: top; text-align: \(start); padding: 2.5pt 0; } th { border-bottom: 1pt solid #000; }
             td.n, th.n { text-align: \(end); padding-\(start): 6pt; } td.n { white-space: nowrap; }
             .h td { font-weight: bold; padding-top: 12pt; } .t td { font-weight: bold; border-top: 0.5pt solid #888; } tr { page-break-inside: avoid; }
-            </style></head><body><h1>\(PrintedPage.safe(title))</h1><p>\(PrintedPage.safe(covers))</p><table>\(head)\(body)</table>
+            </style></head><body><h1>\(PrintedPage.safe(title))</h1><p>\(PrintedPage.safe(covers))</p>\(content)
             \(caveat.map { "<p>\(PrintedPage.safe($0))</p>" } ?? "")</body></html>
             """
     }

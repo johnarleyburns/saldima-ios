@@ -18,6 +18,12 @@ public enum ReportPart: String, CaseIterable, Sendable {
         }
     }
 
+    /// What someone has or owes.
+    public static func isMoney(_ accountType: String) -> Bool {
+        let part = ReportPart(accountType: accountType)
+        return part == .assets || part == .liabilities
+    }
+
     /// A debt, a sale and capital are negative in the book, and read as positive.
     public var isCreditNormal: Bool { self != .assets && self != .expenses }
 
