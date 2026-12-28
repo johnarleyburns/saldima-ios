@@ -11,10 +11,10 @@ public struct LedgerOptions: Equatable, Sendable {
         case none, account, accountCode, date, reconciledDay, state, register, otherAccount, otherAccountCode
         case amount, description, number, memo, notes
 
-        /// Lines with the same one can stand together. No two amounts or numbers belong together.
+        /// Lines with the same one can stand together. No two amounts belong together.
         public var makesGroups: Bool {
             switch self {
-            case .none, .register, .amount, .number: false
+            case .none, .register, .amount: false
             default: true
             }
         }
@@ -199,6 +199,8 @@ public struct LedgerSummary: Equatable, Sendable {
 
     public let columns: [LedgerLine.Group]
     public let rows: [Row]
+    /// Of each column.
+    public let sums: [Money]
     public let total: Money
     public let average: Money?
 }
@@ -358,7 +360,12 @@ extension ReportBook {
         /// A row reads like its total in the ledger, and so do its parts.
         var turnedGroups: Set<LedgerLine.Group> = []
         for line in lines { if case .total(0, let group) = line.kind, line.isTurned, isAsShown { turnedGroups.insert(group) } }
-        let sum = try totals.values.reduce(.zero, Money.add), total = isAsShown && lines.last?.isTurned == true ? sum.negated().normalized() : sum
+        let isTurned = isAsShown && lines.last?.isTurned == true
+        func add(_ parts: some Sequence<Money>) throws -> Money {
+            let sum = try parts.reduce(.zero, Money.add)
+            return isTurned ? sum.negated().normalized() : sum
+        }
+        let total = try add(totals.values)
         return LedgerSummary(
             columns: wide,
             rows: try sorted(totals.keys, keys[0]).map { group in
@@ -366,7 +373,7 @@ extension ReportBook {
                 let total = read(totals[group] ?? .zero)
                 return .init(group: group, amounts: wide.map { cells[group]?[$0].map(read) }, total: total, average: try average(total))
             },
-            total: total, average: try average(total))
+            sums: try wide.map { column in try add(cells.values.compactMap { $0[column] }) }, total: total, average: try average(total))
     }
 
     // MARK: -
@@ -570,7 +577,8 @@ extension ReportBook {
         case .description: return .text(entry.transaction.description)
         case .memo: return .text(entry.split.memo)
         case .notes: return .text(entry.details.notes)
-        case .none, .register, .amount, .number: return .text("")
+        case .number: return .text(entry.details.number)
+        case .none, .register, .amount: return .text("")
         }
     }
 

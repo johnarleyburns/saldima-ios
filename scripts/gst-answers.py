@@ -5,7 +5,7 @@ and Register of Fixtures/books/ledger-desktop.gnucash, and writes down every cel
 
     gst-answers.py > Fixtures/answers/gst.json
 
-The app's reports must say the same. Needs Ubuntu's gnucash. The program is only run, none of its report code is read.
+The app's reports must say the same. Needs GnuCash 5.16 (see newer-gnucash.sh). The program is only run, none of its report code is read.
 """
 import json
 import os

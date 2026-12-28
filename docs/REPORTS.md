@@ -1,7 +1,10 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # Reports
 
-What `gnucash-cli --report list` prints for GnuCash 5.5: 62 reports. Each is written anew for Saldima.
+What `gnucash-cli --report list` prints for GnuCash 5.16: 63 reports. Each is written anew for Saldima.
+
+The answers in `Fixtures/answers` that belong to reports come from GnuCash 5.16 (`scripts/newer-gnucash.sh`). Of 648 pages, 630 are
+the same as in 5.5. Since then there are subtotals by number and a sum below each column of the subtotal table.
 
 How one is made, so that it stays our own work:
 
@@ -20,15 +23,14 @@ The Income and GST Statement, the General Journal and the Register are compared 
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 
-Where GnuCash 5.5 slips, the app does not follow the drawing:
+Where GnuCash slips (`docs/UPSTREAM.md` is what we can tell its makers), the app does not follow the drawing:
 
 - Trial Balance, work sheet: with more than one level, GnuCash moves the first two amounts out of their columns, and
   the profit always stands under the adjustments. Here they are where they belong.
 
 - Transaction Report: GnuCash forgets the descending order of the register when the first key is a date or the state.
   Beside a date, the state or the notes it puts number 103 before 11. "Don't change any displayed amounts" still turns
-  them. A subtotal table by the day of reconciling keeps only the last amount of a month that comes twice. West of
-  Greenwich a week starts on Saturday. In the order of codes it puts all accounts without one together, below the
+  them. West of Greenwich a week starts on Saturday. In the order of codes it puts all accounts without one together, below the
   name of one of them. Where lines are turned to read as positive, its totals are not. The app does what is written, and its week starts on Sunday.
 
 And where an option does nothing in GnuCash 5.5, it is not offered: "Depth limit behavior" of the Account Summary, and
@@ -78,6 +80,7 @@ Later versions of GnuCash can add some. The list is compared again before the re
 ## Transactions
 
 - [ ] Transaction Report
+- [ ] Transaction Breakdown Report (new in 5.16)
 - [ ] Reconciliation Report
 - [ ] Future Scheduled Transactions Summary
 

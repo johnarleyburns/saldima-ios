@@ -222,7 +222,12 @@ struct LedgerReportTests {
             let hasColumns = summary.columns.count > 1
             var rows = [[""] + summary.columns.map(words) + ["Total"] + (hasColumns ? ["Average"] : [])]
             for row in summary.rows { rows.append([words(row.group)] + (try (row.amounts + [row.total] + (hasColumns ? [row.average] : [])).map(dollars))) }
-            if one.flag("Display/Grand Total", true) { rows.append(["Grand Total"] + summary.columns.map { _ in "" } + (try ([summary.total] + (hasColumns ? [summary.average] : [])).map(dollars))) }
+            // Without the grand total, GnuCash leaves only the corner empty.
+            let hasTotal = one.flag("Display/Grand Total", true)
+            if hasTotal || !summary.columns.isEmpty {
+                let corner = try hasTotal ? ([summary.total] + (hasColumns ? [summary.average] : [])).map(dollars) : Array(repeating: "", count: hasColumns ? 2 : 1)
+                rows.append(["Total"] + (try summary.sums.map(dollars)) + corner)
+            }
             rows = rows.map { $0.map { $0.trimmingCharacters(in: .whitespaces) } }
             return rows
         }

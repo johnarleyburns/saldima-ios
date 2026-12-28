@@ -10,7 +10,7 @@ public struct LedgerChoices: Codable, Equatable, Sendable {
 
         public var id: Self { self }
         public var isDate: Bool { self == .date || self == .reconciledDay }
-        public var makesGroups: Bool { ![.none, .register, .amount, .number].contains(self) }
+        public var makesGroups: Bool { ![.none, .register, .amount].contains(self) }
     }
 
     public enum Period: String, Codable, CaseIterable, Identifiable, Sendable {

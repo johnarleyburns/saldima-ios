@@ -140,7 +140,7 @@ extension LocalBook {
             RunLedger.Summary.Row(
                 group: try group(row.group), amounts: try row.amounts.map { try $0.map(cents) }, total: try cents(row.total), average: try row.average.map(cents))
         }
-        rows.append(.init(group: nil, amounts: summary.columns.map { _ in nil }, total: try cents(summary.total), average: try summary.average.map(cents)))
+        rows.append(.init(group: nil, amounts: try summary.sums.map(cents), total: try cents(summary.total), average: try summary.average.map(cents)))
         return .init(columns: try summary.columns.map(group), rows: rows)
     }
 }
