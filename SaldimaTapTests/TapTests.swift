@@ -458,7 +458,8 @@ final class TapTests: XCTestCase {
         app.navigationBars["Invoices and bills"].buttons["Add"].tap()
         tap("Customers", in: app)
         expect("Customers", in: app)
-        tap("Example Client", in: app)
+        // With the number, or it is the invoice behind this page.
+        tap("Example Client, 000001", in: app)
         expect("Customer", in: app)
         tap("Invoices and payments", in: app)
         expect("Example Client", in: app)
