@@ -210,7 +210,7 @@ extension ReportBook {
                 let value = split.value
                 if counts(split.accountGuid, [.equity, .income, .expenses]) {
                     after = try Money.subtract(after, value)
-                    if isEarlier, value.num == .max { before = try Money.subtract(before, value) }
+                    if isEarlier { before = try Money.subtract(before, value) }
                 }
                 guard !isEarlier, !isClosing else { continue }
                 if counts(split.accountGuid, [.income, .expenses]) { profit = try Money.subtract(profit, value) }
@@ -234,7 +234,7 @@ extension ReportBook {
             ?? Set(parts.filter { $0.value == .assets && !owing.contains($0.key) }.map(\.key))
         var came: [Guid: Money] = [:], went: [Guid: Money] = [:]
         for transaction in transactions where transaction.date.prefix(10) >= from && transaction.date.prefix(10) <= to {
-            guard transaction.splits.isEmpty else { continue }
+            guard transaction.splits.contains(where: { chosen.contains($0.accountGuid) }) else { continue }
             for split in transaction.splits where !chosen.contains(split.accountGuid) && !foreign.contains(split.accountGuid) {
                 if split.value.num < 0 {
                     came[split.accountGuid] = try Money.subtract(came[split.accountGuid] ?? .zero, split.value)
