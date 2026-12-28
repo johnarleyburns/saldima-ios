@@ -5,7 +5,7 @@ Fixtures/books/ledger-desktop.gnucash, with many sets of options, and writes dow
 
     ledger-answers.py > Fixtures/answers/ledger.json
 
-The app's reports must say the same. Needs Ubuntu's gnucash. The program is only run, none of its report code is read.
+The app's reports must say the same. Needs GnuCash 5.16 (see newer-gnucash.sh). The program is only run, none of its report code is read.
 """
 import json
 import os
@@ -15,7 +15,7 @@ import tempfile
 
 from gnucash_reports import ROOT, find_reports, run, some
 
-# West of Greenwich GnuCash 5.5 starts a week on Saturday, elsewhere on Sunday.
+# West of Greenwich GnuCash 5.16 starts a week on Saturday, elsewhere on Sunday.
 os.environ["TZ"] = "UTC"
 BOOK = ROOT / "Fixtures/books/ledger-desktop.gnucash"
 random.seed(20261228)
@@ -49,7 +49,7 @@ def pages(count):
     for options in some(CHOICES, count):
         first, second = options.get("Sorting/Primary Key", "account-name"), options.get("Sorting/Secondary Key", "register-order")
         special = {"date", "reconciled-date", "reconciled-status", "notes"}
-        # Beside one of these, GnuCash 5.5 puts number 103 before 11, and without a first key it needs one of them.
+        # Beside one of these, GnuCash 5.16 puts number 103 before 11, and without a first key it needs one of them.
         if "number" in (first, second) and special & {first, second} or first == "none" and second not in special:
             continue
         # The same key twice, and no order at all, are not offered.
@@ -57,12 +57,9 @@ def pages(count):
             continue
         if first.startswith("corresponding") and second.startswith("corresponding"):
             continue
-        # GnuCash 5.5 forgets the descending order of the register there.
+        # GnuCash 5.16 forgets the descending order of the register there.
         if first in ["date", "reconciled-date", "reconciled-status"] and second == "register-order":
             options.pop("Sorting/Secondary Sort Order", None)
-        # A month that comes twice is there only with its last amount.
-        if first == "reconciled-date":
-            options.pop("Display/Subtotal Table", None)
         yield options
 
 

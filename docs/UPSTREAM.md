@@ -1,0 +1,64 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+# What we can give back to GnuCash
+
+While the reports are compared with the ones GnuCash draws, some of its own slips turn up. They should be told to the
+people who make it. Each is only listed here when it still happens in the newest version we can run, 5.16, and with the smallest
+case that shows it. GnuCash 5.17 came out on September 27, 2026 and its notes name none of them, so look again there before one is sent.
+
+**Reports of bugs, not code, for everything in GnuCash's reports.** Whoever mends them has to read the files in which GnuCash writes
+its reports, and Saldima says that nobody who writes its own has done that (`docs/REPORTS.md`). A clear report with a book that shows the
+slip gives them the same. A change to a part that Saldima does not write anew could be a pull request.
+
+How GnuCash wants it:
+
+- Bugs go to bugs.gnucash.org. An account there has to be asked for. Search first whether it is known.
+- Its rules on AI (code.gnucash.org/wiki/AI_Policy) allow help from one for code, when a person has read and understood all of it, signs it
+  off by name, and the commit says `Assisted-by:`. They say nothing about reports of bugs: say it there as well.
+- **Nothing is sent without the owner's yes to its words.** It goes out under his name.
+
+The books named here are made up and lie in `Fixtures/books`. They can be attached.
+
+## Not sent yet
+
+### 1. Trial Balance, work sheet: the net income stands under Adjustments instead of Income Statement
+
+`reports-desktop.gnucash`, Trial Balance, variation "work sheet", January 1 to December 31, 2026, one level of subaccounts.
+
+The Income Statement columns add up to $1,150.25 and $1,941.23. The line "Net Income" should bring the debit side to $1,941.23 with
+$790.98 there, as it does in the last line. The $790.98 is drawn in the debit column of Adjustments, whose own total does not have it.
+
+### 2. Trial Balance, work sheet: with more than one level the first amounts leave their columns
+
+The same, with all levels of subaccounts. The heading "Trial Balance, Debit" is in the sixth column, but the amounts for it are in the fourth
+(Cash $79.75, Bank $7,420.00). The other eight columns are right.
+
+### 3. Transaction Report: "Don't change any displayed amounts" changes them
+
+`ledger-desktop.gnucash`, accounts Sales and Rent, 2026, single amount column, Sign Reverses "None". The sales are drawn as $450.00,
+$120.50, $250.00 and $300.00, the same as with "Credit Accounts", and their total as -$1,120.50. With "None" the lines should be negative too.
+
+### 4. Transaction Report: a week starts on Saturday west of Greenwich
+
+The Bank account, by date, subtotals by week. With `TZ=UTC` or `Europe/Berlin` the first week is 12/28/2025 – 1/3/2026, Sunday to
+Saturday. With `TZ=America/Chicago` it is 12/27/2025 – 1/2/2026, and an entry can fall into another week.
+
+### 5. Transaction Report: the order of numbers depends on the other key
+
+Accounts Bank, first key reconciled status, second key number: 104, 105, 11, 13 (and 102 before 7), as if they were words. The same happens beside a date
+or the notes.
+
+### 6. Transaction Report: a descending register order does nothing below the reconciled status
+
+First key reconciled status, second key register order: ascending and descending give the same page. Below a date or a description it
+works.
+
+### 7. Options that change nothing
+
+"Depth limit behavior" of the Account Summary (with one, two and three levels), "Account Display Depth" of the Cash Flow, and "Totals" of the
+General Journal: the page is the same with each choice.
+
+## Known there, or mended already
+
+- "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.
+- Totals of the Transaction Report do not follow "Sign Reverses": GnuCash's own list of questions says so.
+- A subtotal table by the day of reconciling kept only the last amount of a month that came twice in 5.5. It is right in 5.16.

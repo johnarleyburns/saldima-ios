@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Lets the GnuCash program draw its own reports, for the scripts that write down what it says. Needs Ubuntu's gnucash.
+"""Lets the GnuCash program draw its own reports, for the scripts that write down what it says. Needs
+gnucash-cli, 5.16 for the answers in the repo (see newer-gnucash.sh).
 The program is only run, none of its report code is read."""
 import html
 import json
