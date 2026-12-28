@@ -7,7 +7,7 @@ import SaldimaCore
 public enum ReportPart: String, CaseIterable, Sendable {
     case assets, liabilities, equity, income, expenses
 
-    init?(accountType: String) {
+    public init?(accountType: String) {
         switch accountType {
         case "ASSET", "BANK", "CASH", "STOCK", "MUTUAL", "RECEIVABLE": self = .assets
         case "LIABILITY", "CREDIT", "PAYABLE": self = .liabilities
@@ -129,7 +129,7 @@ public struct ReportBook: Sendable {
     func isMarkedClosing(_ transaction: Guid) -> Bool { marked.contains(transaction) }
 
     /// These accounts and all in them.
-    func withChildren(_ chosen: Set<Guid>) -> Set<Guid> {
+    public func withChildren(_ chosen: Set<Guid>) -> Set<Guid> {
         var found: Set<Guid> = []
         func walk(_ node: Node, _ isIn: Bool) {
             let isIn = isIn || chosen.contains(node.id)

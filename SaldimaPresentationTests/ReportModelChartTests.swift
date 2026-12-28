@@ -82,11 +82,11 @@ struct ReportModelChartTests {
 
     @Test("how the whole is divided, each account to open")
     func divided() async throws {
-        let model = try await model(.assetChart) { ($0.isDivided, $0.levels) = (true, 3) }
+        let model = try await model(.assetChart) { ($0.view, $0.levels) = (.divided, 3) }
         #expect(model.isOfOneDay && model.covers == "Dec 31, 2026" && model.picture?.kind == .ring)
         #expect(text(model) == ["Bank | $8,121.73", "Cash | $79.75", "Total | $8,201.48"] && model.rows.map(\.balance) == ["99.0%", "1.0%", ""])
         #expect(model.rows[0].account != nil && model.rows[2].isTotal)
-        #expect(try await !self.model(.expenseChart) { $0.isDivided = true }.isOfOneDay)
+        #expect(try await !self.model(.expenseChart) { $0.view = .divided }.isOfOneDay)
         model.resetOptions()
         #expect(!model.isChanged && !model.isOfOneDay)
     }
@@ -96,9 +96,46 @@ struct ReportModelChartTests {
         let model = try await model(.expenseChart) { $0.step = .halfYear }
         #expect(model.csv == "From,To,Rent,Auto,Total\n2026-01-01,2026-06-30,900.00,100.25,1000.25\n2026-07-01,2026-12-31,120.00,20.00,140.00\n")
         #expect(model.html().contains("<td class=\"n\">$1,000.25</td>") && model.html().contains("<th class=\"n\">Rent</th>"))
-        let ring = try await self.model(.assetChart) { ($0.isDivided, $0.levels) = (true, 3) }
+        let ring = try await self.model(.assetChart) { ($0.view, $0.levels) = (.divided, 3) }
         #expect(ring.csv == "Name,Amount,Share\nBank,8121.73,0.9903\nCash,79.75,0.0097\nTotal,8201.48,\n" && ring.html().contains("class=\"t\""))
         #expect(try await self.model(.netWorth) { $0.step = .year }.csv.hasPrefix("Day,Assets,Liabilities,Net worth\n2026-01-01,5700.50,-45.10,5655.40\n"))
+    }
+
+    @Test("cash flow: what came, what went, and all of it together")
+    func cashFlow() async throws {
+        let model = try await model(.cashFlowChart) { $0.step = .halfYear }
+        #expect(text(model).last == "Total | $2,500.98 | Money in $4,031.23 | Money out $1,530.25" && model.rows.last?.isTotal == true && model.rows.count == 3)
+        #expect(model.picture?.series.map(\.name) == ["Money in", "Money out", "Difference"] && model.picture?.kind == .bars)
+        let out = try await self.model(.cashFlowChart) { ($0.step, $0.hasNet) = (.year, false) }
+        #expect(out.rows.first?.amounts == [""] && out.rows.first?.parts.count == 2 && out.csv.hasPrefix("From,To,Money in,Money out\n"))
+    }
+
+    @Test("an average balance has its highest, its lowest and its turnover below it")
+    func average() async throws {
+        _ = try await self.model(.netWorth)
+        let bank = try #require(try await phone.tools.call(GetOverview()).accounts.first { $0.name == "Bank" }?.id)
+        let model = try await model(.averageBalance) { $0.accounts = [bank] }
+        #expect(text(model)[1] == "February 2026 | $7,964.79 | Highest $8,600.50 | Lowest $5,700.50 | Money in $2,900.00 | Money out $0.00")
+        #expect(model.picture?.series.map(\.name) == ["Average"] && model.picture?.series[0].values.count == 12)
+        #expect(try await text(self.model(.averageBalance) { ($0.accounts, $0.includesChildren) = ([bank], false) }) != text(model))
+        #expect(try await text(self.model(.averageBalance) { $0.step = .year })[0].hasPrefix("2026 | $5,876.64 | Highest $6,555.40"))
+        let inner = try await self.model(.averageBalance) { ($0.accounts, $0.leavesOutInner) = ([bank], true) }
+        #expect(text(inner)[8].hasSuffix("Money in $40.00 | Money out $0.00") && text(model)[8].hasSuffix("Money in $440.00 | Money out $400.00"))
+        #expect(model.csv.hasPrefix("From,To,Average,Highest,Lowest,Money in,Money out\n2026-01-01,2026-01-31,5700.50,"))
+    }
+
+    @Test("income and expenses by the day of the week, in this person's order")
+    func weekdays() async throws {
+        let model = try await model(.expenseChart) { $0.view = .weekdays }
+        #expect(text(model) == [
+            "Sunday | $850.00", "Monday | $180.25", "Tuesday | $50.00", "Wednesday | \u{2212}$10.00", "Thursday | $70.00", "Friday | $0.00", "Saturday | $0.00",
+            "Total | $1,140.25",
+        ])
+        #expect(model.picture?.labels.first == "Sun" && model.picture?.series[0].values == [850, 180.25, 50, -10, 70, 0, 0] && !model.isOfOneDay)
+        #expect(model.csv.hasPrefix("Day,Amount\nSunday,850.00\n"))
+        #expect(try await text(self.model(.incomeChart) { $0.view = .weekdays })[1] == "Monday | $1,000.00")
+        // A balance has no days of the week.
+        #expect(try await self.model(.assetChart) { $0.view = .weekdays }.chartView == .overTime)
     }
 
     @Test("with nothing there is nothing to draw")

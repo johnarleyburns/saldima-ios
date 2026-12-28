@@ -101,18 +101,19 @@ struct ChartOptionsForm: View {
     @Bindable var model: ReportModel
     let accounts: [Overview.Account]
 
-    private var isDivided: Bool { model.chart.isDivided && !model.hasNet }
+    private var isOverTime: Bool { model.chartView == .overTime }
 
     var body: some View {
-        if !model.hasNet {
+        if model.isOfAccounts {
             Section {
-                Picker("Show", selection: $model.chart.isDivided) {
-                    Text("How it changed").tag(false)
-                    Text("How it is divided").tag(true)
+                Picker("Show", selection: $model.chart.view) {
+                    Text("How it changed").tag(ChartChoices.View.overTime)
+                    Text("How it is divided").tag(ChartChoices.View.divided)
+                    if model.isFlow { Text("Days of the week").tag(ChartChoices.View.weekdays) }
                 }
             }
         }
-        if !isDivided {
+        if isOverTime {
             Section {
                 Picker("Drawn as", selection: $model.chart.look) {
                     Text("Bars").tag(ChartChoices.Look.bars)
@@ -120,26 +121,34 @@ struct ChartOptionsForm: View {
                 }
                 Picker("A point for each", selection: $model.chart.step) { steps }
                 if model.hasNet {
-                    Toggle(model.report == .netWorth ? say("Assets and liabilities") : say("Income and expenses"), isOn: $model.chart.hasBoth)
-                    Toggle(model.report == .netWorth ? say("Net worth") : say("Net profit"), isOn: $model.chart.hasNet)
-                } else {
+                    Toggle(both, isOn: $model.chart.hasBoth)
+                    Toggle(net, isOn: $model.chart.hasNet)
+                } else if model.isOfAccounts {
                     if model.chart.look == .bars { Toggle("Accounts on top of each other", isOn: $model.chart.isStacked) }
                     Toggle("Percent of the whole", isOn: $model.chart.hasShares)
                 }
             }
         }
-        if !model.hasNet {
+        if model.isOfAccounts || model.report == .averageBalance || model.report == .cashFlowChart {
             Section {
                 NavigationLink {
                     ReportAccountsView(accounts: accounts, chosen: $model.chart.accounts)
                 } label: {
                     LabeledContent("Accounts", value: model.chart.accounts.map { "\($0.count)" } ?? say("Usual", about: "accounts of a report"))
                 }
+                if model.report == .averageBalance {
+                    if model.chart.accounts != nil { Toggle("And the accounts in them", isOn: $model.chart.includesChildren) }
+                    Toggle("Leave out what stays between them", isOn: $model.chart.leavesOutInner)
+                }
+            }
+        }
+        if model.isOfAccounts, model.chartView != .weekdays {
+            Section {
                 Picker("Levels", selection: $model.chart.levels) {
                     Text("All").tag(Int?.none)
                     ForEach(1..<7) { Text($0, format: .number).tag(Int?.some($0)) }
                 }
-                Picker("Accounts at most", selection: Binding(get: { model.chart.maximum ?? (isDivided ? 7 : 8) }, set: { model.chart.maximum = $0 })) {
+                Picker("Accounts at most", selection: Binding(get: { model.chart.maximum ?? (isOverTime ? 8 : 7) }, set: { model.chart.maximum = $0 })) {
                     ForEach(2..<25) { Text($0, format: .number).tag($0) }
                 }
                 Picker("In order of", selection: $model.chart.order) {
@@ -153,6 +162,22 @@ struct ChartOptionsForm: View {
                     }
                 }
             }
+        }
+    }
+
+    private var both: String {
+        switch model.report {
+        case .netWorth: say("Assets and liabilities")
+        case .cashFlowChart: say("Money in and out")
+        default: say("Income and expenses")
+        }
+    }
+
+    private var net: String {
+        switch model.report {
+        case .netWorth: say("Net worth")
+        case .cashFlowChart: say("Difference")
+        default: say("Net profit")
         }
     }
 

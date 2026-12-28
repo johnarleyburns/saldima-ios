@@ -84,6 +84,8 @@ public final class ReportModel {
         case .taxStatement: say("Sales tax statement")
         case .netWorth: say("Net worth")
         case .incomeAndExpenses: say("Income and expenses")
+        case .cashFlowChart: say("Cash flow")
+        case .averageBalance: say("Average balance")
         case .assetChart: say("Assets")
         case .liabilityChart: say("Liabilities")
         case .incomeChart: say("Income")
@@ -98,7 +100,7 @@ public final class ReportModel {
             (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance, .equityStatement]),
             (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow]),
             (say("Transactions"), [.transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement]),
-            (say("Charts"), [.netWorth, .incomeAndExpenses, .assetChart, .liabilityChart, .incomeChart, .expenseChart]),
+            (say("Charts"), [.netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart]),
         ]
     }
 
@@ -127,7 +129,7 @@ public final class ReportModel {
     // MARK: Days
 
     public var isOfOneDay: Bool {
-        report == .balanceSheet || report == .accountSummary || chart.isDivided && (report == .assetChart || report == .liabilityChart)
+        report == .balanceSheet || report == .accountSummary || chart.view == .divided && (report == .assetChart || report == .liabilityChart)
     }
 
     public var periods: [StatementPeriod] { isOfOneDay ? [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom] : StatementPeriod.allCases }

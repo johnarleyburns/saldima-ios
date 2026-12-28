@@ -5,7 +5,7 @@ import SaldimaCore
 public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case balanceSheet, accountSummary, trialBalance, equityStatement, incomeStatement, profitAndLoss, cashFlow
     case transactionReport, generalLedger, generalJournal, reconciliationReport, taxStatement
-    case netWorth, incomeAndExpenses, assetChart, liabilityChart, incomeChart, expenseChart
+    case netWorth, incomeAndExpenses, cashFlowChart, averageBalance, assetChart, liabilityChart, incomeChart, expenseChart
     /// Of one account. It is opened from that account.
     case register
 
@@ -20,7 +20,7 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     /// It is drawn, and is asked for with `RunChart`.
     public var isChart: Bool {
         switch self {
-        case .netWorth, .incomeAndExpenses, .assetChart, .liabilityChart, .incomeChart, .expenseChart: true
+        case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart: true
         default: false
         }
     }
