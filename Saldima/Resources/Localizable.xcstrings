@@ -9062,6 +9062,9 @@
     }
    }
   },
+  "Account report": {
+   "extractionState": "manual"
+  },
   "Account summary": {
    "extractionState": "manual",
    "localizations": {
@@ -11372,6 +11375,12 @@
     }
    }
   },
+  "All expenses": {
+   "extractionState": "manual"
+  },
+  "All income": {
+   "extractionState": "manual"
+  },
   "Already in your book?": {
    "extractionState": "manual",
    "localizations": {
@@ -13303,6 +13312,9 @@
     }
    }
   },
+  "Australia: Business Activity Statement": {
+   "extractionState": "manual"
+  },
   "Average": {
    "extractionState": "manual",
    "localizations": {
@@ -13995,6 +14007,12 @@
      }
     }
    }
+  },
+  "Balance with tax": {
+   "extractionState": "manual"
+  },
+  "Balance without tax": {
+   "extractionState": "manual"
   },
   "Bank": {
    "extractionState": "manual",
@@ -27092,6 +27110,15 @@
     }
    }
   },
+  "Each purchase account by itself": {
+   "extractionState": "manual"
+  },
+  "Each sales account by itself": {
+   "extractionState": "manual"
+  },
+  "Each tax account by itself": {
+   "extractionState": "manual"
+  },
   "Edit": {
    "extractionState": "manual",
    "localizations": {
@@ -30557,6 +30584,12 @@
     }
    }
   },
+  "For trade with the EU, write *EUVAT* into the description of a tax account and *EUGOODS* into that of a goods account, as for GnuCash.": {
+   "extractionState": "manual"
+  },
+  "Form": {
+   "extractionState": "manual"
+  },
   "Freelancer / consultant": {
    "extractionState": "manual",
    "localizations": {
@@ -31178,6 +31211,9 @@
      }
     }
    }
+  },
+  "General journal": {
+   "extractionState": "manual"
   },
   "General ledger": {
    "extractionState": "manual",
@@ -49120,6 +49156,9 @@
     }
    }
   },
+  "Of your sales taxes": {
+   "extractionState": "manual"
+  },
   "Off": {
    "extractionState": "manual",
    "localizations": {
@@ -57673,6 +57712,15 @@
     }
    }
   },
+  "Purchases": {
+   "extractionState": "manual"
+  },
+  "Purchases with tax": {
+   "extractionState": "manual"
+  },
+  "Purchases without tax": {
+   "extractionState": "manual"
+  },
   "Put in by the owners": {
    "extractionState": "manual",
    "localizations": {
@@ -63371,6 +63419,12 @@
     }
    }
   },
+  "Sales less purchases, with tax": {
+   "extractionState": "manual"
+  },
+  "Sales less purchases, without tax": {
+   "extractionState": "manual"
+  },
   "Sales tax": {
    "extractionState": "manual",
    "localizations": {
@@ -63448,6 +63502,9 @@
     }
    }
   },
+  "Sales tax statement": {
+   "extractionState": "manual"
+  },
   "Sales taxes": {
    "extractionState": "manual",
    "localizations": {
@@ -63524,6 +63581,15 @@
      }
     }
    }
+  },
+  "Sales with tax": {
+   "extractionState": "manual"
+  },
+  "Sales without tax": {
+   "extractionState": "manual"
+  },
+  "Sales, purchases and tax": {
+   "extractionState": "manual"
   },
   "Save": {
    "extractionState": "manual",
@@ -70384,6 +70450,12 @@
     }
    }
   },
+  "Tax on purchases": {
+   "extractionState": "manual"
+  },
+  "Tax on sales": {
+   "extractionState": "manual"
+  },
   "Tax preparer": {
    "extractionState": "manual",
    "localizations": {
@@ -70460,6 +70532,9 @@
      }
     }
    }
+  },
+  "Tax to pay": {
+   "extractionState": "manual"
   },
   "Teal": {
    "extractionState": "manual",
@@ -85866,6 +85941,9 @@
      }
     }
    }
+  },
+  "United Kingdom: VAT Return": {
+   "extractionState": "manual"
   },
   "Unlock": {
    "extractionState": "manual",

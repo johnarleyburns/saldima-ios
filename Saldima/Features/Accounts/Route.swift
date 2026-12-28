@@ -16,6 +16,8 @@ enum Route: Hashable {
     case statement(StatementModel.Kind)
     case reports
     case report(ReportName)
+    /// The report of one account.
+    case register(Guid)
     case backup
     case invoices
 }
@@ -41,6 +43,8 @@ extension View {
                 ReportsView()
             case .report(let report):
                 ReportView(app: app, session: session, report: report)
+            case .register(let account):
+                ReportView(app: app, session: session, report: .register, account: account)
             case .backup:
                 BackupView(backup: app.backup)
             case .invoices:

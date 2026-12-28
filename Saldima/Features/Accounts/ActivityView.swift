@@ -31,9 +31,9 @@ struct ActivityView: View {
                 }
             }
             .toolbar {
-                if model.hasStatements {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Menu("More", systemImage: "ellipsis") {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu("More", systemImage: "ellipsis") {
+                        if model.hasStatements {
                             Button("Import statements", systemImage: "square.and.arrow.down") {
                                 importing = session.importing(to: model.account.id)
                             }
@@ -41,6 +41,7 @@ struct ActivityView: View {
                                 reconciling = session.reconciling(model.account)
                             }
                         }
+                        NavigationLink(value: Route.register(model.account.id)) { Label("Print or export", systemImage: "printer") }
                     }
                 }
             }

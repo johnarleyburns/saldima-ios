@@ -11,9 +11,11 @@ extension LocalBook {
         let store = try opened().store
         let book = try await store.reportBook(), currency = try await currency(of: store), all = try await Self.withPaths(store.accounts())
         let choices = call.choices, (from, to) = (call.from.rawValue, call.to.rawValue)
-        // Money that comes and goes. The general ledger has everything.
-        let usual = all.filter { call.report == .generalLedger || ReportPart.isMoney($0.account.accountType) }
-        var options = LedgerOptions(accounts: choices.accounts ?? Set(usual.map(\.account.guid)))
+        let accounts = all.map(\.account), tax = call.report == .taxStatement ? try await self.tax(choices, accounts, store) : nil
+        // Money that comes and goes. The general ledger and the journal have everything.
+        let usual = accounts.filter { call.report == .generalLedger || call.report == .generalJournal || ReportPart.isMoney($0.accountType) }
+        let chosen = choices.accounts ?? Set(usual.map(\.guid))
+        var options = tax?.ledger ?? (call.report == .register ? .register(chosen) : LedgerOptions(accounts: chosen))
         (options.first, options.second) = (Self.sort(choices.first), Self.sort(choices.second))
         (options.accountSearch, options.search) = (Self.search(choices.accountSearch), Self.search(choices.search))
         (options.with, options.without, options.state, options.hasOtherSides) = (choices.with, choices.without, choices.state?.rawValue, choices.hasOtherSides)
@@ -25,7 +27,8 @@ extension LocalBook {
         let details = try await store.transactionDetails(in: options.hasOtherSides ? Set(all.map(\.account.guid)) : options.accounts)
         let lines: [LedgerLine], summary: LedgerSummary?
         do {
-            lines = try book.ledger(from: from, to: to, options, details: details)
+            lines = call.report == .generalJournal
+                ? try book.journal(from: from, to: to, details: details) : try book.ledger(from: from, to: to, options, details: details)
             summary = choices.hasSummary ? try book.ledgerSummary(of: lines, options) : nil
         } catch ReportError.badPattern {
             throw Self.invalid(say("The words to look for are not a valid pattern."))
@@ -34,8 +37,42 @@ extension LocalBook {
             ($0.account.guid, RunLedger.AccountName(name: $0.account.name, path: $0.path, code: $0.account.code))
         })
         return .init(
-            currency: currency, lines: try lines.map(Self.line), summary: try summary.map(Self.summary), accounts: names,
+            currency: currency, lines: try lines.map(Self.line), summary: try summary.map(Self.summary),
+            columns: tax.map { book.taxColumns($0).map(Self.column) } ?? [], accounts: names,
             complete: !book.leavesSomeOut(until: to))
+    }
+
+    private func tax(_ choices: LedgerChoices, _ accounts: [Account], _ store: BookStore) async throws -> TaxOptions {
+        func chosen(_ ids: Set<Guid>?, _ isUsual: (Account) -> Bool) -> [Guid] {
+            accounts.filter { account in ids.map { $0.contains(account.guid) } ?? isUsual(account) }.map(\.guid)
+        }
+        let taxed = Set(try await store.taxTables().flatMap(\.entries).map(\.accountGuid))
+        var tax = TaxOptions(
+            sales: chosen(choices.sales) { $0.accountType == "INCOME" }, purchases: chosen(choices.purchases) { $0.accountType == "EXPENSE" },
+            taxes: chosen(choices.taxes) { taxed.contains($0.guid) })
+        tax.form = .init(rawValue: choices.taxForm.rawValue) ?? .plain
+        tax.euTaxes = Set(accounts.filter { TaxOptions.isEUTax($0.description) }.map(\.guid))
+        tax.euGoods = Set(accounts.filter { TaxOptions.isEUGoods($0.description) }.map(\.guid))
+        let details = choices.taxDetails
+        (tax.hasEachSale, tax.hasEachPurchase, tax.hasEachTax) = (details.contains(.eachSale), details.contains(.eachPurchase), details.contains(.eachTax))
+        (tax.hasGrossBalance, tax.hasNetBalance, tax.hasPayable) = (details.contains(.grossBalance), details.contains(.netBalance), details.contains(.payable))
+        return tax
+    }
+
+    private static func column(_ column: TaxOptions.Column) -> RunLedger.TaxColumn {
+        switch column {
+        case .grossSales: .grossSales
+        case .netSales: .netSales
+        case .salesTax: .salesTax
+        case .grossPurchases: .grossPurchases
+        case .netPurchases: .netPurchases
+        case .purchaseTax: .purchaseTax
+        case .grossBalance: .grossBalance
+        case .netBalance: .netBalance
+        case .payable: .payable
+        case .sale(let id), .purchase(let id): .account(id)
+        case .box(let box): .box(box)
+        }
     }
 
     private static func withPaths(_ accounts: [Account], _ above: String = "") -> [(account: Account, path: String)] {
@@ -94,6 +131,7 @@ extension LocalBook {
         new.balance = try line.balance.map(cents)
         new.runningGroup = try (line.runningInner ?? line.runningOuter).map(cents)
         new.runningGrand = try line.runningGrand.map(cents)
+        new.columns = try line.columns.map { try $0.map(cents) }
         return new
     }
 

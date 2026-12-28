@@ -59,6 +59,48 @@ extension ReportModel {
         }
     }
 
+    public static func name(of form: LedgerChoices.TaxForm) -> String {
+        switch form {
+        case .plain: say("Sales, purchases and tax")
+        case .australia: say("Australia: Business Activity Statement")
+        case .unitedKingdom: say("United Kingdom: VAT Return")
+        }
+    }
+
+    public static func name(of detail: LedgerChoices.TaxDetail) -> String {
+        switch detail {
+        case .eachSale: say("Each sales account by itself")
+        case .eachPurchase: say("Each purchase account by itself")
+        case .eachTax: say("Each tax account by itself")
+        case .grossBalance: say("Sales less purchases, with tax")
+        case .netBalance: say("Sales less purchases, without tax")
+        case .payable: say("Tax to pay")
+        }
+    }
+
+    /// The boxes of the forms, which are in English.
+    private static let boxes = [
+        "G1": "G1 Total sales with GST", "1A": "1A GST on sales", "1B": "1B GST on purchases", "1": "Box 1 VAT on sales",
+        "2": "Box 2 VAT on goods from the EU", "3": "Box 3 Total VAT due", "4": "Box 4 VAT reclaimed on purchases", "5": "Box 5 VAT to pay",
+        "6": "Box 6 Total sales without VAT", "7": "Box 7 Total purchases without VAT", "8": "Box 8 Goods to the EU", "9": "Box 9 Goods from the EU",
+    ]
+
+    private func name(of column: RunLedger.TaxColumn, in reply: RunLedger.Reply) -> String {
+        switch column {
+        case .grossSales: say("Sales with tax")
+        case .netSales: say("Sales without tax")
+        case .salesTax: say("Tax on sales")
+        case .grossPurchases: say("Purchases with tax")
+        case .netPurchases: say("Purchases without tax")
+        case .purchaseTax: say("Tax on purchases")
+        case .grossBalance: say("Balance with tax")
+        case .netBalance: say("Balance without tax")
+        case .payable: say("Tax to pay")
+        case .account(let id): name(of: id, in: reply)
+        case .box(let box): Self.boxes[box] ?? box
+        }
+    }
+
     private func name(of account: Guid?, in reply: RunLedger.Reply) -> String {
         guard let account, let known = reply.accounts[account] else { return "" }
         let name = ledger.hasFullNames ? known.path : known.name
@@ -114,6 +156,10 @@ extension ReportModel {
             for (column, amount) in zip(reply.summary?.columns ?? [], row.amounts) where amount != nil { add(name(of: column, in: reply), 1, amount) }
             if let average = row.average { add(say("Average"), 1, average) }
         }
+        let names = reply.columns.map { name(of: $0, in: reply) }
+        func parts(_ line: RunLedger.Line) -> [Part] { zip(names, line.columns).compactMap { name, amount in amount.map { Part(title: name, amount: text($0)) } } }
+        /// A tax statement has its own amounts.
+        func own(_ line: RunLedger.Line) -> Amount? { report == .taxStatement || line.kind == .grandTotal && report == .generalJournal ? nil : line.shown }
         let columns = ledger.columns, levels = [ledger.first, ledger.second].filter(\.makesGroups).count
         for line in shownLines(reply) {
             switch line.kind {
@@ -121,10 +167,12 @@ extension ReportModel {
                 add(name(of: group, in: reply), level, nil, heading: true)
                 if columns.contains(.balance), let balance = line.balance { rows[rows.count - 1].balance = say("Before: \(text(balance))") }
             case .total(let level, let group):
-                add(say("Total \(name(of: group, in: reply))"), level, line.shown, total: true)
+                add(say("Total \(name(of: group, in: reply))"), level, own(line), total: true)
+                rows[rows.count - 1].parts = parts(line)
                 rows[rows.count - 1].detail = turnover(line, reply)
             case .grandTotal:
-                add(say("Total"), 0, line.shown, total: true)
+                add(say("Total"), 0, own(line), total: true)
+                rows[rows.count - 1].parts = parts(line)
                 rows[rows.count - 1].detail = turnover(line, reply)
             case .entry, .otherSide:
                 let isEntry = line.kind == .entry, description = isEntry && columns.contains(.description) ? line.description : ""
@@ -140,23 +188,27 @@ extension ReportModel {
                 if isEntry, columns.contains(.running), let running = line.runningGrand { details.append(say("Running total \(text(running))")) }
                 details.removeAll(where: \.isEmpty)
                 let title = isEntry ? description.isEmpty ? details.isEmpty ? "" : details.removeFirst() : description : name(of: line.account, in: reply)
-                add(title, isEntry ? levels : levels + 1, line.shown)
+                add(title, isEntry ? levels : levels + 1, own(line))
+                rows[rows.count - 1].parts = parts(line)
                 rows[rows.count - 1].detail = details.joined(separator: " \u{B7} ")
                 if columns.contains(.balance), isEntry { rows[rows.count - 1].balance = text(line.balance) }
                 if isEntry, let id = line.transaction, let day = line.day {
                     rows[rows.count - 1].transaction = TransactionHeader(
-                        id: id, title: line.description, amount: text(line.shown), date: day, currency: reply.currency, isVoided: line.isVoided, hasReceipt: false)
+                        id: id, title: line.description, amount: text(own(line)), date: day, currency: reply.currency, isVoided: line.isVoided, hasReceipt: false)
                 }
             }
         }
         return rows
     }
 
-    /// GnuCash's reconciliation report adds up what came in and what went out.
+    /// These add up what came in and what went out.
+    private var hasTurnover: Bool { report == .reconciliationReport || report == .generalJournal || report == .register }
+    private var sides: (came: String, went: String) { report == .reconciliationReport ? (say("Money in"), say("Money out")) : (say("Debit"), say("Credit")) }
+
     private func turnover(_ line: RunLedger.Line, _ reply: RunLedger.Reply) -> String {
-        guard report == .reconciliationReport, let (came, went) = line.moneyIn.flatMap({ one in line.moneyOut.map { (one, $0) } }) else { return "" }
+        guard hasTurnover, let (came, went) = line.moneyIn.flatMap({ one in line.moneyOut.map { (one, $0) } }) else { return "" }
         return [
-            say("Money in") + ": " + AmountText.text(came, currency: reply.currency), say("Money out") + ": " + AmountText.text(went, currency: reply.currency),
+            sides.came + ": " + AmountText.text(came, currency: reply.currency), sides.went + ": " + AmountText.text(went, currency: reply.currency),
         ].joined(separator: " \u{B7} ")
     }
 
@@ -185,14 +237,20 @@ extension ReportModel {
         if !ledger.hasOtherSides { add(.otherAccount) { self.other($0, in: reply) } }
         // The names of groups need a place.
         if columns.isEmpty { columns.append(Column(title: "") { _ in "" }) }
+        if report == .taxStatement {
+            for (index, column) in reply.columns.enumerated() {
+                columns.append(Column(title: name(of: column, in: reply), isAmount: true) { index < $0.columns.count ? text($0.columns[index]) : "" })
+            }
+            return columns
+        }
         if ledger.hasDebitAndCredit {
             func side(_ line: RunLedger.Line, isIn: Bool) -> String {
-                if report == .reconciliationReport, let money = isIn ? line.moneyIn : line.moneyOut { return text(money) }
+                if hasTurnover, let money = isIn ? line.moneyIn : line.moneyOut { return text(money) }
                 guard let amount = line.amount, (AmountText.direction(amount) == .positive) == isIn else { return "" }
                 return text(isIn ? amount : Amount(String(amount.rawValue.drop { $0 == "-" })))
             }
-            columns.append(Column(title: report == .reconciliationReport ? say("Money in") : say("Debit"), isAmount: true) { side($0, isIn: true) })
-            columns.append(Column(title: report == .reconciliationReport ? say("Money out") : say("Credit"), isAmount: true) { side($0, isIn: false) })
+            columns.append(Column(title: sides.came, isAmount: true) { side($0, isIn: true) })
+            columns.append(Column(title: sides.went, isAmount: true) { side($0, isIn: false) })
         } else {
             columns.append(Column(title: say("Amount"), isAmount: true) { text($0.shown) })
         }

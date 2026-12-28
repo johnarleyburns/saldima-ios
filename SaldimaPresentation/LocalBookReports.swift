@@ -31,7 +31,7 @@ extension LocalBook {
                 var options = CashFlowOptions()
                 (options.accounts, options.includesChildren) = (choices.accounts, choices.includesChildren)
                 lines = try book.cashFlow(from: from, to: to, options)
-            case .transactionReport, .generalLedger, .reconciliationReport: throw Self.invalid(say("This report lists transactions."))
+            case .transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .register: throw Self.invalid(say("This report lists transactions."))
             case .trialBalance:
                 var options = TrialBalanceOptions()
                 options.variation = switch choices.trial {

@@ -7,26 +7,73 @@ import SaldimaPresentation
 
 /// What can be chosen for a report that lists transactions. What is seldom needed stays folded.
 struct LedgerOptions: View {
+    let report: ReportName
     let accounts: [Overview.Account]
     @Binding var choices: LedgerChoices
 
     var body: some View {
+        if report == .generalJournal {
+            Section {
+                ForEach([LedgerChoices.Column.day, .number, .description, .memo, .notes]) { column($0) }
+                Toggle("Full account names", isOn: $choices.hasFullNames)
+                Toggle("Account codes", isOn: $choices.hasCodes)
+                Toggle("Debit and credit on paper", isOn: $choices.hasDebitAndCredit)
+                Toggle("Grand total", isOn: $choices.hasGrandTotal)
+            }
+        } else {
+            most
+        }
+    }
+
+    @ViewBuilder private var tax: some View {
         Section {
-            chooser(say("Accounts"), $choices.accounts, usual: say("Usual", about: "accounts of a report"))
-            Toggle("Other sides of each transaction", isOn: $choices.hasOtherSides)
+            chooser(say("Sales"), $choices.sales, usual: say("All income"))
+            chooser(say("Purchases"), $choices.purchases, usual: say("All expenses"))
+            chooser(say("Tax"), $choices.taxes, usual: say("Of your sales taxes"))
+            Picker("Form", selection: $choices.taxForm) {
+                ForEach(LedgerChoices.TaxForm.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
+            }
             Toggle("Only the totals", isOn: $choices.hasOnlyTotals)
-            Toggle("Totals side by side", isOn: $choices.hasSummary)
             Toggle("Grand total", isOn: $choices.hasGrandTotal)
+        } footer: {
+            if choices.taxForm == .unitedKingdom {
+                Text("For trade with the EU, write *EUVAT* into the description of a tax account and *EUGOODS* into that of a goods account, as for GnuCash.")
+            }
+        }
+        if choices.taxForm == .plain {
+            Section {
+                ForEach(LedgerChoices.TaxDetail.allCases) { detail in
+                    Toggle(ReportModel.name(of: detail), isOn: Binding(get: { choices.taxDetails.contains(detail) }, set: { isOn in
+                        if isOn { choices.taxDetails.insert(detail) } else { choices.taxDetails.remove(detail) }
+                    }))
+                }
+            }
+        }
+    }
+
+    private func column(_ column: LedgerChoices.Column) -> some View {
+        Toggle(ReportModel.name(of: column), isOn: Binding(get: { choices.columns.contains(column) }, set: { isOn in
+            if isOn { choices.columns.insert(column) } else { choices.columns.remove(column) }
+        }))
+    }
+
+    @ViewBuilder private var most: some View {
+        if report == .taxStatement {
+            tax
+        } else {
+            Section {
+                chooser(say("Accounts"), $choices.accounts, usual: say("Usual", about: "accounts of a report"))
+                Toggle("Other sides of each transaction", isOn: $choices.hasOtherSides)
+                Toggle("Only the totals", isOn: $choices.hasOnlyTotals)
+                Toggle("Totals side by side", isOn: $choices.hasSummary)
+                Toggle("Grand total", isOn: $choices.hasGrandTotal)
+            }
         }
         order(say("First in order of"), $choices.first, not: choices.second.key)
         order(say("Then in order of"), $choices.second, not: choices.first.key)
         Section {
             DisclosureGroup("Details") {
-                ForEach(LedgerChoices.Column.allCases) { column in
-                    Toggle(ReportModel.name(of: column), isOn: Binding(get: { choices.columns.contains(column) }, set: { isOn in
-                        if isOn { choices.columns.insert(column) } else { choices.columns.remove(column) }
-                    }))
-                }
+                ForEach(LedgerChoices.Column.allCases) { column($0) }
                 Toggle("Full account names", isOn: $choices.hasFullNames)
                 Toggle("Account codes", isOn: $choices.hasCodes)
                 Toggle("Debit and credit on paper", isOn: $choices.hasDebitAndCredit)

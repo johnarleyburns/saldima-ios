@@ -29,10 +29,10 @@ struct ReportView: View {
     @State private var showsOptions = false
     @State private var isPrinting = false
 
-    init(app: AppModel, session: Session, report: ReportName) {
+    init(app: AppModel, session: Session, report: ReportName, account: Guid? = nil) {
         self.app = app
         self.session = session
-        _model = State(initialValue: session.report(report))
+        _model = State(initialValue: session.report(report, of: account))
     }
 
     var body: some View {
@@ -96,6 +96,9 @@ struct ReportView: View {
         let names = VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(row.title)
             if !row.detail.isEmpty { Text(row.detail).font(.saldimaCaption).foregroundStyle(.secondary) }
+            ForEach(row.parts.indices, id: \.self) { index in
+                LabeledContent(row.parts[index].title, value: row.parts[index].amount).font(.saldimaCaption)
+            }
         }
         let amounts = { (alignment: HorizontalAlignment) in
             VStack(alignment: alignment, spacing: Spacing.xs) {
@@ -169,7 +172,7 @@ private struct ReportOptionsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if model.report.isLedger { LedgerOptions(accounts: accounts, choices: $model.ledger) }
+                if model.report.isLedger { LedgerOptions(report: model.report, accounts: accounts, choices: $model.ledger) }
                 if hasTable { table }
                 if choosesAccounts {
                     Section {
