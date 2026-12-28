@@ -87,6 +87,16 @@ public struct WhenText: Sendable {
         return from == to ? fullDay(from) : say("\(fullDay(from)) to \(fullDay(to))")
     }
 
+    /// The same, short enough to stand above numbers.
+    func column(_ from: Day, _ to: Day) -> String {
+        let (first, last) = (from.rawValue, to.rawValue)
+        if first.hasSuffix("-01"), endsMonth(to), first.prefix(7) == last.prefix(7), let (date, _, utc) = parts(of: from) {
+            return date.formatted(Date.FormatStyle(locale: locale, calendar: utc, timeZone: .gmt).month(.abbreviated).year())
+        }
+        if from == to || first.hasSuffix("-01-01") && last.hasSuffix("-12-31") && first.prefix(4) == last.prefix(4) { return span(from, to) }
+        return "\(date(of: to).map { shortDay(from, now: $0) } ?? fullDay(from)) \u{2013} \(fullDay(to))"
+    }
+
     /// The days of a week in this person's order, with their number from Sunday on.
     var weekdays: [(index: Int, name: String, short: String)] {
         var named = Calendar(identifier: .gregorian)

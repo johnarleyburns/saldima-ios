@@ -55,7 +55,7 @@ public struct CashFlowOptions: Equatable, Sendable {
 }
 
 public enum ReportError: Error, Equatable, Sendable {
-    case badPattern
+    case badPattern, tooManyColumns
 }
 
 extension ReportBook {

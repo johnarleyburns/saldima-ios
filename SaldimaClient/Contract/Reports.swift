@@ -87,6 +87,11 @@ public struct ReportChoices: Codable, Equatable, Sendable {
     /// Nil for those that the report takes by itself.
     public var accounts: Set<Guid>?
     public var includesChildren = false
+    /// A statement with a column for each time this long.
+    public var step: ChartChoices.Step?
+    public var isNewestFirst = true
+    /// And one for all the days.
+    public var hasWhole = false
 
     public init() {}
 
@@ -143,16 +148,27 @@ public struct RunReport: ToolCall, Equatable {
         }
     }
 
+    public struct Column: Codable, Equatable, Sendable {
+        /// A balance is of one day, and both are the same.
+        public let from: Day
+        public let to: Day
+
+        public init(from: Day, to: Day) { (self.from, self.to) = (from, to) }
+    }
+
     public struct Reply: Codable, Equatable, Sendable {
         public let currency: String
         public let rows: [Row]
         /// False when something in another currency could not be counted.
         public let complete: Bool
+        /// Of a statement with several, one for each amount.
+        public let columns: [Column]
 
-        public init(currency: String, rows: [Row], complete: Bool) {
+        public init(currency: String, rows: [Row], complete: Bool, columns: [Column] = []) {
             self.currency = currency
             self.rows = rows
             self.complete = complete
+            self.columns = columns
         }
     }
 }

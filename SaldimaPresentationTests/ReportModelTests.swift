@@ -41,6 +41,35 @@ struct ReportModelTests {
         #expect(model.rows[0].isHeading && model.rows[1].account != nil && model.rows[2].isTotal && model.rows[2].account == nil)
     }
 
+    @Test("statements stand side by side, for every quarter or month")
+    func sideBySide() async throws {
+        let income = try await model(.incomeStatement) { ($0.step, $0.levels, $0.parents) = (.quarter, 1, .total) }
+        #expect(income.isSideBySide && income.isChanged && income.canBeSideBySide)
+        #expect(income.columns == ["Oct 1 \u{2013} Dec 31, 2026", "Jul 1 \u{2013} Sep 30, 2026", "Apr 1 \u{2013} Jun 30, 2026", "Jan 1 \u{2013} Mar 31, 2026"])
+        #expect(text(income) == [
+            "Income |  |  |  | ", "Income | $0.00 | $1,030.00 | $1.23 | $900.00", "Total income | $0.00 | $1,030.00 | $1.23 | $900.00",
+            "Expenses |  |  |  | ", "Expenses | $0.00 | $140.00 | $50.00 | $950.25", "Total expenses | $0.00 | $140.00 | $50.00 | $950.25",
+            "Net profit | $0.00 | $890.00 | \u{2212}$48.77 | \u{2212}$50.25",
+        ])
+        #expect(income.csv.contains("\n0,Net profit,0.00,890.00,-48.77,-50.25\n") && income.html().contains(">Oct 1 \u{2013} Dec 31, 2026</th>"))
+        let months = try await model(.profitAndLoss) { ($0.step, $0.isNewestFirst, $0.hasWhole) = (.month, false, true) }
+        #expect(months.columns.count == 13 && months.columns.first == "Jan 2026" && months.columns.last == "2026")
+        #expect(months.rows.last?.amounts.last == "$790.98")
+        let sheet = try await model(.balanceSheet) { ($0.step, $0.levels) = (.halfYear, 2) }
+        #expect(sheet.columns == ["Dec 31, 2026", "Jul 1, 2026", "Jan 1, 2026"] && !sheet.isOfOneDay)
+        #expect(sheet.rows.last?.amounts == ["$8,201.48", "$7,411.48", "$5,700.50"])
+        #expect(sheet.rows.first { $0.account != nil }?.depth == 0)
+        sheet.choices.parents = .hidden
+        #expect(sheet.choices.parents == .own)
+        let weeks = ReportModel(.balanceSheet, tools: phone.tools, clock: phone.clock, when: phone.when)
+        weeks.choose(.custom)
+        let start = try #require(Day("2020-01-01"))
+        weeks.pickedFrom = try #require(phone.when.date(of: start))
+        weeks.choices.step = .week
+        await weeks.load()
+        #expect(weeks.trouble != nil && !weeks.isKnown)
+    }
+
     @Test("every choice reaches the report")
     func choices() async throws {
         let usual = try await model(.balanceSheet)

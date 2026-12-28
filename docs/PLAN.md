@@ -162,6 +162,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   period by account, and a budget over time.
 - [x] 5.1i Changing the days of a budget, a copy for the next year, and the signs of budgets from before GnuCash 3.8, turned around by the rule
   that GnuCash follows (`scripts/budget-signs.py`, 1,750 random budgets the same, 250 of them kept).
+- [x] 5.1j Statements side by side: the balance sheet and the income statement with a column for each week, month, quarter, half year or year, in
+  one table whose names stay in place, on paper and as a spreadsheet.
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
   2026-12-26). And saved report settings. This needs an interpreter of
   our own for the part of Guile and of the report functions that such files use, behaviour only, no code from

@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SwiftUI
+
+import SaldimaCore
+import SaldimaPresentation
+
+/// A statement with a column for each month, quarter and so on. The names stay while the amounts move sideways.
+struct ReportGrid: View {
+    let columns: [String]
+    let rows: [ReportModel.Row]
+    /// Nil for an account that is gone.
+    let opens: (ReportModel.Row) -> (() -> Void)?
+    @ScaledMetric(relativeTo: .body) private var nameWidth = 128
+    @ScaledMetric(relativeTo: .caption) private var titleWidth = 92
+    @Environment(\.layoutDirection) private var direction
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            Grid(alignment: .trailing, horizontalSpacing: Spacing.m, verticalSpacing: Spacing.m) {
+                GridRow(alignment: .bottom) {
+                    pinned(Color.clear.frame(height: 1))
+                    ForEach(columns.indices, id: \.self) { index in
+                        Text(columns[index]).font(.saldimaCaption).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+                            .frame(maxWidth: titleWidth, alignment: .trailing).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityHidden(true)
+                ForEach(rows) { row in
+                    GridRow(alignment: .firstTextBaseline) {
+                        pinned(name(row))
+                        ForEach(Array(row.amounts.enumerated()), id: \.offset) { index, amount in
+                            Text(amount).font(.saldimaRowAmount).fixedSize()
+                                .accessibilityLabel(Text(verbatim: [row.title, columns.indices.contains(index) ? columns[index] : "", amount].joined(separator: ", ")))
+                                .accessibilityHidden(amount.isEmpty)
+                        }
+                    }
+                    .fontWeight(row.isHeading || row.isTotal ? .semibold : nil)
+                }
+            }
+            .padding(.vertical, Spacing.xs)
+        }
+    }
+
+    @ViewBuilder private func name(_ row: ReportModel.Row) -> some View {
+        let words = Text(row.title).lineLimit(2).multilineTextAlignment(.leading).padding(.leading, CGFloat(min(row.depth, 4)) * Spacing.s)
+        if let open = opens(row) {
+            Button(action: open) { words }.buttonStyle(.plain)
+        } else {
+            words.accessibilityAddTraits(row.isHeading ? .isHeader : [])
+        }
+    }
+
+    private func pinned(_ content: some View) -> some View {
+        let isRightToLeft = direction == .rightToLeft
+        return content
+            .frame(width: nameWidth, alignment: .leading)
+            .background(Color(.secondarySystemGroupedBackground))
+            .visualEffect { view, place in
+                let seen = place.bounds(of: .scrollView(axis: .horizontal)) ?? .zero
+                return view.offset(x: isRightToLeft ? min(0, seen.maxX - place.size.width) : max(0, seen.minX))
+            }
+            .zIndex(1)
+    }
+}

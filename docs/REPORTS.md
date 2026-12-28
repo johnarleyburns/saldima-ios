@@ -29,7 +29,9 @@ open from the customer, vendor, employee or job itself. Of these are missing: wh
 and the Future Scheduled Transactions Summary are compared on 206 pages (`scripts/forecast-answers.py`, `SaldimaBook/ForecastReport.swift`). They look ahead from
 today, and what is planned for the first day counts once. The six budget reports are compared on
 321 pages (`scripts/budget-answers.py`, `SaldimaBook/BudgetReports.swift`) and have
-five pages under Reports, as an income statement and a profit and loss are the same. Missing of these are the notes and the links to transactions. What is missing: the picture on paper, other currencies and price
+five pages under Reports, as an income statement and a profit and loss are the same. Missing of these are the notes and the links to transactions.
+The two multicolumn statements are the option "Side by side" of the balance sheet and the income statement, compared on 218 pages
+(`scripts/column-answers.py`, `SaldimaBook/ColumnReports.swift`); only the link to a chart is missing. What is missing: the picture on paper, other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 
@@ -42,6 +44,9 @@ Where GnuCash slips (`docs/UPSTREAM.md` is what we can tell its makers), the app
   Beside a date, the state or the notes it puts number 103 before 11. "Don't change any displayed amounts" still turns
   them. West of Greenwich a week starts on Saturday. In the order of codes it puts all accounts without one together, below the
   name of one of them. Where lines are turned to read as positive, its totals are not. The app does what is written, and its week starts on Sunday.
+
+- Income Statement (Multicolumn): GnuCash counts the entries that close a year, so that a closed year has no profit. The app leaves them out,
+  as both do in the income statement with one column.
 
 And where an option does nothing in GnuCash, it is not offered: "Depth limit behavior" of the Account Summary, and
 "Account Display Depth" of the Cash Flow. "Table for Exporting" of the Transaction Report is the CSV file here. "Totals" of the General Journal and the Register changes
