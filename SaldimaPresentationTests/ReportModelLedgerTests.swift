@@ -76,8 +76,8 @@ struct ReportModelLedgerTests {
         let usual = try await texts { _ in }
         let changes: [(inout LedgerChoices) -> Void] = [
             { $0.accounts = [bank] }, { $0.first = .init(.date) }, { $0.first.isDescending = true }, { $0.second = .init(.amount) },
-            { $0.second = .init(.date, period: .quarter) }, { $0.first.hasSubtotals = false }, { $0.day = .entered; $0.search.text = "Rent" }, { $0.signs = .asInTheBook },
-            { $0.with = [sales] }, { $0.without = [sales] }, { $0.accountSearch.text = "bank" }, { $0.search.text = "RENT" }, { $0.state = .cleared },
+            { $0.second = .init(.date, period: .quarter) }, { $0.first.hasSubtotals = false }, { $0.day = .reconciled }, { $0.signs = .asInTheBook },
+            { $0.with = [sales] }, { $0.without = [sales] }, { $0.accountSearch.text = "sales" }, { $0.search.text = "RENT" }, { $0.state = .cleared },
             { $0.voids = .with }, { $0.voids = .only }, { $0.hasOtherSides = true }, { $0.columns = [.day] }, { $0.columns.insert(.balance) },
             { $0.columns.insert(.running) }, { $0.columns.insert(.entered) }, { $0.columns.insert(.reconciled) }, { $0.columns.insert(.account) },
             { $0.columns.remove(.notes) }, { $0.columns = [] }, { $0.hasDebitAndCredit = false }, { $0.hasFullNames = true }, { $0.hasCodes = true }, { $0.hasGrandTotal = false },
