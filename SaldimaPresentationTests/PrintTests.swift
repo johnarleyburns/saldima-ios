@@ -22,8 +22,8 @@ struct PrintTests {
         name: "Juniper & Sons", address: "5 High St\nSpringfield", contact: "Bo Example", phone: "555 0100", fax: "555 0101", email: "bo@example.test",
         website: "https://example.test", taxNumber: "TAX-9")
 
-    private func desk(_ phone: Phone) async throws -> (LocalBook, BusinessModel) {
-        let data = try Data(contentsOf: Self.root.appendingPathComponent("Fixtures/books/business-desktop.gnucash"))
+    private func desk(_ phone: Phone, _ book: String = "business-desktop") async throws -> (LocalBook, BusinessModel) {
+        let data = try Data(contentsOf: Self.root.appendingPathComponent("Fixtures/books/\(book).gnucash"))
         _ = try await phone.books.add(data, named: "Business.gnucash", clock: phone.clock, ids: phone.ids)
         let tools = phone.tools
         let overview = OverviewModel(
@@ -78,6 +78,67 @@ struct PrintTests {
             let paid = printed.filter { $0.count == 3 && $0[1].hasPrefix("Payment") }
             #expect(page.sums.filter { $0.name.hasPrefix("Payment") }.map(\.value) == paid.map { $0[2].replacing("-", with: "\u{2212}") })
         }
+    }
+
+    @Test("with everything on it, and as a tax invoice, it says what GnuCash's pages say", arguments: ["business-desktop", "party-desktop"])
+    func styles(book: String) async throws {
+        struct Pages: Decodable { let all, tax: [[String]] }
+        let phone = Phone(), (_, model) = try await desk(phone, book)
+        var page = PageChoices()
+        page.parts = Set(PageChoices.Part.allCases)
+        let answers = try JSONDecoder().decode([String: Pages].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/styles.json")))
+            .filter { $0.key.hasPrefix(book) }
+        #expect(answers.count >= 4)
+        for style in [PageChoices.Style.usual, .tax] {
+            page.style = style
+            #expect(await model.savePage(page) && model.pageChoices == page)
+            for (name, one) in answers {
+                let number = name.split(separator: " ").last.map(String.init) ?? "", printed = style == .tax ? one.tax : one.all
+                // One that was never posted has no date there.
+                guard let id = model.documents.first(where: { $0.number == number })?.id, let mine = model.page(for: id) else { continue }
+                let head = try #require(printed.firstIndex { $0.first == "Date" }), titles = printed[head]
+                let end = try #require(printed[(head + 1)...].firstIndex { $0[0].firstMatch(of: /^\d\d\/\d\d\/\d\d$/) == nil || $0.contains { $0.hasPrefix("Payment") } })
+                #expect(end - head - 1 == mine.rows.count, "\(name)")
+                func value(_ title: String) -> String? { mine.facts.first { $0.name == title }?.value }
+                if style == .usual {
+                    #expect(printed.contains([try #require(value("Customer number"))]), "\(name)")
+                    #expect((printed.first { $0[0] == "Job number:" }?.last).map { number in value("Job")?.hasPrefix(number + " ") == true } ?? (value("Job") == nil), "\(name)")
+                    let taxes = printed[end...].drop { $0[0] != "Net Price" }.dropFirst().prefix { $0[0] != "Total Price" }
+                    #expect(mine.sums.drop { $0.name != "Before tax" }.dropFirst().prefix { $0.name != "Total" }.map { [$0.name, $0.value] } == Array(taxes), "\(name)")
+                }
+                for row in printed[(head + 1)..<end] {
+                    let own = try #require(mine.rows.first { $0.text == row[1] }, "\(name) \(row)")
+                    if style == .usual {
+                        #expect((own.tax.isEmpty ? "$0.00" : own.tax) == row[row.count - 2].replacing("-", with: "\u{2212}"), "\(name) \(row)")
+                    } else if titles.contains("Tax Rate") {
+                        #expect((own.taxRate.isEmpty ? "n/a" : own.taxRate) == row[row.count - 3] && own.whole == row[row.count - 1].replacing("-", with: "\u{2212}"), "\(name) \(row)")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test("what is chosen for the page is kept with the book, and moves with it")
+    func kept() async throws {
+        let phone = Phone(), (_, model) = try await desk(phone)
+        #expect(model.pageChoices == PageChoices())
+        var page = PageChoices()
+        (page.style, page.title, page.payable, page.contact, page.closing) = (.receipt, " Rechnung ", "Pay to", "Questions to", "Thank you\n<b>all</b>")
+        page.parts = [.quantity, .price]
+        #expect(await model.saveOwn(Self.card) && model.savePage(page))
+        let id = try #require(model.documents.first { $0.number == "1001" }?.id), mine = try #require(model.page(for: id)), html = mine.html()
+        #expect(mine.isNarrow && mine.title == "Rechnung 1001" && mine.facts.map(\.name) == ["Date"])
+        #expect(mine.closing == ["Pay to Juniper & Sons", "Questions to Bo Example 555 0100 bo@example.test", "Thank you\n<b>all</b>"])
+        #expect(html.contains("3 \u{D7} $0.33") && html.contains("Thank you<br>&lt;b&gt;all") && !html.contains("01/05"))
+        #expect(mine.sums.map(\.name) == ["Total"])
+        // On a bill it is the word of whoever sent it.
+        model.kind = .bill
+        #expect(try #require(model.page(for: #require(model.documents.first).id)).closing.isEmpty)
+        let book = try #require(phone.books.open), copy = try phone.books.archive(book.id, clock: phone.clock)
+        let again = try await phone.books.add(copy, named: "Copy.zip", clock: phone.clock, ids: phone.ids)
+        #expect(again.id != book.id && phone.books.page(of: again.id) == phone.books.page(of: book.id) && phone.books.page(of: again.id) != nil)
+        let beside = try await phone.books.addCopy(Data(contentsOf: phone.books.file(of: book.id)), named: "Beside", attachmentsOf: book.id, clock: phone.clock, ids: phone.ids)
+        #expect(phone.books.page(of: beside.id) != nil)
     }
 
     @Test("on the cash basis, one that waits for its money is no draft, and keeps its date once it is paid")

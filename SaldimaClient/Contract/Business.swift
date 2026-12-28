@@ -67,6 +67,47 @@ public struct SaveBusinessCard: ToolCall, Equatable {
     public struct Reply: Codable, Equatable, Sendable { public init() {} }
 }
 
+/// How invoices look on paper. It starts as GnuCash's "Printable Invoice" starts.
+public struct PageChoices: Codable, Equatable, Hashable, Sendable {
+    public enum Style: String, Codable, CaseIterable, Identifiable, Sendable {
+        case usual
+        /// Each line with its tax rate, its tax and its total.
+        case tax
+        /// Small, for a till.
+        case receipt
+        public var id: Self { self }
+    }
+
+    public enum Part: String, Codable, CaseIterable, Identifiable, Sendable {
+        case due, reference, terms, number, job
+        case date, action, quantity, price, discount, tax
+        /// The sum before the tax, each tax by itself, and the payments.
+        case beforeTax, eachTax, payments
+        public var id: Self { self }
+    }
+
+    public var style = Style.usual
+    public var parts: Set<Part> = [.due, .reference, .terms, .date, .action, .quantity, .price, .discount, .beforeTax, .payments]
+    /// Instead of "Invoice".
+    public var title = ""
+    /// Below everything.
+    public var closing = ""
+    /// Such as "Please make all checks payable to", and before the contact of the business.
+    public var payable = ""
+    public var contact = ""
+
+    public init() {}
+}
+
+public struct SavePageChoices: ToolCall, Equatable {
+    public static let name = "save_page_choices"
+    public let page: PageChoices
+
+    public init(page: PageChoices) { self.page = page }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}
+
 /// Taken off a line of an invoice.
 public struct DiscountText: Codable, Equatable, Hashable, Sendable {
     public enum Order: String, Codable, CaseIterable, Sendable {
@@ -317,12 +358,17 @@ public struct ListBusiness: ToolCall, Equatable {
         public let isCharged: Bool
         /// It is on a bill or voucher and on an invoice.
         public let isShared: Bool
+        /// "Hours", or whatever stands for the unit.
+        public let action: String
+        /// Rounded by itself. Nil without any.
+        public let taxAmount: Amount?
 
         public init(
             id: Guid?, date: Day, text: String, quantity: String, price: String, amount: Amount, accountId: Guid?,
             discount: DiscountText? = nil, tax: TaxChoice? = nil, isByCard: Bool = false, isCharged: Bool = false,
-            isShared: Bool = false
+            isShared: Bool = false, action: String = "", taxAmount: Amount? = nil
         ) {
+            (self.action, self.taxAmount) = (action, taxAmount)
             self.isCharged = isCharged
             self.isShared = isShared
             self.isByCard = isByCard
@@ -470,11 +516,13 @@ public struct ListBusiness: ToolCall, Equatable {
         public let jobs: [JobCard]
         /// Only with invoices.
         public let costs: [Cost]
+        public let page: PageChoices
 
         public init(
             currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil, taxRates: [TaxRate] = [], terms: [PaymentTerms] = [],
-            ahead: [Ahead] = [], own: BusinessCard = .init(), jobs: [JobCard] = [], costs: [Cost] = []
+            ahead: [Ahead] = [], own: BusinessCard = .init(), jobs: [JobCard] = [], costs: [Cost] = [], page: PageChoices = .init()
         ) {
+            self.page = page
             self.costs = costs
             self.jobs = jobs
             self.own = own

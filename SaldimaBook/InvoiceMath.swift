@@ -47,17 +47,20 @@ public struct WorkedLines: Equatable, Sendable {
 
     /// Each line after its discount and without its tax, rounded by itself.
     public let nets: [Money]
+    /// The tax on each line, rounded by itself. Together they can be a cent off the taxes.
+    public let lineTaxes: [Money]
     /// For each tax account, added up exactly and rounded once.
     public let taxes: [Share]
     public let total: Money
 
     public init(_ lines: [DocumentLine], table: (Guid) -> TaxTable?) throws {
-        var nets: [Money] = [], sums: [(account: Guid, amount: Exact)] = [], total = Money.zero
+        var nets: [Money] = [], lineTaxes: [Money] = [], sums: [(account: Guid, amount: Exact)] = [], total = Money.zero
         for line in lines {
             let (net, taxes) = try Self.work(line, table)
             let rounded = try net.cents()
             nets.append(rounded)
             total = try Money.add(total, rounded)
+            lineTaxes.append(try taxes.reduce(Exact.zero) { try $0.plus($1.amount) }.cents())
             for tax in taxes {
                 if let index = sums.firstIndex(where: { $0.account == tax.account }) {
                     sums[index].amount = try sums[index].amount.plus(tax.amount)
@@ -68,6 +71,7 @@ public struct WorkedLines: Equatable, Sendable {
         }
         let taxes = try sums.map { Share(account: $0.account, amount: try $0.amount.cents()) }
         self.nets = nets
+        self.lineTaxes = lineTaxes
         self.taxes = taxes
         self.total = try taxes.reduce(total) { try Money.add($0, $1.amount) }
     }

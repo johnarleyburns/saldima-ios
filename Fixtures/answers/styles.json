@@ -1,0 +1,2272 @@
+{
+ "business-desktop 1001": {
+  "all": [
+   [
+    "Invoice #1001"
+   ],
+   [
+    "Date:",
+    "01/05/27"
+   ],
+   [
+    "Due Date:",
+    "02/04/27"
+   ],
+   [
+    "Example Client"
+   ],
+   [
+    "Pat Example / 1 Hill Rd"
+   ],
+   [
+    "000001"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "01/05/27",
+    "Copies",
+    "3.00",
+    "$0.33",
+    "0.00 %",
+    "$0.00",
+    "$0.99"
+   ],
+   [
+    "01/05/27",
+    "More work",
+    "1.00",
+    "$50.00",
+    "0.00 %",
+    "$0.00",
+    "$50.00"
+   ],
+   [
+    "01/05/27",
+    "Representation",
+    "1.50",
+    "$200.00",
+    "0.00 %",
+    "$0.00",
+    "$300.00"
+   ],
+   [
+    "Net Price",
+    "$350.99"
+   ],
+   [
+    "Total Price",
+    "$350.99"
+   ],
+   [
+    "01/20/27",
+    "Payment, thank you!",
+    "-$100.00"
+   ],
+   [
+    "01/25/27",
+    "Payment, thank you!",
+    "-$250.99"
+   ],
+   [
+    "Amount Due",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Example Client / Pat Example / 1 Hill Rd",
+    "Invoice number:",
+    "1001"
+   ],
+   [
+    "Invoice Date :",
+    "01/05/27"
+   ],
+   [
+    "Due Date :",
+    "02/04/27"
+   ],
+   [
+    "Date",
+    "Description",
+    "Qty",
+    "Unit Price",
+    "Total Price"
+   ],
+   [
+    "01/05/27",
+    "Copies",
+    "3.00",
+    "$0.33",
+    "$0.99"
+   ],
+   [
+    "01/05/27",
+    "More work",
+    "1.00",
+    "$50.00",
+    "$50.00"
+   ],
+   [
+    "01/05/27",
+    "Representation",
+    "1.50",
+    "$200.00",
+    "$300.00"
+   ],
+   [
+    "Sub-total",
+    "$350.99"
+   ],
+   [
+    "01/20/27",
+    "Payment received, thank you!",
+    "-$100.00"
+   ],
+   [
+    "01/25/27",
+    "Payment received, thank you!",
+    "-$250.99"
+   ],
+   [
+    "Amount Due, USD",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "business-desktop 1002": {
+  "all": [
+   [
+    "Invoice #1002"
+   ],
+   [
+    "Date:",
+    "01/06/27"
+   ],
+   [
+    "Due Date:",
+    "02/05/27"
+   ],
+   [
+    "Example Client"
+   ],
+   [
+    "Pat Example / 1 Hill Rd"
+   ],
+   [
+    "000001"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "01/05/27",
+    "Taxed",
+    "1.00",
+    "$100.00",
+    "0.00 %",
+    "T",
+    "$8.25",
+    "$100.00"
+   ],
+   [
+    "Net Price",
+    "$100.00"
+   ],
+   [
+    "Sales Tax",
+    "$8.25"
+   ],
+   [
+    "Total Price",
+    "$108.25"
+   ],
+   [
+    "Amount Due",
+    "$108.25"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Example Client / Pat Example / 1 Hill Rd",
+    "Invoice number:",
+    "1002"
+   ],
+   [
+    "Invoice Date :",
+    "01/06/27"
+   ],
+   [
+    "Due Date :",
+    "02/05/27"
+   ],
+   [
+    "Date",
+    "Description",
+    "Net Price",
+    "Tax Rate",
+    "Tax Amount",
+    "Total Price"
+   ],
+   [
+    "01/05/27",
+    "Taxed",
+    "$100.00",
+    "8.25%",
+    "$8.25",
+    "$108.25"
+   ],
+   [
+    "Sub-total",
+    "$100.00",
+    "$8.25",
+    "$108.25"
+   ],
+   [
+    "Amount Due, USD",
+    "$108.25"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "business-desktop 1003": {
+  "all": [
+   [
+    "Invoice #1003"
+   ],
+   [
+    "Invoice in progress…"
+   ],
+   [
+    "Example Client"
+   ],
+   [
+    "Pat Example / 1 Hill Rd"
+   ],
+   [
+    "000001"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "01/05/27",
+    "Draft",
+    "1.00",
+    "$100.00",
+    "0.00 %",
+    "$0.00",
+    "$100.00"
+   ],
+   [
+    "Net Price",
+    "$100.00"
+   ],
+   [
+    "Total Price",
+    "$100.00"
+   ],
+   [
+    "Amount Due",
+    "$100.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Example Client / Pat Example / 1 Hill Rd",
+    "Invoice number:",
+    "1003"
+   ],
+   [
+    "Invoice in progress…"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "01/05/27",
+    "Draft",
+    "$100.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$100.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "business-desktop CN1": {
+  "all": [
+   [
+    "Credit Note #CN1"
+   ],
+   [
+    "Date:",
+    "01/07/27"
+   ],
+   [
+    "Due Date:",
+    "01/07/27"
+   ],
+   [
+    "Example Client"
+   ],
+   [
+    "Pat Example / 1 Hill Rd"
+   ],
+   [
+    "000001"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "01/05/27",
+    "Back",
+    "1.00",
+    "$25.00",
+    "0.00 %",
+    "$0.00",
+    "$25.00"
+   ],
+   [
+    "Net Price",
+    "$25.00"
+   ],
+   [
+    "Total Price",
+    "$25.00"
+   ],
+   [
+    "Amount Due",
+    "$25.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Example Client / Pat Example / 1 Hill Rd",
+    "Invoice number:",
+    "CN1"
+   ],
+   [
+    "Invoice Date :",
+    "01/07/27"
+   ],
+   [
+    "Due Date :",
+    "01/07/27"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "01/05/27",
+    "Back",
+    "$0.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$25.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1001": {
+  "all": [
+   [
+    "Invoice #1001"
+   ],
+   [
+    "Date:",
+    "10/05/25"
+   ],
+   [
+    "Due Date:",
+    "11/04/25"
+   ],
+   [
+    "Ann's Shop"
+   ],
+   [
+    "Ann Example / 1 Hill Rd"
+   ],
+   [
+    "C1"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "10/05/25",
+    "Boxes",
+    "2.00",
+    "$100.00",
+    "0.00 %",
+    "T",
+    "$16.50",
+    "$200.00"
+   ],
+   [
+    "Net Price",
+    "$200.00"
+   ],
+   [
+    "Sales tax",
+    "$16.50"
+   ],
+   [
+    "Total Price",
+    "$216.50"
+   ],
+   [
+    "11/20/25",
+    "Payment, thank you!",
+    "-$216.50"
+   ],
+   [
+    "Amount Due",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Ann's Shop / Ann Example / 1 Hill Rd",
+    "Invoice number:",
+    "1001"
+   ],
+   [
+    "Invoice Date :",
+    "10/05/25"
+   ],
+   [
+    "Due Date :",
+    "11/04/25"
+   ],
+   [
+    "Date",
+    "Description",
+    "Qty",
+    "Unit Price",
+    "Net Price",
+    "Tax Rate",
+    "Tax Amount",
+    "Total Price"
+   ],
+   [
+    "10/05/25",
+    "Boxes",
+    "2.00",
+    "$100.00",
+    "$200.00",
+    "8.25%",
+    "$16.50",
+    "$216.50"
+   ],
+   [
+    "Sub-total",
+    "$200.00",
+    "$16.50",
+    "$216.50"
+   ],
+   [
+    "11/20/25",
+    "Payment received, thank you!",
+    "-$216.50"
+   ],
+   [
+    "Amount Due, USD",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1002": {
+  "all": [
+   [
+    "Invoice #1002"
+   ],
+   [
+    "Date:",
+    "12/20/25"
+   ],
+   [
+    "Due Date:",
+    "01/19/26"
+   ],
+   [
+    "Ann's Shop"
+   ],
+   [
+    "Ann Example / 1 Hill Rd"
+   ],
+   [
+    "C1"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "12/20/25",
+    "Advice",
+    "1.50",
+    "$200.00",
+    "0.00 %",
+    "$0.00",
+    "$300.00"
+   ],
+   [
+    "Net Price",
+    "$300.00"
+   ],
+   [
+    "Total Price",
+    "$300.00"
+   ],
+   [
+    "01/10/26",
+    "Payment, thank you!",
+    "-$100.00"
+   ],
+   [
+    "02/15/26",
+    "Payment, thank you!",
+    "-$200.00"
+   ],
+   [
+    "Amount Due",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Ann's Shop / Ann Example / 1 Hill Rd",
+    "Invoice number:",
+    "1002"
+   ],
+   [
+    "Invoice Date :",
+    "12/20/25"
+   ],
+   [
+    "Due Date :",
+    "01/19/26"
+   ],
+   [
+    "Date",
+    "Description",
+    "Qty",
+    "Unit Price",
+    "Total Price"
+   ],
+   [
+    "12/20/25",
+    "Advice",
+    "1.50",
+    "$200.00",
+    "$300.00"
+   ],
+   [
+    "Sub-total",
+    "$300.00"
+   ],
+   [
+    "01/10/26",
+    "Payment received, thank you!",
+    "-$100.00"
+   ],
+   [
+    "02/15/26",
+    "Payment received, thank you!",
+    "-$200.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1003": {
+  "all": [
+   [
+    "Invoice #1003"
+   ],
+   [
+    "Date:",
+    "03/01/26"
+   ],
+   [
+    "Due Date:",
+    "03/31/26"
+   ],
+   [
+    "Job number:",
+    "J1"
+   ],
+   [
+    "Job name:",
+    "New roof"
+   ],
+   [
+    "Ann's Shop"
+   ],
+   [
+    "Ann Example / 1 Hill Rd"
+   ],
+   [
+    "C1"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "03/01/26",
+    "Tiles",
+    "10.00",
+    "$12.50",
+    "0.00 %",
+    "T",
+    "$10.31",
+    "$125.00"
+   ],
+   [
+    "03/01/26",
+    "Work",
+    "3.00",
+    "$50.00",
+    "0.00 %",
+    "$0.00",
+    "$150.00"
+   ],
+   [
+    "Net Price",
+    "$275.00"
+   ],
+   [
+    "Sales tax",
+    "$10.31"
+   ],
+   [
+    "Total Price",
+    "$285.31"
+   ],
+   [
+    "04/02/26",
+    "Payment, thank you!",
+    "-$50.00"
+   ],
+   [
+    "Amount Due",
+    "$235.31"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Ann's Shop / Ann Example / 1 Hill Rd",
+    "Invoice number:",
+    "1003"
+   ],
+   [
+    "Invoice Date :",
+    "03/01/26"
+   ],
+   [
+    "Due Date :",
+    "03/31/26"
+   ],
+   [
+    "Job name:",
+    "New roof"
+   ],
+   [
+    "Job number:",
+    "J1"
+   ],
+   [
+    "Date",
+    "Description",
+    "Qty",
+    "Unit Price",
+    "Net Price",
+    "Tax Rate",
+    "Tax Amount",
+    "Total Price"
+   ],
+   [
+    "03/01/26",
+    "Tiles",
+    "10.00",
+    "$12.50",
+    "$125.00",
+    "8.25%",
+    "$10.31",
+    "$135.31"
+   ],
+   [
+    "03/01/26",
+    "Work",
+    "3.00",
+    "$50.00",
+    "$150.00",
+    "n/a",
+    "$0.00",
+    "$150.00"
+   ],
+   [
+    "Sub-total",
+    "$275.00",
+    "$10.31",
+    "$285.31"
+   ],
+   [
+    "04/02/26",
+    "Payment received, thank you!",
+    "-$50.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$235.31"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1004": {
+  "all": [
+   [
+    "Invoice #1004"
+   ],
+   [
+    "Date:",
+    "05/10/26"
+   ],
+   [
+    "Due Date:",
+    "05/10/26"
+   ],
+   [
+    "Job number:",
+    "J2"
+   ],
+   [
+    "Job name:",
+    "Wall"
+   ],
+   [
+    "Ann's Shop"
+   ],
+   [
+    "Ann Example / 1 Hill Rd"
+   ],
+   [
+    "C1"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "05/10/26",
+    "Bricks",
+    "1.00",
+    "$80.00",
+    "0.00 %",
+    "$0.00",
+    "$80.00"
+   ],
+   [
+    "Net Price",
+    "$80.00"
+   ],
+   [
+    "Total Price",
+    "$80.00"
+   ],
+   [
+    "Amount Due",
+    "$80.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Ann's Shop / Ann Example / 1 Hill Rd",
+    "Invoice number:",
+    "1004"
+   ],
+   [
+    "Invoice Date :",
+    "05/10/26"
+   ],
+   [
+    "Due Date :",
+    "05/10/26"
+   ],
+   [
+    "Job name:",
+    "Wall"
+   ],
+   [
+    "Job number:",
+    "J2"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "05/10/26",
+    "Bricks",
+    "$80.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$80.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1005": {
+  "all": [
+   [
+    "Invoice #1005"
+   ],
+   [
+    "Date:",
+    "08/01/26"
+   ],
+   [
+    "Due Date:",
+    "08/31/26"
+   ],
+   [
+    "Ann's Shop"
+   ],
+   [
+    "Ann Example / 1 Hill Rd"
+   ],
+   [
+    "C1"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "08/01/26",
+    "Draft of August",
+    "1.00",
+    "$1.00",
+    "0.00 %",
+    "$0.00",
+    "$1.00"
+   ],
+   [
+    "Net Price",
+    "$1.00"
+   ],
+   [
+    "Total Price",
+    "$1.00"
+   ],
+   [
+    "Amount Due",
+    "$1.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Ann's Shop / Ann Example / 1 Hill Rd",
+    "Invoice number:",
+    "1005"
+   ],
+   [
+    "Invoice Date :",
+    "08/01/26"
+   ],
+   [
+    "Due Date :",
+    "08/31/26"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "08/01/26",
+    "Draft of August",
+    "$1.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$1.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1006": {
+  "all": [
+   [
+    "Invoice #1006"
+   ],
+   [
+    "Date:",
+    "11/30/26"
+   ],
+   [
+    "Due Date:",
+    "12/30/26"
+   ],
+   [
+    "Ann's Shop"
+   ],
+   [
+    "Ann Example / 1 Hill Rd"
+   ],
+   [
+    "C1"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "11/30/26",
+    "Advice again",
+    "0.50",
+    "$200.00",
+    "0.00 %",
+    "$0.00",
+    "$100.00"
+   ],
+   [
+    "11/30/26",
+    "Free sample",
+    "1.00",
+    "$0.00",
+    "0.00 %",
+    "$0.00",
+    "$0.00"
+   ],
+   [
+    "Net Price",
+    "$100.00"
+   ],
+   [
+    "Total Price",
+    "$100.00"
+   ],
+   [
+    "Amount Due",
+    "$100.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Ann's Shop / Ann Example / 1 Hill Rd",
+    "Invoice number:",
+    "1006"
+   ],
+   [
+    "Invoice Date :",
+    "11/30/26"
+   ],
+   [
+    "Due Date :",
+    "12/30/26"
+   ],
+   [
+    "Date",
+    "Description",
+    "Qty",
+    "Unit Price",
+    "Total Price"
+   ],
+   [
+    "11/30/26",
+    "Advice again",
+    "0.50",
+    "$200.00",
+    "$100.00"
+   ],
+   [
+    "11/30/26",
+    "Free sample",
+    "1.00",
+    "$0.00",
+    "$0.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$100.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1101": {
+  "all": [
+   [
+    "Invoice #1101"
+   ],
+   [
+    "Date:",
+    "02/01/26"
+   ],
+   [
+    "Due Date:",
+    "03/03/26"
+   ],
+   [
+    "Bob & Sons"
+   ],
+   [
+    "Bob Example / 1 Hill Rd"
+   ],
+   [
+    "C2"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "02/01/26",
+    "Boxes",
+    "1.00",
+    "$100.00",
+    "0.00 %",
+    "$0.00",
+    "$100.00"
+   ],
+   [
+    "Net Price",
+    "$100.00"
+   ],
+   [
+    "Total Price",
+    "$100.00"
+   ],
+   [
+    "02/20/26",
+    "Payment, thank you!",
+    "-$100.00"
+   ],
+   [
+    "Amount Due",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Bob & Sons / Bob Example / 1 Hill Rd",
+    "Invoice number:",
+    "1101"
+   ],
+   [
+    "Invoice Date :",
+    "02/01/26"
+   ],
+   [
+    "Due Date :",
+    "03/03/26"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "02/01/26",
+    "Boxes",
+    "$100.00"
+   ],
+   [
+    "Sub-total",
+    "$100.00"
+   ],
+   [
+    "02/20/26",
+    "Payment received, thank you!",
+    "-$100.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1102": {
+  "all": [
+   [
+    "Invoice #1102"
+   ],
+   [
+    "Date:",
+    "06/01/26"
+   ],
+   [
+    "Due Date:",
+    "07/01/26"
+   ],
+   [
+    "Bob & Sons"
+   ],
+   [
+    "Bob Example / 1 Hill Rd"
+   ],
+   [
+    "C2"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "06/01/26",
+    "Boxes",
+    "3.00",
+    "$100.00",
+    "0.00 %",
+    "T",
+    "$24.75",
+    "$300.00"
+   ],
+   [
+    "Net Price",
+    "$300.00"
+   ],
+   [
+    "Sales tax",
+    "$24.75"
+   ],
+   [
+    "Total Price",
+    "$324.75"
+   ],
+   [
+    "06/01/26",
+    "Payment, thank you!",
+    "-$324.75"
+   ],
+   [
+    "Amount Due",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Bob & Sons / Bob Example / 1 Hill Rd",
+    "Invoice number:",
+    "1102"
+   ],
+   [
+    "Invoice Date :",
+    "06/01/26"
+   ],
+   [
+    "Due Date :",
+    "07/01/26"
+   ],
+   [
+    "Date",
+    "Description",
+    "Qty",
+    "Unit Price",
+    "Net Price",
+    "Tax Rate",
+    "Tax Amount",
+    "Total Price"
+   ],
+   [
+    "06/01/26",
+    "Boxes",
+    "3.00",
+    "$100.00",
+    "$300.00",
+    "8.25%",
+    "$24.75",
+    "$324.75"
+   ],
+   [
+    "Sub-total",
+    "$300.00",
+    "$24.75",
+    "$324.75"
+   ],
+   [
+    "06/01/26",
+    "Payment received, thank you!",
+    "-$324.75"
+   ],
+   [
+    "Amount Due, USD",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1103": {
+  "all": [
+   [
+    "Invoice #1103"
+   ],
+   [
+    "Date:",
+    "02/01/27"
+   ],
+   [
+    "Due Date:",
+    "03/03/27"
+   ],
+   [
+    "Bob & Sons"
+   ],
+   [
+    "Bob Example / 1 Hill Rd"
+   ],
+   [
+    "C2"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "02/01/27",
+    "Next year",
+    "1.00",
+    "$70.00",
+    "0.00 %",
+    "$0.00",
+    "$70.00"
+   ],
+   [
+    "Net Price",
+    "$70.00"
+   ],
+   [
+    "Total Price",
+    "$70.00"
+   ],
+   [
+    "Amount Due",
+    "$70.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Bob & Sons / Bob Example / 1 Hill Rd",
+    "Invoice number:",
+    "1103"
+   ],
+   [
+    "Invoice Date :",
+    "02/01/27"
+   ],
+   [
+    "Due Date :",
+    "03/03/27"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "02/01/27",
+    "Next year",
+    "$70.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$70.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1201": {
+  "all": [
+   [
+    "Invoice #1201"
+   ],
+   [
+    "Date:",
+    "06/01/25"
+   ],
+   [
+    "Due Date:",
+    "07/01/25"
+   ],
+   [
+    "Cleo"
+   ],
+   [
+    "Cleo Example / 1 Hill Rd"
+   ],
+   [
+    "C3"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "06/01/25",
+    "Old",
+    "1.00",
+    "$30.00",
+    "0.00 %",
+    "$0.00",
+    "$30.00"
+   ],
+   [
+    "Net Price",
+    "$30.00"
+   ],
+   [
+    "Total Price",
+    "$30.00"
+   ],
+   [
+    "Amount Due",
+    "$30.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Cleo / Cleo Example / 1 Hill Rd",
+    "Invoice number:",
+    "1201"
+   ],
+   [
+    "Invoice Date :",
+    "06/01/25"
+   ],
+   [
+    "Due Date :",
+    "07/01/25"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "06/01/25",
+    "Old",
+    "$30.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$30.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1202": {
+  "all": [
+   [
+    "Invoice #1202"
+   ],
+   [
+    "Date:",
+    "07/15/26"
+   ],
+   [
+    "Due Date:",
+    "08/14/26"
+   ],
+   [
+    "Cleo"
+   ],
+   [
+    "Cleo Example / 1 Hill Rd"
+   ],
+   [
+    "C3"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "07/15/26",
+    "New",
+    "1.00",
+    "$40.00",
+    "0.00 %",
+    "$0.00",
+    "$40.00"
+   ],
+   [
+    "Net Price",
+    "$40.00"
+   ],
+   [
+    "Total Price",
+    "$40.00"
+   ],
+   [
+    "Amount Due",
+    "$40.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Cleo / Cleo Example / 1 Hill Rd",
+    "Invoice number:",
+    "1202"
+   ],
+   [
+    "Invoice Date :",
+    "07/15/26"
+   ],
+   [
+    "Due Date :",
+    "08/14/26"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "07/15/26",
+    "New",
+    "$40.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$40.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1203": {
+  "all": [
+   [
+    "Invoice #1203"
+   ],
+   [
+    "Invoice in progress…"
+   ],
+   [
+    "Cleo"
+   ],
+   [
+    "Cleo Example / 1 Hill Rd"
+   ],
+   [
+    "C3"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "09/01/26",
+    "Not sent",
+    "1.00",
+    "$99.00",
+    "0.00 %",
+    "$0.00",
+    "$99.00"
+   ],
+   [
+    "Net Price",
+    "$99.00"
+   ],
+   [
+    "Total Price",
+    "$99.00"
+   ],
+   [
+    "Amount Due",
+    "$99.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Cleo / Cleo Example / 1 Hill Rd",
+    "Invoice number:",
+    "1203"
+   ],
+   [
+    "Invoice in progress…"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "09/01/26",
+    "Not sent",
+    "$99.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$99.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1301": {
+  "all": [
+   [
+    "Invoice #1301"
+   ],
+   [
+    "Date:",
+    "01/15/26"
+   ],
+   [
+    "Due Date:",
+    "02/14/26"
+   ],
+   [
+    "Gone"
+   ],
+   [
+    "Eve Example / 1 Hill Rd"
+   ],
+   [
+    "C5"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "01/15/26",
+    "Last",
+    "1.00",
+    "$60.00",
+    "0.00 %",
+    "$0.00",
+    "$60.00"
+   ],
+   [
+    "Net Price",
+    "$60.00"
+   ],
+   [
+    "Total Price",
+    "$60.00"
+   ],
+   [
+    "01/31/26",
+    "Payment, thank you!",
+    "-$60.00"
+   ],
+   [
+    "Amount Due",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Gone / Eve Example / 1 Hill Rd",
+    "Invoice number:",
+    "1301"
+   ],
+   [
+    "Invoice Date :",
+    "01/15/26"
+   ],
+   [
+    "Due Date :",
+    "02/14/26"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "01/15/26",
+    "Last",
+    "$60.00"
+   ],
+   [
+    "Sub-total",
+    "$60.00"
+   ],
+   [
+    "01/31/26",
+    "Payment received, thank you!",
+    "-$60.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop 1401": {
+  "all": [
+   [
+    "Invoice #1401"
+   ],
+   [
+    "Date:",
+    "03/10/26"
+   ],
+   [
+    "Due Date:",
+    "04/09/26"
+   ],
+   [
+    "Dora"
+   ],
+   [
+    "Dora Example / 1 Hill Rd"
+   ],
+   [
+    "C6"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "03/10/26",
+    "Boxes",
+    "1.00",
+    "$90.00",
+    "0.00 %",
+    "$0.00",
+    "$90.00"
+   ],
+   [
+    "Net Price",
+    "$90.00"
+   ],
+   [
+    "Total Price",
+    "$90.00"
+   ],
+   [
+    "04/15/26",
+    "Payment, thank you!",
+    "-$40.00"
+   ],
+   [
+    "Amount Due",
+    "$50.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Dora / Dora Example / 1 Hill Rd",
+    "Invoice number:",
+    "1401"
+   ],
+   [
+    "Invoice Date :",
+    "03/10/26"
+   ],
+   [
+    "Due Date :",
+    "04/09/26"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "03/10/26",
+    "Boxes",
+    "$90.00"
+   ],
+   [
+    "Sub-total",
+    "$90.00"
+   ],
+   [
+    "04/15/26",
+    "Payment received, thank you!",
+    "-$40.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$50.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop CN1": {
+  "all": [
+   [
+    "Credit Note #CN1"
+   ],
+   [
+    "Date:",
+    "05/20/26"
+   ],
+   [
+    "Due Date:",
+    "05/20/26"
+   ],
+   [
+    "Ann's Shop"
+   ],
+   [
+    "Ann Example / 1 Hill Rd"
+   ],
+   [
+    "C1"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "05/20/26",
+    "Two boxes back",
+    "1.00",
+    "$25.00",
+    "0.00 %",
+    "T",
+    "$2.06",
+    "$25.00"
+   ],
+   [
+    "Net Price",
+    "$25.00"
+   ],
+   [
+    "Sales tax",
+    "$2.06"
+   ],
+   [
+    "Total Price",
+    "$27.06"
+   ],
+   [
+    "Amount Due",
+    "$27.06"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Ann's Shop / Ann Example / 1 Hill Rd",
+    "Invoice number:",
+    "CN1"
+   ],
+   [
+    "Invoice Date :",
+    "05/20/26"
+   ],
+   [
+    "Due Date :",
+    "05/20/26"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "05/20/26",
+    "Two boxes back",
+    "$0.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$27.06"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ },
+ "party-desktop CN2": {
+  "all": [
+   [
+    "Credit Note #CN2"
+   ],
+   [
+    "Date:",
+    "04/15/26"
+   ],
+   [
+    "Due Date:",
+    "04/15/26"
+   ],
+   [
+    "Dora"
+   ],
+   [
+    "Dora Example / 1 Hill Rd"
+   ],
+   [
+    "C6"
+   ],
+   [
+    "Date",
+    "Description",
+    "Action",
+    "Quantity",
+    "Unit Price",
+    "Discount",
+    "Taxable",
+    "Tax Amount",
+    "Total"
+   ],
+   [
+    "04/15/26",
+    "One back",
+    "1.00",
+    "$40.00",
+    "0.00 %",
+    "$0.00",
+    "$40.00"
+   ],
+   [
+    "Net Price",
+    "$40.00"
+   ],
+   [
+    "Total Price",
+    "$40.00"
+   ],
+   [
+    "04/15/26",
+    "Payment, thank you!",
+    "-$40.00"
+   ],
+   [
+    "Amount Due",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ],
+  "tax": [
+   [
+    "Company Name"
+   ],
+   [
+    "Invoice"
+   ],
+   [
+    "To:",
+    "Dora / Dora Example / 1 Hill Rd",
+    "Invoice number:",
+    "CN2"
+   ],
+   [
+    "Invoice Date :",
+    "04/15/26"
+   ],
+   [
+    "Due Date :",
+    "04/15/26"
+   ],
+   [
+    "Date",
+    "Description",
+    "Total Price"
+   ],
+   [
+    "04/15/26",
+    "One back",
+    "$0.00"
+   ],
+   [
+    "Sub-total",
+    "$40.00"
+   ],
+   [
+    "04/15/26",
+    "Payment received, thank you!",
+    "-$40.00"
+   ],
+   [
+    "Amount Due, USD",
+    "$0.00"
+   ],
+   [
+    "Thank you for your patronage!"
+   ]
+  ]
+ }
+}

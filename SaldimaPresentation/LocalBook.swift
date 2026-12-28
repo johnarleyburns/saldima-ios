@@ -90,6 +90,7 @@ public actor LocalBook: ToolCaller {
         case let call as SaveTerms: return (try await saveTerms(call), [])
         case let call as SaveJob: return (try await saveJob(call), [])
         case let call as SaveBusinessCard: return (try await saveBusinessCard(call.card), [])
+        case let call as SavePageChoices: return (try await savePage(call.page), [])
         case let call as UseAhead: return (try await useAhead(call), [])
         case let call as UseCredit: return (try await useCredit(call), [])
         case let call as SaveTaxRate: return (try await saveTaxRate(call), [])

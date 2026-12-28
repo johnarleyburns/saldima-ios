@@ -14,9 +14,9 @@ extension LocalBook {
         let all = try await store.documents(), documents = all.filter { $0.kind == kind }
         let isCash = try await store.isCashBasis()
         let taxes = try await store.taxTables().map(Self.shown), terms = try await store.billTerms().map(Self.shown)
-        let own = Self.card(try await store.ownBusiness())
+        let own = Self.card(try await store.ownBusiness()), page = try pageChoices()
         guard !partners.isEmpty || !documents.isEmpty else {
-            return .init(currency: currency, documents: [], partners: [], isCash: isCash, taxRates: taxes, terms: terms, own: own)
+            return .init(currency: currency, documents: [], partners: [], isCash: isCash, taxRates: taxes, terms: terms, own: own, page: page)
         }
         let names = Dictionary(uniqueKeysWithValues: partners.map { ($0.id, $0.fields.name) })
         let accounts = Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, $0.account.name) })
@@ -31,7 +31,7 @@ extension LocalBook {
             ahead: try await store.ahead().filter { $0.kind == kind }.map { .init(partnerId: $0.partner, amount: try Self.cents($0.amount)) }, own: own,
             jobs: try await store.jobs().filter { $0.kind == kind }.map {
                 .init(id: $0.id, partnerId: $0.partner, name: $0.name, reference: $0.reference, number: $0.number, isActive: $0.isActive)
-            }, costs: kind == .invoice ? try await store.costs().compactMap(Self.shown) : [])
+            }, costs: kind == .invoice ? try await store.costs().compactMap(Self.shown) : [], page: page)
     }
 
     func saveJob(_ call: SaveJob) async throws -> BusinessDone {
@@ -57,6 +57,19 @@ extension LocalBook {
         card.address = card.address.split(separator: "\n").map { Self.short(String($0)) }.filter { !$0.isEmpty }.joined(separator: "\n")
         let parts = Self.parts(card)
         try await saving { try await store.setOwnBusiness(parts) }
+        return .init()
+    }
+
+    private func pageChoices() throws -> PageChoices {
+        try books.page(of: opened().id).flatMap { try? JSONDecoder().decode(PageChoices.self, from: $0) } ?? .init()
+    }
+
+    func savePage(_ page: PageChoices) async throws -> SavePageChoices.Reply {
+        var page = page
+        for part in [\PageChoices.title, \.payable, \.contact] { page[keyPath: part] = Self.short(page[keyPath: part]) }
+        page.closing = String(page.closing.trimmingCharacters(in: .whitespacesAndNewlines).prefix(2000))
+        let id = try opened().id, data = try JSONEncoder().encode(page)
+        try await saving { try books.savePage(data, of: id) }
         return .init()
     }
 
@@ -132,12 +145,14 @@ extension LocalBook {
         let total: Money? = if let left = found.total { try parts.compactMap(\.total).reduce(left, Money.add) } else { nil }
         let open = found.posted == nil && isCash ? found.toPay : found.open
         let nets = try found.worked?.nets ?? found.lines.map { try $0.amount() }
-        let lines = try zip(found.lines, nets).filter { !isPaid($0.0, by: parts) }.map { line, net in
-            ListBusiness.Line(
+        let taxes = found.worked?.lineTaxes ?? found.lines.map { _ in Money.zero }
+        let lines = try zip(zip(found.lines, nets), taxes).filter { !isPaid($0.0.0, by: parts) }.map { both, tax in
+            let (line, net) = both
+            return ListBusiness.Line(
                 id: line.guid, date: Day(line.day) ?? opened, text: line.text, quantity: plain(turned(line.quantity)) ?? "?",
                 price: plain(line.price) ?? "?", amount: try cents(turned(net)), accountId: line.account,
                 discount: line.discount.map(shown), tax: line.tax.map { .init(id: $0.table, isIncluded: $0.isIncluded) }, isByCard: line.isByCard,
-                isCharged: line.isCharged, isShared: line.other != nil)
+                isCharged: line.isCharged, isShared: line.other != nil, action: line.action, taxAmount: tax.num == 0 ? nil : try cents(turned(tax)))
         }
         // No money moved: a credit note was used for an invoice.
         func other(_ payment: Guid) -> String {
