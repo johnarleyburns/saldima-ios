@@ -172,8 +172,26 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
   December 27, 2026: free for private individuals, for accounts that they linked themselves, with an application and a
   key of their own, so the app needs no contract and no server. No business accounts, and nothing commercial. The number of
   accounts may be limited, and automatic use may not be excessive: only when the person refreshes. Since November
-  2026 private users get help only from its AI assistant. A bank asks again for consent after at most 180 days.
-  **Before it is built:** ask them whether an app may use a person's own application this way.
+  2026 private users get help only from its AI assistant. Looked at again the same day, for how it would be built:
+  - The person, once: an account there, a "Production" application with our return address, the key that the browser
+    saves as `<application>.pem`, and "Activate by linking accounts" for each account.
+  - In the app: open the `.pem` (its name is the application's number), choose country and bank, sign in to the bank in
+    the browser, and come back. Two sign-ins at the bank in all: one there, one for the app.
+  - The key signs a token of at most a day (RS256), which the phone can do itself. It stays in the Keychain, on this device only.
+  - The way back has to be an `https://` address. A page on the project's site hands the answer on to the app. It must not
+    count visitors or keep anything, and it changes nothing about "no server": it is a plain file.
+  - The answer: `/auth`, `/sessions`, `/accounts/{id}/balances` and `/transactions` in pages. Accounts are known by
+    `identification_hash`. A booked line is known by `entry_reference`, which can change when the bank corrects it: compare day,
+    amount and words too, and read the last days again each time.
+  - Many banks allow about four fetches a day without the person, then nothing for six hours. All of the past is often there only in
+    the first hour after signing in, later 90 days: fetch everything at once then. Consent ends after 180 days at most,
+    often 90, and can end earlier.
+  - Others do it this way: Actual Budget, Firefly III, and Budgie, a phone app without a server like ours. Budgie did
+    not ask first, and names the risk: the terms forbid commercial use, and do not say whether an app that guides its users is one.
+  - Rules, whatever the answer: no application or key of ours, never behind a payment, private accounts only, never named as a
+    partner or used in the store texts.
+  - **Before it is built:** ask them whether a free app without a server may guide people to their own application, or the
+    owner decides to go without asking.
 - [ ] 6b.3 Akahu for New Zealand, with a person's own free app and token.
 - [ ] 6b.4 The file formats of banks elsewhere: CAMT.053 and MT940 (see 7). This is the way for Switzerland,
   whose bLink is only for companies with a contract, and for all countries without a service of their own.
