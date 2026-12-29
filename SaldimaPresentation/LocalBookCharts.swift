@@ -65,6 +65,7 @@ extension LocalBook {
                 switch line.name {
                 case .account(let id): (kind, name) = (.account(id), names[id] ?? "")
                 case .part(let part): (kind, name) = (.part(Self.part(part)), "")
+                case .unit(let unit): (kind, name) = (.unit, unit.id)
                 case .other: (kind, name) = (.other, "")
                 case .net: (kind, name) = (.net, "")
                 case .moneyIn: (kind, name) = (.moneyIn, "")
