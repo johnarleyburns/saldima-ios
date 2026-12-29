@@ -499,7 +499,8 @@ final class TapTests: XCTestCase {
             app.buttons[style].firstMatch.tap()
             if style == "Tax invoice" {
                 tap("Choose a logo", in: app)
-                let photo = app.images.matching(NSPredicate(format: "label CONTAINS 'Photo'")).firstMatch
+                // The row itself has a small picture called photo.
+                let photo = app.images.matching(NSPredicate(format: "label CONTAINS 'Photo' AND identifier != 'photo'")).firstMatch
                 XCTAssertTrue(photo.waitForExistence(timeout: 30), "the photo library did not open")
                 photo.tap()
                 XCTAssertTrue(app.buttons["Remove the logo"].waitForExistence(timeout: 30))
