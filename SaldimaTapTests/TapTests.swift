@@ -875,6 +875,29 @@ final class TapTests: XCTestCase {
         picture("56a paid in two currencies")
     }
 
+    func testAnAccountIsAddedAndDeleted() {
+        let app = start()
+        tap("Show all accounts", in: app)
+        expect("All accounts", in: app)
+        app.buttons["New account"].firstMatch.tap()
+        expect("New account", in: app)
+        fill("Name", with: "Rainy day fund", in: app)
+        picture("57 new account")
+        app.navigationBars["New account"].buttons["Save"].tap()
+        XCTAssertTrue(app.navigationBars["New account"].waitForNonExistence(timeout: 10))
+        tap("Rainy day fund", in: app)
+        expect("Rainy day fund", in: app)
+        app.buttons["More"].tap()
+        tap("Edit account", in: app)
+        expect("Edit account", in: app)
+        picture("57a edit account")
+        tap("Delete account", in: app)
+        picture("57b delete account")
+        app.buttons["Delete"].firstMatch.tap()
+        expect("All accounts", in: app)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Rainy day fund'")).firstMatch.exists)
+    }
+
     func testAReceiptStartsWithAPhoto() {
         let app = start()
         app.tabBars.buttons["Receipts"].tap()

@@ -184,7 +184,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 6.3 The prices themselves, under Settings of a book that has a use for them: a list, entering, changing and deleting one.
 - [x] 6.4a Entries between accounts in two currencies, by hand: the amount is in the currency of the account that pays, and the other one
   gets its own, filled in at the nearest price of the book. As in GnuCash the book keeps what was paid as a price of that day.
-- [ ] 6.4b New accounts in other currencies.
+- [x] 6.4b Accounts by hand, in any currency with cents or with none: add one with an opening balance, change its name, kind, place,
+  currency, number, description and notes, hide it, and delete it. Kinds and places follow GnuCash's own rules. What is in a deleted one goes
+  to another account, and those below it move up. Budget numbers of a deleted account are not moved.
 - [ ] 6.4c Reconciling, importing statements into and linking a bank to accounts in other currencies.
 - [ ] 6.4d Buying and selling shares.
 - [ ] 6.4e Amounts of currencies without cents (yen, won) shown without them, and of those with three places with all three.
