@@ -8,18 +8,14 @@ extension LocalBook {
     func listPrices() async throws -> ListPrices.Reply {
         let store = try opened().store, units = try await store.unitsInUse(), known = try await store.prices()
         guard units.count > 1 || !known.isEmpty else { return .init(units: [], prices: []) }
-        var cards = Dictionary(units.map { ($0.ref, UnitCard(space: $0.ref.space, code: $0.ref.id, name: $0.name)) }, uniquingKeysWith: { one, _ in one })
-        var order = units.map(\.ref)
-        func card(_ ref: CommodityRef) -> UnitCard {
-            if let known = cards[ref] { return known }
-            let new = UnitCard(space: ref.space, code: ref.id)
-            cards[ref] = new
-            order.append(ref)
-            return new
-        }
+        let named = units.map { ($0.ref, UnitCard(space: $0.ref.space, code: $0.ref.id, name: $0.name)) }
+        // Some prices are of what no account is kept in.
+        let used = Set(units.map(\.ref)), others = Set(known.flatMap { [$0.commodity.now, $0.currency.now] }).subtracting(used).sorted { ($0.space, $0.id) < ($1.space, $1.id) }
+        let cards = Dictionary(named + others.map { ($0, UnitCard(space: $0.space, code: $0.id)) }, uniquingKeysWith: { one, _ in one })
+        let order = units.map(\.ref) + others
         let prices = known.compactMap { price -> PriceCard? in
-            guard let day = Day(price.date) else { return nil }
-            return PriceCard(id: price.guid, unit: card(price.commodity.now), currency: card(price.currency.now), day: day, value: Self.decimals(price.value))
+            guard let day = Day(price.date), let unit = cards[price.commodity.now], let currency = cards[price.currency.now] else { return nil }
+            return PriceCard(id: price.guid, unit: unit, currency: currency, day: day, value: Self.decimals(price.value))
         }
         return .init(units: order.compactMap { cards[$0] }, prices: prices.sorted { ($1.day, $0.unit.code, $0.id.rawValue) < ($0.day, $1.unit.code, $1.id.rawValue) })
     }
