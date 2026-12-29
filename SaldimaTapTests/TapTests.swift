@@ -852,6 +852,29 @@ final class TapTests: XCTestCase {
         picture("55c euros with a price")
     }
 
+    func testAEuroAccountPaysInDollars() {
+        let app = start("-tap-euros")
+        app.buttons["New entry"].firstMatch.tap()
+        expect("New entry", in: app)
+        type("40", into: "Amount", in: app)
+        type("Printer paper", into: "Description", in: app)
+        tap("Category", in: app)
+        tap("Supplies", in: app)
+        tap("Paid from", in: app)
+        tap("Business Checking", in: app)
+        type("47.20", into: "Amount in USD", in: app)
+        XCTAssertTrue(app.staticTexts["1 EUR is 1.18 USD."].waitForExistence(timeout: 10))
+        picture("56 entry in two currencies")
+        app.buttons["Save"].tap()
+        expect("Accounts", in: app)
+        tap("Show all accounts", in: app)
+        tap("Business Checking", in: app)
+        tap("Printer paper", in: app)
+        expect("Printer paper", in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '47.20'")).firstMatch.waitForExistence(timeout: 10))
+        picture("56a paid in two currencies")
+    }
+
     func testAReceiptStartsWithAPhoto() {
         let app = start()
         app.tabBars.buttons["Receipts"].tap()
