@@ -48,8 +48,8 @@ public struct StatementFile: Codable, Equatable, Sendable {
         hasUnclearDates = false
     }
 
-    /// `dayFirst` is used only when the file itself does not tell.
-    public init(_ data: Data, named name: String, dayFirst: Bool) throws {
+    /// `dayFirst` is used only when the file itself does not tell, and `coins` is what the currency of the account has.
+    public init(_ data: Data, named name: String, dayFirst: Bool, coins: Int64 = 100) throws {
         let text = Self.text(of: data)
         guard !text.contains("%PDF-") else {
             throw ImportFormatError(say("A PDF cannot be read here yet. Most banks also offer the same as CSV, OFX or QFX."))
@@ -66,17 +66,17 @@ public struct StatementFile: Codable, Equatable, Sendable {
             guard Self.count(of: "<STMTRS>", in: text) + Self.count(of: "<CCSTMTRS>", in: text) <= 1 else {
                 throw ImportFormatError(say("This file holds several accounts. Download one account at a time."))
             }
-            result = try parseOfx(text)
-            balance = ofxBalance(text)
+            result = try parseOfx(text, coins: coins)
+            balance = ofxBalance(text, coins: coins)
         case .qif:
             let dates = text.split(whereSeparator: \.isNewline).filter { $0.hasPrefix("D") }.map { String($0.dropFirst()) }
             let isDayFirst = try order(dates)
-            result = try parseQif(text) { Self.date($0, dayFirst: isDayFirst) }
+            result = try parseQif(text, coins: coins) { Self.date($0, dayFirst: isDayFirst) }
         default:
             let (table, map) = try Self.table(text)
             let isDayFirst = try order(table.rows.map { $0.indices.contains(map.dateIndex) ? $0[map.dateIndex] : "" })
-            result = try parseCsv(table, map: map) { Self.date($0, dayFirst: isDayFirst) }
-            balance = Self.balance(in: table, map) { Self.date($0, dayFirst: isDayFirst) }
+            result = try parseCsv(table, map: map, coins: coins) { Self.date($0, dayFirst: isDayFirst) }
+            balance = Self.balance(in: table, map, coins) { Self.date($0, dayFirst: isDayFirst) }
         }
         rows = result.rows.map { Row(date: $0.date, amount: $0.amount, text: Self.words($0)) }
         self.balance = balance
@@ -185,14 +185,14 @@ public struct StatementFile: Codable, Equatable, Sendable {
     }
 
     /// The balance after the newest line, at whichever end of the file that is.
-    private static func balance(in table: CsvTable, _ map: CsvColumnMap, _ date: (String) -> String?) -> Balance? {
+    private static func balance(in table: CsvTable, _ map: CsvColumnMap, _ coins: Int64, _ date: (String) -> String?) -> Balance? {
         let claimed = [map.valueIndex, map.outflowIndex, map.inflowIndex]
         guard let column = table.header.firstIndex(where: { $0.lowercased().contains("balance") || $0.lowercased().contains("saldo") }),
               !claimed.contains(column)
         else { return nil }
         let days = table.rows.compactMap { row -> Balance? in
             guard row.indices.contains(column), row.indices.contains(map.dateIndex), let day = date(row[map.dateIndex]),
-                  let amount = parseImportAmount(row[column])
+                  let amount = parseImportAmount(row[column], coins: coins)
             else { return nil }
             return Balance(date: day, amount: amount)
         }

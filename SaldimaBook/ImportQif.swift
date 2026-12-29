@@ -36,7 +36,7 @@ public func parseQif(_ text: String) throws -> ImportResult {
 }
 
 /// `date` reads one, the same way for the whole file.
-func parseQif(_ text: String, date readDate: (String) -> String?) throws -> ImportResult {
+func parseQif(_ text: String, coins: Int64 = 100, date readDate: (String) -> String?) throws -> ImportResult {
     var rows: [ImportRow] = []
     var warnings: [String] = []
     var record = QifRecord()
@@ -100,12 +100,12 @@ func parseQif(_ text: String, date readDate: (String) -> String?) throws -> Impo
             if split == nil {
                 record.warnings.append(say("record: split amount without a category"))
             } else {
-                split?.amount = parseImportAmount(value)
+                split?.amount = parseImportAmount(value, coins: coins)
             }
             continue
         }
         if raw.hasPrefix("D") { record.date = value }
-        else if raw.hasPrefix("T") { record.amount = parseImportAmount(value) }
+        else if raw.hasPrefix("T") { record.amount = parseImportAmount(value, coins: coins) }
         else if raw.hasPrefix("P") { record.payee = value }
         else if raw.hasPrefix("M") { record.memo = value }
         else if raw.hasPrefix("N") { record.reference = value }

@@ -206,7 +206,7 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 6.4e Amounts of currencies without cents (yen, won) are shown and suggested without them, and a book can be kept in one.
 - [x] 6.4g Taxes, discounts, loans and prices rounded to the smallest coin of their currency, whole yen say (`scripts/tax-answers.py JPY` and `KWD`).
 - [x] 6.4h Amounts of currencies with three places (dinars) shown and typed with all three.
-- [ ] 6.4i The same in statements that are read from a file or a PDF. Until then they have two.
+- [x] 6.4i The same in statements that are read from a file or a PDF.
 
 ## 6b. Banks outside the US
 

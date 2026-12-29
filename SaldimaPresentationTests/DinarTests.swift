@@ -119,4 +119,17 @@ struct DinarTests {
         let form = AccountFormModel(in: nil, tools: tools, overview: overview, clock: phone.clock, when: phone.when) {}
         #expect(form.units.contains("BHD") && form.units.first == "KWD")
     }
+
+    @Test("a statement from the bank keeps all three places")
+    func statement() async throws {
+        let model = ImportModel(tools: tools, overview: overview, clock: phone.clock, when: phone.when)
+        let file = "Date,Description,Amount\n2027-05-04,Sale,1250.125\n2027-05-10,Lunch,-4.500\n"
+        await model.read([(name: "May.csv", data: Data(file.utf8))])
+        model.choose(try account("BANK").id)
+        #expect(model.totals?.moneyIn == "KWD 1,250.125" && model.totals?.moneyOut == "KWD 4.500")
+        await model.add()
+        #expect(model.problem == nil)
+        let waiting = try await tools.call(ListPendingBankTransactions()).items
+        #expect(Set(waiting.map(\.amount.rawValue)) == ["1250.125", "-4.50"])
+    }
 }

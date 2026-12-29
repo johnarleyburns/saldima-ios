@@ -239,7 +239,7 @@ public func parseCsv(_ text: String, map: CsvColumnMap? = nil) throws -> ImportR
 }
 
 /// `date` reads one, the same way for the whole table.
-func parseCsv(_ table: CsvTable, map columns: CsvColumnMap, date readDate: (String) -> String?) throws -> ImportResult {
+func parseCsv(_ table: CsvTable, map columns: CsvColumnMap, coins: Int64 = 100, date readDate: (String) -> String?) throws -> ImportResult {
     var rows: [ImportRow] = []
     var warnings: [String] = []
 
@@ -254,12 +254,12 @@ func parseCsv(_ table: CsvTable, map columns: CsvColumnMap, date readDate: (Stri
 
         var amount: Money?
         if let valueIndex = columns.valueIndex {
-            amount = parseImportAmount(cell(row, valueIndex))
+            amount = parseImportAmount(cell(row, valueIndex), coins: coins)
         } else {
             let outflowText = cell(row, columns.outflowIndex)
             let inflowText = cell(row, columns.inflowIndex)
-            let outAmount = outflowText.isEmpty ? nil : parseImportAmount(outflowText)
-            let inAmount = inflowText.isEmpty ? nil : parseImportAmount(inflowText)
+            let outAmount = outflowText.isEmpty ? nil : parseImportAmount(outflowText, coins: coins)
+            let inAmount = inflowText.isEmpty ? nil : parseImportAmount(inflowText, coins: coins)
             if !outflowText.isEmpty, outAmount == nil {
                 warnings.append(say("row \(count: line): skipped (invalid debit)"))
                 continue

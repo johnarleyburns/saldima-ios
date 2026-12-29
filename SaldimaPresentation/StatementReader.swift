@@ -21,6 +21,8 @@ struct StatementReader {
     }
 
     let pages: [String]
+    /// The parts that the currency has. All amounts are counted in them.
+    var coins: Int64 = 100
 
     // MARK: What is sent
 
@@ -131,8 +133,8 @@ struct StatementReader {
             }
             return reply
         }
-        guard let opening = replies.lazy.compactMap({ Self.cents($0.opening) }).first,
-              let closing = replies.reversed().lazy.compactMap({ Self.cents($0.closing) }).first
+        guard let opening = replies.lazy.compactMap({ Self.parts($0.opening, coins) }).first,
+              let closing = replies.reversed().lazy.compactMap({ Self.parts($0.closing, coins) }).first
         else { throw Doubt(text: say("The opening or the closing balance was not found.")) }
         guard let start = replies.lazy.compactMap({ Day($0.start) }).first,
               let end = replies.reversed().lazy.compactMap({ Day($0.end) }).first, start <= end, start.days(to: end) <= 400
@@ -143,7 +145,7 @@ struct StatementReader {
         var sum = opening
         var rows: [(day: Day, cents: Int64, text: String)] = []
         for row in replies.flatMap(\.transactions) {
-            guard let day = Day(row.date), let cents = Self.cents(row.amount), cents >= 0, ["up", "down"].contains(row.change) else {
+            guard let day = Day(row.date), let cents = Self.parts(row.amount, coins), cents >= 0, ["up", "down"].contains(row.change) else {
                 throw Doubt(text: say("\"\(row.date) \(row.text) \(row.amount)\" is not a day and an amount."))
             }
             // A card lists the day of the purchase, which can lie before the period.
@@ -162,7 +164,7 @@ struct StatementReader {
             throw Doubt(text: say("The opening or the closing balance is not on the statement as it was given."))
         }
         guard sum == closing else {
-            throw Doubt(text: say("Opening balance and transactions come to \(Self.text(sum)), but the closing balance is \(Self.text(closing)). The difference is \(Self.text(closing - sum))."))
+            throw Doubt(text: say("Opening balance and transactions come to \(text(sum)), but the closing balance is \(text(closing)). The difference is \(text(closing - sum))."))
         }
         // The book counts a debt as negative.
         let kinds = Set(replies.filter { !$0.transactions.isEmpty }.map(\.account)).union(replies.count == 1 ? [replies[0].account] : [])
@@ -170,7 +172,7 @@ struct StatementReader {
             throw Doubt(text: say("It was not clear whether this is money held or money owed."))
         }
         let sign: Int64 = kind == "owed" ? -1 : 1
-        func money(_ cents: Int64) throws -> Money { try Money(num: cents * sign, denom: 100) }
+        func money(_ cents: Int64) throws -> Money { try Money(num: cents * sign, denom: coins) }
         return StatementFile(
             rows: try rows.map { row in
                 .init(
@@ -182,19 +184,17 @@ struct StatementReader {
     }
 
     /// "1234.56", "-12.00" and also "$1,234.56", but nothing that could be read in two ways.
-    static func cents(_ text: String) -> Int64? {
-        let plain = text.filter { !"$\u{20AC}\u{A3} ".contains($0) }.replacing("\u{2212}", with: "-")
-        guard let match = plain.wholeMatch(of: /(-?)(\d{1,3}(?:,\d{3})+|\d{1,13})(?:\.(\d{1,2}))?/),
+    static func parts(_ text: String, _ coins: Int64) -> Int64? {
+        let plain = text.filter { !"$\u{20AC}\u{A3} ".contains($0) }.replacing("\u{2212}", with: "-"), places = coins == 1_000 ? 3 : 2
+        guard let match = plain.wholeMatch(of: /(-?)(\d{1,3}(?:,\d{3})+|\d{1,13})(?:\.(\d{1,3}))?/),
               let whole = Int64(match.output.2.filter(\.isNumber)) else { return nil }
-        let rest = match.output.3.map { $0.count == 1 ? $0 + "0" : $0 } ?? "00"
-        let cents = whole * 100 + (Int64(rest) ?? 0)
-        return match.output.1.isEmpty ? cents : -cents
+        let rest = String(match.output.3 ?? "")
+        guard rest.count <= places else { return nil }
+        let count = whole * coins + (Int64(rest + String(repeating: "0", count: places - rest.count)) ?? 0)
+        return match.output.1.isEmpty ? count : -count
     }
 
-    static func text(_ cents: Int64) -> String {
-        let rest = cents.magnitude % 100
-        return "\(cents < 0 ? "-" : "")\(cents.magnitude / 100).\(rest < 10 ? "0" : "")\(rest)"
-    }
+    private func text(_ count: Int64) -> String { (try? Money(num: count, denom: coins).formatted(fraction: coins)) ?? "" }
 }
 
 /// Whether a row of statements is whole: each opens with what the one before closed with.
