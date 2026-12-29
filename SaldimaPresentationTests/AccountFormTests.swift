@@ -38,8 +38,8 @@ struct AccountFormTests {
 
     @Test("a new one stands beside its kind, in any currency, with what was in it")
     func adds() async throws {
-        let model = try new()
-        #expect(model.card.type == "BANK" && model.card.parentId == (try account("Bank")).parentId && model.card.unit == "USD" && !model.canSave)
+        let model = try new(), place = try account("Bank").parentId
+        #expect(model.card.type == "BANK" && model.card.parentId == place && model.card.unit == "USD" && !model.canSave)
         #expect(model.units.prefix(4) == ["EUR", "GBP", "JPY", "KWD"] && model.units.contains("CHF") && !model.units.contains("BHD"))
         (model.card.name, model.card.unit, model.opening) = ("Savings", "EUR", "1000.50")
         #expect(model.takesOpening && model.canSave)
@@ -115,7 +115,8 @@ struct AccountFormTests {
         #expect(!model.isDone && model.problem != nil)
         await model.remove(movingTo: try account("Euro sales").id)
         #expect(model.isDone && !isThere("Paris"))
-        #expect(try account("Euro sales").balance.rawValue == "-484.83" && account("Euro bank").balance == euro)
+        #expect(try account("Euro sales").balance.rawValue == "-484.83")
+        #expect(try account("Euro bank").balance == euro)
 
         let fresh = try new(in: "Food")
         #expect(fresh.card.type == "EXPENSE")
