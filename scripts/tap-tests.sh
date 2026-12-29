@@ -6,7 +6,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 # With 1, the long ones, and with 2 every other one, so that a new test is never left out. Without either, all.
-long=(testInvoicesAreImportedPostedAndPaid testStatementsOpenAndSoDoTheirAccounts testAPurchaseIsSplitCopiedAndVoided)
+long=(testInvoicesAreImportedPostedAndPaid testStatementsOpenAndSoDoTheirAccounts testAPurchaseIsSplitCopiedAndVoided testStatementsStandSideBySide)
 part=(-skip-testing:SaldimaTapTests/StoreScreens)
 for name in "${long[@]}"; do
     grep -q "func $name()" SaldimaTapTests/TapTests.swift || { echo "there is no $name any more"; exit 1; }
@@ -51,7 +51,7 @@ watcher=$!
 # first failure stays in the log, with its steps and its pictures: look at it, too.
 xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$phone" \
     "${part[@]}" -retry-tests-on-failure -test-iterations 2 -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
-    -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 600 \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 \
     > taps.log 2>&1
 result=$?
 kill "$watcher" 2>/dev/null

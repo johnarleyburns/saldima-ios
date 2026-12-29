@@ -11,8 +11,11 @@ public enum StatementPeriod: String, CaseIterable, Identifiable, Sendable {
     case thisMonth, lastMonth, thisQuarter, lastQuarter, thisYear, lastYear, custom
     /// For a forecast. These begin today.
     case nextMonth, nextQuarter, nextYear
+    /// What a payment of the American estimated taxes is for: January to March, April and May, June to August, September to December.
+    case estimateOne, estimateTwo, estimateThree, estimateFour
 
     static let past: [Self] = [.thisMonth, .lastMonth, .thisQuarter, .lastQuarter, .thisYear, .lastYear, .custom]
+    static let taxes: [Self] = [.thisYear, .lastYear, .estimateOne, .estimateTwo, .estimateThree, .estimateFour, .custom]
     static let future: [Self] = [.nextMonth, .nextQuarter, .nextYear, .custom]
 
     public var id: Self { self }
@@ -43,7 +46,13 @@ public enum StatementPeriod: String, CaseIterable, Identifiable, Sendable {
         case .nextYear: return ahead(12)
         default: break
         }
+        // The last ones that have begun.
+        func estimate(_ first: Int, _ count: Int) -> (from: Day, to: Day)? { span((month > first ? year : year - 1) * 12 + first, count) }
         let found: (from: Day, to: Day)? = switch self {
+        case .estimateOne: estimate(0, 3)
+        case .estimateTwo: estimate(3, 2)
+        case .estimateThree: estimate(5, 3)
+        case .estimateFour: estimate(8, 4)
         case .thisMonth: span(now, 1)
         case .lastMonth: span(now - 1, 1)
         case .thisQuarter: span(now - now % 3, 3)
@@ -127,6 +136,10 @@ public final class StatementModel {
         case (.nextMonth, _): say("Next month")
         case (.nextQuarter, _): say("Next 3 months")
         case (.nextYear, _): say("Next 12 months")
+        case (.estimateOne, _): say("Estimated tax: January to March")
+        case (.estimateTwo, _): say("Estimated tax: April and May")
+        case (.estimateThree, _): say("Estimated tax: June to August")
+        case (.estimateFour, _): say("Estimated tax: September to December")
         case (.custom, false): say("Other dates")
         case (.custom, true): say("Another day")
         case (_, true): say("Today")

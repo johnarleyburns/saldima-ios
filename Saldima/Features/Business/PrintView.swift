@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import PDFKit
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -14,6 +15,7 @@ struct PrintView: View {
     let id: Guid
     @State private var withNotes = false
     @State private var showsOwn = false
+    @State private var showsOptions = false
     @State private var pdf: Data?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.layoutDirection) private var direction
@@ -34,6 +36,7 @@ struct PrintView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .secondaryAction) { Button("Options", systemImage: "slider.horizontal.3") { showsOptions = true } }
                 ToolbarItem(placement: .secondaryAction) { Button("Your business", systemImage: "building.2") { showsOwn = true } }
                 if model.document(id)?.notes.isEmpty == false {
                     ToolbarItem(placement: .secondaryAction) { Toggle("With its notes", systemImage: "note.text", isOn: $withNotes) }
@@ -48,8 +51,14 @@ struct PrintView: View {
         .coveredWhenAway(app)
         .onAppear { if model.own.name.isEmpty { showsOwn = true } }
         .onChange(of: wanted, initial: true) {
-            pdf = wanted.page.map { PagePrinter.pdf($0.html(isRightToLeft: wanted.isRightToLeft), isLetter: locale.measurementSystem == .us) }
+            pdf = wanted.page.map { page in
+                let logo = page.logo.flatMap(UIImage.init).map { image in
+                    PagePrinter.Logo(image: image, height: CGFloat(page.logoHeight), place: page.isNarrow ? 0.5 : wanted.isRightToLeft ? 1 : 0)
+                }
+                return PagePrinter.pdf(page.html(isRightToLeft: wanted.isRightToLeft), isLetter: locale.measurementSystem == .us, isNarrow: page.isNarrow, logo: logo)
+            }
         }
+        .sheet(isPresented: $showsOptions) { PageOptionsView(app: app, model: model) }
         .sheet(isPresented: $showsOwn) { OwnBusinessView(app: app, model: model) }
     }
 }
@@ -89,26 +98,134 @@ struct PdfView: UIViewRepresentable {
 enum PagePrinter {
     private final class Sheets: UIPrintPageRenderer {
         private let paper: CGRect
+        private let margin: CGFloat
 
-        init(isLetter: Bool) {
-            paper = CGRect(origin: .zero, size: isLetter ? CGSize(width: 612, height: 792) : CGSize(width: 595.2, height: 841.8))
+        init(isLetter: Bool, isNarrow: Bool) {
+            // The rolls of most tills are 80 millimetres wide.
+            let size = isNarrow ? CGSize(width: 226.8, height: 792) : isLetter ? CGSize(width: 612, height: 792) : CGSize(width: 595.2, height: 841.8)
+            (paper, margin) = (CGRect(origin: .zero, size: size), isNarrow ? 12 : 48)
             super.init()
         }
 
         override var paperRect: CGRect { paper }
-        override var printableRect: CGRect { paper.insetBy(dx: 48, dy: 48) }
+        override var printableRect: CGRect { paper.insetBy(dx: margin, dy: margin) }
     }
 
-    static func pdf(_ html: String, isLetter: Bool) -> Data {
-        let sheets = Sheets(isLetter: isLetter)
+    /// A picture at the top of the first page. In the HTML it would come too late to be printed.
+    struct Logo {
+        let image: UIImage
+        let height: CGFloat
+        /// 0 is left, 1 is right.
+        let place: CGFloat
+    }
+
+    static func pdf(_ html: String, isLetter: Bool, isNarrow: Bool = false, logo: Logo? = nil) -> Data {
+        let sheets = Sheets(isLetter: isLetter, isNarrow: isNarrow)
         sheets.addPrintFormatter(UIMarkupTextPrintFormatter(markupText: html), startingAtPageAt: 0)
         return UIGraphicsPDFRenderer(bounds: sheets.paperRect).pdfData { context in
             sheets.prepare(forDrawingPages: NSRange(location: 0, length: sheets.numberOfPages))
             for page in 0..<sheets.numberOfPages {
                 context.beginPage()
                 sheets.drawPage(at: page, in: sheets.paperRect)
+                if page == 0, let logo, logo.image.size.width > 0, logo.image.size.height > 0 {
+                    let room = sheets.printableRect, scale = min(logo.height / logo.image.size.height, room.width / logo.image.size.width)
+                    let size = CGSize(width: logo.image.size.width * scale, height: logo.image.size.height * scale)
+                    logo.image.draw(in: CGRect(origin: CGPoint(x: room.minX + (room.width - size.width) * logo.place, y: room.minY), size: size))
+                }
             }
         }
+    }
+}
+
+/// How invoices look on paper. It is kept with the book.
+private struct PageOptionsView: View {
+    let app: AppModel
+    let model: BusinessModel
+    @State private var page = PageChoices()
+    @State private var picked: PhotosPickerItem?
+    @State private var failed = false
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let problem = model.problem {
+                    Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
+                }
+                Section {
+                    Picker("Style", selection: $page.style) {
+                        ForEach(PageChoices.Style.allCases) { Text(PrintedPage.title(of: $0)) }
+                    }
+                }
+                Section {
+                    if let logo = page.logo.flatMap(UIImage.init) {
+                        Image(uiImage: logo).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: 80).accessibilityLabel("Logo")
+                        Picker("Size of the logo", selection: Binding(get: { page.logoHeight ?? PrintedPage.logoHeights[1] }, set: { page.logoHeight = $0 })) {
+                            Text("Small").tag(PrintedPage.logoHeights[0])
+                            Text("Medium").tag(PrintedPage.logoHeights[1])
+                            Text("Large").tag(PrintedPage.logoHeights[2])
+                        }
+                        Button("Remove the logo", role: .destructive) { (page.logo, page.logoHeight) = (nil, nil) }
+                    } else {
+                        PhotosPicker(selection: $picked, matching: .images) { Label("Choose a logo", systemImage: "photo") }
+                    }
+                }
+                Section {
+                    DisclosureGroup("What is on it") {
+                        ForEach(PageChoices.Part.allCases) { part in
+                            Toggle(PrintedPage.title(of: part), isOn: Binding(get: { page.parts.contains(part) }, set: { isOn in
+                                if isOn { page.parts.insert(part) } else { page.parts.remove(part) }
+                            }))
+                        }
+                    }
+                    DisclosureGroup("Words of your own") {
+                        TextField("Instead of \u{201C}Invoice\u{201D}", text: $page.title)
+                        TextField("Before your name, such as Pay to", text: $page.payable)
+                        TextField("Before your contact, such as Questions to", text: $page.contact)
+                        TextField("At the end, such as Thank you", text: $page.closing, axis: .vertical).lineLimit(1...5)
+                    }
+                } footer: {
+                    Text("These are kept with your book, for every invoice.")
+                }
+                if page != PageChoices() { Section { Button("Reset the options") { page = PageChoices() } } }
+            }
+            .disabled(model.isWorking)
+            .navigationTitle("Options")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { Task { if await model.savePage(page) { dismiss() } } } }
+            }
+        }
+        .announces(model.problem)
+        .coveredWhenAway(app)
+        .onChange(of: picked) { _, item in
+            guard let item else { return }
+            picked = nil
+            Task {
+                let data = try? await item.loadTransferable(type: Data.self)
+                page.logo = data.flatMap(UIImage.init).flatMap(Self.small)
+                failed = page.logo == nil
+            }
+        }
+        .alert("That photo could not be used", isPresented: $failed) { Button("OK") {} }
+        .onAppear {
+            model.problem = nil
+            page = model.pageChoices
+        }
+    }
+
+    /// Large enough for paper, small enough for the book's backup.
+    private static func small(_ image: UIImage) -> Data? {
+        let longest = max(image.size.width, image.size.height)
+        guard longest > 0 else { return nil }
+        let scale = min(1, 900 / longest), size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let drawn = UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+        // PNG keeps what is see-through. A photo is much smaller as JPEG.
+        guard let png = drawn.pngData(), png.count <= 500_000 else { return drawn.jpegData(compressionQuality: 0.85) }
+        return png
     }
 }
 

@@ -166,6 +166,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   that GnuCash follows (`scripts/budget-signs.py`, 1,750 random budgets the same, 250 of them kept).
 - [x] 5.1j Statements side by side: the balance sheet and the income statement with a column for each week, month, quarter, half year or year, in
   one table whose names stay in place, on paper and as a spreadsheet.
+- [x] 5.1l Invoices in three styles, the Transaction Breakdown Report, and the American tax return: each account on its line, the report, and the
+  file for tax programs (TXF)
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
   2026-12-26). And saved report settings. This needs an interpreter of
   our own for the part of Guile and of the report functions that such files use, behaviour only, no code from

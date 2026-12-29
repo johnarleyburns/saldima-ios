@@ -137,7 +137,7 @@ struct EntryView: View {
     private func line(_ id: Guid) -> some View {
         HStack {
             Button { picking = .line(id) } label: {
-                Text(model.accountName(on: .line(id)) ?? say("Choose")).frame(maxWidth: .infinity, alignment: .leading)
+                Text(model.accountName(on: .line(id)) ?? (model.paysBack(id) ? say("Choose the loan") : say("Choose"))).frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(.borderless)
             TextField(model.rest, text: $model[amount: id])
@@ -218,6 +218,10 @@ private struct LoanView: View {
     }
 
     private func field(_ title: String, _ empty: String, _ text: Binding<String>, _ keyboard: UIKeyboardType) -> some View {
-        LabeledContent(title) { TextField(empty, text: text).keyboardType(keyboard).multilineTextAlignment(.trailing) }
+        // The name in full, and the field takes what is left.
+        HStack {
+            Text(title).layoutPriority(1).accessibilityHidden(true)
+            TextField(empty, text: text).keyboardType(keyboard).multilineTextAlignment(.trailing).accessibilityLabel(Text(title))
+        }
     }
 }

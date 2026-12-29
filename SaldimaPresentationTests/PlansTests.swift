@@ -185,6 +185,7 @@ struct PlansTests {
         #expect(form.isSplit && form.usesFormulas && !form.canSave && form.repeats?.ending == .afterTimes && form.repeats?.times == 12)
         // What was chosen before is the category of the interest, so only the debt is missing.
         #expect(form.account(on: .line(form.lines[1])) == desk.expense && form.account(on: .line(form.lines[0])) == nil)
+        #expect(form.paysBack(form.lines[0]) && !form.paysBack(form.lines[1]))
         form.choose(desk.income, for: .line(form.lines[0]))
         await form.save()
         #expect(form.isSaved && form.problem == nil)

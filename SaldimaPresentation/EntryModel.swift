@@ -274,6 +274,9 @@ public final class EntryModel: Identifiable {
         repeats?.times = loan.count ?? 1
     }
 
+    /// A line that makes a debt smaller.
+    public func paysBack(_ line: Guid) -> Bool { usesFormulas && self[amount: line].hasPrefix("ppmt") }
+
     public var kind: Kind {
         get { fields.kind }
         set {

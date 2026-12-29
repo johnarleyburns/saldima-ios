@@ -31,7 +31,10 @@ today, and what is planned for the first day counts once. The six budget reports
 321 pages (`scripts/budget-answers.py`, `SaldimaBook/BudgetReports.swift`) and have
 five pages under Reports, as an income statement and a profit and loss are the same. Missing of these are the notes and the links to transactions.
 The two multicolumn statements are the option "Side by side" of the balance sheet and the income statement, compared on 218 pages
-(`scripts/column-answers.py`, `SaldimaBook/ColumnReports.swift`); only the link to a chart is missing. What is missing: the picture on paper, other currencies and price
+(`scripts/column-answers.py`, `SaldimaBook/ColumnReports.swift`); only the link to a chart is missing. The Transaction Breakdown Report is
+compared on 144 pages (`scripts/breakdown-answers.py`, `SaldimaBook/BreakdownReport.swift`). Invoices are printed in three
+styles, the Printable Invoice, the Tax Invoice and the Receipt, compared on 20 pages (`scripts/style-answers.py`, `SaldimaPresentation/PrintedPage.swift`).
+A logo stands at the top. Missing of these are the choice of what stands where, fonts and colours. What is missing: the drawing of a chart on paper, other currencies and price
 sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
 balance.
 
@@ -88,13 +91,13 @@ Later versions of GnuCash can add some. The list is compared again before the re
 - [ ] Expense Over Time
 - [ ] Income/Expense Chart
 - [ ] Income & Expense Linechart
-- [ ] Income vs. Day of Week
-- [ ] Expenses vs. Day of Week
+- [x] Income vs. Day of Week
+- [x] Expenses vs. Day of Week
 
 ## Transactions
 
 - [ ] Transaction Report
-- [ ] Transaction Breakdown Report (new in 5.16)
+- [x] Transaction Breakdown Report (new in 5.16)
 - [ ] Reconciliation Report
 - [x] Future Scheduled Transactions Summary
 
@@ -117,15 +120,19 @@ Later versions of GnuCash can add some. The list is compared again before the re
 - [ ] Employee Report
 - [ ] Job Report
 - [ ] Printable Invoice
-- [ ] Easy Invoice
-- [ ] Fancy Invoice
+- [x] Easy Invoice (the same as the Printable Invoice, with another place for the date of today)
+- [x] Fancy Invoice (the same, without it)
 - [ ] Tax Invoice
 - [ ] Australian Tax Invoice
 - [ ] Receipt
 
 ## Taxes
 
-- [ ] Tax Schedule Report/TXF Export
+- [x] Tax Schedule Report/TXF Export, for a person's return (18 pages and their TXF files the same: `scripts/schedule-answers.py`, `SaldimaBook/TaxSchedule.swift`).
+      The names and numbers of the 331 lines come from the public description of the Tax Exchange Format (version 042), not from GnuCash.
+      Different on purpose: entries that close a year are left out, March 1 counts for the year that begins there, and sales of securities are left
+      out of the file until their days and costs are known here (6). Still missing: the lines of business returns (1065, 1120, 1120-S), of which only
+      the numbers are shown; the line numbers of this year's forms; accounts in other currencies.
 
 ## Investments
 

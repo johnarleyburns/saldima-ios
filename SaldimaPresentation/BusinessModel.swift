@@ -270,7 +270,7 @@ public final class BusinessModel {
         rate.parts.isEmpty ? rate.name : "\(rate.name) (\(rate.parts.map(text).joined(separator: " + ")))"
     }
 
-    private func text(_ part: TaxRate.Part) -> String {
+    func text(_ part: TaxRate.Part) -> String {
         part.isPercent ? AmountText.typed(part.amount) + "%" : Amount(Self.padded(part.amount)).map(money) ?? part.amount
     }
 
@@ -291,6 +291,10 @@ public final class BusinessModel {
 
     public var partners: [ListBusiness.Partner] { known[kind]?.partners ?? [] }
     var ownCard: BusinessCard? { known.values.first?.own }
+    /// How invoices look on paper.
+    public var pageChoices: PageChoices { known.values.first?.page ?? .init() }
+    func number(ofPartner id: Guid) -> String? { known.values.lazy.flatMap(\.partners).first { $0.id == id }?.number }
+    func rate(_ id: Guid) -> TaxRate? { known.values.lazy.flatMap(\.taxRates).first { $0.id == id } }
     func partner(_ id: Guid) -> PartnerCard? { known.values.lazy.flatMap(\.partners).first { $0.id == id }?.card }
     public func document(_ id: Guid) -> Document? { known.values.lazy.flatMap(\.documents).first { $0.id == id } }
     public func kind(of id: Guid) -> BusinessKind {

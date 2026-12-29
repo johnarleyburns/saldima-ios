@@ -10,19 +10,22 @@ struct ReportGrid: View {
     let rows: [ReportModel.Row]
     /// Nil for an account that is gone.
     let opens: (ReportModel.Row) -> (() -> Void)?
-    @ScaledMetric(relativeTo: .body) private var nameWidth = 128
-    @ScaledMetric(relativeTo: .caption) private var titleWidth = 92
+    @ScaledMetric(relativeTo: .body) private var nameWidth = 120
+    @ScaledMetric(relativeTo: .caption) private var titleWidth = 80
+    /// Of the tallest title. The corner beside them is as high, or they would show through while they slide away.
+    private var titleHeight: CGFloat { columns.indices.compactMap { heights[$0] }.max() ?? 0 }
+    @State private var heights: [Int: CGFloat] = [:]
     @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         ScrollView(.horizontal) {
-            Grid(alignment: .trailing, horizontalSpacing: Spacing.m, verticalSpacing: Spacing.m) {
+            Grid(alignment: .trailing, horizontalSpacing: Spacing.m - Spacing.xs, verticalSpacing: Spacing.m) {
                 GridRow(alignment: .bottom) {
-                    // As high as the titles, or they would show beside it.
-                    pinned(Color.clear.frame(maxHeight: .infinity)).gridCellUnsizedAxes(.vertical)
+                    pinned(Color.clear.frame(height: titleHeight))
                     ForEach(columns.indices, id: \.self) { index in
                         Text(columns[index]).font(.saldimaCaption).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
                             .frame(width: titleWidth, alignment: .trailing).fixedSize(horizontal: false, vertical: true)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[index] = $0 }
                     }
                 }
                 .accessibilityHidden(true)
@@ -43,7 +46,11 @@ struct ReportGrid: View {
     }
 
     @ViewBuilder private func name(_ row: ReportModel.Row) -> some View {
-        let words = Text(row.title).lineLimit(2).multilineTextAlignment(.leading).padding(.leading, CGFloat(min(row.depth, 4)) * Spacing.s)
+        let words = VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(row.title).lineLimit(2)
+            if !row.detail.isEmpty { Text(row.detail).font(.saldimaCaption).foregroundStyle(.secondary).lineLimit(1) }
+        }
+        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).padding(.leading, CGFloat(min(row.depth, 4)) * Spacing.s)
         if let open = opens(row) {
             Button(action: open) { words }.buttonStyle(.plain)
         } else {
@@ -55,6 +62,8 @@ struct ReportGrid: View {
         let isRightToLeft = direction == .rightToLeft
         return content
             .frame(width: nameWidth, alignment: .leading)
+            // So that no amount touches a name while it slides away below it.
+            .padding(.trailing, Spacing.s)
             .background(Color(.secondarySystemGroupedBackground))
             .visualEffect { view, place in
                 let seen = place.bounds(of: .scrollView(axis: .horizontal)) ?? .zero

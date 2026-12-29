@@ -82,6 +82,43 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(net.exists)
         tap("Sales", in: app)
         expect("Sales", in: app)
+        back(app)
+        back(app)
+        tap("Transaction breakdown", in: app)
+        expect("Transaction breakdown", in: app)
+        // The tab below is called Accounts.
+        app.buttons.matching(NSPredicate(format: "label == 'Account' OR label BEGINSWITH 'Account,'")).firstMatch.tap()
+        tap("Supplies", in: app)
+        let entry = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Paper Mill Supplies'")).firstMatch
+        let hasEntries = entry.waitForExistence(timeout: 20)
+        picture("52 breakdown")
+        XCTAssertTrue(hasEntries, app.debugDescription)
+        // It stands below a year of them.
+        app.swipeUp()
+        picture("52a breakdown, its end")
+        XCTAssertTrue(app.staticTexts["Total"].firstMatch.exists, app.debugDescription)
+    }
+
+    func testAccountsGoOnTheTaxReturn() {
+        let app = start()
+        tap("Reports", in: app)
+        tap("US tax return", in: app)
+        expect("US tax return", in: app)
+        tap("Accounts on the return", in: app)
+        expect("Accounts on the return", in: app)
+        for (account, line) in [("Services", "Other income-misc."), ("Supplies", "IRA contribution self")] {
+            tap(account, in: app)
+            expect(account, in: app)
+            tap(line, in: app)
+            picture("54 \(account) on a line")
+            back(app)
+            XCTAssertTrue(app.staticTexts["Form 1040: \(line)"].waitForExistence(timeout: 10) || app.buttons.containing(
+                NSPredicate(format: "label CONTAINS %@", line)).firstMatch.exists, "\(account) is on no line")
+        }
+        picture("54a accounts on the return")
+        back(app)
+        XCTAssertTrue(app.staticTexts["Form 1040"].firstMatch.waitForExistence(timeout: 10))
+        picture("54b tax return")
     }
 
     func testStatementsOpenAndSoDoTheirAccounts() {
@@ -132,7 +169,6 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Options"].waitForNonExistence(timeout: 10))
         back(app)
         expect("Reports", in: app)
-        app.swipeUp()
         tap("Sales tax statement", in: app)
         expect("Sales tax statement", in: app)
         picture("3g tax statement")
@@ -461,6 +497,25 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(page.waitForExistence(timeout: 10), "the page does not say whose invoice it is")
         picture("38b the page")
         XCTAssertTrue(app.navigationBars["Print or send"].buttons["Share"].exists)
+        for (style, name) in [("Tax invoice", "53a tax invoice"), ("Receipt for a till", "53b receipt")] {
+            app.navigationBars["Print or send"].buttons["More"].firstMatch.tap()
+            app.buttons["Options"].firstMatch.tap()
+            expect("Options", in: app)
+            tap("Style", in: app)
+            app.buttons[style].firstMatch.tap()
+            if style == "Tax invoice" {
+                tap("Choose a logo", in: app)
+                // The row itself has a small picture called photo.
+                let photo = app.images.matching(NSPredicate(format: "label CONTAINS 'Photo' AND identifier != 'photo'")).firstMatch
+                XCTAssertTrue(photo.waitForExistence(timeout: 30), "the photo library did not open")
+                photo.tap()
+                XCTAssertTrue(app.buttons["Remove the logo"].waitForExistence(timeout: 30))
+                picture("53 page options")
+            }
+            app.navigationBars["Options"].buttons["Save"].tap()
+            XCTAssertTrue(app.navigationBars["Options"].waitForNonExistence(timeout: 10))
+            picture(name)
+        }
         app.navigationBars["Print or send"].buttons["Close"].tap()
         XCTAssertTrue(app.navigationBars["Print or send"].waitForNonExistence(timeout: 10))
         app.navigationBars["Invoice 1001"].buttons["Close"].tap()

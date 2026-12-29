@@ -54,6 +54,8 @@ public final class ReportModel {
     public var showsTax = false
     /// Of the summary of all customers.
     public var customers = CustomerChoices()
+    /// Of the tax return.
+    public var tax = TaxChoices()
     /// Of a report about a budget.
     public var budgeting = BudgetChoices()
     private let start: LedgerChoices
@@ -63,6 +65,7 @@ public final class ReportModel {
     private(set) var drawn: RunChart.Reply?
     private var told: RunParty.Reply?
     private var ranked: RunCustomers.Reply?
+    private(set) var filed: RunTaxReturn.Reply?
     private(set) var planned: RunBudget.Reply?
     private var turn = 0
     private let tools: any ToolCaller
@@ -74,8 +77,6 @@ public final class ReportModel {
         var ledger = LedgerChoices.usual(for: report)
         if let account { ledger.accounts = [account] }
         (self.ledger, start) = (ledger, ledger)
-        // A tax is mostly paid for the quarter that is over.
-        period = report == .taxStatement ? .lastQuarter : report.looksAhead ? .nextQuarter : .thisYear
         chart = .usual(for: report)
         choices = .usual(for: report)
         budgeting = Self.usualBudgeting(for: report)
@@ -83,6 +84,9 @@ public final class ReportModel {
         self.clock = clock
         self.when = when
         let today = when.dayOf(clock.now())
+        // A sales tax is mostly paid for the quarter that is over, and a return is made in the first months of the next year.
+        let isEarly = ["01", "02", "03", "04"].contains(today.rawValue.dropFirst(5).prefix(2))
+        period = report == .taxStatement ? .lastQuarter : report.looksAhead ? .nextQuarter : report == .taxReturn && isEarly ? .lastYear : .thisYear
         custom = StatementPeriod.thisYear.days(today: today) ?? (today, today)
     }
 
@@ -105,6 +109,7 @@ public final class ReportModel {
         case .equityStatement: say("Equity statement")
         case .cashFlow: say("Cash flow")
         case .transactionReport: say("Transaction report")
+        case .transactionBreakdown: say("Transaction breakdown")
         case .generalLedger: say("General ledger")
         case .reconciliationReport: say("Reconciliation report")
         case .generalJournal: say("General journal")
@@ -125,6 +130,7 @@ public final class ReportModel {
         case .budgetFlow: say("Budget by account")
         case .budgetChart: say("Budget over time")
         case .customerSummary: say("Customer summary")
+        case .taxReturn: say("US tax return")
         case .register: say("Account report")
         case .party: say("Invoices and payments")
         }
@@ -135,7 +141,7 @@ public final class ReportModel {
         [
             (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance, .equityStatement]),
             (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow, .customerSummary]),
-            (say("Transactions"), [.transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .plannedSummary]),
+            (say("Transactions"), [.transactionReport, .transactionBreakdown, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .taxReturn, .plannedSummary]),
             (say("Charts"), [.netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .balanceForecast, .assetChart, .liabilityChart, .incomeChart, .expenseChart]),
             (say("Budget"), [.budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart]),
         ]
@@ -169,11 +175,16 @@ public final class ReportModel {
         report == .balanceSheet && choices.step == nil || report == .accountSummary || chart.view == .divided && (report == .assetChart || report == .liabilityChart)
     }
 
-    public var periods: [StatementPeriod] { isOfOneDay ? [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom] : report.looksAhead ? StatementPeriod.future : StatementPeriod.past }
+    public var periods: [StatementPeriod] { isOfOneDay ? [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom] : report.looksAhead ? StatementPeriod.future : report == .taxReturn ? StatementPeriod.taxes : StatementPeriod.past }
 
     public func name(of period: StatementPeriod) -> String { StatementModel.name(of: period, isOfOneDay: isOfOneDay) }
 
-    private var days: (from: Day, to: Day) { period.days(today: when.dayOf(clock.now())) ?? custom }
+    private var days: (from: Day, to: Day) {
+        let days = period.days(today: when.dayOf(clock.now())) ?? custom
+        // The return is about the whole year, also while it is not over.
+        guard report == .taxReturn, period == .thisYear, let end = Day(days.from.rawValue.prefix(4) + "-12-31") else { return days }
+        return (days.from, end)
+    }
 
     public var covers: String { report.isBudget ? budgetCovers : isOfOneDay ? when.fullDay(days.to) : say("\(when.fullDay(days.from)) to \(when.fullDay(days.to))") }
 
@@ -207,6 +218,7 @@ public final class ReportModel {
         let chart: RunChart?
         let party: RunParty?
         let customers: RunCustomers?
+        let tax: RunTaxReturn?
         let budget: RunBudget?
     }
 
@@ -217,6 +229,7 @@ public final class ReportModel {
             chart: report.isChart ? RunChart(report, from: days.from, to: days.to, choices: chart) : nil,
             party: party.map { RunParty($0.id, isJob: $0.isJob, from: days.from, to: days.to, isAgedByPosting: isAgedByPosting) },
             customers: report == .customerSummary ? RunCustomers(from: days.from, to: days.to, choices: customers) : nil,
+            tax: report == .taxReturn ? RunTaxReturn(from: days.from, to: days.to, choices: tax) : nil,
             budget: report.isBudget ? RunBudget(report, choices: choices, budgeting: budgeting) : nil)
     }
 
@@ -245,47 +258,64 @@ public final class ReportModel {
                 let new = try await tools.call(customers)
                 guard turn == self.turn else { return }
                 (ranked, trouble) = (new, nil)
+            } else if let tax = question.tax {
+                let new = try await tools.call(tax)
+                guard turn == self.turn else { return }
+                (filed, trouble) = (new, nil)
             } else {
                 let new = try await tools.call(question.report)
                 guard turn == self.turn else { return }
                 (reply, trouble) = (new, nil)
             }
         } catch {
-            if turn == self.turn, let found = LoadTrouble(error) { (reply, listed, drawn, told, ranked, planned, trouble) = (nil, nil, nil, nil, nil, nil, found) }
+            if turn == self.turn, let found = LoadTrouble(error) { (reply, listed, drawn, told, ranked, filed, planned, trouble) = (nil, nil, nil, nil, nil, nil, nil, found) }
         }
     }
 
     /// Its rows have details and more than one amount.
-    public var hasDetails: Bool { report.isLedger || report.isChart || report == .party || report == .customerSummary || [.budgetReport, .budgetFlow, .budgetChart].contains(report) }
-    public var isKnown: Bool { reply != nil || listed != nil || drawn != nil || told != nil || ranked != nil || planned != nil }
+    public var hasDetails: Bool { report.isLedger || report.isChart || report == .party || report == .customerSummary || report == .taxReturn || [.budgetReport, .budgetFlow, .budgetChart].contains(report) }
+    public var isKnown: Bool { reply != nil || listed != nil || drawn != nil || told != nil || ranked != nil || filed != nil || planned != nil }
     public var isChanged: Bool {
         if report == .party { return isAgedByPosting || showsTax }
         if report == .customerSummary { return customers != CustomerChoices() }
+        if report == .taxReturn { return tax != TaxChoices() }
         if report.isBudget {
             // Which budget and which periods is no option, but what the report is about.
             var usual = Self.usualBudgeting(for: report)
             (usual.budget, usual.first, usual.last) = (budgeting.budget, budgeting.first, budgeting.last)
             return choices != .usual(for: report) || budgeting != usual || chart.look != ChartChoices.usual(for: report).look
         }
-        return report.isLedger ? ledger != start : report.isChart ? chart != .usual(for: report) : choices != ReportChoices()
+        return report.isLedger ? ledger != start : report.isChart ? chart != .usual(for: report) : changes(choices) != ReportChoices()
+    }
+
+    /// Which account a breakdown is about is no option.
+    private func changes(_ choices: ReportChoices) -> ReportChoices {
+        guard report == .transactionBreakdown else { return choices }
+        var choices = choices
+        choices.accounts = nil
+        return choices
     }
 
     public func resetOptions() {
+        let accounts = report == .transactionBreakdown ? choices.accounts : nil
+        defer { if let accounts { choices.accounts = accounts } }
         let (budget, first, last) = (budgeting.budget, budgeting.first, budgeting.last)
         budgeting = Self.usualBudgeting(for: report)
         (budgeting.budget, budgeting.first, budgeting.last) = (budget, first, last)
         (choices, ledger, chart, customers) = (.usual(for: report), start, .usual(for: report), CustomerChoices())
-        (isAgedByPosting, showsTax) = (false, false)
+        (isAgedByPosting, showsTax, tax) = (false, false, TaxChoices())
     }
 
     public var caveat: String? {
-        let isShort = (reply?.complete ?? listed?.complete ?? drawn?.complete ?? ranked?.complete ?? planned?.complete) == false
-        let caveats = [chartCaveat, isShort ? say("Some foreign balances have no exchange rate and are not counted.") : nil].compactMap(\.self)
+        let isWhole: [Bool?] = [reply?.complete, listed?.complete, drawn?.complete, ranked?.complete, filed?.complete, planned?.complete]
+        let isShort = isWhole.contains(false)
+        let caveats = [chartCaveat, taxCaveat, isShort ? say("Some foreign balances have no exchange rate and are not counted.") : nil].compactMap(\.self)
         return caveats.isEmpty ? nil : caveats.joined(separator: " ")
     }
 
     /// Of the amounts, when there are more than one.
     public var columns: [String] {
+        if let reply, !reply.accounts.isEmpty { return reply.accounts }
         if let reply, !reply.columns.isEmpty { return reply.columns.map { when.column($0.from, $0.to) } }
         guard report == .trialBalance else { return [] }
         guard choices.trial == .workSheet else { return [say("Debit"), say("Credit")] }
@@ -299,7 +329,13 @@ public final class ReportModel {
     /// It can have a column for each month, quarter and so on.
     public var canBeSideBySide: Bool { [.balanceSheet, .incomeStatement, .profitAndLoss].contains(report) }
     /// It has them.
-    public var isSideBySide: Bool { reply?.columns.isEmpty == false }
+    public var isSideBySide: Bool { reply.map { !$0.columns.isEmpty || !$0.accounts.isEmpty } ?? false }
+
+    /// The one that a breakdown is about.
+    public var account: Guid? {
+        get { choices.accounts?.first }
+        set { choices.accounts = newValue.map { [$0] } }
+    }
 
     /// The lines of a statement, real or planned.
     private var statement: (lines: [RunReport.Row], currency: String)? {
@@ -308,26 +344,30 @@ public final class ReportModel {
 
     public var rows: [Row] {
         if let planned, hasDetails { return budgetRows(planned) }
-        guard let (lines, currency) = statement else { return listed.map(ledgerRows) ?? drawn.map(chartRows) ?? told.map(partyRows) ?? ranked.map(customerRows) ?? [] }
+        guard let (lines, currency) = statement else { return listed.map(ledgerRows) ?? drawn.map(chartRows) ?? told.map(partyRows) ?? ranked.map(customerRows) ?? filed.map(taxRows) ?? [] }
         return lines.enumerated().map { index, row in
-            var account: Guid?, isHeading = false, isTotal = true
+            var account: Guid?, isHeading = false, isTotal = true, detail = "", transaction: TransactionHeader?
             switch row.kind {
             case .account(let id): (account, isTotal) = (id, false)
             case .heading, .moneyIn, .moneyOut: (isHeading, isTotal) = (true, false)
             case .investments, .withdrawals: isTotal = false
+            case .entry(let id, let day, let number):
+                isTotal = false
+                detail = [when.fullDay(day), number].filter { !$0.isEmpty }.joined(separator: " \u{B7} ")
+                transaction = TransactionHeader(id: id, title: row.name, amount: "", date: day, currency: currency, isVoided: false, hasReceipt: false)
             default: isTotal = report != .equityStatement || row.kind != .net
             }
             return Row(
                 id: index, title: title(of: row), depth: row.depth,
                 amounts: row.amounts.map { $0.map { AmountText.text($0, currency: currency) } ?? "" }, account: account, isHeading: isHeading,
-                isTotal: isTotal)
+                isTotal: isTotal, detail: detail, transaction: transaction)
         }
     }
 
     private func title(of row: RunReport.Row) -> String {
         switch row.kind {
         case .heading(let part): Self.title(of: part)
-        case .account: row.name
+        case .account, .entry: row.name
         case .subtotal: say("Total \(row.name)")
         case .total(let part): Self.total(of: part)
         case .earnings: say("Retained earnings")
@@ -360,12 +400,24 @@ public final class ReportModel {
         if let drawn { return chartCsv(drawn) }
         if let told { return partyCsv(told) }
         if let ranked { return customerCsv(ranked) }
+        if let filed { return taxCsv(filed) }
         if let planned, hasDetails { return budgetCsv(planned) }
+        if report == .transactionBreakdown { return breakdownCsv }
         let head = ([say("Level"), say("Name")] + (columns.isEmpty ? [say("Amount")] : columns)).map(Self.field)
         let lines = (statement?.lines ?? []).map { row in
             [String(row.depth), Self.field(title(of: row))] + row.amounts.map { $0?.rawValue ?? "" }
         }
         return ([head] + lines).map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
+    }
+
+    private var breakdownCsv: String {
+        let head = [say("Date"), say("Number"), say("Description")] + columns
+        let lines = (reply?.rows ?? []).map { row in
+            var start = ["", "", Self.field(title(of: row))]
+            if case .entry(_, let day, let number) = row.kind { start = [day.rawValue, Self.field(number), start[2]] }
+            return start + row.amounts.map { $0?.rawValue ?? "" }
+        }
+        return ([head.map(Self.field)] + lines).map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
     }
 
     /// A name that starts like a formula would be worked out by a spreadsheet, so it gets an apostrophe.
@@ -391,7 +443,7 @@ public final class ReportModel {
         let body = rows.map { row in
             let style = row.isHeading ? " class=\"h\"" : row.isTotal ? " class=\"t\"" : ""
             let amounts = row.amounts.map { "<td class=\"n\">\(PrintedPage.safe($0))</td>" }.joined()
-            return "<tr\(style)><td style=\"padding-\(start): \(row.depth * 14)pt\">\(PrintedPage.safe(row.title))</td>\(amounts)</tr>"
+            return "<tr\(style)><td style=\"padding-\(start): \(row.depth * 14)pt\">\(PrintedPage.safe(row.title))\(row.detail.isEmpty ? "" : "<br><small>" + PrintedPage.safe(row.detail) + "</small>")</td>\(amounts)</tr>"
         }.joined()
         return page("<table>\(head)\(body)</table>", columns: columns.count, start: start, end: end, isRightToLeft: isRightToLeft)
     }

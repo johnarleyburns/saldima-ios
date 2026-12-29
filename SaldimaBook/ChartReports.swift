@@ -177,7 +177,7 @@ extension ReportBook {
         }
     }
 
-    private func names() -> [Guid: String] {
+    public func names() -> [Guid: String] {
         var names: [Guid: String] = [:]
         func walk(_ node: Node) {
             names[node.id] = node.name

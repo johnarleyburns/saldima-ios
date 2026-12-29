@@ -28,7 +28,7 @@ struct ReportView: View {
     private let session: Session?
     @State private var model: ReportModel
     /// From a table, in which a line cannot be a link by itself.
-    @State private var opened: Guid?
+    @State private var opened: Route?
     @State private var showsOptions = false
     @State private var isPrinting = false
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -50,7 +50,23 @@ struct ReportView: View {
 
     var body: some View {
         List {
-            if model.report.isBudget { budget } else { Section { period } }
+            if model.report.isBudget {
+                budget
+            } else {
+                Section {
+                    if model.report == .transactionBreakdown {
+                        NavigationLink {
+                            ReportAccountView(accounts: overview.overview?.accounts.filter { !$0.placeholder } ?? [], chosen: $model.account)
+                        } label: {
+                            LabeledContent("Account", value: model.account.flatMap { overview.account($0)?.path } ?? say("Choose"))
+                        }
+                    }
+                    period
+                    if model.report == .taxReturn, let session {
+                        NavigationLink("Accounts on the return") { TaxReturnView(app: app, model: session.taxReturn()) }
+                    }
+                }
+            }
             if model.isKnown {
                 if let picture = model.picture { Section { ReportChart(picture: picture, title: model.title) } }
                 if let nothing = model.nothingToDraw { Text(nothing).foregroundStyle(.secondary) }
@@ -58,7 +74,8 @@ struct ReportView: View {
                     // With very large letters there is no room for a table.
                     if model.isSideBySide, !typeSize.isAccessibilitySize {
                         ReportGrid(columns: model.columns, rows: model.rows) { row in
-                            row.account.flatMap { overview.account($0) }.map { account in { opened = account.id } }
+                            if let transaction = row.transaction { return { opened = .transaction(transaction) } }
+                            return row.account.flatMap { overview.account($0) }.map { account in { opened = .account(account.id) } }
                         }
                     } else {
                         ForEach(model.rows) { row($0) }
@@ -83,14 +100,25 @@ struct ReportView: View {
                     ShareLink(item: CsvFile(text: model.csv, name: model.title), preview: SharePreview(model.title, image: Image(systemName: "tablecells"))) {
                         Label("Spreadsheet (CSV)", systemImage: "tablecells")
                     }
+                    if let txf = model.txf {
+                        ShareLink(item: TxfFile(text: txf, name: model.title), preview: SharePreview(model.title, image: Image(systemName: "doc.text"))) {
+                            Label("For tax software (TXF)", systemImage: "doc.text")
+                        }
+                    }
                 }
                 .disabled(!model.isKnown)
             }
         }
         .task(id: model.question) { await model.load() }
         .onChange(of: overview.changes) { Task { await model.load() } }
-        .navigationDestination(item: $opened) { id in
-            if let session, let account = overview.account(id) { ActivityView(app: app, session: session, account: account) }
+        .navigationDestination(item: $opened) { route in
+            if let session {
+                switch route {
+                case .account(let id): if let account = overview.account(id) { ActivityView(app: app, session: session, account: account) }
+                case .transaction(let header): TransactionView(app: app, session: session, model: session.transaction(header))
+                default: EmptyView()
+                }
+            }
         }
         .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model) }
         .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, model: model) }
@@ -211,7 +239,7 @@ private struct ReportOptionsView: View {
     @Bindable var model: ReportModel
     @Environment(\.dismiss) private var dismiss
 
-    private var hasTable: Bool { !model.hasDetails && ![.trialBalance, .equityStatement, .cashFlow].contains(model.report) }
+    private var hasTable: Bool { !model.hasDetails && ![.trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
     private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss || model.report == .budgetIncome }
     private var parts: [StatementPart] {
@@ -230,8 +258,19 @@ private struct ReportOptionsView: View {
                     }
                 }
                 if model.report == .customerSummary { customers }
+                if model.report == .taxReturn { tax }
                 if model.report.isBudget { budget }
                 if hasTable { table }
+                if model.report == .transactionBreakdown {
+                    Section {
+                        TextField("Words in the description", text: $model.choices.words).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        Stepper(value: $model.choices.mostColumns, in: 2...50) {
+                            LabeledContent("Columns, at most") { Text(model.choices.mostColumns, format: .number) }
+                        }
+                    } footer: {
+                        Text("There is a column for each account that the transactions touch.")
+                    }
+                }
                 if choosesAccounts {
                     Section {
                         NavigationLink {
@@ -313,6 +352,21 @@ private struct ReportOptionsView: View {
         }
     }
 
+    private var tax: some View {
+        Section {
+            Toggle("Every transaction", isOn: $model.tax.showsTransactions)
+            Toggle("Lines without any money", isOn: $model.tax.showsUnused)
+            Toggle("Estimated taxes with the year they are for", isOn: $model.tax.movesEstimates)
+            NavigationLink {
+                ReportAccountsView(accounts: accounts.filter { ["INCOME", "EXPENSE"].contains($0.type) }, chosen: $model.tax.accounts)
+            } label: {
+                LabeledContent("Accounts", value: model.tax.accounts.map { "\($0.count)" } ?? say("Usual", about: "accounts of a report"))
+            }
+        } footer: {
+            Text("What is paid from March to the end of February counts for the year in which March was.")
+        }
+    }
+
     private var customers: some View {
         Section {
             Picker("In order of", selection: $model.customers.order) {
@@ -377,6 +431,31 @@ private struct ReportOptionsView: View {
     }
 }
 
+/// The one account that a report is about. A tap takes it and goes back.
+private struct ReportAccountView: View {
+    let accounts: [Overview.Account]
+    @Binding var chosen: Guid?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        List(accounts, id: \.id) { account in
+            Button {
+                chosen = account.id
+                dismiss()
+            } label: {
+                HStack {
+                    Text(account.path).foregroundStyle(Color.primary)
+                    Spacer(minLength: Spacing.m)
+                    if account.id == chosen { Image(systemName: "checkmark").accessibilityHidden(true) }
+                }
+            }
+            .accessibilityAddTraits(account.id == chosen ? .isSelected : [])
+        }
+        .navigationTitle("Account")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 /// Which accounts a report is about. With none chosen it takes its usual ones.
 struct ReportAccountsView: View {
     let accounts: [Overview.Account]
@@ -438,5 +517,16 @@ private struct CsvFile: Transferable {
         // The mark at the start tells Excel that it is UTF-8.
         DataRepresentation(exportedContentType: .commaSeparatedText) { Data(("\u{FEFF}" + $0.text).utf8) }
             .suggestedFileName { $0.name + ".csv" }
+    }
+}
+
+/// What programs for tax returns read.
+private struct TxfFile: Transferable {
+    let text: String
+    let name: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: UTType(filenameExtension: "txf") ?? .plainText) { Data($0.text.utf8) }
+            .suggestedFileName { $0.name + ".txf" }
     }
 }

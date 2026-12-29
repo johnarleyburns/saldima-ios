@@ -104,6 +104,20 @@ uncaught `std::overflow_error`, "Constructing GncInt128 with uint64_t 1629837952
 `formula-desktop.gnucash`, "Growing" says "100 + i * 2.5", and is entered as $107.50 on March 5 and $110.00 on April 5, 2026. The report counts $100.00
 each time. The interest of a loan is wrong the same way.
 
+### 17. Tax Schedule Report: a closed year has nothing to tax
+
+`tax-desktop.gnucash`, 2026: the entry of December 31 that Close Book makes (it has `book_closing`) is counted. "Gross receipts" falls from $1,460.00
+to $5.00, and rent from $900.00 to $0.00, in the report and in the TXF file.
+
+### 18. Tax Schedule Report: an estimated tax paid on March 1 is in no year
+
+For January 1 to December 31, 2026 the payments of line 521 are taken from March 2, 2026 to the end of February 2027, and for 2025 those from March 2, 2025
+to February 28, 2026. One of March 1, 2026 is in neither.
+
+### 19. TXF export: sales of securities have no amounts
+
+Line 323 ("Long Term gain/loss - security") gets a TD and a TS record without the security, the days, the cost and the sales, which the format demands.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

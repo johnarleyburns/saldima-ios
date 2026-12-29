@@ -24,6 +24,7 @@ CategoryQuestion.swift|\n
 LocalBook.swift|receipts/
 LocalBookBank.swift|noid:
 LocalBookReconcile.swift|file:
+LocalBookTaxReturn.swift|Saldima
 SimplefinFeed.swift|Authorization
 SimplefinFeed.swift|Basic
 StatementReader.swift|\n

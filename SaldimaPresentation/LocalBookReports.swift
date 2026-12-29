@@ -20,6 +20,7 @@ extension LocalBook {
                 var options = BalanceSheetOptions()
                 (options.table, options.hasEquityLast, options.headings, options.totals) = (Self.table(choices), choices.hasEquityLast, titled, totalled)
                 lines = try book.balanceSheet(on: to, options)
+            case .transactionBreakdown: return try await breakdown(call, of: book, in: store, currency: currency)
             case .plannedSummary: lines = try book.plannedSummary(try await store.plannedChanges(from: from, to: to, hasDecimalComma: Self.hasDecimalComma), Self.table(choices))
             case .accountSummary: lines = try book.accountSummary(on: to, Self.table(choices))
             case .incomeStatement, .profitAndLoss:
@@ -38,6 +39,7 @@ extension LocalBook {
             case .transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .register: throw Self.invalid(say("This report lists transactions."))
             case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast: throw Self.invalid(say("This report is a chart."))
             case .budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart: throw Self.invalid(say("This report is about a budget."))
+            case .taxReturn: throw Self.invalid(say("This report is about a tax return."))
             case .party, .customerSummary: throw Self.invalid(say("This report is about customers."))
             case .trialBalance:
                 var options = TrialBalanceOptions()
@@ -55,6 +57,27 @@ extension LocalBook {
             throw Self.invalid(say("The words for closing or adjusting entries are not a valid pattern."))
         }
         return .init(currency: currency, rows: try lines.map(Self.row), complete: !book.leavesSomeOut(until: to))
+    }
+
+    private func breakdown(_ call: RunReport, of book: ReportBook, in store: BookStore, currency: String) async throws -> RunReport.Reply {
+        guard let account = call.choices.accounts?.first else { return .init(currency: currency, rows: [], complete: true) }
+        let found: Breakdown
+        do {
+            found = try book.breakdown(
+                of: account, from: call.from.rawValue, to: call.to.rawValue, words: call.choices.words, mostColumns: call.choices.mostColumns,
+                details: try await store.transactionDetails(in: [account]))
+        } catch ReportError.tooManyColumns {
+            throw Self.invalid(say("These touch too many accounts. Take fewer days, or allow more columns under Options."))
+        }
+        guard !found.rows.isEmpty else { return .init(currency: currency, rows: [], complete: true) }
+        let names = book.names()
+        let rows = try found.rows.map { row in
+            guard let day = Day(row.day) else { throw ClientError.badReply }
+            return RunReport.Row(kind: .entry(row.transaction, day: day, number: row.number), name: row.description, depth: 0, amounts: try row.amounts.map { try $0.map(Self.cents) })
+        }
+        return .init(
+            currency: currency, rows: rows + [.init(kind: .sums, name: "", depth: 0, amounts: try found.totals.map(Self.cents))],
+            complete: !book.leavesSomeOut(until: call.to.rawValue), accounts: found.accounts.map { names[$0] ?? "" })
     }
 
     private func columns(_ call: RunReport, every step: ChartOptions.Step, of book: ReportBook, currency: String) throws -> RunReport.Reply {
