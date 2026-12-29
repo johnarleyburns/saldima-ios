@@ -85,7 +85,7 @@ struct ReportModelPortfolioTests {
 
     @Test("shares that are in no lot are put into some")
     func makeLots() async throws {
-        let model = try await model(.shareLots)
+        let model = try await model(.shareLots) { $0.pickedFrom = $0.when.date(of: Day("2025-01-01")!)! }
         #expect(model.rows.isEmpty && model.nothingToDraw == "No shares are in lots in this time." && model.canMakeLots)
         #expect(await model.makeLots() == nil)
         #expect(!model.canMakeLots && model.caveat?.contains("in no lot") != true && model.rows.first?.title == "Alder Mills" && model.rows[1].title == "Lot 1")
