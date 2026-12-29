@@ -124,7 +124,7 @@ extension ReportBook {
             let day = String(transaction.date.prefix(10))
             guard day >= from, let index = periods.firstIndex(where: { day <= $0.to }), transaction.splits.contains(where: { chosen.contains($0.accountGuid) }) else { continue }
             for side in transaction.splits where !chosen.contains(side.accountGuid) {
-                let value = try units.worth(units.own(side), in: side.accountGuid, on: day)
+                let value = try units.value(of: side, in: transaction, on: day)
                 if value.num < 0 { came[index] = try Money.add(came[index], value.negated()) } else { went[index] = try Money.add(went[index], value) }
             }
         }

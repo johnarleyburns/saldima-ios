@@ -42,6 +42,12 @@ final class LedgerUnits {
         return try rate(unit, target, day)?.of(amount) ?? .zero
     }
 
+    /// What a side counted for in its entry, and not what it is worth: dollars paid for euros are those dollars.
+    func value(of split: StoredSplit, in transaction: StoredTransaction, on day: String) throws -> Money {
+        guard let units, let target, let currency = units.currencies[transaction.guid], split.guid.map({ units.turned[$0] == nil }) ?? true, currency != target else { return split.value }
+        return try rate(currency, target, day)?.of(split.value) ?? .zero
+    }
+
     private func rate(_ unit: CommodityRef, _ target: CommodityRef, _ day: String) throws -> Rate? {
         guard let units else { return nil }
         if source == .averageCost || source == .weighted {
