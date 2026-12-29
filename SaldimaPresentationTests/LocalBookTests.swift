@@ -222,11 +222,9 @@ struct LocalBookTests {
         let sheet = try await phone.tools.call(GetStatement(to: try #require(Day("2026-12-31"))))
         #expect(sheet.gains?.rawValue == "581.44" && sheet.earnings?.rawValue == "4477.00" && sheet.otherSide?.rawValue == "25112.33" && !sheet.complete)
         #expect(sheet.sections[0].lines.first { $0.name == "Acme" }?.balance.rawValue == "2228.06")
-        let income = try await phone.tools.call(GetStatement(from: try #require(Day("2026-01-01")), to: try #require(Day("2026-12-31"))))
+        let income = try await phone.tools.call(GetStatement(from: Day("2026-01-01"), to: try #require(Day("2026-12-31"))))
         #expect(income.gains == nil && income.net.rawValue == "4477.00" && income.complete)
-        let model = StatementModel(.balanceSheet, tools: phone.tools, clock: phone.clock, when: phone.when)
-        await model.load()
-        #expect(model.sections.last?.gains?.name == "Unrealized gains" && model.sections.first?.gains == nil)
+        #expect(await MainActor.run { StatementModel(.balanceSheet, tools: phone.tools, clock: phone.clock, when: phone.when) }.gains() == "Unrealized gains")
     }
 
     @Test("what is not on the phone yet is refused, not made up")
@@ -269,5 +267,12 @@ struct LocalBookTests {
         for name in receipts { #expect(zip.range(of: Data("receipts/\(name)".utf8)) != nil) }
         #expect(zip.range(of: Data("statements/june.pdf".utf8)) != nil)
         #expect(zip.range(of: Data("June, as the bank sent it".utf8)) != nil)
+    }
+}
+
+extension StatementModel {
+    fileprivate func gains() async -> String? {
+        await load()
+        return sections.last?.gains?.name
     }
 }

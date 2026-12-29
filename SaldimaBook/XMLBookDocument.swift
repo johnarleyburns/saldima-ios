@@ -3016,7 +3016,7 @@ extension XMLBookDocument {
             guard let found = firstChild(node, localName: name), let id = firstChild(found, localName: "id") else { return nil }
             return CommodityRef(space: firstChild(found, localName: "space").map(decodedText) ?? "", id: decodedText(id)).today
         }
-        var units: [Guid: CommodityRef] = [:], amounts: [Guid: Money] = [:], own: Set<Guid> = [], turned: [Guid: Money] = [:]
+        var units: [Guid: CommodityRef] = [:], amounts: [Guid: Money] = [:], own: Set<Guid> = [], turned: [Guid: Money] = [:], currencies: [Guid: CommodityRef] = [:]
         for node in children(book, localName: "account") {
             if let guid = guidValue(node, localName: "id"), foreign[guid] != nil { units[guid] = unit(node, "commodity") }
         }
@@ -3030,10 +3030,11 @@ extension XMLBookDocument {
                     turned[guid] = quantity
                 }
             }
-            guard touches, let node = transactionIndex[transaction.guid]?.peek, unit(node, "currency") == base else { continue }
-            own.insert(transaction.guid)
+            guard touches || transaction.splits.contains(where: { $0.guid.map { turned[$0] != nil } ?? false }),
+                  let currency = transactionIndex[transaction.guid].flatMap({ unit($0.peek, "currency") }) else { continue }
+            if currency == base { own.insert(transaction.guid) } else { currencies[transaction.guid] = currency }
         }
-        return ForeignUnits(base: base, units: units, amounts: amounts, own: own, turned: turned, exchange: Exchange(prices().map(BookStore.toPrice)))
+        return ForeignUnits(base: base, units: units, amounts: amounts, own: own, turned: turned, currencies: currencies, exchange: Exchange(prices().map(BookStore.toPrice)))
     }
 
     /// The check number and the notes.
