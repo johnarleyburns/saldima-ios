@@ -26,10 +26,10 @@ struct FlowReportTests {
         return "\(parts[1])/\(parts[2])/\(parts[0].suffix(2))"
     }
 
-    @Test("each number is what GnuCash draws, with every option", arguments: ["reports", "ledger"])
+    @Test("each number is what GnuCash draws, with every option", arguments: ["reports", "ledger", "currency"])
     func numbers(file: String) async throws {
-        let cases = try JSONDecoder().decode([ChartReportTests.Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/flows.json"))).filter { $0.book == file }
-        #expect(cases.count > 170)
+        let cases = try JSONDecoder().decode([ChartReportTests.Case].self, from: Data(contentsOf: Self.root.appendingPathComponent(file == "currency" ? "Fixtures/answers/currency-flows.json" : "Fixtures/answers/flows.json"))).filter { $0.book == file }
+        #expect(cases.count > (file == "currency" ? 140 : 170))
         let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/\(file)-desktop.gnucash"))
         let book = try await store.reportBook()
         await store.close()
@@ -37,6 +37,7 @@ struct FlowReportTests {
         var wrong = 0
         for one in cases {
             let from = try #require(one.text("General/Start Date")), to = try #require(one.text("General/End Date")), step = one.step("General/Step Size") ?? .month
+            let prices = ["pricedb-latest": PriceSource.latest, "average-cost": .averageCost, "weighted-average": .weighted][one.text("General/Price Source") ?? ""] ?? .nearest
             var chosen: Set<Guid>?
             if case .names(let names) = one.options["Accounts/Accounts"] { chosen = Set(names.compactMap { ids[$0] }) }
             if one.report != "Cash Flow Barchart", one.flag("Accounts/Include Sub-Accounts", true) { chosen = chosen.map(book.withChildren) }
@@ -44,7 +45,7 @@ struct FlowReportTests {
             switch one.report {
             case "Average Balance":
                 let periods = try book.averageBalances(
-                    of: #require(chosen), from: from, to: to, step, leavesOutInner: one.flag("Accounts/Exclude transactions between selected accounts", false))
+                    of: #require(chosen), from: from, to: to, step, leavesOutInner: one.flag("Accounts/Exclude transactions between selected accounts", false), prices)
                 var rows = [["Period start", "Period end", "Average", "Maximum", "Minimum", "Gain", "Loss", "Profit"]]
                 for period in periods {
                     let profit = try Money.subtract(period.gained, period.lost)
@@ -53,7 +54,7 @@ struct FlowReportTests {
                 }
                 mine = rows.map { $0.map { .text($0) } }
             case "Cash Flow Barchart":
-                let chart = try book.cashFlowOverTime(of: #require(chosen), from: from, to: to, step)
+                let chart = try book.cashFlowOverTime(of: #require(chosen), from: from, to: to, step, prices)
                 let names: [(ChartData.Name, String)] = [(.moneyIn, "Money In"), (.moneyOut, "Money Out"), (.net, "Net Flow")]
                 let shown = names.filter { one.flag("Display/Show \($0.1)", true) }, series = shown.compactMap { name in chart.series.first { $0.name == name.0 } }
                 var rows: [[String]] = []
@@ -64,7 +65,7 @@ struct FlowReportTests {
                 }
                 mine = rows.map { $0.map { .text($0) } }
             default:
-                let isIncome = one.report.hasPrefix("Income"), sums = try book.weekdays(isIncome ? .income : .expenses, of: chosen, from: from, to: to)
+                let isIncome = one.report.hasPrefix("Income"), sums = try book.weekdays(isIncome ? .income : .expenses, of: chosen, from: from, to: to, prices)
                 let days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
                 // GnuCash draws income as negative, and leaves out a day without any.
                 mine = try zip(days, sums).filter { $0.1.num != 0 }.map { day, sum in

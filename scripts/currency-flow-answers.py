@@ -27,7 +27,7 @@ def slices(page):
     if '"datasets"' not in page:
         return []
     labels, data = (json.loads(re.search(rf'"{key}" : (\[.*?\])', page, re.S)[1]) for key in ["labels", "data"])
-    return [[label.replace("\u00a0", " "), str(number)] for label, number in zip(labels, data, strict=True)]
+    return [[label.replace("\u00a0", " "), number] for label, number in zip(labels, data, strict=True)]
 
 
 cases = []
@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as home:
                 for name, more in [("Average Balance", {"Display/Show table": True, "Display/Show plot": False}), ("Cash Flow Barchart", {"Display/Show Table": True})]:
                     options = {**days, "Accounts/Accounts": accounts, "General/Step Size": random.choice(["MonthDelta", "QuarterDelta", "HalfYearDelta"])}
                     rows = run(home, BOOK, name, {**options, **more})
-                    cases.append({"report": name, "options": options, "rows": [[cell.replace("\u00a0", " ").strip() for cell in row] for row in rows]})
+                    cases.append({"book": "currency", "report": name, "options": options, "rows": [[cell.replace("\u00a0", " ").strip() for cell in row] for row in rows]})
             for kind in ["Income", "Expenses"]:
-                cases.append({"report": f"{kind} vs. Day of Week", "options": days, "rows": run(home, BOOK, f"{kind} vs. Day of Week", days, slices)})
+                cases.append({"book": "currency", "report": f"{kind} vs. Day of Week", "options": days, "rows": run(home, BOOK, f"{kind} vs. Day of Week", days, slices)})
 print("[\n" + ",\n".join(json.dumps(case, ensure_ascii=False, separators=(",", ":")) for case in cases) + "\n]")
