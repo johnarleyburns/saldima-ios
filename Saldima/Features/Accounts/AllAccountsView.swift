@@ -101,9 +101,10 @@ struct AccountRowView: View {
                 .foregroundStyle(.secondary)
                 // Down in either case: the arrow itself points left in Arabic and Hebrew.
                 .rotationEffect(.degrees(row.branch == .open ? (direction == .rightToLeft ? -90 : 90) : 0))
-                // As large as a finger, whatever the arrow is.
-                .frame(width: 36, height: 44)
+                // As large as a finger, whatever the arrow is, but it takes less room than that from the names.
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
+                .padding(.horizontal, -Spacing.xs)
         }
         .buttonStyle(.borderless)
         .opacity(row.branch == .none ? 0 : 1)

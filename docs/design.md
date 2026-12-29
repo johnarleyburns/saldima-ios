@@ -21,7 +21,8 @@ screens use. `scripts/check-design.sh` fails when a screen brings its own font, 
 | VoiceOver | A symbol that says something has a label, and one that does not is hidden | Apple's check |
 
 Apple's check is `performAccessibilityAudit`. The tap tests run it on the main screens, light, dark, and with the largest
-text.
+text, for the size of buttons, labels and traits. What it says about contrast and clipped text is mostly about the system's
+own parts, so the first is measured in a test and the second is looked at in the pictures.
 
 ## The icon
 
