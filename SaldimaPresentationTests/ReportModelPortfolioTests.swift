@@ -17,7 +17,8 @@ struct ReportModelPortfolioTests {
         _ = try await phone.books.add(Data(contentsOf: url), named: "Shares.gnucash", clock: phone.clock, ids: phone.ids)
         let model = ReportModel(report, tools: phone.tools, clock: phone.clock, when: phone.when)
         model.choose(.custom)
-        model.pickedTo = try #require(phone.when.date(of: #require(Day("2025-12-31"))))
+        let day = try #require(Day("2025-12-31"))
+        model.pickedTo = try #require(phone.when.date(of: day))
         change(model)
         await model.load()
         return model
