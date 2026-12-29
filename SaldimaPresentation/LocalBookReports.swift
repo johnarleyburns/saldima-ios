@@ -75,7 +75,12 @@ extension LocalBook {
                 kind: row.kind, name: row.name, depth: row.depth, amounts: row.amounts,
                 own: .init(amount: try Self.decimal(held.amount, held.isCurrency ? 100 : 10_000), unit: held.unit))
         }
-        return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, Self.table(choices).prices), hasPrices: book.hasOtherUnits && call.report != .cashFlow && call.report != .plannedSummary)
+        if call.report == .plannedSummary {
+            // It is about what is to come, and not about what is there.
+            let ahead = book.hasOtherUnits ? try await store.plannedEntries(from: from, to: to, hasDecimalComma: Self.hasDecimalComma) : []
+            return .init(currency: currency, rows: rows, complete: try !ahead.contains(where: \.lacksPrice) && !book.lacksPrices(of: planned, on: to))
+        }
+        return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, Self.table(choices).prices), hasPrices: book.hasOtherUnits && call.report != .cashFlow)
     }
 
     private func breakdown(_ call: RunReport, of book: ReportBook, in store: BookStore, currency: String) async throws -> RunReport.Reply {

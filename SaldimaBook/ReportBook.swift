@@ -230,6 +230,12 @@ public struct ReportBook: Sendable {
         }
     }
 
+    /// Whether one of these has no price that tells its worth.
+    public func lacksPrices(of changes: [Guid: Money], on day: String) throws -> Bool {
+        let units = LedgerUnits(units, transactions, .nearest, only: nil)
+        return try changes.contains { try $0.value.num != 0 && units.foreign($0.key) != nil && units.worth($0.value, in: $0.key, on: day).num == 0 }
+    }
+
     /// Whether something is in such an account by then that no price tells the worth of.
     public func lacksPrices(on day: String, _ source: PriceSource) throws -> Bool {
         guard let units else { return false }

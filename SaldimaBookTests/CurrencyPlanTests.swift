@@ -99,7 +99,7 @@ struct CurrencyPlanTests {
         #expect(try await store.currency(of: other) == "USD")
         let all = try await store.transactions()
         func side(_ id: Guid, _ name: String) throws -> StoredSplit { try #require(all.first { $0.guid == id }?.splits.first { $0.accountGuid == ids[name] }) }
-        #expect(try side(one, "Euro bank").quantity?.normalized() == Money(num: -50, denom: 1))
+        #expect(try side(one, "Euro bank").value.normalized() == Money(num: -50, denom: 1))
         #expect(try side(other, "Bank").value.normalized() == Money(num: -110, denom: 1))
         #expect(try side(other, "Euro bank").value.normalized() == Money(num: 110, denom: 1))
         #expect(try side(other, "Euro bank").quantity?.normalized() == Money(num: 91_48, denom: 100).normalized())

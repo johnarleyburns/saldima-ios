@@ -157,7 +157,7 @@ struct EntryCurrencyTests {
         #expect(sides(try await transaction("Something new")) == ["Bank -100.00", "Euro bank 66.67 = 56.50 EUR", "Paris 33.33 = 28.25 EUR"])
     }
 
-    @Test("the chooser says which currency an account is in, and a schedule offers only the book's own")
+    @Test("the chooser says which currency an account is in, in a schedule too")
     func choices() async throws {
         let model = try await new(.expense, "1", from: "Bank", to: "Food")
         #expect(model.amountTitle == "Amount")
@@ -166,7 +166,7 @@ struct EntryCurrencyTests {
         let plan = EntryModel(
             in: nil, repeats: RepeatModel(when: phone.when), tools: phone.tools, overview: overview, cache: cache, clock: phone.clock,
             ids: phone.ids, when: phone.when)
-        #expect(!plan.choices(for: .money).sections.flatMap(\.rows).contains { $0.name == "Euro card" })
+        #expect(plan.choices(for: .money).sections.flatMap(\.rows).first { $0.name == "Euro card" }?.place?.hasSuffix("EUR") == true)
     }
 
     @Test("nothing is stored that says how much there is in one currency only")

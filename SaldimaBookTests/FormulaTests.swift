@@ -108,8 +108,11 @@ struct FormulaTests {
         let answers = try answers(), (store, url) = try opened(), ids = SystemIDGenerator()
         defer { try? FileManager.default.removeItem(at: url) }
         let plans = try await store.scheduledTransactions(), due = try await store.dueScheduledInstances(asOf: "2026-04-30")
-        // A second currency comes with investments. GnuCash enters "2 ^ 3" as nothing, and puts the other side into Imbalance.
-        let closed: Set = ["Euros", "Euros with a letter", "Broken"]
+        // GnuCash enters "2 ^ 3" as nothing, and puts the other side into Imbalance.
+        let closed: Set = ["Broken"]
+        // It also asks for a rate each time. Here the book has to know one.
+        func ref(_ code: String) -> CommodityRef { .init(space: "CURRENCY", id: code) }
+        _ = try await store.createPrice(.init(commodity: ref("EUR"), currency: ref("USD"), date: "2026-01-01", type: "last", value: Money(num: 5, denom: 4)), ids: ids)
         #expect(Set(plans.filter { !$0.canEnter }.map(\.name)) == closed)
         #expect(plans.count == 19 && plans.first { $0.name == "Hours" }?.asks == ["extra", "hours"] && plans.first { $0.name == "Loan" }?.text == "Loan")
         let letters = answers.values.mapValues { "\($0[0]) / \($0[1])" }
@@ -118,7 +121,7 @@ struct FormulaTests {
             if one.plan == "Postponed", !one.isPostponed { continue }
             let plan = try #require(plans.first { $0.name == one.plan })
             let mine = try #require(due.first { $0.scheduledTransactionGuid == plan.guid && $0.date == one.day }, "\(one)")
-            #expect(mine.count == one.count && mine.isPostponed == one.isPostponed && plan.asks == one.asks, "\(one)")
+            #expect(mine.count == one.count && mine.isPostponed == one.isPostponed && plan.asks == one.asks.filter { !$0.contains("->") }, "\(one)")
             let entry = try await store.approveScheduledInstance(plan.guid, date: one.day, letters: letters.filter { plan.asks.contains($0.key) }, ids: ids)
             guard !one.isPostponed else { continue }
             let right = try #require(answers.entered.first { $0.plan == one.plan && $0.day == one.day })
