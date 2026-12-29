@@ -84,7 +84,7 @@ struct SettingsView: View {
                         } message: {
                             Text("The book, its receipts and its earlier versions are deleted. This cannot be undone. Save a copy first if you may need it.")
                         }
-                    if let problem { Text(problem).font(.callout).foregroundStyle(Color.saldimaProblem) }
+                    if let problem { Text(problem).font(.saldimaNote).foregroundStyle(Color.saldimaProblem) }
                 } header: {
                     Text(bookName)
                 } footer: {
@@ -109,7 +109,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .tint(AccentChoice.green.color)
+        .tint(Color.saldimaAccent)
         .coveredWhenAway(app)
         .announces(problem)
         .onChange(of: lockDelay) { _, delay in app.lock.delay = delay }

@@ -47,7 +47,7 @@ struct InvoicesView: View {
                 Section {
                     Button { showsDue = true } label: {
                         SaldimaRow(title: due.total, subtitle: due.late) { EmptyView() } trailing: {
-                            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(.tertiary).accessibilityHidden(true)
+                            Image(systemName: "chevron.forward").font(.saldimaSmall).foregroundStyle(.tertiary).accessibilityHidden(true)
                         }
                     }
                     .buttonStyle(.plain)

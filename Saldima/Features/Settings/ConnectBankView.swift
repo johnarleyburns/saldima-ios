@@ -61,8 +61,8 @@ struct ConnectBankView: View {
     @ViewBuilder private var token: some View {
         if isOffer {
             VStack(spacing: Spacing.m) {
-                Image(systemName: "building.columns.fill").font(.largeTitle).foregroundStyle(.tint).accessibilityHidden(true)
-                Text("Link your bank account").font(.title2.bold()).multilineTextAlignment(.center)
+                Image(systemName: "building.columns.fill").font(.saldimaLargeTitle).foregroundStyle(.tint).accessibilityHidden(true)
+                Text("Link your bank account").font(.saldimaHeading).multilineTextAlignment(.center)
                 Text("New transactions then come in by themselves, ready to check and file. Saldima can read them, and can never move money.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -86,7 +86,7 @@ struct ConnectBankView: View {
                         ForEach(services.dropFirst()) { service in
                             VStack(alignment: .leading, spacing: Spacing.xs) {
                                 Link(service.name, destination: service.site)
-                                Text(service.hint).font(.callout).foregroundStyle(.secondary)
+                                Text(service.hint).font(.saldimaNote).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -140,7 +140,7 @@ struct ConnectBankView: View {
                     }
                     .pickerStyle(.navigationLink)
                     if let problem = row.problem {
-                        Text(problem).font(.callout).foregroundStyle(Color.saldimaProblem)
+                        Text(problem).font(.saldimaNote).foregroundStyle(Color.saldimaProblem)
                     }
                 }
             }

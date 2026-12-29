@@ -810,6 +810,52 @@ final class TapTests: XCTestCase {
         picture("49e budget over time")
     }
 
+    /// What Apple's own check finds on this screen, with a name for the screen.
+    private func problems(on screen: String, in app: XCUIApplication) throws -> [String] {
+        var found: [String] = []
+        try app.performAccessibilityAudit { issue in
+            let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label.prefix(60))' \($0.frame.integral)" } ?? "no element"
+            found.append("\(screen): \(issue.compactDescription) [\(issue.auditType.rawValue)] \(element)")
+            return true
+        }
+        return found
+    }
+
+    /// The same screens three times: as they are, dark, and with the largest text there is.
+    private func walk(_ look: String, _ more: String...) throws {
+        let app = more.isEmpty ? start() : start(more[0], more[1])
+        var found = try problems(on: "front page", in: app)
+        picture("70 \(look) front page")
+        tap("Net worth", in: app)
+        expect("Balance sheet", in: app)
+        found += try problems(on: "balance sheet", in: app)
+        picture("71 \(look) balance sheet")
+        back(app)
+        tap("Reports", in: app)
+        expect("Reports", in: app)
+        found += try problems(on: "reports", in: app)
+        tap("Net worth", in: app)
+        expect("Net worth", in: app)
+        found += try problems(on: "chart", in: app)
+        picture("72 \(look) chart")
+        back(app)
+        back(app)
+        app.buttons["Settings"].firstMatch.tap()
+        expect("Settings", in: app)
+        found += try problems(on: "settings", in: app)
+        picture("73 \(look) settings")
+        app.buttons["Done"].firstMatch.tap()
+        app.tabBars.buttons["Review"].firstMatch.tap()
+        expect("Review", in: app)
+        found += try problems(on: "review", in: app)
+        picture("74 \(look) review")
+        XCTAssertTrue(found.isEmpty, "\(look): " + found.joined(separator: " | "))
+    }
+
+    func testScreensPassApplesAccessibilityCheck() throws { try walk("light") }
+    func testDarkScreensPassApplesAccessibilityCheck() throws { try walk("dark", "-saldima.appearance", "dark") }
+    func testLargestTextPassesApplesAccessibilityCheck() throws { try walk("large", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL") }
+
     func testSettingsOpen() {
         let app = start()
         app.buttons["Settings"].firstMatch.tap()

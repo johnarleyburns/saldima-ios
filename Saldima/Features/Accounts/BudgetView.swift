@@ -124,7 +124,7 @@ private struct BudgetRow: View {
                 Text(row.rest).font(.saldimaAmount).foregroundStyle(row.isOver ? Color.saldimaProblem : Color.primary)
             }
             if let share = row.share {
-                ProgressView(value: share).tint(row.isOver ? Color.saldimaProblem : Color.accentColor)
+                ProgressView(value: share).tint(row.isOver ? Color.saldimaProblem : Color.saldimaAccent)
             }
             if !row.note.isEmpty { Text(row.note).font(.saldimaCaption).foregroundStyle(.secondary) }
         }

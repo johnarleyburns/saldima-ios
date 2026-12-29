@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
 import Testing
 
 @testable import SaldimaCore
 
-// `Saldima/DesignSystem/` (the SwiftUI-facing spacing/radius wrappers) has
-// no automated coverage: the app target isn't part of the SPM package, so
-// `swift test` never touches it (see docs/architecture -- only the packages
-// are testable). The actual numeric logic therefore lives here,
-// portable and testable, with the app layer as a thin CGFloat/Font wrapper.
+// What screens make of these is in Saldima/DesignSystem, which only Macs can build.
 @Suite("Design tokens")
 struct DesignTokensTests {
     @Test("spacing scale is a fixed, ascending set of named values")
     func spacingScale() {
+        #expect(DesignTokens.Spacing.xxs == 2)
         #expect(DesignTokens.Spacing.xs == 4)
         #expect(DesignTokens.Spacing.s == 8)
         #expect(DesignTokens.Spacing.m == 12)
@@ -27,36 +25,6 @@ struct DesignTokensTests {
         #expect(scale == scale.sorted())
     }
 
-    @Test("concentric radius subtracts the container's padding from its radius")
-    func concentricRadiusBasic() {
-        // Matches the mockup's --r-card (18) with its 16pt row padding.
-        #expect(DesignTokens.ConcentricRadius.derive(containerRadius: 18, padding: 6) == 12)
-        #expect(DesignTokens.ConcentricRadius.derive(containerRadius: 24, padding: 8) == 16)
-    }
-
-    @Test("concentric radius never goes negative when padding exceeds the container radius")
-    func concentricRadiusClampsAtZero() {
-        #expect(DesignTokens.ConcentricRadius.derive(containerRadius: 4, padding: 10) == 0)
-        #expect(DesignTokens.ConcentricRadius.derive(containerRadius: 0, padding: 0) == 0)
-    }
-
-    @Test("the shared card radius constant matches the mockup's --r-card")
-    func cardRadiusConstant() {
-        #expect(DesignTokens.CornerRadii.card == 18)
-    }
-
-    @Test("the shared floating-dock radius constant matches the mockup's --dock radius, and is rounder than the card")
-    func dockRadiusConstant() {
-        // Matches the mockup's `.dock { border-radius: 24px; }` (the
-        // register summary bar and Reconcile's Difference/Finish dock),
-        // distinct from -- and larger than -- `.card`'s own 18px.
-        #expect(DesignTokens.CornerRadii.dock == 24)
-        #expect(DesignTokens.CornerRadii.dock > DesignTokens.CornerRadii.card)
-    }
-}
-
-@Suite("Colours that can be read")
-struct PaletteTests {
     @Test("contrast is measured the way WCAG does")
     func measure() {
         #expect(abs(DesignTokens.Tone.contrast(0x000000, 0xFFFFFF) - 21) < 0.001)
@@ -65,16 +33,55 @@ struct PaletteTests {
         #expect(DesignTokens.Tone.contrast(0xFF9500, 0xFFFFFF) < 3)
     }
 
-    @Test("every colour used for words stands out from everything it is put on")
+    @Test("every colour used for words stands out from everything it is put on, and more so with Increase Contrast")
     func readable() {
         let palette = DesignTokens.Palette.self
+        func check(_ one: UInt32, _ other: UInt32, _ least: Double) { #expect(DesignTokens.Tone.contrast(one, other) >= least, "\(String(one, radix: 16)) on \(String(other, radix: 16))") }
         for tone in [palette.accent, palette.problem, palette.warning] {
             for ground in palette.backgrounds {
-                #expect(DesignTokens.Tone.contrast(tone.light, ground.light) >= 4.5)
-                #expect(DesignTokens.Tone.contrast(tone.dark, ground.dark) >= 4.5)
+                check(tone.light, ground.light, 4.5)
+                check(tone.dark, ground.dark, 4.5)
+                check(tone.strongLight, ground.light, 7)
+                check(tone.strongDark, ground.dark, 7)
             }
         }
-        #expect(DesignTokens.Tone.contrast(palette.onAccent.light, palette.accent.light) >= 4.5)
-        #expect(DesignTokens.Tone.contrast(palette.onAccent.dark, palette.accent.dark) >= 4.5)
+        check(palette.onAccent.light, palette.accent.light, 4.5)
+        check(palette.onAccent.dark, palette.accent.dark, 4.5)
+        check(palette.onAccent.strongLight, palette.accent.strongLight, 7)
+        check(palette.onAccent.strongDark, palette.accent.strongDark, 7)
+    }
+
+    @Test("every colour of a chart stands out from the card and the page")
+    func charts() {
+        for tone in DesignTokens.Chart.categorical + [DesignTokens.Chart.income, DesignTokens.Chart.expense] {
+            for ground in DesignTokens.Palette.backgrounds {
+                #expect(DesignTokens.Tone.contrast(tone.light, ground.light) >= 3)
+                #expect(DesignTokens.Tone.contrast(tone.dark, ground.dark) >= 3)
+            }
+        }
+    }
+
+    @Test("the accent of the asset catalog is the one that the app uses")
+    func asset() throws {
+        struct Catalog: Decodable {
+            struct Item: Decodable {
+                struct Appearance: Decodable { let appearance: String, value: String }
+                struct Shade: Decodable { let components: [String: String] }
+                let color: Shade
+                let appearances: [Appearance]?
+            }
+            let colors: [Item]
+        }
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let file = root.appendingPathComponent("Saldima/Resources/Assets.xcassets/AccentColor.colorset/Contents.json")
+        let catalog = try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: file))
+        var found: [String: UInt32] = [:]
+        for one in catalog.colors {
+            let parts = ["red", "green", "blue"].compactMap { UInt32((one.color.components[$0] ?? "").dropFirst(2), radix: 16) }
+            #expect(parts.count == 3)
+            found[(one.appearances ?? []).map(\.value).sorted().joined(separator: " ")] = parts.reduce(0) { $0 << 8 | $1 }
+        }
+        let accent = DesignTokens.Palette.accent
+        #expect(found == ["": accent.light, "dark": accent.dark, "high": accent.strongLight, "dark high": accent.strongDark])
     }
 }

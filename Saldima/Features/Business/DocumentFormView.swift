@@ -166,7 +166,7 @@ struct DocumentFormView: View {
             }
         } label: {
             let extras = model.extras(line.wrappedValue)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(model.kind == .invoice ? say("Discount and tax") : say("Sales tax"))
                 if !extras.isEmpty { Text(extras).font(.saldimaCaption).foregroundStyle(.secondary) }
             }
@@ -521,7 +521,7 @@ struct InvoiceImportView: View {
                             .foregroundStyle(row.isUsable ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                             .accessibilityElement(children: .combine)
                         }
-                        ForEach(model.warnings, id: \.self) { Text($0).font(.callout) }
+                        ForEach(model.warnings, id: \.self) { Text($0).font(.saldimaNote) }
                     }
                 }
             }

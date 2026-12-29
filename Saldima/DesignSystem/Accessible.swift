@@ -9,10 +9,14 @@ extension Color {
     static let saldimaProblem = Color(DesignTokens.Palette.problem)
     /// Something needs a look.
     static let saldimaWarning = Color(DesignTokens.Palette.warning)
+    static let saldimaAccent = Color(DesignTokens.Palette.accent)
     static let saldimaOnAccent = Color(DesignTokens.Palette.onAccent)
 
     init(_ tone: DesignTokens.Tone) {
-        self.init(light: UIColor(rgb: tone.light), dark: UIColor(rgb: tone.dark))
+        self.init(uiColor: UIColor { traits in
+            let isStrong = traits.accessibilityContrast == .high
+            return UIColor(rgb: traits.userInterfaceStyle == .dark ? (isStrong ? tone.strongDark : tone.dark) : (isStrong ? tone.strongLight : tone.light))
+        })
     }
 }
 
@@ -24,7 +28,7 @@ private extension UIColor {
 }
 
 extension View {
-    /// The main button on a screen. White on the dark green would be too faint.
+    /// The main button in a page. White on the dark green would be too faint.
     func mainButton() -> some View {
         buttonStyle(.borderedProminent).foregroundStyle(Color.saldimaOnAccent)
     }

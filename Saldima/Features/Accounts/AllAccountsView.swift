@@ -97,7 +97,7 @@ struct AccountRowView: View {
     private var chevron: some View {
         Button(action: turn) {
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
+                .font(.saldimaSmall.weight(.semibold))
                 .foregroundStyle(.secondary)
                 // Down in either case: the arrow itself points left in Arabic and Hebrew.
                 .rotationEffect(.degrees(row.branch == .open ? (direction == .rightToLeft ? -90 : 90) : 0))

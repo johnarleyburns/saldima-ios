@@ -15,7 +15,7 @@ struct UpdateStatusView: View {
                 Section {
                     ForEach(model.dates) { fact in
                         // One above the other: a date never fights its label for room.
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
                             Text(fact.label).font(.saldimaCaption).foregroundStyle(.secondary)
                             Text(fact.value)
                             if let detail = fact.detail {
@@ -24,7 +24,7 @@ struct UpdateStatusView: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
                         Text("Last backup").font(.saldimaCaption).foregroundStyle(.secondary)
                         Text(app.backup.last)
                     }

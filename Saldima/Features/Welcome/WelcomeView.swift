@@ -20,7 +20,7 @@ struct WelcomeView: View {
                 .multilineTextAlignment(.center)
             if let notice = model.notice {
                 Label(notice.text, systemImage: "exclamationmark.circle")
-                    .font(.callout)
+                    .font(.saldimaNote)
                     .padding(.top, Spacing.m)
             }
         } actions: {
@@ -45,7 +45,7 @@ struct WelcomeView: View {
                 Button("Look at a demo book") { Task { await model.openDemo() } }
             }
             Text("No account and no sign-in. Your original file is not changed.")
-                .font(.footnote)
+                .font(.saldimaSmall)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -103,7 +103,7 @@ struct FullScreenPage<Content: View, Actions: View>: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaBar(edge: .bottom) {
             VStack(spacing: Spacing.m) { actions }
                 .controlSize(.large)
                 .padding(Spacing.l)

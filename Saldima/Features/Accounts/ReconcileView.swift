@@ -39,7 +39,7 @@ struct ReconcileView: View {
             .navigationTitle("Reconcile")
             .navigationSubtitle(model.account.name)
             .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .bottom) { if model.isKnown { bottom } }
+            .safeAreaBar(edge: .bottom) { if model.isKnown { bottom } }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Menu("Close") {
@@ -85,26 +85,30 @@ struct ReconcileView: View {
                 Text("On the statement")
                 Spacer()
                 if !model.rows.isEmpty {
-                    Button(model.areAllTicked ? say("Untick all") : say("Tick all")) { model.tickAll(!model.areAllTicked) }.font(.callout)
+                    Button(model.areAllTicked ? say("Untick all") : say("Tick all")) { model.tickAll(!model.areAllTicked) }.font(.saldimaNote)
                 }
             }
         }
     }
 
     private var bottom: some View {
-        HStack {
+        Group {
             if let difference = model.difference {
-                Label(
+                let state = Label(
                     model.isBalanced ? say("It adds up") : say("Difference"),
                     systemImage: model.isBalanced ? "checkmark.circle.fill" : "circle.dashed")
-                Spacer()
-                Text(difference).font(.saldimaAmountLarge)
+                let amount = Text(difference).font(.saldimaAmountLarge)
+                // Very large text needs two lines.
+                ViewThatFits(in: .horizontal) {
+                    HStack { state.fixedSize(); Spacer(); amount.fixedSize() }
+                    VStack(alignment: .leading, spacing: Spacing.xs) { state; amount }.frame(maxWidth: .infinity, alignment: .leading)
+                }
             } else {
                 Text("Enter the balance from the statement.").frame(maxWidth: .infinity)
             }
         }
         .padding()
-        .glassEffect()
+        .glassEffect(.regular, in: .rect(cornerRadius: DesignTokens.barRadius, style: .continuous))
         .padding(.horizontal)
         .accessibilityElement(children: .combine)
     }

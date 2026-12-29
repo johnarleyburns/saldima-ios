@@ -1,20 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
 
-/// A plain, content-layer row for dense lists (the account tree, register,
-/// reconcile checklists, report tables, budget lists). Deliberately never
-/// glass: per WWDC25's "Meet Liquid Glass" guidance, dense tableview
-/// content stays in the content layer for clarity, and only floating
-/// chrome (toolbars, summary bars, sheets) gets `.glassEffect()`.
-///
-/// Other feature screens can adopt this instead of each defining their
-/// own `AccountLabel`-style row from scratch. This PR adopts it in
-/// `AccountsView`; later phases of the redesign plan can adopt it in
-/// Register/Reconcile/Reports/Budgets as those screens are rebuilt.
-///
-/// No automated test: this is a SwiftUI view with no logic beyond layout,
-/// and this repo has no SwiftUI view-testing target. Verify visually
-/// (including at larger Dynamic Type sizes) on device.
+/// A row of a list: a title, something below it, and mostly an amount. Lists are content and never glass.
 struct SaldimaRow<Leading: View, Trailing: View>: View {
     let title: String
     var titleFont: Font = .saldimaBody
@@ -49,7 +36,7 @@ struct SaldimaRow<Leading: View, Trailing: View>: View {
             : AnyLayout(HStackLayout(spacing: Spacing.s))
         layout {
             leading
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(title)
                     .font(titleFont)
                 if let subtitle {

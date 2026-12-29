@@ -11,6 +11,7 @@ struct ReportChart: View {
     let picture: ReportModel.Picture
     let title: String
     @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var needsShapes
 
     private struct Mark: Identifiable {
         let id: Int
@@ -56,7 +57,13 @@ struct ReportChart: View {
             switch picture.kind {
             case .line:
                 LineMark(x: .value(say("Day"), mark.point), y: .value(say("Amount"), mark.value)).foregroundStyle(by: .value(say("Name"), mark.series))
-                PointMark(x: .value(say("Day"), mark.point), y: .value(say("Amount"), mark.value)).foregroundStyle(by: .value(say("Name"), mark.series)).symbolSize(16)
+                if needsShapes {
+                    // A shape for each line, for whoever cannot go by the colours.
+                    PointMark(x: .value(say("Day"), mark.point), y: .value(say("Amount"), mark.value)).foregroundStyle(by: .value(say("Name"), mark.series))
+                        .symbol(by: .value(say("Name"), mark.series)).symbolSize(50)
+                } else {
+                    PointMark(x: .value(say("Day"), mark.point), y: .value(say("Amount"), mark.value)).foregroundStyle(by: .value(say("Name"), mark.series)).symbolSize(16)
+                }
             case .bars:
                 BarMark(x: .value(say("Day"), mark.point), y: .value(say("Amount"), mark.value)).foregroundStyle(by: .value(say("Name"), mark.series))
                     .position(by: .value(say("Name"), mark.series))

@@ -45,7 +45,7 @@ struct BackupView: View {
                 SecureField("Password", text: $password).textContentType(.newPassword)
                 SecureField("Password again", text: $again).textContentType(.newPassword)
                 if !again.isEmpty, let passwordProblem {
-                    Text(passwordProblem).font(.callout).foregroundStyle(.secondary)
+                    Text(passwordProblem).font(.saldimaNote).foregroundStyle(.secondary)
                 }
             }
         } footer: {
@@ -99,7 +99,7 @@ struct BackupCard: View {
         switch advice {
         case .offer:
             VStack(alignment: .leading, spacing: Spacing.s) {
-                Label("Keep a backup", systemImage: "externaldrive.badge.checkmark").font(.headline)
+                Label("Keep a backup", systemImage: "externaldrive.badge.checkmark").font(.saldimaTitle)
                 Text("Your book is only on this iPhone. If the phone is lost, so is the book.")
                     .foregroundStyle(.secondary)
             }

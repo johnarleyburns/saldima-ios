@@ -19,6 +19,7 @@ struct ReviewView: View {
         _statements = State(initialValue: session.statements())
     }
     @State private var importing: ImportModel?
+    @Environment(\.dynamicTypeSize) private var size
 
     private var model: ReviewModel { session.review }
 
@@ -81,7 +82,7 @@ struct ReviewView: View {
                 AskAssistant(app: app, model: model)
                 if model.trouble != nil {
                     Label("Could not update. Pull down to try again.", systemImage: "exclamationmark.circle")
-                        .font(.callout).foregroundStyle(.secondary)
+                        .font(.saldimaNote).foregroundStyle(.secondary)
                 }
                 ForEach(model.rows) { row in
                     Section { ReviewCard(row: row, model: model) { picking = row } }
@@ -108,7 +109,7 @@ struct ReviewView: View {
             .announces(model.matchedAll)
             .announces(model.asked)
             .announces(model.askingProblem)
-            .safeAreaInset(edge: .bottom) { bottom }
+            .safeAreaBar(edge: .bottom) { bottom }
         } else if let trouble = model.trouble ?? session.overview.trouble {
             TroubleView(trouble: trouble) {
                 await session.overview.refresh()
@@ -149,7 +150,7 @@ struct ReviewView: View {
                 Button(say("Undo skip: \(skipped.description)"), systemImage: "arrow.uturn.backward") {
                     Task { await model.undoSkip() }
                 }
-                .lineLimit(2)
+                .lineLimit(size.isAccessibilitySize ? nil : 2)
                 .buttonStyle(.glass)
             }
             if model.ready.count > 1, !model.isMatchingAll {
@@ -183,14 +184,14 @@ struct ReviewCard: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(row.spoken)
             if case .match(let words) = row.choice {
-                Label(words, systemImage: "link").font(.callout).foregroundStyle(.secondary)
+                Label(words, systemImage: "link").font(.saldimaNote).foregroundStyle(.secondary)
             }
             if case .payment(let words) = row.choice {
-                Label(words, systemImage: "doc.text").font(.callout).foregroundStyle(.secondary)
+                Label(words, systemImage: "doc.text").font(.saldimaNote).foregroundStyle(.secondary)
             }
             if let note = row.note {
                 Label(note, systemImage: row.isDoubtful ? "questionmark.circle" : "sparkles")
-                    .font(.callout)
+                    .font(.saldimaNote)
                     .foregroundStyle(row.isDoubtful ? AnyShapeStyle(Color.saldimaWarning) : AnyShapeStyle(.secondary))
             }
             // Side by side while they fit.

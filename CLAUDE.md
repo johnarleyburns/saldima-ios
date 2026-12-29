@@ -40,7 +40,8 @@ If these disagree, stop and write it under "Open questions" in the plan.
 ## Stack
 
 - Swift 6 mode, complete strict concurrency, no warnings. Xcode 27, iOS 27.0 or later.
-- SwiftUI and Liquid Glass, using `Saldima/DesignSystem`. `@Observable` only.
+- SwiftUI and Liquid Glass, using `Saldima/DesignSystem`. `@Observable` only. The rules are in `docs/design.md`, and
+  `scripts/check-design.sh` keeps screens to them.
 - XcodeGen: edit `project.yml`, never the Xcode project.
 - Bundle id `guru.parso.saldima`.
 
