@@ -13,6 +13,8 @@ import SaldimaTestKit
 @Suite("Currencies with three places")
 struct DinarTests {
     private let phone = Phone()
+    /// Always the same one: another would not know what this one has saved.
+    private let tools: LocalBook
     private let overview: OverviewModel
     private let cache: SecureCache
 
@@ -20,7 +22,8 @@ struct DinarTests {
         let book = try phone.books.make(from: BookTemplates.by(id: "small-business"), currency: "KWD", ids: phone.ids)
         _ = try await phone.books.add(book, named: "Kuwait.gnucash", clock: phone.clock, ids: phone.ids)
         cache = SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32))
-        overview = OverviewModel(tools: phone.tools, cache: cache, clock: phone.clock, when: phone.when)
+        tools = phone.tools
+        overview = OverviewModel(tools: tools, cache: cache, clock: phone.clock, when: phone.when)
         await overview.refresh()
     }
 
@@ -31,7 +34,7 @@ struct DinarTests {
     }
 
     private func new(_ kind: EntryModel.Kind, _ amount: String) throws -> EntryModel {
-        let model = EntryModel(in: nil, tools: phone.tools, overview: overview, cache: cache, clock: phone.clock, ids: phone.ids, when: phone.when)
+        let model = EntryModel(in: nil, tools: tools, overview: overview, cache: cache, clock: phone.clock, ids: phone.ids, when: phone.when)
         (model.kind, model.amount, model.what) = (kind, amount, "Something new")
         model.choose(try account("BANK").id, for: .money)
         model.choose(try account(kind == .income ? "INCOME" : "EXPENSE").id, for: .other)
@@ -54,9 +57,9 @@ struct DinarTests {
         #expect(overview.overview?.summary.netProfit.rawValue == "1245.625")
 
         // Opened again, nothing about it has changed.
-        let found = try #require(try await phone.tools.call(SearchTransactions(query: "Something new")).transactions.first)
-        let kept = try await phone.tools.call(GetTransaction(transactionId: found.guid)).transaction
-        let again = EntryModel(changing: kept, tools: phone.tools, overview: overview, cache: cache, ids: phone.ids, when: phone.when)
+        let found = try #require(try await tools.call(SearchTransactions(query: "Something new")).transactions.first)
+        let kept = try await tools.call(GetTransaction(transactionId: found.guid)).transaction
+        let again = EntryModel(changing: kept, tools: tools, overview: overview, cache: cache, ids: phone.ids, when: phone.when)
         #expect(!again.hasChanges)
         again.what = "Lunch or sale"
         #expect(again.canSave)
@@ -83,7 +86,7 @@ struct DinarTests {
         let sale = try new(.income, "20.005")
         await sale.save()
         await overview.refresh()
-        let model = ReconcileModel(try account("BANK"), tools: phone.tools, clock: phone.clock, when: phone.when) {}
+        let model = ReconcileModel(try account("BANK"), tools: tools, clock: phone.clock, when: phone.when) {}
         await model.load()
         model.ending = "20.004"
         model.tickAll(true)
@@ -113,7 +116,7 @@ struct DinarTests {
 
     @Test("an account can be in dinars of another country")
     func chooser() async throws {
-        let form = AccountFormModel(in: nil, tools: phone.tools, overview: overview, clock: phone.clock, when: phone.when) {}
+        let form = AccountFormModel(in: nil, tools: tools, overview: overview, clock: phone.clock, when: phone.when) {}
         #expect(form.units.contains("BHD") && form.units.first == "KWD")
     }
 }
