@@ -27,11 +27,11 @@ struct AccountFormTests {
     private func isThere(_ name: String) -> Bool { overview.overview?.accounts.contains { $0.name == name } == true }
 
     private func new(in parent: String? = nil) throws -> AccountFormModel {
-        AccountFormModel(in: try parent.map(account), tools: phone.tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refresh() }
+        AccountFormModel(in: try parent.map(account), tools: phone.tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refreshAfterChange() }
     }
 
     private func form(_ name: String) async throws -> AccountFormModel {
-        let model = AccountFormModel(changing: try account(name), tools: phone.tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refresh() }
+        let model = AccountFormModel(changing: try account(name), tools: phone.tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refreshAfterChange() }
         await model.load()
         return model
     }
