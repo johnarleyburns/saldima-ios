@@ -85,6 +85,7 @@ struct CurrencyRestTests {
             #expect(try mine.cells.flatMap { [try plain($0.budget), try plain($0.actual)] } == right.map { $0 }, "\(name)")
         }
         let paris = try #require(names.first { $0.value == "Paris" }?.key), plan = try #require(try book.planned(of: paris, 0...0))
-        #expect(plan.unit == "EUR" && plan.amount == (try Money(num: 400, denom: 1)))
+        #expect(plan.unit == "EUR")
+        #expect(try plain(plan.amount) == "400")
     }
 }
