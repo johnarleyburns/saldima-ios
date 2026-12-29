@@ -55,11 +55,11 @@ struct ReportView: View {
             } else {
                 Section {
                     if model.report == .transactionBreakdown {
-                        Picker("Account", selection: $model.account) {
-                            if model.account == nil { Text("Choose").tag(Guid?.none) }
-                            ForEach(overview.overview?.accounts.filter { !$0.placeholder } ?? [], id: \.id) { Text($0.path).tag(Guid?.some($0.id)) }
+                        NavigationLink {
+                            ReportAccountView(accounts: overview.overview?.accounts.filter { !$0.placeholder } ?? [], chosen: $model.account)
+                        } label: {
+                            LabeledContent("Account", value: model.account.flatMap { overview.account($0)?.path } ?? say("Choose"))
                         }
-                        .pickerStyle(.navigationLink)
                     }
                     period
                     if model.report == .taxReturn, let session {
@@ -428,6 +428,31 @@ private struct ReportOptionsView: View {
         Binding(get: { !model.choices[keyPath: path].contains(part) }, set: { isShown in
             if isShown { model.choices[keyPath: path].remove(part) } else { model.choices[keyPath: path].insert(part) }
         })
+    }
+}
+
+/// The one account that a report is about. A tap takes it and goes back.
+private struct ReportAccountView: View {
+    let accounts: [Overview.Account]
+    @Binding var chosen: Guid?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        List(accounts, id: \.id) { account in
+            Button {
+                chosen = account.id
+                dismiss()
+            } label: {
+                HStack {
+                    Text(account.path).foregroundStyle(Color.primary)
+                    Spacer(minLength: Spacing.m)
+                    if account.id == chosen { Image(systemName: "checkmark").accessibilityHidden(true) }
+                }
+            }
+            .accessibilityAddTraits(account.id == chosen ? .isSelected : [])
+        }
+        .navigationTitle("Account")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
