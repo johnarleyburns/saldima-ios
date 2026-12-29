@@ -110,6 +110,8 @@ public struct LedgerChoices: Codable, Equatable, Sendable {
     public var taxes: Set<Guid>?
     public var taxForm = TaxForm.plain
     public var taxDetails: Set<TaxDetail> = []
+    /// Where the worth of other currencies and shares comes from.
+    public var prices = ReportChoices.Prices.nearest
 
     public init() {}
 
@@ -185,6 +187,8 @@ public struct RunLedger: ToolCall, Equatable {
         public var runningGroup: Amount?, runningGrand: Amount?
         /// One for each column of a tax statement.
         public var columns: [Amount?] = []
+        /// In the account's own unit, where that is not the report's.
+        public var own: Amount?, unit: String?
 
         public init(_ kind: Kind) { self.kind = kind }
     }
@@ -228,8 +232,13 @@ public struct RunLedger: ToolCall, Equatable {
         public let columns: [TaxColumn]
         public let accounts: [Guid: AccountName]
         public let complete: Bool
+        /// The prices of other currencies or shares matter here.
+        public let hasPrices: Bool
 
-        public init(currency: String, lines: [Line], summary: Summary?, columns: [TaxColumn] = [], accounts: [Guid: AccountName], complete: Bool) {
+        public init(
+            currency: String, lines: [Line], summary: Summary?, columns: [TaxColumn] = [], accounts: [Guid: AccountName], complete: Bool, hasPrices: Bool = false
+        ) {
+            self.hasPrices = hasPrices
             (self.currency, self.lines, self.summary, self.accounts, self.complete) = (currency, lines, summary, accounts, complete)
             self.columns = columns
         }

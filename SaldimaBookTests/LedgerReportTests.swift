@@ -87,8 +87,12 @@ struct LedgerReportTests {
             if let day = one.text("General/Date Filter") { options.day = day == "entered" ? .entered : .reconciled }
             options.signs = ["income-expense": .incomeAndExpenses][one.text("Display/Sign Reverses") ?? ""] ?? .creditAccounts
             options.hasOtherSides = one.text("Display/Detail Level") == "multi-line"
+            options.prices = ["pricedb-before": .before, "pricedb-latest": .latest, "average-cost": .averageCost, "weighted-average": .weighted][one.text("Currency/Price Source") ?? ""] ?? .nearest
             (self.one, self.options, self.paths, self.codes, self.types, self.ids) = (one, options, paths, codes, types, ids)
         }
+
+        /// "\u{20AC}" for a page that is all in euros.
+        var sign = "$"
 
         func dollars(_ money: Money?) throws -> String {
             guard let money else { return "" }
@@ -98,7 +102,7 @@ struct LedgerReportTests {
                 groups.insert(String(whole.suffix(3)), at: 0)
                 whole.removeLast(3)
             }
-            return (isNegative ? "-$" : "$") + ([whole] + groups).joined(separator: ",") + "." + parts[1]
+            return (isNegative ? "-" : "") + sign + ([whole] + groups).joined(separator: ",") + "." + parts[1]
         }
 
         func day(_ day: String?) -> String {
@@ -257,6 +261,31 @@ struct LedgerReportTests {
             guard one.flag("Display/Subtotal Table", false), page.options.first.makesGroups, let summary = try book.ledgerSummary(of: lines, page.options, isAsShown: false, order: plain) else { continue }
             let table = try page.draw(summary)
             #expect(table == one.table, "\(one.options)")
+        }
+        #expect(wrong == 0)
+    }
+
+    @Test("other currencies and shares are listed at what they were worth, and one account in its own currency")
+    func currencies() async throws {
+        let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/currency-ledger.json")))
+        #expect(cases.count == 84)
+        let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/currency-desktop.gnucash"))
+        let book = try await store.reportBook(), accounts = try await store.accounts()
+        let details = try await store.transactionDetails(in: Set(book.paths().keys))
+        await store.close()
+        let plain: ReportBook.Order = { $0 == $1 ? .orderedSame : Array($0.utf8).lexicographicallyPrecedes(Array($1.utf8)) ? .orderedAscending : .orderedDescending }
+        var wrong = 0
+        for one in cases {
+            var page = Page(one, accounts: accounts, paths: book.paths(separator: "."), codes: book.codes())
+            if let only = book.onlyUnit(of: page.options.accounts) { page.sign = ["EUR": "\u{20AC}", "GBP": "\u{A3}"][only.code] ?? only.code }
+            let lines = try book.ledger(
+                from: #require(one.text("General/Start Date")), to: #require(one.text("General/End Date")), page.options, details: details, order: plain)
+            let mine = try page.draw(lines)
+            if mine != one.rows {
+                wrong += 1
+                let place = zip(mine, one.rows).enumerated().first { $0.element.0 != $0.element.1 }
+                if wrong <= 12 { Issue.record("\(one.options)\nline \(place?.offset ?? -1) of \(mine.count), \(one.rows.count)\nmine  \(place?.element.0 ?? [])\nright \(place?.element.1 ?? [])") }
+            }
         }
         #expect(wrong == 0)
     }

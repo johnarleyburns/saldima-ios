@@ -389,7 +389,7 @@ private struct ReportOptionsView: View {
     }
 
     private var prices: some View {
-        Picker("Other currencies and shares", selection: $model.choices.prices) {
+        Picker("Other currencies and shares", selection: $model.prices) {
             ForEach(ReportChoices.Prices.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
         }
         .pickerStyle(.navigationLink)
@@ -425,9 +425,9 @@ private struct ReportOptionsView: View {
             if !isSideBySide { Toggle("Subtotals", isOn: $model.choices.hasSubtotals) }
             Toggle("Unused accounts", isOn: $model.choices.showsUnused)
             Toggle("Leave zeros blank", isOn: $model.choices.blanksZeros)
-            if model.hasOtherUnits, !isSideBySide {
+            if model.hasOtherUnits {
                 prices
-                Toggle("What is in them, in their own unit", isOn: $model.choices.showsOwnUnits)
+                if !isSideBySide { Toggle("What is in them, in their own unit", isOn: $model.choices.showsOwnUnits) }
             }
             if model.report == .balanceSheet, !isSideBySide { Toggle("Equity after liabilities", isOn: $model.choices.hasEquityLast) }
             if isIncome, !isSideBySide { Toggle("Income before expenses", isOn: $model.choices.hasIncomeFirst) }

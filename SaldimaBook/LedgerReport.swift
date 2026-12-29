@@ -101,6 +101,8 @@ public struct LedgerOptions: Equatable, Sendable {
     public var hasOtherSides = false
     /// Sales, purchases and tax instead of the amount of the line, and each transaction only once.
     public var tax: TaxOptions?
+    /// Where the worth of other currencies and shares comes from.
+    public var prices = PriceSource.nearest
     /// What was voided counts as nothing, not as what it was.
     var hasVoidsAsNothing = false
 
@@ -180,6 +182,14 @@ public struct LedgerLine: Equatable, Sendable {
     public var runningInner: Money?, runningOuter: Money?, runningGrand: Money?
     /// One for each column of a tax statement. Nil where there is nothing of that kind.
     public var columns: [Money?] = []
+    /// What moved in the account's own unit, the way it reads, where the report is in another one.
+    public var own: Held?
+
+    public struct Held: Equatable, Sendable {
+        public let amount: Money
+        public let unit: String
+        public let isCurrency: Bool
+    }
 
     /// Whether what is shown of a total has the other sign than in the book.
     var isTurned = false
@@ -253,7 +263,8 @@ extension ReportBook {
         order: @escaping Order = { $0.localizedCompare($1) }
     ) throws -> [LedgerLine] {
         let paths = paths()
-        var (entries, balances, before) = try chosen(from: from, to: to, options, details: details, paths: paths, order: order)
+        let units = LedgerUnits(units, transactions, options.prices, only: options.tax == nil ? onlyRef(of: options.accounts) : nil)
+        var (entries, balances, before) = try chosen(from: from, to: to, options, details: details, paths: paths, units, order: order)
         let sorts = [options.first, options.second]
         // The order of the register holds wherever the keys are the same.
         for sort in sorts.reversed() { entries = try sorted(entries, by: sort, paths: paths, order: order) }
@@ -293,16 +304,19 @@ extension ReportBook {
                 for level in sums.indices { try sums[level].add(amounts) }
                 try grand.add(amounts)
             }
+            line.own = units.held(entry.split, isTurned: turned)
             line.runningInner = levels.count > 1 ? sums[1].sum : nil
             line.runningOuter = sums.first?.sum
             line.runningGrand = grand.sum
             lines.append(line)
             guard options.hasOtherSides else { continue }
             for split in entry.transaction.splits where split.guid != entry.split.guid {
-                lines.append(try self.line(.otherSide, Entry(
+                var other = try self.line(.otherSide, Entry(
                     transaction: entry.transaction, split: split, details: entry.details, day: entry.day, reconciled: Self.day(split),
-                    amount: entry.transaction.voided ? split.voidFormerValue ?? split.value : split.value, other: nil,
-                    balance: split.guid.flatMap { balances[$0] } ?? .zero), options.signs))
+                    amount: entry.transaction.voided ? units.voided(split) : try units.worth(units.own(split), in: split.accountGuid, on: entry.day), other: nil,
+                    balance: split.guid.flatMap { balances[$0] } ?? .zero), options.signs)
+                other.own = units.held(split, isTurned: isTurned(split.accountGuid, options.signs))
+                lines.append(other)
             }
         }
         close(to: 0)
@@ -415,10 +429,10 @@ extension ReportBook {
     static func day(_ split: StoredSplit) -> String? { split.reconcileState == "y" ? split.reconcileDate.map { localDay($0) } : nil }
 
     private func chosen(
-        from: String, to: String, _ options: LedgerOptions, details: [Guid: TransactionDetails], paths: [Guid: String], order: @escaping Order
+        from: String, to: String, _ options: LedgerOptions, details: [Guid: TransactionDetails], paths: [Guid: String], _ units: LedgerUnits, order: @escaping Order
     ) throws -> (entries: [Entry], balances: [Guid: Money], before: [Guid: Money]) {
         let named = try options.accountSearch.matcher(), said = try options.search.matcher()
-        let accounts = options.accounts.filter { account in !foreign.contains(account) && (named.map { $0([paths[account] ?? ""]) } ?? true) }
+        let accounts = options.accounts.filter { account in (options.tax == nil || !foreign.contains(account)) && (named.map { $0([paths[account] ?? ""]) } ?? true) }
         // The balances of the other sides are asked for too.
         let counted = options.hasOtherSides ? Set(paths.keys) : accounts
         var entries: [Entry] = []
@@ -430,7 +444,7 @@ extension ReportBook {
                 let others = transaction.splits.filter { $0.guid != split.guid }
                 entries.append(Entry(
                     transaction: transaction, split: split, details: more, day: day, reconciled: Self.day(split),
-                    amount: transaction.voided && !options.hasVoidsAsNothing ? split.voidFormerValue ?? split.value : split.value,
+                    amount: transaction.voided && !options.hasVoidsAsNothing ? units.voided(split) : try units.worth(units.own(split), in: split.accountGuid, on: day),
                     other: others.count > 1 ? .split : others.first.map { .account($0.accountGuid) }))
             }
         }
@@ -438,8 +452,10 @@ extension ReportBook {
         var balances: [Guid: Money] = [:], bySide: [Guid: Money] = [:], before: [Guid: Money] = [:]
         for index in entries.indices {
             let account = entries[index].split.accountGuid
-            entries[index].balance = try Money.add(balances[account] ?? .zero, entries[index].split.value)
-            balances[account] = entries[index].balance
+            // The balance is kept in the account's own unit, and turned at each day's price.
+            let balance = try Money.add(balances[account] ?? .zero, units.own(entries[index].split))
+            balances[account] = balance
+            entries[index].balance = try units.worth(balance, in: account, on: entries[index].day)
             if entries[index].day < from { before[account] = entries[index].balance }
             if options.hasOtherSides, let side = entries[index].split.guid { bySide[side] = entries[index].balance }
         }

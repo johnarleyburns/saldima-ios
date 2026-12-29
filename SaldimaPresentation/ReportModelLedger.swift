@@ -182,6 +182,7 @@ extension ReportModel {
                 details.append(memo(line))
                 if columns.contains(.account), isEntry { details.append(name(of: line.account, in: reply)) }
                 if columns.contains(.otherAccount), isEntry, !ledger.hasOtherSides { details.append(other(line, in: reply)) }
+                if let own = line.own, let unit = line.unit { details.append(AmountText.text(own, currency: unit)) }
                 if isEntry, columns.contains(.entered), let day = line.entered { details.append(say("Entered \(when.fullDay(day))")) }
                 if columns.contains(.reconciled), let day = line.reconciled { details.append(say("Reconciled \(when.fullDay(day))")) }
                 if line.isVoided { details.append(say("Voided")) }

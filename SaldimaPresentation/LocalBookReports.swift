@@ -132,14 +132,18 @@ extension LocalBook {
         table.hasSubtotals = choices.hasSubtotals
         table.showsUnused = choices.showsUnused
         table.blanksZeros = choices.blanksZeros
-        table.prices = switch choices.prices {
+        table.prices = source(choices.prices)
+        return table
+    }
+
+    static func source(_ prices: ReportChoices.Prices) -> PriceSource {
+        switch prices {
         case .nearest: .nearest
         case .before: .before
         case .latest: .latest
         case .averageCost: .averageCost
         case .weighted: .weighted
         }
-        return table
     }
 
     private static func pattern(_ pattern: ReportChoices.Pattern) -> EntryPattern {
