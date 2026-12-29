@@ -31,6 +31,7 @@ struct EntryView: View {
                 basics
                 if model.canChangeSides {
                     sides
+                    if !model.others.isEmpty { otherCurrencies }
                 } else {
                     Section {} footer: { Text("The accounts and amounts of this one can only be changed in desktop GnuCash for now.") }
                 }
@@ -66,6 +67,7 @@ struct EntryView: View {
             if model.isNew { typesAmount = true }
             await model.prepare()
         }
+        .task(id: model.rateKey) { await model.loadRates() }
         .onChange(of: model.isSaved) { _, isSaved in
             if isSaved { dismiss() }
         }
@@ -84,7 +86,7 @@ struct EntryView: View {
     private var basics: some View {
         Section {
             if model.canChangeSides {
-                LabeledContent("Amount") {
+                LabeledContent(model.amountTitle) {
                     TextField(AmountText.zero, text: $model.amount)
                         .keyboardType(model.usesFormulas ? .asciiCapable : .decimalPad)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -131,6 +133,23 @@ struct EntryView: View {
             } footer: {
                 if model.difference != nil, let warning = model.warning { Text(warning) }
             }
+        }
+    }
+
+    /// How much it is in the currencies of the other accounts.
+    private var otherCurrencies: some View {
+        Section {
+            ForEach(model.others, id: \.self) { code in
+                LabeledContent(say("Amount in \(code)")) {
+                    TextField(model.suggestion(for: code), text: $model[total: code])
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .accessibilityLabel(say("Amount in \(code)"))
+                }
+            }
+        } footer: {
+            let rates = model.others.compactMap(model.rateText)
+            if !rates.isEmpty { Text(rates.joined(separator: " ")) }
         }
     }
 

@@ -12,25 +12,62 @@ extension LocalBook {
         if try await store.transactions().contains(where: { $0.guid == call.id }) { return .init(transactionId: call.id) }
         let description = Self.tidy(call.description)
         guard !description.isEmpty else { throw Self.invalid(say("Add a description.")) }
-        let splits = try await checked(call.sides, in: store)
+        let own = try await currency(of: store), code = call.currency ?? own
+        let splits = try await checked(call.sides, in: store, as: code), prices = try await prices(of: splits, on: call.date, in: store, as: code)
         try await saving {
             _ = try await store.post(
                 date: call.date.rawValue, description: description, splits: splits, number: Self.tidy(call.number),
-                notes: Self.tidy(call.notes), as: call.id, ids: ids)
+                notes: Self.tidy(call.notes), as: call.id, currency: code == own ? nil : code, prices: prices, ids: ids)
         }
         return .init(transactionId: call.id)
     }
 
     /// The sides of something new, if they are fit for the book.
-    func checked(_ sides: [EntrySide], in store: BookStore) async throws -> [StoredSplit] {
+    /// Without a currency, all of it has to be in the book's own.
+    func checked(_ sides: [EntrySide], in store: BookStore, as code: String? = nil) async throws -> [StoredSplit] {
         guard sides.count >= 2, Set(sides.map(\.accountId)).count >= 2 else { throw Self.invalid(say("Choose two different accounts.")) }
+        let units = try await check(sides.map(\.accountId), in: store, anyCurrency: code != nil)
         let splits = try sides.map { side in
-            StoredSplit(accountGuid: side.accountId, value: try Self.money(side.amount), memo: Self.tidy(side.memo))
+            let value = try Self.money(side.amount, code)
+            return StoredSplit(
+                accountGuid: side.accountId, value: value, memo: Self.tidy(side.memo),
+                quantity: try code.flatMap { try Self.quantity(of: side, value, in: units[side.accountId], as: $0) })
         }
         guard splits.allSatisfy({ $0.value.num != 0 }) else { throw Self.invalid(say("The amount must be more than zero.")) }
         guard try splits.reduce(Money.zero, { try Self.sum($0, $1.value) }).num == 0 else { throw Self.unequal }
-        try await check(sides.map(\.accountId), in: store)
         return splits
+    }
+
+    /// What the account gets. Nil when that is the value.
+    private static func quantity(of side: EntrySide, _ value: Money, in unit: String?, as code: String) throws -> Money? {
+        guard let unit, unit != code else { return nil }
+        guard let typed = side.quantity, let own = try? money(typed, unit), own.num.signum() == value.num.signum() else {
+            throw invalid(say("Enter the amount in \(unit) too."))
+        }
+        return own
+    }
+
+    /// What was paid for another currency says what it was worth that day.
+    private func prices(of splits: [StoredSplit], on day: Day, in store: BookStore, as code: String) async throws -> [PriceDraft] {
+        let own = try await currency(of: store), foreign = try await store.foreignAccounts()
+        var sums: [String: (value: Money, quantity: Money)] = [:], found: [PriceDraft] = []
+        for split in splits {
+            guard let quantity = split.quantity, foreign[split.accountGuid]?.isCurrency != false else { continue }
+            let there = foreign[split.accountGuid]?.code ?? own, before = sums[there] ?? (.zero, .zero)
+            guard there != code else { continue }
+            sums[there] = (try Self.sum(before.value, split.value), try Self.sum(before.quantity, quantity))
+        }
+        func unit(_ code: String) -> CommodityRef { .init(space: "CURRENCY", id: code) }
+        for (there, sum) in sums.sorted(by: { $0.key < $1.key }) {
+            // So much of the book's own currency for one of the other.
+            let isOwn = there == own, (paid, got) = isOwn ? (sum.quantity, sum.value) : (sum.value, sum.quantity)
+            let (top, isTooHigh) = paid.num.magnitude.multipliedReportingOverflow(by: got.denom.magnitude)
+            let (bottom, isTooLow) = got.num.magnitude.multipliedReportingOverflow(by: paid.denom.magnitude)
+            guard !isTooHigh, !isTooLow, bottom > 0, let num = Int64(exactly: top), let denom = Int64(exactly: bottom),
+                  let value = try? Money(num: num, denom: denom).normalized(), value.num > 0 else { continue }
+            found.append(PriceDraft(commodity: unit(isOwn ? code : there), currency: unit(isOwn ? there : code), date: day.rawValue, type: "transaction", value: value))
+        }
+        return found
     }
 
     func changeEntry(_ call: ChangeEntry) async throws -> ChangeEntry.Reply {
@@ -42,24 +79,30 @@ extension LocalBook {
         let description = Self.tidy(call.description)
         guard !description.isEmpty || found.description.isEmpty else { throw Self.invalid(say("Add a description.")) }
 
-        var changes: [SplitChange] = [], removed: Set<Guid> = [], added: [StoredSplit] = []
+        var changes: [SplitChange] = [], removed: Set<Guid> = [], added: [StoredSplit] = [], traded: [StoredSplit] = []
+        let own = try await currency(of: store), was = try await store.currency(of: found.guid) ?? own, code = call.currency ?? was
         if let sides = call.sides {
             guard sides.count >= 2 else { throw Self.invalid(say("A transaction needs two sides.")) }
             // Its amount belongs to an invoice, which would no longer add up.
             guard found.lots.isEmpty || !Self.differ(sides, found) else {
                 throw Self.invalid(say("This paid an invoice or a bill. Open that, take the payment back, and record it again."))
             }
-            let foreign = Set(try await store.foreignAccounts().keys)
+            let shares = Set(try await store.foreignAccounts().filter { !$0.value.isCurrency }.keys)
+            let units = try await units(in: store)
             let kept = Set(sides.compactMap(\.splitId))
             removed = Set(found.splits.compactMap(\.guid)).subtracting(kept)
             var touched = found.splits.filter { $0.guid.map(removed.contains) ?? true }.map(\.accountGuid)
             var accounts: [Guid] = [], total = Money.zero
             for side in sides {
-                let value = try Self.money(side.amount), memo = Self.tidy(side.memo)
+                let value = try Self.money(side.amount, code), memo = Self.tidy(side.memo)
+                let old = found.splits.first { $0.guid == side.splitId && side.splitId != nil }
+                let isKept = old?.accountGuid == side.accountId && old?.value.normalized() == value.normalized() && code == was && side.quantity == nil
+                let quantity = isKept ? old?.quantity : try Self.quantity(of: side, value, in: units[side.accountId], as: code)
                 total = try Self.sum(total, value)
                 guard let id = side.splitId else {
                     guard value.num != 0 else { throw Self.invalid(say("The amount must be more than zero.")) }
-                    added.append(StoredSplit(accountGuid: side.accountId, value: value, guid: ids.guid(), memo: memo))
+                    added.append(StoredSplit(accountGuid: side.accountId, value: value, guid: ids.guid(), memo: memo, quantity: quantity))
+                    traded.append(added[added.count - 1])
                     accounts.append(side.accountId)
                     continue
                 }
@@ -67,24 +110,28 @@ extension LocalBook {
                     throw ToolFailure(code: .conflict, message: say("This transaction has changed. Open it again."), retryable: false)
                 }
                 let isMoved = side.accountId != split.accountGuid, isOther = value.normalized() != split.value.normalized()
+                    || (quantity ?? value).normalized() != (split.quantity ?? split.value).normalized() || code != was
                 if isMoved { accounts.append(side.accountId) }
-                if isMoved || isOther { touched.append(split.accountGuid) }
+                if isMoved || isOther {
+                    touched.append(split.accountGuid)
+                    traded.append(StoredSplit(accountGuid: side.accountId, value: value, quantity: quantity))
+                }
                 if isMoved || isOther || memo != split.memo {
-                    changes.append(SplitChange(guid: id, accountGuid: side.accountId, value: isOther ? value : split.value, memo: memo))
+                    changes.append(SplitChange(guid: id, accountGuid: side.accountId, value: isOther ? value : split.value, memo: memo, quantity: quantity ?? (isOther ? value : split.value)))
                 }
             }
-            guard foreign.isDisjoint(with: touched) else {
-                throw Self.invalid(say("The part in another currency can only be changed in desktop GnuCash for now."))
+            guard shares.isDisjoint(with: touched) else {
+                throw Self.invalid(say("The part in shares can only be changed in desktop GnuCash for now."))
             }
             guard total.num == 0 else { throw Self.unequal }
-            try await check(accounts, in: store)
+            _ = try await check(accounts, in: store, anyCurrency: true)
         }
         let (number, notes) = (call.number.map(Self.tidy), call.notes.map(Self.tidy))
-        let (final, gone, new) = (changes, removed, added)
+        let (final, gone, new) = (changes, removed, added), prices = try await prices(of: traded, on: call.date, in: store, as: code), ids = ids
         try await saving {
             try await store.changeTransaction(
                 found.guid, date: call.date.rawValue, description: description, splits: final, removing: gone, adding: new,
-                number: number, notes: notes)
+                number: number, notes: notes, currency: code == was ? nil : code, prices: prices, ids: ids)
         }
         return .init(transactionId: found.guid)
     }
@@ -139,7 +186,10 @@ extension LocalBook {
         return false
     }
 
-    private static func money(_ amount: Amount) throws -> Money { try Money.parseHalfUp(amount.rawValue, fraction: 100) }
+    /// In another currency than the book's, to its smallest coin.
+    private static func money(_ amount: Amount, _ code: String? = nil) throws -> Money {
+        try Money.parseHalfUp(amount.rawValue, fraction: code.map(Money.hasNoCents) == true ? 1 : 100)
+    }
     private static var unequal: ToolFailure { invalid(say("The two sides are not the same amount.")) }
 
     private static func tidy(_ text: String) -> String {
@@ -153,8 +203,15 @@ extension LocalBook {
         }
     }
 
-    /// Every one can hold a transaction in the book's currency.
-    func check(_ accounts: [Guid], in store: BookStore) async throws {
+    /// What each account is kept in.
+    private func units(in store: BookStore) async throws -> [Guid: String] {
+        let own = try await currency(of: store), foreign = try await store.foreignAccounts()
+        return Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, foreign[$0.account.guid]?.code ?? own) })
+    }
+
+    /// Every one can hold a transaction in the book's currency, or at least in one that is money. Says what they are kept in.
+    @discardableResult
+    func check(_ accounts: [Guid], in store: BookStore, anyCurrency: Bool = false) async throws -> [Guid: String] {
         let foreign = try await store.foreignAccounts()
         for id in accounts {
             guard let account = try await store.account(id), account.accountType != "ROOT" else {
@@ -163,9 +220,10 @@ extension LocalBook {
             guard !account.placeholder else {
                 throw Self.invalid(say("\"\(account.name)\" only groups other accounts. Choose one inside it."))
             }
-            guard foreign[id] == nil else {
+            guard foreign[id] == nil || anyCurrency && foreign[id]?.isCurrency == true else {
                 throw Self.invalid(say("\"\(account.name)\" is in another currency. That is not possible here yet."))
             }
         }
+        return anyCurrency ? try await units(in: store) : [:]
     }
 }

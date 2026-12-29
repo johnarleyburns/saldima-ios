@@ -159,6 +159,15 @@ extension StoredSplit {
     func with(value: Money) -> StoredSplit {
         .init(
             accountGuid: accountGuid, value: value, guid: guid, memo: memo, reconcileState: reconcileState, reconcileDate: reconcileDate,
-            voidFormerValue: voidFormerValue)
+            voidFormerValue: voidFormerValue, quantity: quantity)
+    }
+}
+
+extension BookStore {
+    /// What one unit of a currency was worth in another, at the price nearest to the day.
+    public func rate(of code: String, in other: String, on day: String) throws -> Money? {
+        let found = Exchange(try prices()).rate(CommodityRef(space: "CURRENCY", id: code), in: CommodityRef(space: "CURRENCY", id: other), on: day, .nearest)
+        guard let found, let num = Int64(exactly: found.num), let denom = Int64(exactly: found.denom) else { return nil }
+        return try Money(num: num, denom: denom)
     }
 }

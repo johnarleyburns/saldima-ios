@@ -9,10 +9,14 @@ public struct EntrySide: Encodable, Equatable, Sendable {
     /// The one in the book, or nil for a new one.
     public let splitId: Guid?
     public let accountId: Guid
+    /// In the currency of the transaction.
     public let amount: Amount
+    /// In the account's own currency, where that is another one.
+    public let quantity: Amount?
     public let memo: String
 
-    public init(splitId: Guid? = nil, accountId: Guid, amount: Amount, memo: String = "") {
+    public init(splitId: Guid? = nil, accountId: Guid, amount: Amount, quantity: Amount? = nil, memo: String = "") {
+        self.quantity = quantity
         self.splitId = splitId
         self.accountId = accountId
         self.amount = amount
@@ -30,9 +34,14 @@ public struct CreateEntry: ToolCall, Equatable {
     public let description: String
     public let number: String
     public let notes: String
+    /// Nil for the book's own.
+    public let currency: String?
     public let sides: [EntrySide]
 
-    public init(id: Guid, date: Day, description: String, number: String = "", notes: String = "", sides: [EntrySide]) {
+    public init(
+        id: Guid, date: Day, description: String, number: String = "", notes: String = "", currency: String? = nil, sides: [EntrySide]
+    ) {
+        self.currency = currency
         self.id = id
         self.date = date
         self.description = description
@@ -57,13 +66,15 @@ public struct ChangeEntry: ToolCall, Equatable {
     public let description: String
     public let number: String?
     public let notes: String?
+    public let currency: String?
     /// All of them: one that is missing here is taken out.
     public let sides: [EntrySide]?
 
     public init(
         transactionId: Guid, date: Day, description: String, number: String? = nil, notes: String? = nil,
-        sides: [EntrySide]? = nil
+        currency: String? = nil, sides: [EntrySide]? = nil
     ) {
+        self.currency = currency
         self.transactionId = transactionId
         self.date = date
         self.description = description

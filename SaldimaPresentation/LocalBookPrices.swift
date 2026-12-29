@@ -20,6 +20,11 @@ extension LocalBook {
         return .init(units: order.compactMap { cards[$0] }, prices: prices.sorted { ($1.day, $0.unit.code, $0.id.rawValue) < ($0.day, $1.unit.code, $1.id.rawValue) })
     }
 
+    func rate(_ call: GetRate) async throws -> GetRate.Reply {
+        let found = try await opened().store.rate(of: call.from, in: call.to, on: call.day.rawValue)
+        return .init(num: found?.num, denom: found?.denom)
+    }
+
     func savePrice(_ call: SavePrice) async throws -> SavePrice.Reply {
         let store = try opened().store, price = call.price
         guard var value = InvoiceNumber.money(price.value), value.num > 0 else { throw Self.invalid(say("Enter a price above zero.")) }

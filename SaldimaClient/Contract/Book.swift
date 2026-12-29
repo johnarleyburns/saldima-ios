@@ -155,6 +155,8 @@ public struct Overview: Codable, Equatable, Sendable {
         public let reconciledOn: Day?
         public let latestTransactionOn: Day?
         public let waitingSince: Day?
+        /// Kept in shares and not in money.
+        public let isShares: Bool?
 
         public init(
             id: Guid,
@@ -173,8 +175,10 @@ public struct Overview: Codable, Equatable, Sendable {
             bankUpdatedBy: BankSource? = nil,
             reconciledOn: Day? = nil,
             latestTransactionOn: Day? = nil,
-            waitingSince: Day? = nil
+            waitingSince: Day? = nil,
+            isShares: Bool? = nil
         ) {
+            self.isShares = isShares
             self.id = id
             self.parentId = parentId
             self.name = name
@@ -386,7 +390,11 @@ public struct BookTransaction: Codable, Equatable, Sendable {
         public let accountGuid: Guid
         public let accountPath: String
         public let memo: String
+        /// In the currency of the transaction.
         public let amount: Amount
+        /// In the account's own unit, where that is another one, with its name.
+        public let quantity: Amount?
+        public let unit: String?
         public let reconcileState: AccountActivity.ReconcileState
 
         public init(
@@ -395,8 +403,11 @@ public struct BookTransaction: Codable, Equatable, Sendable {
             accountPath: String,
             memo: String,
             amount: Amount,
+            quantity: Amount? = nil,
+            unit: String? = nil,
             reconcileState: AccountActivity.ReconcileState
         ) {
+            (self.quantity, self.unit) = (quantity, unit)
             self.splitId = splitId
             self.accountGuid = accountGuid
             self.accountPath = accountPath
