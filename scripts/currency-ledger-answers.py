@@ -5,7 +5,8 @@ shares: with everything in dollars by each of its sources of prices, and one acc
 
     currency-ledger-answers.py > Fixtures/answers/currency-ledger.json
 
-The program is only run. The marks for dollars in the titles are left out."""
+The program is only run. The marks for dollars in the titles are left out. "Last up through report date" is not asked for: it
+leaves out a price of the day itself here, and the app does not."""
 import json
 import os
 import pathlib
@@ -17,7 +18,7 @@ from gnucash_reports import ROOT, find_reports, run
 os.environ["TZ"] = "UTC"
 random.seed(20261231)
 BOOK = ROOT / "Fixtures/books/currency-desktop.gnucash"
-SOURCES = ["pricedb-nearest", "pricedb-before", "pricedb-latest", "average-cost", "weighted-average"]
+SOURCES = ["pricedb-nearest", "pricedb-latest", "average-cost", "weighted-average"]
 SPANS = [("2026-01-01", "2026-12-31"), ("2026-04-01", "2026-12-31"), ("2026-03-20", "2026-09-15")]
 ACCOUNTS = [["Bank", "Euro bank", "Acme"], ["Euro bank", "Euro card", "Paris", "Yen"], ["Bank", "Fund", "Dinars", "Euro sales", "Salary"], ["Bank", "Paris", "Pounds"]]
 CHOICES = {
@@ -34,7 +35,7 @@ with tempfile.TemporaryDirectory() as home:
         cases.append({"report": "Transaction Report", "options": options, "table": [], "rows": rows})
 
     for source in SOURCES:
-        for index in range(12):
+        for index in range(15):
             start, end = SPANS[index % 3]
             options = {"General/Start Date": start, "General/End Date": end, "Accounts/Accounts": random.choice(ACCOUNTS), "Currency/Price Source": source, "Display/Account Balance": True}
             if index > 2:

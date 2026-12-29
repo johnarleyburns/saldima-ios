@@ -133,7 +133,7 @@ public struct LedgerOptions: Equatable, Sendable {
     /// Whether each line follows the one before it in its account, so that the balance can be carried from the top.
     var carriesBalance: Bool {
         first.key.isAccount && first.hasSubtotals && (second.key == .register || second.key == .date) && !second.isDescending
-            && day == .posted && search.text.isEmpty && state == nil && voids == .without
+            && !hasOtherSides && day == .posted && search.text.isEmpty && state == nil && voids == .without
     }
 }
 
@@ -290,7 +290,7 @@ extension ReportBook {
                 for level in changed..<groups.count {
                     open.append(groups[level])
                     var heading = LedgerLine(.heading(level, groups[level]))
-                    if level == 0, carries { heading.balance = read(before[entry.split.accountGuid] ?? .zero, entry.split.accountGuid, options.signs) }
+                    if level == 0, carries { heading.balance = read(try units.worth(before[entry.split.accountGuid] ?? .zero, in: entry.split.accountGuid, on: entry.day), entry.split.accountGuid, options.signs) }
                     lines.append(heading)
                 }
             }
@@ -456,7 +456,7 @@ extension ReportBook {
             let balance = try Money.add(balances[account] ?? .zero, units.own(entries[index].split))
             balances[account] = balance
             entries[index].balance = try units.worth(balance, in: account, on: entries[index].day)
-            if entries[index].day < from { before[account] = entries[index].balance }
+            if entries[index].day < from { before[account] = balance }
             if options.hasOtherSides, let side = entries[index].split.guid { bySide[side] = entries[index].balance }
         }
         let wanted = entries.filter { entry in
