@@ -90,7 +90,6 @@ struct AccountFormView: View {
                 Section {
                     LabeledContent(model.openingTitle) {
                         TextField(AmountText.zero, text: $model.opening).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-                            .accessibilityLabel(model.openingTitle)
                     }
                     if !model.opening.isEmpty { DatePicker("Date", selection: $model.openedOn, displayedComponents: .date) }
                 }

@@ -11,7 +11,6 @@ struct ActivityView: View {
     @State private var model: ActivityModel
     @State private var entry: EntryModel?
     @State private var form: AccountFormModel?
-    @Environment(\.dismiss) private var dismiss
     @State private var importing: ImportModel?
     @State private var reconciling: ReconcileModel?
 
@@ -26,7 +25,7 @@ struct ActivityView: View {
             .navigationTitle(now?.name ?? model.account.name)
             .navigationSubtitle(model.balance ?? "")
             .task { await model.load() }
-            .onChange(of: session.overview.changes) { if now == nil { dismiss() } else { Task { await model.refreshAfterChange() } } }
+            .onChange(of: session.overview.changes) { Task { await model.refreshAfterChange() } }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("New entry", systemImage: "plus") { entry = session.newEntry(in: model.account) }

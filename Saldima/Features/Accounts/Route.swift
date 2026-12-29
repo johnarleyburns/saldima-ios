@@ -35,7 +35,7 @@ extension View {
                 if let account = session.overview.account(id) {
                     ActivityView(app: app, session: session, account: account)
                 } else {
-                    ContentUnavailableView("This account is no longer in your book", systemImage: "tray")
+                    GoneAccountView()
                 }
             case .transaction(let header):
                 TransactionView(app: app, session: session, model: session.transaction(header))
@@ -57,5 +57,14 @@ extension View {
                 BudgetView(app: app, session: session)
             }
         }
+    }
+}
+
+/// Where an account was that has been deleted. There is nothing to see, so it goes back.
+private struct GoneAccountView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ContentUnavailableView("This account is no longer in your book", systemImage: "tray").task { dismiss() }
     }
 }

@@ -144,7 +144,6 @@ struct EntryView: View {
                     TextField(model.suggestion(for: code), text: $model[total: code])
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
-                        .accessibilityLabel(say("Amount in \(code)"))
                 }
             }
         } footer: {
