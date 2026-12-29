@@ -160,6 +160,22 @@ of 5.16. The window asks for a rate first, so it was not seen there.
 Euro bank has 110 euros more, and Bank has nothing less. The Future Scheduled Transactions Summary says the same. When it is entered, GnuCash asks for the
 rate and does both sides right. The reports could use the price of the book, or say that something is missing.
 
+### 28. Investment Portfolio: the price beside a value is not the one that the value was made with
+
+`currency-desktop.gnucash`, Investment Portfolio, December 31, 2026, most recent price: 33.333 shares of FUND stand there with a price of €13.40 and a
+value of $500.00. The value comes from another price, $15.00 of May 20. €13.40 would be $527.06.
+
+### 29. Advanced Portfolio: one fee for two kinds of shares is counted twice
+
+`portfolio-desktop.gnucash`, December 31, 2025. On February 18, Pine Paper for $100.00 and Quince for $300.00 are bought in one transaction with a fee of
+$4.00. Each of the two gets the whole $4.00, in its basis, in Money In and in Brokerage Fees, and so do the totals. Fees that belong to both could be
+divided by what each had cost.
+
+### 30. Advanced Portfolio: shares that were sold before they were bought have no basis
+
+The same book, Nutmeg: ten sold for $498.00 after fees on April 14, six bought back for $240.00 on July 14. All $498.00 count as realized gain, and four shares that are still
+owed have a basis of $240.00 and an unrealized loss of $408.00. The total gain of $90.00 is right. Of it $58.80 is realized and $31.20 is not.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

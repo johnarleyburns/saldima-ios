@@ -136,8 +136,10 @@ Later versions of GnuCash can add some. The list is compared again before the re
 
 ## Investments
 
-- [ ] Investment Portfolio
-- [ ] Advanced Portfolio
+- [x] Investment Portfolio ("Investments") and
+- [x] Advanced Portfolio ("Investment gains"), the same numbers in 56 pages (`scripts/portfolio-answers.py`, `SaldimaBook/Portfolio.swift`).
+      Different on purpose: a fee for two kinds of shares is divided between them, shares can be sold before they are bought, and the price
+      that is shown is the one that the value is made with.
 - [ ] Investment Lots
 - [ ] IFRS weighted-average cost basis report
 - [ ] Securities
