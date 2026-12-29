@@ -62,7 +62,7 @@ struct TradeView: View {
             DatePicker("Date", selection: $model.pickedDate, displayedComponents: .date)
         } footer: {
             VStack(alignment: .leading) {
-                if model.kind == .sell || model.kind == .split { Text("There are \(model.held) now.") }
+                if model.kind == .sell || model.kind == .split { Text(say("There are \(model.held) now.")) }
                 if let price = model.priceText { Text(price) }
             }
         }

@@ -190,7 +190,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 6.4c Reconciling, importing statements into and linking a bank to accounts in other currencies. What goes to an account in another
   currency than the bank's is turned at the nearest price of the book, and refused when there is none.
 - [ ] 6.4f Invoices in other currencies, and paying one from an account in another currency.
-- [ ] 6.4d Buying and selling shares.
+- [x] 6.4d Shares: an account for a share or a fund, bought, sold, a dividend and a split, written as GnuCash's manual describes. The profit
+  of a sale is worked out from the oldest shares (first in, first out) and can be typed over. Missing: selling what one does not have,
+  return of capital, lots as GnuCash shows them, prices from the internet.
 - [ ] 6.4e Amounts of currencies without cents (yen, won) shown without them, and of those with three places with all three.
 
 ## 6b. Banks outside the US
