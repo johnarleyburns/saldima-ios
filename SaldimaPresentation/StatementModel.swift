@@ -87,6 +87,7 @@ public final class StatementModel {
         public let rows: [AccountRow]
         /// What a computer adds to equity by itself.
         public let earnings: OverviewModel.Line?
+        public let gains: OverviewModel.Line?
         public let total: OverviewModel.Line
 
         public var id: String { title }
@@ -200,6 +201,7 @@ public final class StatementModel {
             return Section(
                 title: title, rows: AccountTree(accounts(section), showsAll: true, turned: turned).rows,
                 earnings: section.group == .equity ? statement.earnings.map { line(say("Retained earnings"), $0) } : nil,
+                gains: section.group == .equity ? statement.gains.map { line(say("Unrealized gains"), $0) } : nil,
                 total: line(Self.total(of: section.group), section.total))
         }
     }

@@ -9,29 +9,33 @@ extension LocalBook {
         let store = try opened().store
         let accounts = Self.flat(try await store.accounts()).map(\.account)
         let kinds = Dictionary(uniqueKeysWithValues: accounts.map { ($0.guid, Kind($0.accountType)) })
-        let foreign = Set(try await store.foreignAccounts().keys)
+        let foreign = try await store.foreignAccounts()
+        let book = foreign.isEmpty ? nil : try await store.reportBook()
         // They empty a finished year, which would make its income statement say nothing.
         let closing = call.from == nil ? [] : try await store.closingTransactions()
         let (from, to) = (call.from?.rawValue ?? "", call.to.rawValue)
 
+        let transactions = if let book { book.entries } else { try await store.transactions() }
         var own: [Guid: Money] = [:]
-        for transaction in try await store.transactions() {
+        for transaction in transactions {
             let day = transaction.date.prefix(10)
             guard day >= from, day <= to, !closing.contains(transaction.guid) else { continue }
             for split in transaction.splits {
-                own[split.accountGuid] = try Self.sum(own[split.accountGuid] ?? .zero, split.value)
+                let value = foreign[split.accountGuid].map { unit in split.guid.flatMap { unit.amounts[$0] } ?? .zero } ?? split.value
+                own[split.accountGuid] = try Self.sum(own[split.accountGuid] ?? .zero, value)
             }
         }
         var isComplete = true
-        for id in foreign where own[id].map({ $0.num != 0 }) ?? false {
+        let worth = try book?.worth(of: own.filter { foreign[$0.key] != nil }, on: to) ?? [:]
+        for id in foreign.keys where own[id].map({ $0.num != 0 }) ?? false {
             // Shares that were bought say nothing about a year's income.
-            if call.from == nil || kinds[id] == .income || kinds[id] == .expense { isComplete = false }
-            own[id] = nil
+            if worth[id] == nil, call.from == nil || kinds[id] == .income || kinds[id] == .expense { isComplete = false }
+            own[id] = worth[id]
         }
 
         func section(_ group: GetStatement.Group, _ kind: Kind) throws -> (lines: [GetStatement.Line], total: Money) {
             func natural(_ money: Money) -> Money { kind.isCreditNormal ? money.negated() : money }
-            let members = accounts.filter { kinds[$0.guid] == kind && !foreign.contains($0.guid) }
+            let members = accounts.filter { kinds[$0.guid] == kind }
             let known = Set(members.map(\.guid))
             func parent(_ account: SaldimaBook.Account) -> Guid? { account.parentGuid.flatMap { known.contains($0) ? $0 : nil } }
             var totals: [Guid: Money] = [:], used: Set<Guid> = [], whole = Money.zero
@@ -69,7 +73,9 @@ extension LocalBook {
         }
         let assets = try section(.assets, .asset), liabilities = try section(.liabilities, .liability)
         let equity = try section(.equity, .equity)
-        let owned = try Self.sum(equity.total, earnings)
+        // What other currencies and shares are worth more than they were booked for belongs to the owners.
+        let gains = book == nil ? .zero : try Self.sum(Self.sum(assets.total, liabilities.total.negated()), Self.sum(equity.total, earnings).negated())
+        let owned = try Self.sum(Self.sum(equity.total, earnings), gains)
         return .init(
             currency: currency,
             sections: [
@@ -77,7 +83,7 @@ extension LocalBook {
                 .init(group: .liabilities, lines: liabilities.lines, total: try Self.cents(liabilities.total)),
                 .init(group: .equity, lines: equity.lines, total: try Self.cents(owned)),
             ],
-            earnings: try Self.cents(earnings), net: try Self.cents(try Self.sum(assets.total, liabilities.total.negated())),
+            earnings: try Self.cents(earnings), gains: gains.num == 0 ? nil : try Self.cents(gains), net: try Self.cents(try Self.sum(assets.total, liabilities.total.negated())),
             otherSide: try Self.cents(try Self.sum(liabilities.total, owned)), complete: isComplete)
     }
 }

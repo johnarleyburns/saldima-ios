@@ -62,6 +62,8 @@ public struct GetStatement: ToolCall, Equatable {
         /// Income less expenses up to that day, which belongs to the owners too. Nil
         /// in an income statement.
         public let earnings: Amount?
+        /// What other currencies and shares are worth more than they were booked for. Nil without any.
+        public let gains: Amount?
         /// Net worth, or net profit.
         public let net: Amount
         /// Liabilities and equity together: the same as the assets when the book is
@@ -71,12 +73,13 @@ public struct GetStatement: ToolCall, Equatable {
         public let complete: Bool
 
         public init(
-            currency: String, sections: [Section], earnings: Amount? = nil, net: Amount, otherSide: Amount? = nil,
+            currency: String, sections: [Section], earnings: Amount? = nil, gains: Amount? = nil, net: Amount, otherSide: Amount? = nil,
             complete: Bool
         ) {
             self.currency = currency
             self.sections = sections
             self.earnings = earnings
+            self.gains = gains
             self.net = net
             self.otherSide = otherSide
             self.complete = complete

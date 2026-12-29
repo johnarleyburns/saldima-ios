@@ -168,8 +168,9 @@ public actor LocalBook: ToolCaller {
     private func overview() async throws -> Overview {
         let (id, store) = try opened()
         let accounts = Self.flat(try await store.accounts())
-        let transactions = try await store.transactions()
         let foreign = try await store.foreignAccounts()
+        let book = foreign.isEmpty ? nil : try await store.reportBook()
+        let transactions = if let book { book.entries } else { try await store.transactions() }
         let closing = try await store.closingTransactions()
         let currency = try await currency(of: store)
         // Without its banks, the book itself can still be shown.
@@ -179,8 +180,7 @@ public actor LocalBook: ToolCaller {
         let today = when.dayOf(now).rawValue
         let yearStart = "\(today.prefix(4))-01-01"
 
-        var own = try foreign.mapValues { try $0.amounts.values.reduce(.zero, Self.sum) }
-        var due: [Guid: Money] = [:], year: [Guid: Money] = [:], latest: [Guid: String] = [:], reconciled: [Guid: String] = [:]
+        var own: [Guid: Money] = [:], due: [Guid: Money] = [:], year: [Guid: Money] = [:], latest: [Guid: String] = [:], reconciled: [Guid: String] = [:]
         for transaction in transactions {
             let day = String(transaction.date.prefix(10))
             let countsThisYear = day >= yearStart && day <= today && !closing.contains(transaction.guid)
@@ -190,14 +190,19 @@ public actor LocalBook: ToolCaller {
                 if split.reconcileState == "y", let on = split.reconcileDate?.prefix(10) {
                     reconciled[account] = max(reconciled[account] ?? "", String(on))
                 }
-                guard foreign[account] == nil else { continue }
-                own[account] = try Self.sum(own[account] ?? .zero, split.value)
+                // In its own unit, where that is another one.
+                let value = foreign[account].map { unit in split.guid.flatMap { unit.amounts[$0] } ?? .zero } ?? split.value
+                own[account] = try Self.sum(own[account] ?? .zero, value)
                 // What is dated later is in the account, but not in today's balance sheet.
-                if day <= today { due[account] = try Self.sum(due[account] ?? .zero, split.value) }
-                if countsThisYear { year[account] = try Self.sum(year[account] ?? .zero, split.value) }
+                if day <= today { due[account] = try Self.sum(due[account] ?? .zero, value) }
+                if countsThisYear { year[account] = try Self.sum(year[account] ?? .zero, value) }
             }
         }
 
+        // Other currencies and shares, at the price nearest to today.
+        let worthOwn = try book?.worth(of: own.filter { foreign[$0.key] != nil }, on: today) ?? [:]
+        let worthDue = try book?.worth(of: due.filter { foreign[$0.key] != nil }, on: today) ?? [:]
+        let worthYear = try book?.worth(of: year.filter { foreign[$0.key] != nil }, on: today) ?? [:]
         func unit(_ id: Guid) -> String { foreign[id]?.code ?? currency }
         var totals: [Guid: Money] = [:]
         // Children come after their parents, so going backwards adds them up.
@@ -206,6 +211,8 @@ public actor LocalBook: ToolCaller {
             totals[account.guid] = total
             if let parent = account.parentGuid, unit(parent) == unit(account.guid) {
                 totals[parent] = try Self.sum(totals[parent] ?? .zero, total)
+            } else if let parent = account.parentGuid, foreign[parent] == nil, let worth = worthOwn[account.guid] {
+                totals[parent] = try Self.sum(totals[parent] ?? .zero, worth)
             }
         }
 
@@ -214,15 +221,12 @@ public actor LocalBook: ToolCaller {
         var isComplete = true
         for (account, _) in accounts {
             let kind = Kind(account.accountType)
-            let balance = own[account.guid] ?? .zero
-            if foreign[account.guid] != nil {
-                if balance.num != 0, kind == .asset || kind == .liability { isComplete = false }
-                continue
-            }
-            let now = due[account.guid] ?? .zero
+            let isForeign = foreign[account.guid] != nil
+            if isForeign, worthDue[account.guid] == nil, let held = due[account.guid], held.num != 0 { isComplete = false }
+            let now = (isForeign ? worthDue : due)[account.guid] ?? .zero
             if kind == .asset { allAssets = try Self.sum(allAssets, now) }
             if kind == .liability { allLiabilities = try Self.sum(allLiabilities, now.negated()) }
-            try groups.add(now, year[account.guid] ?? .zero, kind: kind, name: account.name)
+            try groups.add(now, (isForeign ? worthYear : year)[account.guid] ?? .zero, kind: kind, name: account.name)
         }
 
         return Overview(
