@@ -194,7 +194,8 @@ struct StatementReader {
         return match.output.1.isEmpty ? count : -count
     }
 
-    private func text(_ count: Int64) -> String { (try? Money(num: count, denom: coins).formatted(fraction: coins)) ?? "" }
+    static func text(_ count: Int64, _ coins: Int64 = 100) -> String { (try? Money(num: count, denom: coins).formatted(fraction: coins)) ?? "" }
+    private func text(_ count: Int64) -> String { Self.text(count, coins) }
 }
 
 /// Whether a row of statements is whole: each opens with what the one before closed with.
