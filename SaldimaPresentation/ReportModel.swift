@@ -285,7 +285,7 @@ public final class ReportModel {
             (usual.budget, usual.first, usual.last) = (budgeting.budget, budgeting.first, budgeting.last)
             return choices != .usual(for: report) || budgeting != usual || chart.look != ChartChoices.usual(for: report).look
         }
-        return report.isLedger ? ledger != start : report.isChart ? chart != .usual(for: report) : changes(choices) != ReportChoices()
+        return report.isLedger ? ledger != start : report.isChart ? chart != .usual(for: report) : changes(choices) != .usual(for: report)
     }
 
     /// Which account a breakdown is about is no option.
@@ -332,7 +332,7 @@ public final class ReportModel {
     public var isSideBySide: Bool { reply.map { !$0.columns.isEmpty || !$0.accounts.isEmpty } ?? false }
 
     /// Something in it is not in the book's currency.
-    public var hasOtherUnits: Bool { reply?.rows.contains { $0.own != nil } ?? false || !choices.showsOwnUnits || choices.prices != .nearest || reply?.complete == false }
+    public var hasOtherUnits: Bool { reply?.hasPrices == true }
 
     public static func name(of prices: ReportChoices.Prices) -> String {
         switch prices {

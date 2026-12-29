@@ -114,6 +114,7 @@ public struct ReportChoices: Codable, Equatable, Sendable {
     public static func usual(for report: ReportName) -> ReportChoices {
         var choices = ReportChoices()
         if report == .budgetReport { choices.levels = 2 }
+        if report == .trialBalance { choices.prices = .averageCost }
         return choices
     }
 }
@@ -192,8 +193,11 @@ public struct RunReport: ToolCall, Equatable {
         public let columns: [Column]
         /// Or the name of an account above each.
         public let accounts: [String]
+        /// The book has accounts in other currencies or shares, and the prices of these matter here.
+        public let hasPrices: Bool
 
-        public init(currency: String, rows: [Row], complete: Bool, columns: [Column] = [], accounts: [String] = []) {
+        public init(currency: String, rows: [Row], complete: Bool, columns: [Column] = [], accounts: [String] = [], hasPrices: Bool = false) {
+            self.hasPrices = hasPrices
             self.currency = currency
             self.rows = rows
             self.complete = complete

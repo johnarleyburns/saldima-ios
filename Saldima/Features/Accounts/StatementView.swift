@@ -27,6 +27,7 @@ struct StatementView: View {
                             AccountRowView(row: row) { withAnimation(motion) { model.turn(row.id) } }
                         }
                         if let earnings = section.earnings { line(earnings) }
+                        if let gains = section.gains { line(gains) }
                         line(section.total).fontWeight(.semibold)
                     }
                 }

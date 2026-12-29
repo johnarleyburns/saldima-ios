@@ -207,6 +207,21 @@ public struct ReportBook: Sendable {
         }
     }
 
+    /// What amounts in other units are worth on that day, by account. One that nothing tells the price of is left out.
+    public func worth(of amounts: [Guid: Money], on day: String, _ source: PriceSource = .nearest) throws -> [Guid: Money] {
+        guard let units else { return [:] }
+        let rates = try units.rates(on: day, source, of: transactions)
+        return try amounts.reduce(into: [:]) { found, one in
+            if let rate = units.units[one.key].flatMap({ rates[$0] }) { found[one.key] = try rate.of(one.value) }
+        }
+    }
+
+    /// Every transaction, with what accounts in the book's currency got also where the entry is in another one.
+    public var entries: [StoredTransaction] { transactions }
+
+    /// It has accounts in other currencies, or shares.
+    public var hasOtherUnits: Bool { units != nil }
+
     /// Whether something is in such an account by then that no price tells the worth of.
     public func lacksPrices(on day: String, _ source: PriceSource) throws -> Bool {
         guard let units else { return false }

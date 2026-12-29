@@ -208,6 +208,25 @@ struct LocalBookTests {
         #expect(overview.accounts.first { $0.id == bank.id }?.balance.rawValue == "10.00")
     }
 
+    @Test("other currencies and shares count on the front page and in its statements")
+    func currencies() async throws {
+        let phone = Phone(), url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/currency-desktop.gnucash")
+        _ = try await phone.books.add(Data(contentsOf: url), named: "Currencies.gnucash", clock: phone.clock, ids: phone.ids)
+        let overview = try await phone.tools.call(GetOverview())
+        // There is no price for the pounds. The rest is what GnuCash says at the end of 2026, after the last price.
+        #expect(overview.totals.assets.rawValue == "25112.33" && overview.totals.liabilities.rawValue == "53.89" && overview.totals.netWorth.rawValue == "25058.44")
+        #expect(!overview.totals.complete && overview.summary.equity.rawValue == "20000.00" && overview.summary.income.rawValue == "0.00")
+        func account(_ name: String) -> Overview.Account? { overview.accounts.first { $0.name == name } }
+        #expect(account("Euro bank")?.balance.rawValue == "2050.50" && account("Broker")?.total.rawValue == "2728.06" && account("Assets")?.total.rawValue == "25112.33")
+
+        let sheet = try await phone.tools.call(GetStatement(to: try #require(Day("2026-12-31"))))
+        #expect(sheet.gains?.rawValue == "581.44" && sheet.earnings?.rawValue == "4477.00" && sheet.otherSide?.rawValue == "25112.33" && !sheet.complete)
+        #expect(sheet.sections[0].lines.first { $0.name == "Acme" }?.balance.rawValue == "2228.06")
+        let income = try await phone.tools.call(GetStatement(from: Day("2026-01-01"), to: try #require(Day("2026-12-31"))))
+        #expect(income.gains == nil && income.net.rawValue == "4477.00" && income.complete)
+        #expect(await MainActor.run { StatementModel(.balanceSheet, tools: phone.tools, clock: phone.clock, when: phone.when) }.gains() == "Unrealized gains")
+    }
+
     @Test("what is not on the phone yet is refused, not made up")
     func notYet() async throws {
         let phone = Phone()
@@ -248,5 +267,12 @@ struct LocalBookTests {
         for name in receipts { #expect(zip.range(of: Data("receipts/\(name)".utf8)) != nil) }
         #expect(zip.range(of: Data("statements/june.pdf".utf8)) != nil)
         #expect(zip.range(of: Data("June, as the bank sent it".utf8)) != nil)
+    }
+}
+
+extension StatementModel {
+    fileprivate func gains() async -> String? {
+        await load()
+        return sections.last?.gains?.name
     }
 }

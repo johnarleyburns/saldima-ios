@@ -162,6 +162,7 @@ struct AccountReportTests {
         let accounts = try await { let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/currency-desktop.gnucash")); return try await store.accounts() }()
         let book = ReportBook(accounts: accounts, transactions: whole.transactions.filter { $0.guid != lunch }, foreign: whole.foreign, closing: [], units: units)
         let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/currencies.json")))
+            .filter { ["Balance Sheet", "Account Summary", "Income Statement"].contains($0.report) }
         #expect(cases.count >= 120)
         for one in cases {
             let lines: [ReportLine]
@@ -192,6 +193,73 @@ struct AccountReportTests {
         let held = try whole.foreignAmounts(until: "2026-12-31"), paths = whole.paths()
         #expect(held.first { paths[$0.key] == "Assets:Broker:Acme" }?.value.amount == (try Money(num: 17, denom: 1)))
         #expect(held.first { paths[$0.key] == "Euro card" }.map { ($0.value.unit, try? $0.value.amount.formatted(fraction: 100)) } ?? ("", "") == ("EUR", "45.67"))
+    }
+
+    @Test("the trial balance, the capital and the cash flow count other currencies and shares as GnuCash does")
+    func otherCurrencies() async throws {
+        let book = try await book("currency-desktop"), url = Self.root.appendingPathComponent("Fixtures/answers/currencies.json")
+        let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: url)).filter { ["Trial Balance", "Equity Statement", "Cash Flow"].contains($0.report) }
+        #expect(cases.count == 88)
+        let ids = Dictionary(uniqueKeysWithValues: book.paths().map { ($1.split(separator: ":").last.map(String.init) ?? "", $0) })
+        for one in cases {
+            let about: Comment = "\(one.report) \(one.options)", prices = one.table.prices
+            func plain(_ text: String) -> String { text == "$0.00" ? "" : text }
+            if one.report == "Trial Balance" {
+                var options = TrialBalanceOptions()
+                (options.variation, options.prices) = (one.text("General/Report variation") == "work-sheet" ? .workSheet : .current, prices)
+                let lines = try book.trialBalance(from: #require(one.text("General/Start of Adjusting/Closing")), to: #require(one.text("General/Date of Report")), options)
+                let right = one.rows.map { $0.map(\.text) }.drop { $0[0] != "Account Name" }.dropFirst().map { [$0[0]] + $0.dropFirst().map(plain) }
+                // By what was paid nothing has gained, but the rounded accounts can be a cent apart, and the app says so.
+                if prices == .averageCost, one.text("General/Date of Report") == "2026-12-31" {
+                    let even = try #require(lines.first { $0.kind == .sums }).amounts
+                    #expect(even[0] == even[1])
+                    continue
+                }
+                func side(_ index: Int, of line: ReportLine) -> Bool { line.amounts.indices.contains(index) && line.amounts[index] != nil }
+                let mine = try lines.map { line in
+                    let amounts = try line.amounts.map(dollars).map(plain)
+                    // Profit and gains fill the credit side of the first pair that has them, a loss the debit side of the income.
+                    return switch line.kind {
+                    case .net: [side(6, of: line) ? "Net Income" : "Net Loss"] + amounts.filter { !$0.isEmpty }
+                    case .balanced: [""] + amounts.filter { !$0.isEmpty }
+                    case .gains: [side(0, of: line) ? "Unrealized Losses" : "Unrealized Gains"] + amounts
+                    default: [line.name] + amounts
+                    }
+                }
+                let theirs = zip(lines, right).map { line, row in
+                    // These have fewer cells there, so that nothing tells their columns.
+                    line.kind == .net || line.kind == .balanced ? [row[0]] + row.dropFirst().filter { !$0.isEmpty && $0 != row[0] } : row
+                }
+                #expect(mine == theirs && lines.count == right.count, about)
+                continue
+            }
+            let from = try #require(one.text("General/Start Date")), to = try #require(one.text("General/End Date"))
+            var right = one.rows.map { $0.dropFirst().map(\.text) }, lines: [ReportLine]
+            if one.report == "Cash Flow" {
+                var options = CashFlowOptions()
+                options.includesChildren = one.flag("Accounts/Always show sub-accounts", false)
+                if case .names(let names) = one.options["Accounts/Account"] { options.accounts = Set(names.compactMap { ids[$0] }) }
+                lines = try book.cashFlow(from: from, to: to, options)
+            } else {
+                var options = EquityStatementOptions()
+                options.prices = prices
+                lines = try book.equityStatement(from: from, to: to, options)
+                (right[0][0], right[right.count - 1][0]) = ("Capital, before", "Capital, after")
+            }
+            if one.report == "Equity Statement", from != "2026-01-01" {
+                // What GnuCash adds does not always lead from the first capital to the last. Here it does.
+                let amounts = Dictionary(uniqueKeysWithValues: lines.map { ("\($0.kind)", $0.amounts[0] ?? .zero) })
+                #expect(try Money.add(amounts["capitalBefore"] ?? .zero, amounts["growth"] ?? .zero).normalized() == amounts["capitalAfter"], about)
+                func isWorked(_ row: [String]) -> Bool { row[0].hasPrefix("Unrealized") || row[0].hasSuffix("in capital") }
+                right.removeAll(where: isWorked)
+                lines.removeAll { $0.kind == .gains || $0.kind == .growth }
+            }
+            let mine = try lines.map { line in
+                let words = try words(line), text = words.text.replacing(":", with: ".")
+                return [line.kind == .gains ? text + " for Period" : text, words.amounts.first ?? ""]
+            }
+            #expect(mine == right, about)
+        }
     }
 
     @Test("how capital grew and where money went is what GnuCash draws, for any accounts", arguments: ["Equity Statement", "Cash Flow"])

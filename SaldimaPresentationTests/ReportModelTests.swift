@@ -56,6 +56,14 @@ struct ReportModelTests {
         (model.choices.prices, model.choices.showsOwnUnits) = (.averageCost, false)
         await model.load()
         #expect(model.caveat == nil && model.isChanged && row("Euro bank") == ["", "$2,202.94"] && row("Pounds") == ["", "$130.00"])
+        let trial = ReportModel(.trialBalance, tools: phone.tools, clock: phone.clock, when: phone.when)
+        trial.choose(.lastYear)
+        await trial.load()
+        #expect(trial.hasOtherUnits && !trial.isChanged && trial.caveat == nil && trial.rows.last?.amounts.first == trial.rows.last?.amounts.last)
+        let flow = ReportModel(.cashFlow, tools: phone.tools, clock: phone.clock, when: phone.when)
+        flow.choose(.lastYear)
+        await flow.load()
+        #expect(!flow.hasOtherUnits && flow.rows.contains { $0.title.hasSuffix("Euro sales") && $0.amounts == ["$978.08"] })
     }
 
     @Test("statements stand side by side, for every quarter or month")

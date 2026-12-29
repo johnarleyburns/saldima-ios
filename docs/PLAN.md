@@ -179,7 +179,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 ## 6. Investments and currencies: currencies without cents or with three decimals, securities, lots, gains, splits, trading accounts, quotes
 - [x] 6.1 The balance sheet, the income statement and the account summary count accounts in other currencies and shares, by any of GnuCash's five
   sources of prices, with what is in them in their own unit (`scripts/rate-answers.py`, 2,268 rates; `scripts/currency-answers.py`, 126 pages).
-- [ ] 6.2 The same for the front page, the other reports, charts and budgets.
+- [x] 6.2 The same for the front page with its two statements, the trial balance, the equity statement and the cash flow (88 more pages).
+- [ ] 6.2b The same for statements side by side, lists of transactions, charts and budgets.
 - [ ] 6.3 The prices themselves: a list, and entering one. Then entries between two currencies, buying and selling shares.
 
 ## 6b. Banks outside the US

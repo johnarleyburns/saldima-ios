@@ -128,6 +128,11 @@ $23.00, and is worth $23.60 at the day's price. "Unrealized Gains" leaves out wh
 `currency-desktop.gnucash`, 2026, average cost: total revenue $4,913.73, total expenses $487.95, net income $4,425.77 instead of $4,425.78. The euros of
 both sides are taken from each other before they are turned into dollars.
 
+### 22. Equity Statement: capital, its increase and the new capital do not add up
+
+`currency-desktop.gnucash`, April 1 to August 31, 2026, price nearest to the report's date: capital $23,749.14, increase in capital $1,572.75, capital at
+the end $25,306.14, which is $1,557.00 more. "Unrealized Gains for Period" is off by the same.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

@@ -33,6 +33,8 @@ public struct TrialBalanceOptions: Equatable, Sendable {
     public var variation = Variation.current
     public var adjusting = EntryPattern.adjusting
     public var closing = EntryPattern.closing
+    /// With what was paid, nothing has gained and both columns are even by themselves.
+    public var prices = PriceSource.averageCost
 
     public init() {}
 }
@@ -41,6 +43,7 @@ public struct EquityStatementOptions: Equatable, Sendable {
     /// Nil for all.
     public var accounts: Set<Guid>?
     public var closing = EntryPattern.closing
+    public var prices = PriceSource.nearest
 
     public init() {}
 }
@@ -168,6 +171,9 @@ extension ReportBook {
         let isClosing = try closes(options.closing), isAdjusting = try finds(options.adjusting)
         var columns: [(Balances, Set<ReportPart>)] = []
         let all = Set(ReportPart.allCases)
+        func balances(where counts: (_ day: Substring, _ transaction: StoredTransaction) -> Bool) throws -> Balances {
+            try self.balances(worthOn: end, options.prices, where: counts)
+        }
         switch options.variation {
         case .current: columns = [(try balances { date, _ in date <= end }, all)]
         case .beforeAdjusting: columns = [(try balances { $0 <= end && ($0 < start || !(isClosing($1) || isAdjusting($1))) }, all)]
@@ -192,6 +198,23 @@ extension ReportBook {
             for child in node.children { try draw(child, depth + 1) }
         }
         for root in roots { try draw(root, 0) }
+        if units != nil {
+            // What other currencies and shares are worth more than they were booked for makes the columns even.
+            var amounts: [Money?] = []
+            for index in columns.indices {
+                // The adjustments have none, nor has the income. On the last sheet it is that of the whole.
+                let gains = index == 1 || index == 3 ? .zero : try Money.subtract(sums[min(index, 2)].debit, sums[min(index, 2)].credit)
+                let isKnown = try gains.rounded(toFraction: 100).num != 0
+                amounts += [isKnown && gains.num < 0 ? gains.negated() : nil, isKnown && gains.num > 0 ? gains : nil]
+            }
+            if amounts.contains(where: { $0 != nil }) {
+                for index in columns.indices {
+                    sums[index].debit = try Money.add(sums[index].debit, amounts[2 * index] ?? .zero)
+                    sums[index].credit = try Money.add(sums[index].credit, amounts[2 * index + 1] ?? .zero)
+                }
+                lines.append(.init(.gains, amounts: amounts))
+            }
+        }
         lines.append(.init(.sums, amounts: sums.flatMap { [$0.debit, $0.credit] }))
         guard options.variation == .workSheet else { return lines }
         // The profit fills the smaller side of both, and then they are even.
@@ -212,6 +235,7 @@ extension ReportBook {
     /// How the owners' capital became what it is: the profit, what they put in and what they took.
     public func equityStatement(from: String, to: String, _ options: EquityStatementOptions = .init()) throws -> [ReportLine] {
         let isClosing = try closes(options.closing)
+        if units != nil, options.accounts == nil { return try equityStatement(from: from, to: to, options.prices, isClosing) }
         func counts(_ account: Guid, _ parts: Set<ReportPart>) -> Bool {
             self.parts[account].map(parts.contains) == true && !foreign.contains(account) && options.accounts?.contains(account) ?? true
         }
@@ -235,6 +259,36 @@ extension ReportBook {
         ]
     }
 
+    /// With other currencies or shares, the capital is what everything is worth less what is owed.
+    private func equityStatement(from: String, to: String, _ source: PriceSource, _ isClosing: (StoredTransaction) -> Bool) throws -> [ReportLine] {
+        func capital(on day: String) throws -> Money {
+            let balances = try balances(worthOn: day, source) { date, _ in date <= day }
+            return try Money.subtract(balances.sum(.assets), balances.sum(.liabilities))
+        }
+        let before = try capital(on: addDays(from, -1)), after = try capital(on: to)
+        let earned = try balances(worthOn: to, source) { $0 >= from && $0 <= to && !isClosing($1) }
+        let profit = try Money.subtract(earned.sum(.income), earned.sum(.expenses))
+        var sides = [Money.zero, Money.zero]
+        for (index, isPut) in [true, false].enumerated() {
+            // What was put in and what was taken out each by itself.
+            var own: [Guid: Money] = [:], foreign: [Guid: Money] = [:]
+            for transaction in transactions where transaction.date.prefix(10) >= from && transaction.date.prefix(10) <= to && !isClosing(transaction) {
+                for split in transaction.splits where parts[split.accountGuid] == .equity && (split.value.num < 0) == isPut {
+                    if let amount = split.guid.flatMap({ units?.amounts[$0] }) {
+                        foreign[split.accountGuid] = try Money.add(foreign[split.accountGuid] ?? .zero, amount)
+                    } else {
+                        own[split.accountGuid] = try Money.add(own[split.accountGuid] ?? .zero, split.value)
+                    }
+                }
+            }
+            sides[index] = try (Array(own.values) + worth(of: foreign, on: to, source).values).reduce(.zero, Money.add)
+        }
+        let put = sides[0].negated(), taken = sides[1], growth = try Money.subtract(after, before)
+        let gains = try Money.add(Money.subtract(Money.subtract(growth, profit), put), taken)
+        return [.init(.capitalBefore, before), .init(.net, profit), .init(.investments, put), .init(.withdrawals, taken)]
+            + (try gains.rounded(toFraction: 100).num == 0 ? [] : [.init(.gains, gains)]) + [.init(.growth, growth), .init(.capitalAfter, after)]
+    }
+
     // MARK: Cash flow
 
     /// Where money came from, and where it went. Every other side of a transaction that touches the
@@ -245,11 +299,12 @@ extension ReportBook {
         var came: [Guid: Money] = [:], went: [Guid: Money] = [:]
         for transaction in transactions where transaction.date.prefix(10) >= from && transaction.date.prefix(10) <= to {
             guard transaction.splits.contains(where: { chosen.contains($0.accountGuid) }) else { continue }
-            for split in transaction.splits where !chosen.contains(split.accountGuid) && !foreign.contains(split.accountGuid) {
-                if split.value.num < 0 {
-                    came[split.accountGuid] = try Money.subtract(came[split.accountGuid] ?? .zero, split.value)
-                } else if split.value.num > 0 {
-                    went[split.accountGuid] = try Money.add(went[split.accountGuid] ?? .zero, split.value)
+            for split in transaction.splits where !chosen.contains(split.accountGuid) {
+                guard let value = units == nil ? split.value : try units?.worth(of: split, in: transaction) else { continue }
+                if value.num < 0 {
+                    came[split.accountGuid] = try Money.subtract(came[split.accountGuid] ?? .zero, value)
+                } else if value.num > 0 {
+                    went[split.accountGuid] = try Money.add(went[split.accountGuid] ?? .zero, value)
                 }
             }
         }

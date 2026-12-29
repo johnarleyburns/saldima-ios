@@ -115,7 +115,15 @@ struct ForeignUnits: Sendable {
     let own: Set<Guid>
     /// Sides in an account of the book's own currency, in an entry that is not: what the account got.
     let turned: [Guid: Money]
+    /// Entries whose values are in another currency.
+    let currencies: [Guid: CommodityRef]
     let exchange: Exchange
+
+    /// What a side of an entry is worth, at the price nearest to its day. Nil when nothing says it.
+    func worth(of split: StoredSplit, in transaction: StoredTransaction) throws -> Money? {
+        guard let currency = currencies[transaction.guid], split.guid.map({ turned[$0] == nil }) ?? true else { return split.value }
+        return try exchange.rate(currency, in: base, on: String(transaction.date.prefix(10)), .nearest)?.of(split.value)
+    }
 
     /// Nil when nothing says it.
     func rates(on day: String, _ source: PriceSource, of transactions: [StoredTransaction]) throws -> [CommodityRef: Rate] {
