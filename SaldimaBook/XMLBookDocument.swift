@@ -1842,6 +1842,84 @@ final class XMLBookDocument {
         accountIndex.removeValue(forKey: guid)
     }
 
+    func notes(ofAccount guid: Guid) -> String { accountIndex[guid].flatMap { readStringSlot($0, key: "notes") } ?? "" }
+
+    func setNotes(_ notes: String, ofAccount guid: Guid) {
+        guard let node = accountIndex[guid], notes != self.notes(ofAccount: guid) else { return }
+        setStringSlot(accountSlots(node), key: "notes", value: notes.isEmpty ? nil : notes)
+        if let slots = firstChild(node, localName: "slots"), children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
+
+    /// GnuCash reads them in any place, and writes them before the parent.
+    private func accountSlots(_ node: XNode) -> XNode {
+        if let slots = firstChild(node, localName: "slots") { return slots }
+        let slots = XNode(name: "act:slots")
+        if let parent = firstChild(node, localName: "parent") { node.insertChild(slots, at: parent.indexInParent ?? node.children.count) } else { node.addChild(slots) }
+        return slots
+    }
+
+    /// The mark on the account that opening balances come from.
+    func takesOpeningBalances(_ guid: Guid) -> Bool { accountIndex[guid].flatMap { readStringSlot($0, key: "equity-type") } == "opening-balance" }
+
+    func markOpeningBalances(_ guid: Guid) {
+        if let node = accountIndex[guid] { setStringSlot(accountSlots(node), key: "equity-type", value: "opening-balance") }
+    }
+
+    /// Only for one without entries: what it holds is counted in something else from now on.
+    func keep(_ guid: Guid, in code: String) {
+        guard let node = accountIndex[guid], let type = firstChild(node, localName: "type") else { return }
+        for name in ["commodity", "commodity-scu", "non-standard-scu"] { firstChild(node, localName: name)?.detach() }
+        Self.addCurrency(CurrencyInfo(code: code, fullName: "", fraction: Money.coins(of: code), guid: nil), to: node, after: type)
+        invalidateTransactionsCache()
+    }
+
+    func hasLots(_ guid: Guid) -> Bool {
+        accountIndex[guid].flatMap { firstChild($0, localName: "lots") }.map { !children($0, localName: "lot").isEmpty } ?? false
+    }
+
+    func setParent(_ parent: Guid?, ofAccount guid: Guid) {
+        guard let node = accountIndex[guid] else { return }
+        if let old = firstChild(node, localName: "parent") {
+            if let parent { old.text = parent.rawValue } else { old.detach() }
+        } else if let parent {
+            node.addChild(leaf("act:parent", parent.rawValue, attributes: ["type": "guid"]))
+        }
+    }
+
+    /// Where a schedule, an invoice, a tax or anything else besides an entry names an account.
+    private func mentions(of guid: Guid) -> [XNode] {
+        var found: [XNode] = []
+        func look(_ node: XNode) {
+            if node.children.isEmpty {
+                if node.text == guid.rawValue, !["id", "guid", "parent", "key"].contains(node.local) { found.append(node) }
+            } else {
+                node.children.forEach(look)
+            }
+        }
+        for node in book.children where !["transaction", "account", "pricedb", "commodity", "slots"].contains(node.local) { look(node) }
+        return found
+    }
+
+    func isMentioned(_ guid: Guid) -> Bool { !mentions(of: guid).isEmpty }
+
+    /// Entries keep their marks: a statement has seen them all the same.
+    func moveAll(from guid: Guid, to other: Guid) {
+        for transaction in transactions() where transaction.splits.contains(where: { $0.accountGuid == guid }) {
+            guard let node = transactionIndex[transaction.guid] else { continue }
+            for split in children(firstChild(node, localName: "splits") ?? node, localName: "split") {
+                if let account = firstChild(split, localName: "account"), decodedText(account) == guid.rawValue { account.text = other.rawValue }
+            }
+        }
+        for node in mentions(of: guid) { node.text = other.rawValue }
+        invalidateTransactionsCache()
+    }
+
+    func forgetBudgets(of guid: Guid) {
+        for budget in children(book, localName: "budget") {
+            if let slots = firstChild(budget, localName: "slots") { findSlot(slots, key: guid.rawValue)?.detach() }
+        }
+    }
+
     func accountCount(withParent guid: Guid) -> Int {
         accounts().filter { $0.parentGuid == guid }.count
     }

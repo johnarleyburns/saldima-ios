@@ -215,6 +215,8 @@ public enum AccountEditError: Error, Equatable, Sendable {
     case accountHasChildren
     case accountInUse
     case protectedAccount
+    /// Another one in the same place has that name.
+    case nameTaken
 }
 
 /// One template split of a scheduled transaction: Milestone-1 scope,
