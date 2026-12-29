@@ -233,9 +233,9 @@ public final class EntryModel: Identifiable {
         func plain(_ split: BookTransaction.Split) -> String {
             // The other way round for income, so that a sale is a positive line.
             guard let value = cents(amount(split)) else { return AmountText.typed(split.amount.rawValue) }
-            return typed(fields.kind == .income ? -value : value)
+            return typed(fields.kind == .income ? -value : value, transaction.currency ?? "")
         }
-        fields.amount = typed(size(money))
+        fields.amount = typed(size(money), transaction.currency ?? "")
         (fields.money, fields.moneySplit, fields.moneyMemo) = (money.accountGuid, money.splitId, money.memo)
         fields.lines = transaction.splits.filter { $0.splitId != money.splitId }.map { split in
             Line(id: split.splitId, split: split.splitId, account: split.accountGuid, amount: plain(split), memo: split.memo)
@@ -438,7 +438,7 @@ public final class EntryModel: Identifiable {
     }
 
     private static func typed(_ cents: Int64, _ code: String) -> String {
-        Money.hasNoCents(code) ? String(cents / 100) : typed(cents)
+        Money.hasNoCents(code) && cents % 100 == 0 ? String(cents / 100) : typed(cents)
     }
 
     /// What each account gets in its own currency, money first and then the lines. Nil while something is missing.
@@ -525,9 +525,9 @@ public final class EntryModel: Identifiable {
     /// What an empty line gets: "12.00".
     public var rest: String {
         if usesFormulas { return say("The rest") }
-        guard let total = Self.cents(fromTyped: fields.amount) else { return Self.typed(0) }
+        guard let total = Self.cents(fromTyped: fields.amount) else { return Self.typed(0, currency) }
         let typed = fields.lines.compactMap { Self.cents(fromTyped: $0.amount) }
-        return Self.typed(typed.reduce(total) { $0.subtractingReportingOverflow($1).partialValue })
+        return Self.typed(typed.reduce(total) { $0.subtractingReportingOverflow($1).partialValue }, currency)
     }
 
     /// Nil when the lines come to the amount.

@@ -193,7 +193,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 6.4d Shares: an account for a share or a fund, bought, sold, a dividend and a split, written as GnuCash's manual describes. The profit
   of a sale is worked out from the oldest shares (first in, first out) and can be typed over. Missing: selling what one does not have,
   return of capital, lots as GnuCash shows them, prices from the internet.
-- [ ] 6.4e Amounts of currencies without cents (yen, won) shown without them, and of those with three places with all three.
+- [x] 6.4e Amounts of currencies without cents (yen, won) are shown and suggested without them, and a book can be kept in one.
+- [ ] 6.4g Taxes, discounts, loans and prices of such a book rounded to whole ones, and currencies with three places (dinars) with all three.
 
 ## 6b. Banks outside the US
 

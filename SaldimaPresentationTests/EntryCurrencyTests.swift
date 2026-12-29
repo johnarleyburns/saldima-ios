@@ -215,4 +215,18 @@ struct EntryCurrencyTests {
         let after = try await tools.call(GetReconciliation(accountId: euros, through: through))
         #expect(after.starting.rawValue == "2020.50" && after.lines.isEmpty)
     }
+
+    @Test("a yen has no cents")
+    func yen() async throws {
+        let plain = NumberHabits(Locale(identifier: "en_US")), amount = try #require(Amount("15525.00")), odd = try #require(Amount("15525.50"))
+        #expect(AmountText.text(amount, currency: "JPY", habits: plain) == "\u{A5}15,525" && AmountText.text(amount, currency: "KRW", habits: plain) == "KRW 15,525")
+        #expect(AmountText.text(amount, currency: "USD", habits: plain) == "$15,525.00")
+        #expect(AmountText.text(odd, currency: "JPY", habits: plain) == "\u{A5}15,525.50")
+
+        let model = try await new(.transfer, "1500", from: "Yen", to: "Bank")
+        #expect(model.currency == "JPY" && model.others == ["USD"])
+        await model.save()
+        let again = try await change("Something new")
+        #expect(again.amount == "1500" && again.currency == "JPY")
+    }
 }
