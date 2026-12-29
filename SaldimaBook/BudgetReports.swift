@@ -246,12 +246,6 @@ extension BookStore {
         let last = LedgerUnits(book.units, book.transactions, .before, only: nil)
         let units = LedgerUnits(book.units, book.transactions, .nearest, only: nil)
         var actual: [Guid: [Money]] = [:], lacksPrices = false
-        func worth(_ amount: Money, _ account: Guid, _ day: String, _ source: LedgerUnits) throws -> Money {
-            var worth = try source.worth(amount, in: account, on: day)
-            if worth.num == 0 { worth = try units.worth(amount, in: account, on: day) }
-            if worth.num == 0, amount.num != 0 { lacksPrices = true }
-            return worth
-        }
         for transaction in book.transactions {
             let day = String(transaction.date.prefix(10))
             guard let place = periods.firstIndex(where: { $0.from <= day && day <= $0.to }) else { continue }
@@ -262,12 +256,22 @@ extension BookStore {
             }
         }
         for (account, sums) in actual where book.foreign.contains(account) {
-            actual[account] = try zip(sums, periods).map { try worth($0, account, $1.to, last) }
+            var turned = sums
+            for (place, period) in periods.enumerated() {
+                turned[place] = try last.worth(sums[place], in: account, on: period.to)
+                if turned[place].num == 0 { turned[place] = try units.worth(sums[place], in: account, on: period.to) }
+                if turned[place].num == 0, sums[place].num != 0 { lacksPrices = true }
+            }
+            actual[account] = turned
         }
         let (amounts, notes) = document.budgetCells(guid)
         var planned = amounts
         for (account, cells) in amounts where book.foreign.contains(account) {
-            for (period, amount) in cells where periods.indices.contains(period) { planned[account]?[period] = try worth(amount, account, periods[period].from, units) }
+            for (period, amount) in cells where periods.indices.contains(period) {
+                let worth = try units.worth(amount, in: account, on: periods[period].from)
+                if worth.num == 0, amount.num != 0 { lacksPrices = true }
+                planned[account]?[period] = worth
+            }
         }
         return BudgetBook(
             budget: budget, periods: periods, notes: notes, book: book, amounts: planned, actual: actual, own: amounts.filter { book.foreign.contains($0.key) }, lacksPrices: lacksPrices)
