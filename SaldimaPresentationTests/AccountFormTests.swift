@@ -13,13 +13,15 @@ import SaldimaTestKit
 @Suite("Accounts by hand")
 struct AccountFormTests {
     private let phone = Phone()
+    private let tools: LocalBook
     private let overview: OverviewModel
 
     init() async throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/currency-desktop.gnucash")
         _ = try await phone.books.add(Data(contentsOf: url), named: "Currencies.gnucash", clock: phone.clock, ids: phone.ids)
+        tools = phone.tools
         let cache = SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32))
-        overview = OverviewModel(tools: phone.tools, cache: cache, clock: phone.clock, when: phone.when)
+        overview = OverviewModel(tools: tools, cache: cache, clock: phone.clock, when: phone.when)
         await overview.refresh()
     }
 
@@ -27,11 +29,11 @@ struct AccountFormTests {
     private func isThere(_ name: String) -> Bool { overview.overview?.accounts.contains { $0.name == name } == true }
 
     private func new(in parent: String? = nil) throws -> AccountFormModel {
-        AccountFormModel(in: try parent.map(account), tools: phone.tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refreshAfterChange() }
+        AccountFormModel(in: try parent.map(account), tools: tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refreshAfterChange() }
     }
 
     private func form(_ name: String) async throws -> AccountFormModel {
-        let model = AccountFormModel(changing: try account(name), tools: phone.tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refreshAfterChange() }
+        let model = AccountFormModel(changing: try account(name), tools: tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refreshAfterChange() }
         await model.load()
         return model
     }
@@ -95,13 +97,13 @@ struct AccountFormTests {
         #expect(!model.places("").sections.flatMap(\.rows).contains { ["Assets", "Bank", "Broker"].contains($0.name) })
         let bank = try account("Bank").id, food = try account("Food").id, own = try account("Assets")
         await #expect(throws: ToolFailure.self) {
-            try await phone.tools.call(SaveAccount(id: own.id, card: .init(name: "Assets", type: "ASSET", parentId: bank, unit: "USD")))
+            try await tools.call(SaveAccount(id: own.id, card: .init(name: "Assets", type: "ASSET", parentId: bank, unit: "USD")))
         }
         await #expect(throws: ToolFailure.self) {
-            try await phone.tools.call(SaveAccount(id: nil, card: .init(name: "Odd", type: "BANK", parentId: food, unit: "USD")))
+            try await tools.call(SaveAccount(id: nil, card: .init(name: "Odd", type: "BANK", parentId: food, unit: "USD")))
         }
         await #expect(throws: ToolFailure.self) {
-            try await phone.tools.call(SaveAccount(id: food, card: .init(name: "Food", type: "EXPENSE", unit: "EUR")))
+            try await tools.call(SaveAccount(id: food, card: .init(name: "Food", type: "EXPENSE", unit: "EUR")))
         }
     }
 
