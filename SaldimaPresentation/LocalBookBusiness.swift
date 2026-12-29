@@ -292,7 +292,7 @@ extension LocalBook {
     func pay(_ call: PayDocument) async throws -> BusinessDone {
         let store = try opened().store
         let found = try await find(call.id, in: store), amount = try Money.parse(call.amount.rawValue, in: found.currency)
-        let own = try await currency(of: store), units = try await store.foreignAccounts(), unit = call.accountId.flatMap { units[$0]?.code } ?? own
+        let own = try await currency(of: store), units = try await store.foreignAccounts(), unit = units[call.accountId]?.code ?? own
         let done = try await settle(
             [found], .init(
                 id: call.paymentId, amount: amount, day: call.date.rawValue, account: call.accountId, number: Self.short(call.number),

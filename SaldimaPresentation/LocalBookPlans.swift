@@ -47,12 +47,13 @@ extension LocalBook {
         guard !name.isEmpty || !text.isEmpty else { throw Self.invalid(say("Add a description.")) }
         guard !plan.rules.isEmpty, plan.rules.allSatisfy({ (1...1000).contains($0.every) }) else { throw Self.invalid(say("Say how often it happens.")) }
         if case .on(let day) = plan.end, day < plan.start { throw Self.invalid(say("The last day is before the first one.")) }
+        let own = try await currency(of: store)
         let sides: [ScheduledSplit] = if plan.sides.isEmpty, there?.isPlain == false {
             []
         } else if plan.sides.contains(where: \.isFormula) {
             try await formulas(plan.sides, in: store)
         } else {
-            try await fixed(plan.sides, in: store, as: plan.currency ?? there?.currency ?? currency(of: store))
+            try await fixed(plan.sides, in: store, as: plan.currency ?? there?.currency ?? own)
         }
         let rules = plan.rules.map(Self.recurrence)
         let draft = ScheduledTransactionDraft(

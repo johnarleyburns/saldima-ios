@@ -27,8 +27,9 @@ extension LocalBook {
     func checked(_ sides: [EntrySide], in store: BookStore, as code: String? = nil) async throws -> [StoredSplit] {
         guard sides.count >= 2, Set(sides.map(\.accountId)).count >= 2 else { throw Self.invalid(say("Choose two different accounts.")) }
         let units = try await check(sides.map(\.accountId), in: store, anyCurrency: code != nil)
+        let own = try await currency(of: store)
         let splits = try sides.map { side in
-            let value = try Self.money(side.amount, code)
+            let value = try Self.money(side.amount, code ?? own)
             return StoredSplit(
                 accountGuid: side.accountId, value: value, memo: Self.tidy(side.memo),
                 quantity: try code.flatMap { try Self.quantity(of: side, value, in: units[side.accountId], as: $0) })
