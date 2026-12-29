@@ -302,6 +302,7 @@ private struct ReportOptionsView: View {
                     }
                 }
                 if model.report == .trialBalance || model.report == .equityStatement || isIncome && !model.report.isBudget { pattern(say("Closing entries"), $model.choices.closing) }
+                if model.hasOtherUnits, !hasTable { Section { prices } }
                 if model.report == .trialBalance { pattern(say("Adjusting entries"), $model.choices.adjusting) }
                 if !parts.isEmpty {
                     Section {
@@ -387,6 +388,13 @@ private struct ReportOptionsView: View {
         }
     }
 
+    private var prices: some View {
+        Picker("Other currencies and shares", selection: $model.choices.prices) {
+            ForEach(ReportChoices.Prices.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
+        }
+        .pickerStyle(.navigationLink)
+    }
+
     @ViewBuilder private var table: some View {
         let isSideBySide = model.canBeSideBySide && model.choices.step != nil
         if model.canBeSideBySide {
@@ -418,10 +426,7 @@ private struct ReportOptionsView: View {
             Toggle("Unused accounts", isOn: $model.choices.showsUnused)
             Toggle("Leave zeros blank", isOn: $model.choices.blanksZeros)
             if model.hasOtherUnits, !isSideBySide {
-                Picker("Other currencies and shares", selection: $model.choices.prices) {
-                    ForEach(ReportChoices.Prices.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
-                }
-                .pickerStyle(.navigationLink)
+                prices
                 Toggle("What is in them, in their own unit", isOn: $model.choices.showsOwnUnits)
             }
             if model.report == .balanceSheet, !isSideBySide { Toggle("Equity after liabilities", isOn: $model.choices.hasEquityLast) }

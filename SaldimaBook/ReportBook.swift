@@ -219,6 +219,9 @@ public struct ReportBook: Sendable {
     /// Every transaction, with what accounts in the book's currency got also where the entry is in another one.
     public var entries: [StoredTransaction] { transactions }
 
+    /// It has accounts in other currencies, or shares.
+    public var hasOtherUnits: Bool { units != nil }
+
     /// Whether something is in such an account by then that no price tells the worth of.
     public func lacksPrices(on day: String, _ source: PriceSource) throws -> Bool {
         guard let units else { return false }

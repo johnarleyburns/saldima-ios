@@ -30,7 +30,7 @@ extension LocalBook {
                 lines = try book.incomeStatement(from: from, to: to, options)
             case .equityStatement:
                 var options = EquityStatementOptions()
-                (options.accounts, options.closing) = (choices.accounts, Self.pattern(choices.closing))
+                (options.accounts, options.closing, options.prices) = (choices.accounts, Self.pattern(choices.closing), Self.table(choices).prices)
                 lines = try book.equityStatement(from: from, to: to, options)
             case .cashFlow:
                 var options = CashFlowOptions()
@@ -48,6 +48,7 @@ extension LocalBook {
                 case .beforeAdjusting: .beforeAdjusting
                 case .workSheet: .workSheet
                 }
+                options.prices = Self.table(choices).prices
                 (options.closing, options.adjusting) = (Self.pattern(choices.closing), Self.pattern(choices.adjusting))
                 lines = try book.trialBalance(from: from, to: to, options)
             }
@@ -57,11 +58,13 @@ extension LocalBook {
             throw Self.invalid(say("The words for closing or adjusting entries are not a valid pattern."))
         }
         // These count other currencies and shares. The rest does not yet.
-        guard [.balanceSheet, .accountSummary, .incomeStatement, .profitAndLoss].contains(call.report) else {
+        guard [.balanceSheet, .accountSummary, .incomeStatement, .profitAndLoss, .trialBalance, .equityStatement, .cashFlow].contains(call.report),
+              call.report != .equityStatement || choices.accounts == nil else {
             return .init(currency: currency, rows: try lines.map(Self.row), complete: !book.leavesSomeOut(until: to))
         }
         let isOfDays = call.report == .incomeStatement || call.report == .profitAndLoss
-        let own = choices.showsOwnUnits ? try book.foreignAmounts(until: to, from: isOfDays ? from : "", closing: isOfDays ? Self.pattern(choices.closing) : nil) : [:]
+        let hasOwn = choices.showsOwnUnits && ![.trialBalance, .equityStatement, .cashFlow].contains(call.report)
+        let own = hasOwn ? try book.foreignAmounts(until: to, from: isOfDays ? from : "", closing: isOfDays ? Self.pattern(choices.closing) : nil) : [:]
         let rows = try lines.map { line in
             let row = try Self.row(line)
             guard case .account(let id) = line.kind, let held = own[id], held.amount.num != 0 else { return row }
@@ -69,7 +72,7 @@ extension LocalBook {
                 kind: row.kind, name: row.name, depth: row.depth, amounts: row.amounts,
                 own: .init(amount: try Self.decimal(held.amount, held.isCurrency ? 100 : 10_000), unit: held.unit))
         }
-        return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, Self.table(choices).prices))
+        return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, Self.table(choices).prices), hasPrices: book.hasOtherUnits && call.report != .cashFlow)
     }
 
     private func breakdown(_ call: RunReport, of book: ReportBook, in store: BookStore, currency: String) async throws -> RunReport.Reply {
