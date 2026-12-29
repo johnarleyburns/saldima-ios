@@ -24,6 +24,9 @@ extension LocalBook {
         options.voids = .init(rawValue: choices.voids.rawValue) ?? .without
         options.closing = .init(rawValue: choices.closing.rawValue) ?? .without
 
+        // One account in euros is listed in euros.
+        let only = call.report == .taxStatement || call.report == .generalJournal ? nil : book.onlyUnit(of: options.accounts)
+        options.prices = Self.source(choices.prices)
         let details = try await store.transactionDetails(in: options.hasOtherSides ? Set(all.map(\.account.guid)) : options.accounts)
         let lines: [LedgerLine], summary: LedgerSummary?
         do {
@@ -37,9 +40,10 @@ extension LocalBook {
             ($0.account.guid, RunLedger.AccountName(name: $0.account.name, path: $0.path, code: $0.account.code))
         })
         return .init(
-            currency: currency, lines: try lines.map(Self.line), summary: try summary.map(Self.summary),
+            currency: only?.code ?? currency, lines: try lines.map { try Self.line($0, only?.isCurrency == false ? 10_000 : 100) }, summary: try summary.map(Self.summary),
             columns: tax.map { book.taxColumns($0).map(Self.column) } ?? [], accounts: names,
-            complete: !book.leavesSomeOut(until: to))
+            complete: try call.report == .taxStatement || call.report == .generalJournal ? !book.leavesSomeOut(until: to) : only != nil || !book.lacksPrices(on: to, options.prices),
+            hasPrices: book.hasOtherUnits && only == nil && call.report != .taxStatement && call.report != .generalJournal)
     }
 
     private func tax(_ choices: LedgerChoices, _ accounts: [Account], _ store: BookStore) async throws -> TaxOptions {
@@ -106,7 +110,9 @@ extension LocalBook {
         }
     }
 
-    private static func line(_ line: LedgerLine) throws -> RunLedger.Line {
+    private static func line(_ line: LedgerLine, _ fraction: Int64) throws -> RunLedger.Line {
+        // Shares need more places than money does.
+        func cents(_ amount: Money) throws -> Amount { try decimal(amount, fraction) }
         let kind: RunLedger.Line.Kind = switch line.kind {
         case .heading(let level, let one): .heading(level, try group(one))
         case .entry: .entry
@@ -131,6 +137,7 @@ extension LocalBook {
         new.balance = try line.balance.map(cents)
         new.runningGroup = try (line.runningInner ?? line.runningOuter).map(cents)
         new.runningGrand = try line.runningGrand.map(cents)
+        if let own = line.own { (new.own, new.unit) = (try decimal(own.amount, own.isCurrency ? 100 : 10_000), own.unit) }
         new.columns = try line.columns.map { try $0.map(cents) }
         return new
     }

@@ -332,7 +332,12 @@ public final class ReportModel {
     public var isSideBySide: Bool { reply.map { !$0.columns.isEmpty || !$0.accounts.isEmpty } ?? false }
 
     /// Something in it is not in the book's currency.
-    public var hasOtherUnits: Bool { reply?.hasPrices == true }
+    public var hasOtherUnits: Bool { reply?.hasPrices == true || listed?.hasPrices == true }
+    /// Where the worth of that comes from.
+    public var prices: ReportChoices.Prices {
+        get { listed == nil ? choices.prices : ledger.prices }
+        set { (choices.prices, ledger.prices) = (newValue, newValue) }
+    }
 
     public static func name(of prices: ReportChoices.Prices) -> String {
         switch prices {
