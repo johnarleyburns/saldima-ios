@@ -64,3 +64,22 @@ public struct DeletePrice: ToolCall, Equatable {
 
     public struct Reply: Codable, Equatable, Sendable { public init() {} }
 }
+
+/// What one unit of a currency was worth in another on a day, as a fraction.
+public struct GetRate: ToolCall, Equatable {
+    public static let name = "get_rate"
+
+    public let from: String
+    public let to: String
+    public let day: Day
+
+    public init(from: String, to: String, day: Day) { (self.from, self.to, self.day) = (from, to, day) }
+
+    /// Both nil when the book has no price that says it.
+    public struct Reply: Codable, Equatable, Sendable {
+        public let num: Int64?
+        public let denom: Int64?
+
+        public init(num: Int64?, denom: Int64?) { (self.num, self.denom) = (num, denom) }
+    }
+}
