@@ -105,7 +105,7 @@ extension BookStore {
             let unit = unit ?? document.currency()?.code ?? "", equity = openingAccount(unit, opening.description, root, ids, in: document)
             document.postTransaction(
                 guid: ids.guid(), date: opening.date, description: opening.description,
-                splits: [(id, opening.value, ids.guid()), (equity, try opening.value.negated(), ids.guid())], currency: unit.isEmpty ? nil : unit)
+                splits: [(id, opening.value, ids.guid()), (equity, opening.value.negated(), ids.guid())], currency: unit.isEmpty ? nil : unit)
         }
         try save()
         return id
