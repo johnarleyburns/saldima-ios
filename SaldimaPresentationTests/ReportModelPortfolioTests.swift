@@ -12,8 +12,8 @@ import SaldimaTestKit
 struct ReportModelPortfolioTests {
     private let phone = Phone()
 
-    private func model(_ report: ReportName, _ change: (ReportModel) -> Void = { _ in }) async throws -> ReportModel {
-        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/portfolio-desktop.gnucash")
+    private func model(_ report: ReportName, of book: String = "portfolio", _ change: (ReportModel) -> Void = { _ in }) async throws -> ReportModel {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/\(book)-desktop.gnucash")
         _ = try await phone.books.add(Data(contentsOf: url), named: "Shares.gnucash", clock: phone.clock, ids: phone.ids)
         let model = ReportModel(report, tools: phone.tools, clock: phone.clock, when: phone.when)
         model.choose(.custom)
@@ -54,6 +54,33 @@ struct ReportModelPortfolioTests {
         #expect(model.rows.count == 2)
         model.resetOptions()
         #expect(!model.isChanged)
+    }
+
+    @Test("the lots that GnuCash made")
+    func lots() async throws {
+        let model = try await model(.shareLots, of: "lots") { $0.pickedFrom = $0.when.date(of: Day("2025-01-01")!)! }
+        #expect(!model.isOfOneDay && model.isSideBySide && model.columns.count == 11 && !model.isChanged && model.nothingToDraw == nil)
+        #expect(model.rows.map(\.title) == [
+            "Alder Mills", "Alder 1", "Alder 2", "Total Alder Mills", "Birch Rail", "Birch 1", "Cedar Tools", "Cedar 1", "Elm Export", "Elm 1", "Hazel Foods", "Hazel 1", "Total",
+        ])
+        #expect(model.rows[1].detail == "February 1, 2023 to March 3, 2025" && model.rows[2].detail == "Since November 1, 2024 \u{B7} 5 ALDR" && model.rows[7].detail.hasSuffix("20 CEDR \u{B7} Bought more than once"))
+        #expect(model.rows[1].amounts.prefix(5) == ["", "$1,600.00", "$1,000.00", "", "$600.00"] && model.rows[1].amounts.suffix(5) == ["", "", "", "", ""])
+        #expect(model.rows[2].amounts.prefix(5) == ["", "$800.00", "$750.00", "$50.00", ""] && model.rows[2].amounts.suffix(5) == ["$750.00", "$850.00", "", "$100.00", "11.4%"])
+        #expect(model.rows.last?.amounts == ["$300.00", "$4,375.40", "$3,318.00", "$50.00", "$1,007.40", "", "$2,852.00", "$3,568.30", "-$30.00", "$746.30", ""])
+        #expect(model.caveat == "Purchases and sales that are in no lot are not counted: 1.")
+        #expect(model.csv.contains("Alder Mills,ALDR,Alder 1,2023-02-01,2025-03-03,0,0.00,1600.00,1000.00,0.00,600.00,") && model.csv.hasSuffix("Total,,,,,,300.00,4375.40,3318.00,50.00,1007.40,,2852.00,3568.30,-30.00,746.30,\n"))
+        model.lots.showsClosed = false
+        await model.load()
+        #expect(model.isChanged && model.rows.map(\.title).prefix(3) == ["Alder Mills", "Alder 2", "Birch Rail"])
+        model.lots.accounts = Set([model.rows[0].account].compactMap(\.self))
+        await model.load()
+        #expect(model.rows.count == 3 && model.caveat == nil)
+        model.resetOptions()
+        #expect(!model.isChanged)
+        model.pickedFrom = try #require(model.when.date(of: Day("2022-01-01")!))
+        model.pickedTo = try #require(model.when.date(of: Day("2022-12-31")!))
+        await model.load()
+        #expect(model.rows.isEmpty && model.nothingToDraw?.hasPrefix("No shares are in lots") == true)
     }
 
     @Test("the assets by currency and share")

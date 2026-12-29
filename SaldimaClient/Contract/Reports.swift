@@ -16,6 +16,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case customerSummary
     /// What shares are worth, and what they brought, asked for with `RunPortfolio`.
     case investments, investmentGains
+    /// By when they were bought, asked for with `RunShareLots`.
+    case shareLots
     /// The assets by what they are kept in, and what one share or currency was worth from day to day. Both are drawn.
     case securities, priceChart
     /// What goes on the American tax return, asked for with `RunTaxReturn`.

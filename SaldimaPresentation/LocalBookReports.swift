@@ -43,7 +43,7 @@ extension LocalBook {
             case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast, .securities, .priceChart: throw Self.invalid(say("This report is a chart."))
             case .budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart: throw Self.invalid(say("This report is about a budget."))
             case .taxReturn: throw Self.invalid(say("This report is about a tax return."))
-            case .investments, .investmentGains: throw Self.invalid(say("This report is about shares."))
+            case .investments, .investmentGains, .shareLots: throw Self.invalid(say("This report is about shares."))
             case .party, .customerSummary: throw Self.invalid(say("This report is about customers."))
             case .trialBalance:
                 var options = TrialBalanceOptions()

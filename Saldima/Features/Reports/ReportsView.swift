@@ -252,7 +252,7 @@ private struct ReportOptionsView: View {
     @Bindable var model: ReportModel
     @Environment(\.dismiss) private var dismiss
 
-    private var hasTable: Bool { !model.hasDetails && !model.report.isPortfolio && ![.trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
+    private var hasTable: Bool { !model.hasDetails && !model.report.isPortfolio && ![.shareLots, .trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
     private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss || model.report == .budgetIncome }
     private var parts: [StatementPart] {
@@ -272,6 +272,7 @@ private struct ReportOptionsView: View {
                 }
                 if model.report == .customerSummary { customers }
                 if model.report.isPortfolio { portfolio }
+                if model.report == .shareLots { lots }
                 if model.report == .taxReturn { tax }
                 if model.report.isBudget { budget }
                 if hasTable { table }
@@ -406,6 +407,22 @@ private struct ReportOptionsView: View {
             Toggle("Shares that are all sold", isOn: $model.portfolio.showsEmpty)
         } footer: {
             Text("Without a price in the list, the one that was paid last counts.")
+        }
+    }
+
+    private var lots: some View {
+        Section {
+            NavigationLink {
+                ReportAccountsView(accounts: accounts.filter { $0.isShares == true }, chosen: $model.lots.accounts)
+            } label: {
+                LabeledContent("Accounts", value: model.lots.accounts.map { "\($0.count)" } ?? say("All"))
+            }
+            Picker("Price", selection: $model.lots.prices) {
+                ForEach([ReportChoices.Prices.before, .nearest, .latest]) { Text(ReportModel.name(of: $0)).tag($0) }
+            }
+            Toggle("Lots that are all sold", isOn: $model.lots.showsClosed)
+        } footer: {
+            Text("What was bought in more than one step counts from the last one.")
         }
     }
 

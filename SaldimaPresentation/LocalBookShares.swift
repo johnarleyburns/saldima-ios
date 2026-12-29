@@ -85,6 +85,32 @@ extension LocalBook {
         return .init(currency: try await currency(of: store), rows: rows, total: try sums(found.total), complete: found.isComplete)
     }
 
+    func shareLots(_ call: RunShareLots) async throws -> RunShareLots.Reply {
+        let store = try opened().store, choices = call.choices
+        let prices: PriceSource = switch choices.prices {
+        case .nearest: .nearest
+        case .latest: .latest
+        default: .before
+        }
+        func sums(_ sums: ShareLots.Sums) throws -> RunShareLots.Sums {
+            .init(
+                bought: try Self.cents(sums.bought), soldCost: try Self.cents(sums.soldCost), sold: try Self.cents(sums.sold), short: try Self.cents(sums.short), long: try Self.cents(sums.long),
+                cost: try Self.cents(sums.cost), value: try Self.cents(sums.value), openShort: try Self.cents(sums.openShort), openLong: try Self.cents(sums.openLong))
+        }
+        let found = try await store.shareLots(from: call.from.rawValue, to: call.to.rawValue, accounts: choices.accounts, showsClosed: choices.showsClosed, prices)
+        var rows: [RunShareLots.Row] = []
+        for row in found.rows {
+            let lots = try row.lots.compactMap { lot -> RunShareLots.Lot? in
+                guard let opened = Day(lot.opened) else { return nil }
+                return .init(
+                    title: lot.title, opened: opened, closed: lot.closed.flatMap { Day($0) }, shares: Self.countText(lot.shares), sums: try sums(lot.sums), rate: lot.rate, openRate: lot.openRate,
+                    isMixed: lot.isMixed)
+            }
+            rows.append(.init(account: row.account, name: row.name, code: try await store.security(of: row.account)?.code ?? "", lots: lots, sums: try sums(row.sums)))
+        }
+        return .init(currency: try await currency(of: store), rows: rows, total: try sums(found.total), complete: found.isComplete, loose: found.rows.map(\.loose).reduce(0, +))
+    }
+
     /// With at least two places, and with more where it has them.
     private static func priceText(_ price: Money) -> String {
         guard var text = try? price.formatted(fraction: 10_000) else { return "0" }

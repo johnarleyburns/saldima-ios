@@ -87,6 +87,7 @@ public actor LocalBook: ToolCaller {
         case let call as RunChart: return (try await chart(call), [])
         case let call as RunParty: return (try await party(call), [])
         case let call as RunPortfolio: return (try await portfolio(call), [])
+        case let call as RunShareLots: return (try await shareLots(call), [])
         case let call as RunCustomers: return (try await customers(call), [])
         case is GetTaxReturn: return (try await taxReturn(), [])
         case let call as SaveTaxFiler: return (try await saveTaxFiler(call), [])
