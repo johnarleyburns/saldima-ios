@@ -28,7 +28,7 @@ public struct CategoryList: Equatable, Sendable {
         self.init(
             accounts,
             groups: (isMoneyIn ? [Self.income, Self.expenses] : [Self.expenses, Self.income]) + [Self.transfer],
-            currency: accounts.first { $0.id == item.accountId }?.currency, except: item.accountId, search: search)
+            currency: accounts.first { $0.id == item.accountId }?.currency, except: item.accountId, search: search, anyCurrency: true)
     }
 
     /// What a receipt was for. Equipment, say, is not an expense.

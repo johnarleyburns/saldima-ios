@@ -11372,6 +11372,83 @@
     }
    }
   },
+  "Accounts in shares cannot be reconciled here yet.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يمكن حتى الآن مطابقة حسابات الأسهم هنا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Konten in Aktien lassen sich hier noch nicht abgleichen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Las cuentas en acciones todavía no se pueden conciliar aquí."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les comptes en actions ne peuvent pas encore être rapprochés ici."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "I conti in azioni non si possono ancora riconciliare qui."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "株式の勘定科目は、ここではまだ照合できません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "주식 계정은 아직 여기에서 대조할 수 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rekeningen in aandelen kunnen hier nog niet worden afgestemd."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "As contas em ações ainda não podem ser conciliadas aqui."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Счета в акциях здесь пока нельзя сверить."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "股票账户暂时无法在此对账。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "股票帳戶暫時無法在此對帳。"
+     }
+    }
+   }
+  },
   "Accounts on the return": {
    "extractionState": "manual",
    "localizations": {
@@ -95968,6 +96045,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Не удалось сначала отложить копию книги, поэтому ничего не сохранено. Достаточно ли места на этом iPhone?"
+     }
+    }
+   }
+  },
+  "The book does not know what %@ was worth in %@. Add a price under Prices in Settings, or enter this one by hand.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يعرف الدفتر قيمة %@ بعملة %@. أضف سعرًا ضمن «الأسعار» في الإعدادات، أو أدخل هذه المعاملة يدويًا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das Buch weiß nicht, was %@ in %@ wert war. Füge in den Einstellungen unter „Kurse“ einen Kurs hinzu oder trage diese Buchung von Hand ein."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El libro no sabe cuánto valía %@ en %@. Añade un precio en Ajustes, en «Precios», o introduce este movimiento a mano."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le livre ne sait pas ce que valait %@ en %@. Ajoutez un cours sous « Cours » dans les réglages, ou saisissez cette opération à la main."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il libro non sa quanto valeva %@ in %@. Aggiungi un prezzo in «Prezzi» nelle impostazioni, oppure inserisci questo movimento a mano."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿には%@の%@での価値が記録されていません。「設定」の「価格」で価格を追加するか、この取引を手で入力してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부에 %@의 %@ 가치가 없습니다. 설정의 ‘가격’에서 가격을 추가하거나 이 거래를 직접 입력하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het boek weet niet wat %@ waard was in %@. Voeg bij Instellingen onder ‘Koersen’ een koers toe, of voer deze transactie zelf in."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O livro não sabe quanto %@ valia em %@. Adicione um preço em “Preços” nos Ajustes ou digite esta transação à mão."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В книге нет данных, сколько стоил %@ в %@. Добавьте цену в разделе «Цены» в настройках или введите эту операцию вручную."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "账本中没有%@兑%@的价格。请在“设置”的“价格”中添加价格,或手动输入此交易。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳本中沒有%@兌%@的價格。請在「設定」的「價格」中新增價格,或手動輸入此交易。"
      }
     }
    }

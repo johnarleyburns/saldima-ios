@@ -181,4 +181,38 @@ struct EntryCurrencyTests {
                 id: phone.ids.guid(), date: day, description: "Wrong way", sides: [.init(accountId: bank, amount: out), .init(accountId: paris, amount: into, quantity: out)]))
         }
     }
+
+    @Test("the statement of a euro account is taken in and reconciled in euros")
+    func statement() async throws {
+        let tools = phone.tools, euros = try account("Euro bank"), paris = try account("Paris"), food = try account("Food"), pounds = try account("Pounds")
+        func line(_ day: String, _ amount: String, _ text: String) throws -> AddStatement.Line {
+            .init(date: try #require(Day(day)), amount: try #require(Amount(amount)), text: text)
+        }
+        let through = try #require(Day("2027-" + "06-10"))
+        _ = try await tools.call(AddStatement(
+            accountId: euros, lines: [try line("2026-09-02", "-500.00", "Exchange"), try line("2027-06-05", "-20.00", "Bistro"), try line("2027-06-06", "-10.00", "Mail order")],
+            balance: nil, file: Data("june".utf8), fileName: "june.csv"))
+        let items = try await tools.call(ListPendingBankTransactions()).items
+        let exchange = try #require(items.first { $0.description == "Exchange" }), bistro = try #require(items.first { $0.description == "Bistro" })
+        let order = try #require(items.first { $0.description == "Mail order" }), known = try #require(exchange.possibleMatch)
+        #expect(known.description == "Euros sold")
+        // Nobody has said what a pound is worth.
+        await #expect(throws: ToolFailure.self) {
+            try await tools.call(CommitPendingBankTransactions(items: [.import(order.id, to: pounds)]))
+        }
+        _ = try await tools.call(CommitPendingBankTransactions(items: [
+            .match(exchange.id, with: known.transactionId), .import(bistro.id, to: paris),
+            .import(order.id, to: food),
+        ]))
+        #expect(sides(try await transaction("Mail order")) == ["Euro bank -10.00", "Food 10.00 = 11.80 USD"])
+        #expect(sides(try await transaction("Bistro")) == ["Euro bank -20.00", "Paris 20.00"])
+
+        let now = try await tools.call(GetReconciliation(accountId: euros, through: through))
+        #expect(now.currency == "EUR" && now.lines.count == 6)
+        let ending = try #require(Amount("2020.50"))
+        let done = try await tools.call(Reconcile(accountId: euros, through: through, ending: ending, splitIds: now.lines.map(\.splitId), finish: true))
+        #expect(done.changed == 6)
+        let after = try await tools.call(GetReconciliation(accountId: euros, through: through))
+        #expect(after.starting.rawValue == "2020.50" && after.lines.isEmpty)
+    }
 }

@@ -39,15 +39,15 @@ struct Rate: Equatable, Sendable {
     }
 
     /// To the cent, as GnuCash does with each account before it adds them up.
-    func of(_ amount: Money) throws -> Money {
+    func of(_ amount: Money, coins: Int64 = 100) throws -> Money {
         guard amount.num != 0 else { return .zero }
         guard let part = Rate(Int128(amount.num.magnitude), Int128(amount.denom)), let worth = part.times(self) else { throw MoneyError.overflow }
-        let (scaled, isTooHigh) = worth.num.multipliedReportingOverflow(by: 100)
+        let (scaled, isTooHigh) = worth.num.multipliedReportingOverflow(by: Int128(coins))
         guard !isTooHigh else { throw MoneyError.overflow }
         // Half a cent goes to the even one.
         let cents = scaled / worth.denom, rest = scaled % worth.denom, gap = worth.denom - rest
         guard let rounded = Int64(exactly: rest > gap || rest == gap && cents % 2 == 1 ? cents + 1 : cents) else { throw MoneyError.overflow }
-        return try Money(num: amount.num < 0 ? -rounded : rounded, denom: 100).normalized()
+        return try Money(num: amount.num < 0 ? -rounded : rounded, denom: coins).normalized()
     }
 }
 
@@ -170,4 +170,21 @@ extension BookStore {
         guard let found, let num = Int64(exactly: found.num), let denom = Int64(exactly: found.denom) else { return nil }
         return try Money(num: num, denom: denom)
     }
+}
+
+/// Turns amounts of one currency into another, at the price nearest to a day.
+public struct CurrencyTable: Sendable {
+    private let exchange: Exchange
+
+    /// Nil when the book has no price that says it.
+    public func worth(of amount: Money, in code: String, as other: String, on day: String) throws -> Money? {
+        try exchange.rate(CommodityRef(space: "CURRENCY", id: code), in: CommodityRef(space: "CURRENCY", id: other), on: day, .nearest)?
+            .of(amount, coins: Money.coins(of: other))
+    }
+
+    init(_ prices: [Price]) { exchange = Exchange(prices) }
+}
+
+extension BookStore {
+    public func currencyTable() throws -> CurrencyTable { CurrencyTable(try prices()) }
 }

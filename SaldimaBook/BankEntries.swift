@@ -5,7 +5,9 @@ import SaldimaCore
 public enum BankEntry: Equatable, Sendable {
     /// A new transaction. `amount` is what the bank account gets; the other
     /// account gets the opposite. Without `bankId` it did not come from a bank.
-    case add(bankId: String?, date: String, description: String, account: Guid, other: Guid, amount: Money)
+    /// `currency` is the bank account's, where that is not the book's own, and `quantity` what the other one gets
+    /// in its own currency, where that is not the bank account's.
+    case add(bankId: String?, date: String, description: String, account: Guid, other: Guid, amount: Money, currency: String? = nil, quantity: Money? = nil)
     /// It is this one, which is in the book already. Without `bankId` nothing is
     /// written about where it came from. `account` is the one that the bank keeps.
     case match(bankId: String?, transaction: Guid, account: Guid? = nil)
@@ -21,7 +23,7 @@ extension BookStore {
         // Everything is checked before anything changes.
         for entry in entries {
             switch entry {
-            case .add(_, _, _, let account, let other, _):
+            case .add(_, _, _, let account, let other, _, _, _):
                 for id in [account, other] where !accounts.contains(id) { throw JournalError.unknownAccount(id) }
             case .match(_, let transaction, _):
                 guard document.transaction(transaction) != nil else {
@@ -31,14 +33,15 @@ extension BookStore {
         }
         let recorded = entries.map { entry in
             switch entry {
-            case .add(let bankId, let date, let description, let account, let other, let amount):
-                let guid = ids.guid()
+            case .add(let bankId, let date, let description, let account, let other, let amount, let currency, let quantity):
+                let guid = ids.guid(), side = ids.guid(), otherSide = ids.guid()
                 document.postTransaction(
                     guid: guid, date: date, description: description,
                     splits: [
-                        (accountGuid: account, value: amount, splitGuid: ids.guid()),
-                        (accountGuid: other, value: amount.negated(), splitGuid: ids.guid()),
-                    ])
+                        (accountGuid: account, value: amount, splitGuid: side),
+                        (accountGuid: other, value: amount.negated(), splitGuid: otherSide),
+                    ],
+                    currency: currency, quantities: quantity.map { [otherSide: $0] } ?? [:])
                 if let bankId { document.setTransactionSimplefinId(guid, simplefinId: bankId) }
                 if fromBank { clear(guid, in: account, document) }
                 return guid

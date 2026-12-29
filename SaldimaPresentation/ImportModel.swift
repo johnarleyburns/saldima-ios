@@ -207,7 +207,7 @@ public final class ImportModel: Identifiable {
                 moneyOut = (try? Money.add(moneyOut, amount.negated())) ?? moneyOut
             }
         }
-        let currency = overview.overview?.book.currency ?? "USD"
+        let currency = account.flatMap(overview.account)?.currency ?? overview.overview?.book.currency ?? "USD"
         func text(_ money: Money) -> String {
             (try? money.formatted(fraction: 100)).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } ?? ""
         }
@@ -228,11 +228,11 @@ public final class ImportModel: Identifiable {
         guard let book = overview.overview else { return [] }
         let types = ["BANK", "CREDIT", "CASH", "ASSET", "LIABILITY"]
         return book.accounts.filter {
-            types.contains($0.type) && !$0.placeholder && !$0.hidden && $0.currency == book.book.currency
+            types.contains($0.type) && !$0.placeholder && !$0.hidden && $0.isShares != true
                 && !LocalBook.isUnplaced($0.name)
         }
         .sorted { (types.firstIndex(of: $0.type) ?? 0, $0.path) < (types.firstIndex(of: $1.type) ?? 0, $1.path) }
-        .map { .init(id: $0.id, name: $0.name, place: nil) }
+        .map { .init(id: $0.id, name: $0.name, place: $0.currency == book.book.currency ? nil : $0.currency) }
     }
 
     /// People buy more often than they pay a card off, so a card with mostly
