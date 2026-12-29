@@ -879,9 +879,10 @@ final class TapTests: XCTestCase {
 
     func testAnInvoiceInAnotherCurrency() {
         let app = start("-tap-euros")
+        app.buttons["Settings"].firstMatch.tap()
+        expect("Settings", in: app)
         tap("Invoices and bills", in: app)
         expect("Invoices and bills", in: app)
-        app.navigationBars["Invoices and bills"].buttons["Add"].tap()
         tap("New invoice", in: app)
         expect("New invoice", in: app)
         fill("Customer name", with: "Client in Lyon", in: app)
@@ -890,15 +891,15 @@ final class TapTests: XCTestCase {
         app.swipeUp()
         tap("More", in: app)
         app.swipeUp()
-        picture("58 currency of an invoice")
+        picture("59 currency of an invoice")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Currency'")).firstMatch.tap()
         app.buttons["Euro (EUR)"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '\u{20AC}100.00' OR value CONTAINS '\u{20AC}100.00'")).firstMatch
             .waitForExistence(timeout: 10))
-        picture("58a invoice in euros")
+        picture("59a invoice in euros")
         app.navigationBars["New invoice"].buttons["Save"].tap()
         XCTAssertTrue(app.navigationBars["New invoice"].waitForNonExistence(timeout: 10))
-        picture("58b invoices in euros")
+        picture("59b invoices in euros")
     }
 
     func testAnAccountIsAddedAndDeleted() {
