@@ -71,7 +71,7 @@ private struct Lot {
     var count: Int128, cost: Int128
 }
 
-private func share(_ whole: Int128, _ part: Int128, of count: Int128) throws -> Int128 {
+func share(_ whole: Int128, _ part: Int128, of count: Int128) throws -> Int128 {
     guard count != 0 else { return 0 }
     let (top, isTooHigh) = whole.multipliedReportingOverflow(by: part)
     guard !isTooHigh else { throw MoneyError.overflow }

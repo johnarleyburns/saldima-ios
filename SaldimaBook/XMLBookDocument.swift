@@ -3803,6 +3803,18 @@ extension XMLBookDocument {
         if children(lots, localName: "lot").isEmpty { lots.detach() }
     }
 
+    /// What buying had cost, where the stock assistant of GnuCash writes it into the shares themselves.
+    func feeSides(of account: Guid) -> Set<Guid> {
+        var found: Set<Guid> = []
+        for transaction in transactions() where transaction.splits.contains(where: { $0.accountGuid == account }) {
+            guard let node = transactionIndex[transaction.guid] else { continue }
+            for split in splitNodes(node) {
+                if let id = guidValue(split, localName: "id"), guidValue(split, localName: "account") == account, text(split, "action") == "Fee" { found.insert(id) }
+            }
+        }
+        return found
+    }
+
     /// The lots of an account with shares, and which side is in which. The lot viewer of GnuCash makes them.
     func shareLots(of account: Guid) -> (titles: [(id: Guid, title: String)], sides: [Guid: Guid]) {
         guard let node = accountIndex[account], let lots = firstChild(node, localName: "lots") else { return ([], [:]) }
