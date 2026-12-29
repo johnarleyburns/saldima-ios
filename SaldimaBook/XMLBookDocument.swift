@@ -3803,6 +3803,23 @@ extension XMLBookDocument {
         if children(lots, localName: "lot").isEmpty { lots.detach() }
     }
 
+    /// The lots of an account with shares, and which side is in which. The lot viewer of GnuCash makes them.
+    func shareLots(of account: Guid) -> (titles: [(id: Guid, title: String)], sides: [Guid: Guid]) {
+        guard let node = accountIndex[account], let lots = firstChild(node, localName: "lots") else { return ([], [:]) }
+        let titles = children(lots, localName: "lot").compactMap { lot -> (id: Guid, title: String)? in
+            guard let id = guidValue(lot, localName: "id") else { return nil }
+            return (id, firstChild(lot, localName: "slots").flatMap { findSlot($0, key: "title") }.flatMap { firstChild($0, localName: "value") }.map(decodedText) ?? "")
+        }
+        var sides: [Guid: Guid] = [:]
+        for transaction in transactions() where transaction.splits.contains(where: { $0.accountGuid == account }) {
+            guard let node = transactionIndex[transaction.guid] else { continue }
+            for split in splitNodes(node.peek) {
+                if let id = guidValue(split, localName: "id"), guidValue(split, localName: "account") == account, let lot = guidValue(split, localName: "lot") { sides[id] = lot }
+            }
+        }
+        return (titles, sides)
+    }
+
     // MARK: Paid ahead
 
     /// Holds what a customer paid ahead, or what was paid ahead to a vendor.
