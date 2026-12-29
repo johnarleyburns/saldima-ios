@@ -864,7 +864,7 @@ public final class PaymentFormModel: Identifiable {
     public var suggestion: String {
         guard let otherCurrency, let rate = rates[rateKey], let typed = NewReceiptModel.amount(from: amount).flatMap({ try? Money.parseExact($0.rawValue) }) else { return AmountText.zero }
         let coins = Money.coins(of: otherCurrency) == 1 ? Int64(1) : 100
-        return (try? Money.multiply(typed, rate).rounded(toFraction: coins).formatted(fraction: coins)).map(AmountText.typed) ?? AmountText.zero
+        return (try? Money.multiply(typed, rate).rounded(toFraction: coins).formatted(fraction: coins)).map { AmountText.typed($0) } ?? AmountText.zero
     }
 
     public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
