@@ -49,6 +49,49 @@ extension LocalBook {
             cost: try cost.map(Self.cents), money: money, income: income)
     }
 
+    func portfolio(_ call: RunPortfolio) async throws -> RunPortfolio.Reply {
+        let store = try opened().store, choices = call.choices
+        var options = PortfolioOptions()
+        (options.accounts, options.prefersList, options.showsEmpty) = (choices.accounts, choices.prefersList, choices.showsEmpty)
+        options.basis = switch choices.basis {
+        case .average: .average
+        case .firstIn: .firstIn
+        case .lastIn: .lastIn
+        }
+        options.fees = switch choices.fees {
+        case .inBasis: .inBasis
+        case .inGain: .inGain
+        case .leftOut: .leftOut
+        }
+        options.prices = switch choices.prices {
+        case .before: .before
+        case .latest: .latest
+        default: .nearest
+        }
+        func sums(_ sums: Portfolio.Sums) throws -> RunPortfolio.Sums {
+            .init(
+                basis: try Self.cents(sums.basis), value: try Self.cents(sums.value), moneyIn: try Self.cents(sums.moneyIn), moneyOut: try Self.cents(sums.moneyOut),
+                realized: try Self.cents(sums.realized), unrealized: try Self.cents(sums.unrealized), gain: try Self.cents(sums.gain), income: try Self.cents(sums.income),
+                fees: try Self.cents(sums.fees), back: try Self.cents(sums.back), rateOfGain: sums.rateOfGain, rateOfReturn: sums.rateOfReturn)
+        }
+        let found = try await store.portfolio(on: call.day.rawValue, options)
+        var rows: [RunPortfolio.Row] = []
+        for row in found.rows {
+            let security = try await store.security(of: row.account)
+            rows.append(.init(
+                account: row.account, name: row.name, code: security?.code ?? "", shares: Self.countText(row.shares), price: row.price.map(Self.priceText),
+                currency: row.currency, sums: try sums(row.sums)))
+        }
+        return .init(currency: try await currency(of: store), rows: rows, total: try sums(found.total), complete: found.isComplete)
+    }
+
+    /// With at least two places, and with more where it has them.
+    private static func priceText(_ price: Money) -> String {
+        guard var text = try? price.formatted(fraction: 10_000) else { return "0" }
+        while text.hasSuffix("0"), text.split(separator: ".").last.map({ $0.count > 2 }) == true { text.removeLast() }
+        return text
+    }
+
     func recordTrade(_ call: RecordTrade) async throws -> RecordTrade.Reply {
         let store = try opened().store
         _ = try await security(of: call.accountId, in: store)

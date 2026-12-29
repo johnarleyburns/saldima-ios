@@ -166,10 +166,10 @@ extension BookStore {
             return try one.of(Money(num: amount < 0 ? -top : top, denom: bottom), coins: coins)
         }
 
-        let all = try transactions().filter { !$0.voided && $0.date.prefix(10) <= day }.reversed().enumerated()
-            .sorted { ($0.element.date.prefix(10), $0.offset) < ($1.element.date.prefix(10), $1.offset) }.map(\.element)
         // What was paid last is a price, too. Of the latest one the day does not matter.
-        let priced = options.prices == .latest ? try transactions().filter { !$0.voided } : all
+        let ever = try transactions().filter { !$0.voided }.reversed().enumerated()
+            .sorted { ($0.element.date.prefix(10), $0.offset) < ($1.element.date.prefix(10), $1.offset) }.map(\.element)
+        let all = ever.filter { $0.date.prefix(10) <= day }, priced = options.prices == .latest ? ever : all
         var rows: [Portfolio.Row] = [], total = Portfolio.Sums(), isComplete = true
         for account in shown {
             guard let unit = units.units[account.guid] else { continue }

@@ -14,6 +14,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case budgetReport, budgetIncome, budgetBalance, budgetFlow, budgetChart
     /// What each customer brought in, asked for with `RunCustomers`.
     case customerSummary
+    /// What shares are worth, and what they brought, asked for with `RunPortfolio`.
+    case investments, investmentGains
     /// What goes on the American tax return, asked for with `RunTaxReturn`.
     case taxReturn
     /// Of one account. It is opened from that account.
@@ -36,6 +38,7 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
         default: false
         }
     }
+    public var isPortfolio: Bool { self == .investments || self == .investmentGains }
     public var isBudget: Bool {
         switch self {
         case .budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart: true

@@ -225,7 +225,7 @@ struct ReportView: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(row.title)
+                    named(row)
                     ForEach(Array(zip(columns, row.amounts).enumerated()), id: \.offset) { _, one in
                         if !one.1.isEmpty { LabeledContent(one.0) { Text(one.1).font(.saldimaRowAmount) }.font(.saldimaCaption) }
                     }
@@ -247,7 +247,7 @@ private struct ReportOptionsView: View {
     @Bindable var model: ReportModel
     @Environment(\.dismiss) private var dismiss
 
-    private var hasTable: Bool { !model.hasDetails && ![.trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
+    private var hasTable: Bool { !model.hasDetails && !model.report.isPortfolio && ![.trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
     private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss || model.report == .budgetIncome }
     private var parts: [StatementPart] {
@@ -266,6 +266,7 @@ private struct ReportOptionsView: View {
                     }
                 }
                 if model.report == .customerSummary { customers }
+                if model.report.isPortfolio { portfolio }
                 if model.report == .taxReturn { tax }
                 if model.report.isBudget { budget }
                 if hasTable { table }
@@ -373,6 +374,33 @@ private struct ReportOptionsView: View {
             }
         } footer: {
             Text("What is paid from March to the end of February counts for the year in which March was.")
+        }
+    }
+
+    @ViewBuilder private var portfolio: some View {
+        if model.report == .investmentGains {
+            Section {
+                Picker("When some are sold", selection: $model.portfolio.basis) {
+                    ForEach(PortfolioChoices.Basis.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
+                }
+                Picker("Fees", selection: $model.portfolio.fees) {
+                    ForEach(PortfolioChoices.Fees.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
+                }
+            }
+        }
+        Section {
+            NavigationLink {
+                ReportAccountsView(accounts: accounts.filter { $0.isShares == true }, chosen: $model.portfolio.accounts)
+            } label: {
+                LabeledContent("Accounts", value: model.portfolio.accounts.map { "\($0.count)" } ?? say("All"))
+            }
+            Picker("Price", selection: $model.portfolio.prices) {
+                ForEach([ReportChoices.Prices.nearest, .before, .latest]) { Text(ReportModel.name(of: $0)).tag($0) }
+            }
+            Toggle("Prices from the list first", isOn: $model.portfolio.prefersList)
+            Toggle("Shares that are all sold", isOn: $model.portfolio.showsEmpty)
+        } footer: {
+            Text("Without a price in the list, the one that was paid last counts.")
         }
     }
 

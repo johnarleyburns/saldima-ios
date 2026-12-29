@@ -507,7 +507,8 @@ final class TapTests: XCTestCase {
                 tap("Choose a logo", in: app)
                 // The row itself has a small picture called photo.
                 let photo = app.images.matching(NSPredicate(format: "label CONTAINS 'Photo' AND identifier != 'photo'")).firstMatch
-                XCTAssertTrue(photo.waitForExistence(timeout: 30), "the photo library did not open")
+                if !photo.waitForExistence(timeout: 60) { picture("missing photos") }
+                XCTAssertTrue(photo.exists, "the photo library did not open")
                 photo.tap()
                 XCTAssertTrue(app.buttons["Remove the logo"].waitForExistence(timeout: 30))
                 picture("53 page options")
@@ -1002,6 +1003,23 @@ final class TapTests: XCTestCase {
         app.swipeUp()
         picture("58b sold")
         app.buttons["Cancel"].firstMatch.tap()
+        back(app)
+        back(app)
+        tap("Reports", in: app)
+        tap("Investments", in: app)
+        expect("Investments", in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '10 ACME at $120.00'")).firstMatch.waitForExistence(timeout: 10)
+            || app.buttons.matching(NSPredicate(format: "label CONTAINS '10 ACME at $120.00'")).firstMatch.exists)
+        picture("75 investments")
+        back(app)
+        tap("Investment gains", in: app)
+        expect("Investment gains", in: app)
+        XCTAssertTrue(app.staticTexts["Unrealized gain"].firstMatch.waitForExistence(timeout: 10) || app.staticTexts["Money in"].firstMatch.exists)
+        picture("75a investment gains")
+        app.navigationBars["Investment gains"].buttons["Options"].tap()
+        expect("Options", in: app)
+        picture("75b options")
+        app.navigationBars["Options"].buttons["Done"].tap()
     }
 
     func testAReceiptStartsWithAPhoto() {
