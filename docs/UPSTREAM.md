@@ -11,14 +11,15 @@ slip gives them the same. A change to a part that Saldima does not write anew co
 
 How GnuCash wants it:
 
-- Bugs go to bugs.gnucash.org. An account there has to be asked for. Search first whether it is known.
+- Bugs go to bugs.gnucash.org. Search first whether it is known.
 - Its rules on AI (code.gnucash.org/wiki/AI_Policy) allow help from one for code, when a person has read and understood all of it, signs it
   off by name, and the commit says `Assisted-by:`. They say nothing about reports of bugs: say it there as well.
-- **Nothing is sent without the owner's yes to its words.** It goes out under his name.
+- The owner said on December 29, 2026 that reports are filed as they are found. They go out under his name, from his own account
+  there, which he has to ask for himself on the gnucash-user mailing list. Until then they are collected here.
 
 The books named here are made up and lie in `Fixtures/books`. They can be attached.
 
-## Not sent yet
+## Not filed yet
 
 ### 1. Trial Balance, work sheet: the net income stands under Adjustments instead of Income Statement
 
