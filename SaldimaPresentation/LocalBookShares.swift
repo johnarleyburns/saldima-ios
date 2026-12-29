@@ -108,7 +108,7 @@ extension LocalBook {
             }
             rows.append(.init(account: row.account, name: row.name, code: try await store.security(of: row.account)?.code ?? "", lots: lots, sums: try sums(row.sums)))
         }
-        return .init(currency: try await currency(of: store), rows: rows, total: try sums(found.total), complete: found.isComplete, loose: found.rows.map(\.loose).reduce(0, +))
+        return .init(currency: try await currency(of: store), rows: rows, total: try sums(found.total), complete: found.isComplete, loose: found.loose)
     }
 
     func averageCost(_ call: RunAverageCost) async throws -> RunAverageCost.Reply {

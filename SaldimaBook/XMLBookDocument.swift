@@ -3803,6 +3803,48 @@ extension XMLBookDocument {
         if children(lots, localName: "lot").isEmpty { lots.detach() }
     }
 
+    /// The smallest part of a share is one of so many.
+    func shareParts(of account: Guid) -> Int64 { accountIndex[account].flatMap { Int64(text($0, "commodity-scu")) }.map { max($0, 1) } ?? 1 }
+
+    func addShareLot(_ lot: Guid, titled title: String, to account: Guid) {
+        guard let holder = accountIndex[account] else { return }
+        let about = XNode(name: "lot:slots")
+        about.addChild(Self.kvpSlot("title", leaf("slot:value", title, attributes: ["type": "string"])))
+        addLot(lot, about, to: holder)
+    }
+
+    /// One side becomes several, each in its lot. The first one stays what it was, with its part of the money and the shares.
+    func divide(_ side: Guid, of transaction: Guid, into parts: [(id: Guid, value: Money, count: Money, lot: Guid)]) {
+        guard let node = transactionIndex[transaction], let holder = firstChild(node, localName: "splits"),
+              let split = splitNodes(node).first(where: { guidValue($0, localName: "id") == side }), var place = split.indexInParent else { return }
+        invalidateTransactionsCache()
+        for part in parts {
+            var one = split
+            if part.id != side {
+                one = XNode(name: split.name, attributes: split.attributes)
+                // Where it was imported from and the like belongs to the first one alone.
+                for child in split.children where !["slots", "lot"].contains(child.local) {
+                    let copy = XNode(name: child.name, attributes: child.attributes)
+                    copy.text = child.text
+                    for inner in child.children {
+                        let leaf = XNode(name: inner.name, attributes: inner.attributes)
+                        leaf.text = inner.text
+                        copy.addChild(leaf)
+                    }
+                    one.addChild(copy)
+                }
+                firstChild(one, localName: "id")?.text = part.id.rawValue
+                place += 1
+                holder.insertChild(one, at: place)
+            }
+            firstChild(one, localName: "value")?.text = "\(part.value.num)/\(part.value.denom)"
+            firstChild(one, localName: "quantity")?.text = "\(part.count.num)/\(part.count.denom)"
+            firstChild(one, localName: "lot")?.detach()
+            let lot = leaf("split:lot", part.lot.rawValue, attributes: ["type": "guid"])
+            if let account = firstChild(one, localName: "account")?.indexInParent { one.insertChild(lot, at: account + 1) } else { one.addChild(lot) }
+        }
+    }
+
     /// What buying had cost, where the stock assistant of GnuCash writes it into the shares themselves.
     func feeSides(of account: Guid) -> Set<Guid> {
         var found: Set<Guid> = []

@@ -48,6 +48,8 @@ public struct ShareLots: Equatable, Sendable {
     public let rows: [Row]
     public let total: Sums
     public let isComplete: Bool
+    /// Entries in no lot, also in accounts that have none.
+    public let loose: Int
 }
 
 extension BookStore {
@@ -61,7 +63,7 @@ extension BookStore {
             }
         }
         visit(try accounts())
-        guard let units = document.foreignUnits() else { return ShareLots(rows: [], total: .init(), isComplete: true) }
+        guard let units = document.foreignUnits() else { return ShareLots(rows: [], total: .init(), isComplete: true, loose: 0) }
         let exchange = units.exchange, base = units.base, coins = units.coins, fine: Int128 = 100_000_000
         func money(_ amount: Int128) throws -> Money {
             let size = amount.magnitude * UInt128(coins), whole = size / UInt128(fine), rest = size % UInt128(fine), half = UInt128(fine) / 2
@@ -77,11 +79,10 @@ extension BookStore {
         }
         let all = try transactions().filter { !$0.voided && $0.date.prefix(10) <= to }.reversed().enumerated()
             .sorted { ($0.element.date.prefix(10), $0.offset) < ($1.element.date.prefix(10), $1.offset) }.map(\.element)
-        var rows: [ShareLots.Row] = [], total = ShareLots.Sums(), isComplete = true
+        var rows: [ShareLots.Row] = [], total = ShareLots.Sums(), isComplete = true, unsorted = 0
         for account in shown {
             guard let unit = units.units[account.guid] else { continue }
             let (titles, sides) = document.shareLots(of: account.guid)
-            guard !titles.isEmpty else { continue }
             var entries: [Guid: [(day: String, count: Int128, value: Int128)]] = [:], loose = 0
             for transaction in all {
                 for split in transaction.splits where split.accountGuid == account.guid {
@@ -100,6 +101,8 @@ extension BookStore {
                     entries[lot, default: []].append((String(transaction.date.prefix(10)), try part(Int128(quantity.num), fine, of: Int128(quantity.denom)), value))
                 }
             }
+            unsorted += loose
+            guard !titles.isEmpty else { continue }
             let quote = exchange.quote(unit, preferring: base, on: to, prices)
             let price = quote.flatMap { quote in exchange.rate(quote.currency, in: base, on: to, prices).flatMap { Rate(quote.value)?.times($0) } }
             var lots: [ShareLots.Lot] = [], whole = ShareLots.Sums()
@@ -111,7 +114,11 @@ extension BookStore {
                 for move in moves {
                     let isIn = move.day >= from
                     hasMoved = hasMoved || isIn
-                    if move.count > 0 {
+                    if move.value == 0, count.signum() != 0 {
+                        // More or fewer shares for the same money: a split.
+                        count += move.count
+                        closed = count == 0 ? move.day : nil
+                    } else if move.count > 0 {
                         (count, cost, bought, purchases, closed) = (count + move.count, cost + move.value, move.day, purchases + 1, nil)
                         if isIn { into += move.value }
                     } else {
@@ -149,7 +156,7 @@ extension BookStore {
             try total.add(whole)
             rows.append(.init(account: account.guid, name: account.name, lots: lots, sums: whole, loose: loose))
         }
-        return ShareLots(rows: rows, total: total, isComplete: isComplete)
+        return ShareLots(rows: rows, total: total, isComplete: isComplete, loose: unsorted)
     }
 
     /// Kept for more than a year.
