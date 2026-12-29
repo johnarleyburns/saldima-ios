@@ -113,10 +113,10 @@ struct ColumnReportTests {
         let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/currency-desktop.gnucash"))
         let whole = try await store.reportBook(), accounts = try await store.accounts()
         await store.close()
-        let lunch = whole.transactions.first { $0.description == "Lunch in Paris" }?.guid
-        let without = ReportBook(accounts: accounts, transactions: whole.transactions.filter { $0.guid != lunch }, foreign: whole.foreign, closing: [], units: whole.units)
         let all = try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/currency-columns.json")))
-        let cases = all.filter { $0.report == report }, isIncome = report.hasPrefix("Income"), book = isIncome ? whole : without
+        let cases = all.filter { $0.report == report }, isIncome = report.hasPrefix("Income"), left = isIncome ? ["Pounds bought"] : ["Pounds bought", "Lunch in Paris"]
+        let book = ReportBook(
+            accounts: accounts, transactions: whole.transactions.filter { !left.contains($0.description) }, foreign: whole.foreign, closing: [], units: whole.units)
         #expect(cases.count == 35)
         let steps: [String: ChartOptions.Step] = ["HalfYearDelta": .halfYear, "QuarterDelta": .quarter, "MonthDelta": .month]
         let sources: [String: PriceSource] = [
@@ -133,10 +133,10 @@ struct ColumnReportTests {
             let from = try #require(one.text("General/Start Date")), to = try #require(one.text("General/End Date"))
             let step = try #require(steps[one.text("General/Period duration") ?? ""])
             let table = try isIncome ? book.incomeStatements(from: from, to: to, every: step, closing: nil, options) : book.balanceSheets(from: from, to: to, every: step, options)
-            // Its pounds have no price, and stand there as pounds.
-            func plain(_ row: [String]) -> [String] { row[1] == "Pounds" ? [row[0], row[1]] : row.map { $0 == "$0.00" ? "" : $0 } }
+            // Its empty pounds are pounds.
+            func plain(_ row: [String]) -> [String] { row[1] == "Pounds" ? [row[0], row[1]] : row.map { $0.hasPrefix("$0.00") ? "" : $0.replacing("\u{A3}0.00", with: "") } }
             let mine = try table.lines.map { line in plain(try [String(line.depth), words(line)] + line.amounts.map(dollars)) }
-            let right = one.rows.map { plain($0.map(\.text)) }.filter { $0[1] != "Net Income" }
+            let right = one.rows.map { plain($0.map(\.text)) }.filter { $0[1] != "Net Income" && !($0[1] == "Unrealized Gains" && $0.dropFirst(2).allSatisfy(\.isEmpty)) }
             // The app says the profit first and then the gains.
             func sorted(_ rows: [[String]]) -> [[String]] { rows.sorted { $0.joined(separator: "|") < $1.joined(separator: "|") } }
             let (ours, theirs) = (sorted(mine), sorted(right))

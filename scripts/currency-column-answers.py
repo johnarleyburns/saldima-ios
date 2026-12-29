@@ -5,8 +5,10 @@ currencies with shares, by each of its sources of prices.
 
     currency-column-answers.py > Fixtures/answers/currency-columns.json
 
-The program is only run. Pounds have no price: GnuCash writes them beside the dollars, and here they are left out. As in
-currency-answers.py the balance sheet is asked without the lunch in Paris."""
+The program is only run. The statements are asked without the pounds, which have no price: it does not turn them by what was
+paid here, though it does in its charts and other statements. As in currency-answers.py the balance sheet is asked without the
+lunch in Paris. "Last up through report date" leaves out a price of the last day of a column here, though not elsewhere, so
+no column ends on such a day."""
 import gzip
 import json
 import os
@@ -27,10 +29,6 @@ MORE = {
     "Display/Omit zero balance figures": [True], "General/Period order is most recent first": [False]}
 
 
-def dollars(cell):
-    return next(iter(re.findall(r"-?\$[\d,.]*\d", cell)), "") if "\u00a3" in cell or "$" in cell else cell
-
-
 cases = []
 with tempfile.TemporaryDirectory() as home:
     home = pathlib.Path(home)
@@ -38,24 +36,26 @@ with tempfile.TemporaryDirectory() as home:
     find_reports(home)
     raw = (ROOT / "Fixtures/books/currency-desktop.gnucash").read_bytes()
     text = (gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).decode()
-    whole, without = home / "whole.gnucash", home / "without.gnucash"
+    whole, earnings, without = home / "whole.gnucash", home / "earnings.gnucash", home / "without.gnucash"
     whole.write_text(text)
-    lunch = re.compile(r"<gnc:transaction version=\"2.0.0\">(?:(?!</gnc:transaction>).)*Lunch in Paris.*?</gnc:transaction>\n", re.S)
-    assert len(lunch.findall(text)) == 1
-    without.write_text(lunch.sub("", text))
+    for words, path in [("Pounds bought", earnings), ("Lunch in Paris", without)]:
+        entry = re.compile(rf"<gnc:transaction version=\"2.0.0\">(?:(?!</gnc:transaction>).)*{words}.*?</gnc:transaction>\n", re.S)
+        assert len(entry.findall(text)) == 1
+        text = entry.sub("", text)
+        path.write_text(text)
     for report in ["Income Statement (Multicolumn)", "Balance Sheet (Multicolumn)"]:
         for source in SOURCES:
             for index in range(7):
-                start, end = SPANS[0] if index == 0 else random.choice(SPANS)
+                start, end = SPANS[1] if source == "pricedb-before" else SPANS[0] if index == 0 else random.choice(SPANS)
                 options = {"General/Start Date": start, "General/End Date": end, "General/Period duration": "QuarterDelta" if index == 0 else random.choice(STEPS), "Commodities/Price Source": source}
                 if index:
                     options.update((key, random.choice(values)) for key, values in MORE.items() if random.random() < 0.3)
                 fixed = {"Commodities/Common Currency": True, "Commodities/Show original currency amount": False, "Commodities/Show Exchange Rates": False}
-                rows = [[cell.replace("\u00a0", " ").strip() for cell in row] for row in run(home, whole if report.startswith("Income") else without, report, {**options, **fixed})]
+                rows = [[cell.replace("\u00a0", " ").strip() for cell in row] for row in run(home, earnings if report.startswith("Income") else without, report, {**options, **fixed})]
                 days, lines = [cell for cell in rows[0][1:] if cell], []
                 for row in rows[1:]:
                     depth = next((place for place, cell in enumerate(row) if cell), 0)
-                    lines.append([depth, row[depth], *map(dollars, row[len(row) - len(days):])])
+                    lines.append([depth, row[depth], *row[len(row) - len(days):]])
                 cases.append({"report": report, "options": options, "days": days, "rows": lines})
     for name in ["Assets Over Time", "Liabilities Over Time", "Income Over Time", "Expense Over Time", "Net Worth Barchart", "Income/Expense Chart"]:
         for source in SOURCES:

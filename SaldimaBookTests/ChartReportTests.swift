@@ -187,6 +187,10 @@ struct ChartReportTests {
             var mine = try data.points.indices.map { index in try data.series.map { try dollars($0.amounts[index]) } }
             if one.report.hasSuffix("Time"), data.series.count > 1 { mine = try zip(mine, data.totals).map { $0 + [try dollars($1)] } }
             let right = one.rows.map { $0.map(\.text) }
+            guard !right.isEmpty else {
+                #expect(data == .nothing)
+                continue
+            }
             #expect(mine == right.dropFirst().map { Array($0.dropFirst()) }, "\(one.report) \(from) \(to) \(text("General/Price Source"))")
             if one.report.hasSuffix("Time") { #expect(titles == right[0].dropFirst().filter { $0 != "Grand Total" }, "\(one.report)") }
         }
