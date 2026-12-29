@@ -241,7 +241,7 @@ extension ReportBook {
         for (account, amounts) in sums where foreign.contains(account) {
             guard let unit = units.units[account] else { continue }
             // Nothing says what one without a price is worth.
-            found[account] = try zip(amounts, rates).map { try $1[unit]?.of($0) ?? .zero }
+            found[account] = try zip(amounts, rates).map { try $1[unit]?.of($0, coins: units.coins) ?? .zero }
         }
         return found
     }

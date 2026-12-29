@@ -151,7 +151,7 @@ extension BookStore {
             return found.id
         }
         guard found.card.num == 0 else { throw BusinessError.partlyByCard }
-        let shares = try Self.shares(of: payment.amount, in: Self.shares(found.lines, worked).map { .init(account: $0.account, amount: turned($0.amount)) })
+        let shares = try Self.shares(of: payment.amount, in: Self.shares(found.lines, worked).map { .init(account: $0.account, amount: turned($0.amount)) }, coins: Money.coins(of: found.currency))
         let taken = Set(document.documents().filter { $0.kind == found.kind }.map(\.number))
         let number = (1...).lazy.map { "\(found.number)-\($0)" }.first { !taken.contains($0) } ?? found.number
         let words = found.isCreditNote ? say("Part of credit note \(found.number)") : found.kind.pick(
@@ -173,10 +173,10 @@ extension BookStore {
     }
 
     /// The same part for every account, those of the taxes too. What rounding leaves goes to the largest.
-    static func shares(of amount: Money, in whole: [WorkedLines.Share]) throws -> [(account: Guid, amount: Money)] {
+    static func shares(of amount: Money, in whole: [WorkedLines.Share], coins: Int64 = 100) throws -> [(account: Guid, amount: Money)] {
         func cents(_ money: Money) throws -> Int64 {
-            guard money.denom > 0, 100 % money.denom == 0 else { throw MoneyError.overflow }
-            return money.num * (100 / money.denom)
+            guard money.denom > 0, coins % money.denom == 0 else { throw MoneyError.overflow }
+            return money.num * (coins / money.denom)
         }
         let sums = try whole.map { (account: $0.account, cents: try cents($0.amount.normalized())) }
         let whole = sums.reduce(0) { $0 + $1.cents }, wanted = try cents(amount.normalized())
@@ -189,7 +189,7 @@ extension BookStore {
         if let largest = sums.indices.max(by: { sums[$0].cents < sums[$1].cents }) {
             shares[largest].cents += wanted - shares.reduce(0) { $0 + $1.cents }
         }
-        return try shares.filter { $0.cents != 0 }.map { ($0.account, try Money(num: $0.cents, denom: 100)) }
+        return try shares.filter { $0.cents != 0 }.map { ($0.account, try Money(num: $0.cents, denom: coins)) }
     }
 
     /// A new transaction between the bank and what is owed.

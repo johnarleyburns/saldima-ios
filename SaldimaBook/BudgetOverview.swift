@@ -64,7 +64,7 @@ extension BudgetBook {
     }
 
     /// What was earned and spent one year before each period, for a new budget. With `isEven` each period gets the same.
-    public func lastYear(isEven: Bool) throws -> [BookStore.BudgetAmountEdit] {
+    public func lastYear(isEven: Bool, coins ownCoins: Int64 = 100) throws -> [BookStore.BudgetAmountEdit] {
         func earlier(_ day: String) -> String {
             let year = (Int(day.prefix(4)) ?? 1) - 1, rest = String(day.dropFirst(4))
             return String(repeating: "0", count: max(0, 4 - String(year).count)) + String(year) + (rest == "-02-29" ? "-02-28" : rest)
@@ -86,15 +86,16 @@ extension BudgetBook {
             guard isEven else { return months.enumerated().filter { $0.element.num != 0 }.map { .init(accountGuid: account, periodIndex: $0.offset, amount: $0.element.normalized()) } }
             let total = try months.reduce(.zero, Money.add)
             guard total.num != 0 else { return [] }
-            let share = try Money.parseHalfUp(Self.text(total, dividedBy: Int64(months.count)), fraction: 100)
+            let unit = book.units.map { $0.units[account] ?? $0.base }, coins = unit.map { $0.space == "CURRENCY" ? Money.coins(of: $0.id) : 100 } ?? ownCoins
+            let share = try Self.share(of: total, among: Int64(months.count), coins)
             return months.indices.map { .init(accountGuid: account, periodIndex: $0, amount: share) }
         }
     }
 
-    /// To the cent, half up.
-    private static func text(_ total: Money, dividedBy count: Int64) throws -> String {
-        let cents = try Money.parseHalfUp(total.formatted(fraction: 100), fraction: 100), whole = cents.num * (100 / cents.denom), size = abs(whole)
+    /// To the smallest coin, half up.
+    private static func share(of total: Money, among count: Int64, _ coins: Int64) throws -> Money {
+        let whole = try Money.parseHalfUp(total.formatted(fraction: coins), fraction: coins), sum = whole.num * (coins / whole.denom), size = abs(sum)
         let share = (size + count / 2) / count
-        return try Money(num: whole < 0 ? -share : share, denom: 100).formatted(fraction: 100)
+        return try Money(num: sum < 0 ? -share : share, denom: coins)
     }
 }

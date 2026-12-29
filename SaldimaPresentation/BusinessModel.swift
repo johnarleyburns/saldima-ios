@@ -252,13 +252,13 @@ public final class BusinessModel {
     }
 
     /// What lines come to, by the book's own rules. Nil while something is missing.
-    func worked(_ lines: [SaveDocument.Line], isCredit: Bool = false) -> WorkedLines? {
+    func worked(_ lines: [SaveDocument.Line], in code: String? = nil, isCredit: Bool = false) -> WorkedLines? {
         try? WorkedLines(lines.map { line in
             guard let quantity = InvoiceNumber.money(line.quantity), let price = InvoiceNumber.money(line.price) else { throw MoneyError.invalidDecimal }
             return DocumentLine(
                 day: "", text: "", quantity: isCredit ? quantity.negated() : quantity, price: price, account: nil, discount: try LocalBook.discount(line.discount),
                 tax: line.tax.map { LineTax(table: $0.id, isIncluded: $0.isIncluded) })
-        }) { id in
+        }, coins: Money.coins(of: code ?? currency)) { id in
             guard let found = known[kind]?.taxRates.first(where: { $0.id == id }) else { return nil }
             let parts = found.parts.compactMap { part -> TaxTableEntry? in
                 guard let amount = InvoiceNumber.money(part.amount), let account = part.accountId else { return nil }
@@ -655,7 +655,7 @@ public final class DocumentFormModel: Identifiable {
 
     private var worked: WorkedLines? {
         let filled = lines.filter { !isEmpty($0) }
-        return filled.isEmpty ? nil : business.worked(filled.map(call), isCredit: isCreditNote)
+        return filled.isEmpty ? nil : business.worked(filled.map(call), in: currency, isCredit: isCreditNote)
     }
 
     public var total: String? { worked.flatMap { text(isCreditNote ? $0.total.negated() : $0.total) } }

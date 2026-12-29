@@ -37,8 +37,8 @@ public struct LineTax: Equatable, Hashable, Sendable {
     }
 }
 
-/// What the lines of an invoice come to, to the cent as GnuCash has it. The answers it
-/// gave are in `Fixtures/answers/taxes.json`.
+/// What the lines of an invoice come to, to the smallest coin of its currency as GnuCash has it. The answers it
+/// gave are in `Fixtures/answers/taxes.json`, `taxes-yen.json` and `taxes-dinar.json`.
 public struct WorkedLines: Equatable, Sendable {
     public struct Share: Equatable, Sendable {
         public let account: Guid
@@ -53,14 +53,14 @@ public struct WorkedLines: Equatable, Sendable {
     public let taxes: [Share]
     public let total: Money
 
-    public init(_ lines: [DocumentLine], table: (Guid) -> TaxTable?) throws {
+    public init(_ lines: [DocumentLine], coins: Int64 = 100, table: (Guid) -> TaxTable?) throws {
         var nets: [Money] = [], lineTaxes: [Money] = [], sums: [(account: Guid, amount: Exact)] = [], total = Money.zero
         for line in lines {
             let (net, taxes) = try Self.work(line, table)
-            let rounded = try net.cents()
+            let rounded = try net.rounded(to: coins)
             nets.append(rounded)
             total = try Money.add(total, rounded)
-            lineTaxes.append(try taxes.reduce(Exact.zero) { try $0.plus($1.amount) }.cents())
+            lineTaxes.append(try taxes.reduce(Exact.zero) { try $0.plus($1.amount) }.rounded(to: coins))
             for tax in taxes {
                 if let index = sums.firstIndex(where: { $0.account == tax.account }) {
                     sums[index].amount = try sums[index].amount.plus(tax.amount)
@@ -69,7 +69,7 @@ public struct WorkedLines: Equatable, Sendable {
                 }
             }
         }
-        let taxes = try sums.map { Share(account: $0.account, amount: try $0.amount.cents()) }
+        let taxes = try sums.map { Share(account: $0.account, amount: try $0.amount.rounded(to: coins)) }
         self.nets = nets
         self.lineTaxes = lineTaxes
         self.taxes = taxes
@@ -146,12 +146,12 @@ private struct Exact {
 
     func minus(_ other: Exact) throws -> Exact { try plus(Exact(top: -other.top, bottom: other.bottom)) }
 
-    /// Half a cent goes away from zero.
-    func cents() throws -> Money {
-        let (scaled, isTooMuch) = top.magnitude.multipliedReportingOverflow(by: 200)
+    /// Half a coin goes away from zero.
+    func rounded(to coins: Int64) throws -> Money {
+        let (scaled, isTooMuch) = top.magnitude.multipliedReportingOverflow(by: UInt128(coins) * 2)
         guard !isTooMuch, scaled < UInt128.max / 2 else { throw MoneyError.overflow }
         let units = (scaled + bottom.magnitude) / (bottom.magnitude * 2)
         guard let units = Int64(exactly: units) else { throw MoneyError.overflow }
-        return try Money(num: top < 0 ? -units : units, denom: 100)
+        return try Money(num: top < 0 ? -units : units, denom: coins)
     }
 }

@@ -149,7 +149,7 @@ extension LocalBook {
         func turned(_ money: Money) -> Money { found.isCreditNote ? money.negated() : money }
         let total: Money? = if let left = found.total { try parts.compactMap(\.total).reduce(left, Money.add) } else { nil }
         let open = found.posted == nil && isCash ? found.toPay : found.open
-        let nets = try found.worked?.nets ?? found.lines.map { try $0.amount() }
+        let nets = try found.worked?.nets ?? found.lines.map { try $0.amount(fraction: Money.coins(of: found.currency)) }
         let taxes = found.worked?.lineTaxes ?? found.lines.map { _ in Money.zero }
         let lines = try zip(zip(found.lines, nets), taxes).filter { !isPaid($0.0.0, by: parts) }.map { both, tax in
             let (line, net) = both

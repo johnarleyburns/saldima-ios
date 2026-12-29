@@ -42,17 +42,17 @@ struct InvoiceMathTests {
 
     private static let ids = SystemIDGenerator()
 
-    private static func cents(_ money: Money) -> Int64 { money.num * (100 / money.denom) }
+    private static func size(_ money: Money, _ coins: Int64) -> Int64 { money.num * (coins / money.denom) }
 
     private static func money(_ text: String) throws -> Money {
         let parts = text.split(separator: "/").compactMap { Int64($0) }
         return try Money(num: parts[0], denom: parts[1])
     }
 
-    @Test("GnuCash puts the same into the same accounts, 420 times")
-    func sameAsDesktop() throws {
+    @Test("GnuCash puts the same into the same accounts, 420 times", arguments: [("taxes", 100), ("taxes-yen", 1), ("taxes-dinar", 1_000)] as [(String, Int64)])
+    func sameAsDesktop(file: String, coins: Int64) throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Fixtures/answers/taxes.json")
+            .appendingPathComponent("Fixtures/answers/\(file).json")
         let answers = try JSONDecoder().decode(Answers.self, from: Data(contentsOf: url))
         #expect(answers.cases.count == 420)
         let accounts = Dictionary(uniqueKeysWithValues: ["I1", "I2", "E1", "E2", "T1", "T2"].map { ($0, Self.ids.guid()) })
@@ -80,11 +80,11 @@ struct InvoiceMathTests {
                     account: accounts[line.account], discount: discount,
                     tax: tables[line.tax].map { LineTax(table: $0.guid, isIncluded: line.included) })
             }
-            let worked = try WorkedLines(lines) { known[$0] }
+            let worked = try WorkedLines(lines, coins: coins) { known[$0] }
             let turn: Int64 = one.credit ? -1 : 1, side: Int64 = one.bill ? 1 : -1
-            let nets = worked.nets.map { Self.cents($0) * turn }, total = Self.cents(worked.total) * turn
+            let nets = worked.nets.map { Self.size($0, coins) * turn }, total = Self.size(worked.total, coins) * turn
             var posted: [String: Int64] = [:]
-            for share in try BookStore.shares(lines, worked) { posted[names[share.account] ?? ""] = Self.cents(share.amount) * side }
+            for share in try BookStore.shares(lines, worked) { posted[names[share.account] ?? ""] = Self.size(share.amount, coins) * side }
             var expected: [String: Int64] = [:]
             for side in one.posted where side.account.count == 2 { expected[side.account] = side.cents }
             let isSame = nets == one.lines.map(\.net) && total == one.total && posted.filter { $0.value != 0 } == expected.filter { $0.value != 0 }

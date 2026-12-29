@@ -181,7 +181,7 @@ public struct ReportBook: Sendable {
         var unpriced: Set<Guid> = []
         let rates = try units.rates(on: day, source, of: transactions)
         for (account, amount) in try foreignAmounts(units, where: counts) where amount.num != 0 {
-            if let rate = units.units[account].flatMap({ rates[$0] }) { own[account] = try rate.of(amount) } else { unpriced.insert(account) }
+            if let rate = units.units[account].flatMap({ rates[$0] }) { own[account] = try rate.of(amount, coins: units.coins) } else { unpriced.insert(account) }
         }
         return Balances(own: own, parts: parts, unpriced: unpriced)
     }
@@ -212,7 +212,7 @@ public struct ReportBook: Sendable {
         guard let units else { return [:] }
         let rates = try units.rates(on: day, source, of: transactions)
         return try amounts.reduce(into: [:]) { found, one in
-            if let rate = units.units[one.key].flatMap({ rates[$0] }) { found[one.key] = try rate.of(one.value) }
+            if let rate = units.units[one.key].flatMap({ rates[$0] }) { found[one.key] = try rate.of(one.value, coins: units.coins) }
         }
     }
 

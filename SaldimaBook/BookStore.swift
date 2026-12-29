@@ -1420,7 +1420,7 @@ public actor BookStore {
         guard let formulas = row.worked, Self.formulas(of: row, foreign) != nil else { throw ScheduledTransactionError.notPlain }
         var known = try letters.mapValues { try Formula($0, hasDecimalComma: hasDecimalComma).value([:]) }
         known[Formula.count] = .init(num: Int128(count), denom: 1)
-        let cents = (try bookCurrency() ?? .usd).fraction
+        let cents = Money.coins(of: try formulas.currency ?? (bookCurrency() ?? .usd).code)
         func value(_ text: String) throws -> ReportBook.Ratio {
             if text.allSatisfy(\.isWhitespace) { return .init(num: 0, denom: 1) }
             return try Formula(text, hasDecimalComma: hasDecimalComma).value(known)

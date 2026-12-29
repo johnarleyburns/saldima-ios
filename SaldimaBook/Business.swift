@@ -261,7 +261,7 @@ extension BookStore {
             func turned(_ money: Money) -> Money { row.kind == .invoice ? money : money.negated() }
             let entries = row.lot.flatMap { inLot[$0] } ?? []
             let open = try entries.reduce(Money.zero) { try Money.add($0, turned($1.value)) }
-            let worked = try? WorkedLines(own) { tables[$0] }
+            let worked = try? WorkedLines(own, coins: Money.coins(of: row.currency)) { tables[$0] }
             let card: Money = cards.contains(row.owner) ? try Self.byCard(own, worked).normalized() : .zero
             let total: Money? = if let id = row.transaction, let entry = entries.first(where: { $0.transaction.guid == id }) {
                 try Money.add(turned(entry.value), card)
@@ -442,7 +442,7 @@ extension BookStore {
         guard !lines.isEmpty else { throw BusinessError.noLines }
         // One side for each account, as GnuCash does it unless told otherwise.
         var sides: [(account: Guid, value: Money)] = [], total = Money.zero
-        let worked = try WorkedLines(lines, table: document.taxTable)
+        let worked = try WorkedLines(lines, coins: Money.coins(of: row.currency), table: document.taxTable)
         for share in try Self.shares(lines, worked) {
             guard document.account(share.account) != nil else { throw JournalError.unknownAccount(share.account) }
             guard foreign[share.account]?.isCurrency != false else { throw BusinessError.wrongAccount }
