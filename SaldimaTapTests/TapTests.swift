@@ -89,8 +89,14 @@ final class TapTests: XCTestCase {
         // The tab below is called Accounts.
         app.buttons.matching(NSPredicate(format: "label == 'Account' OR label BEGINSWITH 'Account,'")).firstMatch.tap()
         tap("Supplies", in: app)
-        XCTAssertTrue(app.staticTexts["Total"].firstMatch.waitForExistence(timeout: 10))
+        let entry = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Paper Mill Supplies'")).firstMatch
+        let hasEntries = entry.waitForExistence(timeout: 20)
         picture("52 breakdown")
+        XCTAssertTrue(hasEntries, app.debugDescription)
+        // It stands below a year of them.
+        for _ in 0..<4 where !app.staticTexts["Total"].firstMatch.exists { app.swipeUp() }
+        picture("52a breakdown, its end")
+        XCTAssertTrue(app.staticTexts["Total"].firstMatch.exists, app.debugDescription)
     }
 
     func testAccountsGoOnTheTaxReturn() {
