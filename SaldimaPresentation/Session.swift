@@ -16,6 +16,7 @@ public final class Session {
     public let business: BusinessModel
     public let plans: PlansModel
     public let budgets: BudgetModel
+    public let prices: PricesModel
     public let tools: any ToolCaller
     private let local: LocalBook
 
@@ -56,6 +57,7 @@ public final class Session {
         }
         plans = PlansModel(tools: tools, overview: overview, clock: parts.clock, when: parts.when)
         budgets = BudgetModel(tools: tools, overview: overview, clock: parts.clock, ids: parts.ids, when: parts.when)
+        prices = PricesModel(tools: tools, clock: parts.clock, ids: parts.ids, when: parts.when) { [overview] in await overview.refreshAfterChange() }
         review.openDocuments = { [business] in business.open($0) }
         review.onPaid = { [business] in await business.load() }
         plans.onChange = { [weak self] in await self?.bookChanged() }

@@ -81,7 +81,13 @@ enum TapTestBook {
                 ids: ids)
         }
         await store.close()
-        return try Data(contentsOf: url)
+        let made = try Data(contentsOf: url)
+        guard ProcessInfo.processInfo.arguments.contains("-tap-euros"), var text = BookText.xml(of: made) else { return made }
+        // The same book, with its bank account kept in euros, and no price for them yet.
+        if let name = text.range(of: "<act:name>Business Checking<"), let code = text.range(of: "<cmdty:id>USD<", range: name.upperBound..<text.endIndex) {
+            text.replaceSubrange(code, with: "<cmdty:id>EUR<")
+        }
+        return Data(text.utf8)
     }
 }
 

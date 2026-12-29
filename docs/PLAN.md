@@ -181,7 +181,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   sources of prices, with what is in them in their own unit (`scripts/rate-answers.py`, 2,268 rates; `scripts/currency-answers.py`, 126 pages).
 - [x] 6.2 The same for the front page with its two statements, the trial balance, the equity statement and the cash flow (88 more pages).
 - [ ] 6.2b The same for statements side by side, lists of transactions, charts and budgets.
-- [ ] 6.3 The prices themselves: a list, and entering one. Then entries between two currencies, buying and selling shares.
+- [x] 6.3 The prices themselves, under Settings of a book that has a use for them: a list, entering, changing and deleting one.
+- [ ] 6.4 Entries between two currencies, new accounts in other currencies, buying and selling shares.
 
 ## 6b. Banks outside the US
 
