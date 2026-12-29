@@ -6,7 +6,10 @@ import SaldimaPresentation
 
 /// Every account. Groups open and close, and nothing is indented: names need the room.
 struct AllAccountsView: View {
+    let app: AppModel
+    let session: Session
     @Bindable var model: OverviewModel
+    @State private var form: AccountFormModel?
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     private var motion: Animation? { reducesMotion ? nil : .default }
@@ -15,10 +18,27 @@ struct AllAccountsView: View {
         List {
             ForEach(model.tree.rows) { row in
                 AccountRowView(row: row) { withAnimation(motion) { model.turn(row.id) } }
+                    .contextMenu {
+                        if let account = model.account(row.id) {
+                            Button("Edit account", systemImage: "pencil") { form = session.form(for: account) }
+                            Button("New account inside", systemImage: "plus") { form = session.newAccount(in: account) }
+                        }
+                    }
             }
         }
         .navigationTitle("All accounts")
         .navigationSubtitle(model.bookName ?? "")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("New account", systemImage: "plus") { form = session.newAccount() }
+            }
+        }
+        .sheet(item: $form) { form in
+            AccountFormView(app: app, model: form) { made in
+                // One that nothing happened in yet is left out otherwise.
+                if let made, !model.tree.shows(made, among: model.overview?.accounts ?? []) { model.showsAll = true }
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("View options", systemImage: "ellipsis") {

@@ -1589,7 +1589,8 @@ final class XMLBookDocument {
         currency: CommodityRef,
         date: String,
         type: String,
-        value: Money
+        value: Money,
+        source: String = "user:price-editor"
     ) -> PriceRow {
         let pricedbNode = findOrCreatePricedbNode()
         let node = XNode(name: "price")
@@ -1599,8 +1600,7 @@ final class XMLBookDocument {
         let timeWrapper = XNode(name: "price:time")
         timeWrapper.addChild(leaf("ts:date", Self.timestamp(date)))
         node.addChild(timeWrapper)
-        // Milestone 1: every price this engine creates is user-entered.
-        node.addChild(leaf("price:source", "user:price-editor"))
+        node.addChild(leaf("price:source", source))
         if !type.isEmpty { node.addChild(leaf("price:type", type)) }
         node.addChild(leaf("price:value", "\(value.num)/\(value.denom)"))
         pricedbNode.addChild(node)
@@ -1842,6 +1842,122 @@ final class XMLBookDocument {
         accountIndex.removeValue(forKey: guid)
     }
 
+    func notes(ofAccount guid: Guid) -> String { accountIndex[guid].flatMap { readStringSlot($0, key: "notes") } ?? "" }
+
+    func setNotes(_ notes: String, ofAccount guid: Guid) {
+        guard let node = accountIndex[guid], notes != self.notes(ofAccount: guid) else { return }
+        setStringSlot(accountSlots(node), key: "notes", value: notes.isEmpty ? nil : notes)
+        if let slots = firstChild(node, localName: "slots"), children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
+
+    /// GnuCash reads them in any place, and writes them before the parent.
+    private func accountSlots(_ node: XNode) -> XNode {
+        if let slots = firstChild(node, localName: "slots") { return slots }
+        let slots = XNode(name: "act:slots")
+        if let parent = firstChild(node, localName: "parent") { node.insertChild(slots, at: parent.indexInParent ?? node.children.count) } else { node.addChild(slots) }
+        return slots
+    }
+
+    /// The mark on the account that opening balances come from.
+    func takesOpeningBalances(_ guid: Guid) -> Bool { accountIndex[guid].flatMap { readStringSlot($0, key: "equity-type") } == "opening-balance" }
+
+    func markOpeningBalances(_ guid: Guid) {
+        if let node = accountIndex[guid] { setStringSlot(accountSlots(node), key: "equity-type", value: "opening-balance") }
+    }
+
+    /// Only for one without entries: what it holds is counted in something else from now on.
+    func keep(_ guid: Guid, in code: String) {
+        guard let node = accountIndex[guid], let type = firstChild(node, localName: "type") else { return }
+        for name in ["commodity", "commodity-scu", "non-standard-scu"] { firstChild(node, localName: name)?.detach() }
+        Self.addCurrency(CurrencyInfo(code: code, fullName: "", fraction: Money.coins(of: code), guid: nil), to: node, after: type)
+        invalidateTransactionsCache()
+    }
+
+    /// Nil for an account that is kept in money.
+    func security(of account: Guid) -> Security? {
+        guard let node = accountIndex[account], let unit = firstChild(node, localName: "commodity"), let code = firstChild(unit, localName: "id").map(decodedText),
+              let market = firstChild(unit, localName: "space").map(decodedText), !["CURRENCY", "ISO4217", "template"].contains(market) else { return nil }
+        let type = firstChild(node, localName: "type").map(decodedText)
+        return Security(market: market, code: code, name: commodity(market, code).flatMap { firstChild($0, localName: "name") }.map(decodedText) ?? "", isFund: type == "MUTUAL")
+    }
+
+    private func commodity(_ space: String, _ code: String) -> XNode? {
+        children(book, localName: "commodity").first {
+            firstChild($0, localName: "space").map(decodedText) == space && firstChild($0, localName: "id").map(decodedText) == code
+        }
+    }
+
+    /// How many parts one share can be cut into.
+    func parts(of security: Security) -> Int64 {
+        commodity(security.market, security.code).flatMap { firstChild($0, localName: "fraction") }.map(decodedText).flatMap { Int64($0) } ?? 10_000
+    }
+
+    /// Keeps an account without entries in shares, and lists them in the book if they are new to it.
+    func keep(_ guid: Guid, in security: Security) {
+        guard let node = accountIndex[guid], let type = firstChild(node, localName: "type") else { return }
+        if commodity(security.market, security.code) == nil {
+            let new = XNode(name: "gnc:commodity", attributes: ["version": "2.0.0"])
+            new.addChild(leaf("cmdty:space", security.market))
+            new.addChild(leaf("cmdty:id", security.code))
+            if !security.name.isEmpty { new.addChild(leaf("cmdty:name", security.name)) }
+            new.addChild(leaf("cmdty:fraction", "10000"))
+            let place = children(book, localName: "commodity").last?.indexInParent ?? firstChild(book, localName: "id")?.indexInParent ?? -1
+            book.insertChild(new, at: place + 1)
+        }
+        for name in ["commodity", "commodity-scu", "non-standard-scu"] { firstChild(node, localName: name)?.detach() }
+        let place = (type.indexInParent ?? 0) + 1
+        node.insertChild(Self.commodityNode(tag: "act:commodity", ref: security.ref), at: place)
+        node.insertChild(leaf("act:commodity-scu", String(parts(of: security))), at: place + 1)
+        invalidateTransactionsCache()
+    }
+
+    func hasLots(_ guid: Guid) -> Bool {
+        accountIndex[guid].flatMap { firstChild($0, localName: "lots") }.map { !children($0, localName: "lot").isEmpty } ?? false
+    }
+
+    func setParent(_ parent: Guid?, ofAccount guid: Guid) {
+        guard let node = accountIndex[guid] else { return }
+        if let old = firstChild(node, localName: "parent") {
+            if let parent { old.text = parent.rawValue } else { old.detach() }
+        } else if let parent {
+            node.addChild(leaf("act:parent", parent.rawValue, attributes: ["type": "guid"]))
+        }
+    }
+
+    /// Where a schedule, an invoice, a tax or anything else besides an entry names an account.
+    private func mentions(of guid: Guid) -> [XNode] {
+        var found: [XNode] = []
+        func look(_ node: XNode) {
+            if node.children.isEmpty {
+                if node.text == guid.rawValue, !["id", "guid", "parent", "key"].contains(node.local) { found.append(node) }
+            } else {
+                node.children.forEach(look)
+            }
+        }
+        for node in book.children where !["transaction", "account", "pricedb", "commodity", "slots"].contains(node.local) { look(node) }
+        return found
+    }
+
+    func isMentioned(_ guid: Guid) -> Bool { !mentions(of: guid).isEmpty }
+
+    /// Entries keep their marks: a statement has seen them all the same.
+    func moveAll(from guid: Guid, to other: Guid) {
+        for transaction in transactions() where transaction.splits.contains(where: { $0.accountGuid == guid }) {
+            guard let node = transactionIndex[transaction.guid] else { continue }
+            for split in children(firstChild(node, localName: "splits") ?? node, localName: "split") {
+                if let account = firstChild(split, localName: "account"), decodedText(account) == guid.rawValue { account.text = other.rawValue }
+            }
+        }
+        for node in mentions(of: guid) { node.text = other.rawValue }
+        invalidateTransactionsCache()
+    }
+
+    func forgetBudgets(of guid: Guid) {
+        for budget in children(book, localName: "budget") {
+            if let slots = firstChild(budget, localName: "slots") { findSlot(slots, key: guid.rawValue)?.detach() }
+        }
+    }
+
     func accountCount(withParent guid: Guid) -> Int {
         accounts().filter { $0.parentGuid == guid }.count
     }
@@ -1859,15 +1975,19 @@ final class XMLBookDocument {
         guid: Guid,
         date: String,
         description: String,
-        splits: [(accountGuid: Guid, value: Money, splitGuid: Guid)]
+        splits: [(accountGuid: Guid, value: Money, splitGuid: Guid)],
+        currency code: String? = nil,
+        quantities: [Guid: Money] = [:]
     ) -> TransactionRow {
         let node = Self.transactionNode(
             guid: guid,
             date: date,
             description: description,
             splits: splits.map { (guid: $0.splitGuid, accountGuid: $0.accountGuid, value: $0.value) },
-            currency: currency()
+            currency: currency(),
+            quantities: quantities
         )
+        if let code { Self.set(code, on: node) }
         // GnuCash ties an invoice only to a transaction that it has read already.
         let place = (book.children.lastIndex { !$0.local.hasPrefix("Gnc") } ?? -1) + 1
         book.insertChild(node, at: place)
@@ -2099,16 +2219,16 @@ final class XMLBookDocument {
                   let old = row.splits.first(where: { $0.guid == id })
             else { continue }
             let isMoved = old.accountGuid != change.accountGuid
-            let isOther = old.value.normalized() != change.value.normalized()
-            guard isMoved || isOther else { continue }
+            let isOther = old.value.normalized() != change.value.normalized(), had = old.quantity ?? old.value
+            let has = change.quantity ?? (isOther ? change.value : had), isOtherHere = has.normalized() != had.normalized()
+            guard isMoved || isOther || isOtherHere else { continue }
             if isMoved { firstChild(split, localName: "account")?.text = change.accountGuid.rawValue }
             if isOther {
-                let text = "\(change.value.num)/\(change.value.denom)"
-                setChildText(split, localName: "value", tag: "split:value", value: text)
-                setChildText(split, localName: "quantity", tag: "split:quantity", value: text)
+                setChildText(split, localName: "value", tag: "split:value", value: "\(change.value.num)/\(change.value.denom)")
             }
+            if isOtherHere { setChildText(split, localName: "quantity", tag: "split:quantity", value: "\(has.num)/\(has.denom)") }
             // No statement has seen it like this.
-            if isMoved || old.reconcileState == "y" {
+            if isMoved || isOtherHere && old.reconcileState == "y" {
                 setChildText(split, localName: "reconciled-state", tag: "split:reconciled-state", value: "n")
                 firstChild(split, localName: "reconcile-date")?.detach()
             }
@@ -2148,14 +2268,14 @@ final class XMLBookDocument {
         }
     }
 
-    func changeSplits(of guid: Guid, removing: Set<Guid>, adding: [(guid: Guid, accountGuid: Guid, value: Money)]) {
+    func changeSplits(of guid: Guid, removing: Set<Guid>, adding: [(guid: Guid, accountGuid: Guid, value: Money)], quantities: [Guid: Money] = [:]) {
         guard let node = transactionIndex[guid] else { return }
         invalidateTransactionsCache()
         let container = firstChild(node, localName: "splits") ?? node
         for split in children(container, localName: "split") where guidValue(split, localName: "id").map(removing.contains) == true {
             split.detach()
         }
-        for split in adding { container.addChild(Self.splitNode(split)) }
+        for split in adding { container.addChild(Self.splitNode(split, quantities[split.guid])) }
     }
 
     func deleteTransaction(_ guid: Guid) {
@@ -2632,7 +2752,8 @@ final class XMLBookDocument {
         date: String,
         description: String,
         splits: [(guid: Guid, accountGuid: Guid, value: Money)],
-        currency: CurrencyInfo?
+        currency: CurrencyInfo?,
+        quantities: [Guid: Money] = [:]
     ) -> XNode {
         let node = XNode(name: "gnc:transaction", attributes: ["version": "2.0.0"])
         node.addChild(leaf("trn:id", guid.rawValue, attributes: ["type": "guid"]))
@@ -2651,18 +2772,37 @@ final class XMLBookDocument {
         node.addChild(slots)
 
         let splitsNode = XNode(name: "trn:splits")
-        for split in splits { splitsNode.addChild(splitNode(split)) }
+        for split in splits { splitsNode.addChild(splitNode(split, quantities[split.guid])) }
         node.addChild(splitsNode)
         return node
     }
 
-    private static func splitNode(_ split: (guid: Guid, accountGuid: Guid, value: Money)) -> XNode {
+    /// What a transaction is in.
+    func currency(of transaction: Guid) -> String? {
+        transactionIndex[transaction].flatMap { firstChild($0.peek, localName: "currency") }.flatMap { firstChild($0, localName: "id") }.map(decodedText)
+    }
+
+    func setCurrency(_ code: String, of transaction: Guid) {
+        guard let node = transactionIndex[transaction], currency(of: transaction) != code else { return }
+        invalidateTransactionsCache()
+        Self.set(code, on: node)
+    }
+
+    private static func set(_ code: String, on node: XNode) {
+        let new = currencyNode("trn:currency", code)
+        guard let old = node.children.first(where: { $0.local == "currency" }) else { return node.insertChild(new, at: 1) }
+        let place = old.indexInParent ?? 1
+        old.detach()
+        node.insertChild(new, at: place)
+    }
+
+    private static func splitNode(_ split: (guid: Guid, accountGuid: Guid, value: Money), _ quantity: Money? = nil) -> XNode {
         let splitNode = XNode(name: "trn:split")
         splitNode.addChild(leaf("split:id", split.guid.rawValue, attributes: ["type": "guid"]))
         splitNode.addChild(leaf("split:reconciled-state", "n"))
         let valueText = "\(split.value.num)/\(split.value.denom)"
         splitNode.addChild(leaf("split:value", valueText))
-        splitNode.addChild(leaf("split:quantity", valueText))
+        splitNode.addChild(leaf("split:quantity", quantity.map { "\($0.num)/\($0.denom)" } ?? valueText))
         splitNode.addChild(leaf("split:account", split.accountGuid.rawValue, attributes: ["type": "guid"]))
         return splitNode
     }
@@ -3086,6 +3226,12 @@ extension BookStore {
     public func foreignAccounts() throws -> [Guid: ForeignAccount] {
         guard let document else { throw BookStoreError.cannotOpen }
         return document.foreignAccounts()
+    }
+
+    /// What a transaction is in, where that is known.
+    public func currency(of transaction: Guid) throws -> String? {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.currency(of: transaction)
     }
 
     public func numberAndNotes(of transaction: Guid) throws -> (number: String, notes: String) {

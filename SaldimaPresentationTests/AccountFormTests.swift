@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+import Testing
+
+import SaldimaBook
+import SaldimaClient
+import SaldimaCore
+@testable import SaldimaPresentation
+import SaldimaTestKit
+
+/// On a book in several currencies. It is June 16, 2027.
+@MainActor
+@Suite("Accounts by hand")
+struct AccountFormTests {
+    private let phone = Phone()
+    private let tools: LocalBook
+    private let overview: OverviewModel
+
+    init() async throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/currency-desktop.gnucash")
+        _ = try await phone.books.add(Data(contentsOf: url), named: "Currencies.gnucash", clock: phone.clock, ids: phone.ids)
+        tools = phone.tools
+        let cache = SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32))
+        overview = OverviewModel(tools: tools, cache: cache, clock: phone.clock, when: phone.when)
+        await overview.refresh()
+    }
+
+    private func account(_ name: String) throws -> Overview.Account { try #require(overview.overview?.accounts.first { $0.name == name }) }
+    private func isThere(_ name: String) -> Bool { overview.overview?.accounts.contains { $0.name == name } == true }
+
+    private func new(in parent: String? = nil) throws -> AccountFormModel {
+        AccountFormModel(in: try parent.map(account), tools: tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refreshAfterChange() }
+    }
+
+    private func form(_ name: String) async throws -> AccountFormModel {
+        let model = AccountFormModel(changing: try account(name), tools: tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refreshAfterChange() }
+        await model.load()
+        return model
+    }
+
+    @Test("a new one stands beside its kind, in any currency, with what was in it")
+    func adds() async throws {
+        let model = try new(), place = try account("Bank").parentId
+        #expect(model.card.type == "BANK" && model.card.parentId == place && model.card.unit == "USD" && !model.canSave)
+        #expect(model.units.prefix(4) == ["EUR", "GBP", "JPY", "KWD"] && model.units.contains("CHF") && !model.units.contains("BHD"))
+        (model.card.name, model.card.unit, model.opening) = ("Savings", "EUR", "1000.50")
+        #expect(model.takesOpening && model.canSave)
+        await model.save()
+        #expect(model.isDone && model.problem == nil)
+        let made = try account("Savings")
+        #expect(made.id == model.made && made.currency == "EUR" && made.balance.rawValue == "1000.50")
+        // GnuCash keeps one such account for each currency.
+        let opening = try account("Opening Balances - EUR")
+        #expect(opening.type == "EQUITY" && opening.currency == "EUR" && opening.balance.rawValue == "-1000.50")
+
+        let card = try new()
+        card.kind = "CREDIT"
+        (card.card.name, card.opening) = ("Store card", "25")
+        #expect(card.openingTitle == "Owed so far")
+        await card.save()
+        #expect(try account("Store card").balance.rawValue == "-25.00")
+        let more = try new()
+        (more.card.name, more.card.unit, more.opening) = ("Travel", "EUR", "10")
+        await more.save()
+        #expect(overview.overview?.accounts.count { $0.name == "Opening Balances - EUR" } == 1)
+        #expect(try account("Opening Balances - EUR").balance.rawValue == "-1010.50")
+    }
+
+    @Test("it can be changed as far as GnuCash allows")
+    func changes() async throws {
+        let model = try await form("Food")
+        #expect(model.isKnown && !model.canChangeUnit && !model.hasChanges && !model.kinds.contains("RECEIVABLE") && model.kinds.contains("INCOME"))
+        #expect(!model.places("").sections.flatMap(\.rows).contains { $0.name == "Bank" || $0.name == "Food" })
+        model.card.name = "Groceries"
+        (model.card.code, model.card.about, model.card.notes, model.card.isHidden) = ("6100", "What we eat", "Not restaurants", true)
+        await model.save()
+        #expect(isThere("Groceries") && !isThere("Food"))
+        let again = try await form("Groceries")
+        #expect(again.card.code == "6100" && again.card.about == "What we eat" && again.card.notes == "Not restaurants" && again.card.isHidden)
+        again.card.notes = ""
+        again.card.isGroup = true
+        await again.save()
+        #expect(!again.isDone && again.problem?.contains("transactions of its own") == true)
+
+        let twice = try await form("Paris")
+        twice.card.name = "Groceries"
+        await twice.save()
+        #expect(twice.problem == "There is another account with that name in the same place.")
+        twice.card.name = "Paris: food"
+        await twice.save()
+        #expect(twice.problem == "Give the account a name without a colon.")
+    }
+
+    @Test("a group cannot go into itself, and kinds stay where they belong")
+    func places() async throws {
+        let model = try await form("Assets")
+        #expect(!model.places("").sections.flatMap(\.rows).contains { ["Assets", "Bank", "Broker"].contains($0.name) })
+        let bank = try account("Bank").id, food = try account("Food").id, own = try account("Assets")
+        await #expect(throws: ToolFailure.self) {
+            try await tools.call(SaveAccount(id: own.id, card: .init(name: "Assets", type: "ASSET", parentId: bank, unit: "USD")))
+        }
+        await #expect(throws: ToolFailure.self) {
+            try await tools.call(SaveAccount(id: nil, card: .init(name: "Odd", type: "BANK", parentId: food, unit: "USD")))
+        }
+        await #expect(throws: ToolFailure.self) {
+            try await tools.call(SaveAccount(id: food, card: .init(name: "Food", type: "EXPENSE", unit: "EUR")))
+        }
+    }
+
+    @Test("one with entries hands them over, and one without simply goes")
+    func removes() async throws {
+        let euro = try account("Euro bank").balance, model = try await form("Paris")
+        #expect(model.needsPlaceForContents)
+        let heirs = model.heirs("").sections.flatMap(\.rows).map(\.name)
+        #expect(heirs.contains("Euro card") && !heirs.contains("Bank") && !heirs.contains("Paris"))
+        await model.remove()
+        #expect(!model.isDone && model.problem != nil)
+        await model.remove(movingTo: try account("Euro sales").id)
+        #expect(model.isDone && !isThere("Paris"))
+        #expect(try account("Euro sales").balance.rawValue == "-484.83")
+        #expect(try account("Euro bank").balance == euro)
+
+        let fresh = try new(in: "Food")
+        #expect(fresh.card.type == "EXPENSE")
+        fresh.card.name = "Snacks"
+        await fresh.save()
+        let snacks = try await form("Snacks")
+        #expect(!snacks.needsPlaceForContents)
+        await snacks.remove()
+        #expect(!isThere("Snacks"))
+    }
+
+    @Test("what is below one that goes moves up")
+    func movesUp() async throws {
+        let top = try account("Broker").parentId, model = try await form("Broker")
+        #expect(model.known?.children == 2 && model.removalText.contains("move up"))
+        await model.remove()
+        #expect(model.problem == nil && !isThere("Broker"))
+        #expect(try account("Acme").parentId == top)
+    }
+}

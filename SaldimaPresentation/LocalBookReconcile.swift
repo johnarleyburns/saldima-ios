@@ -50,19 +50,19 @@ extension LocalBook {
             let date = String(transaction.date.prefix(10))
             for split in transaction.splits where split.accountGuid == account.guid {
                 if split.reconcileState == "y" {
-                    starting = try Self.sum(starting, split.value)
+                    starting = try Self.sum(starting, split.quantity ?? split.value)
                     if let on = split.reconcileDate?.prefix(10) { last = max(last ?? "", String(on)) }
                 } else if date <= call.through.rawValue, let id = split.guid, let day = Day(date) {
                     lines.append(.init(
                         transactionId: transaction.guid, splitId: id, date: day, description: transaction.description,
-                        amount: try Self.cents(split.value), cleared: split.reconcileState == "c"))
+                        amount: try Self.cents(split.quantity ?? split.value), cleared: split.reconcileState == "c"))
                 }
             }
         }
         lines.sort { ($0.date, $0.splitId) < ($1.date, $1.splitId) }
         let files = (try? record(of: book))?.files?.first { $0.account == account.guid }
         return .init(
-            currency: try await currency(of: store), creditNormal: Kind(account.accountType).isCreditNormal,
+            currency: try await currency(of: account.guid, in: store), creditNormal: Kind(account.accountType).isCreditNormal,
             starting: try Self.cents(starting), lastReconciled: last.flatMap(Day.init), lines: lines,
             bankBalance: files?.balance.flatMap(Amount.init), bankBalanceOn: files?.balanceOn.flatMap(Day.init))
     }
@@ -104,10 +104,15 @@ extension LocalBook {
         guard kind == .asset || kind == .liability, !account.placeholder else {
             throw Self.invalid(say("Only accounts that have statements can do this, such as a bank account or a card."))
         }
-        guard try await store.foreignAccounts()[id] == nil else {
-            throw Self.invalid(say("\"\(account.name)\" is in another currency. That is not possible here yet."))
+        guard try await store.foreignAccounts()[id]?.isCurrency != false else {
+            throw Self.invalid(say("Accounts in shares cannot be reconciled here yet."))
         }
         return account
+    }
+
+    private func currency(of account: Guid, in store: BookStore) async throws -> String {
+        if let there = try await store.foreignAccounts()[account]?.code { return there }
+        return try await currency(of: store)
     }
 
     // MARK: One statement after the other
@@ -152,9 +157,9 @@ extension LocalBook {
         for transaction in try await store.transactions() where !transaction.voided {
             for split in transaction.splits where split.accountGuid == one.accountId {
                 if split.reconcileState == "y" {
-                    starting = try Self.sum(starting, split.value)
+                    starting = try Self.sum(starting, split.quantity ?? split.value)
                 } else if own.contains(transaction.guid), let id = split.guid {
-                    total = try Self.sum(total, split.value)
+                    total = try Self.sum(total, split.quantity ?? split.value)
                     sides.append((transaction.guid, id, "y"))
                 }
             }

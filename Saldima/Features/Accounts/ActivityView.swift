@@ -10,6 +10,8 @@ struct ActivityView: View {
     let session: Session
     @State private var model: ActivityModel
     @State private var entry: EntryModel?
+    @State private var form: AccountFormModel?
+    @State private var trade: TradeModel?
     @State private var importing: ImportModel?
     @State private var reconciling: ReconcileModel?
 
@@ -21,13 +23,15 @@ struct ActivityView: View {
 
     var body: some View {
         content
-            .navigationTitle(model.account.name)
+            .navigationTitle(now?.name ?? model.account.name)
             .navigationSubtitle(model.balance ?? "")
             .task { await model.load() }
             .onChange(of: session.overview.changes) { Task { await model.refreshAfterChange() } }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("New entry", systemImage: "plus") { entry = session.newEntry(in: model.account) }
+                    Button("New entry", systemImage: "plus") {
+                        if model.account.isShares == true { trade = session.trade(in: model.account) } else { entry = session.newEntry(in: model.account) }
+                    }
                 }
             }
             .toolbar {
@@ -42,13 +46,19 @@ struct ActivityView: View {
                             }
                         }
                         NavigationLink(value: Route.register(model.account.id)) { Label("Print or export", systemImage: "printer") }
+                        if let now { Button("Edit account", systemImage: "pencil") { form = session.form(for: now) } }
                     }
                 }
             }
+            .sheet(item: $trade) { TradeView(app: app, model: $0) }
+            .sheet(item: $form) { AccountFormView(app: app, model: $0) }
             .sheet(item: $entry) { EntryView(app: app, model: $0) }
             .sheet(item: $importing) { ImportView(app: app, model: $0) }
             .sheet(item: $reconciling) { ReconcileView(app: app, model: $0) }
     }
+
+    /// As it is by now: it may have another name, or be gone.
+    private var now: Overview.Account? { session.overview.account(model.account.id) }
 
     @ViewBuilder private var content: some View {
         if let activity = model.activity {

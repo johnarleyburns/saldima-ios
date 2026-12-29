@@ -134,6 +134,7 @@ public final class ReviewModel {
     }
 
     var currency: String { overview.overview?.book.currency ?? "USD" }
+    func currency(of account: Guid) -> String { overview.account(account)?.currency ?? currency }
 
     private var book: String? { overview.overview?.book.id }
 

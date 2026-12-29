@@ -48,7 +48,7 @@ was deleted. Deleting it needs his word again, after the receipts are dealt with
 - [x] 2.1d The front page's balance sheet and income statement open in full, for any day or period, and
   every account in them opens (asked for by the owner, 2026-12-25). Printing and exporting come in 5.
 - [x] 2.1c The rest of GnuCash's register: splits with any number of lines, memos, notes and number, copy
-  an entry, void and unvoid. Entries in another currency come with 6.
+  an entry, void and unvoid. Entries in another currency: see 6.4.
 - [x] 2.2 Keep a book in step with a GnuCash file in Files or iCloud Drive. Never over someone else's
   change: when both sides have something new, or desktop GnuCash saved without what the phone wrote, the
   person chooses, and the other version stays as a book of its own. Merging both by itself may come later.
@@ -182,7 +182,18 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 6.2 The same for the front page with its two statements, the trial balance, the equity statement and the cash flow (88 more pages).
 - [ ] 6.2b The same for statements side by side, lists of transactions, charts and budgets.
 - [x] 6.3 The prices themselves, under Settings of a book that has a use for them: a list, entering, changing and deleting one.
-- [ ] 6.4 Entries between two currencies, new accounts in other currencies, buying and selling shares.
+- [x] 6.4a Entries between accounts in two currencies, by hand: the amount is in the currency of the account that pays, and the other one
+  gets its own, filled in at the nearest price of the book. As in GnuCash the book keeps what was paid as a price of that day.
+- [x] 6.4b Accounts by hand, in any currency with cents or with none: add one with an opening balance, change its name, kind, place,
+  currency, number, description and notes, hide it, and delete it. Kinds and places follow GnuCash's own rules. What is in a deleted one goes
+  to another account, and those below it move up. Budget numbers of a deleted account are not moved.
+- [x] 6.4c Reconciling, importing statements into and linking a bank to accounts in other currencies. What goes to an account in another
+  currency than the bank's is turned at the nearest price of the book, and refused when there is none.
+- [ ] 6.4f Invoices in other currencies, and paying one from an account in another currency.
+- [x] 6.4d Shares: an account for a share or a fund, bought, sold, a dividend and a split, written as GnuCash's manual describes. The profit
+  of a sale is worked out from the oldest shares (first in, first out) and can be typed over. Missing: selling what one does not have,
+  return of capital, lots as GnuCash shows them, prices from the internet.
+- [ ] 6.4e Amounts of currencies without cents (yen, won) shown without them, and of those with three places with all three.
 
 ## 6b. Banks outside the US
 

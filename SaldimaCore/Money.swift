@@ -248,6 +248,18 @@ extension Money {
 
     /// A handful of common currencies' own symbols; an unrecognized code
     /// is shown plainly (e.g. "XYZ 42.00") rather than guessing one.
+    /// Its smallest coin is a whole one, as with the yen (ISO 4217).
+    public static func hasNoCents(_ code: String) -> Bool { wholeOnly.contains(code) }
+
+    /// How many of its smallest coin make one.
+    public static func coins(of code: String) -> Int64 {
+        hasNoCents(code) ? 1 : ["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"].contains(code) ? 1_000 : 100
+    }
+
+    private static let wholeOnly: Set<String> = [
+        "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF",
+    ]
+
     public static func currencyPrefix(for code: String) -> String {
         switch code {
         case "USD", "CAD", "AUD", "NZD":

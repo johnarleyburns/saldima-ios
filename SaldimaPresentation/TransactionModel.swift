@@ -104,8 +104,15 @@ public final class TransactionModel {
                 id: split.splitId,
                 account: split.accountPath.split(separator: ":").last.map(String.init) ?? split.accountPath,
                 note: notes.isEmpty ? nil : notes.joined(separator: " \u{B7} "),
-                amount: AmountText.text(split.amount, currency: transaction.currency ?? header.currency))
+                amount: Self.amount(of: split, in: transaction.currency ?? header.currency))
         }
+    }
+
+    /// What the account itself got.
+    private static func amount(of split: BookTransaction.Split, in currency: String) -> String {
+        // A profit is in the account of the shares, but no share moves.
+        if let quantity = split.quantity, AmountText.direction(quantity) == .zero, AmountText.direction(split.amount) != .zero { return AmountText.text(split.amount, currency: currency) }
+        return AmountText.text(split.quantity ?? split.amount, currency: split.unit ?? currency)
     }
 
     /// Check number and notes, when there are any.
@@ -135,7 +142,7 @@ public final class TransactionModel {
         header = TransactionHeader(
             id: new.guid, title: new.description.isEmpty ? say("No description") : new.description,
             amount: new.splits.count == 2 && bought.count == 1
-                ? AmountText.text(bought[0].amount, currency: new.currency ?? header.currency) : header.amount,
+                ? Self.amount(of: bought[0], in: new.currency ?? header.currency) : header.amount,
             date: new.date, currency: header.currency, isVoided: new.voided, hasReceipt: header.hasReceipt)
     }
 

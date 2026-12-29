@@ -67,7 +67,13 @@ public actor LocalBook: ToolCaller {
         case let call as DeleteBudget: return (try await deleteBudget(call.id), [])
         case let call as PlanAmount: return (try await planAmount(call), [])
         case is ListPrices: return (try await listPrices(), [])
+        case let call as GetRate: return (try await rate(call), [])
         case let call as SavePrice: return (try await savePrice(call), [])
+        case let call as GetHolding: return (try await holding(call), [])
+        case let call as RecordTrade: return (try await recordTrade(call), [])
+        case let call as GetAccount: return (try await getAccount(call.id), [])
+        case let call as SaveAccount: return (try await saveAccount(call), [])
+        case let call as RemoveAccount: return (try await removeAccount(call), [])
         case let call as DeletePrice: return (try await deletePrice(call), [])
         case is ListPlans: return (try await plans(), [])
         case let call as SavePlan: return (try await savePlan(call), [])
@@ -261,7 +267,8 @@ public actor LocalBook: ToolCaller {
                     bankUpdatedBy: links[account.guid]?.checkedAt.map { _ in .simplefin },
                     reconciledOn: reconciled[account.guid].flatMap(Day.init),
                     latestTransactionOn: latest[account.guid].flatMap(Day.init),
-                    waitingSince: links[account.guid].flatMap { bank.waitingSince($0.id) }.flatMap(Day.init))
+                    waitingSince: links[account.guid].flatMap { bank.waitingSince($0.id) }.flatMap(Day.init),
+                    isShares: unit?.isCurrency == false ? true : nil)
             },
             bank: .init(
                 links: bank.links.count, pending: bank.pending(),
@@ -394,15 +401,18 @@ public actor LocalBook: ToolCaller {
         let paths = try await paths(in: store)
         let (number, notes) = try await store.numberAndNotes(of: id)
         guard let day = Day(String(found.date.prefix(10))) else { throw ClientError.badReply }
+        let own = try await currency(of: store), code = try await store.currency(of: id) ?? own, foreign = try await store.foreignAccounts()
         return .init(transaction: BookTransaction(
             guid: id, date: day, description: found.description, num: number, notes: notes,
-            currency: try await currency(of: store), docLink: found.docLink, simplefinId: found.simplefinId,
+            currency: code, docLink: found.docLink, simplefinId: found.simplefinId,
             voided: found.voided, isLocked: try await store.readOnlyReason(of: id) != nil,
             splits: try found.splits.map { split in
-                .init(
+                let there = foreign[split.accountGuid], unit = there?.code ?? own, isSame = unit == code && there?.isCurrency != false
+                return .init(
                     splitId: split.guid ?? id, accountGuid: split.accountGuid,
                     accountPath: paths[split.accountGuid] ?? "", memo: split.memo,
-                    amount: try Self.cents(split.value), reconcileState: Self.state(split))
+                    amount: try Self.cents(split.value), quantity: isSame ? nil : try Self.text(split.quantity ?? split.value, in: there),
+                    unit: isSame ? nil : unit, reconcileState: Self.state(split))
             }))
     }
 

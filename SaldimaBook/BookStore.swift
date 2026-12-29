@@ -97,6 +97,8 @@ public struct StoredSplit: Sendable, Hashable, Identifiable {
     public let reconcileDate: String?
     /// Pre-void value, set only while the parent transaction is voided.
     public let voidFormerValue: Money?
+    /// In the account's own unit, when that is not what the transaction is in.
+    public let quantity: Money?
 
     public var id: Guid { guid ?? accountGuid }
 
@@ -107,7 +109,8 @@ public struct StoredSplit: Sendable, Hashable, Identifiable {
         memo: String = "",
         reconcileState: String = "n",
         reconcileDate: String? = nil,
-        voidFormerValue: Money? = nil
+        voidFormerValue: Money? = nil,
+        quantity: Money? = nil
     ) {
         self.accountGuid = accountGuid
         self.value = value
@@ -116,6 +119,7 @@ public struct StoredSplit: Sendable, Hashable, Identifiable {
         self.reconcileState = reconcileState
         self.reconcileDate = reconcileDate
         self.voidFormerValue = voidFormerValue
+        self.quantity = quantity
     }
 }
 
@@ -191,8 +195,11 @@ public struct SplitChange: Sendable, Hashable {
     public let value: Money
     /// Nil keeps the one there is.
     public let memo: String?
+    /// In the account's own unit. Nil when that is the value, or when neither changes.
+    public let quantity: Money?
 
-    public init(guid: Guid, accountGuid: Guid, value: Money, memo: String? = nil) {
+    public init(guid: Guid, accountGuid: Guid, value: Money, memo: String? = nil, quantity: Money? = nil) {
+        self.quantity = quantity
         self.guid = guid
         self.accountGuid = accountGuid
         self.value = value
@@ -208,6 +215,8 @@ public enum AccountEditError: Error, Equatable, Sendable {
     case accountHasChildren
     case accountInUse
     case protectedAccount
+    /// Another one in the same place has that name.
+    case nameTaken
 }
 
 /// One template split of a scheduled transaction: Milestone-1 scope,
@@ -882,7 +891,8 @@ public actor BookStore {
                         memo: $0.memo,
                         reconcileState: $0.reconcileState,
                         reconcileDate: $0.reconcileDate,
-                        voidFormerValue: $0.voidFormerValue
+                        voidFormerValue: $0.voidFormerValue,
+                        quantity: $0.quantity == $0.value ? nil : $0.quantity
                     )
                 },
                 docLink: row.docLink,
@@ -915,6 +925,8 @@ public actor BookStore {
         number: String = "",
         notes: String = "",
         as guid: Guid? = nil,
+        currency: String? = nil,
+        prices: [PriceDraft] = [],
         ids: any IDGenerator
     ) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
@@ -937,8 +949,10 @@ public actor BookStore {
             guid: txGuid,
             date: date,
             description: description,
-            splits: placed.map { (accountGuid: $0.split.accountGuid, value: $0.split.value, splitGuid: $0.guid) }
+            splits: placed.map { (accountGuid: $0.split.accountGuid, value: $0.split.value, splitGuid: $0.guid) },
+            currency: currency, quantities: Dictionary(uniqueKeysWithValues: placed.compactMap { one in one.split.quantity.map { (one.guid, $0) } })
         )
+        note(prices, ids, in: document)
         document.setDetails(
             txGuid, number: number, notes: notes,
             memos: Dictionary(uniqueKeysWithValues: placed.filter { !$0.split.memo.isEmpty }.map { ($0.guid, $0.split.memo) }))
@@ -1004,7 +1018,7 @@ public actor BookStore {
     /// reconciled and is no longer the same is not reconciled any more.
     public func changeTransaction(
         _ guid: Guid, date: String, description: String, splits: [SplitChange] = [], removing: Set<Guid> = [],
-        adding: [StoredSplit] = [], number: String? = nil, notes: String? = nil
+        adding: [StoredSplit] = [], number: String? = nil, notes: String? = nil, currency: String? = nil, prices: [PriceDraft] = [], ids: (any IDGenerator)? = nil
     ) throws {
         guard let document else { throw BookStoreError.cannotOpen }
         guard let transaction = document.transaction(guid) else { throw JournalError.unknownTransaction(guid) }
@@ -1034,12 +1048,26 @@ public actor BookStore {
         }
         document.changeTransaction(guid, date: date, description: description, splits: splits)
         let new = adding.compactMap { split in split.guid.map { (guid: $0, accountGuid: split.accountGuid, value: split.value) } }
-        document.changeSplits(of: guid, removing: removing, adding: new)
+        let quantities = adding.compactMap { split in split.guid.flatMap { id in split.quantity.map { (id, $0) } } }
+        document.changeSplits(of: guid, removing: removing, adding: new, quantities: Dictionary(uniqueKeysWithValues: quantities))
+        if let currency { document.setCurrency(currency, of: guid) }
+        if let ids { note(prices, ids, in: document) }
         let memos = splits.compactMap { split in split.memo.map { (split.guid, $0) } }
             + adding.compactMap { split in split.guid.map { ($0, split.memo) } }
         document.setDetails(
             guid, number: number, notes: notes, memos: Dictionary(memos, uniquingKeysWith: { first, _ in first }))
         try save()
+    }
+
+    /// What was paid for another currency is a price of that day, unless the book has one.
+    func note(_ prices: [PriceDraft], _ ids: any IDGenerator, in document: XMLBookDocument, from source: String = "user:xfer-dialog") {
+        for price in prices {
+            let pair = Set([price.commodity.today, price.currency.today]), day = price.date.prefix(10)
+            guard !document.prices().contains(where: { $0.date.prefix(10) == day && Set([$0.commodity.today, $0.currency.today]) == pair }) else { continue }
+            document.createPrice(
+                guid: ids.guid(), commodity: price.commodity, currency: price.currency, date: price.date, type: price.type, value: price.value,
+                source: source)
+        }
     }
 
     public func deleteTransaction(_ guid: Guid) throws { try deleteTransactions([guid]) }

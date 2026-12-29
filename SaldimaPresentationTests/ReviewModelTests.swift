@@ -474,7 +474,7 @@ struct CategoryListTests {
     func order() {
         #expect(shown(CategoryList(accounts, for: item(1))) == [
             "Expenses", "  Auto", "  Fuel in Auto", "Income", "  Sales",
-            "Transfer to another account", "  Savings",
+            "Transfer to another account", "  Savings", "  Euros in EUR",
         ])
         #expect(CategoryList(accounts, for: item(1, "10.00")).sections.first?.title == "Income")
     }

@@ -55,7 +55,7 @@ extension LocalBook {
     private func postable(in store: BookStore) async throws -> [(account: SaldimaBook.Account, path: String)] {
         let foreign = try await store.foreignAccounts()
         return Self.flat(try await store.accounts()).filter {
-            !$0.account.placeholder && !$0.account.hidden && foreign[$0.account.guid] == nil
+            !$0.account.placeholder && !$0.account.hidden && foreign[$0.account.guid]?.isCurrency != false
         }
     }
 
@@ -372,7 +372,7 @@ extension LocalBook {
 
         let postable = Set(try await postable(in: store).map(\.account.guid))
         let transactions = try await store.transactions()
-        let waiting = page.isEmpty ? [] : try await waiting(in: store)
+        let waiting = page.isEmpty ? [] : try await waiting(in: store), foreign = try await store.foreignAccounts()
         let amounts = Set(try page.map { try Money.parseExact($0.amount).normalized() })
         var hints: [String: Hints] = [:]
         let items = try page.compactMap { row -> PendingBankTransaction? in
@@ -387,7 +387,7 @@ extension LocalBook {
             return .init(
                 id: row.id, linkId: row.link, accountId: account, date: day, amount: amount, description: row.payee,
                 memo: "", suggestion: guess.map { .init(accountId: $0, source: .history) },
-                possibleMatch: hint.match(value, on: day), payment: Self.payment(value, on: day, row.payee, waiting))
+                possibleMatch: hint.match(value, on: day), payment: foreign[account] == nil ? Self.payment(value, on: day, row.payee, waiting) : nil)
         }
         return .init(
             items: items, total: rows.count, nextCursor: start + page.count < rows.count ? page.last?.cursor : nil)
@@ -409,7 +409,7 @@ extension LocalBook {
                 for split in transaction.splits where split.accountGuid != account && transaction.lots.isEmpty {
                     past.append((transaction.description, split.accountGuid))
                 }
-                let own = transaction.splits.filter { $0.accountGuid == account && amounts.contains($0.value.normalized()) }
+                let own = transaction.splits.filter { $0.accountGuid == account && amounts.contains(($0.quantity ?? $0.value).normalized()) }
                 guard !own.isEmpty else { continue }
                 // One with another bank id is known to be another purchase.
                 let isFree = taken.map { !$0.contains(transaction.guid) } ?? (transaction.simplefinId == nil)
@@ -417,7 +417,7 @@ extension LocalBook {
                 // Paying off a card shows up there days later. The other bank has seen it, this one not yet.
                 let isTransfer = transaction.splits.count == 2 && own[0].reconcileState == "n"
                     && transaction.splits.contains { $0.accountGuid != account && $0.reconcileState != "n" }
-                for value in Set(own.map { $0.value.normalized() }) { free[value, default: []].append((day, transaction, isTransfer ? 7 : 3)) }
+                for value in Set(own.map { ($0.quantity ?? $0.value).normalized() }) { free[value, default: []].append((day, transaction, isTransfer ? 7 : 3)) }
             }
             history = PayeeHistory(past)
         }
@@ -463,7 +463,7 @@ extension LocalBook {
                 pending: record.pending(), dryRun: true)
         }
 
-        let entries = steps.compactMap(\.entry)
+        let entries = try await inTheirCurrencies(steps.compactMap(\.entry), store)
         let saved = entries.isEmpty ? [] : try await saving { try await store.record(entries, ids: ids) }
         var next = saved.makeIterator()
         var settled: [Guid: (status: BankRecord.Status, transaction: Guid?)] = [:]
@@ -553,6 +553,28 @@ extension LocalBook {
         }
     }
 
+    /// What goes to an account in another currency is turned into that, at the price nearest to the day.
+    private func inTheirCurrencies(_ entries: [BankEntry], _ store: BookStore) async throws -> [BankEntry] {
+        let foreign = try await store.foreignAccounts()
+        guard !foreign.isEmpty else { return entries }
+        let own = try await currency(of: store), table = try await store.currencyTable()
+        return try entries.map { entry in
+            guard case .add(let bankId, let date, let description, let account, let other, let amount, _, _) = entry else { return entry }
+            let code = foreign[account]?.code ?? own, there = foreign[other]?.code ?? own
+            guard code != own || there != code else { return entry }
+            var quantity: Money?
+            if there != code {
+                guard let worth = try table.worth(of: amount.negated(), in: code, as: there, on: date), worth.num != 0 else {
+                    throw Self.invalid(say("The book does not know what \(code) was worth in \(there). Add a price under Prices in Settings, or enter this one by hand."))
+                }
+                quantity = worth
+            }
+            return .add(
+                bankId: bankId, date: date, description: description, account: account, other: other, amount: amount, currency: code == own ? nil : code,
+                quantity: quantity)
+        }
+    }
+
     private static func plan(
         _ items: [CommitPendingBankTransactions.Item], _ record: BankRecord, _ transactions: [Guid: StoredTransaction],
         _ postable: Set<Guid>
@@ -605,7 +627,7 @@ extension LocalBook {
                         code: .notFound, message: say("That transaction is no longer in your book."), retryable: false)
                 }
                 guard there.splits.contains(where: {
-                    $0.accountGuid == account && $0.value.normalized() == amount.normalized()
+                    $0.accountGuid == account && ($0.quantity ?? $0.value).normalized() == amount.normalized()
                 }) else { throw refuse(say("\"\(there.description)\" is not for the same amount in this account.")) }
                 let isFree = row.batch == nil
                     ? there.simplefinId == nil || there.simplefinId == row.bankId : !taken(by: row.link, record).contains(id)
