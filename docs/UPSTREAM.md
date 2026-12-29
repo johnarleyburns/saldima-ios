@@ -176,6 +176,12 @@ divided by what each had cost.
 The same book, Nutmeg: ten sold for $498.00 after fees on April 14, six bought back for $240.00 on July 14. All $498.00 count as realized gain, and four shares that are still
 owed have a basis of $240.00 and an unrealized loss of $408.00. The total gain of $90.00 is right. Of it $58.80 is realized and $31.20 is not.
 
+### 31. Investment Lots: without a price, everything counts as lost
+
+`lots-desktop.gnucash`, Investment Lots from January 1, 2023 to November 30, 2024. There is no price of any share by then, and the report says "No price
+found". The ten shares of Alder 1, bought for $1,000.00, still get an unrealized loss of $1,000.00 and -100.0%, and the grand total counts all of
+them as lost. These cells could be blank, and the total could say that a price is missing.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

@@ -54,6 +54,7 @@ extension ReportModel {
 
     var lotCaveat: String? {
         guard let kept, kept.loose > 0 else { return nil }
-        return say("Purchases and sales that are in no lot are not counted: \(kept.loose).")
+        let loose = "\(kept.loose)"
+        return say("Purchases and sales that are in no lot are not counted: \(loose).")
     }
 }
