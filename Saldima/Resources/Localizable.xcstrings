@@ -74939,6 +74939,9 @@
     }
    }
   },
+  "Planned in %@": {
+   "extractionState": "manual"
+  },
   "Planned income statement": {
    "extractionState": "manual",
    "localizations": {

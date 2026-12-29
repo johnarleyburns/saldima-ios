@@ -150,7 +150,7 @@ private struct PlanAmountView: View {
             Form {
                 if let problem = model.problem { Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem) }
                 Section {
-                    LabeledContent("Planned") {
+                    LabeledContent(model.plannedTitle(row)) {
                         TextField(AmountText.zero, text: $amount).keyboardType(.decimalPad).focused($types).multilineTextAlignment(.trailing)
                     }
                     if model.period != nil {
