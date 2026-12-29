@@ -12,17 +12,20 @@ struct ReportGrid: View {
     let opens: (ReportModel.Row) -> (() -> Void)?
     @ScaledMetric(relativeTo: .body) private var nameWidth = 120
     @ScaledMetric(relativeTo: .caption) private var titleWidth = 80
+    /// Of the tallest title. The corner beside them is as high, or they would show through while they slide away.
+    private var titleHeight: CGFloat { columns.indices.compactMap { heights[$0] }.max() ?? 0 }
+    @State private var heights: [Int: CGFloat] = [:]
     @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         ScrollView(.horizontal) {
             Grid(alignment: .trailing, horizontalSpacing: Spacing.m - Spacing.xs, verticalSpacing: Spacing.m) {
                 GridRow(alignment: .bottom) {
-                    // As high as the titles, or they would show beside it.
-                    pinned(Color.clear.frame(maxHeight: .infinity)).gridCellUnsizedAxes(.vertical)
+                    pinned(Color.clear.frame(height: titleHeight))
                     ForEach(columns.indices, id: \.self) { index in
                         Text(columns[index]).font(.saldimaCaption).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
                             .frame(width: titleWidth, alignment: .trailing).fixedSize(horizontal: false, vertical: true)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[index] = $0 }
                     }
                 }
                 .accessibilityHidden(true)
@@ -47,7 +50,7 @@ struct ReportGrid: View {
             Text(row.title).lineLimit(2)
             if !row.detail.isEmpty { Text(row.detail).font(.saldimaCaption).foregroundStyle(.secondary).lineLimit(1) }
         }
-        .multilineTextAlignment(.leading).padding(.leading, CGFloat(min(row.depth, 4)) * Spacing.s)
+        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).padding(.leading, CGFloat(min(row.depth, 4)) * Spacing.s)
         if let open = opens(row) {
             Button(action: open) { words }.buttonStyle(.plain)
         } else {

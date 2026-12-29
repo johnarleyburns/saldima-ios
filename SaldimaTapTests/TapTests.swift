@@ -94,7 +94,7 @@ final class TapTests: XCTestCase {
         picture("52 breakdown")
         XCTAssertTrue(hasEntries, app.debugDescription)
         // It stands below a year of them.
-        for _ in 0..<4 where !app.staticTexts["Total"].firstMatch.exists { app.swipeUp() }
+        app.swipeUp()
         picture("52a breakdown, its end")
         XCTAssertTrue(app.staticTexts["Total"].firstMatch.exists, app.debugDescription)
     }
