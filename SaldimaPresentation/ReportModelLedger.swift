@@ -247,7 +247,8 @@ extension ReportModel {
         if ledger.hasDebitAndCredit {
             func side(_ line: RunLedger.Line, isIn: Bool) -> String {
                 if hasTurnover, let money = isIn ? line.moneyIn : line.moneyOut { return text(money) }
-                guard let amount = line.amount, (AmountText.direction(amount) == .positive) == isIn else { return "" }
+                let isSide = line.kind == .entry || line.kind == .otherSide
+                guard let amount = line.amount, (AmountText.direction(amount) == .positive || isSide && AmountText.direction(amount) == .zero) == isIn else { return "" }
                 return text(isIn ? amount : Amount(String(amount.rawValue.drop { $0 == "-" })))
             }
             columns.append(Column(title: sides.came, isAmount: true) { side($0, isIn: true) })

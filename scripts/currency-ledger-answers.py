@@ -6,7 +6,8 @@ shares: with everything in dollars by each of its sources of prices, and one acc
     currency-ledger-answers.py > Fixtures/answers/currency-ledger.json
 
 The program is only run. The marks for dollars in the titles are left out. "Last up through report date" is not asked for: it
-leaves out a price of the day itself here, and the app does not."""
+leaves out a price of the day itself here, and the app does not. By what was paid, it does not know the worth of other sides
+in accounts that are not chosen, so these are not asked for either."""
 import json
 import os
 import pathlib
@@ -40,6 +41,8 @@ with tempfile.TemporaryDirectory() as home:
             options = {"General/Start Date": start, "General/End Date": end, "Accounts/Accounts": random.choice(ACCOUNTS), "Currency/Price Source": source, "Display/Account Balance": True}
             if index > 2:
                 options.update((key, random.choice(values)) for key, values in CHOICES.items() if random.random() < 0.4)
+            if "pricedb" not in source:
+                options.pop("Display/Detail Level", None)
             add(options, {"Currency/Common Currency": True})
     for account in ["Euro bank", "Euro card", "Paris", "Pounds"]:
         for start, end in SPANS:
