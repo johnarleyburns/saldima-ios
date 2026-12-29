@@ -43,6 +43,8 @@ public struct Partner: Equatable, Identifiable, Sendable {
     public let number: String
     public let fields: PartnerFields
     public let terms: Guid?
+    /// What new invoices are in.
+    public let currency: String
 }
 
 public struct DocumentLine: Equatable, Sendable {
@@ -159,6 +161,8 @@ public enum BusinessError: Error, Equatable, Sendable {
     case unknownJob
     case jobInUse
     case otherCurrency
+    /// Nothing says what one of these is worth in the other.
+    case noPrice(of: String, in: String)
     case hasPayments
     /// More than what is open.
     case tooMuch
@@ -179,24 +183,25 @@ extension BookStore {
 
     public func partners(_ kind: BusinessKind) throws -> [Partner] {
         guard let document else { throw BookStoreError.cannotOpen }
-        return document.owners(kind).map { .init(id: $0.guid, kind: kind, number: $0.number, fields: $0.fields, terms: $0.terms) }
+        let own = document.currency()?.code ?? "USD"
+        return document.owners(kind).map { .init(id: $0.guid, kind: kind, number: $0.number, fields: $0.fields, terms: $0.terms, currency: $0.currency ?? own) }
             .sorted { ($0.fields.name.lowercased(), $0.id.rawValue) < ($1.fields.name.lowercased(), $1.id.rawValue) }
     }
 
     /// Without a number, it gets the next one.
     @discardableResult
-    public func addPartner(_ kind: BusinessKind, _ fields: PartnerFields, number: String = "", as guid: Guid? = nil, ids: any IDGenerator) throws -> Guid {
+    public func addPartner(_ kind: BusinessKind, _ fields: PartnerFields, number: String = "", currency: String? = nil, as guid: Guid? = nil, ids: any IDGenerator) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
-        let id = try add(kind, fields, number: number, as: guid ?? ids.guid(), to: document)
+        let id = try add(kind, fields, number: number, currency: currency, as: guid ?? ids.guid(), to: document)
         try save()
         return id
     }
 
-    private func add(_ kind: BusinessKind, _ fields: PartnerFields, number: String, as guid: Guid, to document: XMLBookDocument) throws -> Guid {
+    private func add(_ kind: BusinessKind, _ fields: PartnerFields, number: String, currency: String? = nil, as guid: Guid, to document: XMLBookDocument) throws -> Guid {
         guard !fields.name.isEmpty else { throw BusinessError.nameMissing }
         try check(fields.card, in: document)
         let number = number.isEmpty ? next(kind.partnerCounter, taken: document.owners(kind).map(\.number), in: document) : number
-        document.addOwner(guid, kind, number: number, fields, currency: document.currency()?.code ?? "USD")
+        document.addOwner(guid, kind, number: number, fields, currency: currency ?? document.currency()?.code ?? "USD")
         return guid
     }
 
@@ -206,8 +211,8 @@ extension BookStore {
         guard document.foreignAccounts()[card] == nil else { throw BusinessError.otherCurrency }
     }
 
-    /// `terms` are for new invoices. Without them, those it has stay.
-    public func changePartner(_ guid: Guid, _ fields: PartnerFields, terms: Guid?? = nil) throws {
+    /// `terms` and `currency` are for new invoices. Without them, those it has stay.
+    public func changePartner(_ guid: Guid, _ fields: PartnerFields, terms: Guid?? = nil, currency: String? = nil) throws {
         guard let document else { throw BookStoreError.cannotOpen }
         guard let old = BusinessKind.allCases.flatMap(document.owners).first(where: { $0.guid == guid }) else {
             throw BusinessError.unknownPartner
@@ -216,6 +221,7 @@ extension BookStore {
         try check(fields.card, in: document)
         if case .some(.some(let new)) = terms, document.billTerm(new) == nil { throw BusinessError.unknownTerms }
         document.changeOwner(guid, number: old.number, fields)
+        if let currency, currency != old.currency { document.setCurrency(currency, ofOwner: guid) }
         if let terms { document.setTerms(terms, ofOwner: guid) }
         try save()
     }
@@ -333,24 +339,25 @@ extension BookStore {
         return guid
     }
 
-    func write(_ kind: BusinessKind, _ fields: DocumentFields, as guid: Guid, to document: XMLBookDocument, ids: any IDGenerator) throws {
-        guard document.owners(kind).contains(where: { $0.guid == fields.partner }) else { throw BusinessError.unknownPartner }
+    func write(_ kind: BusinessKind, _ fields: DocumentFields, in code: String? = nil, as guid: Guid, to document: XMLBookDocument, ids: any IDGenerator) throws {
+        guard let owner = document.owners(kind).first(where: { $0.guid == fields.partner }) else { throw BusinessError.unknownPartner }
         guard Self.isDate(fields.opened), fields.due.map(Self.isDate) ?? true, fields.lines.allSatisfy({ Self.isDate($0.day) }) else { throw JournalError.invalidDate }
         let foreign = document.foreignAccounts()
         for account in fields.lines.compactMap(\.account) {
             guard document.account(account) != nil else { throw JournalError.unknownAccount(account) }
-            guard foreign[account] == nil else { throw BusinessError.otherCurrency }
+            guard foreign[account]?.isCurrency != false else { throw BusinessError.wrongAccount }
         }
         if let terms = fields.terms, document.billTerm(terms) == nil { throw BusinessError.unknownTerms }
         for tax in fields.lines.compactMap(\.tax) where document.taxTable(tax.table) == nil { throw BusinessError.unknownTax }
-        let currency = document.currency()?.code ?? "USD"
+        let own = document.currency()?.code ?? "USD", currency = code ?? owner.currency ?? own
         let all = document.documents(), old = all.first { $0.guid == guid }
         let job = fields.job ?? (old?.owner == fields.partner ? old?.job : nil)
         if let job, !document.jobs().contains(where: { $0.id == job && $0.partner == fields.partner }) { throw BusinessError.unknownJob }
         if let old {
             guard old.posted == nil else { throw BusinessError.posted }
             guard old.kind == kind else { throw BusinessError.unknownDocument }
-            guard old.currency == currency else { throw BusinessError.otherCurrency }
+            // It stays in its own currency, whatever new ones are in.
+            guard old.currency == currency || old.owner == fields.partner else { throw BusinessError.otherCurrency }
             if kind != .invoice, try isOnInvoice(guid, in: document) { throw BusinessError.onInvoice }
         } else {
             document.addDocument(guid, kind, owner: fields.partner, currency: currency)
@@ -395,8 +402,10 @@ extension BookStore {
     public func costs() throws -> [Cost] {
         guard let document else { throw BookStoreError.cannotOpen }
         let lines = document.documentLines(), isCash = document.isCashBasis == true
+        let currencies = Dictionary(document.owners(.invoice).map { ($0.guid, $0.currency) }, uniquingKeysWith: { first, _ in first })
         return document.documents().filter { $0.posted != nil || isCash }.flatMap { row -> [Cost] in
-            guard let owner = row.chargeTo, let customer = customer(of: owner, in: document) else { return [] }
+            guard let owner = row.chargeTo, let customer = customer(of: owner, in: document),
+                  currencies[customer].flatMap({ $0 }).map({ $0 == row.currency }) ?? true else { return [] }
             return (lines[row.guid] ?? []).filter { $0.isCharged && $0.other == nil }
                 .map { .init(line: $0, document: row.guid, customer: customer, job: owner == customer ? nil : owner) }
         }.sorted { ($0.line.day, $0.line.guid?.rawValue ?? "") < ($1.line.day, $1.line.guid?.rawValue ?? "") }
@@ -424,20 +433,19 @@ extension BookStore {
     func enter(_ guid: Guid, on day: String, due: String, account: Guid, in document: XMLBookDocument, ids: any IDGenerator) throws {
         guard let row = document.documents().first(where: { $0.guid == guid }) else { throw BusinessError.unknownDocument }
         guard row.posted == nil else { throw BusinessError.posted }
-        guard row.currency == document.currency()?.code else { throw BusinessError.otherCurrency }
         guard Self.isDate(day), Self.isDate(due) else { throw JournalError.invalidDate }
-        guard document.account(account)?.type == row.kind.accountType, document.foreignAccounts()[account] == nil else {
+        let foreign = document.foreignAccounts(), own = document.currency()?.code ?? row.currency
+        guard document.account(account)?.type == row.kind.accountType, (foreign[account]?.code ?? own) == row.currency else {
             throw BusinessError.wrongAccount
         }
         let lines = document.documentLines()[guid] ?? []
         guard !lines.isEmpty else { throw BusinessError.noLines }
         // One side for each account, as GnuCash does it unless told otherwise.
         var sides: [(account: Guid, value: Money)] = [], total = Money.zero
-        let foreign = document.foreignAccounts()
         let worked = try WorkedLines(lines, table: document.taxTable)
         for share in try Self.shares(lines, worked) {
             guard document.account(share.account) != nil else { throw JournalError.unknownAccount(share.account) }
-            guard foreign[share.account] == nil else { throw BusinessError.otherCurrency }
+            guard foreign[share.account]?.isCurrency != false else { throw BusinessError.wrongAccount }
             let value = row.kind == .invoice ? share.amount.negated() : share.amount
             total = try Money.add(total, value.negated())
             sides.append((share.account, value))
@@ -454,11 +462,18 @@ extension BookStore {
         document.freezeTerms(of: guid, ids: ids)
         let due = try row.terms.flatMap(document.billTerm).map { try billTermDueDate(postingDate: day, term: $0) } ?? due
         let owner = document.owners(row.kind).first { $0.guid == row.owner }?.fields.name ?? ""
-        let transaction = ids.guid(), side = ids.guid()
+        let transaction = ids.guid(), side = ids.guid(), table = try currencyTable()
+        var splits = [(accountGuid: account, value: total, splitGuid: side)], quantities: [Guid: Money] = [:]
+        for (account, value) in sides {
+            // An account in another currency gets what it is worth that day.
+            let id = ids.guid(), unit = foreign[account]?.code ?? own
+            splits.append((accountGuid: account, value: value, splitGuid: id))
+            guard unit != row.currency else { continue }
+            guard let worth = try table.worth(of: value, in: row.currency, as: unit, on: day) else { throw BusinessError.noPrice(of: row.currency, in: unit) }
+            quantities[id] = worth
+        }
         document.postTransaction(
-            guid: transaction, date: day, description: owner,
-            splits: [(accountGuid: account, value: total, splitGuid: side)]
-                + sides.map { (accountGuid: $0.account, value: $0.value, splitGuid: ids.guid()) })
+            guid: transaction, date: day, description: owner, splits: splits, currency: row.currency == own ? nil : row.currency, quantities: quantities)
         document.setDetails(transaction, number: row.number, notes: nil, memos: [:])
         let word = row.isCreditNote ? "Credit Note" : row.kind.pick("Invoice", "Bill", "Expense")
         document.setAction(word, of: transaction)
@@ -507,7 +522,7 @@ extension BookStore {
         let foreign = document.foreignAccounts()
         for entry in entries {
             guard document.account(entry.accountGuid) != nil else { throw JournalError.unknownAccount(entry.accountGuid) }
-            guard foreign[entry.accountGuid] == nil else { throw BusinessError.otherCurrency }
+            guard foreign[entry.accountGuid]?.isCurrency != false else { throw BusinessError.wrongAccount }
         }
         if document.taxTable(guid) == nil {
             document.createTaxTable(guid: guid, name: name, entries: entries)

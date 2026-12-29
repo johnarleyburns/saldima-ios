@@ -723,7 +723,8 @@ final class XMLBookDocument {
         }
         var lots: [Guid: Money] = [:]
         for side in children(splitsContainer ?? node, localName: "split") {
-            guard let lot = guidValue(side, localName: "lot"), let value = rational(text(side, "value")) else { continue }
+            // What is owed is in the unit of its account, whatever paid it.
+            guard let lot = guidValue(side, localName: "lot"), let value = firstChild(side, localName: "quantity").map(decodedText).flatMap(rational) ?? rational(text(side, "value")) else { continue }
             lots[lot] = (try? Money.add(lots[lot] ?? .zero, value)) ?? value
         }
         let docLink = firstChild(node, localName: "slots")
@@ -3255,6 +3256,8 @@ extension XMLBookDocument {
         let fields: PartnerFields
         let number: String
         let terms: Guid?
+        /// What new invoices are in.
+        let currency: String?
     }
 
     struct DocumentRow {
@@ -3367,7 +3370,16 @@ extension XMLBookDocument {
                 name: isEmployee && name.isEmpty ? text(node, "username") : name, contact: isEmployee ? "" : part("name"), address: (1...4).map { part("addr\($0)") },
                 phone: part("phone"), email: part("email"), notes: text(node, "notes"), isActive: text(node, "active") != "0",
                 card: guidValue(node, localName: "ccard")),
-            number: text(node, "id"), terms: guidValue(node, localName: "terms"))
+            number: text(node, "id"), terms: guidValue(node, localName: "terms"),
+            currency: firstChild(node, localName: "currency").flatMap { firstChild($0, localName: "id") }.map(decodedText))
+    }
+
+    func setCurrency(_ code: String, ofOwner guid: Guid) {
+        guard let node = ownerNode(guid) else { return }
+        let prefix = node.local == "GncCustomer" ? "cust" : node.local == "GncVendor" ? "vendor" : "employee"
+        if let old = firstChild(node, localName: "currency"), let id = firstChild(old, localName: "id") { id.text = escapeXml(code) } else {
+            node.addChild(Self.currencyNode("\(prefix):currency", code))
+        }
     }
 
     func addOwner(_ guid: Guid, _ kind: BusinessKind, number: String, _ fields: PartnerFields, currency: String) {
@@ -3814,7 +3826,12 @@ extension XMLBookDocument {
     func moveAhead(_ transaction: Guid, from lot: Guid, _ amount: Money, to invoice: Guid, newSide: Guid) {
         guard let node = transactionIndex[transaction], let container = firstChild(node, localName: "splits"),
               let split = splitNodes(node).first(where: { guidValue($0, localName: "lot") == lot }), let side = guidValue(split, localName: "id"),
-              let whole = rational(text(split, "value")), let rest = try? Money.subtract(whole, amount) else { return }
+              let whole = rational(text(split, "value")) else { return }
+        // Paid in another currency, the same part of what that came to moves along.
+        let own = rational(text(split, "quantity")) ?? whole
+        guard let rest = try? Money.subtract(own, amount), let share = Rate(amount.num < 0 ? amount.negated() : amount), let all = Rate(own.num < 0 ? own.negated() : own)?.inverse,
+              let value = own.normalized() == whole.normalized() ? amount : try? share.times(all)?.of(whole, coins: whole.denom),
+              let left = try? Money.subtract(whole, value) else { return }
         invalidateTransactionsCache()
         guard rest.num != 0 else { return join(side, of: node, to: invoice) }
         let new = XNode(name: "trn:split")
@@ -3822,8 +3839,9 @@ extension XMLBookDocument {
         if firstChild(split, localName: "memo") != nil { new.addChild(leaf("split:memo", text(split, "memo"))) }
         new.addChild(leaf("split:action", "Payment"))
         new.addChild(leaf("split:reconciled-state", "n"))
-        for (part, money) in [(new, amount), (split, rest)] {
-            for name in ["value", "quantity"] { setChildText(part, localName: name, tag: "split:\(name)", value: "\(money.num)/\(money.denom)") }
+        for (part, value, quantity) in [(new, value, amount), (split, left, rest)] {
+            setChildText(part, localName: "value", tag: "split:value", value: "\(value.num)/\(value.denom)")
+            setChildText(part, localName: "quantity", tag: "split:quantity", value: "\(quantity.num)/\(quantity.denom)")
         }
         new.addChild(leaf("split:account", text(split, "account"), attributes: ["type": "guid"]))
         container.addChild(new)

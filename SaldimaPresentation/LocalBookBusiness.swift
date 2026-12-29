@@ -580,7 +580,9 @@ extension LocalBook {
         case .unknownJob: Self.invalid(say("This job is no longer in your book. Choose another."))
         case .jobInUse: Self.invalid(say("There are invoices or bills for this job, so it cannot be deleted or given to somebody else."))
         case .taxMissing: Self.invalid(say("Enter a rate."))
-        case .otherCurrency: Self.invalid(say("It is in another currency. That is not possible here yet."))
+        case .otherCurrency: Self.invalid(say("Those are in different currencies."))
+        case .noPrice(let unit, let other):
+            Self.invalid(say("Your book has no price that says what \(unit) is worth in \(other). Add one under Settings, Prices."))
         case .hasPayments: Self.invalid(say("It has payments. Take those back first."))
         case .tooMuch: Self.invalid(say("That is more than what is open."))
         case .paidLater: Self.invalid(say("More was paid after this. Take the last payment back first."))

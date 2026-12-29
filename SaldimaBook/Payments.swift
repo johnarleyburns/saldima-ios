@@ -12,6 +12,8 @@ public struct PaymentDetails: Sendable {
     public var day: String
     /// The bank account, say.
     public var account: Guid
+    /// What went into that account or out of it, when it is in another currency than the invoice. Nil for what the amount is worth that day.
+    public var paid: Money?
     public var number: String
     public var memo: String
     /// The bank has seen it.
@@ -27,8 +29,9 @@ public struct PaymentDetails: Sendable {
 
     public init(
         id: Guid, amount: Money, day: String, account: Guid, number: String = "", memo: String = "", isCleared: Bool = false,
-        bankId: String? = nil, existing: Guid? = nil, keepsRest: Bool = false
+        bankId: String? = nil, existing: Guid? = nil, keepsRest: Bool = false, paid: Money? = nil
     ) {
+        self.paid = paid
         self.keepsRest = keepsRest
         self.id = id
         self.amount = amount
@@ -83,6 +86,7 @@ extension BookStore {
         guard let first = found.first, Set(guids).count == guids.count, found.allSatisfy({ $0.kind == first.kind }) else {
             throw BusinessError.unknownDocument
         }
+        guard found.allSatisfy({ $0.currency == first.currency }) else { throw BusinessError.otherCurrency }
         var payment = payment
         if let existing = payment.existing {
             guard found.count == 1, !first.isCreditNote else { throw BusinessError.wrongAccount }
@@ -158,7 +162,7 @@ extension BookStore {
                 partner: found.partner, number: number, opened: payment.day, reference: found.number,
                 lines: shares.map {
                     .init(day: payment.day, text: words, quantity: one, price: $0.amount, account: $0.account)
-                }, isCreditNote: found.isCreditNote, job: .some(found.job)), as: part, to: document, ids: ids)
+                }, isCreditNote: found.isCreditNote, job: .some(found.job)), in: found.currency, as: part, to: document, ids: ids)
         // The draft keeps what is left, account by account.
         document.setLines(
             found.lines + shares.map {
@@ -193,7 +197,8 @@ extension BookStore {
         _ parts: [(document: Guid, amount: Money)], _ payment: PaymentDetails, rest: Money = .zero, in document: XMLBookDocument, ids: any IDGenerator
     ) throws -> Guid {
         guard document.account(payment.account) != nil else { throw BusinessError.wrongAccount }
-        guard document.foreignAccounts()[payment.account] == nil else { throw BusinessError.otherCurrency }
+        let foreign = document.foreignAccounts(), own = document.currency()?.code ?? "USD"
+        guard foreign[payment.account]?.isCurrency != false else { throw BusinessError.wrongAccount }
         let all = try documents(), rows = document.documents()
         var names: [String] = [], sum = Money.zero
         var sides = try parts.map { part in
@@ -216,11 +221,34 @@ extension BookStore {
             sum = try Money.add(sum, value)
             sides.append((guid: ids.guid(), holder: holder, value: value.negated(), lot: lot))
         }
-        let bank = ids.guid()
+        let bank = ids.guid(), unit = foreign[payment.account]?.code ?? own
+        let owed = sides.first.map { foreign[$0.holder]?.code ?? own } ?? own
+        var quantities: [Guid: Money] = [:]
+        if unit != owed {
+            // All of it is written in the bank account's currency, and what was owed goes down in its own.
+            let size = sum.num < 0 ? sum.negated() : sum
+            let isTurned = sum.num < 0
+            guard let paid = try payment.paid ?? currencyTable().worth(of: size, in: owed, as: unit, on: payment.day) else { throw BusinessError.noPrice(of: owed, in: unit) }
+            guard paid.num > 0, let rate = Rate(size)?.inverse.flatMap({ inverse in Rate(paid)?.times(inverse) }) else { throw BusinessError.nothingToPay }
+            var left = isTurned ? paid : paid.negated()
+            for index in sides.indices {
+                quantities[sides[index].guid] = sides[index].value
+                let value = index == sides.count - 1 ? left : try rate.of(sides[index].value, coins: Money.coins(of: unit))
+                left = try Money.subtract(left, value)
+                sides[index].value = value
+            }
+            sum = isTurned ? paid.negated() : paid
+            // So much of the book's own currency for one of the other, as GnuCash keeps it.
+            let isOwn = owed == own, kept = isOwn ? rate.inverse : rate
+            if let kept, let num = Int64(exactly: kept.num), let denom = Int64(exactly: kept.denom) {
+                func ref(_ code: String) -> CommodityRef { .init(space: "CURRENCY", id: code) }
+                note([.init(commodity: ref(isOwn ? unit : owed), currency: ref(isOwn ? owed : unit), date: payment.day, type: "transaction", value: try Money(num: num, denom: denom))], ids, in: document)
+            }
+        }
         document.postTransaction(
             guid: payment.id, date: payment.day, description: names.joined(separator: ", "),
             splits: [(accountGuid: payment.account, value: sum, splitGuid: bank)]
-                + sides.map { (accountGuid: $0.holder, value: $0.value, splitGuid: $0.guid) })
+                + sides.map { (accountGuid: $0.holder, value: $0.value, splitGuid: $0.guid) }, currency: unit == own ? nil : unit, quantities: quantities)
         var memos = [bank: payment.memo]
         for side in sides { memos[side.guid] = payment.memo }
         document.setDetails(payment.id, number: payment.number, notes: nil, memos: memos)
@@ -240,6 +268,7 @@ extension BookStore {
         public let partner: Guid
         public let kind: BusinessKind
         public let amount: Money
+        public let currency: String
     }
 
     private struct AheadPart {
@@ -274,13 +303,18 @@ extension BookStore {
 
     public func ahead() throws -> [Ahead] {
         guard let document else { throw BookStoreError.cannotOpen }
-        var sums: [Guid: Money] = [:]
-        for part in try aheadParts() { sums[part.partner] = try Money.add(sums[part.partner] ?? .zero, part.value) }
+        let foreign = document.foreignAccounts(), own = document.currency()?.code ?? "USD"
+        var sums: [Guid: [String: Money]] = [:]
+        for part in try aheadParts() {
+            let code = foreign[part.account]?.code ?? own
+            sums[part.partner, default: [:]][code] = try Money.add(sums[part.partner]?[code] ?? .zero, part.value)
+        }
         return BusinessKind.allCases.flatMap { kind in
-            document.owners(kind).compactMap { owner in
-                guard let sum = sums[owner.guid] else { return nil }
-                let amount = kind == .invoice ? sum.negated() : sum
-                return amount.num > 0 ? Ahead(partner: owner.guid, kind: kind, amount: amount.normalized()) : nil
+            document.owners(kind).flatMap { owner in
+                (sums[owner.guid] ?? [:]).sorted { $0.key < $1.key }.compactMap { code, sum in
+                    let amount = kind == .invoice ? sum.negated() : sum
+                    return amount.num > 0 ? Ahead(partner: owner.guid, kind: kind, amount: amount.normalized(), currency: code) : nil
+                }
             }
         }
     }
@@ -293,18 +327,19 @@ extension BookStore {
         let found = try self.document(guid)
         guard !found.isCreditNote else { throw BusinessError.unknownDocument }
         // Money of one account can only pay what is in the same one.
-        let parts = try aheadParts().filter { ($0.value.num < 0) == (found.kind == .invoice) && $0.partner == found.partner && (found.account ?? $0.account) == $0.account }
+        let foreign = document.foreignAccounts(), own = document.currency()?.code ?? "USD"
+        let parts = try aheadParts().filter { (foreign[$0.account]?.code ?? own) == found.currency && ($0.value.num < 0) == (found.kind == .invoice) && $0.partner == found.partner && (found.account ?? $0.account) == $0.account }
         guard let holder = found.account ?? parts.first?.account else { throw BusinessError.nothingToPay }
-        let own = parts.filter { $0.account == holder }
+        let here = parts.filter { $0.account == holder }
         func size(_ money: Money) -> Money { money.num < 0 ? money.negated() : money }
-        let have = try own.reduce(Money.zero) { try Money.add($0, size($1.value)) }, open = found.toPay
+        let have = try here.reduce(Money.zero) { try Money.add($0, size($1.value)) }, open = found.toPay
         var left = try Money.subtract(have, open).num > 0 ? open : have
         guard left.num > 0 else { throw BusinessError.nothingToPay }
         do {
             let target = found.posted == nil
                 ? try postPaidPart(of: found, .init(id: ids.guid(), amount: left, day: day, account: holder), holder: holder, in: document, ids: ids) : guid
             guard let lot = document.documents().first(where: { $0.guid == target })?.lot else { throw BusinessError.notPosted }
-            for part in own where left.num > 0 {
+            for part in here where left.num > 0 {
                 let piece = try Money.subtract(size(part.value), left).num > 0 ? left : size(part.value)
                 document.moveAhead(part.transaction, from: part.lot, part.value.num < 0 ? piece.negated() : piece, to: lot, newSide: ids.guid())
                 left = try Money.subtract(left, piece)
@@ -328,6 +363,7 @@ extension BookStore {
         guard Self.isDate(day) else { throw JournalError.invalidDate }
         let note = try self.document(credit), bill = try self.document(invoice)
         guard note.isCreditNote, !bill.isCreditNote, note.kind == bill.kind, note.partner == bill.partner else { throw BusinessError.unknownDocument }
+        guard note.currency == bill.currency else { throw BusinessError.otherCurrency }
         let left = note.toPay.negated(), wanted = bill.toPay
         let amount = try Money.subtract(left, wanted).num > 0 ? wanted : left
         guard amount.num > 0 else { throw BusinessError.nothingToPay }
@@ -344,7 +380,8 @@ extension BookStore {
             }
             document.postTransaction(
                 guid: id, date: day, description: document.owners(note.kind).first { $0.guid == note.partner }?.fields.name ?? "",
-                splits: ends.map { (accountGuid: holder, value: $0.value, splitGuid: $0.side) })
+                splits: ends.map { (accountGuid: holder, value: $0.value, splitGuid: $0.side) },
+                currency: note.currency == document.currency()?.code ? nil : note.currency)
             let memo = say("Credit note \(note.number) for \(bill.number)")
             document.setDetails(id, number: "", notes: nil, memos: Dictionary(uniqueKeysWithValues: ends.map { ($0.side, memo) }))
             document.setAction("Lot Link", of: id)
@@ -363,21 +400,23 @@ extension BookStore {
     /// or expense, or something not yet placed, on the other.
     private func income(_ existing: Guid, for found: BusinessDocument) throws -> (amount: Money, day: String, bank: Guid) {
         guard let transaction = try transactions().first(where: { $0.guid == existing }) else { throw JournalError.unknownTransaction(existing) }
-        guard let sides = try paymentSides(of: transaction, for: found.kind) else { throw BusinessError.wrongAccount }
+        guard let sides = try paymentSides(of: transaction, for: found) else { throw BusinessError.wrongAccount }
         let value = sides.bank.value
         return (value.num < 0 ? value.negated() : value, String(transaction.date.prefix(10)), sides.bank.accountGuid)
     }
 
     /// Nil when this cannot be a payment.
-    private func paymentSides(of transaction: StoredTransaction, for kind: BusinessKind) throws -> (bank: StoredSplit, other: StoredSplit)? {
+    private func paymentSides(of transaction: StoredTransaction, for found: BusinessDocument) throws -> (bank: StoredSplit, other: StoredSplit)? {
         guard let document, !transaction.voided, transaction.lots.isEmpty, transaction.splits.count == 2,
               document.readOnlyReason(of: transaction.guid) == nil else { return nil }
-        let wanted = kind == .invoice ? "INCOME" : "EXPENSE", foreign = document.foreignAccounts()
+        let kind = found.kind, wanted = kind == .invoice ? "INCOME" : "EXPENSE", foreign = document.foreignAccounts(), own = document.currency()?.code ?? "USD"
+        // Its values have to be in the currency of the invoice.
+        guard (document.currency(of: transaction.guid) ?? own) == found.currency else { return nil }
         for (bank, other) in [(transaction.splits[0], transaction.splits[1]), (transaction.splits[1], transaction.splits[0])] {
             guard let here = document.account(bank.accountGuid), let there = document.account(other.accountGuid),
                   ["BANK", "CREDIT", "CASH"].contains(here.type), bank.value.num != 0, (bank.value.num > 0) == (kind == .invoice),
                   there.type == wanted || there.name.hasPrefix("Imbalance-") || there.name.hasPrefix("Orphan-"),
-                  foreign[bank.accountGuid] == nil, foreign[other.accountGuid] == nil else { continue }
+                  (foreign[bank.accountGuid]?.code ?? own) == found.currency, foreign[other.accountGuid]?.isCurrency != false else { continue }
             return (bank, other)
         }
         return nil
@@ -399,7 +438,7 @@ extension BookStore {
         guard open.num > 0, !found.isCreditNote else { return [] }
         let first = try addDays(found.opened, -7)
         return try transactions().compactMap { transaction in
-            guard transaction.date.prefix(10) >= first, let sides = try paymentSides(of: transaction, for: found.kind) else { return nil }
+            guard transaction.date.prefix(10) >= first, let sides = try paymentSides(of: transaction, for: found) else { return nil }
             let amount = sides.bank.value.num < 0 ? sides.bank.value.negated() : sides.bank.value
             guard try Money.subtract(open, amount).num >= 0 else { return nil }
             return .init(
@@ -413,13 +452,13 @@ extension BookStore {
         let found = try self.document(guid)
         guard let holder = found.account, let lot = document.documents().first(where: { $0.guid == guid })?.lot else { throw BusinessError.notPosted }
         guard let transaction = try transactions().first(where: { $0.guid == existing }),
-              let other = try paymentSides(of: transaction, for: found.kind)?.other, let side = other.guid
+              let other = try paymentSides(of: transaction, for: found)?.other, let side = other.guid
         else { throw BusinessError.wrongAccount }
         guard found.open.num > 0 else { throw BusinessError.nothingToPay }
         guard try Money.subtract(found.open, payment.amount).num >= 0 else { throw BusinessError.tooMuch }
         document.changeTransaction(
             existing, date: transaction.date, description: transaction.description,
-            splits: [SplitChange(guid: side, accountGuid: holder, value: other.value, memo: nil)])
+            splits: [SplitChange(guid: side, accountGuid: holder, value: other.value, memo: nil, quantity: other.value)])
         document.markPayment(existing, side: side, lot: lot)
         return existing
     }
@@ -456,12 +495,20 @@ extension BookStore {
         do {
             if isKept {
                 var changes: [SplitChange] = []
+                let foreign = document.foreignAccounts(), own = document.currency()?.code ?? "USD", code = document.currency(of: id) ?? own
+                let table = try currencyTable(), day = String(transaction.date.prefix(10))
+                /// What the account that it goes back to gets.
+                func worth(_ value: Money, in account: Guid) throws -> Money {
+                    let unit = foreign[account]?.code ?? own
+                    guard let worth = unit == code ? value : try table.worth(of: value, in: code, as: unit, on: day) else { throw BusinessError.noPrice(of: code, in: unit) }
+                    return worth
+                }
                 for (found, row, _) in parts {
                     guard let side = sides.first(where: { $0.lot != nil && $0.lot == row.lot }),
                           let split = transaction.splits.first(where: { $0.guid == side.guid }),
                           let category = Self.mainAccount(found.lines) else { throw BusinessError.wrongAccount }
                     document.unmarkPayment(id, side: side.guid)
-                    changes.append(SplitChange(guid: side.guid, accountGuid: category, value: split.value, memo: nil))
+                    changes.append(SplitChange(guid: side.guid, accountGuid: category, value: split.value, memo: nil, quantity: try worth(split.value, in: category)))
                 }
                 // What was paid ahead goes to the same place.
                 let known = Set(changes.map(\.guid))
@@ -469,7 +516,7 @@ extension BookStore {
                     for side in sides where side.lot != nil && !known.contains(side.guid) {
                         guard let split = transaction.splits.first(where: { $0.guid == side.guid }) else { continue }
                         document.unmarkPayment(id, side: side.guid)
-                        changes.append(SplitChange(guid: side.guid, accountGuid: category, value: split.value, memo: nil))
+                        changes.append(SplitChange(guid: side.guid, accountGuid: category, value: split.value, memo: nil, quantity: try worth(split.value, in: category)))
                     }
                 }
                 document.changeTransaction(id, date: transaction.date, description: transaction.description, splits: changes)
