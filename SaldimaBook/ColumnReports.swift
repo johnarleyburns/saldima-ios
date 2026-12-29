@@ -17,6 +17,8 @@ public struct ColumnOptions: Equatable, Sendable {
     public var isNewestFirst = true
     /// An income statement also with a column for all the days.
     public var hasWhole = false
+    /// Where the worth of other currencies and shares comes from.
+    public var prices = PriceSource.nearest
     /// More are refused before anything is counted.
     public var mostColumns = Int.max
 
@@ -50,10 +52,12 @@ extension ReportBook {
         for root in roots { try add(root) }
 
         var lines: [ReportLine] = []
+        func holds(_ node: Node) -> Bool { columns.contains { $0.unpriced.contains(node.id) } || node.children.contains(where: holds) }
+        let hasUnpriced = columns.contains { !$0.unpriced.isEmpty }
         func shown(_ amounts: [Money]) -> [Money?] { amounts.map { options.blanksZeros && $0.num == 0 ? nil : part.natural($0) } }
         func draw(_ node: Node, _ depth: Int) {
             let total = totals[node.id] ?? [], own = columns.map { $0[node.id] }
-            guard options.showsUnused || total.contains(where: { $0.num != 0 }) else { return }
+            guard options.showsUnused || total.contains(where: { $0.num != 0 }) || hasUnpriced && holds(node) else { return }
             let children = node.children.filter { $0.part == part }
             let isLast = options.levels.map { depth >= $0 } ?? false
             lines.append(.init(.account(node.id), name: node.name, depth: depth, amounts: shown(options.addsUp ? total : own)))
@@ -80,12 +84,15 @@ extension ReportBook {
         var days = Self.points(from: from, to: to, step, isFlow: false).map(\.to)
         guard days.count <= options.mostColumns else { throw ReportError.tooManyColumns }
         if options.isNewestFirst { days.reverse() }
-        let columns = try days.map { day in try balances { date, _ in date <= day } }
+        let columns = try days.map { day in try balances(worthOn: day, options.prices) { date, _ in date <= day } }
         let earnings = try columns.map { try Money.subtract($0.sum(.income), $0.sum(.expenses)) }
         let owed = try columns.map { try $0.sum(.liabilities) }
-        let owned = try zip(columns, earnings).map { try Money.add($0.sum(.equity), $1) }
+        let booked = try zip(columns, earnings).map { try Money.add($0.sum(.equity), $1) }
+        // What other currencies and shares are worth more than they were booked for, so that both sides are the same.
+        let gains = try zip(columns, zip(owed, booked)).map { try units == nil ? .zero : Money.subtract(Money.subtract($0.sum(.assets), $1.0), $1.1) }
+        let owned = try zip(booked, gains).map(Money.add), hasGains = try gains.contains { try $0.rounded(toFraction: 100).num != 0 }
         let lines = try section(columns, .assets, options, total: columns.map { try $0.sum(.assets) }) + section(columns, .liabilities, options, total: owed)
-            + section(columns, .equity, options, total: owned, before: earnings.allSatisfy { $0.num == 0 } ? [] : [.init(.earnings, amounts: blanked(earnings, options))])
+            + section(columns, .equity, options, total: owned, before: (earnings.allSatisfy { $0.num == 0 } ? [] : [.init(.earnings, amounts: blanked(earnings, options))]) + (hasGains ? [.init(.gains, amounts: blanked(gains, options))] : []))
             + (options.totals.isEmpty ? [] : [.init(.liabilitiesAndEquity, amounts: blanked(try zip(owed, owned).map(Money.add), options))])
         return .init(columns: days.map { .init(from: $0, to: $0) }, lines: lines)
     }
@@ -100,7 +107,7 @@ extension ReportBook {
         if options.isNewestFirst { spans.reverse() }
         if options.hasWhole, spans.count > 1 { spans.insert(.init(from: from, to: to), at: options.isNewestFirst ? 0 : spans.count) }
         let isClosing = try closing.map(closes) ?? { _ in false }
-        let columns = try spans.map { span in try balances { date, transaction in date >= span.from && date <= span.to && !isClosing(transaction) } }
+        let columns = try spans.map { span in try balances(worthOn: span.to, options.prices) { date, transaction in date >= span.from && date <= span.to && !isClosing(transaction) } }
         let income = try columns.map { try $0.sum(.income) }, expenses = try columns.map { try $0.sum(.expenses) }
         let lines = try section(columns, .income, options, total: income) + section(columns, .expenses, options, total: expenses)
             + [.init(.net, amounts: blanked(try zip(income, expenses).map(Money.subtract), options))]

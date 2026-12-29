@@ -144,4 +144,51 @@ struct ChartReportTests {
         let assets = try #require(chart.series.first?.amounts.last), debts = try #require(chart.series[1].amounts.last)
         #expect(try worth == Money.add(assets, debts))
     }
+
+    @Test("a chart counts other currencies and shares at the end of each time, by each source of prices")
+    func currencies() async throws {
+        let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/currency-desktop.gnucash"))
+        let book = try await store.reportBook()
+        await store.close()
+        struct Case: Decodable {
+            let report: String
+            let options: [String: AccountReportTests.Choice]
+            let rows: [[AnyCell]]
+        }
+        struct AnyCell: Decodable {
+            let text: String
+            init(from decoder: any Decoder) throws {
+                let one = try decoder.singleValueContainer()
+                text = try (try? one.decode(String.self)) ?? String(one.decode(Int.self))
+            }
+        }
+        let all = try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/currency-columns.json")))
+        let cases = all.filter { !$0.report.hasSuffix("(Multicolumn)") }
+        #expect(cases.count == 90)
+        let steps: [String: ChartOptions.Step] = ["HalfYearDelta": .halfYear, "QuarterDelta": .quarter, "MonthDelta": .month]
+        let sources: [String: PriceSource] = [
+            "pricedb-nearest": .nearest, "pricedb-before": .before, "pricedb-latest": .latest, "average-cost": .averageCost, "weighted-average": .weighted,
+        ]
+        let names = book.names()
+        for one in cases {
+            func text(_ key: String) -> String { if case .text(let text) = one.options[key] { text } else { "" } }
+            var options = ChartOptions()
+            (options.levels, options.step, options.prices) = (Int(text("Accounts/Levels of Subaccounts")), steps[text("General/Step Size")] ?? .day, sources[text("General/Price Source")] ?? .nearest)
+            let from = text("General/Start Date"), to = text("General/End Date"), data: ChartData
+            switch one.report {
+            case "Assets Over Time": data = try book.overTime(.assets, from: from, to: to, options)
+            case "Liabilities Over Time": data = try book.overTime(.liabilities, from: from, to: to, options)
+            case "Income Over Time": data = try book.overTime(.income, from: from, to: to, options)
+            case "Expense Over Time": data = try book.overTime(.expenses, from: from, to: to, options)
+            case "Net Worth Barchart": data = try book.netWorth(from: from, to: to, options.step, options.prices)
+            default: data = try book.incomeAndExpenses(from: from, to: to, options.step, options.prices)
+            }
+            let titles = data.series.map { line in if case .account(let id) = line.name { names[id] ?? "" } else { "" } }
+            var mine = try data.points.indices.map { index in try data.series.map { try dollars($0.amounts[index]) } }
+            if one.report.hasSuffix("Time"), data.series.count > 1 { mine = try zip(mine, data.totals).map { $0 + [try dollars($1)] } }
+            let right = one.rows.map { $0.map(\.text) }
+            #expect(mine == right.dropFirst().map { Array($0.dropFirst()) }, "\(one.report) \(from) \(to) \(text("General/Price Source"))")
+            if one.report.hasSuffix("Time") { #expect(titles == right[0].dropFirst().filter { $0 != "Grand Total" }, "\(one.report)") }
+        }
+    }
 }
