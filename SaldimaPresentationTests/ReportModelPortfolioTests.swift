@@ -83,6 +83,28 @@ struct ReportModelPortfolioTests {
         #expect(model.rows.isEmpty && model.nothingToDraw?.hasPrefix("No shares are in lots") == true)
     }
 
+    @Test("all that happened to one kind of shares")
+    func average() async throws {
+        let model = try await model(.averageCost, of: "average") { $0.pickedFrom = $0.when.date(of: Day("2024-01-01")!)! }
+        #expect(model.isSideBySide && model.isOfOneAccount && model.columns.count == 12 && !model.isChanged && model.nothingToDraw == nil && model.account != nil)
+        #expect(model.rows.count == 13 && model.rows[0].title == "Alder Mills" && model.rows[0].isHeading && model.rows[0].account == model.account)
+        #expect(model.rows[3].title == "Alder sold" && model.rows[3].detail == "Jun 3, 2024 \u{B7} Sold \u{B7} -50 ALDR \u{B7} Now 150 ALDR" && model.rows[3].transaction != nil)
+        #expect(model.rows[3].amounts == ["", "", "$900.00", "$7.00", "$628.75", "$271.25", "$264.25", "$271.25", "$1,886.25", "$12.58", "$264.25", "$264.25"])
+        #expect(model.rows.last?.amounts == ["$3,155.00", "$75.00", "$2,900.00", "$34.00", "$2,470.00", "$430.00", "$411.00", "$430.00", "$700.00", "$20.00", "$411.00", "$486.00"])
+        #expect(model.csv.contains("2024-06-03,Alder sold,Sold,-50,150,0.00,0.00,900.00,7.00,628.75,271.25,264.25,271.25,1886.25,12.58,264.25,264.25\n"))
+        model.capitalizes = false
+        await model.load()
+        #expect(model.isChanged && model.rows[1].amounts[6] == "\u{2212}$10.00" && model.rows[1].amounts[8] == "$1,000.00")
+        let account = model.account
+        model.account = account
+        model.resetOptions()
+        #expect(!model.isChanged && model.account == account)
+        model.pickedFrom = try #require(model.when.date(of: Day("2023-01-01")!))
+        model.pickedTo = try #require(model.when.date(of: Day("2023-12-31")!))
+        await model.load()
+        #expect(model.rows.isEmpty && model.nothingToDraw == "Nothing happened in this time.")
+    }
+
     @Test("the assets by currency and share")
     func securities() async throws {
         let model = try await model(.securities)

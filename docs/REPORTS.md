@@ -141,7 +141,9 @@ Later versions of GnuCash can add some. The list is compared again before the re
       Different on purpose: a fee for two kinds of shares is divided between them, shares can be sold before they are bought, and the price
       that is shown is the one that the value is made with.
 - [x] Investment Lots ("Shares by lot"), the same numbers in 12 pages (`scripts/lots-answers.py`, `SaldimaBook/ShareLots.swift`). Its chart, its columns for each entry and a year of another length are not there. The lots themselves are made in GnuCash.
-- [ ] IFRS weighted-average cost basis report
+- [x] IFRS weighted-average cost basis report ("Shares at average cost"), the same numbers in 18 pages (`scripts/average-answers.py`, `SaldimaBook/AverageCost.swift`).
+      Different on purpose: it finds out by itself which account is for the money, the fees and the gains; costs of buying that are an expense count, too;
+      left out of the cost they are taken from the gain and not added to it; and money in another currency is exchanged at the rate of its day.
 - [x] Securities ("Currencies and shares") and
 - [x] Price ("Prices over time"), the same numbers in 59 pages (`scripts/share-chart-answers.py`).
       Different on purpose: days between two prices are as wide as they were long, so there is no step to choose; one price alone is

@@ -182,6 +182,22 @@ owed have a basis of $240.00 and an unrealized loss of $408.00. The total gain o
 found". The ten shares of Alder 1, bought for $1,000.00, still get an unrealized loss of $1,000.00 and -100.0%, and the grand total counts all of
 them as lost. These cells could be blank, and the total could say that a price is missing.
 
+### 32. IFRS weighted-average report: costs of buying add to the gain when they are not capitalized
+
+`average-desktop.gnucash`, Alder Mills, all of 2024 to 2026, "Capitalise purchase commissions" off. On February 1, 2024, 100 shares are bought for $1,000.00 with
+a fee of $10.00. The report shows a gain after commission of $10.00 and a net profit so far of $10.00 for that purchase. Both should be -$10.00.
+
+### 33. IFRS weighted-average report: a purchase whose fee is in the fees account costs nothing
+
+The same book, Birch Rail. 100 shares are bought for $2,000.00, and the $8.00 fee goes to the chosen Fees account. The line says "Unknown", the cost stays
+at $0.00, and later all $2,200.00 of the sales count as gain. The gain should be $200.00 before fees. Nutmeg shows the same for short sales. The purchase could be
+recognized, or the report could say that its totals are incomplete.
+
+### 34. IFRS weighted-average report: euros are shown as dollars
+
+The same book, Elm Export with the euro accounts, report currency USD. The shares were bought for 1,000.00 euros. The columns say "USD", an exchange rate of 1.00
+and $1,000.00, though the transaction is in EUR and the book has a rate of 1.10. With EUR as the report currency the same purchase becomes 909.09 euros.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

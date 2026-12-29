@@ -18,6 +18,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case investments, investmentGains
     /// By when they were bought, asked for with `RunShareLots`.
     case shareLots
+    /// All that happened to one kind of shares, asked for with `RunAverageCost`.
+    case averageCost
     /// The assets by what they are kept in, and what one share or currency was worth from day to day. Both are drawn.
     case securities, priceChart
     /// What goes on the American tax return, asked for with `RunTaxReturn`.

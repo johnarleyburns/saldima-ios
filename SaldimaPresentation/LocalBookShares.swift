@@ -111,6 +111,37 @@ extension LocalBook {
         return .init(currency: try await currency(of: store), rows: rows, total: try sums(found.total), complete: found.isComplete, loose: found.rows.map(\.loose).reduce(0, +))
     }
 
+    func averageCost(_ call: RunAverageCost) async throws -> RunAverageCost.Reply {
+        let store = try opened().store, currency = try await currency(of: store)
+        func first(_ accounts: [Account]) -> Account? {
+            for account in accounts {
+                if call.account.map({ $0 == account.guid }) ?? ["STOCK", "MUTUAL"].contains(account.accountType) { return account }
+                if let found = first(account.children) { return found }
+            }
+            return nil
+        }
+        func sums(_ steps: [AverageCost.Step]) throws -> RunAverageCost.Sums {
+            func sum(_ path: KeyPath<AverageCost.Step, Money>) throws -> Amount { try Self.cents(steps.reduce(Money.zero) { try Money.add($0, $1[keyPath: path]) }) }
+            return .init(
+                paid: try sum(\.paid), dividend: try sum(\.dividend), sold: try sum(\.sold), fees: try sum(\.fees), soldCost: try sum(\.soldCost), gross: try sum(\.gross), net: try sum(\.net),
+                written: try sum(\.written))
+        }
+        guard let account = first(try await store.accounts()) else {
+            guard call.account == nil else { throw Self.invalid(say("That account is no longer in your book.")) }
+            return .init(account: nil, name: "", code: "", currency: currency, steps: [], total: try sums([]), complete: true)
+        }
+        let found = try await store.averageCost(of: account.guid, from: call.from.rawValue, to: call.to.rawValue, capitalizes: call.capitalizes)
+        let steps = try found.steps.compactMap { step -> RunAverageCost.Step? in
+            guard let day = Day(step.day), let kind = RunAverageCost.Kind(rawValue: step.kind.rawValue) else { return nil }
+            return .init(
+                id: step.transaction, day: day, words: step.words, kind: kind, moved: Self.countText(step.moved), left: Self.countText(step.left), sums: try sums([step]),
+                cost: try Self.cents(step.cost), each: try Self.cents(step.each), soFar: try Self.cents(step.netSoFar), withDividends: try Self.cents(step.withDividends))
+        }
+        return .init(
+            account: account.guid, name: account.name, code: try await store.security(of: account.guid)?.code ?? "", currency: currency, steps: steps, total: try sums(found.steps),
+            complete: found.isComplete)
+    }
+
     /// With at least two places, and with more where it has them.
     private static func priceText(_ price: Money) -> String {
         guard var text = try? price.formatted(fraction: 10_000) else { return "0" }

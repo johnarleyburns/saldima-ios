@@ -54,9 +54,9 @@ struct ReportView: View {
                 budget
             } else {
                 Section {
-                    if model.report == .transactionBreakdown {
+                    if model.isOfOneAccount {
                         NavigationLink {
-                            ReportAccountView(accounts: overview.overview?.accounts.filter { !$0.placeholder } ?? [], chosen: $model.account)
+                            ReportAccountView(accounts: overview.overview?.accounts.filter { !$0.placeholder && (model.report != .averageCost || $0.isShares == true) } ?? [], chosen: $model.account)
                         } label: {
                             LabeledContent("Account", value: model.account.flatMap { overview.account($0)?.path } ?? say("Choose"))
                         }
@@ -252,7 +252,7 @@ private struct ReportOptionsView: View {
     @Bindable var model: ReportModel
     @Environment(\.dismiss) private var dismiss
 
-    private var hasTable: Bool { !model.hasDetails && !model.report.isPortfolio && ![.shareLots, .trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
+    private var hasTable: Bool { !model.hasDetails && !model.report.isPortfolio && ![.shareLots, .averageCost, .trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
     private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss || model.report == .budgetIncome }
     private var parts: [StatementPart] {
@@ -273,6 +273,11 @@ private struct ReportOptionsView: View {
                 if model.report == .customerSummary { customers }
                 if model.report.isPortfolio { portfolio }
                 if model.report == .shareLots { lots }
+                if model.report == .averageCost {
+                    Section { Toggle("Costs of buying are part of the cost", isOn: $model.capitalizes) } footer: {
+                        Text("Otherwise they are taken from the gain at once.")
+                    }
+                }
                 if model.report == .taxReturn { tax }
                 if model.report.isBudget { budget }
                 if hasTable { table }
