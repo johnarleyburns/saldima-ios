@@ -14606,6 +14606,9 @@
     }
    }
   },
+  "An account cannot be inside itself.": {
+   "extractionState": "manual"
+  },
   "An assistant can read PDF statements and suggest categories for transactions that are new to your book. Everything else in Saldima works without one.": {
    "extractionState": "manual",
    "localizations": {
@@ -17615,6 +17618,9 @@
     }
    }
   },
+  "Bank account": {
+   "extractionState": "manual"
+  },
   "Bank and cash": {
    "extractionState": "manual",
    "localizations": {
@@ -20233,6 +20239,9 @@
     }
    }
   },
+  "Cash": {
+   "extractionState": "manual"
+  },
   "Cash Drawer": {
    "extractionState": "manual",
    "localizations": {
@@ -22850,6 +22859,9 @@
      }
     }
    }
+  },
+  "Choose another kind of account.": {
+   "extractionState": "manual"
   },
   "Choose category": {
    "extractionState": "manual",
@@ -27625,6 +27637,9 @@
     }
    }
   },
+  "Credit card": {
+   "extractionState": "manual"
+  },
   "Credit note": {
    "extractionState": "manual",
    "localizations": {
@@ -30320,6 +30335,9 @@
     }
    }
   },
+  "Delete account": {
+   "extractionState": "manual"
+  },
   "Delete these payment terms?": {
    "extractionState": "manual",
    "localizations": {
@@ -30396,6 +30414,9 @@
      }
     }
    }
+  },
+  "Delete this account?": {
+   "extractionState": "manual"
   },
   "Delete this bill?": {
    "extractionState": "manual",
@@ -34329,6 +34350,9 @@
      }
     }
    }
+  },
+  "Edit account": {
+   "extractionState": "manual"
   },
   "Edit bill": {
    "extractionState": "manual",
@@ -41035,6 +41059,9 @@
     }
    }
   },
+  "Give the account a name without a colon.": {
+   "extractionState": "manual"
+  },
   "Give the account a name.": {
    "extractionState": "manual",
    "localizations": {
@@ -42421,6 +42448,9 @@
     }
    }
   },
+  "Hidden": {
+   "extractionState": "manual"
+  },
   "Highest": {
    "extractionState": "manual",
    "localizations": {
@@ -43344,6 +43374,9 @@
      }
     }
    }
+  },
+  "In it so far": {
+   "extractionState": "manual"
   },
   "In order of": {
    "extractionState": "manual",
@@ -44345,6 +44378,9 @@
      }
     }
    }
+  },
+  "Inside": {
+   "extractionState": "manual"
   },
   "Instead of “Invoice”": {
    "extractionState": "manual",
@@ -45501,6 +45537,9 @@
     }
    }
   },
+  "Invoices or transactions need this account as it is.": {
+   "extractionState": "manual"
+  },
   "Is in your book already": {
    "extractionState": "manual",
    "localizations": {
@@ -46656,6 +46695,9 @@
     }
    }
   },
+  "It has transactions of its own, so it cannot only group others.": {
+   "extractionState": "manual"
+  },
   "It is a draft. Post it first.": {
    "extractionState": "manual",
    "localizations": {
@@ -46886,6 +46928,9 @@
      }
     }
    }
+  },
+  "It is linked to a bank. Remove the link in Settings first.": {
+   "extractionState": "manual"
   },
   "It is no longer in your book.": {
    "extractionState": "manual",
@@ -47810,6 +47855,9 @@
      }
     }
    }
+  },
+  "Its transactions have to go to another account first.": {
+   "extractionState": "manual"
   },
   "Job": {
    "extractionState": "manual",
@@ -55594,6 +55642,12 @@
     }
    }
   },
+  "Move its transactions to": {
+   "extractionState": "manual"
+  },
+  "Move its transactions…": {
+   "extractionState": "manual"
+  },
   "My book": {
    "extractionState": "manual",
    "localizations": {
@@ -56440,6 +56494,12 @@
      }
     }
    }
+  },
+  "New account": {
+   "extractionState": "manual"
+  },
+  "New account inside": {
+   "extractionState": "manual"
   },
   "New bank account": {
    "extractionState": "manual",
@@ -64994,6 +65054,9 @@
     }
    }
   },
+  "Only groups other accounts": {
+   "extractionState": "manual"
+  },
   "Only in this report": {
    "extractionState": "manual",
    "localizations": {
@@ -67700,6 +67763,9 @@
      }
     }
    }
+  },
+  "Owed so far": {
+   "extractionState": "manual"
   },
   "Owner's Draw": {
    "extractionState": "manual",
@@ -83569,6 +83635,9 @@
     }
    }
   },
+  "Shares": {
+   "extractionState": "manual"
+  },
   "Shop": {
    "extractionState": "manual",
    "localizations": {
@@ -85724,6 +85793,12 @@
      }
     }
    }
+  },
+  "Something you owe": {
+   "extractionState": "manual"
+  },
+  "Something you own": {
+   "extractionState": "manual"
   },
   "Something you own or owe": {
    "extractionState": "manual",
@@ -92584,6 +92659,9 @@
     }
    }
   },
+  "The accounts inside it move up. This cannot be undone.": {
+   "extractionState": "manual"
+  },
   "The amount %@ is not on the statement.": {
    "extractionState": "manual",
    "localizations": {
@@ -99206,6 +99284,9 @@
     }
    }
   },
+  "There is another account with that name in the same place.": {
+   "extractionState": "manual"
+  },
   "There is another bill with the number %@.": {
    "extractionState": "manual",
    "localizations": {
@@ -102593,6 +102674,9 @@
      }
     }
    }
+  },
+  "This kind of account cannot be there. Choose another kind or another place.": {
+   "extractionState": "manual"
   },
   "This line does not fit the account.": {
    "extractionState": "manual",

@@ -58,6 +58,9 @@ public struct AccountTree: Equatable, Sendable {
         }
     }
 
+    /// Whether it would show if everything above it were open.
+    public func shows(_ account: Guid, among accounts: [Overview.Account]) -> Bool { Self.usual(accounts).contains { $0.id == account } }
+
     static func startsOpen(_ depth: Int) -> Bool { depth == 0 }
 
     /// What to turn so that every branch is open, or every one closed.

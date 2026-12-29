@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SaldimaCore
+
+/// Everything that can be changed about an account.
+public struct AccountCard: Codable, Equatable, Sendable {
+    public var name: String
+    /// "BANK", as GnuCash calls it.
+    public var type: String
+    /// Nil at the top.
+    public var parentId: Guid?
+    /// "EUR"
+    public var unit: String
+    public var code: String
+    public var about: String
+    public var notes: String
+    /// Only groups others.
+    public var isGroup: Bool
+    public var isHidden: Bool
+
+    public init(
+        name: String = "", type: String, parentId: Guid? = nil, unit: String, code: String = "", about: String = "", notes: String = "", isGroup: Bool = false,
+        isHidden: Bool = false
+    ) {
+        (self.name, self.type, self.parentId, self.unit) = (name, type, parentId, unit)
+        (self.code, self.about, self.notes, self.isGroup, self.isHidden) = (code, about, notes, isGroup, isHidden)
+    }
+}
+
+public struct GetAccount: ToolCall, Equatable {
+    public static let name = "get_account"
+
+    public let id: Guid
+
+    public init(_ id: Guid) { self.id = id }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let card: AccountCard
+        /// Has entries, or something goes to it.
+        public let isUsed: Bool
+        public let isShares: Bool
+        public let children: Int
+
+        public init(card: AccountCard, isUsed: Bool, isShares: Bool, children: Int) {
+            (self.card, self.isUsed, self.isShares, self.children) = (card, isUsed, isShares, children)
+        }
+    }
+}
+
+public struct SaveAccount: ToolCall, Equatable {
+    public static let name = "save_account"
+
+    /// Nil for a new one.
+    public let id: Guid?
+    public let card: AccountCard
+    /// What a new one starts with. A debt is positive.
+    public let opening: Amount?
+    public let openedOn: Day?
+
+    public init(id: Guid?, card: AccountCard, opening: Amount? = nil, openedOn: Day? = nil) {
+        (self.id, self.card, self.opening, self.openedOn) = (id, card, opening, openedOn)
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let id: Guid
+
+        public init(id: Guid) { self.id = id }
+    }
+}
+
+/// Takes an account out of the book. The ones below it move up.
+public struct RemoveAccount: ToolCall, Equatable {
+    public static let name = "remove_account"
+
+    public let id: Guid
+    /// Where everything in it goes.
+    public let other: Guid?
+
+    public init(_ id: Guid, movingTo other: Guid? = nil) { (self.id, self.other) = (id, other) }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}

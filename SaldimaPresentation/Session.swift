@@ -112,6 +112,14 @@ public final class Session {
         }
     }
 
+    public func newAccount(in parent: Overview.Account? = nil) -> AccountFormModel {
+        AccountFormModel(in: parent, tools: tools, overview: overview, clock: clock, when: when) { [weak self] in await self?.bookChanged() }
+    }
+
+    public func form(for account: Overview.Account) -> AccountFormModel {
+        AccountFormModel(changing: account, tools: tools, overview: overview, clock: clock, when: when) { [weak self] in await self?.bookChanged() }
+    }
+
     /// The form for something new, from the front page or from one account.
     public func newEntry(in account: Overview.Account? = nil) -> EntryModel {
         EntryModel(

@@ -30,7 +30,7 @@ extension View {
         navigationDestination(for: Route.self) { route in
             switch route {
             case .allAccounts:
-                AllAccountsView(model: session.overview)
+                AllAccountsView(app: app, session: session, model: session.overview)
             case .account(let id):
                 if let account = session.overview.account(id) {
                     ActivityView(app: app, session: session, account: account)
