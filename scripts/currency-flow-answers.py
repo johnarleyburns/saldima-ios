@@ -5,7 +5,7 @@ Fixtures/books/currency-desktop.gnucash, a book in several currencies with share
 
     currency-flow-answers.py > Fixtures/answers/currency-flows.json
 
-The program is only run."""
+The program is only run. By what was paid it looks at the day after each time too (docs/UPSTREAM.md, 25), so that is not asked for."""
 import json
 import os
 import pathlib
@@ -18,8 +18,8 @@ from gnucash_reports import ROOT, find_reports, run
 os.environ["TZ"] = "UTC"
 random.seed(20270101)
 BOOK = ROOT / "Fixtures/books/currency-desktop.gnucash"
-SOURCES = ["pricedb-nearest", "pricedb-latest", "average-cost", "weighted-average"]
-SPANS = [("2026-01-01", "2026-12-31"), ("2026-01-15", "2026-08-31"), ("2026-03-05", "2026-10-15")]
+SOURCES = ["pricedb-nearest", "pricedb-latest"]
+SPANS = [("2026-01-01", "2026-12-31"), ("2026-01-15", "2026-08-31"), ("2026-03-05", "2026-10-15"), ("2026-02-01", "2027-01-31")]
 MONEY = [["Bank", "Euro bank"], ["Euro bank"], ["Euro bank", "Euro card", "Yen"], ["Acme"], ["Bank"]]
 
 

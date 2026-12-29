@@ -136,7 +136,8 @@ the end $25,306.14, which is $1,557.00 more. "Unrealized Gains for Period" is of
 ### 23. Multicolumn statements: a price of the last day does not count with "Last up through report date"
 
 `currency-desktop.gnucash`, Income Statement (Multicolumn), 2026 by quarters, common currency: the euro of March 31, 2026 at $1.15 is not used for the
-column that ends on that day, but the one of January 10 at $1.10. The Income Statement of the same days uses $1.15.
+column that ends on that day, but the one of January 10 at $1.10. The Income Statement of the same days uses $1.15. The Transaction Report with a common
+currency leaves out a price of the day itself too.
 
 ### 24. Multicolumn statements: average cost and weighted average leave out what they can turn
 
