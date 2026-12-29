@@ -74,10 +74,10 @@ struct CurrencyPlanTests {
         #expect(plans.map(\.currency).sorted() == ["EUR", "USD"])
         #expect(plans.allSatisfy { $0.canEnter && !$0.isPlain })
         let changes = try await store.plannedChanges(from: "2026-06-01", to: "2026-06-30"), book = try await store.reportBook()
-        #expect(changes[paris] == Money(num: 50, denom: 1))
-        #expect(changes[bank] == Money(num: -110, denom: 1))
+        #expect(try changes[paris] == Money(num: 50, denom: 1))
+        #expect(try changes[bank] == Money(num: -110, denom: 1))
         // 110 dollars on June 20 at 1.2025 are 91.48 euros, less the rent of 50.
-        #expect(changes[euros] == Money(num: 41_48, denom: 100).normalized())
+        #expect(try changes[euros] == Money(num: 41_48, denom: 100).normalized())
         let lines = try book.plannedSummary(changes, on: "2026-06-30")
         await store.close()
         // 41.48 euros and the 110 dollars.
