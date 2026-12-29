@@ -94,6 +94,7 @@ extension LocalBook {
     ) async throws -> RunChart.Reply {
         let choices = call.choices, chosen = choices.accounts ?? Self.all([.assets], accounts)
         let found = try await store.forecast(of: chosen, from: call.from.rawValue, to: call.to.rawValue, step, hasDecimalComma: Self.hasDecimalComma)
+        let planned = book.hasOtherUnits ? try await store.plannedEntries(from: call.from.rawValue, to: call.to.rawValue, hasDecimalComma: Self.hasDecimalComma) : []
         func line(_ kind: RunChart.Series.Kind, _ amounts: [Money]) throws -> RunChart.Series { .init(kind: kind, name: "", amounts: try amounts.map(Self.cents), shares: []) }
         var series = [try line(.balance, found.map(\.balance))]
         if choices.hasLowest { series.append(try line(.lowest, found.map(\.lowest))) }
@@ -107,8 +108,7 @@ extension LocalBook {
                 return .init(from: nil, to: day)
             },
             series: found.isEmpty ? [] : series, totals: try found.map { try Self.cents($0.balance) },
-            complete: try !book.lacksPrices(on: call.to.rawValue, .nearest)
-                && !(book.hasOtherUnits && (await store.plannedEntries(from: call.from.rawValue, to: call.to.rawValue, hasDecimalComma: Self.hasDecimalComma)).contains(where: \.lacksPrice)))
+            complete: try !book.lacksPrices(on: call.to.rawValue, .nearest) && !planned.contains(where: \.lacksPrice))
     }
 
     /// GnuCash's usual ones: a cash flow is that of the assets, an average balance has the debts too.
