@@ -53,7 +53,7 @@ extension LocalBook {
             _ = try await store.createBudget(draft, as: call.id, ids: ids)
             if let copied = call.copied { return try await store.saveBudgetAmounts(call.id, edits: store.budgetEdits(from: copied, periods: call.count)) }
             guard call.start != .empty else { return }
-            try await store.saveBudgetAmounts(call.id, edits: store.budgetBook(call.id).lastYear(isEven: call.start == .lastYearEven))
+            try await store.saveBudgetAmounts(call.id, edits: store.budgetBook(call.id).lastYear(isEven: call.start == .lastYearEven, coins: Money.coins(of: currency(of: store))))
         }
         return .init(id: call.id)
     }
