@@ -38,9 +38,9 @@ struct LotMakingTests {
     func lots() async throws {
         let url = try copy("portfolio"), store = try BookStore(url: url)
         let before = try await sums(store), names = try await names(store), portfolio = try await store.portfolio(on: "2025-12-31")
-        #expect(try await store.shareLots(from: "2025-01-01", to: "2025-12-31").loose == 52)
+        #expect(try await store.shareLots(from: "2025-01-01", to: "2025-12-31").loose == 55)
         let made = try await store.makeLots(named: "Lot", ids: SeededIDGenerator(start: 5_000))
-        #expect(made == 52)
+        #expect(made == 55)
         #expect(try await sums(store) == before)
         #expect(try await store.portfolio(on: "2025-12-31") == portfolio)
         await store.close()
@@ -53,11 +53,11 @@ struct LotMakingTests {
         let alder = lots("Alder Mills")
         #expect(alder.map(\.title) == ["Lot 1", "Lot 2", "Lot 3"] && alder.map { cents($0.sums.short) } == [60_000, 5_000, 0] && alder.map(\.closed) == ["2025-10-06", nil, nil])
         #expect(lots("Birch Rail").map { cents($0.sums.short) } == [150_000, 0] && lots("Elm Export").map { cents($0.sums.sold) }.last == 0)
-        #expect(lots("Sage Group").map { cents($0.sums.short) } == [26 - 741, 1_333, 151] || lots("Sage Group").count == 3)
+        #expect(lots("Sage Group").map { cents($0.sums.short) } == [26, 1_333, 151])
         // Sold before it was bought.
-        #expect(lots("Nutmeg").count == 1 && lots("Oak Street").map(\.closed) == ["2025-04-17", nil])
+        #expect(lots("Nutmeg").map { [cents($0.sums.sold), cents($0.sums.soldCost), cents($0.sums.short), cents($0.sums.cost)] } == [[30_000, 24_000, 6_000, -20_000]] && lots("Oak Street").map(\.closed) == ["2025-04-17", nil])
         // One became three, and three became one: no lot of its own, and the cost stays.
-        #expect(lots("Dogwood Bank").count == 2 && lots("Fir Resorts").map { cents($0.sums.cost) } == [180_000] && lots("Larkspur").map { cents($0.sums.cost) } == [0, 26_667] || lots("Larkspur").count == 2)
+        #expect(lots("Dogwood Bank").count == 2 && lots("Fir Resorts").map { cents($0.sums.cost) } == [180_000] && lots("Larkspur").map { [cents($0.sums.short), cents($0.sums.cost)] } == [[10_000, 0], [-2_000, 24_000]])
         let dogwood = lots("Dogwood Bank")
         #expect(try dogwood.reduce(Money.zero) { try Money.add($0, $1.shares) }.normalized() == Money(num: 2117, denom: 40))
         #expect(!names.isEmpty)

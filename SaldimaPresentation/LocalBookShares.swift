@@ -111,6 +111,11 @@ extension LocalBook {
         return .init(currency: try await currency(of: store), rows: rows, total: try sums(found.total), complete: found.isComplete, loose: found.loose)
     }
 
+    func makeLots(_ call: MakeShareLots) async throws -> MakeShareLots.Reply {
+        let store = try opened().store, ids = ids, name = say("Lot")
+        return .init(made: try await saving { try await store.makeLots(of: call.accounts, named: name, ids: ids) })
+    }
+
     func averageCost(_ call: RunAverageCost) async throws -> RunAverageCost.Reply {
         let store = try opened().store, currency = try await currency(of: store)
         func first(_ accounts: [Account]) -> Account? {

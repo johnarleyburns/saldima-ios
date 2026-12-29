@@ -140,7 +140,9 @@ Later versions of GnuCash can add some. The list is compared again before the re
 - [x] Advanced Portfolio ("Investment gains"), the same numbers in 56 pages (`scripts/portfolio-answers.py`, `SaldimaBook/Portfolio.swift`).
       Different on purpose: a fee for two kinds of shares is divided between them, shares can be sold before they are bought, and the price
       that is shown is the one that the value is made with.
-- [x] Investment Lots ("Shares by lot"), the same numbers in 12 pages (`scripts/lots-answers.py`, `SaldimaBook/ShareLots.swift`). Its chart, its columns for each entry and a year of another length are not there. The lots themselves are made in GnuCash.
+- [x] Investment Lots ("Shares by lot"), the same numbers in 12 pages (`scripts/lots-answers.py`, `SaldimaBook/ShareLots.swift`). Its chart, its columns for each entry and a year of another length are not there.
+      It puts shares into lots, too, the oldest first as GnuCash does. Different on purpose: a split belongs to every lot and does not make one that cost
+      nothing, and gains that are in the book already are not written down a second time.
 - [x] IFRS weighted-average cost basis report ("Shares at average cost"), the same numbers in 18 pages (`scripts/average-answers.py`, `SaldimaBook/AverageCost.swift`).
       Different on purpose: it finds out by itself which account is for the money, the fees and the gains; costs of buying that are an expense count, too;
       left out of the cost they are taken from the gain and not added to it; and money in another currency is exchanged at the rate of its day.

@@ -67,7 +67,7 @@ struct ReportModelPortfolioTests {
         #expect(model.rows[1].amounts.prefix(5) == ["", "$1,600.00", "$1,000.00", "", "$600.00"] && model.rows[1].amounts.suffix(5) == ["", "", "", "", ""])
         #expect(model.rows[2].amounts.prefix(5) == ["", "$800.00", "$750.00", "$50.00", ""] && model.rows[2].amounts.suffix(5) == ["$750.00", "$850.00", "", "$100.00", "11.4%"])
         #expect(model.rows.last?.amounts == ["$300.00", "$4,375.40", "$3,318.00", "$50.00", "$1,007.40", "", "$2,852.00", "$3,568.30", "\u{2212}$30.00", "$746.30", ""])
-        #expect(model.caveat == "Purchases and sales that are in no lot are not counted: 1.")
+        #expect(model.caveat == "Purchases and sales that are in no lot are not counted: 1." && model.canMakeLots)
         #expect(model.csv.contains("Alder Mills,ALDR,Alder 1,2023-02-01,2025-03-03,0,0.00,1600.00,1000.00,0.00,600.00,") && model.csv.hasSuffix("Total,,,,,,300.00,4375.40,3318.00,50.00,1007.40,,2852.00,3568.30,-30.00,746.30,\n"))
         model.lots.showsClosed = false
         await model.load()
@@ -81,6 +81,15 @@ struct ReportModelPortfolioTests {
         model.pickedTo = try #require(model.when.date(of: Day("2022-12-31")!))
         await model.load()
         #expect(model.rows.isEmpty && model.nothingToDraw?.hasPrefix("No shares are in lots") == true)
+    }
+
+    @Test("shares that are in no lot are put into some")
+    func makeLots() async throws {
+        let model = try await model(.shareLots)
+        #expect(model.rows.isEmpty && model.nothingToDraw == "No shares are in lots in this time." && model.canMakeLots)
+        #expect(await model.makeLots() == nil)
+        #expect(!model.canMakeLots && model.caveat?.contains("in no lot") != true && model.rows.first?.title == "Alder Mills" && model.rows[1].title == "Lot 1")
+        #expect(await model.makeLots() == nil)
     }
 
     @Test("all that happened to one kind of shares")

@@ -52,6 +52,22 @@ extension ReportModel {
         return ([head.map(Self.field)] + lines + [[Self.field(say("Total")), "", "", "", "", ""] + cells(reply.total, "", "") { $0.rawValue }]).map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
     }
 
+    /// Something is in no lot yet.
+    public var canMakeLots: Bool { (kept?.loose ?? 0) > 0 }
+
+    /// Says what went wrong, or nothing.
+    public func makeLots() async -> String? {
+        do {
+            _ = try await tools.call(MakeShareLots(accounts: lots.accounts))
+            await load()
+            return nil
+        } catch {
+            guard let found = LoadTrouble(error) else { return nil }
+            if case .refused(let words) = found { return words }
+            return found.short
+        }
+    }
+
     var lotCaveat: String? {
         guard let kept, kept.loose > 0 else { return nil }
         let loose = "\(kept.loose)"

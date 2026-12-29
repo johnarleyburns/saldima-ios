@@ -31,6 +31,8 @@ struct ReportView: View {
     @State private var opened: Route?
     @State private var showsOptions = false
     @State private var isPrinting = false
+    @State private var asksForLots = false
+    @State private var lotTrouble: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(app: AppModel, session: Session, report: ReportName, account: Guid? = nil) {
@@ -87,6 +89,23 @@ struct ReportView: View {
                     }
                 } footer: {
                     if let caveat = model.caveat { Text(caveat) }
+                }
+                if model.canMakeLots {
+                    Section {
+                        Button("Put shares into lots") { asksForLots = true }
+                            .confirmationDialog("Put shares into lots?", isPresented: $asksForLots, titleVisibility: .visible) {
+                                Button("Put into lots") {
+                                    Task {
+                                        lotTrouble = await model.makeLots()
+                                        await overview.refreshAfterChange()
+                                    }
+                                }
+                            } message: {
+                                Text("What was sold comes from the oldest shares. A sale from several lots is divided, and all amounts stay the same.")
+                            }
+                    } footer: {
+                        if let lotTrouble { Text(lotTrouble).foregroundStyle(Color.saldimaProblem) }
+                    }
                 }
             } else if let trouble = model.trouble {
                 TroubleView(trouble: trouble) { await model.load() }

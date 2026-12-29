@@ -118,6 +118,18 @@ extension BookStore {
                         // More or fewer shares for the same money: a split.
                         count += move.count
                         closed = count == 0 ? move.day : nil
+                    } else if count < 0 || count == 0 && move.count < 0 {
+                        // Sold before they were bought: what came in first is what buying them back is measured by.
+                        guard move.count > 0 else {
+                            (count, cost, bought, purchases, closed) = (count + move.count, cost - move.value, move.day, purchases + 1, nil)
+                            continue
+                        }
+                        let gone = move.count >= -count ? -cost : try part(-cost, move.count, of: -count)
+                        (count, cost) = (count + move.count, cost + gone)
+                        closed = count == 0 ? move.day : nil
+                        guard isIn else { continue }
+                        (soldCost, sold) = (soldCost + move.value, sold + gone)
+                        if Self.isLong(bought, move.day) { long += gone - move.value } else { short += gone - move.value }
                     } else if move.count > 0 {
                         (count, cost, bought, purchases, closed) = (count + move.count, cost + move.value, move.day, purchases + 1, nil)
                         if isIn { into += move.value }

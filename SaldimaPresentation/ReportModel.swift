@@ -80,7 +80,7 @@ public final class ReportModel {
     private(set) var averaged: RunAverageCost.Reply?
     private(set) var planned: RunBudget.Reply?
     private var turn = 0
-    private let tools: any ToolCaller
+    let tools: any ToolCaller
     private let clock: any Clock
     let when: WhenText
 

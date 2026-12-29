@@ -78,3 +78,19 @@ public struct RunShareLots: ToolCall, Equatable {
         }
     }
 }
+
+/// Puts every purchase and sale that is in no lot into one, the oldest shares first. The amounts stay what they are.
+public struct MakeShareLots: ToolCall, Equatable {
+    public static let name = "make_share_lots"
+
+    /// Nil for all of them.
+    public let accounts: Set<Guid>?
+
+    public init(accounts: Set<Guid>? = nil) { self.accounts = accounts }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let made: Int
+
+        public init(made: Int) { self.made = made }
+    }
+}

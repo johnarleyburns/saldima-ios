@@ -198,6 +198,18 @@ recognized, or the report could say that its totals are incomplete.
 The same book, Elm Export with the euro accounts, report currency USD. The shares were bought for 1,000.00 euros. The columns say "USD", an exchange rate of 1.00
 and $1,000.00, though the transaction is in EUR and the book has a rate of 1.10. With EUR as the report currency the same purchase becomes 909.09 euros.
 
+### 35. Scrubbing an account of shares writes down gains that are in the book already
+
+`portfolio-desktop.gnucash`, Birch Rail, "Scrub Account" in the lot viewer. The sale of September 4, 2025 has its gain of $1,500.00 in the same transaction, against Gains,
+as the manual shows. Scrubbing adds another transaction for $1,500.00 against Orphaned Gains, so the income of the year is $1,500.00 too high. The same happens to Cedar
+Tools and Rushes. It could take over the side that is there, or ask.
+
+### 36. Scrubbing an account of shares takes a stock split for a purchase that cost nothing
+
+The same book, Dogwood Bank. 30.975 shares become 92.925 on August 7, 2025. Scrubbing puts the 61.95 new ones into a lot of their own with a cost of $0.00. The sale of 40
+shares then has a loss of $712.50 on the first lot, a loss of $23.16 on the second and a gain of $146.66 on the third: together $589.00 lost. Each old share cost $40.00, so
+a new one cost $13.33, and the sale at $16.25 has a gain of about $117. The merger of Fir Resorts becomes a sale for nothing, with a loss of $1,200.00.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

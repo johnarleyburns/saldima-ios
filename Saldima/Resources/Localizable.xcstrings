@@ -66546,79 +66546,79 @@
     }
    }
   },
-  "No shares are in lots in this time. GnuCash on a computer can put them into lots.": {
+  "No shares are in lots in this time.": {
    "extractionState": "manual",
    "localizations": {
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "لا توجد أسهم في دفعات خلال هذه الفترة. يمكن لبرنامج GnuCash على الكمبيوتر وضعها في دفعات."
+      "value": "لا توجد أسهم في دفعات خلال هذه الفترة."
      }
     },
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "In dieser Zeit sind keine Aktien in Posten. GnuCash auf einem Computer kann sie in Posten aufteilen."
+      "value": "In dieser Zeit sind keine Aktien in Posten."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "No hay acciones en lotes en este periodo. GnuCash en un ordenador puede ponerlas en lotes."
+      "value": "No hay acciones en lotes en este periodo."
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Aucune action n’est dans un lot pendant cette période. GnuCash sur un ordinateur peut les répartir en lots."
+      "value": "Aucune action n’est dans un lot pendant cette période."
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "In questo periodo non ci sono azioni in lotti. GnuCash su un computer può metterle in lotti."
+      "value": "In questo periodo non ci sono azioni in lotti."
      }
     },
     "ja": {
      "stringUnit": {
       "state": "translated",
-      "value": "この期間にロットに入っている株式はありません。パソコンのGnuCashでロットに分けられます。"
+      "value": "この期間にロットに入っている株式はありません。"
      }
     },
     "ko": {
      "stringUnit": {
       "state": "translated",
-      "value": "이 기간에 로트에 속한 주식이 없습니다. 컴퓨터의 GnuCash에서 로트로 나눌 수 있습니다."
+      "value": "이 기간에 로트에 속한 주식이 없습니다."
      }
     },
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "In deze periode zitten er geen aandelen in partijen. GnuCash op een computer kan ze in partijen indelen."
+      "value": "In deze periode zitten er geen aandelen in partijen."
      }
     },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Não há ações em lotes neste período. O GnuCash num computador pode colocá-las em lotes."
+      "value": "Não há ações em lotes neste período."
      }
     },
     "ru": {
      "stringUnit": {
       "state": "translated",
-      "value": "За это время нет акций в партиях. Разбить их на партии можно в GnuCash на компьютере."
+      "value": "За это время нет акций в партиях."
      }
     },
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "这段时间内没有归入批次的股票。可以在电脑上的 GnuCash 中将它们归入批次。"
+      "value": "这段时间内没有归入批次的股票。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "這段期間沒有歸入批次的股票。可以在電腦上的 GnuCash 中將它們歸入批次。"
+      "value": "這段期間沒有歸入批次的股票。"
      }
     }
    }
@@ -81261,6 +81261,237 @@
      "stringUnit": {
       "state": "translated",
       "value": "業主投入"
+     }
+    }
+   }
+  },
+  "Put into lots": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "وضعها في دفعات"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In Posten aufteilen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Poner en lotes"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Répartir en lots"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Metti in lotti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ロットに分ける"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "로트로 나누기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In partijen indelen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Colocar em lotes"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Разбить на партии"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "归入批次"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "歸入批次"
+     }
+    }
+   }
+  },
+  "Put shares into lots": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "وضع الأسهم في دفعات"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aktien in Posten aufteilen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Poner las acciones en lotes"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Répartir les actions en lots"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Metti le azioni in lotti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "株式をロットに分ける"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "주식을 로트로 나누기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aandelen in partijen indelen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Colocar as ações em lotes"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Разбить акции на партии"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "将股票归入批次"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "將股票歸入批次"
+     }
+    }
+   }
+  },
+  "Put shares into lots?": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هل تريد وضع الأسهم في دفعات؟"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aktien in Posten aufteilen?"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Poner las acciones en lotes?"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Répartir les actions en lots ?"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mettere le azioni in lotti?"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "株式をロットに分けますか？"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "주식을 로트로 나눌까요?"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aandelen in partijen indelen?"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Colocar as ações em lotes?"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Разбить акции на партии?"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "将股票归入批次？"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "將股票歸入批次？"
      }
     }
    }
@@ -122871,6 +123102,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "只有股票才有成交價。對於貨幣，請使用帳本中的價格。"
+     }
+    }
+   }
+  },
+  "What was sold comes from the oldest shares. A sale from several lots is divided, and all amounts stay the same.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ما بيع يؤخذ من أقدم الأسهم. البيع من عدة دفعات يُقسَّم، وتبقى كل المبالغ كما هي."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verkauftes kommt aus den ältesten Aktien. Ein Verkauf aus mehreren Posten wird aufgeteilt, und alle Beträge bleiben gleich."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lo vendido sale de las acciones más antiguas. Una venta de varios lotes se divide y todos los importes quedan igual."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce qui a été vendu provient des actions les plus anciennes. Une vente de plusieurs lots est divisée, et tous les montants restent les mêmes."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il venduto proviene dalle azioni più vecchie. Una vendita da più lotti viene divisa e tutti gli importi restano uguali."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "売却分は最も古い株式から充てられます。複数のロットからの売却は分割され、金額はすべて変わりません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매도한 주식은 가장 오래된 주식에서 나갑니다. 여러 로트에 걸친 매도는 나뉘며, 모든 금액은 그대로입니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wat verkocht is, komt van de oudste aandelen. Een verkoop uit meer partijen wordt verdeeld, en alle bedragen blijven gelijk."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O que foi vendido sai das ações mais antigas. Uma venda de vários lotes é dividida, e todos os valores continuam iguais."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Проданное берётся из самых старых акций. Продажа из нескольких партий делится, а все суммы остаются прежними."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "卖出的部分取自最早买入的股票。涉及多个批次的卖出会被拆分，所有金额保持不变。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "賣出的部分取自最早買進的股票。涉及多個批次的賣出會被拆分，所有金額保持不變。"
      }
     }
    }
