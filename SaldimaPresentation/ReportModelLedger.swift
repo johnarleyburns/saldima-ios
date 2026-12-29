@@ -146,7 +146,9 @@ extension ReportModel {
     // MARK: On the screen
 
     func ledgerRows(_ reply: RunLedger.Reply) -> [Row] {
-        func text(_ amount: Amount?) -> String { amount.map { AmountText.text($0, currency: reply.currency) } ?? "" }
+        /// The journal has lines in other units.
+        var unit = reply.currency
+        func text(_ amount: Amount?) -> String { amount.map { AmountText.text($0, currency: unit) } ?? "" }
         var rows: [Row] = []
         func add(_ title: String, _ depth: Int, _ amount: Amount?, heading: Bool = false, total: Bool = false) {
             rows.append(Row(id: rows.count, title: title, depth: depth, amounts: [text(amount)], account: nil, isHeading: heading, isTotal: total))
@@ -162,6 +164,7 @@ extension ReportModel {
         func own(_ line: RunLedger.Line) -> Amount? { report == .taxStatement || line.kind == .grandTotal && report == .generalJournal ? nil : line.shown }
         let columns = ledger.columns, levels = [ledger.first, ledger.second].filter(\.makesGroups).count
         for line in shownLines(reply) {
+            unit = line.own == nil ? line.unit ?? reply.currency : reply.currency
             switch line.kind {
             case .heading(let level, let group):
                 add(name(of: group, in: reply), level, nil, heading: true)
@@ -209,7 +212,7 @@ extension ReportModel {
     private func turnover(_ line: RunLedger.Line, _ reply: RunLedger.Reply) -> String {
         guard hasTurnover, let (came, went) = line.moneyIn.flatMap({ one in line.moneyOut.map { (one, $0) } }) else { return "" }
         return [
-            sides.came + ": " + AmountText.text(came, currency: reply.currency), sides.went + ": " + AmountText.text(went, currency: reply.currency),
+            sides.came + ": " + AmountText.text(came, currency: line.unit ?? reply.currency), sides.went + ": " + AmountText.text(went, currency: line.unit ?? reply.currency),
         ].joined(separator: " \u{B7} ")
     }
 
@@ -221,7 +224,8 @@ extension ReportModel {
         let cell: (RunLedger.Line) -> String
     }
 
-    private func tableColumns(_ reply: RunLedger.Reply, day: @escaping (Day) -> String, _ text: @escaping (Amount?) -> String) -> [Column] {
+    private func tableColumns(_ reply: RunLedger.Reply, day: @escaping (Day) -> String, _ write: @escaping (Amount?, String) -> String) -> [Column] {
+        func text(_ amount: Amount?, _ line: RunLedger.Line) -> String { write(amount, line.own == nil ? line.unit ?? reply.currency : reply.currency) }
         let chosen = ledger.columns
         var columns: [Column] = []
         func add(_ column: LedgerChoices.Column, _ cell: @escaping (RunLedger.Line) -> String) {
@@ -240,26 +244,26 @@ extension ReportModel {
         if columns.isEmpty { columns.append(Column(title: "") { _ in "" }) }
         if report == .taxStatement {
             for (index, column) in reply.columns.enumerated() {
-                columns.append(Column(title: name(of: column, in: reply), isAmount: true) { index < $0.columns.count ? text($0.columns[index]) : "" })
+                columns.append(Column(title: name(of: column, in: reply), isAmount: true) { index < $0.columns.count ? text($0.columns[index], $0) : "" })
             }
             return columns
         }
         if ledger.hasDebitAndCredit {
             func side(_ line: RunLedger.Line, isIn: Bool) -> String {
-                if hasTurnover, let money = isIn ? line.moneyIn : line.moneyOut { return text(money) }
+                if hasTurnover, let money = isIn ? line.moneyIn : line.moneyOut { return text(money, line) }
                 let isSide = line.kind == .entry || line.kind == .otherSide
                 guard let amount = line.amount, (AmountText.direction(amount) == .positive || isSide && AmountText.direction(amount) == .zero) == isIn else { return "" }
-                return text(isIn ? amount : Amount(String(amount.rawValue.drop { $0 == "-" })))
+                return text(isIn ? amount : Amount(String(amount.rawValue.drop { $0 == "-" })), line)
             }
             columns.append(Column(title: sides.came, isAmount: true) { side($0, isIn: true) })
             columns.append(Column(title: sides.went, isAmount: true) { side($0, isIn: false) })
         } else {
-            columns.append(Column(title: say("Amount"), isAmount: true) { text($0.shown) })
+            columns.append(Column(title: say("Amount"), isAmount: true) { text($0.shown, $0) })
         }
-        if chosen.contains(.balance) { columns.append(Column(title: Self.name(of: LedgerChoices.Column.balance), isAmount: true) { text($0.balance) }) }
+        if chosen.contains(.balance) { columns.append(Column(title: Self.name(of: LedgerChoices.Column.balance), isAmount: true) { text($0.balance, $0) }) }
         if chosen.contains(.running) {
-            if ledger.first.makesGroups || ledger.second.makesGroups { columns.append(Column(title: say("Running subtotal"), isAmount: true) { text($0.runningGroup) }) }
-            columns.append(Column(title: Self.name(of: LedgerChoices.Column.running), isAmount: true) { text($0.runningGrand) })
+            if ledger.first.makesGroups || ledger.second.makesGroups { columns.append(Column(title: say("Running subtotal"), isAmount: true) { text($0.runningGroup, $0) }) }
+            columns.append(Column(title: Self.name(of: LedgerChoices.Column.running), isAmount: true) { text($0.runningGrand, $0) })
         }
         return columns
     }
@@ -275,7 +279,9 @@ extension ReportModel {
 
     func ledgerCsv(_ reply: RunLedger.Reply) -> String {
         // Days as in the file, which every spreadsheet knows.
-        let columns = tableColumns(reply, day: { $0.rawValue }) { $0?.rawValue ?? "" }
+        var columns = tableColumns(reply, day: { $0.rawValue }) { amount, _ in amount?.rawValue ?? "" }
+        // Numbers alone would not say what they are.
+        if reply.lines.contains(where: { $0.unit != nil && $0.own == nil }) { columns.append(Column(title: say("Currency")) { line in line.kind == .entry ? "" : line.unit ?? reply.currency }) }
         let head = [Self.field(say("Group"))] + columns.map { Self.field($0.title) }
         let lines = shownLines(reply).map { line in [Self.field(title(line, reply))] + columns.map { $0.isAmount ? $0.cell(line) : Self.field($0.cell(line)) } }
         return ([head] + lines).map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
@@ -295,7 +301,7 @@ extension ReportModel {
             }
             page += "</table><p></p>"
         }
-        let columns = tableColumns(reply, day: when.fullDay, text), words = columns.prefix { !$0.isAmount }.count
+        let columns = tableColumns(reply, day: when.fullDay) { amount, unit in amount.map { AmountText.text($0, currency: unit) } ?? "" }, words = columns.prefix { !$0.isAmount }.count
         page += "<table><tr>" + columns.map { "<th\($0.isAmount ? " class=\"n\"" : "")>\(PrintedPage.safe($0.title))</th>" }.joined() + "</tr>"
         for line in shownLines(reply) {
             let isGroup = line.kind != .entry && line.kind != .otherSide

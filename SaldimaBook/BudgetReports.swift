@@ -15,9 +15,20 @@ public struct BudgetBook: Sendable {
     let amounts: [Guid: [Int: Money]]
     /// Of the account alone, for each period.
     let actual: [Guid: [Money]]
+    /// What was planned for accounts in other units, in these.
+    let own: [Guid: [Int: Money]]
+    /// Something has no price.
+    let lacksPrices: Bool
 
     /// Whether anything happened by the end in an account that is kept in something else.
-    public var leavesSomeOut: Bool { periods.last.map { book.leavesSomeOut(until: $0.to) } ?? false }
+    public var leavesSomeOut: Bool { lacksPrices }
+
+    /// What is planned for an account in another unit, the way it reads: the same in all of these periods, or nil.
+    public func planned(of account: Guid, _ range: ClosedRange<Int>) throws -> (amount: Money, unit: String)? {
+        guard let unit = book.units?.units[account], let part = book.parts[account] else { return nil }
+        let sum = try range.compactMap { own[account]?[$0] }.reduce(.zero, Money.add)
+        return (part.natural(sum).normalized(), unit.id)
+    }
 }
 
 public struct BudgetReportOptions: Equatable, Sendable {
@@ -231,17 +242,29 @@ extension BookStore {
         guard let budget = try budget(guid) else { throw BudgetError.unknownBudget(guid) }
         let periods = try budgetPeriods(budget)
         let book = try reportBook()
-        var actual: [Guid: [Money]] = [:]
+        // A plan is worth what it was on the first day of its period, and what happened on its own day.
+        let units = LedgerUnits(book.units, book.transactions, .nearest, only: nil)
+        var actual: [Guid: [Money]] = [:], lacksPrices = false
+        func worth(_ amount: Money, _ account: Guid, _ day: String) throws -> Money {
+            let worth = try units.worth(amount, in: account, on: day)
+            if worth.num == 0, amount.num != 0 { lacksPrices = true }
+            return worth
+        }
         for transaction in book.transactions {
             let day = String(transaction.date.prefix(10))
             guard let place = periods.firstIndex(where: { $0.from <= day && day <= $0.to }) else { continue }
-            for split in transaction.splits where !book.foreign.contains(split.accountGuid) {
+            for split in transaction.splits {
                 var sums = actual[split.accountGuid] ?? Array(repeating: .zero, count: periods.count)
-                sums[place] = try Money.add(sums[place], split.value)
+                sums[place] = try Money.add(sums[place], worth(units.own(split), split.accountGuid, day))
                 actual[split.accountGuid] = sums
             }
         }
         let (amounts, notes) = document.budgetCells(guid)
-        return BudgetBook(budget: budget, periods: periods, notes: notes, book: book, amounts: amounts.filter { !book.foreign.contains($0.key) }, actual: actual)
+        var planned = amounts
+        for (account, cells) in amounts where book.foreign.contains(account) {
+            for (period, amount) in cells where periods.indices.contains(period) { planned[account]?[period] = try worth(amount, account, periods[period].from) }
+        }
+        return BudgetBook(
+            budget: budget, periods: periods, notes: notes, book: book, amounts: planned, actual: actual, own: amounts.filter { book.foreign.contains($0.key) }, lacksPrices: lacksPrices)
     }
 }

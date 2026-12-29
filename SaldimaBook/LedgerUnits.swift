@@ -18,6 +18,9 @@ final class LedgerUnits {
 
     private func unit(of account: Guid) -> CommodityRef? { units.map { $0.units[account] ?? $0.base } }
 
+    /// Nil for the book's own currency.
+    func foreign(_ account: Guid) -> CommodityRef? { units?.units[account] }
+
     /// In the account's own unit.
     func own(_ split: StoredSplit) -> Money {
         guard let units, units.units[split.accountGuid] != nil else { return split.value }

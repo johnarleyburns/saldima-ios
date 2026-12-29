@@ -70,13 +70,15 @@ extension BudgetBook {
             return String(repeating: "0", count: max(0, 4 - String(year).count)) + String(year) + (rest == "-02-29" ? "-02-28" : rest)
         }
         let spans = periods.map { (from: earlier($0.from), to: earlier($0.to)) }
+        // An account in euros is planned in euros.
+        let units = LedgerUnits(book.units, book.transactions, .nearest, only: nil)
         var sums: [Guid: [Money]] = [:]
         for transaction in book.transactions where !book.isMarkedClosing(transaction.guid) {
             let day = String(transaction.date.prefix(10))
             guard let place = spans.firstIndex(where: { $0.from <= day && day <= $0.to }) else { continue }
-            for split in transaction.splits where !book.foreign.contains(split.accountGuid) && [.income, .expenses].contains(book.parts[split.accountGuid]) {
+            for split in transaction.splits where [.income, .expenses].contains(book.parts[split.accountGuid]) {
                 var own = sums[split.accountGuid] ?? Array(repeating: .zero, count: spans.count)
-                own[place] = try Money.add(own[place], split.value)
+                own[place] = try Money.add(own[place], units.own(split))
                 sums[split.accountGuid] = own
             }
         }

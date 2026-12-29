@@ -87496,6 +87496,9 @@
     }
    }
   },
+  "Shares cannot be planned for.": {
+   "extractionState": "manual"
+  },
   "Shop": {
    "extractionState": "manual",
    "localizations": {

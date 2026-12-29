@@ -187,7 +187,7 @@ public struct RunLedger: ToolCall, Equatable {
         public var runningGroup: Amount?, runningGrand: Amount?
         /// One for each column of a tax statement.
         public var columns: [Amount?] = []
-        /// In the account's own unit, where that is not the report's.
+        /// In the account's own unit, where that is not the report's. Without an amount, all of the line is in that unit.
         public var own: Amount?, unit: String?
 
         public init(_ kind: Kind) { self.kind = kind }

@@ -184,6 +184,9 @@ public struct LedgerLine: Equatable, Sendable {
     public var columns: [Money?] = []
     /// What moved in the account's own unit, the way it reads, where the report is in another one.
     public var own: Held?
+    /// What its amounts are in, where that is not what the report is in.
+    public var unit: String?
+    public var isShares = false
 
     public struct Held: Equatable, Sendable {
         public let amount: Money

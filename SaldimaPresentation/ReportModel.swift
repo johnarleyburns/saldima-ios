@@ -363,6 +363,7 @@ public final class ReportModel {
     public var rows: [Row] {
         if let planned, hasDetails { return budgetRows(planned) }
         guard let (lines, currency) = statement else { return listed.map(ledgerRows) ?? drawn.map(chartRows) ?? told.map(partyRows) ?? ranked.map(customerRows) ?? filed.map(taxRows) ?? [] }
+        let units = reply?.units ?? []
         return lines.enumerated().map { index, row in
             var account: Guid?, isHeading = false, isTotal = true, detail = "", transaction: TransactionHeader?
             switch row.kind {
@@ -379,7 +380,9 @@ public final class ReportModel {
             }
             return Row(
                 id: index, title: title(of: row), depth: row.depth,
-                amounts: row.amounts.map { $0.map { AmountText.text($0, currency: currency) } ?? "" }, account: account, isHeading: isHeading,
+                amounts: row.amounts.enumerated().map { place, amount in
+                    amount.map { AmountText.text($0, currency: units.indices.contains(place) ? units[place] : currency) } ?? ""
+                }, account: account, isHeading: isHeading,
                 isTotal: isTotal, detail: detail, transaction: transaction)
         }
     }
@@ -432,7 +435,8 @@ public final class ReportModel {
     }
 
     private var breakdownCsv: String {
-        let head = [say("Date"), say("Number"), say("Description")] + columns
+        let units = reply?.units ?? []
+        let head = [say("Date"), say("Number"), say("Description")] + columns.enumerated().map { units.indices.contains($0) ? "\($1) (\(units[$0]))" : $1 }
         let lines = (reply?.rows ?? []).map { row in
             var start = ["", "", Self.field(title(of: row))]
             if case .entry(_, let day, let number) = row.kind { start = [day.rawValue, Self.field(number), start[2]] }

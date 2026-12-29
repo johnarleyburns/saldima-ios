@@ -193,10 +193,13 @@ public struct RunReport: ToolCall, Equatable {
         public let columns: [Column]
         /// Or the name of an account above each.
         public let accounts: [String]
+        /// What the amounts of each are in. Empty when all are in the currency of the report.
+        public let units: [String]
         /// The book has accounts in other currencies or shares, and the prices of these matter here.
         public let hasPrices: Bool
 
-        public init(currency: String, rows: [Row], complete: Bool, columns: [Column] = [], accounts: [String] = [], hasPrices: Bool = false) {
+        public init(currency: String, rows: [Row], complete: Bool, columns: [Column] = [], accounts: [String] = [], units: [String] = [], hasPrices: Bool = false) {
+            self.units = units
             self.hasPrices = hasPrices
             self.currency = currency
             self.rows = rows

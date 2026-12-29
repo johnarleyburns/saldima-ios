@@ -45,8 +45,12 @@ public struct GetBudget: ToolCall, Equatable {
         public let planned: Amount?
         public let happened: Amount
         public let note: String
+        /// What is planned in the account's own currency, and which one that is.
+        public let own: Amount?
+        public let unit: String?
 
-        public init(accountId: Guid, name: String, planned: Amount?, happened: Amount, note: String) {
+        public init(accountId: Guid, name: String, planned: Amount?, happened: Amount, note: String, own: Amount? = nil, unit: String? = nil) {
+            (self.own, self.unit) = (own, unit)
             (self.accountId, self.name, self.planned, self.happened, self.note) = (accountId, name, planned, happened, note)
         }
     }

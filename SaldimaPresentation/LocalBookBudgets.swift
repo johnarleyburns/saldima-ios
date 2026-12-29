@@ -20,14 +20,17 @@ extension LocalBook {
     func budget(_ call: GetBudget) async throws -> GetBudget.Reply {
         let store = try opened().store, book = try await found(call.id, in: store)
         guard !book.periods.isEmpty, call.period.map(book.periods.indices.contains) ?? true else { throw Self.goneBudget }
-        let overview = try book.overview(call.period.map { $0...$0 } ?? 0...(book.periods.count - 1))
+        let range = call.period.map { $0...$0 } ?? 0...(book.periods.count - 1), overview = try book.overview(range)
         return .init(
             currency: try await store.bookCurrency()?.code ?? "USD",
             sections: try overview.sections.map { section in
                 .init(
                     part: Self.part(section.part), planned: try Self.cents(section.planned), happened: try Self.cents(section.happened),
                     rows: try section.rows.map {
-                        .init(accountId: $0.account, name: $0.name, planned: try $0.planned.map(Self.cents), happened: try Self.cents($0.happened), note: $0.note)
+                        let own = try book.planned(of: $0.account, range)
+                        return .init(
+                            accountId: $0.account, name: $0.name, planned: try $0.planned.map(Self.cents), happened: try Self.cents($0.happened), note: $0.note,
+                            own: $0.planned == nil ? nil : try own.map { try Self.cents($0.amount) }, unit: own?.unit)
                     })
             },
             complete: !book.leavesSomeOut)
@@ -82,8 +85,9 @@ extension LocalBook {
         guard let account = try await store.account(call.accountId), let part = ReportPart(accountType: account.accountType) else {
             throw ToolFailure(code: .notFound, message: say("That account is no longer in your book."), retryable: false)
         }
-        guard try await store.foreignAccounts()[account.guid] == nil else {
-            throw Self.invalid(say("\"\(account.name)\" is in another currency. That is not possible here yet."))
+        // In the account's own currency.
+        guard try await store.foreignAccounts()[account.guid]?.isCurrency != false else {
+            throw Self.invalid(say("Shares cannot be planned for."))
         }
         let amount = try call.amount.map { amount in
             let typed = try Money.parseHalfUp(amount.rawValue, fraction: 100)

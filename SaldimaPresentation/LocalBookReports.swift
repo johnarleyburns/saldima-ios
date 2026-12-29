@@ -87,13 +87,16 @@ extension LocalBook {
         }
         guard !found.rows.isEmpty else { return .init(currency: currency, rows: [], complete: true) }
         let names = book.names()
+        func write(_ amounts: [Money?]) throws -> [Amount?] {
+            try zip(amounts, found.units).map { amount, unit in try amount.map { try Self.decimal($0, unit?.isCurrency == false ? 10_000 : 100) } }
+        }
         let rows = try found.rows.map { row in
             guard let day = Day(row.day) else { throw ClientError.badReply }
-            return RunReport.Row(kind: .entry(row.transaction, day: day, number: row.number), name: row.description, depth: 0, amounts: try row.amounts.map { try $0.map(Self.cents) })
+            return RunReport.Row(kind: .entry(row.transaction, day: day, number: row.number), name: row.description, depth: 0, amounts: try write(row.amounts))
         }
         return .init(
-            currency: currency, rows: rows + [.init(kind: .sums, name: "", depth: 0, amounts: try found.totals.map(Self.cents))],
-            complete: !book.leavesSomeOut(until: call.to.rawValue), accounts: found.accounts.map { names[$0] ?? "" })
+            currency: currency, rows: rows + [.init(kind: .sums, name: "", depth: 0, amounts: try write(found.totals))],
+            complete: true, accounts: found.accounts.map { names[$0] ?? "" }, units: found.units.contains { $0 != nil } ? found.units.map { $0?.code ?? currency } : [])
     }
 
     private func columns(_ call: RunReport, every step: ChartOptions.Step, of book: ReportBook, currency: String) throws -> RunReport.Reply {
