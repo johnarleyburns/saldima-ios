@@ -166,8 +166,7 @@ extension BookStore {
             }
             // A fee that belongs to no purchase, but may belong to the shares.
             if left != 0 { if left == own, capitalizes { cost += left } else { net -= left } }
-            unwritten += gross
-            if isSale || kind == .gain { unwritten -= profit }
+            if kind == .gain { unwritten -= profit } else if profit == 0 { unwritten += gross }
             (grossSoFar, netSoFar, dividends) = (grossSoFar + gross, netSoFar + net, dividends + earned)
             guard day >= from else { continue }
             steps.append(.init(
