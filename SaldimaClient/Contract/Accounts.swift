@@ -16,11 +16,14 @@ public struct AccountCard: Codable, Equatable, Sendable {
     /// Only groups others.
     public var isGroup: Bool
     public var isHidden: Bool
+    /// For an account of shares.
+    public var security: SecurityCard?
 
     public init(
         name: String = "", type: String, parentId: Guid? = nil, unit: String, code: String = "", about: String = "", notes: String = "", isGroup: Bool = false,
-        isHidden: Bool = false
+        isHidden: Bool = false, security: SecurityCard? = nil
     ) {
+        self.security = security
         (self.name, self.type, self.parentId, self.unit) = (name, type, parentId, unit)
         (self.code, self.about, self.notes, self.isGroup, self.isHidden) = (code, about, notes, isGroup, isHidden)
     }

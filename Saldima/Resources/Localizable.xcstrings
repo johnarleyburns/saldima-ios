@@ -9447,6 +9447,9 @@
     }
    }
   },
+  "A fee cannot be negative.": {
+   "extractionState": "manual"
+  },
   "A job keeps the bills for one piece of work together. First add its vendor, with a bill.": {
    "extractionState": "manual",
    "localizations": {
@@ -13835,6 +13838,9 @@
      }
     }
    }
+  },
+  "All accounts of a trade have to be in %@.": {
+   "extractionState": "manual"
   },
   "All expenses": {
    "extractionState": "manual",
@@ -19309,6 +19315,12 @@
     }
    }
   },
+  "Bought %@": {
+   "extractionState": "manual"
+  },
+  "Bought %@ %@": {
+   "extractionState": "manual"
+  },
   "Budget": {
    "extractionState": "manual",
    "localizations": {
@@ -19924,6 +19936,9 @@
      }
     }
    }
+  },
+  "Buy": {
+   "extractionState": "manual"
   },
   "By account": {
    "extractionState": "manual",
@@ -23852,6 +23867,12 @@
     }
    }
   },
+  "Choose where the dividend is counted.": {
+   "extractionState": "manual"
+  },
+  "Choose where the profit is counted.": {
+   "extractionState": "manual"
+  },
   "Cleaning Expense": {
    "extractionState": "manual",
    "localizations": {
@@ -25160,6 +25181,9 @@
      }
     }
    }
+  },
+  "Company or fund": {
+   "extractionState": "manual"
   },
   "Compare these with the statement. Some banks write purchases on a card as positive amounts.": {
    "extractionState": "manual",
@@ -32707,6 +32731,15 @@
     }
    }
   },
+  "Dividend": {
+   "extractionState": "manual"
+  },
+  "Dividend counts as": {
+   "extractionState": "manual"
+  },
+  "Dividend of %@": {
+   "extractionState": "manual"
+  },
   "Do not link": {
    "extractionState": "manual",
    "localizations": {
@@ -36640,6 +36673,9 @@
     }
    }
   },
+  "Enter another market.": {
+   "extractionState": "manual"
+  },
   "Enter how many days.": {
    "extractionState": "manual",
    "localizations": {
@@ -36716,6 +36752,12 @@
      }
     }
    }
+  },
+  "Enter how many shares.": {
+   "extractionState": "manual"
+  },
+  "Enter the amount and where the money went.": {
+   "extractionState": "manual"
   },
   "Enter the amount in %@ too.": {
    "extractionState": "manual",
@@ -37024,6 +37066,9 @@
      }
     }
    }
+  },
+  "Enter the symbol of the shares.": {
+   "extractionState": "manual"
   },
   "Enter what an employee spent for your business, and record it when you pay it back.": {
    "extractionState": "manual",
@@ -39720,6 +39765,12 @@
     }
    }
   },
+  "Fee": {
+   "extractionState": "manual"
+  },
+  "Fee counts as": {
+   "extractionState": "manual"
+  },
   "File": {
    "extractionState": "manual",
    "localizations": {
@@ -41265,6 +41316,9 @@
      }
     }
    }
+  },
+  "Fund": {
+   "extractionState": "manual"
   },
   "Furnishings & Equipment": {
    "extractionState": "manual",
@@ -51738,6 +51792,9 @@
     }
    }
   },
+  "Less profit": {
+   "extractionState": "manual"
+  },
   "Level": {
    "extractionState": "manual",
    "localizations": {
@@ -54207,6 +54264,12 @@
      }
     }
    }
+  },
+  "Make it part of the cost": {
+   "extractionState": "manual"
+  },
+  "Market, if it matters": {
+   "extractionState": "manual"
   },
   "Marketing": {
    "extractionState": "manual",
@@ -66303,6 +66366,9 @@
     }
    }
   },
+  "One share: %@ %@": {
+   "extractionState": "manual"
+  },
   "Online Sales": {
    "extractionState": "manual",
    "localizations": {
@@ -70626,6 +70692,9 @@
      }
     }
    }
+  },
+  "Part of the cost": {
+   "extractionState": "manual"
   },
   "Password": {
    "extractionState": "manual",
@@ -75247,6 +75316,9 @@
     }
    }
   },
+  "Profit": {
+   "extractionState": "manual"
+  },
   "Profit and loss": {
    "extractionState": "manual",
    "localizations": {
@@ -75323,6 +75395,9 @@
      }
     }
    }
+  },
+  "Profit counts as": {
+   "extractionState": "manual"
   },
   "Project Income": {
    "extractionState": "manual",
@@ -84179,6 +84254,9 @@
     }
    }
   },
+  "Sell": {
+   "extractionState": "manual"
+  },
   "Send and ask": {
    "extractionState": "manual",
    "localizations": {
@@ -85416,6 +85494,9 @@
      }
     }
    }
+  },
+  "Shares after it": {
+   "extractionState": "manual"
   },
   "Shop": {
    "extractionState": "manual",
@@ -87034,6 +87115,12 @@
     }
    }
   },
+  "Sold %@": {
+   "extractionState": "manual"
+  },
+  "Sold %@ %@": {
+   "extractionState": "manual"
+  },
   "Sole trader and small-team accounts.": {
    "extractionState": "manual",
    "localizations": {
@@ -88034,6 +88121,20 @@
      }
     }
    }
+  },
+  "Split (shares)": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Split"
+     }
+    }
+   }
+  },
+  "Split of %@": {
+   "extractionState": "manual"
   },
   "Split…": {
    "extractionState": "manual",
@@ -90043,6 +90144,9 @@
     }
    }
   },
+  "Symbol, such as ACME": {
+   "extractionState": "manual"
+  },
   "System": {
    "extractionState": "manual",
    "localizations": {
@@ -90196,6 +90300,9 @@
      }
     }
    }
+  },
+  "Take it from the profit": {
+   "extractionState": "manual"
   },
   "Take one away. The others use up the money.": {
    "extractionState": "manual",
@@ -99206,6 +99313,9 @@
     }
    }
   },
+  "The profit is worked out as if the oldest shares are sold first. Type another one if your broker says so. A loss is negative.": {
+   "extractionState": "manual"
+  },
   "The rate is not a number.": {
    "extractionState": "manual",
    "localizations": {
@@ -100668,6 +100778,12 @@
      }
     }
    }
+  },
+  "There are %@ now.": {
+   "extractionState": "manual"
+  },
+  "There are as many shares as before.": {
+   "extractionState": "manual"
   },
   "There are invoices or bills for this job, so it cannot be deleted or given to somebody else.": {
    "extractionState": "manual",
@@ -102209,6 +102325,12 @@
     }
    }
   },
+  "There were no shares on that day.": {
+   "extractionState": "manual"
+  },
+  "There were only %@ shares on that day.": {
+   "extractionState": "manual"
+  },
   "These are kept with your book, for every invoice.": {
    "extractionState": "manual",
    "localizations": {
@@ -103209,6 +103331,12 @@
      }
     }
    }
+  },
+  "This account is not kept in shares.": {
+   "extractionState": "manual"
+  },
+  "This account only groups other accounts.": {
+   "extractionState": "manual"
   },
   "This account's name": {
    "extractionState": "manual",

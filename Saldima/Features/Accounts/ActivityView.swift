@@ -11,6 +11,7 @@ struct ActivityView: View {
     @State private var model: ActivityModel
     @State private var entry: EntryModel?
     @State private var form: AccountFormModel?
+    @State private var trade: TradeModel?
     @State private var importing: ImportModel?
     @State private var reconciling: ReconcileModel?
 
@@ -28,7 +29,9 @@ struct ActivityView: View {
             .onChange(of: session.overview.changes) { Task { await model.refreshAfterChange() } }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("New entry", systemImage: "plus") { entry = session.newEntry(in: model.account) }
+                    Button("New entry", systemImage: "plus") {
+                        if model.account.isShares == true { trade = session.trade(in: model.account) } else { entry = session.newEntry(in: model.account) }
+                    }
                 }
             }
             .toolbar {
@@ -47,6 +50,7 @@ struct ActivityView: View {
                     }
                 }
             }
+            .sheet(item: $trade) { TradeView(app: app, model: $0) }
             .sheet(item: $form) { AccountFormView(app: app, model: $0) }
             .sheet(item: $entry) { EntryView(app: app, model: $0) }
             .sheet(item: $importing) { ImportView(app: app, model: $0) }

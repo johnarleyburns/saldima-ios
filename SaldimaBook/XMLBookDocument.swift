@@ -1873,6 +1873,44 @@ final class XMLBookDocument {
         invalidateTransactionsCache()
     }
 
+    /// Nil for an account that is kept in money.
+    func security(of account: Guid) -> Security? {
+        guard let node = accountIndex[account], let unit = firstChild(node, localName: "commodity"), let code = firstChild(unit, localName: "id").map(decodedText),
+              let market = firstChild(unit, localName: "space").map(decodedText), !["CURRENCY", "ISO4217", "template"].contains(market) else { return nil }
+        let type = firstChild(node, localName: "type").map(decodedText)
+        return Security(market: market, code: code, name: commodity(market, code).flatMap { firstChild($0, localName: "name") }.map(decodedText) ?? "", isFund: type == "MUTUAL")
+    }
+
+    private func commodity(_ space: String, _ code: String) -> XNode? {
+        children(book, localName: "commodity").first {
+            firstChild($0, localName: "space").map(decodedText) == space && firstChild($0, localName: "id").map(decodedText) == code
+        }
+    }
+
+    /// How many parts one share can be cut into.
+    func parts(of security: Security) -> Int64 {
+        commodity(security.market, security.code).flatMap { firstChild($0, localName: "fraction") }.map(decodedText).flatMap { Int64($0) } ?? 10_000
+    }
+
+    /// Keeps an account without entries in shares, and lists them in the book if they are new to it.
+    func keep(_ guid: Guid, in security: Security) {
+        guard let node = accountIndex[guid], let type = firstChild(node, localName: "type") else { return }
+        if commodity(security.market, security.code) == nil {
+            let new = XNode(name: "gnc:commodity", attributes: ["version": "2.0.0"])
+            new.addChild(leaf("cmdty:space", security.market))
+            new.addChild(leaf("cmdty:id", security.code))
+            if !security.name.isEmpty { new.addChild(leaf("cmdty:name", security.name)) }
+            new.addChild(leaf("cmdty:fraction", "10000"))
+            let place = children(book, localName: "commodity").last?.indexInParent ?? firstChild(book, localName: "id")?.indexInParent ?? -1
+            book.insertChild(new, at: place + 1)
+        }
+        for name in ["commodity", "commodity-scu", "non-standard-scu"] { firstChild(node, localName: name)?.detach() }
+        let place = (type.indexInParent ?? 0) + 1
+        node.insertChild(Self.commodityNode(tag: "act:commodity", ref: security.ref), at: place)
+        node.insertChild(leaf("act:commodity-scu", String(parts(of: security))), at: place + 1)
+        invalidateTransactionsCache()
+    }
+
     func hasLots(_ guid: Guid) -> Bool {
         accountIndex[guid].flatMap { firstChild($0, localName: "lots") }.map { !children($0, localName: "lot").isEmpty } ?? false
     }

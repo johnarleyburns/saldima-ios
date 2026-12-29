@@ -8,12 +8,13 @@ import SaldimaCore
 /// Accounts made, changed and removed by hand.
 extension LocalBook {
     func getAccount(_ id: Guid) async throws -> GetAccount.Reply {
-        let store = try opened().store, found = try await details(of: id, in: store), account = found.account
+        let store = try opened().store, found = try await details(of: id, in: store), account = found.account, security = try await store.security(of: id)
         let isTop = if let parent = account.parentGuid { try await store.account(parent)?.accountType == "ROOT" } else { true }
         return .init(
             card: .init(
                 name: account.name, type: account.accountType, parentId: isTop ? nil : account.parentGuid, unit: found.unit, code: account.code,
-                about: account.description, notes: found.notes, isGroup: account.placeholder, isHidden: account.hidden),
+                about: account.description, notes: found.notes, isGroup: account.placeholder, isHidden: account.hidden,
+                security: security.map { .init(market: $0.market, code: $0.code, name: $0.name) }),
             isUsed: found.isUsed, isShares: found.isShares, children: found.children.count)
     }
 
@@ -27,8 +28,9 @@ extension LocalBook {
         let store = try opened().store, card = call.card
         @Sendable func tidy(_ text: String) -> String { String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500)) }
         let old: AccountDetails? = if let id = call.id { try await details(of: id, in: store) } else { nil }
-        // What shares are held in is not one of the kinds to choose from, and stays.
-        guard let type = AccountType(rawValue: card.type) ?? (old?.isShares == true ? .asset : nil) else { throw Self.invalid(say("Choose another kind of account.")) }
+        let security = try await security(for: card, in: store)
+        // Shares have a kind of their own, which the security says.
+        guard let type = AccountType(rawValue: card.type) ?? (security != nil ? .asset : nil) else { throw Self.invalid(say("Choose another kind of account.")) }
         if card.isGroup, old?.account.placeholder == false, try await store.transactions().contains(where: { $0.splits.contains { $0.accountGuid == call.id } }) {
             throw Self.invalid(say("It has transactions of its own, so it cannot only group others."))
         }
@@ -41,7 +43,20 @@ extension LocalBook {
         let draft = AccountDraft(
             name: tidy(card.name), type: type, parentGuid: card.parentId, code: tidy(card.code), description: tidy(card.about), hidden: card.isHidden, placeholder: card.isGroup)
         let (ids, start) = (ids, opening)
-        return .init(id: try await naming { try await store.saveAccount(call.id, as: draft, unit: card.unit, notes: tidy(card.notes), opening: start, ids: ids) })
+        return .init(id: try await naming { try await store.saveAccount(call.id, as: draft, unit: security == nil ? card.unit : nil, security: security, notes: tidy(card.notes), opening: start, ids: ids) })
+    }
+
+    /// Nil for one that is kept in money. One that the book has keeps its market and its name.
+    private func security(for card: AccountCard, in store: BookStore) async throws -> Security? {
+        guard card.type == "STOCK" || card.type == "MUTUAL" else { return nil }
+        let isFund = card.type == "MUTUAL"
+        let code = (card.security?.code ?? "").trimmingCharacters(in: .whitespacesAndNewlines), market = (card.security?.market ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !code.isEmpty, code.count <= 50 else { throw Self.invalid(say("Enter the symbol of the shares.")) }
+        let known = try await store.unitsInUse().first { $0.ref.space != "CURRENCY" && $0.ref.id == code && (market.isEmpty || $0.ref.space == market) }
+        if let known { return Security(market: known.ref.space, code: code, name: known.name, isFund: isFund) }
+        guard !["CURRENCY", "ISO4217", "TEMPLATE"].contains(market.uppercased()) else { throw Self.invalid(say("Enter another market.")) }
+        let name = (card.security?.name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return Security(market: market.isEmpty ? (isFund ? "FUND" : "OTHER") : String(market.prefix(50)), code: code, name: name.isEmpty ? card.name : String(name.prefix(200)), isFund: isFund)
     }
 
     func removeAccount(_ call: RemoveAccount) async throws -> RemoveAccount.Reply {

@@ -112,6 +112,10 @@ public final class Session {
         }
     }
 
+    public func trade(in account: Overview.Account) -> TradeModel {
+        TradeModel(of: account, tools: tools, overview: overview, clock: clock, ids: ids, when: when) { [weak self] in await self?.bookChanged() }
+    }
+
     public func newAccount(in parent: Overview.Account? = nil) -> AccountFormModel {
         AccountFormModel(in: parent, tools: tools, overview: overview, clock: clock, when: when) { [weak self] in await self?.bookChanged() }
     }

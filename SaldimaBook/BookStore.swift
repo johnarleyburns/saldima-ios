@@ -1060,13 +1060,13 @@ public actor BookStore {
     }
 
     /// What was paid for another currency is a price of that day, unless the book has one.
-    private func note(_ prices: [PriceDraft], _ ids: any IDGenerator, in document: XMLBookDocument) {
+    func note(_ prices: [PriceDraft], _ ids: any IDGenerator, in document: XMLBookDocument, from source: String = "user:xfer-dialog") {
         for price in prices {
             let pair = Set([price.commodity.today, price.currency.today]), day = price.date.prefix(10)
             guard !document.prices().contains(where: { $0.date.prefix(10) == day && Set([$0.commodity.today, $0.currency.today]) == pair }) else { continue }
             document.createPrice(
                 guid: ids.guid(), commodity: price.commodity, currency: price.currency, date: price.date, type: price.type, value: price.value,
-                source: "user:xfer-dialog")
+                source: source)
         }
     }
 

@@ -77,7 +77,12 @@ struct AccountFormView: View {
                     }
                 }
                 if model.isShares {
-                    LabeledContent("Currency", value: model.card.unit)
+                    TextField("Symbol, such as ACME", text: $model.security.code).textInputAutocapitalization(.characters).autocorrectionDisabled()
+                        .disabled(!model.canChangeSecurity)
+                    if model.isNew {
+                        TextField("Company or fund", text: $model.security.name)
+                        TextField("Market, if it matters", text: $model.security.market)
+                    }
                 } else {
                     Picker("Currency", selection: $model.card.unit) {
                         ForEach(model.units, id: \.self) { Text(model.name(ofUnit: $0)).tag($0) }

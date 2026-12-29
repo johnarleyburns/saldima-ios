@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+
+import SaldimaBook
+import SaldimaClient
+import SaldimaCore
+
+/// Shares bought and sold.
+extension LocalBook {
+    private func security(of account: Guid, in store: BookStore) async throws -> Security {
+        guard let found = try await store.security(of: account) else { throw Self.invalid(say("This account is not kept in shares.")) }
+        return found
+    }
+
+    /// "12.5", to a millionth of a share.
+    private static func count(_ text: String) -> Money? {
+        guard let value = try? Money.parseExact(text), value.num > 0, let rounded = try? value.rounded(toFraction: 1_000_000), rounded.normalized() == value.normalized() else { return nil }
+        return value.normalized()
+    }
+
+    static func countText(_ count: Money) -> String {
+        guard var text = try? count.formatted(fraction: 1_000_000) else { return "0" }
+        while text.contains("."), text.last == "0" || text.last == "." { text.removeLast() }
+        return text
+    }
+
+    func holding(_ call: GetHolding) async throws -> GetHolding.Reply {
+        let store = try opened().store, security = try await security(of: call.accountId, in: store)
+        let holding = try await store.holding(in: call.accountId, through: call.day.rawValue)
+        let cost = call.count.flatMap(Self.count).flatMap { holding.cost(of: $0, in: call.currency) }
+        let accounts = Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, $0.account) })
+        let shares = Set(accounts.values.filter { ["STOCK", "MUTUAL"].contains($0.accountType) }.map(\.guid))
+        var money: Guid?, income: Guid?
+        // The newest first. The same shares were paid from there last time, or else others were.
+        for isSame in [true, false] {
+            for transaction in try await store.transactions() where money == nil || income == nil {
+                guard !transaction.voided, transaction.splits.contains(where: { isSame ? $0.accountGuid == call.accountId : shares.contains($0.accountGuid) }) else { continue }
+                for split in transaction.splits {
+                    switch accounts[split.accountGuid]?.accountType {
+                    case "BANK", "CASH", "ASSET", "CREDIT", "LIABILITY": money = money ?? split.accountGuid
+                    case "INCOME": income = income ?? split.accountGuid
+                    default: break
+                    }
+                }
+            }
+        }
+        return .init(
+            security: .init(market: security.market, code: security.code, name: security.name), held: Self.countText(holding.count),
+            cost: try cost.map(Self.cents), money: money, income: income)
+    }
+
+    func recordTrade(_ call: RecordTrade) async throws -> RecordTrade.Reply {
+        let store = try opened().store
+        _ = try await security(of: call.accountId, in: store)
+        if try await store.transactions().contains(where: { $0.guid == call.id }) { return .init(transactionId: call.id) }
+        guard try await store.account(call.accountId)?.placeholder == false else { throw Self.invalid(say("This account only groups other accounts.")) }
+        let holding = try await store.holding(in: call.accountId, through: call.day.rawValue)
+
+        // Everything that is money has to be in the currency of the account that pays.
+        let others = [call.moneyId, call.feeAccountId, call.incomeId].compactMap(\.self)
+        let units = try await check(others, in: store, anyCurrency: true), own = try await currency(of: store)
+        let currency = call.moneyId.flatMap { units[$0] } ?? own
+        guard others.allSatisfy({ units[$0] == currency }) else { throw Self.invalid(say("All accounts of a trade have to be in \(currency).")) }
+        func money(_ amount: Amount?) throws -> Money { try amount.map { try Money.parseHalfUp($0.rawValue, fraction: min(100, Money.coins(of: currency))) } ?? .zero }
+
+        var amount = try money(call.amount), quantity = Money.zero, fee: Trade.Part?, income: Trade.Part?, price: Money?
+        if call.kind != .dividend {
+            guard let count = Self.count(call.count) else { throw Self.invalid(say("Enter how many shares.")) }
+            quantity = count
+        }
+        if call.kind != .split {
+            guard amount.num > 0, call.moneyId != nil else { throw Self.invalid(say("Enter the amount and where the money went.")) }
+        }
+        switch call.kind {
+        case .buy, .sell:
+            price = try Self.price(of: quantity, for: amount)
+            let paid = try money(call.fee)
+            guard paid.num >= 0 else { throw Self.invalid(say("A fee cannot be negative.")) }
+            if let account = call.feeAccountId, paid.num > 0 { fee = .init(account: account, amount: paid) } else {
+                amount = try Money.add(amount, call.kind == .buy ? paid : paid.negated())
+            }
+            if call.kind == .sell {
+                guard try Money.add(holding.count, quantity.negated()).num >= 0 else {
+                    throw Self.invalid(say("There were only \(AmountText.typed(Self.countText(holding.count))) shares on that day."))
+                }
+                let profit = try money(call.profit)
+                if profit.num != 0 {
+                    guard let account = call.incomeId else { throw Self.invalid(say("Choose where the profit is counted.")) }
+                    income = .init(account: account, amount: profit)
+                }
+            }
+        case .dividend:
+            guard let account = call.incomeId else { throw Self.invalid(say("Choose where the dividend is counted.")) }
+            income = .init(account: account, amount: amount)
+        case .split:
+            guard holding.count.num > 0 else { throw Self.invalid(say("There were no shares on that day.")) }
+            quantity = try Money.add(quantity, holding.count.negated())
+            guard quantity.num != 0 else { throw Self.invalid(say("There are as many shares as before.")) }
+        }
+        let kind: Trade.Kind = switch call.kind {
+        case .buy: .buy
+        case .sell: .sell
+        case .dividend: .dividend
+        case .split: .split
+        }
+        let words = String(call.description.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500))
+        guard !words.isEmpty else { throw Self.invalid(say("Add a description.")) }
+        let trade = Trade(
+            id: call.id, kind: kind, date: call.day.rawValue, description: words, shares: call.accountId, quantity: quantity, amount: amount,
+            money: kind == .split ? nil : call.moneyId, fee: fee, income: income, price: price)
+        let ids = ids
+        try await saving { try await store.record(trade, ids: ids) }
+        return .init(transactionId: call.id)
+    }
+
+    private static func price(of quantity: Money, for amount: Money) throws -> Money? {
+        let (top, isTooHigh) = amount.num.multipliedReportingOverflow(by: quantity.denom), (bottom, isTooLow) = quantity.num.multipliedReportingOverflow(by: amount.denom)
+        return isTooHigh || isTooLow || bottom <= 0 ? nil : try Money(num: top, denom: bottom).normalized()
+    }
+}

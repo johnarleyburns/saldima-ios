@@ -110,7 +110,9 @@ public final class TransactionModel {
 
     /// What the account itself got.
     private static func amount(of split: BookTransaction.Split, in currency: String) -> String {
-        AmountText.text(split.quantity ?? split.amount, currency: split.unit ?? currency)
+        // A profit is in the account of the shares, but no share moves.
+        if let quantity = split.quantity, AmountText.direction(quantity) == .zero, AmountText.direction(split.amount) != .zero { return AmountText.text(split.amount, currency: currency) }
+        return AmountText.text(split.quantity ?? split.amount, currency: split.unit ?? currency)
     }
 
     /// Check number and notes, when there are any.

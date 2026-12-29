@@ -11,7 +11,7 @@ import SaldimaCore
 @Observable
 public final class AccountFormModel: Identifiable {
     /// In the order that they are offered.
-    public static let kinds = ["BANK", "CASH", "CREDIT", "EXPENSE", "INCOME", "ASSET", "LIABILITY", "EQUITY", "RECEIVABLE", "PAYABLE"]
+    public static let kinds = ["BANK", "CASH", "CREDIT", "EXPENSE", "INCOME", "ASSET", "LIABILITY", "EQUITY", "RECEIVABLE", "PAYABLE", "STOCK", "MUTUAL"]
 
     public static func title(of kind: String) -> String {
         switch kind {
@@ -25,7 +25,8 @@ public final class AccountFormModel: Identifiable {
         case "EQUITY": say("Equity")
         case "RECEIVABLE": say("Accounts Receivable")
         case "PAYABLE": say("Accounts Payable")
-        case "STOCK", "MUTUAL": say("Shares")
+        case "STOCK": say("Shares")
+        case "MUTUAL": say("Fund")
         default: kind
         }
     }
@@ -72,10 +73,17 @@ public final class AccountFormModel: Identifiable {
 
     public var isNew: Bool { account == nil }
     public var isKnown: Bool { isNew || known != nil }
-    public var isShares: Bool { known?.isShares == true }
+    public var isShares: Bool { card.type == "STOCK" || card.type == "MUTUAL" }
+    public var security: SecurityCard {
+        get { card.security ?? .init() }
+        set { card.security = newValue }
+    }
+    /// Not once there are some.
+    public var canChangeSecurity: Bool { known?.isUsed != true }
     public var hasChanges: Bool { card != start || !opening.isEmpty }
     public var canSave: Bool {
         !isWorking && isKnown && (isNew || hasChanges) && !card.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (opening.isEmpty || amount != nil)
+            && (!isShares || !security.code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
     public func load() async {
@@ -95,6 +103,7 @@ public final class AccountFormModel: Identifiable {
         set {
             guard newValue != card.type else { return }
             card.type = newValue
+            if !isShares { card.security = nil }
             // Another kind belongs somewhere else, mostly.
             if !fits(card.parentId) { card.parentId = usualPlace }
         }
@@ -102,7 +111,6 @@ public final class AccountFormModel: Identifiable {
 
     /// Only what it can become with what is in it. GnuCash has the same rules.
     public var kinds: [String] {
-        guard !isShares else { return [card.type] }
         guard known?.isUsed == true else { return Self.kinds }
         return Self.kinds.filter { AccountType.can(start.type, become: $0) }
     }

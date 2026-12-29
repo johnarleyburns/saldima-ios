@@ -60,13 +60,13 @@ extension BookStore {
 
     /// A new account, or another name, kind, place or currency for one that is there. Without a parent it stands at the top.
     public func saveAccount(
-        _ guid: Guid?, as draft: AccountDraft, unit: String?, notes: String, opening: OpeningBalance? = nil, ids: any IDGenerator
+        _ guid: Guid?, as draft: AccountDraft, unit: String?, security: Security? = nil, notes: String, opening: OpeningBalance? = nil, ids: any IDGenerator
     ) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
         let all = document.accounts(), root = all.first { $0.type == "ROOT" }?.guid, name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name.count <= 200, !name.contains(":") else { throw AccountEditError.invalidName }
         let old = try guid.map { try details(ofAccount: $0) }
-        let parent = draft.parentGuid ?? root, type = old?.isShares == true ? old?.account.accountType ?? draft.type.rawValue : draft.type.rawValue
+        let parent = draft.parentGuid ?? root, type = security.map { $0.isFund ? "MUTUAL" : "STOCK" } ?? draft.type.rawValue
         guard !all.contains(where: { $0.guid != guid && $0.name == name && ($0.parentGuid ?? root) == parent && $0.type != "ROOT" }) else { throw AccountEditError.nameTaken }
         if let parent, parent != root {
             guard let above = try account(parent) else { throw AccountEditError.unknownAccount(parent) }
@@ -84,7 +84,8 @@ extension BookStore {
             guard !old.isUsed || AccountType.can(old.account.accountType, become: type),
                   old.children.allSatisfy({ AccountType.can($0.accountType, standBelow: type) }) else { throw AccountEditError.invalidType }
         }
-        if let old, let unit, unit != old.unit, old.isUsed || old.isShares { throw AccountEditError.accountInUse }
+        let had = try guid.flatMap { try self.security(of: $0) }, isOther = had?.market != security?.market || had?.code != security?.code
+        if let old, old.isUsed, isOther || security == nil && unit != nil && unit != old.unit { throw AccountEditError.accountInUse }
 
         let id: Guid
         if let guid {
@@ -99,7 +100,7 @@ extension BookStore {
                 placeholder: draft.placeholder, commodityGuid: nil)
         }
         document.setNotes(notes, ofAccount: id)
-        if let unit, unit != old?.unit { document.keep(id, in: unit) }
+        if let security { if isOther { document.keep(id, in: security) } } else if let unit, unit != old?.unit || had != nil { document.keep(id, in: unit) }
         if guid == nil, let opening, opening.value.num != 0 {
             guard Self.isDate(opening.date) else { throw JournalError.invalidDate }
             let unit = unit ?? document.currency()?.code ?? "", equity = openingAccount(unit, opening.description, root, ids, in: document)
