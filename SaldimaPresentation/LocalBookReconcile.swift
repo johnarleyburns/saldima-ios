@@ -20,11 +20,12 @@ extension LocalBook {
         if let balance = call.balance, balance.on.rawValue >= source.balanceOn ?? "" {
             (source.balance, source.balanceOn) = (balance.amount.rawValue, balance.on.rawValue)
         }
+        let unit = try await currency(of: call.accountId, in: store)
         let rows = try call.lines.enumerated().map { index, line in
-            let amount = try Money.parseHalfUp(line.amount.rawValue, fraction: 100)
+            let amount = try Money.parse(line.amount.rawValue, in: unit)
             return BankRecord.Row(
                 id: ids.guid(), link: source.id, bankId: "file:\(batch):\(index)", date: line.date.rawValue,
-                amount: try amount.formatted(fraction: 100), payee: String(line.text.prefix(500)), status: .pending,
+                amount: try amount.written(), payee: String(line.text.prefix(500)), status: .pending,
                 batch: batch)
         }
         do {
@@ -81,7 +82,7 @@ extension LocalBook {
             guard let ending = call.ending else { throw Self.invalid(say("Enter the balance of the statement.")) }
             var total = try Money.parseExact(now.starting.rawValue)
             for id in chosen { total = try Self.sum(total, try Money.parseExact(open[id]?.amount.rawValue ?? "0")) }
-            guard total.normalized() == (try Money.parseHalfUp(ending.rawValue, fraction: 100)).normalized() else {
+            guard total.normalized() == (try Money.parse(ending.rawValue, in: now.currency)).normalized() else {
                 throw Self.invalid(say("This does not add up to the statement yet, so nothing was marked."))
             }
         }

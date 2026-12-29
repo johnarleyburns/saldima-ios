@@ -291,12 +291,13 @@ extension LocalBook {
 
     func pay(_ call: PayDocument) async throws -> BusinessDone {
         let store = try opened().store
-        let amount = try Money.parseHalfUp(call.amount.rawValue, fraction: 100), found = try await find(call.id, in: store)
+        let found = try await find(call.id, in: store), amount = try Money.parse(call.amount.rawValue, in: found.currency)
+        let own = try await currency(of: store), units = try await store.foreignAccounts(), unit = call.accountId.flatMap { units[$0]?.code } ?? own
         let done = try await settle(
             [found], .init(
                 id: call.paymentId, amount: amount, day: call.date.rawValue, account: call.accountId, number: Self.short(call.number),
                 memo: Self.short(call.memo), existing: call.existing, keepsRest: call.keepsRest,
-                paid: try call.paid.map { try Money.parseHalfUp($0.rawValue, fraction: 100) }), in: store)
+                paid: try call.paid.map { try Money.parse($0.rawValue, in: unit) }), in: store)
         return .init(id: done)
     }
 
@@ -381,7 +382,7 @@ extension LocalBook {
             .sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }
         // Beyond a dozen, some of them come to almost any amount.
         guard let first = named.first, (2...12).contains(named.count), named.allSatisfy({ $0.partner == first.partner && $0.kind == first.kind }) else { return nil }
-        func cents(_ money: Money) -> Int64? { money.denom > 0 && 100 % money.denom == 0 ? money.num * (100 / money.denom) : nil }
+        func cents(_ money: Money) -> Int64? { money.denom > 0 && 1_000 % money.denom == 0 ? money.num * (1_000 / money.denom) : nil }
         let opens = named.compactMap { cents($0.open) }
         guard let wanted = cents(amount), opens.count == named.count else { return nil }
         let ways = (1..<(1 << named.count)).filter { way in

@@ -42,7 +42,7 @@ struct AccountFormTests {
     func adds() async throws {
         let model = try new(), place = try account("Bank").parentId
         #expect(model.card.type == "BANK" && model.card.parentId == place && model.card.unit == "USD" && !model.canSave)
-        #expect(model.units.prefix(4) == ["EUR", "GBP", "JPY", "KWD"] && model.units.contains("CHF") && !model.units.contains("BHD"))
+        #expect(model.units.prefix(4) == ["EUR", "GBP", "JPY", "KWD"] && model.units.contains("CHF") && model.units.contains("BHD"))
         (model.card.name, model.card.unit, model.opening) = ("Savings", "EUR", "1000.50")
         #expect(model.takesOpening && model.canSave)
         await model.save()

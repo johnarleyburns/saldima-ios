@@ -61,7 +61,7 @@ extension LocalBook {
         let units = try await check(others, in: store, anyCurrency: true), own = try await currency(of: store)
         let currency = call.moneyId.flatMap { units[$0] } ?? own
         guard others.allSatisfy({ units[$0] == currency }) else { throw Self.invalid(say("All accounts of a trade have to be in \(currency).")) }
-        func money(_ amount: Amount?) throws -> Money { try amount.map { try Money.parseHalfUp($0.rawValue, fraction: min(100, Money.coins(of: currency))) } ?? .zero }
+        func money(_ amount: Amount?) throws -> Money { try amount.map { try Money.parseHalfUp($0.rawValue, fraction: Money.coins(of: currency)) } ?? .zero }
 
         var amount = try money(call.amount), quantity = Money.zero, fee: Trade.Part?, income: Trade.Part?, price: Money?
         if call.kind != .dividend {

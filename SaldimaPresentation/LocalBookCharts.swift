@@ -51,7 +51,8 @@ extension LocalBook {
     }
 
     private func reply(_ data: ChartData, _ names: [Guid: String], _ currency: String, _ book: ReportBook, _ to: String) throws -> RunChart.Reply {
-        .init(
+        func cents(_ amount: Money) throws -> Amount { try Self.decimal(amount, Money.parts(of: currency)) }
+        return .init(
             currency: currency,
             points: try data.points.map { point in
                 guard let to = Day(point.to) else { throw ClientError.badReply }
@@ -67,14 +68,15 @@ extension LocalBook {
                 case .moneyIn: (kind, name) = (.moneyIn, "")
                 case .moneyOut: (kind, name) = (.moneyOut, "")
                 }
-                return .init(kind: kind, name: name, amounts: try line.amounts.map(Self.cents), shares: line.shares.map { Double($0.num) / Double($0.denom) })
+                return .init(kind: kind, name: name, amounts: try line.amounts.map(cents), shares: line.shares.map { Double($0.num) / Double($0.denom) })
             },
-            totals: try data.totals.map(Self.cents), complete: try !book.lacksPrices(on: to, .nearest))
+            totals: try data.totals.map(cents), complete: try !book.lacksPrices(on: to, .nearest))
     }
 
     private func reply(_ periods: [BalancePeriod], _ currency: String, _ book: ReportBook, _ to: String) throws -> RunChart.Reply {
+        func cents(_ amount: Money) throws -> Amount { try Self.decimal(amount, Money.parts(of: currency)) }
         func line(_ kind: RunChart.Series.Kind, _ amount: (BalancePeriod) -> Money) throws -> RunChart.Series {
-            .init(kind: kind, name: "", amounts: try periods.map { try Self.cents(amount($0)) }, shares: [])
+            .init(kind: kind, name: "", amounts: try periods.map { try cents(amount($0)) }, shares: [])
         }
         return .init(
             currency: currency,
@@ -85,7 +87,7 @@ extension LocalBook {
             series: periods.isEmpty ? [] : [
                 try line(.average, \.average), try line(.highest, \.highest), try line(.lowest, \.lowest), try line(.moneyIn, \.gained), try line(.moneyOut, \.lost),
             ],
-            totals: try periods.map { try Self.cents($0.average) }, complete: try !book.lacksPrices(on: to, .nearest))
+            totals: try periods.map { try cents($0.average) }, complete: try !book.lacksPrices(on: to, .nearest))
     }
 
     /// The balance of these accounts with everything that is scheduled.
@@ -98,9 +100,9 @@ extension LocalBook {
         func line(_ kind: RunChart.Series.Kind, _ amounts: [Money]) throws -> RunChart.Series { .init(kind: kind, name: "", amounts: try amounts.map(Self.cents), shares: []) }
         var series = [try line(.balance, found.map(\.balance))]
         if choices.hasLowest { series.append(try line(.lowest, found.map(\.lowest))) }
-        let reserve = try choices.reserve.map { try Money.parseHalfUp($0.rawValue, fraction: 100) }
+        let reserve = try choices.reserve.map { try Money.parse($0.rawValue, in: currency) }
         if let reserve { series.append(try line(.reserve, found.map { _ in reserve })) }
-        if let goal = try choices.goal.map({ try Money.add(Money.parseHalfUp($0.rawValue, fraction: 100), reserve ?? .zero) }) { series.append(try line(.goal, found.map { _ in goal })) }
+        if let goal = try choices.goal.map({ try Money.add(Money.parse($0.rawValue, in: currency), reserve ?? .zero) }) { series.append(try line(.goal, found.map { _ in goal })) }
         return .init(
             currency: currency,
             points: try found.map { point in

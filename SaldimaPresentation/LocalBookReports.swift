@@ -73,7 +73,7 @@ extension LocalBook {
             guard case .account(let id) = line.kind, let held = own[id], held.amount.num != 0 else { return row }
             return RunReport.Row(
                 kind: row.kind, name: row.name, depth: row.depth, amounts: row.amounts,
-                own: .init(amount: try Self.decimal(held.amount, held.isCurrency ? 100 : 10_000), unit: held.unit))
+                own: .init(amount: try Self.decimal(held.amount, held.isCurrency ? Money.parts(of: held.unit) : 10_000), unit: held.unit))
         }
         if call.report == .plannedSummary {
             // It is about what is to come, and not about what is there.
@@ -96,7 +96,7 @@ extension LocalBook {
         guard !found.rows.isEmpty else { return .init(currency: currency, rows: [], complete: true) }
         let names = book.names()
         func write(_ amounts: [Money?]) throws -> [Amount?] {
-            try zip(amounts, found.units).map { amount, unit in try amount.map { try Self.decimal($0, unit?.isCurrency == false ? 10_000 : 100) } }
+            try zip(amounts, found.units).map { amount, unit in try amount.map { try unit?.isCurrency == false ? Self.decimal($0, 10_000) : Self.cents($0) } }
         }
         let rows = try found.rows.map { row in
             guard let day = Day(row.day) else { throw ClientError.badReply }

@@ -16,7 +16,7 @@ struct ReconcileView: View {
                 Section {
                     DatePicker("Statement date", selection: $model.pickedDate, displayedComponents: .date)
                     LabeledContent(model.endingTitle) {
-                        TextField(AmountText.zero, text: $model.ending)
+                        TextField(AmountText.zero(in: model.currency), text: $model.ending)
                             .keyboardType(.numbersAndPunctuation)
                             .multilineTextAlignment(.trailing)
                     }

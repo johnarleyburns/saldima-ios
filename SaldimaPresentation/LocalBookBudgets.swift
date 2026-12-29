@@ -89,8 +89,9 @@ extension LocalBook {
         guard try await store.foreignAccounts()[account.guid]?.isCurrency != false else {
             throw Self.invalid(say("Shares cannot be planned for."))
         }
+        let own = try await currency(of: store), unit = try await store.foreignAccounts()[account.guid]?.code ?? own
         let amount = try call.amount.map { amount in
-            let typed = try Money.parseHalfUp(amount.rawValue, fraction: 100)
+            let typed = try Money.parse(amount.rawValue, in: unit)
             return part.isCreditNormal ? typed.negated() : typed
         }
         let edits = call.periods.map {

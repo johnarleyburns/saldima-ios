@@ -159,8 +159,8 @@ struct ChartOptionsForm: View {
         if model.report == .balanceForecast {
             Section {
                 Toggle("The least it will be from then on", isOn: $model.chart.hasLowest)
-                AmountField(title: say("Reserve"), amount: $model.chart.reserve)
-                AmountField(title: say("Goal"), amount: $model.chart.goal)
+                AmountField(title: say("Reserve"), currency: model.chartCurrency, amount: $model.chart.reserve)
+                AmountField(title: say("Goal"), currency: model.chartCurrency, amount: $model.chart.goal)
             } footer: {
                 Text("What should always be left, and what you are saving for on top of it. Each is drawn as a line.")
             }
@@ -210,6 +210,7 @@ struct ChartOptionsForm: View {
 /// An amount that need not be there.
 private struct AmountField: View {
     let title: String
+    let currency: String
     @Binding var amount: Amount?
     @State private var text = ""
 
@@ -220,8 +221,8 @@ private struct AmountField: View {
                 .multilineTextAlignment(.trailing)
         }
         .onAppear { text = amount.map { AmountText.typed($0.rawValue) } ?? "" }
-        .onChange(of: text) { amount = AmountText.read(text) }
+        .onChange(of: text) { amount = AmountText.read(text, in: currency) }
         // Taken back with all the others.
-        .onChange(of: amount) { if amount == nil, AmountText.read(text) != nil { text = "" } }
+        .onChange(of: amount) { if amount == nil, AmountText.read(text, in: currency) != nil { text = "" } }
     }
 }

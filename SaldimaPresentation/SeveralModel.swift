@@ -94,6 +94,6 @@ public final class SeveralModel {
     }
 
     private func text(_ money: Money) -> String {
-        (try? money.formatted(fraction: 100)).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } ?? ""
+        (try? money.written()).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } ?? ""
     }
 }

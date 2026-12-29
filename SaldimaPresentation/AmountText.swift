@@ -27,7 +27,9 @@ public enum AmountText {
         }
         // A yen has no parts. Should there be some all the same, they are not hidden.
         let isWhole = Money.hasNoCents(currency) && parts.decimals.allSatisfy { $0 == "." || $0 == "0" }
-        let number = habits.grouped(parts.whole) + (isWhole ? "" : parts.decimals.replacing(".", with: habits.decimal))
+        // A dinar has a thousand parts, and all three places are written.
+        let decimals = parts.decimals + (parts.decimals.count == 3 && Money.coins(of: currency) == 1_000 ? "0" : "")
+        let number = habits.grouped(parts.whole) + (isWhole ? "" : decimals.replacing(".", with: habits.decimal))
         let symbol = Money.currencyPrefix(for: currency)
         // Between words that run from right to left, an amount still runs from left to right.
         let start = habits.isRightToLeft ? "\u{200E}" : ""
@@ -36,11 +38,12 @@ public enum AmountText {
 
     /// Stands in an empty field.
     public static let zero = typed("0.00")
+    public static func zero(in currency: String) -> String { Mils.typed(0, in: currency) }
+
+    /// What somebody typed, or nil when it is no amount.
+    @MainActor public static func read(_ text: String, in currency: String) -> Amount? { NewReceiptModel.amount(from: text, in: currency) }
 
     /// "12.50" as this person would type it.
-    /// What somebody typed, or nil when it is no amount.
-    @MainActor public static func read(_ text: String) -> Amount? { NewReceiptModel.amount(from: text) }
-
     public static func typed(_ digits: String, habits: NumberHabits = .current) -> String { digits.replacing(".", with: habits.decimal) }
 
     /// The other way round: "1.234,50" from Germany is "1234.50".

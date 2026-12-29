@@ -134,40 +134,34 @@ public final class ReconcileModel: Identifiable {
     /// Usually everything up to that day is on the statement, or all that the bank
     /// has confirmed. If one of them comes out right, there is nothing left to do.
     private func tickWhatFits() {
-        guard isUntouched, let known, let wanted = endingCents else { return }
+        guard isUntouched, let known, let wanted = wantedEnding else { return }
         let cleared = Set(known.lines.filter(\.cleared).map(\.splitId)), all = Set(known.lines.map(\.splitId))
         ticked = [cleared, all].first { sum(of: $0) == wanted } ?? cleared
     }
 
     private func sum(of chosen: Set<Guid>) -> Int64? {
-        guard let known, var total = Self.cents(known.starting) else { return nil }
-        for line in known.lines where chosen.contains(line.splitId) { total += Self.cents(line.amount) ?? 0 }
+        guard let known, var total = Mils.of(known.starting) else { return nil }
+        for line in known.lines where chosen.contains(line.splitId) { total += Mils.of(line.amount) ?? 0 }
         return total
     }
 
     /// As the book counts: a debt is negative.
-    private var endingCents: Int64? {
-        let text = typed.trimmingCharacters(in: .whitespaces)
-        let isMinus = text.hasPrefix("-") || text.hasPrefix("\u{2212}")
-        let digits = isMinus ? String(text.dropFirst()) : text
-        let value: Int64? = !digits.isEmpty && digits.allSatisfy { "0.,".contains($0) } && digits.contains("0")
-            ? 0 : NewReceiptModel.amount(from: digits).flatMap(Self.cents)
-        return value.map { ($0 * (isMinus ? -1 : 1)) * (isDebt ? -1 : 1) }
-    }
+    private var wantedEnding: Int64? { Mils.read(typed, in: currency).map { isDebt ? -$0 : $0 } }
+    public var currency: String { known?.currency ?? account.currency }
 
     /// What is still missing, or nil without a balance to compare with.
     public var difference: String? {
-        guard let wanted = endingCents, let have = sum(of: ticked) else { return nil }
-        return Self.amount(wanted - have).map { AmountText.text($0, currency: known?.currency ?? account.currency) }
+        guard let wanted = wantedEnding, let have = sum(of: ticked) else { return nil }
+        return Mils.amount(wanted - have).map { AmountText.text($0, currency: currency) }
     }
 
-    public var isBalanced: Bool { endingCents != nil && endingCents == sum(of: ticked) }
+    public var isBalanced: Bool { wantedEnding != nil && wantedEnding == sum(of: ticked) }
     public var canFinish: Bool { isKnown && isBalanced && !isWorking && !isDone }
 
     // MARK: Saving
 
     public func finish() async {
-        guard canFinish, let ending = endingCents.flatMap(Self.amount) else { return }
+        guard canFinish, let ending = wantedEnding.flatMap(Mils.amount) else { return }
         await send(ending, finish: true)
     }
 
@@ -195,19 +189,11 @@ public final class ReconcileModel: Identifiable {
     }
 
     private func text(_ amount: Amount) -> String {
-        AmountText.text(amount, currency: known?.currency ?? account.currency, negated: isDebt)
-    }
-
-    private static func cents(_ amount: Amount) -> Int64? {
-        (try? Money.parseHalfUp(amount.rawValue, fraction: 100)).map { $0.num * (100 / $0.denom) }
-    }
-
-    private static func amount(_ cents: Int64) -> Amount? {
-        (try? Money(num: cents, denom: 100).formatted(fraction: 100)).flatMap(Amount.init)
+        AmountText.text(amount, currency: currency, negated: isDebt)
     }
 
     private static func turned(_ amount: Amount, _ isDebt: Bool) -> Amount {
-        guard isDebt, let value = cents(amount), let turned = Self.amount(-value) else { return amount }
+        guard isDebt, let value = Mils.of(amount), let turned = Mils.amount(-value) else { return amount }
         return turned
     }
 }

@@ -84,7 +84,7 @@ extension LocalBook {
         if let sides = call.sides {
             guard sides.count >= 2 else { throw Self.invalid(say("A transaction needs two sides.")) }
             // Its amount belongs to an invoice, which would no longer add up.
-            guard found.lots.isEmpty || !Self.differ(sides, found) else {
+            guard found.lots.isEmpty || !Self.differ(sides, found, code) else {
                 throw Self.invalid(say("This paid an invoice or a bill. Open that, take the payment back, and record it again."))
             }
             let shares = Set(try await store.foreignAccounts().filter { !$0.value.isCurrency }.keys)
@@ -177,18 +177,18 @@ extension LocalBook {
             say("This paid expense voucher \(whole.number). Open that and take the payment back.")))
     }
 
-    private static func differ(_ sides: [EntrySide], _ found: StoredTransaction) -> Bool {
+    private static func differ(_ sides: [EntrySide], _ found: StoredTransaction, _ code: String) -> Bool {
         guard sides.count == found.splits.count else { return true }
         for side in sides {
             guard let split = found.splits.first(where: { $0.guid == side.splitId }), split.accountGuid == side.accountId,
-                  let value = try? money(side.amount), value.normalized() == split.value.normalized() else { return true }
+                  let value = try? money(side.amount, code), value.normalized() == split.value.normalized() else { return true }
         }
         return false
     }
 
-    /// In another currency than the book's, to its smallest coin.
-    private static func money(_ amount: Amount, _ code: String? = nil) throws -> Money {
-        try Money.parseHalfUp(amount.rawValue, fraction: code.map(Money.hasNoCents) == true ? 1 : 100)
+    /// To the smallest coin of its currency.
+    private static func money(_ amount: Amount, _ code: String) throws -> Money {
+        try Money.parseHalfUp(amount.rawValue, fraction: Money.coins(of: code))
     }
     static var unequal: ToolFailure { invalid(say("The two sides are not the same amount.")) }
 

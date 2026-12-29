@@ -63,6 +63,8 @@ public final class ReportModel {
     private var reply: RunReport.Reply?
     private(set) var listed: RunLedger.Reply?
     private(set) var drawn: RunChart.Reply?
+    /// What amounts are typed in for a chart.
+    public var chartCurrency: String { drawn?.currency ?? "" }
     private var told: RunParty.Reply?
     private var ranked: RunCustomers.Reply?
     private(set) var filed: RunTaxReturn.Reply?

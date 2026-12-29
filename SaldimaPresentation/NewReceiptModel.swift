@@ -137,7 +137,7 @@ public final class NewReceiptModel: Identifiable {
     }
 
     /// "31.08", "$1,234.50" or "31,08" as the server wants it. Nil for nothing, or for no amount.
-    static func amount(from text: String, habits: NumberHabits = .current) -> Amount? {
+    static func amount(from text: String, in currency: String = "", habits: NumberHabits = .current) -> Amount? {
         var digits = text.filter { !$0.isWhitespace && !"$\u{20AC}\u{A3}'\u{2019}".contains($0) }
         if let mark = digits.lastIndex(where: { $0 == "." || $0 == "," }) {
             let cents = digits[digits.index(after: mark)...]
@@ -146,7 +146,7 @@ public final class NewReceiptModel: Identifiable {
             digits = cents.count == 3 && String(digits[mark]) != habits.decimal ? whole + cents : whole + "." + cents
             if cents.isEmpty { digits.removeLast() }
         }
-        guard digits.wholeMatch(of: /\d+(\.\d{1,2})?/) != nil, digits.contains(where: { ("1"..."9").contains($0) })
+        guard digits.wholeMatch(of: Money.coins(of: currency) == 1_000 ? /\d+(\.\d{1,3})?/ : /\d+(\.\d{1,2})?/) != nil, digits.contains(where: { ("1"..."9").contains($0) })
         else { return nil }
         return Amount(digits)
     }
@@ -280,7 +280,7 @@ public final class NewReceiptModel: Identifiable {
 
     private func call(dryRun: Bool, image: ReceiptImage? = nil) -> CreateReceipt? {
         let shop = fields.shop.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let amount = Self.amount(from: fields.amount), !shop.isEmpty, let date, let category, let paidFrom,
+        guard let amount = Self.amount(from: fields.amount, in: overview.overview?.book.currency ?? ""), !shop.isEmpty, let date, let category, let paidFrom,
               category != paidFrom
         else { return nil }
         return CreateReceipt(

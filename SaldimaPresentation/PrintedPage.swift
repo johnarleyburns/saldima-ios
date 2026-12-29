@@ -181,10 +181,10 @@ extension BusinessModel {
         guard let one = document(id), let total = one.total, !one.lines.isEmpty else { return nil }
         let isCash = isCash == true, look = pageChoices
         func money(_ amount: Amount) -> String { self.money(amount, one) }
-        func text(_ sum: Money) -> String { (try? sum.formatted(fraction: 100)).flatMap(Amount.init).map(money) ?? "?" }
+        func text(_ sum: Money) -> String { (try? sum.written()).flatMap(Amount.init).map(money) ?? "?" }
         /// Some prices have more decimals than the currency. None is rounded on paper.
         func price(_ typed: String) -> String {
-            guard let exact = InvoiceNumber.money(typed), exact.denom > 0, 100 % exact.normalized().denom == 0 else { return AmountText.typed(typed) }
+            guard let exact = InvoiceNumber.money(typed), exact.denom > 0, Money.parts(of: one.currency) % exact.normalized().denom == 0 else { return AmountText.typed(typed) }
             return text(exact)
         }
         func has(_ part: PageChoices.Part) -> Bool { look.parts.contains(part) }
@@ -215,7 +215,7 @@ extension BusinessModel {
         var due = total
         if let card = one.card, let paid = Self.sum([card]), let whole = Self.sum([total]), let rest = try? Money.subtract(whole, paid) {
             sums.append(.init(name: say("Paid by card"), value: text(paid.negated())))
-            due = (try? rest.formatted(fraction: 100)).flatMap(Amount.init) ?? total
+            due = (try? rest.written()).flatMap(Amount.init) ?? total
         }
         var page = PrintedPage(
             title: "\(look.title.isEmpty || one.isCreditNote || kind(of: id) != .invoice ? Self.word(one, kind(of: id)) : look.title) \(one.number)", state: isDraft ? say("Draft") : nil, facts: facts,

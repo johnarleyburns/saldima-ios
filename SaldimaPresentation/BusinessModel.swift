@@ -274,11 +274,11 @@ public final class BusinessModel {
     }
 
     func text(_ part: TaxRate.Part) -> String {
-        part.isPercent ? AmountText.typed(part.amount) + "%" : Amount(Self.padded(part.amount)).map(money) ?? part.amount
+        part.isPercent ? AmountText.typed(part.amount) + "%" : Amount(Self.padded(part.amount, currency)).map(money) ?? part.amount
     }
 
-    private static func padded(_ text: String) -> String {
-        InvoiceNumber.money(text).flatMap { try? $0.roundedHalfUp(toFraction: 100).formatted(fraction: 100) } ?? text
+    private static func padded(_ text: String, _ code: String) -> String {
+        InvoiceNumber.money(text).flatMap { try? $0.roundedHalfUp(toFraction: Money.parts(of: code)).written() } ?? text
     }
 
     /// "10% off", "Texas (8.25%)". Empty when there is neither.
@@ -348,7 +348,7 @@ public final class BusinessModel {
     public func accountName(_ id: Guid?) -> String? { id.flatMap(overview.account)?.name }
 
     private func text(_ money: Money, _ currency: String) -> String {
-        (try? money.formatted(fraction: 100)).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } ?? ""
+        (try? money.written()).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } ?? ""
     }
 
     static func isZero(_ amount: Amount) -> Bool { (try? Money.parseExact(amount.rawValue).num == 0) ?? true }
@@ -364,7 +364,7 @@ public final class BusinessModel {
 
     /// The ones in the book first.
     public var currencies: [String] {
-        let all = Locale.commonISOCurrencyCodes.filter { Money.coins(of: $0) <= 100 }
+        let all = Locale.commonISOCurrencyCodes
         let used = Set(overview.overview?.accounts.filter { $0.isShares != true }.map(\.currency) ?? []).union(partners.compactMap(\.card.currency))
         return used.sorted() + all.filter { !used.contains($0) }
     }
@@ -677,7 +677,7 @@ public final class DocumentFormModel: Identifiable {
 
     public func newTax() -> TaxFormModel { TaxFormModel(business) }
 
-    private func text(_ money: Money) -> String? { (try? money.formatted(fraction: 100)).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } }
+    private func text(_ money: Money) -> String? { (try? money.written()).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } }
 
     public var canSave: Bool {
         !isWorking && (partner != nil || !newName.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -862,9 +862,9 @@ public final class PaymentFormModel: Identifiable {
 
     /// At the price of the day. A zero when there is none.
     public var suggestion: String {
-        guard let otherCurrency, let rate = rates[rateKey], let typed = NewReceiptModel.amount(from: amount).flatMap({ try? Money.parseExact($0.rawValue) }) else { return AmountText.zero }
-        let coins = Money.coins(of: otherCurrency) == 1 ? Int64(1) : 100
-        return (try? Money.multiply(typed, rate).rounded(toFraction: coins).formatted(fraction: coins)).map { AmountText.typed($0) } ?? AmountText.zero
+        guard let otherCurrency, let rate = rates[rateKey], let typed = NewReceiptModel.amount(from: amount, in: document.currency).flatMap({ try? Money.parseExact($0.rawValue) }) else { return AmountText.zero }
+        let coins = Money.coins(of: otherCurrency)
+        return (try? Money.multiply(typed, rate).rounded(toFraction: coins).formatted(fraction: coins)).map { AmountText.typed($0) } ?? AmountText.zero(in: otherCurrency)
     }
 
     public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
@@ -882,9 +882,9 @@ public final class PaymentFormModel: Identifiable {
 
     /// "$30.00", when it is more than is open.
     public var rest: String? {
-        guard !document.isCreditNote, let typed = NewReceiptModel.amount(from: amount).flatMap({ try? Money.parseExact($0.rawValue) }),
+        guard !document.isCreditNote, let typed = NewReceiptModel.amount(from: amount, in: document.currency).flatMap({ try? Money.parseExact($0.rawValue) }),
               let open = try? Money.parseExact(document.open.rawValue), let rest = try? Money.subtract(typed, open), rest.num > 0 else { return nil }
-        return (try? rest.formatted(fraction: 100)).flatMap(Amount.init).map { business.money($0, document) }
+        return (try? rest.written()).flatMap(Amount.init).map { business.money($0, document) }
     }
 
     /// Looks for a payment that came with the bank's transactions, so that it is not entered twice.
@@ -899,10 +899,10 @@ public final class PaymentFormModel: Identifiable {
     public func amount(_ item: ListPossiblePayments.Item) -> String { business.money(item.amount, document) }
 
     public var canSave: Bool {
-        !isWorking && (existing != nil || (account != nil && NewReceiptModel.amount(from: amount) != nil && (otherCurrency == nil || typedPaid != nil || rates[rateKey] != nil)))
+        !isWorking && (existing != nil || (account != nil && NewReceiptModel.amount(from: amount, in: document.currency) != nil && (otherCurrency == nil || typedPaid != nil || rates[rateKey] != nil)))
     }
 
-    private var typedPaid: Amount? { otherCurrency == nil ? nil : NewReceiptModel.amount(from: paid) }
+    private var typedPaid: Amount? { otherCurrency.flatMap { NewReceiptModel.amount(from: paid, in: $0) } }
 
     public func save() async {
         if let item = known.first(where: { $0.id == existing }) {
@@ -911,7 +911,7 @@ public final class PaymentFormModel: Identifiable {
             isSaved = await business.run { _ = try await $0.call(call) }
             return
         }
-        guard canSave, let account, let amount = NewReceiptModel.amount(from: amount) else { return }
+        guard canSave, let account, let amount = NewReceiptModel.amount(from: amount, in: document.currency) else { return }
         let call = PayDocument(
             id: document.id, paymentId: paymentId, amount: amount, date: business.when.dayOf(date), accountId: account, number: number,
             memo: memo, keepsRest: keepsRest && rest != nil, paid: typedPaid)

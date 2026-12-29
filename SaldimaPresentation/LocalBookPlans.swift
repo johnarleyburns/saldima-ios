@@ -52,7 +52,7 @@ extension LocalBook {
         } else if plan.sides.contains(where: \.isFormula) {
             try await formulas(plan.sides, in: store)
         } else {
-            try await fixed(plan.sides, in: store)
+            try await fixed(plan.sides, in: store, as: plan.currency ?? there?.currency ?? currency(of: store))
         }
         let rules = plan.rules.map(Self.recurrence)
         let draft = ScheduledTransactionDraft(
@@ -72,10 +72,10 @@ extension LocalBook {
         return .init(id: plan.id)
     }
 
-    private func fixed(_ sides: [Plan.Side], in store: BookStore) async throws -> [ScheduledSplit] {
+    private func fixed(_ sides: [Plan.Side], in store: BookStore, as code: String) async throws -> [ScheduledSplit] {
         guard sides.count >= 2, Set(sides.map(\.accountId)).count >= 2 else { throw Self.invalid(say("Choose two different accounts.")) }
         _ = try await check(sides.map(\.accountId), in: store, anyCurrency: true)
-        let splits = try sides.map { ScheduledSplit(accountGuid: $0.accountId, value: try Money.parseHalfUp($0.amount.rawValue, fraction: 100), memo: Self.words($0.memo)) }
+        let splits = try sides.map { ScheduledSplit(accountGuid: $0.accountId, value: try Money.parse($0.amount.rawValue, in: code), memo: Self.words($0.memo)) }
         guard splits.allSatisfy({ $0.value.num != 0 }) else { throw Self.invalid(say("The amount must be more than zero.")) }
         guard try splits.reduce(Money.zero, { try Money.add($0, $1.value) }).num == 0 else { throw Self.unequal }
         return splits

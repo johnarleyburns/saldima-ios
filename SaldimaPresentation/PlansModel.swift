@@ -94,7 +94,7 @@ public final class PlansModel {
     private func row(_ plan: Plan, _ subtitle: String, due: ListPlans.Due? = nil) -> Row {
         // Half of all that moves.
         let sum = BusinessModel.sum(plan.sides.map(\.amount).filter { !$0.rawValue.hasPrefix("-") })
-        let amount = due.map(\.amount) ?? (plan.canEnter && !plan.sides.contains(where: \.isFormula) ? sum.flatMap { try? $0.formatted(fraction: 100) }.flatMap(Amount.init) : nil)
+        let amount = due.map(\.amount) ?? (plan.canEnter && !plan.sides.contains(where: \.isFormula) ? sum.flatMap { try? $0.written() }.flatMap(Amount.init) : nil)
         return Row(
             plan: plan, title: plan.name, subtitle: subtitle,
             amount: amount.map { AmountText.text($0, currency: plan.currency ?? reply?.currency ?? "USD") } ?? "", day: due?.day, isReady: due?.amount != nil)

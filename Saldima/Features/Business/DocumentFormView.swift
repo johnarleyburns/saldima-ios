@@ -442,7 +442,7 @@ struct PaymentFormView: View {
                 if model.existing == nil {
                     Section {
                         LabeledContent("Amount") {
-                            TextField(AmountText.zero, text: $model.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                            TextField(AmountText.zero(in: model.document.currency), text: $model.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                         }
                         DatePicker("Date", selection: $model.date, displayedComponents: .date)
                         Picker(model.comesIn ? say("Paid into") : say("Paid from"), selection: $model.account) {

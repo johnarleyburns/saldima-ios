@@ -209,7 +209,7 @@ public final class ImportModel: Identifiable {
         }
         let currency = account.flatMap(overview.account)?.currency ?? overview.overview?.book.currency ?? "USD"
         func text(_ money: Money) -> String {
-            (try? money.formatted(fraction: 100)).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } ?? ""
+            (try? money.written()).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } ?? ""
         }
         return (text(moneyIn), text(moneyOut))
     }
@@ -255,7 +255,7 @@ public final class ImportModel: Identifiable {
                 guard let statement = try? source.statement.get(), !statement.rows.isEmpty || statement.opening != nil else { continue }
                 let isTurned = isTurned(source)
                 func amount(_ money: Money) -> Amount? {
-                    (try? (isTurned ? money.negated() : money).formatted(fraction: 100)).flatMap(Amount.init)
+                    (try? (isTurned ? money.negated() : money).written()).flatMap(Amount.init)
                 }
                 let lines = statement.rows.compactMap { row in
                     Day(row.date).flatMap { day in amount(row.amount).map { AddStatement.Line(date: day, amount: $0, text: row.text) } }

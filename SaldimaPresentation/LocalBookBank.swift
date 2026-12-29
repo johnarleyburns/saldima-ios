@@ -309,8 +309,8 @@ extension LocalBook {
         var alike: [String: Int] = [:]
         // Zero means that the bank has not posted it yet. It comes back when it is.
         return try transactions.filter { $0.posted > 0 }.map { transaction in
-            guard let value = try? Money.parseHalfUp(transaction.amount, fraction: 100),
-                  let amount = try? value.formatted(fraction: 100), transaction.posted < 1e11
+            guard let value = try? Money.parseHalfUp(transaction.amount, fraction: 1_000),
+                  let amount = try? value.written(), transaction.posted < 1e11
             else { throw SimplefinFeed.Trouble.unreadable }
             let date = Date(timeIntervalSince1970: transaction.posted).formatted(.iso8601.year().month().day())
             var bankId = transaction.id

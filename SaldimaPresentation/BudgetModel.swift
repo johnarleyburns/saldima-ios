@@ -137,7 +137,7 @@ public final class BudgetModel {
         }
         let (plan, real) = (Double(planned.rawValue) ?? 0, Double(row.happened.rawValue) ?? 0)
         let left = BusinessModel.sum([planned]).flatMap { plan in BusinessModel.sum([row.happened]).flatMap { try? Money.subtract(plan, $0) } } ?? .zero
-        let size = (try? (left.num < 0 ? left.negated() : left).formatted(fraction: 100)).flatMap(Amount.init).map(text) ?? ""
+        let size = (try? (left.num < 0 ? left.negated() : left).written()).flatMap(Amount.init).map(text) ?? ""
         // More than was planned is only bad when it was spent.
         let rest = switch (part, left.num) {
         case (.expenses, 0): say("Used up")
@@ -220,7 +220,7 @@ public final class BudgetModel {
     /// Nothing typed takes the plan away. True when it is saved.
     public func plan(_ typed: String, note: String, for account: Guid, _ reach: Reach) async -> Bool {
         guard let budget else { return false }
-        let amount = AmountText.read(typed)
+        let amount = AmountText.read(typed, in: overview.account(account)?.currency ?? "")
         guard amount != nil || typed.allSatisfy(\.isWhitespace) else {
             problem = say("That is not an amount.")
             return false

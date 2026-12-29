@@ -36,7 +36,7 @@ extension LocalBook {
         }
         var opening: OpeningBalance?
         if call.id == nil, !card.isGroup, let typed = call.opening, let day = call.openedOn {
-            let value = try Money.parseHalfUp(typed.rawValue, fraction: min(100, Money.coins(of: card.unit)))
+            let value = try Money.parseHalfUp(typed.rawValue, fraction: Money.coins(of: card.unit))
             let isDebt = Kind(card.type).isCreditNormal
             opening = OpeningBalance(date: day.rawValue, value: isDebt ? value.negated() : value, description: say("Opening Balances"))
         }

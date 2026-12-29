@@ -192,7 +192,7 @@ extension ReportModel {
 
     private func sum(_ amounts: [Amount]) -> Amount? {
         guard let sum = try? amounts.map({ try Money.parseExact($0.rawValue) }).reduce(.zero, Money.add) else { return nil }
-        return (try? sum.formatted(fraction: 100)).flatMap(Amount.init)
+        return (try? sum.written()).flatMap(Amount.init)
     }
 
     // MARK: To take away

@@ -58,7 +58,7 @@ struct TradeView: View {
     private var basics: some View {
         Section {
             if model.kind != .dividend { field(model.countTitle, "0", $model.count) }
-            if model.kind != .split { field(say("Amount in \(model.currency)"), AmountText.zero, $model.amount) }
+            if model.kind != .split { field(say("Amount in \(model.currency)"), AmountText.zero(in: model.currency), $model.amount) }
             DatePicker("Date", selection: $model.pickedDate, displayedComponents: .date)
         } footer: {
             VStack(alignment: .leading) {
@@ -72,7 +72,7 @@ struct TradeView: View {
         Section {
             row(.money)
             if model.kind != .dividend {
-                field(say("Fee"), AmountText.zero, $model.fee)
+                field(say("Fee"), AmountText.zero(in: model.currency), $model.fee)
                 if !model.fee.isEmpty { feeRow }
             }
             if model.kind == .sell { field(say("Profit"), model.profitSuggestion, $model.profit, .numbersAndPunctuation) }
