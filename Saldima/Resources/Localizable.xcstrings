@@ -7060,6 +7060,83 @@
     }
    }
   },
+  "1 %@ is %@.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@ يساوي %@."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@ entspricht %@."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@ son %@."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@ vaut %@."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@ vale %@."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@は%@です。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@은(는) %@입니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@ is %@."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@ vale %@."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@ — это %@."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@等于%@。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1 %@等於%@。"
+     }
+    }
+   }
+  },
   "1 bill added and posted.": {
    "extractionState": "manual",
    "localizations": {
@@ -14294,6 +14371,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Сумма: %@"
+     }
+    }
+   }
+  },
+  "Amount in %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المبلغ بعملة %@"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Betrag in %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importe en %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Montant en %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importo in %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "金額(%@)"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "금액(%@)"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bedrag in %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Valor em %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сумма в %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "金额(%@)"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "金額(%@)"
      }
     }
    }
@@ -35866,6 +36020,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "請輸入天數。"
+     }
+    }
+   }
+  },
+  "Enter the amount in %@ too.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أدخل المبلغ بعملة %@ أيضًا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gib auch den Betrag in %@ ein."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Introduce también el importe en %@."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saisissez aussi le montant en %@."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inserisci anche l’importo in %@."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@での金額も入力してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 금액도 입력하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voer ook het bedrag in %@ in."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Digite também o valor em %@."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Введите также сумму в %@."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请同时输入以%@计的金额。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請同時輸入以%@計的金額。"
      }
     }
    }
@@ -96280,79 +96511,79 @@
     }
    }
   },
-  "The part in another currency can only be changed in desktop GnuCash for now.": {
+  "The part in shares can only be changed in desktop GnuCash for now.": {
    "extractionState": "manual",
    "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يمكن حاليًا تغيير الجزء المقيّد بالأسهم إلا في GnuCash على الكمبيوتر."
+     }
+    },
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Der Teil in einer anderen Währung lässt sich vorerst nur in GnuCash auf dem Computer ändern."
+      "value": "Der Teil in Aktien lässt sich vorerst nur in GnuCash am Computer ändern."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "La parte en otra moneda solo se puede cambiar de momento en GnuCash de escritorio."
+      "value": "Por ahora, la parte en acciones solo se puede cambiar en GnuCash para ordenador."
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "La partie dans une autre devise ne peut être modifiée pour l’instant que dans GnuCash sur ordinateur."
+      "value": "Pour l’instant, la partie en actions ne peut être modifiée que dans GnuCash sur ordinateur."
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "La parte in un’altra valuta si può modificare per ora solo in GnuCash sul computer."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "A parte em outra moeda só pode ser alterada no GnuCash do computador por enquanto."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Het deel in een andere valuta kan voorlopig alleen in GnuCash op de computer worden gewijzigd."
-     }
-    },
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "لا يمكن تغيير الجزء الذي بعملة أخرى حاليًا إلا في GnuCash على الكمبيوتر."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "目前只能在桌面版 GnuCash 中更改使用其他货币的部分。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "目前只能在桌面版 GnuCash 中更改使用其他貨幣的部分。"
+      "value": "Per ora la parte in azioni si può modificare solo in GnuCash per computer."
      }
     },
     "ja": {
      "stringUnit": {
       "state": "translated",
-      "value": "別の通貨の部分は、今のところデスクトップ版GnuCashでのみ変更できます。"
+      "value": "株式の部分は、今のところパソコン版のGnuCashでのみ変更できます。"
      }
     },
     "ko": {
      "stringUnit": {
       "state": "translated",
-      "value": "다른 통화로 된 부분은 현재 데스크탑 GnuCash에서만 변경할 수 있습니다."
+      "value": "주식 부분은 현재 데스크톱 GnuCash에서만 변경할 수 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het deel in aandelen kan voorlopig alleen in GnuCash op de computer worden gewijzigd."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Por enquanto, a parte em ações só pode ser alterada no GnuCash para computador."
      }
     },
     "ru": {
      "stringUnit": {
       "state": "translated",
-      "value": "Часть в другой валюте пока можно изменить только в GnuCash на компьютере."
+      "value": "Часть в акциях пока можно изменить только в GnuCash на компьютере."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "股票部分目前只能在桌面版 GnuCash 中更改。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "股票部分目前只能在桌面版 GnuCash 中更改。"
      }
     }
    }
