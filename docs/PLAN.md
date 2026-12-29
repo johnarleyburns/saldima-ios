@@ -196,7 +196,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   to another account, and those below it move up. Budget numbers of a deleted account are not moved.
 - [x] 6.4c Reconciling, importing statements into and linking a bank to accounts in other currencies. What goes to an account in another
   currency than the bank's is turned at the nearest price of the book, and refused when there is none.
-- [ ] 6.4f Invoices in other currencies, and paying one from an account in another currency.
+- [x] 6.4f Invoices and bills in the currency of their customer or vendor, posted and paid as GnuCash does it, entry for entry
+  (`scripts/make-currency-business-fixture.py`). An account in another currency gets its part at the nearest price of the book, and a
+  payment from one can say what left it. A customer keeps the currency once there is an invoice.
 - [x] 6.4d Shares: an account for a share or a fund, bought, sold, a dividend and a split, written as GnuCash's manual describes. The profit
   of a sale is worked out from the oldest shares (first in, first out) and can be typed over. Missing: selling what one does not have,
   return of capital, lots as GnuCash shows them, prices from the internet.

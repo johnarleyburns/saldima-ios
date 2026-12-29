@@ -372,7 +372,7 @@ extension LocalBook {
 
         let postable = Set(try await postable(in: store).map(\.account.guid))
         let transactions = try await store.transactions()
-        let waiting = page.isEmpty ? [] : try await waiting(in: store), foreign = try await store.foreignAccounts()
+        let waiting = page.isEmpty ? [] : try await waiting(in: store), foreign = try await store.foreignAccounts(), own = try await currency(of: store)
         let amounts = Set(try page.map { try Money.parseExact($0.amount).normalized() })
         var hints: [String: Hints] = [:]
         let items = try page.compactMap { row -> PendingBankTransaction? in
@@ -387,7 +387,7 @@ extension LocalBook {
             return .init(
                 id: row.id, linkId: row.link, accountId: account, date: day, amount: amount, description: row.payee,
                 memo: "", suggestion: guess.map { .init(accountId: $0, source: .history) },
-                possibleMatch: hint.match(value, on: day), payment: foreign[account] == nil ? Self.payment(value, on: day, row.payee, waiting) : nil)
+                possibleMatch: hint.match(value, on: day), payment: Self.payment(value, on: day, row.payee, waiting.filter { $0.currency == foreign[account]?.code ?? own }))
         }
         return .init(
             items: items, total: rows.count, nextCursor: start + page.count < rows.count ? page.last?.cursor : nil)

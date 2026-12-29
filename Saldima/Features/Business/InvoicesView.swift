@@ -263,16 +263,16 @@ private struct DocumentView: View {
                 ) {
                     EmptyView()
                 } trailing: {
-                    Text(model.money(line.amount)).font(.saldimaAmount)
+                    Text(model.money(line.amount, one)).font(.saldimaAmount)
                 }
                 .accessibilityElement(children: .combine)
             }
             ForEach(Array(one.taxes.enumerated()), id: \.offset) { _, tax in
-                LabeledContent(tax.account) { Text(model.money(tax.amount)).font(.saldimaAmount) }
+                LabeledContent(tax.account) { Text(model.money(tax.amount, one)).font(.saldimaAmount) }
             }
-            if let card = one.card { LabeledContent("Paid by card") { Text(model.money(card)).font(.saldimaAmount) } }
+            if let card = one.card { LabeledContent("Paid by card") { Text(model.money(card, one)).font(.saldimaAmount) } }
             if let total = one.total {
-                LabeledContent("Total") { Text(model.money(total)).font(.saldimaAmount) }.fontWeight(.semibold)
+                LabeledContent("Total") { Text(model.money(total, one)).font(.saldimaAmount) }.fontWeight(.semibold)
                 if !one.lines.isEmpty { Button("Print or send") { isPrinting = true } }
             }
         } footer: {
@@ -317,7 +317,7 @@ private struct DocumentView: View {
         Section("Payments") {
             ForEach(one.payments) { paid in
                 LabeledContent {
-                    Text(model.money(paid.amount)).font(.saldimaAmount)
+                    Text(model.money(paid.amount, one)).font(.saldimaAmount)
                 } label: {
                     Text(model.dayText(paid.date))
                     Text(paid.account)
@@ -330,7 +330,7 @@ private struct DocumentView: View {
             if !uses.isEmpty {
                 Menu(model.kind(of: id) == .invoice ? say("Use it for an invoice") : say("Use it for a bill")) {
                     ForEach(uses) { other in
-                        Button(say("\(other.number), \(model.money(other.open)) open")) { Task { await model.use(id, for: other.id) } }
+                        Button(say("\(other.number), \(model.money(other.open, one)) open")) { Task { await model.use(id, for: other.id) } }
                     }
                 }
             }
@@ -485,6 +485,13 @@ private struct PartnerView: View {
                         }
                     } else {
                         TextField("Notes", text: $card.notes, axis: .vertical)
+                    }
+                    if model.canChangeCurrency(id) {
+                        Picker("Currency", selection: $card.currency) {
+                            ForEach(model.currencies, id: \.self) { Text(model.name(ofCurrency: $0)).tag(String?.some($0)) }
+                        }
+                    } else if let currency = card.currency {
+                        LabeledContent("Currency", value: model.name(ofCurrency: currency))
                     }
                     if !model.terms.isEmpty, model.kind != .voucher {
                         Picker("Payment terms", selection: $card.terms) {

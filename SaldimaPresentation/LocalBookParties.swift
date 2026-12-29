@@ -10,7 +10,7 @@ extension LocalBook {
         let report = try await store.partyReport(
             on: call.party, isJob: call.isJob, from: call.from.rawValue, to: call.to.rawValue, isAgedByPosting: call.isAgedByPosting)
         return .init(
-            currency: try await currency(of: store), before: try Self.cents(report.before),
+            currency: try await store.currency(ofParty: call.party), before: try Self.cents(report.before),
             lines: try report.lines.map { line in
                 guard let day = Day(line.day) else { throw ClientError.badReply }
                 let kind: RunParty.Line.Kind = switch line.kind {

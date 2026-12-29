@@ -206,13 +206,15 @@ public final class ReviewModel {
         guard let paid = try? Money.parseExact(row.item.amount.rawValue.replacing("-", with: "")) else { return accounts }
         let sections = Self.kinds(of: row.item).map { kind in
             CategoryList.Section(
-                title: kind.pick(say("Open invoices"), say("Open bills"), say("Open expense vouchers")), rows: open(kind, atLeast: paid, search))
+                title: kind.pick(say("Open invoices"), say("Open bills"), say("Open expense vouchers")), rows: open(kind, atLeast: paid, currency(of: row.item.accountId), search))
         }.filter { !$0.rows.isEmpty }
         return sections.isEmpty ? accounts : CategoryList(sections + accounts.sections)
     }
 
-    private func open(_ kind: BusinessKind, atLeast paid: Money, _ search: String) -> [CategoryList.Row] {
+    private func open(_ kind: BusinessKind, atLeast paid: Money, _ currency: String, _ search: String) -> [CategoryList.Row] {
         openDocuments(kind).filter { one in
+            // The bank's money is in the currency of its account.
+            guard one.currency == currency else { return false }
             guard let open = try? Money.parseExact(one.open.rawValue), let left = try? Money.subtract(open, paid), left.num >= 0 else { return false }
             return search.isEmpty || "\(one.partnerName) \(one.number)".localizedCaseInsensitiveContains(search)
         }.map { one in
@@ -224,7 +226,7 @@ public final class ReviewModel {
 
     /// For one deposit that pays several invoices. Nil when they are not worth it.
     public func several(for row: ReviewRow) -> SeveralModel? {
-        let kind = Self.kinds(of: row.item)[0], open = openDocuments(kind)
+        let kind = Self.kinds(of: row.item)[0], currency = self.currency(of: row.item.accountId), open = openDocuments(kind).filter { $0.currency == currency }
         guard !open.isEmpty, let paid = try? Money.parseExact(row.item.amount.rawValue.replacing("-", with: "")),
               let sum = BusinessModel.sum(open.map(\.open)), let left = try? Money.subtract(sum, paid), open.count > 1 || left.num < 0 else { return nil }
         return SeveralModel(paid, kind, open, chosen: Set(payment(of: row.item)?.documentIds ?? []), currency: currency, when: when) { [weak self] in

@@ -68,12 +68,20 @@ public struct CustomerSummary: Equatable, Sendable {
 }
 
 extension BookStore {
+    public func currency(ofParty party: Guid) throws -> String {
+        guard let document else { throw BookStoreError.cannotOpen }
+        let partner = document.jobs().first { $0.id == party }?.partner ?? party
+        return BusinessKind.allCases.lazy.flatMap(document.owners).first { $0.guid == partner }?.currency ?? document.currency()?.code ?? "USD"
+    }
+
     /// Its age is counted from the due day, or from the day of posting, when `isAgedByPosting`. GnuCash calls what is due
     /// today late, and what is 30 days late more than that. With `hasEdgesOfGnuCash` it is the same here, for the tests.
     public func partyReport(
         on party: Guid, isJob: Bool = false, from: String, to: String, isAgedByPosting: Bool = false, hasEdgesOfGnuCash: Bool = false
     ) throws -> PartyReport {
-        let documents = try documents().filter { $0.posted != nil && $0.transaction != nil && (isJob ? $0.job == party : $0.partner == party) }
+        // One that was once billed in another currency is reported on in the one that it has.
+        let code = try currency(ofParty: party)
+        let documents = try documents().filter { $0.currency == code && $0.posted != nil && $0.transaction != nil && (isJob ? $0.job == party : $0.partner == party) }
         var all: [Guid: StoredTransaction] = [:]
         for one in try transactions() { all[one.guid] = one }
 
@@ -87,7 +95,7 @@ extension BookStore {
         }
         var ahead: [(day: String, amount: Money)] = [], holders = Set(documents.compactMap(\.account))
         if !isJob {
-            for part in try paidAhead(by: party) {
+            for part in try paidAhead(by: party) where part.currency == code {
                 ahead.append((part.day, part.amount))
                 holders.insert(part.account)
                 let old = paid[part.transaction] ?? (.zero, [])

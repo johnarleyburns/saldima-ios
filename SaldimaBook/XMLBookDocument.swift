@@ -3162,7 +3162,8 @@ extension XMLBookDocument {
             if let ref = ref(node), ref.space != "CURRENCY" { names[ref] = firstChild(node, localName: "name").map(decodedText) ?? "" }
         }
         let base = CommodityRef(space: "CURRENCY", id: code)
-        let others = Set(children(book, localName: "account").compactMap { firstChild($0, localName: "commodity").flatMap(ref) }).subtracting([base]).filter { $0.space != "template" }
+        let others = Set(children(book, localName: "account").compactMap { firstChild($0, localName: "commodity").flatMap(ref) })
+            .union(BusinessKind.allCases.flatMap(owners).compactMap(\.currency).map { CommodityRef(space: "CURRENCY", id: $0) }).subtracting([base]).filter { $0.space != "template" }
         // Currencies before shares.
         return [(base, "")] + others.sorted { ($0.space == "CURRENCY" ? 0 : 1, $0.id, $0.space) < ($1.space == "CURRENCY" ? 0 : 1, $1.id, $1.space) }.map { ($0, names[$0] ?? "") }
     }

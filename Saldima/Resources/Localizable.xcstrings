@@ -49351,83 +49351,6 @@
     }
    }
   },
-  "It is in another currency. That is not possible here yet.": {
-   "extractionState": "manual",
-   "localizations": {
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Das ist in einer anderen Währung. Das geht hier noch nicht."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Está en otra moneda. Aquí todavía no es posible."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "C’est dans une autre devise. Ce n’est pas encore possible ici."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "È in un’altra valuta. Qui non è ancora possibile."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Está em outra moeda. Isso ainda não é possível aqui."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Dit is in een andere valuta. Dat kan hier nog niet."
-     }
-    },
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "هذا بعملة أخرى. غير ممكن هنا بعد."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "使用其他货币，这里暂不支持。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "使用其他貨幣，這裡暫不支援。"
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "別の通貨です。ここではまだ対応していません。"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "다른 통화입니다. 아직 지원되지 않습니다."
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Это в другой валюте. Здесь это пока невозможно."
-     }
-    }
-   }
-  },
   "It is linked to a bank. Remove the link in Settings first.": {
    "extractionState": "manual",
    "localizations": {
@@ -110300,6 +110223,83 @@
     }
    }
   },
+  "Those are in different currencies.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هذه بعملات مختلفة."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sie sind in verschiedenen Währungen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Están en monedas distintas."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ils sont dans des devises différentes."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sono in valute diverse."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "通貨が異なります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "통화가 서로 다릅니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die zijn in verschillende valuta’s."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eles estão em moedas diferentes."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Они в разных валютах."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它们的币种不同。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它們的幣別不同。"
+     }
+    }
+   }
+  },
   "Tick all": {
    "extractionState": "manual",
    "localizations": {
@@ -119702,6 +119702,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "В вашей книге %@: %@"
+     }
+    }
+   }
+  },
+  "Your book has no price that says what %@ is worth in %@. Add one under Settings, Prices.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يوجد في دفترك سعر يبيّن قيمة %@ مقابل %@. أضف سعرًا من الإعدادات، الأسعار."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In deinem Buch steht kein Kurs, der sagt, was %@ in %@ wert ist. Füge einen unter Einstellungen, Kurse hinzu."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu libro no tiene ningún precio que indique cuánto vale %@ en %@. Añade uno en Ajustes, Precios."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre livre ne contient aucun cours indiquant la valeur de %@ en %@. Ajoutez-en un dans Réglages, Cours."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il tuo libro non ha un prezzo che dica quanto vale %@ in %@. Aggiungine uno in Impostazioni, Prezzi."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@を%@に換算する価格が帳簿にありません。「設定」の「価格」で追加してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부에 %@을(를) %@(으)로 환산할 가격이 없습니다. 설정의 가격에서 추가하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je boek heeft geen koers die zegt wat %@ waard is in %@. Voeg er een toe onder Instellingen, Koersen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seu livro não tem um preço que diga quanto vale %@ em %@. Adicione um em Ajustes, Preços."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В вашей книге нет цены, показывающей, сколько стоит %@ в %@. Добавьте её в разделе «Настройки», «Цены»."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "账本中没有%@兑%@的价格。请在“设置”的“价格”中添加。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳本中沒有%@兌%@的價格。請在「設定」的「價格」中加入。"
      }
     }
    }

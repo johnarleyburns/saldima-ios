@@ -599,8 +599,8 @@ extension BookStore {
         }
     }
 
-    /// All of them with one save, or none.
-    public func add(_ documents: [NewDocument], _ kind: BusinessKind, account: Guid?, ids: any IDGenerator) throws {
+    /// All of them with one save, or none. `accounts` are where what is owed goes, by currency.
+    public func add(_ documents: [NewDocument], _ kind: BusinessKind, accounts: [String: Guid], ids: any IDGenerator) throws {
         guard let document else { throw BookStoreError.cannotOpen }
         var added: [String: Guid] = [:]
         do {
@@ -617,7 +617,8 @@ extension BookStore {
                 let guid = new.replaces ?? ids.guid()
                 try write(kind, fields, as: guid, to: document, ids: ids)
                 if let posting = new.posting {
-                    guard let account else { throw BusinessError.wrongAccount }
+                    let code = document.documents().first { $0.guid == guid }?.currency
+                    guard let account = code.flatMap({ accounts[$0] }) else { throw BusinessError.wrongAccount }
                     try enter(guid, on: posting.day, due: posting.due, account: account, in: document, ids: ids)
                 }
             }

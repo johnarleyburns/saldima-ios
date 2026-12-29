@@ -148,6 +148,12 @@ The same book, December 31, 2026, average cost, common currency: 100 pounds boug
 
 The same book, Income Over Time, 2026 by quarters, average cost: April to June is $935.97. Without the lunch of July 1 it is $935.55.
 
+### 26. Posting an invoice without an exchange rate leaves it half posted
+
+An invoice in euros with a line for an income account in dollars, and no price on it. `gncInvoicePostToAccount` says "Multiple commodities with no price"
+and returns nothing, but the invoice keeps a posting date and a lot, without a transaction, and is saved like that. Seen by calling the library
+of 5.16. The window asks for a rate first, so it was not seen there.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.
