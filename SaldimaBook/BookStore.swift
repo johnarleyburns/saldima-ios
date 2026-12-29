@@ -1657,6 +1657,12 @@ public actor BookStore {
         return document.prices().map(Self.toPrice)
     }
 
+    /// The book's own currency first, and then whatever else an account is kept in.
+    public func unitsInUse() throws -> [(ref: CommodityRef, name: String)] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.unitsInUse()
+    }
+
     public func price(_ guid: Guid) throws -> Price? {
         guard let document else { throw BookStoreError.cannotOpen }
         return document.price(guid).map(Self.toPrice)

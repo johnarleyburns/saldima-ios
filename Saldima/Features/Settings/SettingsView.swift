@@ -41,6 +41,8 @@ struct SettingsView: View {
                     NavigationLink("Invoices and bills") { InvoicesView(app: app, model: session.business) }
                     NavigationLink("Scheduled") { PlansView(app: app, session: session) }
                     NavigationLink("Budget") { BudgetView(app: app, session: session) }
+                    // Only a book with other currencies or shares has any use for them.
+                    if session.prices.isUsed { NavigationLink("Prices") { PricesView(app: app, model: session.prices) } }
                 }
                 Section {
                     NavigationLink {
@@ -98,6 +100,7 @@ struct SettingsView: View {
                     .padding(.top, Spacing.m)
                 }
             }
+            .task { await session.prices.load() }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

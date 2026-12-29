@@ -138,6 +138,9 @@ public struct CommodityRef: Sendable, Hashable, Codable {
         self.id = id
     }
 
+    /// The way it is written today.
+    public var now: CommodityRef { today }
+
     /// GnuCash 4 and older wrote ISO4217 for what is now CURRENCY.
     var today: CommodityRef { space == "ISO4217" ? CommodityRef(space: "CURRENCY", id: id) : self }
 }
@@ -3005,6 +3008,22 @@ extension XMLBookDocument {
             }
         }
         return found
+    }
+
+    /// The book's own currency first, and then whatever else an account is kept in, with the names of shares.
+    func unitsInUse() -> [(ref: CommodityRef, name: String)] {
+        guard let code = currency()?.code else { return [] }
+        func ref(_ node: XNode) -> CommodityRef? {
+            firstChild(node, localName: "id").map { CommodityRef(space: firstChild(node, localName: "space").map(decodedText) ?? "", id: decodedText($0)).today }
+        }
+        var names: [CommodityRef: String] = [:]
+        for node in children(book, localName: "commodity") {
+            if let ref = ref(node), ref.space != "CURRENCY" { names[ref] = firstChild(node, localName: "name").map(decodedText) ?? "" }
+        }
+        let base = CommodityRef(space: "CURRENCY", id: code)
+        let others = Set(children(book, localName: "account").compactMap { firstChild($0, localName: "commodity").flatMap(ref) }).subtracting([base]).filter { $0.space != "template" }
+        // Currencies before shares.
+        return [(base, "")] + others.sorted { ($0.space == "CURRENCY" ? 0 : 1, $0.id, $0.space) < ($1.space == "CURRENCY" ? 0 : 1, $1.id, $1.space) }.map { ($0, names[$0] ?? "") }
     }
 
     /// Nil when every account is in the book's own currency.
