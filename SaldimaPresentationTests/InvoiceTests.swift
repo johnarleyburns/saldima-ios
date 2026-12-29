@@ -512,8 +512,8 @@ struct InvoiceModelTests {
     @Test("a withdrawal for an employee pays back the voucher")
     func voucherFromBank() async throws {
         let day = try #require(Day("2027-06-01")), later = try #require(Day("2027-06-03"))
-        let voucher = LocalBook.Waiting(id: phone.ids.guid(), kind: .voucher, number: "7", partner: "Pat Example", opened: day, open: try Money(num: 25_50, denom: 100).normalized())
-        let bill = LocalBook.Waiting(id: phone.ids.guid(), kind: .bill, number: "8", partner: "Paper House", opened: day, open: try Money(num: 25_50, denom: 100).normalized())
+        let voucher = LocalBook.Waiting(id: phone.ids.guid(), kind: .voucher, number: "7", partner: "Pat Example", opened: day, open: try Money(num: 25_50, denom: 100).normalized(), currency: "USD")
+        let bill = LocalBook.Waiting(id: phone.ids.guid(), kind: .bill, number: "8", partner: "Paper House", opened: day, open: try Money(num: 25_50, denom: 100).normalized(), currency: "USD")
         #expect(LocalBook.payment(try Money(num: -25_50, denom: 100), on: later, "ZELLE PAT EXAMPLE", [voucher, bill])?.kind == .voucher)
         #expect(LocalBook.payment(try Money(num: -25_50, denom: 100), on: later, "PAPER HOUSE", [voucher, bill])?.kind == .bill)
         #expect(LocalBook.payment(try Money(num: -25_50, denom: 100), on: later, "SOMEBODY", [voucher, bill]) == nil)
