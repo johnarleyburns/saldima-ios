@@ -112,17 +112,17 @@ extension BookStore {
                     let isIn = move.day >= from
                     hasMoved = hasMoved || isIn
                     if move.count > 0 {
-                        (count, cost, bought, purchases) = (count + move.count, cost + move.value, move.day, purchases + 1)
+                        (count, cost, bought, purchases, closed) = (count + move.count, cost + move.value, move.day, purchases + 1, nil)
                         if isIn { into += move.value }
                     } else {
                         let gone = -move.count >= count ? cost : try part(cost, -move.count, of: count)
                         (count, cost) = (count + move.count, cost - gone)
+                        closed = count == 0 ? move.day : nil
                         guard isIn else { continue }
                         (soldCost, sold) = (soldCost + gone, sold + move.value)
                         if Self.isLong(bought, move.day) { long += move.value - gone } else { short += move.value - gone }
                         if gone > 0, move.value > 0, let rate = Self.yearly(Double(move.value) / Double(gone), bought, move.day) { (rates, weight) = (rates + rate * Double(gone), weight + Double(gone)) }
                     }
-                    closed = count == 0 ? move.day : nil
                 }
                 guard closed == nil || showsClosed && hasMoved else { continue }
                 (sums.bought, sums.soldCost, sums.sold, sums.short, sums.long, sums.cost) = (try money(into), try money(soldCost), try money(sold), try money(short), try money(long), try money(cost))
