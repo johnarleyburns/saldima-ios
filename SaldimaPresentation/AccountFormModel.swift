@@ -54,18 +54,18 @@ public final class AccountFormModel: Identifiable {
     public init(in parent: Overview.Account?, tools: any ToolCaller, overview: OverviewModel, clock: any Clock, when: WhenText, changed: @escaping @MainActor () async -> Void) {
         (account, self.tools, self.overview, self.when, self.changed, openedOn) = (nil, tools, overview, when, changed, clock.now())
         let type = parent.map { Self.kinds.contains($0.type) ? $0.type : "ASSET" } ?? "BANK"
-        card = AccountCard(type: type, parentId: parent?.id, unit: overview.overview?.book.currency ?? "USD")
-        start = card
+        let card = AccountCard(type: type, parentId: parent?.id, unit: overview.overview?.book.currency ?? "USD")
+        (self.card, start) = (card, card)
         if parent == nil {
-            card.parentId = usualPlace
-            start = card
+            self.card.parentId = usualPlace
+            start = self.card
         }
     }
 
     public init(changing old: Overview.Account, tools: any ToolCaller, overview: OverviewModel, clock: any Clock, when: WhenText, changed: @escaping @MainActor () async -> Void) {
         (account, self.tools, self.overview, self.when, self.changed, openedOn) = (old.id, tools, overview, when, changed, clock.now())
-        card = AccountCard(name: old.name, type: old.type, parentId: old.parentId, unit: old.currency)
-        start = card
+        let card = AccountCard(name: old.name, type: old.type, parentId: old.parentId, unit: old.currency)
+        (self.card, start) = (card, card)
     }
 
     public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }

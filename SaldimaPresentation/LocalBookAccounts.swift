@@ -9,7 +9,7 @@ import SaldimaCore
 extension LocalBook {
     func getAccount(_ id: Guid) async throws -> GetAccount.Reply {
         let store = try opened().store, found = try await details(of: id, in: store), account = found.account
-        let isTop = try await account.parentGuid.map { try await store.account($0)?.accountType == "ROOT" } ?? true
+        let isTop = if let parent = account.parentGuid { try await store.account(parent)?.accountType == "ROOT" } else { true }
         return .init(
             card: .init(
                 name: account.name, type: account.accountType, parentId: isTop ? nil : account.parentGuid, unit: found.unit, code: account.code,
@@ -25,7 +25,7 @@ extension LocalBook {
 
     func saveAccount(_ call: SaveAccount) async throws -> SaveAccount.Reply {
         let store = try opened().store, card = call.card
-        func tidy(_ text: String) -> String { String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500)) }
+        @Sendable func tidy(_ text: String) -> String { String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500)) }
         let old: AccountDetails? = if let id = call.id { try await details(of: id, in: store) } else { nil }
         // What shares are held in is not one of the kinds to choose from, and stays.
         guard let type = AccountType(rawValue: card.type) ?? (old?.isShares == true ? .asset : nil) else { throw Self.invalid(say("Choose another kind of account.")) }
@@ -65,15 +65,14 @@ extension LocalBook {
         }
         if let done { return done }
         guard let error = wrong else { throw ClientError.badReply }
-        do {
-            throw Self.invalid(switch error {
-            case .invalidName: say("Give the account a name without a colon.")
-            case .nameTaken: say("There is another account with that name in the same place.")
-            case .invalidType: say("This kind of account cannot be there. Choose another kind or another place.")
-            case .moveIntoSubtree: say("An account cannot be inside itself.")
-            case .accountInUse, .accountHasChildren, .protectedAccount: say("Invoices or transactions need this account as it is.")
-            case .unknownAccount: say("That account is no longer in your book.")
-            })
+        let words = switch error {
+        case .invalidName: say("Give the account a name without a colon.")
+        case .nameTaken: say("There is another account with that name in the same place.")
+        case .invalidType: say("This kind of account cannot be there. Choose another kind or another place.")
+        case .moveIntoSubtree: say("An account cannot be inside itself.")
+        case .accountInUse, .accountHasChildren, .protectedAccount: say("Invoices or transactions need this account as it is.")
+        case .unknownAccount: say("That account is no longer in your book.")
         }
+        throw Self.invalid(words)
     }
 }
