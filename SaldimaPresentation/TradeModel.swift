@@ -130,7 +130,8 @@ public final class TradeModel: Identifiable {
     public var priceText: String? {
         guard kind == .buy || kind == .sell, let whole = Self.cents(amount), whole > 0, let number, let count = try? Money.parseExact(number) else { return nil }
         let scaled = (Int128(whole) * Int128(count.denom) * 200 / Int128(count.num) + 1) / 2
-        guard let value = Int64(exactly: scaled), let text = try? Money(num: value, denom: 10_000).formatted(fraction: 10_000) else { return nil }
+        guard let value = Int64(exactly: scaled), var text = try? Money(num: value, denom: 10_000).formatted(fraction: 10_000) else { return nil }
+        while text.hasSuffix("0"), text.split(separator: ".").last.map({ $0.count > 2 }) == true { text.removeLast() }
         return say("One share: \(AmountText.typed(text)) \(currency)")
     }
 

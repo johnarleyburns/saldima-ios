@@ -47,7 +47,7 @@ struct TradeTests {
         let model = try await trade(.buy)
         #expect(model.held == "17" && model.name(on: .money) == "Bank" && model.currency == "USD" && !model.canSave)
         (model.count, model.amount, model.fee) = ("2.5", "350", "4.95")
-        #expect(model.priceText == "One share: 140.0000 USD" && model.usualWords == "Bought 2.5 ACME" && model.canSave)
+        #expect(model.priceText == "One share: 140.00 USD" && model.usualWords == "Bought 2.5 ACME" && model.canSave)
         await model.save()
         #expect(model.isSaved && model.problem == nil)
         #expect(try await sides("Bought 2.5") == ["Acme 354.95 = 2.5000 ACME", "Bank -354.95"])
