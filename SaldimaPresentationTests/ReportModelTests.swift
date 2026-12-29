@@ -41,6 +41,23 @@ struct ReportModelTests {
         #expect(model.rows[0].isHeading && model.rows[1].account != nil && model.rows[2].isTotal && model.rows[2].account == nil)
     }
 
+    @Test("other currencies and shares are counted, with what they are in their own unit")
+    func currencies() async throws {
+        let phone = Phone(), url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/currency-desktop.gnucash")
+        _ = try await phone.books.add(Data(contentsOf: url), named: "Currencies.gnucash", clock: phone.clock, ids: phone.ids)
+        let model = ReportModel(.balanceSheet, tools: phone.tools, clock: phone.clock, when: phone.when)
+        model.choose(.lastYear)
+        await model.load()
+        #expect(model.trouble == nil && model.hasOtherUnits && model.caveat == "Some foreign balances have no exchange rate and are not counted.")
+        func row(_ title: String) -> [String] { model.rows.first { $0.title == title }.map { [$0.detail] + $0.amounts } ?? [] }
+        #expect(row("Euro bank") == ["\u{20AC}2,050.50", "$2,419.59"] && row("Bank") == ["", "$19,305.90"] && row("Unrealized gains") == ["", "$581.44"])
+        #expect(row("Total assets") == ["", "$25,112.33"] && row("Liabilities and equity") == ["", "$25,112.33"])
+        #expect(row("Acme").first?.contains("17") == true && row("Acme").first?.contains("ACME") == true && row("Acme").last == "$2,228.06")
+        (model.choices.prices, model.choices.showsOwnUnits) = (.averageCost, false)
+        await model.load()
+        #expect(model.caveat == nil && model.isChanged && row("Euro bank") == ["", "$2,202.94"] && row("Pounds") == ["", "$130.00"])
+    }
+
     @Test("statements stand side by side, for every quarter or month")
     func sideBySide() async throws {
         let income = try await model(.incomeStatement) { ($0.step, $0.levels, $0.parents) = (.quarter, 1, .total) }

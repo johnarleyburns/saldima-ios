@@ -137,6 +137,9 @@ public struct CommodityRef: Sendable, Hashable, Codable {
         self.space = space
         self.id = id
     }
+
+    /// GnuCash 4 and older wrote ISO4217 for what is now CURRENCY.
+    var today: CommodityRef { space == "ISO4217" ? CommodityRef(space: "CURRENCY", id: id) : self }
 }
 
 /// A GnuCash `GNCPrice`: one entry in the book's price database (desktop's
@@ -3002,6 +3005,35 @@ extension XMLBookDocument {
             }
         }
         return found
+    }
+
+    /// Nil when every account is in the book's own currency.
+    func foreignUnits() -> ForeignUnits? {
+        let foreign = foreignAccounts()
+        guard !foreign.isEmpty, let code = currency()?.code else { return nil }
+        let base = CommodityRef(space: "CURRENCY", id: code)
+        func unit(_ node: XNode, _ name: String) -> CommodityRef? {
+            guard let found = firstChild(node, localName: name), let id = firstChild(found, localName: "id") else { return nil }
+            return CommodityRef(space: firstChild(found, localName: "space").map(decodedText) ?? "", id: decodedText(id)).today
+        }
+        var units: [Guid: CommodityRef] = [:], amounts: [Guid: Money] = [:], own: Set<Guid> = [], turned: [Guid: Money] = [:]
+        for node in children(book, localName: "account") {
+            if let guid = guidValue(node, localName: "id"), foreign[guid] != nil { units[guid] = unit(node, "commodity") }
+        }
+        for (id, account) in foreign where units[id] != nil { amounts.merge(account.amounts) { one, _ in one } }
+        for transaction in transactions() {
+            var touches = false
+            for split in transaction.splits {
+                if units[split.accountGuid] != nil {
+                    touches = true
+                } else if let guid = split.guid, let quantity = split.quantity, quantity != split.value, quantity.normalized() != split.value.normalized() {
+                    turned[guid] = quantity
+                }
+            }
+            guard touches, let node = transactionIndex[transaction.guid]?.peek, unit(node, "currency") == base else { continue }
+            own.insert(transaction.guid)
+        }
+        return ForeignUnits(base: base, units: units, amounts: amounts, own: own, turned: turned, exchange: Exchange(prices().map(BookStore.toPrice)))
     }
 
     /// The check number and the notes.

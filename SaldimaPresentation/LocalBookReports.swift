@@ -56,7 +56,20 @@ extension LocalBook {
         } catch ReportError.badPattern {
             throw Self.invalid(say("The words for closing or adjusting entries are not a valid pattern."))
         }
-        return .init(currency: currency, rows: try lines.map(Self.row), complete: !book.leavesSomeOut(until: to))
+        // These count other currencies and shares. The rest does not yet.
+        guard [.balanceSheet, .accountSummary, .incomeStatement, .profitAndLoss].contains(call.report) else {
+            return .init(currency: currency, rows: try lines.map(Self.row), complete: !book.leavesSomeOut(until: to))
+        }
+        let isOfDays = call.report == .incomeStatement || call.report == .profitAndLoss
+        let own = choices.showsOwnUnits ? try book.foreignAmounts(until: to, from: isOfDays ? from : "", closing: isOfDays ? Self.pattern(choices.closing) : nil) : [:]
+        let rows = try lines.map { line in
+            let row = try Self.row(line)
+            guard case .account(let id) = line.kind, let held = own[id], held.amount.num != 0 else { return row }
+            return RunReport.Row(
+                kind: row.kind, name: row.name, depth: row.depth, amounts: row.amounts,
+                own: .init(amount: try Self.decimal(held.amount, held.isCurrency ? 100 : 10_000), unit: held.unit))
+        }
+        return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, Self.table(choices).prices))
     }
 
     private func breakdown(_ call: RunReport, of book: ReportBook, in store: BookStore, currency: String) async throws -> RunReport.Reply {
@@ -115,6 +128,13 @@ extension LocalBook {
         table.hasSubtotals = choices.hasSubtotals
         table.showsUnused = choices.showsUnused
         table.blanksZeros = choices.blanksZeros
+        table.prices = switch choices.prices {
+        case .nearest: .nearest
+        case .before: .before
+        case .latest: .latest
+        case .averageCost: .averageCost
+        case .weighted: .weighted
+        }
         return table
     }
 
@@ -143,6 +163,7 @@ extension LocalBook {
         case .subtotal(let id): .subtotal(id)
         case .total(let part): .total(self.part(part))
         case .earnings: .earnings
+        case .gains: .gains
         case .liabilitiesAndEquity: .liabilitiesAndEquity
         case .net: .net
         case .sums, .balanced: .sums

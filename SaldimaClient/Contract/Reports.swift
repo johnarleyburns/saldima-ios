@@ -65,6 +65,12 @@ public struct ReportChoices: Codable, Equatable, Sendable {
         public var id: Self { self }
     }
 
+    /// Where the worth of other currencies and of shares comes from.
+    public enum Prices: String, Codable, CaseIterable, Identifiable, Sendable {
+        case nearest, before, latest, averageCost, weighted
+        public var id: Self { self }
+    }
+
     /// Finds entries by their description.
     public struct Pattern: Codable, Equatable, Sendable {
         public var text: String
@@ -81,6 +87,8 @@ public struct ReportChoices: Codable, Equatable, Sendable {
     public var hasSubtotals = false
     public var showsUnused = true
     public var blanksZeros = false
+    public var prices = Prices.nearest
+    public var showsOwnUnits = true
     public var hasEquityLast = true
     public var hasIncomeFirst = true
     public var untitled: Set<StatementPart> = []
@@ -132,7 +140,7 @@ public struct RunReport: ToolCall, Equatable {
             case account(Guid)
             case subtotal(Guid)
             case total(StatementPart)
-            case earnings, liabilitiesAndEquity, net, sums
+            case earnings, gains, liabilitiesAndEquity, net, sums
             case capitalBefore, capitalAfter, investments, withdrawals, growth
             case moneyIn, totalIn, moneyOut, totalOut, difference
             /// Of a budget: what there was before it, and what it adds.
@@ -148,8 +156,18 @@ public struct RunReport: ToolCall, Equatable {
         public let depth: Int
         /// Nil for a blank.
         public let amounts: [Amount?]
+        /// What is in the account in its own unit, such as "20.50" of "EUR". Nil in the book's currency.
+        public let own: Own?
 
-        public init(kind: Kind, name: String, depth: Int, amounts: [Amount?]) {
+        public struct Own: Codable, Equatable, Sendable {
+            public let amount: Amount
+            public let unit: String
+
+            public init(amount: Amount, unit: String) { (self.amount, self.unit) = (amount, unit) }
+        }
+
+        public init(kind: Kind, name: String, depth: Int, amounts: [Amount?], own: Own? = nil) {
+            self.own = own
             self.kind = kind
             self.name = name
             self.depth = depth

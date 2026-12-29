@@ -75,16 +75,17 @@ extension ReportBook {
         for root in roots { try add(root) }
 
         var lines: [ReportLine] = []
-        func shown(_ money: Money) -> Money? { options.blanksZeros && money.num == 0 ? nil : money }
+        func shown(_ money: Money, isEmpty: Bool = true) -> Money? { options.blanksZeros && money.num == 0 && isEmpty ? nil : money }
+        func holds(_ node: Node) -> Bool { !balances.unpriced.isEmpty && (balances.unpriced.contains(node.id) || node.children.contains(where: holds)) }
         func draw(_ node: Node, _ depth: Int) {
             let total = node.part.natural(totals[node.id] ?? .zero), own = node.part.natural(balances[node.id])
-            guard options.showsUnused || total.num != 0 else { return }
+            guard options.showsUnused || total.num != 0 || holds(node) else { return }
             let children = node.children.filter { parts.contains($0.part) }
             let isLast = options.levels.map { depth + 1 >= $0 } ?? false
             let isCut = isLast && !options.isFlat
             let place = min(depth, options.levels.map { $0 - 1 } ?? depth)
             let amount: Money? = if children.isEmpty {
-                shown(own)
+                shown(own, isEmpty: !holds(node))
             } else if isCut, limitAddsUp {
                 shown(total)
             } else {
@@ -114,15 +115,18 @@ extension ReportBook {
     // MARK: Balance sheet
 
     public func balanceSheet(on day: String, _ options: BalanceSheetOptions = .init()) throws -> [ReportLine] {
-        let balances = try balances { date, _ in date <= day }
+        let balances = try balances(worthOn: day, options.table.prices) { date, _ in date <= day }
         let earnings = try Money.subtract(balances.sum(.income), balances.sum(.expenses))
-        let owed = try balances.sum(.liabilities), owned = try Money.add(balances.sum(.equity), earnings)
+        let owed = try balances.sum(.liabilities), booked = try Money.add(balances.sum(.equity), earnings)
+        // GnuCash forgets that income and expenses can be in other units too, and then its two sides differ.
+        let gains = units == nil ? .zero : try Money.subtract(Money.subtract(balances.sum(.assets), owed), booked)
+        let owned = try Money.add(booked, gains)
         func lines(_ part: ReportPart, _ total: Money, before: [ReportLine] = []) throws -> [ReportLine] {
             try section(
                 part, balances, options.table, heading: options.headings.contains(part), total: options.totals.contains(part) ? total : nil, before: before)
         }
         let liabilities = try lines(.liabilities, owed)
-        let equity = try lines(.equity, owned, before: earnings.num == 0 ? [] : [.init(.earnings, earnings)])
+        let equity = try lines(.equity, owned, before: (earnings.num == 0 ? [] : [.init(.earnings, earnings)]) + (try gains.rounded(toFraction: 100).num == 0 ? [] : [.init(.gains, gains)]))
         return try lines(.assets, balances.sum(.assets)) + (options.hasEquityLast ? liabilities + equity : equity + liabilities)
             + [.init(.liabilitiesAndEquity, try Money.add(owed, owned))]
     }
@@ -131,7 +135,7 @@ extension ReportBook {
 
     public func incomeStatement(from: String, to: String, _ options: IncomeStatementOptions = .init()) throws -> [ReportLine] {
         let isClosing = try closes(options.closing)
-        return try incomeStatement(try balances { date, transaction in date >= from && date <= to && !isClosing(transaction) }, options)
+        return try incomeStatement(try balances(worthOn: to, options.table.prices) { date, transaction in date >= from && date <= to && !isClosing(transaction) }, options)
     }
 
     func incomeStatement(_ balances: Balances, _ options: IncomeStatementOptions) throws -> [ReportLine] {
@@ -148,7 +152,7 @@ extension ReportBook {
     /// GnuCash 5.5 offers three ways to treat what is too deep, and draws the same with each: an
     /// account at the last level says what any parent says.
     public func accountSummary(on day: String, _ options: AccountTableOptions = .init()) throws -> [ReportLine] {
-        try table(try balances { date, _ in date <= day }, Set(ReportPart.allCases), options, limitAddsUp: false)
+        try table(try balances(worthOn: day, options.prices) { date, _ in date <= day }, Set(ReportPart.allCases), options, limitAddsUp: false)
     }
 
     /// What the plans will move in each account.
@@ -263,6 +267,15 @@ extension ReportBook {
 extension BookStore {
     /// The book as reports read it.
     public func reportBook() throws -> ReportBook {
-        ReportBook(accounts: try accounts(), transactions: try transactions(), foreign: Set(try foreignAccounts().keys), closing: try closingTransactions())
+        guard let document else { throw BookStoreError.cannotOpen }
+        let units = document.foreignUnits()
+        var transactions = try transactions()
+        if let units, !units.turned.isEmpty {
+            transactions = transactions.map { one in
+                one.splits.contains { $0.guid.map { units.turned[$0] != nil } ?? false }
+                    ? one.with(splits: one.splits.map { split in split.guid.flatMap { units.turned[$0] }.map(split.with(value:)) ?? split }) : one
+            }
+        }
+        return ReportBook(accounts: try accounts(), transactions: transactions, foreign: Set(try foreignAccounts().keys), closing: try closingTransactions(), units: units)
     }
 }

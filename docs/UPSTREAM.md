@@ -118,6 +118,16 @@ to February 28, 2026. One of March 1, 2026 is in neither.
 
 Line 323 ("Long Term gain/loss - security") gets a TD and a TS record without the security, the days, the cost and the sales, which the format demands.
 
+### 20. Balance Sheet: the two sides differ when an expense in another currency was paid in the book's own
+
+`currency-desktop.gnucash`, December 31, 2026: total assets $25,112.33, total liabilities and equity $25,111.73. The lunch of 20.00 euros was paid with
+$23.00, and is worth $23.60 at the day's price. "Unrealized Gains" leaves out what such an entry gained or lost. Without it both sides agree.
+
+### 21. Income Statement: the net income can be a cent off
+
+`currency-desktop.gnucash`, 2026, average cost: total revenue $4,913.73, total expenses $487.95, net income $4,425.77 instead of $4,425.78. The euros of
+both sides are taken from each other before they are turned into dollars.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

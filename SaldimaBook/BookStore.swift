@@ -1662,7 +1662,7 @@ public actor BookStore {
         return document.price(guid).map(Self.toPrice)
     }
 
-    private static func toPrice(_ row: PriceRow) -> Price {
+    static func toPrice(_ row: PriceRow) -> Price {
         Price(
             guid: row.guid,
             commodity: row.commodity,

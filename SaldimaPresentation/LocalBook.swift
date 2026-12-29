@@ -575,7 +575,7 @@ public actor LocalBook: ToolCaller {
         try decimal(value, foreign?.isCurrency == false ? 10_000 : 100)
     }
 
-    private static func decimal(_ value: Money, _ fraction: Int64) throws -> Amount {
+    static func decimal(_ value: Money, _ fraction: Int64) throws -> Amount {
         guard let amount = Amount(try value.formatted(fraction: fraction)) else { throw ClientError.badReply }
         return amount
     }
