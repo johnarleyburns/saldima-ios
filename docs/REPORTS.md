@@ -132,7 +132,7 @@ Later versions of GnuCash can add some. The list is compared again before the re
       The names and numbers of the 331 lines come from the public description of the Tax Exchange Format (version 042), not from GnuCash.
       Different on purpose: entries that close a year are left out, March 1 counts for the year that begins there, and sales of securities are left
       out of the file until their days and costs are known here (6). Still missing: the lines of business returns (1065, 1120, 1120-S), of which only
-      the numbers are shown; the line numbers of this year's forms; the four quarters for estimated taxes by name; accounts in other currencies.
+      the numbers are shown; the line numbers of this year's forms; accounts in other currencies.
 
 ## Investments
 

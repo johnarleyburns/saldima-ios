@@ -6,7 +6,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 # With 1, the long ones, and with 2 every other one, so that a new test is never left out. Without either, all.
-long=(testInvoicesAreImportedPostedAndPaid testStatementsOpenAndSoDoTheirAccounts testAPurchaseIsSplitCopiedAndVoided)
+long=(testInvoicesAreImportedPostedAndPaid testStatementsOpenAndSoDoTheirAccounts testAPurchaseIsSplitCopiedAndVoided testStatementsStandSideBySide)
 part=(-skip-testing:SaldimaTapTests/StoreScreens)
 for name in "${long[@]}"; do
     grep -q "func $name()" SaldimaTapTests/TapTests.swift || { echo "there is no $name any more"; exit 1; }

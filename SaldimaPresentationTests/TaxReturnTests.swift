@@ -65,6 +65,14 @@ struct TaxReturnTests {
         let model = await report { $0.choose(.thisYear) }
         #expect(model.covers == "Jan 1, 2027 to Dec 31, 2027")
         #expect(ReportModel(.taxReturn, tools: phone.tools, clock: phone.clock, when: phone.when).period == .thisYear)
+        // On June 16, 2027 the third one has begun, and the fourth was in the year before.
+        for (period, covers) in [
+            (StatementPeriod.estimateOne, "Jan 1, 2027 to Mar 31, 2027"), (.estimateTwo, "Apr 1, 2027 to May 31, 2027"), (.estimateThree, "Jun 1, 2027 to Jun 16, 2027"),
+            (.estimateFour, "Sep 1, 2026 to Dec 31, 2026"),
+        ] {
+            model.choose(period)
+            #expect(model.covers == covers && model.periods.contains(period))
+        }
         #expect(ReportModel(.taxReturn, tools: phone.tools, clock: ManualClock(Date(timeIntervalSince1970: 1_804_000_000)), when: phone.when).period == .lastYear)
     }
 

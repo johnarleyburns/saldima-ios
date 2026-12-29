@@ -175,7 +175,7 @@ public final class ReportModel {
         report == .balanceSheet && choices.step == nil || report == .accountSummary || chart.view == .divided && (report == .assetChart || report == .liabilityChart)
     }
 
-    public var periods: [StatementPeriod] { isOfOneDay ? [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom] : report.looksAhead ? StatementPeriod.future : StatementPeriod.past }
+    public var periods: [StatementPeriod] { isOfOneDay ? [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom] : report.looksAhead ? StatementPeriod.future : report == .taxReturn ? StatementPeriod.taxes : StatementPeriod.past }
 
     public func name(of period: StatementPeriod) -> String { StatementModel.name(of: period, isOfOneDay: isOfOneDay) }
 
