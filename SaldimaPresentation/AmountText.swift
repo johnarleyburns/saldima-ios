@@ -25,7 +25,9 @@ public enum AmountText {
         case (_, .negative): "\u{2212}"
         case (.both, .positive): "+"
         }
-        let number = habits.grouped(parts.whole) + parts.decimals.replacing(".", with: habits.decimal)
+        // A yen has no parts. Should there be some all the same, they are not hidden.
+        let isWhole = Money.hasNoCents(currency) && parts.decimals.allSatisfy { $0 == "." || $0 == "0" }
+        let number = habits.grouped(parts.whole) + (isWhole ? "" : parts.decimals.replacing(".", with: habits.decimal))
         let symbol = Money.currencyPrefix(for: currency)
         // Between words that run from right to left, an amount still runs from left to right.
         let start = habits.isRightToLeft ? "\u{200E}" : ""

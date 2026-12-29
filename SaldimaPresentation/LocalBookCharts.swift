@@ -15,7 +15,7 @@ extension LocalBook {
         case .netWorth: return try reply(book.netWorth(from: from, to: to, step), [:], currency, book, to)
         case .incomeAndExpenses: return try reply(book.incomeAndExpenses(from: from, to: to, step), [:], currency, book, to)
         case .cashFlowChart:
-            return try reply(book.cashFlowOverTime(of: choices.accounts ?? Self.all([.assets], all.map(\.account)), from: from, to: to, step), [:], currency, book, to)
+            return try reply(book.cashFlowOverTime(of: choices.accounts ?? Self.all([.assets], all.map(\.account)), from: from, to: to, step), [:], currency, book, to, countsAll: false)
         case .averageBalance:
             let chosen = choices.accounts.map { choices.includesChildren ? book.withChildren($0) : $0 } ?? Self.all([.assets, .liabilities], all.map(\.account))
             return try reply(book.averageBalances(of: chosen, from: from, to: to, step, leavesOutInner: choices.leavesOutInner), currency, book, to)
@@ -50,7 +50,7 @@ extension LocalBook {
         return try reply(data, names, currency, book, to)
     }
 
-    private func reply(_ data: ChartData, _ names: [Guid: String], _ currency: String, _ book: ReportBook, _ to: String) throws -> RunChart.Reply {
+    private func reply(_ data: ChartData, _ names: [Guid: String], _ currency: String, _ book: ReportBook, _ to: String, countsAll: Bool = true) throws -> RunChart.Reply {
         .init(
             currency: currency,
             points: try data.points.map { point in
@@ -69,7 +69,7 @@ extension LocalBook {
                 }
                 return .init(kind: kind, name: name, amounts: try line.amounts.map(Self.cents), shares: line.shares.map { Double($0.num) / Double($0.denom) })
             },
-            totals: try data.totals.map(Self.cents), complete: !book.leavesSomeOut(until: to))
+            totals: try data.totals.map(Self.cents), complete: try countsAll ? !book.lacksPrices(on: to, .nearest) : !book.leavesSomeOut(until: to))
     }
 
     private func reply(_ periods: [BalancePeriod], _ currency: String, _ book: ReportBook, _ to: String) throws -> RunChart.Reply {

@@ -180,7 +180,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 6.1 The balance sheet, the income statement and the account summary count accounts in other currencies and shares, by any of GnuCash's five
   sources of prices, with what is in them in their own unit (`scripts/rate-answers.py`, 2,268 rates; `scripts/currency-answers.py`, 126 pages).
 - [x] 6.2 The same for the front page with its two statements, the trial balance, the equity statement and the cash flow (88 more pages).
-- [ ] 6.2b The same for statements side by side, lists of transactions, charts and budgets.
+- [x] 6.2b The same for statements side by side, and for the charts of net worth, income, expenses, assets and debts
+  (`scripts/currency-column-answers.py`, 160 pages). Each column and each point counts at its own last day.
+- [ ] 6.2c The same for lists of transactions, budgets, the breakdown, sales tax, the tax return, and the charts of cash flow, average balance and weekdays.
 - [x] 6.3 The prices themselves, under Settings of a book that has a use for them: a list, entering, changing and deleting one.
 - [x] 6.4a Entries between accounts in two currencies, by hand: the amount is in the currency of the account that pays, and the other one
   gets its own, filled in at the nearest price of the book. As in GnuCash the book keeps what was paid as a price of that day.
@@ -193,7 +195,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 6.4d Shares: an account for a share or a fund, bought, sold, a dividend and a split, written as GnuCash's manual describes. The profit
   of a sale is worked out from the oldest shares (first in, first out) and can be typed over. Missing: selling what one does not have,
   return of capital, lots as GnuCash shows them, prices from the internet.
-- [ ] 6.4e Amounts of currencies without cents (yen, won) shown without them, and of those with three places with all three.
+- [x] 6.4e Amounts of currencies without cents (yen, won) are shown and suggested without them, and a book can be kept in one.
+- [ ] 6.4g Taxes, discounts, loans and prices of such a book rounded to whole ones, and currencies with three places (dinars) with all three.
 
 ## 6b. Banks outside the US
 

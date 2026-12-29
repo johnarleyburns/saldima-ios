@@ -133,6 +133,19 @@ both sides are taken from each other before they are turned into dollars.
 `currency-desktop.gnucash`, April 1 to August 31, 2026, price nearest to the report's date: capital $23,749.14, increase in capital $1,572.75, capital at
 the end $25,306.14, which is $1,557.00 more. "Unrealized Gains for Period" is off by the same.
 
+### 23. Multicolumn statements: a price of the last day does not count with "Last up through report date"
+
+`currency-desktop.gnucash`, Income Statement (Multicolumn), 2026 by quarters, common currency: the euro of March 31, 2026 at $1.15 is not used for the
+column that ends on that day, but the one of January 10 at $1.10. The Income Statement of the same days uses $1.15.
+
+### 24. Multicolumn statements: average cost and weighted average leave out what they can turn
+
+The same book, December 31, 2026, average cost, common currency: 100 pounds bought for $130.00 stay pounds. The Balance Sheet and the charts say $130.00.
+
+### 25. Charts of income and expenses: with average cost, an entry of the next day changes the rate
+
+The same book, Income Over Time, 2026 by quarters, average cost: April to June is $935.97. Without the lunch of July 1 it is $935.55.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

@@ -103,6 +103,7 @@ extension LocalBook {
         (options.headings, options.totals) = (Self.parts(without: choices.untitled), Self.parts(without: choices.untotalled))
         (options.isNewestFirst, options.hasWhole) = (choices.isNewestFirst, choices.hasWhole)
         options.mostColumns = 60
+        options.prices = Self.table(choices).prices
         let table = if call.report == .balanceSheet {
             try book.balanceSheets(from: from, to: to, every: step, options)
         } else {
@@ -116,7 +117,7 @@ extension LocalBook {
             guard let from = Day(one.from), let to = Day(one.to) else { throw ClientError.badReply }
             return RunReport.Column(from: from, to: to)
         }
-        return .init(currency: currency, rows: rows, complete: !book.leavesSomeOut(until: to), columns: days)
+        return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, options.prices), columns: days, hasPrices: book.hasOtherUnits)
     }
 
     static func table(_ choices: ReportChoices) -> AccountTableOptions {

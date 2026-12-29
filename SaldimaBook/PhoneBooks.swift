@@ -207,7 +207,7 @@ public struct PhoneBooks: Sendable {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent(Self.bookName)
         try BookWriter.create(
-            at: url, template: template, currency: .init(code: currency, fullName: currency, fraction: 100), ids: ids)
+            at: url, template: template, currency: .init(code: currency, fullName: currency, fraction: Money.coins(of: currency)), ids: ids)
         return url
     }
 

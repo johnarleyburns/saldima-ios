@@ -20,6 +20,8 @@ public struct ChartOptions: Equatable, Sendable {
     /// Amounts for each day or month instead of the whole.
     public var average: Step?
     public var hasLongNames = false
+    /// Where the worth of other currencies and shares comes from.
+    public var prices = PriceSource.nearest
 
     public init() {}
 }
@@ -87,22 +89,22 @@ extension ReportBook {
     }
 
     /// Assets, debts, and what is left.
-    public func netWorth(from: String, to: String, _ step: ChartOptions.Step = .month) throws -> ChartData {
-        try both(.assets, .liabilities, Self.points(from: from, to: to, step, isFlow: false))
+    public func netWorth(from: String, to: String, _ step: ChartOptions.Step = .month, _ prices: PriceSource = .nearest) throws -> ChartData {
+        try both(.assets, .liabilities, Self.points(from: from, to: to, step, isFlow: false), prices)
     }
 
     /// Income, expenses, and what is left.
-    public func incomeAndExpenses(from: String, to: String, _ step: ChartOptions.Step = .month) throws -> ChartData {
-        try both(.income, .expenses, Self.points(from: from, to: to, step, isFlow: true))
+    public func incomeAndExpenses(from: String, to: String, _ step: ChartOptions.Step = .month, _ prices: PriceSource = .nearest) throws -> ChartData {
+        try both(.income, .expenses, Self.points(from: from, to: to, step, isFlow: true), prices)
     }
 
     // MARK: -
 
     private typealias Line = (name: ChartData.Name, amounts: [Money])
 
-    private func both(_ plus: ReportPart, _ minus: ReportPart, _ points: [ChartData.Point]) throws -> ChartData {
+    private func both(_ plus: ReportPart, _ minus: ReportPart, _ points: [ChartData.Point], _ prices: PriceSource) throws -> ChartData {
         var sums = [plus: [Money](repeating: .zero, count: points.count), minus: [Money](repeating: .zero, count: points.count)]
-        for (id, amounts) in try own(points) {
+        for (id, amounts) in try own(points, prices) {
             guard let part = parts[id], let sum = sums[part] else { continue }
             sums[part] = try zip(sum, amounts).map(Money.add)
         }
@@ -189,7 +191,7 @@ extension ReportBook {
 
     /// One for each chosen account down to the last level, the way it reads.
     private func lines(_ part: ReportPart, _ points: [ChartData.Point], _ options: ChartOptions) throws -> [Line] {
-        let own = try own(points), nothing = [Money](repeating: .zero, count: points.count)
+        let own = try own(points, options.prices), nothing = [Money](repeating: .zero, count: points.count)
         func all(_ node: Node) throws -> [Money] {
             try node.children.reduce(own[node.id] ?? nothing) { sums, child in try zip(sums, all(child)).map(Money.add) }
         }
@@ -207,26 +209,41 @@ extension ReportBook {
     }
 
     /// What is in each account by itself, as the book has it. The entries that GnuCash marked as closing a year are not income.
-    private func own(_ points: [ChartData.Point]) throws -> [Guid: [Money]] {
+    /// Other currencies and shares are what they are worth at the end of each time.
+    private func own(_ points: [ChartData.Point], _ prices: PriceSource) throws -> [Guid: [Money]] {
         var sums: [Guid: [Money]] = [:]
         for transaction in transactions {
             let day = String(transaction.date.prefix(10))
             guard let index = points.firstIndex(where: { day <= $0.to }) else { continue }
             if let from = points[index].from, day < from || isMarkedClosing(transaction.guid) { continue }
-            for split in transaction.splits where !foreign.contains(split.accountGuid) {
+            for split in transaction.splits {
+                let isForeign = foreign.contains(split.accountGuid)
+                guard let amount = isForeign ? split.guid.flatMap({ units?.amounts[$0] }) : split.value else { continue }
                 let sum = sums[split.accountGuid]?[index] ?? .zero
-                sums[split.accountGuid, default: [Money](repeating: .zero, count: points.count)][index] = try Money.add(sum, split.value)
+                sums[split.accountGuid, default: [Money](repeating: .zero, count: points.count)][index] = try Money.add(sum, amount)
             }
         }
-        guard let first = points.first, first.from == nil else { return sums }
+        guard let first = points.first, first.from == nil else { return try worth(of: sums, points, prices) }
         // What is in an account is all that came before.
-        return try sums.mapValues { amounts in
+        return try worth(of: sums.mapValues { amounts in
             var sum = Money.zero
             return try amounts.map { amount in
                 sum = try Money.add(sum, amount)
                 return sum
             }
+        }, points, prices)
+    }
+
+    private func worth(of sums: [Guid: [Money]], _ points: [ChartData.Point], _ prices: PriceSource) throws -> [Guid: [Money]] {
+        guard let units, sums.contains(where: { foreign.contains($0.key) }) else { return sums }
+        let rates = try points.map { try units.rates(on: $0.to, prices, of: transactions) }
+        var found = sums
+        for (account, amounts) in sums where foreign.contains(account) {
+            guard let unit = units.units[account] else { continue }
+            // Nothing says what one without a price is worth.
+            found[account] = try zip(amounts, rates).map { try $1[unit]?.of($0) ?? .zero }
         }
+        return found
     }
 
     // MARK: Days
