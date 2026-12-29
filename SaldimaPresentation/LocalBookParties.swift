@@ -55,6 +55,6 @@ extension LocalBook {
         }
         return .init(
             currency: try await currency(of: store), rows: try summary.rows.sorted(by: precedes).map(row), total: try row(summary.total),
-            complete: !book.leavesSomeOut(until: call.to.rawValue))
+            complete: try !book.lacksPrices(on: call.to.rawValue, .nearest))
     }
 }

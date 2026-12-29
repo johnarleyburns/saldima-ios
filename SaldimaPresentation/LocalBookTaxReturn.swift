@@ -7,9 +7,9 @@ import SaldimaCore
 extension LocalBook {
     func taxReturn() async throws -> GetTaxReturn.Reply {
         let store = try opened().store
-        let filer = try await store.taxFiler(), marks = try await store.taxMarks(), foreign = Set(try await store.foreignAccounts().keys)
+        let filer = try await store.taxFiler(), marks = try await store.taxMarks()
         var accounts: [GetTaxReturn.Account] = []
-        for (account, path) in Self.flat(try await store.accounts()) where ["INCOME", "EXPENSE"].contains(account.accountType) && !foreign.contains(account.guid) {
+        for (account, path) in Self.flat(try await store.accounts()) where ["INCOME", "EXPENSE"].contains(account.accountType) {
             let place = marks[account.guid].map { TaxPlace(code: $0.code, copy: $0.copy, isFromParent: $0.isFromParent) }
             // What only holds other accounts has nothing to tell.
             if account.placeholder, place == nil { continue }
@@ -69,7 +69,7 @@ extension LocalBook {
         return .init(
             currency: try await currency(of: store), filer: filer.name, lines: lines, unplaced: found.troubles.compactMap { names[$0.account] },
             txf: filer.isBusiness ? nil : try found.txf(program: "Saldima", on: when.dayOf(clock.now()).rawValue), untold: found.untold.map(\.code),
-            complete: !book.leavesSomeOut(until: call.to.rawValue))
+            complete: try !book.lacksPrices(on: call.to.rawValue, .nearest))
     }
 
     private static func entry(_ row: TaxSchedule.Row, _ names: [Guid: String]) throws -> RunTaxReturn.Entry {

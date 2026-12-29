@@ -174,12 +174,14 @@ extension BookStore {
         let owners = Dictionary(try documents().filter { $0.kind == .invoice }.compactMap { one in one.transaction.map { ($0, one.partner) } }, uniquingKeysWith: { first, _ in first })
         var sums: [Guid?: (sales: Money, costs: Money)] = [:]
         let customers = try partners(.invoice), shown = Set(customers.filter { showsInactive || $0.fields.isActive }.map(\.id))
-        for transaction in try transactions() where transaction.date.prefix(10) >= from && transaction.date.prefix(10) <= to && !book.isMarkedClosing(transaction.guid) {
+        let units = LedgerUnits(book.units, book.transactions, .nearest, only: nil)
+        for transaction in book.transactions where transaction.date.prefix(10) >= from && transaction.date.prefix(10) <= to && !book.isMarkedClosing(transaction.guid) {
             let owner = owners[transaction.guid].flatMap { shown.contains($0) ? $0 : nil }
-            for side in transaction.splits where !book.foreign.contains(side.accountGuid) {
+            for side in transaction.splits {
                 guard let part = book.parts[side.accountGuid], part == .income || part == .expenses else { continue }
+                let value = try units.worth(units.own(side), in: side.accountGuid, on: String(transaction.date.prefix(10)))
                 var sum = sums[owner] ?? (.zero, .zero)
-                if part == .income { sum.sales = try Money.subtract(sum.sales, side.value) } else { sum.costs = try Money.add(sum.costs, side.value) }
+                if part == .income { sum.sales = try Money.subtract(sum.sales, value) } else { sum.costs = try Money.add(sum.costs, value) }
                 sums[owner] = sum
             }
         }

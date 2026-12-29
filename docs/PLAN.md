@@ -185,7 +185,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 6.2c The same for lists of transactions, with the amount in the account's own unit beside it, and for the charts of cash flow, average
   balance and weekdays (`scripts/currency-ledger-answers.py`, `scripts/currency-flow-answers.py`). A list of accounts that are all in one
   other currency is in that currency.
-- [ ] 6.2d The same for budgets, the breakdown, the general journal, sales tax, the tax return and the forecast.
+- [x] 6.2d The same for budgets, which are planned in the account's own currency, the breakdown and the general journal, which have each
+  account in its own unit (`scripts/currency-rest-answers.py`), the tax return and the sales by customer.
+- [ ] 6.2e The same for the sales tax report and the forecast.
 - [x] 6.3 The prices themselves, under Settings of a book that has a use for them: a list, entering, changing and deleting one.
 - [x] 6.4a Entries between accounts in two currencies, by hand: the amount is in the currency of the account that pays, and the other one
   gets its own, filled in at the nearest price of the book. As in GnuCash the book keeps what was paid as a price of that day.

@@ -74,7 +74,7 @@ struct CurrencyRestTests {
         }
     }
 
-    @Test("a plan in euros is worth what it was when its time began, and an expense what it was on its day")
+    @Test("a plan in euros is worth what it was when its time began, and an expense what it was at the end")
     func budget() async throws {
         let store = try open("currency-budget-desktop"), budget = try #require(try await store.budgets().first)
         let book = try await store.budgetBook(budget.guid), names = book.book.names()
@@ -89,5 +89,16 @@ struct CurrencyRestTests {
         let paris = try #require(names.first { $0.value == "Paris" }?.key), plan = try #require(try book.planned(of: paris, 0...0))
         #expect(plan.unit == "EUR")
         #expect(try plain(plan.amount) == "400")
+    }
+
+    @Test("a sale in euros is taxed at the price nearest to its day")
+    func taxes() async throws {
+        let store = try open("currency-desktop"), book = try await store.reportBook(), names = book.names()
+        await store.close()
+        let sales = try #require(names.first { $0.value == "Euro sales" }?.key)
+        let filer = TaxFiler(name: "", kind: TaxFiler.person)
+        let schedule = try book.taxSchedule([sales: TaxMark(code: String(TaxLine.reportOnly))], for: filer, from: "2026-01-01", to: "2026-12-31")
+        // 850.50 on April 1, at the $1.15 of March 31.
+        #expect(try schedule.lines.map { try plain($0.total) } == ["978.08"])
     }
 }
