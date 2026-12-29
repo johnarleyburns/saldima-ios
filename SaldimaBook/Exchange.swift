@@ -85,6 +85,15 @@ struct Exchange: Sendable {
         return nil
     }
 
+    /// The price itself, in this currency if there is one, or else in the one that has the newest.
+    func quote(_ unit: CommodityRef, preferring currency: CommodityRef, on day: String, _ source: PriceSource) -> (value: Money, currency: CommodityRef)? {
+        guard let day = Self.number(day), let known = quotes[unit] else { return nil }
+        let found: (CommodityRef, Quote)? = known[currency].flatMap { pick($0, day, source) }.map { (currency, $0) }
+            ?? known.compactMap { other, all in pick(all, day, source).map { (other, $0) } }.min { ($1.1.day, $0.0.id) < ($0.1.day, $1.0.id) }
+        guard let found, let num = Int64(exactly: found.1.rate.num), let denom = Int64(exactly: found.1.rate.denom), let value = try? Money(num: num, denom: denom) else { return nil }
+        return (value, found.0)
+    }
+
     private func pick(_ quotes: [Quote], _ day: Int, _ source: PriceSource) -> Quote? {
         switch source {
         case .nearest:
