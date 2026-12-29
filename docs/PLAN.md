@@ -180,7 +180,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 6.1 The balance sheet, the income statement and the account summary count accounts in other currencies and shares, by any of GnuCash's five
   sources of prices, with what is in them in their own unit (`scripts/rate-answers.py`, 2,268 rates; `scripts/currency-answers.py`, 126 pages).
 - [x] 6.2 The same for the front page with its two statements, the trial balance, the equity statement and the cash flow (88 more pages).
-- [ ] 6.2b The same for statements side by side, lists of transactions, charts and budgets.
+- [x] 6.2b The same for statements side by side, and for the charts of net worth, income, expenses, assets and debts
+  (`scripts/currency-column-answers.py`, 160 pages). Each column and each point counts at its own last day.
+- [ ] 6.2c The same for lists of transactions, budgets, the breakdown, sales tax, the tax return, and the charts of cash flow, average balance and weekdays.
 - [x] 6.3 The prices themselves, under Settings of a book that has a use for them: a list, entering, changing and deleting one.
 - [x] 6.4a Entries between accounts in two currencies, by hand: the amount is in the currency of the account that pays, and the other one
   gets its own, filled in at the nearest price of the book. As in GnuCash the book keeps what was paid as a price of that day.

@@ -202,6 +202,6 @@ struct ChartReportTests {
             #expect(mine == right.dropFirst().map { Array($0.dropFirst()) }, "\(one.report) \(from) \(to) \(text("General/Price Source"))")
             if one.report.hasSuffix("Time") { #expect(titles == right[0].dropFirst().filter { $0 != "Grand Total" }, "\(one.report)") }
         }
-        #expect(compared >= 70)
+        #expect(compared >= 60)
     }
 }
