@@ -43,7 +43,9 @@ with tempfile.TemporaryDirectory() as home:
 
     for start, end in [("2026-01-01", "2026-12-31"), ("2026-03-15", "2026-08-01")]:
         days = {"General/Start Date": start, "General/End Date": end}
-        ask(BOOK, "General Journal", days)
+        # It is always about all days.
+        if start == "2026-01-01":
+            ask(BOOK, "General Journal", days)
         for account in ["Bank", "Euro bank", "Euro card", "Acme", "Paris"]:
             ask(BOOK, "Transaction Breakdown Report", {**days, "General/Account": "@" + account, "General/Limit for number of columns": "50.0"}, account)
     ask(PLANNED, "Budget Report", {"General/Budget": "Year 2026", "Accounts/Account": ["Expenses", "Income"], "Accounts/Always show sub-accounts": False, "Accounts/Account Display Depth": "1"})

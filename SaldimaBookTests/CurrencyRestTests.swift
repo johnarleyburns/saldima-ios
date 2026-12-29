@@ -23,7 +23,9 @@ struct CurrencyRestTests {
 
     /// Digits alone, with as many decimals as there are: "10. ACME" and "10.0000" are both "10".
     private func plain(_ text: String) -> String {
-        var text = text.replacing(",", with: "").filter { $0.isASCII && ($0.isNumber || $0 == "." || $0 == "-") }
+        // Nothing planned is a dot, and the sign of a dinar has one.
+        if text == "." { return "0" }
+        var text = text.replacing("\u{62F}.\u{643}", with: "").replacing(",", with: "").filter { $0.isASCII && ($0.isNumber || $0 == "." || $0 == "-") }
         while text.contains("."), text.last == "0" || text.last == "." { text.removeLast() }
         return text
     }
@@ -37,14 +39,14 @@ struct CurrencyRestTests {
         let store = try open("currency-desktop"), book = try await store.reportBook(), paths = book.paths(separator: ".")
         await store.close()
         let cases = try cases("General Journal")
-        #expect(cases.count == 2)
+        #expect(cases.count == 1)
         for one in cases {
             let lines = try book.journal(from: one.from, to: one.to, details: [:])
             // On one day GnuCash goes by when an entry was made, which is not asked for here.
             let right = one.rows.dropFirst().filter { !$0[0].hasPrefix("Total") }.map { [$0[0], $0[1], $0[2], plain($0[3]), plain($0[4])] }
             let mine = try lines.filter { $0.kind != .grandTotal }.map { line -> [String] in
                 let amount = try line.amount.map { try plain($0.num < 0 ? $0.negated() : $0) } ?? "", isIn = (line.amount?.num ?? 0) > 0
-                return [line.kind == .entry ? american(line.day) : "", line.description, line.account.flatMap { paths[$0] } ?? "", isIn ? amount : "", isIn ? "" : amount]
+                return [line.kind == .entry ? american(line.day) : "", line.kind == .entry ? line.description : "", line.account.flatMap { paths[$0] } ?? "", isIn ? amount : "", isIn ? "" : amount]
             }
             #expect(mine == right)
             // The dinars, the shares and all others have sums of their own.
