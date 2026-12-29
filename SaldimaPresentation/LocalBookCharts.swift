@@ -19,6 +19,8 @@ extension LocalBook {
         case .averageBalance:
             let chosen = choices.accounts.map { choices.includesChildren ? book.withChildren($0) : $0 } ?? Self.all([.assets, .liabilities], all.map(\.account))
             return try reply(book.averageBalances(of: chosen, from: from, to: to, step, leavesOutInner: choices.leavesOutInner), currency, book, to)
+        case .securities: return try await securities(call, currency, book, store)
+        case .priceChart: return try await prices(call, currency, store)
         case .balanceForecast: return try await forecast(call, step, currency, book, all.map(\.account), store)
         case .assetChart: part = .assets
         case .liabilityChart: part = .liabilities
@@ -88,6 +90,64 @@ extension LocalBook {
                 try line(.average, \.average), try line(.highest, \.highest), try line(.lowest, \.lowest), try line(.moneyIn, \.gained), try line(.moneyOut, \.lost),
             ],
             totals: try periods.map { try cents($0.average) }, complete: try !book.lacksPrices(on: to, .nearest))
+    }
+
+    private func securities(_ call: RunChart, _ currency: String, _ book: ReportBook, _ store: BookStore) async throws -> RunChart.Reply {
+        var options = ChartOptions()
+        (options.accounts, options.maximum) = (call.choices.accounts, call.choices.maximum ?? 7)
+        options.order = switch call.choices.order {
+        case .amount: .amount
+        case .code: .code
+        case .name: .name
+        }
+        let known = Dictionary(uniqueKeysWithValues: try await store.unitsInUse().map { ($0.ref, $0.name) }), day = call.to.rawValue
+        let data = try book.byUnit(on: day, base: CommodityRef(space: "CURRENCY", id: currency), options, names: known)
+        return .init(
+            currency: currency, points: [.init(from: nil, to: call.to)],
+            series: try data.series.map { line in
+                let shares = line.shares.map { Double($0.num) / Double($0.denom) }
+                guard case .unit(let unit) = line.name else { return .init(kind: .other, name: "", amounts: try line.amounts.map(Self.cents), shares: shares) }
+                let long = known[unit].flatMap { $0.isEmpty ? nil : $0 }
+                return .init(kind: .unit, name: call.choices.hasLongNames ? long ?? unit.id : unit.id, amounts: try line.amounts.map(Self.cents), shares: shares)
+            },
+            totals: try data.totals.map(Self.cents), complete: try !book.lacksPrices(on: day, .nearest))
+    }
+
+    private func prices(_ call: RunChart, _ currency: String, _ store: BookStore) async throws -> RunChart.Reply {
+        let units = try await store.unitsInUse().map { UnitCard(space: $0.ref.space, code: $0.ref.id, name: $0.name) }, choices = call.choices
+        let other = choices.currency ?? UnitCard(space: "CURRENCY", code: currency)
+        // Currencies come before shares there.
+        let unit = choices.unit ?? units.first { !$0.isCurrency } ?? units.first { $0 != other }
+        guard let unit, unit != other else { return .init(currency: other.code, points: [], series: [], totals: [], complete: true, units: units, unit: unit) }
+        func ref(_ unit: UnitCard) -> CommodityRef { .init(space: unit.space, id: unit.code) }
+        let source: PriceHistorySource = switch choices.quotes {
+        case .paid: .paid
+        case .mean: .mean
+        case .list: .list
+        }
+        let found = try await store.priceHistory(of: ref(unit), in: ref(other), from: call.from.rawValue, to: call.to.rawValue, source)
+        let amounts = try found.map { point in
+            guard choices.isTurned else { return try Self.price(point.price) }
+            // One dollar in shares is mostly a small part of one.
+            let (top, isTooHigh) = point.price.denom.multipliedReportingOverflow(by: 1_000_000)
+            guard !isTooHigh else { throw MoneyError.overflow }
+            return try Self.price(Money(num: top / point.price.num, denom: 1_000_000))
+        }
+        return .init(
+            currency: choices.isTurned ? unit.code : other.code,
+            points: try found.map { point in
+                guard let day = Day(point.day) else { throw ClientError.badReply }
+                return .init(from: nil, to: day)
+            },
+            series: found.isEmpty ? [] : [.init(kind: .price, name: "", amounts: amounts, shares: [])], totals: amounts, complete: true, units: units, unit: unit)
+    }
+
+    /// With two places, and up to six where it has them.
+    private static func price(_ price: Money) throws -> Amount {
+        var text = try price.formatted(fraction: 1_000_000)
+        while text.hasSuffix("0"), text.split(separator: ".").last.map({ $0.count > 2 }) == true { text.removeLast() }
+        guard let amount = Amount(text) else { throw ClientError.badReply }
+        return amount
     }
 
     /// The balance of these accounts with everything that is scheduled.

@@ -1030,6 +1030,14 @@ final class TapTests: XCTestCase {
         expect("Options", in: app)
         picture("75b options")
         app.navigationBars["Options"].buttons["Done"].tap()
+        back(app)
+        tap("Currencies and shares", in: app)
+        expect("Currencies and shares", in: app)
+        picture("76 currencies and shares")
+        back(app)
+        tap("Prices over time", in: app)
+        expect("Prices over time", in: app)
+        picture("76a prices")
     }
 
     func testAReceiptStartsWithAPhoto() {

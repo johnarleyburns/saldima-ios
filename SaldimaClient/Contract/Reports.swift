@@ -16,6 +16,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case customerSummary
     /// What shares are worth, and what they brought, asked for with `RunPortfolio`.
     case investments, investmentGains
+    /// The assets by what they are kept in, and what one share or currency was worth from day to day. Both are drawn.
+    case securities, priceChart
     /// What goes on the American tax return, asked for with `RunTaxReturn`.
     case taxReturn
     /// Of one account. It is opened from that account.
@@ -34,7 +36,7 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     /// It is drawn, and is asked for with `RunChart`.
     public var isChart: Bool {
         switch self {
-        case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast: true
+        case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast, .securities, .priceChart: true
         default: false
         }
     }

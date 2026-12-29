@@ -61,6 +61,11 @@ struct ReportView: View {
                             LabeledContent("Account", value: model.account.flatMap { overview.account($0)?.path } ?? say("Choose"))
                         }
                     }
+                    if model.report == .priceChart, model.units.count > 1 {
+                        Picker("Share or currency", selection: $model.unit) {
+                            ForEach(model.units.filter { $0 != model.priceCurrency }) { Text(model.name(of: $0)).tag(UnitCard?.some($0)) }
+                        }
+                    }
                     period
                     if model.report == .taxReturn, let session {
                         NavigationLink("Accounts on the return") { TaxReturnView(app: app, model: session.taxReturn()) }

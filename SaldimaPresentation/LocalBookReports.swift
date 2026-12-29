@@ -40,7 +40,7 @@ extension LocalBook {
                 (options.accounts, options.includesChildren) = (choices.accounts, choices.includesChildren)
                 lines = try book.cashFlow(from: from, to: to, options)
             case .transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .register: throw Self.invalid(say("This report lists transactions."))
-            case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast: throw Self.invalid(say("This report is a chart."))
+            case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast, .securities, .priceChart: throw Self.invalid(say("This report is a chart."))
             case .budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart: throw Self.invalid(say("This report is about a budget."))
             case .taxReturn: throw Self.invalid(say("This report is about a tax return."))
             case .investments, .investmentGains: throw Self.invalid(say("This report is about shares."))

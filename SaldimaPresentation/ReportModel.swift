@@ -137,6 +137,8 @@ public final class ReportModel {
         case .customerSummary: say("Customer summary")
         case .investments: say("Investments")
         case .investmentGains: say("Investment gains")
+        case .securities: say("Currencies and shares")
+        case .priceChart: say("Prices over time")
         case .taxReturn: say("US tax return")
         case .register: say("Account report")
         case .party: say("Invoices and payments")
@@ -148,7 +150,7 @@ public final class ReportModel {
         [
             (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance, .equityStatement]),
             (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow, .customerSummary]),
-            (say("Shares and funds"), [.investments, .investmentGains]),
+            (say("Shares and funds"), [.investments, .investmentGains, .securities, .priceChart]),
             (say("Transactions"), [.transactionReport, .transactionBreakdown, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .taxReturn, .plannedSummary]),
             (say("Charts"), [.netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .balanceForecast, .assetChart, .liabilityChart, .incomeChart, .expenseChart]),
             (say("Budget"), [.budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart]),
@@ -180,7 +182,7 @@ public final class ReportModel {
     // MARK: Days
 
     public var isOfOneDay: Bool {
-        report == .balanceSheet && choices.step == nil || report == .accountSummary || report.isPortfolio || chart.view == .divided && (report == .assetChart || report == .liabilityChart)
+        report == .balanceSheet && choices.step == nil || report == .accountSummary || report.isPortfolio || report == .securities || chart.view == .divided && (report == .assetChart || report == .liabilityChart)
     }
 
     public var periods: [StatementPeriod] { isOfOneDay ? [.thisYear, .lastMonth, .lastQuarter, .lastYear, .custom] : report.looksAhead ? StatementPeriod.future : report == .taxReturn ? StatementPeriod.taxes : StatementPeriod.past }
@@ -300,7 +302,14 @@ public final class ReportModel {
             (usual.budget, usual.first, usual.last) = (budgeting.budget, budgeting.first, budgeting.last)
             return choices != .usual(for: report) || budgeting != usual || chart.look != ChartChoices.usual(for: report).look
         }
-        return report.isLedger ? ledger != start : report.isChart ? chart != .usual(for: report) : changes(choices) != .usual(for: report)
+        return report.isLedger ? ledger != start : report.isChart ? changes(chart) != .usual(for: report) : changes(choices) != .usual(for: report)
+    }
+
+    /// Nor is what a chart of prices is about.
+    private func changes(_ chart: ChartChoices) -> ChartChoices {
+        var chart = chart
+        chart.unit = nil
+        return chart
     }
 
     /// Which account a breakdown is about is no option.
@@ -317,7 +326,9 @@ public final class ReportModel {
         let (budget, first, last) = (budgeting.budget, budgeting.first, budgeting.last)
         budgeting = Self.usualBudgeting(for: report)
         (budgeting.budget, budgeting.first, budgeting.last) = (budget, first, last)
+        let unit = chart.unit
         (choices, ledger, chart, customers) = (.usual(for: report), start, .usual(for: report), CustomerChoices())
+        chart.unit = unit
         (isAgedByPosting, showsTax, tax, portfolio) = (false, false, TaxChoices(), PortfolioChoices())
     }
 

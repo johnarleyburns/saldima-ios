@@ -55,4 +55,33 @@ struct ReportModelPortfolioTests {
         model.resetOptions()
         #expect(!model.isChanged)
     }
+
+    @Test("the assets by currency and share")
+    func securities() async throws {
+        let model = try await model(.securities)
+        #expect(model.isOfOneDay && model.picture?.kind == .ring && model.rows.first?.title == "USD" && model.rows.first?.balance == "63.4%")
+        #expect(model.rows.count == 8 && model.rows.last?.title == "Total" && model.rows[1].title == "EUR")
+        (model.chart.maximum, model.chart.hasLongNames) = (24, true)
+        await model.load()
+        #expect(model.isChanged && model.rows.contains { $0.title == "Birch Rail" && $0.amounts == ["$3,640.00"] })
+    }
+
+    @Test("prices over time, in every way")
+    func prices() async throws {
+        let model = try await model(.priceChart) { $0.pickedFrom = $0.when.date(of: Day("2025-01-01")!)! }
+        #expect(model.unit?.code == "ALDR" && model.rows.map(\.amounts) == [["$100.00"], ["$150.00"], ["$130.00"], ["$160.00"]] && !model.isChanged)
+        let picture = try #require(model.picture)
+        #expect(picture.kind == .line && picture.labels.count == 121 && picture.places?.first == 0 && picture.places?.last == 120)
+        model.unit = model.units.first { $0.code == "EUR" }
+        await model.load()
+        #expect(model.picture == nil && model.nothingToDraw == "There are no prices in this time.")
+        model.chart.quotes = .list
+        await model.load()
+        #expect(model.rows.map(\.amounts) == [["$1.10"], ["$1.17"], ["$1.175"]])
+        model.chart.isTurned = true
+        await model.load()
+        #expect(model.rows.first?.amounts == ["\u{20AC}0.90909"])
+        model.resetOptions()
+        #expect(!model.isChanged && model.unit?.code == "EUR")
+    }
 }

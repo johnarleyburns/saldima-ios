@@ -142,8 +142,10 @@ Later versions of GnuCash can add some. The list is compared again before the re
       that is shown is the one that the value is made with.
 - [ ] Investment Lots
 - [ ] IFRS weighted-average cost basis report
-- [ ] Securities
-- [ ] Price
+- [x] Securities ("Currencies and shares") and
+- [x] Price ("Prices over time"), the same numbers in 59 pages (`scripts/share-chart-answers.py`).
+      Different on purpose: days between two prices are as wide as they were long, so there is no step to choose; one price alone is
+      shown, too; and a price that is only listed the other way around counts.
 
 ## Samples and layout
 

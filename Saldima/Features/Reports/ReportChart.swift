@@ -23,7 +23,7 @@ struct ReportChart: View {
     private var marks: [Mark] {
         picture.series.flatMap { series in
             series.values.enumerated().map { index, value in
-                Mark(id: series.id * 100_000 + index, series: series.name, point: String(index), value: value)
+                Mark(id: series.id * 100_000 + index, series: series.name, point: String(picture.places?[index] ?? index), value: value)
             }
         }
     }
@@ -127,7 +127,7 @@ struct ChartOptionsForm: View {
                 }
             }
         }
-        if isOverTime {
+        if isOverTime, model.report != .priceChart {
             Section {
                 Picker("Drawn as", selection: $model.chart.look) {
                     Text("Bars").tag(ChartChoices.Look.bars)
@@ -154,6 +154,37 @@ struct ChartOptionsForm: View {
                     if model.chart.accounts != nil { Toggle("And the accounts in them", isOn: $model.chart.includesChildren) }
                     Toggle("Leave out what stays between them", isOn: $model.chart.leavesOutInner)
                 }
+            }
+        }
+        if model.report == .securities {
+            Section {
+                NavigationLink {
+                    ReportAccountsView(accounts: accounts, chosen: $model.chart.accounts)
+                } label: {
+                    LabeledContent("Accounts", value: model.chart.accounts.map { "\($0.count)" } ?? say("Usual", about: "accounts of a report"))
+                }
+                Picker("At most", selection: Binding(get: { model.chart.maximum ?? 7 }, set: { model.chart.maximum = $0 })) {
+                    ForEach(2..<25) { Text($0, format: .number).tag($0) }
+                }
+                Picker("In order of", selection: $model.chart.order) {
+                    Text(ReportModel.name(of: ChartChoices.Order.amount)).tag(ChartChoices.Order.amount)
+                    Text("Symbol").tag(ChartChoices.Order.code)
+                    Text(ReportModel.name(of: ChartChoices.Order.name)).tag(ChartChoices.Order.name)
+                }
+                Toggle("Full names", isOn: $model.chart.hasLongNames)
+            }
+        }
+        if model.report == .priceChart {
+            Section {
+                Picker("Prices", selection: $model.chart.quotes) {
+                    ForEach(ChartChoices.Quotes.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
+                }
+                Picker("Priced in", selection: $model.priceCurrency) {
+                    ForEach(model.units.filter(\.isCurrency)) { Text(model.name(of: $0)).tag(UnitCard?.some($0)) }
+                }
+                Toggle("The other way round", isOn: $model.chart.isTurned)
+            } footer: {
+                Text("What was paid is only known of shares. For currencies, take the prices in the book.")
             }
         }
         if model.report == .balanceForecast {

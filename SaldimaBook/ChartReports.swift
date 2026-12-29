@@ -30,6 +30,8 @@ public struct ChartOptions: Equatable, Sendable {
 public struct ChartData: Equatable, Sendable {
     public enum Name: Hashable, Sendable {
         case account(Guid)
+        /// A currency, or a kind of shares.
+        case unit(CommodityRef)
         case other
         case part(ReportPart)
         case moneyIn, moneyOut
@@ -88,6 +90,31 @@ extension ReportBook {
         return try data(points, lines, options, over, cents: cents, order: order)
     }
 
+    /// The assets, by what they are kept in: a currency, or a kind of shares.
+    public func byUnit(on day: String, base: CommodityRef, _ options: ChartOptions = ChartOptions(), cents: Int64 = 100, names: [CommodityRef: String] = [:]) throws -> ChartData {
+        let points = [ChartData.Point(from: nil, to: day)]
+        var sums: [CommodityRef: Money] = [:]
+        for (id, amounts) in try own(points, options.prices) where parts[id] == .assets && options.accounts?.contains(id) != false {
+            let unit = units?.units[id] ?? base
+            sums[unit] = try Money.add(sums[unit] ?? .zero, amounts[0])
+        }
+        let lines: [Line] = sums.filter { $0.value.num > 0 }.map { (.unit($0.key), [$0.value.normalized()]) }
+        return try data(points, lines, options, .one, cents: cents) { one, other in one < other ? .orderedAscending : one == other ? .orderedSame : .orderedDescending } sort: { lines in
+            func unit(_ line: Line) -> CommodityRef { if case .unit(let unit) = line.name { unit } else { base } }
+            func name(_ line: Line) -> String { names[unit(line)].flatMap { $0.isEmpty ? nil : $0 } ?? unit(line).id }
+            return try lines.sorted { one, other in
+                let (first, second) = (unit(one).id, unit(other).id)
+                switch options.order {
+                case .code: return first < second
+                case .name: return (name(one).lowercased(), first) < (name(other).lowercased(), second)
+                case .amount:
+                    let gap = try Money.subtract(one.amounts[0], other.amounts[0])
+                    return gap.num == 0 ? first < second : gap.num > 0
+                }
+            }
+        }
+    }
+
     /// Assets, debts, and what is left.
     public func netWorth(from: String, to: String, _ step: ChartOptions.Step = .month, _ prices: PriceSource = .nearest) throws -> ChartData {
         try both(.assets, .liabilities, Self.points(from: from, to: to, step, isFlow: false), prices)
@@ -122,12 +149,13 @@ extension ReportBook {
     }
 
     private func data(
-        _ points: [ChartData.Point], _ lines: [Line], _ options: ChartOptions, _ over: Ratio, cents: Int64, order: @escaping Order
+        _ points: [ChartData.Point], _ lines: [Line], _ options: ChartOptions, _ over: Ratio, cents: Int64, order: @escaping Order,
+        sort: (([Line]) throws -> [Line])? = nil
     ) throws -> ChartData {
         guard !lines.isEmpty else { return .nothing }
         // Negative parts make no whole, also when they would be hidden in "Other".
         let isWhole = !lines.contains { $0.amounts.contains { $0.num < 0 } }
-        var kept = try sorted(lines, options, order: order)
+        var kept = try sort?(lines) ?? sorted(lines, options, order: order)
         func add(_ lines: some Sequence<Line>) throws -> [Money] {
             try lines.reduce([Money](repeating: .zero, count: points.count)) { sums, line in try zip(sums, line.amounts).map(Money.add) }
         }

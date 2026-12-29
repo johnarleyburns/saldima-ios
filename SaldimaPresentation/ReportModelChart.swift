@@ -26,6 +26,8 @@ extension ReportModel {
         public let series: [Series]
         /// The values are parts of one.
         public let isShare: Bool
+        /// Where among the labels each value stands. Nil when there is one for each.
+        public var places: [Int]?
     }
 
     public static func name(of step: ChartChoices.Step) -> String {
@@ -51,16 +53,17 @@ extension ReportModel {
     /// Two lines and what is left of them, instead of accounts.
     public var hasNet: Bool { report == .netWorth || report == .incomeAndExpenses || report == .cashFlowChart }
     /// The accounts of one kind.
-    public var isOfAccounts: Bool { !hasNet && report != .averageBalance && report != .balanceForecast }
+    public var isOfAccounts: Bool { !hasNet && report != .averageBalance && report != .balanceForecast && report != .securities && report != .priceChart }
     /// Something that comes and goes, and not a balance.
-    public var isFlow: Bool { report != .netWorth && report != .assetChart && report != .liabilityChart && report != .balanceForecast }
+    public var isFlow: Bool { report != .netWorth && report != .assetChart && report != .liabilityChart && report != .balanceForecast && report != .securities && report != .priceChart }
     /// What is shown. Not each report has every way.
-    public var chartView: ChartChoices.View { !isOfAccounts || chart.view == .weekdays && !isFlow ? .overTime : chart.view }
+    public var chartView: ChartChoices.View { report == .securities ? .divided : !isOfAccounts || chart.view == .weekdays && !isFlow ? .overTime : chart.view }
     private var isDivided: Bool { chartView == .divided }
 
     private func name(of line: RunChart.Series) -> String {
         switch line.kind {
-        case .account: line.name
+        case .account, .unit: line.name
+        case .price: say("Price")
         case .other: say("Other", about: "the smaller accounts together")
         case .part(let part): Self.title(of: part)
         case .net: report == .netWorth ? say("Net worth") : report == .cashFlowChart ? say("Difference") : say("Net profit")
@@ -100,6 +103,7 @@ extension ReportModel {
                 kind: .bars, labels: when.weekdays.map(\.short),
                 series: [.init(id: 0, name: title, colour: .one(0), values: when.weekdays.map { Double(line.amounts[$0.index].rawValue) ?? 0 })], isShare: false)
         }
+        if report == .priceChart { return pricePicture(drawn) }
         let isShare = showsShares(drawn), lines = report == .averageBalance ? drawn.series.filter { $0.kind == .average } : shown(drawn)
         guard !lines.isEmpty else { return nil }
         return Picture(
@@ -107,7 +111,8 @@ extension ReportModel {
             labels: drawn.points.map { short($0, from: drawn.points.first.map { $0.from ?? $0.to }, until: drawn.points.last?.to) },
             series: lines.enumerated().map { index, line in
                 let colour: Picture.Series.Colour = switch line.kind {
-                case .account: .one(index)
+                case .account, .unit: .one(index)
+                case .price: .one(0)
                 case .other, .reserve: .rest
                 case .balance: .one(0)
                 case .goal: .good
@@ -123,12 +128,49 @@ extension ReportModel {
             isShare: isShare)
     }
 
+    /// The days between two prices are as wide as they were long.
+    private func pricePicture(_ reply: RunChart.Reply) -> Picture? {
+        guard let first = reply.points.first?.to, let last = reply.points.last?.to, let line = reply.series.first, let start = when.date(of: first) else { return nil }
+        let days = max(0, first.days(to: last)), most = 120, slots = min(days, most)
+        let places = reply.points.map { days == 0 ? 0 : (first.days(to: $0.to) * slots * 2 + days) / (days * 2) }
+        let labels = (0...slots).map { slot in
+            // From noon, so that the hour that is lost in spring does not matter.
+            let day = when.dayOf(start.addingTimeInterval(43_200 + 86_400 * Double(slots == 0 ? 0 : slot * days / slots)))
+            return short(.init(from: nil, to: day), from: first, until: last)
+        }
+        return Picture(
+            kind: chart.look == .line ? .line : .bars, labels: labels, series: [.init(id: 0, name: name(of: line), colour: .one(0), values: line.amounts.map { Double($0.rawValue) ?? 0 })],
+            isShare: false, places: places)
+    }
+
+    /// What a chart of prices is about, and what else it could be.
+    public var units: [UnitCard] { drawn?.units ?? [] }
+    public var unit: UnitCard? {
+        get { chart.unit ?? drawn?.unit }
+        set { chart.unit = newValue }
+    }
+    public var priceCurrency: UnitCard? {
+        get { chart.currency ?? units.first }
+        set { chart.currency = newValue == units.first ? nil : newValue }
+    }
+
+    public func name(of unit: UnitCard) -> String { unit.isCurrency ? when.locale.localizedString(forCurrencyCode: unit.code) ?? unit.code : unit.name.isEmpty ? unit.code : unit.name }
+
+    public static func name(of quotes: ChartChoices.Quotes) -> String {
+        switch quotes {
+        case .paid: say("What was paid")
+        case .mean: say("The mean of what was paid")
+        case .list: say("The prices in the book")
+        }
+    }
+
     /// Instead of the picture.
     public var nothingToDraw: String? {
         if let noBudget { return noBudget }
         if report == .transactionBreakdown, isKnown, rows.isEmpty { return account == nil ? say("Choose an account.") : say("Nothing happened in this time.") }
         if report == .taxReturn, isKnown, rows.isEmpty { return say("No account with money in this time is on the return.") }
         guard let drawn, drawn.series.isEmpty else { return nil }
+        if report == .priceChart { return say("There are no prices in this time.") }
         return say("There is nothing to draw in this time.")
     }
 
