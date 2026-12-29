@@ -154,6 +154,12 @@ An invoice in euros with a line for an income account in dollars, and no price o
 and returns nothing, but the invoice keeps a posting date and a lot, without a transaction, and is saved like that. Seen by calling the library
 of 5.16. The window asks for a rate first, so it was not seen there.
 
+### 27. Balance Forecast: a scheduled transaction between two currencies counts on one side only, and in the wrong currency
+
+`currency-schedule-desktop.gnucash`, "Euros each month": $110.00 from Bank to Euro bank, on the 20th from May 20, 2026. In the forecast for May 30, 2026 the
+Euro bank has 110 euros more, and Bank has nothing less. The Future Scheduled Transactions Summary says the same. When it is entered, GnuCash asks for the
+rate and does both sides right. The reports could use the price of the book, or say that something is missing.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

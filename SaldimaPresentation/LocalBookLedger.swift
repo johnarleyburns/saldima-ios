@@ -42,7 +42,7 @@ extension LocalBook {
         return .init(
             currency: only?.code ?? currency, lines: try lines.map { try Self.line($0, only?.isCurrency == false ? 10_000 : 100) }, summary: try summary.map(Self.summary),
             columns: tax.map { book.taxColumns($0).map(Self.column) } ?? [], accounts: names,
-            complete: try call.report == .generalJournal ? true : call.report == .taxStatement ? !book.leavesSomeOut(until: to) : only != nil || !book.lacksPrices(on: to, options.prices),
+            complete: try call.report == .generalJournal ? true : call.report == .taxStatement ? !book.lacksPrices(on: to, .nearest) : only != nil || !book.lacksPrices(on: to, options.prices),
             hasPrices: book.hasOtherUnits && only == nil && call.report != .taxStatement && call.report != .generalJournal)
     }
 

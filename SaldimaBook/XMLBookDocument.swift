@@ -34,6 +34,8 @@ struct ScheduledSplitRow: Sendable, Hashable {
     var action = ""
     /// Instead of the value.
     var formula: ScheduledFormula?
+    /// What the account gets, when it is in another currency.
+    var quantity: Money?
 }
 
 /// A schedule's end condition -- mutually exclusive on disk
@@ -94,6 +96,7 @@ struct ScheduledFormulas: Sendable, Hashable {
     let number: String
     let notes: String
     let sides: [Side]
+    var currency: String?
 }
 
 struct ScheduledTemplate: Sendable, Hashable {
@@ -101,6 +104,8 @@ struct ScheduledTemplate: Sendable, Hashable {
     let number: String
     let notes: String
     let splits: [ScheduledSplitRow]
+    /// What the amounts are in. Nil for the book's own, or for what is there.
+    var currency: String?
 }
 
 /// A GnuCash `GncBudget` (desktop's "Budgets"): a recurrence plus a count of
@@ -847,7 +852,7 @@ final class XMLBookDocument {
     private func scheduledTemplate(of account: Guid) -> ScheduledTemplate? {
         let found = templateTransactions(of: account)
         guard found.count == 1, let one = found.first else { return nil }
-        if let code = firstChild(one, localName: "currency").flatMap({ firstChild($0, localName: "id") }).map(decodedText), let own = currency()?.code, code != own { return nil }
+        let code = firstChild(one, localName: "currency").flatMap { firstChild($0, localName: "id") }.map(decodedText)
         let nodes = children(firstChild(one, localName: "splits") ?? one, localName: "split")
         let splits = nodes.compactMap { splitNode -> ScheduledSplitRow? in
             guard let splitSlots = firstChild(splitNode, localName: "slots"),
@@ -877,13 +882,13 @@ final class XMLBookDocument {
         guard splits.count == nodes.count, let sum = try? splits.reduce(Money.zero, { try Money.add($0, $1.value) }), sum.num == 0 else { return nil }
         return ScheduledTemplate(
             description: firstChild(one, localName: "description").map(decodedText) ?? "", number: firstChild(one, localName: "num").map(decodedText) ?? "",
-            notes: readStringSlot(one, key: "notes") ?? "", splits: splits)
+            notes: readStringSlot(one, key: "notes") ?? "", splits: splits, currency: code)
     }
 
     private func scheduledFormulas(of account: Guid) -> ScheduledFormulas? {
         let found = templateTransactions(of: account)
         guard found.count == 1, let one = found.first else { return nil }
-        if let code = firstChild(one, localName: "currency").flatMap({ firstChild($0, localName: "id") }).map(decodedText), let own = currency()?.code, code != own { return nil }
+        let code = firstChild(one, localName: "currency").flatMap { firstChild($0, localName: "id") }.map(decodedText)
         let nodes = children(firstChild(one, localName: "splits") ?? one, localName: "split")
         let sides = nodes.compactMap { node -> ScheduledFormulas.Side? in
             guard let slot = firstChild(node, localName: "slots").flatMap({ children($0, localName: "slot").first { firstChild($0, localName: "key").map(decodedText) == "sched-xaction" } }),
@@ -895,7 +900,7 @@ final class XMLBookDocument {
         guard !sides.isEmpty, sides.count == nodes.count else { return nil }
         return .init(
             description: firstChild(one, localName: "description").map(decodedText) ?? "", number: firstChild(one, localName: "num").map(decodedText) ?? "",
-            notes: readStringSlot(one, key: "notes") ?? "", sides: sides)
+            notes: readStringSlot(one, key: "notes") ?? "", sides: sides, currency: code)
     }
 
     /// One that was put off is entered or skipped now.
@@ -1065,6 +1070,7 @@ final class XMLBookDocument {
         setWords(of: transaction, template)
         // Without any, only the words are new.
         guard !template.splits.isEmpty else { return }
+        if let code = template.currency { Self.set(code, on: transaction) }
         if template.splits.contains(where: { $0.formula != nil }) { countFromOne(guid) }
         if template.splits != old.template?.splits, let container = firstChild(transaction, localName: "splits") {
             for one in children(container, localName: "split") { one.detach() }
@@ -1078,7 +1084,9 @@ final class XMLBookDocument {
     ) -> Guid {
         let guid = ids.guid(), placed = template.splits.map { (id: ids.guid(), split: $0) }
         _ = postTransaction(
-            guid: guid, date: date, description: template.description, splits: placed.map { (accountGuid: $0.split.accountGuid, value: $0.split.value, splitGuid: $0.id) })
+            guid: guid, date: date, description: template.description, splits: placed.map { (accountGuid: $0.split.accountGuid, value: $0.split.value, splitGuid: $0.id) },
+            currency: template.currency == currency()?.code ? nil : template.currency,
+            quantities: Dictionary(uniqueKeysWithValues: placed.compactMap { one in one.split.quantity.map { (one.id, $0) } }))
         setDetails(guid, number: template.number, notes: template.notes, memos: Dictionary(uniqueKeysWithValues: placed.map { ($0.id, $0.split.memo) }))
         if let node = transactionIndex[guid] {
             let slots = firstChild(node, localName: "slots") ?? {

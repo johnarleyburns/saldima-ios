@@ -45,6 +45,12 @@ final class LedgerUnits {
         return try rate(unit, target, day)?.of(amount) ?? .zero
     }
 
+    /// The same for something that is kept in this unit. Nil is the book's own currency.
+    func worth(_ amount: Money, of unit: CommodityRef?, on day: String) throws -> Money {
+        guard let unit = unit ?? units?.base, let target, unit != target, amount.num != 0 else { return amount }
+        return try rate(unit, target, day)?.of(amount) ?? .zero
+    }
+
     /// What a side counted for in its entry, and not what it is worth: dollars paid for euros are those dollars.
     func value(of split: StoredSplit, in transaction: StoredTransaction, on day: String) throws -> Money {
         guard let units, let target, let currency = units.currencies[transaction.guid], split.guid.map({ units.turned[$0] == nil }) ?? true, currency != target else { return split.value }

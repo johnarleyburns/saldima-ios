@@ -271,7 +271,7 @@ extension ReportBook {
         let sorts = [options.first, options.second]
         // The order of the register holds wherever the keys are the same.
         for sort in sorts.reversed() { entries = try sorted(entries, by: sort, paths: paths, order: order) }
-        let taxed = options.tax.map(taxColumns) ?? []
+        let taxed = options.tax.map(taxColumns) ?? [], taxUnits = LedgerUnits(self.units, transactions, .nearest, only: nil)
         if options.tax != nil {
             var seen: Set<Guid> = []
             entries = entries.filter { seen.insert($0.transaction.guid).inserted }
@@ -302,7 +302,7 @@ extension ReportBook {
             try grand.add(entry.amount, isTurned: turned)
             var line = try self.line(.entry, entry, options.signs)
             if let tax = options.tax {
-                let amounts = try taxAmounts(entry.transaction, tax, taxed)
+                let amounts = try taxAmounts(entry.transaction, tax, taxed, taxUnits)
                 line.columns = amounts.map { $0?.normalized() }
                 for level in sums.indices { try sums[level].add(amounts) }
                 try grand.add(amounts)
@@ -435,7 +435,7 @@ extension ReportBook {
         from: String, to: String, _ options: LedgerOptions, details: [Guid: TransactionDetails], paths: [Guid: String], _ units: LedgerUnits, order: @escaping Order
     ) throws -> (entries: [Entry], balances: [Guid: Money], before: [Guid: Money]) {
         let named = try options.accountSearch.matcher(), said = try options.search.matcher()
-        let accounts = options.accounts.filter { account in (options.tax == nil || !foreign.contains(account)) && (named.map { $0([paths[account] ?? ""]) } ?? true) }
+        let accounts = options.accounts.filter { account in (named.map { $0([paths[account] ?? ""]) } ?? true) }
         // The balances of the other sides are asked for too.
         let counted = options.hasOtherSides ? Set(paths.keys) : accounts
         var entries: [Entry] = []

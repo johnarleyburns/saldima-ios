@@ -187,7 +187,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   other currency is in that currency.
 - [x] 6.2d The same for budgets, which are planned in the account's own currency, the breakdown and the general journal, which have each
   account in its own unit (`scripts/currency-rest-answers.py`), the tax return and the sales by customer.
-- [ ] 6.2e The same for the sales tax report and the forecast.
+- [x] 6.2e The same for the sales tax report and the forecast (`scripts/currency-plan-answers.py`), and scheduled transactions in any currency.
+  One between two currencies is entered at the nearest price of the book, where GnuCash asks for a rate each time.
 - [x] 6.3 The prices themselves, under Settings of a book that has a use for them: a list, entering, changing and deleting one.
 - [x] 6.4a Entries between accounts in two currencies, by hand: the amount is in the currency of the account that pays, and the other one
   gets its own, filled in at the nearest price of the book. As in GnuCash the book keeps what was paid as a price of that day.

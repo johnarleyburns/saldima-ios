@@ -190,7 +190,7 @@ extension LocalBook {
     private static func money(_ amount: Amount, _ code: String? = nil) throws -> Money {
         try Money.parseHalfUp(amount.rawValue, fraction: code.map(Money.hasNoCents) == true ? 1 : 100)
     }
-    private static var unequal: ToolFailure { invalid(say("The two sides are not the same amount.")) }
+    static var unequal: ToolFailure { invalid(say("The two sides are not the same amount.")) }
 
     private static func tidy(_ text: String) -> String {
         String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500))

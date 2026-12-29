@@ -32,6 +32,7 @@ struct EntryView: View {
                 if model.canChangeSides {
                     sides
                     if !model.others.isEmpty { otherCurrencies }
+                    if model.isTurnedEachTime { Section {} footer: { Text("Each time, the other currency is worked out at the nearest price in your book.") } }
                 } else {
                     Section {} footer: { Text("The accounts and amounts of this one can only be changed in desktop GnuCash for now.") }
                 }

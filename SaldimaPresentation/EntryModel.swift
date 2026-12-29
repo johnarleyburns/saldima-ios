@@ -97,7 +97,7 @@ public final class EntryModel: Identifiable {
         (self.tools, self.overview, self.cache, self.when, self.onSaved) = (tools, overview, cache, when, onSaved)
         self.ids = ids
         var fields = Fields(date: when.dayOf(clock.now()), lines: [Line(id: ids.guid())])
-        if let account, !account.placeholder, account.isShares != true, repeats == nil || account.currency == overview.overview?.book.currency,
+        if let account, !account.placeholder, account.isShares != true,
            !LocalBook.isUnplaced(account.name) {
             switch account.type {
             case "EXPENSE": fields.lines[0].account = account.id
@@ -164,6 +164,7 @@ public final class EntryModel: Identifiable {
         let fields = plan.sides.contains(where: \.isFormula) ? Self.fields(of: plan, overview, ids) : Self.fields(of: transaction, overview, ids)
         self.fields = fields
         start = fields
+        wasIn = plan.currency ?? overview.overview?.book.currency
     }
 
     /// The same for one with formulas, which has no amounts to go by.
@@ -268,14 +269,14 @@ public final class EntryModel: Identifiable {
     /// The first day of a new plan moves with it. The rules of one that GnuCash alone can say do not.
     public var canChangeDate: Bool { repeats?.canChange ?? true }
 
-    /// Shares keep their accounts and amounts, and so do schedules in other currencies.
+    /// Shares keep their accounts and amounts.
     public var canChangeSides: Bool {
         guard let original else { return true }
         if let plan, !plan.canEnter { return false }
         guard let currency = overview.overview?.book.currency, !fields.lines.isEmpty else { return false }
         let units = original.splits.map { overview.account($0.accountGuid) }
         guard units.allSatisfy({ $0 != nil && $0?.isShares != true }) else { return false }
-        return plan == nil ? wasIn == nil || units.contains { $0?.currency == wasIn } : units.allSatisfy { $0?.currency == currency }
+        return wasIn == nil || currency == wasIn || units.contains { $0?.currency == wasIn }
     }
 
     public var isSplit: Bool { fields.lines.count > 1 }
@@ -357,14 +358,17 @@ public final class EntryModel: Identifiable {
 
     /// What the amount is in: the currency of the account that pays or is paid, or what the transaction was in already.
     public var currency: String {
-        guard repeats == nil else { return home }
         if let wasIn, ([fields.money] + fields.lines.map(\.account)).contains(where: { unit(of: $0) == wasIn }) { return wasIn }
         return unit(of: fields.money) ?? home
     }
 
-    /// The other currencies in it. Each needs an amount of its own.
-    public var others: [String] {
-        guard repeats == nil else { return [] }
+    /// The other currencies in it. Each needs an amount of its own, except in a plan, where the price of each day says it.
+    public var others: [String] { repeats == nil ? foreign : [] }
+
+    /// A plan that needs a price each time.
+    public var isTurnedEachTime: Bool { repeats != nil && !foreign.isEmpty }
+
+    private var foreign: [String] {
         var found: [String] = []
         for account in [fields.money] + fields.lines.map(\.account) {
             if let unit = unit(of: account), unit != currency, !found.contains(unit) { found.append(unit) }
@@ -372,7 +376,7 @@ public final class EntryModel: Identifiable {
         return found
     }
 
-    public var amountTitle: String { currency == home && others.isEmpty ? say("Amount") : say("Amount in \(currency)") }
+    public var amountTitle: String { currency == home && foreign.isEmpty ? say("Amount") : say("Amount in \(currency)") }
 
     /// What was typed for another currency. Empty takes what the rate makes of it.
     public subscript(total code: String) -> String {
@@ -542,16 +546,15 @@ public final class EntryModel: Identifiable {
 
     public func choices(for side: Side, search: String = "") -> CategoryList {
         guard let book = overview.overview else { return CategoryList(nothing: ()) }
-        let isAny = repeats == nil
         return switch (side, fields.kind) {
-        case (.money, .expense): .paying(book, search: search, anyCurrency: isAny)
-        case (.money, .income): .receiving(book, search: search, anyCurrency: isAny)
-        case (.money, .transfer): .everything(book, except: isSplit ? nil : account(on: .other), search: search, anyCurrency: isAny)
-        case (_, .transfer): .everything(book, except: fields.money, search: search, anyCurrency: isAny)
+        case (.money, .expense): .paying(book, search: search, anyCurrency: true)
+        case (.money, .income): .receiving(book, search: search, anyCurrency: true)
+        case (.money, .transfer): .everything(book, except: isSplit ? nil : account(on: .other), search: search, anyCurrency: true)
+        case (_, .transfer): .everything(book, except: fields.money, search: search, anyCurrency: true)
         // A pay slip has taxes among its income, and a loan payment has a debt.
-        case (_, _) where isSplit: .everything(book, except: fields.money, search: search, anyCurrency: isAny)
-        case (_, .expense): .spending(book, search: search, anyCurrency: isAny)
-        case (_, .income): .earning(book, search: search, anyCurrency: isAny)
+        case (_, _) where isSplit: .everything(book, except: fields.money, search: search, anyCurrency: true)
+        case (_, .expense): .spending(book, search: search, anyCurrency: true)
+        case (_, .income): .earning(book, search: search, anyCurrency: true)
         }
     }
 
@@ -625,7 +628,7 @@ public final class EntryModel: Identifiable {
         return Plan(
             id: key, name: name.isEmpty ? tidyWhat : name, description: tidyWhat, number: fields.number, notes: fields.notes, isOn: repeats.isOn,
             entersItself: repeats.entersItself, daysAhead: repeats.daysAhead, remindDays: repeats.remindDays, start: fields.date, next: nil,
-            end: repeats.end(from: fields.date), rules: repeats.rules(from: fields.date), sides: sides, isPlain: plan?.isPlain ?? true)
+            end: repeats.end(from: fields.date), rules: repeats.rules(from: fields.date), sides: sides, isPlain: plan?.isPlain ?? true, currency: currency == home ? nil : currency)
     }
 
     private var tidyWhat: String { fields.what.trimmingCharacters(in: .whitespacesAndNewlines) }

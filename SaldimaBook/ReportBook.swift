@@ -222,6 +222,14 @@ public struct ReportBook: Sendable {
     /// It has accounts in other currencies, or shares.
     public var hasOtherUnits: Bool { units != nil }
 
+    /// The amounts that are in other units, the way they read.
+    public func held(_ changes: [Guid: Money]) -> [Guid: (amount: Money, unit: String, isCurrency: Bool)] {
+        changes.reduce(into: [:]) { found, one in
+            guard let unit = units?.units[one.key] else { return }
+            found[one.key] = (parts[one.key]?.natural(one.value).normalized() ?? one.value, unit.id, unit.space == "CURRENCY")
+        }
+    }
+
     /// Whether something is in such an account by then that no price tells the worth of.
     public func lacksPrices(on day: String, _ source: PriceSource) throws -> Bool {
         guard let units else { return false }

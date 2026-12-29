@@ -568,6 +568,10 @@ extension LocalBook {
         return found
     }
 
+    static func noPrice(of unit: String, in other: String) -> ToolFailure {
+        invalid(say("Your book has no price that says what \(unit) is worth in \(other). Add one under Settings, Prices."))
+    }
+
     /// Says what the book refuses, in words.
     private func checked(_ work: () async throws -> Void) async throws {
         let refusal: BusinessError? = try await saving {
@@ -596,7 +600,7 @@ extension LocalBook {
         case .taxMissing: Self.invalid(say("Enter a rate."))
         case .otherCurrency: Self.invalid(say("Those are in different currencies."))
         case .noPrice(let unit, let other):
-            Self.invalid(say("Your book has no price that says what \(unit) is worth in \(other). Add one under Settings, Prices."))
+            Self.noPrice(of: unit, in: other)
         case .hasPayments: Self.invalid(say("It has payments. Take those back first."))
         case .tooMuch: Self.invalid(say("That is more than what is open."))
         case .paidLater: Self.invalid(say("More was paid after this. Take the last payment back first."))

@@ -35485,6 +35485,83 @@
     }
    }
   },
+  "Each time, the other currency is worked out at the nearest price in your book.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "في كل مرة تُحسب العملة الأخرى بأقرب سعر في دفترك."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jedes Mal wird die andere Währung zum nächstgelegenen Kurs in deinem Buch umgerechnet."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cada vez, la otra moneda se calcula con el precio más cercano de tu libro."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "À chaque fois, l’autre devise est calculée au cours le plus proche dans votre livre."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ogni volta l’altra valuta viene calcolata al prezzo più vicino nel tuo libro."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "もう一方の通貨は、毎回、帳簿にある最も近い日の価格で計算されます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "다른 통화는 매번 장부에서 가장 가까운 날의 가격으로 계산됩니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elke keer wordt de andere valuta omgerekend tegen de dichtstbijzijnde koers in je boek."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A cada vez, a outra moeda é calculada pelo preço mais próximo no seu livro."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Каждый раз другая валюта пересчитывается по ближайшей цене в вашей книге."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "每次都会按账本中最接近的价格折算另一种货币。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "每次都會按帳本中最接近的價格換算另一種貨幣。"
+     }
+    }
+   }
+  },
   "Earlier": {
    "extractionState": "manual",
    "localizations": {
@@ -108375,79 +108452,79 @@
     }
    }
   },
-  "This one has another currency, or a formula that the app cannot read. Enter it in desktop GnuCash.": {
+  "This one has shares, or a formula that the app cannot read. Enter it in desktop GnuCash.": {
    "extractionState": "manual",
    "localizations": {
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "تستخدم هذه عملة أخرى، أو صيغة لا يستطيع التطبيق قراءتها. أدخلها في GnuCash على الكمبيوتر."
+      "value": "تتضمن هذه أسهمًا، أو صيغة لا يستطيع التطبيق قراءتها. أدخلها في GnuCash على الكمبيوتر."
      }
     },
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Diese hat eine andere Währung oder eine Formel, die die App nicht lesen kann. Gib sie in GnuCash am Computer ein."
+      "value": "Diese hat Wertpapiere oder eine Formel, die die App nicht lesen kann. Gib sie in GnuCash am Computer ein."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Esta tiene otra moneda o una fórmula que la app no puede leer. Introdúcela en GnuCash en el ordenador."
+      "value": "Esta tiene acciones o una fórmula que la app no puede leer. Introdúcela en GnuCash en el ordenador."
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Celle-ci a une autre devise, ou une formule que l’app ne peut pas lire. Saisissez-la dans GnuCash sur ordinateur."
+      "value": "Celle-ci a des actions, ou une formule que l’app ne peut pas lire. Saisissez-la dans GnuCash sur ordinateur."
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Questa ha un’altra valuta o una formula che l’app non riesce a leggere. Inseriscila in GnuCash sul computer."
+      "value": "Questa ha azioni o una formula che l’app non riesce a leggere. Inseriscila in GnuCash sul computer."
      }
     },
     "ja": {
      "stringUnit": {
       "state": "translated",
-      "value": "別の通貨、またはこのアプリで読めない数式が使われています。パソコンのGnuCashで入力してください。"
+      "value": "株式、またはこのアプリで読めない数式が使われています。パソコンのGnuCashで入力してください。"
      }
     },
     "ko": {
      "stringUnit": {
       "state": "translated",
-      "value": "다른 통화이거나 앱에서 읽을 수 없는 수식이 있습니다. 컴퓨터의 GnuCash에서 입력하세요."
+      "value": "주식이 있거나 앱에서 읽을 수 없는 수식이 있습니다. 컴퓨터의 GnuCash에서 입력하세요."
      }
     },
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Deze heeft een andere valuta, of een formule die de app niet kan lezen. Voer hem in met GnuCash op de computer."
+      "value": "Deze heeft aandelen, of een formule die de app niet kan lezen. Voer hem in met GnuCash op de computer."
      }
     },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Esta tem outra moeda ou uma fórmula que o app não consegue ler. Lance-a no GnuCash no computador."
+      "value": "Esta tem ações ou uma fórmula que o app não consegue ler. Lance-a no GnuCash no computador."
      }
     },
     "ru": {
      "stringUnit": {
       "state": "translated",
-      "value": "Здесь другая валюта или формула, которую приложение не может прочитать. Введите её в GnuCash на компьютере."
+      "value": "Здесь акции или формула, которую приложение не может прочитать. Введите её в GnuCash на компьютере."
      }
     },
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "此项使用了其他货币，或包含本应用无法读取的公式。请在电脑版 GnuCash 中录入。"
+      "value": "此项包含股票，或包含本应用无法读取的公式。请在电脑版 GnuCash 中录入。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "此項使用了其他貨幣，或包含本 App 無法讀取的公式。請在電腦版 GnuCash 中輸入。"
+      "value": "此項包含股票，或包含本 App 無法讀取的公式。請在電腦版 GnuCash 中輸入。"
      }
     }
    }
