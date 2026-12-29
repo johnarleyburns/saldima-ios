@@ -33,10 +33,21 @@ extension View {
         buttonStyle(.borderedProminent).foregroundStyle(Color.saldimaOnAccent)
     }
 
+    /// Choices open on a page of their own when the letters are so large that a menu would cut the chosen one off.
+    func roomyPickers() -> some View { modifier(RoomyPickers()) }
+
     /// Says it aloud when it changes, for someone who cannot see that it did.
     func announces(_ text: String?) -> some View {
         onChange(of: text) { _, text in
             if let text, !text.isEmpty { AccessibilityNotification.Announcement(text).post() }
         }
+    }
+}
+
+private struct RoomyPickers: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        if size.isAccessibilitySize { content.pickerStyle(.navigationLink) } else { content }
     }
 }

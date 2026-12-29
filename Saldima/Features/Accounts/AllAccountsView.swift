@@ -84,6 +84,9 @@ struct AccountRowView: View {
         } trailing: {
             Text(row.amount).font(.saldimaRowAmount).fixedSize()
         }
+        // As high as a finger, not only as its letters.
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.spoken)
     }

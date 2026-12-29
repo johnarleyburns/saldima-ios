@@ -325,6 +325,7 @@ private struct ReportOptionsView: View {
                     Section { Button("Reset the options") { model.resetOptions() } }
                 }
             }
+            .roomyPickers()
             .navigationTitle("Options")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

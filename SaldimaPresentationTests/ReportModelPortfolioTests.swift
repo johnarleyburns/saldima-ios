@@ -63,10 +63,10 @@ struct ReportModelPortfolioTests {
         #expect(model.rows.map(\.title) == [
             "Alder Mills", "Alder 1", "Alder 2", "Total Alder Mills", "Birch Rail", "Birch 1", "Cedar Tools", "Cedar 1", "Elm Export", "Elm 1", "Hazel Foods", "Hazel 1", "Total",
         ])
-        #expect(model.rows[1].detail == "February 1, 2023 to March 3, 2025" && model.rows[2].detail == "Since November 1, 2024 \u{B7} 5 ALDR" && model.rows[7].detail.hasSuffix("20 CEDR \u{B7} Bought more than once"))
+        #expect(model.rows[1].detail == "Feb 1, 2023 to Mar 3, 2025" && model.rows[2].detail == "Since Nov 1, 2024 \u{B7} 5 ALDR" && model.rows[7].detail.hasSuffix("20 CEDR \u{B7} Bought more than once"))
         #expect(model.rows[1].amounts.prefix(5) == ["", "$1,600.00", "$1,000.00", "", "$600.00"] && model.rows[1].amounts.suffix(5) == ["", "", "", "", ""])
         #expect(model.rows[2].amounts.prefix(5) == ["", "$800.00", "$750.00", "$50.00", ""] && model.rows[2].amounts.suffix(5) == ["$750.00", "$850.00", "", "$100.00", "11.4%"])
-        #expect(model.rows.last?.amounts == ["$300.00", "$4,375.40", "$3,318.00", "$50.00", "$1,007.40", "", "$2,852.00", "$3,568.30", "-$30.00", "$746.30", ""])
+        #expect(model.rows.last?.amounts == ["$300.00", "$4,375.40", "$3,318.00", "$50.00", "$1,007.40", "", "$2,852.00", "$3,568.30", "\u{2212}$30.00", "$746.30", ""])
         #expect(model.caveat == "Purchases and sales that are in no lot are not counted: 1.")
         #expect(model.csv.contains("Alder Mills,ALDR,Alder 1,2023-02-01,2025-03-03,0,0.00,1600.00,1000.00,0.00,600.00,") && model.csv.hasSuffix("Total,,,,,,300.00,4375.40,3318.00,50.00,1007.40,,2852.00,3568.30,-30.00,746.30,\n"))
         model.lots.showsClosed = false

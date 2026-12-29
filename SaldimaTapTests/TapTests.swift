@@ -1013,6 +1013,7 @@ final class TapTests: XCTestCase {
         app.swipeUp()
         picture("58b sold")
         app.buttons["Cancel"].firstMatch.tap()
+        app.buttons["Discard"].firstMatch.tap()
         back(app)
         back(app)
         tap("Reports", in: app)

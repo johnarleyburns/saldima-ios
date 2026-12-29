@@ -30,7 +30,9 @@ struct ReportChart: View {
 
     /// Not more than there is room for. The chart asks for all of them, so the others stay empty.
     private var marked: [String] {
-        let most = size.isAccessibilitySize ? 2 : 4, step = max(1, Int((Double(picture.labels.count) / Double(most)).rounded(.up)))
+        // Large letters only have room at both ends.
+        if size.isAccessibilitySize { return Array(Set([0, max(0, picture.labels.count - 1)])).sorted().map(String.init) }
+        let most = 4, step = max(1, Int((Double(picture.labels.count) / Double(most)).rounded(.up)))
         return stride(from: 0, to: picture.labels.count, by: step).map(String.init)
     }
 
@@ -40,9 +42,15 @@ struct ReportChart: View {
         }
         .chartForegroundStyleScale(domain: picture.series.map(\.name), range: picture.series.map(colour))
         .chartLegend(position: .bottom, alignment: .leading, spacing: Spacing.s)
-        .frame(height: 260)
+        // Larger ones than this leave nothing of the picture. The numbers below it are as large as they should be.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .frame(height: size.isAccessibilitySize ? 340 : 260)
         .padding(.vertical, Spacing.s)
+        // One thing to find, which VoiceOver can describe and play, and not a hundred thin ones.
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
+        .accessibilityAddTraits(.isImage)
+        .accessibilityChartDescriptor(SpokenChart(picture: picture, title: title))
     }
 
     private var ring: some View {
@@ -79,8 +87,10 @@ struct ReportChart: View {
                     // As wide as it is, and not as its bar.
                     // The first one starts at its point, or a long one would be cut off.
                     AxisValueLabel(collisionResolution: .disabled) {
-                        if index == 0, picture.labels.count > 12 {
+                        if index == 0, picture.labels.count > 12 || size.isAccessibilitySize && marked.count > 1 {
                             Text(picture.labels[index]).fixedSize().frame(width: 1, alignment: .leading)
+                        } else if size.isAccessibilitySize, marked.count > 1 {
+                            Text(picture.labels[index]).fixedSize().frame(width: 1, alignment: .trailing)
                         } else {
                             Text(picture.labels[index]).fixedSize()
                         }
@@ -107,6 +117,34 @@ struct ReportChart: View {
         case .good: ChartPalette.income
         case .bad: ChartPalette.expense
         }
+    }
+}
+
+/// The same picture for someone who hears it.
+private struct SpokenChart: AXChartDescriptorRepresentable {
+    let picture: ReportModel.Picture
+    let title: String
+
+    func makeChartDescriptor() -> AXChartDescriptor {
+        let isShare = picture.isShare, isRing = picture.kind == .ring
+        var points: [String] = []
+        for name in isRing ? picture.series.map(\.name) : picture.labels where !points.contains(name) { points.append(name) }
+        let values = picture.series.flatMap(\.values), low = min(0, values.min() ?? 0), high = max(values.max() ?? 0, low + 1)
+        let series = isRing
+            ? [AXDataSeriesDescriptor(name: title, isContinuous: false, dataPoints: picture.series.map { AXDataPoint(x: $0.name, y: $0.values.first ?? 0) })]
+            : picture.series.map { one in
+                AXDataSeriesDescriptor(name: one.name, isContinuous: picture.kind == .line, dataPoints: one.values.enumerated().map { index, value in
+                    let place = picture.places?[index] ?? index
+                    return AXDataPoint(x: picture.labels.indices.contains(place) ? picture.labels[place] : "", y: value)
+                })
+            }
+        return AXChartDescriptor(
+            title: title, summary: nil,
+            xAxis: AXCategoricalDataAxisDescriptor(title: isRing ? say("Name") : say("Day"), categoryOrder: points),
+            yAxis: AXNumericDataAxisDescriptor(title: say("Amount"), range: low...high, gridlinePositions: []) { value in
+                isShare ? value.formatted(.percent.precision(.fractionLength(0))) : value.formatted(.number.precision(.fractionLength(0...2)))
+            },
+            additionalAxes: [], series: series)
     }
 }
 

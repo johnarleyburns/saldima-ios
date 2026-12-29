@@ -28,6 +28,7 @@ struct SettingsView: View {
                         ForEach(AppearanceChoice.allCases) { Text($0.name).tag($0) }
                     }
                 }
+                .roomyPickers()
                 Section {
                     NavigationLink {
                         LinkedBanksView(app: app, bank: session.bank)
