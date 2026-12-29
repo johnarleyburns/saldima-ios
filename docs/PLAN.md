@@ -177,6 +177,11 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   Try it on real files first, to learn how much of Guile they need.
 
 ## 6. Investments and currencies: currencies without cents or with three decimals, securities, lots, gains, splits, trading accounts, quotes
+- [x] 6.1 The balance sheet, the income statement and the account summary count accounts in other currencies and shares, by any of GnuCash's five
+  sources of prices, with what is in them in their own unit (`scripts/rate-answers.py`, 2,268 rates; `scripts/currency-answers.py`, 126 pages).
+- [ ] 6.2 The same for the front page, the other reports, charts and budgets.
+- [ ] 6.3 The prices themselves: a list, and entering one. Then entries between two currencies, buying and selling shares.
+
 ## 6b. Banks outside the US
 
 Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the way in the US.

@@ -197,6 +197,14 @@ struct ReportView: View {
         .fontWeight(row.isHeading || row.isTotal ? .semibold : nil)
     }
 
+    /// Below the name, what is in the account in its own unit.
+    private func named(_ row: ReportModel.Row) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(row.title)
+            if !row.detail.isEmpty { Text(row.detail).font(.saldimaCaption).foregroundStyle(.secondary) }
+        }
+    }
+
     /// With more than one amount, each stands below the name with its own column's name.
     @ViewBuilder private func words(_ row: ReportModel.Row) -> some View {
         let columns = model.columns
@@ -206,12 +214,12 @@ struct ReportView: View {
             } else if columns.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(row.title)
+                        named(row)
                         Spacer(minLength: Spacing.m)
                         Text(row.amounts.first ?? "").font(.saldimaRowAmount).fixedSize()
                     }
                     VStack(alignment: .leading) {
-                        Text(row.title)
+                        named(row)
                         Text(row.amounts.first ?? "").font(.saldimaRowAmount)
                     }
                 }
@@ -409,6 +417,13 @@ private struct ReportOptionsView: View {
             if !isSideBySide { Toggle("Subtotals", isOn: $model.choices.hasSubtotals) }
             Toggle("Unused accounts", isOn: $model.choices.showsUnused)
             Toggle("Leave zeros blank", isOn: $model.choices.blanksZeros)
+            if model.hasOtherUnits, !isSideBySide {
+                Picker("Other currencies and shares", selection: $model.choices.prices) {
+                    ForEach(ReportChoices.Prices.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
+                }
+                .pickerStyle(.navigationLink)
+                Toggle("What is in them, in their own unit", isOn: $model.choices.showsOwnUnits)
+            }
             if model.report == .balanceSheet, !isSideBySide { Toggle("Equity after liabilities", isOn: $model.choices.hasEquityLast) }
             if isIncome, !isSideBySide { Toggle("Income before expenses", isOn: $model.choices.hasIncomeFirst) }
         }

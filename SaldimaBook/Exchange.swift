@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SaldimaCore
+
+// Every rule here was found by asking GnuCash 5.16, and is held by Fixtures/answers/rates.json and currencies.json.
+
+/// Where the worth of a unit comes from. The first three look at the prices in the book, the others at what was paid.
+public enum PriceSource: String, CaseIterable, Sendable {
+    /// The price nearest to the day, before it or after it.
+    case nearest
+    /// The last one up to the day.
+    case before
+    case latest
+    /// What the units that are still there have cost.
+    case averageCost
+    /// The mean of everything that was bought or sold.
+    case weighted
+}
+
+/// How much of one unit another is worth.
+struct Rate: Equatable, Sendable {
+    let num: Int128, denom: Int128
+
+    /// Nil when it is nothing, or too large to count with.
+    init?(_ num: Int128, _ denom: Int128) {
+        guard num > 0, denom > 0 else { return nil }
+        var (one, other) = (num, denom)
+        while other != 0 { (one, other) = (other, one % other) }
+        (self.num, self.denom) = (num / one, denom / one)
+    }
+
+    init?(_ price: Money) { self.init(Int128(price.num), Int128(price.denom)) }
+
+    var inverse: Rate? { Rate(denom, num) }
+
+    func times(_ other: Rate) -> Rate? {
+        guard let crossed = Rate(num, other.denom), let turned = Rate(other.num, denom) else { return nil }
+        let (top, isTooHigh) = crossed.num.multipliedReportingOverflow(by: turned.num), (bottom, isTooLow) = crossed.denom.multipliedReportingOverflow(by: turned.denom)
+        return isTooHigh || isTooLow ? nil : Rate(top, bottom)
+    }
+
+    /// To the cent, as GnuCash does with each account before it adds them up.
+    func of(_ amount: Money) throws -> Money {
+        guard amount.num != 0 else { return .zero }
+        guard let part = Rate(Int128(amount.num.magnitude), Int128(amount.denom)), let worth = part.times(self) else { throw MoneyError.overflow }
+        let (scaled, isTooHigh) = worth.num.multipliedReportingOverflow(by: 100)
+        guard !isTooHigh else { throw MoneyError.overflow }
+        // Half a cent goes to the even one.
+        let cents = scaled / worth.denom, rest = scaled % worth.denom, gap = worth.denom - rest
+        guard let rounded = Int64(exactly: rest > gap || rest == gap && cents % 2 == 1 ? cents + 1 : cents) else { throw MoneyError.overflow }
+        return try Money(num: amount.num < 0 ? -rounded : rounded, denom: 100).normalized()
+    }
+}
+
+/// The prices of a book, ready to be looked up.
+struct Exchange: Sendable {
+    private struct Quote {
+        let day: Int
+        let rate: Rate
+    }
+
+    /// Each price stands here in both directions.
+    private var quotes: [CommodityRef: [CommodityRef: [Quote]]] = [:]
+
+    init(_ prices: [Price]) {
+        for price in prices {
+            guard let day = Self.number(price.date), let rate = Rate(price.value), let inverse = rate.inverse, price.commodity != price.currency else { continue }
+            let (one, other) = (price.commodity.today, price.currency.today)
+            quotes[one, default: [:]][other, default: []].append(.init(day: day, rate: rate))
+            quotes[other, default: [:]][one, default: []].append(.init(day: day, rate: inverse))
+        }
+    }
+
+    /// Straight or the other way around, and if there is neither, by way of a third unit.
+    func rate(_ unit: CommodityRef, in other: CommodityRef, on day: String, _ source: PriceSource) -> Rate? {
+        guard unit != other else { return Rate(1, 1) }
+        guard let day = Self.number(day), let known = quotes[unit] else { return nil }
+        if let straight = known[other].flatMap({ pick($0, day, source) }) { return straight.rate }
+        // The third one with the newest price goes first.
+        let ways = known.compactMap { third, all in pick(all, day, source).map { (third: third, quote: $0) } }
+            .sorted { ($1.quote.day, $0.third.id) < ($0.quote.day, $1.third.id) }
+        for way in ways {
+            guard let rest = quotes[way.third]?[other].flatMap({ pick($0, day, source) }) else { continue }
+            return way.quote.rate.times(rest.rate)
+        }
+        return nil
+    }
+
+    private func pick(_ quotes: [Quote], _ day: Int, _ source: PriceSource) -> Quote? {
+        switch source {
+        case .nearest:
+            // Seen from the end of the day, so that of two as far away the later one is nearer.
+            quotes.min { (abs($0.day - day), -$0.day) < (abs($1.day - day), -$1.day) }
+        case .before: quotes.filter { $0.day <= day }.max { $0.day < $1.day }
+        case .latest: quotes.max { $0.day < $1.day }
+        case .averageCost, .weighted: nil
+        }
+    }
+
+    /// Days since some day long ago.
+    private static func number(_ day: String) -> Int? {
+        let parts = day.prefix(10).split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        let isEarly = parts[1] < 3, year = isEarly ? parts[0] - 1 : parts[0], month = isEarly ? parts[1] + 12 : parts[1]
+        return 365 * year + year / 4 - year / 100 + year / 400 + (153 * (month - 3) + 2) / 5 + parts[2]
+    }
+}
+
+/// What is needed to say what accounts in other units are worth.
+struct ForeignUnits: Sendable {
+    let base: CommodityRef
+    let units: [Guid: CommodityRef]
+    /// Of each side in such an account, in its unit.
+    let amounts: [Guid: Money]
+    /// Entries that touch one of them, whose values are in the book's own currency.
+    let own: Set<Guid>
+    /// Sides in an account of the book's own currency, in an entry that is not: what the account got.
+    let turned: [Guid: Money]
+    let exchange: Exchange
+
+    /// Nil when nothing says it.
+    func rates(on day: String, _ source: PriceSource, of transactions: [StoredTransaction]) throws -> [CommodityRef: Rate] {
+        let wanted = Set(units.values)
+        guard source == .averageCost || source == .weighted else {
+            return Dictionary(uniqueKeysWithValues: wanted.compactMap { unit in exchange.rate(unit, in: base, on: day, source).map { (unit, $0) } })
+        }
+        var paid: [CommodityRef: (value: Money, amount: Money)] = [:]
+        for transaction in transactions where transaction.date.prefix(10) <= day && own.contains(transaction.guid) {
+            for split in transaction.splits {
+                guard let unit = units[split.accountGuid], let amount = split.guid.flatMap({ amounts[$0] }), amount.num != 0 else { continue }
+                let isTurned = source == .weighted && amount.num < 0, before = paid[unit] ?? (.zero, .zero)
+                paid[unit] = (
+                    try Money.add(before.value, isTurned ? split.value.negated() : split.value), try Money.add(before.amount, isTurned ? amount.negated() : amount))
+            }
+        }
+        return paid.compactMapValues { sums in
+            guard let value = Rate(sums.value), let amount = Rate(sums.amount)?.inverse else { return nil }
+            return value.times(amount)
+        }
+    }
+}
+
+extension StoredTransaction {
+    func with(splits: [StoredSplit]) -> StoredTransaction {
+        .init(
+            guid: guid, date: date, description: description, splits: splits, docLink: docLink, voided: voided, voidReason: voidReason, voidTime: voidTime,
+            simplefinId: simplefinId, lots: lots)
+    }
+}
+
+extension StoredSplit {
+    func with(value: Money) -> StoredSplit {
+        .init(
+            accountGuid: accountGuid, value: value, guid: guid, memo: memo, reconcileState: reconcileState, reconcileDate: reconcileDate,
+            voidFormerValue: voidFormerValue)
+    }
+}

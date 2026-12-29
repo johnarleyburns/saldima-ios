@@ -47,6 +47,13 @@ struct AccountReportTests {
             case "omit-bal": .hidden
             default: .own
             }
+            table.prices = switch text("Commodities/Price Source") {
+            case "pricedb-before": .before
+            case "pricedb-latest": .latest
+            case "average-cost": .averageCost
+            case "weighted-average": .weighted
+            default: .nearest
+            }
             table.hasSubtotals = text("Display/Parent account subtotals") == "t"
             table.showsUnused = flag("Display/Include accounts with zero total balances", true)
             table.blanksZeros = flag("Display/Omit zero balance figures", false)
@@ -90,6 +97,7 @@ struct AccountReportTests {
         case .subtotal: ("Total " + line.name, amounts)
         case .total(let part): ("Total " + (names[part] ?? ""), amounts)
         case .earnings: (isLoss ? "Retained Losses" : "Retained Earnings", size)
+        case .gains: (isLoss ? "Unrealized Losses" : "Unrealized Gains", size)
         case .liabilitiesAndEquity: ("Total Liabilities & Equity", amounts)
         case .net: (isLoss ? "Net loss for Period" : "Net income for Period", size)
         case .sums, .balanced: ("", amounts)
@@ -142,6 +150,48 @@ struct AccountReportTests {
             let right = one.rows.map { $0.map(\.text) }.filter { $0[1] != "Account title" }
             #expect(mine == right, "\(report) \(one.options)")
         }
+    }
+
+    @Test("other currencies and shares are worth what GnuCash says, by each source of prices")
+    func currencies() async throws {
+        let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/currency-desktop.gnucash"))
+        let whole = try await store.reportBook()
+        await store.close()
+        // An expense in euros that was paid in dollars makes the two sides of GnuCash's balance sheet differ.
+        let lunch = try #require(whole.transactions.first { $0.description == "Lunch in Paris" }?.guid), units = try #require(whole.units)
+        let accounts = try await { let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/currency-desktop.gnucash")); return try await store.accounts() }()
+        let book = ReportBook(accounts: accounts, transactions: whole.transactions.filter { $0.guid != lunch }, foreign: whole.foreign, closing: [], units: units)
+        let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/currencies.json")))
+        #expect(cases.count >= 120)
+        for one in cases {
+            let lines: [ReportLine]
+            switch one.report {
+            case "Balance Sheet":
+                var options = BalanceSheetOptions()
+                options.table = one.table
+                lines = try book.balanceSheet(on: #require(one.text("General/Balance Sheet Date")), options)
+            case "Account Summary": lines = try whole.accountSummary(on: #require(one.text("General/Date")), one.table)
+            default:
+                var options = IncomeStatementOptions()
+                options.table = one.table
+                lines = try whole.incomeStatement(from: #require(one.text("General/Start Date")), to: #require(one.text("General/End Date")), options)
+            }
+            let mine = try lines.map { line in
+                let words = try words(line)
+                return [String(line.depth), words.text, words.amounts.first ?? ""]
+            }
+            // It mentions gains of less than half a cent, too.
+            // And here its net income is not what stands above it: $4,913.73 less $487.95.
+            let right = one.rows.map { $0.map { $0.text == "$4,425.77" ? "$4,425.78" : $0.text } }.filter { $0[1] != "Account title" && !($0[1].hasPrefix("Unrealized") && $0[2] == "$0.00") }
+            #expect(mine == right, "\(one.report) \(one.options)")
+        }
+        // With it, the two sides are still the same.
+        let sheet = try whole.balanceSheet(on: "2026-12-31")
+        #expect(try dollars(sheet.last?.amounts.first ?? nil) == "$25,112.33" && sheet.contains { $0.kind == .total(.assets) && (try? dollars($0.amounts[0])) == "$25,112.33" })
+        #expect(try whole.lacksPrices(on: "2026-12-31", .nearest) && !whole.lacksPrices(on: "2026-12-31", .averageCost) && !whole.lacksPrices(on: "2026-01-05", .nearest))
+        let held = try whole.foreignAmounts(until: "2026-12-31"), paths = whole.paths()
+        #expect(held.first { paths[$0.key] == "Assets:Broker:Acme" }?.value.amount == (try Money(num: 17, denom: 1)))
+        #expect(held.first { paths[$0.key] == "Euro card" }.map { ($0.value.unit, try? $0.value.amount.formatted(fraction: 100)) } ?? ("", "") == ("EUR", "45.67"))
     }
 
     @Test("how capital grew and where money went is what GnuCash draws, for any accounts", arguments: ["Equity Statement", "Cash Flow"])

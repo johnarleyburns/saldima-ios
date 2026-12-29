@@ -83,9 +83,15 @@ public struct ReportBook: Sendable {
     let places: [Guid: Int]
     /// Marked by GnuCash as closing a year, whatever their description is.
     private let marked: Set<Guid>
+    let units: ForeignUnits?
 
     public init(accounts: [Account], transactions: [StoredTransaction], foreign: Set<Guid> = [], closing: Set<Guid> = []) {
+        self.init(accounts: accounts, transactions: transactions, foreign: foreign, closing: closing, units: nil)
+    }
+
+    init(accounts: [Account], transactions: [StoredTransaction], foreign: Set<Guid>, closing: Set<Guid>, units: ForeignUnits?) {
         marked = closing
+        self.units = units
         let types = ["STOCK", "MUTUAL", "CASH", "ASSET", "RECEIVABLE", "CREDIT", "LIABILITY", "PAYABLE", "INCOME", "EXPENSE", "EQUITY", "BANK"]
         var parts: [Guid: ReportPart] = [:], owing: Set<Guid> = [], holding: Set<Guid> = []
         // By code, then by type, then by name.
@@ -165,6 +171,49 @@ public struct ReportBook: Sendable {
         return Balances(own: own, parts: parts)
     }
 
+    /// And what accounts in other units are worth on that day. One without a price counts as nothing.
+    func balances(
+        worthOn day: String, _ source: PriceSource, where counts: (_ day: Substring, _ transaction: StoredTransaction) -> Bool
+    ) throws -> Balances {
+        let balances = try balances(where: counts)
+        guard let units else { return balances }
+        var own = balances.own
+        var unpriced: Set<Guid> = []
+        let rates = try units.rates(on: day, source, of: transactions)
+        for (account, amount) in try foreignAmounts(units, where: counts) where amount.num != 0 {
+            if let rate = units.units[account].flatMap({ rates[$0] }) { own[account] = try rate.of(amount) } else { unpriced.insert(account) }
+        }
+        return Balances(own: own, parts: parts, unpriced: unpriced)
+    }
+
+    private func foreignAmounts(_ units: ForeignUnits, where counts: (_ day: Substring, _ transaction: StoredTransaction) -> Bool) throws -> [Guid: Money] {
+        var sums: [Guid: Money] = [:]
+        for transaction in transactions where counts(transaction.date.prefix(10), transaction) {
+            for split in transaction.splits {
+                guard units.units[split.accountGuid] != nil, let amount = split.guid.flatMap({ units.amounts[$0] }) else { continue }
+                sums[split.accountGuid] = try Money.add(sums[split.accountGuid] ?? .zero, amount)
+            }
+        }
+        return sums
+    }
+
+    /// What is in an account that is kept in something else than the book's currency, up to that day.
+    public func foreignAmounts(until day: String, from start: String = "", closing: EntryPattern? = nil) throws -> [Guid: (amount: Money, unit: String, isCurrency: Bool)] {
+        guard let units else { return [:] }
+        let isClosing = try closing.map(closes)
+        return try foreignAmounts(units) { date, one in date <= day && date >= start && isClosing?(one) != true }.reduce(into: [:]) { found, one in
+            guard let unit = units.units[one.key] else { return }
+            found[one.key] = (parts[one.key]?.natural(one.value).normalized() ?? one.value, unit.id, unit.space == "CURRENCY")
+        }
+    }
+
+    /// Whether something is in such an account by then that no price tells the worth of.
+    public func lacksPrices(on day: String, _ source: PriceSource) throws -> Bool {
+        guard let units else { return false }
+        let rates = try units.rates(on: day, source, of: transactions)
+        return try foreignAmounts(units) { date, _ in date <= day }.contains { account, amount in amount.num != 0 && units.units[account].flatMap { rates[$0] } == nil }
+    }
+
     /// Tells the entries that close a year: by the mark or by the words.
     func closes(_ pattern: EntryPattern) throws -> (StoredTransaction) -> Bool {
         let matches = try finds(pattern)
@@ -181,6 +230,8 @@ public struct ReportBook: Sendable {
     struct Balances {
         let own: [Guid: Money]
         let parts: [Guid: ReportPart]
+        /// Something is in them, but nothing says what it is worth.
+        var unpriced: Set<Guid> = []
 
         subscript(_ id: Guid) -> Money { own[id] ?? .zero }
 
@@ -210,6 +261,8 @@ public struct AccountTableOptions: Equatable, Sendable {
     public var hasSubtotals = false
     public var showsUnused = true
     public var blanksZeros = false
+    /// For accounts in other currencies, and for shares.
+    public var prices = PriceSource.nearest
 
     public init() {}
 }
@@ -223,6 +276,8 @@ public struct ReportLine: Equatable, Sendable {
         case total(ReportPart)
         /// Income less expenses up to the day, which no closing entry has moved yet.
         case earnings
+        /// What other currencies and shares are worth more than they were booked for.
+        case gains
         case liabilitiesAndEquity
         /// Income less expenses of the period.
         case net

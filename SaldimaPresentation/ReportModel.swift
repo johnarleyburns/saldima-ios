@@ -331,6 +331,19 @@ public final class ReportModel {
     /// It has them.
     public var isSideBySide: Bool { reply.map { !$0.columns.isEmpty || !$0.accounts.isEmpty } ?? false }
 
+    /// Something in it is not in the book's currency.
+    public var hasOtherUnits: Bool { reply?.rows.contains { $0.own != nil } ?? false || !choices.showsOwnUnits || choices.prices != .nearest || reply?.complete == false }
+
+    public static func name(of prices: ReportChoices.Prices) -> String {
+        switch prices {
+        case .nearest: say("The price nearest to the day")
+        case .before: say("The last price up to the day")
+        case .latest: say("The latest price")
+        case .averageCost: say("What they cost")
+        case .weighted: say("The mean of all that was bought and sold")
+        }
+    }
+
     /// The one that a breakdown is about.
     public var account: Guid? {
         get { choices.accounts?.first }
@@ -348,7 +361,9 @@ public final class ReportModel {
         return lines.enumerated().map { index, row in
             var account: Guid?, isHeading = false, isTotal = true, detail = "", transaction: TransactionHeader?
             switch row.kind {
-            case .account(let id): (account, isTotal) = (id, false)
+            case .account(let id):
+                (account, isTotal) = (id, false)
+                detail = row.own.map { AmountText.text($0.amount, currency: $0.unit) } ?? ""
             case .heading, .moneyIn, .moneyOut: (isHeading, isTotal) = (true, false)
             case .investments, .withdrawals: isTotal = false
             case .entry(let id, let day, let number):
@@ -371,6 +386,7 @@ public final class ReportModel {
         case .subtotal: say("Total \(row.name)")
         case .total(let part): Self.total(of: part)
         case .earnings: say("Retained earnings")
+        case .gains: say("Unrealized gains")
         case .liabilitiesAndEquity: say("Liabilities and equity")
         case .net: say("Net profit")
         case .sums: say("Total")
