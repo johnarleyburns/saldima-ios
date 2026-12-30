@@ -12,6 +12,10 @@ extension LocalBook {
         var saved = call.report
         saved.name = String(saved.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(100))
         guard !saved.name.isEmpty else { throw Self.invalid(say("Give it a name.")) }
+        if saved.report == .several {
+            guard let parts = saved.settings.parts, !parts.isEmpty else { throw Self.invalid(say("Choose at least one report.")) }
+            guard parts.count <= SeveralReportsModel.most, !parts.contains(where: { $0.report == .several || $0.report == .party }) else { throw Self.invalid(say("There are too many reports on this page.")) }
+        }
         guard saved.report != .party else { throw Self.invalid(say("This report is about customers.")) }
         var all = try savedReports().filter { $0.id != saved.id }
         guard all.count < 500 else { throw Self.invalid(say("There are too many saved reports.")) }
@@ -42,6 +46,13 @@ enum SavedReportFile {
         return parts.compactMap { part in
             if let whole = try? decode(part) { return whole }
             guard let report = (part["report"] as? String).flatMap(ReportName.init(rawValue:)), let id = (part["id"] as? String).flatMap(Guid.init) else { return nil }
+            var part = part
+            // The same for each report on a page with several.
+            if var settings = part["settings"] as? [String: Any], let inner = settings["parts"], let data = try? JSONSerialization.data(withJSONObject: inner),
+               let known = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(read(data))) {
+                settings["parts"] = known
+                part["settings"] = settings
+            }
             var usual = ReportSettings()
             (usual.choices, usual.ledger, usual.chart) = (.usual(for: report), .usual(for: report), .usual(for: report))
             guard let plain = try? JSONEncoder().encode(SavedReport(id: id, name: "", report: report, settings: usual)), let start = try? JSONSerialization.jsonObject(with: plain) as? [String: Any]

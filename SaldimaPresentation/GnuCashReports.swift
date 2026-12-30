@@ -101,11 +101,25 @@ enum GnuCashReports {
     static func read(_ text: String, today: Day, dayOf: (Date) -> Day, ids: any IDGenerator) throws -> Found {
         var found = Found(), used: Set<Guid> = []
         for whole in try SchemeValue.read(text) {
-            var about: [String: SchemeValue] = [:], sets: [String: SchemeValue] = [:], place: String?
-            func walk(_ value: SchemeValue) {
+            var about: [String: SchemeValue] = [:]
+            func lookUp(_ value: SchemeValue) {
                 guard case .list(let parts) = value else { return }
                 if parts.first == .symbol("gnc:define-report") {
                     for index in parts.indices.dropLast() { if case .symbol(let key) = parts[index].plain, parts[index] != parts[index].plain { about[key] = parts[index + 1] } }
+                }
+                parts.forEach(lookUp)
+            }
+            lookUp(whole)
+            guard case .text(let parent)? = about["parent-type"] else { continue }
+            var place: String?, sets: [String: SchemeValue] = [:], inner: [(template: String, name: String, sets: [String: SchemeValue])] = []
+            func walk(_ value: SchemeValue) {
+                guard case .list(let parts) = value else { return }
+                if parent == columns.guid.rawValue, let (guid, name) = embedded(parts), guid != parent {
+                    let outside = sets
+                    sets = [:]
+                    parts.forEach(walk)
+                    inner.append((guid, name, sets))
+                    return sets = outside
                 }
                 if parts.count == 4, parts[0] == .symbol("gnc:lookup-option"), case .text(let section) = parts[2], case .text(let name) = parts[3] { place = section + "/" + name }
                 if parts.count == 3, parts[0] == .symbol("gnc:option-set-value"), let key = place {
@@ -115,34 +129,72 @@ enum GnuCashReports {
                 parts.forEach(walk)
             }
             walk(whole)
-            guard case .text(let parent)? = about["parent-type"] else { continue }
+            func settings(_ template: Template, _ sets: [String: SchemeValue]) -> ReportSettings { Self.settings(template, sets, today: today, dayOf: dayOf, leftOut: &found.leftOut) }
             var name = ""
             if case .text(let words)? = about["name"] { name = words }
-            guard let template = templates.first(where: { $0.guid.rawValue == parent }) else {
+            let report: ReportName, chosen: ReportSettings
+            if parent == columns.guid.rawValue {
+                var parts: [SavedReport] = []
+                for one in inner {
+                    var title = ""
+                    if case .text(let words)? = one.sets["General/Report name"], words != one.name { title = words }
+                    guard let template = templates.first(where: { $0.guid.rawValue == one.template }) else {
+                        found.unknown.append(title.isEmpty ? one.name : title)
+                        continue
+                    }
+                    parts.append(SavedReport(id: ids.guid(), name: title, report: template.report, settings: settings(template, one.sets)))
+                }
+                guard !parts.isEmpty else {
+                    found.unknown.append(name)
+                    continue
+                }
+                var page = ReportSettings()
+                page.parts = parts
+                (report, chosen) = (.several, page)
+                if name.isEmpty { name = columns.name }
+            } else if let template = templates.first(where: { $0.guid.rawValue == parent }) {
+                (report, chosen) = (template.report, settings(template, sets))
+                if name.isEmpty { name = template.name }
+            } else {
                 found.unknown.append(name)
                 continue
-            }
-            var settings = template.usual
-            let dates = dateKeys(template)
-            let fields = fields(template)
-            for (key, value) in sets.sorted(by: { $0.key < $1.key }) where key != dates.from && key != dates.to {
-                if let field = fields.first(where: { $0.key == key }) {
-                    if !field.write(value, &settings) { found.leftOut.insert(option(key)) }
-                } else if !isOnlyLook(key) { found.leftOut.insert(option(key)) }
-            }
-            finish(template, sets, &settings)
-            // Whoever left the days alone sees the year.
-            let (from, to) = (dates.from.flatMap { sets[$0] }, sets[dates.to])
-            if from != nil || to != nil { days(from, to, isOfOneDay: dates.from == nil, today: today, dayOf: dayOf, &settings) } else if template.report == .taxStatement { settings.period = "lastQuarter" }
-            if template.report == .taxReturn, case .symbol(let which)? = sets["General/Alternate Period"], let period = ["1st-est": "estimateOne", "2nd-est": "estimateTwo", "3rd-est": "estimateThree", "4th-est": "estimateFour", "last-year": "lastYear"][which] {
-                settings.period = period
             }
             var id = ids.guid()
             // The same one again takes its own place.
             if case .text(let guid)? = about["report-guid"], let known = Guid(guid), used.insert(known).inserted { id = known }
-            found.reports.append(SavedReport(id: id, name: name.isEmpty ? template.name : name, report: template.report, settings: settings))
+            found.reports.append(SavedReport(id: id, name: name, report: report, settings: chosen))
         }
         return found
+    }
+
+    /// Several reports on one page.
+    static let columns = Template("d8ba4a2e89e8479ca9f6eccdeb164588", "Multicolumn View", .several)
+
+    /// A report on a page with several: the options that it starts with are named first.
+    private static func embedded(_ parts: [SchemeValue]) -> (guid: String, name: String)? {
+        guard parts.count > 2, parts[0] == .symbol("let"), case .list(let names) = parts[1], names.count == 1, case .list(let one) = names[0], one.count == 2, one[0] == .symbol("options"),
+              case .list(let call) = one[1], call.count == 3, call[0] == .symbol("gnc:report-template-new-options/report-guid"), case .text(let guid) = call[1], case .text(let name) = call[2]
+        else { return nil }
+        return (guid, name)
+    }
+
+    private static func settings(_ template: Template, _ sets: [String: SchemeValue], today: Day, dayOf: (Date) -> Day, leftOut: inout Set<String>) -> ReportSettings {
+        var settings = template.usual
+        let dates = dateKeys(template)
+        let fields = fields(template)
+        for (key, value) in sets.sorted(by: { $0.key < $1.key }) where key != dates.from && key != dates.to {
+            if let field = fields.first(where: { $0.key == key }) {
+                if !field.write(value, &settings) { leftOut.insert(option(key)) }
+            } else if !isOnlyLook(key) { leftOut.insert(option(key)) }
+        }
+        finish(template, sets, &settings)
+        // Whoever left the days alone sees the year.
+        let (from, to) = (dates.from.flatMap { sets[$0] }, sets[dates.to])
+        if from != nil || to != nil { days(from, to, isOfOneDay: dates.from == nil, today: today, dayOf: dayOf, &settings) } else if template.report == .taxStatement { settings.period = "lastQuarter" }
+        if template.report == .taxReturn, case .symbol(let which)? = sets["General/Alternate Period"], let period = ["1st-est": "estimateOne", "2nd-est": "estimateTwo", "3rd-est": "estimateThree", "4th-est": "estimateFour", "last-year": "lastYear"][which] {
+            settings.period = period
+        }
+        return settings
     }
 
     private static func option(_ key: String) -> String { key.split(separator: "/", maxSplits: 1).last.map(String.init) ?? key }
@@ -150,7 +202,7 @@ enum GnuCashReports {
     /// How wide a line is, or a style: a phone draws it its own way, and no number depends on it.
     private static func isOnlyLook(_ key: String) -> Bool {
         let name = option(key)
-        return key.hasPrefix("__") || name.hasPrefix("Plot ") || name.hasPrefix("Marker") || [
+        return key.hasPrefix("__") || name == "Number of columns" || name.hasPrefix("Plot ") || name.hasPrefix("Marker") || [
             "Report name", "Report Title", "Title", "Stylesheet", "Line Width", "Grid", "Data markers?", "Show table", "Show Table", "Show plot", "Display accounts as hyperlinks",
             "Show accounting-style rules", "Enable Links", "Add options summary", "Table for Exporting", "Add indenting columns", "Disable amount indenting", "Enable dual columns",
             "Single column Balance Sheet", "Show Totals", "Show Percents", "Report's currency", "Alternate Period", "Show reserve line", "Show target line", "Filter Type", "Filter By?",
@@ -234,63 +286,87 @@ enum GnuCashReports {
     /// A file that GnuCash reads when it starts.
     static func write(_ reports: [SavedReport], today: Day) -> String {
         reports.compactMap { saved -> String? in
+            if saved.report == .several { return several(saved, today: today) }
             guard let template = template(for: saved) else { return nil }
-            let usual = template.usual
-            var sets: [(String, SchemeValue)] = [("General/Report name", .text(saved.name))]
-            for field in fields(template) {
-                guard let value = field.read(saved.settings), value != field.read(usual) else { continue }
-                sets.append((field.key, value))
-            }
-            sets += extras(template, saved.settings)
-            let dates = dateKeys(template), period = StatementPeriod(rawValue: saved.settings.period) ?? .thisYear
-            func fixed(_ day: Day) -> SchemeValue {
-                let parts = day.rawValue.split(separator: "-").map { String(Int($0) ?? 1) }
-                return .list([.symbol("cons"), .list([.symbol("quote"), .symbol("absolute")]), .list([.symbol("gnc-dmy2time64"), .number(parts[2]), .number(parts[1]), .number(parts[0])])])
-            }
-            func moving(_ name: String) -> SchemeValue { .list([.symbol("quote"), .pair(.symbol("relative"), .symbol(name))]) }
-            let names: (String, String)? = switch period {
-            case .thisMonth: ("start-this-month", "end-this-month")
-            case .lastMonth: ("start-prev-month", "end-prev-month")
-            case .thisQuarter: ("start-current-quarter", "end-current-quarter")
-            case .lastQuarter: ("start-prev-quarter", "end-prev-quarter")
-            case .thisYear: ("start-cal-year", dates.from == nil ? "today" : "end-cal-year")
-            case .lastYear: ("start-prev-year", "end-prev-year")
-            default: nil
-            }
-            var days: [(String, SchemeValue)] = []
-            if let names {
-                if let from = dates.from { days.append((from, moving(names.0))) }
-                days.append((dates.to, moving(names.1)))
-            } else if let (first, last) = period.days(today: today) ?? saved.settings.from.flatMap({ from in saved.settings.to.map { (from, $0) } }) {
-                if let from = dates.from { days.append((from, fixed(first))) }
-                days.append((dates.to, fixed(last)))
-            }
-            func line(_ key: String, _ value: String) -> String {
-                let parts = key.split(separator: "/", maxSplits: 1).map { SchemeValue.text(String($0)).written }
-                return "    (let ((option (gnc:lookup-option options \(parts[0]) \(parts[1])))) (if option (gnc:option-set-value option \(value))))"
-            }
-            let lines = sets.map { key, value in
-                // A list and a word would be run without the sign before them.
-                switch value {
-                case .symbol, .list, .pair: line(key, "'" + value.written)
-                default: line(key, value.written)
-                }
-            } + (template.report.isBudget && template.report != .budgetChart ? [] : days.map { line($0.0, $0.1.written) })
-            let guid = SchemeValue.text(template.guid.rawValue).written, title = SchemeValue.text(template.name).written
-            return """
-            (gnc:define-report
-              'version 1
-              'name \(SchemeValue.text(saved.name).written)
-              'report-guid "\(saved.id.rawValue)"
-              'parent-type \(guid)
-              'options-generator (lambda () (let ((options (gnc:report-template-new-options/report-guid \(guid) \(title))))
-            \(lines.joined(separator: "\n"))
-                options))
-              'menu-path (list gnc:menuname-custom)
-              'renderer (gnc:report-template-renderer/report-guid \(guid) \(title)))
-
-            """
+            return whole(saved, template, options(of: saved, template, today: today))
         }.joined(separator: "\n")
+    }
+
+    private static func several(_ page: SavedReport, today: Day) -> String? {
+        let parts = (page.settings.parts ?? []).compactMap { part in
+            template(for: part).map { template in
+                let guid = SchemeValue.text(template.guid.rawValue).written, title = SchemeValue.text(template.name).written
+                return """
+                      (let ((options (gnc:report-template-new-options/report-guid \(guid) \(title))))
+                \(options(of: part, template, today: today).joined(separator: "\n"))
+                        (list (gnc:restore-report-by-guid-with-custom-template #f \(guid) \(title) "" options) 1 1 #f))
+                """
+            }
+        }
+        guard !parts.isEmpty else { return nil }
+        return whole(page, columns, [setting("General/Report name", SchemeValue.text(page.name).written), setting("__general/report-list", "(list\n\(parts.joined(separator: "\n")))")])
+    }
+
+    private static func setting(_ key: String, _ value: String) -> String {
+        let parts = key.split(separator: "/", maxSplits: 1).map { SchemeValue.text(String($0)).written }
+        return "    (let ((option (gnc:lookup-option options \(parts[0]) \(parts[1])))) (if option (gnc:option-set-value option \(value))))"
+    }
+
+    private static func options(of saved: SavedReport, _ template: Template, today: Day) -> [String] {
+        let usual = template.usual
+        var sets: [(String, SchemeValue)] = saved.name.isEmpty ? [] : [("General/Report name", .text(saved.name))]
+        for field in fields(template) {
+            guard let value = field.read(saved.settings), value != field.read(usual) else { continue }
+            sets.append((field.key, value))
+        }
+        sets += extras(template, saved.settings)
+        let dates = dateKeys(template), period = StatementPeriod(rawValue: saved.settings.period) ?? .thisYear
+        func fixed(_ day: Day) -> SchemeValue {
+            let parts = day.rawValue.split(separator: "-").map { String(Int($0) ?? 1) }
+            return .list([.symbol("cons"), .list([.symbol("quote"), .symbol("absolute")]), .list([.symbol("gnc-dmy2time64"), .number(parts[2]), .number(parts[1]), .number(parts[0])])])
+        }
+        func moving(_ name: String) -> SchemeValue { .list([.symbol("quote"), .pair(.symbol("relative"), .symbol(name))]) }
+        let names: (String, String)? = switch period {
+        case .thisMonth: ("start-this-month", "end-this-month")
+        case .lastMonth: ("start-prev-month", "end-prev-month")
+        case .thisQuarter: ("start-current-quarter", "end-current-quarter")
+        case .lastQuarter: ("start-prev-quarter", "end-prev-quarter")
+        case .thisYear: ("start-cal-year", dates.from == nil ? "today" : "end-cal-year")
+        case .lastYear: ("start-prev-year", "end-prev-year")
+        default: nil
+        }
+        var days: [(String, SchemeValue)] = []
+        if let names {
+            if let from = dates.from { days.append((from, moving(names.0))) }
+            days.append((dates.to, moving(names.1)))
+        } else if let (first, last) = period.days(today: today) ?? saved.settings.from.flatMap({ from in saved.settings.to.map { (from, $0) } }) {
+            if let from = dates.from { days.append((from, fixed(first))) }
+            days.append((dates.to, fixed(last)))
+        }
+        return sets.map { key, value in
+            // A list and a word would be run without the sign before them.
+            switch value {
+            case .symbol, .list, .pair: setting(key, "'" + value.written)
+            default: setting(key, value.written)
+            }
+        } + (template.report.isBudget && template.report != .budgetChart ? [] : days.map { setting($0.0, $0.1.written) })
+    }
+
+    private static func whole(_ saved: SavedReport, _ template: Template, _ lines: [String]) -> String {
+        let guid = SchemeValue.text(template.guid.rawValue).written, title = SchemeValue.text(template.name).written
+        return """
+        (gnc:define-report
+          'version 1
+          'name \(SchemeValue.text(saved.name).written)
+          'report-guid "\(saved.id.rawValue)"
+          'parent-type \(guid)
+          'options-generator (lambda () (let ((options (gnc:report-template-new-options/report-guid \(guid) \(title))))
+        \(lines.joined(separator: "\n"))
+            options))
+          'menu-path (list gnc:menuname-custom)
+          'renderer (gnc:report-template-renderer/report-guid \(guid) \(title)))
+
+        """
     }
 
     static func template(for saved: SavedReport) -> Template? {

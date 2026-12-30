@@ -318,7 +318,7 @@ extension GnuCashReports {
                 })]
             default: return [budget, flag("Display/Running Sum", \.budgeting.addsUp)]
             }
-        case .generalJournal, .register, .party: return []
+        case .generalJournal, .register, .party, .several: return []
         }
     }
 }

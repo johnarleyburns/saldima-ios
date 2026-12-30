@@ -108,6 +108,11 @@ public final class Session {
         return model
     }
 
+    /// Several on one page. Nil begins a new one.
+    public func several(_ page: SavedReport?) -> SeveralReportsModel {
+        SeveralReportsModel(page, saves: savedReports, ids: ids) { [tools, clock, when] in ReportModel($0, tools: tools, clock: clock, when: when) }
+    }
+
     public func taxReturn() -> TaxReturnModel {
         TaxReturnModel(tools: tools) { [weak self] in await self?.bookChanged() }
     }

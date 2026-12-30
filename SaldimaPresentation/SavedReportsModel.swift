@@ -36,6 +36,9 @@ public final class SavedReportsModel {
         return true
     }
 
+    /// A page with several, new or changed.
+    func keep(_ page: SavedReport) async -> Bool { await run { try await $0.call(SaveReport(report: page)).reports } }
+
     // MARK: GnuCash
 
     /// Where desktop GnuCash keeps them.

@@ -153,7 +153,8 @@ Later versions of GnuCash can add some. The list is compared again before the re
 
 ## Samples and layout
 
-- [ ] Multicolumn View
+- [x] Multicolumn View ("Several on one page"): saved reports and usual ones below each other on the phone and in one PDF, each with its own days
+      and options. GnuCash's file of it is read (`scripts/make-columns-fixture.py`) and written. How many stand beside each other is left out: a phone has no room.
 - [ ] Sample Report
 - [ ] Sample Graphs
 

@@ -151,6 +151,7 @@ public final class ReportModel {
         case .taxReturn: say("US tax return")
         case .register: say("Account report")
         case .party: say("Invoices and payments")
+        case .several: say("Several reports")
         }
     }
 
@@ -193,6 +194,12 @@ public final class ReportModel {
     private var savedName: String?
 
     func savedAs(_ saved: SavedReport) { (savedId, savedName) = (saved.id, saved.name) }
+
+    /// Empty for one that is only called what it is.
+    var ownName: String { savedName ?? "" }
+
+    /// On a page with others. It is not one of the saved reports itself.
+    func called(_ name: String) { savedName = name.isEmpty ? nil : name }
 
     /// Everything that was chosen, to be kept under a name.
     public var settings: ReportSettings {
@@ -537,34 +544,47 @@ public final class ReportModel {
 
     /// Pages of HTML that need nothing from anywhere else.
     public func html(isRightToLeft: Bool = false) -> String {
-        let start = isRightToLeft ? "right" : "left", end = isRightToLeft ? "left" : "right"
+        let (html, size) = printed(isRightToLeft: isRightToLeft, heading: "h1")
+        return Self.paper(html, size: size, isRightToLeft: isRightToLeft)
+    }
+
+    /// Without the head of the page, and how large its letters are.
+    func printed(isRightToLeft: Bool, heading: String) -> (html: String, size: Int) {
+        let start = isRightToLeft ? "right" : "left"
         let head = columns.isEmpty ? "" : "<tr><th></th>" + columns.map { "<th class=\"n\">\(PrintedPage.safe($0))</th>" }.joined() + "</tr>"
-        if let listed { return page(ledgerTables(listed, start: start), columns: 8, start: start, end: end, isRightToLeft: isRightToLeft) }
-        if let told { return page(partyTables(told), columns: 8, start: start, end: end, isRightToLeft: isRightToLeft) }
-        if let ranked { return page(customerTable(ranked), columns: 5, start: start, end: end, isRightToLeft: isRightToLeft) }
-        if let planned, hasDetails { return page(budgetTable(planned), columns: 4, start: start, end: end, isRightToLeft: isRightToLeft) }
+        if let listed { return page(ledgerTables(listed, start: start), columns: 8, heading: heading) }
+        if let told { return page(partyTables(told), columns: 8, heading: heading) }
+        if let ranked { return page(customerTable(ranked), columns: 5, heading: heading) }
+        if let planned, hasDetails { return page(budgetTable(planned), columns: 4, heading: heading) }
         if let drawn {
             let table = chartTable(drawn)
-            return page(table.html, columns: table.columns, start: start, end: end, isRightToLeft: isRightToLeft)
+            return page(table.html, columns: table.columns, heading: heading)
         }
         let body = rows.map { row in
             let style = row.isHeading ? " class=\"h\"" : row.isTotal ? " class=\"t\"" : ""
             let amounts = row.amounts.map { "<td class=\"n\">\(PrintedPage.safe($0))</td>" }.joined()
             return "<tr\(style)><td style=\"padding-\(start): \(row.depth * 14)pt\">\(PrintedPage.safe(row.title))\(row.detail.isEmpty ? "" : "<br><small>" + PrintedPage.safe(row.detail) + "</small>")</td>\(amounts)</tr>"
         }.joined()
-        return page("<table>\(head)\(body)</table>", columns: columns.count, start: start, end: end, isRightToLeft: isRightToLeft)
+        return page("<table>\(head)\(body)</table>", columns: columns.count, heading: heading)
     }
 
-    private func page(_ content: String, columns: Int, start: String, end: String, isRightToLeft: Bool) -> String {
-        """
+    private func page(_ content: String, columns: Int, heading: String) -> (html: String, size: Int) {
+        let note = caveat.map { "<p>\(PrintedPage.safe($0))</p>" } ?? ""
+        return ("<\(heading)>\(PrintedPage.safe(title))</\(heading)><p>\(PrintedPage.safe(covers))</p>\(content)\n\(note)", columns > 8 ? 6 : columns > 2 ? 8 : 10)
+    }
+
+    static func paper(_ body: String, size: Int, isRightToLeft: Bool) -> String {
+        let start = isRightToLeft ? "right" : "left", end = isRightToLeft ? "left" : "right"
+        return """
             <!DOCTYPE html><html dir="\(isRightToLeft ? "rtl" : "ltr")"><head><meta charset="utf-8"><style>
-            body { font-family: -apple-system, sans-serif; font-size: \(columns > 8 ? 6 : columns > 2 ? 8 : 10)pt; color: #000; background: #fff; margin: 0; }
-            h1 { font-size: 18pt; margin: 0; } p { margin: 2pt 0 14pt 0; } table { border-collapse: collapse; width: 100%; }
+            body { font-family: -apple-system, sans-serif; font-size: \(size)pt; color: #000; background: #fff; margin: 0; }
+            h1 { font-size: 18pt; margin: 0; } h2 { font-size: 14pt; margin: 14pt 0 0 0; page-break-after: avoid; }
+            p { margin: 2pt 0 14pt 0; } table { border-collapse: collapse; width: 100%; font-size: inherit; }
             td, th { vertical-align: top; text-align: \(start); padding: 2.5pt 0; } th { border-bottom: 1pt solid #000; }
             td.n, th.n { text-align: \(end); padding-\(start): 6pt; } td.n { white-space: nowrap; }
             .h td { font-weight: bold; padding-top: 12pt; } .t td { font-weight: bold; border-top: 0.5pt solid #888; } tr { page-break-inside: avoid; }
-            </style></head><body><h1>\(PrintedPage.safe(title))</h1><p>\(PrintedPage.safe(covers))</p>\(content)
-            \(caveat.map { "<p>\(PrintedPage.safe($0))</p>" } ?? "")</body></html>
+            .s6 { font-size: 6pt; } .s8 { font-size: 8pt; } .s10 { font-size: 10pt; }
+            </style></head><body>\(body)</body></html>
             """
     }
 }

@@ -9,8 +9,12 @@ import SaldimaPresentation
 
 /// Every report, in GnuCash's groups.
 struct ReportsView: View {
+    let app: AppModel
+    let session: Session
     @Bindable var model: SavedReportsModel
     @State private var isPicking = false
+    /// A new page with several.
+    @State private var page: SeveralReportsModel?
 
     var body: some View {
         List {
@@ -38,6 +42,7 @@ struct ReportsView: View {
         .task { await model.load() }
         .toolbar {
             Menu("Saved reports", systemImage: "ellipsis") {
+                Button("Several on one page", systemImage: "rectangle.grid.1x2") { page = session.several(nil) }
                 Button("Take in from GnuCash", systemImage: "square.and.arrow.down") { isPicking = true }
                 if let file = model.file {
                     ShareLink(item: SavedReportsFile(text: file), preview: SharePreview(SavedReportsModel.fileName, image: Image(systemName: "doc.text"))) {
@@ -46,6 +51,7 @@ struct ReportsView: View {
                 }
             }
         }
+        .sheet(item: $page) { SeveralReportsForm(app: app, model: $0) }
         .fileImporter(isPresented: $isPicking, allowedContentTypes: [.item]) { result in
             if case .success(let url) = result { Task { await model.takeIn(BookFile.contents(of: url)) } }
         }
@@ -68,7 +74,6 @@ struct ReportView: View {
     @State private var isPrinting = false
     @State private var asksForLots = false
     @State private var lotTrouble: String?
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(app: AppModel, session: Session, report: ReportName, account: Guid? = nil) {
         self.app = app
@@ -82,6 +87,14 @@ struct ReportView: View {
         self.session = session
         overview = session.overview
         _model = State(initialValue: session.report(saved))
+    }
+
+    /// One of several on a page.
+    init(app: AppModel, session: Session, model: ReportModel) {
+        self.app = app
+        self.session = session
+        overview = session.overview
+        _model = State(initialValue: model)
     }
 
     /// About one customer or job, opened from there.
@@ -120,15 +133,7 @@ struct ReportView: View {
                 if let picture = model.picture { Section { ReportChart(picture: picture, title: model.title) } }
                 if let nothing = model.nothingToDraw { Text(nothing).foregroundStyle(.secondary) }
                 Section {
-                    // With very large letters there is no room for a table.
-                    if model.isSideBySide, !typeSize.isAccessibilitySize {
-                        ReportGrid(columns: model.columns, rows: model.rows) { row in
-                            if let transaction = row.transaction { return { opened = .transaction(transaction) } }
-                            return row.account.flatMap { overview.account($0) }.map { account in { opened = .account(account.id) } }
-                        }
-                    } else {
-                        ForEach(model.rows) { row($0) }
-                    }
+                    ReportTable(model: model, overview: overview, opened: $opened)
                 } footer: {
                     if let caveat = model.caveat { Text(caveat) }
                 }
@@ -177,17 +182,9 @@ struct ReportView: View {
         }
         .task(id: model.question) { await model.load() }
         .onChange(of: overview.changes) { Task { await model.load() } }
-        .navigationDestination(item: $opened) { route in
-            if let session {
-                switch route {
-                case .account(let id): if let account = overview.account(id) { ActivityView(app: app, session: session, account: account) }
-                case .transaction(let header): TransactionView(app: app, session: session, model: session.transaction(header))
-                default: EmptyView()
-                }
-            }
-        }
+        .opens($opened, app: app, session: session)
         .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model, saved: session?.savedReports) }
-        .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, model: model) }
+        .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, name: model.title) { model.html(isRightToLeft: $0) } }
     }
 
     /// Which budget, and which of its periods.
@@ -219,90 +216,6 @@ struct ReportView: View {
             if !model.isOfOneDay { DatePicker("From", selection: $model.pickedFrom, displayedComponents: .date) }
             DatePicker(model.isOfOneDay ? say("Day") : say("To"), selection: $model.pickedTo, displayedComponents: .date)
         }
-    }
-
-    @ViewBuilder private func row(_ row: ReportModel.Row) -> some View {
-        if let transaction = row.transaction {
-            NavigationLink(value: Route.transaction(transaction)) { words(row) }
-        } else if let id = row.account, overview.account(id) != nil {
-            NavigationLink(value: Route.account(id)) { words(row) }
-        } else {
-            words(row)
-        }
-    }
-
-    /// A transaction: its details below its name, and the balance below its amount.
-    @ViewBuilder private func line(_ row: ReportModel.Row) -> some View {
-        let names = VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(row.title)
-            if !row.detail.isEmpty { Text(row.detail).font(.saldimaCaption).foregroundStyle(.secondary) }
-        }
-        let amounts = { (alignment: HorizontalAlignment) in
-            VStack(alignment: alignment, spacing: Spacing.xs) {
-                Text(row.amounts.first ?? "").font(.saldimaRowAmount)
-                if !row.balance.isEmpty { Text(row.balance).font(.saldimaCaption).foregroundStyle(.secondary) }
-            }
-        }
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) {
-                    names
-                    Spacer(minLength: Spacing.m)
-                    amounts(.trailing).fixedSize()
-                }
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    names
-                    amounts(.leading)
-                }
-            }
-            // As wide as the row, so that they stand below the amount.
-            ForEach(row.parts.indices, id: \.self) { index in
-                LabeledContent(row.parts[index].title, value: row.parts[index].amount).font(.saldimaCaption)
-            }
-        }
-        .fontWeight(row.isHeading || row.isTotal ? .semibold : nil)
-    }
-
-    /// Below the name, what is in the account in its own unit.
-    private func named(_ row: ReportModel.Row) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(row.title)
-            if !row.detail.isEmpty { Text(row.detail).font(.saldimaCaption).foregroundStyle(.secondary) }
-        }
-    }
-
-    /// With more than one amount, each stands below the name with its own column's name.
-    @ViewBuilder private func words(_ row: ReportModel.Row) -> some View {
-        let columns = model.columns
-        Group {
-            if model.hasDetails {
-                line(row)
-            } else if columns.isEmpty {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline) {
-                        named(row)
-                        Spacer(minLength: Spacing.m)
-                        Text(row.amounts.first ?? "").font(.saldimaRowAmount).fixedSize()
-                    }
-                    VStack(alignment: .leading) {
-                        named(row)
-                        Text(row.amounts.first ?? "").font(.saldimaRowAmount)
-                    }
-                }
-            } else {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    named(row)
-                    ForEach(Array(zip(columns, row.amounts).enumerated()), id: \.offset) { _, one in
-                        if !one.1.isEmpty { LabeledContent(one.0) { Text(one.1).font(.saldimaRowAmount) }.font(.saldimaCaption) }
-                    }
-                }
-            }
-        }
-        .fontWeight(row.isHeading || row.isTotal ? .semibold : nil)
-        // Not deeper, or no room is left for the name.
-        .padding(.leading, CGFloat(min(row.depth, 4)) * Spacing.s)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(row.isHeading ? .isHeader : [])
     }
 }
 
@@ -640,9 +553,11 @@ struct ReportAccountsView: View {
     }
 }
 
-private struct ReportPrintView: View {
+struct ReportPrintView: View {
     let app: AppModel
-    let model: ReportModel
+    let name: String
+    /// From right to left or not.
+    let html: (Bool) -> String
     @State private var pdf: Data?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.layoutDirection) private var direction
@@ -657,11 +572,11 @@ private struct ReportPrintView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
-                ToolbarItem(placement: .primaryAction) { if let pdf { PdfFile(data: pdf, name: model.title).link } }
+                ToolbarItem(placement: .primaryAction) { if let pdf { PdfFile(data: pdf, name: name).link } }
             }
         }
         .coveredWhenAway(app)
-        .onAppear { pdf = PagePrinter.pdf(model.html(isRightToLeft: direction == .rightToLeft), isLetter: locale.measurementSystem == .us) }
+        .onAppear { pdf = PagePrinter.pdf(html(direction == .rightToLeft), isLetter: locale.measurementSystem == .us) }
     }
 }
 
