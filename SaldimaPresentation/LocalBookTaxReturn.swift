@@ -53,6 +53,7 @@ extension LocalBook {
         let filer = try await store.taxFiler(), marks = try await store.taxMarks(), names = book.names()
         var options = TaxScheduleOptions()
         (options.accounts, options.movesEstimates, options.showsUnused) = (call.choices.accounts, call.choices.movesEstimates, call.choices.showsUnused)
+        options.countsAtEnd = call.choices.countsAtEnd
         let found = try book.taxSchedule(
             marks, for: filer, from: call.from.rawValue, to: call.to.rawValue, options, details: try await store.transactionDetails(in: Set(marks.keys)))
         let lines = try found.lines.map { line in

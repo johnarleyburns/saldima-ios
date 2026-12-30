@@ -216,6 +216,18 @@ The same book, Dogwood Bank. 30.975 shares become 92.925 on August 7, 2025. Scru
 shares then has a loss of $712.50 on the first lot, a loss of $23.16 on the second and a gain of $146.66 on the third: together $589.00 lost. Each old share cost $40.00, so
 a new one cost $13.33, and the sale at $16.25 has a gain of about $117. The merger of Fir Resorts becomes a sale for nothing, with a loss of $1,200.00.
 
+### 37. Budget Flow counts other currencies at the end of the next period
+
+`currency-budget-desktop.gnucash`, "Year 2026" by quarters, Budget Flow for period 1 with "Nearest in time" or "Last up through report date". The 400.00 euros planned for
+Paris count at $1.2025, the price of June 30, 2026. The period ends on March 31, whose price of $1.15 is in the book. Period 2 counts at the price nearest to September 30.
+The total of the expenses is $591.00 and should be $570.00.
+
+### 38. Investment Lots takes shares without a price for lost
+
+`lots-desktop.gnucash`, Investment Lots up to August 1, 2024, with "Last up through report date". No price is that old. "Birch 1" has 60 shares left that cost $1,200.00, and the report
+shows an unrealized loss of $1,200.00 and -100.0% a year. "No price found" stands above the lots, but the loss is
+counted in the totals too. An empty cell would be better.
+
 ## Known there, or mended already
 
 - "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.

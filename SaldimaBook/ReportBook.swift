@@ -137,6 +137,29 @@ public struct ReportBook: Sendable {
         (owing, holding) = (whole.owing.intersection(chosen), whole.holding.intersection(chosen))
     }
 
+    /// Only what is kept in one unit, counted in it. Nil is the currency of the book.
+    func kept(in unit: CommodityRef?) -> ReportBook { ReportBook(self, in: unit) }
+
+    /// Everything that its accounts are kept in, first the currency of the book.
+    var usedUnits: [CommodityRef?] {
+        let used = Set(parts.keys.compactMap { units?.units[$0] })
+        return [nil] + used.sorted { ($0.space == "CURRENCY" ? 0 : 1, $0.id) < ($1.space == "CURRENCY" ? 0 : 1, $1.id) }
+    }
+
+    private init(_ whole: ReportBook, in unit: CommodityRef?) {
+        let units = whole.units
+        transactions = whole.transactions.map { one in
+            let splits = one.splits.compactMap { split -> StoredSplit? in
+                guard units?.units[split.accountGuid] == unit else { return nil }
+                guard unit != nil else { return split }
+                return split.guid.flatMap { units?.amounts[$0] }.map { StoredSplit(accountGuid: split.accountGuid, value: $0, guid: split.guid) }
+            }
+            return StoredTransaction(guid: one.guid, date: one.date, description: one.description, splits: splits)
+        }
+        (roots, foreign, places, marked, isPart) = (whole.roots, [], whole.places, whole.marked, true)
+        (parts, owing, holding, self.units) = (whole.parts, whole.owing, whole.holding, nil)
+    }
+
     /// What other currencies and shares are worth more than they were booked for.
     func gains(_ balances: Balances, on day: String, _ source: PriceSource) throws -> Money {
         guard let units else { return .zero }
@@ -305,7 +328,8 @@ public struct ReportBook: Sendable {
         return { matches($0.description) }
     }
 
-    func balances(of own: [Guid: Money]) -> Balances { Balances(own: own.filter { !foreign.contains($0.key) }, parts: parts) }
+    /// The amounts are in the currency of the book already.
+    func balances(of own: [Guid: Money]) -> Balances { Balances(own: own, parts: parts) }
 
     struct Balances {
         let own: [Guid: Money]
@@ -349,7 +373,7 @@ public struct AccountTableOptions: Equatable, Sendable {
 
 /// One line. What a line means is told by its kind, so that the words can be anybody's.
 public struct ReportLine: Equatable, Sendable {
-    public enum Kind: Equatable, Sendable {
+    public enum Kind: Hashable, Sendable {
         case heading(ReportPart)
         case account(Guid)
         case subtotal(Guid)

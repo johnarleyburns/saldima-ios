@@ -31,7 +31,7 @@ extension LocalBook {
         let store = try opened().store, choices = call.choices
         let book = try await store.reportBook()
         let summary = try await store.customerSummary(
-            from: call.from.rawValue, to: call.to.rawValue, showsInactive: choices.showsInactive, showsUnused: choices.showsUnused)
+            from: call.from.rawValue, to: call.to.rawValue, incomes: choices.incomes, costs: choices.expenses, showsInactive: choices.showsInactive, showsUnused: choices.showsUnused)
         func row(_ row: CustomerSummary.Row) throws -> RunCustomers.Row {
             .init(customer: row.customer, name: row.name, sales: try Self.cents(row.sales), costs: try Self.cents(row.costs), profit: try Self.cents(row.profit), markup: row.markup)
         }

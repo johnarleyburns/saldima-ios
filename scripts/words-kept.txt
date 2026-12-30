@@ -52,3 +52,4 @@ ReportModelLedger.swift|Box
 GnuCashReports.swift|
 GnuCashReportFields.swift|
 SeveralReportsModel.swift|<article class=
+ReportModel.swift|Fee

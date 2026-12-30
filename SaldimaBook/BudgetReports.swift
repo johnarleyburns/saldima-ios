@@ -17,16 +17,47 @@ public struct BudgetBook: Sendable {
     let actual: [Guid: [Money]]
     /// What was planned for accounts in other units, in these.
     let own: [Guid: [Int: Money]]
+    /// What happened in them, in these.
+    let ownActual: [Guid: [Money]]
     /// Something has no price.
     let lacksPrices: Bool
+    let eves: [String]
+    /// Of one day, when that was asked for.
+    var rates: [CommodityRef: Rate]?
 
     /// As if the other accounts were not there.
     public func only(_ chosen: Set<Guid>?) -> BudgetBook {
         guard let chosen else { return self }
         return BudgetBook(
             budget: budget, periods: periods, notes: notes, book: book.only(chosen), amounts: amounts.filter { chosen.contains($0.key) }, actual: actual.filter { chosen.contains($0.key) },
-            own: own.filter { chosen.contains($0.key) }, lacksPrices: lacksPrices)
+            own: own.filter { chosen.contains($0.key) }, ownActual: ownActual.filter { chosen.contains($0.key) }, lacksPrices: lacksPrices, eves: eves, rates: rates)
     }
+
+    /// All of it at the prices of one day, as statements and the flow of one period have it.
+    public func priced(on day: String, _ source: PriceSource) throws -> BudgetBook {
+        guard let units = book.units, !(own.isEmpty && ownActual.isEmpty) else { return self }
+        let rates = try units.rates(on: day, source, of: book.transactions)
+        var amounts = amounts, actual = actual, lacksPrices = false
+        func worth(_ amount: Money, _ account: Guid) throws -> Money {
+            guard amount.num != 0, let unit = units.units[account] else { return amount }
+            guard let rate = rates[unit] else {
+                lacksPrices = true
+                return .zero
+            }
+            return try rate.of(amount, coins: units.coins)
+        }
+        for (account, cells) in own { amounts[account] = try cells.mapValues { try worth($0, account) } }
+        for (account, cells) in ownActual { actual[account] = try cells.map { try worth($0, account) } }
+        return BudgetBook(budget: budget, periods: periods, notes: notes, book: book, amounts: amounts, actual: actual, own: own, ownActual: ownActual, lacksPrices: lacksPrices, eves: eves, rates: rates)
+    }
+
+    public var hasOtherUnits: Bool { book.hasOtherUnits }
+
+    /// The day whose prices a planned statement has: the one before the period begins, so that no purchase of the period counts.
+    public func eve(of period: Int) -> String { eves[period] }
+
+    /// What one of each other unit is worth on that day.
+    public func rates(on day: String, _ source: PriceSource) throws -> [(unit: String, isCurrency: Bool, worth: Money?)] { try book.rates(on: day, source) }
 
     /// Whether anything happened by the end in an account that is kept in something else.
     public var leavesSomeOut: Bool { lacksPrices }
@@ -166,7 +197,13 @@ extension BudgetBook {
     // MARK: Statements
 
     private func planned(_ range: ClosedRange<Int>?) throws -> [Guid: Money] {
-        try amounts.mapValues { try $0.filter { range?.contains($0.key) ?? periods.indices.contains($0.key) }.values.reduce(.zero, Money.add) }
+        func sum(_ cells: [Int: Money]) throws -> Money { try cells.filter { range?.contains($0.key) ?? periods.indices.contains($0.key) }.values.reduce(.zero, Money.add) }
+        var sums = try amounts.mapValues(sum)
+        // Added up first and then turned into the currency of the book, so that nothing is rounded twice.
+        if let rates, let units = book.units {
+            for (account, cells) in own { if let rate = units.units[account].flatMap({ rates[$0] }) { sums[account] = try rate.of(sum(cells), coins: units.coins) } }
+        }
+        return sums
     }
 
     /// What is earned and spent if all goes as planned. It counts each amount, also one of an account whose accounts have their own.
@@ -263,6 +300,7 @@ extension BookStore {
                 actual[split.accountGuid] = sums
             }
         }
+        let ownActual = actual.filter { book.foreign.contains($0.key) }
         for (account, sums) in actual where book.foreign.contains(account) {
             var turned = sums
             for (place, period) in periods.enumerated() {
@@ -282,6 +320,7 @@ extension BookStore {
             }
         }
         return BudgetBook(
-            budget: budget, periods: periods, notes: notes, book: book, amounts: planned, actual: actual, own: amounts.filter { book.foreign.contains($0.key) }, lacksPrices: lacksPrices)
+            budget: budget, periods: periods, notes: notes, book: book, amounts: planned, actual: actual, own: amounts.filter { book.foreign.contains($0.key) }, ownActual: ownActual, lacksPrices: lacksPrices,
+            eves: try periods.map { try addDays($0.from, -1) })
     }
 }

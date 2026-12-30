@@ -150,7 +150,11 @@ extension LocalBook {
         var (first, last) = (min(max(call.budgeting.first ?? 0, 0), end), min(max(call.budgeting.last ?? end, 0), end))
         if last < first { last = first }
         var lines: [RunBudget.Line] = [], rows: [RunReport.Row] = []
-        let choices = call.choices, range = first...last, some = book.only([.budgetIncome, .budgetBalance].contains(call.report) ? choices.accounts : nil)
+        let choices = call.choices, range = first...last, source = Self.source(choices.prices), isStatement = [.budgetIncome, .budgetBalance].contains(call.report)
+        // A plan is worth what it was when its time began, and a flow what it was at the end.
+        let start = book.eve(of: call.report == .budgetIncome ? first : 0)
+        let priced = try isStatement ? book.priced(on: start, source) : call.report == .budgetFlow ? book.priced(on: book.periods[first].to, source) : book
+        let some = isStatement ? priced.only(choices.accounts) : priced
         switch call.report {
         case .budgetReport:
             var options = BudgetReportOptions()
@@ -175,7 +179,7 @@ extension LocalBook {
             }
         case .budgetFlow:
             (first, last) = (first, first)
-            for (part, found) in try book.flow(first, of: choices.accounts) where !found.isEmpty {
+            for (part, found) in try priced.flow(first, of: choices.accounts) where !found.isEmpty {
                 func line(_ account: Guid?, _ name: String, _ planned: Money, _ happened: Money) throws -> RunBudget.Line {
                     let cell = try Self.cell(.init(budget: part.turned(planned), actual: part.turned(happened)))
                     return .init(account: account, name: name, part: Self.part(part), depth: 0, cells: [cell], total: cell)
@@ -205,8 +209,13 @@ extension LocalBook {
             rows = try some.balanceSheet(options).map(Self.row)
         default: throw Self.invalid(say("This report is not about a budget."))
         }
-        return .init(
-            currency: cards.currency, budgets: cards.budgets, budget: card, first: first, last: last, rows: rows, lines: lines, complete: !book.leavesSomeOut)
+        var reply = RunBudget.Reply(
+            currency: cards.currency, budgets: cards.budgets, budget: card, first: first, last: last, rows: rows, lines: lines, complete: !priced.leavesSomeOut)
+        reply.hasPrices = book.hasOtherUnits && (isStatement || call.report == .budgetFlow)
+        if isStatement, choices.showsRates {
+            reply.rates = try book.rates(on: start, source).map { .init(unit: $0.unit, worth: [try $0.worth.map { try Self.shortened($0, atLeast: 2) }]) }
+        }
+        return reply
     }
 
     private static func cell(_ cell: BudgetTable.Cell) throws -> RunBudget.Cell {

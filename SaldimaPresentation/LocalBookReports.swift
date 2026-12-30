@@ -15,8 +15,8 @@ extension LocalBook {
         let lines: [ReportLine]
         var planned: [Guid: Money] = [:]
         do {
-            if let step = choices.step, [.balanceSheet, .incomeStatement, .profitAndLoss].contains(call.report) {
-                return try columns(call, every: Self.step(step), of: book, currency: currency)
+            if choices.step != nil || choices.keepsUnits && book.hasOtherUnits, [.balanceSheet, .incomeStatement, .profitAndLoss].contains(call.report) {
+                return try columns(call, every: choices.step.map(Self.step), of: book, currency: currency)
             }
             switch call.report {
             case .balanceSheet:
@@ -148,7 +148,7 @@ extension LocalBook {
             complete: true, accounts: found.accounts.map { names[$0] ?? "" }, units: found.units.contains { $0 != nil } ? found.units.map { $0?.code ?? currency } : [])
     }
 
-    private func columns(_ call: RunReport, every step: ChartOptions.Step, of book: ReportBook, currency: String) throws -> RunReport.Reply {
+    private func columns(_ call: RunReport, every step: ChartOptions.Step?, of book: ReportBook, currency: String) throws -> RunReport.Reply {
         let (from, to, choices) = (call.from.rawValue, call.to.rawValue, call.choices)
         var options = ColumnOptions()
         (options.levels, options.addsUp, options.showsUnused, options.blanksZeros) = (choices.levels, choices.parents == .total, choices.showsUnused, choices.blanksZeros)
@@ -156,20 +156,36 @@ extension LocalBook {
         (options.isNewestFirst, options.hasWhole) = (choices.isNewestFirst, choices.hasWhole)
         options.mostColumns = 60
         options.prices = Self.table(choices).prices
-        let table = if call.report == .balanceSheet {
-            try book.balanceSheets(from: from, to: to, every: step, options)
-        } else {
-            try book.incomeStatements(from: from, to: to, every: step, closing: Self.pattern(choices.closing), options)
+        func draw(_ book: ReportBook, _ options: ColumnOptions) throws -> ColumnTable {
+            if call.report == .balanceSheet { return try book.balanceSheets(from: from, to: to, every: step, options) }
+            return try book.incomeStatements(from: from, to: to, every: step, closing: Self.pattern(choices.closing), options)
         }
+        if choices.keepsUnits, book.hasOtherUnits {
+            let found = try book.eachUnit(options, draw)
+            let rows = try found.lines.map { line in
+                let row = try Self.row(line.line)
+                var told = RunReport.Row(kind: row.kind, name: row.name, depth: max(row.depth - 1, 0), amounts: [])
+                told.each = try line.amounts.map { try $0.map { one in
+                    let unit = one.unit ?? currency
+                    return .init(amount: try Self.decimal(one.amount, one.isCurrency ? Money.parts(of: unit) : 10_000), unit: unit)
+                } }
+                return told
+            }
+            return .init(currency: currency, rows: rows, complete: true, columns: try days(found.columns), hasPrices: true)
+        }
+        let table = try draw(book, options)
         let rows = try table.lines.map(Self.row).map { row in
             // The titles are not above the accounts, but beside them, as with one column.
             RunReport.Row(kind: row.kind, name: row.name, depth: max(row.depth - 1, 0), amounts: row.amounts)
         }
-        let days = try table.columns.map { one in
+        return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, options.prices), columns: try days(table.columns), hasPrices: book.hasOtherUnits, rates: try rates(choices, book, table.columns.map(\.to), options.prices))
+    }
+
+    private func days(_ columns: [ColumnTable.Column]) throws -> [RunReport.Column] {
+        try columns.map { one in
             guard let from = Day(one.from), let to = Day(one.to) else { throw ClientError.badReply }
             return RunReport.Column(from: from, to: to)
         }
-        return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, options.prices), columns: days, hasPrices: book.hasOtherUnits, rates: try rates(choices, book, table.columns.map(\.to), options.prices))
     }
 
     static func table(_ choices: ReportChoices) -> AccountTableOptions {

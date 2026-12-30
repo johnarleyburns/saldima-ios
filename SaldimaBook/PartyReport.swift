@@ -176,8 +176,8 @@ extension BookStore {
         return .init(ahead: early.normalized(), notDue: notDue.normalized(), late: late.map { $0.normalized() })
     }
 
-    /// Sales and costs by customer: what the income and expense accounts have in the transactions of their invoices.
-    public func customerSummary(from: String, to: String, showsInactive: Bool = false, showsUnused: Bool = false) throws -> CustomerSummary {
+    /// Sales and costs by customer: what the income and expense accounts have in the transactions of their invoices. Nil is all of them.
+    public func customerSummary(from: String, to: String, incomes: Set<Guid>? = nil, costs: Set<Guid>? = nil, showsInactive: Bool = false, showsUnused: Bool = false) throws -> CustomerSummary {
         let book = try reportBook()
         let owners = Dictionary(try documents().filter { $0.kind == .invoice }.compactMap { one in one.transaction.map { ($0, one.partner) } }, uniquingKeysWith: { first, _ in first })
         var sums: [Guid?: (sales: Money, costs: Money)] = [:]
@@ -186,7 +186,8 @@ extension BookStore {
         for transaction in book.transactions where transaction.date.prefix(10) >= from && transaction.date.prefix(10) <= to && !book.isMarkedClosing(transaction.guid) {
             let owner = owners[transaction.guid].flatMap { shown.contains($0) ? $0 : nil }
             for side in transaction.splits {
-                guard let part = book.parts[side.accountGuid], part == .income || part == .expenses else { continue }
+                guard let part = book.parts[side.accountGuid], part == .income || part == .expenses,
+                    (part == .income ? incomes : costs)?.contains(side.accountGuid) ?? true else { continue }
                 let value = try units.worth(units.own(side), in: side.accountGuid, on: String(transaction.date.prefix(10)))
                 var sum = sums[owner] ?? (.zero, .zero)
                 if part == .income { sum.sales = try Money.subtract(sum.sales, value) } else { sum.costs = try Money.add(sum.costs, value) }

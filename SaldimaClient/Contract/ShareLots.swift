@@ -8,6 +8,33 @@ public struct LotChoices: Codable, Equatable, Sendable {
     public var prices = ReportChoices.Prices.before
     /// Lots of which nothing is left, when something was sold in this time.
     public var showsClosed = true
+    /// Accounts without any lot, and those that have no shares on the last day.
+    public var showsUnsorted = false
+    public var showsEmpty = true
+    /// What was kept for more than this counts as long, in years.
+    public var years = 1.0
+
+    public enum Ages: String, Codable, CaseIterable, Identifiable, Sendable {
+        case none, gains, sales
+        public var id: Self { self }
+    }
+
+    /// What is told apart by how long it was kept.
+    public var ages = Ages.gains
+    /// The gain as a part of the cost.
+    public var hasReturns = false
+    /// Every purchase and sale of a lot.
+    public var showsEntries = false
+
+    public enum Warning: String, Codable, CaseIterable, Identifiable, Sendable {
+        case mixed, belowZero, untitled, gains, unsorted, balance
+        public var id: Self { self }
+    }
+
+    public var warnings: Set<Warning> = [.mixed, .belowZero, .gains, .unsorted, .balance]
+    public var showsOnlyDoubtful = false
+    /// Every purchase and sale that is in no lot.
+    public var listsUnsorted = false
 
     public init() {}
 }
@@ -28,10 +55,32 @@ public struct RunShareLots: ToolCall, Equatable {
         public let short: Amount, long: Amount
         /// What is left on the last day.
         public let cost: Amount, value: Amount, openShort: Amount, openLong: Amount
+        /// The part of what was sold that was kept for longer.
+        public var soldCostLong = Amount("0.00")!, soldLong = Amount("0.00")!, soldCostShort = Amount("0.00")!, soldShort = Amount("0.00")!
+        /// Both together.
+        public var gain = Amount("0.00")!, openGain = Amount("0.00")!
+        /// Gains as hundredths of a percent of the cost.
+        public var returned: Int?, openReturned: Int?
 
         public init(bought: Amount, soldCost: Amount, sold: Amount, short: Amount, long: Amount, cost: Amount, value: Amount, openShort: Amount, openLong: Amount) {
             (self.bought, self.soldCost, self.sold, self.short, self.long) = (bought, soldCost, sold, short, long)
             (self.cost, self.value, self.openShort, self.openLong) = (cost, value, openShort, openLong)
+        }
+    }
+
+    /// One purchase or sale.
+    public struct Entry: Codable, Equatable, Sendable {
+        public let day: Day
+        /// "-20" when they were sold, and what is left after it.
+        public let shares: String, left: String
+        public let value: Amount
+        /// What those had cost that were sold.
+        public let cost: Amount?
+        public let gain: Amount?
+        public let isLong: Bool
+
+        public init(day: Day, shares: String, left: String, value: Amount, cost: Amount?, gain: Amount?, isLong: Bool) {
+            (self.day, self.shares, self.left, self.value, self.cost, self.gain, self.isLong) = (day, shares, left, value, cost, gain, isLong)
         }
     }
 
@@ -47,6 +96,10 @@ public struct RunShareLots: ToolCall, Equatable {
         public let rate: Int?, openRate: Int?
         /// It was bought more than once, so how long it was kept is not certain.
         public let isMixed: Bool
+        public var entries: [Entry] = []
+        public var dropsBelowZero = false
+        /// The gain that is written in the book, where it is not the one of the sales.
+        public var written: Amount?
 
         public init(title: String, opened: Day, closed: Day?, shares: String, sums: Sums, rate: Int?, openRate: Int?, isMixed: Bool) {
             (self.title, self.opened, self.closed, self.shares, self.sums, self.rate, self.openRate, self.isMixed) = (title, opened, closed, shares, sums, rate, openRate, isMixed)
@@ -59,6 +112,10 @@ public struct RunShareLots: ToolCall, Equatable {
         public let code: String
         public let lots: [Lot]
         public let sums: Sums
+        public var rate: Int?, openRate: Int?
+        /// Purchases and sales in no lot, and how many shares the account has where its lots have more or less.
+        public var loose: [Entry] = []
+        public var held: String?
 
         public init(account: Guid, name: String, code: String, lots: [Lot], sums: Sums) {
             (self.account, self.name, self.code, self.lots, self.sums) = (account, name, code, lots, sums)

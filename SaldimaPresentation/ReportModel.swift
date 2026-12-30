@@ -61,6 +61,8 @@ public final class ReportModel {
     public var lots = LotChoices()
     /// What buying costs is a part of what shares have cost.
     public var capitalizes = true
+    /// The word in "Action" that marks what buying or selling has cost.
+    public var feeWord = "Fee"
     /// It is about one account, which is chosen first.
     public var isOfOneAccount: Bool { report == .transactionBreakdown || report == .averageCost }
     /// Of a report about a budget.
@@ -207,7 +209,7 @@ public final class ReportModel {
             var now = ReportSettings()
             (now.period, now.from, now.to) = (period.rawValue, period == .custom ? custom.from : nil, period == .custom ? custom.to : nil)
             (now.choices, now.ledger, now.chart, now.customers, now.tax, now.portfolio) = (choices, ledger, chart, customers, tax, portfolio)
-            (now.lots, now.budgeting, now.capitalizes) = (lots, budgeting, capitalizes)
+            (now.lots, now.budgeting, now.capitalizes, now.feeWord) = (lots, budgeting, capitalizes, feeWord)
             return now
         }
         set {
@@ -217,7 +219,7 @@ public final class ReportModel {
             choices = newValue.choices
             choices = newValue.choices
             (ledger, chart, customers, tax, portfolio) = (newValue.ledger, newValue.chart, newValue.customers, newValue.tax, newValue.portfolio)
-            (lots, budgeting, capitalizes) = (newValue.lots, newValue.budgeting, newValue.capitalizes)
+            (lots, budgeting, capitalizes, feeWord) = (newValue.lots, newValue.budgeting, newValue.capitalizes, newValue.feeWord)
         }
     }
 
@@ -287,7 +289,7 @@ public final class ReportModel {
             tax: report == .taxReturn ? RunTaxReturn(from: days.from, to: days.to, choices: tax) : nil,
             portfolio: report.isPortfolio ? RunPortfolio(day: days.to, choices: portfolio) : nil,
             lots: report == .shareLots ? RunShareLots(from: days.from, to: days.to, choices: lots) : nil,
-            average: report == .averageCost ? RunAverageCost(account: choices.accounts?.first, from: days.from, to: days.to, capitalizes: capitalizes) : nil,
+            average: report == .averageCost ? RunAverageCost(account: choices.accounts?.first, from: days.from, to: days.to, capitalizes: capitalizes, feeWord: feeWord) : nil,
             budget: report.isBudget ? RunBudget(report, choices: choices, budgeting: budgeting) : nil)
     }
 
@@ -351,7 +353,7 @@ public final class ReportModel {
         if report == .taxReturn { return tax != TaxChoices() }
         if report.isPortfolio { return portfolio != PortfolioChoices() }
         if report == .shareLots { return lots != LotChoices() }
-        if report == .averageCost { return !capitalizes }
+        if report == .averageCost { return !capitalizes || feeWord != "Fee" }
         if report.isBudget {
             // Which budget and which periods is no option, but what the report is about.
             var usual = Self.usualBudgeting(for: report)
@@ -386,7 +388,7 @@ public final class ReportModel {
         (choices, ledger, chart, customers) = (.usual(for: report), start, .usual(for: report), CustomerChoices())
         chart.unit = unit
         (isAgedByPosting, showsTax, tax, portfolio, lots) = (false, false, TaxChoices(), PortfolioChoices(), LotChoices())
-        capitalizes = true
+        (capitalizes, feeWord) = (true, "Fee")
     }
 
     public var caveat: String? {
@@ -401,7 +403,7 @@ public final class ReportModel {
         if let reply, !reply.accounts.isEmpty { return reply.accounts }
         if let reply, !reply.columns.isEmpty { return reply.columns.map { when.column($0.from, $0.to) } }
         if report == .investmentGains { return Self.gainColumns(portfolio) }
-        if report == .shareLots { return Self.lotColumns }
+        if report == .shareLots { return lotColumnNames }
         if report == .averageCost { return Self.averageColumns }
         guard report == .trialBalance else { return [] }
         guard choices.trial == .workSheet else { return [say("Debit"), say("Credit")] }
@@ -418,7 +420,7 @@ public final class ReportModel {
     public var isSideBySide: Bool { report == .investmentGains || report == .shareLots || report == .averageCost || reply.map { !$0.columns.isEmpty || !$0.accounts.isEmpty } ?? false }
 
     /// Something in it is not in the book's currency.
-    public var hasOtherUnits: Bool { reply?.hasPrices == true && report != .cashFlow || listed?.hasPrices == true || drawn?.hasPrices == true }
+    public var hasOtherUnits: Bool { reply?.hasPrices == true && report != .cashFlow || listed?.hasPrices == true || drawn?.hasPrices == true || planned?.hasPrices == true }
     /// Where the worth of that comes from.
     public var prices: ReportChoices.Prices {
         get { drawn != nil ? chart.prices : listed == nil ? choices.prices : ledger.prices }
@@ -467,7 +469,7 @@ public final class ReportModel {
             }
             return Row(
                 id: index, title: title(of: row), depth: row.depth,
-                amounts: row.amounts.enumerated().map { place, amount in
+                amounts: row.each.map { $0.map { $0.map { AmountText.text($0.amount, currency: $0.unit) }.joined(separator: "\n") } } ?? row.amounts.enumerated().map { place, amount in
                     amount.map { AmountText.text($0, currency: units.indices.contains(place) ? units[place] : currency) } ?? ""
                 }, account: account, isHeading: isHeading,
                 isTotal: isTotal, detail: detail, transaction: transaction)
@@ -477,12 +479,13 @@ public final class ReportModel {
 
     /// Below a statement, what it counted with.
     private func rateRows(from start: Int) -> [Row] {
-        guard let reply, !reply.rates.isEmpty else { return [] }
+        let rates = reply?.rates ?? planned?.rates ?? [], currency = reply?.currency ?? planned?.currency ?? ""
+        guard !rates.isEmpty else { return [] }
         func row(_ index: Int, _ title: String, _ amounts: [String], isHeading: Bool = false) -> Row {
             Row(id: start + index, title: title, depth: 0, amounts: amounts, account: nil, isHeading: isHeading, isTotal: false)
         }
-        return [row(0, say("Exchange rates"), [], isHeading: true)] + reply.rates.enumerated().map { index, rate in
-            row(index + 1, "1 \(rate.unit)", rate.worth.map { $0.map { AmountText.typed($0) + " " + reply.currency } ?? say("No price") })
+        return [row(0, say("Exchange rates"), [], isHeading: true)] + rates.enumerated().map { index, rate in
+            row(index + 1, "1 \(rate.unit)", rate.worth.map { $0.map { AmountText.typed($0) + " " + currency } ?? say("No price") })
         }
     }
 
@@ -496,7 +499,7 @@ public final class ReportModel {
     }
 
     /// Whether it can tell what it counted with.
-    public var hasRates: Bool { reply?.hasPrices == true }
+    public var hasRates: Bool { reply?.hasPrices == true || planned?.hasPrices == true && report != .budgetFlow }
     /// All of its accounts, or only some of them.
     public var canTakeSome: Bool { [.balanceSheet, .accountSummary, .incomeStatement, .profitAndLoss, .trialBalance, .plannedSummary, .equityStatement, .cashFlow].contains(report) }
 
@@ -545,9 +548,11 @@ public final class ReportModel {
         if report == .transactionBreakdown { return breakdownCsv }
         let head = ([say("Level"), say("Name")] + (columns.isEmpty ? [say("Amount")] : columns)).map(Self.field)
         let lines = (statement?.lines ?? []).map { row in
-            [String(row.depth), Self.field(title(of: row))] + row.amounts.map { $0?.rawValue ?? "" }
+            // Several in a cell are "19305.90 USD; 2050.50 EUR".
+            [String(row.depth), Self.field(title(of: row))]
+                + (row.each.map { $0.map { Self.field($0.map { "\($0.amount.rawValue) \($0.unit)" }.joined(separator: "; ")) } } ?? row.amounts.map { $0?.rawValue ?? "" })
         }
-        let rates = (reply?.rates ?? []).map { ["", Self.field("1 \($0.unit)")] + $0.worth.map { $0 ?? "" } }
+        let rates = (reply?.rates ?? planned?.rates ?? []).map { ["", Self.field("1 \($0.unit)")] + $0.worth.map { $0 ?? "" } }
         return ([head] + lines + rates).map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
     }
 

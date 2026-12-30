@@ -251,7 +251,10 @@ private struct ReportOptionsView: View {
                 if model.report.isPortfolio { portfolio }
                 if model.report == .shareLots { lots }
                 if model.report == .averageCost {
-                    Section { Toggle("Costs of buying are part of the cost", isOn: $model.capitalizes) } footer: {
+                    Section {
+                        Toggle("Costs of buying are part of the cost", isOn: $model.capitalizes)
+                        TextField("Word that marks a fee", text: $model.feeWord).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    } footer: {
                         Text("Otherwise they are taken from the gain at once.")
                     }
                 }
@@ -410,6 +413,7 @@ private struct ReportOptionsView: View {
             Toggle("Every transaction", isOn: $model.tax.showsTransactions)
             Toggle("Lines without any money", isOn: $model.tax.showsUnused)
             Toggle("Estimated taxes with the year they are for", isOn: $model.tax.movesEstimates)
+            Toggle("Other currencies at the price of the last day", isOn: $model.tax.countsAtEnd)
             NavigationLink {
                 ReportAccountsView(accounts: accounts.filter { ["INCOME", "EXPENSE"].contains($0.type) }, chosen: $model.tax.accounts)
             } label: {
@@ -447,7 +451,7 @@ private struct ReportOptionsView: View {
         }
     }
 
-    private var lots: some View {
+    @ViewBuilder private var lots: some View {
         Section {
             NavigationLink {
                 ReportAccountsView(accounts: accounts.filter { $0.isShares == true }, chosen: $model.lots.accounts)
@@ -458,8 +462,33 @@ private struct ReportOptionsView: View {
                 ForEach([ReportChoices.Prices.before, .nearest, .latest]) { Text(ReportModel.name(of: $0)).tag($0) }
             }
             Toggle("Lots that are all sold", isOn: $model.lots.showsClosed)
+            Toggle("Every purchase and sale", isOn: $model.lots.showsEntries)
+            Picker("By how long they were kept", selection: $model.lots.ages) {
+                Text("Nothing").tag(LotChoices.Ages.none)
+                Text("Gains").tag(LotChoices.Ages.gains)
+                Text("Gains and sales").tag(LotChoices.Ages.sales)
+            }
+            if model.lots.ages != .none {
+                Stepper(value: $model.lots.years, in: 0.5...10, step: 0.5) {
+                    LabeledContent("Long, in years") { Text(model.lots.years, format: .number) }
+                }
+            }
+            Toggle("Gains as a part of the cost", isOn: $model.lots.hasReturns)
         } footer: {
             Text("What was bought in more than one step counts from the last one.")
+        }
+        Section {
+            Toggle("Accounts without lots", isOn: $model.lots.showsUnsorted)
+            Toggle("Accounts without shares left", isOn: $model.lots.showsEmpty)
+            Toggle("What is in no lot, one by one", isOn: $model.lots.listsUnsorted)
+            DisclosureGroup("Warnings") {
+                ForEach(LotChoices.Warning.allCases) { warning in
+                    Toggle(ReportModel.name(of: warning), isOn: Binding(
+                        get: { model.lots.warnings.contains(warning) },
+                        set: { if $0 { model.lots.warnings.insert(warning) } else { model.lots.warnings.remove(warning) } }))
+                }
+                Toggle("Only accounts with a warning", isOn: $model.lots.showsOnlyDoubtful)
+            }
         }
     }
 
@@ -472,14 +501,16 @@ private struct ReportOptionsView: View {
             Toggle("Costs", isOn: $model.customers.showsCosts)
             Toggle("Customers without sales", isOn: $model.customers.showsUnused)
             Toggle("Customers no longer active", isOn: $model.customers.showsInactive)
+            some(say("Income"), $model.customers.incomes, nothing: say("All"))
+            some(say("Expenses"), $model.customers.expenses, nothing: say("All"))
         }
     }
 
-    private func some(_ title: String, _ chosen: Binding<Set<Guid>?>) -> some View {
+    private func some(_ title: String, _ chosen: Binding<Set<Guid>?>, nothing: String = say("None")) -> some View {
         NavigationLink {
             ReportAccountsView(accounts: accounts, chosen: chosen)
         } label: {
-            LabeledContent(title, value: chosen.wrappedValue.map { "\($0.count)" } ?? say("None"))
+            LabeledContent(title, value: chosen.wrappedValue.map { "\($0.count)" } ?? nothing)
         }
     }
 
@@ -526,6 +557,7 @@ private struct ReportOptionsView: View {
                 prices
                 if !isSideBySide { Toggle("What is in them, in their own unit", isOn: $model.choices.showsOwnUnits) }
                 if model.hasRates { rates }
+                if isSideBySide || model.choices.keepsUnits { Toggle("Each currency by itself", isOn: $model.choices.keepsUnits) }
             }
             if model.report == .balanceSheet, !isSideBySide { Toggle("Equity after liabilities", isOn: $model.choices.hasEquityLast) }
             if model.report == .balanceSheet, !isSideBySide { Toggle("Income and expenses behind the earnings", isOn: $model.choices.showsEarnings) }

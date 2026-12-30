@@ -84,6 +84,8 @@ public struct TaxScheduleOptions: Equatable, Sendable {
     /// Payments for estimated taxes count for the year that they are for: from March to the end of the next February.
     public var movesEstimates = true
     public var showsUnused = true
+    /// Other currencies count at the price nearest to the last day, and not to that of the entry.
+    public var countsAtEnd = false
 
     public init() {}
 }
@@ -137,7 +139,7 @@ extension ReportBook {
                 let part = known.map { $0.takesIncome && $0.takesExpenses } == true ? .income : parts[split.accountGuid] ?? .income
                 rows[split.accountGuid, default: []].append(.init(
                     transaction: one.guid, day: day, number: details[one.guid]?.number ?? "", description: one.description, notes: details[one.guid]?.notes ?? "",
-                    memo: split.memo, others: others, amount: part.natural(try units.worth(units.own(split), in: split.accountGuid, on: day)).normalized()))
+                    memo: split.memo, others: others, amount: part.natural(try units.worth(units.own(split), in: split.accountGuid, on: options.countsAtEnd ? to : day)).normalized()))
             }
         }
 
