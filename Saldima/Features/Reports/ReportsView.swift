@@ -239,7 +239,7 @@ private struct ReportOptionsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if model.report.isLedger { LedgerOptions(report: model.report, accounts: accounts, choices: $model.ledger) }
+                if model.report.isLedger { LedgerOptions(report: model.report, hasOtherUnits: model.hasOtherUnits || model.ledger.keepsUnits, accounts: accounts, choices: $model.ledger) }
                 if model.report.isChart { ChartOptionsForm(model: model, accounts: accounts) }
                 if model.report == .party {
                     Section {

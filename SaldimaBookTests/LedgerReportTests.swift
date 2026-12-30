@@ -299,6 +299,74 @@ struct LedgerReportTests {
         #expect(wrong == 0)
     }
 
+    private struct UnitCase: Decodable {
+        enum Cell: Decodable, Equatable {
+            case number(Double), text(String)
+
+            init(from decoder: any Decoder) throws {
+                let one = try decoder.singleValueContainer()
+                self = if let number = try? one.decode(Double.self) { .number(number) } else { .text(try one.decode(String.self)) }
+            }
+        }
+
+        let options: [String: Choice]
+        let rows: [[Cell]]
+    }
+
+    /// scripts/own-units-answers.py
+    @Test("each account in its own currency or in shares, with a total for each, how many there were and at what price")
+    func ownUnits() async throws {
+        let cases = try JSONDecoder().decode([UnitCase].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/own-units.json")))
+        #expect(cases.count == 40)
+        let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/currency-desktop.gnucash"))
+        let book = try await store.reportBook(), accounts = try await store.accounts(), details = try await store.transactionDetails(in: Set(book.paths().keys))
+        await store.close()
+        let plain: ReportBook.Order = { $0 == $1 ? .orderedSame : Array($0.utf8).lexicographicallyPrecedes(Array($1.utf8)) ? .orderedAscending : .orderedDescending }
+        for case_ in cases {
+            let one = Case(report: "Transaction Report", options: case_.options, table: [], rows: []), page = Page(one, accounts: accounts, paths: book.paths(separator: "."), codes: book.codes())
+            var options = page.options
+            options.keepsUnits = true
+            let lines = try book.ledger(from: #require(one.text("General/Start Date")), to: #require(one.text("General/End Date")), options, details: details, order: plain)
+            func number(_ money: Money?) -> Double? { money.map { Double($0.num) / Double($0.denom) } }
+            // Entries: the day, the words, and the numbers. Totals: their numbers, in any order, as GnuCash has no fixed one.
+            var mine: [([String], [Double])] = [], right: [([String], [Double])] = []
+            for line in lines {
+                switch line.kind {
+                case .heading: mine.append(([], []))
+                case .entry:
+                    let levels = [options.first, options.second].filter(\.makesGroups).count
+                    let running = [levels > 1 ? line.runningInner : nil, levels > 0 ? line.runningOuter : nil, line.runningGrand]
+                    mine.append(([page.day(line.day), line.description], ([line.count ?? line.amount, line.count == nil ? try Money(num: 1, denom: 1) : line.price, line.shown] + running).compactMap(number)))
+                case .total, .grandTotal:
+                    let amount = number(line.amount) ?? 0
+                    if let last = mine.last, last.0 == ["Total"], lines.contains(where: { $0.kind == line.kind }), line.unit != nil, mine.count > 0, isSameTotal(line, lines) { mine[mine.count - 1].1.append(amount) } else { mine.append((["Total"], [amount])) }
+                case .otherSide: break
+                }
+            }
+            for row in case_.rows {
+                let texts = row.compactMap { if case .text(let text) = $0 { text } else { nil } }, numbers = row.compactMap { if case .number(let number) = $0 { number } else { nil } }
+                if texts.isEmpty { right[right.count - 1].1 += numbers } else if texts[0].hasPrefix("Total") || texts[0] == "Grand Total" { right.append((["Total"], numbers)) } else if numbers.isEmpty { right.append(([], [])) } else {
+                    // Its price of a dinar is written as a fraction.
+                    right.append((Array(texts.prefix(2)), numbers))
+                }
+            }
+            #expect(mine.count == right.count, "\(case_.options)")
+            for (one, other) in zip(mine, right) {
+                let isTotal = one.0 == ["Total"], numbers = (isTotal ? one.1.sorted() : one.1, isTotal ? other.1.sorted() : other.1)
+                var ours = numbers.0
+                if !isTotal, ours.count == numbers.1.count + 1 { ours.remove(at: 1) }
+                // It writes how many dinars there were with two places only.
+                #expect(one.0 == other.0 && ours.count == numbers.1.count && zip(ours, numbers.1).allSatisfy { abs($0 - $1) < 0.0051 }, "\(case_.options) \(one) \(other)")
+            }
+        }
+    }
+
+    /// Whether the line before it is a total of the same group in another unit.
+    private func isSameTotal(_ line: LedgerLine, _ lines: [LedgerLine]) -> Bool {
+        guard let place = lines.firstIndex(of: line), place > 0 else { return false }
+        return lines[place - 1].kind == line.kind
+    }
+
     @Test("a moment is the day that it was here")
     func moments() throws {
         let chicago = try #require(TimeZone(identifier: "America/Chicago")), tokyo = try #require(TimeZone(identifier: "Asia/Tokyo"))

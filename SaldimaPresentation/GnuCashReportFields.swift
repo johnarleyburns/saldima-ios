@@ -166,7 +166,8 @@ extension GnuCashReports {
     private static var ledger: [Field] {
         let columns: [(String, LedgerChoices.Column)] = [
             ("Date", .day), ("Reconciled Date", .reconciled), ("Date Entered", .entered), ("Num", .number), ("Description", .description), ("Memo", .memo), ("Notes", .notes),
-            ("Account Name", .account), ("Other Account Name", .otherAccount), ("Account Balance", .balance),
+            ("Account Name", .account), ("Other Account Name", .otherAccount), ("Account Balance", .balance), ("Account Code", .accountCode), ("Other Account Code", .otherAccountCode),
+            ("Shares", .shares), ("Price", .price), ("Invoice", .invoice),
         ]
         let running = Field(key: "Display/Running Totals", read: { .symbol($0.ledger.columns.contains(.running) ? "all" : "none") }, write: { value, settings in
             if value == .symbol("none") { settings.ledger.columns.remove(.running) } else { settings.ledger.columns.insert(.running) }
@@ -186,7 +187,7 @@ extension GnuCashReports {
             choice("Filter/Reconciled Status", \.ledger.state, [("all", nil), ("unreconciled", .open), ("cleared", .cleared), ("reconciled", .reconciled)]),
             choice("Filter/Void Transactions", \.ledger.voids, [("non-void-only", .without), ("void-only", .only), ("both", .with)]),
             choice("Filter/Closing transactions", \.ledger.closing, [("exclude-closing", .without), ("closing-only", .only), ("include-both", .with)]),
-            choice("Currency/Price Source", \.ledger.prices, prices),
+            choice("Currency/Price Source", \.ledger.prices, prices), flag("Currency/Common Currency", \.ledger.keepsUnits, false), flag("Sorting/Show Account Description", \.ledger.hasDescriptions),
         ]
     }
 

@@ -30,6 +30,7 @@ enum GnuCashReports {
             (now.choices, now.ledger, now.chart) = (.usual(for: report), .usual(for: report), .usual(for: report))
             if hasColumns { (now.choices.levels, now.choices.parents, now.choices.showsRates) = (nil, .total, true) }
             now.ledger.search.ignoresCase = false
+            now.ledger.keepsUnits = [.transactionReport, .generalLedger, .reconciliationReport].contains(report)
             switch name {
             case "Balance Sheet (eguile)": (now.choices.levels, now.choices.prices, now.choices.showsEarnings) = (nil, .averageCost, true)
             case "Net Worth Linechart", "Income & Expense Linechart": now.chart.look = .line

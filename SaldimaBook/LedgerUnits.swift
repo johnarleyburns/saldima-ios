@@ -12,7 +12,11 @@ final class LedgerUnits {
     private var known: [String: [CommodityRef: Rate]] = [:]
     private var missing: Set<String> = []
 
-    init(_ units: ForeignUnits?, _ transactions: [StoredTransaction], _ source: PriceSource, only: CommodityRef?) {
+    /// Nothing is turned: each account is in its own unit.
+    private let keepsUnits: Bool
+
+    init(_ units: ForeignUnits?, _ transactions: [StoredTransaction], _ source: PriceSource, only: CommodityRef?, keepsUnits: Bool = false) {
+        self.keepsUnits = keepsUnits
         (self.units, self.transactions, self.source, target) = (units, transactions, source, only ?? units?.base)
     }
 
@@ -31,7 +35,7 @@ final class LedgerUnits {
 
     /// Nil when that is what the list is in.
     func held(_ split: StoredSplit, isTurned: Bool) -> LedgerLine.Held? {
-        guard let units, let unit = units.units[split.accountGuid], unit != target else { return nil }
+        guard !keepsUnits, let units, let unit = units.units[split.accountGuid], unit != target else { return nil }
         let amount = own(split)
         return amount.num == 0 ? nil : .init(amount: isTurned ? amount.negated() : amount, unit: unit.id, isCurrency: unit.space == "CURRENCY")
     }
@@ -41,9 +45,18 @@ final class LedgerUnits {
         unit(of: split.accountGuid) == units?.base && target == units?.base ? split.voidFormerValue ?? split.value : .zero
     }
 
+    /// How many shares or how much of another currency, and what one of them was entered for. Nil in the currency of the entry.
+    func trade(_ split: StoredSplit, in transaction: StoredTransaction) throws -> (count: Money, price: Money?, currency: String)? {
+        guard let units, let unit = units.units[split.accountGuid] else { return nil }
+        let currency = units.currencies[transaction.guid] ?? units.base, count = own(split)
+        guard unit != currency, count.num != 0 else { return nil }
+        let value = Rate(Int128(split.value.num.magnitude), Int128(split.value.denom)), one = Rate(Int128(count.num.magnitude), Int128(count.denom))?.inverse
+        return (count, try one.flatMap { value?.times($0) }?.of(Money(num: 1, denom: 1), coins: 1_000_000), currency.id)
+    }
+
     /// At the price of the day. What has no price is worth nothing.
     func worth(_ amount: Money, in account: Guid, on day: String) throws -> Money {
-        guard let unit = unit(of: account), let target, unit != target, amount.num != 0 else { return amount }
+        guard !keepsUnits, let unit = unit(of: account), let target, unit != target, amount.num != 0 else { return amount }
         return try rate(unit, target, day)?.of(amount, coins: coins) ?? .zero
     }
 

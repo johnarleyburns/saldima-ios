@@ -212,4 +212,26 @@ struct ReportModelLedgerTests {
             model.ledger = before
         }
     }
+
+    @Test("each currency by itself, with shares, prices and codes")
+    func ownUnits() async throws {
+        let phone = Phone(), url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/currency-desktop.gnucash")
+        _ = try await phone.books.add(Data(contentsOf: url), named: "Currencies.gnucash", clock: phone.clock, ids: phone.ids)
+        let model = ReportModel(.transactionReport, tools: phone.tools, clock: phone.clock, when: phone.when)
+        model.choose(.lastYear)
+        model.ledger.columns = [.day, .description, .shares, .price, .running]
+        (model.ledger.keepsUnits, model.ledger.hasSummary) = (true, true)
+        await model.load()
+        #expect(model.trouble == nil && model.caveat == nil)
+        let totals = model.rows.filter { $0.title == "Total" }.compactMap(\.amounts.first)
+        // One for each unit in the summary and at the end.
+        #expect(Set(totals).count * 2 == totals.count, "\(totals)")
+        #expect(totals.contains { $0.hasPrefix("17") && $0.contains("ACME") } && totals.contains("$19,305.90"), "\(totals)")
+        #expect(model.rows.contains { $0.title == "More Acme" && $0.detail.contains("12 at 110.00 USD") && $0.amounts[0].contains("ACME") })
+        #expect(model.rows.contains { $0.title == "Euros sold" && $0.detail.contains("-500 at 1.18 USD") })
+        #expect(model.csv.contains("ACME") && model.html().contains("110.00 USD"))
+        (model.ledger.columns, model.ledger.keepsUnits) = ([.day, .description, .price, .accountCode, .otherAccountCode, .invoice], false)
+        await model.load()
+        #expect(model.rows.contains { $0.title == "More Acme" && $0.detail.contains("At 110.00 USD") } && model.rows.filter { $0.title == "Total" }.count == 2)
+    }
 }

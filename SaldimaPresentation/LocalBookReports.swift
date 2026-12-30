@@ -96,9 +96,7 @@ extension LocalBook {
         let found = try days.map { try book.rates(on: $0, source) }
         return try (found.first ?? []).indices.map { index in
             .init(unit: found[0][index].unit, worth: try found.map { day in
-                guard var text = try day[index].worth?.formatted(fraction: 1_000_000) else { return nil }
-                while text.hasSuffix("0"), !text.hasSuffix(".0") && text.split(separator: ".").last.map({ $0.count > 2 }) == true { text.removeLast() }
-                return text
+                try day[index].worth.map { try Self.shortened($0, atLeast: 2) }
             })
         }
     }
