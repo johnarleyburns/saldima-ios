@@ -2,6 +2,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+import SaldimaClient
 import SaldimaCore
 import SaldimaPresentation
 
