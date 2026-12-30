@@ -83,6 +83,8 @@ public actor LocalBook: ToolCaller {
         case let call as RecordTrade: return (try await recordTrade(call), [])
         case let call as GetAccount: return (try await getAccount(call.id), [])
         case let call as SaveAccount: return (try await saveAccount(call), [])
+        case let call as NumberAccounts: return (try await numberAccounts(call), [])
+        case let call as PassOnToAccounts: return (try await passOn(call), [])
         case let call as RemoveAccount: return (try await removeAccount(call), [])
         case let call as DeletePrice: return (try await deletePrice(call), [])
         case let call as SetTrading:
@@ -209,7 +211,7 @@ public actor LocalBook: ToolCaller {
         let book = foreign.isEmpty ? nil : try await store.reportBook()
         let transactions = if let book { book.entries } else { try await store.transactions() }
         let closing = try await store.closingTransactions()
-        let currency = try await currency(of: store)
+        let currency = try await currency(of: store), colors = try await store.accountColors()
         // Without its banks, the book itself can still be shown.
         let bank = (try? record(of: id)) ?? BankRecord()
         let links = Dictionary(bank.links.map { ($0.account, $0) }, uniquingKeysWith: { first, _ in first })
@@ -296,7 +298,7 @@ public actor LocalBook: ToolCaller {
                     reconciledOn: reconciled[account.guid].flatMap(Day.init),
                     latestTransactionOn: latest[account.guid].flatMap(Day.init),
                     waitingSince: links[account.guid].flatMap { bank.waitingSince($0.id) }.flatMap(Day.init),
-                    isShares: unit?.isCurrency == false ? true : nil)
+                    isShares: unit?.isCurrency == false ? true : nil, color: colors[account.guid])
             },
             bank: .init(
                 links: bank.links.count, pending: bank.pending(),

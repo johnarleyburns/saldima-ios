@@ -87,12 +87,29 @@ public final class AccountFormModel: Identifiable {
     }
 
     public func load() async {
-        guard let account, known == nil else { return }
+        guard known == nil else { return }
+        await read()
+    }
+
+    private func read() async {
+        guard let account else { return }
         do {
             let reply = try await tools.call(GetAccount(account))
             (known, card, start, trouble) = (reply, reply.card, reply.card, nil)
         } catch {
             if let found = LoadTrouble(error) { trouble = found }
+        }
+    }
+
+    public var hasInside: Bool { (known?.children ?? 0) > 0 }
+
+    /// For what can be done with all accounts inside it.
+    public func inside() -> AccountsInsideModel? {
+        guard let account, let known, known.children > 0 else { return nil }
+        return AccountsInsideModel(account, card: known.card, count: known.children, tools: tools) { [weak self] in
+            await self?.changed()
+            // It may have changed itself.
+            await self?.read()
         }
     }
 

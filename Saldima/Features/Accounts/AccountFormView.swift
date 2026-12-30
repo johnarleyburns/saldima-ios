@@ -14,6 +14,7 @@ struct AccountFormView: View {
     @State private var asksToDelete = false
     @State private var asksToLeave = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.self) private var environment
 
     var body: some View {
         NavigationStack {
@@ -56,6 +57,10 @@ struct AccountFormView: View {
         .sheet(isPresented: $picksHeir) {
             CategoryPicker(app: app, title: say("Move its transactions to")) { model.heirs($0) } choose: { other in Task { await model.remove(movingTo: other) } }
         }
+    }
+
+    private var hasColor: Binding<Bool> {
+        Binding { model.card.color != nil } set: { model.card.color = $0 ? .usual : nil }
     }
 
     private var form: some View {
@@ -106,7 +111,22 @@ struct AccountFormView: View {
                     TextField("Notes", text: $model.card.notes, axis: .vertical)
                     Toggle("Only groups other accounts", isOn: $model.card.isGroup)
                     Toggle("Hidden", isOn: $model.card.isHidden)
+                    Toggle("Color", isOn: hasColor)
+                    if let color = Binding($model.card.color) {
+                        ColorPicker("Choose a color", selection: color.shown(in: environment), supportsOpacity: false)
+                    }
                 }
+            }
+            if model.hasInside {
+                Section {
+                    NavigationLink("Number accounts") { if let inside = model.inside() { NumberAccountsView(model: inside) } }
+                    NavigationLink("Same settings") { if let inside = model.inside() { PassOnView(model: inside) } }
+                } header: {
+                    Text("Accounts inside")
+                } footer: {
+                    if model.hasChanges { Text("Save your changes first.") }
+                }
+                .disabled(model.hasChanges)
             }
             if !model.isNew {
                 Section {

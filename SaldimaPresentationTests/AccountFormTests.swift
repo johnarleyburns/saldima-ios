@@ -130,6 +130,30 @@ struct AccountFormTests {
         #expect(!isThere("Snacks"))
     }
 
+    @Test("the ones inside get numbers and settings, and the form shows its own")
+    func inside() async throws {
+        let model = try await form("Broker"), numbers = try #require(model.inside())
+        #expect(model.hasInside && numbers.count == 2 && numbers.examples == ["010", "020"] && numbers.allowedDigits == 2...9 && !numbers.canPassOn)
+        numbers.interval = 1000
+        #expect(numbers.examples == ["1000", "2000"])
+        (numbers.interval, numbers.prefix) = (5, " 1 ")
+        #expect(numbers.examples == ["1-005", "1-010"])
+        await numbers.number()
+        #expect(numbers.isDone && numbers.problem == nil)
+        let acme = try await form("Acme")
+        #expect(acme.card.code.hasPrefix("1-0") && !acme.hasInside && acme.inside() == nil)
+
+        let settings = try #require(model.inside()), red = AccountColor(red: 224, green: 27, blue: 36)
+        (settings.colorChoice, settings.color, settings.isHidden) = (.given, red, .yes)
+        await settings.passOn()
+        #expect(model.isKnown && !model.hasChanges && model.card.isHidden && model.card.color == red)
+        #expect(try account("Acme").hidden && account("Acme").color == red)
+        // An old choice is not left over, and one account can have its own.
+        model.card.color = nil
+        await model.save()
+        #expect(try account("Broker").color == nil && account("Acme").color == red)
+    }
+
     @Test("what is below one that goes moves up")
     func movesUp() async throws {
         let top = try account("Broker").parentId, model = try await form("Broker")

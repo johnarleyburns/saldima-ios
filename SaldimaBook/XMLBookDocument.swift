@@ -1878,6 +1878,33 @@ final class XMLBookDocument {
         if let slots = firstChild(node, localName: "slots"), children(slots, localName: "slot").isEmpty { slots.detach() }
     }
 
+    func accountColors() -> [Guid: AccountColor] { accountIndex.compactMapValues { readStringSlot($0, key: "color").flatMap(AccountColor.init) } }
+
+    func setColor(_ color: AccountColor?, ofAccount guid: Guid) {
+        changeSlots(ofAccount: guid) { setStringSlot($0, key: "color", value: color?.text) }
+    }
+
+    func setCode(_ code: String, ofAccount guid: Guid) {
+        guard let node = accountIndex[guid] else { return }
+        setChildText(node, localName: "code", tag: "act:code", value: code)
+    }
+
+    /// Nil leaves one as it is.
+    func setFlags(hidden: Bool?, placeholder: Bool?, ofAccount guid: Guid) {
+        guard hidden != nil || placeholder != nil else { return }
+        changeSlots(ofAccount: guid) { slots in
+            if let hidden { setBooleanSlot(slots, key: "hidden", value: hidden) }
+            if let placeholder { setBooleanSlot(slots, key: "placeholder", value: placeholder) }
+        }
+    }
+
+    private func changeSlots(ofAccount guid: Guid, _ change: (XNode) -> Void) {
+        guard let node = accountIndex[guid] else { return }
+        let slots = accountSlots(node)
+        change(slots)
+        if children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
+
     /// GnuCash reads them in any place, and writes them before the parent.
     private func accountSlots(_ node: XNode) -> XNode {
         if let slots = firstChild(node, localName: "slots") { return slots }

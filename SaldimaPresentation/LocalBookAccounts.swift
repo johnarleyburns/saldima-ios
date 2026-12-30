@@ -13,7 +13,7 @@ extension LocalBook {
         return .init(
             card: .init(
                 name: account.name, type: account.accountType, parentId: isTop ? nil : account.parentGuid, unit: found.unit, code: account.code,
-                about: account.description, notes: found.notes, isGroup: account.placeholder, isHidden: account.hidden,
+                about: account.description, notes: found.notes, isGroup: account.placeholder, isHidden: account.hidden, color: found.color,
                 security: security.map { .init(market: $0.market, code: $0.code, name: $0.name) }),
             isUsed: found.isUsed, isShares: found.isShares, children: found.children.count)
     }
@@ -43,7 +43,7 @@ extension LocalBook {
         let draft = AccountDraft(
             name: tidy(card.name), type: type, parentGuid: card.parentId, code: tidy(card.code), description: tidy(card.about), hidden: card.isHidden, placeholder: card.isGroup)
         let (ids, start) = (ids, opening)
-        return .init(id: try await naming { try await store.saveAccount(call.id, as: draft, unit: security == nil ? card.unit : nil, security: security, notes: tidy(card.notes), opening: start, ids: ids) })
+        return .init(id: try await naming { try await store.saveAccount(call.id, as: draft, unit: security == nil ? card.unit : nil, security: security, notes: tidy(card.notes), color: card.color, opening: start, ids: ids) })
     }
 
     /// Nil for one that is kept in money. One that the book has keeps its market and its name.
@@ -57,6 +57,23 @@ extension LocalBook {
         guard !["CURRENCY", "ISO4217", "TEMPLATE"].contains(market.uppercased()) else { throw Self.invalid(say("Enter another market.")) }
         let name = (card.security?.name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         return Security(market: market.isEmpty ? (isFund ? "FUND" : "OTHER") : String(market.prefix(50)), code: code, name: name.isEmpty ? card.name : String(name.prefix(200)), isFund: isFund)
+    }
+
+    func numberAccounts(_ call: NumberAccounts) async throws -> NumberAccounts.Reply {
+        let store = try opened().store
+        _ = try await details(of: call.inside, in: store)
+        let prefix = String(call.prefix.trimmingCharacters(in: .whitespacesAndNewlines).prefix(100))
+        try await naming { try await store.numberAccounts(inside: call.inside, prefix: prefix, interval: call.interval, digits: call.digits) }
+        return .init()
+    }
+
+    func passOn(_ call: PassOnToAccounts) async throws -> PassOnToAccounts.Reply {
+        let store = try opened().store
+        _ = try await details(of: call.from, in: store)
+        let color: PassedOn.Color? = call.changesColor ? call.color.map(PassedOn.Color.given) ?? .removed : nil
+        let things = PassedOn(color: color, replacesColors: call.replacesColors, isGroup: call.isGroup, isHidden: call.isHidden)
+        try await naming { try await store.passOn(things, from: call.from) }
+        return .init()
     }
 
     func removeAccount(_ call: RemoveAccount) async throws -> RemoveAccount.Reply {
