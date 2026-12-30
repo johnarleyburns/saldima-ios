@@ -67,3 +67,4 @@ GermanBank.swift|FinTS
 GermanBank.swift|fints:
 SaldimaApp.swift|SaldimaGermanBanks
 TapTestGermanBank.swift|
+SaldimaApp.swift|GermanBanks
