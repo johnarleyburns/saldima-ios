@@ -151,7 +151,7 @@ public struct ReportBook: Sendable {
         for (account, amount) in balances.own where parts[account] == .assets && units.units[account] != nil { worth = try Money.add(worth, amount) }
         for transaction in transactions where transaction.date.prefix(10) <= day {
             let currency = units.currencies[transaction.guid] ?? units.base
-            for split in transaction.splits where parts[split.accountGuid] == .assets && units.units[split.accountGuid] != nil && !balances.unpriced.contains(split.accountGuid) {
+            for split in transaction.splits where parts[split.accountGuid] == .assets && units.units[split.accountGuid] != nil {
                 booked[currency] = try Money.add(booked[currency] ?? .zero, split.value)
             }
         }

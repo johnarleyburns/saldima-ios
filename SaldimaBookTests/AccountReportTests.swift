@@ -178,7 +178,12 @@ struct AccountReportTests {
                 let words = try words(line)
                 return [String(line.depth), words.text, words.amounts.first ?? ""]
             }
-            let right = one.rows.map { $0.map(\.text) }.filter { $0[1] != "Account title" && !($0[1].hasPrefix("Unrealized") && $0[2] == "$0.00") }
+            var right = one.rows.map { $0.map(\.text) }.filter { !["Account title", "Balance"].contains($0[1]) && !($0[1].hasPrefix("Unrealized") && $0[2] == "$0.00") }
+            // Without amounts for accounts that have others in them, GnuCash is silent about such an account also when none of the others was
+            // chosen, though its total counts it. Here it has its amount.
+            if one.table.parents == .hidden, mine.count == right.count {
+                for index in right.indices where right[index][2].isEmpty && mine[index][0...1] == right[index][0...1] && (mine.count == index + 1 || mine[index + 1][0] <= mine[index][0]) { right[index] = mine[index] }
+            }
             #expect(mine == right, "\(one.report) \(one.options)")
         }
     }

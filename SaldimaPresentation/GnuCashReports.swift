@@ -207,9 +207,16 @@ enum GnuCashReports {
         return key.hasPrefix("__") || name == "Number of columns" || name.hasPrefix("Plot ") || name.hasPrefix("Marker") || [
             "Report name", "Report Title", "Title", "Stylesheet", "Line Width", "Grid", "Data markers?", "Show table", "Show Table", "Show plot", "Display accounts as hyperlinks",
             "Show accounting-style rules", "Enable Links", "Add options summary", "Table for Exporting", "Add indenting columns", "Disable amount indenting", "Enable dual columns",
-            "Single column Balance Sheet", "Show Totals", "Show Percents", "Report's currency", "Alternate Period", "Show reserve line", "Show target line", "Filter Type", "Filter By?",
+            "Single column Balance Sheet", "Show Totals", "Show Percents", "Report's currency", "Alternate Period", "Show reserve line", "Show target line", "Filter Type", "Filter By?", "Filter By\u{2026}",
             "Range start", "Range end", "Exact start period", "Exact end period", "Report for range of budget periods", "Format monetary cells", "Alternative row-style for shorts",
             "Proceeds Account", "Dividend Account", "Fees Account", "Cap Gains Account", "Chart type", "Chart location", "Show Chart", "Show ticker symbols", "Show listings",
+            // How it is written, what is a link there, and columns that always stand here.
+            "Account full name instead of indenting", "Chart Type", "Depth limit behavior", "Display amounts as hyperlinks", "Display as a two column report",
+            "Do not print Action:Memo data", "Do not print full account names", "Enable chart", "Link", "Link to actual transactions",
+            "Print TXF export parameters", "Print all Transfer To/From Accounts", "Show Actual", "Show Budget", "Show Company Address", "Show Difference",
+            "Show Foreign Currencies", "Show Full Account Names", "Show Informal Debit/Credit Headers", "Show Money Out",
+            "Show blanks instead of zeros in table cells", "Show long account names", "Show lot GUID column", "Show mnemonic in amounts",
+            "Show original currency amount", "Step Size", "Suppress $0.00 values", "Use Full Account Name", "Use Full Other Account Name",
             "Report format", "Negative amount format", "Font family", "Font size", "Template file", "CSS stylesheet file", "Extra Notes", "Show number of shares", "Show prices", "Share decimal places",
         ].contains(name)
     }
@@ -220,7 +227,7 @@ enum GnuCashReports {
             if sets["Display/Show reserve line"] != .bool(true) { settings.chart.reserve = nil }
             if sets["Display/Show target line"] != .bool(true) { settings.chart.goal = nil }
         }
-        if let filter = sets["Accounts/Filter Type"], case let chosen = Self.guids(sets["Accounts/Filter By?"]), !chosen.isEmpty {
+        if let filter = sets["Accounts/Filter Type"], case let chosen = Self.guids(sets["Accounts/Filter By\u{2026}"] ?? sets["Accounts/Filter By?"]), !chosen.isEmpty {
             if filter == .symbol("include") { settings.ledger.with = chosen }
             if filter == .symbol("exclude") { settings.ledger.without = chosen }
         }
@@ -241,6 +248,7 @@ enum GnuCashReports {
         case .assetChart, .liabilityChart: (template.usual.chart.view == .divided ? nil : "General/Start Date", "General/End Date")
         case .trialBalance: ("General/Start of Adjusting/Closing", "General/Date of Report")
         case .customerSummary, .taxReturn: ("General/From", "General/To")
+        case .shareLots: ("General/Start date", "General/End date")
         default: ("General/Start Date", "General/End Date")
         }
     }
@@ -390,7 +398,7 @@ enum GnuCashReports {
             if settings.chart.goal != nil { sets.append(("Display/Show target line", .bool(true))) }
         }
         if template.report.isLedger, let chosen = settings.ledger.with ?? settings.ledger.without {
-            sets += [("Accounts/Filter Type", .symbol(settings.ledger.with != nil ? "include" : "exclude")), ("Accounts/Filter By?", list(chosen))]
+            sets += [("Accounts/Filter Type", .symbol(settings.ledger.with != nil ? "include" : "exclude")), ("Accounts/Filter By\u{2026}", list(chosen))]
         }
         if template.report == .budgetReport || template.report == .budgetIncome, let first = settings.budgeting.first, let last = settings.budgeting.last {
             sets.append(("General/Report for range of budget periods", .bool(true)))

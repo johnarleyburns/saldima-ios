@@ -265,7 +265,7 @@ extension GnuCashReports {
         case .assetChart, .liabilityChart, .incomeChart, .expenseChart:
             switch template.usual.chart.view {
             case .divided: return divided
-            case .weekdays: return [accounts(\.chart.accounts), source]
+            case .weekdays: return [accounts(\.chart.accounts), source, flag("Accounts/Include Sub-Accounts", \.chart.includesChildren)]
             case .overTime:
                 return [
                     accounts(\.chart.accounts), source, levels(\.chart.levels), step, flag("Display/Show long account names", \.chart.hasLongNames), flag("Display/Use Stacked Charts", \.chart.isStacked),
@@ -318,7 +318,7 @@ extension GnuCashReports {
             switch template.report {
             case .budgetReport:
                 return [
-                    budget, levels(\.choices.levels, "Accounts/Account Display Depth"), flag("Accounts/Flatten list to depth limit", \.choices.isFlat),
+                    budget, accounts(\.choices.accounts, "Accounts/Account"), flag("Accounts/Always show sub-accounts", \.choices.includesChildren), levels(\.choices.levels, "Accounts/Account Display Depth"), flag("Accounts/Flatten list to depth limit", \.choices.isFlat),
                     flag("General/Use accumulated amounts", \.budgeting.addsUp), flag("Display/Include accounts with zero total balances and budget values", \.choices.showsUnused),
                 ]
             case .budgetIncome:

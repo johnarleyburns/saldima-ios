@@ -38,7 +38,7 @@ extension LocalBook {
         }
         let isFlow = part == .income || part == .expenses
         if isFlow, choices.view == .weekdays {
-            let sums = try book.weekdays(part, of: choices.accounts.map(book.withChildren), from: from, to: to, source), isEmpty = sums.allSatisfy { $0.num == 0 }
+            let sums = try book.weekdays(part, of: choices.accounts.map { choices.includesChildren ? book.withChildren($0) : $0 }, from: from, to: to, source), isEmpty = sums.allSatisfy { $0.num == 0 }
             return .init(
                 currency: currency, points: [], series: isEmpty ? [] : [.init(kind: .weekdays, name: "", amounts: try sums.map(Self.cents), shares: [])],
                 totals: isEmpty ? [] : [try Self.cents(sums.reduce(.zero, Money.add))], complete: try !book.lacksPrices(on: to, source))

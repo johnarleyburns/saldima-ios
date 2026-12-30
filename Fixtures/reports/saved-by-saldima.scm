@@ -17,6 +17,7 @@
   'parent-type "c4173ac99b2b448289bf4d11c731af13"
   'options-generator (lambda () (let ((options (gnc:report-template-new-options/report-guid "c4173ac99b2b448289bf4d11c731af13" "Balance Sheet")))
     (let ((option (gnc:lookup-option options "General" "Report name"))) (if option (gnc:option-set-value option "My \"sheet\"")))
+    (let ((option (gnc:lookup-option options "Commodities" "Show Exchange Rates"))) (if option (gnc:option-set-value option #t)))
     (let ((option (gnc:lookup-option options "Accounts" "Levels of Subaccounts"))) (if option (gnc:option-set-value option 'all)))
     (let ((option (gnc:lookup-option options "Commodities" "Price Source"))) (if option (gnc:option-set-value option 'average-cost)))
     (let ((option (gnc:lookup-option options "Display" "Parent account balances"))) (if option (gnc:option-set-value option 'omit-bal)))
