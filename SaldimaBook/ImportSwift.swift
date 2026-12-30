@@ -157,14 +157,11 @@ struct BankStatements {
     }
 
     private static let codes = ["SVWZ+", "EREF+", "KREF+", "MREF+", "CRED+", "DEBT+", "COAM+", "OAMT+", "ABWA+", "ABWE+", "IBAN+", "BIC+"]
-    private static func isCode(_ text: Substring) -> Bool { codes.contains { text.hasPrefix($0) } }
 
     /// What is behind "SVWZ+", up to the next of these. Without any it is all of it.
     private static func purpose(_ text: String) -> String {
         guard let start = text.range(of: "SVWZ+") else {
-            // A list of numbers for machines says nothing.
-            guard isCode(text[...]) else { return tidy(text) }
-            return ""
+            return tidy(text)
         }
         let rest = text[start.upperBound...], end = codes.compactMap { rest.range(of: $0)?.lowerBound }.min() ?? rest.endIndex
         return tidy(String(rest[..<end]))

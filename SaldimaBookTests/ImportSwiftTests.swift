@@ -61,7 +61,7 @@ struct ImportSwiftTests {
         // Without a day of booking, with the letter of the currency, and booked in the old year.
         #expect(try rows(":61:260105DR1234,5NCHK42//B7", "Plain words\nin two lines") == ["2026-01-05 -1234.50 Plain words in two lines"])
         #expect(try rows(":61:2601021231RC10,NMSCX\nOnly here") == ["2025-12-31 -10.00 Only here"])
-        #expect(try rows(":61:2512310102C10,NMSCX", "105?20EREF+1?21KREF+2") == ["2026-01-02 10.00"])
+        #expect(try rows(":61:2512310102C10,NMSCX", "105?20EREF+1?21KREF+2") == ["2026-01-02 10.00 EREF+1 KREF+2"])
         // The Polish write other signs between the fields.
         #expect(try rows(":61:260105C10,NTRFX", "020<00PRZELEW<20Faktura 7<32JAN PRZYKLAD") == ["2026-01-05 10.00 JAN PRZYKLAD Faktura 7"])
         #expect(try StatementFile(Data(":20:A\n:25:1\n:61:2601050105XX1,NTRF\n:61:2601050105C1,NTRF\n".utf8), named: "a", dayFirst: false).warnings.count == 1)
