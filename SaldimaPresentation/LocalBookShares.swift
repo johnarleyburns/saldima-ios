@@ -164,17 +164,18 @@ extension LocalBook {
         // Everything that is money has to be in the currency of the account that pays.
         let others = [call.moneyId, call.feeAccountId, call.incomeId].compactMap(\.self)
         let units = try await check(others, in: store, anyCurrency: true), own = try await currency(of: store)
-        let currency = call.moneyId.flatMap { units[$0] } ?? own
+        let currency = (call.moneyId ?? call.incomeId).flatMap { units[$0] } ?? own
         guard others.allSatisfy({ units[$0] == currency }) else { throw Self.invalid(say("All accounts of a trade have to be in \(currency).")) }
         func money(_ amount: Amount?) throws -> Money { try amount.map { try Money.parseHalfUp($0.rawValue, fraction: Money.coins(of: currency)) } ?? .zero }
 
         var amount = try money(call.amount), quantity = Money.zero, fee: Trade.Part?, income: Trade.Part?, price: Money?
-        if call.kind != .dividend {
+        let isShort = holding.count.num < 0
+        if ![.dividend, .capital, .distribution].contains(call.kind) {
             guard let count = Self.count(call.count) else { throw Self.invalid(say("Enter how many shares.")) }
             quantity = count
         }
         if call.kind != .split {
-            guard amount.num > 0, call.moneyId != nil else { throw Self.invalid(say("Enter the amount and where the money went.")) }
+            guard amount.num > 0, call.moneyId != nil || call.kind == .distribution else { throw Self.invalid(say("Enter the amount and where the money went.")) }
         }
         switch call.kind {
         case .buy, .sell:
@@ -184,9 +185,12 @@ extension LocalBook {
             if let account = call.feeAccountId, paid.num > 0 { fee = .init(account: account, amount: paid) } else {
                 amount = try Money.add(amount, call.kind == .buy ? paid : paid.negated())
             }
-            if call.kind == .sell {
-                guard try Money.add(holding.count, quantity.negated()).num >= 0 else {
-                    throw Self.invalid(say("There were only \(AmountText.typed(Self.countText(holding.count))) shares on that day."))
+            // Buying back what was sold without having it ends in a profit, too.
+            if call.kind == .sell ? holding.count.num > 0 : isShort {
+                let there = isShort ? holding.count.negated() : holding.count
+                guard try Money.add(there, quantity.negated()).num >= 0 else {
+                    let text = AmountText.typed(Self.countText(there))
+                    throw Self.invalid(isShort ? say("Only \(text) shares were owed on that day. Enter the rest as a purchase of its own.") : say("There were only \(text) shares on that day."))
                 }
                 let profit = try money(call.profit)
                 if profit.num != 0 {
@@ -197,9 +201,15 @@ extension LocalBook {
         case .dividend:
             guard let account = call.incomeId else { throw Self.invalid(say("Choose where the dividend is counted.")) }
             income = .init(account: account, amount: amount)
+        case .capital, .distribution:
+            guard holding.count.num != 0 else { throw Self.invalid(say("There were no shares on that day.")) }
+            if call.kind == .distribution {
+                guard let account = call.incomeId else { throw Self.invalid(say("Choose where the distribution is counted.")) }
+                income = .init(account: account, amount: amount)
+            }
         case .split:
-            guard holding.count.num > 0 else { throw Self.invalid(say("There were no shares on that day.")) }
-            quantity = try Money.add(quantity, holding.count.negated())
+            guard holding.count.num != 0 else { throw Self.invalid(say("There were no shares on that day.")) }
+            quantity = try Money.add(isShort ? quantity.negated() : quantity, holding.count.negated())
             guard quantity.num != 0 else { throw Self.invalid(say("There are as many shares as before.")) }
         }
         let kind: Trade.Kind = switch call.kind {
@@ -207,12 +217,14 @@ extension LocalBook {
         case .sell: .sell
         case .dividend: .dividend
         case .split: .split
+        case .capital: .capital
+        case .distribution: .distribution
         }
         let words = String(call.description.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500))
         guard !words.isEmpty else { throw Self.invalid(say("Add a description.")) }
         let trade = Trade(
             id: call.id, kind: kind, date: call.day.rawValue, description: words, shares: call.accountId, quantity: quantity, amount: amount,
-            money: kind == .split ? nil : call.moneyId, fee: fee, income: income, price: price)
+            money: [.split, .distribution].contains(kind) ? nil : call.moneyId, fee: fee, income: income, price: price, isShort: isShort, entered: clock.now())
         let ids = ids
         try await saving { try await store.record(trade, ids: ids) }
         return .init(transactionId: call.id)

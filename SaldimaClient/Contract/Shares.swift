@@ -46,6 +46,10 @@ public struct RecordTrade: ToolCall, Equatable {
 
     public enum Kind: String, Codable, CaseIterable, Sendable {
         case buy, sell, dividend, split
+        /// Money that comes back out of what the shares had cost.
+        case capital
+        /// Counted as paid out by a fund that kept it.
+        case distribution
     }
 
     /// Becomes the transaction's own, so sending it again changes nothing.
@@ -62,7 +66,7 @@ public struct RecordTrade: ToolCall, Equatable {
     public let fee: Amount?
     /// Nil when it is a part of the cost, or taken from the proceeds.
     public let feeAccountId: Guid?
-    /// Of a sale. A loss is negative.
+    /// Of a sale, or of buying back what was sold without having it. A loss is negative.
     public let profit: Amount?
     /// Where the profit or the dividend is counted.
     public let incomeId: Guid?
