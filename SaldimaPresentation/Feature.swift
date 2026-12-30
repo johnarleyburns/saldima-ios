@@ -35,7 +35,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
     public var title: String {
         switch self {
         case .reports: say("All reports")
-        case .taxReport: ReportModel.title(of: .taxReturn)
+        case .taxReport: say("US tax return")
         case .severalReports: say("Several reports on one page")
         case .invoices: say("Invoices and bills")
         case .customers: say("Customers")
