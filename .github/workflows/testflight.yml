@@ -76,6 +76,7 @@ jobs:
       P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
       # The registration for German banks. Without it the build works, and says that it cannot reach them.
       FINTS_PRODUCT_ID: ${{ secrets.FINTS_PRODUCT_ID }}
+      FINTS_BANKS: ${{ secrets.FINTS_BANKS }}
       # Name of the App Store distribution profile installed by the import step.
       PROVISIONING_PROFILE_NAME: Saldima App Store
     steps:
@@ -122,6 +123,8 @@ jobs:
           bash scripts/check-licenses.sh
       - name: Install XcodeGen
         run: brew install xcodegen
+      - name: Bring the list of German banks
+        run: python3 scripts/german-banks.py --write Saldima/Resources/GermanBanks.gz
       - name: Generate project
         run: xcodegen generate
       - name: Import signing identity

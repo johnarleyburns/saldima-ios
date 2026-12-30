@@ -128,6 +128,25 @@ struct GermanBankTests {
     }
 
     @MainActor
+    @Test("with the list, the number of a bank is enough")
+    func list() async throws {
+        let text = "https://one.example/fints\nhttps://two.example/hbci\n\n12345678\t1\tFlussbank M\u{FC}nster\n87654321\t0\tBergbank\n11111111\t9\tNowhere"
+        let banks = GermanBankList(Data(text.utf8))
+        #expect(banks["123 456 78"] == .init(name: "Flussbank M\u{FC}nster", address: "https://two.example/hbci") && banks["11111111"] == nil && banks["1234567"] == nil)
+        #expect(GermanBankList(Data("nothing".utf8)).isEmpty)
+        let id = try #require(Guid(String(repeating: "c", count: 32)))
+        let tools = FakeTools { _ in ClaimSimplefinToken.Reply(connectionId: id, bankAccounts: [], eligibleAccounts: []) }
+        let model = ConnectBankModel(tools: tools, germanBanks: banks) {}
+        (model.german.bank, model.german.user, model.german.pin) = ("12345678", "erika", "12345")
+        #expect(model.canConnectGerman)
+        await model.connectGerman()
+        #expect((tools.calls.first as? ConnectGermanBank)?.address == "https://two.example/hbci")
+        #expect(model.german == .init() && model.step == .choosing)
+        (model.german.bank, model.german.user, model.german.pin) = ("99999999", "erika", "12345")
+        #expect(!model.canConnectGerman && model.germanBank == nil)
+    }
+
+    @MainActor
     @Test("a question waits for its answer, and giving up ends it")
     func talk() async throws {
         let talk = BankTalkModel()

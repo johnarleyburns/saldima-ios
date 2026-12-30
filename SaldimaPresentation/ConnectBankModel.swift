@@ -48,13 +48,14 @@ public final class ConnectBankModel: Identifiable {
     private let onLinked: @MainActor () async -> Void
 
     /// This build may ask German banks directly.
-    public let hasGermanBanks: Bool
+    public var hasGermanBanks: Bool { germanBanks != nil }
+    private let germanBanks: GermanBankList?
 
     init(
-        tools: any ToolCaller, hasGermanBanks: Bool = false, onLinked: @escaping @MainActor () async -> Void
+        tools: any ToolCaller, germanBanks: GermanBankList? = nil, onLinked: @escaping @MainActor () async -> Void
     ) {
         self.tools = tools
-        self.hasGermanBanks = hasGermanBanks
+        self.germanBanks = germanBanks
         self.onLinked = onLinked
     }
 
@@ -123,13 +124,22 @@ public final class ConnectBankModel: Identifiable {
 
     public var german = German()
 
+    /// The bank with the number that was typed, when the list has it. Then nobody has to know its address.
+    public var germanBank: GermanBankList.Bank? { germanBanks?[german.bank] }
+
+    public var canConnectGerman: Bool {
+        var typed = german
+        if let germanBank { typed.address = germanBank.address }
+        return typed.isComplete && !isWorking
+    }
+
     public func connectGerman() async {
-        guard !isWorking, german.isComplete else { return }
+        guard canConnectGerman else { return }
         (isWorking, problem) = (true, nil)
         defer { isWorking = false }
         do {
             let reply = try await tools.call(ConnectGermanBank(
-                bank: german.bank, address: german.address, user: german.user, customer: german.customer, pin: german.pin, keepsPin: german.keepsPin))
+                bank: german.bank, address: germanBank?.address ?? german.address, user: german.user, customer: german.customer, pin: german.pin, keepsPin: german.keepsPin))
             german = German()
             take(reply)
         } catch {

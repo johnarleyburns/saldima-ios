@@ -51,7 +51,7 @@ public final class Session {
         review = ReviewModel(
             tools: tools, overview: overview, clock: parts.clock, when: parts.when)
         bank = BankModel(
-            tools: tools, overview: overview, review: review, clock: parts.clock, when: parts.when, hasGermanBanks: !parts.germanBanks.isEmpty)
+            tools: tools, overview: overview, review: review, clock: parts.clock, when: parts.when, germanBanks: parts.germanBanks.isEmpty ? nil : parts.germanBankList)
         receipts = ReceiptsModel(
             tools: tools, overview: overview, cache: cache, clock: parts.clock, ids: parts.ids, when: parts.when)
         business = BusinessModel(
@@ -259,6 +259,7 @@ public struct AppParts: Sendable {
     let pages: any StatementPages
     /// This app's registration for German banks, or nothing.
     let germanBanks: String
+    let germanBankList: GermanBankList
     /// Seconds between two questions to a bank.
     let wait: @Sendable (Int) async throws -> Void
     let apple: (any Assistant)?
@@ -267,7 +268,7 @@ public struct AppParts: Sendable {
     public init(
         books: PhoneBooks, transport: any HTTPTransport, bankKeys: any BankKeys, vault: any SecretVault,
         files: any CacheFiles, outsideFile: any OutsideFile, backupFolder: any BackupFolder, backupPassword: any BackupPassword,
-        assistantSecret: any AssistantSecret, quoteSecret: any AssistantSecret, pause: @escaping @Sendable () async -> Void, pages: any StatementPages, germanBanks: String = "", wait: @escaping @Sendable (Int) async throws -> Void = { _ in }, apple: (any Assistant)? = nil,
+        assistantSecret: any AssistantSecret, quoteSecret: any AssistantSecret, pause: @escaping @Sendable () async -> Void, pages: any StatementPages, germanBanks: String = "", germanBankList: GermanBankList = GermanBankList(), wait: @escaping @Sendable (Int) async throws -> Void = { _ in }, apple: (any Assistant)? = nil,
         cryptography: any Cryptography, clock: any Clock, ids: any IDGenerator = SystemIDGenerator(),
         when: WhenText = WhenText(), passwordWork: Int = 16
     ) {
@@ -279,6 +280,7 @@ public struct AppParts: Sendable {
         self.pause = pause
         self.pages = pages
         self.germanBanks = germanBanks
+        self.germanBankList = germanBankList
         self.wait = wait
         self.apple = apple
         self.passwordWork = passwordWork

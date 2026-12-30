@@ -136,18 +136,18 @@ struct ConnectBankView: View {
         @Bindable var model = model
         Section {
             TextField("Bank number", text: $model.german.bank).keyboardType(.numberPad)
-            TextField("FinTS address", text: $model.german.address).keyboardType(.URL)
+            if let bank = model.germanBank { Text(bank.name) } else { TextField("FinTS address", text: $model.german.address).keyboardType(.URL) }
         } header: {
             Text("Your bank")
         } footer: {
-            Text("The bank number (BLZ) has eight digits. The address starts with https:// and is on your bank's help pages about FinTS or HBCI.")
+            if model.germanBank == nil { Text("The bank number (BLZ) has eight digits. The address starts with https:// and is on your bank's help pages about FinTS or HBCI.") }
         }
         Section {
             TextField("User name", text: $model.german.user)
             TextField("Customer number, if you have one", text: $model.german.customer)
             SecureField("PIN", text: $model.german.pin)
             Toggle("Keep the PIN in the Keychain", isOn: $model.german.keepsPin)
-            Button("Connect") { Task { await model.connectGerman() } }.disabled(!model.german.isComplete || model.isWorking)
+            Button("Connect") { Task { await model.connectGerman() } }.disabled(!model.canConnectGerman)
         } header: {
             Text("Your online banking")
         } footer: {

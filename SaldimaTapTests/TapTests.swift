@@ -355,7 +355,8 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(app.buttons["Sign up with SimpleFIN"].exists || app.links["Sign up with SimpleFIN"].exists)
         tap("Your bank is in", in: app)
         tap("Germany", in: app)
-        XCTAssertTrue(app.descendants(matching: .any)["Sign up with Synci"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.textFields["Bank number"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["Other services"].firstMatch.exists)
         picture("21 a bank in Germany")
         // Off to sign up: the card keeps the place.
         app.swipeDown(velocity: .fast)
@@ -913,7 +914,6 @@ final class TapTests: XCTestCase {
         tap("Link a bank", in: app)
         expect("Link a bank", in: app)
         tap("Your bank is in", in: app)
-        app.swipeUp(velocity: .fast)
         tap("Germany", in: app)
         fill("Bank number", with: "12345678", in: app)
         fill("FinTS address", with: "https://bank.example/fints", in: app)
