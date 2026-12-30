@@ -316,8 +316,8 @@ final class XMLBookDocument {
             simplefinId: String? = nil,
             isClosing: Bool = false,
             lots: [Guid: Money] = [:],
-            number: String = \"\",
-            notes: String = \"\"
+            number: String = "",
+            notes: String = ""
         ) {
             self.guid = guid
             self.date = date
