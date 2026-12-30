@@ -36,6 +36,7 @@ enum GnuCashReports {
             case "Net Worth Linechart", "Income & Expense Linechart": now.chart.look = .line
             case "Assets", "Liabilities", "Income Accounts", "Expense Accounts": now.chart.view = .divided
             case "Income vs. Day of Week", "Expenses vs. Day of Week": now.chart.view = .weekdays
+            case "Account Summary", "Future Scheduled Transactions Summary": now.choices.details = [.code]
             case "Investment Portfolio": now.portfolio.prices = .latest
             case "Budget Report", "Budget Flow", "Budget Balance Sheet", "Budget Income Statement", "Budget Profit & Loss": now.budgeting.addsUp = false
             case "Budget Chart": now.budgeting.addsUp = true
@@ -205,7 +206,8 @@ enum GnuCashReports {
     /// How wide a line is, or a style: a phone draws it its own way, and no number depends on it.
     static func isOnlyLook(_ key: String) -> Bool {
         let name = option(key)
-        return key.hasPrefix("__") || name == "Number of columns" || name.hasPrefix("Plot ") || name.hasPrefix("Marker") || [
+        // The trial balance has always one line for each account, and the balance is what an account summary is for.
+        return key.hasPrefix("__") || key == "Display/Account Balance" || name == "Number of columns" || name.hasPrefix("Plot ") || name.hasPrefix("Marker") || [
             "Report name", "Report Title", "Title", "Stylesheet", "Line Width", "Grid", "Data markers?", "Show table", "Show Table", "Show plot", "Display accounts as hyperlinks",
             "Show accounting-style rules", "Enable Links", "Add options summary", "Table for Exporting", "Add indenting columns", "Disable amount indenting", "Enable dual columns",
             "Single column Balance Sheet", "Show Totals", "Show Percents", "Report's currency", "Alternate Period", "Show reserve line", "Show target line", "Filter Type", "Filter By?", "Filter By\u{2026}",

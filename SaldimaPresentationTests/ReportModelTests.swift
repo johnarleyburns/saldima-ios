@@ -157,6 +157,7 @@ struct ReportModelTests {
         try await differs(.balanceSheet) { $0.blanksZeros = true }
         try await differs(.balanceSheet) { $0.hasEquityLast = false }
         try await differs(.balanceSheet) { $0.showsEarnings = true }
+        try await differs(.accountSummary) { $0.details = [.kind] }
         try await differs(.balanceSheet) { $0.untitled = [.assets] }
         try await differs(.balanceSheet) { $0.untotalled = [.equity] }
         try await differs(.incomeStatement) { $0.hasIncomeFirst = false }

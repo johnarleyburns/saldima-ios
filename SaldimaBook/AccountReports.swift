@@ -35,6 +35,10 @@ public struct TrialBalanceOptions: Equatable, Sendable {
     public var variation = Variation.current
     public var adjusting = EntryPattern.adjusting
     public var closing = EntryPattern.closing
+    /// On the work sheet: their adjustments are not set off against each other.
+    public var gross: Set<Guid> = []
+    /// On the work sheet: they belong to the income statement, whatever their kind is.
+    public var incomeSummary: Set<Guid> = []
     /// With what was paid, nothing has gained and both columns are even by themselves.
     public var prices = PriceSource.averageCost
 
@@ -191,13 +195,25 @@ extension ReportBook {
             ]
         }
         var lines: [ReportLine] = [], sums = Array(repeating: (debit: Money.zero, credit: Money.zero), count: columns.count)
+        var both: [Guid: (debit: Money, credit: Money)] = [:]
+        if options.variation == .workSheet, !options.gross.isEmpty {
+            for transaction in transactions where isAdjusting(transaction) && !isClosing(transaction) && (start...end).contains(String(transaction.date.prefix(10))) {
+                for split in transaction.splits where options.gross.contains(split.accountGuid) && !foreign.contains(split.accountGuid) {
+                    let old = both[split.accountGuid] ?? (.zero, .zero), isDebit = split.value.num > 0
+                    both[split.accountGuid] = (isDebit ? try Money.add(old.debit, split.value) : old.debit, isDebit ? old.credit : try Money.subtract(old.credit, split.value))
+                }
+            }
+        }
         func draw(_ node: Node, _ depth: Int) throws {
             var amounts: [Money?] = []
             for (index, column) in columns.enumerated() {
-                let value = column.1.contains(node.part) ? column.0[node.id] : .zero
-                amounts += [value.num > 0 ? value : nil, value.num < 0 ? value.negated() : nil]
-                if value.num > 0 { sums[index].debit = try Money.add(sums[index].debit, value) }
-                if value.num < 0 { sums[index].credit = try Money.add(sums[index].credit, value.negated()) }
+                let isIncome = node.part == .income || node.part == .expenses || options.incomeSummary.contains(node.id)
+                let isIn = index < 3 ? column.1.contains(node.part) : isIncome == (index == 3), value = isIn ? column.0[node.id] : .zero
+                var sides = (debit: value.num > 0 ? value : .zero, credit: value.num < 0 ? value.negated() : .zero)
+                if index == 1, let gross = both[node.id] { sides = gross }
+                amounts += [sides.debit.num == 0 ? nil : sides.debit, sides.credit.num == 0 ? nil : sides.credit]
+                sums[index].debit = try Money.add(sums[index].debit, sides.debit)
+                sums[index].credit = try Money.add(sums[index].credit, sides.credit)
             }
             lines.append(.init(.account(node.id), name: node.name, depth: depth, amounts: amounts))
             for child in node.children { try draw(child, depth + 1) }

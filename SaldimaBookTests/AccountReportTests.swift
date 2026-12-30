@@ -374,6 +374,29 @@ struct AccountReportTests {
         }
     }
 
+    /// What GnuCash 5.16 draws of this book with a second adjustment, which gives $20 of the rent back.
+    @Test("on the work sheet adjustments can stay apart, and an account can be moved to the income statement")
+    func merchandising() async throws {
+        let book = try await book(), ids = Dictionary(uniqueKeysWithValues: book.paths().map { ($1.split(separator: ":").last.map(String.init) ?? "", $0) })
+        let rent = try #require(ids["Rent"]), loan = try #require(ids["Loan"]), bank = try #require(ids["Bank"])
+        let first = try #require(book.transactions.first { $0.description == "Adjusting Entries accrued rent" }), some = try Money(num: 20, denom: 1)
+        let back = first.with(splits: first.splits.map { $0.with(value: $0.accountGuid == rent ? some.negated() : some) })
+        let new = ReportBook(accounts: try await BookStore(url: Self.root.appendingPathComponent("Fixtures/books/reports-desktop.gnucash")).accounts(), transactions: book.transactions + [back])
+        var options = TrialBalanceOptions()
+        options.variation = .workSheet
+        func row(_ name: String) throws -> [String] {
+            let line = try #require(try new.trialBalance(from: "2026-01-01", to: "2026-12-31", options).last { $0.name == name && (!name.isEmpty || $0.kind == .sums) })
+            return try line.amounts.map(dollars)
+        }
+        #expect(try row("Rent") == ["$970.00", "", "$30.00", "", "$1,000.00", "", "$1,000.00", "", "", ""])
+        options.gross = [rent, loan]
+        #expect(try row("Rent") == ["$970.00", "", "$50.00", "$20.00", "$1,000.00", "", "$1,000.00", "", "", ""])
+        #expect(try row("Loan") == ["", "$2,070.00", "$20.00", "$50.00", "", "$2,100.00", "", "", "", "$2,100.00"])
+        #expect(try row("") == ["$9,746.63", "$9,746.63", "$70.00", "$70.00", "$9,776.63", "$9,776.63", "$1,130.25", "$1,941.23", "$8,646.38", "$7,835.40"])
+        options.incomeSummary = [bank]
+        #expect(try row("Bank") == ["$7,420.00", "", "", "", "$7,420.00", "", "$7,420.00", "", "", ""])
+    }
+
     @Test("a big book adds up in every report")
     func big() async throws {
         let book = try await book("gronewald-gl-2024-12")

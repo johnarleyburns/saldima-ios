@@ -212,10 +212,15 @@ extension GnuCashReports {
         case .incomeStatement, .profitAndLoss:
             return table + section("revenue", .income) + section("expense", .expenses) + pattern("Closing", \.choices.closing)
                 + [flag("Display/Display in standard, income first, order", \.choices.hasIncomeFirst)]
-        case .accountSummary, .plannedSummary: return table
+        case .accountSummary, .plannedSummary:
+            return table + [
+                member("Display/Account Code", \.choices.details, .code), member("Display/Account Type", \.choices.details, .kind),
+                member("Display/Account Description", \.choices.details, .description), member("Display/Account Notes", \.choices.details, .notes),
+            ]
         case .trialBalance:
             return pattern("Closing", \.choices.closing) + pattern("Adjusting", \.choices.adjusting) + some + [
                 choice("Commodities/Price Source", \.choices.prices, prices),
+                accounts(\.choices.gross, "Merchandising/Gross adjustment accounts."), accounts(\.choices.incomeSummary, "Merchandising/Income summary accounts"),
                 choice("General/Report variation", \.choices.trial, [("current", .current), ("pre-adj", .beforeAdjusting), ("work-sheet", .workSheet)]),
             ]
         case .equityStatement: return some + [choice("Commodities/Price Source", \.choices.prices, prices)] + pattern("Closing", \.choices.closing)
