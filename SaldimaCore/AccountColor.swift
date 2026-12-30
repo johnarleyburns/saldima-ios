@@ -7,9 +7,9 @@ public struct AccountColor: Codable, Hashable, Sendable {
     public init(red: UInt8, green: UInt8, blue: UInt8) { (self.red, self.green, self.blue) = (red, green, blue) }
 
     /// Each from 0 to 1.
-    public init(redPart: Double, greenPart: Double, bluePart: Double) {
+    public init(parts red: Double, _ green: Double, _ blue: Double) {
         func byte(_ part: Double) -> UInt8 { UInt8((min(max(part, 0), 1) * 255).rounded()) }
-        self.init(red: byte(redPart), green: byte(greenPart), blue: byte(bluePart))
+        self.init(red: byte(red), green: byte(green), blue: byte(blue))
     }
 
     /// To start choosing from.

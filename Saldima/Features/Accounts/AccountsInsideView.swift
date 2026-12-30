@@ -97,7 +97,7 @@ extension Binding where Value == AccountColor {
     func shown(in environment: EnvironmentValues) -> Binding<Color> {
         Binding<Color> { Color(wrappedValue) } set: { color in
             let parts = color.resolve(in: environment)
-            wrappedValue = AccountColor(redPart: Double(parts.red), greenPart: Double(parts.green), bluePart: Double(parts.blue))
+            wrappedValue = AccountColor(parts: Double(parts.red), Double(parts.green), Double(parts.blue))
         }
     }
 }

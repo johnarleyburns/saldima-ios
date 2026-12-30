@@ -79,7 +79,7 @@ struct AccountGroupTests {
         #expect(["rgb(237,54,54)", "rgba(237, 54, 54, 0.5)", "#ed3636", "#eded36363636"].map(AccountColor.init) == [red, red, red, red])
         #expect(AccountColor("#f00") == AccountColor(red: 255, green: 0, blue: 0))
         #expect(["Not Set", "", "#12345", "rgb(1,2)", "rgb(1,2,300)", "#zzzzzz"].allSatisfy { AccountColor($0) == nil })
-        #expect(AccountColor(redPart: 1.2, greenPart: 0.5, bluePart: -1) == AccountColor(red: 255, green: 128, blue: 0))
+        #expect(AccountColor(parts: 1.2, 0.5, -1) == AccountColor(red: 255, green: 128, blue: 0))
         #expect(red.text == "rgb(237,54,54)")
     }
 

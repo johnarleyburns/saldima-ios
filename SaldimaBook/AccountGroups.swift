@@ -80,7 +80,8 @@ extension BookStore {
             waiting += inside[next, default: []].map(\.guid)
             document.setFlags(hidden: things.isHidden, placeholder: things.isGroup, ofAccount: next)
             if let color = things.color, things.replacesColors || colors[next] == nil {
-                document.setColor(if case .given(let color) = color { color } else { nil }, ofAccount: next)
+                let new: AccountColor? = if case .given(let given) = color { given } else { nil }
+                document.setColor(new, ofAccount: next)
             }
         }
         try save()
