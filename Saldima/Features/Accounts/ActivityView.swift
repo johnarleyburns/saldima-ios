@@ -14,6 +14,7 @@ struct ActivityView: View {
     @State private var trade: TradeModel?
     @State private var importing: ImportModel?
     @State private var reconciling: ReconcileModel?
+    @State private var checks: CheckModel?
 
     init(app: AppModel, session: Session, account: Overview.Account) {
         self.app = app
@@ -46,10 +47,12 @@ struct ActivityView: View {
                             }
                         }
                         NavigationLink(value: Route.register(model.account.id)) { Label("Print or export", systemImage: "printer") }
+                        if model.account.type == "BANK" { Button("Print checks", systemImage: "banknote") { checks = session.checks(of: model.account.id) } }
                         if let now { Button("Edit account", systemImage: "pencil") { form = session.form(for: now) } }
                     }
                 }
             }
+            .sheet(item: $checks) { ChecksView(app: app, model: $0) }
             .sheet(item: $trade) { TradeView(app: app, model: $0) }
             .sheet(item: $form) { AccountFormView(app: app, model: $0) }
             .sheet(item: $entry) { EntryView(app: app, model: $0) }

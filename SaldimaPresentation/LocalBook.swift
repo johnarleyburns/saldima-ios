@@ -90,6 +90,8 @@ public actor LocalBook: ToolCaller {
         case let call as MakeShareLots: return (try await makeLots(call), [])
         case let call as RunShareLots: return (try await shareLots(call), [])
         case let call as RunAverageCost: return (try await averageCost(call), [])
+        case let call as GetChecks: return (try await checks(call), [])
+        case let call as SaveCheckChoices: return (try await saveChecks(call), [])
         case let call as CheckBook: return (try await checkBook(call), [])
         case let call as GetYearClosing: return (try await yearClosing(call.on), [])
         case let call as CloseYear: return (try await closeYear(call), [])

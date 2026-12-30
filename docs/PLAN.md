@@ -241,7 +241,7 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
   - **Before it is built:** ask them whether a free app without a server may guide people to their own application, or the
     owner decides to go without asking.
 - [ ] 6b.3 Akahu for New Zealand, with a person's own free app and token.
-- [ ] 6b.4 The file formats of banks elsewhere: CAMT.053 and MT940 (see 7). This is the way for Switzerland,
+- [x] 6b.4 The file formats of banks elsewhere: CAMT.053 and MT940 (see 7). This is the way for Switzerland,
   whose bLink is only for companies with a contract, and for all countries without a service of their own.
 - [ ] 6b.5 Meu Pluggy for Brazil: free for a person's own data, up to five connections.
 - [ ] 6b.6 Banks that hand their own customers a key, one small reader each, for the countries with nothing else. All free:
@@ -272,7 +272,13 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
 - [x] 7.2 Formulas, the forecast and loans.
 - [x] 7.3 Check and repair (`BookRepair.swift`, compared with 5.16: `scripts/repair-answers.py`). It says what is wrong first. Where a
   side has no account, GnuCash loses it and the ones after it, and the app keeps them. What GnuCash does to the lots of invoices then is left out.
-- [ ] 7.4 Printing checks. 7.5 MT940 and CAMT.053. 7.6 GnuCash's books in SQLite.
+- [x] 7.4 Printing checks (`CheckLayout.swift`): the seven layouts of GnuCash, whose places were measured on what 5.16 printed
+  (`Fixtures/answers/checks.json`), layouts of one's own, and GnuCash's `.chk` files in and out by their description in its guide. Pictures on
+  checks are left out.
+- [x] 7.5 MT940 (and MT942) and CAMT.052 to .054, also many in one ZIP (`ImportSwift.swift`). `Fixtures/statements` was read with
+  AqBanking, too, which GnuCash uses: the same but for entries that are only announced, which it takes for real, and names of the newest form, which it loses.
+- [x] 7.6 GnuCash's books in SQLite, with everything in them (`SQLiteBook.swift`), compared with the same books that GnuCash saved in
+  XML (`scripts/make-sqlite-fixtures.py`). They are kept as XML from then on. Writing SQLite is left out: every GnuCash opens XML.
 
 ## 8. Release
 

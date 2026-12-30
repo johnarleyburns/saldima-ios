@@ -14,6 +14,7 @@ struct TransactionView: View {
     @State private var asksToDelete = false
     @State private var asksToVoid = false
     @State private var reason = ""
+    @State private var checks: CheckModel?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -87,6 +88,7 @@ struct TransactionView: View {
             Text("It stays in the book and counts for nothing. You can take this back.")
         }
         .sheet(item: $entry) { EntryView(app: app, model: $0) }
+        .sheet(item: $checks) { ChecksView(app: app, model: $0) }
         .takesReceiptPhoto(from: $source) { photo, _ in
             Task { await model.attach(photo) }
         }
@@ -104,6 +106,7 @@ struct TransactionView: View {
             } else {
                 Button("Copy", systemImage: "plus.square.on.square") { entry = session.copy(of: model) }
                 Button("Repeat\u{2026}", systemImage: "repeat") { entry = session.plan(like: model) }
+                Button("Print check", systemImage: "printer") { checks = session.checks(for: model.id) }
             }
             if model.canChange {
                 Button("Void\u{2026}", systemImage: "nosign") { (reason, asksToVoid) = ("", true) }

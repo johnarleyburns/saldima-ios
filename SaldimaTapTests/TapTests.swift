@@ -889,6 +889,39 @@ final class TapTests: XCTestCase {
         expect("Accounts", in: app)
     }
 
+    func testChecksArePrinted() {
+        let app = start()
+        tap("Show all accounts", in: app)
+        expect("All accounts", in: app)
+        tap("Business Checking", in: app)
+        expect("Business Checking", in: app)
+        app.navigationBars["Business Checking"].buttons["More"].tap()
+        app.buttons["Print checks"].firstMatch.tap()
+        expect("Print checks", in: app)
+        XCTAssertFalse(app.buttons["Next"].isEnabled)
+        let payments = app.collectionViews.firstMatch.buttons
+        XCTAssertTrue(payments.firstMatch.waitForExistence(timeout: 10))
+        payments.element(boundBy: 0).tap()
+        payments.element(boundBy: 1).tap()
+        picture("80 payments to print")
+        app.buttons["Next"].firstMatch.tap()
+        expect("Print check", in: app)
+        picture("80a two checks")
+        app.buttons["Options"].firstMatch.tap()
+        expect("Options", in: app)
+        picture("80b options of checks")
+        tap("Make a layout of your own", in: app)
+        tap("Change the layout", in: app)
+        expect("Own layout", in: app)
+        picture("80c own layout")
+        back(app)
+        tap("Delete the layout", in: app)
+        app.buttons["Delete"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Make a layout of your own"].waitForExistence(timeout: 10))
+        app.navigationBars["Options"].buttons["Done"].tap()
+        expect("Print check", in: app)
+    }
+
     func testAYearIsClosedAndTakenBack() {
         let app = start("-tap-year")
         app.buttons["Settings"].firstMatch.tap()

@@ -1,0 +1,884 @@
+[
+ {
+  "layout": "deluxe",
+  "place": 0,
+  "texts": [
+   {
+    "text": "02/03/26",
+    "start": -149.0,
+    "end": -106.6,
+    "bottom": 58
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": -366.0,
+    "end": -246.1,
+    "bottom": 89
+   },
+   {
+    "text": "1,234.56",
+    "start": -97.0,
+    "end": -54.6,
+    "bottom": 89
+   },
+   {
+    "text": "One Thousand Two Hundred Thirty Four and 56/100",
+    "start": -402.0,
+    "end": -152.6,
+    "bottom": 111
+   },
+   {
+    "text": "Their invoice 77",
+    "start": -392.0,
+    "end": -313.6,
+    "bottom": 163
+   }
+  ]
+ },
+ {
+  "layout": "letter-stubs",
+  "place": 0,
+  "texts": [
+   {
+    "text": "02/03/26",
+    "start": 500.0,
+    "end": 542.4,
+    "bottom": 71
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 106
+   },
+   {
+    "text": "1,234.56",
+    "start": 500.0,
+    "end": 542.4,
+    "bottom": 106
+   },
+   {
+    "text": "One Thousand Two Hundred Thirty Four and 56/100",
+    "start": 90.0,
+    "end": 339.4,
+    "bottom": 136
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 149
+   },
+   {
+    "text": "12 Mill Road",
+    "start": 90.0,
+    "end": 150.3,
+    "bottom": 161
+   },
+   {
+    "text": "Suite 4",
+    "start": 90.0,
+    "end": 124.4,
+    "bottom": 173
+   },
+   {
+    "text": "Austin TX 78701",
+    "start": 90.0,
+    "end": 170.4,
+    "bottom": 184
+   },
+   {
+    "text": "USA",
+    "start": 90.0,
+    "end": 110.8,
+    "bottom": 196
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 50.0,
+    "end": 128.4,
+    "bottom": 216
+   },
+   {
+    "text": "02/03/26",
+    "start": 50.0,
+    "end": 92.4,
+    "bottom": 277
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 124.0,
+    "end": 243.9,
+    "bottom": 277
+   },
+   {
+    "text": "Expenses:Office",
+    "start": 229.0,
+    "end": 307.2,
+    "bottom": 419
+   },
+   {
+    "text": "$1,200.50",
+    "start": 541.0,
+    "end": 589.4,
+    "bottom": 419
+   },
+   {
+    "text": "Expenses:Meals",
+    "start": 229.0,
+    "end": 307.2,
+    "bottom": 431
+   },
+   {
+    "text": "$34.06",
+    "start": 556.0,
+    "end": 589.4,
+    "bottom": 431
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 50.0,
+    "end": 128.4,
+    "bottom": 454
+   },
+   {
+    "text": "1,234.56",
+    "start": 547.0,
+    "end": 589.4,
+    "bottom": 454
+   },
+   {
+    "text": "02/03/26",
+    "start": 50.0,
+    "end": 92.4,
+    "bottom": 527
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 124.0,
+    "end": 243.9,
+    "bottom": 527
+   },
+   {
+    "text": "Expenses:Office",
+    "start": 229.0,
+    "end": 307.2,
+    "bottom": 669
+   },
+   {
+    "text": "$1,200.50",
+    "start": 541.0,
+    "end": 589.4,
+    "bottom": 669
+   },
+   {
+    "text": "Expenses:Meals",
+    "start": 229.0,
+    "end": 307.2,
+    "bottom": 681
+   },
+   {
+    "text": "$34.06",
+    "start": 556.0,
+    "end": 589.4,
+    "bottom": 681
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 50.0,
+    "end": 128.4,
+    "bottom": 704
+   },
+   {
+    "text": "1,234.56",
+    "start": 547.0,
+    "end": 589.4,
+    "bottom": 704
+   }
+  ]
+ },
+ {
+  "layout": "letter-stubs",
+  "place": 1,
+  "texts": [
+   {
+    "text": "02/03/26",
+    "start": 500.0,
+    "end": 542.4,
+    "bottom": 323
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 358
+   },
+   {
+    "text": "1,234.56",
+    "start": 500.0,
+    "end": 542.4,
+    "bottom": 358
+   },
+   {
+    "text": "One Thousand Two Hundred Thirty Four and 56/100",
+    "start": 90.0,
+    "end": 339.4,
+    "bottom": 388
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 401
+   },
+   {
+    "text": "12 Mill Road",
+    "start": 90.0,
+    "end": 150.3,
+    "bottom": 413
+   },
+   {
+    "text": "Suite 4",
+    "start": 90.0,
+    "end": 124.4,
+    "bottom": 425
+   },
+   {
+    "text": "Austin TX 78701",
+    "start": 90.0,
+    "end": 170.4,
+    "bottom": 436
+   },
+   {
+    "text": "USA",
+    "start": 90.0,
+    "end": 110.8,
+    "bottom": 448
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 50.0,
+    "end": 128.4,
+    "bottom": 468
+   },
+   {
+    "text": "02/03/26",
+    "start": 50.0,
+    "end": 92.4,
+    "bottom": 529
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 124.0,
+    "end": 243.9,
+    "bottom": 529
+   },
+   {
+    "text": "Expenses:Office",
+    "start": 229.0,
+    "end": 307.2,
+    "bottom": 671
+   },
+   {
+    "text": "$1,200.50",
+    "start": 541.0,
+    "end": 589.4,
+    "bottom": 671
+   },
+   {
+    "text": "Expenses:Meals",
+    "start": 229.0,
+    "end": 307.2,
+    "bottom": 683
+   },
+   {
+    "text": "$34.06",
+    "start": 556.0,
+    "end": 589.4,
+    "bottom": 683
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 50.0,
+    "end": 128.4,
+    "bottom": 706
+   },
+   {
+    "text": "1,234.56",
+    "start": 547.0,
+    "end": 589.4,
+    "bottom": 706
+   },
+   {
+    "text": "02/03/26",
+    "start": 50.0,
+    "end": 92.4,
+    "bottom": 779
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 124.0,
+    "end": 243.9,
+    "bottom": 779
+   }
+  ]
+ },
+ {
+  "layout": "letter-stubs",
+  "place": 2,
+  "texts": [
+   {
+    "text": "02/03/26",
+    "start": 500.0,
+    "end": 542.4,
+    "bottom": 575
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 610
+   },
+   {
+    "text": "1,234.56",
+    "start": 500.0,
+    "end": 542.4,
+    "bottom": 610
+   },
+   {
+    "text": "One Thousand Two Hundred Thirty Four and 56/100",
+    "start": 90.0,
+    "end": 339.4,
+    "bottom": 640
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 653
+   },
+   {
+    "text": "12 Mill Road",
+    "start": 90.0,
+    "end": 150.3,
+    "bottom": 665
+   },
+   {
+    "text": "Suite 4",
+    "start": 90.0,
+    "end": 124.4,
+    "bottom": 677
+   },
+   {
+    "text": "Austin TX 78701",
+    "start": 90.0,
+    "end": 170.4,
+    "bottom": 688
+   },
+   {
+    "text": "USA",
+    "start": 90.0,
+    "end": 110.8,
+    "bottom": 700
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 50.0,
+    "end": 128.4,
+    "bottom": 720
+   },
+   {
+    "text": "02/03/26",
+    "start": 50.0,
+    "end": 92.4,
+    "bottom": 781
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 124.0,
+    "end": 243.9,
+    "bottom": 781
+   }
+  ]
+ },
+ {
+  "layout": "letter",
+  "place": 0,
+  "texts": [
+   {
+    "text": "02/03/26",
+    "start": 500.0,
+    "end": 542.4,
+    "bottom": 71
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 106
+   },
+   {
+    "text": "***1,234.56***",
+    "start": 500.0,
+    "end": 572.0,
+    "bottom": 106
+   },
+   {
+    "text": "One Thousand Two Hundred Thirty Four and 56/100",
+    "start": 90.0,
+    "end": 339.4,
+    "bottom": 136
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 149
+   },
+   {
+    "text": "12 Mill Road",
+    "start": 90.0,
+    "end": 150.3,
+    "bottom": 161
+   },
+   {
+    "text": "Suite 4",
+    "start": 90.0,
+    "end": 124.4,
+    "bottom": 173
+   },
+   {
+    "text": "Austin TX 78701",
+    "start": 90.0,
+    "end": 170.4,
+    "bottom": 184
+   },
+   {
+    "text": "USA",
+    "start": 90.0,
+    "end": 110.8,
+    "bottom": 196
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 50.0,
+    "end": 128.4,
+    "bottom": 216
+   }
+  ]
+ },
+ {
+  "layout": "letter",
+  "place": 1,
+  "texts": [
+   {
+    "text": "02/03/26",
+    "start": 500.0,
+    "end": 542.4,
+    "bottom": 323
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 358
+   },
+   {
+    "text": "***1,234.56***",
+    "start": 500.0,
+    "end": 572.0,
+    "bottom": 358
+   },
+   {
+    "text": "One Thousand Two Hundred Thirty Four and 56/100",
+    "start": 90.0,
+    "end": 339.4,
+    "bottom": 388
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 401
+   },
+   {
+    "text": "12 Mill Road",
+    "start": 90.0,
+    "end": 150.3,
+    "bottom": 413
+   },
+   {
+    "text": "Suite 4",
+    "start": 90.0,
+    "end": 124.4,
+    "bottom": 425
+   },
+   {
+    "text": "Austin TX 78701",
+    "start": 90.0,
+    "end": 170.4,
+    "bottom": 436
+   },
+   {
+    "text": "USA",
+    "start": 90.0,
+    "end": 110.8,
+    "bottom": 448
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 50.0,
+    "end": 128.4,
+    "bottom": 468
+   }
+  ]
+ },
+ {
+  "layout": "letter",
+  "place": 2,
+  "texts": [
+   {
+    "text": "02/03/26",
+    "start": 500.0,
+    "end": 542.4,
+    "bottom": 575
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 610
+   },
+   {
+    "text": "***1,234.56***",
+    "start": 500.0,
+    "end": 572.0,
+    "bottom": 610
+   },
+   {
+    "text": "One Thousand Two Hundred Thirty Four and 56/100",
+    "start": 90.0,
+    "end": 339.4,
+    "bottom": 640
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 653
+   },
+   {
+    "text": "12 Mill Road",
+    "start": 90.0,
+    "end": 150.3,
+    "bottom": 665
+   },
+   {
+    "text": "Suite 4",
+    "start": 90.0,
+    "end": 124.4,
+    "bottom": 677
+   },
+   {
+    "text": "Austin TX 78701",
+    "start": 90.0,
+    "end": 170.4,
+    "bottom": 688
+   },
+   {
+    "text": "USA",
+    "start": 90.0,
+    "end": 110.8,
+    "bottom": 700
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 50.0,
+    "end": 128.4,
+    "bottom": 720
+   }
+  ]
+ },
+ {
+  "layout": "wallet",
+  "place": 0,
+  "texts": [
+   {
+    "text": "02/03/26",
+    "start": 36.0,
+    "end": 78.4,
+    "bottom": 57
+   },
+   {
+    "text": "02/03/26",
+    "start": 504.0,
+    "end": 546.4,
+    "bottom": 57
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 231.0,
+    "end": 350.9,
+    "bottom": 68
+   },
+   {
+    "text": "***1,234.56***",
+    "start": 518.0,
+    "end": 590.0,
+    "bottom": 71
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 26.0,
+    "end": 145.9,
+    "bottom": 82
+   },
+   {
+    "text": "One Thousand Two Hundred Thirty Four and 56/100",
+    "start": 195.0,
+    "end": 444.4,
+    "bottom": 83
+   },
+   {
+    "text": "1,234.56",
+    "start": 50.0,
+    "end": 92.4,
+    "bottom": 118
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 28.0,
+    "end": 106.4,
+    "bottom": 143
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 216.0,
+    "end": 294.4,
+    "bottom": 171
+   }
+  ]
+ },
+ {
+  "layout": "voucher",
+  "place": 0,
+  "texts": [
+   {
+    "text": "02/03/26",
+    "start": 480.0,
+    "end": 522.4,
+    "bottom": 67
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 90.0,
+    "end": 209.9,
+    "bottom": 107
+   },
+   {
+    "text": "***1,234.56***",
+    "start": 510.0,
+    "end": 582.0,
+    "bottom": 107
+   },
+   {
+    "text": "***One Thousand Two Hundred Thirty Four and 56/100***",
+    "start": 70.0,
+    "end": 349.0,
+    "bottom": 132
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 70.0,
+    "end": 186.3,
+    "bottom": 150
+   },
+   {
+    "text": "12 Mill Road",
+    "start": 70.0,
+    "end": 128.7,
+    "bottom": 161
+   },
+   {
+    "text": "Suite 4",
+    "start": 70.0,
+    "end": 103.7,
+    "bottom": 171
+   },
+   {
+    "text": "Austin TX 78701",
+    "start": 70.0,
+    "end": 146.7,
+    "bottom": 182
+   },
+   {
+    "text": "USA",
+    "start": 70.0,
+    "end": 89.2,
+    "bottom": 192
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 60.0,
+    "end": 124.1,
+    "bottom": 220
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 50.0,
+    "end": 169.9,
+    "bottom": 300
+   },
+   {
+    "text": "02/03/26",
+    "start": 480.0,
+    "end": 522.4,
+    "bottom": 300
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 50.0,
+    "end": 128.4,
+    "bottom": 330
+   },
+   {
+    "text": "For the office",
+    "start": 50.0,
+    "end": 114.2,
+    "bottom": 342
+   },
+   {
+    "text": "1,234.56",
+    "start": 500.0,
+    "end": 542.4,
+    "bottom": 475
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 50.0,
+    "end": 169.9,
+    "bottom": 550
+   },
+   {
+    "text": "02/03/26",
+    "start": 480.0,
+    "end": 522.4,
+    "bottom": 550
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 50.0,
+    "end": 128.4,
+    "bottom": 580
+   },
+   {
+    "text": "For the office",
+    "start": 50.0,
+    "end": 114.2,
+    "bottom": 592
+   },
+   {
+    "text": "1,234.56",
+    "start": 500.0,
+    "end": 542.4,
+    "bottom": 725
+   }
+  ]
+ },
+ {
+  "layout": "check-21",
+  "place": 0,
+  "texts": [
+   {
+    "text": "02/03/26",
+    "start": 530.0,
+    "end": 572.4,
+    "bottom": 54
+   },
+   {
+    "text": "02/03/26",
+    "start": 36.0,
+    "end": 78.4,
+    "bottom": 57
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 231.0,
+    "end": 350.9,
+    "bottom": 77
+   },
+   {
+    "text": "***1,234.56***",
+    "start": 518.0,
+    "end": 590.0,
+    "bottom": 77
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": 26.0,
+    "end": 145.9,
+    "bottom": 82
+   },
+   {
+    "text": "One Thousand Two Hundred Thirty Four and 56/100",
+    "start": 200.0,
+    "end": 449.4,
+    "bottom": 97
+   },
+   {
+    "text": "1,234.56",
+    "start": 50.0,
+    "end": 92.4,
+    "bottom": 118
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 28.0,
+    "end": 106.4,
+    "bottom": 143
+   },
+   {
+    "text": "Their invoice 77",
+    "start": 220.0,
+    "end": 298.4,
+    "bottom": 159
+   }
+  ]
+ },
+ {
+  "layout": "liberty",
+  "place": 0,
+  "texts": [
+   {
+    "text": "02/03/26",
+    "start": -169.0,
+    "end": -126.6,
+    "bottom": 47
+   },
+   {
+    "text": "Juniper Supply Company",
+    "start": -374.0,
+    "end": -254.1,
+    "bottom": 78
+   },
+   {
+    "text": "1,234.56",
+    "start": -77.0,
+    "end": -34.6,
+    "bottom": 78
+   },
+   {
+    "text": "One Thousand Two Hundred Thirty Four and 56/100",
+    "start": -402.0,
+    "end": -152.6,
+    "bottom": 100
+   },
+   {
+    "text": "Their invoice 77",
+    "start": -402.0,
+    "end": -323.6,
+    "bottom": 159
+   }
+  ]
+ }
+]

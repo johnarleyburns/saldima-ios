@@ -678,7 +678,7 @@ public enum BookStoreError: Error, Equatable, Sendable {
 /// whole document is parsed once on open, mutated in memory by `XMLBookDocument`,
 /// and atomically rewritten on every change -- the same way desktop GnuCash's
 /// own XML backend behaves. A legacy SQLite-dialect file still opens (read
-/// through `SQLiteBookReader` and held as the equivalent in-memory XML model)
+/// through `SQLiteBook` and held as the equivalent in-memory XML model)
 /// but is rewritten as XML the first time anything is saved; `BookImporter`
 /// is the explicit, immediate version of that same conversion.
 public actor BookStore {
@@ -712,11 +712,7 @@ public actor BookStore {
             let payload = data.starts(with: [0x1f, 0x8b]) ? try Gzip.inflate(data) : data
             return try XMLBookDocument.parse(data: payload)
         case .sqlite:
-            let snapshot = try SQLiteBookReader.read(at: url)
-            return XMLBookDocument.build(
-                from: snapshot,
-                ids: SystemIDGenerator()
-            )
+            return try XMLBookDocument.parse(data: SQLiteBook.xml(at: url))
         }
     }
 

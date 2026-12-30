@@ -76,7 +76,7 @@ public final class ImportModel: Identifiable {
         isWorking = true
         defer { isWorking = false }
         (problem, outcome) = (nil, nil)
-        sources = await Self.read(files, isDayFirst, coins, pages)
+        sources = await Self.read(files.flatMap { StatementFile.files(in: $0.data, named: $0.name) }, isDayFirst, coins, pages)
         // What was read before, but not added because the phone was locked, say.
         for index in sources.indices where sources[index].needsReading {
             guard let known = readings?.of(sources[index].data) else { continue }

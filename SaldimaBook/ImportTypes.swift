@@ -18,6 +18,8 @@ public enum ImportSource: String, Sendable, Hashable, CaseIterable {
     case qif
     case csv
     case ofx
+    case mt940
+    case camt
     case liveSync
     case localAI
 }
