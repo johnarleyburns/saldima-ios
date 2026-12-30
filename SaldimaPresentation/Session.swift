@@ -126,6 +126,10 @@ public final class Session {
         TradeModel(of: account, tools: tools, overview: overview, clock: clock, ids: ids, when: when) { [weak self] in await self?.bookChanged() }
     }
 
+    /// For one payment, or for whichever of an account.
+    public func checks(for transaction: Guid) -> CheckModel { CheckModel(transaction: transaction, tools: tools, ids: ids, when: when) }
+    public func checks(of account: Guid) -> CheckModel { CheckModel(account: account, tools: tools, ids: ids, when: when) }
+
     public func bookCheck() -> BookCheckModel { BookCheckModel(tools: tools) { [weak self] in await self?.bookChanged() } }
 
     public func yearClosing() -> YearClosingModel {

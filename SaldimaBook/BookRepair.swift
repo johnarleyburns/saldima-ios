@@ -22,6 +22,12 @@ public struct BookFaults: Equatable, Sendable {
 }
 
 extension BookStore {
+    /// "Buy", "Check" or whatever else GnuCash's action column says on a side.
+    public func action(of side: Guid, in transaction: Guid) throws -> String {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.sides(of: transaction).first { $0.guid == side }?.action ?? ""
+    }
+
     /// What "Check & Repair" of GnuCash would find.
     public func faults() throws -> BookFaults { try check(repairing: nil) }
 

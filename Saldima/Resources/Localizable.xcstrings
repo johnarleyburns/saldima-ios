@@ -9293,6 +9293,9 @@
     }
    }
   },
+  "A check pays money out of a bank account.": {
+   "extractionState": "manual"
+  },
   "A column for all of it too": {
    "extractionState": "manual",
    "localizations": {
@@ -11988,6 +11991,9 @@
     }
    }
   },
+  "Action": {
+   "extractionState": "manual"
+  },
   "Active": {
    "extractionState": "manual",
    "localizations": {
@@ -12141,6 +12147,9 @@
      }
     }
    }
+  },
+  "Add a check format from GnuCash": {
+   "extractionState": "manual"
   },
   "Add a description.": {
    "extractionState": "manual",
@@ -12680,6 +12689,9 @@
      }
     }
    }
+  },
+  "Add an item": {
+   "extractionState": "manual"
   },
   "Add costs for this customer (%lld)": {
    "extractionState": "manual",
@@ -14837,6 +14849,9 @@
     }
    }
   },
+  "Amount in words": {
+   "extractionState": "manual"
+  },
   "Amounts are formulas": {
    "extractionState": "manual",
    "localizations": {
@@ -14913,6 +14928,9 @@
      }
     }
    }
+  },
+  "Amounts of the categories": {
+   "extractionState": "manual"
   },
   "An S corporation (Form 1120-S)": {
    "extractionState": "manual",
@@ -15375,6 +15393,9 @@
      }
     }
    }
+  },
+  "Another one": {
+   "extractionState": "manual"
   },
   "Any (accounts)": {
    "extractionState": "manual",
@@ -19694,6 +19715,9 @@
     }
    }
   },
+  "Bottom": {
+   "extractionState": "manual"
+  },
   "Bought %@": {
    "extractionState": "manual",
    "localizations": {
@@ -21625,6 +21649,9 @@
     }
    }
   },
+  "Categories": {
+   "extractionState": "manual"
+  },
   "Category": {
    "extractionState": "manual",
    "localizations": {
@@ -21932,6 +21959,9 @@
      }
     }
    }
+  },
+  "Change the layout": {
+   "extractionState": "manual"
   },
   "Changes the category": {
    "extractionState": "manual",
@@ -22933,6 +22963,9 @@
      }
     }
    }
+  },
+  "Checks": {
+   "extractionState": "manual"
   },
   "Choose": {
    "extractionState": "manual",
@@ -33181,6 +33214,12 @@
     }
    }
   },
+  "Delete the layout": {
+   "extractionState": "manual"
+  },
+  "Delete the layout?": {
+   "extractionState": "manual"
+  },
   "Delete these payment terms?": {
    "extractionState": "manual",
    "localizations": {
@@ -35804,6 +35843,9 @@
      }
     }
    }
+  },
+  "Down": {
+   "extractionState": "manual"
   },
   "Draft": {
    "extractionState": "manual",
@@ -43813,6 +43855,9 @@
     }
    }
   },
+  "First check": {
+   "extractionState": "manual"
+  },
   "First in order of": {
    "extractionState": "manual",
    "localizations": {
@@ -44973,6 +45018,12 @@
      }
     }
    }
+  },
+  "From the left": {
+   "extractionState": "manual"
+  },
+  "From the top": {
+   "extractionState": "manual"
   },
   "From your bank service": {
    "extractionState": "manual",
@@ -56447,6 +56498,9 @@
     }
    }
   },
+  "Layout": {
+   "extractionState": "manual"
+  },
   "Leave it": {
    "extractionState": "manual",
    "localizations": {
@@ -59687,6 +59741,9 @@
     }
    }
   },
+  "Make a layout of your own": {
+   "extractionState": "manual"
+  },
   "Make it part of the cost": {
    "extractionState": "manual",
    "localizations": {
@@ -60996,6 +61053,9 @@
     }
    }
   },
+  "Memos of the categories": {
+   "extractionState": "manual"
+  },
   "Merchandise Sales": {
    "extractionState": "manual",
    "localizations": {
@@ -61149,6 +61209,9 @@
      }
     }
    }
+  },
+  "Middle": {
+   "extractionState": "manual"
   },
   "Model": {
    "extractionState": "manual",
@@ -62689,6 +62752,9 @@
      }
     }
    }
+  },
+  "Move everything": {
+   "extractionState": "manual"
   },
   "Move its transactions to": {
    "extractionState": "manual",
@@ -65770,6 +65836,9 @@
     }
    }
   },
+  "Next": {
+   "extractionState": "manual"
+  },
   "Next 12 months": {
    "extractionState": "manual",
    "localizations": {
@@ -67694,6 +67763,9 @@
      }
     }
    }
+  },
+  "No payments": {
+   "extractionState": "manual"
   },
   "No prices yet": {
    "extractionState": "manual",
@@ -75644,6 +75716,9 @@
     }
    }
   },
+  "Own layout": {
+   "extractionState": "manual"
+  },
   "Owner's Draw": {
    "extractionState": "manual",
    "localizations": {
@@ -77030,6 +77105,9 @@
     }
    }
   },
+  "Pattern": {
+   "extractionState": "manual"
+  },
   "Pay back a loan…": {
    "extractionState": "manual",
    "localizations": {
@@ -77106,6 +77184,9 @@
      }
     }
    }
+  },
+  "Payee": {
+   "extractionState": "manual"
   },
   "Payment": {
    "extractionState": "manual",
@@ -81110,6 +81191,15 @@
      }
     }
    }
+  },
+  "Print check": {
+   "extractionState": "manual"
+  },
+  "Print checks": {
+   "extractionState": "manual"
+  },
+  "Print on plain paper first and hold it against a check. Set the printer to 100%, not to fit the page.": {
+   "extractionState": "manual"
   },
   "Print or export": {
    "extractionState": "manual",
@@ -90581,6 +90671,9 @@
      }
     }
    }
+  },
+  "Save for GnuCash": {
+   "extractionState": "manual"
   },
   "Save the one that is ready": {
    "extractionState": "manual",
@@ -101226,6 +101319,12 @@
     }
    }
   },
+  "Text": {
+   "extractionState": "manual"
+  },
+  "Text size": {
+   "extractionState": "manual"
+  },
   "That account is no longer in your book.": {
    "extractionState": "manual",
    "localizations": {
@@ -108849,6 +108948,9 @@
     }
    }
   },
+  "The place is that of the lower left corner of the text, measured from the top left corner of the check.": {
+   "extractionState": "manual"
+  },
   "The price after the discount": {
    "extractionState": "manual",
    "localizations": {
@@ -111543,6 +111645,9 @@
      }
     }
    }
+  },
+  "There are too many layouts.": {
+   "extractionState": "manual"
   },
   "There are too many saved reports.": {
    "extractionState": "manual",
@@ -115548,6 +115653,9 @@
     }
    }
   },
+  "This is not a check format of GnuCash.": {
+   "extractionState": "manual"
+  },
   "This is not a file with saved reports of GnuCash.": {
    "extractionState": "manual",
    "localizations": {
@@ -118634,6 +118742,9 @@
     }
    }
   },
+  "To the right": {
+   "extractionState": "manual"
+  },
   "Today": {
    "extractionState": "manual",
    "localizations": {
@@ -118787,6 +118898,9 @@
      }
     }
    }
+  },
+  "Top": {
+   "extractionState": "manual"
   },
   "Total": {
    "extractionState": "manual",
@@ -120943,6 +121057,9 @@
      }
     }
    }
+  },
+  "Turned": {
+   "extractionState": "manual"
   },
   "Two amounts in one currency": {
    "extractionState": "manual",
@@ -129651,6 +129768,9 @@
     }
    }
   },
+  "in": {
+   "extractionState": "manual"
+  },
   "minus %@": {
    "extractionState": "manual",
    "localizations": {
@@ -129727,6 +129847,9 @@
      }
     }
    }
+  },
+  "mm": {
+   "extractionState": "manual"
   },
   "never": {
    "extractionState": "manual",
