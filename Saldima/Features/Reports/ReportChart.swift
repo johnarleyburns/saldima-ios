@@ -188,8 +188,8 @@ struct ChartOptionsForm: View {
                 } label: {
                     LabeledContent("Accounts", value: model.chart.accounts.map { "\($0.count)" } ?? say("Usual", about: "accounts of a report"))
                 }
+                if model.chart.accounts != nil, model.report == .averageBalance || model.chartView == .weekdays { Toggle("And the accounts in them", isOn: $model.chart.includesChildren) }
                 if model.report == .averageBalance {
-                    if model.chart.accounts != nil { Toggle("And the accounts in them", isOn: $model.chart.includesChildren) }
                     Toggle("Leave out what stays between them", isOn: $model.chart.leavesOutInner)
                 }
             }

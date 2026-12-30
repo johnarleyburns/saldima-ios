@@ -158,6 +158,22 @@ Later versions of GnuCash can add some. The list is compared again before the re
       and options. GnuCash's file of it is read (`scripts/make-columns-fixture.py`) and written. How many stand beside each other is left out: a phone has no room.
 - [x] Sample Report and Sample Graphs are left out: they show people who write reports how options and charts look, and say nothing about a book.
 
+## Options
+
+`Fixtures/reports/options.json` has every option of every report, as GnuCash 5.16 itself lists them (`scripts/report-options.py`). A test holds each one against what
+the app knows; what is not here yet stands in `SavedReportsTests.stillMissing`, and may only become shorter. What only changes the look is not on it.
+
+- [x] Which accounts a statement, the trial balance, the net worth and the income chart are about (`scripts/chosen-answers.py`, 108 pages), the source of prices of
+      every chart, and the exchange rates below a statement. Different on purpose: without amounts for accounts that have others in them, GnuCash is silent about one
+      whose own children were not chosen, though its total counts it.
+- [ ] Lists of transactions: account codes, prices and shares as columns, and totals by currency instead of in one.
+- [ ] Account summary: code, kind, description and notes.
+- [ ] Trading accounts, in the book and in the reports.
+- [ ] Budgets: which accounts, exchange rates, periods put together.
+- [ ] Trial balance: accounts for gross adjustments and for the income summary, and levels.
+- [ ] Shares by lot: short and long term, returns, dates, and its warnings.
+- [ ] Customer summary by chosen accounts, the tax report's day of exchange, fees by another word, the depth of a cash flow, and side by side in each currency.
+
 ## Reports in Scheme
 
 - [ ] Your own `.scm` report opens and draws what GnuCash draws.

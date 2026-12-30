@@ -216,10 +216,10 @@ struct SavedReportsTests {
 
     /// Options that change what a report says, and that are not here yet. It may only become shorter.
     private static let stillMissing = [
-        "Accounts/Account", "Accounts/Account Display Depth", "Accounts/Accounts", "Accounts/Always show sub-accounts", "Accounts/Include Sub-Accounts",
-        "Accounts/Include Trading Accounts in report", "Accounts/Include accounts with no lots", "Accounts/Include accounts with no shares",
-        "Accounts/Levels of Subaccounts", "Columns/Group gains by age (short term and long term)", "Columns/Long term gains age (years)",
-        "Columns/Show CAGR columns", "Columns/Show ROI columns", "Columns/Show bought columns", "Columns/Show date columns", "Columns/Show end columns",
+        "Accounts/Account", "Accounts/Account Display Depth", "Accounts/Accounts", "Accounts/Include Trading Accounts in report",
+        "Accounts/Include accounts with no lots", "Accounts/Include accounts with no shares", "Accounts/Levels of Subaccounts",
+        "Columns/Group gains by age (short term and long term)", "Columns/Long term gains age (years)", "Columns/Show CAGR columns",
+        "Columns/Show ROI columns", "Columns/Show bought columns", "Columns/Show date columns", "Columns/Show end columns",
         "Columns/Show realized gain columns", "Columns/Show sold columns", "Columns/Show unrealized gain columns", "Commodities/Common Currency",
         "Commodities/Show Exchange Rates", "Currency/Common Currency", "Display/Account Balance", "Display/Account Code", "Display/Account Description",
         "Display/Account Notes", "Display/Account Type", "Display/Currency conversion date", "Display/Include trading accounts total", "Display/Invoice",
