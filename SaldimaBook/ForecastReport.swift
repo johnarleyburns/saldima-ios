@@ -56,12 +56,12 @@ extension BookStore {
     /// The balance of these accounts together at the end of each step, with what is in the book and what is planned.
     /// GnuCash counts what is planned for the very first day twice. With `countsFirstDayTwice` it is the same here, for the tests.
     public func forecast(
-        of accounts: Set<Guid>, from: String, to: String, _ step: ChartOptions.Step = .day, hasDecimalComma: Bool = false, countsFirstDayTwice: Bool = false
+        of accounts: Set<Guid>, from: String, to: String, _ step: ChartOptions.Step = .day, _ prices: PriceSource = .nearest, hasDecimalComma: Bool = false, countsFirstDayTwice: Bool = false
     ) throws -> [ForecastPoint] {
         let days = ReportBook.points(from: from, to: to, step, isFlow: true).map(\.to)
         guard !days.isEmpty else { return [] }
         // By day and unit, as each is worth something else on another day.
-        let book = try reportBook(), units = LedgerUnits(book.units, book.transactions, .nearest, only: nil)
+        let book = try reportBook(), units = LedgerUnits(book.units, book.transactions, prices, only: nil)
         var changes: [String: [CommodityRef?: Money]] = [:], first: String?
         for transaction in book.transactions {
             let day = String(transaction.date.prefix(10))

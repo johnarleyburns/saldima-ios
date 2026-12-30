@@ -418,11 +418,11 @@ public final class ReportModel {
     public var isSideBySide: Bool { report == .investmentGains || report == .shareLots || report == .averageCost || reply.map { !$0.columns.isEmpty || !$0.accounts.isEmpty } ?? false }
 
     /// Something in it is not in the book's currency.
-    public var hasOtherUnits: Bool { reply?.hasPrices == true || listed?.hasPrices == true }
+    public var hasOtherUnits: Bool { reply?.hasPrices == true && report != .cashFlow || listed?.hasPrices == true || drawn?.hasPrices == true }
     /// Where the worth of that comes from.
     public var prices: ReportChoices.Prices {
-        get { listed == nil ? choices.prices : ledger.prices }
-        set { (choices.prices, ledger.prices) = (newValue, newValue) }
+        get { drawn != nil ? chart.prices : listed == nil ? choices.prices : ledger.prices }
+        set { (choices.prices, ledger.prices, chart.prices) = (newValue, newValue, newValue) }
     }
 
     public static func name(of prices: ReportChoices.Prices) -> String {
@@ -450,7 +450,7 @@ public final class ReportModel {
         if let planned, hasDetails { return budgetRows(planned) }
         guard let (lines, currency) = statement else { return listed.map(ledgerRows) ?? drawn.map(chartRows) ?? told.map(partyRows) ?? ranked.map(customerRows) ?? filed.map(taxRows) ?? held.map(portfolioRows) ?? kept.map(lotRows) ?? averaged.map(averageRows) ?? [] }
         let units = reply?.units ?? []
-        return lines.enumerated().map { index, row in
+        let rows = lines.enumerated().map { index, row in
             var account: Guid?, isHeading = false, isTotal = true, detail = "", transaction: TransactionHeader?
             switch row.kind {
             case .account(let id):
@@ -471,7 +471,24 @@ public final class ReportModel {
                 }, account: account, isHeading: isHeading,
                 isTotal: isTotal, detail: detail, transaction: transaction)
         }
+        return rows + rateRows(from: rows.count)
     }
+
+    /// Below a statement, what it counted with.
+    private func rateRows(from start: Int) -> [Row] {
+        guard let reply, !reply.rates.isEmpty else { return [] }
+        func row(_ index: Int, _ title: String, _ amounts: [String], isHeading: Bool = false) -> Row {
+            Row(id: start + index, title: title, depth: 0, amounts: amounts, account: nil, isHeading: isHeading, isTotal: false)
+        }
+        return [row(0, say("Exchange rates"), [], isHeading: true)] + reply.rates.enumerated().map { index, rate in
+            row(index + 1, "1 \(rate.unit)", rate.worth.map { $0.map { AmountText.typed($0) + " " + reply.currency } ?? say("No price") })
+        }
+    }
+
+    /// Whether it can tell what it counted with.
+    public var hasRates: Bool { reply?.hasPrices == true }
+    /// All of its accounts, or only some of them.
+    public var canTakeSome: Bool { [.balanceSheet, .accountSummary, .incomeStatement, .profitAndLoss, .trialBalance, .plannedSummary, .equityStatement, .cashFlow].contains(report) }
 
     private func title(of row: RunReport.Row) -> String {
         switch row.kind {
@@ -520,7 +537,8 @@ public final class ReportModel {
         let lines = (statement?.lines ?? []).map { row in
             [String(row.depth), Self.field(title(of: row))] + row.amounts.map { $0?.rawValue ?? "" }
         }
-        return ([head] + lines).map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
+        let rates = (reply?.rates ?? []).map { ["", Self.field("1 \($0.unit)")] + $0.worth.map { $0 ?? "" } }
+        return ([head] + lines + rates).map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
     }
 
     private var breakdownCsv: String {

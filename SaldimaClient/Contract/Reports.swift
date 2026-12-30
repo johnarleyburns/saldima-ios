@@ -100,7 +100,11 @@ public struct ReportChoices: Codable, Equatable, Sendable {
     public var blanksZeros = false
     public var prices = Prices.nearest
     public var showsOwnUnits = true
+    /// Below it all, what one of each other currency and share is worth.
+    public var showsRates = false
     public var hasEquityLast = true
+    /// Of a balance sheet: the income and the expenses that its retained earnings come from.
+    public var showsEarnings = false
     public var hasIncomeFirst = true
     public var untitled: Set<StatementPart> = []
     public var untotalled: Set<StatementPart> = []
@@ -195,9 +199,20 @@ public struct RunReport: ToolCall, Equatable {
         public init(from: Day, to: Day) { (self.from, self.to) = (from, to) }
     }
 
+    /// What one of another currency or share is worth.
+    public struct Rate: Codable, Equatable, Sendable {
+        public let unit: String
+        /// "1.1825", one for each column. Nil when nothing says it.
+        public let worth: [String?]
+
+        public init(unit: String, worth: [String?]) { (self.unit, self.worth) = (unit, worth) }
+    }
+
     public struct Reply: Codable, Equatable, Sendable {
         public let currency: String
         public let rows: [Row]
+        /// Empty when nobody asks for them.
+        public let rates: [Rate]
         /// False when something in another currency could not be counted.
         public let complete: Bool
         /// Of a statement with several, one for each amount.
@@ -209,7 +224,8 @@ public struct RunReport: ToolCall, Equatable {
         /// The book has accounts in other currencies or shares, and the prices of these matter here.
         public let hasPrices: Bool
 
-        public init(currency: String, rows: [Row], complete: Bool, columns: [Column] = [], accounts: [String] = [], units: [String] = [], hasPrices: Bool = false) {
+        public init(currency: String, rows: [Row], complete: Bool, columns: [Column] = [], accounts: [String] = [], units: [String] = [], hasPrices: Bool = false, rates: [Rate] = []) {
+            self.rates = rates
             self.units = units
             self.hasPrices = hasPrices
             self.currency = currency

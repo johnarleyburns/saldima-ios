@@ -8,6 +8,8 @@ public struct BalanceSheetOptions: Equatable, Sendable {
     public var table = AccountTableOptions()
     /// Equity after the liabilities. Elsewhere it often comes first.
     public var hasEquityLast = true
+    /// Every income and expense account that the retained earnings come from.
+    public var showsEarnings = false
     public var headings = Set(ReportPart.allCases)
     public var totals = Set(ReportPart.allCases)
 
@@ -121,15 +123,15 @@ extension ReportBook {
         let balances = try balances(worthOn: day, options.table.prices) { date, _ in date <= day }
         let earnings = try Money.subtract(balances.sum(.income), balances.sum(.expenses))
         let owed = try balances.sum(.liabilities), booked = try Money.add(balances.sum(.equity), earnings)
-        // GnuCash forgets that income and expenses can be in other units too, and then its two sides differ.
-        let gains = units == nil ? .zero : try Money.subtract(Money.subtract(balances.sum(.assets), owed), booked)
+        let gains = try self.gains(balances, on: day, options.table.prices)
         let owned = try Money.add(booked, gains)
         func lines(_ part: ReportPart, _ total: Money, before: [ReportLine] = []) throws -> [ReportLine] {
             try section(
                 part, balances, options.table, heading: options.headings.contains(part), total: options.totals.contains(part) ? total : nil, before: before)
         }
         let liabilities = try lines(.liabilities, owed)
-        let equity = try lines(.equity, owned, before: (earnings.num == 0 ? [] : [.init(.earnings, earnings)]) + (try gains.rounded(toFraction: 100).num == 0 ? [] : [.init(.gains, gains)]))
+        let sources = options.showsEarnings ? try section(.income, balances, options.table, heading: true, total: balances.sum(.income)) + section(.expenses, balances, options.table, heading: true, total: balances.sum(.expenses)) : []
+        let equity = try lines(.equity, owned, before: sources + (earnings.num == 0 ? [] : [.init(.earnings, earnings)]) + (try gains.rounded(toFraction: 100).num == 0 ? [] : [.init(.gains, gains)]))
         return try lines(.assets, balances.sum(.assets)) + (options.hasEquityLast ? liabilities + equity : equity + liabilities)
             + [.init(.liabilitiesAndEquity, try Money.add(owed, owned))]
     }

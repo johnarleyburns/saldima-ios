@@ -28,9 +28,10 @@ enum GnuCashReports {
         var usual: ReportSettings {
             var now = ReportSettings()
             (now.choices, now.ledger, now.chart) = (.usual(for: report), .usual(for: report), .usual(for: report))
-            if hasColumns { (now.choices.levels, now.choices.parents) = (nil, .total) }
+            if hasColumns { (now.choices.levels, now.choices.parents, now.choices.showsRates) = (nil, .total, true) }
             now.ledger.search.ignoresCase = false
             switch name {
+            case "Balance Sheet (eguile)": (now.choices.levels, now.choices.prices, now.choices.showsEarnings) = (nil, .averageCost, true)
             case "Net Worth Linechart", "Income & Expense Linechart": now.chart.look = .line
             case "Assets", "Liabilities", "Income Accounts", "Expense Accounts": now.chart.view = .divided
             case "Income vs. Day of Week", "Expenses vs. Day of Week": now.chart.view = .weekdays
@@ -49,6 +50,7 @@ enum GnuCashReports {
         [
         .init("c4173ac99b2b448289bf4d11c731af13", "Balance Sheet", .balanceSheet),
         .init("065d5d5a77ba11e8b31e83ada73c5eea", "Balance Sheet (Multicolumn)", .balanceSheet),
+        .init("2e3751edeb7544e8a20fd19e9d08bb65", "Balance Sheet (eguile)", .balanceSheet),
         .init("0b81a3bdfd504aff849ec2e8630524bc", "Income Statement", .incomeStatement),
         .init("0e94fd0277ba11e8825d43e27232c9d4", "Income Statement (Multicolumn)", .incomeStatement),
         .init("8758ba23984c40dea5527f5f0ca2779e", "Profit & Loss", .profitAndLoss),
@@ -200,7 +202,7 @@ enum GnuCashReports {
     private static func option(_ key: String) -> String { key.split(separator: "/", maxSplits: 1).last.map(String.init) ?? key }
 
     /// How wide a line is, or a style: a phone draws it its own way, and no number depends on it.
-    private static func isOnlyLook(_ key: String) -> Bool {
+    static func isOnlyLook(_ key: String) -> Bool {
         let name = option(key)
         return key.hasPrefix("__") || name == "Number of columns" || name.hasPrefix("Plot ") || name.hasPrefix("Marker") || [
             "Report name", "Report Title", "Title", "Stylesheet", "Line Width", "Grid", "Data markers?", "Show table", "Show Table", "Show plot", "Display accounts as hyperlinks",
@@ -208,7 +210,7 @@ enum GnuCashReports {
             "Single column Balance Sheet", "Show Totals", "Show Percents", "Report's currency", "Alternate Period", "Show reserve line", "Show target line", "Filter Type", "Filter By?",
             "Range start", "Range end", "Exact start period", "Exact end period", "Report for range of budget periods", "Format monetary cells", "Alternative row-style for shorts",
             "Proceeds Account", "Dividend Account", "Fees Account", "Cap Gains Account", "Chart type", "Chart location", "Show Chart", "Show ticker symbols", "Show listings",
-            "Show number of shares", "Show prices", "Share decimal places",
+            "Report format", "Negative amount format", "Font family", "Font size", "Template file", "CSS stylesheet file", "Extra Notes", "Show number of shares", "Show prices", "Share decimal places",
         ].contains(name)
     }
 
@@ -231,7 +233,7 @@ enum GnuCashReports {
 
     // MARK: Days
 
-    private static func dateKeys(_ template: Template) -> (from: String?, to: String) {
+    static func dateKeys(_ template: Template) -> (from: String?, to: String) {
         switch template.report {
         case .balanceSheet where !template.hasColumns: (nil, "General/Balance Sheet Date")
         case .accountSummary, .investments, .investmentGains: (nil, "General/Date")
@@ -374,7 +376,8 @@ enum GnuCashReports {
         guard same.count > 1 else { return same.first }
         let settings = saved.settings
         return same.first {
-            $0.hasColumns == ((saved.report == .balanceSheet || saved.report == .incomeStatement) && settings.choices.step != nil) && $0.usual.chart.view == settings.chart.view
+            $0.hasColumns == ((saved.report == .balanceSheet || saved.report == .incomeStatement) && settings.choices.step != nil)
+                && $0.usual.choices.showsEarnings == (saved.report == .balanceSheet && settings.choices.step == nil && settings.choices.showsEarnings) && $0.usual.chart.view == settings.chart.view
                 && ($0.usual.chart.look == settings.chart.look || ![.netWorth, .incomeAndExpenses].contains(saved.report))
         } ?? same.first
     }

@@ -84,6 +84,8 @@ public struct ReportBook: Sendable {
     /// Marked by GnuCash as closing a year, whatever their description is.
     private let marked: Set<Guid>
     let units: ForeignUnits?
+    /// Only some of the accounts, so the two sides need not be the same.
+    let isPart: Bool
 
     public init(accounts: [Account], transactions: [StoredTransaction], foreign: Set<Guid> = [], closing: Set<Guid> = []) {
         self.init(accounts: accounts, transactions: transactions, foreign: foreign, closing: closing, units: nil)
@@ -91,6 +93,7 @@ public struct ReportBook: Sendable {
 
     init(accounts: [Account], transactions: [StoredTransaction], foreign: Set<Guid>, closing: Set<Guid>, units: ForeignUnits?) {
         marked = closing
+        isPart = false
         self.units = units
         let types = ["STOCK", "MUTUAL", "CASH", "ASSET", "RECEIVABLE", "CREDIT", "LIABILITY", "PAYABLE", "INCOME", "EXPENSE", "EQUITY", "BANK"]
         var parts: [Guid: ReportPart] = [:], owing: Set<Guid> = [], holding: Set<Guid> = []
@@ -117,6 +120,54 @@ public struct ReportBook: Sendable {
         self.holding = holding
         self.transactions = transactions
         self.foreign = foreign
+    }
+
+    /// As if the others were not there. What is in one that is left out moves up to the next one that stays.
+    public func only(_ chosen: Set<Guid>?) -> ReportBook { chosen.map { ReportBook(self, only: $0) } ?? self }
+
+    private init(_ whole: ReportBook, only chosen: Set<Guid>) {
+        func kept(_ nodes: [Node]) -> [Node] {
+            nodes.flatMap { node in
+                let children = kept(node.children)
+                return chosen.contains(node.id) ? [Node(id: node.id, name: node.name, code: node.code, part: node.part, children: children)] : children
+            }
+        }
+        (roots, transactions, foreign, places, marked, units, isPart) = (kept(whole.roots), whole.transactions, whole.foreign, whole.places, whole.marked, whole.units, true)
+        parts = whole.parts.filter { chosen.contains($0.key) }
+        (owing, holding) = (whole.owing.intersection(chosen), whole.holding.intersection(chosen))
+    }
+
+    /// What other currencies and shares are worth more than they were booked for.
+    func gains(_ balances: Balances, on day: String, _ source: PriceSource) throws -> Money {
+        guard let units else { return .zero }
+        guard isPart else {
+            // GnuCash forgets that income and expenses can be in other units too, and then its two sides differ.
+            let earnings = try Money.subtract(balances.sum(.income), balances.sum(.expenses))
+            return try Money.subtract(Money.subtract(balances.sum(.assets), balances.sum(.liabilities)), Money.add(balances.sum(.equity), earnings))
+        }
+        // Of only some accounts, it is what the assets among them have gained.
+        let rates = try units.rates(on: day, source, of: transactions)
+        var booked: [CommodityRef: Money] = [:], worth = Money.zero
+        for (account, amount) in balances.own where parts[account] == .assets && units.units[account] != nil { worth = try Money.add(worth, amount) }
+        for transaction in transactions where transaction.date.prefix(10) <= day {
+            let currency = units.currencies[transaction.guid] ?? units.base
+            for split in transaction.splits where parts[split.accountGuid] == .assets && units.units[split.accountGuid] != nil && !balances.unpriced.contains(split.accountGuid) {
+                booked[currency] = try Money.add(booked[currency] ?? .zero, split.value)
+            }
+        }
+        for (currency, amount) in booked {
+            if currency == units.base { worth = try Money.subtract(worth, amount) } else if let rate = rates[currency] { worth = try Money.subtract(worth, rate.of(amount, coins: units.coins)) }
+        }
+        return worth
+    }
+
+    /// What one of each other unit is worth on that day, with up to six places. Nil when nothing says it.
+    public func rates(on day: String, _ source: PriceSource) throws -> [(unit: String, isCurrency: Bool, worth: Money?)] {
+        guard let units else { return [] }
+        let rates = try units.rates(on: day, source, of: transactions), used = Set(parts.keys.compactMap { units.units[$0] })
+        return try used.sorted { ($0.space == "CURRENCY" ? 0 : 1, $0.id) < ($1.space == "CURRENCY" ? 0 : 1, $1.id) }.map { unit in
+            (unit.id, unit.space == "CURRENCY", try rates[unit]?.of(Money(num: 1, denom: 1), coins: 1_000_000))
+        }
     }
 
     /// Whether anything happened by then in an account that is kept in something else, such as shares.
@@ -240,7 +291,7 @@ public struct ReportBook: Sendable {
     public func lacksPrices(on day: String, _ source: PriceSource) throws -> Bool {
         guard let units else { return false }
         let rates = try units.rates(on: day, source, of: transactions)
-        return try foreignAmounts(units) { date, _ in date <= day }.contains { account, amount in amount.num != 0 && units.units[account].flatMap { rates[$0] } == nil }
+        return try foreignAmounts(units) { date, _ in date <= day }.contains { account, amount in amount.num != 0 && (!isPart || parts[account] != nil) && units.units[account].flatMap { rates[$0] } == nil }
     }
 
     /// Tells the entries that close a year: by the mark or by the words.

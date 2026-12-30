@@ -181,7 +181,7 @@ struct ChartOptionsForm: View {
                 }
             }
         }
-        if model.isOfAccounts || model.report == .averageBalance || model.report == .cashFlowChart || model.report == .balanceForecast {
+        if model.isOfAccounts || model.hasNet || model.report == .averageBalance || model.report == .cashFlowChart || model.report == .balanceForecast {
             Section {
                 NavigationLink {
                     ReportAccountsView(accounts: accounts, chosen: $model.chart.accounts)

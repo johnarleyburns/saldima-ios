@@ -62,7 +62,8 @@ Later versions of GnuCash can add some. The list is compared again before the re
 
 - [ ] Balance Sheet
 - [ ] Balance Sheet (Multicolumn)
-- [ ] Balance Sheet (eguile)
+- [x] Balance Sheet (eguile): an option of the balance sheet, "Income and expenses behind the earnings", as its amounts are the same. Saved ones are read and
+      written. Its fonts, its two columns and its notes are left out. GnuCash itself warns not to rely on its numbers yet.
 - [ ] Account Summary
 - [ ] Trial Balance
 - [ ] General Ledger
@@ -155,8 +156,7 @@ Later versions of GnuCash can add some. The list is compared again before the re
 
 - [x] Multicolumn View ("Several on one page"): saved reports and usual ones below each other on the phone and in one PDF, each with its own days
       and options. GnuCash's file of it is read (`scripts/make-columns-fixture.py`) and written. How many stand beside each other is left out: a phone has no room.
-- [ ] Sample Report
-- [ ] Sample Graphs
+- [x] Sample Report and Sample Graphs are left out: they show people who write reports how options and charts look, and say nothing about a book.
 
 ## Reports in Scheme
 

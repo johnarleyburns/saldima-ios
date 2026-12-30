@@ -38,6 +38,8 @@ public struct ChartChoices: Codable, Equatable, Sendable {
     public var step = Step.month
     public var average: Step?
     public var hasLongNames = false
+    /// Where the worth of other currencies and shares comes from.
+    public var prices = ReportChoices.Prices.nearest
     /// Parts of each day's whole instead of amounts.
     public var hasShares = false
     public var look = Look.bars
@@ -141,6 +143,8 @@ public struct RunChart: ToolCall, Equatable {
         /// Of a chart of prices: what there is to choose from, and what was taken.
         public let units: [UnitCard]?
         public let unit: UnitCard?
+        /// The book has accounts in other currencies or shares, and their prices matter here.
+        public var hasPrices = false
 
         public init(currency: String, points: [Point], series: [Series], totals: [Amount], complete: Bool, units: [UnitCard]? = nil, unit: UnitCard? = nil) {
             (self.currency, self.points, self.series, self.totals, self.complete, self.units, self.unit) = (currency, points, series, totals, complete, units, unit)

@@ -171,11 +171,13 @@ struct SavedReportsTests {
     @Test("the reports that GnuCash keeps are read with their options")
     func fromGnuCash() throws {
         let found = try theirs()
-        #expect(Set(found.unknown) == ["Page", "Another"] && found.leftOut == ["Show Exchange Rates"])
+        #expect(found.unknown == ["Page"] && found.leftOut == ["Show Exchange Rates"])
         func one(_ name: String) throws -> SavedReport { try #require(found.reports.first { $0.name == name }) }
         let sheet = try one("My \"sheet\"")
         #expect(sheet.report == .balanceSheet && sheet.id.rawValue == "f56c8b1c8a7f4880b1462d75d3187aaf" && sheet.settings.period == "lastYear" && sheet.settings.choices.levels == nil)
         #expect(sheet.settings.choices.prices == .averageCost && sheet.settings.choices.parents == .hidden && sheet.settings.choices.hasSubtotals && sheet.settings.choices.untotalled == [.equity])
+        let whole = try one("Another").settings.choices
+        #expect(whole.showsEarnings && whole.levels == nil && whole.prices == .averageCost)
         let months = try one("Monate")
         #expect(months.report == .incomeStatement && months.settings.choices.step == .month && months.settings.choices.levels == 2 && months.settings.choices.parents == .total && months.settings.period == "lastQuarter")
         let bank = try one("Bank"), ledger = bank.settings.ledger
@@ -212,6 +214,18 @@ struct SavedReportsTests {
         #expect(GnuCashReports.write([page], today: Self.today).isEmpty)
     }
 
+    /// `options.json` is what GnuCash 5.16 says its options are (scripts/report-options.py).
+    @Test("every option of every report is known here, or is left out on purpose")
+    func options() throws {
+        let all = try JSONDecoder().decode([String: [String: String]].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/reports/options.json")))
+        var missing: [String: [String]] = [:]
+        for template in GnuCashReports.templates {
+            let options = try #require(all[template.name]), dates = GnuCashReports.dateKeys(template), known = Set(GnuCashReports.fields(template).map(\.key) + [dates.to] + [dates.from].compactMap(\.self))
+            for key in options.keys where !known.contains(key) && !GnuCashReports.isOnlyLook(key) { missing[key, default: []].append(template.name) }
+        }
+        #expect(missing.keys.sorted() == [], "\(missing.sorted { $0.key < $1.key }.map { "\n\($0.key) | \($0.value.sorted().joined(separator: ", "))" }.joined())")
+    }
+
     @Test("a file is taken in, and says what is missing")
     func takesIn() async throws {
         try await open()
@@ -219,12 +233,12 @@ struct SavedReportsTests {
         let file = try Data(contentsOf: Self.root.appendingPathComponent("Fixtures/reports/saved-reports-2.8"))
         #expect(saved.file == nil)
         await saved.takeIn(file)
-        #expect(saved.reports.count == 7 && saved.problem == nil && saved.file?.contains("gnc:define-report") == true)
-        #expect(saved.notice?.hasPrefix("Reports taken in: 7.") == true && saved.notice?.contains("Another") == true && saved.notice?.contains("Show Exchange Rates") == true)
+        #expect(saved.reports.count == 8 && saved.problem == nil && saved.file?.contains("gnc:define-report") == true)
+        #expect(saved.notice?.hasPrefix("Reports taken in: 8.") == true && saved.notice?.contains("Page") == true && saved.notice?.contains("Show Exchange Rates") == true)
         // Once more changes nothing.
         await saved.takeIn(file)
-        #expect(saved.reports.count == 7)
+        #expect(saved.reports.count == 8)
         await saved.takeIn(Data("(oops".utf8))
-        #expect(saved.notice == "This is not a file with saved reports of GnuCash." && saved.reports.count == 7)
+        #expect(saved.notice == "This is not a file with saved reports of GnuCash." && saved.reports.count == 8)
     }
 }

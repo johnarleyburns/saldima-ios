@@ -31,6 +31,7 @@ struct AccountReportTests {
     }
 
     struct Case: Decodable {
+        var book: String?
         let report: String
         let options: [String: Choice]
         let rows: [[Cell]]
@@ -150,6 +151,57 @@ struct AccountReportTests {
             let right = one.rows.map { $0.map(\.text) }.filter { $0[1] != "Account title" }
             #expect(mine == right, "\(report) \(one.options)")
         }
+    }
+
+    /// scripts/chosen-answers.py
+    @Test("of only some accounts, a report says what GnuCash says")
+    func chosen() async throws {
+        let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/chosen.json")))
+        #expect(cases.count == 108)
+        let books = ["reports": try await book(), "currency": try await book("currency-desktop")]
+        for one in cases {
+            let whole = try #require(one.book.flatMap { books[$0] }), paths = whole.paths()
+            guard case .names(let names) = one.options["Accounts/Accounts"] else { throw ReportError.badPattern }
+            let book = whole.only(Set(paths.filter { names.contains($0.value.split(separator: ":").last.map(String.init) ?? "") }.keys)), lines: [ReportLine]
+            switch one.report {
+            case "Balance Sheet":
+                var options = BalanceSheetOptions()
+                options.table = one.table
+                lines = try book.balanceSheet(on: #require(one.text("General/Balance Sheet Date")), options)
+            case "Account Summary": lines = try book.accountSummary(on: #require(one.text("General/Date")), one.table)
+            default:
+                var options = IncomeStatementOptions()
+                options.table = one.table
+                lines = try book.incomeStatement(from: #require(one.text("General/Start Date")), to: #require(one.text("General/End Date")), options)
+            }
+            let mine = try lines.map { line in
+                let words = try words(line)
+                return [String(line.depth), words.text, words.amounts.first ?? ""]
+            }
+            let right = one.rows.map { $0.map(\.text) }.filter { $0[1] != "Account title" && !($0[1].hasPrefix("Unrealized") && $0[2] == "$0.00") }
+            #expect(mine == right, "\(one.report) \(one.options)")
+        }
+    }
+
+    /// The amounts are those that GnuCash 5.16 draws in "Balance Sheet (eguile)" with its usual options, where expenses are negative. It rounds
+    /// the earnings to $4,425.77 (docs/UPSTREAM.md, 21).
+    @Test("a balance sheet can say which income and expenses its earnings come from")
+    func earnings() async throws {
+        let book = try await BookStore(url: Self.root.appendingPathComponent("Fixtures/books/currency-desktop.gnucash")).reportBook()
+        var options = BalanceSheetOptions()
+        (options.table.levels, options.table.prices, options.showsEarnings) = (nil, .averageCost, true)
+        let lines = try book.balanceSheet(on: "2026-12-31", options), start = try #require(lines.firstIndex { $0.kind == .heading(.income) })
+        let found = try lines[start...].prefix(11).map { line in
+            let words = try words(line).text, amount = try line.amounts.first??.rounded(toFraction: 100).formatted(fraction: 100) ?? ""
+            return "\(words) \(amount)"
+        }
+        #expect(found == [
+            "Revenues ", "Income 0.00", "Euro sales 913.73", "Salary 4000.00", "Total Revenue 4913.73", "Expenses ", "Expenses 0.00", "Fees 7.00", "Food 88.10", "Paris 392.85",
+            "Total Expenses 487.95",
+        ])
+        #expect(lines.dropFirst(start + 11).first?.kind == .earnings)
+        options.showsEarnings = false
+        #expect(try book.balanceSheet(on: "2026-12-31", options) == Array(lines[..<start]) + Array(lines[(start + 11)...]))
     }
 
     @Test("other currencies and shares are worth what GnuCash says, by each source of prices")

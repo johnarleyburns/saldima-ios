@@ -1,5 +1,17 @@
 (gnc:define-report
   'version 1
+  'name "Another"
+  'report-guid "3e701240d3a3416cba2e7f72f0018e1c"
+  'parent-type "2e3751edeb7544e8a20fd19e9d08bb65"
+  'options-generator (lambda () (let ((options (gnc:report-template-new-options/report-guid "2e3751edeb7544e8a20fd19e9d08bb65" "Balance Sheet (eguile)")))
+    (let ((option (gnc:lookup-option options "General" "Report name"))) (if option (gnc:option-set-value option "Another")))
+    (let ((option (gnc:lookup-option options "General" "Balance Sheet Date"))) (if option (gnc:option-set-value option '(relative . today))))
+    options))
+  'menu-path (list gnc:menuname-custom)
+  'renderer (gnc:report-template-renderer/report-guid "2e3751edeb7544e8a20fd19e9d08bb65" "Balance Sheet (eguile)"))
+
+(gnc:define-report
+  'version 1
   'name "My \"sheet\""
   'report-guid "f56c8b1c8a7f4880b1462d75d3187aaf"
   'parent-type "c4173ac99b2b448289bf4d11c731af13"
