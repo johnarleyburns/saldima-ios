@@ -56,6 +56,30 @@ struct ReportModelTests {
         (model.choices.prices, model.choices.showsOwnUnits) = (.averageCost, false)
         await model.load()
         #expect(model.caveat == nil && model.isChanged && row("Euro bank") == ["", "$2,202.94"] && row("Pounds") == ["", "$130.00"])
+        // The rates that GnuCash lists for the same day.
+        (model.choices.prices, model.choices.showsRates) = (.nearest, true)
+        await model.load()
+        #expect(model.hasRates && model.rows.suffix(7).map { "\($0.title) \($0.amounts.joined())" } == [
+            "Exchange rates ", "1 EUR 1.18 USD", "1 GBP No price", "1 JPY 0.006441 USD", "1 KWD 3.363 USD", "1 ACME 131.0625 USD", "1 FUND 15.00 USD",
+        ])
+        #expect(model.csv.hasSuffix(",1 FUND,15.00\n") && model.html().contains("131.0625 USD"))
+        model.choices.accounts = Set(model.rows.filter { ["Euro bank", "Bank"].contains($0.title) }.compactMap(\.account))
+        await model.load()
+        #expect(row("Total assets") == ["", "$21,725.49"] && row("Unrealized gains") == ["", "$160.00"] && row("1 EUR") == ["", "1.18 USD"] && row("1 ACME").isEmpty)
+        model.choices.step = .year
+        await model.load()
+        #expect(row("Exchange rates") == [""] && row("1 EUR").count == 1 + model.columns.count)
+        let worth = ReportModel(.netWorth, tools: phone.tools, clock: phone.clock, when: phone.when)
+        worth.choose(.lastYear)
+        worth.chart.step = .year
+        await worth.load()
+        #expect(worth.hasOtherUnits && worth.csv.contains("25112.33"))
+        worth.prices = .averageCost
+        await worth.load()
+        #expect(worth.csv.contains("24474.84") && worth.isChanged)
+        worth.chart.accounts = model.choices.accounts
+        await worth.load()
+        #expect(worth.csv.contains("21508.84"))
         let trial = ReportModel(.trialBalance, tools: phone.tools, clock: phone.clock, when: phone.when)
         trial.choose(.lastYear)
         await trial.load()
@@ -132,6 +156,7 @@ struct ReportModelTests {
         try await differs(.balanceSheet) { $0.showsUnused = false }
         try await differs(.balanceSheet) { $0.blanksZeros = true }
         try await differs(.balanceSheet) { $0.hasEquityLast = false }
+        try await differs(.balanceSheet) { $0.showsEarnings = true }
         try await differs(.balanceSheet) { $0.untitled = [.assets] }
         try await differs(.balanceSheet) { $0.untotalled = [.equity] }
         try await differs(.incomeStatement) { $0.hasIncomeFirst = false }

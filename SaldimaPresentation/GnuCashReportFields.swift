@@ -113,8 +113,11 @@ extension GnuCashReports {
         [member("Display/Label the \(word) section", \.choices.untitled, part, false), member("Display/Include \(word) total", \.choices.untotalled, part, false)]
     }
 
+    private static var some: [Field] { [accounts(\.choices.accounts), flag("Commodities/Show Exchange Rates", \.choices.showsRates)] }
+    private static var source: Field { choice("General/Price Source", \.chart.prices, prices) }
+
     private static var table: [Field] {
-        [
+        some + [
             levels(\.choices.levels), flag("Accounts/Flatten list to depth limit", \.choices.isFlat), choice("Commodities/Price Source", \.choices.prices, prices),
             flag("Commodities/Show Foreign Currencies", \.choices.showsOwnUnits), flag("Display/Include accounts with zero total balances", \.choices.showsUnused),
             flag("Display/Omit zero balance figures", \.choices.blanksZeros),
@@ -131,7 +134,7 @@ extension GnuCashReports {
                 return true
             })
         }
-        return [
+        return some + [
             levels(\.choices.levels), choice("Commodities/Price Source", \.choices.prices, prices), flag("Commodities/Show original currency amount", \.choices.showsOwnUnits),
             flag("Display/Include accounts with zero total balances", \.choices.showsUnused), flag("Display/Omit zero balance figures", \.choices.blanksZeros),
             .init(key: "Display/Parent account amounts include children", read: { .bool($0.choices.parents == .total) }, write: { value, settings in
@@ -189,7 +192,7 @@ extension GnuCashReports {
 
     private static var divided: [Field] {
         [
-            accounts(\.chart.accounts), levels(\.chart.levels), choice("Display/Sort Method", \.chart.order, [("amount", .amount), ("acct-code", .code), ("alphabetical", .name)]),
+            accounts(\.chart.accounts), source, levels(\.chart.levels), choice("Display/Sort Method", \.chart.order, [("amount", .amount), ("acct-code", .code), ("alphabetical", .name)]),
             flag("Display/Show long names", \.chart.hasLongNames), count("Display/Maximum Slices", \.chart.maximum), choice("General/Show Average", \.chart.average, [("None", nil)] + stepsOrNone),
         ]
     }
@@ -199,21 +202,26 @@ extension GnuCashReports {
         switch template.report {
         case .balanceSheet where template.hasColumns: return columns([.assets, .liabilities, .equity])
         case .incomeStatement where template.hasColumns: return columns([.income, .expenses])
+        case .balanceSheet where template.usual.choices.showsEarnings:
+            return [
+                levels(\.choices.levels), flag("Accounts/Flatten list to depth limit", \.choices.isFlat), choice("Commodities/Price Source", \.choices.prices, prices),
+                flag("Commodities/Show Foreign Currencies", \.choices.showsOwnUnits), flag("Accounts/Exclude accounts with zero total balances", \.choices.showsUnused, false),
+            ]
         case .balanceSheet: return table + section("assets", .assets) + section("liabilities", .liabilities) + section("equity", .equity) + [flag("General/Use standard US layout", \.choices.hasEquityLast)]
         case .incomeStatement, .profitAndLoss:
             return table + section("revenue", .income) + section("expense", .expenses) + pattern("Closing", \.choices.closing)
                 + [flag("Display/Display in standard, income first, order", \.choices.hasIncomeFirst)]
         case .accountSummary, .plannedSummary: return table
         case .trialBalance:
-            return pattern("Closing", \.choices.closing) + pattern("Adjusting", \.choices.adjusting) + [
+            return pattern("Closing", \.choices.closing) + pattern("Adjusting", \.choices.adjusting) + some + [
                 choice("Commodities/Price Source", \.choices.prices, prices),
                 choice("General/Report variation", \.choices.trial, [("current", .current), ("pre-adj", .beforeAdjusting), ("work-sheet", .workSheet)]),
             ]
-        case .equityStatement: return [accounts(\.choices.accounts), choice("Commodities/Price Source", \.choices.prices, prices)] + pattern("Closing", \.choices.closing)
+        case .equityStatement: return some + [choice("Commodities/Price Source", \.choices.prices, prices)] + pattern("Closing", \.choices.closing)
         case .cashFlow:
             return [
                 accounts(\.choices.accounts, "Accounts/Account"), flag("Accounts/Always show sub-accounts", \.choices.includesChildren),
-                choice("General/Price Source", \.choices.prices, prices),
+                choice("General/Price Source", \.choices.prices, prices), flag("General/Show Exchange Rates", \.choices.showsRates),
             ]
         case .transactionReport, .generalLedger, .reconciliationReport: return [accounts(\.ledger.accounts)] + ledger
         case .taxStatement:
@@ -224,7 +232,12 @@ extension GnuCashReports {
                 member("Format/Individual tax columns", \.ledger.taxDetails, .eachTax), member("Format/Gross Balance", \.ledger.taxDetails, .grossBalance),
                 member("Format/Net Balance", \.ledger.taxDetails, .netBalance), member("Format/Tax payable", \.ledger.taxDetails, .payable),
             ]
-        case .transactionBreakdown: return [accounts(\.choices.accounts, "General/Account"), text("General/Description Filter", \.choices.words)]
+        case .transactionBreakdown: return [accounts(\.choices.accounts, "General/Account"), text("General/Description Filter", \.choices.words), .init(
+            key: "General/Limit for number of columns", read: { .number("\($0.choices.mostColumns)") }, write: { value, settings in
+                guard let number = number(value) else { return false }
+                settings.choices.mostColumns = min(max(number, 2), 50)
+                return true
+            })]
         case .taxReturn:
             return [
                 accounts(\.tax.accounts, "Accounts/Select Accounts (none = all)"), flag("Display/Do not print transaction detail", \.tax.showsTransactions, false),
@@ -236,26 +249,26 @@ extension GnuCashReports {
                 choice("Display/Sort Order", \.customers.isDescending, [("ascend", false), ("descend", true)]), flag("Display/Show Lines with All Zeros", \.customers.showsUnused),
                 flag("Display/Show Inactive Customers", \.customers.showsInactive), flag("Display/Show Expense Column", \.customers.showsCosts),
             ]
-        case .netWorth: return [step, flag("Display/Show Asset & Liability", \.chart.hasBoth), flag("Display/Show Net Worth", \.chart.hasNet)]
-        case .incomeAndExpenses: return [step, flag("Display/Show Income/Expense", \.chart.hasBoth), flag("Display/Show Net Profit", \.chart.hasNet)]
-        case .cashFlowChart: return [accounts(\.chart.accounts), step, flag("Display/Show Money In", \.chart.hasBoth), flag("Display/Show Net Flow", \.chart.hasNet)]
+        case .netWorth: return [accounts(\.chart.accounts), source, step, flag("Display/Show Asset & Liability", \.chart.hasBoth), flag("Display/Show Net Worth", \.chart.hasNet)]
+        case .incomeAndExpenses: return [accounts(\.chart.accounts), source, step, flag("Display/Show Income/Expense", \.chart.hasBoth), flag("Display/Show Net Profit", \.chart.hasNet)]
+        case .cashFlowChart: return [accounts(\.chart.accounts), source, step, flag("Display/Show Money In", \.chart.hasBoth), flag("Display/Show Net Flow", \.chart.hasNet)]
         case .averageBalance:
             return [
-                accounts(\.chart.accounts), step, flag("Accounts/Include Sub-Accounts", \.chart.includesChildren),
+                accounts(\.chart.accounts), source, step, flag("Accounts/Include Sub-Accounts", \.chart.includesChildren),
                 flag("Accounts/Exclude transactions between selected accounts", \.chart.leavesOutInner),
             ]
         case .balanceForecast:
             return [
-                accounts(\.chart.accounts), choice("General/Interval", \.chart.step, steps), flag("Display/Show future minimum", \.chart.hasLowest),
+                accounts(\.chart.accounts), source, choice("General/Interval", \.chart.step, steps), flag("Display/Show future minimum", \.chart.hasLowest),
                 amount("Display/Reserve amount", \.chart.reserve), amount("Display/Target amount above reserve", \.chart.goal),
             ]
         case .assetChart, .liabilityChart, .incomeChart, .expenseChart:
             switch template.usual.chart.view {
             case .divided: return divided
-            case .weekdays: return [accounts(\.chart.accounts)]
+            case .weekdays: return [accounts(\.chart.accounts), source, flag("Accounts/Include Sub-Accounts", \.chart.includesChildren)]
             case .overTime:
                 return [
-                    accounts(\.chart.accounts), levels(\.chart.levels), step, flag("Display/Show long account names", \.chart.hasLongNames), flag("Display/Use Stacked Charts", \.chart.isStacked),
+                    accounts(\.chart.accounts), source, levels(\.chart.levels), step, flag("Display/Show long account names", \.chart.hasLongNames), flag("Display/Use Stacked Charts", \.chart.isStacked),
                     count("Display/Maximum Bars", \.chart.maximum), flag("Display/Percentage chart", \.chart.hasShares),
                     choice("Display/Sort Method", \.chart.order, [("amount", .amount), ("acct-code", .code), ("alphabetical", .name)]),
                     choice("General/Show Average", \.chart.average, [("None", nil)] + stepsOrNone),
@@ -300,10 +313,12 @@ extension GnuCashReports {
                 }
                 return settings.budgeting.budget != nil
             })
+            // Those of a budget cannot be drawn for some accounts only.
+            let table = table.filter { !["Accounts/Accounts", "Commodities/Show Exchange Rates"].contains($0.key) }
             switch template.report {
             case .budgetReport:
                 return [
-                    budget, levels(\.choices.levels, "Accounts/Account Display Depth"), flag("Accounts/Flatten list to depth limit", \.choices.isFlat),
+                    budget, accounts(\.choices.accounts, "Accounts/Account"), flag("Accounts/Always show sub-accounts", \.choices.includesChildren), levels(\.choices.levels, "Accounts/Account Display Depth"), flag("Accounts/Flatten list to depth limit", \.choices.isFlat),
                     flag("General/Use accumulated amounts", \.budgeting.addsUp), flag("Display/Include accounts with zero total balances and budget values", \.choices.showsUnused),
                 ]
             case .budgetIncome:

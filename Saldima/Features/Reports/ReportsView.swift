@@ -231,7 +231,6 @@ private struct ReportOptionsView: View {
     @Environment(\.dismiss) private var dismiss
 
     private var hasTable: Bool { !model.hasDetails && !model.report.isPortfolio && ![.shareLots, .averageCost, .trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
-    private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss || model.report == .budgetIncome }
     private var parts: [StatementPart] {
         model.report == .balanceSheet ? [.assets, .liabilities, .equity] : isIncome ? [.income, .expenses] : []
@@ -269,7 +268,7 @@ private struct ReportOptionsView: View {
                         Text("There is a column for each account that the transactions touch.")
                     }
                 }
-                if choosesAccounts {
+                if model.canTakeSome {
                     Section {
                         NavigationLink {
                             ReportAccountsView(accounts: accounts, chosen: $model.choices.accounts)
@@ -292,7 +291,12 @@ private struct ReportOptionsView: View {
                     }
                 }
                 if model.report == .trialBalance || model.report == .equityStatement || isIncome && !model.report.isBudget { pattern(say("Closing entries"), $model.choices.closing) }
-                if model.hasOtherUnits, !hasTable { Section { prices } }
+                if model.hasOtherUnits || model.hasRates, !hasTable {
+                    Section {
+                        if model.hasOtherUnits { prices }
+                        if model.hasRates { rates }
+                    }
+                }
                 if model.report == .trialBalance { pattern(say("Adjusting entries"), $model.choices.adjusting) }
                 if !parts.isEmpty {
                     Section {
@@ -437,6 +441,8 @@ private struct ReportOptionsView: View {
         }
     }
 
+    private var rates: some View { Toggle("Exchange rates below", isOn: $model.choices.showsRates) }
+
     private var prices: some View {
         Picker("Other currencies and shares", selection: $model.prices) {
             ForEach(ReportChoices.Prices.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
@@ -477,8 +483,10 @@ private struct ReportOptionsView: View {
             if model.hasOtherUnits {
                 prices
                 if !isSideBySide { Toggle("What is in them, in their own unit", isOn: $model.choices.showsOwnUnits) }
+                if model.hasRates { rates }
             }
             if model.report == .balanceSheet, !isSideBySide { Toggle("Equity after liabilities", isOn: $model.choices.hasEquityLast) }
+            if model.report == .balanceSheet, !isSideBySide { Toggle("Income and expenses behind the earnings", isOn: $model.choices.showsEarnings) }
             if isIncome, !isSideBySide { Toggle("Income before expenses", isOn: $model.choices.hasIncomeFirst) }
         }
     }

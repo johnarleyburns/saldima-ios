@@ -7,8 +7,10 @@ import SaldimaCore
 extension LocalBook {
     func report(_ call: RunReport) async throws -> RunReport.Reply {
         let store = try opened().store
-        let book = try await store.reportBook(), currency = try await currency(of: store)
+        var book = try await store.reportBook()
+        let currency = try await currency(of: store)
         let (from, to, choices) = (call.from.rawValue, call.to.rawValue, call.choices)
+        if [.balanceSheet, .accountSummary, .incomeStatement, .profitAndLoss, .trialBalance, .plannedSummary].contains(call.report) { book = book.only(choices.accounts) }
         let titled = Self.parts(without: choices.untitled), totalled = Self.parts(without: choices.untotalled)
         let lines: [ReportLine]
         var planned: [Guid: Money] = [:]
@@ -20,6 +22,7 @@ extension LocalBook {
             case .balanceSheet:
                 var options = BalanceSheetOptions()
                 (options.table, options.hasEquityLast, options.headings, options.totals) = (Self.table(choices), choices.hasEquityLast, titled, totalled)
+                options.showsEarnings = choices.showsEarnings
                 lines = try book.balanceSheet(on: to, options)
             case .transactionBreakdown: return try await breakdown(call, of: book, in: store, currency: currency)
             case .plannedSummary:
@@ -80,9 +83,24 @@ extension LocalBook {
         if call.report == .plannedSummary {
             // It is about what is to come, and not about what is there.
             let ahead = book.hasOtherUnits ? try await store.plannedEntries(from: from, to: to, hasDecimalComma: Self.hasDecimalComma) : []
-            return .init(currency: currency, rows: rows, complete: try !ahead.contains(where: \.lacksPrice) && !book.lacksPrices(of: planned, on: to))
+            return .init(currency: currency, rows: rows, complete: try !ahead.contains(where: \.lacksPrice) && !book.lacksPrices(of: planned, on: to), rates: try rates(choices, book, [to], .nearest))
         }
-        return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, Self.table(choices).prices), hasPrices: book.hasOtherUnits && call.report != .cashFlow)
+        let prices = call.report == .cashFlow ? .nearest : Self.table(choices).prices
+        return .init(
+            currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, prices), hasPrices: book.hasOtherUnits, rates: try rates(choices, book, [to], prices))
+    }
+
+    /// What was counted with, for each of these days.
+    private func rates(_ choices: ReportChoices, _ book: ReportBook, _ days: [String], _ source: PriceSource) throws -> [RunReport.Rate] {
+        guard choices.showsRates else { return [] }
+        let found = try days.map { try book.rates(on: $0, source) }
+        return try (found.first ?? []).indices.map { index in
+            .init(unit: found[0][index].unit, worth: try found.map { day in
+                guard var text = try day[index].worth?.formatted(fraction: 1_000_000) else { return nil }
+                while text.hasSuffix("0"), !text.hasSuffix(".0") && text.split(separator: ".").last.map({ $0.count > 2 }) == true { text.removeLast() }
+                return text
+            })
+        }
     }
 
     private func breakdown(_ call: RunReport, of book: ReportBook, in store: BookStore, currency: String) async throws -> RunReport.Reply {
@@ -130,7 +148,7 @@ extension LocalBook {
             guard let from = Day(one.from), let to = Day(one.to) else { throw ClientError.badReply }
             return RunReport.Column(from: from, to: to)
         }
-        return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, options.prices), columns: days, hasPrices: book.hasOtherUnits)
+        return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, options.prices), columns: days, hasPrices: book.hasOtherUnits, rates: try rates(choices, book, table.columns.map(\.to), options.prices))
     }
 
     static func table(_ choices: ReportChoices) -> AccountTableOptions {

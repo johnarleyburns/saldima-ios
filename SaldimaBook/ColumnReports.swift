@@ -89,7 +89,7 @@ extension ReportBook {
         let owed = try columns.map { try $0.sum(.liabilities) }
         let booked = try zip(columns, earnings).map { try Money.add($0.sum(.equity), $1) }
         // What other currencies and shares are worth more than they were booked for, so that both sides are the same.
-        let gains = try zip(columns, zip(owed, booked)).map { try units == nil ? .zero : Money.subtract(Money.subtract($0.sum(.assets), $1.0), $1.1) }
+        let gains = try zip(columns, days).map { try self.gains($0, on: $1, options.prices) }
         let owned = try zip(booked, gains).map(Money.add), hasGains = try gains.contains { try $0.rounded(toFraction: 100).num != 0 }
         let lines = try section(columns, .assets, options, total: columns.map { try $0.sum(.assets) }) + section(columns, .liabilities, options, total: owed)
             + section(columns, .equity, options, total: owned, before: (earnings.allSatisfy { $0.num == 0 } ? [] : [.init(.earnings, amounts: blanked(earnings, options))]) + (hasGains ? [.init(.gains, amounts: blanked(gains, options))] : []))
