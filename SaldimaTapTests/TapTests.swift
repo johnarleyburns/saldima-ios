@@ -888,6 +888,32 @@ final class TapTests: XCTestCase {
         expect("Accounts", in: app)
     }
 
+    func testAYearIsClosedAndTakenBack() {
+        let app = start("-tap-year")
+        app.buttons["Settings"].firstMatch.tap()
+        expect("Settings", in: app)
+        tap("Close a year", in: app)
+        expect("Close a year", in: app)
+        XCTAssertFalse(app.buttons["Close the year"].isEnabled)
+        tap("New account", in: app)
+        expect("New account", in: app)
+        fill("Name", with: "Retained earnings", in: app)
+        app.navigationBars["New account"].buttons["Save"].tap()
+        XCTAssertTrue(app.navigationBars["New account"].waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Income goes to' AND label CONTAINS 'Retained earnings'")).firstMatch.waitForExistence(timeout: 10))
+        picture("78 close a year")
+        tap("Close the year", in: app)
+        app.sheets.buttons["Close the year"].firstMatch.exists ? app.sheets.buttons["Close the year"].firstMatch.tap() : app.buttons.matching(identifier: "Close the year").allElementsBoundByIndex.last?.tap()
+        XCTAssertTrue(app.buttons["Take back"].waitForExistence(timeout: 15))
+        picture("78a closed")
+        tap("Take back", in: app)
+        app.buttons["Delete"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Take back"].waitForNonExistence(timeout: 15))
+        back(app)
+        app.buttons["Done"].tap()
+        expect("Accounts", in: app)
+    }
+
     func testAPriceMakesEurosCount() {
         let app = start("-tap-euros")
         picture("55 euros without a price")

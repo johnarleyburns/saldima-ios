@@ -66,6 +66,11 @@ public struct CategoryList: Equatable, Sendable {
             currency: book.book.currency, except: nil, search: search, anyCurrency: anyCurrency)
     }
 
+    /// Where the income and the expenses of a year go when it is closed.
+    static func equity(_ book: Overview, search: String) -> CategoryList {
+        CategoryList(book.accounts, groups: [(say("Equity"), ["EQUITY"])], currency: book.book.currency, except: nil, search: search, anyCurrency: true)
+    }
+
     /// Every account there is, the ones with money in them first.
     static func everything(_ book: Overview, except: Guid?, search: String, anyCurrency: Bool = false) -> CategoryList {
         CategoryList(

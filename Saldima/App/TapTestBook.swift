@@ -80,6 +80,19 @@ enum TapTestBook {
                 ],
                 ids: ids)
         }
+        // Something from the year before, to close.
+        let kinds = Dictionary(flat(try await store.accounts()).filter { !$0.placeholder }.map { ($0.accountType, $0.guid) }, uniquingKeysWith: { first, _ in first })
+        if ProcessInfo.processInfo.arguments.contains("-tap-year"), let bank, let income = kinds["INCOME"], let expense = kinds["EXPENSE"], let year = Int(today.prefix(4)) {
+            for (words, account, cents) in [("Old invoice", income, Int64(-1_000_00)), ("Old paper", expense, Int64(200_00))] {
+                _ = try await store.post(
+                    date: "\(year - 1)-11-05", description: words,
+                    splits: [
+                        StoredSplit(accountGuid: account, value: try Money(num: cents, denom: 100)),
+                        StoredSplit(accountGuid: bank.guid, value: try Money(num: -cents, denom: 100)),
+                    ],
+                    ids: ids)
+            }
+        }
         await store.close()
         let made = try Data(contentsOf: url)
         guard ProcessInfo.processInfo.arguments.contains("-tap-euros"), var text = BookText.xml(of: made) else { return made }

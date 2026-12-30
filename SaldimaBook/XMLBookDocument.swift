@@ -3219,6 +3219,13 @@ extension XMLBookDocument {
             number: firstChild(node, localName: "num").map(decodedText) ?? "", notes: slotText(node, key: "notes") ?? "", entered: ReportBook.localDay(entered))
     }
 
+    /// Tells GnuCash and the reports that an entry closes the books.
+    func markClosing(_ transaction: Guid) {
+        guard let node = transactionIndex[transaction], let slots = firstChild(node, localName: "slots") else { return }
+        invalidateTransactionsCache()
+        slots.insertChild(Self.kvpSlot("book_closing", leaf("slot:value", "1", attributes: ["type": "integer"])), at: 0)
+    }
+
     /// Entries that only move a finished year's profit into equity.
     func closingTransactions() -> Set<Guid> {
         Set(transactions().lazy.filter(\.isClosing).map(\.guid))

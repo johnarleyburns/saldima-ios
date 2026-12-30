@@ -23935,6 +23935,9 @@
     }
    }
   },
+  "Choose an equity account.": {
+   "extractionState": "manual"
+  },
   "Choose an invoice or a bill.": {
    "extractionState": "manual",
    "localizations": {
@@ -25398,6 +25401,15 @@
     }
    }
   },
+  "Close a year": {
+   "extractionState": "manual"
+  },
+  "Close the year": {
+   "extractionState": "manual"
+  },
+  "Close the year?": {
+   "extractionState": "manual"
+  },
   "Close without saving": {
    "extractionState": "manual",
    "localizations": {
@@ -25557,6 +25569,12 @@
      }
     }
    }
+  },
+  "Closed before": {
+   "extractionState": "manual"
+  },
+  "Closing Entries": {
+   "extractionState": "manual"
   },
   "Closing balance": {
    "extractionState": "manual",
@@ -32564,6 +32582,9 @@
      }
     }
    }
+  },
+  "Delete the closing entries?": {
+   "extractionState": "manual"
   },
   "Delete these payment terms?": {
    "extractionState": "manual",
@@ -42196,6 +42217,9 @@
     }
    }
   },
+  "Expenses go to": {
+   "extractionState": "manual"
+  },
   "Fax": {
    "extractionState": "manual",
    "localizations": {
@@ -48670,6 +48694,9 @@
     }
    }
   },
+  "Income and expenses start at zero again, and equity gets the profit. You do not have to do this: the reports show every year by itself without it.": {
+   "extractionState": "manual"
+  },
   "Income and expenses turned": {
    "extractionState": "manual",
    "localizations": {
@@ -48823,6 +48850,9 @@
      }
     }
    }
+  },
+  "Income goes to": {
+   "extractionState": "manual"
   },
   "Income statement": {
    "extractionState": "manual",
@@ -50825,6 +50855,9 @@
      }
     }
    }
+  },
+  "It adds entries on that day. Nothing is deleted or locked, and you can take it back.": {
+   "extractionState": "manual"
   },
   "It adds up": {
    "extractionState": "manual",
@@ -54367,6 +54400,9 @@
      }
     }
    }
+  },
+  "Last day of the year": {
+   "extractionState": "manual"
   },
   "Last day that counts for the next month": {
    "extractionState": "manual",
@@ -111004,6 +111040,9 @@
      }
     }
    }
+  },
+  "There is nothing to close on that day.": {
+   "extractionState": "manual"
   },
   "There is nothing to draw in this time.": {
    "extractionState": "manual",

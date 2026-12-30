@@ -1,0 +1,234 @@
+[
+ {
+  "day": "2025-03-15",
+  "income": "Equity:Earned in euros",
+  "expense": "Equity:Spent",
+  "words": "Only dollars, into euros",
+  "accounts": [
+   [
+    "Equity:Earned in euros:USD",
+    "EQUITY",
+    "USD",
+    "USD"
+   ]
+  ],
+  "entries": [
+   {
+    "day": "2025-03-15",
+    "words": "Only dollars, into euros",
+    "currency": "USD",
+    "closing": "1",
+    "sides": [
+     [
+      "Equity:Earned in euros:USD",
+      "-501234/100",
+      "-501234/100"
+     ],
+     [
+      "Income:Interest",
+      "1234/100",
+      "1234/100"
+     ],
+     [
+      "Income:Salary",
+      "500000/100",
+      "500000/100"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "day": "2025-12-31",
+  "income": "Equity:Earned",
+  "expense": "Equity:Spent",
+  "words": "Year closed",
+  "accounts": [
+   [
+    "Equity:Earned:EUR",
+    "EQUITY",
+    "EUR",
+    "EUR"
+   ],
+   [
+    "Equity:Spent:EUR",
+    "EQUITY",
+    "EUR",
+    "EUR"
+   ],
+   [
+    "Equity:Spent:JPY",
+    "EQUITY",
+    "JPY",
+    "JPY"
+   ],
+   [
+    "Equity:Spent:USD",
+    "EQUITY",
+    "USD",
+    "USD"
+   ]
+  ],
+  "entries": [
+   {
+    "day": "2025-12-31",
+    "words": "Year closed",
+    "currency": "EUR",
+    "closing": "1",
+    "sides": [
+     [
+      "Equity:Earned:EUR",
+      "-85050/100",
+      "-85050/100"
+     ],
+     [
+      "Income:Euro sales",
+      "85050/100",
+      "85050/100"
+     ]
+    ]
+   },
+   {
+    "day": "2025-12-31",
+    "words": "Year closed",
+    "currency": "EUR",
+    "closing": "1",
+    "sides": [
+     [
+      "Equity:Spent:EUR",
+      "32000/100",
+      "32000/100"
+     ],
+     [
+      "Expenses:Paris",
+      "-32000/100",
+      "-32000/100"
+     ]
+    ]
+   },
+   {
+    "day": "2025-12-31",
+    "words": "Year closed",
+    "currency": "JPY",
+    "closing": "1",
+    "sides": [
+     [
+      "Equity:Spent:JPY",
+      "1200/1",
+      "1200/1"
+     ],
+     [
+      "Expenses:Tokyo",
+      "-1200/1",
+      "-1200/1"
+     ]
+    ]
+   },
+   {
+    "day": "2025-12-31",
+    "words": "Year closed",
+    "currency": "USD",
+    "closing": "1",
+    "sides": [
+     [
+      "Equity:Spent:USD",
+      "10500/100",
+      "10500/100"
+     ],
+     [
+      "Expenses",
+      "-500/100",
+      "-500/100"
+     ],
+     [
+      "Expenses:Food",
+      "-8810/100",
+      "-8810/100"
+     ],
+     [
+      "Expenses:Food:Groceries",
+      "-1190/100",
+      "-1190/100"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "day": "2026-01-31",
+  "income": "Equity:Earned",
+  "expense": "Equity:Earned",
+  "words": "Only dollars, into dollars",
+  "accounts": [],
+  "entries": [
+   {
+    "day": "2026-01-31",
+    "words": "Only dollars, into dollars",
+    "currency": "USD",
+    "closing": "1",
+    "sides": [
+     [
+      "Equity:Earned",
+      "1600/100",
+      "1600/100"
+     ],
+     [
+      "Expenses:Food:Groceries",
+      "-700/100",
+      "-700/100"
+     ],
+     [
+      "Expenses:Only later",
+      "-900/100",
+      "-900/100"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "day": "2026-02-28",
+  "income": "Equity:Earned",
+  "expense": "Equity:Spent",
+  "words": "Two currencies again",
+  "accounts": [],
+  "entries": [
+   {
+    "day": "2026-02-28",
+    "words": "Two currencies again",
+    "currency": "EUR",
+    "closing": "1",
+    "sides": [
+     [
+      "Equity:Spent:EUR",
+      "1000/100",
+      "1000/100"
+     ],
+     [
+      "Expenses:Paris",
+      "-1000/100",
+      "-1000/100"
+     ]
+    ]
+   },
+   {
+    "day": "2026-02-28",
+    "words": "Two currencies again",
+    "currency": "USD",
+    "closing": "1",
+    "sides": [
+     [
+      "Equity:Spent:USD",
+      "300/100",
+      "300/100"
+     ],
+     [
+      "Expenses:Food:Groceries",
+      "-300/100",
+      "-300/100"
+     ]
+    ]
+   }
+  ]
+ }
+]
