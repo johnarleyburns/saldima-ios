@@ -93,20 +93,37 @@ extension LocalBook {
         default: .before
         }
         func sums(_ sums: ShareLots.Sums) throws -> RunShareLots.Sums {
-            .init(
+            var told = RunShareLots.Sums(
                 bought: try Self.cents(sums.bought), soldCost: try Self.cents(sums.soldCost), sold: try Self.cents(sums.sold), short: try Self.cents(sums.short), long: try Self.cents(sums.long),
                 cost: try Self.cents(sums.cost), value: try Self.cents(sums.value), openShort: try Self.cents(sums.openShort), openLong: try Self.cents(sums.openLong))
+            (told.soldCostLong, told.soldLong, told.returned, told.openReturned) = (try Self.cents(sums.soldCostLong), try Self.cents(sums.soldLong), sums.returned, sums.openReturned)
+            (told.soldCostShort, told.soldShort) = (try Self.cents(Money.subtract(sums.soldCost, sums.soldCostLong)), try Self.cents(Money.subtract(sums.sold, sums.soldLong)))
+            (told.gain, told.openGain) = (try Self.cents(Money.add(sums.short, sums.long)), try Self.cents(Money.add(sums.openShort, sums.openLong)))
+            return told
         }
-        let found = try await store.shareLots(from: call.from.rawValue, to: call.to.rawValue, accounts: choices.accounts, showsClosed: choices.showsClosed, prices)
+        func entry(_ entry: ShareLots.Entry) throws -> RunShareLots.Entry? {
+            guard let day = Day(entry.day) else { return nil }
+            return .init(
+                day: day, shares: Self.countText(entry.shares), left: Self.countText(entry.left), value: try Self.cents(entry.value), cost: try entry.cost.map(Self.cents),
+                gain: try entry.cost.map { try Self.cents(Money.subtract(entry.value, $0)) }, isLong: entry.isLong)
+        }
+        var options = ShareLots.Options()
+        (options.accounts, options.showsClosed, options.prices, options.years) = (choices.accounts, choices.showsClosed, prices, min(max(choices.years, 0), 50))
+        (options.showsUnsorted, options.showsEmpty, options.warnings) = (choices.showsUnsorted, choices.showsEmpty, choices.showsOnlyDoubtful ? Set(choices.warnings.compactMap { ShareLots.Warning(rawValue: $0.rawValue) }) : nil)
+        let found = try await store.shareLots(from: call.from.rawValue, to: call.to.rawValue, options)
         var rows: [RunShareLots.Row] = []
         for row in found.rows {
             let lots = try row.lots.compactMap { lot -> RunShareLots.Lot? in
                 guard let opened = Day(lot.opened) else { return nil }
-                return .init(
+                var told = RunShareLots.Lot(
                     title: lot.title, opened: opened, closed: lot.closed.flatMap { Day($0) }, shares: Self.countText(lot.shares), sums: try sums(lot.sums), rate: lot.rate, openRate: lot.openRate,
                     isMixed: lot.isMixed)
+                (told.entries, told.dropsBelowZero, told.written) = (try lot.entries.compactMap(entry), lot.dropsBelowZero, try lot.written.map(Self.cents))
+                return told
             }
-            rows.append(.init(account: row.account, name: row.name, code: try await store.security(of: row.account)?.code ?? "", lots: lots, sums: try sums(row.sums)))
+            var told = RunShareLots.Row(account: row.account, name: row.name, code: try await store.security(of: row.account)?.code ?? "", lots: lots, sums: try sums(row.sums))
+            (told.rate, told.openRate, told.loose, told.held) = (row.rate, row.openRate, try row.looseEntries.compactMap(entry), row.held.map(Self.countText))
+            rows.append(told)
         }
         return .init(currency: try await currency(of: store), rows: rows, total: try sums(found.total), complete: found.isComplete, loose: found.loose)
     }
@@ -135,7 +152,7 @@ extension LocalBook {
             guard call.account == nil else { throw Self.invalid(say("That account is no longer in your book.")) }
             return .init(account: nil, name: "", code: "", currency: currency, steps: [], total: try sums([]), complete: true)
         }
-        let found = try await store.averageCost(of: account.guid, from: call.from.rawValue, to: call.to.rawValue, capitalizes: call.capitalizes)
+        let found = try await store.averageCost(of: account.guid, from: call.from.rawValue, to: call.to.rawValue, capitalizes: call.capitalizes, feeWord: call.feeWord)
         let steps = try found.steps.compactMap { step -> RunAverageCost.Step? in
             guard let day = Day(step.day), let kind = RunAverageCost.Kind(rawValue: step.kind.rawValue) else { return nil }
             return .init(

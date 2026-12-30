@@ -37,7 +37,68 @@ public struct ColumnTable: Equatable, Sendable {
     public let lines: [ReportLine]
 }
 
+/// The same with several amounts in a cell, one for each currency and each kind of shares.
+public struct UnitTable: Equatable, Sendable {
+    public struct Amount: Equatable, Sendable {
+        public let amount: Money
+        /// Nil for the currency of the book.
+        public let unit: String?
+        public let isCurrency: Bool
+    }
+
+    public struct Line: Equatable, Sendable {
+        /// Without any amounts.
+        public let line: ReportLine
+        public let amounts: [[Amount]]
+    }
+
+    public let columns: [ColumnTable.Column]
+    public let lines: [Line]
+}
+
 extension ReportBook {
+    /// A statement in which nothing is turned into another currency: below each other what there is of each.
+    public func eachUnit(_ options: ColumnOptions, _ draw: (ReportBook, ColumnOptions) throws -> ColumnTable) throws -> UnitTable {
+        struct Key: Hashable {
+            let kind: ReportLine.Kind
+            let depth: Int
+        }
+        var all = options
+        (all.showsUnused, all.blanksZeros) = (true, false)
+        // The names of all lines in their order. What an account has itself, beside what is in it, has a line only in some units.
+        var lines: [ReportLine] = [], columns: [ColumnTable.Column] = [], shown: Set<Key> = [], amounts: [Key: [[UnitTable.Amount]]] = [:]
+        for unit in usedUnits {
+            let book = kept(in: unit), table = try draw(book, all)
+            columns = table.columns
+            var place = 0
+            for line in table.lines {
+                if let found = lines[place...].firstIndex(where: { $0.kind == line.kind && $0.depth == line.depth }) { place = found } else { lines.insert(line, at: place) }
+                place += 1
+                var cells = amounts[Key(kind: line.kind, depth: line.depth)] ?? columns.map { _ in [] }
+                for (index, amount) in line.amounts.enumerated() {
+                    if let amount, amount.num != 0 { cells[index].append(.init(amount: amount.normalized(), unit: unit?.id, isCurrency: unit.map { $0.space == "CURRENCY" } ?? true)) }
+                }
+                amounts[Key(kind: line.kind, depth: line.depth)] = cells
+            }
+            if options.showsUnused { continue }
+            var some = all
+            some.showsUnused = false
+            for line in try draw(book, some).lines { shown.insert(Key(kind: line.kind, depth: line.depth)) }
+        }
+        // Where there is nothing it is nothing of what the account is in.
+        for line in lines where !options.blanksZeros {
+            let key = Key(kind: line.kind, depth: line.depth), unit: CommodityRef?
+            switch line.kind {
+            case .heading: continue
+            case .account(let id), .subtotal(let id): unit = units?.units[id]
+            default: unit = nil
+            }
+            amounts[key] = amounts[key]?.map { $0.isEmpty ? [.init(amount: .zero, unit: unit?.id, isCurrency: unit.map { $0.space == "CURRENCY" } ?? true)] : $0 }
+        }
+        let found = lines.map { (line: $0, key: Key(kind: $0.kind, depth: $0.depth)) }.filter { options.showsUnused || shown.contains($0.key) }
+        return UnitTable(columns: columns, lines: found.map { .init(line: ReportLine($0.line.kind, name: $0.line.name, depth: $0.line.depth, amounts: []), amounts: amounts[$0.key] ?? []) })
+    }
+
     private func table(_ columns: [Balances], _ part: ReportPart, _ options: ColumnOptions) throws -> [ReportLine] {
         var totals: [Guid: [Money]] = [:]
         @discardableResult
@@ -79,9 +140,9 @@ extension ReportBook {
 
     private func blanked(_ amounts: [Money], _ options: ColumnOptions) -> [Money?] { amounts.map { options.blanksZeros && $0.num == 0 ? nil : $0 } }
 
-    /// The first day, a day after each step, and the last day.
-    public func balanceSheets(from: String, to: String, every step: ChartOptions.Step, _ options: ColumnOptions = .init()) throws -> ColumnTable {
-        var days = Self.points(from: from, to: to, step, isFlow: false).map(\.to)
+    /// The first day, a day after each step, and the last day. Without steps only the last day.
+    public func balanceSheets(from: String, to: String, every step: ChartOptions.Step?, _ options: ColumnOptions = .init()) throws -> ColumnTable {
+        var days = step.map { Self.points(from: from, to: to, $0, isFlow: false).map(\.to) } ?? [to]
         guard days.count <= options.mostColumns else { throw ReportError.tooManyColumns }
         if options.isNewestFirst { days.reverse() }
         let columns = try days.map { day in try balances(worthOn: day, options.prices) { date, _ in date <= day } }
@@ -100,9 +161,9 @@ extension ReportBook {
     /// GnuCash counts what empties a finished year here, though not in its other income statements, so that such a year has no profit.
     /// This does so only without a pattern.
     public func incomeStatements(
-        from: String, to: String, every step: ChartOptions.Step, closing: EntryPattern? = .closing, _ options: ColumnOptions = .init()
+        from: String, to: String, every step: ChartOptions.Step?, closing: EntryPattern? = .closing, _ options: ColumnOptions = .init()
     ) throws -> ColumnTable {
-        var spans = Self.points(from: from, to: to, step, isFlow: true).map { ColumnTable.Column(from: $0.from ?? from, to: $0.to) }
+        var spans = step.map { Self.points(from: from, to: to, $0, isFlow: true).map { ColumnTable.Column(from: $0.from ?? from, to: $0.to) } } ?? [.init(from: from, to: to)]
         guard spans.count <= options.mostColumns else { throw ReportError.tooManyColumns }
         if options.isNewestFirst { spans.reverse() }
         if options.hasWhole, spans.count > 1 { spans.insert(.init(from: from, to: to), at: options.isNewestFirst ? 0 : spans.count) }

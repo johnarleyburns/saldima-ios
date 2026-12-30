@@ -28,7 +28,7 @@ enum GnuCashReports {
         var usual: ReportSettings {
             var now = ReportSettings()
             (now.choices, now.ledger, now.chart) = (.usual(for: report), .usual(for: report), .usual(for: report))
-            if hasColumns { (now.choices.levels, now.choices.parents, now.choices.showsRates) = (nil, .total, true) }
+            if hasColumns { (now.choices.levels, now.choices.parents, now.choices.showsRates, now.choices.keepsUnits) = (nil, .total, true, true) }
             now.ledger.search.ignoresCase = false
             now.ledger.keepsUnits = [.transactionReport, .generalLedger, .reconciliationReport].contains(report)
             switch name {
@@ -223,6 +223,8 @@ enum GnuCashReports {
             "Show original currency amount", "Step Size", "Suppress $0.00 values", "Use Full Account Name", "Use Full Other Account Name",
             // A budget always has its total.
             "Show Column with Totals",
+            // Shares by lot always have all of these.
+            "Show date columns", "Show bought columns", "Show sold columns", "Show end columns", "Show realized gain columns", "Show unrealized gain columns", "Show CAGR columns",
             // Trading accounts are not seen here, and what they say stands with the gains.
             "Include Trading Accounts in report", "Include trading accounts total", "Label the trading accounts section",
             "Report format", "Negative amount format", "Font family", "Font size", "Template file", "CSS stylesheet file", "Extra Notes", "Show number of shares", "Show prices", "Share decimal places",
@@ -392,7 +394,7 @@ enum GnuCashReports {
         guard same.count > 1 else { return same.first }
         let settings = saved.settings
         return same.first {
-            $0.hasColumns == ((saved.report == .balanceSheet || saved.report == .incomeStatement) && settings.choices.step != nil)
+            $0.hasColumns == ((saved.report == .balanceSheet || saved.report == .incomeStatement) && (settings.choices.step != nil || settings.choices.keepsUnits))
                 && $0.usual.choices.showsEarnings == (saved.report == .balanceSheet && settings.choices.step == nil && settings.choices.showsEarnings) && $0.usual.chart.view == settings.chart.view
                 && ($0.usual.chart.look == settings.chart.look || ![.netWorth, .incomeAndExpenses].contains(saved.report))
         } ?? same.first

@@ -80,6 +80,8 @@ public struct TaxChoices: Codable, Equatable, Sendable {
     public var movesEstimates = true
     public var showsUnused = false
     public var showsTransactions = false
+    /// Other currencies count at the price of the last day, and not at that of each entry.
+    public var countsAtEnd = false
 
     public init() {}
 }

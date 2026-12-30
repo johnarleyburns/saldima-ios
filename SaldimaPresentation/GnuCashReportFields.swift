@@ -36,6 +36,9 @@ extension GnuCashReports {
         })
     }
 
+    /// It is there, but no number depends on it.
+    private static func still(_ key: String) -> Field { .init(key: key, read: { _ in nil }, write: { _, _ in true }) }
+
     private static func choice<Value: Equatable>(_ key: String, _ path: Path<Value>, _ values: [(String, Value)]) -> Field {
         .init(key: key, read: { settings in values.first { $0.1 == settings[keyPath: path] }.map { .symbol($0.0) } }, write: { value, settings in
             guard case .symbol(let name) = value, let found = values.first(where: { $0.0 == name }) else { return false }
@@ -142,7 +145,7 @@ extension GnuCashReports {
                 settings.choices.parents = isOn ? .total : .own
                 return true
             }),
-            all("Display/Label sections", \.choices.untitled), all("Display/Include totals", \.choices.untotalled),
+            flag("Commodities/Common Currency", \.choices.keepsUnits, false), all("Display/Label sections", \.choices.untitled), all("Display/Include totals", \.choices.untotalled),
             choice("General/Period duration", \.choices.step, [("disabled", nil)] + stepsOrNone), flag("General/Period order is most recent first", \.choices.isNewestFirst),
             flag("General/If more than 1 period column, include overall period?", \.choices.hasWhole),
         ]
@@ -219,14 +222,14 @@ extension GnuCashReports {
             ]
         case .trialBalance:
             return pattern("Closing", \.choices.closing) + pattern("Adjusting", \.choices.adjusting) + some + [
-                choice("Commodities/Price Source", \.choices.prices, prices),
+                still("Accounts/Levels of Subaccounts"), choice("Commodities/Price Source", \.choices.prices, prices),
                 accounts(\.choices.gross, "Merchandising/Gross adjustment accounts."), accounts(\.choices.incomeSummary, "Merchandising/Income summary accounts"),
                 choice("General/Report variation", \.choices.trial, [("current", .current), ("pre-adj", .beforeAdjusting), ("work-sheet", .workSheet)]),
             ]
         case .equityStatement: return some + [choice("Commodities/Price Source", \.choices.prices, prices)] + pattern("Closing", \.choices.closing)
         case .cashFlow:
             return [
-                accounts(\.choices.accounts, "Accounts/Account"), flag("Accounts/Always show sub-accounts", \.choices.includesChildren),
+                accounts(\.choices.accounts, "Accounts/Account"), flag("Accounts/Always show sub-accounts", \.choices.includesChildren), still("Accounts/Account Display Depth"),
                 choice("General/Price Source", \.choices.prices, prices), flag("General/Show Exchange Rates", \.choices.showsRates),
             ]
         case .transactionReport, .generalLedger, .reconciliationReport: return [accounts(\.ledger.accounts)] + ledger
@@ -248,11 +251,13 @@ extension GnuCashReports {
             return [
                 accounts(\.tax.accounts, "Accounts/Select Accounts (none = all)"), flag("Display/Do not print transaction detail", \.tax.showsTransactions, false),
                 flag("Display/Do not use special date processing", \.tax.movesEstimates, false),
+                choice("Display/Currency conversion date", \.tax.countsAtEnd, [("conv-to-tran-date", false), ("conv-to-report-date", true)]),
             ]
         case .customerSummary:
             return [
                 choice("Display/Sort Column", \.customers.order, [("customername", .name), ("profit", .profit), ("markup", .markup), ("sales", .sales), ("expense", .costs)]),
                 choice("Display/Sort Order", \.customers.isDescending, [("ascend", false), ("descend", true)]), flag("Display/Show Lines with All Zeros", \.customers.showsUnused),
+                accounts(\.customers.incomes, "Income Accounts/Income Accounts"), accounts(\.customers.expenses, "Expense Accounts/Expense Accounts"),
                 flag("Display/Show Inactive Customers", \.customers.showsInactive), flag("Display/Show Expense Column", \.customers.showsCosts),
             ]
         case .netWorth: return [accounts(\.chart.accounts), source, step, flag("Display/Show Asset & Liability", \.chart.hasBoth), flag("Display/Show Net Worth", \.chart.hasNet)]
@@ -290,8 +295,31 @@ extension GnuCashReports {
                 accounts(\.portfolio.accounts), flag("Accounts/Include accounts with no shares", \.portfolio.showsEmpty), choice("General/Price Source", \.portfolio.prices, prices),
             ] + (template.report == .investmentGains ? gains : [])
         case .shareLots:
-            return [accounts(\.lots.accounts), choice("General/Price source", \.lots.prices, prices), flag("Display/Include closed lots", \.lots.showsClosed)]
-        case .averageCost: return [accounts(\.choices.accounts, "General/Stock Account"), flag("General/Capitalise purchase commissions", \.capitalizes)]
+            return [
+                accounts(\.lots.accounts), choice("General/Price source", \.lots.prices, prices), flag("Display/Include closed lots", \.lots.showsClosed),
+                flag("Accounts/Include accounts with no lots", \.lots.showsUnsorted), flag("Accounts/Include accounts with no shares", \.lots.showsEmpty),
+                choice("Columns/Group gains by age (short term and long term)", \.lots.ages, [("no", .none), ("gains-only", .gains), ("gains-and-sales", .sales)]),
+                .init(key: "Columns/Long term gains age (years)", read: { .number("\($0.lots.years)") }, write: { value, settings in
+                    guard case .number(let digits) = value, let years = Double(digits) else { return false }
+                    settings.lots.years = min(max(years, 0), 50)
+                    return true
+                }),
+                flag("Columns/Show ROI columns", \.lots.hasReturns), flag("Display/Show lot split rows", \.lots.showsEntries),
+                flag("Validation/Include only accounts with warnings", \.lots.showsOnlyDoubtful), member("Validation/Warn if a lot has a blank title", \.lots.warnings, .untitled),
+                member("Validation/Warn if a lot has more than one bought split", \.lots.warnings, .mixed),
+                member("Validation/Warn if a lot's balance drops below zero", \.lots.warnings, .belowZero),
+                member("Validation/Warn if the 'Realized Gain/Loss' split(s) sum does not match the computed gains", \.lots.warnings, .gains),
+                member("Validation/Warn if the account balance does not match the computed lots' end balance", \.lots.warnings, .balance),
+                .init(key: "Validation/Warn if a split is not assigned to a lot", read: {
+                    .symbol($0.lots.listsUnsorted ? "list" : $0.lots.warnings.contains(.unsorted) ? "count" : "no")
+                }, write: { value, settings in
+                    guard [.symbol("list"), .symbol("count"), .symbol("no")].contains(value) else { return false }
+                    settings.lots.listsUnsorted = value == .symbol("list")
+                    if value == .symbol("no") { settings.lots.warnings.remove(.unsorted) } else { settings.lots.warnings.insert(.unsorted) }
+                    return true
+                }),
+            ]
+        case .averageCost: return [accounts(\.choices.accounts, "General/Stock Account"), flag("General/Capitalise purchase commissions", \.capitalizes), text("General/Action field filter for fees", \.feeWord)]
         case .securities: return divided.filter { !["Accounts/Levels of Subaccounts", "General/Show Average"].contains($0.key) }
         case .priceChart:
             func unit(_ key: String, _ path: Path<UnitCard?>) -> Field {
@@ -319,7 +347,6 @@ extension GnuCashReports {
                 }
                 return settings.budgeting.budget != nil
             })
-            let table = table.filter { $0.key != "Commodities/Show Exchange Rates" }
             switch template.report {
             case .budgetReport:
                 return [
@@ -332,13 +359,13 @@ extension GnuCashReports {
             case .budgetBalance:
                 return [budget, flag("Display/Include new/existing totals", \.budgeting.tellsNew)] + table + section("assets", .assets) + section("liabilities", .liabilities) + section("equity", .equity)
             case .budgetFlow:
-                return [budget, accounts(\.choices.accounts, "Accounts/Account"), .init(key: "General/Period", read: { $0.budgeting.first.map { .number("\($0 + 1)") } }, write: { value, settings in
+                return [budget, accounts(\.choices.accounts, "Accounts/Account"), choice("General/Price Source", \.choices.prices, prices), .init(key: "General/Period", read: { $0.budgeting.first.map { .number("\($0 + 1)") } }, write: { value, settings in
                     guard let period = number(value) else { return false }
                     (settings.budgeting.first, settings.budgeting.last) = (max(0, period - 1), max(0, period - 1))
                     return true
                 })]
             default:
-                return [budget, flag("Display/Running Sum", \.budgeting.addsUp), .init(key: "Accounts/Accounts", read: { $0.budgeting.account.map { list([$0]) } }, write: { value, settings in
+                return [budget, still("Accounts/Levels of Subaccounts"), flag("Display/Running Sum", \.budgeting.addsUp), .init(key: "Accounts/Accounts", read: { $0.budgeting.account.map { list([$0]) } }, write: { value, settings in
                     // It draws a chart for each. Here it is one at a time.
                     settings.budgeting.account = guids(value).min { $0.rawValue < $1.rawValue }
                     return guids(value).count == 1

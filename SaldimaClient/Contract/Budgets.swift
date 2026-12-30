@@ -223,6 +223,9 @@ public struct RunBudget: ToolCall, Equatable {
         public let rows: [RunReport.Row]
         public let lines: [Line]
         public let complete: Bool
+        /// Prices matter here, and what a statement counted with.
+        public var hasPrices = false
+        public var rates: [RunReport.Rate] = []
 
         public init(currency: String, budgets: [BudgetCard], budget: BudgetCard?, first: Int, last: Int, rows: [RunReport.Row], lines: [Line], complete: Bool) {
             (self.currency, self.budgets, self.budget, self.first, self.last) = (currency, budgets, budget, first, last)

@@ -108,6 +108,8 @@ public struct ReportChoices: Codable, Equatable, Sendable {
     public var showsOwnUnits = true
     /// Below it all, what one of each other currency and share is worth.
     public var showsRates = false
+    /// Side by side: nothing is turned into the currency of the book, and there is a sum for each.
+    public var keepsUnits = false
     /// Of an account summary.
     public var details: Set<Detail> = []
     public var hasEquityLast = true
@@ -141,6 +143,7 @@ public struct ReportChoices: Codable, Equatable, Sendable {
         var choices = ReportChoices()
         if report == .budgetReport { choices.levels = 2 }
         if report == .trialBalance { choices.prices = .averageCost }
+        if report == .budgetFlow { choices.prices = .latest }
         return choices
     }
 }
@@ -185,6 +188,8 @@ public struct RunReport: ToolCall, Equatable {
         public let amounts: [Amount?]
         /// What is in the account in its own unit, such as "20.50" of "EUR". Nil in the book's currency.
         public var own: Own?
+        /// When each currency stays by itself: for each column all that there is, and `amounts` is empty then.
+        public var each: [[Own]]?
         /// The details of the account that were asked for, in their order. A kind is "BANK".
         public var details: [Detail] = []
 

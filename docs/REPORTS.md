@@ -173,9 +173,15 @@ the app knows; what is not here yet stands in `SavedReportsTests.stillMissing`, 
 - [x] Trading accounts: the option of the book, and the sides that it adds to entries, kept right with every change (`scripts/make-trading-fixtures.py`). They are not
       shown. GnuCash's balance sheet has "Trading Gains" instead of "Unrealized Gains" then, with the amount that Saldima always has; its other reports are the same but for
       a cash flow without "Include Trading Accounts", which counts these sides as money in and out.
-- [ ] Budgets: which accounts, exchange rates, periods put together.
-- [ ] Shares by lot: short and long term, returns, dates, and its warnings.
-- [ ] Customer summary by chosen accounts, the tax report's day of exchange, fees by another word, the depth of a cash flow, and side by side in each currency.
+- [x] Budgets for some accounts (`scripts/budget-chosen-answers.py`, 36 pages), with notes, with all earlier and all later periods put together, and at any source of prices
+      (`scripts/more-options-answers.py`). A planned statement counts euros at the price of the evening before its first day, as GnuCash does. Different on purpose: the
+      flow of one period is counted at the end of that period, and not at the end of the one after it.
+- [x] Shares by lot: how long is long, returns, sales told apart by age, every purchase and sale, accounts without lots, and all six warnings
+      (`scripts/lots-options-answers.py`, 21 pages). Different on purpose: without a price GnuCash takes the shares for lost, and the app says that they have no price.
+- [x] Customer summary by chosen accounts, the tax report's day of exchange, another word for fees, and statements side by side in each currency
+      (`scripts/each-currency-answers.py`, 28 pages).
+
+Nothing is missing any more. "Levels" of the trial balance and the depth of a cash flow only move the names in GnuCash, and no number depends on them.
 
 ## Reports in Scheme
 

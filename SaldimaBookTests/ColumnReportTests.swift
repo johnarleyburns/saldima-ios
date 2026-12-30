@@ -145,6 +145,45 @@ struct ColumnReportTests {
         }
     }
 
+    /// scripts/each-currency-answers.py
+    @Test("each currency by itself, and shares by their number")
+    func eachUnit() async throws {
+        struct Case: Decodable {
+            struct Row: Decodable { let depth: Int, name: String, amounts: [[String]] }
+            let report: String, options: [String: Choice], rows: [Row]
+        }
+        let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/currency-desktop.gnucash")), book = try await store.reportBook()
+        await store.close()
+        let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/each-currency.json")))
+        #expect(cases.count == 28)
+        let steps: [String: ChartOptions.Step] = ["HalfYearDelta": .halfYear, "QuarterDelta": .quarter, "MonthDelta": .month]
+        for one in cases {
+            func text(_ key: String) -> String? { if case .text(let text) = one.options[key] { text } else { nil } }
+            func flag(_ key: String) -> Bool { if case .yes(let flag) = one.options[key] { flag } else { true } }
+            var options = ColumnOptions()
+            options.levels = text("Accounts/Levels of Subaccounts").flatMap(Int.init)
+            (options.addsUp, options.showsUnused) = (flag("Display/Parent account amounts include children"), flag("Display/Include accounts with zero total balances"))
+            options.isNewestFirst = flag("General/Period order is most recent first")
+            let from = try #require(text("General/Start Date")), to = try #require(text("General/End Date")), step = try #require(steps[text("General/Period duration") ?? ""])
+            let table = try book.eachUnit(options) { book, options in
+                try one.report.hasPrefix("Income") ? book.incomeStatements(from: from, to: to, every: step, closing: nil, options) : book.balanceSheets(from: from, to: to, every: step, options)
+            }
+            /// "17. ACME" is 17 ACME, and the signs of money are left as they are.
+            func plain(_ text: String) -> String {
+                let digits = text.replacing("\u{62F}.\u{643}", with: "").filter { $0.isASCII && ($0.isNumber || $0 == "." || $0 == "-") }, unit = text.filter(\.isLetter).suffix(4)
+                return "\(Double(digits.hasSuffix(".") ? String(digits.dropLast()) : digits) ?? .nan) \(["ACME", "FUND"].contains(unit) ? String(unit) : text.contains("$") ? "USD" : text.contains("\u{20AC}") ? "EUR" : text.contains("\u{A3}") ? "GBP" : text.contains("\u{A5}") ? "JPY" : "KWD")"
+            }
+            let mine = try table.lines.map { line in
+                [String(line.line.depth), words(line.line)] + (try line.amounts.map { try $0.filter { $0.amount.num != 0 }.map { "\(try #require(Double($0.amount.formatted(fraction: 10_000)))) \($0.unit ?? "USD")" }.sorted().joined(separator: ", ") })
+            }
+            let right = one.rows.filter { $0.name != "Net Income" }.map { row in
+                [String(row.depth), row.name] + row.amounts.map { $0.map(plain).filter { !$0.hasPrefix("0.0 ") && !$0.hasPrefix("-0.0 ") }.sorted().joined(separator: ", ") }
+            }
+            #expect(mine.count == right.count, "\(one.report) \(one.options)")
+            for (one, two) in zip(mine, right) where one != two { Issue.record("\(one) should be \(two)") }
+        }
+    }
+
     @Test("a finished year keeps its profit, although the entries that close it are in the book")
     func closed() async throws {
         let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/reports-desktop.gnucash"))

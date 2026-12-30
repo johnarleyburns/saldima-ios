@@ -3862,12 +3862,12 @@ extension XMLBookDocument {
     }
 
     /// What buying had cost, where the stock assistant of GnuCash writes it into the shares themselves.
-    func feeSides(of account: Guid) -> Set<Guid> {
+    func feeSides(of account: Guid, word: String) -> Set<Guid> {
         var found: Set<Guid> = []
         for transaction in transactions() where transaction.splits.contains(where: { $0.accountGuid == account }) {
             guard let node = transactionIndex[transaction.guid] else { continue }
             for split in splitNodes(node) {
-                if let id = guidValue(split, localName: "id"), guidValue(split, localName: "account") == account, text(split, "action") == "Fee" { found.insert(id) }
+                if let id = guidValue(split, localName: "id"), guidValue(split, localName: "account") == account, text(split, "action") == word { found.insert(id) }
             }
         }
         return found

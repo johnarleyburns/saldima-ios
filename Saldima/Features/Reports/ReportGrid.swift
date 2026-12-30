@@ -34,7 +34,7 @@ struct ReportGrid: View {
                     GridRow(alignment: .firstTextBaseline) {
                         pinned(name(row))
                         ForEach(Array(row.amounts.enumerated()), id: \.offset) { index, amount in
-                            Text(amount).font(.saldimaRowAmount).fixedSize()
+                            Text(amount).font(.saldimaRowAmount).multilineTextAlignment(.trailing).fixedSize()
                                 .accessibilityLabel(Text(verbatim: [row.title, columns.indices.contains(index) ? columns[index] : "", amount].joined(separator: ", ")))
                                 .accessibilityHidden(amount.isEmpty)
                         }

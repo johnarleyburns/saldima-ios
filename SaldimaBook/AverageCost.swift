@@ -45,7 +45,7 @@ public struct AverageCost: Equatable, Sendable {
 
 extension BookStore {
     /// With `capitalizes` what buying costs is a part of what the shares have cost, and otherwise it is taken from the gain.
-    public func averageCost(of account: Guid, from: String, to: String, capitalizes: Bool = true) throws -> AverageCost {
+    public func averageCost(of account: Guid, from: String, to: String, capitalizes: Bool = true, feeWord: String = "Fee") throws -> AverageCost {
         guard let document else { throw BookStoreError.cannotOpen }
         guard let units = document.foreignUnits(), units.units[account] != nil else { return AverageCost(steps: [], isComplete: true) }
         var types: [Guid: String] = [:]
@@ -66,7 +66,7 @@ extension BookStore {
         func money(_ amount: Int128) throws -> Money { try money(amount, coins) }
         func shares(_ count: Int128) throws -> Money { try money(count, 1_000_000) }
 
-        let fees = document.feeSides(of: account)
+        let fees = document.feeSides(of: account, word: feeWord)
         let all = try transactions().filter { !$0.voided && $0.date.prefix(10) <= to }.reversed().enumerated()
             .sorted { ($0.element.date.prefix(10), $0.offset) < ($1.element.date.prefix(10), $1.offset) }.map(\.element)
         var (count, cost, grossSoFar, netSoFar, dividends): (Int128, Int128, Int128, Int128, Int128) = (0, 0, 0, 0, 0)

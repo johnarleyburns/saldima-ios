@@ -69,6 +69,9 @@ public struct CustomerChoices: Codable, Equatable, Sendable {
     public var showsInactive = false
     public var showsUnused = false
     public var showsCosts = true
+    /// Nil for all accounts of the kind.
+    public var incomes: Set<Guid>?
+    public var expenses: Set<Guid>?
 
     public init() {}
 }

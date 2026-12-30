@@ -11,8 +11,12 @@ public struct RunAverageCost: ToolCall, Equatable {
     public let to: Day
     /// What buying costs is a part of what the shares have cost.
     public let capitalizes: Bool
+    /// The word in "Action" that marks what buying or selling has cost.
+    public let feeWord: String
 
-    public init(account: Guid?, from: Day, to: Day, capitalizes: Bool = true) { (self.account, self.from, self.to, self.capitalizes) = (account, from, to, capitalizes) }
+    public init(account: Guid?, from: Day, to: Day, capitalizes: Bool = true, feeWord: String = "Fee") {
+        (self.account, self.from, self.to, self.capitalizes, self.feeWord) = (account, from, to, capitalizes, feeWord)
+    }
 
     public enum Kind: String, Codable, CaseIterable, Sendable {
         case opened, bought, sold, soldShort, soldMoreShort, coveredShort, dividend, dividendOwed, reinvested, returned, distribution, gain, split, merged, other
