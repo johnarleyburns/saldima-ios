@@ -226,7 +226,7 @@ struct ReportModelLedgerTests {
         let totals = model.rows.filter { $0.title == "Total" }.compactMap(\.amounts.first)
         // One for each unit in the summary and at the end.
         #expect(Set(totals).count * 2 == totals.count, "\(totals)")
-        #expect(totals.contains { $0.hasPrefix("17") && $0.contains("ACME") } && totals.contains("$19,305.90"), "\(totals)")
+        #expect(totals.contains("ACME 17.0000") && totals.contains("KWD 100.125") && totals.contains("$19,305.90"), "\(totals)")
         #expect(model.rows.contains { $0.title == "More Acme" && $0.detail.contains("12 at 110.00 USD") && $0.amounts[0].contains("ACME") })
         #expect(model.rows.contains { $0.title == "Euros sold" && $0.detail.contains("-500 at 1.18 USD") })
         #expect(model.csv.contains("ACME") && model.html().contains("110.00 USD"))

@@ -126,7 +126,7 @@ extension LocalBook {
 
     private static func line(_ line: LedgerLine, _ fraction: Int64) throws -> RunLedger.Line {
         // Shares need more places than money does.
-        func cents(_ amount: Money) throws -> Amount { try decimal(amount, line.isShares ? 10_000 : fraction) }
+        func cents(_ amount: Money) throws -> Amount { try decimal(amount, line.isShares ? 10_000 : line.unit.map { Money.parts(of: $0) } ?? fraction) }
         let kind: RunLedger.Line.Kind = switch line.kind {
         case .heading(let level, let one): .heading(level, try group(one))
         case .entry: .entry
