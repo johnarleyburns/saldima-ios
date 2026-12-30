@@ -1,0 +1,173 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Options for saved report "Page", based on template "af02e925d0484745afb04f16e0524e87"
+(let ()
+  (define (options-gen)
+    (let
+         (
+           (options (gnc:report-template-new-options/report-guid "af02e925d0484745afb04f16e0524e87" "Sample Report"))
+           (new-embedded-report-ids '()) ;; only used with Multicolumn View Reports
+         )
+; Section: General
+
+
+; Section: Tab A
+
+
+; Section: Tab B
+
+
+; Section: Testing
+
+
+      options
+    )
+  )
+  (gnc:define-report 
+    'version 1
+    'name "Page"
+    'report-guid "11111111111111111111111111111111"
+    'parent-type "af02e925d0484745afb04f16e0524e87"
+    'options-generator options-gen
+    'menu-path (list gnc:menuname-custom)
+    'renderer (gnc:report-template-renderer/report-guid "af02e925d0484745afb04f16e0524e87" "Sample Report")
+  )
+)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Options for saved report "Everything", based on template "d8ba4a2e89e8479ca9f6eccdeb164588"
+(let ()
+  (define (options-gen)
+    (let
+         (
+           (options (gnc:report-template-new-options/report-guid "d8ba4a2e89e8479ca9f6eccdeb164588" "Multicolumn View"))
+           (new-embedded-report-ids '()) ;; only used with Multicolumn View Reports
+         )
+; Section: General
+
+(let ((option (gnc:lookup-option options
+                                 "General"
+                                 "Report name")))
+  ((lambda (o) (if o (gnc:option-set-value o "Everything"))) option))
+
+(let ((option (gnc:lookup-option options
+                                 "General"
+                                 "Number of columns")))
+  ((lambda (o) (if o (gnc:option-set-value o '2.0))) option))
+
+
+; Section: __general
+
+(let ((option (gnc:lookup-option options
+                                 "__general"
+                                 "report-list")))
+  ((lambda (o) (if o (gnc:option-set-value o '((4 1 1 #f) (5 1 1 #f) (6 2 1 #f))))) option))
+
+
+      ;;;; Options for embedded report
+      ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+      ;; options for report "End of last year"
+      (let ((options (gnc:report-template-new-options/report-guid "c4173ac99b2b448289bf4d11c731af13" "Balance Sheet")))
+; Section: Accounts
+
+(let ((option (gnc:lookup-option options
+                                 "Accounts"
+                                 "Levels of Subaccounts")))
+  ((lambda (o) (if o (gnc:option-set-value o 'all))) option))
+
+
+; Section: Commodities
+
+
+; Section: Display
+
+
+; Section: General
+
+(let ((option (gnc:lookup-option options
+                                 "General"
+                                 "Report name")))
+  ((lambda (o) (if o (gnc:option-set-value o "End of last year"))) option))
+
+(let ((option (gnc:lookup-option options
+                                 "General"
+                                 "Balance Sheet Date")))
+  ((lambda (o) (if o (gnc:option-set-value o '(relative . end-prev-year)))) option))
+
+
+        (set! new-embedded-report-ids
+          (append
+            new-embedded-report-ids
+              (list (gnc:restore-report-by-guid-with-custom-template #f "c4173ac99b2b448289bf4d11c731af13" "Balance Sheet" "" options))
+          )
+        )
+      )
+
+      ;;;; Options for embedded report
+      ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+      ;; options for report "Net Worth Linechart"
+      (let ((options (gnc:report-template-new-options/report-guid "d8b63264186b11e19038001558291366" "Net Worth Linechart")))
+; Section: Accounts
+
+
+; Section: Display
+
+
+; Section: General
+
+(let ((option (gnc:lookup-option options
+                                 "General"
+                                 "Step Size")))
+  ((lambda (o) (if o (gnc:option-set-value o 'QuarterDelta))) option))
+
+
+        (set! new-embedded-report-ids
+          (append
+            new-embedded-report-ids
+              (list (gnc:restore-report-by-guid-with-custom-template #f "d8b63264186b11e19038001558291366" "Net Worth Linechart" "" options))
+          )
+        )
+      )
+
+      ;;;; Options for embedded report
+      ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+      ;; options for report "Sample Graphs"
+      (let ((options (gnc:report-template-new-options/report-guid "2eff1729072e411ab124065b850dee6a" "Sample Graphs")))
+; Section: General
+
+
+        (set! new-embedded-report-ids
+          (append
+            new-embedded-report-ids
+              (list (gnc:restore-report-by-guid-with-custom-template #f "2eff1729072e411ab124065b850dee6a" "Sample Graphs" "" options))
+          )
+        )
+      )
+
+      ;;;; Update Section: __general
+      ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+      (let*
+        (
+          (option (gnc-lookup-option (gnc:optiondb options) "__general" "report-list"))
+          (saved-report-list (GncOption-get-value option))
+        )
+        (
+          (lambda (option)
+            (if option ((gnc:option-setter option) (map (lambda (x y) (cons x (cdr y))) new-embedded-report-ids saved-report-list)))
+          )
+          option
+        )
+      )
+
+      options
+    )
+  )
+  (gnc:define-report 
+    'version 1
+    'name "Everything"
+    'report-guid "193d644d04f94e5ea5ee131ca4e80411"
+    'parent-type "d8ba4a2e89e8479ca9f6eccdeb164588"
+    'options-generator options-gen
+    'menu-path (list gnc:menuname-custom)
+    'renderer (gnc:report-template-renderer/report-guid "d8ba4a2e89e8479ca9f6eccdeb164588" "Multicolumn View")
+  )
+)

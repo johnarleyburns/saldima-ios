@@ -43,11 +43,15 @@ extension View {
             case .statement(let kind):
                 StatementView(session: session, kind: kind)
             case .reports:
-                ReportsView(model: session.savedReports)
+                ReportsView(app: app, session: session, model: session.savedReports)
             case .report(let report):
                 ReportView(app: app, session: session, report: report)
             case .savedReport(let saved):
-                ReportView(app: app, session: session, saved: saved)
+                if saved.report == .several {
+                    SeveralReportsView(app: app, session: session, page: saved)
+                } else {
+                    ReportView(app: app, session: session, saved: saved)
+                }
             case .register(let account):
                 ReportView(app: app, session: session, report: .register, account: account)
             case .backup:

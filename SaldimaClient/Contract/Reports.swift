@@ -28,6 +28,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case register
     /// About one customer, vendor, employee or job, asked for with `RunParty`. It is opened from there.
     case party
+    /// Other reports on one page, which its settings hold.
+    case several
 
     public var id: Self { self }
     /// It lists transactions, and is asked for with `RunLedger`.

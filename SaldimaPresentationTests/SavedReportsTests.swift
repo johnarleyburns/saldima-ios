@@ -79,6 +79,83 @@ struct SavedReportsTests {
         #expect(SavedReportFile.read(Data("no".utf8)).isEmpty)
     }
 
+    // MARK: Several on one page
+
+    @Test("several reports stand on one page, each with its own days and options")
+    func several() async throws {
+        try await open()
+        let tools = phone.tools, saves = SavedReportsModel(tools: tools, clock: phone.clock, ids: phone.ids, when: phone.when)
+        let new: @MainActor (ReportName) -> ReportModel = { [phone] in ReportModel($0, tools: tools, clock: phone.clock, when: phone.when) }
+        let gains = new(.investmentGains)
+        gains.portfolio.basis = .firstIn
+        #expect(await saves.save(gains, as: "Gains"))
+
+        let page = SeveralReportsModel(nil, saves: saves, ids: phone.ids, new: new)
+        #expect(page.isNew && !page.canSave && page.saved.map(\.name) == ["Gains"])
+        page.add(.balanceSheet)
+        page.add(try #require(page.saved.first))
+        page.add(.taxStatement)
+        page.add(.party)
+        page.add(.several)
+        #expect(page.parts.map(\.model.title) == ["Balance sheet", "Gains", "Sales tax statement"] && page.parts[2].model.period == .lastQuarter && !page.canSave)
+        page.name = " The year "
+        #expect(await page.save())
+        #expect(!page.isNew && saves.reports.map(\.name) == ["Gains", "The year"] && page.saved.count == 1)
+
+        page.move(IndexSet(integer: 0), to: 2)
+        #expect(page.parts.map(\.model.title) == ["Gains", "Balance sheet", "Sales tax statement"])
+        page.move(IndexSet(integer: 2), to: 0)
+        #expect(page.parts.map(\.model.title) == ["Sales tax statement", "Gains", "Balance sheet"])
+        page.remove(IndexSet(integer: 0))
+        page.parts[1].model.choose(.lastYear)
+        await page.keepChanges()
+        // The saved one is still as it was.
+        page.parts[0].model.portfolio.basis = .average
+        await page.keepChanges()
+        #expect(saves.reports[0].settings.portfolio.basis == .firstIn)
+
+        let stored = try #require(saves.reports.last), again = SeveralReportsModel(stored, saves: saves, ids: phone.ids, new: new)
+        #expect(again.name == "The year" && again.parts.map(\.model.title) == ["Gains", "Balance sheet"] && again.parts[1].model.period == .lastYear)
+        #expect(again.parts.map(\.model.settings) == page.parts.map(\.model.settings) && !again.isKnown)
+        for part in again.parts { await part.model.load() }
+        #expect(again.isKnown)
+        let html = again.html()
+        #expect(html.contains("<h1>The year</h1>") && html.contains("<h2>Gains</h2>") && html.contains("<h2>Balance sheet</h2>") && html.components(separatedBy: "<html").count == 2)
+
+        again.remove(IndexSet(integersIn: 0..<2))
+        await again.keepChanges()
+        #expect(!again.canSave && saves.reports.count == 2)
+        again.discard()
+        #expect(again.parts.count == 2)
+
+        // A report that a later version put on it is left out, and the page stays.
+        var raw = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode([stored])) as? [[String: Any]])
+        var settings = try #require(raw[0]["settings"] as? [String: Any]), parts = try #require(settings["parts"] as? [[String: Any]])
+        parts[0]["report"] = "somethingNew"
+        settings["parts"] = parts
+        raw[0]["settings"] = settings
+        let left = try SavedReportFile.read(JSONSerialization.data(withJSONObject: raw))
+        #expect(left.first?.settings.parts == stored.settings.parts.map { [$0[1]] })
+    }
+
+    @Test("GnuCash's page with several reports is read, and written for it")
+    func columns() throws {
+        let text = try String(contentsOf: Self.root.appendingPathComponent("Fixtures/reports/saved-columns-2.8"), encoding: .utf8)
+        let found = try GnuCashReports.read(text, today: Self.today, dayOf: Self.utc, ids: phone.ids)
+        let page = try #require(found.reports.first { $0.name == "Everything" }), parts = try #require(page.settings.parts)
+        #expect(page.report == .several && parts.map(\.report) == [.balanceSheet, .netWorth] && parts.map(\.name) == ["End of last year", ""])
+        #expect(parts[0].settings.period == "lastYear" && parts[0].settings.choices.levels == nil && parts[1].settings.chart.step == .quarter && parts[1].settings.chart.look == .line)
+        #expect(Set(found.unknown) == ["Page", "Sample Graphs"] && found.leftOut.isEmpty)
+
+        let ours = GnuCashReports.write([page], today: Self.today), again = try GnuCashReports.read(ours, today: Self.today, dayOf: Self.utc, ids: phone.ids)
+        let back = try #require(again.reports.first)
+        #expect(back.id == page.id && back.name == page.name && back.settings.parts?.map(\.settings) == parts.map(\.settings) && back.settings.parts?.map(\.name) == parts.map(\.name))
+        #expect(again.unknown.isEmpty && again.leftOut.isEmpty)
+        // GnuCash 5.16 opens this very text and draws both.
+        let golden = Self.root.appendingPathComponent("Fixtures/reports/columns-by-saldima.scm")
+        #expect((try? ours == String(contentsOf: golden, encoding: .utf8)) == true, "TEXT\n\(ours)\nEND")
+    }
+
     // MARK: GnuCash
 
     private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

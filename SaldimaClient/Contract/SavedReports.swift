@@ -16,6 +16,8 @@ public struct ReportSettings: Codable, Equatable, Sendable {
     public var lots = LotChoices()
     public var budgeting = BudgetChoices()
     public var capitalizes = true
+    /// The reports on a page with several. One without a name is called what it is.
+    public var parts: [SavedReport]?
 
     public init() {}
 }

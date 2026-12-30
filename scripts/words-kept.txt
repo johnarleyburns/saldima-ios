@@ -51,3 +51,4 @@ ReportModelLedger.swift|Box
 # What GnuCash calls its reports and options in its files.
 GnuCashReports.swift|
 GnuCashReportFields.swift|
+SeveralReportsModel.swift|<article class=
