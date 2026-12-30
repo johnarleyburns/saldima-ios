@@ -8,7 +8,8 @@ import SaldimaCore
 /// Payments, as they stand on checks.
 extension LocalBook {
     func checks(_ call: GetChecks) async throws -> GetChecks.Reply {
-        let store = try opened().store, paths = try await paths(in: store), own = try await currency(of: store)
+        let store = try opened().store
+        let paths = try await self.paths(in: store), own = try await currency(of: store)
         let banks = Set(Self.flat(try await store.accounts()).filter { $0.account.accountType == "BANK" }.map(\.account.guid))
         let from = call.account.map { [$0] } ?? banks
         var addresses: [String: [String]] = [:]
