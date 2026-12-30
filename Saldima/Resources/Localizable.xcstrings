@@ -47823,6 +47823,83 @@
     }
    }
   },
+  "Find what adds up": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ابحث عمّا يطابق الرصيد"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Passende Buchungen suchen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscar lo que cuadra"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chercher ce qui correspond"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cerca ciò che quadra"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "合う取引を探す"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "맞는 거래 찾기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zoek wat klopt"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Encontrar o que confere"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Найти, что сходится"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "查找相符的分录"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "尋找相符的分錄"
+     }
+    }
+   }
+  },
   "Finish": {
    "extractionState": "manual",
    "localizations": {
@@ -68856,6 +68933,83 @@
     }
    }
   },
+  "More than one combination adds up to that balance, so please tick them yourself.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هناك أكثر من مجموعة تعطي هذا الرصيد، لذا يُرجى التأشير عليها بنفسك."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mehr als eine Kombination ergibt diesen Saldo. Bitte hake sie selbst ab."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Más de una combinación da ese saldo, así que márcalas tú."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plusieurs combinaisons donnent ce solde. Veuillez les cocher vous-même."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Più di una combinazione dà questo saldo, quindi spuntale tu."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この残高になる組み合わせが複数あるため、ご自身でチェックしてください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "그 잔액이 되는 조합이 둘 이상이므로 직접 표시해 주세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Meer dan één combinatie komt op dat saldo uit, dus vink ze zelf aan."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mais de uma combinação resulta nesse saldo, então marque você mesmo."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "К этому остатку приводит несколько сочетаний, отметьте записи сами."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "有多种组合都符合该余额，请自行勾选。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "有多種組合都符合該餘額，請自行勾選。"
+     }
+    }
+   }
+  },
   "More was paid after this. Take the last payment back first.": {
    "extractionState": "manual",
    "localizations": {
@@ -73549,6 +73703,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "還沒有預算"
+     }
+    }
+   }
+  },
+  "No combination of these entries adds up to that balance.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا توجد مجموعة من هذه القيود تعطي هذا الرصيد."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Keine Kombination dieser Buchungen ergibt diesen Saldo."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ninguna combinación de estos asientos da ese saldo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aucune combinaison de ces écritures ne donne ce solde."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessuna combinazione di queste registrazioni dà questo saldo."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この残高になる取引の組み合わせはありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 거래들로는 그 잔액이 되는 조합이 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Geen combinatie van deze boekingen komt op dat saldo uit."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nenhuma combinação destes lançamentos resulta nesse saldo."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ни одно сочетание этих записей не даёт такого остатка."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "这些分录的任何组合都不符合该余额。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "這些分錄的任何組合都不符合該餘額。"
      }
     }
    }
@@ -122095,6 +122326,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "已有同名的付款條件。"
+     }
+    }
+   }
+  },
+  "There are too many entries to try every combination. Tick those that you know, or choose an earlier day.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "القيود أكثر من أن تُجرَّب كل المجموعات. أشّر على ما تعرفه أو اختر يومًا أبكر."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es sind zu viele Buchungen, um jede Kombination zu probieren. Hake ab, was du kennst, oder wähle einen früheren Tag."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hay demasiados asientos para probar todas las combinaciones. Marca los que conozcas o elige un día anterior."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il y a trop d'écritures pour essayer toutes les combinaisons. Cochez celles que vous connaissez ou choisissez un jour plus tôt."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ci sono troppe registrazioni per provare ogni combinazione. Spunta quelle che conosci o scegli un giorno precedente."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "取引が多すぎてすべての組み合わせを試せません。わかるものにチェックを付けるか、前の日付を選んでください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "거래가 너무 많아 모든 조합을 시도할 수 없습니다. 아는 것을 표시하거나 더 이른 날짜를 선택하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er zijn te veel boekingen om elke combinatie te proberen. Vink aan wat je kent of kies een eerdere dag."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Há lançamentos demais para testar todas as combinações. Marque os que você conhece ou escolha um dia anterior."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Записей слишком много, чтобы перебрать все сочетания. Отметьте известные или выберите более ранний день."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分录太多，无法尝试所有组合。请勾选您确定的分录，或选择更早的日期。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分錄太多，無法嘗試所有組合。請勾選您確定的分錄，或選擇更早的日期。"
      }
     }
    }

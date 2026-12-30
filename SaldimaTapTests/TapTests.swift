@@ -1015,6 +1015,8 @@ final class TapTests: XCTestCase {
 
     func testSharePricesComeFromTheInternet() {
         let app = start("-tap-shares")
+        // One suggestion at a time, and the backup comes first.
+        app.buttons["Not now"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Some shares have no price'")).firstMatch.waitForExistence(timeout: 15))
         picture("95 shares without a price")
         tap("Check prices online", in: app)
@@ -1073,7 +1075,8 @@ final class TapTests: XCTestCase {
         fill("What it is for", with: "Advice", in: app)
         fill("0.00", with: "100", in: app)
         app.swipeUp()
-        tap("More", in: app)
+        // Not the tab below, which has the same name.
+        app.collectionViews.buttons["More"].firstMatch.tap()
         app.swipeUp()
         picture("59 currency of an invoice")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Currency'")).firstMatch.tap()

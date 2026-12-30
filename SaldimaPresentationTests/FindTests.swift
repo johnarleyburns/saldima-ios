@@ -96,6 +96,29 @@ struct FindTests {
         #expect(model.features.contains(.banks) && model.foundAccounts.map(\.name) == ["Bank"])
     }
 
+    @Test("what makes up a statement's balance is ticked when there is one answer only")
+    func ticks() async throws {
+        let find = try await open(), bank = try #require(find.accounts.first { $0.name == "Bank" })
+        let model = ReconcileModel(bank, tools: phone.tools, clock: phone.clock, when: phone.when)
+        await model.load()
+        #expect(model.starting == "$1,851.17" && !model.canSearch)
+        model.ending = "2043.18"
+        #expect(model.canSearch && model.difference == "$897.50")
+        await model.searchTicks()
+        #expect(model.isBalanced && model.problem == nil)
+        #expect(Set(model.rows.filter(\.isTicked).map(\.amount)) == ["-$800.00", "$120.50", "-$25.99", "$1,000.00", "-$102.50"])
+
+        // The rent of March is as good as that of April.
+        let other = ReconcileModel(bank, tools: phone.tools, clock: phone.clock, when: phone.when)
+        await other.load()
+        other.ending = "325.68"
+        await other.searchTicks()
+        #expect(!other.isBalanced && other.problem?.hasPrefix("More than one combination") == true)
+        other.ending = "1145.69"
+        await other.searchTicks()
+        #expect(other.problem == "No combination of these entries adds up to that balance.")
+    }
+
     @Test("More lists every feature, and each only once")
     func more() {
         let listed = Feature.groups.flatMap(\.features)

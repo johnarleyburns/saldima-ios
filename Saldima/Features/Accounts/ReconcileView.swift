@@ -79,6 +79,7 @@ struct ReconcileView: View {
                 .accessibilityLabel(row.spoken)
                 .accessibilityAddTraits(row.isTicked ? [.isButton, .isSelected] : .isButton)
             }
+            if model.canSearch { Button("Find what adds up", systemImage: "wand.and.stars") { Task { await model.searchTicks() } } }
             if model.rows.isEmpty { Text("Nothing is left to reconcile up to this day.").foregroundStyle(.secondary) }
         } header: {
             HStack {

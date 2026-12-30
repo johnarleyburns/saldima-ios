@@ -294,7 +294,8 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
 Found on December 30, 2026, when every screen was held against the menus of GnuCash and the parity list. None of these is on the phone yet:
 
 - [x] 7.7 Finding entries by words, amount, dates, account and state, across the whole book, and finding an account by name (`Finding.swift`, the tab Find).
-- [ ] 7.8 Auto-clear, renumbering subaccounts, and handing an account's colour or switches on to the ones inside.
+- [x] 7.8a Auto-clear, as "Find what adds up" in a reconciliation (`AutoClear.swift`). It ticks only when there is one answer.
+- [ ] 7.8b Renumbering subaccounts, and handing an account's colour or switches on to the ones inside.
 - [ ] 7.9 Changing a security's name, symbol and market after it was made.
 - [ ] 7.10 Customers, vendors, prices and the account tree from CSV, and the account tree and entries out to CSV.
 - [ ] 7.11 Limits for an account's balance, entries that are locked after so many days, the split's action as number, a customer's credit limit,
