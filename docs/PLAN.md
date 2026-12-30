@@ -222,7 +222,10 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
 - [x] 6b.1a The conversation with the bank (`SaldimaClient/FinTS`): signing in, ways of confirming (in the bank's app, a TAN, a picture), accounts,
   balances and entries as MT940 or CAMT, tested against a made-up bank. Never yet against a real one. The registration comes from the secret
   `FINTS_PRODUCT_ID` into the TestFlight build (`scripts/hide-registration.py`).
-- [ ] 6b.1b Linking and refreshing in the app, with the list of banks or a bank's address typed by hand. Then somebody with a German account has to try it.
+- [x] 6b.1b Linking and refreshing in the app (`GermanBank.swift`, `BankTalk.swift`): the bank's number and address typed by hand, one visit for all
+  accounts of a bank, the PIN kept only when asked to, and forgotten as soon as the bank refuses it.
+- [ ] 6b.1c The bank's address from its number, out of the list that came with the registration and stays out of this repo.
+- [ ] 6b.1d Somebody with a German account tries it. Then take out `bankSite` in the store texts.
 - [ ] 6b.1 FinTS 3.0 with PIN and TAN for German banks, from the phone straight to the bank, nothing in between.
   The app must be registered with the Deutsche Kreditwirtschaft, which is free and takes weeks: owner's step.
   Sent on December 27, 2026. The number came on December 30, 2026, with the list of banks. Both stay out of this repo. Its rules:

@@ -40,6 +40,8 @@ If these disagree, stop and write it under "Open questions" in the plan.
   token leads to, for a refresh that the person asks for. `BankService` lists the ones we name for each
   country: anyone can sign up there, and no integration or contract of ours is needed (owner, 2026-12-25).
   Do not add another server without the owner's word.
+- German banks are asked directly over FinTS, read only (owner, 2026-12-30). User name, PIN and access live in the Keychain only. The registration
+  number and the bank list never go into the repo or a log. A wrong PIN is never sent twice by itself.
 - A bank's address is a secret: only in the Keychain, on this device, never in `bank.json` or a log.
 - Nothing stored there was deleted, and nothing may be without his explicit word.
 - `SaldimaClient` holds the call types the web service had. They are how the screens ask `LocalBook`.
