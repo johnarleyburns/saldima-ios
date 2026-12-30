@@ -891,9 +891,11 @@ final class TapTests: XCTestCase {
 
     func testChecksArePrinted() {
         let app = start()
+        tap("Show all accounts", in: app)
+        expect("All accounts", in: app)
         tap("Business Checking", in: app)
         expect("Business Checking", in: app)
-        app.navigationBars.buttons["More"].firstMatch.tap()
+        app.navigationBars["Business Checking"].buttons["More"].tap()
         app.buttons["Print checks"].firstMatch.tap()
         expect("Print checks", in: app)
         XCTAssertFalse(app.buttons["Next"].isEnabled)
