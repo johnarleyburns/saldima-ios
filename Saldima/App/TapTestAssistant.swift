@@ -10,6 +10,7 @@ import SaldimaPresentation
 /// words and an amount, in this order. If the PDF was read out of order, nothing adds up.
 struct TapTestAssistant: HTTPTransport {
     func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+        if request.url.host() == TapTestGermanBank.host { return TapTestGermanBank.answer(request) }
         if request.url.host() == "www.alphavantage.co" { return try Self.price(request.url) }
         guard request.url.host() == "api.anthropic.com" else { throw URLError(.notConnectedToInternet) }
         if request.method == .get {

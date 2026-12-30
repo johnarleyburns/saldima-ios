@@ -8,6 +8,7 @@ import SaldimaPresentation
 struct ConnectBankView: View {
     let app: AppModel
     let model: ConnectBankModel
+    let talk: BankTalkModel
     /// Shown by itself, so it says what it is for, and that it can wait.
     var isOffer = false
     var notNow: () -> Void = {}
@@ -17,7 +18,9 @@ struct ConnectBankView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if talk.question != nil { BankQuestionSections(talk: talk) }
                 switch model.step {
+                case .token where model.isWorking && model.hasGermanBanks && country == "DE": EmptyView()
                 case .token: token
                 case .choosing: choosing
                 case .done:
@@ -41,10 +44,12 @@ struct ConnectBankView: View {
             .toolbar {
                 ToolbarItem(placement: model.step == .done ? .confirmationAction : .cancellationAction) {
                     Button(model.step == .done ? say("Done") : isOffer && model.step == .token ? say("Not now") : say("Cancel")) {
+                        // While the bank waits, this only takes the question back.
+                        if model.isWorking { return talk.giveUp() }
                         if isOffer, model.step == .token { notNow() }
                         dismiss()
                     }
-                    .disabled(model.isWorking)
+                    .disabled(model.isWorking && talk.question == nil)
                 }
                 if model.step == .choosing {
                     ToolbarItem(placement: .confirmationAction) {
@@ -56,6 +61,8 @@ struct ConnectBankView: View {
         .interactiveDismissDisabled(model.isWorking)
         .announces(model.problem)
         .coveredWhenAway(app)
+        .onAppear { talk.isInline = true }
+        .onDisappear { talk.isInline = false }
     }
 
     @ViewBuilder private var token: some View {
@@ -77,18 +84,16 @@ struct ConnectBankView: View {
             .pickerStyle(.navigationLink)
         }
         let services = BankService.serving(country)
-        if let first = services.first {
+        if country == "DE", model.hasGermanBanks {
+            german
+            if !services.isEmpty { Section { DisclosureGroup("Other services") { others(services) } } }
+        } else if let first = services.first {
             Section {
                 Link(say("Sign up with \(first.name)"), destination: first.site)
                 Text(first.hint)
                 if services.count > 1 {
                     DisclosureGroup("Other services") {
-                        ForEach(services.dropFirst()) { service in
-                            VStack(alignment: .leading, spacing: Spacing.xs) {
-                                Link(service.name, destination: service.site)
-                                Text(service.hint).font(.saldimaNote).foregroundStyle(.secondary)
-                            }
-                        }
+                        others(Array(services.dropFirst()))
                     }
                 }
             } header: {
@@ -111,10 +116,45 @@ struct ConnectBankView: View {
             }
             .disabled(model.isWorking)
         } header: {
-            Text("2. Paste it here")
+            Text(country == "DE" && model.hasGermanBanks ? say("Or paste a setup token of another service") : say("2. Paste it here"))
         } footer: {
             Text("It works once. This iPhone keeps the connection in its Keychain and asks the service itself. A new iPhone needs a new token.")
         }
+    }
+
+    private func others(_ services: [BankService]) -> some View {
+        ForEach(services) { service in
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Link(service.name, destination: service.site)
+                Text(service.hint).font(.saldimaNote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Straight from this phone to the bank.
+    @ViewBuilder private var german: some View {
+        @Bindable var model = model
+        Section {
+            TextField("Bank number", text: $model.german.bank).keyboardType(.numberPad)
+            TextField("FinTS address", text: $model.german.address).keyboardType(.URL)
+        } header: {
+            Text("Your bank")
+        } footer: {
+            Text("The bank number (BLZ) has eight digits. The address starts with https:// and is on your bank's help pages about FinTS or HBCI.")
+        }
+        Section {
+            TextField("User name", text: $model.german.user)
+            TextField("Customer number, if you have one", text: $model.german.customer)
+            SecureField("PIN", text: $model.german.pin)
+            Toggle("Keep the PIN in the Keychain", isOn: $model.german.keepsPin)
+            Button("Connect") { Task { await model.connectGerman() } }.disabled(!model.german.isComplete || model.isWorking)
+        } header: {
+            Text("Your online banking")
+        } footer: {
+            Text("This iPhone asks your bank directly, with nothing in between. Saldima can read your accounts, and can never move money. Without the PIN in the Keychain, you enter it each time.")
+        }
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled()
     }
 
     /// By name, in the phone's language, and with the phone's own among them.
@@ -145,7 +185,7 @@ struct ConnectBankView: View {
                 }
             }
         } header: {
-            Text("3. Choose the accounts")
+            Text(country == "DE" && model.hasGermanBanks ? say("Choose the accounts") : say("3. Choose the accounts"))
         } footer: {
             Text("Match each one to the account in your book that it belongs to, or have a new one made.")
         }

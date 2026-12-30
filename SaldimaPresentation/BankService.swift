@@ -64,6 +64,7 @@ public struct BankService: Hashable, Identifiable, Sendable {
 
     /// What to call whoever is behind an address.
     static func name(of address: String) -> String {
+        if let german = GermanBank(address) { return german.name }
         guard let host = URL(string: address)?.host()?.lowercased() else { return say("The bank service") }
         return all.first { host == $0.host || host.hasSuffix(".\($0.host)") }?.name ?? say("The bank service")
     }

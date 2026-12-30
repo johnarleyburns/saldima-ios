@@ -47,10 +47,14 @@ public final class ConnectBankModel: Identifiable {
     private let tools: any ToolCaller
     private let onLinked: @MainActor () async -> Void
 
+    /// This build may ask German banks directly.
+    public let hasGermanBanks: Bool
+
     init(
-        tools: any ToolCaller, onLinked: @escaping @MainActor () async -> Void
+        tools: any ToolCaller, hasGermanBanks: Bool = false, onLinked: @escaping @MainActor () async -> Void
     ) {
         self.tools = tools
+        self.hasGermanBanks = hasGermanBanks
         self.onLinked = onLinked
     }
 
@@ -78,14 +82,7 @@ public final class ConnectBankModel: Identifiable {
         do {
             let reply = try await tools.call(ClaimSimplefinToken(setupToken: token))
             self.token = nil
-            connection = reply.connectionId
-            rows = reply.bankAccounts.map { Row(id: $0.id, name: $0.name, isLinked: $0.linked) }
-            eligible = reply.eligibleAccounts.map {
-                Option(id: $0.id, name: $0.path.split(separator: ":").suffix(2).joined(separator: " \u{203A} "))
-            }
-            let free = rows.filter { !$0.isLinked }
-            if free.count == 1, eligible.count == 1 { choices[free[0].id] = .account(eligible[0].id) }
-            step = .choosing
+            take(reply)
         } catch {
             let isWorthRepeating = switch error {
             case ClientError.unreachable, ClientError.unavailable, is CancellationError: true
@@ -93,6 +90,50 @@ public final class ConnectBankModel: Identifiable {
             default: false
             }
             if !isWorthRepeating { self.token = nil }
+            problem = Self.explanation(of: error)
+        }
+    }
+
+    private func take(_ reply: ClaimSimplefinToken.Reply) {
+        connection = reply.connectionId
+        rows = reply.bankAccounts.map { Row(id: $0.id, name: $0.name, isLinked: $0.linked) }
+        eligible = reply.eligibleAccounts.map {
+            Option(id: $0.id, name: $0.path.split(separator: ":").suffix(2).joined(separator: " \u{203A} "))
+        }
+        let free = rows.filter { !$0.isLinked }
+        if free.count == 1, eligible.count == 1 { choices[free[0].id] = .account(eligible[0].id) }
+        step = .choosing
+    }
+
+    // MARK: German banks
+
+    /// As typed. The PIN is let go of as soon as the bank has answered.
+    public struct German: Equatable, Sendable {
+        public var bank = ""
+        public var address = ""
+        public var user = ""
+        public var customer = ""
+        public var pin = ""
+        public var keepsPin = false
+
+        public init() {}
+
+        public var isComplete: Bool { bank.count { $0.isNumber } == 8 && ![address, user, pin].contains { $0.trimmingCharacters(in: .whitespaces).isEmpty } }
+    }
+
+    public var german = German()
+
+    public func connectGerman() async {
+        guard !isWorking, german.isComplete else { return }
+        (isWorking, problem) = (true, nil)
+        defer { isWorking = false }
+        do {
+            let reply = try await tools.call(ConnectGermanBank(
+                bank: german.bank, address: german.address, user: german.user, customer: german.customer, pin: german.pin, keepsPin: german.keepsPin))
+            german = German()
+            take(reply)
+        } catch {
+            german.pin = ""
             problem = Self.explanation(of: error)
         }
     }

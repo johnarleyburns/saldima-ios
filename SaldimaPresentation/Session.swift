@@ -19,6 +19,8 @@ public final class Session {
     public let prices: PricesModel
     public let quotes: QuotesModel
     public let find: FindModel
+    /// What a bank wants to know while it is asked.
+    public let talk = BankTalkModel()
     public let tools: any ToolCaller
     private let local: LocalBook
 
@@ -41,7 +43,7 @@ public final class Session {
             files: parts.files, cryptography: parts.cryptography, clock: parts.clock, key: secret.cacheKey)
         local = LocalBook(
             books: parts.books, transport: parts.transport, keys: parts.bankKeys, clock: parts.clock, ids: parts.ids,
-            when: parts.when)
+            when: parts.when, asker: talk, registration: parts.germanBanks, wait: parts.wait)
         tools = local
         overview = OverviewModel(
             tools: tools, cache: cache, clock: parts.clock, when: parts.when)
@@ -49,7 +51,7 @@ public final class Session {
         review = ReviewModel(
             tools: tools, overview: overview, clock: parts.clock, when: parts.when)
         bank = BankModel(
-            tools: tools, overview: overview, review: review, clock: parts.clock, when: parts.when)
+            tools: tools, overview: overview, review: review, clock: parts.clock, when: parts.when, hasGermanBanks: !parts.germanBanks.isEmpty)
         receipts = ReceiptsModel(
             tools: tools, overview: overview, cache: cache, clock: parts.clock, ids: parts.ids, when: parts.when)
         business = BusinessModel(
@@ -255,13 +257,17 @@ public struct AppParts: Sendable {
     /// Between two questions to a service that wants to be asked slowly.
     let pause: @Sendable () async -> Void
     let pages: any StatementPages
+    /// This app's registration for German banks, or nothing.
+    let germanBanks: String
+    /// Seconds between two questions to a bank.
+    let wait: @Sendable (Int) async throws -> Void
     let apple: (any Assistant)?
     let passwordWork: Int
 
     public init(
         books: PhoneBooks, transport: any HTTPTransport, bankKeys: any BankKeys, vault: any SecretVault,
         files: any CacheFiles, outsideFile: any OutsideFile, backupFolder: any BackupFolder, backupPassword: any BackupPassword,
-        assistantSecret: any AssistantSecret, quoteSecret: any AssistantSecret, pause: @escaping @Sendable () async -> Void, pages: any StatementPages, apple: (any Assistant)? = nil,
+        assistantSecret: any AssistantSecret, quoteSecret: any AssistantSecret, pause: @escaping @Sendable () async -> Void, pages: any StatementPages, germanBanks: String = "", wait: @escaping @Sendable (Int) async throws -> Void = { _ in }, apple: (any Assistant)? = nil,
         cryptography: any Cryptography, clock: any Clock, ids: any IDGenerator = SystemIDGenerator(),
         when: WhenText = WhenText(), passwordWork: Int = 16
     ) {
@@ -272,6 +278,8 @@ public struct AppParts: Sendable {
         self.quoteSecret = quoteSecret
         self.pause = pause
         self.pages = pages
+        self.germanBanks = germanBanks
+        self.wait = wait
         self.apple = apple
         self.passwordWork = passwordWork
         self.books = books

@@ -32,5 +32,9 @@ struct HomeView: View {
                 FindView(app: app, session: session)
             }
         }
+        // Checking the bank can be started on any tab.
+        .sheet(isPresented: Binding(get: { session.talk.question != nil && !session.talk.isInline }, set: { if !$0 { session.talk.giveUp() } })) {
+            BankQuestionView(app: app, talk: session.talk)
+        }
     }
 }

@@ -91,7 +91,7 @@ struct FeaturePage: View {
 
     var body: some View {
         switch feature {
-        case .banks: LinkedBanksView(app: app, bank: session.bank)
+        case .banks: LinkedBanksView(app: app, bank: session.bank, talk: session.talk)
         case .prices: PricesView(app: app, model: session.prices, quotes: session.quotes)
         case .yearClosing: YearClosingView(app: app, session: session)
         case .file: FileLinkView(link: app.link)

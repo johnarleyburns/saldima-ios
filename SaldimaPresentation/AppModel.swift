@@ -266,6 +266,7 @@ public final class AppModel {
     private func lockChanged(to state: LockController.State) {
         guard case .unlocked(let secret) = state else {
             assistant.close()
+            session?.talk.giveUp()
             return session = nil
         }
         let session = Session(secret: secret, parts: parts)

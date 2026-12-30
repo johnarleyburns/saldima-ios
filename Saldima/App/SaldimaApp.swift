@@ -20,9 +20,11 @@ struct SaldimaApp: App {
         var transport: any HTTPTransport = URLSessionTransport()
         var assistantSecret: any AssistantSecret = AssistantKeychain()
         var quoteSecret: any AssistantSecret = QuoteKeychain()
+        var germanBanks = FinTSRegistration.number(from: Bundle.main.object(forInfoDictionaryKey: "SaldimaGermanBanks") as? String ?? "")
         #if DEBUG
         if TapTestBook.isWanted {
             (books, vault) = (TapTestBook.folder(), TapTestVault())
+            germanBanks = TapTestGermanBank.registration
             (transport, assistantSecret, quoteSecret) = (TapTestAssistant(), TapTestAssistant.Secret(), TapTestAssistant.Secret())
         }
         #endif
@@ -50,6 +52,8 @@ struct SaldimaApp: App {
                 quoteSecret: quoteSecret,
                 pause: { try? await Task.sleep(for: .seconds(1.3)) },
                 pages: PdfPages(),
+                germanBanks: germanBanks,
+                wait: { try await Task.sleep(for: .seconds($0)) },
                 apple: AppleCloudAssistant.ifOffered,
                 cryptography: cryptography,
                 clock: SystemClock()

@@ -3,34 +3,34 @@ import Foundation
 
 /// One segment of a FinTS 3.0 message, such as "HKIDN:3:2+280:12345678+user+0+1'".
 /// Written from the public specification of the Deutsche Kreditwirtschaft (fints.org, "Formals").
-struct FinTSSegment: Equatable, Sendable {
+package struct FinTSSegment: Equatable, Sendable {
     /// Text in ISO 8859-1, or bytes that were counted.
-    struct Element: Equatable, Sendable, ExpressibleByStringLiteral {
-        let bytes: Data
-        let isBinary: Bool
+    package struct Element: Equatable, Sendable, ExpressibleByStringLiteral {
+        package let bytes: Data
+        package let isBinary: Bool
 
-        init(_ text: String) { (bytes, isBinary) = (text.data(using: .isoLatin1, allowLossyConversion: true) ?? Data(), false) }
-        init(stringLiteral text: String) { self.init(text) }
-        init(binary bytes: Data) { (self.bytes, isBinary) = (bytes, true) }
+        package init(_ text: String) { (bytes, isBinary) = (text.data(using: .isoLatin1, allowLossyConversion: true) ?? Data(), false) }
+        package init(stringLiteral text: String) { self.init(text) }
+        package init(binary bytes: Data) { (self.bytes, isBinary) = (bytes, true) }
 
-        var text: String { String(data: bytes, encoding: .isoLatin1) ?? "" }
+        package var text: String { String(data: bytes, encoding: .isoLatin1) ?? "" }
     }
 
-    let type: String
-    var number: Int
-    let version: Int
+    package let type: String
+    package var number: Int
+    package let version: Int
     /// The segment of ours that this answers.
-    var reference: Int?
-    var groups: [[Element]]
+    package var reference: Int?
+    package var groups: [[Element]]
 
-    init(_ type: String, _ version: Int, _ groups: [[Element]] = [], number: Int = 0, reference: Int? = nil) {
+    package init(_ type: String, _ version: Int, _ groups: [[Element]] = [], number: Int = 0, reference: Int? = nil) {
         (self.type, self.version, self.groups, self.number, self.reference) = (type, version, groups, number, reference)
     }
 
     /// Empty when there is none.
-    func text(_ group: Int, _ element: Int = 0) -> String { self[group, element]?.text ?? "" }
+    package func text(_ group: Int, _ element: Int = 0) -> String { self[group, element]?.text ?? "" }
 
-    subscript(group: Int, element: Int) -> Element? {
+    package subscript(group: Int, element: Int) -> Element? {
         groups.indices.contains(group) && groups[group].indices.contains(element) ? groups[group][element] : nil
     }
 
@@ -38,7 +38,7 @@ struct FinTSSegment: Equatable, Sendable {
 
     private static let special = Set("?+:'@".utf8)
 
-    var data: Data {
+    package var data: Data {
         var out = Data("\(type):\(number):\(version)".utf8)
         if let reference { out += Data(":\(reference)".utf8) }
         for group in Self.trimmed(groups) {
@@ -70,10 +70,10 @@ struct FinTSSegment: Equatable, Sendable {
 
     // MARK: Reading
 
-    struct Broken: Error, Equatable {}
+    package struct Broken: Error, Equatable {}
 
     /// All segments of a message, one after the other.
-    static func read(_ data: Data) throws -> [FinTSSegment] {
+    package static func read(_ data: Data) throws -> [FinTSSegment] {
         let bytes = [UInt8](data)
         var segments: [FinTSSegment] = [], groups: [[Element]] = [], group: [Element] = [], text = Data(), binary: Data?, at = 0
         func close() {

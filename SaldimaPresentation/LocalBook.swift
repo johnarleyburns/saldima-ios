@@ -15,6 +15,12 @@ public actor LocalBook: ToolCaller {
     let ids: any IDGenerator
     let transport: any HTTPTransport
     let keys: any BankKeys
+    /// Asks the person when a bank wants something confirmed. Without one, such a bank cannot be asked.
+    let asker: (any BankAsker)?
+    /// Of this app, for German banks. Empty when the build has none.
+    let registration: String
+    /// Seconds between two questions to a bank.
+    let wait: @Sendable (Int) async throws -> Void
     /// The last setup token, and what it became, while nothing is linked to it.
     var claimed: (token: String, book: String, connection: Guid)?
     /// Decisions about bank transactions are being saved.
@@ -24,8 +30,9 @@ public actor LocalBook: ToolCaller {
 
     public init(
         books: PhoneBooks, transport: any HTTPTransport, keys: any BankKeys, clock: any Clock, ids: any IDGenerator,
-        when: WhenText
+        when: WhenText, asker: (any BankAsker)? = nil, registration: String = "", wait: @escaping @Sendable (Int) async throws -> Void = { _ in }
     ) {
+        (self.asker, self.registration, self.wait) = (asker, registration, wait)
         self.books = books
         self.transport = transport
         self.keys = keys
@@ -136,6 +143,7 @@ public actor LocalBook: ToolCaller {
         case let call as AddBankAccount: return (try await addBankAccount(call), [])
         case let call as CreateBankLink: return (try await createLink(call), [])
         case let call as DeleteBankLink: return (try await deleteLink(call.linkId), [])
+        case let call as ConnectGermanBank: return (try await connectGerman(call), [])
         case let call as SyncBankLinks: return (try await sync(call.linkIds), [])
         case let call as ListPendingBankTransactions: return (try await listPending(call), [])
         case let call as CommitPendingBankTransactions: return (try await commit(call), [])

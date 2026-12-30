@@ -9,6 +9,8 @@ public actor FinTSDialog {
     public private(set) var access: FinTSAccess
     /// Known after `open`.
     public private(set) var accounts: [FinTSAccount] = []
+    /// What the bank calls itself.
+    public private(set) var name = ""
     private let pin: String
     private let product: String
     private let transport: any HTTPTransport
@@ -42,6 +44,7 @@ public actor FinTSDialog {
         if let number = reply.segments.first(where: { $0.type == "HISYN" })?.text(0), !number.isEmpty { access.system = number }
         let allowed = reply.codes.first { $0.code == "3920" }?.values ?? []
         let known = Self.methods(in: reply.segments)
+        take(reply)
         await end()
         // 999 is the PIN alone, which is not enough any more.
         let mine = known.filter { allowed.contains($0.id) }
@@ -217,6 +220,7 @@ public actor FinTSDialog {
 
     private func take(_ reply: Reply) {
         for segment in reply.segments {
+            if segment.type == "HIBPA", !segment.text(2).isEmpty { name = segment.text(2) }
             if segment.type.count == 6, segment.type.hasPrefix("HI"), segment.type.hasSuffix("S"), segment.type != "HIPINS" { offered[segment.type, default: []].insert(segment.version) }
             if segment.type == "HIPINS", segment.groups.count > 3 {
                 // Lengths and names first, then pairs: a question, and whether it needs to be confirmed.

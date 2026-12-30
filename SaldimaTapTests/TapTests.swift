@@ -906,6 +906,33 @@ final class TapTests: XCTestCase {
         picture("96c found")
     }
 
+    func testAGermanBankIsLinkedWithATan() {
+        let app = start()
+        app.tabBars.buttons["More"].tap()
+        tap("Linked banks", in: app)
+        tap("Link a bank", in: app)
+        expect("Link a bank", in: app)
+        tap("Your bank is in", in: app)
+        app.swipeUp(velocity: .fast)
+        tap("Germany", in: app)
+        fill("Bank number", with: "12345678", in: app)
+        fill("FinTS address", with: "https://bank.example/fints", in: app)
+        fill("User name", with: "erika", in: app)
+        picture("97 german bank")
+        let pin = app.secureTextFields["PIN"].firstMatch
+        pin.tap()
+        pin.typeText("12345")
+        app.swipeUp()
+        tap("Connect", in: app)
+        XCTAssertTrue(app.textFields["TAN"].firstMatch.waitForExistence(timeout: 15))
+        picture("97a tan")
+        fill("TAN", with: "123456", in: app)
+        tap("Continue", in: app)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Flussbank Girokonto'")).firstMatch.waitForExistence(timeout: 15))
+        picture("97b choose the account")
+        app.navigationBars.buttons["Cancel"].firstMatch.tap()
+    }
+
     func testSettingsOpen() {
         let app = start()
         app.buttons["Settings"].firstMatch.tap()

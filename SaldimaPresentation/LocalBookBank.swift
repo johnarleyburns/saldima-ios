@@ -52,7 +52,7 @@ extension LocalBook {
     // MARK: Connecting
 
     /// Accounts that a person can post to.
-    private func postable(in store: BookStore) async throws -> [(account: SaldimaBook.Account, path: String)] {
+    func postable(in store: BookStore) async throws -> [(account: SaldimaBook.Account, path: String)] {
         let foreign = try await store.foreignAccounts()
         return Self.flat(try await store.accounts()).filter {
             !$0.account.placeholder && !$0.account.hidden && foreign[$0.account.guid]?.isCurrency != false
@@ -98,10 +98,16 @@ extension LocalBook {
         } catch is SimplefinFeed.Trouble {
             throw Self.silent(BankService.name(of: address))
         }
+        return try await remember(connection, accounts.map { ($0.id, $0.name) }, in: book, eligible: eligible)
+    }
+
+    /// Keeps the list of accounts behind a new connection, for the person to choose from.
+    func remember(
+        _ connection: Guid, _ accounts: [(id: String, name: String)], in book: String, eligible: [(account: SaldimaBook.Account, path: String)]
+    ) async throws -> ClaimSimplefinToken.Reply {
         let (linked, unused) = try change(book) { record in
             record.connections.removeAll { $0.id == connection }
-            record.connections.append(.init(
-                id: connection, accounts: Dictionary(accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { $1 })))
+            record.connections.append(.init(id: connection, accounts: Dictionary(accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { $1 })))
             return (Set(record.links.map(\.bankAccount)), record.dropUnused(except: connection))
         }
         for old in unused { try? await keys.forget(old) }
@@ -112,7 +118,7 @@ extension LocalBook {
     }
 
     /// What has statements of a bank. A payment is negative in both.
-    private static let linkable: Set<String> = ["BANK", "CREDIT"]
+    static let linkable: Set<String> = ["BANK", "CREDIT"]
 
     private static func silent(_ service: String) -> ToolFailure {
         ToolFailure(code: .bankUnreachable, message: say("\(service) didn't answer. Try again shortly."), retryable: true)
@@ -196,6 +202,8 @@ extension LocalBook {
         // Accounts at one bank come in one answer, so it is asked for only once.
         var answers: [String: Result<SimplefinFeed.Reply, SimplefinFeed.Trouble>] = [:]
         var results: [SyncBankLinks.Reply.Result] = []
+        // A German bank is visited once for all of its accounts, because each visit may have to be confirmed.
+        var visits: [Guid: Result<GermanVisit, GermanTrouble>] = [:]
         for link in links where wanted?.contains(link.id) != false {
             if let checked = link.checkedAt, (0..<Self.pause).contains(now.timeIntervalSince(checked)) {
                 results.append(.init(linkId: link.id, status: .skippedRecent, new: 0))
@@ -207,6 +215,10 @@ extension LocalBook {
                     message: say("The account it was linked to is gone. Remove this bank and connect it again.")))
                 continue
             }
+            if let address = try? await keys.address(for: link.connection), let kept = GermanBank(address) {
+                results.append(await fetch(link, from: kept, of: book, start: Self.start(for: link, transactions, now: now), now: now, &visits))
+                continue
+            }
             do {
                 let new = try await fetch(link, of: book, from: Self.start(for: link, transactions, now: now), now: now, &answers)
                 results.append(.init(linkId: link.id, status: .synced, new: new))
@@ -214,6 +226,7 @@ extension LocalBook {
                 results.append(.init(linkId: link.id, status: .failed, new: 0, message: Self.words(for: trouble, await service(of: link))))
             }
         }
+        for case .success(let visit) in visits.values { await visit.dialog.end() }
         // Not one answer: that is the phone's connection, not the banks'.
         if !answers.isEmpty, answers.values.allSatisfy({ if case .failure(.unreachable) = $0 { true } else { false } }) {
             throw ClientError.unreachable
@@ -223,7 +236,7 @@ extension LocalBook {
 
     /// The first look goes back a year for an empty account. One that is already
     /// kept needs only what is new, with 90 days to be sure.
-    private static func start(for link: BankRecord.Link, _ transactions: [StoredTransaction], now: Date) -> Int {
+    static func start(for link: BankRecord.Link, _ transactions: [StoredTransaction], now: Date) -> Int {
         let now = end(at: now)
         if let found = link.foundAt { return max(0, Int(found.timeIntervalSince1970) - day) }
         let year = now - 365 * day
@@ -351,7 +364,7 @@ extension LocalBook {
         return found
     }
 
-    private func settle(_ book: String) async throws {
+    func settle(_ book: String) async throws {
         let opened = try opened()
         guard opened.id == book else { return }
         let recorded = try await recorded(in: opened.store)

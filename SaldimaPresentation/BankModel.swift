@@ -32,11 +32,13 @@ public final class BankModel {
     private let tools: any ToolCaller
     private let overview: OverviewModel
     private let review: ReviewModel
+    private let hasGermanBanks: Bool
 
     public init(
         tools: any ToolCaller, overview: OverviewModel, review: ReviewModel, clock: any Clock,
-        when: WhenText = WhenText()
+        when: WhenText = WhenText(), hasGermanBanks: Bool = false
     ) {
+        self.hasGermanBanks = hasGermanBanks
         self.tools = tools
         self.overview = overview
         self.review = review
@@ -89,7 +91,7 @@ public final class BankModel {
 
     public func connecting() -> ConnectBankModel {
         ConnectBankModel(
-            tools: tools,
+            tools: tools, hasGermanBanks: hasGermanBanks,
             onLinked: { [weak self] in
                 guard let self else { return }
                 await self.overview.refreshAfterChange()
