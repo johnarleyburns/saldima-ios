@@ -39,7 +39,7 @@ public final class SavedReportsModel {
     // MARK: GnuCash
 
     /// Where desktop GnuCash keeps them.
-    public static let fileName = "saved-reports-2.8"
+    public nonisolated static let fileName = "saved-reports-2.8"
 
     /// For GnuCash. Nil without any.
     public var file: String? { reports.isEmpty ? nil : GnuCashReports.write(reports, today: when.dayOf(clock.now())) }

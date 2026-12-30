@@ -15,11 +15,17 @@ How GnuCash wants it:
 - Its rules on AI (code.gnucash.org/wiki/AI_Policy) allow help from one for code, when a person has read and understood all of it, signs it
   off by name, and the commit says `Assisted-by:`. They say nothing about reports of bugs: say it there as well.
 - The owner said on December 29, 2026 that reports are filed as they are found. They go out under his name, from his own account
-  there, which he has to ask for himself on the gnucash-user mailing list. Until then they are collected here.
+  there, a few at a time. Draw each once more before it is filed.
 
 The books named here are made up and lie in `Fixtures/books`. They can be attached.
 
-## Not filed yet
+## Filed
+
+- 11: https://bugs.gnucash.org/show_bug.cgi?id=799875, on December 29, 2026.
+- 10: https://bugs.gnucash.org/show_bug.cgi?id=799876, on December 29, 2026.
+- 2 was known already: https://bugs.gnucash.org/show_bug.cgi?id=794668. Look at 798211 before 22 is filed, and at 797806 before 32 to 34.
+
+## The list
 
 ### 1. Trial Balance, work sheet: the net income stands under Adjustments instead of Income Statement
 

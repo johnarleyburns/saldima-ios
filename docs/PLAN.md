@@ -268,6 +268,9 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
 
 ## 8. Release
 
+What the first release needs (owner, December 29, 2026): full parity, reports in Scheme (5.2) and all of the store's languages (8.3b). Banks outside the US
+(6b.1 to 6b.3, 6b.5 and 6b.6) come after it. Files from banks (6b.4) are parity and stay in.
+
 - [ ] 8.1 Every in-scope parity line ticked.
 - [x] 8.2 Demo book, screenshots, website and store texts, each word in one place for all languages
   (`marketing/README.md`). The texts name only what the app does today, so read them again before the release.

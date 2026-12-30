@@ -676,7 +676,7 @@ private struct CsvFile: Transferable {
     }
 }
 
-/// What programs for tax returns read.
+/// The saved reports, as desktop GnuCash keeps them.
 private struct SavedReportsFile: Transferable {
     let text: String
 
@@ -685,6 +685,7 @@ private struct SavedReportsFile: Transferable {
     }
 }
 
+/// What programs for tax returns read.
 private struct TxfFile: Transferable {
     let text: String
     let name: String
