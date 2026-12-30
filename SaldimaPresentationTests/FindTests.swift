@@ -106,7 +106,7 @@ struct FindTests {
         #expect(model.canSearch && model.difference == "$897.50")
         await model.searchTicks()
         #expect(model.isBalanced && model.problem == nil)
-        #expect(Set(model.rows.filter(\.isTicked).map(\.amount)) == ["-$800.00", "$120.50", "-$25.99", "$1,000.00", "-$102.50"])
+        #expect(Set(model.rows.filter(\.isTicked).map(\.amount)) == ["\u{2212}$800.00", "$120.50", "\u{2212}$25.99", "$1,000.00", "\u{2212}$102.50"])
 
         // The rent of March is as good as that of April.
         let other = ReconcileModel(bank, tools: phone.tools, clock: phone.clock, when: phone.when)

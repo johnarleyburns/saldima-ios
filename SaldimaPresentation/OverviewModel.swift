@@ -124,7 +124,9 @@ public final class OverviewModel {
     /// The ones that can be reconciled, or have checks.
     public func accounts(for feature: Feature) -> [Overview.Account] {
         let types = feature == .checks ? ["BANK"] : ActivityModel.kindsWithStatements
-        return (overview?.accounts ?? []).filter { types.contains($0.type) && !$0.placeholder && !$0.hidden }.sorted { $0.path < $1.path }
+        // Banks and cards first, because they have statements more often than anything else one owns.
+        func rank(_ account: Overview.Account) -> Int { types.firstIndex(of: account.type) ?? types.count }
+        return (overview?.accounts ?? []).filter { types.contains($0.type) && !$0.placeholder && !$0.hidden }.sorted { (rank($0), $0.path) < (rank($1), $1.path) }
     }
 
     public var tree: AccountTree {
