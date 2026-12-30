@@ -39,6 +39,7 @@ enum GnuCashReports {
             case "Account Summary", "Future Scheduled Transactions Summary": now.choices.details = [.code]
             case "Investment Portfolio": now.portfolio.prices = .latest
             case "Budget Report", "Budget Flow", "Budget Balance Sheet", "Budget Income Statement", "Budget Profit & Loss": now.budgeting.addsUp = false
+                if name == "Budget Report" { (now.budgeting.hasBefore, now.budgeting.hasAfter) = (true, true) }
             case "Budget Chart": now.budgeting.addsUp = true
             default: break
             }
@@ -220,6 +221,10 @@ enum GnuCashReports {
             "Show Foreign Currencies", "Show Full Account Names", "Show Informal Debit/Credit Headers", "Show Money Out",
             "Show blanks instead of zeros in table cells", "Show long account names", "Show lot GUID column", "Show mnemonic in amounts",
             "Show original currency amount", "Step Size", "Suppress $0.00 values", "Use Full Account Name", "Use Full Other Account Name",
+            // A budget always has its total.
+            "Show Column with Totals",
+            // Trading accounts are not seen here, and what they say stands with the gains.
+            "Include Trading Accounts in report", "Include trading accounts total", "Label the trading accounts section",
             "Report format", "Negative amount format", "Font family", "Font size", "Template file", "CSS stylesheet file", "Extra Notes", "Show number of shares", "Show prices", "Share decimal places",
         ].contains(name)
     }

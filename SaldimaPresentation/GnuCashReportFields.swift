@@ -319,25 +319,30 @@ extension GnuCashReports {
                 }
                 return settings.budgeting.budget != nil
             })
-            // Those of a budget cannot be drawn for some accounts only.
-            let table = table.filter { !["Accounts/Accounts", "Commodities/Show Exchange Rates"].contains($0.key) }
+            let table = table.filter { $0.key != "Commodities/Show Exchange Rates" }
             switch template.report {
             case .budgetReport:
                 return [
                     budget, accounts(\.choices.accounts, "Accounts/Account"), flag("Accounts/Always show sub-accounts", \.choices.includesChildren), levels(\.choices.levels, "Accounts/Account Display Depth"), flag("Accounts/Flatten list to depth limit", \.choices.isFlat),
-                    flag("General/Use accumulated amounts", \.budgeting.addsUp), flag("Display/Include accounts with zero total balances and budget values", \.choices.showsUnused),
+                    flag("General/Include collapsed periods before selected.", \.budgeting.hasBefore), flag("General/Include collapsed periods after selected.", \.budgeting.hasAfter),
+                    flag("Display/Show Budget Notes", \.budgeting.showsNotes), flag("General/Use accumulated amounts", \.budgeting.addsUp), flag("Display/Include accounts with zero total balances and budget values", \.choices.showsUnused),
                 ]
             case .budgetIncome:
                 return [budget] + table + section("revenue", .income) + section("expense", .expenses) + [flag("Display/Display in standard, income first, order", \.choices.hasIncomeFirst)]
             case .budgetBalance:
                 return [budget, flag("Display/Include new/existing totals", \.budgeting.tellsNew)] + table + section("assets", .assets) + section("liabilities", .liabilities) + section("equity", .equity)
             case .budgetFlow:
-                return [budget, .init(key: "General/Period", read: { $0.budgeting.first.map { .number("\($0 + 1)") } }, write: { value, settings in
+                return [budget, accounts(\.choices.accounts, "Accounts/Account"), .init(key: "General/Period", read: { $0.budgeting.first.map { .number("\($0 + 1)") } }, write: { value, settings in
                     guard let period = number(value) else { return false }
                     (settings.budgeting.first, settings.budgeting.last) = (max(0, period - 1), max(0, period - 1))
                     return true
                 })]
-            default: return [budget, flag("Display/Running Sum", \.budgeting.addsUp)]
+            default:
+                return [budget, flag("Display/Running Sum", \.budgeting.addsUp), .init(key: "Accounts/Accounts", read: { $0.budgeting.account.map { list([$0]) } }, write: { value, settings in
+                    // It draws a chart for each. Here it is one at a time.
+                    settings.budgeting.account = guids(value).min { $0.rawValue < $1.rawValue }
+                    return guids(value).count == 1
+                })]
             }
         case .generalJournal, .register, .party, .several: return []
         }

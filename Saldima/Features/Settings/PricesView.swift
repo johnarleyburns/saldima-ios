@@ -27,6 +27,11 @@ struct PricesView: View {
                         }
                     }
                 }
+                Section {
+                    Toggle("Trading accounts", isOn: Binding(get: { model.hasTrading }, set: { isOn in Task { await model.setTrading(isOn) } })).disabled(model.isWorking)
+                } footer: {
+                    Text(model.problem ?? say("For GnuCash: an entry between two currencies or with shares also gets a counterpart for each of them. You do not see these here. Your reports stay the same."))
+                }
             } else if let trouble = model.trouble {
                 TroubleView(trouble: trouble) { await model.load() }
             } else {

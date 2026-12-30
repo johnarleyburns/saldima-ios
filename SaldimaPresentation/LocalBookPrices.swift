@@ -17,7 +17,8 @@ extension LocalBook {
             guard let day = Day(price.date), let unit = cards[price.commodity.now], let currency = cards[price.currency.now] else { return nil }
             return PriceCard(id: price.guid, unit: unit, currency: currency, day: day, value: Self.decimals(price.value))
         }
-        return .init(units: order.compactMap { cards[$0] }, prices: prices.sorted { ($1.day, $0.unit.code, $0.id.rawValue) < ($0.day, $1.unit.code, $1.id.rawValue) })
+        return .init(units: order.compactMap { cards[$0] }, prices: prices.sorted { ($1.day, $0.unit.code, $0.id.rawValue) < ($0.day, $1.unit.code, $1.id.rawValue) },
+            hasTrading: try await store.usesTradingAccounts())
     }
 
     func rate(_ call: GetRate) async throws -> GetRate.Reply {

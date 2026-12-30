@@ -170,7 +170,9 @@ the app knows; what is not here yet stands in `SavedReportsTests.stillMissing`, 
       for each (`scripts/own-units-answers.py`, 40 pages). A price of 1 for every dollar is not written. Saldima starts with all in one currency, GnuCash with each.
 - [x] Account summary: code, kind, description and notes.
 - [x] Trial balance: accounts whose adjustments stay apart, and accounts that belong to the income statement.
-- [ ] Trading accounts, in the book and in the reports.
+- [x] Trading accounts: the option of the book, and the sides that it adds to entries, kept right with every change (`scripts/make-trading-fixtures.py`). They are not
+      shown. GnuCash's balance sheet has "Trading Gains" instead of "Unrealized Gains" then, with the amount that Saldima always has; its other reports are the same but for
+      a cash flow without "Include Trading Accounts", which counts these sides as money in and out.
 - [ ] Budgets: which accounts, exchange rates, periods put together.
 - [ ] Shares by lot: short and long term, returns, dates, and its warnings.
 - [ ] Customer summary by chosen accounts, the tax report's day of exchange, fees by another word, the depth of a cash flow, and side by side in each currency.

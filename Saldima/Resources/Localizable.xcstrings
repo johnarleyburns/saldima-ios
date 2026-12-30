@@ -14375,6 +14375,83 @@
     }
    }
   },
+  "After: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بعد ذلك: %@"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Danach: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Después: %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Après : %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dopo: %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "以後：%@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이후: %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Daarna: %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Depois: %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "После: %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "之后：%@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "之後：%@"
+     }
+    }
+   }
+  },
   "Ahead of time": {
    "extractionState": "manual",
    "localizations": {
@@ -46514,6 +46591,83 @@
     }
    }
   },
+  "For GnuCash: an entry between two currencies or with shares also gets a counterpart for each of them. You do not see these here. Your reports stay the same.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لأجل GnuCash: القيد بين عملتين أو بأسهم يحصل أيضًا على طرف مقابل لكل منها. لا تظهر لك هنا، وتبقى تقاريرك كما هي."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Für GnuCash: Eine Buchung zwischen zwei Währungen oder mit Anteilen bekommt auch für jede davon ein Gegenstück. Hier siehst du sie nicht. Deine Berichte bleiben gleich."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para GnuCash: un asiento entre dos monedas o con acciones recibe además una contrapartida para cada una. Aquí no las ves. Tus informes no cambian."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pour GnuCash : une écriture entre deux devises ou avec des titres reçoit aussi une contrepartie pour chacun. Vous ne les voyez pas ici. Vos rapports ne changent pas."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Per GnuCash: una registrazione tra due valute o con azioni riceve anche una contropartita per ciascuna. Qui non le vedi. I tuoi report restano uguali."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash用：2つの通貨間または株式の仕訳には、それぞれの相手方も加わります。ここには表示されません。レポートは変わりません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash용: 두 통화 사이의 분개나 주식 분개에는 각각의 상대 항목도 생깁니다. 여기에는 보이지 않으며 보고서는 그대로입니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voor GnuCash: een boeking tussen twee valuta’s of met aandelen krijgt ook voor elk daarvan een tegenpost. Hier zie je die niet. Je rapporten blijven gelijk."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para o GnuCash: um lançamento entre duas moedas ou com ações recebe também uma contrapartida para cada uma. Você não as vê aqui. Seus relatórios não mudam."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Для GnuCash: проводка между двумя валютами или с акциями получает ещё и встречную запись для каждой из них. Здесь они не видны. Отчёты не меняются."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "用于 GnuCash：两种货币之间或含股票的分录还会为其中每一种增加对应的一方。此处不显示，您的报表保持不变。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "用於 GnuCash：兩種貨幣之間或含股票的分錄還會為其中每一種增加對應的一方。此處不顯示，您的報表保持不變。"
+     }
+    }
+   }
+  },
   "For goods in stock: accounts whose debits and credits stay apart, and accounts that sum up the income.": {
    "extractionState": "manual",
    "localizations": {
@@ -51521,6 +51675,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "Импортированная операция"
+     }
+    }
+   }
+  },
+  "In it from earlier periods": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "منها من فترات سابقة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Davon aus früheren Zeiträumen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De ello, de periodos anteriores"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dont périodes antérieures"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Di cui da periodi precedenti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "うち以前の期間分"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 중 이전 기간"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Waarvan uit eerdere perioden"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Disso, de períodos anteriores"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Из них за прошлые периоды"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中来自更早期间"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中來自更早期間"
+     }
+    }
+   }
+  },
+  "In it from later periods": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "منها من فترات لاحقة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Davon aus späteren Zeiträumen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De ello, de periodos posteriores"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dont périodes ultérieures"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Di cui da periodi successivi"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "うち以後の期間分"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 중 이후 기간"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Waarvan uit latere perioden"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Disso, de períodos posteriores"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Из них за последующие периоды"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中来自更晚期间"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中來自更晚期間"
      }
     }
    }
@@ -125031,6 +125339,83 @@
     }
    }
   },
+  "Trading accounts": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "حسابات التداول"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Handelskonten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cuentas de negociación"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comptes de change"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conti di scambio"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "取引勘定"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "거래 계정"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Handelsrekeningen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contas de negociação"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Торговые счета"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易科目"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易科目"
+     }
+    }
+   }
+  },
   "Transaction breakdown": {
    "extractionState": "manual",
    "localizations": {
@@ -132425,6 +132810,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "有了價格，其他貨幣和股票就會計入報表。"
+     }
+    }
+   }
+  },
+  "With all earlier periods": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مع كل الفترات السابقة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mit allen früheren Zeiträumen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Con todos los periodos anteriores"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Avec toutes les périodes antérieures"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Con tutti i periodi precedenti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "以前の全期間を含める"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이전 기간 모두 포함"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Met alle eerdere perioden"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Com todos os períodos anteriores"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Со всеми прошлыми периодами"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "包含所有更早期间"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "包含所有更早期間"
+     }
+    }
+   }
+  },
+  "With all later periods": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مع كل الفترات اللاحقة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mit allen späteren Zeiträumen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Con todos los periodos posteriores"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Avec toutes les périodes ultérieures"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Con tutti i periodi successivi"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "以後の全期間を含める"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이후 기간 모두 포함"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Met alle latere perioden"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Com todos os períodos posteriores"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Со всеми последующими периодами"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "包含所有更晚期间"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "包含所有更晚期間"
      }
     }
    }

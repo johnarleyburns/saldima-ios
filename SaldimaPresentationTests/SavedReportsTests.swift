@@ -216,16 +216,15 @@ struct SavedReportsTests {
 
     /// Options that change what a report says, and that are not here yet. It may only become shorter.
     private static let stillMissing = [
-        "Accounts/Account", "Accounts/Account Display Depth", "Accounts/Accounts", "Accounts/Include Trading Accounts in report",
+        "Accounts/Account Display Depth", 
         "Accounts/Include accounts with no lots", "Accounts/Include accounts with no shares", "Accounts/Levels of Subaccounts",
         "Columns/Group gains by age (short term and long term)", "Columns/Long term gains age (years)", "Columns/Show CAGR columns",
         "Columns/Show ROI columns", "Columns/Show bought columns", "Columns/Show date columns", "Columns/Show end columns",
         "Columns/Show realized gain columns", "Columns/Show sold columns", "Columns/Show unrealized gain columns", "Commodities/Common Currency",
         "Commodities/Show Exchange Rates", 
-        "Display/Currency conversion date", "Display/Include trading accounts total", 
-        "Display/Label the trading accounts section", "Display/Show Budget Notes",
-        "Display/Show Column with Totals", "Display/Show lot split rows", "Expense Accounts/Expense Accounts", "General/Action field filter for fees",
-        "General/Include collapsed periods after selected.", "General/Include collapsed periods before selected.", "General/Price Source",
+        "Display/Currency conversion date", 
+        "Display/Show lot split rows", "Expense Accounts/Expense Accounts", "General/Action field filter for fees",
+        "General/Price Source",
         "Income Accounts/Income Accounts", 
         "Validation/Include only accounts with warnings", "Validation/Warn if a lot has a blank title",
         "Validation/Warn if a lot has more than one bought split", "Validation/Warn if a lot's balance drops below zero",

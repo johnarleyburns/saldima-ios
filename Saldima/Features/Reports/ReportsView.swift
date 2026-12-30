@@ -370,7 +370,11 @@ private struct ReportOptionsView: View {
                     LabeledContent("Accounts", value: model.choices.accounts.map { "\($0.count)" } ?? say("Usual", about: "accounts of a report"))
                 }
                 Toggle("And the accounts in them", isOn: $model.choices.includesChildren)
+                Toggle("With all earlier periods", isOn: $model.budgeting.hasBefore)
+                Toggle("With all later periods", isOn: $model.budgeting.hasAfter)
+                Toggle("Notes", isOn: $model.budgeting.showsNotes)
             }
+        case .budgetFlow, .budgetIncome: Section { chooser }
         case .budgetChart:
             Section {
                 Picker("Drawn as", selection: $model.chart.look) {
@@ -385,8 +389,19 @@ private struct ReportOptionsView: View {
                 .pickerStyle(.navigationLink)
             }
         case .budgetBalance:
-            Section { Toggle("What there was before, and what is new", isOn: $model.budgeting.tellsNew) }
+            Section {
+                chooser
+                Toggle("What there was before, and what is new", isOn: $model.budgeting.tellsNew)
+            }
         default: EmptyView()
+        }
+    }
+
+    private var chooser: some View {
+        NavigationLink {
+            ReportAccountsView(accounts: accounts, chosen: $model.choices.accounts)
+        } label: {
+            LabeledContent("Accounts", value: model.choices.accounts.map { "\($0.count)" } ?? say("Usual", about: "accounts of a report"))
         }
     }
 

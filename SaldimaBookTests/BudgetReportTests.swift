@@ -39,8 +39,8 @@ struct BudgetReportTests {
 
     private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 
-    private func cases(_ report: String) throws -> [Case] {
-        try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/budgets.json"))).filter { $0.report.hasPrefix(report) }
+    private func cases(_ report: String, in file: String = "budgets") throws -> [Case] {
+        try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/\(file).json"))).filter { $0.report.hasPrefix(report) }
     }
 
     private func books() async throws -> [String: BudgetBook] {
@@ -140,6 +140,32 @@ struct BudgetReportTests {
             let period = name + (range.map { $0.count == 1 ? " Period \($0.lowerBound + 1)" : " Periods \($0.lowerBound + 1) - \($0.upperBound + 1)" } ?? "")
             let mine = try lines.map { try words($0, period) }
             #expect(mine == one.words.map { $0.filter { !$0.isEmpty } }, "\(one.options)")
+        }
+    }
+
+    /// scripts/budget-chosen-answers.py
+    @Test("the same for only some accounts")
+    func chosen() async throws {
+        let books = try await books(), all = try cases("Budget", in: "budget-chosen")
+        #expect(all.count == 36)
+        for one in all {
+            let name = one.text("General/Budget") ?? "", whole = try #require(books[name]), ids = ids(whole)
+            let chosen = Set((one.names("Accounts/Accounts") ?? one.names("Accounts/Account") ?? []).compactMap { ids[$0] }), book = whole.only(chosen)
+            if one.report == "Budget Flow" {
+                let period = try #require(one.text("General/Period").flatMap(Int.init))
+                let mine = try whole.flow(period - 1, of: chosen).flatMap(\.rows).map { [$0.path.replacing(":", with: "."), try dollars($0.budget), try dollars($0.actual)] }
+                // GnuCash lists accounts side by side in the order they were chosen.
+                #expect(mine.sorted { $0[0] < $1[0] } == one.words.filter { $0[0].contains(".") }.sorted { $0[0] < $1[0] }, "\(one.options)")
+                continue
+            }
+            var options = BudgetBook.BalanceOptions(), income = IncomeStatementOptions()
+            (options.table, options.turnsEquity, income.table) = (one.asAccounts.table, true, one.asAccounts.table)
+            let lines = try one.report == "Budget Balance Sheet" ? book.balanceSheet(options) : book.incomeStatement(nil, income)
+            var mine = try lines.map { try words($0, name) }
+            let right = one.words.map { $0.filter { !$0.isEmpty } }
+            // As in the other statements: GnuCash has no amount for an account whose own accounts were not chosen.
+            if one.asAccounts.table.parents == .hidden, mine.count == right.count { for index in mine.indices where right[index] == [mine[index][0]] && lines[index].kind != .net { mine[index] = right[index] } }
+            #expect(mine == right, "\(one.report) \(one.options)")
         }
     }
 
