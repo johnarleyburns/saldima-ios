@@ -270,7 +270,9 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
   `scripts/close-answers.py`). One entry for income and one for expenses in each currency, and accounts named after the currency below
   the chosen one when there are several. Taking it back deletes them, which GnuCash leaves to the person.
 - [x] 7.2 Formulas, the forecast and loans.
-- [ ] 7.3 Check and repair. 7.4 Printing checks. 7.5 MT940 and CAMT.053. 7.6 GnuCash's books in SQLite.
+- [x] 7.3 Check and repair (`BookRepair.swift`, compared with 5.16: `scripts/repair-answers.py`). It says what is wrong first. Where a
+  side has no account, GnuCash loses it and the ones after it, and the app keeps them. What GnuCash does to the lots of invoices then is left out.
+- [ ] 7.4 Printing checks. 7.5 MT940 and CAMT.053. 7.6 GnuCash's books in SQLite.
 
 ## 8. Release
 
