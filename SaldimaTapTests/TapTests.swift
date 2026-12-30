@@ -33,7 +33,8 @@ final class TapTests: XCTestCase {
     private func tap(_ words: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let found = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
         if !found.waitForExistence(timeout: 10) || !found.isHittable {
-            for _ in 0..<6 where !(found.exists && found.isHittable) { app.swipeUp(velocity: .slow) }
+            // With the largest text, a list is many screens long.
+            for _ in 0..<16 where !(found.exists && found.isHittable) { app.swipeUp(velocity: .slow) }
         }
         guard found.exists else {
             picture("missing \(words)")
@@ -894,6 +895,7 @@ final class TapTests: XCTestCase {
         expect("Settings", in: app)
         tap("Close a year", in: app)
         expect("Close a year", in: app)
+        XCTAssertTrue(app.buttons["Close the year"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Close the year"].isEnabled)
         tap("New account", in: app)
         expect("New account", in: app)
@@ -903,7 +905,9 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Income goes to' AND label CONTAINS 'Retained earnings'")).firstMatch.waitForExistence(timeout: 10))
         picture("78 close a year")
         tap("Close the year", in: app)
-        app.sheets.buttons["Close the year"].firstMatch.exists ? app.sheets.buttons["Close the year"].firstMatch.tap() : app.buttons.matching(identifier: "Close the year").allElementsBoundByIndex.last?.tap()
+        // The one in the question, not the one behind it.
+        XCTAssertTrue(app.staticTexts["Close the year?"].waitForExistence(timeout: 10))
+        if let sure = app.buttons.matching(identifier: "Close the year").allElementsBoundByIndex.last { sure.tap() }
         XCTAssertTrue(app.buttons["Take back"].waitForExistence(timeout: 15))
         picture("78a closed")
         tap("Take back", in: app)
@@ -1068,10 +1072,12 @@ final class TapTests: XCTestCase {
         name.buttons["Save"].tap()
         XCTAssertTrue(app.navigationBars["Options"].waitForNonExistence(timeout: 10))
         back(app)
-        expect("Saved", in: app)
+        expect("Reports", in: app)
+        XCTAssertTrue(app.staticTexts["Saved"].waitForExistence(timeout: 10))
         picture("77a saved reports")
         tap("Shares by lot", in: app)
-        expect("No shares are in lots in this time.", in: app)
+        expect("Shares by lot", in: app)
+        XCTAssertTrue(app.staticTexts["No shares are in lots in this time."].waitForExistence(timeout: 10))
         app.buttons["Put shares into lots"].firstMatch.tap()
         app.buttons["Put into lots"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Lot 1, '")).firstMatch.waitForExistence(timeout: 15))
