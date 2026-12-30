@@ -910,6 +910,9 @@ final class TapTests: XCTestCase {
         app.buttons["Delete"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Take back"].waitForNonExistence(timeout: 15))
         back(app)
+        tap("Check and repair", in: app)
+        XCTAssertTrue(app.staticTexts["Everything in this book adds up."].waitForExistence(timeout: 15))
+        picture("79 checked")
         app.buttons["Done"].tap()
         expect("Accounts", in: app)
     }

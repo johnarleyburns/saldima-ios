@@ -67,4 +67,22 @@ struct YearClosingModelTests {
         await next.reopen(Day("2025-12-31")!)
         #expect(next.problem == "There is nothing to close on that day.")
     }
+
+    @Test("a book is checked first and repaired when that is wanted")
+    func repairs() async throws {
+        let sound = BookCheckModel(tools: tools) {}
+        await sound.check()
+        #expect(sound.found.isEmpty && sound.notice == "Everything in this book adds up.")
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/broken-desktop.gnucash")
+        let book = try await phone.books.add(Data(contentsOf: url), named: "Broken.gnucash", clock: phone.clock, ids: phone.ids)
+        _ = try await tools.call(SwitchBook(bookId: book.id))
+        let model = BookCheckModel(tools: tools) { [overview] in await overview.startOver() }
+        await model.check()
+        #expect(model.found == ["Do not add up: 4", "Without a known account: 2", "Two amounts in one currency: 1", "Empty: 1"] && model.notice == nil)
+        await model.repair()
+        #expect(model.found.isEmpty && model.notice == "The book is repaired.")
+        #expect(overview.overview?.accounts.contains { $0.name == "Orphan-USD" } == true)
+        await model.check()
+        #expect(model.notice == "Everything in this book adds up.")
+    }
 }

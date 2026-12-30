@@ -126,6 +126,8 @@ public final class Session {
         TradeModel(of: account, tools: tools, overview: overview, clock: clock, ids: ids, when: when) { [weak self] in await self?.bookChanged() }
     }
 
+    public func bookCheck() -> BookCheckModel { BookCheckModel(tools: tools) { [weak self] in await self?.bookChanged() } }
+
     public func yearClosing() -> YearClosingModel {
         YearClosingModel(tools: tools, overview: overview, clock: clock, when: when) { [weak self] in await self?.bookChanged() }
     }

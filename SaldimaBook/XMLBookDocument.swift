@@ -3977,6 +3977,47 @@ extension XMLBookDocument {
         for side in sides { join(side.guid, of: node, to: side.lot) }
     }
 
+    // MARK: Repairs
+
+    /// Every side, also one that says no account.
+    func rawSides(of transaction: Guid) -> [(account: Guid?, value: Money)] {
+        guard let node = transactionIndex[transaction] else { return [] }
+        return splitNodes(node).map { (guidValue($0, localName: "account"), rational(text($0, "value")) ?? .zero) }
+    }
+
+    func place(_ sides: [Int], of transaction: Guid, in account: Guid) {
+        guard let node = transactionIndex[transaction] else { return }
+        invalidateTransactionsCache()
+        let all = splitNodes(node)
+        for side in sides {
+            firstChild(all[side], localName: "account")?.detach()
+            all[side].addChild(leaf("split:account", account.rawValue, attributes: ["type": "guid"]))
+        }
+    }
+
+    /// The value counts, and the quantity becomes the same.
+    func even(_ sides: Set<Guid>, of transaction: Guid) {
+        guard let node = transactionIndex[transaction] else { return }
+        invalidateTransactionsCache()
+        for split in splitNodes(node) where guidValue(split, localName: "id").map(sides.contains) == true {
+            setChildText(split, localName: "quantity", tag: "split:quantity", value: text(split, "value"))
+        }
+    }
+
+    /// Adds a side, or changes the one that is there already. One that comes to nothing goes.
+    func balance(_ transaction: Guid, with missing: Money, in account: Guid, coins: Int64, side: Guid) throws {
+        guard let node = transactionIndex[transaction], let container = firstChild(node, localName: "splits") else { return }
+        invalidateTransactionsCache()
+        let there = splitNodes(node).first { guidValue($0, localName: "account") == account }
+        var value = try Money.add(missing, there.flatMap { rational(text($0, "value")) } ?? .zero)
+        if value.denom > 0, coins.isMultiple(of: value.denom), case let (num, isTooLarge) = value.num.multipliedReportingOverflow(by: coins / value.denom), !isTooLarge {
+            value = try Money(num: num, denom: coins)
+        }
+        guard let there else { return container.addChild(Self.splitNode((side, account, value))) }
+        guard value.num != 0 else { return there.detach() }
+        for name in ["value", "quantity"] { setChildText(there, localName: name, tag: "split:\(name)", value: "\(value.num)/\(value.denom)") }
+    }
+
     func unmarkPayment(_ transaction: Guid, side: Guid) {
         guard let node = transactionIndex[transaction] else { return }
         invalidateTransactionsCache()

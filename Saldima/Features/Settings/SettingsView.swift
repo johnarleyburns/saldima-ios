@@ -16,6 +16,12 @@ struct SettingsView: View {
     @State private var isCopying = false
     @State private var asksToRemove = false
     @State private var problem: String?
+    @State private var check: BookCheckModel
+
+    init(app: AppModel, session: Session) {
+        (self.app, self.session) = (app, session)
+        _check = State(initialValue: session.bookCheck())
+    }
 
     var body: some View {
         NavigationStack {
@@ -76,6 +82,7 @@ struct SettingsView: View {
                         }
                     }
                     .disabled(isCopying)
+                    checkButton
                     Button("Remove this book\u{2026}", role: .destructive) { asksToRemove = true }
                         .confirmationDialog(
                             say("Remove \(bookName) from this iPhone?"), isPresented: $asksToRemove, titleVisibility: .visible
@@ -114,6 +121,7 @@ struct SettingsView: View {
         .tint(Color.saldimaAccent)
         .coveredWhenAway(app)
         .announces(problem)
+        .announces(check.notice)
         .onChange(of: lockDelay) { _, delay in app.lock.delay = delay }
         .fileExporter(
             isPresented: Binding(get: { copy != nil }, set: { if !$0 { copy = nil } }),
@@ -121,6 +129,28 @@ struct SettingsView: View {
         ) { result in
             if case .failure = result { problem = say("The copy was not saved. Please try again.") }
         }
+    }
+
+    /// Says what is wrong with the book before it changes anything.
+    @ViewBuilder private var checkButton: some View {
+        Button { Task { await check.check() } } label: {
+            HStack {
+                Text("Check and repair")
+                if check.isWorking {
+                    Spacer()
+                    ProgressView()
+                }
+            }
+        }
+        .disabled(check.isWorking)
+        .confirmationDialog(
+            "Repair these entries?", isPresented: Binding(get: { !check.found.isEmpty }, set: { if !$0 { check.leave() } }), titleVisibility: .visible
+        ) {
+            Button("Repair") { Task { await check.repair() } }
+        } message: {
+            Text((check.found + [say("What is missing goes to Imbalance or Orphan, as in GnuCash. You can move it from there.")]).joined(separator: "\n"))
+        }
+        if let notice = check.notice { Text(notice).font(.saldimaNote).foregroundStyle(.secondary) }
     }
 
     private var bookName: String { session.overview.bookName ?? say("This book") }

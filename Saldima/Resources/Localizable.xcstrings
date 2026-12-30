@@ -22395,6 +22395,9 @@
     }
    }
   },
+  "Check and repair": {
+   "extractionState": "manual"
+  },
   "Check bank now": {
    "extractionState": "manual",
    "localizations": {
@@ -35414,6 +35417,9 @@
     }
    }
   },
+  "Do not add up": {
+   "extractionState": "manual"
+  },
   "Do not link": {
    "extractionState": "manual",
    "localizations": {
@@ -38499,6 +38505,9 @@
      }
     }
    }
+  },
+  "Empty": {
+   "extractionState": "manual"
   },
   "End of last month": {
    "extractionState": "manual",
@@ -42195,6 +42204,9 @@
      }
     }
    }
+  },
+  "Everything in this book adds up.": {
+   "extractionState": "manual"
   },
   "Expand %@": {
    "extractionState": "manual",
@@ -86116,6 +86128,12 @@
     }
    }
   },
+  "Repair": {
+   "extractionState": "manual"
+  },
+  "Repair these entries?": {
+   "extractionState": "manual"
+  },
   "Repairs & Maintenance": {
    "extractionState": "manual",
    "localizations": {
@@ -105307,6 +105325,9 @@
     }
    }
   },
+  "The book is repaired.": {
+   "extractionState": "manual"
+  },
   "The book, its receipts and its earlier versions are deleted. This cannot be undone. Save a copy first if you may need it.": {
    "extractionState": "manual",
    "localizations": {
@@ -120405,6 +120426,9 @@
     }
    }
   },
+  "Two amounts in one currency": {
+   "extractionState": "manual"
+  },
   "Two weeks": {
    "extractionState": "manual",
    "localizations": {
@@ -124261,6 +124285,9 @@
     }
    }
   },
+  "What is missing goes to Imbalance or Orphan, as in GnuCash. You can move it from there.": {
+   "extractionState": "manual"
+  },
   "What is on it": {
    "extractionState": "manual",
    "localizations": {
@@ -126647,6 +126674,9 @@
      }
     }
    }
+  },
+  "Without a known account": {
+   "extractionState": "manual"
   },
   "Without a price in the list, the one that was paid last counts.": {
    "extractionState": "manual",

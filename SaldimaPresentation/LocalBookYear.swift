@@ -5,8 +5,14 @@ import SaldimaBook
 import SaldimaClient
 import SaldimaCore
 
-/// Closing the books at the end of a year.
+/// Closing the books at the end of a year, and mending them.
 extension LocalBook {
+    func checkBook(_ call: CheckBook) async throws -> CheckBook.Reply {
+        let store = try opened().store, ids = ids
+        let found = call.repairs ? try await saving { try await store.repair(ids: ids) } : try await store.faults()
+        return .init(unbalanced: found.unbalanced, lost: found.lost, uneven: found.uneven, empty: found.empty)
+    }
+
     func yearClosing(_ day: Day) async throws -> GetYearClosing.Reply {
         let found = try await opened().store.yearClosing(on: day.rawValue)
         return .init(

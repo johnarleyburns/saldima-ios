@@ -1469,9 +1469,12 @@ public actor BookStore {
     }
 
     /// Where GnuCash puts what no side of a transaction says: a third of $100.00 leaves a cent.
-    private func imbalanceAccount(_ code: String?, ids: any IDGenerator) throws -> Guid {
+    private func imbalanceAccount(_ code: String?, ids: any IDGenerator) throws -> Guid { try unplacedAccount("Imbalance", code, ids: ids) }
+
+    /// "Imbalance-USD" or "Orphan-USD", at the top.
+    func unplacedAccount(_ kind: String, _ code: String?, ids: any IDGenerator) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
-        let own = (try bookCurrency() ?? .usd).code, name = "Imbalance-" + (code ?? own), all = document.accounts(), root = all.first { $0.type == "ROOT" }?.guid
+        let own = (try bookCurrency() ?? .usd).code, name = "\(kind)-" + (code ?? own), all = document.accounts(), root = all.first { $0.type == "ROOT" }?.guid
         if let there = all.first(where: { $0.name == name && $0.parentGuid == root }) { return there.guid }
         let guid = ids.guid()
         _ = document.createAccount(
