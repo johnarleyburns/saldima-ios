@@ -47,6 +47,8 @@ private func hasQifDateOrAmountLine(_ text: String) -> Bool {
 
 public func detectImportSource(fileName: String, text: String) -> ImportSource {
     if isOfx(text) { return .ofx }
+    if BankStatements.isCamt(text) { return .camt }
+    if BankStatements.isMt940(text) { return .mt940 }
     if hasQifTypeMarker(text) { return .qif }
     if hasQifTerminatorLine(text) && hasQifDateOrAmountLine(text) { return .qif }
     let extension_ = fileName.lowercased().split(separator: ".").last.map(String.init) ?? ""
@@ -56,10 +58,14 @@ public func detectImportSource(fileName: String, text: String) -> ImportSource {
 
 /// Entry point for the text-based formats (QIF, OFX, CSV).
 public func parseImportFile(fileName: String, text: String) throws -> ImportResult {
-    switch detectImportSource(fileName: fileName, text: text) {
+    let source = detectImportSource(fileName: fileName, text: text)
+    switch source {
     case .qif: return try parseQif(text)
     case .ofx: return try parseOfx(text)
     case .csv: return try parseCsv(text)
+    case .mt940, .camt:
+        let found = source == .camt ? try BankStatements.camt(text, coins: 100) : try BankStatements.mt940(text, coins: 100)
+        return ImportResult(source: source, rows: found.rows, warnings: found.warnings)
     case .liveSync:
         // `detectImportSource` never returns `.liveSync` either -- a
         // SimpleFIN sync is never decoded text, and is routed to

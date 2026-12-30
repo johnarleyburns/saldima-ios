@@ -55,13 +55,18 @@ public struct StatementFile: Codable, Equatable, Sendable {
             throw ImportFormatError(say("A PDF cannot be read here yet. Most banks also offer the same as CSV, OFX or QFX."))
         }
         let result: ImportResult
-        var isUnclear = false, balance: Balance?
+        var isUnclear = false, balance: Balance?, opening: Balance?
         func order(_ dates: [String]) throws -> Bool {
             let found = try Self.dayFirst(dates)
             isUnclear = found == nil && dates.contains { Self.numbers($0) != nil }
             return found ?? dayFirst
         }
-        switch detectImportSource(fileName: name, text: text) {
+        let source = detectImportSource(fileName: name, text: text)
+        switch source {
+        case .mt940, .camt:
+            let found = source == .camt ? try BankStatements.camt(text, coins: coins) : try BankStatements.mt940(text, coins: coins)
+            result = ImportResult(source: source, rows: found.rows, warnings: found.warnings)
+            (opening, balance) = (found.opening, found.closing)
         case .ofx:
             guard Self.count(of: "<STMTRS>", in: text) + Self.count(of: "<CCSTMTRS>", in: text) <= 1 else {
                 throw ImportFormatError(say("This file holds several accounts. Download one account at a time."))
@@ -80,9 +85,16 @@ public struct StatementFile: Codable, Equatable, Sendable {
         }
         rows = result.rows.map { Row(date: $0.date, amount: $0.amount, text: Self.words($0)) }
         self.balance = balance
-        opening = nil
+        self.opening = opening
         warnings = result.warnings
         hasUnclearDates = isUnclear
+    }
+
+    /// Banks put one file for each day into an archive. All others are read as they are.
+    public static func files(in data: Data, named name: String) -> [(name: String, data: Data)] {
+        guard ZipArchiveReader.isArchive(data), let entries = try? ZipArchiveReader.read(data) else { return [(name, data)] }
+        let found = entries.filter { !$0.name.hasSuffix("/") && !$0.name.hasPrefix("__MACOSX") && !$0.data.isEmpty }.sorted { $0.name < $1.name }
+        return found.isEmpty || found.count > 400 ? [(name, data)] : found.map { ($0.name.split(separator: "/").last.map(String.init) ?? $0.name, $0.data) }
     }
 
     // MARK: Text
