@@ -150,21 +150,32 @@ extension LocalBook {
         var (first, last) = (min(max(call.budgeting.first ?? 0, 0), end), min(max(call.budgeting.last ?? end, 0), end))
         if last < first { last = first }
         var lines: [RunBudget.Line] = [], rows: [RunReport.Row] = []
-        let choices = call.choices, range = first...last
+        let choices = call.choices, range = first...last, some = book.only([.budgetIncome, .budgetBalance].contains(call.report) ? choices.accounts : nil)
         switch call.report {
         case .budgetReport:
             var options = BudgetReportOptions()
             (options.range, options.accounts, options.includesChildren, options.levels) = (range, choices.accounts, choices.includesChildren, choices.levels)
             (options.isFlat, options.showsUnused, options.addsUp) = (choices.isFlat, choices.showsUnused, call.budgeting.addsUp)
-            (options.hasBefore, options.hasAfter, options.hasTotal) = (false, false, true)
-            lines = try book.table(options).rows.map { row in
-                .init(
-                    account: row.account, name: row.name, part: Self.part(row.part), depth: row.depth, cells: try row.cells.dropLast().map(Self.cell),
-                    total: try Self.cell(row.cells[row.cells.count - 1]))
+            (options.hasBefore, options.hasAfter, options.hasTotal) = (call.budgeting.hasBefore, call.budgeting.hasAfter, true)
+            let table = try book.table(options)
+            lines = try table.rows.map { row in
+                var cells: [RunBudget.Cell] = [], before: RunBudget.Cell?, after: RunBudget.Cell?, total: RunBudget.Cell?
+                for (column, cell) in zip(table.columns, row.cells) {
+                    switch column {
+                    case .period: cells.append(try Self.cell(cell))
+                    case .before: before = try Self.cell(cell)
+                    case .after: after = try Self.cell(cell)
+                    case .total: total = try Self.cell(cell)
+                    }
+                }
+                var line = RunBudget.Line(account: row.account, name: row.name, part: Self.part(row.part), depth: row.depth, cells: cells, total: total ?? cells[0])
+                (line.before, line.after) = (before, after)
+                if call.budgeting.showsNotes { line.notes = range.compactMap { book.notes[row.account]?[$0] }.filter { !$0.isEmpty } }
+                return line
             }
         case .budgetFlow:
             (first, last) = (first, first)
-            for (part, found) in try book.flow(first) where !found.isEmpty {
+            for (part, found) in try book.flow(first, of: choices.accounts) where !found.isEmpty {
                 func line(_ account: Guid?, _ name: String, _ planned: Money, _ happened: Money) throws -> RunBudget.Line {
                     let cell = try Self.cell(.init(budget: part.turned(planned), actual: part.turned(happened)))
                     return .init(account: account, name: name, part: Self.part(part), depth: 0, cells: [cell], total: cell)
@@ -186,12 +197,12 @@ extension LocalBook {
             var options = IncomeStatementOptions()
             (options.table, options.hasIncomeFirst) = (Self.table(choices), choices.hasIncomeFirst)
             (options.headings, options.totals) = (Self.parts(without: choices.untitled), Self.parts(without: choices.untotalled))
-            rows = try book.incomeStatement(range, options).map(Self.row)
+            rows = try some.incomeStatement(range, options).map(Self.row)
         case .budgetBalance:
             (first, last) = (0, end)
             var options = BudgetBook.BalanceOptions()
             (options.table, options.tellsNew) = (Self.table(choices), call.budgeting.tellsNew)
-            rows = try book.balanceSheet(options).map(Self.row)
+            rows = try some.balanceSheet(options).map(Self.row)
         default: throw Self.invalid(say("This report is not about a budget."))
         }
         return .init(

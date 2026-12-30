@@ -20,6 +20,14 @@ public struct BudgetBook: Sendable {
     /// Something has no price.
     let lacksPrices: Bool
 
+    /// As if the other accounts were not there.
+    public func only(_ chosen: Set<Guid>?) -> BudgetBook {
+        guard let chosen else { return self }
+        return BudgetBook(
+            budget: budget, periods: periods, notes: notes, book: book.only(chosen), amounts: amounts.filter { chosen.contains($0.key) }, actual: actual.filter { chosen.contains($0.key) },
+            own: own.filter { chosen.contains($0.key) }, lacksPrices: lacksPrices)
+    }
+
     /// Whether anything happened by the end in an account that is kept in something else.
     public var leavesSomeOut: Bool { lacksPrices }
 
@@ -190,7 +198,7 @@ extension BudgetBook {
             let new = options.tellsNew ? more + [ReportLine(.before(part), old), ReportLine(.planned(part), added)] : []
             return ([ReportLine(.heading(part), nil)] + (try book.table(sum, [part], options.table)) + new + last + [ReportLine(.total(part), total)], total)
         }
-        let assets = try part(.assets, new.sum(.assets), [], [.init(.unplaced, unplaced)], rest: unplaced, old: before.sum(.assets))
+        let assets = try part(.assets, new.sum(.assets), [], unplaced.num == 0 ? [] : [.init(.unplaced, unplaced)], rest: unplaced, old: before.sum(.assets))
         let debts = try part(.liabilities, new.sum(.liabilities), old: before.sum(.liabilities))
         let own = try part(.equity, equity, [.init(.earningsBefore, earned), .init(.earningsPlanned, planned)], old: Money.add(before.sum(.equity), earned))
         return assets.lines + debts.lines + own.lines + [.init(.liabilitiesAndEquity, try Money.add(debts.total, own.total))]
@@ -199,12 +207,12 @@ extension BudgetBook {
     // MARK: Flow and chart
 
     /// One period of the accounts that no others are in, in the five parts. The amounts are as in the book.
-    public func flow(_ period: Int) throws -> [(part: ReportPart, rows: [(account: Guid, path: String, budget: Money, actual: Money)])] {
+    public func flow(_ period: Int, of chosen: Set<Guid>? = nil) throws -> [(part: ReportPart, rows: [(account: Guid, path: String, budget: Money, actual: Money)])] {
         guard periods.indices.contains(period) else { return [] }
         let paths = book.paths()
         var found: [ReportPart: [(account: Guid, path: String, budget: Money, actual: Money)]] = [:]
         func walk(_ node: ReportBook.Node) {
-            if node.children.isEmpty {
+            if node.children.isEmpty, chosen?.contains(node.id) ?? true {
                 found[node.part, default: []].append((node.id, paths[node.id] ?? node.name, amounts[node.id]?[period] ?? .zero, actual[node.id]?[period] ?? .zero))
             }
             for child in node.children { walk(child) }

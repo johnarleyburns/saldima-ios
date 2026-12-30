@@ -40,9 +40,22 @@ public struct ListPrices: ToolCall, Equatable {
         public let units: [UnitCard]
         /// The newest first.
         public let prices: [PriceCard]
+        /// The book keeps trading accounts.
+        public let hasTrading: Bool
 
-        public init(units: [UnitCard], prices: [PriceCard]) { (self.units, self.prices) = (units, prices) }
+        public init(units: [UnitCard], prices: [PriceCard], hasTrading: Bool = false) { (self.units, self.prices, self.hasTrading) = (units, prices, hasTrading) }
     }
+}
+
+/// The option of a book that GnuCash calls "Use Trading Accounts".
+public struct SetTrading: ToolCall, Equatable {
+    public static let name = "set_trading"
+
+    public let isOn: Bool
+
+    public init(_ isOn: Bool) { self.isOn = isOn }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
 }
 
 public struct SavePrice: ToolCall, Equatable {

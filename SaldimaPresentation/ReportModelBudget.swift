@@ -66,6 +66,10 @@ extension ReportModel {
             var row = Row(
                 id: index, title: name(line), depth: line.depth, amounts: [text(line.total.happened)], account: line.account, isHeading: false, isTotal: line.account == nil)
             row.parts = [Part(title: say("Planned"), amount: text(line.total.planned)), Part(title: say("Difference"), amount: text(line.total.difference))]
+            for (cell, title) in [(line.before, say("In it from earlier periods")), (line.after, say("In it from later periods"))] {
+                if let cell { row.parts.append(Part(title: title, amount: say("\(text(cell.happened)) of \(text(cell.planned))"))) }
+            }
+            row.detail = line.notes.joined(separator: " \u{B7} ")
             return row
         }
     }
@@ -97,15 +101,17 @@ extension ReportModel {
             for (index, cell) in (reply.lines.first?.cells ?? []).enumerated() { lines.append([title(ofPeriod: reply.first + index)] + cells(cell)) }
             return lines
         }
-        let hasPeriods = reply.last > reply.first
+        let hasBefore = reply.lines.contains { $0.before != nil }, hasAfter = reply.lines.contains { $0.after != nil }, hasPeriods = reply.last > reply.first || hasBefore || hasAfter
         var head = [say("Name")]
+        if hasBefore { head += words.map { say("Before: \($0)") } }
         if hasPeriods {
             for period in reply.first...reply.last { head += words.map { "\(title(ofPeriod: period)), \($0)" } }
         }
+        if hasAfter { head += words.map { say("After: \($0)") } }
         lines.append(head + words.map { hasPeriods ? say("Total: \($0)") : $0 })
         for line in reply.lines {
             var row = [name(line)]
-            if hasPeriods { for cell in line.cells { row += cells(cell) } }
+            if hasPeriods { for cell in [line.before].compactMap(\.self) + line.cells + [line.after].compactMap(\.self) { row += cells(cell) } }
             lines.append(row + cells(line.total))
         }
         return lines

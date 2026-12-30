@@ -165,6 +165,11 @@ public struct BudgetChoices: Codable, Equatable, Sendable {
     public var account: Guid?
     /// Of the balance sheet: what there was before, and what the budget adds.
     public var tellsNew = true
+    /// What is before and after the chosen periods, put together.
+    public var hasBefore = false
+    public var hasAfter = false
+    /// What is written about the plan of a period.
+    public var showsNotes = true
 
     public init() {}
 }
@@ -198,6 +203,9 @@ public struct RunBudget: ToolCall, Equatable {
         /// One for each period that was asked for.
         public let cells: [Cell]
         public let total: Cell
+        /// Of all periods before and after them.
+        public var before: Cell?, after: Cell?
+        public var notes: [String] = []
 
         public init(account: Guid?, name: String, part: StatementPart, depth: Int, cells: [Cell], total: Cell) {
             (self.account, self.name, self.part, self.depth, self.cells, self.total) = (account, name, part, depth, cells, total)

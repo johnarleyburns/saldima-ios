@@ -733,7 +733,8 @@ public actor BookStore {
         let bookRoot = rootCandidates.first { $0.guid != templateRoot?.guid }
 
         var flat: [Guid: Account] = [:]
-        for row in rows where row.guid != templateRoot?.guid {
+        // What GnuCash's trading accounts say, the reports say as gains.
+        for row in rows where row.guid != templateRoot?.guid && row.type != "TRADING" {
             flat[row.guid] = Account(
                 guid: row.guid,
                 name: row.name,
@@ -1944,6 +1945,7 @@ public actor BookStore {
     /// backend does. The first save of a sitting keeps the old book.
     func save() throws {
         guard let document, let fileURL else { throw BookStoreError.cannotOpen }
+        try document.balanceTrading()
         let compressed: Data
         do {
             compressed = try Gzip.deflate { try document.write(to: $0) }

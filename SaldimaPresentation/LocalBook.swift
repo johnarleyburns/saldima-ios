@@ -75,6 +75,10 @@ public actor LocalBook: ToolCaller {
         case let call as SaveAccount: return (try await saveAccount(call), [])
         case let call as RemoveAccount: return (try await removeAccount(call), [])
         case let call as DeletePrice: return (try await deletePrice(call), [])
+        case let call as SetTrading:
+            let store = try opened().store
+            try await saving { try await store.setTradingAccounts(call.isOn) }
+            return (SetTrading.Reply(), [])
         case is ListPlans: return (try await plans(), [])
         case let call as SavePlan: return (try await savePlan(call), [])
         case let call as DeletePlan: return (try await deletePlan(call.id), [])

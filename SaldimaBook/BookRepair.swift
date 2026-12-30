@@ -36,8 +36,9 @@ extension BookStore {
     /// Where a side has no account at all, GnuCash loses it and all that come after it. Here it is kept.
     @discardableResult
     public func repair(ids: any IDGenerator) throws -> BookFaults {
-        let found = try check(repairing: ids)
-        if !found.isSound { try save() }
+        let found = try check(repairing: ids), changes = document?.changes
+        try document?.balanceTrading(inAll: true)
+        if !found.isSound || document?.changes != changes { try save() }
         return found
     }
 
@@ -76,5 +77,21 @@ extension BookStore {
             }
         }
         return found
+    }
+
+    /// Whether each currency and share in an entry has a side of its own in a trading account, as an option of the book in GnuCash.
+    public func usesTradingAccounts() throws -> Bool {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.usesTrading
+    }
+
+    /// Puts them into all entries at once. GnuCash waits until an entry is changed, or for "Check & Repair". Without the option, those that
+    /// are there stay, and stay right.
+    public func setTradingAccounts(_ isOn: Bool) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard document.usesTrading != isOn else { return }
+        document.usesTrading = isOn
+        try document.balanceTrading(inAll: isOn)
+        try save()
     }
 }

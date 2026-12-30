@@ -295,6 +295,12 @@ final class XMLBookDocument {
         /// "lots", with what each side is. Hardly any transaction has one.
         let lots: [Guid: Money]
 
+        func with(splits: [SplitRow]) -> TransactionRow {
+            .init(
+                guid: guid, date: date, description: description, splits: splits, docLink: docLink, voided: voided, voidReason: voidReason, voidTime: voidTime,
+                simplefinId: simplefinId, isClosing: isClosing, lots: lots)
+        }
+
         init(
             guid: Guid,
             date: String,
@@ -345,6 +351,7 @@ final class XMLBookDocument {
     /// sync, matching how `accountIndex`/`transactionIndex` above are the
     /// only record of whether this document's indexes are current.
     private var cachedTransactions: [TransactionRow]?
+    private var cachedTrading: Set<Guid>?
 
     /// Goes up whenever a transaction may have changed.
     private(set) var changes = 0
@@ -668,14 +675,14 @@ final class XMLBookDocument {
     func transactions() -> [TransactionRow] {
         if let cachedTransactions { return cachedTransactions }
         let decoded = children(book, localName: "transaction")
-            .compactMap(transactionRow)
+            .compactMap(transactionRow).map(withoutTrading)
             .sorted { $0.date > $1.date || ($0.date == $1.date && $0.guid > $1.guid) }
         cachedTransactions = decoded
         return decoded
     }
 
     func transaction(_ guid: Guid) -> TransactionRow? {
-        transactionIndex[guid].flatMap(transactionRow)
+        transactionIndex[guid].flatMap(transactionRow).map(withoutTrading)
     }
 
     /// Clears the memoized `transactions()` result. Called by every method
@@ -684,7 +691,7 @@ final class XMLBookDocument {
     /// save, since `transactions()`/`balances()` can be called again before
     /// the next save.
     private func invalidateTransactionsCache() {
-        cachedTransactions = nil
+        (cachedTransactions, cachedTrading) = (nil, nil)
         changes += 1
     }
 
@@ -1804,6 +1811,7 @@ final class XMLBookDocument {
             book.addChild(newNode)
         }
         accountIndex[guid] = newNode
+        cachedTrading = nil
         return accountRow(newNode)!
     }
 
@@ -1849,6 +1857,7 @@ final class XMLBookDocument {
         guard let node = accountIndex[guid] else { return }
         node.detach()
         accountIndex.removeValue(forKey: guid)
+        cachedTrading = nil
     }
 
     func notes(ofAccount guid: Guid) -> String { accountIndex[guid].flatMap { readStringSlot($0, key: "notes") } ?? "" }
@@ -4184,6 +4193,132 @@ extension XMLBookDocument {
             book.insertChild(new, at: (firstChild(book, localName: "id")?.indexInParent ?? -1) + 1)
             return new
         }()
+    }
+
+    // MARK: Trading accounts
+
+    // Found by letting GnuCash 5.16 put them into two books (scripts/make-trading-fixtures.py): in an entry that touches several currencies
+    // or shares, each of these gets a side of its own in "Trading:CURRENCY:EUR" that makes up for what all other sides in it come to.
+
+    private struct Unit: Hashable {
+        let space: String, code: String
+    }
+
+    /// Set by "Use Trading Accounts" in the settings of the book.
+    var usesTrading: Bool {
+        get {
+            firstChild(book, localName: "slots").flatMap { frame("options", in: $0) }.flatMap { frame("Accounts", in: $0) }
+                .flatMap { findSlot($0, key: "Use Trading Accounts") }.map { text($0, "value") == "t" } ?? false
+        }
+        set {
+            let slots = bookSlots(), options = madeFrame("options", in: slots), accounts = madeFrame("Accounts", in: options)
+            setStringSlot(accounts, key: "Use Trading Accounts", value: newValue ? "t" : nil)
+            if children(accounts, localName: "slot").isEmpty { findSlot(options, key: "Accounts")?.detach() }
+            if children(options, localName: "slot").isEmpty { findSlot(slots, key: "options")?.detach() }
+            if children(slots, localName: "slot").isEmpty { slots.detach() }
+        }
+    }
+
+    func tradingAccounts() -> Set<Guid> {
+        if let cachedTrading { return cachedTrading }
+        let found = Set(accountIndex.filter { text($0.value, "type") == "TRADING" }.keys)
+        cachedTrading = found
+        return found
+    }
+
+    /// Nobody enters these sides, and everything adds up without them.
+    private func withoutTrading(_ row: TransactionRow) -> TransactionRow {
+        let trading = tradingAccounts()
+        guard !trading.isEmpty, row.splits.contains(where: { trading.contains($0.accountGuid) }) else { return row }
+        return row.with(splits: row.splits.filter { !trading.contains($0.accountGuid) })
+    }
+
+    /// Makes the sides in trading accounts what they have to be: in all entries, or only in those that may have been changed. Without the
+    /// setting it looks after entries that have such sides already.
+    func balanceTrading(inAll: Bool = false) throws {
+        let isOn = usesTrading, trading = tradingAccounts()
+        guard isOn || !trading.isEmpty else { return }
+        let units = accountIndex.compactMapValues { node in
+            firstChild(node, localName: "commodity").map { Unit(space: text($0, "space") == "ISO4217" ? "CURRENCY" : text($0, "space"), code: text($0, "id")) }
+        }
+        for node in children(book, localName: "transaction") where inAll || node.folded == nil {
+            guard let row = transactionRow(node), !row.voided else { continue }
+            let had = row.splits.filter { trading.contains($0.accountGuid) }
+            guard isOn || !had.isEmpty else { continue }
+            var sums: [(unit: Unit, value: Money, amount: Money)] = [], isKnown = true
+            for split in row.splits where !trading.contains(split.accountGuid) {
+                guard let unit = units[split.accountGuid] else {
+                    isKnown = false
+                    break
+                }
+                let place = sums.firstIndex { $0.unit == unit } ?? sums.count
+                if place == sums.count { sums.append((unit, .zero, .zero)) }
+                sums[place].value = try Money.add(sums[place].value, split.value)
+                sums[place].amount = try Money.add(sums[place].amount, split.quantity ?? split.value)
+            }
+            guard isKnown else { continue }
+            sums.removeAll { $0.value.num == 0 && $0.amount.num == 0 }
+            func isRight(_ sum: (unit: Unit, value: Money, amount: Money)) -> Bool {
+                had.contains { units[$0.accountGuid] == sum.unit && $0.value.normalized() == sum.value.negated().normalized() && ($0.quantity ?? $0.value).normalized() == sum.amount.negated().normalized() }
+            }
+            if had.count == sums.count, sums.allSatisfy(isRight) { continue }
+            invalidateTransactionsCache()
+            let container = firstChild(node, localName: "splits") ?? node, coins = max(row.splits.map(\.value.denom).max() ?? 1, Money.coins(of: currency(of: row.guid) ?? currency()?.code ?? "USD"))
+            for split in children(container, localName: "split") where guidValue(split, localName: "account").map(trading.contains) == true { split.detach() }
+            for sum in sums {
+                let account = tradingAccount(for: sum.unit), smallest = max(
+                    row.splits.filter { units[$0.accountGuid] == sum.unit }.map { ($0.quantity ?? $0.value).denom }.max() ?? 1, accountIndex[account].flatMap { Int64(text($0, "commodity-scu")) } ?? 1)
+                func written(_ money: Money, _ fraction: Int64) -> String {
+                    let exact = money.negated().normalized()
+                    return fraction % exact.denom == 0 ? "\(exact.num * (fraction / exact.denom))/\(fraction)" : "\(exact.num)/\(exact.denom)"
+                }
+                let side = XNode(name: "trn:split")
+                side.addChild(leaf("split:id", Self.derived(row.guid.rawValue + account.rawValue).rawValue, attributes: ["type": "guid"]))
+                side.addChild(leaf("split:reconciled-state", "n"))
+                side.addChild(leaf("split:value", written(sum.value, coins)))
+                side.addChild(leaf("split:quantity", written(sum.amount, smallest)))
+                side.addChild(leaf("split:account", account.rawValue, attributes: ["type": "guid"]))
+                container.addChild(side)
+            }
+        }
+    }
+
+    /// "Trading:CURRENCY:EUR", made when it is not there.
+    private func tradingAccount(for unit: Unit) -> Guid {
+        let trading = accounts().filter { $0.type == "TRADING" }
+        let root = accounts().first { $0.type == "ROOT" && $0.parentGuid == nil && $0.name != "Template Root" }?.guid
+        func made(_ name: String, in parent: Guid?, _ own: Unit?) -> Guid {
+            if let known = accounts().first(where: { $0.type == "TRADING" && $0.name == name && $0.parentGuid == parent }) { return known.guid }
+            let guid = Self.derived("trading" + name + (parent?.rawValue ?? ""))
+            _ = createAccount(guid: guid, name: name, type: "TRADING", parentGuid: parent, code: "", description: "", hidden: false, placeholder: own == nil, commodityGuid: nil)
+            // As an account that is kept in it says it.
+            if let own, let node = accountIndex[guid], let same = children(book, localName: "account").first(where: { one in
+                guidValue(one, localName: "id") != guid && firstChild(one, localName: "commodity").map { text($0, "space") == own.space && text($0, "id") == own.code } == true
+            }) {
+                firstChild(node, localName: "commodity")?.detach()
+                firstChild(node, localName: "commodity-scu")?.detach()
+                let place = (firstChild(node, localName: "type")?.indexInParent ?? 2) + 1, commodity = XNode(name: "act:commodity")
+                commodity.addChild(leaf("cmdty:space", own.space))
+                commodity.addChild(leaf("cmdty:id", own.code))
+                node.insertChild(commodity, at: place)
+                node.insertChild(leaf("act:commodity-scu", text(same, "commodity-scu")), at: place + 1)
+            }
+            return guid
+        }
+        // Each language of GnuCash has its own name for the first one.
+        let top = trading.first { $0.parentGuid == root }?.guid ?? made("Trading", in: root, nil)
+        return made(unit.code, in: made(unit.space, in: top, nil), unit)
+    }
+
+    /// Always the same one for the same words, so that nothing changes when nothing has changed.
+    private static func derived(_ words: String) -> Guid {
+        var parts: [UInt64] = [0xcbf2_9ce4_8422_2325, 0x6c62_272e_07bb_0142]
+        for byte in words.utf8 { for index in parts.indices { parts[index] = (parts[index] ^ (UInt64(byte) &+ UInt64(index) &* 97)) &* 0x100_0000_01b3 } }
+        let digits = parts.map { number in
+            let text = String(number, radix: 16)
+            return String(repeating: "0", count: 16 - text.count) + text
+        }.joined()
+        return Guid(digits)!
     }
 
     // MARK: Counters

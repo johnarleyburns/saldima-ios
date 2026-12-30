@@ -90,6 +90,10 @@ public final class PricesModel {
         return await run { _ = try await $0.call(SavePrice(price)) }
     }
 
+    public var hasTrading: Bool { reply?.hasTrading == true }
+
+    public func setTrading(_ isOn: Bool) async { _ = await run { _ = try await $0.call(SetTrading(isOn)) } }
+
     public func delete(_ id: Guid) async -> Bool { await run { _ = try await $0.call(DeletePrice(id)) } }
 
     private func run(_ work: (any ToolCaller) async throws -> Void) async -> Bool {
