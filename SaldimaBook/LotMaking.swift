@@ -3,6 +3,37 @@ import Foundation
 
 import SaldimaCore
 
+/// What is in each lot after each entry of an account. Entries that are in a lot already may still come.
+private struct Held {
+    private var moves: [Guid: [(place: Int, count: Int128)]] = [:]
+    private var order: [Guid] = []
+
+    mutating func put(_ count: Int128, into lot: Guid, at place: Int) {
+        if moves[lot] == nil { order.append(lot) }
+        moves[lot, default: []].append((place, count))
+    }
+
+    private func opened(_ lot: Guid) -> Int { moves[lot, default: []].map(\.place).min() ?? .max }
+
+    /// The oldest first.
+    func open(at place: Int) -> [Guid] { order.map { ($0, opened($0)) }.filter { $0.1 < place }.sorted { $0.1 < $1.1 }.map(\.0) }
+
+    private func balance(_ lot: Guid, at place: Int) -> Int128 { moves[lot, default: []].reduce(0) { $1.place <= place ? $0 + $1.count : $0 } }
+
+    func balances(of lots: [Guid], at place: Int) -> [(lot: Guid, count: Int128)] { lots.map { ($0, balance($0, at: place)) }.filter { $0.1 != 0 } }
+
+    /// As much as nothing later needs.
+    func free(_ lot: Guid, at place: Int) -> Int128 {
+        var now = balance(lot, at: place), least = now
+        for move in moves[lot, default: []].sorted(by: { $0.place < $1.place }) where move.place > place {
+            now += move.count
+            if now.signum() * least.signum() <= 0 { return 0 }
+            if now.magnitude < least.magnitude { least = now }
+        }
+        return least
+    }
+}
+
 extension BookStore {
     /// Puts every purchase and sale that is in no lot into one, as GnuCash does it: what is sold comes from the oldest shares that are
     /// left. A sale from several lots is divided, and its sides are together what it was. Says how many entries that were.
@@ -41,42 +72,18 @@ extension BookStore {
                 guard let num = Int64(exactly: count) else { throw MoneyError.overflow }
                 return try Money(num: num, denom: parts)
             }
-            /// What is in each lot after each entry. Entries that are in one already may still come.
-            var moves: [Guid: [(place: Int, count: Int128)]] = [:], order: [Guid] = []
-            for (place, entry) in entries.enumerated() {
-                guard let lot = entry.lot else { continue }
-                if moves[lot] == nil { order.append(lot) }
-                moves[lot, default: []].append((place, try whole(entry.count)))
-            }
-            func balance(_ lot: Guid, _ place: Int) -> Int128 { moves[lot, default: []].reduce(0) { $1.place <= place ? $0 + $1.count : $0 } }
-            /// As much as nothing later needs.
-            func free(_ lot: Guid, _ place: Int) -> Int128 {
-                var now = balance(lot, place), least = now
-                for move in moves[lot, default: []].sorted(by: { $0.place < $1.place }) where move.place > place {
-                    now += move.count
-                    if now.signum() * least.signum() <= 0 { return 0 }
-                    if now.magnitude < least.magnitude { least = now }
-                }
-                return least
-            }
-            func opened(_ lot: Guid) -> Int { moves[lot, default: []].map(\.place).min() ?? .max }
+            var held = Held()
+            for (place, entry) in entries.enumerated() { if let lot = entry.lot { held.put(try whole(entry.count), into: lot, at: place) } }
             var number = titles.compactMap { $0.title.split(separator: " ").last.flatMap { Int($0) } }.max() ?? 0
-            func new() -> Guid {
-                let lot = ids.guid()
-                number += 1
-                document.addShareLot(lot, titled: "\(name) \(number)", to: account)
-                order.append(lot)
-                return lot
-            }
             for (place, entry) in entries.enumerated() where entry.lot == nil {
                 let count = try whole(entry.count)
                 var pieces: [(lot: Guid, count: Int128)] = []
-                let open = order.filter { opened($0) < place }.sorted { opened($0) < opened($1) }
-                if entry.value.num == 0, case let held = open.map({ ($0, balance($0, place)) }).filter({ $0.1 != 0 }), !held.isEmpty {
-                    let sum = held.reduce(0) { $0 + $1.1 }
+                let open = held.open(at: place)
+                if entry.value.num == 0, case let full = held.balances(of: open, at: place), !full.isEmpty {
+                    let sum = full.reduce(0) { $0 + $1.count }
                     var left = count
-                    for (index, (lot, there)) in held.enumerated() {
-                        let part = index == held.count - 1 || sum == 0 ? left : try share(count, there, of: sum)
+                    for (index, (lot, there)) in full.enumerated() {
+                        let part = index == full.count - 1 || sum == 0 ? left : try share(count, there, of: sum)
                         if part != 0 { pieces.append((lot, part)) }
                         left -= part
                         if left == 0 { break }
@@ -84,15 +91,20 @@ extension BookStore {
                 } else {
                     var left = count
                     for lot in open where left != 0 {
-                        let there = free(lot, place)
+                        let there = held.free(lot, at: place)
                         guard there.signum() * left.signum() < 0 else { continue }
                         let part = there.magnitude < left.magnitude ? -there : left
                         pieces.append((lot, part))
                         left -= part
                     }
-                    if left != 0 { pieces.append((new(), left)) }
+                    if left != 0 {
+                        let lot = ids.guid()
+                        number += 1
+                        document.addShareLot(lot, titled: "\(name) \(number)", to: account)
+                        pieces.append((lot, left))
+                    }
                 }
-                for piece in pieces { moves[piece.lot, default: []].append((place, piece.count)) }
+                for piece in pieces { held.put(piece.count, into: piece.lot, at: place) }
                 // The last one takes what rounding leaves.
                 let coins = max(entry.value.denom, 100)
                 var value = coins.isMultiple(of: entry.value.denom) ? Int128(entry.value.num) * Int128(coins / entry.value.denom) : Int128(entry.value.num)
