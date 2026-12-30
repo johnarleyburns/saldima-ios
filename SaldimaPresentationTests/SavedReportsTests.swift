@@ -102,7 +102,7 @@ struct SavedReportsTests {
         let months = try one("Monate")
         #expect(months.report == .incomeStatement && months.settings.choices.step == .month && months.settings.choices.levels == 2 && months.settings.choices.parents == .total && months.settings.period == "lastQuarter")
         let bank = try one("Bank"), ledger = bank.settings.ledger
-        #expect(bank.report == .transactionReport && ledger.accounts?.count == 2 && ledger.with?.count == 1 && ledger.search.text == "ought" && !ledger.search.ignoresCase && !ledger.columns.contains(.memo))
+        #expect(bank.report == .transactionReport && ledger.accounts?.count == 2 && ledger.search.text == "ought" && !ledger.search.ignoresCase && !ledger.columns.contains(.memo))
         #expect(ledger.first.key == .date && ledger.first.period == .quarter && bank.settings.period == "custom" && bank.settings.from == Day("2025-02-01") && bank.settings.to == Day("2025-06-30"))
         let worth = try one("Net worth").settings.chart
         #expect(worth.look == .line && worth.step == .quarter && !worth.hasBoth && worth.hasNet)

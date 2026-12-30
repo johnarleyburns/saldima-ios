@@ -161,4 +161,6 @@ Later versions of GnuCash can add some. The list is compared again before the re
 
 - [ ] Your own `.scm` report opens and draws what GnuCash draws.
 - [x] A report keeps its settings under a name of its own, with the book and in every copy of it.
-- [ ] Saved report settings are read from GnuCash, and written for it.
+- [x] Saved report settings are read from GnuCash's own file (`saved-reports-2.8`), and written for it: 46 kinds of reports, each option in both directions
+      (`SaldimaPresentation/GnuCashReportFields.swift`). `scripts/make-saved-reports.py` lets GnuCash 5.16 write the file for the tests, and GnuCash opened
+      `Fixtures/reports/saved-by-saldima.scm` with every option as it was set. Options that only change the look are left out, and others that the app lacks are named.
