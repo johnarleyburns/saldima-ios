@@ -55,7 +55,8 @@ struct CheckTests {
                         guard $0.text == line, abs($0.bottom - bottom) <= 1 else { return false }
                         return text.alignment == .right ? abs($0.end - (text.x + (text.width ?? 0))) <= 1 : abs($0.start - start) <= 1
                     }
-                    if let place { left.remove(at: place) } else { found.append("\(line) at \(text.x), \(bottom)") }
+                    // What is below the paper was not measured.
+                    if let place { left.remove(at: place) } else if bottom < 842 { found.append("\(line) at \(text.x), \(bottom)") }
                 }
             }
             #expect(found.isEmpty && left.isEmpty, "\(answer.layout) \(answer.place): \(found) \(left)")
@@ -68,7 +69,7 @@ struct CheckTests {
         #expect(letter.perSheet == 3 && letter.hasAddress)
         let sheets = letter.sheets([one, one, one], from: 1)
         #expect(sheets.map(\.count) == [12, 6] && sheets[0].first?.y == 106 + 252 && sheets[1].first?.y == 106)
-        #expect(letter.sheets([one], from: 9)[0].first?.y == 106 + 504)
+        #expect(letter.sheets([one], from: 9)[0].first?.y == 610)
         let single = try #require(CheckLayout.usual.first { $0.id == "wallet" })
         #expect(single.sheets([one, one], from: 2).count == 2 && letter.sheets([]).isEmpty)
         // What a check does not have is not printed.

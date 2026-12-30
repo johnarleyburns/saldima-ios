@@ -272,7 +272,10 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
 - [x] 7.2 Formulas, the forecast and loans.
 - [x] 7.3 Check and repair (`BookRepair.swift`, compared with 5.16: `scripts/repair-answers.py`). It says what is wrong first. Where a
   side has no account, GnuCash loses it and the ones after it, and the app keeps them. What GnuCash does to the lots of invoices then is left out.
-- [ ] 7.4 Printing checks. 7.5 MT940 and CAMT.053. 7.6 GnuCash's books in SQLite.
+- [x] 7.4 Printing checks (`CheckLayout.swift`): the seven layouts of GnuCash, whose places were measured on what 5.16 printed
+  (`Fixtures/answers/checks.json`), layouts of one's own, and GnuCash's `.chk` files in and out by their description in its guide. Pictures on
+  checks are left out.
+- [ ] 7.5 MT940 and CAMT.053. 7.6 GnuCash's books in SQLite.
 
 ## 8. Release
 

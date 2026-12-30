@@ -183,7 +183,8 @@ public final class CheckModel: Identifiable {
     }
 
     public func deleteOwn() {
-        choices.own.removeAll { $0.id == choices.layout }
+        let id = choices.layout
+        choices.own.removeAll { $0.id == id }
         choices.layout = CheckLayout.usual[0].id
     }
 
