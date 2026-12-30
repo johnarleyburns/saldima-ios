@@ -74,6 +74,8 @@ jobs:
       DEVELOPMENT_TEAM_ID: ${{ secrets.DEVELOPMENT_TEAM_ID }}
       KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
       P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+      # The registration for German banks. Without it the build works, and says that it cannot reach them.
+      FINTS_PRODUCT_ID: ${{ secrets.FINTS_PRODUCT_ID }}
       # Name of the App Store distribution profile installed by the import step.
       PROVISIONING_PROFILE_NAME: Saldima App Store
     steps:
@@ -142,6 +144,14 @@ jobs:
         run: |
           set -euo pipefail
           build_number="$(git rev-list --count HEAD)"
+          # Into the file and not onto the command line, which stands in the log that everybody can read.
+          german_banks="$(python3 scripts/hide-registration.py)"
+          if [ -n "$german_banks" ]; then
+            echo "::add-mask::$german_banks"
+            /usr/libexec/PlistBuddy -c "Set :SaldimaGermanBanks $german_banks" Saldima/Resources/Info.plist
+          else
+            echo "::notice title=German banks::FINTS_PRODUCT_ID is not configured, so this build cannot reach them"
+          fi
           xcodebuild archive \
             -project Saldima.xcodeproj \
             -scheme Saldima \
