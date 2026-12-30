@@ -62,3 +62,8 @@ QuoteService.swift|last refreshed
 QuoteService.swift|Error Message
 QuoteService.swift|Information
 QuoteService.swift|Note
+GermanBank.swift|Ntry>
+GermanBank.swift|FinTS
+GermanBank.swift|fints:
+SaldimaApp.swift|SaldimaGermanBanks
+TapTestGermanBank.swift|

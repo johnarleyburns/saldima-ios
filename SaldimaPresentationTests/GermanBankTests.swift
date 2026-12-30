@@ -73,7 +73,9 @@ struct GermanBankTests {
             .method(["Freigabe in der App", "smsTAN", "photoTAN"]), .device(["Mein Telefon", "Altes Telefon"]), .tan(text: "TAN an 0171 *** 12", picture: nil),
         ])
         let kept = try #require(await phone.keys.address(for: found.connectionId))
-        #expect(kept.hasPrefix("fints:") && !String(decoding: try phone.books.bank(of: #require(phone.books.open).id) ?? Data(), as: UTF8.self).contains("fints"))
+        let open = try #require(phone.books.open)
+        let record = String(decoding: try phone.books.bank(of: open.id) ?? Data(), as: UTF8.self)
+        #expect(kept.hasPrefix("fints:") && !record.contains("fints"))
         let account = try #require(found.eligibleAccounts.first?.accountId)
         _ = try await tools.call(CreateBankLink(connectionId: found.connectionId, simplefinAccountId: found.bankAccounts[0].id, accountId: account))
 
@@ -115,7 +117,8 @@ struct GermanBankTests {
         let tools = book(Person("1", "0", "123456")), found = try await tools.call(call())
         let account = try #require(found.eligibleAccounts.first?.accountId)
         _ = try await tools.call(CreateBankLink(connectionId: found.connectionId, simplefinAccountId: found.bankAccounts[0].id, accountId: account))
-        var kept = try #require(GermanBank(try #require(await phone.keys.address(for: found.connectionId))))
+        let address = try #require(await phone.keys.address(for: found.connectionId))
+        var kept = try #require(GermanBank(address))
         kept.pin = "old"
         try await phone.keys.keep(kept.kept, for: found.connectionId)
         let reply = try await tools.call(SyncBankLinks())
@@ -132,7 +135,8 @@ struct GermanBankTests {
         while talk.question == nil { await Task.yield() }
         #expect(talk.bank == "Flussbank")
         talk.reply("1234")
-        #expect(try await answer == "1234" && talk.question == nil)
+        let given = try await answer
+        #expect(given == "1234" && talk.question == nil)
         talk.startWaiting("Bitte", for: "Flussbank")
         try talk.checkWaiting()
         talk.giveUp()
