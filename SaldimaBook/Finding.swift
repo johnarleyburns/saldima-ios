@@ -23,7 +23,10 @@ public struct Finding: Equatable, Sendable {
     }
 
     /// "Café" is found by "cafe".
-    static func plain(_ text: String) -> String { text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) }
+    static func plain(_ text: String) -> String {
+        // Most texts have nothing to fold, and folding is slow.
+        text.utf8.allSatisfy { $0 < 128 } ? text.lowercased() : text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    }
 
     static func size(_ money: Money) -> Money { (money.num < 0 ? money.negated() : money).normalized() }
 
@@ -57,8 +60,10 @@ extension XMLBookDocument {
         if let known = writtenCache, known.changes == changes { return known.texts }
         var texts: [Guid: String] = [:]
         for transaction in transactions() {
-            let (number, notes) = numberAndNotes(of: transaction.guid)
-            texts[transaction.guid] = Finding.plain(([transaction.description, number, notes] + transaction.splits.map(\.memo)).filter { !$0.isEmpty }.joined(separator: "\n"))
+            var text = transaction.description
+            for more in [transaction.number, transaction.notes] where !more.isEmpty { text += "\n" + more }
+            for split in transaction.splits where !split.memo.isEmpty { text += "\n" + split.memo }
+            texts[transaction.guid] = Finding.plain(text)
         }
         writtenCache = (changes, texts)
         return texts

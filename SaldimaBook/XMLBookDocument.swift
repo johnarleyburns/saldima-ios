@@ -294,11 +294,14 @@ final class XMLBookDocument {
         /// The invoices and bills that its sides belong to, in GnuCash's words their
         /// "lots", with what each side is. Hardly any transaction has one.
         let lots: [Guid: Money]
+        /// A check's, say.
+        let number: String
+        let notes: String
 
         func with(splits: [SplitRow]) -> TransactionRow {
             .init(
                 guid: guid, date: date, description: description, splits: splits, docLink: docLink, voided: voided, voidReason: voidReason, voidTime: voidTime,
-                simplefinId: simplefinId, isClosing: isClosing, lots: lots)
+                simplefinId: simplefinId, isClosing: isClosing, lots: lots, number: number, notes: notes)
         }
 
         init(
@@ -312,7 +315,9 @@ final class XMLBookDocument {
             voidTime: String? = nil,
             simplefinId: String? = nil,
             isClosing: Bool = false,
-            lots: [Guid: Money] = [:]
+            lots: [Guid: Money] = [:],
+            number: String = \"\",
+            notes: String = \"\"
         ) {
             self.guid = guid
             self.date = date
@@ -325,6 +330,7 @@ final class XMLBookDocument {
             self.simplefinId = simplefinId
             self.isClosing = isClosing
             self.lots = lots
+            (self.number, self.notes) = (number, notes)
         }
     }
 
@@ -760,7 +766,9 @@ final class XMLBookDocument {
             voidTime: readStringSlot(node, key: "void-time"),
             simplefinId: readStringSlot(node, key: Self.simplefinIdSlotKey),
             isClosing: closing != nil && closing != "0" && closing != "false",
-            lots: lots
+            lots: lots,
+            number: text(node, "num"),
+            notes: readStringSlot(node, key: "notes") ?? ""
         )
     }
 
