@@ -58,7 +58,7 @@ struct SQLiteBookTests {
     func opens() async throws {
         let url = try database("everything"), store = try BookStore(url: url)
         let entry = try #require(try await store.transactions().first { $0.description == "T\u{E9}a & <cake>" })
-        #expect(entry.splits.map { Double($0.value.num) / Double($0.value.denom) } == [-12.5, 12.5] && entry.docLink == "receipts/7.jpg" && entry.splits[0].reconcileState == "y")
+        #expect(entry.splits.map { Double($0.value.num) / Double($0.value.denom) } == [12.5, -12.5] && entry.docLink == "receipts/7.jpg" && entry.splits[1].reconcileState == "y")
         #expect(try await store.partners(.invoice).map(\.fields.name) == ["Client & Co"])
         #expect(try await store.documents().count == 2)
         #expect(try await store.prices().count == 3)
