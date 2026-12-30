@@ -23936,7 +23936,81 @@
    }
   },
   "Choose an equity account.": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اختر حسابًا من حقوق الملكية."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wähle ein Eigenkapitalkonto."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige una cuenta de patrimonio."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choisissez un compte de capitaux propres."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scegli un conto di patrimonio netto."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "純資産の勘定科目を選んでください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "자본 계정을 선택하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kies een rekening voor eigen vermogen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolha uma conta de patrimônio líquido."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Выберите счёт собственного капитала."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请选择一个权益科目。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請選擇一個權益科目。"
+     }
+    }
+   }
   },
   "Choose an invoice or a bill.": {
    "extractionState": "manual",
@@ -25402,13 +25476,235 @@
    }
   },
   "Close a year": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إقفال سنة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jahr abschließen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cerrar un año"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Clôturer une année"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chiudi un anno"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "年度を締める"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "연도 마감"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een jaar afsluiten"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Encerrar um ano"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Закрыть год"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "年度结账"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "年度結帳"
+     }
+    }
+   }
   },
   "Close the year": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إقفال السنة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das Jahr abschließen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cerrar el año"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Clôturer l’année"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chiudi l’anno"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この年度を締める"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 연도 마감"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het jaar afsluiten"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Encerrar o ano"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Закрыть этот год"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "结账本年度"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "結帳本年度"
+     }
+    }
+   }
   },
   "Close the year?": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هل تريد إقفال السنة؟"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das Jahr abschließen?"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Cerrar el año?"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Clôturer l’année ?"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chiudere l’anno?"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この年度を締めますか？"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 연도를 마감할까요?"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het jaar afsluiten?"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Encerrar o ano?"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Закрыть этот год?"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "要结账本年度吗？"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "要結帳本年度嗎？"
+     }
+    }
+   }
   },
   "Close without saving": {
    "extractionState": "manual",
@@ -25571,10 +25867,158 @@
    }
   },
   "Closed before": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أُقفلت من قبل"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Früher abgeschlossen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cerrados antes"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Déjà clôturées"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Già chiusi"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "これまでに締めた年度"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이전에 마감함"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eerder afgesloten"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Encerrados antes"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Закрыто ранее"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "以前的结账"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "以前的結帳"
+     }
+    }
+   }
   },
   "Closing Entries": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قيود الإقفال"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abschlussbuchungen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Asientos de cierre"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Écritures de clôture"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scritture di chiusura"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "決算振替仕訳"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "마감 분개"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Afsluitboekingen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lançamentos de encerramento"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Закрывающие проводки"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "结账分录"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "結帳分錄"
+     }
+    }
+   }
   },
   "Closing balance": {
    "extractionState": "manual",
@@ -32584,7 +33028,81 @@
    }
   },
   "Delete the closing entries?": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هل تريد حذف قيود الإقفال؟"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abschlussbuchungen löschen?"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Eliminar los asientos de cierre?"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Supprimer les écritures de clôture ?"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eliminare le scritture di chiusura?"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "決算振替仕訳を削除しますか？"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "마감 분개를 삭제할까요?"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De afsluitboekingen verwijderen?"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Excluir os lançamentos de encerramento?"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Удалить закрывающие проводки?"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "要删除结账分录吗？"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "要刪除結帳分錄嗎？"
+     }
+    }
+   }
   },
   "Delete these payment terms?": {
    "extractionState": "manual",
@@ -42218,7 +42736,81 @@
    }
   },
   "Expenses go to": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تذهب المصروفات إلى"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aufwendungen gehen an"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Los gastos van a"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les dépenses vont à"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le spese vanno a"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "費用の振替先"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "비용을 옮길 곳"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uitgaven gaan naar"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "As despesas vão para"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Расходы переносятся на"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "费用转入"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "費用轉入"
+     }
+    }
+   }
   },
   "Fax": {
    "extractionState": "manual",
@@ -48695,7 +49287,81 @@
    }
   },
   "Income and expenses start at zero again, and equity gets the profit. You do not have to do this: the reports show every year by itself without it.": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يبدأ الدخل والمصروفات من الصفر من جديد، وينتقل الربح إلى حقوق الملكية. لست مضطرًا إلى ذلك: تعرض التقارير كل سنة على حدة من دونه."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erträge und Aufwendungen beginnen wieder bei null, und das Eigenkapital bekommt den Gewinn. Du musst das nicht tun: Die Berichte zeigen auch ohne Abschluss jedes Jahr für sich."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Los ingresos y los gastos vuelven a empezar en cero y el patrimonio recibe la ganancia. No es obligatorio: los informes muestran cada año por separado sin hacerlo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les revenus et les dépenses repartent de zéro, et les capitaux propres reçoivent le bénéfice. Ce n’est pas obligatoire : les rapports montrent chaque année séparément sans cela."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entrate e spese ripartono da zero e il patrimonio netto riceve l’utile. Non è obbligatorio: i rapporti mostrano ogni anno per sé anche senza."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "収益と費用はゼロから始まり、利益は純資産に移ります。必須ではありません。締めなくても、レポートは年度ごとに表示されます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "수입과 비용은 다시 0에서 시작하고 이익은 자본으로 옮겨집니다. 꼭 할 필요는 없습니다. 마감하지 않아도 보고서는 연도별로 표시됩니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inkomsten en uitgaven beginnen weer bij nul en het eigen vermogen krijgt de winst. Het hoeft niet: de rapporten tonen ook zonder afsluiting elk jaar apart."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "As receitas e despesas recomeçam do zero, e o patrimônio líquido recebe o lucro. Não é obrigatório: os relatórios mostram cada ano separadamente sem isso."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Доходы и расходы снова начинаются с нуля, а прибыль переходит в собственный капитал. Делать это не обязательно: отчёты и так показывают каждый год отдельно."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收入和费用重新从零开始，利润转入权益。这不是必须的：不结账，报表也会分别显示每一年。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收入和費用重新從零開始，利潤轉入權益。這不是必須的：不結帳，報表也會分別顯示每一年。"
+     }
+    }
+   }
   },
   "Income and expenses turned": {
    "extractionState": "manual",
@@ -48852,7 +49518,81 @@
    }
   },
   "Income goes to": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يذهب الدخل إلى"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erträge gehen an"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Los ingresos van a"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les revenus vont à"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le entrate vanno a"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "収益の振替先"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "수입을 옮길 곳"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inkomsten gaan naar"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "As receitas vão para"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Доходы переносятся на"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收入转入"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收入轉入"
+     }
+    }
+   }
   },
   "Income statement": {
    "extractionState": "manual",
@@ -50857,7 +51597,81 @@
    }
   },
   "It adds entries on that day. Nothing is deleted or locked, and you can take it back.": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يضيف هذا قيودًا في ذلك اليوم. لا يُحذف شيء ولا يُقفل عليه، ويمكنك التراجع عنه."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dabei werden Buchungen an diesem Tag angelegt. Nichts wird gelöscht oder gesperrt, und du kannst es zurücknehmen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Añade asientos en ese día. No se elimina ni se bloquea nada, y puedes deshacerlo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Des écritures sont ajoutées à cette date. Rien n’est supprimé ni verrouillé, et vous pouvez revenir en arrière."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiunge scritture in quel giorno. Niente viene eliminato o bloccato e puoi annullare."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "その日付で仕訳が追加されます。削除やロックは行われず、取り消すこともできます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "그 날짜로 분개가 추가됩니다. 삭제되거나 잠기는 것은 없으며 되돌릴 수 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er komen boekingen op die dag bij. Er wordt niets verwijderd of vergrendeld, en je kunt het terugdraaien."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Isso adiciona lançamentos nesse dia. Nada é excluído nem bloqueado, e você pode desfazer."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В этот день добавляются проводки. Ничего не удаляется и не блокируется, и это можно отменить."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "会在那一天添加分录。不会删除或锁定任何内容，您可以撤销。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "會在那一天新增分錄。不會刪除或鎖定任何內容，您可以復原。"
+     }
+    }
+   }
   },
   "It adds up": {
    "extractionState": "manual",
@@ -54402,7 +55216,81 @@
    }
   },
   "Last day of the year": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آخر يوم في السنة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Letzter Tag des Jahres"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Último día del año"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dernier jour de l’année"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ultimo giorno dell’anno"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "年度の最終日"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "연도의 마지막 날"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Laatste dag van het jaar"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Último dia do ano"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Последний день года"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "年度的最后一天"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "年度的最後一天"
+     }
+    }
+   }
   },
   "Last day that counts for the next month": {
    "extractionState": "manual",
@@ -111042,7 +111930,81 @@
    }
   },
   "There is nothing to close on that day.": {
-   "extractionState": "manual"
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يوجد ما يُقفل في ذلك اليوم."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "An diesem Tag gibt es nichts abzuschließen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No hay nada que cerrar en ese día."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il n’y a rien à clôturer à cette date."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non c’è niente da chiudere in quel giorno."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "その日に締めるものはありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "그 날짜에 마감할 것이 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er is op die dag niets af te sluiten."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não há nada para encerrar nesse dia."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "На этот день закрывать нечего."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "那一天没有可结账的内容。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "那一天沒有可結帳的內容。"
+     }
+    }
+   }
   },
   "There is nothing to draw in this time.": {
    "extractionState": "manual",

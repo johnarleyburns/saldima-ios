@@ -266,6 +266,12 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
 
 ## 7. The remaining tools: year-end close, repair, formulas, forecast, loans, checks, MT940, SQLite
 
+- [x] 7.1 Closing a year, as "Close Book" does it (`YearClosing.swift`, compared with what 5.16 wrote in its own window:
+  `scripts/close-answers.py`). One entry for income and one for expenses in each currency, and accounts named after the currency below
+  the chosen one when there are several. Taking it back deletes them, which GnuCash leaves to the person.
+- [x] 7.2 Formulas, the forecast and loans.
+- [ ] 7.3 Check and repair. 7.4 Printing checks. 7.5 MT940 and CAMT.053. 7.6 GnuCash's books in SQLite.
+
 ## 8. Release
 
 What the first release needs (owner, December 29, 2026): full parity, reports in Scheme (5.2) and all of the store's languages (8.3b). Banks outside the US

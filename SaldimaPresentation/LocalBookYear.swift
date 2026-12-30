@@ -16,23 +16,18 @@ extension LocalBook {
 
     func closeYear(_ call: CloseYear) async throws -> CloseYear.Reply {
         let store = try opened().store, ids = ids
-        do {
-            _ = try await saving { try await store.closeYear(on: call.on.rawValue, income: call.income, expenses: call.expenses, words: call.words, ids: ids) }
-        } catch YearClosingError.nothingToClose {
-            throw Self.invalid(say("There is nothing to close on that day."))
-        } catch YearClosingError.notEquity {
-            throw Self.invalid(say("Choose an equity account."))
+        guard try await !store.yearClosing(on: call.on.rawValue).parts.isEmpty else { throw Self.invalid(say("There is nothing to close on that day.")) }
+        for place in [call.income, call.expenses] {
+            guard try await store.account(place)?.accountType == "EQUITY" else { throw Self.invalid(say("Choose an equity account.")) }
         }
+        _ = try await saving { try await store.closeYear(on: call.on.rawValue, income: call.income, expenses: call.expenses, words: call.words, ids: ids) }
         return try await yearClosing(call.on)
     }
 
     func reopenYear(_ day: Day) async throws -> ReopenYear.Reply {
         let store = try opened().store
-        do {
-            try await saving { try await store.reopenYear(closedOn: day.rawValue) }
-        } catch YearClosingError.nothingToClose {
-            throw Self.invalid(say("There is nothing to close on that day."))
-        }
+        guard try await store.yearClosing(on: day.rawValue).past.contains(where: { $0.day == day.rawValue }) else { throw Self.invalid(say("There is nothing to close on that day.")) }
+        try await saving { try await store.reopenYear(closedOn: day.rawValue) }
         return try await yearClosing(day)
     }
 }

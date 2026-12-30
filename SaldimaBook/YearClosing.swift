@@ -63,7 +63,18 @@ extension BookStore {
             // The book's own currency first.
             for currency in Set(found.map { unit($0.guid) }).sorted(by: { ($0 == own ? 0 : 1, $0) < ($1 == own ? 0 : 1, $1) }) {
                 let accounts = found.filter { unit($0.guid) == currency }
-                parts.append(.init(isIncome: kind == "INCOME", currency: currency, accounts: accounts, total: try accounts.reduce(.zero) { try Money.add($0, $1.balance) }))
+                // In whole cents, as GnuCash writes them.
+                let coins = Money.coins(of: currency)
+                func written(_ money: Money) throws -> Money {
+                    guard money.denom > 0, coins.isMultiple(of: money.denom) else { return money }
+                    let (num, isTooLarge) = money.num.multipliedReportingOverflow(by: coins / money.denom)
+                    guard !isTooLarge else { throw MoneyError.overflow }
+                    return try Money(num: num, denom: coins)
+                }
+                parts.append(
+                    .init(
+                        isIncome: kind == "INCOME", currency: currency, accounts: try accounts.map { ($0.guid, try written($0.balance)) },
+                        total: try written(try accounts.reduce(.zero) { try Money.add($0, $1.balance) })))
             }
         }
         let past = marked.sorted { $0.key > $1.key }.map { date, entries in
