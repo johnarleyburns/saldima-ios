@@ -150,7 +150,7 @@ private struct Writer {
 
     func book() throws -> String {
         let all = try tables.rows("accounts"), about = try tables.rows("books").first
-        guard !all.isEmpty, all.allSatisfy({ $0["guid"] != nil && $0["account_type"] != nil }) else { throw BookFormatError.malformedXML }
+        guard !all.isEmpty, all.allSatisfy({ $0["guid"] != nil && $0["account_type"] != nil }) else { throw BookStoreError.missingSchema }
         let below = Dictionary(grouping: all) { $0["parent_guid"] ?? "" }
         let templates = Set(about?["root_template_guid"].map { family($0, below) } ?? all.filter { $0["account_type"] == "ROOT" && $0["name"] == "Template Root" }.flatMap { family($0["guid"] ?? "", below) })
         let lots = Dictionary(grouping: try tables.rows("lots")) { $0["account_guid"] ?? "" }
@@ -162,6 +162,8 @@ private struct Writer {
         let id = about?["guid"] ?? SystemIDGenerator().guid().rawValue
         var text = guid("book:id", id) + slots("book:slots", of: id)
         for unit in units.values.sorted(by: { ($0["namespace"] ?? "", $0["mnemonic"] ?? "") < ($1["namespace"] ?? "", $1["mnemonic"] ?? "") }) { text += commodity(unit) }
+        // What the accounts of schedules are in. The database has it only when there are some.
+        if !units.values.contains(where: { $0["namespace"] == "template" }) { text += commodity(Row(values: ["namespace": "template", "mnemonic": "template", "fullname": "template", "cusip": "template", "fraction": "1"])) }
         let prices = try tables.rows("prices")
         if !prices.isEmpty { text += "<gnc:pricedb version=\"1\">\n\(prices.map(price).joined())</gnc:pricedb>\n" }
         text += try tree(all.filter { !templates.contains($0["guid"] ?? "") }, below).map { account($0, lots[$0["guid"] ?? ""] ?? []) }.joined()
@@ -270,7 +272,7 @@ private struct Writer {
             return (key: account, value: "<slot:value type=\"frame\">\n\(frame)</slot:value>\n")
         }
         let old = Set(planned.map(\.key)), kept = entries(under: id, prefix: "", without: old), new = planned.map { box("slot", tag("slot:key", $0.key) + $0.value) }.joined()
-        var text = guid("bgt:id", id) + tag("bgt:name", row.values["name"] ?? "") + tag("bgt:description", row["description"]) + tag("bgt:num-periods", row["num_periods"])
+        var text = guid("bgt:id", id) + tag("bgt:name", row.values["name"] ?? "") + tag("bgt:description", row.values["description"] ?? "") + tag("bgt:num-periods", row["num_periods"])
         text += (recurrences[id] ?? []).prefix(1).map { recurrence($0, "bgt:recurrence") }.joined()
         return box("gnc:budget", text + (kept.isEmpty && new.isEmpty ? "" : box("bgt:slots", kept + new)), version: "2.0.0")
     }
