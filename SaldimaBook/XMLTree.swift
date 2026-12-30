@@ -400,7 +400,7 @@ private struct TransactionScanner {
                             accountGuid: account, value: value, guid: split.id, memo: split.memo ?? "",
                             reconcileState: split.state.flatMap { $0.isEmpty ? nil : $0 } ?? "n",
                             reconcileDate: split.reconcileDate, voidFormerValue: split.former, quantity: split.quantity))
-                        if let lot = split.lot { lots[lot] = (try? Money.add(lots[lot] ?? .zero, value)) ?? value }
+                        if let lot = split.lot { lots[lot] = (try? Money.add(lots[lot] ?? .zero, split.quantity ?? value)) ?? split.quantity ?? value }
                     }
                 case .transaction:
                     guard let guid, let description, hasCurrency, hasSplits else { return nil }

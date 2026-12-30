@@ -48,3 +48,6 @@ ReportModelLedger.swift|G1 Total
 ReportModelLedger.swift|1A GST
 ReportModelLedger.swift|1B GST
 ReportModelLedger.swift|Box 
+# What GnuCash calls its reports and options in its files.
+GnuCashReports.swift|
+GnuCashReportFields.swift|

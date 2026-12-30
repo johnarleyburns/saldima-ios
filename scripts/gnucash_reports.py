@@ -39,7 +39,7 @@ def scheme(value, is_text=False):
     if re.fullmatch(r"\d{4}-\d\d-\d\d", value):
         year, month, day = (int(part) for part in value.split("-"))
         return f"(cons 'absolute (gnc-dmy2time64 {day} {month} {year}))"
-    return value if value.isdigit() else "'" + value
+    return value if re.fullmatch(r"\d+(\.\d)?", value) else "'" + value
 
 
 def run(home, book, name, options, read=None):

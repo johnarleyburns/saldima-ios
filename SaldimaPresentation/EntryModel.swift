@@ -97,7 +97,7 @@ public final class EntryModel: Identifiable {
         (self.tools, self.overview, self.cache, self.when, self.onSaved) = (tools, overview, cache, when, onSaved)
         self.ids = ids
         var fields = Fields(date: when.dayOf(clock.now()), lines: [Line(id: ids.guid())])
-        if let account, !account.placeholder, account.isShares != true, repeats == nil || account.currency == overview.overview?.book.currency,
+        if let account, !account.placeholder, account.isShares != true,
            !LocalBook.isUnplaced(account.name) {
             switch account.type {
             case "EXPENSE": fields.lines[0].account = account.id
@@ -164,6 +164,7 @@ public final class EntryModel: Identifiable {
         let fields = plan.sides.contains(where: \.isFormula) ? Self.fields(of: plan, overview, ids) : Self.fields(of: transaction, overview, ids)
         self.fields = fields
         start = fields
+        wasIn = plan.currency ?? overview.overview?.book.currency
     }
 
     /// The same for one with formulas, which has no amounts to go by.
@@ -215,7 +216,7 @@ public final class EntryModel: Identifiable {
         // Two accounts in euros are simply in euros, whatever the transaction is in.
         let isAllOther = Self.units(of: transaction, nil).isAllOther
         func amount(_ split: BookTransaction.Split) -> Amount { isAllOther ? split.quantity ?? split.amount : split.amount }
-        func size(_ split: BookTransaction.Split) -> Int64 { cents(amount(split))?.magnitudeOrMax ?? 0 }
+        func size(_ split: BookTransaction.Split) -> Int64 { Mils.of(amount(split))?.magnitudeOrMax ?? 0 }
         let used = transaction.splits.filter { size($0) != 0 }
         guard let first = used.min(by: { (rank($0), -size($0)) < (rank($1), -size($1)) }) else { return fields }
         var money = first
@@ -232,10 +233,10 @@ public final class EntryModel: Identifiable {
         if used.count == 2, isOut, let to = others.first, account(to)?.type == "INCOME" { fields.kind = .transfer }
         func plain(_ split: BookTransaction.Split) -> String {
             // The other way round for income, so that a sale is a positive line.
-            guard let value = cents(amount(split)) else { return AmountText.typed(split.amount.rawValue) }
-            return typed(fields.kind == .income ? -value : value, transaction.currency ?? "")
+            guard let value = Mils.of(amount(split)) else { return AmountText.typed(split.amount.rawValue) }
+            return Mils.typed(fields.kind == .income ? -value : value, in: transaction.currency ?? "")
         }
-        fields.amount = typed(size(money), transaction.currency ?? "")
+        fields.amount = Mils.typed(size(money), in: transaction.currency ?? "")
         (fields.money, fields.moneySplit, fields.moneyMemo) = (money.accountGuid, money.splitId, money.memo)
         fields.lines = transaction.splits.filter { $0.splitId != money.splitId }.map { split in
             Line(id: split.splitId, split: split.splitId, account: split.accountGuid, amount: plain(split), memo: split.memo)
@@ -250,7 +251,7 @@ public final class EntryModel: Identifiable {
         var sums: [String: (quantity: Int64, value: Int64)] = [:]
         let byMoney = transaction.splits.first { $0.accountGuid == money }?.unit
         for split in transaction.splits where split.unit != byMoney || split.accountGuid == money {
-            guard let unit = split.unit, let quantity = split.quantity.flatMap(cents), let value = cents(split.amount) else { continue }
+            guard let unit = split.unit, let quantity = split.quantity.flatMap(Mils.of), let value = Mils.of(split.amount) else { continue }
             let before = sums[unit] ?? (0, 0)
             sums[unit] = (before.quantity &+ quantity, before.value &+ value)
         }
@@ -268,14 +269,14 @@ public final class EntryModel: Identifiable {
     /// The first day of a new plan moves with it. The rules of one that GnuCash alone can say do not.
     public var canChangeDate: Bool { repeats?.canChange ?? true }
 
-    /// Shares keep their accounts and amounts, and so do schedules in other currencies.
+    /// Shares keep their accounts and amounts.
     public var canChangeSides: Bool {
         guard let original else { return true }
         if let plan, !plan.canEnter { return false }
         guard let currency = overview.overview?.book.currency, !fields.lines.isEmpty else { return false }
         let units = original.splits.map { overview.account($0.accountGuid) }
         guard units.allSatisfy({ $0 != nil && $0?.isShares != true }) else { return false }
-        return plan == nil ? wasIn == nil || units.contains { $0?.currency == wasIn } : units.allSatisfy { $0?.currency == currency }
+        return wasIn == nil || currency == wasIn || units.contains { $0?.currency == wasIn }
     }
 
     public var isSplit: Bool { fields.lines.count > 1 }
@@ -357,14 +358,17 @@ public final class EntryModel: Identifiable {
 
     /// What the amount is in: the currency of the account that pays or is paid, or what the transaction was in already.
     public var currency: String {
-        guard repeats == nil else { return home }
         if let wasIn, ([fields.money] + fields.lines.map(\.account)).contains(where: { unit(of: $0) == wasIn }) { return wasIn }
         return unit(of: fields.money) ?? home
     }
 
-    /// The other currencies in it. Each needs an amount of its own.
-    public var others: [String] {
-        guard repeats == nil else { return [] }
+    /// The other currencies in it. Each needs an amount of its own, except in a plan, where the price of each day says it.
+    public var others: [String] { repeats == nil ? foreign : [] }
+
+    /// A plan that needs a price each time.
+    public var isTurnedEachTime: Bool { repeats != nil && !foreign.isEmpty }
+
+    private var foreign: [String] {
         var found: [String] = []
         for account in [fields.money] + fields.lines.map(\.account) {
             if let unit = unit(of: account), unit != currency, !found.contains(unit) { found.append(unit) }
@@ -372,7 +376,7 @@ public final class EntryModel: Identifiable {
         return found
     }
 
-    public var amountTitle: String { currency == home && others.isEmpty ? say("Amount") : say("Amount in \(currency)") }
+    public var amountTitle: String { currency == home && foreign.isEmpty ? say("Amount") : say("Amount in \(currency)") }
 
     /// What was typed for another currency. Empty takes what the rate makes of it.
     public subscript(total code: String) -> String {
@@ -382,7 +386,7 @@ public final class EntryModel: Identifiable {
 
     /// The amount at the rate that is known, to stand in the empty field.
     public func suggestion(for code: String) -> String {
-        suggested(code).map { Self.typed($0, code) } ?? AmountText.zero
+        suggested(code).map { Mils.typed($0, in: code) } ?? AmountText.zero(in: code)
     }
 
     /// "1 EUR is 1.10 USD."
@@ -412,7 +416,7 @@ public final class EntryModel: Identifiable {
 
     /// What the total in another currency stands for.
     private func reference(_ code: String) -> Int64? {
-        guard let parts = lineCents, let total = Self.cents(fromTyped: fields.amount) else { return nil }
+        guard let parts = lineParts, let total = Mils.read(fields.amount, in: currency) else { return nil }
         if unit(of: fields.money) == code { return total }
         return zip(fields.lines, parts).reduce(0) { sum, one in unit(of: one.0.account) == code ? sum &+ one.1 : sum }
     }
@@ -425,20 +429,16 @@ public final class EntryModel: Identifiable {
 
     private func total(in code: String) -> Int64? {
         guard let typed = fields.totals[code], !typed.allSatisfy(\.isWhitespace) else { return suggested(code) }
-        return Self.cents(fromTyped: typed).flatMap { Money.hasNoCents(code) && $0 % 100 != 0 ? nil : $0 }
+        return Mils.read(typed, in: code).flatMap { $0 % Mils.coin(of: code) == 0 ? $0 : nil }
     }
 
     /// So much of a part as the whole is of another, to the smallest coin.
     private static func share(_ part: Int64, _ whole: Int64, _ other: Int64, _ code: String) -> Int64? {
         guard other != 0 else { return nil }
-        let coin: Int128 = Money.hasNoCents(code) ? 100 : 1, bottom = Int128(other.magnitude) * coin
+        let coin = Int128(Mils.coin(of: code)), bottom = Int128(other.magnitude) * coin
         let half = Int128(part.magnitude) * Int128(whole.magnitude) * 2 + bottom, count = half / (bottom * 2) * coin
         let isMinus = (part < 0) != ((whole < 0) != (other < 0))
         return Int64(exactly: isMinus ? -count : count)
-    }
-
-    private static func typed(_ cents: Int64, _ code: String) -> String {
-        Money.hasNoCents(code) && cents % 100 == 0 ? String(cents / 100) : typed(cents)
     }
 
     /// What each account gets in its own currency, money first and then the lines. Nil while something is missing.
@@ -525,33 +525,32 @@ public final class EntryModel: Identifiable {
     /// What an empty line gets: "12.00".
     public var rest: String {
         if usesFormulas { return say("The rest") }
-        guard let total = Self.cents(fromTyped: fields.amount) else { return Self.typed(0, currency) }
-        let typed = fields.lines.compactMap { Self.cents(fromTyped: $0.amount) }
-        return Self.typed(typed.reduce(total) { $0.subtractingReportingOverflow($1).partialValue }, currency)
+        guard let total = Mils.read(fields.amount, in: currency) else { return Mils.typed(0, in: currency) }
+        let typed = fields.lines.compactMap { Mils.read($0.amount, in: currency) }
+        return Mils.typed(typed.reduce(total) { $0.subtractingReportingOverflow($1).partialValue }, in: currency)
     }
 
     /// Nil when the lines come to the amount.
     public var difference: String? {
-        guard isSplit, !usesFormulas, let total = Self.cents(fromTyped: fields.amount), lineCents == nil,
-              fields.lines.allSatisfy({ Self.cents(fromTyped: $0.amount) != nil }) else { return nil }
-        let left = fields.lines.compactMap { Self.cents(fromTyped: $0.amount) }.reduce(total, -)
-        guard left != 0, let amount = Amount(Self.text(abs(left))) else { return nil }
+        guard isSplit, !usesFormulas, let total = Mils.read(fields.amount, in: currency), lineParts == nil,
+              fields.lines.allSatisfy({ Mils.read($0.amount, in: currency) != nil }) else { return nil }
+        let left = fields.lines.compactMap { Mils.read($0.amount, in: currency) }.reduce(total, -)
+        guard left != 0, let amount = Amount(Mils.text(abs(left))) else { return nil }
         let text = AmountText.text(amount, currency: currency)
         return left > 0 ? say("\(text) is not placed yet.") : say("The parts come to \(text) too much.")
     }
 
     public func choices(for side: Side, search: String = "") -> CategoryList {
         guard let book = overview.overview else { return CategoryList(nothing: ()) }
-        let isAny = repeats == nil
         return switch (side, fields.kind) {
-        case (.money, .expense): .paying(book, search: search, anyCurrency: isAny)
-        case (.money, .income): .receiving(book, search: search, anyCurrency: isAny)
-        case (.money, .transfer): .everything(book, except: isSplit ? nil : account(on: .other), search: search, anyCurrency: isAny)
-        case (_, .transfer): .everything(book, except: fields.money, search: search, anyCurrency: isAny)
+        case (.money, .expense): .paying(book, search: search, anyCurrency: true)
+        case (.money, .income): .receiving(book, search: search, anyCurrency: true)
+        case (.money, .transfer): .everything(book, except: isSplit ? nil : account(on: .other), search: search, anyCurrency: true)
+        case (_, .transfer): .everything(book, except: fields.money, search: search, anyCurrency: true)
         // A pay slip has taxes among its income, and a loan payment has a debt.
-        case (_, _) where isSplit: .everything(book, except: fields.money, search: search, anyCurrency: isAny)
-        case (_, .expense): .spending(book, search: search, anyCurrency: isAny)
-        case (_, .income): .earning(book, search: search, anyCurrency: isAny)
+        case (_, _) where isSplit: .everything(book, except: fields.money, search: search, anyCurrency: true)
+        case (_, .expense): .spending(book, search: search, anyCurrency: true)
+        case (_, .income): .earning(book, search: search, anyCurrency: true)
         }
     }
 
@@ -560,7 +559,7 @@ public final class EntryModel: Identifiable {
         guard let original, let sides, original.splits.contains(where: { split in
             guard split.reconcileState == .reconciled else { return false }
             guard let side = sides.first(where: { $0.splitId == split.splitId }) else { return true }
-            return side.accountId != split.accountGuid || Self.cents(side.quantity ?? side.amount) != Self.cents(split.quantity ?? split.amount)
+            return side.accountId != split.accountGuid || Mils.of(side.quantity ?? side.amount) != Mils.of(split.quantity ?? split.amount)
         }) else { return nil }
         return say("This side was reconciled with a statement. Saving takes that mark away.")
     }
@@ -625,7 +624,7 @@ public final class EntryModel: Identifiable {
         return Plan(
             id: key, name: name.isEmpty ? tidyWhat : name, description: tidyWhat, number: fields.number, notes: fields.notes, isOn: repeats.isOn,
             entersItself: repeats.entersItself, daysAhead: repeats.daysAhead, remindDays: repeats.remindDays, start: fields.date, next: nil,
-            end: repeats.end(from: fields.date), rules: repeats.rules(from: fields.date), sides: sides, isPlain: plan?.isPlain ?? true)
+            end: repeats.end(from: fields.date), rules: repeats.rules(from: fields.date), sides: sides, isPlain: plan?.isPlain ?? true, currency: currency == home ? nil : currency)
     }
 
     private var tidyWhat: String { fields.what.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -636,15 +635,15 @@ public final class EntryModel: Identifiable {
             || fields.lines != start.lines || fields.totals != start.totals || fields.usesFormulas != start.usesFormulas
     }
 
-    /// The part of each line in cents, or nil while they do not come to the amount.
-    private var lineCents: [Int64]? {
-        guard let total = Self.cents(fromTyped: fields.amount), total > 0 else { return nil }
+    /// The part of each line, or nil while they do not come to the amount.
+    private var lineParts: [Int64]? {
+        guard let total = Mils.read(fields.amount, in: currency), total > 0 else { return nil }
         guard isSplit else { return [total] }
         var parts: [Int64] = []
         let isEmpty = fields.lines.map { $0.amount.allSatisfy(\.isWhitespace) }
         guard isEmpty.count(where: { $0 }) <= 1 else { return nil }
         for (line, isEmpty) in zip(fields.lines, isEmpty) {
-            guard let part = Self.cents(fromTyped: isEmpty ? rest : line.amount), part != 0 || line.split != nil && !isEmpty
+            guard let part = Mils.read(isEmpty ? rest : line.amount, in: currency), part != 0 || line.split != nil && !isEmpty
             else { return nil }
             parts.append(part)
         }
@@ -659,20 +658,20 @@ public final class EntryModel: Identifiable {
 
     /// Both sides as the book wants them, or nil while something is missing.
     private var sides: [EntrySide]? {
-        guard let money = fields.money, let parts = lineCents, let total = Self.cents(fromTyped: fields.amount) else { return nil }
+        guard let money = fields.money, let parts = lineParts, let total = Mils.read(fields.amount, in: currency) else { return nil }
         guard fields.lines.contains(where: { $0.account != money }) else { return nil }
         let sign: Int64 = fields.kind == .income ? 1 : -1
-        guard let whole = Amount(Self.text(total * sign)), let quantities = quantities(parts) else { return nil }
+        guard let whole = Amount(Mils.text(total * sign)), let quantities = quantities(parts) else { return nil }
         // Amounts that nobody touched stay what they are, whatever each of them was changed at.
         let isSame = (fields.kind, fields.amount, fields.money, fields.totals) == (start.kind, start.amount, start.money, start.totals)
             && fields.lines.map(\.account) == start.lines.map(\.account) && fields.lines.map(\.amount) == start.lines.map(\.amount)
         func quantity(_ place: Int, _ split: Guid?, _ sign: Int64) -> Amount? {
             if isSame, let split, let old = original?.splits.first(where: { $0.splitId == split }), let quantity = old.quantity, old.unit != currency { return quantity }
-            return quantities[place].flatMap { Amount(Self.text($0 * sign)) }
+            return quantities[place].flatMap { Amount(Mils.text($0 * sign)) }
         }
         var lines: [EntrySide] = []
         for (place, (line, part)) in zip(fields.lines, parts).enumerated() {
-            guard let account = line.account, let amount = Amount(Self.text(part * -sign)) else { return nil }
+            guard let account = line.account, let amount = Amount(Mils.text(part * -sign)) else { return nil }
             lines.append(.init(splitId: line.split, accountId: account, amount: amount, quantity: quantity(place + 1, line.split, -sign), memo: line.memo))
         }
         return lines + [.init(splitId: fields.moneySplit, accountId: money, amount: whole, quantity: quantity(0, fields.moneySplit, sign), memo: fields.moneyMemo)]
@@ -711,31 +710,6 @@ public final class EntryModel: Identifiable {
         habits.paidFrom = fields.money
         if !isSplit { habits.categories[tidyWhat.lowercased()] = fields.lines[0].account }
         await cache.keep(habits, as: .receiptHabits(book: book))
-    }
-
-    // MARK: Cents
-
-    private static func cents(_ amount: Amount) -> Int64? {
-        guard let money = try? Money.parseHalfUp(amount.rawValue, fraction: 100) else { return nil }
-        let (cents, overflow) = money.num.multipliedReportingOverflow(by: 100 / money.denom)
-        return overflow ? nil : cents
-    }
-
-    /// "31.08", "-5" or "1,234.50". Nil for anything else, and for nothing.
-    private static func cents(fromTyped text: String) -> Int64? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        let isMinus = trimmed.hasPrefix("-") || trimmed.hasPrefix("\u{2212}")
-        let digits = isMinus ? String(trimmed.dropFirst()) : trimmed
-        if digits.contains("0"), digits.allSatisfy({ "0.,".contains($0) }) { return 0 }
-        guard let amount = NewReceiptModel.amount(from: digits), let value = cents(amount) else { return nil }
-        return isMinus ? -value : value
-    }
-
-    /// As this person would type it.
-    private static func typed(_ cents: Int64) -> String { AmountText.typed(text(cents)) }
-
-    private static func text(_ cents: Int64) -> String {
-        (try? Money(num: cents, denom: 100).formatted(fraction: 100)) ?? "0.00"
     }
 }
 

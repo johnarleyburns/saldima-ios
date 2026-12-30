@@ -77,7 +77,7 @@ public struct Holding: Sendable {
     }
 
     mutating func add(_ quantity: Money, for value: Money, in currency: String) {
-        let count = Self.number(quantity, Self.small), cost = Self.number(value, 100)
+        let count = Self.number(quantity, Self.small), cost = Self.number(value, Int128(Money.parts(of: currency)))
         if count > 0, value.num != 0 {
             if let known = self.currency, known != currency { isMixed = true }
             self.currency = currency
@@ -113,7 +113,7 @@ public struct Holding: Sendable {
         let wanted = Self.number(quantity, Self.small)
         guard !isMixed, self.currency == currency, wanted > 0, wanted <= lots.reduce(0, { $0 + $1.count }) else { return nil }
         var copy = self
-        return Int64(exactly: copy.take(wanted)).flatMap { try? Money(num: $0, denom: 100).normalized() }
+        return Int64(exactly: copy.take(wanted)).flatMap { try? Money(num: $0, denom: Money.parts(of: currency)).normalized() }
     }
 }
 

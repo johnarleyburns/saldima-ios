@@ -382,7 +382,7 @@ struct BusinessTests {
         try await desk.store.settle(document: id, payment, holder: desk.receivable, ids: ids)
         #expect(try await desk.store.document(id).open.num == 0)
         #expect(try await cents(desk.store.document(id).payments.first?.amount) == 100_00)
-        #expect(try await desk.store.ahead() == [.init(partner: partner, kind: .invoice, amount: Money(num: 50, denom: 1))])
+        #expect(try await desk.store.ahead() == [.init(partner: partner, kind: .invoice, amount: Money(num: 50, denom: 1), currency: "USD")])
         #expect(try await balance(desk, desk.receivable) == -50_00)
         #expect(try await balance(desk, desk.bank) == 150_00)
 

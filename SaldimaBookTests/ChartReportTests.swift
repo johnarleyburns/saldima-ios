@@ -81,7 +81,7 @@ struct ChartReportTests {
                 case .account(let id): (options.hasLongNames ? paths : names)[id] ?? ""
                 case .other: "Other"
                 case .part(let part): [.assets: "Assets", .liabilities: "Liabilities", .income: "Income", .expenses: "Expense"][part] ?? ""
-                case .moneyIn, .moneyOut: ""
+                case .moneyIn, .moneyOut, .unit: ""
                 case .net: one.report.hasPrefix("Net") ? "Net Worth" : "Net Profit"
                 }
             }

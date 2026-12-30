@@ -11,6 +11,7 @@ extension LocalBook {
         let (from, to, choices) = (call.from.rawValue, call.to.rawValue, call.choices)
         let titled = Self.parts(without: choices.untitled), totalled = Self.parts(without: choices.untotalled)
         let lines: [ReportLine]
+        var planned: [Guid: Money] = [:]
         do {
             if let step = choices.step, [.balanceSheet, .incomeStatement, .profitAndLoss].contains(call.report) {
                 return try columns(call, every: Self.step(step), of: book, currency: currency)
@@ -21,7 +22,9 @@ extension LocalBook {
                 (options.table, options.hasEquityLast, options.headings, options.totals) = (Self.table(choices), choices.hasEquityLast, titled, totalled)
                 lines = try book.balanceSheet(on: to, options)
             case .transactionBreakdown: return try await breakdown(call, of: book, in: store, currency: currency)
-            case .plannedSummary: lines = try book.plannedSummary(try await store.plannedChanges(from: from, to: to, hasDecimalComma: Self.hasDecimalComma), Self.table(choices))
+            case .plannedSummary:
+                planned = try await store.plannedChanges(from: from, to: to, hasDecimalComma: Self.hasDecimalComma)
+                lines = try book.plannedSummary(planned, on: to, Self.table(choices))
             case .accountSummary: lines = try book.accountSummary(on: to, Self.table(choices))
             case .incomeStatement, .profitAndLoss:
                 var options = IncomeStatementOptions()
@@ -37,9 +40,10 @@ extension LocalBook {
                 (options.accounts, options.includesChildren) = (choices.accounts, choices.includesChildren)
                 lines = try book.cashFlow(from: from, to: to, options)
             case .transactionReport, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .register: throw Self.invalid(say("This report lists transactions."))
-            case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast: throw Self.invalid(say("This report is a chart."))
+            case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast, .securities, .priceChart: throw Self.invalid(say("This report is a chart."))
             case .budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart: throw Self.invalid(say("This report is about a budget."))
             case .taxReturn: throw Self.invalid(say("This report is about a tax return."))
+            case .investments, .investmentGains, .shareLots, .averageCost: throw Self.invalid(say("This report is about shares."))
             case .party, .customerSummary: throw Self.invalid(say("This report is about customers."))
             case .trialBalance:
                 var options = TrialBalanceOptions()
@@ -58,19 +62,24 @@ extension LocalBook {
             throw Self.invalid(say("The words for closing or adjusting entries are not a valid pattern."))
         }
         // These count other currencies and shares. The rest does not yet.
-        guard [.balanceSheet, .accountSummary, .incomeStatement, .profitAndLoss, .trialBalance, .equityStatement, .cashFlow].contains(call.report),
+        guard [.plannedSummary, .balanceSheet, .accountSummary, .incomeStatement, .profitAndLoss, .trialBalance, .equityStatement, .cashFlow].contains(call.report),
               call.report != .equityStatement || choices.accounts == nil else {
             return .init(currency: currency, rows: try lines.map(Self.row), complete: !book.leavesSomeOut(until: to))
         }
         let isOfDays = call.report == .incomeStatement || call.report == .profitAndLoss
         let hasOwn = choices.showsOwnUnits && ![.trialBalance, .equityStatement, .cashFlow].contains(call.report)
-        let own = hasOwn ? try book.foreignAmounts(until: to, from: isOfDays ? from : "", closing: isOfDays ? Self.pattern(choices.closing) : nil) : [:]
+        let own = call.report == .plannedSummary ? book.held(planned) : hasOwn ? try book.foreignAmounts(until: to, from: isOfDays ? from : "", closing: isOfDays ? Self.pattern(choices.closing) : nil) : [:]
         let rows = try lines.map { line in
             let row = try Self.row(line)
             guard case .account(let id) = line.kind, let held = own[id], held.amount.num != 0 else { return row }
             return RunReport.Row(
                 kind: row.kind, name: row.name, depth: row.depth, amounts: row.amounts,
-                own: .init(amount: try Self.decimal(held.amount, held.isCurrency ? 100 : 10_000), unit: held.unit))
+                own: .init(amount: try Self.decimal(held.amount, held.isCurrency ? Money.parts(of: held.unit) : 10_000), unit: held.unit))
+        }
+        if call.report == .plannedSummary {
+            // It is about what is to come, and not about what is there.
+            let ahead = book.hasOtherUnits ? try await store.plannedEntries(from: from, to: to, hasDecimalComma: Self.hasDecimalComma) : []
+            return .init(currency: currency, rows: rows, complete: try !ahead.contains(where: \.lacksPrice) && !book.lacksPrices(of: planned, on: to))
         }
         return .init(currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, Self.table(choices).prices), hasPrices: book.hasOtherUnits && call.report != .cashFlow)
     }
@@ -87,13 +96,16 @@ extension LocalBook {
         }
         guard !found.rows.isEmpty else { return .init(currency: currency, rows: [], complete: true) }
         let names = book.names()
+        func write(_ amounts: [Money?]) throws -> [Amount?] {
+            try zip(amounts, found.units).map { amount, unit in try amount.map { try unit?.isCurrency == false ? Self.decimal($0, 10_000) : Self.cents($0) } }
+        }
         let rows = try found.rows.map { row in
             guard let day = Day(row.day) else { throw ClientError.badReply }
-            return RunReport.Row(kind: .entry(row.transaction, day: day, number: row.number), name: row.description, depth: 0, amounts: try row.amounts.map { try $0.map(Self.cents) })
+            return RunReport.Row(kind: .entry(row.transaction, day: day, number: row.number), name: row.description, depth: 0, amounts: try write(row.amounts))
         }
         return .init(
-            currency: currency, rows: rows + [.init(kind: .sums, name: "", depth: 0, amounts: try found.totals.map(Self.cents))],
-            complete: !book.leavesSomeOut(until: call.to.rawValue), accounts: found.accounts.map { names[$0] ?? "" })
+            currency: currency, rows: rows + [.init(kind: .sums, name: "", depth: 0, amounts: try write(found.totals))],
+            complete: true, accounts: found.accounts.map { names[$0] ?? "" }, units: found.units.contains { $0 != nil } ? found.units.map { $0?.code ?? currency } : [])
     }
 
     private func columns(_ call: RunReport, every step: ChartOptions.Step, of book: ReportBook, currency: String) throws -> RunReport.Reply {

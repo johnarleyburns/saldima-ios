@@ -185,7 +185,10 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 6.2c The same for lists of transactions, with the amount in the account's own unit beside it, and for the charts of cash flow, average
   balance and weekdays (`scripts/currency-ledger-answers.py`, `scripts/currency-flow-answers.py`). A list of accounts that are all in one
   other currency is in that currency.
-- [ ] 6.2d The same for budgets, the breakdown, the general journal, sales tax, the tax return and the forecast.
+- [x] 6.2d The same for budgets, which are planned in the account's own currency, the breakdown and the general journal, which have each
+  account in its own unit (`scripts/currency-rest-answers.py`), the tax return and the sales by customer.
+- [x] 6.2e The same for the sales tax report and the forecast (`scripts/currency-plan-answers.py`), and scheduled transactions in any currency.
+  One between two currencies is entered at the nearest price of the book, where GnuCash asks for a rate each time.
 - [x] 6.3 The prices themselves, under Settings of a book that has a use for them: a list, entering, changing and deleting one.
 - [x] 6.4a Entries between accounts in two currencies, by hand: the amount is in the currency of the account that pays, and the other one
   gets its own, filled in at the nearest price of the book. As in GnuCash the book keeps what was paid as a price of that day.
@@ -194,12 +197,16 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   to another account, and those below it move up. Budget numbers of a deleted account are not moved.
 - [x] 6.4c Reconciling, importing statements into and linking a bank to accounts in other currencies. What goes to an account in another
   currency than the bank's is turned at the nearest price of the book, and refused when there is none.
-- [ ] 6.4f Invoices in other currencies, and paying one from an account in another currency.
+- [x] 6.4f Invoices and bills in the currency of their customer or vendor, posted and paid as GnuCash does it, entry for entry
+  (`scripts/make-currency-business-fixture.py`). An account in another currency gets its part at the nearest price of the book, and a
+  payment from one can say what left it. A customer keeps the currency once there is an invoice.
 - [x] 6.4d Shares: an account for a share or a fund, bought, sold, a dividend and a split, written as GnuCash's manual describes. The profit
   of a sale is worked out from the oldest shares (first in, first out) and can be typed over. Missing: selling what one does not have,
   return of capital, lots as GnuCash shows them, prices from the internet.
 - [x] 6.4e Amounts of currencies without cents (yen, won) are shown and suggested without them, and a book can be kept in one.
-- [ ] 6.4g Taxes, discounts, loans and prices of such a book rounded to whole ones, and currencies with three places (dinars) with all three.
+- [x] 6.4g Taxes, discounts, loans and prices rounded to the smallest coin of their currency, whole yen say (`scripts/tax-answers.py JPY` and `KWD`).
+- [x] 6.4h Amounts of currencies with three places (dinars) shown and typed with all three.
+- [x] 6.4i The same in statements that are read from a file or a PDF.
 
 ## 6b. Banks outside the US
 
@@ -259,7 +266,18 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
 
 ## 7. The remaining tools: year-end close, repair, formulas, forecast, loans, checks, MT940, SQLite
 
+- [x] 7.1 Closing a year, as "Close Book" does it (`YearClosing.swift`, compared with what 5.16 wrote in its own window:
+  `scripts/close-answers.py`). One entry for income and one for expenses in each currency, and accounts named after the currency below
+  the chosen one when there are several. Taking it back deletes them, which GnuCash leaves to the person.
+- [x] 7.2 Formulas, the forecast and loans.
+- [x] 7.3 Check and repair (`BookRepair.swift`, compared with 5.16: `scripts/repair-answers.py`). It says what is wrong first. Where a
+  side has no account, GnuCash loses it and the ones after it, and the app keeps them. What GnuCash does to the lots of invoices then is left out.
+- [ ] 7.4 Printing checks. 7.5 MT940 and CAMT.053. 7.6 GnuCash's books in SQLite.
+
 ## 8. Release
+
+What the first release needs (owner, December 29, 2026): full parity, reports in Scheme (5.2) and all of the store's languages (8.3b). Banks outside the US
+(6b.1 to 6b.3, 6b.5 and 6b.6) come after it. Files from banks (6b.4) are parity and stay in.
 
 - [ ] 8.1 Every in-scope parity line ticked.
 - [x] 8.2 Demo book, screenshots, website and store texts, each word in one place for all languages

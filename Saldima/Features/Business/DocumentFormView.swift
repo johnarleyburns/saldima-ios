@@ -63,6 +63,11 @@ struct DocumentFormView: View {
                         TextField(model.kind == .bill ? say("Number on the bill") : say("Number (the next one if empty)"), text: $model.number)
                         TextField("Reference", text: $model.reference)
                         TextField("Notes", text: $model.notes, axis: .vertical)
+                        if model.partner == nil {
+                            Picker("Currency", selection: $model.newCurrency) {
+                                ForEach(model.currencies, id: \.self) { Text(model.name(ofCurrency: $0)).tag($0) }
+                            }
+                        }
                         if !model.chargeChoices.isEmpty {
                             Picker("Charge to a customer", selection: $model.chargeTo) {
                                 Text("None").tag(Guid?.none)
@@ -161,7 +166,7 @@ struct DocumentFormView: View {
             }
         } label: {
             let extras = model.extras(line.wrappedValue)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(model.kind == .invoice ? say("Discount and tax") : say("Sales tax"))
                 if !extras.isEmpty { Text(extras).font(.saldimaCaption).foregroundStyle(.secondary) }
             }
@@ -437,12 +442,18 @@ struct PaymentFormView: View {
                 if model.existing == nil {
                     Section {
                         LabeledContent("Amount") {
-                            TextField(AmountText.zero, text: $model.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                            TextField(AmountText.zero(in: model.document.currency), text: $model.amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                         }
                         DatePicker("Date", selection: $model.date, displayedComponents: .date)
                         Picker(model.comesIn ? say("Paid into") : say("Paid from"), selection: $model.account) {
                             Text("Choose").tag(Guid?.none)
                             ForEach(model.accounts) { Text($0.name).tag(Guid?.some($0.id)) }
+                        }
+                        if let code = model.otherCurrency {
+                            LabeledContent(say("Amount in \(code)")) {
+                                TextField(model.suggestion, text: $model.paid).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                            }
+                            .task(id: model.rateKey) { await model.loadRate() }
                         }
                         if let rest = model.rest { Toggle(say("Keep \(rest) for the next one"), isOn: $model.keepsRest) }
                     } footer: {
@@ -510,7 +521,7 @@ struct InvoiceImportView: View {
                             .foregroundStyle(row.isUsable ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                             .accessibilityElement(children: .combine)
                         }
-                        ForEach(model.warnings, id: \.self) { Text($0).font(.callout) }
+                        ForEach(model.warnings, id: \.self) { Text($0).font(.saldimaNote) }
                     }
                 }
             }

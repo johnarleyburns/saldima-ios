@@ -76,7 +76,7 @@ public final class ImportModel: Identifiable {
         isWorking = true
         defer { isWorking = false }
         (problem, outcome) = (nil, nil)
-        sources = await Self.read(files, isDayFirst, pages)
+        sources = await Self.read(files, isDayFirst, coins, pages)
         // What was read before, but not added because the phone was locked, say.
         for index in sources.indices where sources[index].needsReading {
             guard let known = readings?.of(sources[index].data) else { continue }
@@ -88,12 +88,12 @@ public final class ImportModel: Identifiable {
     public func setDayFirst(_ isDayFirst: Bool) async {
         self.isDayFirst = isDayFirst
         let others = sources.indices.filter { sources[$0].pages == nil }
-        let again = await Self.read(others.map { (sources[$0].name, sources[$0].data) }, isDayFirst, pages)
+        let again = await Self.read(others.map { (sources[$0].name, sources[$0].data) }, isDayFirst, coins, pages)
         for (index, source) in zip(others, again) { sources[index] = source }
     }
 
     @concurrent private static func read(
-        _ files: [(name: String, data: Data)], _ isDayFirst: Bool, _ reader: (any StatementPages)?
+        _ files: [(name: String, data: Data)], _ isDayFirst: Bool, _ coins: Int64, _ reader: (any StatementPages)?
     ) async -> [Source] {
         var sources: [Source] = []
         for file in files {
@@ -108,7 +108,7 @@ public final class ImportModel: Identifiable {
                     pages = found
                     throw ImportFormatError(found.count == 1 ? say("1 page") : say("\(count: found.count) pages"))
                 }
-                result = .success(try StatementFile(file.data, named: file.name, dayFirst: isDayFirst))
+                result = .success(try StatementFile(file.data, named: file.name, dayFirst: isDayFirst, coins: coins))
             } catch {
                 result = .failure(error as? ImportFormatError ?? ImportFormatError(say("This file could not be read.")))
             }
@@ -142,7 +142,7 @@ public final class ImportModel: Identifiable {
             reading = waiting.count == 1 ? say("Reading \(sources[index].name)")
                 : say("Reading \(sources[index].name), \(count: count + 1) of \(count: waiting.count)")
             do {
-                let statement = try await StatementReader(pages: pages).read(by: assistant)
+                let statement = try await StatementReader(pages: pages, coins: coins).read(by: assistant)
                 readings?.keep(statement, of: sources[index].data)
                 sources[index].statement = .success(statement)
             } catch let doubt as StatementReader.Doubt {
@@ -207,9 +207,9 @@ public final class ImportModel: Identifiable {
                 moneyOut = (try? Money.add(moneyOut, amount.negated())) ?? moneyOut
             }
         }
-        let currency = account.flatMap(overview.account)?.currency ?? overview.overview?.book.currency ?? "USD"
+        let currency = currency
         func text(_ money: Money) -> String {
-            (try? money.formatted(fraction: 100)).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } ?? ""
+            (try? money.written()).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } ?? ""
         }
         return (text(moneyIn), text(moneyOut))
     }
@@ -219,8 +219,18 @@ public final class ImportModel: Identifiable {
     /// The accounts that have statements.
     public var accounts: [CategoryList.Row] { Self.options(overview) }
 
+    private var currency: String { account.flatMap(overview.account)?.currency ?? overview.overview?.book.currency ?? "USD" }
+    /// Hundredths, or thousandths for dinars. Yen are often written with two zeros behind them.
+    private var coins: Int64 { Money.parts(of: currency) }
+
     public func choose(_ account: Guid?) {
+        let before = coins
         self.account = account
+        // What was rounded to cents is read once more.
+        for index in sources.indices where coins != before && sources[index].pages == nil {
+            guard let again = try? StatementFile(sources[index].data, named: sources[index].name, dayFirst: isDayFirst, coins: coins) else { continue }
+            sources[index].statement = .success(again)
+        }
         guessDirection()
     }
 
@@ -255,7 +265,7 @@ public final class ImportModel: Identifiable {
                 guard let statement = try? source.statement.get(), !statement.rows.isEmpty || statement.opening != nil else { continue }
                 let isTurned = isTurned(source)
                 func amount(_ money: Money) -> Amount? {
-                    (try? (isTurned ? money.negated() : money).formatted(fraction: 100)).flatMap(Amount.init)
+                    (try? (isTurned ? money.negated() : money).written()).flatMap(Amount.init)
                 }
                 let lines = statement.rows.compactMap { row in
                     Day(row.date).flatMap { day in amount(row.amount).map { AddStatement.Line(date: day, amount: $0, text: row.text) } }

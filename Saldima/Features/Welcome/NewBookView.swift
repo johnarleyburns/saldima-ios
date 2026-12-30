@@ -14,8 +14,7 @@ struct NewBookView: View {
     @Environment(\.dismiss) private var dismiss
 
     private static let own = Locale.current.currency?.identifier ?? "USD"
-    /// Three decimals, as dinars have them, cannot be typed yet.
-    private static let currencies = Locale.commonISOCurrencyCodes.filter { Money.coins(of: $0) <= 100 }
+    private static let currencies = Locale.commonISOCurrencyCodes
 
     private var plainName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 

@@ -32,6 +32,7 @@ struct EntryView: View {
                 if model.canChangeSides {
                     sides
                     if !model.others.isEmpty { otherCurrencies }
+                    if model.isTurnedEachTime { Section {} footer: { Text("Each time, the other currency is worked out at the nearest price in your book.") } }
                 } else {
                     Section {} footer: { Text("The accounts and amounts of this one can only be changed in desktop GnuCash for now.") }
                 }
@@ -87,7 +88,7 @@ struct EntryView: View {
         Section {
             if model.canChangeSides {
                 LabeledContent(model.amountTitle) {
-                    TextField(AmountText.zero, text: $model.amount)
+                    TextField(AmountText.zero(in: model.currency), text: $model.amount)
                         .keyboardType(model.usesFormulas ? .asciiCapable : .decimalPad)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                         .focused($typesAmount)
@@ -212,7 +213,7 @@ private struct LoanView: View {
         NavigationStack {
             Form {
                 Section {
-                    field(say("Still owed"), AmountText.zero, $loan.owed, .decimalPad)
+                    field(say("Still owed"), AmountText.zero(in: currency), $loan.owed, .decimalPad)
                     field(say("Interest a year, in percent"), "0", $loan.percent, .decimalPad)
                     field(say("Payments left"), "0", $loan.payments, .numberPad)
                 } footer: {

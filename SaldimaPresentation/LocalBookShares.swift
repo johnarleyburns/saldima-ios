@@ -49,6 +49,111 @@ extension LocalBook {
             cost: try cost.map(Self.cents), money: money, income: income)
     }
 
+    func portfolio(_ call: RunPortfolio) async throws -> RunPortfolio.Reply {
+        let store = try opened().store, choices = call.choices
+        var options = PortfolioOptions()
+        (options.accounts, options.prefersList, options.showsEmpty) = (choices.accounts, choices.prefersList, choices.showsEmpty)
+        options.basis = switch choices.basis {
+        case .average: .average
+        case .firstIn: .firstIn
+        case .lastIn: .lastIn
+        }
+        options.fees = switch choices.fees {
+        case .inBasis: .inBasis
+        case .inGain: .inGain
+        case .leftOut: .leftOut
+        }
+        options.prices = switch choices.prices {
+        case .before: .before
+        case .latest: .latest
+        default: .nearest
+        }
+        func sums(_ sums: Portfolio.Sums) throws -> RunPortfolio.Sums {
+            .init(
+                basis: try Self.cents(sums.basis), value: try Self.cents(sums.value), moneyIn: try Self.cents(sums.moneyIn), moneyOut: try Self.cents(sums.moneyOut),
+                realized: try Self.cents(sums.realized), unrealized: try Self.cents(sums.unrealized), gain: try Self.cents(sums.gain), income: try Self.cents(sums.income),
+                fees: try Self.cents(sums.fees), back: try Self.cents(sums.back), rateOfGain: sums.rateOfGain, rateOfReturn: sums.rateOfReturn)
+        }
+        let found = try await store.portfolio(on: call.day.rawValue, options)
+        var rows: [RunPortfolio.Row] = []
+        for row in found.rows {
+            let security = try await store.security(of: row.account)
+            rows.append(.init(
+                account: row.account, name: row.name, code: security?.code ?? "", shares: Self.countText(row.shares), price: row.price.map(Self.priceText),
+                currency: row.currency, sums: try sums(row.sums)))
+        }
+        return .init(currency: try await currency(of: store), rows: rows, total: try sums(found.total), complete: found.isComplete)
+    }
+
+    func shareLots(_ call: RunShareLots) async throws -> RunShareLots.Reply {
+        let store = try opened().store, choices = call.choices
+        let prices: PriceSource = switch choices.prices {
+        case .nearest: .nearest
+        case .latest: .latest
+        default: .before
+        }
+        func sums(_ sums: ShareLots.Sums) throws -> RunShareLots.Sums {
+            .init(
+                bought: try Self.cents(sums.bought), soldCost: try Self.cents(sums.soldCost), sold: try Self.cents(sums.sold), short: try Self.cents(sums.short), long: try Self.cents(sums.long),
+                cost: try Self.cents(sums.cost), value: try Self.cents(sums.value), openShort: try Self.cents(sums.openShort), openLong: try Self.cents(sums.openLong))
+        }
+        let found = try await store.shareLots(from: call.from.rawValue, to: call.to.rawValue, accounts: choices.accounts, showsClosed: choices.showsClosed, prices)
+        var rows: [RunShareLots.Row] = []
+        for row in found.rows {
+            let lots = try row.lots.compactMap { lot -> RunShareLots.Lot? in
+                guard let opened = Day(lot.opened) else { return nil }
+                return .init(
+                    title: lot.title, opened: opened, closed: lot.closed.flatMap { Day($0) }, shares: Self.countText(lot.shares), sums: try sums(lot.sums), rate: lot.rate, openRate: lot.openRate,
+                    isMixed: lot.isMixed)
+            }
+            rows.append(.init(account: row.account, name: row.name, code: try await store.security(of: row.account)?.code ?? "", lots: lots, sums: try sums(row.sums)))
+        }
+        return .init(currency: try await currency(of: store), rows: rows, total: try sums(found.total), complete: found.isComplete, loose: found.loose)
+    }
+
+    func makeLots(_ call: MakeShareLots) async throws -> MakeShareLots.Reply {
+        let store = try opened().store, ids = ids, name = say("Lot")
+        return .init(made: try await saving { try await store.makeLots(of: call.accounts, named: name, ids: ids) })
+    }
+
+    func averageCost(_ call: RunAverageCost) async throws -> RunAverageCost.Reply {
+        let store = try opened().store, currency = try await currency(of: store)
+        func first(_ accounts: [Account]) -> Account? {
+            for account in accounts {
+                if call.account.map({ $0 == account.guid }) ?? ["STOCK", "MUTUAL"].contains(account.accountType) { return account }
+                if let found = first(account.children) { return found }
+            }
+            return nil
+        }
+        func sums(_ steps: [AverageCost.Step]) throws -> RunAverageCost.Sums {
+            func sum(_ path: KeyPath<AverageCost.Step, Money>) throws -> Amount { try Self.cents(steps.reduce(Money.zero) { try Money.add($0, $1[keyPath: path]) }) }
+            return .init(
+                paid: try sum(\.paid), dividend: try sum(\.dividend), sold: try sum(\.sold), fees: try sum(\.fees), soldCost: try sum(\.soldCost), gross: try sum(\.gross), net: try sum(\.net),
+                written: try sum(\.written))
+        }
+        guard let account = first(try await store.accounts()) else {
+            guard call.account == nil else { throw Self.invalid(say("That account is no longer in your book.")) }
+            return .init(account: nil, name: "", code: "", currency: currency, steps: [], total: try sums([]), complete: true)
+        }
+        let found = try await store.averageCost(of: account.guid, from: call.from.rawValue, to: call.to.rawValue, capitalizes: call.capitalizes)
+        let steps = try found.steps.compactMap { step -> RunAverageCost.Step? in
+            guard let day = Day(step.day), let kind = RunAverageCost.Kind(rawValue: step.kind.rawValue) else { return nil }
+            return .init(
+                id: step.transaction, day: day, words: step.words, kind: kind, moved: Self.countText(step.moved), left: Self.countText(step.left), sums: try sums([step]),
+                cost: try Self.cents(step.cost), each: try Self.cents(step.each), soFar: try Self.cents(step.netSoFar), withDividends: try Self.cents(step.withDividends))
+        }
+        return .init(
+            account: account.guid, name: account.name, code: try await store.security(of: account.guid)?.code ?? "", currency: currency, steps: steps, total: try sums(found.steps),
+            complete: found.isComplete)
+    }
+
+    /// With at least two places, and with more where it has them.
+    private static func priceText(_ price: Money) -> String {
+        guard var text = try? price.formatted(fraction: 10_000) else { return "0" }
+        while text.hasSuffix("0"), text.split(separator: ".").last.map({ $0.count > 2 }) == true { text.removeLast() }
+        return text
+    }
+
     func recordTrade(_ call: RecordTrade) async throws -> RecordTrade.Reply {
         let store = try opened().store
         _ = try await security(of: call.accountId, in: store)
@@ -61,7 +166,7 @@ extension LocalBook {
         let units = try await check(others, in: store, anyCurrency: true), own = try await currency(of: store)
         let currency = call.moneyId.flatMap { units[$0] } ?? own
         guard others.allSatisfy({ units[$0] == currency }) else { throw Self.invalid(say("All accounts of a trade have to be in \(currency).")) }
-        func money(_ amount: Amount?) throws -> Money { try amount.map { try Money.parseHalfUp($0.rawValue, fraction: min(100, Money.coins(of: currency))) } ?? .zero }
+        func money(_ amount: Amount?) throws -> Money { try amount.map { try Money.parseHalfUp($0.rawValue, fraction: Money.coins(of: currency)) } ?? .zero }
 
         var amount = try money(call.amount), quantity = Money.zero, fee: Trade.Part?, income: Trade.Part?, price: Money?
         if call.kind != .dividend {

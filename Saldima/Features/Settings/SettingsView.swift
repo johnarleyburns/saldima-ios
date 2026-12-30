@@ -16,6 +16,12 @@ struct SettingsView: View {
     @State private var isCopying = false
     @State private var asksToRemove = false
     @State private var problem: String?
+    @State private var check: BookCheckModel
+
+    init(app: AppModel, session: Session) {
+        (self.app, self.session) = (app, session)
+        _check = State(initialValue: session.bookCheck())
+    }
 
     var body: some View {
         NavigationStack {
@@ -28,6 +34,7 @@ struct SettingsView: View {
                         ForEach(AppearanceChoice.allCases) { Text($0.name).tag($0) }
                     }
                 }
+                .roomyPickers()
                 Section {
                     NavigationLink {
                         LinkedBanksView(app: app, bank: session.bank)
@@ -41,6 +48,7 @@ struct SettingsView: View {
                     NavigationLink("Invoices and bills") { InvoicesView(app: app, model: session.business) }
                     NavigationLink("Scheduled") { PlansView(app: app, session: session) }
                     NavigationLink("Budget") { BudgetView(app: app, session: session) }
+                    NavigationLink("Close a year") { YearClosingView(app: app, session: session) }
                     // Only a book with other currencies or shares has any use for them.
                     if session.prices.isUsed { NavigationLink("Prices") { PricesView(app: app, model: session.prices) } }
                 }
@@ -74,6 +82,7 @@ struct SettingsView: View {
                         }
                     }
                     .disabled(isCopying)
+                    checkButton
                     Button("Remove this book\u{2026}", role: .destructive) { asksToRemove = true }
                         .confirmationDialog(
                             say("Remove \(bookName) from this iPhone?"), isPresented: $asksToRemove, titleVisibility: .visible
@@ -84,7 +93,7 @@ struct SettingsView: View {
                         } message: {
                             Text("The book, its receipts and its earlier versions are deleted. This cannot be undone. Save a copy first if you may need it.")
                         }
-                    if let problem { Text(problem).font(.callout).foregroundStyle(Color.saldimaProblem) }
+                    if let problem { Text(problem).font(.saldimaNote).foregroundStyle(Color.saldimaProblem) }
                 } header: {
                     Text(bookName)
                 } footer: {
@@ -109,9 +118,10 @@ struct SettingsView: View {
                 }
             }
         }
-        .tint(AccentChoice.green.color)
+        .tint(Color.saldimaAccent)
         .coveredWhenAway(app)
         .announces(problem)
+        .announces(check.notice)
         .onChange(of: lockDelay) { _, delay in app.lock.delay = delay }
         .fileExporter(
             isPresented: Binding(get: { copy != nil }, set: { if !$0 { copy = nil } }),
@@ -119,6 +129,28 @@ struct SettingsView: View {
         ) { result in
             if case .failure = result { problem = say("The copy was not saved. Please try again.") }
         }
+    }
+
+    /// Says what is wrong with the book before it changes anything.
+    @ViewBuilder private var checkButton: some View {
+        Button { Task { await check.check() } } label: {
+            HStack {
+                Text("Check and repair")
+                if check.isWorking {
+                    Spacer()
+                    ProgressView()
+                }
+            }
+        }
+        .disabled(check.isWorking)
+        .confirmationDialog(
+            "Repair these entries?", isPresented: Binding(get: { !check.found.isEmpty }, set: { if !$0 { check.leave() } }), titleVisibility: .visible
+        ) {
+            Button("Repair") { Task { await check.repair() } }
+        } message: {
+            Text((check.found + [say("What is missing goes to Imbalance or Orphan, as in GnuCash. You can move it from there.")]).joined(separator: "\n"))
+        }
+        if let notice = check.notice { Text(notice).font(.saldimaNote).foregroundStyle(.secondary) }
     }
 
     private var bookName: String { session.overview.bookName ?? say("This book") }

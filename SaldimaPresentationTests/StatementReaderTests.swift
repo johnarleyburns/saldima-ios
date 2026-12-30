@@ -187,5 +187,8 @@ struct StatementReaderTests {
     @Test("amounts", arguments: [
         ("1234.56", 1234_56), ("$1,234.56", 1234_56), ("-12", -12_00), ("\u{2212}0.5", -50), ("1.234,56", nil), ("12.345", nil), ("", nil), ("1,23", nil),
     ] as [(String, Int64?)])
-    func cents(text: String, cents: Int64?) { #expect(StatementReader.cents(text) == cents) }
+    func cents(text: String, cents: Int64?) { #expect(StatementReader.parts(text, 100) == cents) }
+
+    @Test("dinars have three places", arguments: [("12.345", 12_345), ("1,234.5", 1_234_500), ("7", 7_000), ("1.2345", nil)] as [(String, Int64?)])
+    func fils(text: String, fils: Int64?) { #expect(StatementReader.parts(text, 1_000) == fils) }
 }

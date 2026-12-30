@@ -12,7 +12,7 @@ private enum DecimalSeparator {
     case none
 }
 
-private func decimalSeparator(_ value: String) -> DecimalSeparator {
+private func decimalSeparator(_ value: String, _ places: Int) -> DecimalSeparator {
     let commaIndex = value.lastIndex(of: ",")
     let dotIndex = value.lastIndex(of: ".")
     if let commaIndex, let dotIndex {
@@ -21,7 +21,7 @@ private func decimalSeparator(_ value: String) -> DecimalSeparator {
     if let commaIndex {
         let digitsAfter = value.distance(from: value.index(after: commaIndex), to: value.endIndex)
         let parts = value.components(separatedBy: ",")
-        return (parts.count == 2 && digitsAfter > 0 && digitsAfter <= 2) ? .comma : .none
+        return (parts.count == 2 && digitsAfter > 0 && digitsAfter <= places) ? .comma : .none
     }
     let dotParts = value.components(separatedBy: ".")
     return dotParts.count > 2 ? .none : .dot
@@ -54,7 +54,8 @@ private func isUnsignedDecimal(_ value: String) -> Bool {
     return true
 }
 
-public func parseImportAmount(_ text: String) -> Money? {
+/// `coins` is how many parts the currency has: with a thousand, as dinars have them, "1,234" is one and a bit.
+public func parseImportAmount(_ text: String, coins: Int64 = 100) -> Money? {
     var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !value.isEmpty else { return nil }
 
@@ -77,7 +78,7 @@ public func parseImportAmount(_ text: String) -> Money? {
         value.removeLast()
     }
 
-    let separator = decimalSeparator(value)
+    let separator = decimalSeparator(value, coins == 1_000 ? 3 : 2)
     let normalised: String
     switch separator {
     case .comma:
@@ -90,7 +91,7 @@ public func parseImportAmount(_ text: String) -> Money? {
 
     guard isUnsignedDecimal(normalised) else { return nil }
     guard let exact = try? Money.parseExact(normalised),
-          let rounded = try? exact.roundedHalfUp(toFraction: 100)
+          let rounded = try? exact.roundedHalfUp(toFraction: coins)
     else {
         return nil
     }

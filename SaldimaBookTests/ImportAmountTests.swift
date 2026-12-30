@@ -39,4 +39,13 @@ struct ImportAmountTests {
         #expect(try cents(parseImportAmount("1,234.56")) == "1234.56")
         #expect(try cents(parseImportAmount("1.234,56")) == "1234.56")
     }
+
+    @Test("dinars keep all three places")
+    func dinars() throws {
+        func read(_ text: String) throws -> String { try #require(parseImportAmount(text, coins: 1_000)).written() }
+        #expect(try read("-12.345") == "-12.345")
+        #expect(try read("1,234") == "1.234")
+        #expect(try read("1,234.500") == "1234.50")
+        #expect(try read("1.234,567") == "1234.567")
+    }
 }

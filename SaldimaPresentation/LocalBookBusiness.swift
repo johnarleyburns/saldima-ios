@@ -20,15 +20,17 @@ extension LocalBook {
         }
         let names = Dictionary(uniqueKeysWithValues: partners.map { ($0.id, $0.fields.name) })
         let accounts = Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, $0.account.name) })
-        // One in another currency would be shown with the wrong sign for its money.
-        let shown = try documents.filter { $0.currency == currency }.compactMap { found in
-            try Self.shown(found, among: all, partner: names[found.partner] ?? "", accounts, isCash: isCash == true)
+        let rates = try await store.currencyTable(), today = when.dayOf(clock.now()).rawValue
+        let shown = try documents.compactMap { found in
+            try Self.shown(found, among: all, partner: names[found.partner] ?? "", accounts, isCash: isCash == true) {
+                try found.currency == currency ? $0 : rates.worth(of: $0, in: found.currency, as: currency, on: today)
+            }
         }
         return .init(
             currency: currency, documents: shown,
-            partners: partners.map { .init(id: $0.id, number: $0.number, card: Self.card($0.fields), isActive: $0.fields.isActive, termsId: $0.terms) },
+            partners: partners.map { .init(id: $0.id, number: $0.number, card: Self.card($0.fields, $0.currency), isActive: $0.fields.isActive, termsId: $0.terms) },
             isCash: isCash, taxRates: taxes, terms: terms,
-            ahead: try await store.ahead().filter { $0.kind == kind }.map { .init(partnerId: $0.partner, amount: try Self.cents($0.amount)) }, own: own,
+            ahead: try await store.ahead().filter { $0.kind == kind }.map { .init(partnerId: $0.partner, amount: try Self.cents($0.amount), currency: $0.currency) }, own: own,
             jobs: try await store.jobs().filter { $0.kind == kind }.map {
                 .init(id: $0.id, partnerId: $0.partner, name: $0.name, reference: $0.reference, number: $0.number, isActive: $0.isActive)
             }, costs: kind == .invoice ? try await store.costs().compactMap(Self.shown) : [], page: page)
@@ -137,7 +139,8 @@ extension LocalBook {
     }
 
     private static func shown(
-        _ found: BusinessDocument, among documents: [BusinessDocument], partner: String, _ accounts: [Guid: String], isCash: Bool
+        _ found: BusinessDocument, among documents: [BusinessDocument], partner: String, _ accounts: [Guid: String], isCash: Bool,
+        worth: (Money) throws -> Money?
     ) throws -> ListBusiness.Document? {
         guard let opened = Day(found.opened) else { return nil }
         // One that was paid in parts is still one, whatever the accounts need.
@@ -146,7 +149,7 @@ extension LocalBook {
         func turned(_ money: Money) -> Money { found.isCreditNote ? money.negated() : money }
         let total: Money? = if let left = found.total { try parts.compactMap(\.total).reduce(left, Money.add) } else { nil }
         let open = found.posted == nil && isCash ? found.toPay : found.open
-        let nets = try found.worked?.nets ?? found.lines.map { try $0.amount() }
+        let nets = try found.worked?.nets ?? found.lines.map { try $0.amount(fraction: Money.coins(of: found.currency)) }
         let taxes = found.worked?.lineTaxes ?? found.lines.map { _ in Money.zero }
         let lines = try zip(zip(found.lines, nets), taxes).filter { !isPaid($0.0.0, by: parts) }.map { both, tax in
             let (line, net) = both
@@ -183,7 +186,7 @@ extension LocalBook {
             taxes: try (found.worked?.taxes ?? []).filter { $0.amount.num != 0 }.map {
                 .init(account: accounts[$0.account] ?? "", amount: try cents(turned($0.amount)))
             }, termsId: found.terms, jobId: found.job, card: found.card.num == 0 ? nil : try cents(found.card),
-            chargeToId: found.chargeTo, chargedOn: chargedOn)
+            chargeToId: found.chargeTo, chargedOn: chargedOn, currency: found.currency, worth: try worth(open).map(cents))
     }
 
     /// A line that only says that a part was paid.
@@ -209,7 +212,7 @@ extension LocalBook {
                 if let known {
                     fields.partner = known
                 } else {
-                    fields.partner = try await store.addPartner(call.kind, Self.fields(card), number: Self.short(number), ids: self.ids)
+                    fields.partner = try await store.addPartner(call.kind, Self.fields(card), number: Self.short(number), currency: card.currency, ids: self.ids)
                 }
             }
             try await store.saveDraft(call.kind, fields, as: call.id, ids: self.ids)
@@ -268,9 +271,9 @@ extension LocalBook {
         let store = try opened().store
         switch call.step {
         case .post(let day, let due):
-            let kind = try await find(call.id, in: store).kind
+            let found = try await find(call.id, in: store)
             try await checked {
-                let account = try await self.holder(kind, in: store)
+                let account = try await self.holder(found.kind, found.currency, in: store)
                 try await store.post(document: call.id, on: day.rawValue, due: due.rawValue, account: account, ids: self.ids)
             }
         case .unpost: try await checked { try await store.unpost(document: call.id) }
@@ -288,11 +291,13 @@ extension LocalBook {
 
     func pay(_ call: PayDocument) async throws -> BusinessDone {
         let store = try opened().store
-        let amount = try Money.parseHalfUp(call.amount.rawValue, fraction: 100)
+        let found = try await find(call.id, in: store), amount = try Money.parse(call.amount.rawValue, in: found.currency)
+        let own = try await currency(of: store), units = try await store.foreignAccounts(), unit = units[call.accountId]?.code ?? own
         let done = try await settle(
-            [try await find(call.id, in: store)], .init(
+            [found], .init(
                 id: call.paymentId, amount: amount, day: call.date.rawValue, account: call.accountId, number: Self.short(call.number),
-                memo: Self.short(call.memo), existing: call.existing, keepsRest: call.keepsRest), in: store)
+                memo: Self.short(call.memo), existing: call.existing, keepsRest: call.keepsRest,
+                paid: try call.paid.map { try Money.parse($0.rawValue, in: unit) }), in: store)
         return .init(id: done)
     }
 
@@ -303,7 +308,7 @@ extension LocalBook {
         if found.contains(where: { $0.posted == nil }), try await store.isCashBasis() != true { throw Self.invalid(say("It is a draft. Post it first.")) }
         var done = payment.id
         try await checked {
-            let account = if let known = found.compactMap(\.account).first { known } else { try await self.holder(first.kind, in: store) }
+            let account = if let known = found.compactMap(\.account).first { known } else { try await self.holder(first.kind, first.currency, in: store) }
             done = try await store.settle(documents: found.map(\.id), payment, holder: account, ids: self.ids)
         }
         return done
@@ -335,23 +340,24 @@ extension LocalBook {
         let partner: String
         let opened: Day
         let open: Money
+        let currency: String
     }
 
     func waiting(in store: BookStore) async throws -> [Waiting] {
         let documents = try await store.documents()
         guard !documents.isEmpty else { return [] }
-        let isCash = try await store.isCashBasis() == true, currency = try await currency(of: store)
+        let isCash = try await store.isCashBasis() == true
         var names: [Guid: String] = [:]
         for kind in BusinessKind.allCases {
             for partner in try await store.partners(kind) { names[partner.id] = partner.fields.name }
         }
         return documents.compactMap { found in
-            guard found.currency == currency, !found.isCreditNote, let opened = Day(found.opened) else { return nil }
+            guard !found.isCreditNote, let opened = Day(found.opened) else { return nil }
             let open = found.posted != nil || isCash ? found.toPay : .zero
             guard open.num > 0 else { return nil }
             return .init(
                 id: found.id, kind: found.kind, number: found.number, partner: names[found.partner] ?? "", opened: opened,
-                open: open.normalized())
+                open: open.normalized(), currency: found.currency)
         }
     }
 
@@ -376,7 +382,7 @@ extension LocalBook {
             .sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }
         // Beyond a dozen, some of them come to almost any amount.
         guard let first = named.first, (2...12).contains(named.count), named.allSatisfy({ $0.partner == first.partner && $0.kind == first.kind }) else { return nil }
-        func cents(_ money: Money) -> Int64? { money.denom > 0 && 100 % money.denom == 0 ? money.num * (100 / money.denom) : nil }
+        func cents(_ money: Money) -> Int64? { money.denom > 0 && 1_000 % money.denom == 0 ? money.num * (1_000 / money.denom) : nil }
         let opens = named.compactMap { cents($0.open) }
         guard let wanted = cents(amount), opens.count == named.count else { return nil }
         let ways = (1..<(1 << named.count)).filter { way in
@@ -438,10 +444,10 @@ extension LocalBook {
 
     func useCredit(_ call: UseCredit) async throws -> BusinessDone {
         let store = try opened().store
-        let kind = try await find(call.creditId, in: store).kind
+        let found = try await find(call.creditId, in: store)
         _ = try await find(call.documentId, in: store)
         try await checked {
-            let account = try await self.holder(kind, in: store)
+            let account = try await self.holder(found.kind, found.currency, in: store)
             try await store.use(credit: call.creditId, for: call.documentId, on: call.date.rawValue, as: call.useId, holder: account, ids: self.ids)
         }
         return .init(id: call.useId)
@@ -488,11 +494,14 @@ extension LocalBook {
         var known: Partner?
         for kind in BusinessKind.allCases where known == nil { known = try await store.partners(kind).first { $0.id == call.id } }
         guard let known else { throw Self.gone(.invoice) }
+        let hasDocuments = try await store.documents().contains { $0.partner == call.id }
         try await checked {
             guard let card = call.card else { return try await store.deletePartner(call.id) }
+            // Their sums would be of two currencies.
+            if let currency = card.currency, currency != known.currency, hasDocuments { throw BusinessError.otherCurrency }
             var fields = Self.fields(card)
             fields.isActive = known.fields.isActive
-            try await store.changePartner(call.id, fields, terms: call.terms.map(\.id))
+            try await store.changePartner(call.id, fields, terms: call.terms.map(\.id), currency: card.currency)
         }
         return .init(id: call.id)
     }
@@ -513,8 +522,13 @@ extension LocalBook {
         }
         let all = new
         try await checked {
-            let account = all.contains { $0.posting != nil } ? try await self.holder(call.kind, in: store) : nil
-            try await store.add(all, call.kind, account: account, ids: self.ids)
+            var accounts: [String: Guid] = [:]
+            let own = try await self.currency(of: store), partners = try await store.partners(call.kind)
+            for new in all where new.posting != nil {
+                let code: String = if case .known(let id) = new.owner { partners.first { $0.id == id }?.currency ?? own } else { own }
+                if accounts[code] == nil { accounts[code] = try await self.holder(call.kind, code, in: store) }
+            }
+            try await store.add(all, call.kind, accounts: accounts, ids: self.ids)
         }
         return .init(count: all.count)
     }
@@ -522,18 +536,19 @@ extension LocalBook {
     // MARK: Helpers
 
     /// "Accounts Receivable" or "Accounts Payable": the one used last, any other, or a new one.
-    private func holder(_ kind: BusinessKind, in store: BookStore) async throws -> Guid {
-        let foreign = try await store.foreignAccounts()
+    private func holder(_ kind: BusinessKind, _ currency: String, in store: BookStore) async throws -> Guid {
+        let foreign = try await store.foreignAccounts(), own = try await self.currency(of: store)
         let all = Self.flat(try await store.accounts()).map(\.account)
-        let usable = Set(all.filter { $0.accountType == kind.accountType && !$0.placeholder && foreign[$0.guid] == nil }.map(\.guid))
-        let used = try await store.documents().filter { $0.kind == kind && $0.posted != nil }.max { ($0.posted ?? "") < ($1.posted ?? "") }
+        let usable = Set(all.filter { $0.accountType == kind.accountType && !$0.placeholder && (foreign[$0.guid]?.code ?? own) == currency }.map(\.guid))
+        let used = try await store.documents().filter { $0.kind == kind && $0.posted != nil && $0.currency == currency }.max { ($0.posted ?? "") < ($1.posted ?? "") }
         if let account = used?.account, usable.contains(account) { return account }
         if let account = all.first(where: { usable.contains($0.guid) }) { return account.guid }
         let top = all.first { $0.accountType == (kind == .invoice ? "ASSET" : "LIABILITY") }
-        return try await store.createAccount(
-            .init(
-                name: kind == .invoice ? say("Accounts Receivable") : say("Accounts Payable"),
-                type: kind == .invoice ? .receivable : .payable, parentGuid: top?.guid), ids: ids)
+        let name = kind == .invoice ? say("Accounts Receivable") : say("Accounts Payable")
+        let draft = AccountDraft(name: currency == own ? name : "\(name) \(currency)", type: kind == .invoice ? .receivable : .payable, parentGuid: top?.guid)
+        // What is owed is in the currency of the invoice, as in GnuCash.
+        guard currency != own else { return try await store.createAccount(draft, ids: ids) }
+        return try await store.saveAccount(nil, as: draft, unit: currency, notes: "", ids: ids)
     }
 
     /// Where sales tax waits until it is paid: the account of another tax, one with that name, or a new one.
@@ -552,6 +567,10 @@ extension LocalBook {
             throw ToolFailure(code: .notFound, message: say("It is no longer in your book."), retryable: false)
         }
         return found
+    }
+
+    static func noPrice(of unit: String, in other: String) -> ToolFailure {
+        invalid(say("Your book has no price that says what \(unit) is worth in \(other). Add one under Settings, Prices."))
     }
 
     /// Says what the book refuses, in words.
@@ -580,7 +599,9 @@ extension LocalBook {
         case .unknownJob: Self.invalid(say("This job is no longer in your book. Choose another."))
         case .jobInUse: Self.invalid(say("There are invoices or bills for this job, so it cannot be deleted or given to somebody else."))
         case .taxMissing: Self.invalid(say("Enter a rate."))
-        case .otherCurrency: Self.invalid(say("It is in another currency. That is not possible here yet."))
+        case .otherCurrency: Self.invalid(say("Those are in different currencies."))
+        case .noPrice(let unit, let other):
+            Self.noPrice(of: unit, in: other)
         case .hasPayments: Self.invalid(say("It has payments. Take those back first."))
         case .tooMuch: Self.invalid(say("That is more than what is open."))
         case .paidLater: Self.invalid(say("More was paid after this. Take the last payment back first."))
@@ -611,12 +632,12 @@ extension LocalBook {
             email: short(card.email), notes: short(card.notes), card: card.cardAccountId)
     }
 
-    private static func card(_ fields: PartnerFields) -> PartnerCard {
+    private static func card(_ fields: PartnerFields, _ currency: String) -> PartnerCard {
         var address = fields.address
         while address.last?.isEmpty == true { address.removeLast() }
         return PartnerCard(
             name: fields.name, contact: fields.contact, address: address, phone: fields.phone, email: fields.email, notes: fields.notes,
-            cardAccountId: fields.card)
+            cardAccountId: fields.card, currency: currency)
     }
 
     /// "1.5". Nil for a third, say, which no decimal can write.

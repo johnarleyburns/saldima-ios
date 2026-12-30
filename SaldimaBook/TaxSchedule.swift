@@ -106,7 +106,7 @@ extension ReportBook {
         }
         walk(roots, in: nil)
         func known(_ code: String) -> TaxLine? { filer.isBusiness ? nil : Int(code).flatMap(TaxLine.of) }
-        let marked = marks.filter { places[$0.key] != nil && !foreign.contains($0.key) && options.accounts?.contains($0.key) ?? true }
+        let marked = marks.filter { places[$0.key] != nil && options.accounts?.contains($0.key) ?? true }
             .sorted { places[$0.key, default: 0] < places[$1.key, default: 0] }
         guard filer.files else { return .init(lines: [], troubles: [], from: from, to: to, names: [:]) }
 
@@ -123,6 +123,8 @@ extension ReportBook {
         let year = Int(from.prefix(4)) ?? 0
         let isYear = options.movesEstimates && from.hasSuffix("-01-01") && to == from.prefix(4) + "-12-31"
         let ordered = inRegisterOrder(transactions.filter { one in !one.voided && !isClosing(one) && one.splits.contains { accounts.contains($0.accountGuid) } }, details, order)
+        // Other currencies count at the price nearest to the day of the entry, as GnuCash does when nothing else is chosen.
+        let units = LedgerUnits(units, transactions, .nearest, only: nil)
         var rows: [Guid: [TaxSchedule.Row]] = [:]
         for one in ordered {
             let day = String(one.date.prefix(10))
@@ -135,7 +137,7 @@ extension ReportBook {
                 let part = known.map { $0.takesIncome && $0.takesExpenses } == true ? .income : parts[split.accountGuid] ?? .income
                 rows[split.accountGuid, default: []].append(.init(
                     transaction: one.guid, day: day, number: details[one.guid]?.number ?? "", description: one.description, notes: details[one.guid]?.notes ?? "",
-                    memo: split.memo, others: others, amount: part.natural(split.value).normalized()))
+                    memo: split.memo, others: others, amount: part.natural(try units.worth(units.own(split), in: split.accountGuid, on: day)).normalized()))
             }
         }
 

@@ -256,6 +256,18 @@ extension Money {
         hasNoCents(code) ? 1 : ["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"].contains(code) ? 1_000 : 100
     }
 
+    /// The same, but at least hundredths: the amounts of a yen book are written with two places, too.
+    public static func parts(of code: String) -> Int64 { max(100, coins(of: code)) }
+
+    /// "12.50", and "12.345" when that is what it is, as with dinars. Anything finer is rounded to two places.
+    public func written() throws -> String {
+        let bottom = normalized().denom
+        return try formatted(fraction: 100 % bottom != 0 && 1_000 % bottom == 0 ? 1_000 : 100)
+    }
+
+    /// What somebody typed or a file says, to the smallest part that this currency has.
+    public static func parse(_ text: String, in code: String) throws -> Money { try parseHalfUp(text, fraction: parts(of: code)) }
+
     private static let wholeOnly: Set<String> = [
         "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF",
     ]

@@ -16,7 +16,12 @@ final class LedgerUnits {
         (self.units, self.transactions, self.source, target) = (units, transactions, source, only ?? units?.base)
     }
 
+    private var coins: Int64 { target.map { $0.space == "CURRENCY" ? Money.coins(of: $0.id) : 100 } ?? 100 }
+
     private func unit(of account: Guid) -> CommodityRef? { units.map { $0.units[account] ?? $0.base } }
+
+    /// Nil for the book's own currency.
+    func foreign(_ account: Guid) -> CommodityRef? { units?.units[account] }
 
     /// In the account's own unit.
     func own(_ split: StoredSplit) -> Money {
@@ -39,13 +44,19 @@ final class LedgerUnits {
     /// At the price of the day. What has no price is worth nothing.
     func worth(_ amount: Money, in account: Guid, on day: String) throws -> Money {
         guard let unit = unit(of: account), let target, unit != target, amount.num != 0 else { return amount }
-        return try rate(unit, target, day)?.of(amount) ?? .zero
+        return try rate(unit, target, day)?.of(amount, coins: coins) ?? .zero
+    }
+
+    /// The same for something that is kept in this unit. Nil is the book's own currency.
+    func worth(_ amount: Money, of unit: CommodityRef?, on day: String) throws -> Money {
+        guard let unit = unit ?? units?.base, let target, unit != target, amount.num != 0 else { return amount }
+        return try rate(unit, target, day)?.of(amount, coins: coins) ?? .zero
     }
 
     /// What a side counted for in its entry, and not what it is worth: dollars paid for euros are those dollars.
     func value(of split: StoredSplit, in transaction: StoredTransaction, on day: String) throws -> Money {
         guard let units, let target, let currency = units.currencies[transaction.guid], split.guid.map({ units.turned[$0] == nil }) ?? true, currency != target else { return split.value }
-        return try rate(currency, target, day)?.of(split.value) ?? .zero
+        return try rate(currency, target, day)?.of(split.value, coins: coins) ?? .zero
     }
 
     private func rate(_ unit: CommodityRef, _ target: CommodityRef, _ day: String) throws -> Rate? {

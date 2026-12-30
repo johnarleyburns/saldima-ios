@@ -22,6 +22,8 @@ public final class BudgetModel {
         /// Of what was planned, from 0 to 1. Nil when nothing was.
         public let share: Double?
         let planned: Amount?
+        /// The currency of the plan, when it is not the book's own.
+        var unit: String?
         public var spoken: String { [name, detail, rest, note].filter { !$0.isEmpty }.joined(separator: ", ") }
     }
 
@@ -131,11 +133,11 @@ public final class BudgetModel {
 
     private func row(_ row: GetBudget.Row, _ part: StatementPart) -> Row {
         guard let planned = row.planned else {
-            return Row(id: row.accountId, name: row.name, detail: say("Not planned"), note: row.note, rest: text(row.happened), isOver: false, share: nil, planned: nil)
+            return Row(id: row.accountId, name: row.name, detail: say("Not planned"), note: row.note, rest: text(row.happened), isOver: false, share: nil, planned: nil, unit: row.unit)
         }
         let (plan, real) = (Double(planned.rawValue) ?? 0, Double(row.happened.rawValue) ?? 0)
         let left = BusinessModel.sum([planned]).flatMap { plan in BusinessModel.sum([row.happened]).flatMap { try? Money.subtract(plan, $0) } } ?? .zero
-        let size = (try? (left.num < 0 ? left.negated() : left).formatted(fraction: 100)).flatMap(Amount.init).map(text) ?? ""
+        let size = (try? (left.num < 0 ? left.negated() : left).written()).flatMap(Amount.init).map(text) ?? ""
         // More than was planned is only bad when it was spent.
         let rest = switch (part, left.num) {
         case (.expenses, 0): say("Used up")
@@ -147,7 +149,7 @@ public final class BudgetModel {
         }
         return Row(
             id: row.accountId, name: row.name, detail: say("\(text(row.happened)) of \(text(planned))"), note: row.note, rest: rest,
-            isOver: part == .expenses && left.num < 0, share: plan > 0 ? min(max(real / plan, 0), 1) : nil, planned: planned)
+            isOver: part == .expenses && left.num < 0, share: plan > 0 ? min(max(real / plan, 0), 1) : nil, planned: row.own ?? planned, unit: row.unit)
     }
 
     // MARK: Loading
@@ -197,23 +199,28 @@ public final class BudgetModel {
         }
     }
 
+    /// "Planned", or in which currency.
+    public func plannedTitle(_ row: Row) -> String { row.unit.map { say("Planned in \($0)") } ?? say("Planned") }
+
     public func planned(_ row: Row) -> String { row.planned.map { AmountText.typed($0.rawValue) } ?? "" }
 
     /// Accounts to plan for that are not in the list yet.
     public func choices(search: String) -> CategoryList {
-        overview.overview.map { .everything($0, except: nil, search: search) } ?? CategoryList(nothing: ())
+        overview.overview.map { .everything($0, except: nil, search: search, anyCurrency: true) } ?? CategoryList(nothing: ())
     }
 
     /// A row for one that has none yet.
     public func row(for account: Guid) -> Row? {
         if let there = sections.flatMap(\.rows).first(where: { $0.id == account }) { return there }
-        return overview.account(account).map { Row(id: account, name: $0.name, detail: "", note: "", rest: "", isOver: false, share: nil, planned: nil) }
+        return overview.account(account).map { one in
+            Row(id: account, name: one.name, detail: "", note: "", rest: "", isOver: false, share: nil, planned: nil, unit: one.currency == overview.overview?.book.currency ? nil : one.currency)
+        }
     }
 
     /// Nothing typed takes the plan away. True when it is saved.
     public func plan(_ typed: String, note: String, for account: Guid, _ reach: Reach) async -> Bool {
         guard let budget else { return false }
-        let amount = AmountText.read(typed)
+        let amount = AmountText.read(typed, in: overview.account(account)?.currency ?? "")
         guard amount != nil || typed.allSatisfy(\.isWhitespace) else {
             problem = say("That is not an amount.")
             return false

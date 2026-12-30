@@ -86,6 +86,17 @@ public actor LocalBook: ToolCaller {
         case let call as RunLedger: return (try await ledger(call), [])
         case let call as RunChart: return (try await chart(call), [])
         case let call as RunParty: return (try await party(call), [])
+        case let call as RunPortfolio: return (try await portfolio(call), [])
+        case let call as MakeShareLots: return (try await makeLots(call), [])
+        case let call as RunShareLots: return (try await shareLots(call), [])
+        case let call as RunAverageCost: return (try await averageCost(call), [])
+        case let call as CheckBook: return (try await checkBook(call), [])
+        case let call as GetYearClosing: return (try await yearClosing(call.on), [])
+        case let call as CloseYear: return (try await closeYear(call), [])
+        case let call as ReopenYear: return (try await reopenYear(call.on), [])
+        case is ListSavedReports: return (try listSavedReports(), [])
+        case let call as SaveReport: return (try await saveReport(call), [])
+        case let call as DeleteSavedReport: return (try await deleteSavedReport(call.id), [])
         case let call as RunCustomers: return (try await customers(call), [])
         case is GetTaxReturn: return (try await taxReturn(), [])
         case let call as SaveTaxFiler: return (try await saveTaxFiler(call), [])
@@ -472,7 +483,7 @@ public actor LocalBook: ToolCaller {
 
     private func createReceipt(_ call: CreateReceipt) async throws -> CreateReceipt.Reply {
         let (book, store) = try opened()
-        let amount = try Money.parseHalfUp(call.amount.rawValue, fraction: 100)
+        let amount = try Money.parse(call.amount.rawValue, in: await currency(of: store))
         guard amount.num > 0 else { throw Self.invalid(say("The amount must be more than zero.")) }
         let description = call.description.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !description.isEmpty else { throw Self.invalid(say("Add a shop name or description.")) }
@@ -585,11 +596,14 @@ public actor LocalBook: ToolCaller {
 
     static func sum(_ left: Money, _ right: Money) throws -> Money { try Money.add(left, right) }
 
-    static func cents(_ value: Money) throws -> Amount { try decimal(value, 100) }
+    static func cents(_ value: Money) throws -> Amount {
+        guard let amount = Amount(try value.written()) else { throw ClientError.badReply }
+        return amount
+    }
 
     /// Shares need more places than money does.
     private static func text(_ value: Money, in foreign: ForeignAccount?) throws -> Amount {
-        try decimal(value, foreign?.isCurrency == false ? 10_000 : 100)
+        try foreign?.isCurrency == false ? decimal(value, 10_000) : cents(value)
     }
 
     static func decimal(_ value: Money, _ fraction: Int64) throws -> Amount {

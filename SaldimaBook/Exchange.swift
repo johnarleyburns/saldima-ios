@@ -85,6 +85,15 @@ struct Exchange: Sendable {
         return nil
     }
 
+    /// The price itself, in this currency if there is one, or else in the one that has the newest.
+    func quote(_ unit: CommodityRef, preferring currency: CommodityRef, on day: String, _ source: PriceSource) -> (value: Money, currency: CommodityRef)? {
+        guard let day = Self.number(day), let known = quotes[unit] else { return nil }
+        let found: (CommodityRef, Quote)? = known[currency].flatMap { pick($0, day, source) }.map { (currency, $0) }
+            ?? known.compactMap { other, all in pick(all, day, source).map { (other, $0) } }.min { ($1.1.day, $0.0.id) < ($0.1.day, $1.0.id) }
+        guard let found, let num = Int64(exactly: found.1.rate.num), let denom = Int64(exactly: found.1.rate.denom), let value = try? Money(num: num, denom: denom) else { return nil }
+        return (value, found.0)
+    }
+
     private func pick(_ quotes: [Quote], _ day: Int, _ source: PriceSource) -> Quote? {
         switch source {
         case .nearest:
@@ -118,11 +127,13 @@ struct ForeignUnits: Sendable {
     /// Entries whose values are in another currency.
     let currencies: [Guid: CommodityRef]
     let exchange: Exchange
+    /// How many of its smallest coin make one of the book's own currency.
+    var coins: Int64 { Money.coins(of: base.id) }
 
     /// What a side of an entry is worth, at the price nearest to its day. Nil when nothing says it.
     func worth(of split: StoredSplit, in transaction: StoredTransaction) throws -> Money? {
         guard let currency = currencies[transaction.guid], split.guid.map({ turned[$0] == nil }) ?? true else { return split.value }
-        return try exchange.rate(currency, in: base, on: String(transaction.date.prefix(10)), .nearest)?.of(split.value)
+        return try exchange.rate(currency, in: base, on: String(transaction.date.prefix(10)), .nearest)?.of(split.value, coins: coins)
     }
 
     /// Nil when nothing says it.
@@ -131,19 +142,30 @@ struct ForeignUnits: Sendable {
         guard source == .averageCost || source == .weighted else {
             return Dictionary(uniqueKeysWithValues: wanted.compactMap { unit in exchange.rate(unit, in: base, on: day, source).map { (unit, $0) } })
         }
-        var paid: [CommodityRef: (value: Money, amount: Money)] = [:]
-        for transaction in transactions where transaction.date.prefix(10) <= day && own.contains(transaction.guid) {
+        var paid: [CommodityRef: [CommodityRef: (value: Money, amount: Money)]] = [:]
+        for transaction in transactions where transaction.date.prefix(10) <= day {
+            guard let currency = own.contains(transaction.guid) ? base : currencies[transaction.guid] else { continue }
             for split in transaction.splits {
-                guard let unit = units[split.accountGuid], let amount = split.guid.flatMap({ amounts[$0] }), amount.num != 0 else { continue }
-                let isTurned = source == .weighted && amount.num < 0, before = paid[unit] ?? (.zero, .zero)
-                paid[unit] = (
+                guard let unit = units[split.accountGuid], unit != currency, let amount = split.guid.flatMap({ amounts[$0] }) else { continue }
+                // Money that came back, or a profit that is written into the shares, changes what they have cost, but is no purchase.
+                guard amount.num != 0 || source == .averageCost && split.value.num != 0 else { continue }
+                let isTurned = source == .weighted && amount.num < 0, before = paid[unit]?[currency] ?? (.zero, .zero)
+                paid[unit, default: [:]][currency] = (
                     try Money.add(before.value, isTurned ? split.value.negated() : split.value), try Money.add(before.amount, isTurned ? amount.negated() : amount))
             }
         }
-        return paid.compactMapValues { sums in
-            guard let value = Rate(sums.value), let amount = Rate(sums.amount)?.inverse else { return nil }
+        func rate(_ unit: CommodityRef, _ currency: CommodityRef) -> Rate? {
+            guard let sums = paid[unit]?[currency], let value = Rate(sums.value), let amount = Rate(sums.amount)?.inverse else { return nil }
             return value.times(amount)
         }
+        var found: [CommodityRef: Rate] = [:]
+        for (unit, sums) in paid {
+            // What was bought with euros has cost what the euros had cost.
+            found[unit] = rate(unit, base) ?? sums.keys.sorted { $0.id < $1.id }.lazy.compactMap { currency in
+                rate(unit, currency).flatMap { one in rate(currency, base).flatMap(one.times) }
+            }.first
+        }
+        return found
     }
 }
 

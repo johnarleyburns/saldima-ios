@@ -54,11 +54,14 @@ struct ReceiptsView: View {
                         .swipeActions {
                             Button("Discard", role: .destructive) { Task { await model.discardUnfinished() } }
                         }
+                        .contextMenu {
+                            Button("Discard", systemImage: "trash", role: .destructive) { Task { await model.discardUnfinished() } }
+                        }
                     }
                 }
                 if model.trouble != nil {
                     Label("Could not update. Pull down to try again.", systemImage: "exclamationmark.circle")
-                        .font(.callout).foregroundStyle(.secondary)
+                        .font(.saldimaNote).foregroundStyle(.secondary)
                 }
                 ForEach(model.months) { month in
                     Section(month.title) {
@@ -75,7 +78,7 @@ struct ReceiptsView: View {
                     }
                 }
                 if model.isCut {
-                    Text("Only the newest receipts are listed. Older ones are in their accounts.").font(.callout).foregroundStyle(.secondary)
+                    Text("Only the newest receipts are listed. Older ones are in their accounts.").font(.saldimaNote).foregroundStyle(.secondary)
                 }
             }
             .refreshable { await model.load() }

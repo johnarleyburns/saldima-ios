@@ -99,37 +99,20 @@ public final class TradeModel: Identifiable {
         if income == nil, let usual = found.income, overview.account(usual)?.currency == currency { income = usual }
     }
 
-    private static func cents(_ text: String) -> Int64? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces), isMinus = trimmed.hasPrefix("-") || trimmed.hasPrefix("\u{2212}")
-        let digits = isMinus ? String(trimmed.dropFirst()) : trimmed
-        if digits.isEmpty { return nil }
-        if digits.contains("0"), digits.allSatisfy({ "0.,".contains($0) }) { return 0 }
-        guard let amount = NewReceiptModel.amount(from: digits) else { return nil }
-        return cents(amount).map { isMinus ? -$0 : $0 }
-    }
-
-    private static func cents(_ amount: Amount) -> Int64? {
-        guard let money = try? Money.parseHalfUp(amount.rawValue, fraction: 100) else { return nil }
-        let (cents, overflow) = money.num.multipliedReportingOverflow(by: 100 / money.denom)
-        return overflow ? nil : cents
-    }
-
-    private static func amount(_ cents: Int64) -> Amount? { (try? Money(num: cents, denom: 100).formatted(fraction: 100)).flatMap(Amount.init) }
-
     /// Proceeds without what the shares had cost, and without a fee that is not counted on its own.
     private var usualProfit: Int64? {
-        guard kind == .sell, let whole = Self.cents(amount), let cost = known?.cost.flatMap(Self.cents) else { return nil }
-        return whole - cost - (feeAccount == nil ? Self.cents(fee) ?? 0 : 0)
+        guard kind == .sell, let whole = Mils.read(amount, in: currency), let cost = known?.cost.flatMap(Mils.of) else { return nil }
+        return whole - cost - (feeAccount == nil ? Mils.read(fee, in: currency) ?? 0 : 0)
     }
 
     public var profitSuggestion: String {
-        usualProfit.flatMap { try? Money(num: $0, denom: 100).formatted(fraction: 100) }.map { AmountText.typed($0) } ?? AmountText.zero
+        Mils.typed(usualProfit ?? 0, in: currency)
     }
 
     /// "One share: $131.06."
     public var priceText: String? {
-        guard kind == .buy || kind == .sell, let whole = Self.cents(amount), whole > 0, let number, let count = try? Money.parseExact(number) else { return nil }
-        let scaled = (Int128(whole) * Int128(count.denom) * 200 / Int128(count.num) + 1) / 2
+        guard kind == .buy || kind == .sell, let whole = Mils.read(amount, in: currency), whole > 0, let number, let count = try? Money.parseExact(number) else { return nil }
+        let scaled = (Int128(whole) * Int128(count.denom) * 20 / Int128(count.num) + 1) / 2
         guard let value = Int64(exactly: scaled), var text = try? Money(num: value, denom: 10_000).formatted(fraction: 10_000) else { return nil }
         while text.hasSuffix("0"), text.split(separator: ".").last.map({ $0.count > 2 }) == true { text.removeLast() }
         return say("One share: \(AmountText.typed(text)) \(currency)")
@@ -184,7 +167,7 @@ public final class TradeModel: Identifiable {
     public var canSave: Bool {
         guard !isSaving, !isSaved else { return false }
         if kind == .split { return number != nil }
-        guard let whole = Self.cents(amount), whole > 0, money != nil, fee.isEmpty || Self.cents(fee) != nil else { return false }
+        guard let whole = Mils.read(amount, in: currency), whole > 0, money != nil, fee.isEmpty || Mils.read(fee, in: currency) != nil else { return false }
         return switch kind {
         case .dividend: income != nil
         case .buy: number != nil
@@ -193,7 +176,7 @@ public final class TradeModel: Identifiable {
     }
 
     /// Nil while nobody can say it.
-    private var profitNow: Int64? { profit.allSatisfy(\.isWhitespace) ? usualProfit : Self.cents(profit) }
+    private var profitNow: Int64? { profit.allSatisfy(\.isWhitespace) ? usualProfit : Mils.read(profit, in: currency) }
 
     public func save() async {
         guard canSave else { return }
@@ -203,9 +186,9 @@ public final class TradeModel: Identifiable {
         do {
             _ = try await tools.call(RecordTrade(
                 id: key, kind: kind, accountId: account.id, day: day, description: words.isEmpty ? usualWords : words, count: number ?? "",
-                amount: kind == .split ? nil : Self.cents(amount).flatMap(Self.amount), moneyId: kind == .split ? nil : money,
-                fee: trades ? Self.cents(fee).flatMap(Self.amount) : nil, feeAccountId: trades && !fee.isEmpty ? feeAccount : nil,
-                profit: kind == .sell ? profitNow.flatMap(Self.amount) : nil, incomeId: kind == .sell && profitNow != 0 || kind == .dividend ? income : nil))
+                amount: kind == .split ? nil : Mils.read(amount, in: currency).flatMap(Mils.amount), moneyId: kind == .split ? nil : money,
+                fee: trades ? Mils.read(fee, in: currency).flatMap(Mils.amount) : nil, feeAccountId: trades && !fee.isEmpty ? feeAccount : nil,
+                profit: kind == .sell ? profitNow.flatMap(Mils.amount) : nil, incomeId: kind == .sell && profitNow != 0 || kind == .dividend ? income : nil))
         } catch {
             problem = if case .refused(let message) = LoadTrouble(error) { message } else { say("That was not saved. Please try again.") }
             return

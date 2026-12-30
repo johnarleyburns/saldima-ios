@@ -94,7 +94,7 @@ struct AccountsView: View {
             List {
                 if let staleness = model.staleness {
                     Label(staleness, systemImage: model.trouble == .offline ? "wifi.slash" : "exclamationmark.circle")
-                        .font(.callout)
+                        .font(.saldimaNote)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }
@@ -108,7 +108,7 @@ struct AccountsView: View {
                 if let question = app.link.question {
                     FileLinkQuestion(link: app.link, question: question)
                 } else if let problem = app.link.problem {
-                    Section { Label(problem, systemImage: "exclamationmark.circle").font(.callout).foregroundStyle(.secondary) }
+                    Section { Label(problem, systemImage: "exclamationmark.circle").font(.saldimaNote).foregroundStyle(.secondary) }
                 }
                 if let advice = app.backup.advice, !(offersBank && advice == .offer) {
                     Section { BackupCard(backup: app.backup, advice: advice) }
@@ -144,7 +144,7 @@ struct AccountsView: View {
                 if let update = model.update {
                     Section {
                         Button { showsStatus = true } label: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Spacing.xxs) {
                                 Text(update.book)
                                 if let bank = update.bank { Text(bank).font(.saldimaCaption).foregroundStyle(.secondary) }
                             }
@@ -217,7 +217,7 @@ private struct BankOfferCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            Label("Link your bank account", systemImage: "building.columns.fill").font(.headline)
+            Label("Link your bank account", systemImage: "building.columns.fill").font(.saldimaTitle)
             Text("New transactions then come in by themselves, ready to check and file.").foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)

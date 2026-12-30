@@ -84,6 +84,9 @@ struct AccountRowView: View {
         } trailing: {
             Text(row.amount).font(.saldimaRowAmount).fixedSize()
         }
+        // As high as a finger, not only as its letters.
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.spoken)
     }
@@ -97,13 +100,14 @@ struct AccountRowView: View {
     private var chevron: some View {
         Button(action: turn) {
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
+                .font(.saldimaSmall.weight(.semibold))
                 .foregroundStyle(.secondary)
                 // Down in either case: the arrow itself points left in Arabic and Hebrew.
                 .rotationEffect(.degrees(row.branch == .open ? (direction == .rightToLeft ? -90 : 90) : 0))
-                // As large as a finger, whatever the arrow is.
-                .frame(width: 36, height: 44)
+                // As large as a finger, whatever the arrow is, but it takes less room than that from the names.
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
+                .padding(.horizontal, -Spacing.xs)
         }
         .buttonStyle(.borderless)
         .opacity(row.branch == .none ? 0 : 1)

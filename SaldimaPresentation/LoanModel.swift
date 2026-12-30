@@ -35,7 +35,7 @@ public struct LoanModel: Equatable, Sendable {
 
     /// "$1,580.17", to see whether it is the one from the contract.
     public func payment(currency: String) -> String? {
-        guard let formulas, let money = LocalBook.cents(of: formulas.whole), let text = try? money.formatted(fraction: 100), let amount = Amount(text) else { return nil }
+        guard let formulas, let money = LocalBook.cents(of: formulas.whole), let text = try? money.roundedHalfUp(toFraction: Money.coins(of: currency)).written(), let amount = Amount(text) else { return nil }
         return AmountText.text(amount, currency: currency)
     }
 

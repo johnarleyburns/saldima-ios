@@ -160,7 +160,7 @@ private struct MatchView: View {
                             }
                             .accessibilityElement(children: .combine)
                             if match.hasReceipt {
-                                Text("It already has a receipt.").font(.callout).foregroundStyle(.secondary)
+                                Text("It already has a receipt.").font(.saldimaNote).foregroundStyle(.secondary)
                             } else {
                                 Button("Attach photo to it", systemImage: "link") {
                                     Task { await model.attach(to: match.id) }

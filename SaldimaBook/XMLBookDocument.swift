@@ -34,6 +34,8 @@ struct ScheduledSplitRow: Sendable, Hashable {
     var action = ""
     /// Instead of the value.
     var formula: ScheduledFormula?
+    /// What the account gets, when it is in another currency.
+    var quantity: Money?
 }
 
 /// A schedule's end condition -- mutually exclusive on disk
@@ -94,6 +96,7 @@ struct ScheduledFormulas: Sendable, Hashable {
     let number: String
     let notes: String
     let sides: [Side]
+    var currency: String?
 }
 
 struct ScheduledTemplate: Sendable, Hashable {
@@ -101,6 +104,8 @@ struct ScheduledTemplate: Sendable, Hashable {
     let number: String
     let notes: String
     let splits: [ScheduledSplitRow]
+    /// What the amounts are in. Nil for the book's own, or for what is there.
+    var currency: String?
 }
 
 /// A GnuCash `GncBudget` (desktop's "Budgets"): a recurrence plus a count of
@@ -723,7 +728,8 @@ final class XMLBookDocument {
         }
         var lots: [Guid: Money] = [:]
         for side in children(splitsContainer ?? node, localName: "split") {
-            guard let lot = guidValue(side, localName: "lot"), let value = rational(text(side, "value")) else { continue }
+            // What is owed is in the unit of its account, whatever paid it.
+            guard let lot = guidValue(side, localName: "lot"), let value = firstChild(side, localName: "quantity").map(decodedText).flatMap(rational) ?? rational(text(side, "value")) else { continue }
             lots[lot] = (try? Money.add(lots[lot] ?? .zero, value)) ?? value
         }
         let docLink = firstChild(node, localName: "slots")
@@ -846,7 +852,7 @@ final class XMLBookDocument {
     private func scheduledTemplate(of account: Guid) -> ScheduledTemplate? {
         let found = templateTransactions(of: account)
         guard found.count == 1, let one = found.first else { return nil }
-        if let code = firstChild(one, localName: "currency").flatMap({ firstChild($0, localName: "id") }).map(decodedText), let own = currency()?.code, code != own { return nil }
+        let code = firstChild(one, localName: "currency").flatMap { firstChild($0, localName: "id") }.map(decodedText)
         let nodes = children(firstChild(one, localName: "splits") ?? one, localName: "split")
         let splits = nodes.compactMap { splitNode -> ScheduledSplitRow? in
             guard let splitSlots = firstChild(splitNode, localName: "slots"),
@@ -876,13 +882,13 @@ final class XMLBookDocument {
         guard splits.count == nodes.count, let sum = try? splits.reduce(Money.zero, { try Money.add($0, $1.value) }), sum.num == 0 else { return nil }
         return ScheduledTemplate(
             description: firstChild(one, localName: "description").map(decodedText) ?? "", number: firstChild(one, localName: "num").map(decodedText) ?? "",
-            notes: readStringSlot(one, key: "notes") ?? "", splits: splits)
+            notes: readStringSlot(one, key: "notes") ?? "", splits: splits, currency: code)
     }
 
     private func scheduledFormulas(of account: Guid) -> ScheduledFormulas? {
         let found = templateTransactions(of: account)
         guard found.count == 1, let one = found.first else { return nil }
-        if let code = firstChild(one, localName: "currency").flatMap({ firstChild($0, localName: "id") }).map(decodedText), let own = currency()?.code, code != own { return nil }
+        let code = firstChild(one, localName: "currency").flatMap { firstChild($0, localName: "id") }.map(decodedText)
         let nodes = children(firstChild(one, localName: "splits") ?? one, localName: "split")
         let sides = nodes.compactMap { node -> ScheduledFormulas.Side? in
             guard let slot = firstChild(node, localName: "slots").flatMap({ children($0, localName: "slot").first { firstChild($0, localName: "key").map(decodedText) == "sched-xaction" } }),
@@ -894,7 +900,7 @@ final class XMLBookDocument {
         guard !sides.isEmpty, sides.count == nodes.count else { return nil }
         return .init(
             description: firstChild(one, localName: "description").map(decodedText) ?? "", number: firstChild(one, localName: "num").map(decodedText) ?? "",
-            notes: readStringSlot(one, key: "notes") ?? "", sides: sides)
+            notes: readStringSlot(one, key: "notes") ?? "", sides: sides, currency: code)
     }
 
     /// One that was put off is entered or skipped now.
@@ -1064,6 +1070,7 @@ final class XMLBookDocument {
         setWords(of: transaction, template)
         // Without any, only the words are new.
         guard !template.splits.isEmpty else { return }
+        if let code = template.currency { Self.set(code, on: transaction) }
         if template.splits.contains(where: { $0.formula != nil }) { countFromOne(guid) }
         if template.splits != old.template?.splits, let container = firstChild(transaction, localName: "splits") {
             for one in children(container, localName: "split") { one.detach() }
@@ -1077,7 +1084,9 @@ final class XMLBookDocument {
     ) -> Guid {
         let guid = ids.guid(), placed = template.splits.map { (id: ids.guid(), split: $0) }
         _ = postTransaction(
-            guid: guid, date: date, description: template.description, splits: placed.map { (accountGuid: $0.split.accountGuid, value: $0.split.value, splitGuid: $0.id) })
+            guid: guid, date: date, description: template.description, splits: placed.map { (accountGuid: $0.split.accountGuid, value: $0.split.value, splitGuid: $0.id) },
+            currency: template.currency == currency()?.code ? nil : template.currency,
+            quantities: Dictionary(uniqueKeysWithValues: placed.compactMap { one in one.split.quantity.map { (one.id, $0) } }))
         setDetails(guid, number: template.number, notes: template.notes, memos: Dictionary(uniqueKeysWithValues: placed.map { ($0.id, $0.split.memo) }))
         if let node = transactionIndex[guid] {
             let slots = firstChild(node, localName: "slots") ?? {
@@ -3161,7 +3170,8 @@ extension XMLBookDocument {
             if let ref = ref(node), ref.space != "CURRENCY" { names[ref] = firstChild(node, localName: "name").map(decodedText) ?? "" }
         }
         let base = CommodityRef(space: "CURRENCY", id: code)
-        let others = Set(children(book, localName: "account").compactMap { firstChild($0, localName: "commodity").flatMap(ref) }).subtracting([base]).filter { $0.space != "template" }
+        let others = Set(children(book, localName: "account").compactMap { firstChild($0, localName: "commodity").flatMap(ref) })
+            .union(BusinessKind.allCases.flatMap(owners).compactMap(\.currency).map { CommodityRef(space: "CURRENCY", id: $0) }).subtracting([base]).filter { $0.space != "template" }
         // Currencies before shares.
         return [(base, "")] + others.sorted { ($0.space == "CURRENCY" ? 0 : 1, $0.id, $0.space) < ($1.space == "CURRENCY" ? 0 : 1, $1.id, $1.space) }.map { ($0, names[$0] ?? "") }
     }
@@ -3207,6 +3217,13 @@ extension XMLBookDocument {
         let entered = firstChild(node, localName: "date-entered").flatMap { firstChild($0, localName: "date") }.map(decodedText) ?? ""
         return TransactionDetails(
             number: firstChild(node, localName: "num").map(decodedText) ?? "", notes: slotText(node, key: "notes") ?? "", entered: ReportBook.localDay(entered))
+    }
+
+    /// Tells GnuCash and the reports that an entry closes the books.
+    func markClosing(_ transaction: Guid) {
+        guard let node = transactionIndex[transaction], let slots = firstChild(node, localName: "slots") else { return }
+        invalidateTransactionsCache()
+        slots.insertChild(Self.kvpSlot("book_closing", leaf("slot:value", "1", attributes: ["type": "integer"])), at: 0)
     }
 
     /// Entries that only move a finished year's profit into equity.
@@ -3255,6 +3272,8 @@ extension XMLBookDocument {
         let fields: PartnerFields
         let number: String
         let terms: Guid?
+        /// What new invoices are in.
+        let currency: String?
     }
 
     struct DocumentRow {
@@ -3367,7 +3386,16 @@ extension XMLBookDocument {
                 name: isEmployee && name.isEmpty ? text(node, "username") : name, contact: isEmployee ? "" : part("name"), address: (1...4).map { part("addr\($0)") },
                 phone: part("phone"), email: part("email"), notes: text(node, "notes"), isActive: text(node, "active") != "0",
                 card: guidValue(node, localName: "ccard")),
-            number: text(node, "id"), terms: guidValue(node, localName: "terms"))
+            number: text(node, "id"), terms: guidValue(node, localName: "terms"),
+            currency: firstChild(node, localName: "currency").flatMap { firstChild($0, localName: "id") }.map(decodedText))
+    }
+
+    func setCurrency(_ code: String, ofOwner guid: Guid) {
+        guard let node = ownerNode(guid) else { return }
+        let prefix = node.local == "GncCustomer" ? "cust" : node.local == "GncVendor" ? "vendor" : "employee"
+        if let old = firstChild(node, localName: "currency"), let id = firstChild(old, localName: "id") { id.text = escapeXml(code) } else {
+            node.addChild(Self.currencyNode("\(prefix):currency", code))
+        }
     }
 
     func addOwner(_ guid: Guid, _ kind: BusinessKind, number: String, _ fields: PartnerFields, currency: String) {
@@ -3782,6 +3810,77 @@ extension XMLBookDocument {
         if children(lots, localName: "lot").isEmpty { lots.detach() }
     }
 
+    /// The smallest part of a share is one of so many.
+    func shareParts(of account: Guid) -> Int64 { accountIndex[account].flatMap { Int64(text($0, "commodity-scu")) }.map { max($0, 1) } ?? 1 }
+
+    func addShareLot(_ lot: Guid, titled title: String, to account: Guid) {
+        guard let holder = accountIndex[account] else { return }
+        let about = XNode(name: "lot:slots")
+        about.addChild(Self.kvpSlot("title", leaf("slot:value", title, attributes: ["type": "string"])))
+        addLot(lot, about, to: holder)
+    }
+
+    /// One side becomes several, each in its lot. The first one stays what it was, with its part of the money and the shares.
+    func divide(_ side: Guid, of transaction: Guid, into parts: [(id: Guid, value: Money, count: Money, lot: Guid)]) {
+        guard let node = transactionIndex[transaction], let holder = firstChild(node, localName: "splits"),
+              let split = splitNodes(node).first(where: { guidValue($0, localName: "id") == side }), var place = split.indexInParent else { return }
+        invalidateTransactionsCache()
+        for part in parts {
+            var one = split
+            if part.id != side {
+                one = XNode(name: split.name, attributes: split.attributes)
+                // Where it was imported from and the like belongs to the first one alone.
+                for child in split.children where !["slots", "lot"].contains(child.local) {
+                    let copy = XNode(name: child.name, attributes: child.attributes)
+                    copy.text = child.text
+                    for inner in child.children {
+                        let leaf = XNode(name: inner.name, attributes: inner.attributes)
+                        leaf.text = inner.text
+                        copy.addChild(leaf)
+                    }
+                    one.addChild(copy)
+                }
+                firstChild(one, localName: "id")?.text = part.id.rawValue
+                place += 1
+                holder.insertChild(one, at: place)
+            }
+            firstChild(one, localName: "value")?.text = "\(part.value.num)/\(part.value.denom)"
+            firstChild(one, localName: "quantity")?.text = "\(part.count.num)/\(part.count.denom)"
+            firstChild(one, localName: "lot")?.detach()
+            let lot = leaf("split:lot", part.lot.rawValue, attributes: ["type": "guid"])
+            if let account = firstChild(one, localName: "account")?.indexInParent { one.insertChild(lot, at: account + 1) } else { one.addChild(lot) }
+        }
+    }
+
+    /// What buying had cost, where the stock assistant of GnuCash writes it into the shares themselves.
+    func feeSides(of account: Guid) -> Set<Guid> {
+        var found: Set<Guid> = []
+        for transaction in transactions() where transaction.splits.contains(where: { $0.accountGuid == account }) {
+            guard let node = transactionIndex[transaction.guid] else { continue }
+            for split in splitNodes(node) {
+                if let id = guidValue(split, localName: "id"), guidValue(split, localName: "account") == account, text(split, "action") == "Fee" { found.insert(id) }
+            }
+        }
+        return found
+    }
+
+    /// The lots of an account with shares, and which side is in which. The lot viewer of GnuCash makes them.
+    func shareLots(of account: Guid) -> (titles: [(id: Guid, title: String)], sides: [Guid: Guid]) {
+        guard let node = accountIndex[account], let lots = firstChild(node, localName: "lots") else { return ([], [:]) }
+        let titles = children(lots, localName: "lot").compactMap { lot -> (id: Guid, title: String)? in
+            guard let id = guidValue(lot, localName: "id") else { return nil }
+            return (id, firstChild(lot, localName: "slots").flatMap { findSlot($0, key: "title") }.flatMap { firstChild($0, localName: "value") }.map(decodedText) ?? "")
+        }
+        var sides: [Guid: Guid] = [:]
+        for transaction in transactions() where transaction.splits.contains(where: { $0.accountGuid == account }) {
+            guard let node = transactionIndex[transaction.guid] else { continue }
+            for split in splitNodes(node.peek) {
+                if let id = guidValue(split, localName: "id"), guidValue(split, localName: "account") == account, let lot = guidValue(split, localName: "lot") { sides[id] = lot }
+            }
+        }
+        return (titles, sides)
+    }
+
     // MARK: Paid ahead
 
     /// Holds what a customer paid ahead, or what was paid ahead to a vendor.
@@ -3814,7 +3913,12 @@ extension XMLBookDocument {
     func moveAhead(_ transaction: Guid, from lot: Guid, _ amount: Money, to invoice: Guid, newSide: Guid) {
         guard let node = transactionIndex[transaction], let container = firstChild(node, localName: "splits"),
               let split = splitNodes(node).first(where: { guidValue($0, localName: "lot") == lot }), let side = guidValue(split, localName: "id"),
-              let whole = rational(text(split, "value")), let rest = try? Money.subtract(whole, amount) else { return }
+              let whole = rational(text(split, "value")) else { return }
+        // Paid in another currency, the same part of what that came to moves along.
+        let own = rational(text(split, "quantity")) ?? whole
+        guard let rest = try? Money.subtract(own, amount), let share = Rate(amount.num < 0 ? amount.negated() : amount), let all = Rate(own.num < 0 ? own.negated() : own)?.inverse,
+              let value = own.normalized() == whole.normalized() ? amount : try? share.times(all)?.of(whole, coins: whole.denom),
+              let left = try? Money.subtract(whole, value) else { return }
         invalidateTransactionsCache()
         guard rest.num != 0 else { return join(side, of: node, to: invoice) }
         let new = XNode(name: "trn:split")
@@ -3822,8 +3926,9 @@ extension XMLBookDocument {
         if firstChild(split, localName: "memo") != nil { new.addChild(leaf("split:memo", text(split, "memo"))) }
         new.addChild(leaf("split:action", "Payment"))
         new.addChild(leaf("split:reconciled-state", "n"))
-        for (part, money) in [(new, amount), (split, rest)] {
-            for name in ["value", "quantity"] { setChildText(part, localName: name, tag: "split:\(name)", value: "\(money.num)/\(money.denom)") }
+        for (part, value, quantity) in [(new, value, amount), (split, left, rest)] {
+            setChildText(part, localName: "value", tag: "split:value", value: "\(value.num)/\(value.denom)")
+            setChildText(part, localName: "quantity", tag: "split:quantity", value: "\(quantity.num)/\(quantity.denom)")
         }
         new.addChild(leaf("split:account", text(split, "account"), attributes: ["type": "guid"]))
         container.addChild(new)
@@ -3870,6 +3975,47 @@ extension XMLBookDocument {
         invalidateTransactionsCache()
         setStringSlot(findOrCreateSlots(node, tag: "trn"), key: "trans-txn-type", value: "L")
         for side in sides { join(side.guid, of: node, to: side.lot) }
+    }
+
+    // MARK: Repairs
+
+    /// Every side, also one that says no account.
+    func rawSides(of transaction: Guid) -> [(account: Guid?, value: Money)] {
+        guard let node = transactionIndex[transaction] else { return [] }
+        return splitNodes(node).map { (guidValue($0, localName: "account"), rational(text($0, "value")) ?? .zero) }
+    }
+
+    func place(_ sides: [Int], of transaction: Guid, in account: Guid) {
+        guard let node = transactionIndex[transaction] else { return }
+        invalidateTransactionsCache()
+        let all = splitNodes(node)
+        for side in sides {
+            firstChild(all[side], localName: "account")?.detach()
+            all[side].addChild(leaf("split:account", account.rawValue, attributes: ["type": "guid"]))
+        }
+    }
+
+    /// The value counts, and the quantity becomes the same.
+    func even(_ sides: Set<Guid>, of transaction: Guid) {
+        guard let node = transactionIndex[transaction] else { return }
+        invalidateTransactionsCache()
+        for split in splitNodes(node) where guidValue(split, localName: "id").map(sides.contains) == true {
+            setChildText(split, localName: "quantity", tag: "split:quantity", value: text(split, "value"))
+        }
+    }
+
+    /// Adds a side, or changes the one that is there already. One that comes to nothing goes.
+    func balance(_ transaction: Guid, with missing: Money, in account: Guid, coins: Int64, side: Guid) throws {
+        guard let node = transactionIndex[transaction], let container = firstChild(node, localName: "splits") else { return }
+        invalidateTransactionsCache()
+        let there = splitNodes(node).first { guidValue($0, localName: "account") == account }
+        var value = try Money.add(missing, there.flatMap { rational(text($0, "value")) } ?? .zero)
+        if value.denom > 0, coins.isMultiple(of: value.denom), case let (num, isTooLarge) = value.num.multipliedReportingOverflow(by: coins / value.denom), !isTooLarge {
+            value = try Money(num: num, denom: coins)
+        }
+        guard let there else { return container.addChild(Self.splitNode((side, account, value))) }
+        guard value.num != 0 else { return there.detach() }
+        for name in ["value", "quantity"] { setChildText(there, localName: name, tag: "split:\(name)", value: "\(value.num)/\(value.denom)") }
     }
 
     func unmarkPayment(_ transaction: Guid, side: Guid) {

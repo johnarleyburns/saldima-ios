@@ -64,7 +64,7 @@ public func serializeQif(_ rows: [RegisterExportRow]) throws -> String {
     var lines = ["!Type:Bank"]
     for row in rows {
         lines.append("D\(row.date)")
-        lines.append("T\(try row.amount.formatted(fraction: 100))")
+        lines.append("T\(try row.amount.written())")
         if !row.payee.isEmpty { lines.append("P\(row.payee)") }
         if !row.memo.isEmpty { lines.append("M\(row.memo)") }
         if !row.category.isEmpty { lines.append("L\(row.category)") }
@@ -85,7 +85,7 @@ private func escapeCsvCell(_ value: String) -> String {
 public func serializeCsv(_ rows: [RegisterExportRow]) throws -> String {
     var lines = ["Date,Description,Memo,Amount,Category"]
     for row in rows {
-        let cells = [row.date, row.payee, row.memo, try row.amount.formatted(fraction: 100), row.category]
+        let cells = [row.date, row.payee, row.memo, try row.amount.written(), row.category]
         lines.append(cells.map(escapeCsvCell).joined(separator: ","))
     }
     return lines.joined(separator: "\n") + "\n"

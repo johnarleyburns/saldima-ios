@@ -11,14 +11,21 @@ slip gives them the same. A change to a part that Saldima does not write anew co
 
 How GnuCash wants it:
 
-- Bugs go to bugs.gnucash.org. An account there has to be asked for. Search first whether it is known.
+- Bugs go to bugs.gnucash.org. Search first whether it is known.
 - Its rules on AI (code.gnucash.org/wiki/AI_Policy) allow help from one for code, when a person has read and understood all of it, signs it
   off by name, and the commit says `Assisted-by:`. They say nothing about reports of bugs: say it there as well.
-- **Nothing is sent without the owner's yes to its words.** It goes out under his name.
+- The owner said on December 29, 2026 that reports are filed as they are found. They go out under his name, from his own account
+  there, a few at a time. Draw each once more before it is filed.
 
 The books named here are made up and lie in `Fixtures/books`. They can be attached.
 
-## Not sent yet
+## Filed
+
+- 11: https://bugs.gnucash.org/show_bug.cgi?id=799875, on December 29, 2026.
+- 10: https://bugs.gnucash.org/show_bug.cgi?id=799876, on December 29, 2026.
+- 2 was known already: https://bugs.gnucash.org/show_bug.cgi?id=794668. Look at 798211 before 22 is filed, and at 797806 before 32 to 34.
+
+## The list
 
 ### 1. Trial Balance, work sheet: the net income stands under Adjustments instead of Income Statement
 
@@ -146,6 +153,68 @@ The same book, December 31, 2026, average cost, common currency: 100 pounds boug
 ### 25. Charts of income and expenses: with average cost, an entry of the next day changes the rate
 
 The same book, Income Over Time, 2026 by quarters, average cost: April to June is $935.97. Without the lunch of July 1 it is $935.55.
+
+### 26. Posting an invoice without an exchange rate leaves it half posted
+
+An invoice in euros with a line for an income account in dollars, and no price on it. `gncInvoicePostToAccount` says "Multiple commodities with no price"
+and returns nothing, but the invoice keeps a posting date and a lot, without a transaction, and is saved like that. Seen by calling the library
+of 5.16. The window asks for a rate first, so it was not seen there.
+
+### 27. Balance Forecast: a scheduled transaction between two currencies counts on one side only, and in the wrong currency
+
+`currency-schedule-desktop.gnucash`, "Euros each month": $110.00 from Bank to Euro bank, on the 20th from May 20, 2026. In the forecast for May 30, 2026 the
+Euro bank has 110 euros more, and Bank has nothing less. The Future Scheduled Transactions Summary says the same. When it is entered, GnuCash asks for the
+rate and does both sides right. The reports could use the price of the book, or say that something is missing.
+
+### 28. Investment Portfolio: the price beside a value is not the one that the value was made with
+
+`currency-desktop.gnucash`, Investment Portfolio, December 31, 2026, most recent price: 33.333 shares of FUND stand there with a price of €13.40 and a
+value of $500.00. The value comes from another price, $15.00 of May 20. €13.40 would be $527.06.
+
+### 29. Advanced Portfolio: one fee for two kinds of shares is counted twice
+
+`portfolio-desktop.gnucash`, December 31, 2025. On February 18, Pine Paper for $100.00 and Quince for $300.00 are bought in one transaction with a fee of
+$4.00. Each of the two gets the whole $4.00, in its basis, in Money In and in Brokerage Fees, and so do the totals. Fees that belong to both could be
+divided by what each had cost.
+
+### 30. Advanced Portfolio: shares that were sold before they were bought have no basis
+
+The same book, Nutmeg: ten sold for $498.00 after fees on April 14, six bought back for $240.00 on July 14. All $498.00 count as realized gain, and four shares that are still
+owed have a basis of $240.00 and an unrealized loss of $408.00. The total gain of $90.00 is right. Of it $58.80 is realized and $31.20 is not.
+
+### 31. Investment Lots: without a price, everything counts as lost
+
+`lots-desktop.gnucash`, Investment Lots from January 1, 2023 to November 30, 2024. There is no price of any share by then, and the report says "No price
+found". The ten shares of Alder 1, bought for $1,000.00, still get an unrealized loss of $1,000.00 and -100.0%, and the grand total counts all of
+them as lost. These cells could be blank, and the total could say that a price is missing.
+
+### 32. IFRS weighted-average report: costs of buying add to the gain when they are not capitalized
+
+`average-desktop.gnucash`, Alder Mills, all of 2024 to 2026, "Capitalise purchase commissions" off. On February 1, 2024, 100 shares are bought for $1,000.00 with
+a fee of $10.00. The report shows a gain after commission of $10.00 and a net profit so far of $10.00 for that purchase. Both should be -$10.00.
+
+### 33. IFRS weighted-average report: a purchase whose fee is in the fees account costs nothing
+
+The same book, Birch Rail. 100 shares are bought for $2,000.00, and the $8.00 fee goes to the chosen Fees account. The line says "Unknown", the cost stays
+at $0.00, and later all $2,200.00 of the sales count as gain. The gain should be $200.00 before fees. Nutmeg shows the same for short sales. The purchase could be
+recognized, or the report could say that its totals are incomplete.
+
+### 34. IFRS weighted-average report: euros are shown as dollars
+
+The same book, Elm Export with the euro accounts, report currency USD. The shares were bought for 1,000.00 euros. The columns say "USD", an exchange rate of 1.00
+and $1,000.00, though the transaction is in EUR and the book has a rate of 1.10. With EUR as the report currency the same purchase becomes 909.09 euros.
+
+### 35. Scrubbing an account of shares writes down gains that are in the book already
+
+`portfolio-desktop.gnucash`, Birch Rail, "Scrub Account" in the lot viewer. The sale of September 4, 2025 has its gain of $1,500.00 in the same transaction, against Gains,
+as the manual shows. Scrubbing adds another transaction for $1,500.00 against Orphaned Gains, so the income of the year is $1,500.00 too high. The same happens to Cedar
+Tools and Rushes. It could take over the side that is there, or ask.
+
+### 36. Scrubbing an account of shares takes a stock split for a purchase that cost nothing
+
+The same book, Dogwood Bank. 30.975 shares become 92.925 on August 7, 2025. Scrubbing puts the 61.95 new ones into a lot of their own with a cost of $0.00. The sale of 40
+shares then has a loss of $712.50 on the first lot, a loss of $23.16 on the second and a gain of $146.66 on the third: together $589.00 lost. Each old share cost $40.00, so
+a new one cost $13.33, and the sale at $16.25 has a gain of about $117. The merger of Fir Resorts becomes a sale for nothing, with a loss of $1,200.00.
 
 ## Known there, or mended already
 

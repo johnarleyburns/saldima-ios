@@ -68,12 +68,20 @@ public struct CustomerSummary: Equatable, Sendable {
 }
 
 extension BookStore {
+    public func currency(ofParty party: Guid) throws -> String {
+        guard let document else { throw BookStoreError.cannotOpen }
+        let partner = document.jobs().first { $0.id == party }?.partner ?? party
+        return BusinessKind.allCases.lazy.flatMap(document.owners).first { $0.guid == partner }?.currency ?? document.currency()?.code ?? "USD"
+    }
+
     /// Its age is counted from the due day, or from the day of posting, when `isAgedByPosting`. GnuCash calls what is due
     /// today late, and what is 30 days late more than that. With `hasEdgesOfGnuCash` it is the same here, for the tests.
     public func partyReport(
         on party: Guid, isJob: Bool = false, from: String, to: String, isAgedByPosting: Bool = false, hasEdgesOfGnuCash: Bool = false
     ) throws -> PartyReport {
-        let documents = try documents().filter { $0.posted != nil && $0.transaction != nil && (isJob ? $0.job == party : $0.partner == party) }
+        // One that was once billed in another currency is reported on in the one that it has.
+        let code = try currency(ofParty: party)
+        let documents = try documents().filter { $0.currency == code && $0.posted != nil && $0.transaction != nil && (isJob ? $0.job == party : $0.partner == party) }
         var all: [Guid: StoredTransaction] = [:]
         for one in try transactions() { all[one.guid] = one }
 
@@ -87,7 +95,7 @@ extension BookStore {
         }
         var ahead: [(day: String, amount: Money)] = [], holders = Set(documents.compactMap(\.account))
         if !isJob {
-            for part in try paidAhead(by: party) {
+            for part in try paidAhead(by: party) where part.currency == code {
                 ahead.append((part.day, part.amount))
                 holders.insert(part.account)
                 let old = paid[part.transaction] ?? (.zero, [])
@@ -174,12 +182,14 @@ extension BookStore {
         let owners = Dictionary(try documents().filter { $0.kind == .invoice }.compactMap { one in one.transaction.map { ($0, one.partner) } }, uniquingKeysWith: { first, _ in first })
         var sums: [Guid?: (sales: Money, costs: Money)] = [:]
         let customers = try partners(.invoice), shown = Set(customers.filter { showsInactive || $0.fields.isActive }.map(\.id))
-        for transaction in try transactions() where transaction.date.prefix(10) >= from && transaction.date.prefix(10) <= to && !book.isMarkedClosing(transaction.guid) {
+        let units = LedgerUnits(book.units, book.transactions, .nearest, only: nil)
+        for transaction in book.transactions where transaction.date.prefix(10) >= from && transaction.date.prefix(10) <= to && !book.isMarkedClosing(transaction.guid) {
             let owner = owners[transaction.guid].flatMap { shown.contains($0) ? $0 : nil }
-            for side in transaction.splits where !book.foreign.contains(side.accountGuid) {
+            for side in transaction.splits {
                 guard let part = book.parts[side.accountGuid], part == .income || part == .expenses else { continue }
+                let value = try units.worth(units.own(side), in: side.accountGuid, on: String(transaction.date.prefix(10)))
                 var sum = sums[owner] ?? (.zero, .zero)
-                if part == .income { sum.sales = try Money.subtract(sum.sales, side.value) } else { sum.costs = try Money.add(sum.costs, side.value) }
+                if part == .income { sum.sales = try Money.subtract(sum.sales, value) } else { sum.costs = try Money.add(sum.costs, value) }
                 sums[owner] = sum
             }
         }

@@ -4,12 +4,17 @@
 and writes down what it put into which account.
 
     tax-answers.py > Fixtures/answers/taxes.json
+    tax-answers.py JPY > Fixtures/answers/taxes-yen.json
+    tax-answers.py KWD > Fixtures/answers/taxes-dinar.json
+
+The amounts are in the smallest coin: cents, whole yen, thousandths of a dinar.
 
 The app must come to the same. Needs Ubuntu's gnucash and python3-gnucash.
 """
 import datetime
 import json
 import random
+import sys
 
 import gnucash
 from gnucash import Account, GncNumeric, gnucash_core_c as program
@@ -17,13 +22,14 @@ from gnucash.gnucash_business import Bill, Customer, Entry, Invoice, TaxTable, T
 
 random.seed(20261228)
 book = gnucash.Session().book
-usd = book.get_table().lookup("CURRENCY", "USD")
+usd = book.get_table().lookup("CURRENCY", sys.argv[1] if len(sys.argv) > 1 else "USD")
+COINS = usd.get_fraction()
 
 
 def cents(value):
     top, bottom = (value.num(), value.denom()) if callable(value.num) else (value.num, value.denom)
-    assert bottom > 0 and 100 % bottom == 0, (top, bottom)
-    return top * (100 // bottom)
+    assert bottom > 0 and COINS % bottom == 0, (top, bottom)
+    return top * (COINS // bottom)
 
 
 def account(name, kind):

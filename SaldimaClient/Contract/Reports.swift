@@ -14,6 +14,14 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case budgetReport, budgetIncome, budgetBalance, budgetFlow, budgetChart
     /// What each customer brought in, asked for with `RunCustomers`.
     case customerSummary
+    /// What shares are worth, and what they brought, asked for with `RunPortfolio`.
+    case investments, investmentGains
+    /// By when they were bought, asked for with `RunShareLots`.
+    case shareLots
+    /// All that happened to one kind of shares, asked for with `RunAverageCost`.
+    case averageCost
+    /// The assets by what they are kept in, and what one share or currency was worth from day to day. Both are drawn.
+    case securities, priceChart
     /// What goes on the American tax return, asked for with `RunTaxReturn`.
     case taxReturn
     /// Of one account. It is opened from that account.
@@ -32,10 +40,11 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     /// It is drawn, and is asked for with `RunChart`.
     public var isChart: Bool {
         switch self {
-        case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast: true
+        case .netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .assetChart, .liabilityChart, .incomeChart, .expenseChart, .balanceForecast, .securities, .priceChart: true
         default: false
         }
     }
+    public var isPortfolio: Bool { self == .investments || self == .investmentGains }
     public var isBudget: Bool {
         switch self {
         case .budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart: true
@@ -193,10 +202,13 @@ public struct RunReport: ToolCall, Equatable {
         public let columns: [Column]
         /// Or the name of an account above each.
         public let accounts: [String]
+        /// What the amounts of each are in. Empty when all are in the currency of the report.
+        public let units: [String]
         /// The book has accounts in other currencies or shares, and the prices of these matter here.
         public let hasPrices: Bool
 
-        public init(currency: String, rows: [Row], complete: Bool, columns: [Column] = [], accounts: [String] = [], hasPrices: Bool = false) {
+        public init(currency: String, rows: [Row], complete: Bool, columns: [Column] = [], accounts: [String] = [], units: [String] = [], hasPrices: Bool = false) {
+            self.units = units
             self.hasPrices = hasPrices
             self.currency = currency
             self.rows = rows

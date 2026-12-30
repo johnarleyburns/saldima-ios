@@ -181,7 +181,7 @@ public struct ReportBook: Sendable {
         var unpriced: Set<Guid> = []
         let rates = try units.rates(on: day, source, of: transactions)
         for (account, amount) in try foreignAmounts(units, where: counts) where amount.num != 0 {
-            if let rate = units.units[account].flatMap({ rates[$0] }) { own[account] = try rate.of(amount) } else { unpriced.insert(account) }
+            if let rate = units.units[account].flatMap({ rates[$0] }) { own[account] = try rate.of(amount, coins: units.coins) } else { unpriced.insert(account) }
         }
         return Balances(own: own, parts: parts, unpriced: unpriced)
     }
@@ -212,7 +212,7 @@ public struct ReportBook: Sendable {
         guard let units else { return [:] }
         let rates = try units.rates(on: day, source, of: transactions)
         return try amounts.reduce(into: [:]) { found, one in
-            if let rate = units.units[one.key].flatMap({ rates[$0] }) { found[one.key] = try rate.of(one.value) }
+            if let rate = units.units[one.key].flatMap({ rates[$0] }) { found[one.key] = try rate.of(one.value, coins: units.coins) }
         }
     }
 
@@ -221,6 +221,20 @@ public struct ReportBook: Sendable {
 
     /// It has accounts in other currencies, or shares.
     public var hasOtherUnits: Bool { units != nil }
+
+    /// The amounts that are in other units, the way they read.
+    public func held(_ changes: [Guid: Money]) -> [Guid: (amount: Money, unit: String, isCurrency: Bool)] {
+        changes.reduce(into: [:]) { found, one in
+            guard let unit = units?.units[one.key] else { return }
+            found[one.key] = (parts[one.key]?.natural(one.value).normalized() ?? one.value, unit.id, unit.space == "CURRENCY")
+        }
+    }
+
+    /// Whether one of these has no price that tells its worth.
+    public func lacksPrices(of changes: [Guid: Money], on day: String) throws -> Bool {
+        let units = LedgerUnits(units, transactions, .nearest, only: nil)
+        return try changes.contains { try $0.value.num != 0 && units.foreign($0.key) != nil && units.worth($0.value, in: $0.key, on: day).num == 0 }
+    }
 
     /// Whether something is in such an account by then that no price tells the worth of.
     public func lacksPrices(on day: String, _ source: PriceSource) throws -> Bool {

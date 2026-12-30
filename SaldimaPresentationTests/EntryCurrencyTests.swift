@@ -157,7 +157,7 @@ struct EntryCurrencyTests {
         #expect(sides(try await transaction("Something new")) == ["Bank -100.00", "Euro bank 66.67 = 56.50 EUR", "Paris 33.33 = 28.25 EUR"])
     }
 
-    @Test("the chooser says which currency an account is in, and a schedule offers only the book's own")
+    @Test("the chooser says which currency an account is in, in a schedule too")
     func choices() async throws {
         let model = try await new(.expense, "1", from: "Bank", to: "Food")
         #expect(model.amountTitle == "Amount")
@@ -166,7 +166,7 @@ struct EntryCurrencyTests {
         let plan = EntryModel(
             in: nil, repeats: RepeatModel(when: phone.when), tools: phone.tools, overview: overview, cache: cache, clock: phone.clock,
             ids: phone.ids, when: phone.when)
-        #expect(!plan.choices(for: .money).sections.flatMap(\.rows).contains { $0.name == "Euro card" })
+        #expect(plan.choices(for: .money).sections.flatMap(\.rows).first { $0.name == "Euro card" }?.place?.hasSuffix("EUR") == true)
     }
 
     @Test("nothing is stored that says how much there is in one currency only")
@@ -228,5 +228,72 @@ struct EntryCurrencyTests {
         await model.save()
         let again = try await change("Something new")
         #expect(again.amount == "1500" && again.currency == "JPY")
+    }
+}
+
+/// The same for what happens again and again.
+@MainActor
+@Suite("Plans in other currencies")
+struct PlanCurrencyTests {
+    private let phone = Phone()
+
+    @Test("a rent in euros, and dollars put aside in euros, are planned, entered and changed")
+    func plans() async throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/currency-desktop.gnucash")
+        _ = try await phone.books.add(Data(contentsOf: url), named: "Currencies.gnucash", clock: phone.clock, ids: phone.ids)
+        let cache = SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32)), tools = phone.tools
+        let overview = OverviewModel(tools: tools, cache: cache, clock: phone.clock, when: phone.when)
+        await overview.refresh()
+        let plans = PlansModel(tools: tools, overview: overview, clock: phone.clock, when: phone.when)
+        func account(_ name: String) throws -> Guid { try #require(overview.overview?.accounts.first { $0.name == name }).id }
+        func plan(_ what: String, _ amount: String, _ kind: EntryModel.Kind, from: String, to: String) async throws -> EntryModel {
+            let form = EntryModel(
+                in: nil, repeats: RepeatModel(when: phone.when), tools: tools, overview: overview, cache: cache, clock: phone.clock, ids: phone.ids, when: phone.when)
+            (form.kind, form.what, form.amount) = (kind, what, amount)
+            form.choose(try account(from), for: .money)
+            form.choose(try account(to), for: .other)
+            return form
+        }
+        let rent = try await plan("Rent in Paris", "50.00", .expense, from: "Euro bank", to: "Paris")
+        #expect(rent.currency == "EUR")
+        #expect(!rent.isTurnedEachTime)
+        #expect(rent.amountTitle == "Amount in EUR")
+        await rent.save()
+        #expect(rent.problem == nil)
+        let aside = try await plan("Aside", "118.00", .transfer, from: "Bank", to: "Euro bank")
+        #expect(aside.isTurnedEachTime)
+        #expect(aside.others.isEmpty)
+        await aside.save()
+        #expect(aside.problem == nil)
+        await plans.load()
+        #expect(Set(plans.all.map(\.amount)) == ["\u{20AC}50.00", "$118.00"])
+        #expect(plans.due.count == 2)
+        let allReady = plans.due.allSatisfy(\.isReady)
+        #expect(allReady)
+        await plans.enterAll()
+        #expect(plans.problem == nil)
+        #expect(plans.due.isEmpty)
+        let found = try #require(try await tools.call(SearchTransactions(query: "Aside")).transactions.first)
+        let entry = try await tools.call(GetTransaction(transactionId: found.guid)).transaction
+        #expect(entry.currency == "USD")
+        // The last euro was worth $1.18.
+        #expect(entry.splits.contains { $0.unit == "EUR" && $0.quantity?.rawValue == "100.00" })
+
+        let row = try #require(plans.all.first { $0.title == "Rent in Paris" })
+        let form = EntryModel(planned: row.plan, tools: tools, overview: overview, cache: cache, ids: phone.ids, when: phone.when)
+        #expect(form.canChangeSides)
+        #expect(form.currency == "EUR")
+        form.amount = "55.00"
+        await form.save()
+        #expect(form.problem == nil)
+        await plans.load()
+        #expect(plans.all.contains { $0.amount == "\u{20AC}55.00" })
+        // What is ahead counts in dollars.
+        let day = try #require(Day("2027-07-31")), start = try #require(Day("2027-07-01"))
+        let ahead = try await tools.call(RunReport(.plannedSummary, from: start, to: day))
+        let paris = try #require(ahead.rows.first { $0.name == "Paris" })
+        #expect(paris.own?.amount.rawValue == "55.00")
+        #expect(paris.own?.unit == "EUR")
+        #expect(ahead.complete)
     }
 }

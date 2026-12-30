@@ -136,12 +136,20 @@ Later versions of GnuCash can add some. The list is compared again before the re
 
 ## Investments
 
-- [ ] Investment Portfolio
-- [ ] Advanced Portfolio
-- [ ] Investment Lots
-- [ ] IFRS weighted-average cost basis report
-- [ ] Securities
-- [ ] Price
+- [x] Investment Portfolio ("Investments") and
+- [x] Advanced Portfolio ("Investment gains"), the same numbers in 56 pages (`scripts/portfolio-answers.py`, `SaldimaBook/Portfolio.swift`).
+      Different on purpose: a fee for two kinds of shares is divided between them, shares can be sold before they are bought, and the price
+      that is shown is the one that the value is made with.
+- [x] Investment Lots ("Shares by lot"), the same numbers in 12 pages (`scripts/lots-answers.py`, `SaldimaBook/ShareLots.swift`). Its chart, its columns for each entry and a year of another length are not there.
+      It puts shares into lots, too, the oldest first as GnuCash does. Different on purpose: a split belongs to every lot and does not make one that cost
+      nothing, and gains that are in the book already are not written down a second time.
+- [x] IFRS weighted-average cost basis report ("Shares at average cost"), the same numbers in 18 pages (`scripts/average-answers.py`, `SaldimaBook/AverageCost.swift`).
+      Different on purpose: it finds out by itself which account is for the money, the fees and the gains; costs of buying that are an expense count, too;
+      left out of the cost they are taken from the gain and not added to it; and money in another currency is exchanged at the rate of its day.
+- [x] Securities ("Currencies and shares") and
+- [x] Price ("Prices over time"), the same numbers in 59 pages (`scripts/share-chart-answers.py`).
+      Different on purpose: days between two prices are as wide as they were long, so there is no step to choose; one price alone is
+      shown, too; and a price that is only listed the other way around counts.
 
 ## Samples and layout
 
@@ -152,4 +160,7 @@ Later versions of GnuCash can add some. The list is compared again before the re
 ## Reports in Scheme
 
 - [ ] Your own `.scm` report opens and draws what GnuCash draws.
-- [ ] Saved report settings are read from GnuCash, and written for it.
+- [x] A report keeps its settings under a name of its own, with the book and in every copy of it.
+- [x] Saved report settings are read from GnuCash's own file (`saved-reports-2.8`), and written for it: 46 kinds of reports, each option in both directions
+      (`SaldimaPresentation/GnuCashReportFields.swift`). `scripts/make-saved-reports.py` lets GnuCash 5.16 write the file for the tests, and GnuCash opened
+      `Fixtures/reports/saved-by-saldima.scm` with every option as it was set. Options that only change the look are left out, and others that the app lacks are named.

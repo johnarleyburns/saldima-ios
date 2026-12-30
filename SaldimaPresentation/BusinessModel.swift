@@ -71,9 +71,9 @@ public final class BusinessModel {
         // What goes to employees is to be paid like any bill.
         let parts = [[BusinessKind.invoice], [.bill, .voucher]].compactMap { kinds -> String? in
             let kind = kinds[0], all = kinds.flatMap { known[$0]?.documents ?? [] }
-            guard let currency = known[kind]?.currency, let open = Self.sum(all.map(\.open)), open.num != 0 else { return nil }
+            guard let currency = known[kind]?.currency, let open = Self.worth(all), open.num != 0 else { return nil }
             let amount = text(open, currency)
-            if let late = Self.sum(late(all).map(\.open)), late.num > 0 {
+            if let late = Self.worth(late(all)), late.num > 0 {
                 let overdue = text(late, currency)
                 return kind == .invoice ? say("\(amount) to come in, \(overdue) overdue") : say("\(amount) to pay, \(overdue) overdue")
             }
@@ -114,8 +114,8 @@ public final class BusinessModel {
 
     /// Nil when nothing is open.
     public var due: (total: String, late: String)? {
-        guard let currency = known[kind]?.currency, !unpaid.isEmpty, let open = Self.sum(unpaid.map(\.open)),
-              let late = Self.sum(late(unpaid).map(\.open)) else { return nil }
+        guard let currency = known[kind]?.currency, !unpaid.isEmpty, let open = Self.worth(unpaid),
+              let late = Self.worth(late(unpaid)) else { return nil }
         let amount = text(open, currency)
         return (
             kind == .invoice ? say("\(amount) to come in") : say("\(amount) to pay"),
@@ -135,16 +135,19 @@ public final class BusinessModel {
                 guard let due = one.due, due < today else { return days.contains(0) }
                 return days.contains(due.days(to: today))
             }
-            guard !these.isEmpty, let sum = Self.sum(these.map(\.open)) else { return nil }
+            guard !these.isEmpty, let sum = Self.worth(these) else { return nil }
             return Age(title: title, amount: text(sum, currency), isLate: !days.contains(0))
         }
     }
 
     /// Who owes, or is owed, how much, with the most overdue first.
     public var debtors: [Row] {
-        guard let currency = known[kind]?.currency else { return [] }
+        guard let own = known[kind]?.currency else { return [] }
         return Dictionary(grouping: unpaid, by: \.partnerId).compactMap { partner, all -> (row: Row, late: Money, open: Money)? in
-            guard let open = Self.sum(all.map(\.open)), let late = Self.sum(late(all).map(\.open)), let name = all.first?.partnerName else { return nil }
+            // One who is billed in euros owes euros.
+            let isOne = Set(all.map(\.currency)).count == 1, currency = isOne ? all[0].currency : own
+            let sum = { (some: [Document]) in isOne ? Self.sum(some.map(\.open)) : Self.worth(some) }
+            guard let open = sum(all), let late = sum(late(all)), let name = all.first?.partnerName else { return nil }
             let numbers = all.sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }.map(\.number).joined(separator: ", ")
             return (
                 Row(
@@ -220,14 +223,14 @@ public final class BusinessModel {
         (known[kind]?.ahead ?? []).map { one in
             Row(
                 id: one.partnerId, title: partners.first { $0.id == one.partnerId }?.card.name ?? say("No name"), subtitle: "",
-                amount: money(one.amount), isLate: false)
+                amount: AmountText.text(one.amount, currency: one.currency), isLate: false)
         }
     }
 
     /// "$30.00", when this one can be paid with it.
     public func ahead(for one: Document) -> String? {
         guard !one.isCreditNote, canPay(one) else { return nil }
-        return known[kind(of: one.id)]?.ahead.first { $0.partnerId == one.partnerId }.map { money($0.amount) }
+        return known[kind(of: one.id)]?.ahead.first { $0.partnerId == one.partnerId && $0.currency == one.currency }.map { money($0.amount, one) }
     }
 
     public func useAhead(for id: Guid) async {
@@ -240,7 +243,7 @@ public final class BusinessModel {
     /// What a credit note can be taken off: whatever the same customer still has to pay.
     public func uses(of credit: Document) -> [Document] {
         guard credit.isCreditNote, canPay(credit) else { return [] }
-        return open(kind(of: credit.id)).filter { $0.partnerId == credit.partnerId }
+        return open(kind(of: credit.id)).filter { $0.partnerId == credit.partnerId && $0.currency == credit.currency }
     }
 
     public func use(_ credit: Guid, for document: Guid) async {
@@ -249,13 +252,13 @@ public final class BusinessModel {
     }
 
     /// What lines come to, by the book's own rules. Nil while something is missing.
-    func worked(_ lines: [SaveDocument.Line], isCredit: Bool = false) -> WorkedLines? {
+    func worked(_ lines: [SaveDocument.Line], in code: String? = nil, isCredit: Bool = false) -> WorkedLines? {
         try? WorkedLines(lines.map { line in
             guard let quantity = InvoiceNumber.money(line.quantity), let price = InvoiceNumber.money(line.price) else { throw MoneyError.invalidDecimal }
             return DocumentLine(
                 day: "", text: "", quantity: isCredit ? quantity.negated() : quantity, price: price, account: nil, discount: try LocalBook.discount(line.discount),
                 tax: line.tax.map { LineTax(table: $0.id, isIncluded: $0.isIncluded) })
-        }) { id in
+        }, coins: Money.coins(of: code ?? currency)) { id in
             guard let found = known[kind]?.taxRates.first(where: { $0.id == id }) else { return nil }
             let parts = found.parts.compactMap { part -> TaxTableEntry? in
                 guard let amount = InvoiceNumber.money(part.amount), let account = part.accountId else { return nil }
@@ -271,11 +274,11 @@ public final class BusinessModel {
     }
 
     func text(_ part: TaxRate.Part) -> String {
-        part.isPercent ? AmountText.typed(part.amount) + "%" : Amount(Self.padded(part.amount)).map(money) ?? part.amount
+        part.isPercent ? AmountText.typed(part.amount) + "%" : Amount(Self.padded(part.amount, currency)).map(money) ?? part.amount
     }
 
-    private static func padded(_ text: String) -> String {
-        InvoiceNumber.money(text).flatMap { try? $0.roundedHalfUp(toFraction: 100).formatted(fraction: 100) } ?? text
+    private static func padded(_ text: String, _ code: String) -> String {
+        InvoiceNumber.money(text).flatMap { try? $0.roundedHalfUp(toFraction: Money.parts(of: code)).written() } ?? text
     }
 
     /// "10% off", "Texas (8.25%)". Empty when there is neither.
@@ -327,27 +330,52 @@ public final class BusinessModel {
         return Row(
             id: one.id, title: one.partnerName.isEmpty ? say("No name") : one.partnerName,
             subtitle: "\(Self.word(one, kind)) \(one.number), \(day)",
-            amount: isOpen ? money(one.open) : one.total.map(money) ?? "?", isLate: isLate)
+            amount: isOpen ? money(one.open, one) : one.total.map { money($0, one) } ?? "?", isLate: isLate)
     }
 
     public static func word(_ one: Document, _ kind: BusinessKind) -> String {
         one.isCreditNote ? say("Credit note") : kind.pick(say("Invoice"), say("Bill"), say("Expense voucher"))
     }
 
-    public func money(_ amount: Amount) -> String { AmountText.text(amount, currency: known[kind]?.currency ?? "USD") }
+    public func money(_ amount: Amount, _ one: Document) -> String { AmountText.text(amount, currency: one.currency) }
+
+    var currency: String { known[kind]?.currency ?? "USD" }
+
+    /// In the book's own currency.
+    func money(_ amount: Amount) -> String { AmountText.text(amount, currency: known[kind]?.currency ?? "USD") }
 
     public func dayText(_ day: Day) -> String { when.fullDay(day) }
     public func accountName(_ id: Guid?) -> String? { id.flatMap(overview.account)?.name }
 
     private func text(_ money: Money, _ currency: String) -> String {
-        (try? money.formatted(fraction: 100)).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } ?? ""
+        (try? money.written()).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } ?? ""
     }
 
     static func isZero(_ amount: Amount) -> Bool { (try? Money.parseExact(amount.rawValue).num == 0) ?? true }
 
+    /// All that is open, in the currency of the book. What has no price is left out.
+    static func worth(_ all: [Document]) -> Money? { sum(all.compactMap(\.worth)) }
+
     static func sum(_ amounts: [Amount]) -> Money? {
         try? amounts.reduce(Money.zero) { try Money.add($0, Money.parseExact($1.rawValue)) }
     }
+
+    // MARK: Currencies
+
+    /// The ones in the book first.
+    public var currencies: [String] {
+        let all = Locale.commonISOCurrencyCodes
+        let used = Set(overview.overview?.accounts.filter { $0.isShares != true }.map(\.currency) ?? []).union(partners.compactMap(\.card.currency))
+        return used.sorted() + all.filter { !used.contains($0) }
+    }
+
+    public func name(ofCurrency code: String) -> String {
+        let name = when.locale.localizedString(forCurrencyCode: code) ?? ""
+        return name.isEmpty || name == code ? code : "\(name) (\(code))"
+    }
+
+    /// Only until there is an invoice or a bill.
+    public func canChangeCurrency(_ partner: Guid) -> Bool { !documents.contains { $0.partnerId == partner } }
 
     // MARK: Changing one
 
@@ -383,7 +411,7 @@ public final class BusinessModel {
     /// Without the minus of a credit note, whose name says it.
     public func openText(_ one: Document) -> String {
         let text = one.open.rawValue
-        return money(one.isCreditNote && text.hasPrefix("-") ? Amount(String(text.dropFirst())) ?? one.open : one.open)
+        return money(one.isCreditNote && text.hasPrefix("-") ? Amount(String(text.dropFirst())) ?? one.open : one.open, one)
     }
 
     /// Its own date, and when it is due, or thirty days on.
@@ -436,19 +464,20 @@ public struct PartnerText: Equatable, Sendable {
     public var terms: Guid?
     /// Of an employee.
     public var cardAccount: Guid?
+    public var currency: String?
 
     public init(_ partner: ListBusiness.Partner) {
         let card = partner.card
         (name, contact, phone, email, notes) = (card.name, card.contact, card.phone, card.email, card.notes)
         address = card.address.joined(separator: "\n")
         terms = partner.termsId
-        cardAccount = card.cardAccountId
+        (cardAccount, currency) = (card.cardAccountId, card.currency)
     }
 
     var card: PartnerCard {
         PartnerCard(
             name: name, contact: contact, address: address.split(separator: "\n", maxSplits: 3).map { String($0).replacing("\n", with: ", ") },
-            phone: phone, email: email, notes: notes, cardAccountId: cardAccount)
+            phone: phone, email: email, notes: notes, cardAccountId: cardAccount, currency: currency)
     }
 }
 
@@ -532,6 +561,13 @@ public final class DocumentFormModel: Identifiable {
     public var terms: Guid?
     /// Typed instead of chosen: someone new.
     public var newName = ""
+    /// Of someone new.
+    public var newCurrency: String
+    public var currencies: [String] { business.currencies }
+    public func name(ofCurrency code: String) -> String { business.name(ofCurrency: code) }
+    /// What the lines are in.
+    var currency: String { old?.currency ?? partner.flatMap { id in business.partners.first { $0.id == id }?.card.currency } ?? newCurrency }
+    private let old: BusinessModel.Document?
     public var number = ""
     public var opened: Date
     /// A month after its date, until somebody says otherwise.
@@ -556,6 +592,8 @@ public final class DocumentFormModel: Identifiable {
 
     public init(_ business: BusinessModel, editing old: BusinessModel.Document? = nil, isCreditNote: Bool = false) {
         self.business = business
+        self.old = old
+        newCurrency = business.currency
         self.isCreditNote = old?.isCreditNote ?? isCreditNote
         terms = old?.termsId
         kind = old.map { business.kind(of: $0.id) } ?? business.kind
@@ -597,7 +635,8 @@ public final class DocumentFormModel: Identifiable {
     /// Income for an invoice, expenses for a bill.
     public func categories(search: String) -> CategoryList {
         guard let book = business.overview.overview else { return CategoryList(nothing: ()) }
-        return kind == .invoice ? .earning(book, search: search) : .spending(book, search: search)
+        let isMixed = currency != book.book.currency || book.accounts.contains { $0.isShares != true && $0.currency != book.book.currency }
+        return kind == .invoice ? .earning(book, search: search, anyCurrency: isMixed) : .spending(book, search: search, anyCurrency: isMixed)
     }
 
     public func accountName(_ id: Guid?) -> String? { id.flatMap(business.overview.account)?.name }
@@ -616,7 +655,7 @@ public final class DocumentFormModel: Identifiable {
 
     private var worked: WorkedLines? {
         let filled = lines.filter { !isEmpty($0) }
-        return filled.isEmpty ? nil : business.worked(filled.map(call), isCredit: isCreditNote)
+        return filled.isEmpty ? nil : business.worked(filled.map(call), in: currency, isCredit: isCreditNote)
     }
 
     public var total: String? { worked.flatMap { text(isCreditNote ? $0.total.negated() : $0.total) } }
@@ -638,7 +677,7 @@ public final class DocumentFormModel: Identifiable {
 
     public func newTax() -> TaxFormModel { TaxFormModel(business) }
 
-    private func text(_ money: Money) -> String? { (try? money.formatted(fraction: 100)).flatMap(Amount.init).map(business.money) }
+    private func text(_ money: Money) -> String? { (try? money.written()).flatMap(Amount.init).map { AmountText.text($0, currency: currency) } }
 
     public var canSave: Bool {
         !isWorking && (partner != nil || !newName.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -648,7 +687,7 @@ public final class DocumentFormModel: Identifiable {
     public func save() async {
         guard canSave else { return }
         let day = business.when.dayOf(opened)
-        let choice: PartnerChoice = partner.map { .known($0) } ?? .new(PartnerCard(name: newName), number: "")
+        let choice: PartnerChoice = partner.map { .known($0) } ?? .new(PartnerCard(name: newName, currency: newCurrency), number: "")
         let call = SaveDocument(
             kind: kind, id: documentId, partner: choice, number: number, opened: day, due: business.when.dayOf(due), reference: reference,
             notes: notes,
@@ -784,6 +823,9 @@ public final class PaymentFormModel: Identifiable {
     public var number = ""
     public var memo = ""
     public var keepsRest = false
+    /// What went into the account or out of it, when that is in another currency. Empty for what it comes to at the price of the day.
+    public var paid = ""
+    private var rates: [String: Money] = [:]
     /// What is in the book already and may be this payment.
     public private(set) var known: [ListPossiblePayments.Item] = []
     /// It is this one of them.
@@ -800,7 +842,29 @@ public final class PaymentFormModel: Identifiable {
         amount = AmountText.typed(document.open.rawValue.replacing("-", with: ""))
         // Where the last one went.
         let last = business.documents.flatMap(\.payments).max { $0.date < $1.date }?.account
-        account = accounts.first { $0.name == last }?.id ?? accounts.first?.id
+        let mine = accounts.filter { business.overview.account($0.id)?.currency == document.currency }
+        account = accounts.first { $0.name == last }?.id ?? mine.first?.id ?? accounts.first?.id
+    }
+
+    /// Nil when the account is in the currency of the invoice.
+    public var otherCurrency: String? { account.flatMap(business.overview.account).flatMap { $0.currency == document.currency ? nil : $0.currency } }
+
+    /// Changes when another rate has to be looked up.
+    public var rateKey: String { otherCurrency.map { "\($0)@\(business.when.dayOf(date).rawValue)" } ?? "" }
+
+    public func loadRate() async {
+        let key = rateKey
+        guard let otherCurrency, rates[key] == nil,
+              let found = try? await business.tools.call(GetRate(from: document.currency, to: otherCurrency, day: business.when.dayOf(date))),
+              let num = found.num, let denom = found.denom, let rate = try? Money(num: num, denom: denom) else { return }
+        rates[key] = rate
+    }
+
+    /// At the price of the day. A zero when there is none.
+    public var suggestion: String {
+        guard let otherCurrency, let rate = rates[rateKey], let typed = NewReceiptModel.amount(from: amount, in: document.currency).flatMap({ try? Money.parseExact($0.rawValue) }) else { return AmountText.zero }
+        let coins = Money.coins(of: otherCurrency)
+        return (try? Money.multiply(typed, rate).rounded(toFraction: coins).formatted(fraction: coins)).map { AmountText.typed($0) } ?? AmountText.zero(in: otherCurrency)
     }
 
     public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
@@ -812,15 +876,15 @@ public final class PaymentFormModel: Identifiable {
 
     public var accounts: [CategoryList.Row] {
         guard let book = business.overview.overview else { return [] }
-        return CategoryList.receiving(book, search: "").sections.filter { $0.title != say("Other") }.flatMap(\.rows)
+        return CategoryList.receiving(book, search: "", anyCurrency: true).sections.filter { $0.title != say("Other") }.flatMap(\.rows)
             .filter { !LocalBook.isUnplaced($0.name) }
     }
 
     /// "$30.00", when it is more than is open.
     public var rest: String? {
-        guard !document.isCreditNote, let typed = NewReceiptModel.amount(from: amount).flatMap({ try? Money.parseExact($0.rawValue) }),
+        guard !document.isCreditNote, let typed = NewReceiptModel.amount(from: amount, in: document.currency).flatMap({ try? Money.parseExact($0.rawValue) }),
               let open = try? Money.parseExact(document.open.rawValue), let rest = try? Money.subtract(typed, open), rest.num > 0 else { return nil }
-        return (try? rest.formatted(fraction: 100)).flatMap(Amount.init).map(business.money)
+        return (try? rest.written()).flatMap(Amount.init).map { business.money($0, document) }
     }
 
     /// Looks for a payment that came with the bank's transactions, so that it is not entered twice.
@@ -832,9 +896,13 @@ public final class PaymentFormModel: Identifiable {
     public func detail(_ item: ListPossiblePayments.Item) -> String {
         [business.dayText(item.date), business.accountName(item.accountId)].compactMap(\.self).joined(separator: ", ")
     }
-    public func amount(_ item: ListPossiblePayments.Item) -> String { business.money(item.amount) }
+    public func amount(_ item: ListPossiblePayments.Item) -> String { business.money(item.amount, document) }
 
-    public var canSave: Bool { !isWorking && (existing != nil || (account != nil && NewReceiptModel.amount(from: amount) != nil)) }
+    public var canSave: Bool {
+        !isWorking && (existing != nil || (account != nil && NewReceiptModel.amount(from: amount, in: document.currency) != nil && (otherCurrency == nil || typedPaid != nil || rates[rateKey] != nil)))
+    }
+
+    private var typedPaid: Amount? { otherCurrency.flatMap { NewReceiptModel.amount(from: paid, in: $0) } }
 
     public func save() async {
         if let item = known.first(where: { $0.id == existing }) {
@@ -843,10 +911,10 @@ public final class PaymentFormModel: Identifiable {
             isSaved = await business.run { _ = try await $0.call(call) }
             return
         }
-        guard canSave, let account, let amount = NewReceiptModel.amount(from: amount) else { return }
+        guard canSave, let account, let amount = NewReceiptModel.amount(from: amount, in: document.currency) else { return }
         let call = PayDocument(
             id: document.id, paymentId: paymentId, amount: amount, date: business.when.dayOf(date), accountId: account, number: number,
-            memo: memo, keepsRest: keepsRest && rest != nil)
+            memo: memo, keepsRest: keepsRest && rest != nil, paid: typedPaid)
         isSaved = await business.run { _ = try await $0.call(call) }
     }
 }

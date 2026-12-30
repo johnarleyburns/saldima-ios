@@ -10,7 +10,7 @@ struct RootView: View {
 
     var body: some View {
         content
-            .tint(AccentChoice.green.color)
+            .tint(Color.saldimaAccent)
             .coveredWhenAway(model)
             .task {
                 await model.start()
@@ -112,15 +112,16 @@ private struct Cover: View {
     }
 }
 
+/// The icon, as `scripts/make-icon.py` draws it.
 struct AppMark: View {
     @ScaledMetric(relativeTo: .largeTitle) private var side = 84
 
     var body: some View {
-        Text(verbatim: "S")
-            .font(.system(size: side * 0.6, weight: .bold, design: .serif))
-            .foregroundStyle(.white)
+        Image(.appMark)
+            .resizable()
             .frame(width: side, height: side)
-            .background(AccentChoice.green.color, in: .rect(cornerRadius: side * 0.23, style: .continuous))
+            // The share of its side that the corner of an icon has on the Home Screen.
+            .clipShape(.rect(cornerRadius: side * 0.225, style: .continuous))
             .accessibilityHidden(true)
     }
 }

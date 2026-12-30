@@ -70,6 +70,8 @@ jobs:
         run: bash scripts/check-swift6.sh
       - name: ObservableObject guard
         run: bash scripts/check-observable.sh
+      - name: Design guard
+        run: bash scripts/check-design.sh
       - name: SPDX guard
         run: bash scripts/check-spdx.sh
       - name: Clock/ID seam guard
@@ -92,6 +94,9 @@ jobs:
             -destination 'generic/platform=iOS' \
             SALDIMA_SOURCE_COMMIT="${{ github.sha }}" \
             CODE_SIGNING_ALLOWED=NO
+      - name: The icon is in the app
+        run: |
+          find ~/Library/Developer/Xcode/DerivedData -path '*Saldima.app/AppIcon60x60@2x.png' | grep .
       - name: Privacy manifest is in the app
         run: |
           find ~/Library/Developer/Xcode/DerivedData -path '*Saldima.app/PrivacyInfo.xcprivacy' | grep .
@@ -101,7 +106,7 @@ jobs:
   taps:
     name: Taps on a simulated iPhone, part ${{ matrix.part }} of 2
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 85
     strategy:
       fail-fast: false
       matrix:

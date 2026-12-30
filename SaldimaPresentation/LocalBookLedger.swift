@@ -40,9 +40,9 @@ extension LocalBook {
             ($0.account.guid, RunLedger.AccountName(name: $0.account.name, path: $0.path, code: $0.account.code))
         })
         return .init(
-            currency: only?.code ?? currency, lines: try lines.map { try Self.line($0, only?.isCurrency == false ? 10_000 : 100) }, summary: try summary.map(Self.summary),
+            currency: only?.code ?? currency, lines: try lines.map { try Self.line($0, only?.isCurrency == false ? 10_000 : Money.parts(of: only?.code ?? currency)) }, summary: try summary.map { try Self.summary($0, Money.parts(of: only?.code ?? currency)) },
             columns: tax.map { book.taxColumns($0).map(Self.column) } ?? [], accounts: names,
-            complete: try call.report == .taxStatement || call.report == .generalJournal ? !book.leavesSomeOut(until: to) : only != nil || !book.lacksPrices(on: to, options.prices),
+            complete: try call.report == .generalJournal ? true : call.report == .taxStatement ? !book.lacksPrices(on: to, .nearest) : only != nil || !book.lacksPrices(on: to, options.prices),
             hasPrices: book.hasOtherUnits && only == nil && call.report != .taxStatement && call.report != .generalJournal)
     }
 
@@ -112,7 +112,7 @@ extension LocalBook {
 
     private static func line(_ line: LedgerLine, _ fraction: Int64) throws -> RunLedger.Line {
         // Shares need more places than money does.
-        func cents(_ amount: Money) throws -> Amount { try decimal(amount, fraction) }
+        func cents(_ amount: Money) throws -> Amount { try decimal(amount, line.isShares ? 10_000 : fraction) }
         let kind: RunLedger.Line.Kind = switch line.kind {
         case .heading(let level, let one): .heading(level, try group(one))
         case .entry: .entry
@@ -137,12 +137,14 @@ extension LocalBook {
         new.balance = try line.balance.map(cents)
         new.runningGroup = try (line.runningInner ?? line.runningOuter).map(cents)
         new.runningGrand = try line.runningGrand.map(cents)
-        if let own = line.own { (new.own, new.unit) = (try decimal(own.amount, own.isCurrency ? 100 : 10_000), own.unit) }
+        new.unit = line.unit
+        if let own = line.own { (new.own, new.unit) = (try decimal(own.amount, own.isCurrency ? Money.parts(of: own.unit) : 10_000), own.unit) }
         new.columns = try line.columns.map { try $0.map(cents) }
         return new
     }
 
-    private static func summary(_ summary: LedgerSummary) throws -> RunLedger.Summary {
+    private static func summary(_ summary: LedgerSummary, _ fraction: Int64) throws -> RunLedger.Summary {
+        func cents(_ amount: Money) throws -> Amount { try decimal(amount, fraction) }
         var rows = try summary.rows.map { row in
             RunLedger.Summary.Row(
                 group: try group(row.group), amounts: try row.amounts.map { try $0.map(cents) }, total: try cents(row.total), average: try row.average.map(cents))

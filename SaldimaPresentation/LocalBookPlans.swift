@@ -14,7 +14,7 @@ extension LocalBook {
 
     func plans() async throws -> ListPlans.Reply {
         let store = try opened().store, today = today
-        let all = try await store.scheduledTransactions()
+        let all = try await store.scheduledTransactions(), own = try await store.bookCurrency()?.code ?? "USD"
         var due: [ListPlans.Due] = [], soon: [ListPlans.Due] = []
         func one(_ found: DueScheduledInstance, count: Int) async throws -> ListPlans.Due {
             // Half of all that moves.
@@ -34,7 +34,7 @@ extension LocalBook {
         }
         func order(_ list: [ListPlans.Due]) -> [ListPlans.Due] { list.sorted { ($0.day.rawValue, $0.plan.rawValue) < ($1.day.rawValue, $1.plan.rawValue) } }
         return .init(
-            currency: try await store.bookCurrency()?.code ?? "USD", plans: try all.map(Self.plan), due: order(due), soon: order(soon))
+            currency: own, plans: try all.map { try Self.plan($0, own) }, due: order(due), soon: order(soon))
     }
 
     func savePlan(_ call: SavePlan) async throws -> SavePlan.Reply {
@@ -47,13 +47,13 @@ extension LocalBook {
         guard !name.isEmpty || !text.isEmpty else { throw Self.invalid(say("Add a description.")) }
         guard !plan.rules.isEmpty, plan.rules.allSatisfy({ (1...1000).contains($0.every) }) else { throw Self.invalid(say("Say how often it happens.")) }
         if case .on(let day) = plan.end, day < plan.start { throw Self.invalid(say("The last day is before the first one.")) }
+        let own = try await currency(of: store)
         let sides: [ScheduledSplit] = if plan.sides.isEmpty, there?.isPlain == false {
             []
         } else if plan.sides.contains(where: \.isFormula) {
             try await formulas(plan.sides, in: store)
         } else {
-            try await checked(plan.sides.map { .init(accountId: $0.accountId, amount: $0.amount, memo: $0.memo) }, in: store)
-                .map { .init(accountGuid: $0.accountGuid, value: $0.value, memo: $0.memo) }
+            try await fixed(plan.sides, in: store, as: plan.currency ?? there?.currency ?? own)
         }
         let rules = plan.rules.map(Self.recurrence)
         let draft = ScheduledTransactionDraft(
@@ -61,7 +61,8 @@ extension LocalBook {
             advanceCreateDays: max(0, plan.daysAhead), advanceRemindDays: max(0, plan.remindDays), start: plan.start.rawValue,
             end: Self.end(plan.end), recurrence: rules[0], also: Array(rules.dropFirst()),
             templateSplits: sides,
-            text: text.isEmpty ? name : text, number: Self.words(plan.number), notes: Self.words(plan.notes))
+            text: text.isEmpty ? name : text, number: Self.words(plan.number), notes: Self.words(plan.notes),
+            currency: plan.currency ?? there.map(\.currency))
         try await saving {
             if call.isNew {
                 try await store.createScheduledTransaction(draft, as: plan.id, ids: ids)
@@ -72,9 +73,18 @@ extension LocalBook {
         return .init(id: plan.id)
     }
 
+    private func fixed(_ sides: [Plan.Side], in store: BookStore, as code: String) async throws -> [ScheduledSplit] {
+        guard sides.count >= 2, Set(sides.map(\.accountId)).count >= 2 else { throw Self.invalid(say("Choose two different accounts.")) }
+        _ = try await check(sides.map(\.accountId), in: store, anyCurrency: true)
+        let splits = try sides.map { ScheduledSplit(accountGuid: $0.accountId, value: try Money.parse($0.amount.rawValue, in: code), memo: Self.words($0.memo)) }
+        guard splits.allSatisfy({ $0.value.num != 0 }) else { throw Self.invalid(say("The amount must be more than zero.")) }
+        guard try splits.reduce(Money.zero, { try Money.add($0, $1.value) }).num == 0 else { throw Self.unequal }
+        return splits
+    }
+
     private func formulas(_ sides: [Plan.Side], in store: BookStore) async throws -> [ScheduledSplit] {
         guard Set(sides.map(\.accountId)).count >= 2 else { throw Self.invalid(say("Choose two different accounts.")) }
-        try await check(sides.map(\.accountId), in: store)
+        _ = try await check(sides.map(\.accountId), in: store, anyCurrency: true)
         return try sides.map { side in
             let debit = Self.words(side.debit ?? ""), credit = Self.words(side.credit ?? "")
             for text in [debit, credit] where !text.isEmpty && !Self.isFormula(text) { throw Self.invalid(say("The app cannot work out \u{201C}\(text)\u{201D}.")) }
@@ -107,12 +117,14 @@ extension LocalBook {
             return .init(id: plan.guid)
         }
         guard plan.canEnter else { throw Self.invalid(Self.onlyDesktop) }
-        if plan.isPlain { _ = try await checked(plan.templateSplits.map { .init(accountId: $0.accountGuid, amount: try Self.cents($0.value), memo: $0.memo) }, in: store) }
+        _ = try await check((plan.templateSplits + plan.formulaSplits).map(\.accountGuid), in: store, anyCurrency: true)
         let letters = call.letters.mapValues { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.value.isEmpty }
         do {
             try await store.check(first, letters: letters, hasDecimalComma: Self.hasDecimalComma)
         } catch FormulaError.unknown(let letter) {
             throw Self.invalid(say("Fill in \u{201C}\(letter)\u{201D} first."))
+        } catch ScheduledTransactionError.noPrice(let unit, let other) {
+            throw Self.noPrice(of: unit, in: other)
         } catch is FormulaError {
             throw Self.invalid(say("No amount comes out of that. Check the numbers."))
         }
@@ -124,7 +136,11 @@ extension LocalBook {
     func enterAutomatic() async throws -> EnterAutomatic.Reply {
         let store = try opened().store, today = today
         let ready = Set(try await store.scheduledTransactions().filter { $0.canEnter && $0.asks.isEmpty }.map(\.guid))
-        let due = try await store.dueScheduledInstances(asOf: today).filter { ready.contains($0.scheduledTransactionGuid) && ($0.action == .autoPost || $0.action == .autoPostNotify) }
+        var due: [DueScheduledInstance] = []
+        for one in try await store.dueScheduledInstances(asOf: today) where ready.contains(one.scheduledTransactionGuid) && (one.action == .autoPost || one.action == .autoPostNotify) {
+            // Without a price for another currency it waits.
+            if try await store.sides(of: one, hasDecimalComma: Self.hasDecimalComma) != nil { due.append(one) }
+        }
         guard !due.isEmpty else { return .init(entries: []) }
         _ = try await saving { try await store.processDueScheduledTransactions(asOf: today, hasDecimalComma: Self.hasDecimalComma, ids: ids) }
         return .init(entries: try due.map { .init(name: $0.name, day: try Self.day($0.date)) })
@@ -132,7 +148,7 @@ extension LocalBook {
 
     // MARK: From one to the other
 
-    static var onlyDesktop: String { say("This one has another currency, or a formula that the app cannot read. Enter it in desktop GnuCash.") }
+    static var onlyDesktop: String { say("This one has shares, or a formula that the app cannot read. Enter it in desktop GnuCash.") }
 
     private static var gonePlan: ToolFailure { ToolFailure(code: .notFound, message: say("This is no longer in your book."), retryable: false) }
 
@@ -165,7 +181,7 @@ extension LocalBook {
         }
     }
 
-    private static func plan(_ one: ScheduledTransaction) throws -> Plan {
+    private static func plan(_ one: ScheduledTransaction, _ own: String) throws -> Plan {
         let end: Plan.End = switch one.end {
         case .date(let day): .on(try Self.day(day))
         case .occurrences(let count): .after(one.remaining ?? count)
@@ -182,6 +198,6 @@ extension LocalBook {
             next: try one.nextDay().map(day), end: end, rules: rules,
             sides: try (one.templateSplits + one.formulaSplits).map {
                 .init(accountId: $0.accountGuid, amount: try cents($0.value), memo: $0.memo, debit: $0.formula?.debit, credit: $0.formula?.credit)
-            }, isPlain: one.isPlain, canEnter: one.canEnter, asks: one.asks)
+            }, isPlain: one.isPlain, canEnter: one.canEnter, asks: one.asks, currency: one.currency == own ? nil : one.currency)
     }
 }

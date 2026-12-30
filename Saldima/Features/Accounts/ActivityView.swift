@@ -65,7 +65,7 @@ struct ActivityView: View {
             List {
                 if let staleness = model.staleness {
                     Label(staleness, systemImage: model.trouble == .offline ? "wifi.slash" : "exclamationmark.circle")
-                        .font(.callout)
+                        .font(.saldimaNote)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }

@@ -14,7 +14,7 @@ struct BankCard: View {
         if pending > 0 {
             Button(action: openReview) {
                 LabeledContent {
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                    Image(systemName: "chevron.right").font(.saldimaSmall.weight(.semibold)).accessibilityHidden(true)
                 } label: {
                     Label(
                         pending == 1 ? say("1 transaction to review") : say("\(count: pending) transactions to review"),
@@ -46,7 +46,7 @@ struct BankRefreshRow: View {
         .announces(bank.isRefreshing ? nil : bank.outcome.joined(separator: ". "))
         ForEach(bank.outcome, id: \.self) { line in
             Text(line)
-                .font(.callout)
+                .font(.saldimaNote)
                 .foregroundStyle(.secondary)
         }
     }

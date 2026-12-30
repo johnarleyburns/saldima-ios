@@ -16,6 +16,7 @@ struct ReportGrid: View {
     private var titleHeight: CGFloat { columns.indices.compactMap { heights[$0] }.max() ?? 0 }
     @State private var heights: [Int: CGFloat] = [:]
     @Environment(\.layoutDirection) private var direction
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         ScrollView(.horizontal) {
@@ -47,8 +48,8 @@ struct ReportGrid: View {
 
     @ViewBuilder private func name(_ row: ReportModel.Row) -> some View {
         let words = VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(row.title).lineLimit(2)
-            if !row.detail.isEmpty { Text(row.detail).font(.saldimaCaption).foregroundStyle(.secondary).lineLimit(1) }
+            Text(row.title).lineLimit(size.isAccessibilitySize ? nil : 2)
+            if !row.detail.isEmpty { Text(row.detail).font(.saldimaCaption).foregroundStyle(.secondary).lineLimit(size.isAccessibilitySize ? nil : 4) }
         }
         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).padding(.leading, CGFloat(min(row.depth, 4)) * Spacing.s)
         if let open = opens(row) {

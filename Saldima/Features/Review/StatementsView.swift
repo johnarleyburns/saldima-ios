@@ -50,7 +50,7 @@ struct StatementsView: View {
             }
         }
         .savesStatements(model)
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaBar(edge: .bottom) {
             if model.ready > 0, model.saving == nil {
                 Button { Task { await model.saveReady() } } label: {
                     Text(model.ready == 1 ? say("Save the one that is ready") : say("Save \(count: model.ready) that are ready")).frame(maxWidth: .infinity)
@@ -73,7 +73,7 @@ private struct StatementRow: View {
         Label {
             VStack(alignment: .leading) {
                 Text(row.title)
-                Text(words).font(.callout).foregroundStyle(.secondary)
+                Text(words).font(.saldimaNote).foregroundStyle(.secondary)
             }
         } icon: {
             Image(systemName: icon).foregroundStyle(row.state == .reconciled ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
@@ -130,7 +130,7 @@ private struct StatementLinesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(model.saving != nil)
         .savesStatements(model)
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaBar(edge: .bottom) {
             if model.row(id)?.state == .ready, model.saving == nil {
                 Button { Task { await model.save(id) } } label: { Text("Save and reconcile").frame(maxWidth: .infinity) }
                     .buttonStyle(.glassProminent)

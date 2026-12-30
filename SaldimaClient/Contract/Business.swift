@@ -16,10 +16,14 @@ public struct PartnerCard: Codable, Equatable, Hashable, Sendable {
     public var notes: String
     /// The card of the business that an employee has.
     public var cardAccountId: Guid?
+    /// What its invoices or bills are in. Nil for the book's own, or for what it has.
+    public var currency: String?
 
     public init(
-        name: String = "", contact: String = "", address: [String] = [], phone: String = "", email: String = "", notes: String = "", cardAccountId: Guid? = nil
+        name: String = "", contact: String = "", address: [String] = [], phone: String = "", email: String = "", notes: String = "", cardAccountId: Guid? = nil,
+        currency: String? = nil
     ) {
+        self.currency = currency
         self.cardAccountId = cardAccountId
         self.name = name
         self.contact = contact
@@ -402,8 +406,10 @@ public struct ListBusiness: ToolCall, Equatable {
     public struct Ahead: Codable, Equatable, Sendable {
         public let partnerId: Guid
         public let amount: Amount
+        public let currency: String
 
-        public init(partnerId: Guid, amount: Amount) {
+        public init(partnerId: Guid, amount: Amount, currency: String) {
+            self.currency = currency
             self.partnerId = partnerId
             self.amount = amount
         }
@@ -454,12 +460,17 @@ public struct ListBusiness: ToolCall, Equatable {
         public let chargeToId: Guid?
         /// The number of the invoice that has a line of this bill or voucher, which can then not be changed.
         public let chargedOn: String?
+        public let currency: String
+        /// What is open, in the currency of the book, at the price nearest to today. Nil when there is none.
+        public let worth: Amount?
 
         public init(
             id: Guid, number: String, partnerId: Guid, partnerName: String, opened: Day, posted: Day?, due: Day?, reference: String,
             notes: String, isCreditNote: Bool, total: Amount?, open: Amount, lines: [Line], payments: [Payment], canEdit: Bool,
-            taxes: [Tax] = [], termsId: Guid? = nil, jobId: Guid? = nil, card: Amount? = nil, chargeToId: Guid? = nil, chargedOn: String? = nil
+            taxes: [Tax] = [], termsId: Guid? = nil, jobId: Guid? = nil, card: Amount? = nil, chargeToId: Guid? = nil, chargedOn: String? = nil,
+            currency: String, worth: Amount?
         ) {
+            (self.currency, self.worth) = (currency, worth)
             self.chargeToId = chargeToId
             self.chargedOn = chargedOn
             self.card = card
@@ -666,11 +677,14 @@ public struct PayDocument: ToolCall, Equatable {
     public let existing: Guid?
     /// More than is open is kept for the next one. Otherwise it is refused.
     public let keepsRest: Bool
+    /// What went into or out of the account, when that is in another currency. Nil for what the amount is worth that day.
+    public let paid: Amount?
 
     public init(
         id: Guid, paymentId: Guid, amount: Amount, date: Day, accountId: Guid, number: String = "", memo: String = "", existing: Guid? = nil,
-        keepsRest: Bool = false
+        keepsRest: Bool = false, paid: Amount? = nil
     ) {
+        self.paid = paid
         self.keepsRest = keepsRest
         self.existing = existing
         self.id = id

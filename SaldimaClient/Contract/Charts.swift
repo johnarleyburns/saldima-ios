@@ -57,12 +57,27 @@ public struct ChartChoices: Codable, Equatable, Sendable {
     public var reserve: Amount?
     public var goal: Amount?
 
+    /// Where the prices of a chart of prices come from.
+    public enum Quotes: String, Codable, CaseIterable, Identifiable, Sendable {
+        /// What shares were bought and sold for, the mean of that, and the prices in the book.
+        case paid, mean, list
+        public var id: Self { self }
+    }
+
+    /// Of a chart of prices: of what, and in what. Nil for the first shares in the book, and for its own currency.
+    public var unit: UnitCard?
+    public var currency: UnitCard?
+    public var quotes = Quotes.paid
+    /// How many shares one dollar buys.
+    public var isTurned = false
+
     public init() {}
 
     /// As GnuCash starts this one.
     public static func usual(for report: ReportName) -> ChartChoices {
         var choices = ChartChoices()
         if report == .balanceForecast { (choices.step, choices.look) = (.day, .line) }
+        if report == .priceChart { choices.look = .line }
         return choices
     }
 }
@@ -90,6 +105,8 @@ public struct RunChart: ToolCall, Equatable {
     public struct Series: Codable, Equatable, Sendable {
         public enum Kind: Codable, Hashable, Sendable {
             case account(Guid)
+            /// A currency or a kind of shares, and what one of them was worth.
+            case unit, price
             case part(StatementPart)
             case other, net, moneyIn, moneyOut
             /// Of a balance.
@@ -121,9 +138,12 @@ public struct RunChart: ToolCall, Equatable {
         public let totals: [Amount]
         /// False when something in another currency could not be counted.
         public let complete: Bool
+        /// Of a chart of prices: what there is to choose from, and what was taken.
+        public let units: [UnitCard]?
+        public let unit: UnitCard?
 
-        public init(currency: String, points: [Point], series: [Series], totals: [Amount], complete: Bool) {
-            (self.currency, self.points, self.series, self.totals, self.complete) = (currency, points, series, totals, complete)
+        public init(currency: String, points: [Point], series: [Series], totals: [Amount], complete: Bool, units: [UnitCard]? = nil, unit: UnitCard? = nil) {
+            (self.currency, self.points, self.series, self.totals, self.complete, self.units, self.unit) = (currency, points, series, totals, complete, units, unit)
         }
     }
 }

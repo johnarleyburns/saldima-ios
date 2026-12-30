@@ -124,7 +124,7 @@ private struct BudgetRow: View {
                 Text(row.rest).font(.saldimaAmount).foregroundStyle(row.isOver ? Color.saldimaProblem : Color.primary)
             }
             if let share = row.share {
-                ProgressView(value: share).tint(row.isOver ? Color.saldimaProblem : Color.accentColor)
+                ProgressView(value: share).tint(row.isOver ? Color.saldimaProblem : Color.saldimaAccent)
             }
             if !row.note.isEmpty { Text(row.note).font(.saldimaCaption).foregroundStyle(.secondary) }
         }
@@ -150,7 +150,7 @@ private struct PlanAmountView: View {
             Form {
                 if let problem = model.problem { Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem) }
                 Section {
-                    LabeledContent("Planned") {
+                    LabeledContent(model.plannedTitle(row)) {
                         TextField(AmountText.zero, text: $amount).keyboardType(.decimalPad).focused($types).multilineTextAlignment(.trailing)
                     }
                     if model.period != nil {

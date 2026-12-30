@@ -19,6 +19,8 @@ extension LocalBook {
         case .averageBalance:
             let chosen = choices.accounts.map { choices.includesChildren ? book.withChildren($0) : $0 } ?? Self.all([.assets, .liabilities], all.map(\.account))
             return try reply(book.averageBalances(of: chosen, from: from, to: to, step, leavesOutInner: choices.leavesOutInner), currency, book, to)
+        case .securities: return try await securities(call, currency, book, store)
+        case .priceChart: return try await prices(call, currency, store)
         case .balanceForecast: return try await forecast(call, step, currency, book, all.map(\.account), store)
         case .assetChart: part = .assets
         case .liabilityChart: part = .liabilities
@@ -51,7 +53,8 @@ extension LocalBook {
     }
 
     private func reply(_ data: ChartData, _ names: [Guid: String], _ currency: String, _ book: ReportBook, _ to: String) throws -> RunChart.Reply {
-        .init(
+        func cents(_ amount: Money) throws -> Amount { try Self.decimal(amount, Money.parts(of: currency)) }
+        return .init(
             currency: currency,
             points: try data.points.map { point in
                 guard let to = Day(point.to) else { throw ClientError.badReply }
@@ -62,19 +65,21 @@ extension LocalBook {
                 switch line.name {
                 case .account(let id): (kind, name) = (.account(id), names[id] ?? "")
                 case .part(let part): (kind, name) = (.part(Self.part(part)), "")
+                case .unit(let unit): (kind, name) = (.unit, unit.id)
                 case .other: (kind, name) = (.other, "")
                 case .net: (kind, name) = (.net, "")
                 case .moneyIn: (kind, name) = (.moneyIn, "")
                 case .moneyOut: (kind, name) = (.moneyOut, "")
                 }
-                return .init(kind: kind, name: name, amounts: try line.amounts.map(Self.cents), shares: line.shares.map { Double($0.num) / Double($0.denom) })
+                return .init(kind: kind, name: name, amounts: try line.amounts.map(cents), shares: line.shares.map { Double($0.num) / Double($0.denom) })
             },
-            totals: try data.totals.map(Self.cents), complete: try !book.lacksPrices(on: to, .nearest))
+            totals: try data.totals.map(cents), complete: try !book.lacksPrices(on: to, .nearest))
     }
 
     private func reply(_ periods: [BalancePeriod], _ currency: String, _ book: ReportBook, _ to: String) throws -> RunChart.Reply {
+        func cents(_ amount: Money) throws -> Amount { try Self.decimal(amount, Money.parts(of: currency)) }
         func line(_ kind: RunChart.Series.Kind, _ amount: (BalancePeriod) -> Money) throws -> RunChart.Series {
-            .init(kind: kind, name: "", amounts: try periods.map { try Self.cents(amount($0)) }, shares: [])
+            .init(kind: kind, name: "", amounts: try periods.map { try cents(amount($0)) }, shares: [])
         }
         return .init(
             currency: currency,
@@ -85,7 +90,65 @@ extension LocalBook {
             series: periods.isEmpty ? [] : [
                 try line(.average, \.average), try line(.highest, \.highest), try line(.lowest, \.lowest), try line(.moneyIn, \.gained), try line(.moneyOut, \.lost),
             ],
-            totals: try periods.map { try Self.cents($0.average) }, complete: try !book.lacksPrices(on: to, .nearest))
+            totals: try periods.map { try cents($0.average) }, complete: try !book.lacksPrices(on: to, .nearest))
+    }
+
+    private func securities(_ call: RunChart, _ currency: String, _ book: ReportBook, _ store: BookStore) async throws -> RunChart.Reply {
+        var options = ChartOptions()
+        (options.accounts, options.maximum) = (call.choices.accounts, call.choices.maximum ?? 7)
+        options.order = switch call.choices.order {
+        case .amount: .amount
+        case .code: .code
+        case .name: .name
+        }
+        let known = Dictionary(uniqueKeysWithValues: try await store.unitsInUse().map { ($0.ref, $0.name) }), day = call.to.rawValue
+        let data = try book.byUnit(on: day, base: CommodityRef(space: "CURRENCY", id: currency), options, names: known)
+        return .init(
+            currency: currency, points: [.init(from: nil, to: call.to)],
+            series: try data.series.map { line in
+                let shares = line.shares.map { Double($0.num) / Double($0.denom) }
+                guard case .unit(let unit) = line.name else { return .init(kind: .other, name: "", amounts: try line.amounts.map(Self.cents), shares: shares) }
+                let long = known[unit].flatMap { $0.isEmpty ? nil : $0 }
+                return .init(kind: .unit, name: call.choices.hasLongNames ? long ?? unit.id : unit.id, amounts: try line.amounts.map(Self.cents), shares: shares)
+            },
+            totals: try data.totals.map(Self.cents), complete: try !book.lacksPrices(on: day, .nearest))
+    }
+
+    private func prices(_ call: RunChart, _ currency: String, _ store: BookStore) async throws -> RunChart.Reply {
+        let units = try await store.unitsInUse().map { UnitCard(space: $0.ref.space, code: $0.ref.id, name: $0.name) }, choices = call.choices
+        let other = choices.currency ?? UnitCard(space: "CURRENCY", code: currency)
+        // Currencies come before shares there.
+        let unit = choices.unit ?? units.first { !$0.isCurrency } ?? units.first { $0 != other }
+        guard let unit, unit != other else { return .init(currency: other.code, points: [], series: [], totals: [], complete: true, units: units, unit: unit) }
+        func ref(_ unit: UnitCard) -> CommodityRef { .init(space: unit.space, id: unit.code) }
+        let source: PriceHistorySource = switch choices.quotes {
+        case .paid: .paid
+        case .mean: .mean
+        case .list: .list
+        }
+        let found = try await store.priceHistory(of: ref(unit), in: ref(other), from: call.from.rawValue, to: call.to.rawValue, source)
+        let amounts = try found.map { point in
+            guard choices.isTurned else { return try Self.price(point.price) }
+            // One dollar in shares is mostly a small part of one.
+            let (top, isTooHigh) = point.price.denom.multipliedReportingOverflow(by: 1_000_000)
+            guard !isTooHigh else { throw MoneyError.overflow }
+            return try Self.price(Money(num: top / point.price.num, denom: 1_000_000))
+        }
+        return .init(
+            currency: choices.isTurned ? unit.code : other.code,
+            points: try found.map { point in
+                guard let day = Day(point.day) else { throw ClientError.badReply }
+                return .init(from: nil, to: day)
+            },
+            series: found.isEmpty ? [] : [.init(kind: .price, name: "", amounts: amounts, shares: [])], totals: amounts, complete: true, units: units, unit: unit)
+    }
+
+    /// With two places, and up to six where it has them.
+    private static func price(_ price: Money) throws -> Amount {
+        var text = try price.formatted(fraction: 1_000_000)
+        while text.hasSuffix("0"), text.split(separator: ".").last.map({ $0.count > 2 }) == true { text.removeLast() }
+        guard let amount = Amount(text) else { throw ClientError.badReply }
+        return amount
     }
 
     /// The balance of these accounts with everything that is scheduled.
@@ -93,20 +156,22 @@ extension LocalBook {
         _ call: RunChart, _ step: ChartOptions.Step, _ currency: String, _ book: ReportBook, _ accounts: [Account], _ store: BookStore
     ) async throws -> RunChart.Reply {
         let choices = call.choices, chosen = choices.accounts ?? Self.all([.assets], accounts)
-        let found = try await store.forecast(of: chosen.subtracting(try await store.foreignAccounts().keys), from: call.from.rawValue, to: call.to.rawValue, step, hasDecimalComma: Self.hasDecimalComma)
+        let found = try await store.forecast(of: chosen, from: call.from.rawValue, to: call.to.rawValue, step, hasDecimalComma: Self.hasDecimalComma)
+        let planned = book.hasOtherUnits ? try await store.plannedEntries(from: call.from.rawValue, to: call.to.rawValue, hasDecimalComma: Self.hasDecimalComma) : []
         func line(_ kind: RunChart.Series.Kind, _ amounts: [Money]) throws -> RunChart.Series { .init(kind: kind, name: "", amounts: try amounts.map(Self.cents), shares: []) }
         var series = [try line(.balance, found.map(\.balance))]
         if choices.hasLowest { series.append(try line(.lowest, found.map(\.lowest))) }
-        let reserve = try choices.reserve.map { try Money.parseHalfUp($0.rawValue, fraction: 100) }
+        let reserve = try choices.reserve.map { try Money.parse($0.rawValue, in: currency) }
         if let reserve { series.append(try line(.reserve, found.map { _ in reserve })) }
-        if let goal = try choices.goal.map({ try Money.add(Money.parseHalfUp($0.rawValue, fraction: 100), reserve ?? .zero) }) { series.append(try line(.goal, found.map { _ in goal })) }
+        if let goal = try choices.goal.map({ try Money.add(Money.parse($0.rawValue, in: currency), reserve ?? .zero) }) { series.append(try line(.goal, found.map { _ in goal })) }
         return .init(
             currency: currency,
             points: try found.map { point in
                 guard let day = Day(point.day) else { throw ClientError.badReply }
                 return .init(from: nil, to: day)
             },
-            series: found.isEmpty ? [] : series, totals: try found.map { try Self.cents($0.balance) }, complete: !book.leavesSomeOut(until: call.to.rawValue))
+            series: found.isEmpty ? [] : series, totals: try found.map { try Self.cents($0.balance) },
+            complete: try !book.lacksPrices(on: call.to.rawValue, .nearest) && !planned.contains(where: \.lacksPrice))
     }
 
     /// GnuCash's usual ones: a cash flow is that of the assets, an average balance has the debts too.

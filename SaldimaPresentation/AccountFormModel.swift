@@ -119,7 +119,7 @@ public final class AccountFormModel: Identifiable {
     public var canChangeUnit: Bool { known?.isUsed != true && !isShares }
 
     public var units: [String] {
-        let all = Locale.commonISOCurrencyCodes.filter { Money.coins(of: $0) <= 100 }
+        let all = Locale.commonISOCurrencyCodes
         let used = Set(overview.overview?.accounts.filter { $0.isShares != true }.map(\.currency) ?? [])
         // The ones in the book first.
         return (used.union([card.unit])).sorted() + all.filter { !used.contains($0) && $0 != card.unit }
@@ -163,7 +163,7 @@ public final class AccountFormModel: Identifiable {
     /// GnuCash asks for it with a new account that has a balance of its own.
     public var takesOpening: Bool { isNew && !card.isGroup && ["BANK", "CASH", "CREDIT", "ASSET", "LIABILITY"].contains(card.type) }
     public var openingTitle: String { ["CREDIT", "LIABILITY"].contains(card.type) ? say("Owed so far") : say("In it so far") }
-    private var amount: Amount? { NewReceiptModel.amount(from: opening) }
+    private var amount: Amount? { NewReceiptModel.amount(from: opening, in: card.unit) }
 
     // MARK: Changes
 

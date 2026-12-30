@@ -94,7 +94,7 @@ struct AccountFormView: View {
             if model.takesOpening {
                 Section {
                     LabeledContent(model.openingTitle) {
-                        TextField(AmountText.zero, text: $model.opening).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                        TextField(AmountText.zero(in: model.card.unit), text: $model.opening).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                     }
                     if !model.opening.isEmpty { DatePicker("Date", selection: $model.openedOn, displayedComponents: .date) }
                 }

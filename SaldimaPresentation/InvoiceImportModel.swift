@@ -149,7 +149,7 @@ public final class InvoiceImportModel: Identifiable {
             }
             let day = Day(item.opened).map(business.when.fullDay) ?? ""
             let worked = item.problem == nil && missingTax(item) == nil ? business.worked(lines(item))?.total : nil
-            let total = worked.flatMap { try? $0.formatted(fraction: 100) }.flatMap(Amount.init)
+            let total = worked.flatMap { try? $0.written() }.flatMap(Amount.init)
             let name = item.partnerName.isEmpty
                 ? business.partners.first { $0.number == item.partnerNumber }?.card.name ?? say("Customer \(item.partnerNumber)") : item.partnerName
             return Row(

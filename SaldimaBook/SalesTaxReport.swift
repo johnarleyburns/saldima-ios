@@ -73,10 +73,13 @@ public struct TaxOptions: Equatable, Sendable {
     }
 
     /// What one transaction says in each column. Nil where it has no side of that kind, which is not the same as nothing.
-    func amounts(_ transaction: StoredTransaction, _ columns: [Column], _ isOwed: (Guid) -> Bool) throws -> [Money?] {
+    /// Other currencies count at the price nearest to its day, whatever other prices are chosen, as in GnuCash.
+    func amounts(_ transaction: StoredTransaction, _ columns: [Column], _ units: LedgerUnits, _ isOwed: (Guid) -> Bool) throws -> [Money?] {
         var bySide: [Guid: Money] = [:]
+        let day = String(transaction.date.prefix(10))
         for split in transaction.splits {
-            bySide[split.accountGuid] = try Money.add(bySide[split.accountGuid] ?? .zero, transaction.voided ? split.voidFormerValue ?? split.value : split.value)
+            let worth = transaction.voided ? units.voided(split) : try units.worth(units.own(split), in: split.accountGuid, on: day)
+            bySide[split.accountGuid] = try Money.add(bySide[split.accountGuid] ?? .zero, worth)
         }
         func sum(_ accounts: [Guid]) throws -> Money? {
             let found = accounts.compactMap { bySide[$0] }
@@ -117,8 +120,8 @@ extension ReportBook {
     /// What the amounts of each line of this statement are.
     public func taxColumns(_ options: TaxOptions) -> [TaxOptions.Column] { options.columns { parts[$0]?.isCreditNormal ?? false } }
 
-    func taxAmounts(_ transaction: StoredTransaction, _ options: TaxOptions, _ columns: [TaxOptions.Column]) throws -> [Money?] {
-        try options.amounts(transaction, columns) { parts[$0]?.isCreditNormal ?? false }
+    func taxAmounts(_ transaction: StoredTransaction, _ options: TaxOptions, _ columns: [TaxOptions.Column], _ units: LedgerUnits) throws -> [Money?] {
+        try options.amounts(transaction, columns, units) { parts[$0]?.isCreditNormal ?? false }
     }
 
     /// GnuCash's General Journal: every transaction once, with all of its sides below it.
@@ -127,22 +130,31 @@ extension ReportBook {
     ) throws -> [LedgerLine] {
         let kept = transactions.filter { transaction in
             (from...to).contains(String(transaction.date.prefix(10))) && !transaction.voided && !transaction.splits.isEmpty
-                && !transaction.splits.contains { foreign.contains($0.accountGuid) }
         }
-        var lines: [LedgerLine] = [], total = Sums()
+        // As in GnuCash each side is in the unit of its account, and there is a total for each unit.
+        let units = LedgerUnits(units, transactions, .nearest, only: nil)
+        var lines: [LedgerLine] = [], totals: [CommodityRef?: Sums] = [:]
         for transaction in inRegisterOrder(kept, details, order) {
             let entry = Entry(transaction, transaction.splits[0], details[transaction.guid] ?? TransactionDetails(), amount: .zero)
             var line = try self.line(.entry, entry, .creditAccounts)
             (line.amount, line.shown, line.balance, line.account, line.reconciled, line.memo, line.other) = (nil, nil, nil, nil, nil, "", nil)
             lines.append(line)
             for split in transaction.splits {
-                try total.add(split.value, isTurned: false)
-                var side = try self.line(.otherSide, Entry(transaction, split, entry.details, amount: split.value), .creditAccounts)
+                let unit = units.foreign(split.accountGuid), amount = units.own(split)
+                try totals[unit, default: Sums()].add(amount, isTurned: false)
+                var side = try self.line(.otherSide, Entry(transaction, split, entry.details, amount: amount), .creditAccounts)
+                (side.unit, side.isShares) = (unit?.id, unit.map { $0.space != "CURRENCY" } ?? false)
                 (side.balance, side.notes) = (nil, "")
                 lines.append(side)
             }
         }
-        if !lines.isEmpty { lines.append(total.line(.grandTotal)) }
+        // The book's own currency first, and shares last.
+        func rank(_ unit: CommodityRef?) -> (Int, String) { unit.map { ($0.space == "CURRENCY" ? 1 : 2, $0.id) } ?? (0, "") }
+        for (unit, sums) in totals.sorted(by: { rank($0.key) < rank($1.key) }) {
+            var line = sums.line(.grandTotal)
+            (line.unit, line.isShares) = (unit?.id, unit.map { $0.space != "CURRENCY" } ?? false)
+            lines.append(line)
+        }
         return lines
     }
 }

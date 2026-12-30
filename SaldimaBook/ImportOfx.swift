@@ -79,15 +79,15 @@ public func isOfx(_ text: String) -> Bool {
 }
 
 /// What was in the account when the bank wrote the file.
-func ofxBalance(_ text: String) -> StatementFile.Balance? {
+func ofxBalance(_ text: String, coins: Int64 = 100) -> StatementFile.Balance? {
     guard let start = text.range(of: "<LEDGERBAL>", options: .caseInsensitive) else { return nil }
     let block = String(text[start.upperBound...].prefix(400))
-    guard let amount = parseImportAmount(field(block, "BALAMT")), let date = parseImportDate(field(block, "DTASOF"))
+    guard let amount = parseImportAmount(field(block, "BALAMT"), coins: coins), let date = parseImportDate(field(block, "DTASOF"))
     else { return nil }
     return .init(date: date, amount: amount)
 }
 
-public func parseOfx(_ text: String) throws -> ImportResult {
+public func parseOfx(_ text: String, coins: Int64 = 100) throws -> ImportResult {
     let blocks = statementBlocks(text)
     guard !blocks.isEmpty else { throw ImportFormatError(say("No OFX transactions found.")) }
 
@@ -99,7 +99,7 @@ public func parseOfx(_ text: String) throws -> ImportResult {
             warnings.append(say("transaction \(count: index + 1): skipped (invalid date)"))
             continue
         }
-        guard let amount = parseImportAmount(field(block, "TRNAMT")) else {
+        guard let amount = parseImportAmount(field(block, "TRNAMT"), coins: coins) else {
             warnings.append(say("transaction \(count: index + 1): skipped (invalid amount)"))
             continue
         }

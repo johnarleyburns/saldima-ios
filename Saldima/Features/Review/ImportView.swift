@@ -169,7 +169,7 @@ struct ImportView: View {
             if model.canTurnAround { Toggle("Turn around", isOn: $model.isTurnedAround) }
             if !model.warnings.isEmpty {
                 DisclosureGroup(say("\(count: model.warnings.count) lines left out")) {
-                    ForEach(Array(model.warnings.enumerated()), id: \.offset) { Text($0.element).font(.callout) }
+                    ForEach(Array(model.warnings.enumerated()), id: \.offset) { Text($0.element).font(.saldimaNote) }
                 }
             }
         } footer: {

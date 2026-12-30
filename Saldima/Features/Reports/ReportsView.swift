@@ -9,8 +9,24 @@ import SaldimaPresentation
 
 /// Every report, in GnuCash's groups.
 struct ReportsView: View {
+    @Bindable var model: SavedReportsModel
+    @State private var isPicking = false
+
     var body: some View {
         List {
+            if !model.reports.isEmpty {
+                Section("Saved") {
+                    ForEach(model.reports) { saved in
+                        NavigationLink(value: Route.savedReport(saved)) {
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
+                                Text(saved.name)
+                                if saved.name != ReportModel.title(of: saved.report) { Text(ReportModel.title(of: saved.report)).font(.saldimaCaption).foregroundStyle(.secondary) }
+                            }
+                        }
+                        .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { Task { await model.delete(saved) } } }
+                    }
+                }
+            }
             ForEach(ReportModel.groups, id: \.title) { group in
                 Section(group.title) {
                     ForEach(group.reports) { NavigationLink(ReportModel.title(of: $0), value: Route.report($0)) }
@@ -19,6 +35,25 @@ struct ReportsView: View {
         }
         .navigationTitle("Reports")
         .navigationBarTitleDisplayMode(.inline)
+        .task { await model.load() }
+        .toolbar {
+            Menu("Saved reports", systemImage: "ellipsis") {
+                Button("Take in from GnuCash", systemImage: "square.and.arrow.down") { isPicking = true }
+                if let file = model.file {
+                    ShareLink(item: SavedReportsFile(text: file), preview: SharePreview(SavedReportsModel.fileName, image: Image(systemName: "doc.text"))) {
+                        Label("For GnuCash", systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
+        .fileImporter(isPresented: $isPicking, allowedContentTypes: [.item]) { result in
+            if case .success(let url) = result { Task { await model.takeIn(BookFile.contents(of: url)) } }
+        }
+        .alert("Saved reports", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
+            Button("OK") {}
+        } message: {
+            Text(model.notice ?? "")
+        }
     }
 }
 
@@ -31,6 +66,8 @@ struct ReportView: View {
     @State private var opened: Route?
     @State private var showsOptions = false
     @State private var isPrinting = false
+    @State private var asksForLots = false
+    @State private var lotTrouble: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(app: AppModel, session: Session, report: ReportName, account: Guid? = nil) {
@@ -38,6 +75,13 @@ struct ReportView: View {
         self.session = session
         overview = session.overview
         _model = State(initialValue: session.report(report, of: account))
+    }
+
+    init(app: AppModel, session: Session, saved: SavedReport) {
+        self.app = app
+        self.session = session
+        overview = session.overview
+        _model = State(initialValue: session.report(saved))
     }
 
     /// About one customer or job, opened from there.
@@ -54,11 +98,16 @@ struct ReportView: View {
                 budget
             } else {
                 Section {
-                    if model.report == .transactionBreakdown {
+                    if model.isOfOneAccount {
                         NavigationLink {
-                            ReportAccountView(accounts: overview.overview?.accounts.filter { !$0.placeholder } ?? [], chosen: $model.account)
+                            ReportAccountView(accounts: overview.overview?.accounts.filter { !$0.placeholder && (model.report != .averageCost || $0.isShares == true) } ?? [], chosen: $model.account)
                         } label: {
                             LabeledContent("Account", value: model.account.flatMap { overview.account($0)?.path } ?? say("Choose"))
+                        }
+                    }
+                    if model.report == .priceChart, model.units.count > 1 {
+                        Picker("Share or currency", selection: $model.unit) {
+                            ForEach(model.units.filter { $0 != model.priceCurrency }) { Text(model.name(of: $0)).tag(UnitCard?.some($0)) }
                         }
                     }
                     period
@@ -82,6 +131,23 @@ struct ReportView: View {
                     }
                 } footer: {
                     if let caveat = model.caveat { Text(caveat) }
+                }
+                if model.canMakeLots {
+                    Section {
+                        Button("Put shares into lots") { asksForLots = true }
+                            .confirmationDialog("Put shares into lots?", isPresented: $asksForLots, titleVisibility: .visible) {
+                                Button("Put into lots") {
+                                    Task {
+                                        lotTrouble = await model.makeLots()
+                                        await overview.refreshAfterChange()
+                                    }
+                                }
+                            } message: {
+                                Text("What was sold comes from the oldest shares. A sale from several lots is divided, and all amounts stay the same.")
+                            }
+                    } footer: {
+                        if let lotTrouble { Text(lotTrouble).foregroundStyle(Color.saldimaProblem) }
+                    }
                 }
             } else if let trouble = model.trouble {
                 TroubleView(trouble: trouble) { await model.load() }
@@ -120,7 +186,7 @@ struct ReportView: View {
                 }
             }
         }
-        .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model) }
+        .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model, saved: session?.savedReports) }
         .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, model: model) }
     }
 
@@ -225,7 +291,7 @@ struct ReportView: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(row.title)
+                    named(row)
                     ForEach(Array(zip(columns, row.amounts).enumerated()), id: \.offset) { _, one in
                         if !one.1.isEmpty { LabeledContent(one.0) { Text(one.1).font(.saldimaRowAmount) }.font(.saldimaCaption) }
                     }
@@ -245,9 +311,13 @@ private struct ReportOptionsView: View {
     let app: AppModel
     let accounts: [Overview.Account]
     @Bindable var model: ReportModel
+    /// Nil for one that belongs to a customer.
+    let saved: SavedReportsModel?
+    @State private var asksForName = false
+    @State private var name = ""
     @Environment(\.dismiss) private var dismiss
 
-    private var hasTable: Bool { !model.hasDetails && ![.trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
+    private var hasTable: Bool { !model.hasDetails && !model.report.isPortfolio && ![.shareLots, .averageCost, .trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
     private var choosesAccounts: Bool { model.report == .equityStatement || model.report == .cashFlow }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss || model.report == .budgetIncome }
     private var parts: [StatementPart] {
@@ -266,6 +336,13 @@ private struct ReportOptionsView: View {
                     }
                 }
                 if model.report == .customerSummary { customers }
+                if model.report.isPortfolio { portfolio }
+                if model.report == .shareLots { lots }
+                if model.report == .averageCost {
+                    Section { Toggle("Costs of buying are part of the cost", isOn: $model.capitalizes) } footer: {
+                        Text("Otherwise they are taken from the gain at once.")
+                    }
+                }
                 if model.report == .taxReturn { tax }
                 if model.report.isBudget { budget }
                 if hasTable { table }
@@ -314,10 +391,26 @@ private struct ReportOptionsView: View {
                         }
                     }
                 }
-                if model.isChanged {
-                    Section { Button("Reset the options") { model.resetOptions() } }
+                Section {
+                    if model.isChanged { Button("Reset the options") { model.resetOptions() } }
+                    if let saved {
+                        Button("Save this report") {
+                            name = saved.suggestion(for: model)
+                            asksForName = true
+                        }
+                        .alert("Save this report", isPresented: $asksForName) {
+                            TextField("Name", text: $name)
+                            Button("Save") { Task { if await saved.save(model, as: name) { dismiss() } } }
+                            Button("Cancel", role: .cancel) {}
+                        } message: {
+                            Text("It keeps its options and its period, and stands above the other reports.")
+                        }
+                    }
+                } footer: {
+                    if let problem = saved?.problem { Text(problem).foregroundStyle(Color.saldimaProblem) }
                 }
             }
+            .roomyPickers()
             .navigationTitle("Options")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
@@ -373,6 +466,49 @@ private struct ReportOptionsView: View {
             }
         } footer: {
             Text("What is paid from March to the end of February counts for the year in which March was.")
+        }
+    }
+
+    @ViewBuilder private var portfolio: some View {
+        if model.report == .investmentGains {
+            Section {
+                Picker("When some are sold", selection: $model.portfolio.basis) {
+                    ForEach(PortfolioChoices.Basis.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
+                }
+                Picker("Fees", selection: $model.portfolio.fees) {
+                    ForEach(PortfolioChoices.Fees.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
+                }
+            }
+        }
+        Section {
+            NavigationLink {
+                ReportAccountsView(accounts: accounts.filter { $0.isShares == true }, chosen: $model.portfolio.accounts)
+            } label: {
+                LabeledContent("Accounts", value: model.portfolio.accounts.map { "\($0.count)" } ?? say("All"))
+            }
+            Picker("Price", selection: $model.portfolio.prices) {
+                ForEach([ReportChoices.Prices.nearest, .before, .latest]) { Text(ReportModel.name(of: $0)).tag($0) }
+            }
+            Toggle("Prices from the list first", isOn: $model.portfolio.prefersList)
+            Toggle("Shares that are all sold", isOn: $model.portfolio.showsEmpty)
+        } footer: {
+            Text("Without a price in the list, the one that was paid last counts.")
+        }
+    }
+
+    private var lots: some View {
+        Section {
+            NavigationLink {
+                ReportAccountsView(accounts: accounts.filter { $0.isShares == true }, chosen: $model.lots.accounts)
+            } label: {
+                LabeledContent("Accounts", value: model.lots.accounts.map { "\($0.count)" } ?? say("All"))
+            }
+            Picker("Price", selection: $model.lots.prices) {
+                ForEach([ReportChoices.Prices.before, .nearest, .latest]) { Text(ReportModel.name(of: $0)).tag($0) }
+            }
+            Toggle("Lots that are all sold", isOn: $model.lots.showsClosed)
+        } footer: {
+            Text("What was bought in more than one step counts from the last one.")
         }
     }
 
@@ -537,6 +673,15 @@ private struct CsvFile: Transferable {
         // The mark at the start tells Excel that it is UTF-8.
         DataRepresentation(exportedContentType: .commaSeparatedText) { Data(("\u{FEFF}" + $0.text).utf8) }
             .suggestedFileName { $0.name + ".csv" }
+    }
+}
+
+/// The saved reports, as desktop GnuCash keeps them.
+private struct SavedReportsFile: Transferable {
+    let text: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .data) { Data($0.text.utf8) }.suggestedFileName(SavedReportsModel.fileName)
     }
 }
 

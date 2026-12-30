@@ -159,8 +159,11 @@ extension ReportBook {
     }
 
     /// What the plans will move in each account.
-    public func plannedSummary(_ changes: [Guid: Money], _ options: AccountTableOptions = .init()) throws -> [ReportLine] {
-        try table(balances(of: changes), Set(ReportPart.allCases), options, limitAddsUp: false)
+    /// `changes` are in the unit of each account, and are worth what the price nearest to that day says.
+    public func plannedSummary(_ changes: [Guid: Money], on day: String = "9999-12-31", _ options: AccountTableOptions = .init()) throws -> [ReportLine] {
+        let units = LedgerUnits(units, transactions, .nearest, only: nil)
+        let worth = try changes.reduce(into: [Guid: Money]()) { $0[$1.key] = try units.worth($1.value, in: $1.key, on: day) }
+        return try table(Balances(own: worth, parts: parts), Set(ReportPart.allCases), options, limitAddsUp: false)
     }
 
     // MARK: Trial balance
