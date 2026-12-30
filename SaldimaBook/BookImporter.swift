@@ -11,7 +11,7 @@ public enum BookImporterError: Error, Equatable, Sendable {
 }
 
 /// Materializes a format-neutral `BookSnapshot` (read from a desktop-authored
-/// GnuCash file in either dialect, via `XMLBookReader` or `SQLiteBookReader`)
+/// GnuCash file in either dialect, via `XMLBookReader` or `SQLiteBook`)
 /// as a fresh standalone `.gnucash` XML working copy, so any supported
 /// import source becomes a real, editable local book through the exact same
 /// `BookStore` as one created on-device. SQLite stays an import/export

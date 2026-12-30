@@ -11,7 +11,7 @@ import SaldimaCore
 /// snapshot, which would silently drop anything it doesn't model.
 ///
 /// This is `BookStore`'s live model once XML (not SQLite) is the canonical
-/// on-disk format; it never imports SQLite -- `SQLiteBookReader` and
+/// on-disk format; it never imports SQLite -- `SQLiteBook` and
 /// `BookImporter` sit at that import boundary.
 ///
 /// The tree is a hand-rolled `XNode`, not Foundation's `XMLDocument`/
@@ -448,7 +448,7 @@ final class XMLBookDocument {
     }
 
     /// Builds a fresh document from a format-neutral snapshot (an XML file
-    /// another reader produced, or a SQLite-dialect file `SQLiteBookReader`
+    /// another reader produced, or a SQLite-dialect file `SQLiteBook`
     /// converted) -- the import/materialize boundary.
     static func build(
         from snapshot: BookSnapshot,

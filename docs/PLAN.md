@@ -277,7 +277,8 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
   checks are left out.
 - [x] 7.5 MT940 (and MT942) and CAMT.052 to .054, also many in one ZIP (`ImportSwift.swift`). `Fixtures/statements` was read with
   AqBanking, too, which GnuCash uses: the same but for entries that are only announced, which it takes for real, and names of the newest form, which it loses.
-- [ ] 7.6 GnuCash's books in SQLite.
+- [x] 7.6 GnuCash's books in SQLite, with everything in them (`SQLiteBook.swift`), compared with the same books that GnuCash saved in
+  XML (`scripts/make-sqlite-fixtures.py`). They are kept as XML from then on. Writing SQLite is left out: every GnuCash opens XML.
 
 ## 8. Release
 
