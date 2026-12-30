@@ -3957,9 +3957,32 @@ extension XMLBookDocument {
     }
 
     /// "Invoice", "Bill", "Payment": GnuCash's action on every side.
-    func setAction(_ action: String, of transaction: Guid) {
+    /// GnuCash puts what happened on one day in the order in which it was entered.
+    func setEntered(_ moment: Date, of transaction: Guid) {
+        guard let node = transactionIndex[transaction], let entered = firstChild(node, localName: "date-entered") else { return }
+        invalidateTransactionsCache()
+        let text = moment.formatted(.iso8601).prefix(19)
+        setText("\(text.prefix(10)) \(text.suffix(8)) +0000", in: entered, localName: "date", tag: "ts:date", after: "date")
+    }
+
+    /// Transactions of one day: what was entered first, and for the same moment what the file has first.
+    func entryOrder(of wanted: Set<Guid>) -> [Guid: Int] {
+        var found: [(guid: Guid, entered: String)] = []
+        for node in children(book, localName: "transaction") {
+            guard let guid = transactionRow(node)?.guid, wanted.contains(guid) else { continue }
+            let entered = transactionIndex[guid]?.peek
+            found.append((guid, entered.flatMap { firstChild($0, localName: "date-entered") }.flatMap { firstChild($0, localName: "date") }.map(decodedText) ?? ""))
+        }
+        let sorted = found.enumerated().sorted { ($0.element.entered, $0.offset) < ($1.element.entered, $1.offset) }
+        return Dictionary(uniqueKeysWithValues: sorted.enumerated().map { ($0.element.element.guid, $0.offset) })
+    }
+
+    func action(of side: Guid, in transaction: Guid) -> String { sides(of: transaction).first { $0.guid == side }?.action ?? "" }
+
+    /// For all the sides, or for those in one account.
+    func setAction(_ action: String, of transaction: Guid, in account: Guid? = nil) {
         guard let node = transactionIndex[transaction] else { return }
-        for split in splitNodes(node) { setText(action, in: split, localName: "action", tag: "split:action", after: firstChild(split, localName: "memo") == nil ? "id" : "memo") }
+        for split in splitNodes(node) where account == nil || firstChild(split, localName: "account").map(decodedText) == account?.rawValue { setText(action, in: split, localName: "action", tag: "split:action", after: firstChild(split, localName: "memo") == nil ? "id" : "memo") }
     }
 
     func markPayment(_ transaction: Guid, side: Guid, lot: Guid) {

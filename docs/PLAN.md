@@ -201,8 +201,8 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   (`scripts/make-currency-business-fixture.py`). An account in another currency gets its part at the nearest price of the book, and a
   payment from one can say what left it. A customer keeps the currency once there is an invoice.
 - [x] 6.4d Shares: an account for a share or a fund, bought, sold, a dividend and a split, written as GnuCash's manual describes. The profit
-  of a sale is worked out from the oldest shares (first in, first out) and can be typed over. Missing: selling what one does not have,
-  return of capital, lots as GnuCash shows them, prices from the internet.
+  of a sale is worked out from the oldest shares (first in, first out) and can be typed over. Selling what one does not have and buying it back,
+  return of capital and distributions, as its stock assistant writes them. Missing: prices from the internet (asked the owner on December 30, 2026).
 - [x] 6.4e Amounts of currencies without cents (yen, won) are shown and suggested without them, and a book can be kept in one.
 - [x] 6.4g Taxes, discounts, loans and prices rounded to the smallest coin of their currency, whole yen say (`scripts/tax-answers.py JPY` and `KWD`).
 - [x] 6.4h Amounts of currencies with three places (dinars) shown and typed with all three.

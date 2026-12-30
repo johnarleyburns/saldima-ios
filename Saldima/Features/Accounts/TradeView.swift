@@ -21,9 +21,6 @@ struct TradeView: View {
                 Picker("Kind", selection: $model.kind) {
                     ForEach(TradeModel.Kind.allCases, id: \.self) { Text(TradeModel.title(of: $0)) }
                 }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
                 basics
                 if model.kind != .split { accounts }
                 Section {
@@ -57,12 +54,20 @@ struct TradeView: View {
 
     private var basics: some View {
         Section {
-            if model.kind != .dividend { field(model.countTitle, "0", $model.count) }
+            if model.trades || model.kind == .split { field(model.countTitle, "0", $model.count) }
             if model.kind != .split { field(say("Amount in \(model.currency)"), AmountText.zero(in: model.currency), $model.amount) }
             DatePicker("Date", selection: $model.pickedDate, displayedComponents: .date)
         } footer: {
             VStack(alignment: .leading) {
-                if model.kind == .sell || model.kind == .split { Text(say("There are \(model.held) now.")) }
+                if model.isShort {
+                    Text(say("There are \(model.held) now: that many are owed."))
+                } else if model.kind == .sell, model.hasNone {
+                    Text("There are none, so this sells what is borrowed. The profit counts when it is bought back.")
+                } else if model.kind != .buy {
+                    Text(say("There are \(model.held) now."))
+                }
+                if model.kind == .capital { Text("It makes what the shares have cost smaller, and is no income.") }
+                if model.kind == .distribution { Text("A fund counts it as paid out and keeps it. It is income, and the shares have cost so much more.") }
                 if let price = model.priceText { Text(price) }
             }
         }
@@ -70,15 +75,15 @@ struct TradeView: View {
 
     private var accounts: some View {
         Section {
-            row(.money)
-            if model.kind != .dividend {
+            if model.kind != .distribution { row(.money) }
+            if model.trades {
                 field(say("Fee"), AmountText.zero(in: model.currency), $model.fee)
                 if !model.fee.isEmpty { feeRow }
             }
-            if model.kind == .sell { field(say("Profit"), model.profitSuggestion, $model.profit, .numbersAndPunctuation) }
-            if model.kind == .sell || model.kind == .dividend { row(.income) }
+            if model.ends { field(say("Profit"), model.profitSuggestion, $model.profit, .numbersAndPunctuation) }
+            if model.ends || model.kind == .dividend || model.kind == .distribution { row(.income) }
         } footer: {
-            if model.kind == .sell { Text("The profit is worked out as if the oldest shares are sold first. Type another one if your broker says so. A loss is negative.") }
+            if model.ends { Text("The profit is worked out as if the oldest shares are sold first. Type another one if your broker says so. A loss is negative.") }
         }
     }
 

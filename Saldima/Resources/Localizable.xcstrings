@@ -9678,6 +9678,83 @@
     }
    }
   },
+  "A fund counts it as paid out and keeps it. It is income, and the shares have cost so much more.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يحتسبه الصندوق مدفوعًا ويحتفظ به. وهو دخل، وتزيد تكلفة الأسهم بمقداره."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ein Fonds rechnet sie als ausgezahlt und behält sie. Sie ist Einkommen, und die Anteile haben entsprechend mehr gekostet."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un fondo lo cuenta como pagado y se lo queda. Es un ingreso, y las acciones han costado esa cantidad de más."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un fonds la compte comme versée et la conserve. C’est un revenu, et les titres ont coûté d’autant plus."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un fondo la conta come pagata e la trattiene. È un reddito, e le azioni sono costate altrettanto in più."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ファンドが支払ったものとして数え、手元に残します。収益になり、その分だけ株式の取得原価が増えます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "펀드가 지급한 것으로 계산하고 보유합니다. 수익이며, 주식의 취득 원가가 그만큼 늘어납니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een fonds telt het als uitgekeerd en houdt het. Het is inkomen, en de aandelen hebben zoveel meer gekost."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Um fundo a conta como paga e fica com ela. É uma receita, e as ações custaram esse valor a mais."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Фонд считает эту сумму выплаченной, но оставляет её себе. Это доход, и стоимость покупки акций увеличивается на столько же."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "基金将其计为已派发但自行保留。这是收入，股票的成本也相应增加。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "基金將其計為已配發但自行保留。這是收入，股票的成本也相應增加。"
+     }
+    }
+   }
+  },
   "A job keeps the bills for one piece of work together. First add its vendor, with a bill.": {
    "extractionState": "manual",
    "localizations": {
@@ -25783,6 +25860,83 @@
     }
    }
   },
+  "Choose where the distribution is counted.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اختر أين يُحتسب التوزيع."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wähle, wo die Ausschüttung gezählt wird."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige dónde se cuenta la distribución."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choisissez où la distribution est comptée."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scegli dove viene contata la distribuzione."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分配金を計上する科目を選んでください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "분배금을 계산할 계정을 선택하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kies waar de uitkering wordt geteld."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolha onde a distribuição é contada."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Выберите, где учитывается распределение."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请选择分配计入何处。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請選擇分配計入何處。"
+     }
+    }
+   }
+  },
   "Choose where the dividend is counted.": {
    "extractionState": "manual",
    "localizations": {
@@ -36026,6 +36180,237 @@
      "stringUnit": {
       "state": "translated",
       "value": "折扣單位"
+     }
+    }
+   }
+  },
+  "Distribution counts as": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يُحتسب التوزيع ضمن"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ausschüttung zählt als"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La distribución cuenta como"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La distribution compte comme"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La distribuzione conta come"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分配金の計上先"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "분배금 계산 계정"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uitkering telt als"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A distribuição conta como"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Распределение учитывается как"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分配计入"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分配計入"
+     }
+    }
+   }
+  },
+  "Distribution of %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "توزيع %@"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ausschüttung von %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Distribución de %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Distribution de %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Distribuzione di %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@の分配"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 분배"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uitkering van %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Distribuição de %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Распределение %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 的分配"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 的分配"
+     }
+    }
+   }
+  },
+  "Distribution without money": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "توزيع بلا نقود"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ausschüttung ohne Geld"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Distribución sin dinero"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Distribution sans versement"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Distribuzione senza denaro"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "現金を伴わない分配"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "현금 없는 분배"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uitkering zonder geld"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Distribuição sem dinheiro"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Распределение без выплаты"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "无现金分配"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "無現金分配"
      }
     }
    }
@@ -54749,6 +55134,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "它會保留選項和期間，並顯示在其他報表上方。"
+     }
+    }
+   }
+  },
+  "It makes what the shares have cost smaller, and is no income.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يُنقص تكلفة الأسهم، وليس دخلًا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sie macht kleiner, was die Anteile gekostet haben, und ist kein Einkommen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reduce lo que han costado las acciones y no es un ingreso."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il diminue ce que les titres ont coûté et n’est pas un revenu."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Riduce quanto sono costate le azioni e non è un reddito."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "株式の取得原価が減り、収益にはなりません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "주식의 취득 원가가 줄어들며 수익이 아닙니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het verlaagt wat de aandelen hebben gekost en is geen inkomen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reduz o que as ações custaram e não é receita."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Он уменьшает стоимость покупки акций и не является доходом."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它会减少股票的成本，不是收入。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它會減少股票的成本，不是收入。"
      }
     }
    }
@@ -74323,6 +74785,83 @@
     }
    }
   },
+  "Only %@ shares were owed on that day. Enter the rest as a purchase of its own.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كان عدد الأسهم المستحقة في ذلك اليوم %@ فقط. أدخل الباقي كعملية شراء مستقلة."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "An dem Tag waren nur %@ Anteile geschuldet. Gib den Rest als eigenen Kauf ein."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ese día solo se debían %@ acciones. Introduce el resto como una compra aparte."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seuls %@ titres étaient dus ce jour-là. Saisissez le reste comme un achat séparé."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quel giorno erano dovute solo %@ azioni. Inserisci il resto come acquisto a parte."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "その日に借りていた株式は%@株だけです。残りは別の購入として入力してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "그날 빌린 주식은 %@주뿐이었습니다. 나머지는 별도의 매수로 입력하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Op die dag waren maar %@ aandelen verschuldigd. Voer de rest in als een aparte aankoop."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Naquele dia, só %@ ações eram devidas. Insira o restante como uma compra separada."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В тот день число акций к возврату составляло только %@. Введите остальное отдельной покупкой."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "当天只欠 %@ 股。请将其余部分作为单独的买入输入。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "當天只欠 %@ 股。請將其餘部分作為單獨的買進輸入。"
+     }
+    }
+   }
+  },
   "Only a GnuCash file saved as XML can be kept in step. In GnuCash, use Save As and pick XML.": {
    "extractionState": "manual",
    "localizations": {
@@ -90424,6 +90963,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "總回報率"
+     }
+    }
+   }
+  },
+  "Return of capital": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "رد رأس المال"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kapitalrückzahlung"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Devolución de capital"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remboursement de capital"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rimborso di capitale"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "資本の払戻し"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "자본 환급"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Teruggave van kapitaal"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Devolução de capital"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Возврат капитала"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "资本返还"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "資本返還"
+     }
+    }
+   }
+  },
+  "Return of capital of %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "رد رأس مال %@"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kapitalrückzahlung von %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Devolución de capital de %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remboursement de capital de %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rimborso di capitale di %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@の資本の払戻し"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 자본 환급"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Teruggave van kapitaal van %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Devolução de capital de %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Возврат капитала %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 的资本返还"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 的資本返還"
      }
     }
    }
@@ -113546,6 +114239,83 @@
     }
    }
   },
+  "There are %@ now: that many are owed.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "العدد الآن %@، وهو عدد الأسهم المستحقة."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es sind jetzt %@: So viele sind geschuldet."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ahora hay %@: esas son las que se deben."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il y en a %@ maintenant : c’est le nombre dû."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ora ce ne sono %@: tante sono dovute."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "現在%@株です。その分を借りています。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "현재 %@주이며, 그만큼 빌린 상태입니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er zijn er nu %@: zoveel zijn er verschuldigd."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Há %@ agora: essa é a quantidade devida."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сейчас %@: столько нужно вернуть."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "现在有 %@ 股：即所欠的数量。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "現在有 %@ 股：即所欠的數量。"
+     }
+    }
+   }
+  },
   "There are as many shares as before.": {
    "extractionState": "manual",
    "localizations": {
@@ -114235,6 +115005,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "В этом файле нет операций."
+     }
+    }
+   }
+  },
+  "There are none, so this sells what is borrowed. The profit counts when it is bought back.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا توجد أسهم، لذا يُباع هنا ما هو مقترض. يُحتسب الربح عند إعادة الشراء."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es sind keine da, also wird Geliehenes verkauft. Der Gewinn zählt beim Rückkauf."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No hay ninguna, así que se vende lo prestado. La ganancia cuenta al recomprarlas."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il n’y en a aucun : la vente porte donc sur des titres empruntés. Le gain compte lors du rachat."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non ce ne sono, quindi si vendono azioni prese in prestito. Il guadagno conta al riacquisto."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "保有していないため、借りた株式の売却になります。損益は買い戻したときに計上されます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "보유 주식이 없으므로 빌린 주식을 파는 것입니다. 이익은 되살 때 계산됩니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er zijn er geen, dus dit verkoopt wat geleend is. De winst telt bij het terugkopen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não há nenhuma, então isto vende o que foi emprestado. O lucro conta na recompra."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Акций нет, поэтому продаются взятые взаймы. Прибыль учитывается при обратной покупке."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "现在没有持股，因此卖出的是借入的股票。买回时才计算盈亏。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "現在沒有持股，因此賣出的是借入的股票。買回時才計算盈虧。"
      }
     }
    }

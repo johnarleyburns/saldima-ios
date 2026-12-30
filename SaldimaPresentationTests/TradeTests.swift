@@ -106,6 +106,90 @@ struct TradeTests {
         #expect(sale.profitSuggestion == "200.00")
     }
 
+    /// The same sides as the stock assistant of GnuCash writes. HoldingTests has its own file.
+    @Test("capital that comes back, and what a fund only counts as paid out, change what the shares have cost")
+    func capital() async throws {
+        let back = try await trade(.capital)
+        back.amount = "34"
+        #expect(!back.ends && !back.trades && back.canSave && back.title(of: .money) == "Paid into")
+        #expect(back.choices(for: .money, search: "").sections.flatMap(\.rows).contains { $0.name == "Salary" })
+        await back.save()
+        #expect(back.problem == nil)
+        #expect(try await sides("Return of capital of") == ["Acme -34.00 = 0.0000 ACME", "Bank 34.00"])
+        // Five at $100 and twelve at $110, and two dollars less for each.
+        let sale = try await trade(.sell)
+        (sale.count, sale.amount) = ("6", "900")
+        await sale.ask()
+        #expect(sale.profitSuggestion == "302.00")
+
+        let fund = try await trade(.distribution)
+        fund.amount = "17"
+        #expect(!fund.canSave)
+        fund.choose(try account("Salary").id, for: .income)
+        await fund.save()
+        #expect(fund.problem == nil)
+        #expect(try await sides("Distribution of") == ["Acme 17.00 = 0.0000 ACME", "Salary -17.00"])
+        await sale.ask()
+        #expect(sale.profitSuggestion == "296.00")
+    }
+
+    @Test("sold without having them, and bought back")
+    func short() async throws {
+        let form = AccountFormModel(in: nil, tools: tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refreshAfterChange() }
+        form.kind = "STOCK"
+        form.card.name = "Beta"
+        (form.security.code, form.security.name) = ("BETA", "Beta Works")
+        await form.save()
+        let none = try await trade(.dividend, in: "Beta")
+        none.amount = "1"
+        none.kind = .capital
+        await none.save()
+        #expect(none.problem == "There were no shares on that day.")
+
+        let sale = try await trade(.sell, in: "Beta")
+        #expect(sale.hasNone && !sale.ends)
+        (sale.count, sale.amount) = ("20", "1000")
+        await sale.ask()
+        #expect(sale.canSave)
+        await sale.save()
+        #expect(sale.problem == nil)
+        #expect(try await sides("Sold 20") == ["Bank 1000.00", "Beta -1000.00 = -20.0000 BETA"])
+
+        // The owner of the shares gets the dividend from the one who sold them.
+        let dividend = try await trade(.dividend, in: "Beta")
+        #expect(dividend.isShort && dividend.held == "-20" && dividend.title(of: .money) == "Paid from")
+        dividend.amount = "12"
+        dividend.choose(try account("Fees").id, for: .income)
+        await dividend.save()
+        #expect(try await sides("Dividend of") == ["Bank -12.00", "Beta 0.00 = 0.0000 BETA", "Fees 12.00"])
+
+        let cover = try await trade(.buy, in: "Beta")
+        (cover.count, cover.amount, cover.fee) = ("10", "450", "5")
+        await cover.ask()
+        #expect(cover.ends && cover.profitSuggestion == "45.00")
+        cover.choose(try account("Salary").id, for: .income)
+        await cover.save()
+        #expect(cover.problem == nil)
+        #expect(try await sides("Bought 10 BETA") == ["Bank -455.00", "Beta 45.00 = 0.0000 BETA", "Beta 455.00 = 10.0000 BETA", "Salary -45.00"])
+
+        let more = try await trade(.buy, in: "Beta")
+        #expect(more.held == "-10")
+        (more.count, more.amount, more.profit) = ("11", "10", "0")
+        await more.save()
+        #expect(more.problem == "Only 10 shares were owed on that day. Enter the rest as a purchase of its own.")
+        // Two for one.
+        let split = try await trade(.split, in: "Beta")
+        split.count = "20"
+        await split.save()
+        #expect(split.problem == nil)
+        let last = try await trade(.buy, in: "Beta")
+        (last.count, last.amount) = ("20", "600")
+        await last.ask()
+        #expect(last.held == "-20" && last.profitSuggestion == "-100.00")
+        await last.save()
+        #expect(try account("Beta").balance.rawValue == "0.0000")
+    }
+
     @Test("an account for new shares")
     func newShares() async throws {
         let model = AccountFormModel(in: nil, tools: tools, overview: overview, clock: phone.clock, when: phone.when) { [overview] in await overview.refreshAfterChange() }
