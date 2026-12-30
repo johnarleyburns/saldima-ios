@@ -73,14 +73,8 @@ public final class CheckModel: Identifiable {
     /// "Top", "Middle", "Bottom", where a sheet has several.
     public var places: [String] {
         guard layout.perSheet > 1 else { return [] }
-        return layout.places.map {
-            switch $0 {
-            case "Top": say("Top")
-            case "Middle": say("Middle")
-            case "Bottom": say("Bottom")
-            default: $0
-            }
-        }
+        // GnuCash's own names for the three.
+        return layout.places == CheckLayout.usual[0].places ? [say("Top"), say("Middle"), say("Bottom")] : layout.places
     }
 
     public func name(of style: CheckChoices.DateStyle) -> String {
