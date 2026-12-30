@@ -21,7 +21,7 @@ struct SavedReportsTests {
     @Test("a report keeps all that was chosen, under a name, with the book")
     func keeps() async throws {
         try await open()
-        let tools = phone.tools, saved = SavedReportsModel(tools: tools, ids: phone.ids)
+        let tools = phone.tools, saved = SavedReportsModel(tools: tools, clock: phone.clock, ids: phone.ids, when: phone.when)
         func new(_ report: ReportName) -> ReportModel { ReportModel(report, tools: tools, clock: phone.clock, when: phone.when) }
         await saved.load()
         #expect(saved.reports.isEmpty)
@@ -77,5 +77,77 @@ struct SavedReportsTests {
         parts[1]["report"] = "somethingNew"
         #expect(try SavedReportFile.read(JSONSerialization.data(withJSONObject: parts)) == [one])
         #expect(SavedReportFile.read(Data("no".utf8)).isEmpty)
+    }
+
+    // MARK: GnuCash
+
+    private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    private static let today = Day("2026-12-29")!
+
+    private static func utc(_ date: Date) -> Day { Day(String(date.formatted(.iso8601).prefix(10)))! }
+
+    /// What GnuCash 5.16 kept, from scripts/make-saved-reports.py.
+    private func theirs() throws -> GnuCashReports.Found {
+        try GnuCashReports.read(String(contentsOf: Self.root.appendingPathComponent("Fixtures/reports/saved-reports-2.8"), encoding: .utf8), today: Self.today, dayOf: Self.utc, ids: phone.ids)
+    }
+
+    @Test("the reports that GnuCash keeps are read with their options")
+    func fromGnuCash() throws {
+        let found = try theirs()
+        #expect(Set(found.unknown) == ["Page", "Another"] && found.leftOut == ["Show Exchange Rates"])
+        func one(_ name: String) throws -> SavedReport { try #require(found.reports.first { $0.name == name }) }
+        let sheet = try one("My \"sheet\"")
+        #expect(sheet.report == .balanceSheet && sheet.id.rawValue == "f56c8b1c8a7f4880b1462d75d3187aaf" && sheet.settings.period == "lastYear" && sheet.settings.choices.levels == nil)
+        #expect(sheet.settings.choices.prices == .averageCost && sheet.settings.choices.parents == .hidden && sheet.settings.choices.hasSubtotals && sheet.settings.choices.untotalled == [.equity])
+        let months = try one("Monate")
+        #expect(months.report == .incomeStatement && months.settings.choices.step == .month && months.settings.choices.levels == 2 && months.settings.choices.parents == .total && months.settings.period == "lastQuarter")
+        let bank = try one("Bank"), ledger = bank.settings.ledger
+        #expect(bank.report == .transactionReport && ledger.accounts?.count == 2 && ledger.with?.count == 1 && ledger.search.text == "ought" && !ledger.search.ignoresCase && !ledger.columns.contains(.memo))
+        #expect(ledger.first.key == .date && ledger.first.period == .quarter && bank.settings.period == "custom" && bank.settings.from == Day("2025-02-01") && bank.settings.to == Day("2025-06-30"))
+        let worth = try one("Net worth").settings.chart
+        #expect(worth.look == .line && worth.step == .quarter && !worth.hasBoth && worth.hasNet)
+        let shares = try one("Shares")
+        #expect(shares.report == .investmentGains && shares.settings.portfolio.basis == .firstIn && shares.settings.portfolio.accounts?.count == 1 && shares.settings.period == "thisYear")
+        #expect(try one("Alder").settings.chart.unit == UnitCard(space: "INVENTED", code: "ALDR") && one("Alder").settings.chart.quotes == .list)
+        #expect(try one("Ahead").settings.chart.reserve == Amount("250.00"))
+    }
+
+    @Test("what is written for GnuCash is read again as it was, from every report")
+    func toGnuCash() throws {
+        let theirs = try theirs().reports
+        let text = GnuCashReports.write(theirs, today: Self.today), again = try GnuCashReports.read(text, today: Self.today, dayOf: Self.utc, ids: phone.ids)
+        #expect(again.reports == theirs && again.leftOut.isEmpty && again.unknown.isEmpty)
+        // GnuCash 5.16 opens this very text, and has the same options.
+        let golden = Self.root.appendingPathComponent("Fixtures/reports/saved-by-saldima.scm")
+        #expect(try text == String(contentsOf: golden, encoding: .utf8), "TEXT\n\(text)\nEND")
+        for template in GnuCashReports.templates {
+            let one = SavedReport(id: phone.ids.guid(), name: "Näme \\ \"\(template.name)\"", report: template.report, settings: template.usual)
+            let back = try GnuCashReports.read(GnuCashReports.write([one], today: Self.today), today: Self.today, dayOf: Self.utc, ids: phone.ids)
+            #expect(back.reports == [one] && back.leftOut.isEmpty, "\(template.name)")
+            // Every line of the table does in one direction what it does in the other.
+            for field in GnuCashReports.fields(template) {
+                guard let value = field.read(template.usual) else { continue }
+                var settings = template.usual
+                #expect(field.write(value, &settings) && settings == template.usual, "\(template.name): \(field.key)")
+            }
+        }
+        let page = SavedReport(id: phone.ids.guid(), name: "Letters", report: .party, settings: .init())
+        #expect(GnuCashReports.write([page], today: Self.today).isEmpty)
+    }
+
+    @Test("a file is taken in, and says what is missing")
+    func takesIn() async throws {
+        try await open()
+        let saved = SavedReportsModel(tools: phone.tools, clock: phone.clock, ids: phone.ids, when: phone.when)
+        let file = try Data(contentsOf: Self.root.appendingPathComponent("Fixtures/reports/saved-reports-2.8"))
+        #expect(saved.file == nil)
+        await saved.takeIn(file)
+        #expect(saved.reports.count == 7 && saved.problem == nil && saved.file?.contains("gnc:define-report") == true)
+        #expect(saved.notice?.hasPrefix("Reports taken in: 7.") == true && saved.notice?.contains("Another") == true && saved.notice?.contains("Show Exchange Rates") == true)
+        // Once more changes nothing.
+        await saved.takeIn(file)
+        #expect(saved.reports.count == 7)
+        await saved.takeIn(Data("(oops".utf8))
+        #expect(saved.notice == "This is not a file with saved reports of GnuCash." && saved.reports.count == 7)
     }
 }

@@ -59,7 +59,7 @@ public final class Session {
         }
         plans = PlansModel(tools: tools, overview: overview, clock: parts.clock, when: parts.when)
         budgets = BudgetModel(tools: tools, overview: overview, clock: parts.clock, ids: parts.ids, when: parts.when)
-        savedReports = SavedReportsModel(tools: tools, ids: parts.ids)
+        savedReports = SavedReportsModel(tools: tools, clock: parts.clock, ids: parts.ids, when: parts.when)
         prices = PricesModel(tools: tools, clock: parts.clock, ids: parts.ids, when: parts.when) { [overview] in await overview.refreshAfterChange() }
         review.openDocuments = { [business] in business.open($0) }
         review.onPaid = { [business] in await business.load() }

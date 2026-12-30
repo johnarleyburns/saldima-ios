@@ -10,6 +10,7 @@ import SaldimaPresentation
 /// Every report, in GnuCash's groups.
 struct ReportsView: View {
     @Bindable var model: SavedReportsModel
+    @State private var isPicking = false
 
     var body: some View {
         List {
@@ -35,6 +36,24 @@ struct ReportsView: View {
         .navigationTitle("Reports")
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.load() }
+        .toolbar {
+            Menu("Saved reports", systemImage: "ellipsis") {
+                Button("Take in from GnuCash", systemImage: "square.and.arrow.down") { isPicking = true }
+                if let file = model.file {
+                    ShareLink(item: SavedReportsFile(text: file), preview: SharePreview(SavedReportsModel.fileName, image: Image(systemName: "doc.text"))) {
+                        Label("For GnuCash", systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
+        .fileImporter(isPresented: $isPicking, allowedContentTypes: [.item]) { result in
+            if case .success(let url) = result { Task { await model.takeIn(BookFile.contents(of: url)) } }
+        }
+        .alert("Saved reports", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
+            Button("OK") {}
+        } message: {
+            Text(model.notice ?? "")
+        }
     }
 }
 
@@ -658,6 +677,14 @@ private struct CsvFile: Transferable {
 }
 
 /// What programs for tax returns read.
+private struct SavedReportsFile: Transferable {
+    let text: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .data) { Data($0.text.utf8) }.suggestedFileName(SavedReportsModel.fileName)
+    }
+}
+
 private struct TxfFile: Transferable {
     let text: String
     let name: String
