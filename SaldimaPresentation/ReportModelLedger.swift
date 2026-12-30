@@ -44,7 +44,12 @@ extension ReportModel {
         case .memo: say("Memo")
         case .notes: say("Notes")
         case .account: say("Account")
+        case .accountCode: say("Account code")
         case .otherAccount: say("Other account")
+        case .otherAccountCode: say("Code of the other account")
+        case .invoice: say("Invoice")
+        case .shares: say("Shares, or other currency")
+        case .price: say("Price of one")
         case .balance: say("Balance")
         case .running: say("Running total")
         }
@@ -127,6 +132,10 @@ extension ReportModel {
         line.hasSeveralOthers ? say("Several accounts") : name(of: line.otherAccount, in: reply)
     }
 
+    private func code(_ account: Guid?, _ reply: RunLedger.Reply) -> String { account.flatMap { reply.accounts[$0]?.code } ?? "" }
+    private func invoice(_ line: RunLedger.Line, _ reply: RunLedger.Reply) -> String { line.transaction.flatMap { reply.invoices[$0] } ?? "" }
+    private func price(_ line: RunLedger.Line) -> String { line.price.map { AmountText.typed($0) + " " + (line.priceCurrency ?? "") } ?? "" }
+
     /// The memo, or the notes where there is none.
     private func memo(_ line: RunLedger.Line) -> String {
         let memo = ledger.columns.contains(.memo) ? line.memo : ""
@@ -153,10 +162,13 @@ extension ReportModel {
         func add(_ title: String, _ depth: Int, _ amount: Amount?, heading: Bool = false, total: Bool = false) {
             rows.append(Row(id: rows.count, title: title, depth: depth, amounts: [text(amount)], account: nil, isHeading: heading, isTotal: total))
         }
-        for row in reply.summary?.rows ?? [] {
-            add(row.group.map { name(of: $0, in: reply) } ?? say("Total"), 0, row.total, total: true)
-            for (column, amount) in zip(reply.summary?.columns ?? [], row.amounts) where amount != nil { add(name(of: column, in: reply), 1, amount) }
-            if let average = row.average { add(say("Average"), 1, average) }
+        for summary in reply.summaries {
+            unit = summary.unit ?? reply.currency
+            for row in summary.rows {
+                add(row.group.map { name(of: $0, in: reply) } ?? say("Total"), 0, row.total, total: true)
+                for (column, amount) in zip(summary.columns, row.amounts) where amount != nil { add(name(of: column, in: reply), 1, amount) }
+                if let average = row.average { add(say("Average"), 1, average) }
+            }
         }
         let names = reply.columns.map { name(of: $0, in: reply) }
         func parts(_ line: RunLedger.Line) -> [Part] { zip(names, line.columns).compactMap { name, amount in amount.map { Part(title: name, amount: text($0)) } } }
@@ -168,6 +180,7 @@ extension ReportModel {
             switch line.kind {
             case .heading(let level, let group):
                 add(name(of: group, in: reply), level, nil, heading: true)
+                if ledger.hasDescriptions, case .account(let id) = group, let about = reply.accounts[id]?.description { rows[rows.count - 1].detail = about }
                 if columns.contains(.balance), let balance = line.balance { rows[rows.count - 1].balance = say("Before: \(text(balance))") }
             case .total(let level, let group):
                 add(say("Total \(name(of: group, in: reply))"), level, own(line), total: true)
@@ -183,8 +196,15 @@ extension ReportModel {
                 if isEntry, columns.contains(.day), let day = line.day { details.append(when.fullDay(day)) }
                 if isEntry, columns.contains(.number) { details.append(line.number) }
                 details.append(memo(line))
+                if columns.contains(.invoice), isEntry { details.append(invoice(line, reply)) }
+                if columns.contains(.accountCode), isEntry { details.append(code(line.account, reply)) }
                 if columns.contains(.account), isEntry { details.append(name(of: line.account, in: reply)) }
+                if columns.contains(.otherAccountCode), isEntry, !ledger.hasOtherSides { details.append(code(line.otherAccount, reply)) }
                 if columns.contains(.otherAccount), isEntry, !ledger.hasOtherSides { details.append(other(line, in: reply)) }
+                if let count = line.count.map({ AmountText.typed($0) }) {
+                    let price = price(line), hasCount = columns.contains(.shares), hasPrice = columns.contains(.price) && !price.isEmpty
+                    if hasCount || hasPrice { details.append(hasCount && hasPrice ? say("\(count) at \(price)") : hasPrice ? say("At \(price)", about: "a price") : count) }
+                }
                 if let own = line.own, let unit = line.unit { details.append(AmountText.text(own, currency: unit)) }
                 if isEntry, columns.contains(.entered), let day = line.entered { details.append(say("Entered \(when.fullDay(day))")) }
                 if columns.contains(.reconciled), let day = line.reconciled { details.append(say("Reconciled \(when.fullDay(day))")) }
@@ -237,9 +257,16 @@ extension ReportModel {
         add(.reconciled) { $0.reconciled.map(day) ?? "" }
         add(.number, entry { $0.number })
         add(.description, entry { $0.description })
+        add(.invoice, entry { self.invoice($0, reply) })
         if chosen.contains(.memo) || chosen.contains(.notes) { columns.append(Column(title: Self.name(of: chosen.contains(.memo) ? LedgerChoices.Column.memo : .notes)) { self.memo($0) }) }
         if chosen.contains(.account) || ledger.hasOtherSides { columns.append(Column(title: Self.name(of: LedgerChoices.Column.account)) { self.name(of: $0.account, in: reply) }) }
-        if !ledger.hasOtherSides { add(.otherAccount) { self.other($0, in: reply) } }
+        add(.accountCode) { self.code($0.account, reply) }
+        if !ledger.hasOtherSides {
+            add(.otherAccount) { self.other($0, in: reply) }
+            add(.otherAccountCode) { self.code($0.otherAccount, reply) }
+        }
+        add(.shares) { $0.count.map { AmountText.typed($0) } ?? "" }
+        add(.price) { self.price($0) }
         // The names of groups need a place.
         if columns.isEmpty { columns.append(Column(title: "") { _ in "" }) }
         if report == .taxStatement {
@@ -270,7 +297,8 @@ extension ReportModel {
 
     private func title(_ line: RunLedger.Line, _ reply: RunLedger.Reply) -> String {
         switch line.kind {
-        case .heading(_, let group): name(of: group, in: reply)
+        case .heading(_, let group):
+            if ledger.hasDescriptions, case .account(let id) = group, let about = reply.accounts[id]?.description, !about.isEmpty { name(of: group, in: reply) + " \u{B7} " + about } else { name(of: group, in: reply) }
         case .total(_, let group): say("Total \(name(of: group, in: reply))")
         case .grandTotal: say("Total")
         case .entry, .otherSide: ""
@@ -281,17 +309,17 @@ extension ReportModel {
         // Days as in the file, which every spreadsheet knows.
         var columns = tableColumns(reply, day: { $0.rawValue }) { amount, _ in amount?.rawValue ?? "" }
         // Numbers alone would not say what they are.
-        if reply.lines.contains(where: { $0.unit != nil && $0.own == nil }) { columns.append(Column(title: say("Currency")) { line in line.kind == .entry ? "" : line.unit ?? reply.currency }) }
+        if reply.lines.contains(where: { $0.unit != nil && $0.own == nil }) { columns.append(Column(title: say("Currency")) { line in line.kind == .entry && self.report == .generalJournal ? "" : line.unit ?? reply.currency }) }
         let head = [Self.field(say("Group"))] + columns.map { Self.field($0.title) }
         let lines = shownLines(reply).map { line in [Self.field(title(line, reply))] + columns.map { $0.isAmount ? $0.cell(line) : Self.field($0.cell(line)) } }
         return ([head] + lines).map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
     }
 
     func ledgerTables(_ reply: RunLedger.Reply, start: String) -> String {
-        func text(_ amount: Amount?) -> String { amount.map { AmountText.text($0, currency: reply.currency) } ?? "" }
         func cells(_ texts: [String], _ tag: String) -> String { texts.map { "<\(tag) class=\"n\">\(PrintedPage.safe($0))</\(tag)>" }.joined() }
         var page = ""
-        if let summary = reply.summary {
+        for summary in reply.summaries {
+            func text(_ amount: Amount?) -> String { amount.map { AmountText.text($0, currency: summary.unit ?? reply.currency) } ?? "" }
             let hasAverage = summary.rows.contains { $0.average != nil }
             page += "<table><tr><th></th>" + cells(summary.columns.map { name(of: $0, in: reply) } + [say("Total")] + (hasAverage ? [say("Average")] : []), "th") + "</tr>"
             for row in summary.rows {

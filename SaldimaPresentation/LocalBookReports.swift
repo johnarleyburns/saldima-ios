@@ -56,6 +56,7 @@ extension LocalBook {
                 case .beforeAdjusting: .beforeAdjusting
                 case .workSheet: .workSheet
                 }
+                (options.gross, options.incomeSummary) = (choices.gross ?? [], choices.incomeSummary ?? [])
                 options.prices = Self.table(choices).prices
                 (options.closing, options.adjusting) = (Self.pattern(choices.closing), Self.pattern(choices.adjusting))
                 lines = try book.trialBalance(from: from, to: to, options)
@@ -73,12 +74,20 @@ extension LocalBook {
         let isOfDays = call.report == .incomeStatement || call.report == .profitAndLoss
         let hasOwn = choices.showsOwnUnits && ![.trialBalance, .equityStatement, .cashFlow].contains(call.report)
         let own = call.report == .plannedSummary ? book.held(planned) : hasOwn ? try book.foreignAmounts(until: to, from: isOfDays ? from : "", closing: isOfDays ? Self.pattern(choices.closing) : nil) : [:]
-        let rows = try lines.map { line in
-            let row = try Self.row(line)
-            guard case .account(let id) = line.kind, let held = own[id], held.amount.num != 0 else { return row }
-            return RunReport.Row(
-                kind: row.kind, name: row.name, depth: row.depth, amounts: row.amounts,
-                own: .init(amount: try Self.decimal(held.amount, held.isCurrency ? Money.parts(of: held.unit) : 10_000), unit: held.unit))
+        var rows: [RunReport.Row] = []
+        for line in lines {
+            var row = try Self.row(line)
+            guard case .account(let id) = line.kind else {
+                rows.append(row)
+                continue
+            }
+            if call.report == .accountSummary || call.report == .plannedSummary { row.details = try await details(of: id, choices.details, store) }
+            guard let held = own[id], held.amount.num != 0 else {
+                rows.append(row)
+                continue
+            }
+            row.own = .init(amount: try Self.decimal(held.amount, held.isCurrency ? Money.parts(of: held.unit) : 10_000), unit: held.unit)
+            rows.append(row)
         }
         if call.report == .plannedSummary {
             // It is about what is to come, and not about what is there.
@@ -90,15 +99,27 @@ extension LocalBook {
             currency: currency, rows: rows, complete: try !book.lacksPrices(on: to, prices), hasPrices: book.hasOtherUnits, rates: try rates(choices, book, [to], prices))
     }
 
+    private func details(of id: Guid, _ wanted: Set<ReportChoices.Detail>, _ store: BookStore) async throws -> [RunReport.Row.Detail] {
+        guard !wanted.isEmpty else { return [] }
+        let known = try await store.details(ofAccount: id)
+        return ReportChoices.Detail.allCases.filter(wanted.contains).compactMap { kind in
+            let text = switch kind {
+            case .code: known.account.code
+            case .kind: known.account.accountType
+            case .description: known.account.description
+            case .notes: known.notes
+            }
+            return text.isEmpty ? nil : .init(kind: kind, text: text)
+        }
+    }
+
     /// What was counted with, for each of these days.
     private func rates(_ choices: ReportChoices, _ book: ReportBook, _ days: [String], _ source: PriceSource) throws -> [RunReport.Rate] {
         guard choices.showsRates else { return [] }
         let found = try days.map { try book.rates(on: $0, source) }
         return try (found.first ?? []).indices.map { index in
             .init(unit: found[0][index].unit, worth: try found.map { day in
-                guard var text = try day[index].worth?.formatted(fraction: 1_000_000) else { return nil }
-                while text.hasSuffix("0"), !text.hasSuffix(".0") && text.split(separator: ".").last.map({ $0.count > 2 }) == true { text.removeLast() }
-                return text
+                try day[index].worth.map { try Self.shortened($0, atLeast: 2) }
             })
         }
     }

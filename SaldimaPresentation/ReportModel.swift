@@ -455,7 +455,8 @@ public final class ReportModel {
             switch row.kind {
             case .account(let id):
                 (account, isTotal) = (id, false)
-                detail = row.own.map { AmountText.text($0.amount, currency: $0.unit) } ?? ""
+                detail = (row.details.map { $0.kind == .kind ? AccountFormModel.title(of: $0.text) : $0.text } + [row.own.map { AmountText.text($0.amount, currency: $0.unit) } ?? ""])
+                    .filter { !$0.isEmpty }.joined(separator: " \u{B7} ")
             case .heading, .moneyIn, .moneyOut: (isHeading, isTotal) = (true, false)
             case .investments, .withdrawals: isTotal = false
             case .entry(let id, let day, let number):
@@ -482,6 +483,15 @@ public final class ReportModel {
         }
         return [row(0, say("Exchange rates"), [], isHeading: true)] + reply.rates.enumerated().map { index, rate in
             row(index + 1, "1 \(rate.unit)", rate.worth.map { $0.map { AmountText.typed($0) + " " + reply.currency } ?? say("No price") })
+        }
+    }
+
+    public static func name(of detail: ReportChoices.Detail) -> String {
+        switch detail {
+        case .code: say("Account code")
+        case .kind: say("Kind")
+        case .description: say("Description")
+        case .notes: say("Notes")
         }
     }
 

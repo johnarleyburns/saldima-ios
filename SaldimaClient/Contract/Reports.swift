@@ -71,6 +71,12 @@ public struct ReportChoices: Codable, Equatable, Sendable {
         public var id: Self { self }
     }
 
+    /// What an account summary says about each account.
+    public enum Detail: String, Codable, CaseIterable, Identifiable, Sendable {
+        case code, kind, description, notes
+        public var id: Self { self }
+    }
+
     public enum Trial: String, Codable, CaseIterable, Identifiable, Sendable {
         case current, beforeAdjusting, workSheet
         public var id: Self { self }
@@ -102,6 +108,8 @@ public struct ReportChoices: Codable, Equatable, Sendable {
     public var showsOwnUnits = true
     /// Below it all, what one of each other currency and share is worth.
     public var showsRates = false
+    /// Of an account summary.
+    public var details: Set<Detail> = []
     public var hasEquityLast = true
     /// Of a balance sheet: the income and the expenses that its retained earnings come from.
     public var showsEarnings = false
@@ -111,6 +119,9 @@ public struct ReportChoices: Codable, Equatable, Sendable {
     public var trial = Trial.current
     public var closing = Pattern("Closing Entries")
     public var adjusting = Pattern("Adjusting Entries")
+    /// On the work sheet: whose adjustments are not set off against each other, and what else belongs to the income statement.
+    public var gross: Set<Guid>?
+    public var incomeSummary: Set<Guid>?
     /// Nil for those that the report takes by itself.
     public var accounts: Set<Guid>?
     public var includesChildren = false
@@ -173,7 +184,16 @@ public struct RunReport: ToolCall, Equatable {
         /// Nil for a blank.
         public let amounts: [Amount?]
         /// What is in the account in its own unit, such as "20.50" of "EUR". Nil in the book's currency.
-        public let own: Own?
+        public var own: Own?
+        /// The details of the account that were asked for, in their order. A kind is "BANK".
+        public var details: [Detail] = []
+
+        public struct Detail: Codable, Equatable, Sendable {
+            public let kind: ReportChoices.Detail
+            public let text: String
+
+            public init(kind: ReportChoices.Detail, text: String) { (self.kind, self.text) = (kind, text) }
+        }
 
         public struct Own: Codable, Equatable, Sendable {
             public let amount: Amount

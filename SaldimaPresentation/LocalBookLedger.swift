@@ -23,27 +23,41 @@ extension LocalBook {
         options.signs = .init(rawValue: choices.signs.rawValue) ?? .creditAccounts
         options.voids = .init(rawValue: choices.voids.rawValue) ?? .without
         options.closing = .init(rawValue: choices.closing.rawValue) ?? .without
+        options.keepsUnits = choices.keepsUnits && book.hasOtherUnits && call.report != .taxStatement && call.report != .generalJournal
 
         // One account in euros is listed in euros.
-        let only = call.report == .taxStatement || call.report == .generalJournal ? nil : book.onlyUnit(of: options.accounts)
+        let only = call.report == .taxStatement || call.report == .generalJournal || options.keepsUnits ? nil : book.onlyUnit(of: options.accounts)
         options.prices = Self.source(choices.prices)
         let details = try await store.transactionDetails(in: options.hasOtherSides ? Set(all.map(\.account.guid)) : options.accounts)
-        let lines: [LedgerLine], summary: LedgerSummary?
+        let lines: [LedgerLine]
+        var summaries: [RunLedger.Summary] = []
         do {
             lines = call.report == .generalJournal
                 ? try book.journal(from: from, to: to, details: details) : try book.ledger(from: from, to: to, options, details: details)
-            summary = choices.hasSummary ? try book.ledgerSummary(of: lines, options) : nil
+            if choices.hasSummary {
+                var units: [String?] = []
+                for line in lines where line.kind == .grandTotal && !units.contains(line.unit) { units.append(line.unit) }
+                for unit in units {
+                    let own = lines.filter { $0.unit == unit }, coins = own.first?.isShares == true ? 10_000 : Money.parts(of: unit ?? only?.code ?? currency)
+                    guard let summary = try book.ledgerSummary(of: own, options, cents: own.first?.isShares == true ? 10_000 : 100) else { continue }
+                    summaries.append(try Self.summary(summary, coins, unit))
+                }
+            }
         } catch ReportError.badPattern {
             throw Self.invalid(say("The words to look for are not a valid pattern."))
         }
         let names = Dictionary(uniqueKeysWithValues: all.map {
-            ($0.account.guid, RunLedger.AccountName(name: $0.account.name, path: $0.path, code: $0.account.code))
+            ($0.account.guid, RunLedger.AccountName(name: $0.account.name, path: $0.path, code: $0.account.code, description: $0.account.description))
         })
-        return .init(
-            currency: only?.code ?? currency, lines: try lines.map { try Self.line($0, only?.isCurrency == false ? 10_000 : Money.parts(of: only?.code ?? currency)) }, summary: try summary.map { try Self.summary($0, Money.parts(of: only?.code ?? currency)) },
+        var reply = RunLedger.Reply(
+            currency: only?.code ?? currency, lines: try lines.map { try Self.line($0, only?.isCurrency == false ? 10_000 : Money.parts(of: only?.code ?? currency)) }, summaries: summaries,
             columns: tax.map { book.taxColumns($0).map(Self.column) } ?? [], accounts: names,
-            complete: try call.report == .generalJournal ? true : call.report == .taxStatement ? !book.lacksPrices(on: to, .nearest) : only != nil || !book.lacksPrices(on: to, options.prices),
+            complete: try call.report == .generalJournal ? true : call.report == .taxStatement ? !book.lacksPrices(on: to, .nearest) : only != nil || options.keepsUnits || !book.lacksPrices(on: to, options.prices),
             hasPrices: book.hasOtherUnits && only == nil && call.report != .taxStatement && call.report != .generalJournal)
+        if choices.columns.contains(.invoice) {
+            for document in try await store.documents() { if let entry = document.transaction { reply.invoices[entry] = document.number } }
+        }
+        return reply
     }
 
     private func tax(_ choices: LedgerChoices, _ accounts: [Account], _ store: BookStore) async throws -> TaxOptions {
@@ -112,7 +126,7 @@ extension LocalBook {
 
     private static func line(_ line: LedgerLine, _ fraction: Int64) throws -> RunLedger.Line {
         // Shares need more places than money does.
-        func cents(_ amount: Money) throws -> Amount { try decimal(amount, line.isShares ? 10_000 : fraction) }
+        func cents(_ amount: Money) throws -> Amount { try decimal(amount, line.isShares ? 10_000 : line.unit.map { Money.parts(of: $0) } ?? fraction) }
         let kind: RunLedger.Line.Kind = switch line.kind {
         case .heading(let level, let one): .heading(level, try group(one))
         case .entry: .entry
@@ -140,16 +154,26 @@ extension LocalBook {
         new.unit = line.unit
         if let own = line.own { (new.own, new.unit) = (try decimal(own.amount, own.isCurrency ? Money.parts(of: own.unit) : 10_000), own.unit) }
         new.columns = try line.columns.map { try $0.map(cents) }
+        new.count = try line.count.map { try shortened($0, atLeast: 0) }
+        new.price = try line.price.map { try shortened($0, atLeast: 2) }
+        new.priceCurrency = line.priceCurrency
         return new
     }
 
-    private static func summary(_ summary: LedgerSummary, _ fraction: Int64) throws -> RunLedger.Summary {
+    /// "131.0625", with no more places than it needs.
+    static func shortened(_ money: Money, atLeast places: Int) throws -> String {
+        var text = try money.formatted(fraction: 1_000_000)
+        while text.hasSuffix("0"), let point = text.firstIndex(of: "."), text.distance(from: point, to: text.endIndex) - 1 > places { text.removeLast() }
+        return text.hasSuffix(".") ? String(text.dropLast()) : text
+    }
+
+    private static func summary(_ summary: LedgerSummary, _ fraction: Int64, _ unit: String?) throws -> RunLedger.Summary {
         func cents(_ amount: Money) throws -> Amount { try decimal(amount, fraction) }
         var rows = try summary.rows.map { row in
             RunLedger.Summary.Row(
                 group: try group(row.group), amounts: try row.amounts.map { try $0.map(cents) }, total: try cents(row.total), average: try row.average.map(cents))
         }
         rows.append(.init(group: nil, amounts: try summary.sums.map(cents), total: try cents(summary.total), average: try summary.average.map(cents)))
-        return .init(columns: try summary.columns.map(group), rows: rows)
+        return .init(columns: try summary.columns.map(group), rows: rows, unit: unit)
     }
 }

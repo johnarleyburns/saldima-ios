@@ -103,6 +103,8 @@ public struct LedgerOptions: Equatable, Sendable {
     public var tax: TaxOptions?
     /// Where the worth of other currencies and shares comes from.
     public var prices = PriceSource.nearest
+    /// Each account in its own currency or in shares, and a total for each of these.
+    public var keepsUnits = false
     /// What was voided counts as nothing, not as what it was.
     var hasVoidsAsNothing = false
 
@@ -187,6 +189,8 @@ public struct LedgerLine: Equatable, Sendable {
     /// What its amounts are in, where that is not what the report is in.
     public var unit: String?
     public var isShares = false
+    /// How many shares, or how much of another currency, and the price of one in the currency of the entry.
+    public var count: Money?, price: Money?, priceCurrency: String?
 
     public struct Held: Equatable, Sendable {
         public let amount: Money
@@ -198,6 +202,8 @@ public struct LedgerLine: Equatable, Sendable {
     var isTurned = false
 
     init(_ kind: Kind) { self.kind = kind }
+
+    mutating func set(_ unit: CommodityRef?) { if let unit { (self.unit, isShares) = (unit.id, unit.space != "CURRENCY") } }
 }
 
 /// The sums of each group, one row for each outer and one column for each inner group.
@@ -266,7 +272,7 @@ extension ReportBook {
         order: @escaping Order = { $0.localizedCompare($1) }
     ) throws -> [LedgerLine] {
         let paths = paths()
-        let units = LedgerUnits(units, transactions, options.prices, only: options.tax == nil ? onlyRef(of: options.accounts) : nil)
+        let units = LedgerUnits(units, transactions, options.prices, only: options.tax == nil && !options.keepsUnits ? onlyRef(of: options.accounts) : nil, keepsUnits: options.keepsUnits)
         var (entries, balances, before) = try chosen(from: from, to: to, options, details: details, paths: paths, units, order: order)
         let sorts = [options.first, options.second]
         // The order of the register holds wherever the keys are the same.
@@ -278,12 +284,13 @@ extension ReportBook {
         }
 
         let levels = sorts.filter(\.makesGroups), carries = options.carriesBalance
-        var lines: [LedgerLine] = [], open: [LedgerLine.Group] = [], sums = Array(repeating: Sums(), count: levels.count), grand = Sums()
+        var lines: [LedgerLine] = [], open: [LedgerLine.Group] = [], sums = Array(repeating: UnitSums(), count: levels.count), grand = UnitSums()
+        func unit(_ account: Guid) -> CommodityRef? { options.keepsUnits ? units.foreign(account) : nil }
         func close(to level: Int) {
             while open.count > level {
                 let depth = open.count - 1
-                lines.append(sums[depth].line(.total(depth, open.removeLast())))
-                sums[depth] = Sums()
+                lines += sums[depth].lines(.total(depth, open.removeLast()))
+                sums[depth] = UnitSums()
             }
         }
         for entry in entries {
@@ -294,23 +301,27 @@ extension ReportBook {
                     open.append(groups[level])
                     var heading = LedgerLine(.heading(level, groups[level]))
                     if level == 0, carries { heading.balance = read(try units.worth(before[entry.split.accountGuid] ?? .zero, in: entry.split.accountGuid, on: entry.day), entry.split.accountGuid, options.signs) }
+                    heading.set(unit(entry.split.accountGuid))
                     lines.append(heading)
                 }
             }
+            let ref = unit(entry.split.accountGuid)
             let turned = isTurned(entry.split.accountGuid, options.signs)
-            for level in sums.indices { try sums[level].add(entry.amount, isTurned: turned) }
-            try grand.add(entry.amount, isTurned: turned)
+            for level in sums.indices { try sums[level].of(ref) { try $0.add(entry.amount, isTurned: turned) } }
+            try grand.of(ref) { try $0.add(entry.amount, isTurned: turned) }
             var line = try self.line(.entry, entry, options.signs)
             if let tax = options.tax {
                 let amounts = try taxAmounts(entry.transaction, tax, taxed, taxUnits)
                 line.columns = amounts.map { $0?.normalized() }
-                for level in sums.indices { try sums[level].add(amounts) }
-                try grand.add(amounts)
+                for level in sums.indices { try sums[level].of(nil) { try $0.add(amounts) } }
+                try grand.of(nil) { try $0.add(amounts) }
             }
             line.own = units.held(entry.split, isTurned: turned)
-            line.runningInner = levels.count > 1 ? sums[1].sum : nil
-            line.runningOuter = sums.first?.sum
-            line.runningGrand = grand.sum
+            line.set(ref)
+            if let trade = try units.trade(entry.split, in: entry.transaction) { (line.count, line.price, line.priceCurrency) = (trade.count.normalized(), trade.price?.normalized(), trade.currency) }
+            line.runningInner = levels.count > 1 ? sums[1].sum(ref) : nil
+            line.runningOuter = sums.first?.sum(ref)
+            line.runningGrand = grand.sum(ref)
             lines.append(line)
             guard options.hasOtherSides else { continue }
             for split in entry.transaction.splits where split.guid != entry.split.guid {
@@ -319,11 +330,13 @@ extension ReportBook {
                     amount: entry.transaction.voided ? units.voided(split) : try units.worth(units.own(split), in: split.accountGuid, on: entry.day), other: nil,
                     balance: split.guid.flatMap { balances[$0] } ?? .zero), options.signs)
                 other.own = units.held(split, isTurned: isTurned(split.accountGuid, options.signs))
+                other.set(unit(split.accountGuid))
+                if let trade = try units.trade(split, in: entry.transaction) { (other.count, other.price, other.priceCurrency) = (trade.count.normalized(), trade.price?.normalized(), trade.currency) }
                 lines.append(other)
             }
         }
         close(to: 0)
-        if !entries.isEmpty { lines.append(grand.line(.grandTotal)) }
+        if !entries.isEmpty { lines += grand.lines(.grandTotal) }
         return lines
     }
 
@@ -417,6 +430,28 @@ extension ReportBook {
             line.isTurned = isTurned
             line.columns = columns.map { $0?.normalized() }
             return line
+        }
+    }
+
+    /// The same for each unit by itself. Nil is the currency of the report, which stands first.
+    struct UnitSums {
+        private var parts: [(unit: CommodityRef?, sums: Sums)] = []
+
+        mutating func of(_ unit: CommodityRef?, _ change: (inout Sums) throws -> Void) rethrows {
+            if let place = parts.firstIndex(where: { $0.unit == unit }) { return try change(&parts[place].sums) }
+            var new = Sums()
+            try change(&new)
+            parts.insert((unit, new), at: unit == nil ? 0 : parts.count)
+        }
+
+        func sum(_ unit: CommodityRef?) -> Money { parts.first { $0.unit == unit }?.sums.sum ?? .zero }
+
+        func lines(_ kind: LedgerLine.Kind) -> [LedgerLine] {
+            parts.map { part in
+                var line = part.sums.line(kind)
+                line.set(part.unit)
+                return line
+            }
         }
     }
 

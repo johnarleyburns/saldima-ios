@@ -166,11 +166,12 @@ the app knows; what is not here yet stands in `SavedReportsTests.stillMissing`, 
 - [x] Which accounts a statement, the trial balance, the net worth and the income chart are about (`scripts/chosen-answers.py`, 108 pages), the source of prices of
       every chart, and the exchange rates below a statement. Different on purpose: without amounts for accounts that have others in them, GnuCash is silent about one
       whose own children were not chosen, though its total counts it.
-- [ ] Lists of transactions: account codes, prices and shares as columns, and totals by currency instead of in one.
-- [ ] Account summary: code, kind, description and notes.
+- [x] Lists of transactions: account codes, invoices, prices and numbers of shares as columns, descriptions of accounts, and each currency by itself with a total
+      for each (`scripts/own-units-answers.py`, 40 pages). A price of 1 for every dollar is not written. Saldima starts with all in one currency, GnuCash with each.
+- [x] Account summary: code, kind, description and notes.
+- [x] Trial balance: accounts whose adjustments stay apart, and accounts that belong to the income statement.
 - [ ] Trading accounts, in the book and in the reports.
 - [ ] Budgets: which accounts, exchange rates, periods put together.
-- [ ] Trial balance: accounts for gross adjustments and for the income summary, and levels.
 - [ ] Shares by lot: short and long term, returns, dates, and its warnings.
 - [ ] Customer summary by chosen accounts, the tax report's day of exchange, fees by another word, the depth of a cash flow, and side by side in each currency.
 

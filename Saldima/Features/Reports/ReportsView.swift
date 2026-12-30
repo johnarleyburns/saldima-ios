@@ -239,7 +239,7 @@ private struct ReportOptionsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if model.report.isLedger { LedgerOptions(report: model.report, accounts: accounts, choices: $model.ledger) }
+                if model.report.isLedger { LedgerOptions(report: model.report, hasOtherUnits: model.hasOtherUnits || model.ledger.keepsUnits, accounts: accounts, choices: $model.ledger) }
                 if model.report.isChart { ChartOptionsForm(model: model, accounts: accounts) }
                 if model.report == .party {
                     Section {
@@ -288,6 +288,25 @@ private struct ReportOptionsView: View {
                             Text("Work sheet for the end of a year").tag(ReportChoices.Trial.workSheet)
                         }
                         .pickerStyle(.inline)
+                    }
+                    if model.choices.trial == .workSheet {
+                        Section {
+                            some(say("Adjustments one by one"), $model.choices.gross)
+                            some(say("Also on the income statement"), $model.choices.incomeSummary)
+                        } footer: {
+                            Text("For goods in stock: accounts whose debits and credits stay apart, and accounts that sum up the income.")
+                        }
+                    }
+                }
+                if model.report == .accountSummary || model.report == .plannedSummary {
+                    Section {
+                        DisclosureGroup("Details") {
+                            ForEach(ReportChoices.Detail.allCases) { detail in
+                                Toggle(ReportModel.name(of: detail), isOn: Binding(get: { model.choices.details.contains(detail) }, set: { isOn in
+                                    if isOn { model.choices.details.insert(detail) } else { model.choices.details.remove(detail) }
+                                }))
+                            }
+                        }
                     }
                 }
                 if model.report == .trialBalance || model.report == .equityStatement || isIncome && !model.report.isBudget { pattern(say("Closing entries"), $model.choices.closing) }
@@ -438,6 +457,14 @@ private struct ReportOptionsView: View {
             Toggle("Costs", isOn: $model.customers.showsCosts)
             Toggle("Customers without sales", isOn: $model.customers.showsUnused)
             Toggle("Customers no longer active", isOn: $model.customers.showsInactive)
+        }
+    }
+
+    private func some(_ title: String, _ chosen: Binding<Set<Guid>?>) -> some View {
+        NavigationLink {
+            ReportAccountsView(accounts: accounts, chosen: chosen)
+        } label: {
+            LabeledContent(title, value: chosen.wrappedValue.map { "\($0.count)" } ?? say("None"))
         }
     }
 

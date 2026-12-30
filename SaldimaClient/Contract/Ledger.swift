@@ -65,7 +65,7 @@ public struct LedgerChoices: Codable, Equatable, Sendable {
 
     /// In the order in which they stand beside each other.
     public enum Column: String, Codable, CaseIterable, Identifiable, Sendable {
-        case day, entered, reconciled, number, description, memo, notes, account, otherAccount, balance, running
+        case day, entered, reconciled, number, description, invoice, memo, notes, account, accountCode, otherAccount, otherAccountCode, shares, price, balance, running
         public var id: Self { self }
     }
 
@@ -100,6 +100,10 @@ public struct LedgerChoices: Codable, Equatable, Sendable {
     public var hasDebitAndCredit = true
     public var hasFullNames = false
     public var hasCodes = false
+    /// What is written about an account, below its name.
+    public var hasDescriptions = false
+    /// Each account in its own currency or in shares, and a total for each of these, instead of all in one.
+    public var keepsUnits = false
     public var hasGrandTotal = true
     public var hasOnlyTotals = false
     /// The totals beside each other, before the lines.
@@ -189,6 +193,8 @@ public struct RunLedger: ToolCall, Equatable {
         public var columns: [Amount?] = []
         /// In the account's own unit, where that is not the report's. Without an amount, all of the line is in that unit.
         public var own: Amount?, unit: String?
+        /// How many shares, or how much of another currency, and what one was entered for: "131.0625" of "USD".
+        public var count: String?, price: String?, priceCurrency: String?
 
         public init(_ kind: Kind) { self.kind = kind }
     }
@@ -215,20 +221,25 @@ public struct RunLedger: ToolCall, Equatable {
 
         public let columns: [Group]
         public let rows: [Row]
+        /// Nil for the currency of the report.
+        public let unit: String?
 
-        public init(columns: [Group], rows: [Row]) { (self.columns, self.rows) = (columns, rows) }
+        public init(columns: [Group], rows: [Row], unit: String? = nil) { (self.columns, self.rows, self.unit) = (columns, rows, unit) }
     }
 
     public struct AccountName: Codable, Equatable, Sendable {
-        public let name: String, path: String, code: String
+        public let name: String, path: String, code: String, description: String
 
-        public init(name: String, path: String, code: String) { (self.name, self.path, self.code) = (name, path, code) }
+        public init(name: String, path: String, code: String, description: String = "") { (self.name, self.path, self.code, self.description) = (name, path, code, description) }
     }
 
     public struct Reply: Codable, Equatable, Sendable {
         public let currency: String
         public let lines: [Line]
-        public let summary: Summary?
+        /// One for each unit.
+        public let summaries: [Summary]
+        /// The number of the invoice that an entry is of.
+        public var invoices: [Guid: String] = [:]
         public let columns: [TaxColumn]
         public let accounts: [Guid: AccountName]
         public let complete: Bool
@@ -236,10 +247,10 @@ public struct RunLedger: ToolCall, Equatable {
         public let hasPrices: Bool
 
         public init(
-            currency: String, lines: [Line], summary: Summary?, columns: [TaxColumn] = [], accounts: [Guid: AccountName], complete: Bool, hasPrices: Bool = false
+            currency: String, lines: [Line], summaries: [Summary], columns: [TaxColumn] = [], accounts: [Guid: AccountName], complete: Bool, hasPrices: Bool = false
         ) {
             self.hasPrices = hasPrices
-            (self.currency, self.lines, self.summary, self.accounts, self.complete) = (currency, lines, summary, accounts, complete)
+            (self.currency, self.lines, self.summaries, self.accounts, self.complete) = (currency, lines, summaries, accounts, complete)
             self.columns = columns
         }
     }

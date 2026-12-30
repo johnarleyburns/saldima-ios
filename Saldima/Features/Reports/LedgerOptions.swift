@@ -8,6 +8,7 @@ import SaldimaPresentation
 /// What can be chosen for a report that lists transactions. What is seldom needed stays folded.
 struct LedgerOptions: View {
     let report: ReportName
+    let hasOtherUnits: Bool
     let accounts: [Overview.Account]
     @Binding var choices: LedgerChoices
 
@@ -68,6 +69,7 @@ struct LedgerOptions: View {
                 Toggle("Only the totals", isOn: $choices.hasOnlyTotals)
                 Toggle("Totals side by side", isOn: $choices.hasSummary)
                 Toggle("Grand total", isOn: $choices.hasGrandTotal)
+                if hasOtherUnits { Toggle("Each currency by itself", isOn: $choices.keepsUnits) }
             }
         }
         order(say("First in order of"), $choices.first, not: choices.second.key)
@@ -77,6 +79,7 @@ struct LedgerOptions: View {
                 ForEach(LedgerChoices.Column.allCases) { column($0) }
                 Toggle("Full account names", isOn: $choices.hasFullNames)
                 Toggle("Account codes", isOn: $choices.hasCodes)
+                Toggle("Descriptions of accounts", isOn: $choices.hasDescriptions)
                 Toggle("Debit and credit on paper", isOn: $choices.hasDebitAndCredit)
                 Picker("Signs", selection: $choices.signs) {
                     Text("Debts, income and equity turned").tag(LedgerChoices.Signs.creditAccounts)
