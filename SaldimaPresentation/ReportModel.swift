@@ -186,7 +186,33 @@ public final class ReportModel {
         }
     }
 
-    public var title: String { party?.name ?? Self.title(of: report) }
+    public var title: String { party?.name ?? savedName ?? Self.title(of: report) }
+
+    /// The one of the saved reports that this was opened from, or became.
+    public private(set) var savedId: Guid?
+    private var savedName: String?
+
+    func savedAs(_ saved: SavedReport) { (savedId, savedName) = (saved.id, saved.name) }
+
+    /// Everything that was chosen, to be kept under a name.
+    public var settings: ReportSettings {
+        get {
+            var now = ReportSettings()
+            (now.period, now.from, now.to) = (period.rawValue, period == .custom ? custom.from : nil, period == .custom ? custom.to : nil)
+            (now.choices, now.ledger, now.chart, now.customers, now.tax, now.portfolio) = (choices, ledger, chart, customers, tax, portfolio)
+            (now.lots, now.budgeting, now.capitalizes) = (lots, budgeting, capitalizes)
+            return now
+        }
+        set {
+            if let from = newValue.from, let to = newValue.to { custom = (min(from, to), max(from, to)) }
+            if let known = StatementPeriod(rawValue: newValue.period), periods.contains(known) { period = known }
+            // Twice, as the first time makes up for a change between one column and several.
+            choices = newValue.choices
+            choices = newValue.choices
+            (ledger, chart, customers, tax, portfolio) = (newValue.ledger, newValue.chart, newValue.customers, newValue.tax, newValue.portfolio)
+            (lots, budgeting, capitalizes) = (newValue.lots, newValue.budgeting, newValue.capitalizes)
+        }
+    }
 
     // MARK: Days
 

@@ -160,4 +160,5 @@ Later versions of GnuCash can add some. The list is compared again before the re
 ## Reports in Scheme
 
 - [ ] Your own `.scm` report opens and draws what GnuCash draws.
+- [x] A report keeps its settings under a name of its own, with the book and in every copy of it.
 - [ ] Saved report settings are read from GnuCash, and written for it.

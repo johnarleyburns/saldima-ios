@@ -20,6 +20,8 @@ public final class Session {
     public let tools: any ToolCaller
     private let local: LocalBook
 
+    public let savedReports: SavedReportsModel
+
     let cache: SecureCache
     private let phone: PhoneBooks
     private let clock: any Clock
@@ -57,6 +59,7 @@ public final class Session {
         }
         plans = PlansModel(tools: tools, overview: overview, clock: parts.clock, when: parts.when)
         budgets = BudgetModel(tools: tools, overview: overview, clock: parts.clock, ids: parts.ids, when: parts.when)
+        savedReports = SavedReportsModel(tools: tools, ids: parts.ids)
         prices = PricesModel(tools: tools, clock: parts.clock, ids: parts.ids, when: parts.when) { [overview] in await overview.refreshAfterChange() }
         review.openDocuments = { [business] in business.open($0) }
         review.onPaid = { [business] in await business.load() }
@@ -97,6 +100,13 @@ public final class Session {
     }
 
     public func report(_ report: ReportName, of account: Guid? = nil) -> ReportModel { ReportModel(report, of: account, tools: tools, clock: clock, when: when) }
+
+    public func report(_ saved: SavedReport) -> ReportModel {
+        let model = report(saved.report)
+        model.settings = saved.settings
+        model.savedAs(saved)
+        return model
+    }
 
     public func taxReturn() -> TaxReturnModel {
         TaxReturnModel(tools: tools) { [weak self] in await self?.bookChanged() }

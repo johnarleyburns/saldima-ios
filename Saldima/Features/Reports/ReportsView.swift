@@ -9,8 +9,23 @@ import SaldimaPresentation
 
 /// Every report, in GnuCash's groups.
 struct ReportsView: View {
+    @Bindable var model: SavedReportsModel
+
     var body: some View {
         List {
+            if !model.reports.isEmpty {
+                Section("Saved") {
+                    ForEach(model.reports) { saved in
+                        NavigationLink(value: Route.savedReport(saved)) {
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
+                                Text(saved.name)
+                                if saved.name != ReportModel.title(of: saved.report) { Text(ReportModel.title(of: saved.report)).font(.saldimaCaption).foregroundStyle(.secondary) }
+                            }
+                        }
+                        .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { Task { await model.delete(saved) } } }
+                    }
+                }
+            }
             ForEach(ReportModel.groups, id: \.title) { group in
                 Section(group.title) {
                     ForEach(group.reports) { NavigationLink(ReportModel.title(of: $0), value: Route.report($0)) }
@@ -19,6 +34,7 @@ struct ReportsView: View {
         }
         .navigationTitle("Reports")
         .navigationBarTitleDisplayMode(.inline)
+        .task { await model.load() }
     }
 }
 
@@ -40,6 +56,13 @@ struct ReportView: View {
         self.session = session
         overview = session.overview
         _model = State(initialValue: session.report(report, of: account))
+    }
+
+    init(app: AppModel, session: Session, saved: SavedReport) {
+        self.app = app
+        self.session = session
+        overview = session.overview
+        _model = State(initialValue: session.report(saved))
     }
 
     /// About one customer or job, opened from there.
@@ -144,7 +167,7 @@ struct ReportView: View {
                 }
             }
         }
-        .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model) }
+        .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model, saved: session?.savedReports) }
         .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, model: model) }
     }
 
@@ -269,6 +292,10 @@ private struct ReportOptionsView: View {
     let app: AppModel
     let accounts: [Overview.Account]
     @Bindable var model: ReportModel
+    /// Nil for one that belongs to a customer.
+    let saved: SavedReportsModel?
+    @State private var asksForName = false
+    @State private var name = ""
     @Environment(\.dismiss) private var dismiss
 
     private var hasTable: Bool { !model.hasDetails && !model.report.isPortfolio && ![.shareLots, .averageCost, .trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
@@ -345,8 +372,23 @@ private struct ReportOptionsView: View {
                         }
                     }
                 }
-                if model.isChanged {
-                    Section { Button("Reset the options") { model.resetOptions() } }
+                Section {
+                    if model.isChanged { Button("Reset the options") { model.resetOptions() } }
+                    if let saved {
+                        Button("Save this report") {
+                            name = saved.suggestion(for: model)
+                            asksForName = true
+                        }
+                        .alert("Save this report", isPresented: $asksForName) {
+                            TextField("Name", text: $name)
+                            Button("Save") { Task { if await saved.save(model, as: name) { dismiss() } } }
+                            Button("Cancel", role: .cancel) {}
+                        } message: {
+                            Text("It keeps its options and its period, and stands above the other reports.")
+                        }
+                    }
+                } footer: {
+                    if let problem = saved?.problem { Text(problem).foregroundStyle(Color.saldimaProblem) }
                 }
             }
             .roomyPickers()

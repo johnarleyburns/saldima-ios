@@ -1031,8 +1031,16 @@ final class TapTests: XCTestCase {
         app.navigationBars["Investment gains"].buttons["Options"].tap()
         expect("Options", in: app)
         picture("75b options")
-        app.navigationBars["Options"].buttons["Done"].tap()
+        for _ in 0..<2 { app.swipeUp() }
+        app.buttons["Save this report"].firstMatch.tap()
+        let name = app.alerts["Save this report"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        picture("77 save a report")
+        name.buttons["Save"].tap()
+        XCTAssertTrue(app.navigationBars["Options"].waitForNonExistence(timeout: 10))
         back(app)
+        expect("Saved", in: app)
+        picture("77a saved reports")
         tap("Shares by lot", in: app)
         expect("No shares are in lots in this time.", in: app)
         app.buttons["Put shares into lots"].firstMatch.tap()

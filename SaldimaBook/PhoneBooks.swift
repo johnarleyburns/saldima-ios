@@ -24,6 +24,7 @@ public struct PhoneBooks: Sendable {
     private static let bankName = "bank.json"
     /// How its invoices look on paper.
     private static let pageName = "page.json"
+    private static let reportsName = "reports.json"
     private let root: URL
 
     public init(root: URL) {
@@ -81,6 +82,7 @@ public struct PhoneBooks: Sendable {
         let book = try await add(file, named: name, clock: clock, ids: ids)
         guard let other else { return book }
         if let page = page(of: other) { try savePage(page, of: book.id) }
+        if let reports = reports(of: other) { try saveReports(reports, of: book.id) }
         for kind in Self.attachments {
             let from = folder(other).appendingPathComponent(kind, isDirectory: true)
             guard FileManager.default.fileExists(atPath: from.path) else { continue }
@@ -178,7 +180,7 @@ public struct PhoneBooks: Sendable {
             let path = String(entry.name.dropFirst(folder.count))
             if path == noteName {
                 name = (try? JSONDecoder().decode(PhoneBook.self, from: entry.data))?.name
-            } else if path == bankName || path == pageName || isAttachmentPath(path) {
+            } else if path == bankName || path == pageName || path == reportsName || isAttachmentPath(path) {
                 rest.append(.init(name: path, data: entry.data))
             }
         }
@@ -291,6 +293,15 @@ public struct PhoneBooks: Sendable {
         try write(data, to: file(of: id).deletingLastPathComponent().appendingPathComponent(Self.pageName))
     }
 
+    /// Reports with settings that somebody keeps.
+    public func reports(of id: String) -> Data? {
+        (try? file(of: id)).flatMap { try? Data(contentsOf: $0.deletingLastPathComponent().appendingPathComponent(Self.reportsName)) }
+    }
+
+    public func saveReports(_ data: Data, of id: String) throws {
+        try write(data, to: file(of: id).deletingLastPathComponent().appendingPathComponent(Self.reportsName))
+    }
+
     /// What an assistant read in a PDF, so that it is not sent and paid for twice. In no
     /// copy or backup.
     public func reading(_ name: String, of id: String) -> Data? {
@@ -363,6 +374,7 @@ public struct PhoneBooks: Sendable {
         if let about = try? Data(contentsOf: note) { entries.append(.init(name: Self.noteName, data: about)) }
         if let bank = try bank(of: id) { entries.append(.init(name: Self.bankName, data: bank)) }
         if let page = page(of: id) { entries.append(.init(name: Self.pageName, data: page)) }
+        if let reports = reports(of: id) { entries.append(.init(name: Self.reportsName, data: reports)) }
         for kind in Self.attachments {
             let files = folder.appendingPathComponent(kind, isDirectory: true)
             for name in ((try? FileManager.default.contentsOfDirectory(atPath: files.path)) ?? []).sorted() {
