@@ -151,7 +151,7 @@ public struct CheckLayout: Codable, Equatable, Hashable, Identifiable, Sendable 
         var found = "", isEscaped = false
         for sign in text {
             if isEscaped {
-                found += switch sign { case "s": " "; case "n": "\n"; case "t": "\t"; case "r": "\r"; default: String(sign) }
+                found += ["s": " ", "n": "\n", "t": "\t", "r": "\r"][sign] ?? String(sign)
                 isEscaped = false
             } else if sign == "\\" { isEscaped = true } else { found.append(sign) }
         }

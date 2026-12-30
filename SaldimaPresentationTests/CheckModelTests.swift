@@ -97,8 +97,7 @@ struct CheckModelTests {
 
     @Test("the address comes from the vendor of that name")
     func address() async throws {
-        let done = try await tools.call(SavePartner(kind: .bill, id: phone.ids.guid(), card: .init(name: "Cedar Tools", address: ["7 Hill Street", "Austin TX"])))
-        _ = done
+        _ = try await tools.opened().store.addPartner(.bill, .init(name: "Cedar Tools", address: ["7 Hill Street", "Austin TX"]), ids: phone.ids)
         let model = try await all()
         model.turn(model.checks[0].id)
         #expect(model.address == "Cedar Tools\n7 Hill Street\nAustin TX")

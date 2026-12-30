@@ -52,6 +52,7 @@ public final class TransactionModel {
     public private(set) var changeProblem: String?
 
     private var header: TransactionHeader
+    public var id: Guid { header.id }
     private let onChange: @MainActor () async -> Void
     private var hasReceipt: Bool
     /// A photo on its way, with the key that makes a second try harmless.

@@ -106,7 +106,7 @@ struct TransactionView: View {
             } else {
                 Button("Copy", systemImage: "plus.square.on.square") { entry = session.copy(of: model) }
                 Button("Repeat\u{2026}", systemImage: "repeat") { entry = session.plan(like: model) }
-                Button("Print check", systemImage: "printer") { checks = session.checks(for: model.header.id) }
+                Button("Print check", systemImage: "printer") { checks = session.checks(for: model.id) }
             }
             if model.canChange {
                 Button("Void\u{2026}", systemImage: "nosign") { (reason, asksToVoid) = ("", true) }
