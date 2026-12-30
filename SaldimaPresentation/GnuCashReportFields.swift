@@ -262,12 +262,14 @@ extension GnuCashReports {
                 ]
             }
         case .investments, .investmentGains:
-            return [
-                accounts(\.portfolio.accounts), flag("Accounts/Include accounts with no shares", \.portfolio.showsEmpty), choice("General/Price Source", \.portfolio.prices, prices),
+            let gains = [
                 choice("General/Basis calculation method", \.portfolio.basis, [("average-basis", .average), ("fifo-basis", .firstIn), ("filo-basis", .lastIn)]),
                 choice("General/How to report brokerage fees", \.portfolio.fees, [("include-in-basis", .inBasis), ("include-in-gain", .inGain), ("ignore-brokerage", .leftOut)]),
                 flag("General/Set preference for price list data", \.portfolio.prefersList),
-            ].filter { template.report == .investmentGains || !["Basis calculation method", "How to report brokerage fees", "Set preference for price list data"].contains { name in $0.key.hasSuffix(name) } }
+            ]
+            return [
+                accounts(\.portfolio.accounts), flag("Accounts/Include accounts with no shares", \.portfolio.showsEmpty), choice("General/Price Source", \.portfolio.prices, prices),
+            ] + (template.report == .investmentGains ? gains : [])
         case .shareLots:
             return [accounts(\.lots.accounts), choice("General/Price source", \.lots.prices, prices), flag("Display/Include closed lots", \.lots.showsClosed)]
         case .averageCost: return [accounts(\.choices.accounts, "General/Stock Account"), flag("General/Capitalise purchase commissions", \.capitalizes)]
