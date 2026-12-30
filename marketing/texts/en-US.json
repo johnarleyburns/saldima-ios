@@ -28,5 +28,7 @@
  "madeUp": "The pictures show a made-up business.",
  "source": "Source code",
  "privacy": "Privacy",
- "language": "Language"
+ "language": "Language",
+ "bankA": "Your bank in the US and Canada, through SimpleFIN",
+ "bankB": "Sign up with SimpleFIN Bridge, paste its token once, and new transactions from banks and cards in the US and Canada come in when you tap. The link is read-only and goes from your iPhone straight to the service. Or import OFX, QIF, CSV and PDF statements from any bank."
 }

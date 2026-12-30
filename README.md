@@ -31,9 +31,9 @@ GnuCash gives for the same book.
 - **Today:** SimpleFIN, with a setup token of your own. SimpleFIN Bridge covers the USA and Canada, and some
   services in other countries hand out the same kind of token. Statements can also be read from OFX, QIF, CSV
   and PDF files, which works with any bank.
-- **German banks (FinTS):** the registration was sent to the Deutsche Kreditwirtschaft on December 27, 2026,
-  and we are waiting for the product number. Without it German banks do not let an app in. The number will not
-  be in this repo.
+- **German banks (FinTS):** registered with the Deutsche Kreditwirtschaft since December 30, 2026. Banks take a
+  new registration over within days to weeks. The connection is still to be built and belongs to the first release. The product number is not in this
+  repo: whoever builds the app from source needs a registration of their own.
 - **Planned after that:** free services where you link your own accounts with a key of your own: Enable Banking
   (Europe), Akahu (New Zealand) and Meu Pluggy (Brazil). See 6b in [`docs/PLAN.md`](docs/PLAN.md).
 

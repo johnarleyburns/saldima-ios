@@ -29,7 +29,8 @@ Must match `Saldima/Resources/PrivacyInfo.xcprivacy` and `site/privacy.html`.
 
 "Do you or your third-party partners collect data from this app?" **No.** Books, receipts and bank
 transactions stay on the phone. A bank refresh goes straight from the phone to the service that the
-person chose, and an assistant gets something only with the person's own key, after a question. Read
+person chose, an assistant gets something only with the person's own key, after a question, and
+Alpha Vantage gets the symbols of shares and currencies only with the person's own key, on a tap. Read
 Apple's definition of "collect" once more before submitting: it covers what a partner of ours keeps,
 and these services are the person's, not ours.
 

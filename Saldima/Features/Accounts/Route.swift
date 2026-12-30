@@ -23,6 +23,8 @@ enum Route: Hashable {
     case invoices
     case plans
     case budget
+    /// Something that only More and Find lead to.
+    case feature(Feature)
 }
 
 extension View {
@@ -62,6 +64,8 @@ extension View {
                 PlansView(app: app, session: session)
             case .budget:
                 BudgetView(app: app, session: session)
+            case .feature(let feature):
+                FeaturePage(app: app, session: session, feature: feature)
             }
         }
     }

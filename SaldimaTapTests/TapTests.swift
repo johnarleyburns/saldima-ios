@@ -299,7 +299,7 @@ final class TapTests: XCTestCase {
         tap("Business Checking", in: app)
         tap("Tap test stamps", in: app)
         expect("Tap test stamps", in: app)
-        app.buttons["More"].tap()
+        app.navigationBars.buttons["More"].firstMatch.tap()
         tap("Delete", in: app)
         picture("14 delete")
         app.buttons["Delete"].firstMatch.tap()
@@ -330,13 +330,13 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '8.20'")).firstMatch.exists)
         picture("16 split entry")
 
-        app.buttons["More"].tap()
+        app.navigationBars.buttons["More"].firstMatch.tap()
         tap("Copy", in: app)
         expect("New entry", in: app)
         app.buttons["Cancel"].tap()
         expect("Warehouse store", in: app)
 
-        app.buttons["More"].tap()
+        app.navigationBars.buttons["More"].firstMatch.tap()
         tap("Void", in: app)
         let reason = app.alerts.textFields.firstMatch
         XCTAssertTrue(reason.waitForExistence(timeout: 10))
@@ -345,7 +345,7 @@ final class TapTests: XCTestCase {
         app.alerts.buttons["Void"].tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'is voided'")).firstMatch.waitForExistence(timeout: 10))
         picture("17 voided")
-        app.buttons["More"].tap()
+        app.navigationBars.buttons["More"].firstMatch.tap()
         tap("Unvoid", in: app)
         XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 10))
     }
@@ -395,7 +395,7 @@ final class TapTests: XCTestCase {
         tap("Show all accounts", in: app)
         tap("Business Checking", in: app)
         expect("Business Checking", in: app)
-        app.buttons["More"].tap()
+        app.navigationBars.buttons["More"].firstMatch.tap()
         tap("Reconcile", in: app)
         expect("Reconcile", in: app)
         let box = app.textFields.matching(NSPredicate(format: "label CONTAINS 'Ending balance'")).firstMatch
@@ -868,6 +868,44 @@ final class TapTests: XCTestCase {
     func testDarkScreensPassApplesAccessibilityCheck() throws { try walk("dark", "-saldima.appearance", "dark") }
     func testLargestTextPassesApplesAccessibilityCheck() throws { try walk("large", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL") }
 
+    func testEverythingIsUnderMoreAndCanBeFound() {
+        let app = start()
+        app.tabBars.buttons["More"].tap()
+        expect("More", in: app)
+        picture("96 more")
+        for (row, title) in [("All reports", "Reports"), ("Scheduled", "Scheduled"), ("Prices", "Prices"), ("Close a year", "Close a year"), ("Assistant", "Assistant")] {
+            tap(row, in: app)
+            expect(title, in: app)
+            back(app)
+            expect("More", in: app)
+        }
+        app.swipeDown(velocity: .fast)
+        app.swipeDown(velocity: .fast)
+        tap("Customers", in: app)
+        expect("Customers", in: app)
+        picture("96a customers")
+        app.navigationBars["Customers"].buttons["Done"].tap()
+        expect("Invoices and bills", in: app)
+        back(app)
+        tap("Reconcile", in: app)
+        expect("Reconcile", in: app)
+        picture("96b which account")
+        tap("Business Checking", in: app)
+        XCTAssertTrue(app.staticTexts["Statement date"].firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Close"].firstMatch.tap()
+        let leave = app.buttons["Close without saving"].firstMatch
+        if leave.waitForExistence(timeout: 3) { leave.tap() }
+        expect("Reconcile", in: app)
+
+        app.tabBars.buttons["Find"].firstMatch.tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("unknown")
+        XCTAssertTrue(app.staticTexts["Entries"].firstMatch.waitForExistence(timeout: 10) || app.staticTexts["ENTRIES"].firstMatch.exists)
+        picture("96c found")
+    }
+
     func testSettingsOpen() {
         let app = start()
         app.buttons["Settings"].firstMatch.tap()
@@ -975,6 +1013,31 @@ final class TapTests: XCTestCase {
         picture("55c euros with a price")
     }
 
+    func testSharePricesComeFromTheInternet() {
+        let app = start("-tap-shares")
+        // One suggestion at a time, and the backup comes first.
+        app.buttons["Not now"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Some shares have no price'")).firstMatch.waitForExistence(timeout: 15))
+        picture("95 shares without a price")
+        tap("Check prices online", in: app)
+        expect("Online prices", in: app)
+        picture("95a online prices")
+        let key = app.secureTextFields["API key"].firstMatch
+        key.tap()
+        key.typeText("PRETENDKEY123456")
+        tap("Connect", in: app)
+        XCTAssertTrue(app.buttons["Check prices now"].firstMatch.waitForExistence(timeout: 10))
+        tap("Check prices now", in: app)
+        XCTAssertTrue(app.staticTexts["New prices: 1"].waitForExistence(timeout: 15))
+        picture("95b connected")
+        app.navigationBars["Online prices"].buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Some shares have no price'")).firstMatch.waitForNonExistence(timeout: 10))
+        app.buttons["Settings"].firstMatch.tap()
+        tap("Prices", in: app)
+        expect("Prices", in: app)
+        picture("95c prices from the internet")
+    }
+
     func testAEuroAccountPaysInDollars() {
         let app = start("-tap-euros")
         app.buttons["New entry"].firstMatch.tap()
@@ -1012,7 +1075,8 @@ final class TapTests: XCTestCase {
         fill("What it is for", with: "Advice", in: app)
         fill("0.00", with: "100", in: app)
         app.swipeUp()
-        tap("More", in: app)
+        // Not the tab below, which has the same name.
+        app.collectionViews.buttons["More"].firstMatch.tap()
         app.swipeUp()
         picture("59 currency of an invoice")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Currency'")).firstMatch.tap()
@@ -1037,7 +1101,7 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["New account"].waitForNonExistence(timeout: 10))
         tap("Rainy day fund", in: app)
         expect("Rainy day fund", in: app)
-        app.buttons["More"].tap()
+        app.navigationBars.buttons["More"].firstMatch.tap()
         tap("Edit account", in: app)
         expect("Edit account", in: app)
         picture("57a edit account")

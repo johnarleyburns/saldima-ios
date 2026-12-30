@@ -17,6 +17,8 @@ public final class Session {
     public let plans: PlansModel
     public let budgets: BudgetModel
     public let prices: PricesModel
+    public let quotes: QuotesModel
+    public let find: FindModel
     public let tools: any ToolCaller
     private let local: LocalBook
 
@@ -61,6 +63,13 @@ public final class Session {
         budgets = BudgetModel(tools: tools, overview: overview, clock: parts.clock, ids: parts.ids, when: parts.when)
         savedReports = SavedReportsModel(tools: tools, clock: parts.clock, ids: parts.ids, when: parts.when)
         prices = PricesModel(tools: tools, clock: parts.clock, ids: parts.ids, when: parts.when) { [overview] in await overview.refreshAfterChange() }
+        quotes = QuotesModel(
+            tools: tools, transport: parts.transport, secret: parts.quoteSecret, books: parts.books, clock: parts.clock, when: parts.when, pause: parts.pause
+        ) { [overview, prices] in
+            await overview.refreshAfterChange()
+            if prices.isKnown { await prices.load() }
+        }
+        find = FindModel(tools: tools, overview: overview, saved: savedReports, clock: parts.clock, when: parts.when)
         review.openDocuments = { [business] in business.open($0) }
         review.onPaid = { [business] in await business.load() }
         plans.onChange = { [weak self] in await self?.bookChanged() }
@@ -74,16 +83,19 @@ public final class Session {
         await business.load()
         await plans.load()
         await budgets.load()
+        await quotes.load()
         if receipts.isKnown { await receipts.load() }
     }
 
     /// Another book was opened, added or removed.
     func showOpenBook() async {
+        find.startOver()
         await overview.startOver()
         await books.load()
         await business.load()
         await plans.load()
         await budgets.load()
+        await quotes.load()
     }
 
     /// The open book and its receipts as one file, or nil if it cannot be read.
@@ -239,6 +251,9 @@ public struct AppParts: Sendable {
     let outsideFile: any OutsideFile
     let backupPassword: any BackupPassword
     let assistantSecret: any AssistantSecret
+    let quoteSecret: any AssistantSecret
+    /// Between two questions to a service that wants to be asked slowly.
+    let pause: @Sendable () async -> Void
     let pages: any StatementPages
     let apple: (any Assistant)?
     let passwordWork: Int
@@ -246,7 +261,7 @@ public struct AppParts: Sendable {
     public init(
         books: PhoneBooks, transport: any HTTPTransport, bankKeys: any BankKeys, vault: any SecretVault,
         files: any CacheFiles, outsideFile: any OutsideFile, backupFolder: any BackupFolder, backupPassword: any BackupPassword,
-        assistantSecret: any AssistantSecret, pages: any StatementPages, apple: (any Assistant)? = nil,
+        assistantSecret: any AssistantSecret, quoteSecret: any AssistantSecret, pause: @escaping @Sendable () async -> Void, pages: any StatementPages, apple: (any Assistant)? = nil,
         cryptography: any Cryptography, clock: any Clock, ids: any IDGenerator = SystemIDGenerator(),
         when: WhenText = WhenText(), passwordWork: Int = 16
     ) {
@@ -254,6 +269,8 @@ public struct AppParts: Sendable {
         self.outsideFile = outsideFile
         self.backupPassword = backupPassword
         self.assistantSecret = assistantSecret
+        self.quoteSecret = quoteSecret
+        self.pause = pause
         self.pages = pages
         self.apple = apple
         self.passwordWork = passwordWork

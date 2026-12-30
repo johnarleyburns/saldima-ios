@@ -2,6 +2,7 @@
 import Foundation
 import Observation
 
+import SaldimaBook
 import SaldimaClient
 import SaldimaCore
 
@@ -137,6 +138,29 @@ public final class ReconcileModel: Identifiable {
         guard isUntouched, let known, let wanted = wantedEnding else { return }
         let cleared = Set(known.lines.filter(\.cleared).map(\.splitId)), all = Set(known.lines.map(\.splitId))
         ticked = [cleared, all].first { sum(of: $0) == wanted } ?? cleared
+    }
+
+    /// There is a balance, and the ticks do not make it up yet.
+    public var canSearch: Bool { !isWorking && !isBalanced && wantedEnding != nil && known?.lines.isEmpty == false }
+
+    /// GnuCash's "Auto-clear": looks among what is not ticked for the entries that are missing.
+    public func searchTicks() async {
+        guard canSearch, let known, let wanted = wantedEnding else { return }
+        let sure = ticked, open = known.lines.filter { !sure.contains($0.splitId) }
+        guard let have = sum(of: sure) else { return }
+        let amounts = open.map { Mils.of($0.amount) ?? 0 }, turn = turn
+        (isWorking, problem) = (true, nil)
+        let answer = await Task.detached { AutoClear.find(amounts, sum: wanted - have) }.value
+        isWorking = false
+        guard turn == self.turn else { return }
+        switch answer {
+        case .only(let places):
+            isUntouched = false
+            ticked = sure.union(places.map { open[$0].splitId })
+        case .none: problem = say("No combination of these entries adds up to that balance.")
+        case .several: problem = say("More than one combination adds up to that balance, so please tick them yourself.")
+        case .tooMany: problem = say("There are too many entries to try every combination. Tick those that you know, or choose an earlier day.")
+        }
     }
 
     private func sum(of chosen: Set<Guid>) -> Int64? {

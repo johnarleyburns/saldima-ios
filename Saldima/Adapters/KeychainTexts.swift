@@ -77,3 +77,12 @@ actor AssistantKeychain: AssistantSecret {
     func text() throws -> String? { try Self.texts.text("assistant") }
     func forget() throws { try Self.texts.forget("assistant") }
 }
+
+/// The person's own key for online prices.
+actor QuoteKeychain: AssistantSecret {
+    static let texts = KeychainTexts(service: "guru.parso.saldima.quotes")
+
+    func keep(_ text: String) throws { try Self.texts.keep(text, as: "quotes") }
+    func text() throws -> String? { try Self.texts.text("quotes") }
+    func forget() throws { try Self.texts.forget("quotes") }
+}

@@ -95,6 +95,22 @@ enum TapTestBook {
         }
         await store.close()
         let made = try Data(contentsOf: url)
+        if ProcessInfo.processInfo.arguments.contains("-tap-shares"), var text = BookText.xml(of: made) {
+            // The same book, with shares where its bank account was, and no price for them yet.
+            if let name = text.range(of: "<act:name>Business Checking<"), let kind = text.range(of: ">BANK<", range: name.upperBound..<text.endIndex) {
+                text.replaceSubrange(kind, with: ">STOCK<")
+            }
+            if let name = text.range(of: "<act:name>Business Checking<"), let space = text.range(of: "<cmdty:space>CURRENCY<", range: name.upperBound..<text.endIndex) {
+                text.replaceSubrange(space, with: "<cmdty:space>NASDAQ<")
+                if let code = text.range(of: "<cmdty:id>USD<", range: name.upperBound..<text.endIndex) { text.replaceSubrange(code, with: "<cmdty:id>ACME<") }
+            }
+            if let first = text.range(of: "<gnc:account ") {
+                text.insert(
+                    contentsOf: "<gnc:commodity version=\"2.0.0\"><cmdty:space>NASDAQ</cmdty:space><cmdty:id>ACME</cmdty:id><cmdty:name>Acme Widgets</cmdty:name><cmdty:fraction>10000</cmdty:fraction></gnc:commodity>\n",
+                    at: first.lowerBound)
+            }
+            return Data(text.utf8)
+        }
         guard ProcessInfo.processInfo.arguments.contains("-tap-euros"), var text = BookText.xml(of: made) else { return made }
         // The same book, with its bank account kept in euros, and no price for them yet.
         if let name = text.range(of: "<act:name>Business Checking<"), let code = text.range(of: "<cmdty:id>USD<", range: name.upperBound..<text.endIndex) {

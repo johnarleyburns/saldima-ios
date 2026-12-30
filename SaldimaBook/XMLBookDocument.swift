@@ -294,11 +294,14 @@ final class XMLBookDocument {
         /// The invoices and bills that its sides belong to, in GnuCash's words their
         /// "lots", with what each side is. Hardly any transaction has one.
         let lots: [Guid: Money]
+        /// A check's, say.
+        let number: String
+        let notes: String
 
         func with(splits: [SplitRow]) -> TransactionRow {
             .init(
                 guid: guid, date: date, description: description, splits: splits, docLink: docLink, voided: voided, voidReason: voidReason, voidTime: voidTime,
-                simplefinId: simplefinId, isClosing: isClosing, lots: lots)
+                simplefinId: simplefinId, isClosing: isClosing, lots: lots, number: number, notes: notes)
         }
 
         init(
@@ -312,7 +315,9 @@ final class XMLBookDocument {
             voidTime: String? = nil,
             simplefinId: String? = nil,
             isClosing: Bool = false,
-            lots: [Guid: Money] = [:]
+            lots: [Guid: Money] = [:],
+            number: String = "",
+            notes: String = ""
         ) {
             self.guid = guid
             self.date = date
@@ -325,6 +330,7 @@ final class XMLBookDocument {
             self.simplefinId = simplefinId
             self.isClosing = isClosing
             self.lots = lots
+            (self.number, self.notes) = (number, notes)
         }
     }
 
@@ -339,6 +345,8 @@ final class XMLBookDocument {
     private let book: XNode
     private var accountIndex: [Guid: XNode] = [:]
     private var transactionIndex: [Guid: XNode] = [:]
+    /// See `writtenText()`.
+    var writtenCache: (changes: Int, texts: [Guid: String])?
     private var scheduledTransactionIndex: [Guid: XNode] = [:]
     private var budgetIndex: [Guid: XNode] = [:]
     private var priceIndex: [Guid: XNode] = [:]
@@ -758,7 +766,9 @@ final class XMLBookDocument {
             voidTime: readStringSlot(node, key: "void-time"),
             simplefinId: readStringSlot(node, key: Self.simplefinIdSlotKey),
             isClosing: closing != nil && closing != "0" && closing != "false",
-            lots: lots
+            lots: lots,
+            number: text(node, "num"),
+            notes: readStringSlot(node, key: "notes") ?? ""
         )
     }
 
@@ -1903,6 +1913,25 @@ final class XMLBookDocument {
         children(book, localName: "commodity").first {
             firstChild($0, localName: "space").map(decodedText) == space && firstChild($0, localName: "id").map(decodedText) == code
         }
+    }
+
+    /// "Get Online Quotes" of a share.
+    func asksForQuotes(_ unit: CommodityRef) -> Bool { commodity(unit.space, unit.id).map { firstChild($0, localName: "get_quotes") != nil } ?? false }
+
+    /// Where GnuCash was told to look stays as it is. One without a source gets the one that this app asks too.
+    func setAsksForQuotes(_ unit: CommodityRef, _ isOn: Bool) {
+        guard let node = commodity(unit.space, unit.id) else { return }
+        guard isOn else {
+            firstChild(node, localName: "get_quotes")?.detach()
+            return
+        }
+        guard firstChild(node, localName: "get_quotes") == nil else { return }
+        var place = (firstChild(node, localName: "fraction") ?? firstChild(node, localName: "id"))?.indexInParent.map { $0 + 1 } ?? node.children.count
+        node.insertChild(XNode(name: "cmdty:get_quotes"), at: place)
+        guard firstChild(node, localName: "quote_source") == nil else { return }
+        place += 1
+        node.insertChild(leaf("cmdty:quote_source", "alphavantage"), at: place)
+        node.insertChild(XNode(name: "cmdty:quote_tz"), at: place + 1)
     }
 
     /// How many parts one share can be cut into.

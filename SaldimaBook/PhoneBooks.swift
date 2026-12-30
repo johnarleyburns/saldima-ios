@@ -362,6 +362,13 @@ public struct PhoneBooks: Sendable {
         try write(data, to: root.appendingPathComponent("bank-offers.json"))
     }
 
+    /// Which books do not want to be told about online prices.
+    public var quoteOffers: Data? { try? Data(contentsOf: root.appendingPathComponent("quote-offers.json")) }
+
+    public func saveQuoteOffers(_ data: Data) throws {
+        try write(data, to: root.appendingPathComponent("quote-offers.json"))
+    }
+
     /// Where backups go, and which there are.
     public var backupPlan: Data? { try? Data(contentsOf: root.appendingPathComponent("backup.json")) }
 

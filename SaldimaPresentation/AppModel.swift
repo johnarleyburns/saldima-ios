@@ -186,7 +186,10 @@ public final class AppModel {
         do {
             let book = try await parts.books.add(await file(), named: name, clock: parts.clock, ids: parts.ids)
             // Nobody has a bank for a made-up book.
-            if isDemo { bankOffer.notNow(in: book.id) }
+            if isDemo {
+                bankOffer.notNow(in: book.id)
+                QuotesModel.notNow(in: book.id, of: parts.books)
+            }
         } catch PhoneBooks.Failure.notABook {
             return fail(.notABook)
         } catch {

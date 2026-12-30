@@ -9,11 +9,20 @@ import SaldimaPresentation
 struct PricesView: View {
     let app: AppModel
     let model: PricesModel
+    let quotes: QuotesModel
     @State private var draft: PricesModel.Draft?
 
     var body: some View {
         List {
             if model.isKnown {
+                Section {
+                    if quotes.isConnected { CheckPricesButton(model: quotes) }
+                    NavigationLink { OnlinePricesView(model: quotes) } label: {
+                        LabeledContent("Online prices", value: quotes.isConnected ? say("On") : say("Off"))
+                    }
+                } footer: {
+                    if let text = quotes.problem ?? quotes.news { Text(text) }
+                }
                 ForEach(model.sections) { section in
                     Section(section.title) {
                         ForEach(section.prices) { price in
@@ -27,6 +36,11 @@ struct PricesView: View {
                         }
                     }
                 }
+                if model.sections.isEmpty {
+                    Section {
+                        ContentUnavailableView("No prices yet", systemImage: "chart.line.uptrend.xyaxis", description: Text("With a price, other currencies and shares count in your reports."))
+                    }
+                }
                 Section {
                     Toggle("Trading accounts", isOn: Binding(get: { model.hasTrading }, set: { isOn in Task { await model.setTrading(isOn) } })).disabled(model.isWorking)
                 } footer: {
@@ -38,11 +52,6 @@ struct PricesView: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
-        .overlay {
-            if model.isKnown, model.sections.isEmpty {
-                ContentUnavailableView("No prices yet", systemImage: "chart.line.uptrend.xyaxis", description: Text("With a price, other currencies and shares count in your reports."))
-            }
-        }
         .navigationTitle("Prices")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -50,7 +59,11 @@ struct PricesView: View {
                 Button("Add", systemImage: "plus") { if let new = model.newPrice() { open(new) } }.disabled(model.newPrice() == nil)
             }
         }
-        .task { await model.load() }
+        .task {
+            await model.load()
+            await quotes.load()
+        }
+        .announces(quotes.problem ?? quotes.news)
         .sheet(item: $draft) { PriceFormView(app: app, model: model, draft: $0) }
     }
 

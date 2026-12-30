@@ -327,7 +327,7 @@ func parseRational(_ text: String) -> Money? {
 private struct TransactionScanner {
     private enum Place {
         case other
-        case transaction, id, currency, description, datePosted, date, splits, slots
+        case transaction, id, currency, number, description, datePosted, date, splits, slots
         case slot, key, value
         case split, splitId, account, splitValue, quantity, lot, memo, state, reconcileDate, reconcileDay, splitSlots
         case splitSlot, splitKey, splitSlotValue
@@ -353,7 +353,7 @@ private struct TransactionScanner {
     /// Nil when it is unusual or broken.
     mutating func scan(_ bytes: Bytes, at start: Int) -> (XMLBookDocument.TransactionRow, end: Int)? {
         stack.removeAll(keepingCapacity: true)
-        var guid: Guid?, date: String?, description: String?
+        var guid: Guid?, date: String?, description: String?, number: String?
         var hasCurrency = false, hasDatePosted = false, hasSplits = false, hasSlots = false
         var splits: [XMLBookDocument.SplitRow] = []
         var lots: [Guid: Money] = [:]
@@ -373,6 +373,7 @@ private struct TransactionScanner {
                 switch node.place {
                 case .id: if guid == nil { guid = Self.guid(bytes, text) }
                 case .description: if description == nil { description = Self.text(bytes, text) }
+                case .number: if number == nil { number = Self.text(bytes, text) }
                 case .date: if date == nil { date = Self.day(bytes, text) }
                 case .key: if key == nil { key = Self.text(bytes, text) }
                 case .value: if value == nil { value = Self.text(bytes, text) }
@@ -410,7 +411,8 @@ private struct TransactionScanner {
                         guid: guid, date: date ?? "", description: description, splits: splits,
                         docLink: slot("assoc_uri"), voided: slot("void-time") != nil, voidReason: slot("void-reason"),
                         voidTime: slot("void-time"), simplefinId: slot(XMLBookDocument.simplefinIdSlotKey),
-                        isClosing: closing != nil && closing != "0" && closing != "false", lots: lots)
+                        isClosing: closing != nil && closing != "0" && closing != "false", lots: lots, number: number ?? "",
+                        notes: slot("notes") ?? "")
                     return (row, at)
                 default: break
                 }
@@ -444,6 +446,7 @@ private struct TransactionScanner {
                 // Empty, so there is only something to note for texts.
                 switch place {
                 case .description: if description == nil { description = "" }
+                case .number: if number == nil { number = "" }
                 case .date: if date == nil { date = "" }
                 case .key, .splitKey: if key == nil { key = "" }
                 case .value, .splitSlotValue: if value == nil { value = "" }
@@ -472,6 +475,7 @@ private struct TransactionScanner {
             if isNamed("id") { return .id }
             if isNamed("currency") { return .currency }
             if isNamed("description") { return .description }
+            if isNamed("num") { return .number }
             if isNamed("date-posted") { return .datePosted }
             if isNamed("splits") { return .splits }
             if isNamed("slots") { return .slots }

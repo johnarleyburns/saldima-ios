@@ -24,8 +24,15 @@ If these disagree, stop and write it under "Open questions" in the plan.
 - Everything works offline except bank refresh, price quotes and assistants.
 - No sign-in, analytics, ads, crash SDK or third-party packages. Settings links to the public source.
 - The only purchases are optional support consumables. They never unlock anything.
-- Not released before every in-scope line of the parity list is done.
+- Nothing is submitted to the App Store before all of it is done: full parity, a person's own Scheme reports, every language of the store,
+  and German banks over FinTS (owner, 2026-12-30). See section 8 of the plan.
+- A new page goes into `Feature`, so that More lists it and Find finds it.
 - An assistant proposes; only a person's tap saves. Each one asks permission before its first use.
+
+## Online prices
+
+- Off by default and only on a tap (owner, 2026-12-30). The app asks Alpha Vantage with the person's own key, which is
+  only in the Keychain. It sends a symbol or two currencies at a time, never amounts. Its error texts can repeat the key: do not show or log them.
 
 ## The hosted service
 
