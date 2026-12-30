@@ -77,9 +77,17 @@ def address(code):
     return f"{SITE}/{folder}/" if folder else f"{SITE}/"
 
 
-def store(code, text):
+# The way to a bank of one's own country. Only these locales' store texts tell of it; on the website it is the page of the language.
+BANKS = {"en-US", "en-CA", "de-DE"}
+# May be missing in a language.
+OPTIONAL = {"english", "bankA", "bankB", "bankSite"}
+
+
+def store(code, text, locale=None):
     parts = [text["headline"], text["promo"]]
     parts += [f"{text[f'f{n}a'].upper()}\n{text[f'f{n}b']}" for n in range(1, 10)]
+    if text.get("bankA") and (locale or code) in BANKS:
+        parts.insert(4, f"{text['bankA'].upper()}\n{text['bankB']}")
     parts += [text["note"], *([text["english"]] if text.get("english") else []), f"{text['source']}: {SOURCE}"]
     return {
         "name": f"Saldima: {text['tail']}",
@@ -98,7 +106,7 @@ def check(texts):
     if set(texts) != set(LANGUAGES):
         problems.append(f"languages without a file, or files without a language: {sorted(set(texts) ^ set(LANGUAGES))}")
     for code, text in texts.items():
-        if missing := [key for key in texts["en-US"] if key != "english" and not text.get(key)]:
+        if missing := [key for key in texts["en-US"] if key not in OPTIONAL and not text.get(key)]:
             problems.append(f"{code}: nothing for {missing}")
             continue
         fields = store(code, text)
@@ -211,6 +219,7 @@ def page(code, text, texts):
                 f'<p>{t[f"f{number}b"]}</p></div>{shown}</section>')
 
     more = "".join(f"<section><h2>{t[f'f{n}a']}</h2><p>{t[f'f{n}b']}</p></section>" for n in (5, 6, 7, 8, 9))
+    bank = (f"<section><h2>{t['bankA']}</h2><p>{t['bankB']}{' ' + t['bankSite'] if text.get('bankSite') else ''}</p></section>" if text.get("bankA") else "")
     known = json.dumps([LANGUAGES[c][0] for c in LANGUAGES if LANGUAGES[c][0]])
     return f"""<!DOCTYPE html>
 <html lang="{tag}" dir="{'rtl' if code in RIGHT_TO_LEFT else 'ltr'}" data-home="{0 if folder else 1}">
@@ -243,7 +252,7 @@ def page(code, text, texts):
 {row(2, ["02-review"], False)}
 {row(3, ["03-invoices", "07-invoice"], True)}
 {row(4, ["04-balance-sheet", "05-income-statement"], False)}
-<div class="more"><section><h2>{t['f1a']}</h2><p>{t['f1b']}</p></section>{more}</div>
+<div class="more"><section><h2>{t['f1a']}</h2><p>{t['f1b']}</p></section>{bank}{more}</div>
 <div class="tablet"><div><picture><source srcset="{up}assets/ipad-dark/04-balance-sheet.webp" media="(prefers-color-scheme: dark)"><img src="{up}assets/ipad-light/04-balance-sheet.webp" width="1032" height="1376" alt="{t['f4a']}" loading="lazy"></picture></div><p>{t['madeUp']}</p></div>
 </main>
 <footer><div class="wrap"><p>{t['note']}</p>{f"<p>{t['english']}</p>" if text.get('english') else ''}</div></footer>
@@ -265,7 +274,7 @@ def main():
     listing.mkdir(parents=True, exist_ok=True)
     for code, text in texts.items():
         for locale in LANGUAGES[code][2]:
-            (listing / f"{locale}.json").write_text(json.dumps(store(code, text), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            (listing / f"{locale}.json").write_text(json.dumps(store(code, text, locale), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     shutil.copytree(ROOT / "site", site, dirs_exist_ok=True)
     (site / "style.css").write_text(STYLE)
     for code, text in texts.items():

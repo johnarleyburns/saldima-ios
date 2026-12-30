@@ -67,6 +67,9 @@ public actor LocalBook: ToolCaller {
         case let call as DeleteBudget: return (try await deleteBudget(call.id), [])
         case let call as PlanAmount: return (try await planAmount(call), [])
         case is ListPrices: return (try await listPrices(), [])
+        case is ListQuotes: return (try await listQuotes(), [])
+        case let call as SetQuoted: return (try await setQuoted(call), [])
+        case let call as SaveQuotes: return (try await saveQuotes(call), [])
         case let call as GetRate: return (try await rate(call), [])
         case let call as SavePrice: return (try await savePrice(call), [])
         case let call as GetHolding: return (try await holding(call), [])
@@ -433,26 +436,24 @@ public actor LocalBook: ToolCaller {
             }))
     }
 
-    /// Only what the app asks for. Anything else is refused, not ignored.
     private func search(_ call: SearchTransactions) async throws -> SearchTransactions.Reply {
-        guard call.accountId == nil, call.from == nil, call.to == nil, call.minAmount == nil, call.maxAmount == nil,
-              call.reconcileState == nil
-        else { throw ClientError.notOffered }
-        let store = try opened().store
-        let paths = try await paths(in: store)
-        let currency = try await currency(of: store)
-        let wanted = call.query?.lowercased() ?? ""
-        let found = try await store.transactions().filter { transaction in
-            (call.hasDocLink != true || transaction.docLink?.isEmpty == false)
-                && (wanted.isEmpty || transaction.description.lowercased().contains(wanted)
-                    || transaction.splits.contains { $0.memo.lowercased().contains(wanted) })
+        let store = try opened().store, all = Self.flat(try await store.accounts())
+        let paths = Dictionary(uniqueKeysWithValues: all.map { ($0.account.guid, $0.path) }), own = try await currency(of: store)
+        var accounts: Set<Guid>?
+        if let id = call.accountId {
+            guard let account = all.first(where: { $0.account.guid == id })?.account else { return .init(transactions: []) }
+            accounts = call.includeSubaccounts == true ? Set([id] + Self.flat(account.children).map(\.account.guid)) : [id]
         }
-        .prefix(max(1, call.limit ?? 50))
-        return .init(transactions: try found.compactMap { transaction in
+        let finding = Finding(
+            words: call.query ?? "", accounts: accounts, from: call.from?.rawValue, to: call.to?.rawValue,
+            least: try call.minAmount.map { try Money.parseExact($0.rawValue) }, most: try call.maxAmount.map { try Money.parseExact($0.rawValue) },
+            states: call.reconcileState.map { [$0] }, isLinked: call.hasDocLink == true)
+        return .init(transactions: try await store.find(finding, limit: max(1, call.limit ?? 50)).compactMap { found in
+            let transaction = found.transaction
             guard let day = Day(String(transaction.date.prefix(10))) else { return nil }
             return .init(
-                guid: transaction.guid, date: day, description: transaction.description, num: "", notes: "",
-                currency: currency, docLink: transaction.docLink, voided: transaction.voided,
+                guid: transaction.guid, date: day, description: transaction.description, num: found.number, notes: found.notes,
+                currency: found.currency ?? own, docLink: transaction.docLink, voided: transaction.voided,
                 splits: try transaction.splits.map { split in
                     .init(
                         accountGuid: split.accountGuid, accountPath: paths[split.accountGuid] ?? "", memo: split.memo,

@@ -6,6 +6,8 @@
   Nobody who speaks these languages has checked them yet, except English.
 - `scripts/build-marketing.py OUT` makes `OUT/app-store/<locale>.json` for App Store Connect and `OUT/site`,
   the website. `--check` only looks at lengths and names; CI runs that.
+- `bankA` and `bankB`: the way to a bank of one's own country. English has SimpleFIN, only for the US and Canada in the store, and German
+  has FinTS. `bankSite` is said on the website only, as long as the app cannot do it yet. Take it out when 6b.1 of the plan is done.
 - `site/`: pictures, icon and the privacy page. `.github/workflows/site.yml` publishes the site from `main`.
 - Pictures: the `screenshots` workflow takes them with `ShowcaseBook`, a made-up studio.
 

@@ -5,12 +5,13 @@ Decided by the owner on 2026-12-24:
 
 - The app is a complete GnuCash-compatible book. No sign-in, no subscription, no hosted books.
 - **No App Store release before full parity** with desktop GnuCash, apart from the two exceptions
-  below. TestFlight builds go on as before.
+  below. TestFlight builds go on as before. Said again on 2026-12-30: nothing is submitted until all of it is there,
+  a person's own reports in Scheme and every language of the store included. See section 8.
 - **Support purchases only.** They never unlock anything.
 - The hosted service is closed; its stored data stays until the owner says otherwise.
 
-The parity list is `docs/plans/gnucash-parity.md` in the web repo. Two things are out of scope:
-reports written in Scheme, and direct bank protocols other than SimpleFIN.
+The parity list is `docs/plans/gnucash-parity.md` in the web repo. It leaves out reports written in Scheme and bank protocols other than SimpleFIN;
+the owner has since put the first (5.2) and FinTS for German banks (6b.1) into the first release.
 
 - **The Gronewald books are the gold standard** (2026-12-24). A large book must be handled quickly and
   be right to the cent, proven by tests written first. See "The gold standard" in `CLAUDE.md`.
@@ -202,7 +203,13 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   payment from one can say what left it. A customer keeps the currency once there is an invoice.
 - [x] 6.4d Shares: an account for a share or a fund, bought, sold, a dividend and a split, written as GnuCash's manual describes. The profit
   of a sale is worked out from the oldest shares (first in, first out) and can be typed over. Selling what one does not have and buying it back,
-  return of capital and distributions, as its stock assistant writes them. Missing: prices from the internet (asked the owner on December 30, 2026).
+  return of capital and distributions, as its stock assistant writes them.
+- [x] 6.4i Prices from the internet (owner, December 30, 2026): off until the person connects a free key of their own from Alpha Vantage, the
+  service that GnuCash names in its own settings, and then only on a tap. A share is asked for when GnuCash's switch "Get Online Quotes" is on,
+  which stays in the file; other currencies of the book always are, as there. Prices are kept as GnuCash keeps its own (`Finance::Quote`, type
+  "last", the trading day), and one that was typed for the same day stays. A card on the front page offers it, only while the book holds shares
+  with no price or one older than a week, one suggestion at a time, until Not now. Shares outside the US are looked up by a symbol with its market,
+  pence become pounds, and nothing is kept in a currency that the service did not name. GnuCash asks many services through Finance::Quote; here it is one.
 - [x] 6.4e Amounts of currencies without cents (yen, won) are shown and suggested without them, and a book can be kept in one.
 - [x] 6.4g Taxes, discounts, loans and prices rounded to the smallest coin of their currency, whole yen say (`scripts/tax-answers.py JPY` and `KWD`).
 - [x] 6.4h Amounts of currencies with three places (dinars) shown and typed with all three.
@@ -214,7 +221,11 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
 
 - [ ] 6b.1 FinTS 3.0 with PIN and TAN for German banks, from the phone straight to the bank, nothing in between.
   The app must be registered with the Deutsche Kreditwirtschaft, which is free and takes weeks: owner's step.
-  Sent on December 27, 2026; waiting for the number, which stays out of this repo.
+  Sent on December 27, 2026. The number came on December 30, 2026, with the list of banks. Both stay out of this repo. Its rules:
+  - It goes in full into the field for the product name of the segment HKVVB, and nowhere else.
+  - It must not be readable in the public source. Our own builds may carry it, not in plain sight. Whoever builds Saldima from the
+    source needs a registration of their own. So it comes from a secret of the TestFlight build (owner's step), and a build without it says so.
+  - Banks take it over one by one, in days to several weeks. A bank that refuses it until then is not a fault of the app: say so there.
   Read only: accounts, balances and transactions, never a payment. PIN in the Keychain, or asked each time.
 - [ ] 6b.2 Enable Banking for about 30 European countries, not the UK or Switzerland. Its terms were read on
   December 27, 2026: free for private individuals, for accounts that they linked themselves, with an application and a
@@ -280,14 +291,34 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
 - [x] 7.6 GnuCash's books in SQLite, with everything in them (`SQLiteBook.swift`), compared with the same books that GnuCash saved in
   XML (`scripts/make-sqlite-fixtures.py`). They are kept as XML from then on. Writing SQLite is left out: every GnuCash opens XML.
 
+Found on December 30, 2026, when every screen was held against the menus of GnuCash and the parity list. None of these is on the phone yet:
+
+- [x] 7.7 Finding entries by words, amount, dates, account and state, across the whole book, and finding an account by name (`Finding.swift`, the tab Find).
+- [ ] 7.8 Auto-clear, renumbering subaccounts, and handing an account's colour or switches on to the ones inside.
+- [ ] 7.9 Changing a security's name, symbol and market after it was made.
+- [ ] 7.10 Customers, vendors, prices and the account tree from CSV, and the account tree and entries out to CSV.
+- [ ] 7.11 Limits for an account's balance, entries that are locked after so many days, the split's action as number, a customer's credit limit,
+  reminders of due bills, colours of accounts, linked documents, and a plan of a loan's payments. Kept in the file today, but not shown or set.
+- [ ] 7.12 Whatever else of the parity list turns up when it is gone through line by line. That has to happen before 8.1.
+
+**How all of it is reached** (owner, December 30, 2026): the tab More lists every feature by name (`Feature.swift`), and the tab Find looks through features,
+accounts, reports and entries. A new page is not done before it is in `Feature`. What stood under Settings and on the front page still does.
+
 ## 8. Release
 
-What the first release needs (owner, December 29, 2026): full parity, reports in Scheme (5.2) and all of the store's languages (8.3b). Banks outside the US
-(6b.1 to 6b.3, 6b.5 and 6b.6) come after it. Files from banks (6b.4) are parity and stay in.
+**Nothing is submitted to the App Store before every one of these is done** (owner, December 29 and 30, 2026). None is moved to later, and no part release comes first:
+
+1. Full parity with desktop GnuCash: every open line of sections 3 to 7 and of the parity list (8.1).
+2. A person's own reports in Scheme (5.2).
+3. Every language of the store, translated in full in the app, not only in the store texts (8.3b).
+4. German banks over FinTS (6b.1). The registration came on December 30, 2026.
+
+The other banks outside the US (6b.2, 6b.3, 6b.5 and 6b.6) come after the release. Files from banks (6b.4) are parity and stay in.
 
 - [ ] 8.1 Every in-scope parity line ticked.
 - [x] 8.2 Demo book, screenshots, website and store texts, each word in one place for all languages
-  (`marketing/README.md`). The texts name only what the app does today, so read them again before the release.
+  (`marketing/README.md`). The texts name only what the app does today, so read them again before the release. Two exceptions (owner, December 30, 2026):
+  English for the US and Canada names SimpleFIN, and German names FinTS, which is still to be built. The website says that it comes with the first version.
 - [ ] 8.3 The app itself in the languages of its store texts.
   - [x] 8.3a Every text can be translated, amounts and typed numbers follow the region, and days are the book's
     own (Gregorian) on a phone with another calendar. `scripts/words.py check` fails for a text without a

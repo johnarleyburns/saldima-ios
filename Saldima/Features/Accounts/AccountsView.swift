@@ -11,6 +11,7 @@ struct AccountsView: View {
     @State private var showsSettings = false
     @State private var isPicking = false
     @State private var isStarting = false
+    @State private var showsQuotes = false
     @State private var showsStatus = false
     @State private var entry: EntryModel?
     @State private var linking: ConnectBankModel?
@@ -42,6 +43,8 @@ struct AccountsView: View {
             await session.plans.load()
             await session.budgets.load()
         }
+        // Shares that were just entered can have no price yet.
+        .task(id: model.overview) { await session.quotes.load() }
         .alert(
             "Not opened",
             isPresented: Binding(get: { books.problem != nil }, set: { if !$0 { books.problem = nil } })
@@ -65,6 +68,13 @@ struct AccountsView: View {
             ConnectBankView(app: app, model: connecting, isOffer: true) {
                 if let book = model.overview?.book.id { app.bankOffer.notNow(in: book) }
             }
+        }
+        .sheet(isPresented: $showsQuotes) {
+            NavigationStack {
+                OnlinePricesView(model: session.quotes)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showsQuotes = false } } }
+            }
+            .coveredWhenAway(app)
         }
         .sheet(isPresented: $isStarting) { NewBookView(app: app) }
         .overlay { if app.isOpening { ProgressView("Reading your book").padding().glassEffect() } }
@@ -112,6 +122,8 @@ struct AccountsView: View {
                 }
                 if let advice = app.backup.advice, !(offersBank && advice == .offer) {
                     Section { BackupCard(backup: app.backup, advice: advice) }
+                } else if !offersBank, let offer = session.quotes.offer {
+                    Section { QuotesCard(offer: offer, turnOn: { showsQuotes = true }, model: session.quotes) }
                 }
                 Section {
                     NavigationLink(value: Route.statement(.balanceSheet)) { StatementCard(statement: totals.balance) }
@@ -223,6 +235,27 @@ private struct BankOfferCard: View {
         .accessibilityElement(children: .combine)
         Button("Link my bank", action: link)
         Button("Not now", action: notNow)
+    }
+}
+
+/// Only for a book with shares whose prices are missing or old.
+private struct QuotesCard: View {
+    let offer: QuotesModel.Offer
+    let turnOn: () -> Void
+    let model: QuotesModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Label(offer.title, systemImage: "chart.line.uptrend.xyaxis").font(.saldimaTitle)
+            Text(model.problem ?? offer.text).foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+        if offer.canGet {
+            Button("Check prices now") { Task { await model.get() } }
+        } else {
+            Button("Check prices online", action: turnOn)
+        }
+        Button("Not now") { model.notNow() }
     }
 }
 

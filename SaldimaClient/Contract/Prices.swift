@@ -96,3 +96,65 @@ public struct GetRate: ToolCall, Equatable {
         public init(num: Int64?, denom: Int64?) { (self.num, self.denom) = (num, denom) }
     }
 }
+
+/// What can be looked up online, and how old its price is.
+public struct ListQuotes: ToolCall, Equatable {
+    public static let name = "list_quotes"
+
+    public init() {}
+
+    public struct Unit: Codable, Equatable, Hashable, Identifiable, Sendable {
+        public let unit: UnitCard
+        public let isOn: Bool
+        /// The book has some of it now.
+        public let isHeld: Bool
+        public let latest: Day?
+
+        public var id: String { unit.id }
+
+        public init(unit: UnitCard, isOn: Bool, isHeld: Bool, latest: Day?) { (self.unit, self.isOn, self.isHeld, self.latest) = (unit, isOn, isHeld, latest) }
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let currency: String
+        public let units: [Unit]
+
+        public init(currency: String, units: [Unit]) { (self.currency, self.units) = (currency, units) }
+    }
+}
+
+/// "Get Online Quotes" of a share in GnuCash.
+public struct SetQuoted: ToolCall, Equatable {
+    public static let name = "set_quoted"
+
+    public let unit: UnitCard
+    public let isOn: Bool
+
+    public init(_ unit: UnitCard, _ isOn: Bool) { (self.unit, self.isOn) = (unit, isOn) }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}
+
+/// Prices from a service. One that a person typed for the same day stays.
+public struct SaveQuotes: ToolCall, Equatable {
+    public static let name = "save_quotes"
+
+    public struct Quote: Codable, Equatable, Sendable {
+        public let unit: UnitCard
+        public let currency: String
+        public let day: Day
+        public let value: String
+
+        public init(unit: UnitCard, currency: String, day: Day, value: String) { (self.unit, self.currency, self.day, self.value) = (unit, currency, day, value) }
+    }
+
+    public let quotes: [Quote]
+
+    public init(_ quotes: [Quote]) { self.quotes = quotes }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let count: Int
+
+        public init(count: Int) { self.count = count }
+    }
+}

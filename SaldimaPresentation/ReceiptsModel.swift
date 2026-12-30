@@ -64,7 +64,7 @@ public final class ReceiptsModel {
         var months: [(String, [ReceiptRow])] = []
         for transaction in found.transactions {
             let title = when.month(of: transaction.date)
-            let row = row(transaction, currency: currency, now: now)
+            let row = ReceiptRow(transaction, currency: currency, when: when, now: now)
             if months.last?.0 == title {
                 months[months.count - 1].1.append(row)
             } else {
@@ -129,8 +129,11 @@ public final class ReceiptsModel {
                 await self.overview.refreshAfterChange()
             })
     }
+}
 
-    private func row(_ transaction: SearchTransactions.Found, currency: String, now: Date) -> ReceiptRow {
+extension ReceiptRow {
+    /// One entry in a list from the whole book.
+    init(_ transaction: SearchTransactions.Found, currency: String, when: WhenText, now: Date) {
         let currency = transaction.currency ?? currency
         let paid = transaction.splits.filter { AmountText.direction($0.amount) == .negative }
         let bought = transaction.splits.filter { AmountText.direction($0.amount) == .positive }
@@ -143,12 +146,12 @@ public final class ReceiptsModel {
         } else {
             bought.first?.accountPath.split(separator: ":").last.map(String.init)
         }
-        return ReceiptRow(
+        self.init(
             header: TransactionHeader(
                 id: transaction.guid,
                 title: transaction.description.isEmpty ? say("No description") : transaction.description,
                 amount: whole.map { AmountText.text($0.amount, currency: currency, sign: .none) } ?? "",
-                date: transaction.date, currency: currency, isVoided: transaction.voided, hasReceipt: true),
+                date: transaction.date, currency: currency, isVoided: transaction.voided, hasReceipt: transaction.docLink?.hasPrefix("receipts/") == true),
             detail: [when.shortDay(transaction.date, now: now), about]
                 .compactMap(\.self).joined(separator: " \u{B7} "))
     }

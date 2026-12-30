@@ -3,7 +3,7 @@
 
 While the reports are compared with the ones GnuCash draws, some of its own slips turn up. They should be told to the
 people who make it. Each is only listed here when it still happens in the newest version we can run, 5.16, and with the smallest
-case that shows it. GnuCash 5.17 came out on September 27, 2026 and its notes name none of them, so look again there before one is sent.
+case that shows it. There are 5.17 and 5.18 by now, so look again in their notes before one is sent.
 
 **Reports of bugs, not code, for everything in GnuCash's reports.** Whoever mends them has to read the files in which GnuCash writes
 its reports, and Saldima says that nobody who writes its own has done that (`docs/REPORTS.md`). A clear report with a book that shows the
@@ -22,8 +22,17 @@ The books named here are made up and lie in `Fixtures/books`. They can be attach
 ## Filed
 
 - 11: https://bugs.gnucash.org/show_bug.cgi?id=799875, on December 29, 2026.
-- 10: https://bugs.gnucash.org/show_bug.cgi?id=799876, on December 29, 2026.
-- 2 was known already: https://bugs.gnucash.org/show_bug.cgi?id=794668. Look at 798211 before 22 is filed, and at 797806 before 32 to 34.
+- 10: https://bugs.gnucash.org/show_bug.cgi?id=799876, on December 29, 2026. Resolved as fixed by Christopher Lam on
+  December 30: it is in the nightly builds after that day, so run `scripts/` against one before the next release.
+- 20: https://bugs.gnucash.org/show_bug.cgi?id=799877, on December 30, 2026.
+- 8: https://bugs.gnucash.org/show_bug.cgi?id=799878, on December 30, 2026.
+- 29: https://bugs.gnucash.org/show_bug.cgi?id=799879, on December 30, 2026.
+- 37: https://bugs.gnucash.org/show_bug.cgi?id=799880, on December 30, 2026.
+  An answer the same day names two talks about "nearest in time", 743753 and 799870. Read them before anything is added there.
+- 31: https://bugs.gnucash.org/show_bug.cgi?id=799881, on December 30, 2026.
+- 33: https://bugs.gnucash.org/show_bug.cgi?id=799882, on December 30, 2026.
+- 2 was known already: https://bugs.gnucash.org/show_bug.cgi?id=794668. So was 17: 799754, a wish. Look at 798211 before 22, at 799532 before 3
+  and at 799527 before 23 is filed. 16 needs the exact amounts of its accounts.
 
 ## The list
 
@@ -221,15 +230,3 @@ a new one cost $13.33, and the sale at $16.25 has a gain of about $117. The merg
 `currency-budget-desktop.gnucash`, "Year 2026" by quarters, Budget Flow for period 1 with "Nearest in time" or "Last up through report date". The 400.00 euros planned for
 Paris count at $1.2025, the price of June 30, 2026. The period ends on March 31, whose price of $1.15 is in the book. Period 2 counts at the price nearest to September 30.
 The total of the expenses is $591.00 and should be $570.00.
-
-### 38. Investment Lots takes shares without a price for lost
-
-`lots-desktop.gnucash`, Investment Lots up to August 1, 2024, with "Last up through report date". No price is that old. "Birch 1" has 60 shares left that cost $1,200.00, and the report
-shows an unrealized loss of $1,200.00 and -100.0% a year. "No price found" stands above the lots, but the loss is
-counted in the totals too. An empty cell would be better.
-
-## Known there, or mended already
-
-- "Show Account Description" of the Transaction Report did nothing in 5.5. It works in 5.16.
-- Totals of the Transaction Report do not follow "Sign Reverses": GnuCash's own list of questions says so.
-- A subtotal table by the day of reconciling kept only the last amount of a month that came twice in 5.5. It is right in 5.16.

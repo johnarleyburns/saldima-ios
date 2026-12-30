@@ -72,8 +72,10 @@ public final class ActivityModel {
 
     /// A bank account, a card and the like can be compared with a statement.
     public var hasStatements: Bool {
-        ["BANK", "CREDIT", "CASH", "ASSET", "LIABILITY"].contains(account.type) && !account.placeholder
+        Self.kindsWithStatements.contains(account.type) && !account.placeholder
     }
+
+    static let kindsWithStatements = ["BANK", "CREDIT", "CASH", "ASSET", "LIABILITY"]
 
     /// When the screen appears. Coming back from a transaction asks for nothing,
     /// so the list stays where it was.

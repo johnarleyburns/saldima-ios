@@ -11,17 +11,8 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(ThemeKeys.appearance) private var appearance = AppearanceChoice.system
     @AppStorage(SettingsKeys.lockDelay) private var lockDelay = LockDelay.standard
-    @State private var copy: BookCopy?
-    @State private var copyName = ""
-    @State private var isCopying = false
     @State private var asksToRemove = false
     @State private var problem: String?
-    @State private var check: BookCheckModel
-
-    init(app: AppModel, session: Session) {
-        (self.app, self.session) = (app, session)
-        _check = State(initialValue: session.bookCheck())
-    }
 
     var body: some View {
         NavigationStack {
@@ -50,7 +41,7 @@ struct SettingsView: View {
                     NavigationLink("Budget") { BudgetView(app: app, session: session) }
                     NavigationLink("Close a year") { YearClosingView(app: app, session: session) }
                     // Only a book with other currencies or shares has any use for them.
-                    if session.prices.isUsed { NavigationLink("Prices") { PricesView(app: app, model: session.prices) } }
+                    if session.prices.isUsed { NavigationLink("Prices") { PricesView(app: app, model: session.prices, quotes: session.quotes) } }
                 }
                 Section {
                     NavigationLink {
@@ -72,17 +63,8 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    Button { Task { await makeCopy() } } label: {
-                        HStack {
-                            Text("Save a copy to Files")
-                            if isCopying {
-                                Spacer()
-                                ProgressView()
-                            }
-                        }
-                    }
-                    .disabled(isCopying)
-                    checkButton
+                    CopyBookButton(session: session)
+                    CheckBookButton(session: session)
                     Button("Remove this book\u{2026}", role: .destructive) { asksToRemove = true }
                         .confirmationDialog(
                             say("Remove \(bookName) from this iPhone?"), isPresented: $asksToRemove, titleVisibility: .visible
@@ -121,50 +103,10 @@ struct SettingsView: View {
         .tint(Color.saldimaAccent)
         .coveredWhenAway(app)
         .announces(problem)
-        .announces(check.notice)
         .onChange(of: lockDelay) { _, delay in app.lock.delay = delay }
-        .fileExporter(
-            isPresented: Binding(get: { copy != nil }, set: { if !$0 { copy = nil } }),
-            document: copy, contentType: .zip, defaultFilename: copyName
-        ) { result in
-            if case .failure = result { problem = say("The copy was not saved. Please try again.") }
-        }
-    }
-
-    /// Says what is wrong with the book before it changes anything.
-    @ViewBuilder private var checkButton: some View {
-        Button { Task { await check.check() } } label: {
-            HStack {
-                Text("Check and repair")
-                if check.isWorking {
-                    Spacer()
-                    ProgressView()
-                }
-            }
-        }
-        .disabled(check.isWorking)
-        .confirmationDialog(
-            "Repair these entries?", isPresented: Binding(get: { !check.found.isEmpty }, set: { if !$0 { check.leave() } }), titleVisibility: .visible
-        ) {
-            Button("Repair") { Task { await check.repair() } }
-        } message: {
-            Text((check.found + [say("What is missing goes to Imbalance or Orphan, as in GnuCash. You can move it from there.")]).joined(separator: "\n"))
-        }
-        if let notice = check.notice { Text(notice).font(.saldimaNote).foregroundStyle(.secondary) }
     }
 
     private var bookName: String { session.overview.bookName ?? say("This book") }
-
-    private func makeCopy() async {
-        isCopying = true
-        problem = nil
-        defer { isCopying = false }
-        guard let made = await session.copyToKeep() else {
-            return problem = say("The book could not be read. Please try again.")
-        }
-        copyName = made.name
-        copy = BookCopy(data: made.data)
-    }
 
     private var version: String {
         let info = Bundle.main.infoDictionary

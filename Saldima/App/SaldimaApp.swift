@@ -19,10 +19,11 @@ struct SaldimaApp: App {
         var vault: any SecretVault = GuardedVault(keychain: keychain, cryptography: cryptography)
         var transport: any HTTPTransport = URLSessionTransport()
         var assistantSecret: any AssistantSecret = AssistantKeychain()
+        var quoteSecret: any AssistantSecret = QuoteKeychain()
         #if DEBUG
         if TapTestBook.isWanted {
             (books, vault) = (TapTestBook.folder(), TapTestVault())
-            (transport, assistantSecret) = (TapTestAssistant(), TapTestAssistant.Secret())
+            (transport, assistantSecret, quoteSecret) = (TapTestAssistant(), TapTestAssistant.Secret(), TapTestAssistant.Secret())
         }
         #endif
         // The Keychain outlives a deleted app. Without a folder this is a new
@@ -31,6 +32,7 @@ struct SaldimaApp: App {
             BankKeychain.texts.forgetAll()
             BackupKeychain.texts.forgetAll()
             AssistantKeychain.texts.forgetAll()
+            QuoteKeychain.texts.forgetAll()
         }
         Task { await keychain.eraseOldApp() }
         let stored = UserDefaults.standard.object(forKey: SettingsKeys.lockDelay) as? Int
@@ -45,6 +47,8 @@ struct SaldimaApp: App {
                 backupFolder: FilesBackupFolder(),
                 backupPassword: BackupKeychain(),
                 assistantSecret: assistantSecret,
+                quoteSecret: quoteSecret,
+                pause: { try? await Task.sleep(for: .seconds(1.3)) },
                 pages: PdfPages(),
                 apple: AppleCloudAssistant.ifOffered,
                 cryptography: cryptography,

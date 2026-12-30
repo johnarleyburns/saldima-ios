@@ -13,6 +13,8 @@ struct InvoicesView: View {
 
     let app: AppModel
     @Bindable var model: BusinessModel
+    /// What to show first, for whoever chose it under More.
+    @State var opening: Feature?
     @State private var shown: Shown?
     @State private var form: DocumentFormModel?
     @State private var importing: InvoiceImportModel?
@@ -130,7 +132,10 @@ struct InvoicesView: View {
                 }
             }
         }
-        .task { await model.load() }
+        .task {
+            await model.load()
+            open()
+        }
         .refreshable { await model.load() }
         .sheet(item: $shown) { DocumentView(app: app, model: model, id: $0.id) }
         .sheet(item: $form) { DocumentFormView(app: app, model: $0) }
@@ -141,6 +146,26 @@ struct InvoicesView: View {
         .sheet(isPresented: $showsTerms) { TermsView(app: app, model: model) }
         .sheet(isPresented: $showsJobs) { JobsView(app: app, model: model) }
         .sheet(isPresented: $showsOwn) { OwnBusinessView(app: app, model: model) }
+    }
+
+    private func open() {
+        guard let feature = opening else { return }
+        opening = nil
+        switch feature {
+        case .customers: (model.kind, showsPartners) = (.invoice, true)
+        case .vendors: (model.kind, showsPartners) = (.bill, true)
+        case .employees: (model.kind, showsPartners) = (.voucher, true)
+        case .jobs:
+            if model.kind == .voucher { model.kind = .invoice }
+            showsJobs = true
+        case .salesTaxes: showsTaxes = true
+        case .terms: showsTerms = true
+        case .business: showsOwn = true
+        case .importInvoices:
+            if model.kind == .voucher { model.kind = .invoice }
+            importing = InvoiceImportModel(model)
+        default: break
+        }
     }
 
     private var newWord: String { model.kind.pick(say("New invoice"), say("New bill"), say("New expense voucher")) }

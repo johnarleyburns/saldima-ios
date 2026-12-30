@@ -53,3 +53,12 @@ GnuCashReports.swift|
 GnuCashReportFields.swift|
 SeveralReportsModel.swift|<article class=
 ReportModel.swift|Fee
+QuoteService.swift|Alpha Vantage
+QuoteService.swift|Global Quote
+QuoteService.swift|latest trading day
+QuoteService.swift|Realtime Currency
+QuoteService.swift|exchange rate
+QuoteService.swift|last refreshed
+QuoteService.swift|Error Message
+QuoteService.swift|Information
+QuoteService.swift|Note

@@ -53,6 +53,29 @@ extension LocalBook {
         return .init()
     }
 
+    func listQuotes() async throws -> ListQuotes.Reply {
+        let store = try opened().store
+        return .init(currency: try await currency(of: store), units: try await store.quotedUnits().map {
+            .init(unit: UnitCard(space: $0.ref.space, code: $0.ref.id, name: $0.name), isOn: $0.isOn, isHeld: $0.isHeld, latest: $0.latest.flatMap { Day($0) })
+        })
+    }
+
+    func setQuoted(_ call: SetQuoted) async throws -> SetQuoted.Reply {
+        let store = try opened().store
+        try await saving { try await store.setQuoted(CommodityRef(space: call.unit.space, id: call.unit.code), call.isOn) }
+        return .init()
+    }
+
+    func saveQuotes(_ call: SaveQuotes) async throws -> SaveQuotes.Reply {
+        let store = try opened().store, ids = ids
+        let quotes = try call.quotes.map { quote in
+            guard let value = try? Money.parseExact(quote.value), value.num > 0 else { throw Self.invalid(say("Enter a price above zero.")) }
+            return Quote(
+                unit: CommodityRef(space: quote.unit.space, id: quote.unit.code), currency: CommodityRef(space: "CURRENCY", id: quote.currency), day: quote.day.rawValue, value: value)
+        }
+        return .init(count: try await saving { try await store.saveQuotes(quotes, ids: ids) })
+    }
+
     func deletePrice(_ call: DeletePrice) async throws -> DeletePrice.Reply {
         let store = try opened().store
         guard try await store.price(call.id) != nil else { throw Self.invalid(say("This price is no longer in your book.")) }

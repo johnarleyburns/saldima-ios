@@ -18,3 +18,4 @@ pictures/
 taps.log
 samples.log
 out/
+translog.*.log

@@ -10,6 +10,7 @@ import SaldimaPresentation
 /// words and an amount, in this order. If the PDF was read out of order, nothing adds up.
 struct TapTestAssistant: HTTPTransport {
     func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+        if request.url.host() == "www.alphavantage.co" { return try Self.price(request.url) }
         guard request.url.host() == "api.anthropic.com" else { throw URLError(.notConnectedToInternet) }
         if request.method == .get {
             return HTTPResponse(status: 200, body: Data(#"{"data":[{"id":"claude-sonnet-0","display_name":"Pretend model","created_at":"2026-01-01T00:00:00Z"}]}"#.utf8))
@@ -18,6 +19,15 @@ struct TapTestAssistant: HTTPTransport {
         let content = (body?["messages"] as? [[String: Any]])?.first?["content"] as? String ?? ""
         let material = try JSONSerialization.jsonObject(with: Data(content.utf8)) as? [String: Any]
         let reply = ["content": [["type": "text", "text": try Self.read(material?["statement"] as? String ?? "")]], "stop_reason": "end_turn"] as [String: Any]
+        return HTTPResponse(status: 200, body: try JSONSerialization.data(withJSONObject: reply))
+    }
+
+    /// Every share costs 131.25 today, and every currency 1.1825.
+    private static func price(_ url: URL) throws -> HTTPResponse {
+        let today = WhenText().dayOf(Date()).rawValue
+        let reply = url.query()?.contains("GLOBAL_QUOTE") == true
+            ? ["Global Quote": ["05. price": "131.2500", "07. latest trading day": today]]
+            : ["Realtime Currency Exchange Rate": ["5. Exchange Rate": "1.18250000", "6. Last Refreshed": today + " 00:00:01"]]
         return HTTPResponse(status: 200, body: try JSONSerialization.data(withJSONObject: reply))
     }
 
