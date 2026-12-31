@@ -123,6 +123,30 @@ public struct PageChoices: Codable, Equatable, Hashable, Sendable {
     /// A picture above everything, and how high it is in points. Files from before there was one lack both.
     public var logo: Data?
     public var logoHeight: Int?
+    /// How reports look on paper. Nil for the usual.
+    public var reports: ReportLook?
+
+    public init() {}
+}
+
+/// On paper, for every report of a book.
+public struct ReportLook: Codable, Equatable, Hashable, Sendable {
+    public enum Font: String, Codable, Sendable { case usual, serif }
+    public enum Color: String, Codable, CaseIterable, Sendable { case black, gray, green, blue, red }
+
+    public var font = Font.usual
+    /// Of titles and lines.
+    public var color = Color.black
+    public var hasStripes = false
+    /// Who sends it, at the top.
+    public var hasBusiness = false
+    /// The one of the invoices.
+    public var hasLogo = false
+    public var madeBy = ""
+    public var madeFor = ""
+    /// Below the report.
+    public var closing = ""
+    public var saysDay = false
 
     public init() {}
 }
@@ -484,14 +508,16 @@ public struct ListBusiness: ToolCall, Equatable {
         public let currency: String
         /// What is open, in the currency of the book, at the price nearest to today. Nil when there is none.
         public let worth: Amount?
+        /// A page on the web, or a file on a computer. Empty for none.
+        public let link: String
 
         public init(
             id: Guid, number: String, partnerId: Guid, partnerName: String, opened: Day, posted: Day?, due: Day?, reference: String,
             notes: String, isCreditNote: Bool, total: Amount?, open: Amount, lines: [Line], payments: [Payment], canEdit: Bool,
             taxes: [Tax] = [], termsId: Guid? = nil, jobId: Guid? = nil, card: Amount? = nil, chargeToId: Guid? = nil, chargedOn: String? = nil,
-            currency: String, worth: Amount?
+            currency: String, worth: Amount?, link: String = ""
         ) {
-            (self.currency, self.worth) = (currency, worth)
+            (self.currency, self.worth, self.link) = (currency, worth, link)
             self.chargeToId = chargeToId
             self.chargedOn = chargedOn
             self.card = card
@@ -678,6 +704,19 @@ public struct MoveDocument: ToolCall, Equatable {
         self.id = id
         self.step = step
     }
+
+    public typealias Reply = BusinessDone
+}
+
+/// Links an invoice or bill to a page on the web, or takes the link off.
+public struct LinkDocument: ToolCall, Equatable {
+    public static let name = "link_document"
+
+    public let id: Guid
+    /// Empty takes it off.
+    public let link: String
+
+    public init(id: Guid, link: String) { (self.id, self.link) = (id, link) }
 
     public typealias Reply = BusinessDone
 }

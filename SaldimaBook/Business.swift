@@ -148,6 +148,8 @@ public struct BusinessDocument: Equatable, Identifiable, Sendable {
     public let account: Guid?
     /// The transactions that paid it, the oldest first.
     public let payments: [Payment]
+    /// A page on the web, or a file on a computer. Empty for none.
+    public let link: String
 
     public struct Payment: Equatable, Identifiable, Sendable {
         public let id: Guid
@@ -300,7 +302,7 @@ extension BookStore {
                     .init(
                         id: entry.transaction.guid, day: entry.transaction.date, amount: turned(entry.value).negated(),
                         account: entry.transaction.splits.first { $0.accountGuid != row.account }?.accountGuid)
-                }.sorted { ($0.day, $0.id.rawValue) < ($1.day, $1.id.rawValue) })
+                }.sorted { ($0.day, $0.id.rawValue) < ($1.day, $1.id.rawValue) }, link: row.link)
         }
     }
 
@@ -308,6 +310,14 @@ extension BookStore {
     private static func byCard(_ lines: [DocumentLine], _ worked: WorkedLines?) throws -> Money {
         guard let worked else { return .zero }
         return try zip(lines, worked.nets).filter(\.0.isByCard).reduce(.zero) { try Money.add($0, $1.1) }
+    }
+
+    /// Also when it is posted. Empty takes it off.
+    public func link(_ link: String, toDocument guid: Guid) throws {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard document.documents().contains(where: { $0.guid == guid }) else { throw BusinessError.unknownDocument }
+        document.setLink(link, ofDocument: guid)
+        try save()
     }
 
     public func document(_ guid: Guid) throws -> BusinessDocument {

@@ -49,7 +49,7 @@ struct SeveralReportsView: View {
         .onAppear { Task { await model.keepChanges() } }
         .opens($opened, app: app, session: session)
         .sheet(isPresented: $isChanging) { SeveralReportsForm(app: app, model: model) }
-        .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, name: model.name) { model.html(isRightToLeft: $0) } }
+        .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, business: session.business, name: model.name) { model.html(isRightToLeft: $0, paper: $1) } }
         .onChange(of: session.overview.changes) { Task { for part in model.parts { await part.model.load() } } }
     }
 

@@ -70,10 +70,13 @@ public struct GetReconciliation: ToolCall, Equatable {
     public let accountId: Guid
     /// The day of the statement.
     public let through: Day
+    /// With the accounts inside that are kept in the same. Nil is what the book says about it.
+    public let inside: Bool?
 
-    public init(accountId: Guid, through: Day) {
+    public init(accountId: Guid, through: Day, inside: Bool? = nil) {
         self.accountId = accountId
         self.through = through
+        self.inside = inside
     }
 
     public struct Line: Codable, Equatable, Identifiable, Sendable {
@@ -111,11 +114,14 @@ public struct GetReconciliation: ToolCall, Equatable {
         /// The last balance that the bank itself gave in a file.
         public let bankBalance: Amount?
         public let bankBalanceOn: Day?
+        /// Whether the accounts inside are in it. Nil when there are none.
+        public let inside: Bool?
 
         public init(
             currency: String, creditNormal: Bool, starting: Amount, lastReconciled: Day?, lines: [Line],
-            bankBalance: Amount?, bankBalanceOn: Day?
+            bankBalance: Amount?, bankBalanceOn: Day?, inside: Bool? = nil
         ) {
+            self.inside = inside
             self.currency = currency
             self.creditNormal = creditNormal
             self.starting = starting
@@ -137,8 +143,10 @@ public struct Reconcile: ToolCall, Equatable {
     public let ending: Amount?
     public let splitIds: [Guid]
     public let finish: Bool
+    public let inside: Bool?
 
-    public init(accountId: Guid, through: Day, ending: Amount?, splitIds: [Guid], finish: Bool) {
+    public init(accountId: Guid, through: Day, ending: Amount?, splitIds: [Guid], finish: Bool, inside: Bool? = nil) {
+        self.inside = inside
         self.accountId = accountId
         self.through = through
         self.ending = ending

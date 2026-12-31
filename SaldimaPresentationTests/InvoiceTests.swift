@@ -167,6 +167,46 @@ struct InvoiceModelTests {
         #expect(try await sums(tools) == ["RECEIVABLE": "0.00", "BANK": "0.00"])
     }
 
+    @Test("lines change places, and stay there")
+    func order() async throws {
+        let (_, overview, model) = try await desk()
+        let form = DocumentFormModel(model)
+        form.newName = "A"
+        for (index, text) in ["One", "Two", "Three"].enumerated() {
+            if index > 0 { form.addLine() }
+            (form.lines[index].text, form.lines[index].price, form.lines[index].account) = (text, "10", try income(overview))
+        }
+        let last = form.lines[2].id
+        #expect(!form.canMove(last, by: 1) && form.canMove(last, by: -1))
+        form.move(last, by: -1)
+        form.move(last, by: -1)
+        form.move(last, by: -1)
+        #expect(form.lines.map(\.text) == ["Three", "One", "Two"])
+        await form.save()
+        #expect(form.isSaved && model.documents.first?.lines.map(\.text) == ["Three", "One", "Two"])
+    }
+
+    @Test("everything that is linked to something, in one list")
+    func links() async throws {
+        let (tools, overview, model) = try await desk()
+        let id = phone.ids.guid(), day = try #require(Day("2027-06-01"))
+        _ = try await tools.call(SaveDocument(
+            kind: .bill, id: id, partner: .new(.init(name: "Paper Mill"), number: ""), number: "77", opened: day, reference: "", notes: "",
+            lines: [.init(date: day, text: "Paper", quantity: "1", price: "50", accountId: try #require(overview.overview?.accounts.first { $0.type == "EXPENSE" && !$0.placeholder }?.id))]))
+        let list = LinksModel(tools: tools, overview: overview, business: model, clock: phone.clock, when: phone.when)
+        await list.load()
+        #expect(list.isKnown && list.isEmpty)
+        _ = try await tools.call(LinkDocument(id: id, link: "https://example.com/77"))
+        let store = try await tools.opened().store
+        let bank = try #require(overview.overview?.accounts.first { $0.type == "BANK" && !$0.placeholder }?.id)
+        try await phone.post(store, "2027-05-02", "Lease", from: try income(overview), to: bank, 10_00, link: "file:///home/me/The%20lease.pdf")
+        try await phone.post(store, "2027-05-03", "Pens", from: try income(overview), to: bank, 10_00, link: "receipts/00000000-0000-0000-0000-000000000001.jpg")
+        await list.load()
+        #expect(list.documents.map(\.title) == ["Bill 77, Paper Mill"] && list.documents.map(\.link) == ["example.com"])
+        #expect(list.documents.first?.page != nil)
+        #expect(list.entries.map(\.link) == ["The lease.pdf"] && list.entries.first?.page == nil)
+    }
+
     @Test("a payment that belongs to an invoice cannot be bent, and a posted invoice not deleted from the register")
     func protected() async throws {
         let (tools, overview, model) = try await desk()
@@ -186,6 +226,13 @@ struct InvoiceModelTests {
             _ = try await tools.call(ChangeEntry(
                 transactionId: payment, date: day, description: "A",
                 sides: [.init(accountId: bank, amount: other), .init(accountId: holder, amount: minus)]))
+        }
+        // From each to the invoice, and neither is reversed behind its back.
+        let posted = try #require(try await tools.call(GetAccountActivity(accountId: holder)).entries.first { $0.transactionId != payment }?.transactionId)
+        for one in [payment, posted] {
+            let paper = try #require(try await tools.call(GetTransaction(transactionId: one)).transaction.paper)
+            #expect(paper == .init(id: id, kind: .invoice, number: "9", isCreditNote: false))
+            await #expect(throws: ToolFailure.self) { _ = try await tools.call(ReverseEntry(transactionId: one, date: day)) }
         }
         // Its day and its words are free.
         _ = try await tools.call(ChangeEntry(transactionId: payment, date: try #require(Day("2027-06-02")), description: "A, by check"))
@@ -401,6 +448,32 @@ struct InvoiceModelTests {
         #expect(await !model.deleteJob(job.id) && model.problem?.contains("cannot be deleted") == true)
         again.partner = nil
         #expect(again.job == nil)
+    }
+
+    @Test("one is copied as a draft of today, and is linked to a page on the web")
+    func copied() async throws {
+        let (_, overview, model) = try await desk(), first = DocumentFormModel(model), earning = try income(overview)
+        (first.newName, first.reference, first.notes, first.number) = ("Ann Example", "PO 9", "Thanks", "A7")
+        first.opened = phone.clock.now().addingTimeInterval(-60 * 86_400)
+        (first.lines[0].text, first.lines[0].quantity, first.lines[0].price, first.lines[0].discount, first.lines[0].account) = ("Work", "2.5", "40", "10", earning)
+        await first.save()
+        let old = try #require(model.documents.first)
+        await model.link(old.id, to: "example.com/po9")
+        #expect(model.document(old.id).flatMap(model.page)?.absoluteString == "https://example.com/po9")
+        await model.link(old.id, to: "file:///etc/hosts")
+        #expect(model.problem != nil)
+        await model.post(old.id, on: phone.clock.now(), due: phone.clock.now())
+
+        let copy = DocumentFormModel(model, copying: try #require(model.document(old.id)))
+        #expect(copy.isNew && copy.kind == .invoice && copy.partner == old.partnerId && copy.reference == "PO 9" && copy.notes == "Thanks" && copy.number.isEmpty)
+        #expect(copy.total == first.total)
+        await copy.save()
+        #expect(model.documents.count == 2)
+        let new = try #require(model.documents.first { $0.id != old.id }), today = phone.when.dayOf(phone.clock.now())
+        #expect(new.posted == nil && new.opened == today && new.number != "A7" && new.lines.map(\.date) == [today] && new.lines[0].quantity == "2.5")
+        #expect(new.link == "https://example.com/po9" && model.document(old.id)?.lines.count == 1)
+        await model.link(new.id, to: "")
+        #expect(model.document(new.id)?.link == "")
     }
 
     @Test("a customer has a usual discount and a credit limit, and what is due soon is told")

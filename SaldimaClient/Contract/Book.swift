@@ -256,6 +256,23 @@ public struct AccountActivity: Codable, Equatable, Sendable {
     public let creditNormal: Bool
     public let entries: [Entry]
     public let nextCursor: String?
+    public let balances: Balances?
+
+    /// What desktop GnuCash shows below a register.
+    public struct Balances: Codable, Equatable, Sendable {
+        public let today: Amount
+        /// With all that is entered for later days.
+        public let later: Amount
+        /// What the bank has seen, reconciled or not.
+        public let cleared: Amount
+        public let reconciled: Amount
+        /// The least that there will be from today on.
+        public let lowest: Amount
+
+        public init(today: Amount, later: Amount, cleared: Amount, reconciled: Amount, lowest: Amount) {
+            (self.today, self.later, self.cleared, self.reconciled, self.lowest) = (today, later, cleared, reconciled, lowest)
+        }
+    }
 
     public init(
         accountId: Guid,
@@ -263,8 +280,10 @@ public struct AccountActivity: Codable, Equatable, Sendable {
         balance: Amount,
         creditNormal: Bool,
         entries: [Entry],
-        nextCursor: String? = nil
+        nextCursor: String? = nil,
+        balances: Balances? = nil
     ) {
+        self.balances = balances
         self.accountId = accountId
         self.currency = currency
         self.balance = balance
@@ -365,6 +384,26 @@ public struct BookTransaction: Codable, Equatable, Sendable {
     /// GnuCash does not let it be changed.
     public let isLocked: Bool?
     public let splits: [Split]
+    /// The entry that takes this one back.
+    public let reversal: Reversal?
+    /// The invoice, bill or voucher that it posts or pays.
+    public let paper: Paper?
+
+    public struct Reversal: Codable, Equatable, Sendable {
+        public let id: Guid
+        public let date: Day
+
+        public init(id: Guid, date: Day) { (self.id, self.date) = (id, date) }
+    }
+
+    public struct Paper: Codable, Equatable, Sendable {
+        public let id: Guid
+        public let kind: BusinessKind
+        public let number: String
+        public let isCreditNote: Bool
+
+        public init(id: Guid, kind: BusinessKind, number: String, isCreditNote: Bool) { (self.id, self.kind, self.number, self.isCreditNote) = (id, kind, number, isCreditNote) }
+    }
 
     public init(
         guid: Guid,
@@ -377,8 +416,11 @@ public struct BookTransaction: Codable, Equatable, Sendable {
         simplefinId: String? = nil,
         voided: Bool,
         isLocked: Bool? = nil,
-        splits: [Split]
+        splits: [Split],
+        reversal: Reversal? = nil,
+        paper: Paper? = nil
     ) {
+        (self.reversal, self.paper) = (reversal, paper)
         self.guid = guid
         self.date = date
         self.description = description

@@ -20,7 +20,9 @@ public struct HelpBook: Sendable {
             var parts: [Part] = [], rest = written[...]
             while let start = rest.range(of: "{{"), let end = rest.range(of: "}}", range: start.upperBound..<rest.endIndex) {
                 if start.lowerBound > rest.startIndex { parts.append(Part(text: String(rest[..<start.lowerBound]), isButton: false)) }
-                parts.append(Part(text: say(Phrase(stringLiteral: String(rest[start.upperBound..<end.lowerBound]))), isButton: true))
+                let button = say(Phrase(stringLiteral: String(rest[start.upperBound..<end.lowerBound])))
+                // "Tap Split…." has a dot too many.
+                parts.append(Part(text: button.hasSuffix("\u{2026}") ? button.dropLast().trimmingCharacters(in: .whitespaces) : button, isButton: true))
                 rest = rest[end.upperBound...]
             }
             if !rest.isEmpty { parts.append(Part(text: String(rest), isButton: false)) }

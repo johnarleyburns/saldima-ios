@@ -13,6 +13,7 @@ struct BudgetView: View {
     @State private var isAdding = false
     @State private var form: BudgetForm.Kind?
     @State private var asksToDelete = false
+    @State private var fills = false
 
     private var model: BudgetModel { session.budgets }
 
@@ -30,6 +31,13 @@ struct BudgetView: View {
                                 .accessibilityHint("Changes what is planned")
                         }
                         if section.rows.count > 1 { BudgetRow(row: section.total).fontWeight(.semibold) }
+                    }
+                }
+                if let left = model.leftToPlan {
+                    Section {
+                        LabeledContent("Left to plan") { Text(left).font(.saldimaAmount) }
+                    } footer: {
+                        Text("What is planned to come in and has no purpose yet.")
                     }
                 }
                 if model.isLoaded {
@@ -61,6 +69,7 @@ struct BudgetView: View {
         .task { await model.load() }
         .sheet(item: $planning) { PlanAmountView(app: app, model: model, row: $0) }
         .sheet(item: $form) { BudgetForm(app: app, model: model, kind: $0) }
+        .sheet(isPresented: $fills) { NavigationStack { FillBudgetForm(model: model, account: nil) { fills = false } }.coveredWhenAway(app) }
         .sheet(isPresented: $isAdding) {
             CategoryPicker(app: app, title: say("Plan another account")) { model.choices(search: $0) } choose: { account in
                 // After this sheet is gone.
@@ -105,6 +114,7 @@ struct BudgetView: View {
                 }
             }
             Button("Edit\u{2026}", systemImage: "pencil") { form = .change }
+            Button("Fill in from the past\u{2026}", systemImage: "clock.arrow.circlepath") { fills = true }
             Button("Copy\u{2026}", systemImage: "plus.square.on.square") { form = .copy }
             Button("New budget\u{2026}", systemImage: "plus") { form = .new }
             Button("Delete\u{2026}", systemImage: "trash", role: .destructive) { asksToDelete = true }
@@ -142,6 +152,7 @@ private struct PlanAmountView: View {
     @State private var amount = ""
     @State private var note = ""
     @State private var reach = BudgetModel.Reach.one
+    @State private var how = BudgetModel.How.set
     @FocusState private var types: Bool
     @Environment(\.dismiss) private var dismiss
 
@@ -150,8 +161,9 @@ private struct PlanAmountView: View {
             Form {
                 if let problem = model.problem { Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem) }
                 Section {
-                    LabeledContent(model.plannedTitle(row)) {
-                        TextField(AmountText.zero, text: $amount).keyboardType(.decimalPad).focused($types).multilineTextAlignment(.trailing)
+                    Picker("What to do", selection: $how) { ForEach(BudgetModel.How.allCases, id: \.self) { Text($0.title) } }
+                    LabeledContent(how == .percent ? say("Percent") : how == .add ? say("Amount") : model.plannedTitle(row)) {
+                        TextField(how == .percent ? "5" : AmountText.zero, text: $amount).keyboardType(how == .set ? .decimalPad : .numbersAndPunctuation).focused($types).multilineTextAlignment(.trailing)
                     }
                     if model.period != nil {
                         Picker("For", selection: $reach) {
@@ -161,9 +173,10 @@ private struct PlanAmountView: View {
                 } header: {
                     Text(model.periodTitle)
                 } footer: {
-                    Text(model.period == nil ? say("Each period gets this amount.") : say("Leave it empty to plan nothing."))
+                    Text(how != .set ? say("A minus makes it less.") : model.period == nil ? say("Each period gets this amount.") : say("Leave it empty to plan nothing."))
                 }
-                if model.period != nil { Section { TextField("Notes", text: $note, axis: .vertical) } }
+                if model.period != nil, how == .set { Section { TextField("Notes", text: $note, axis: .vertical) } }
+                Section { NavigationLink("Fill in from the past\u{2026}") { FillBudgetForm(model: model, account: row) { dismiss() } } }
             }
             .disabled(model.isWorking)
             .navigationTitle(row.name)
@@ -171,7 +184,7 @@ private struct PlanAmountView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { Task { if await model.plan(amount, note: note, for: row.id, reach) { dismiss() } } }.disabled(model.isWorking)
+                    Button("Save") { Task { if await save() { dismiss() } } }.disabled(model.isWorking)
                 }
             }
         }
@@ -183,6 +196,51 @@ private struct PlanAmountView: View {
             amount = model.period == nil ? "" : model.planned(row)
             (note, types) = (row.note, true)
         }
+        // An amount is not a change of it.
+        .onChange(of: how) { amount = how == .set && model.period != nil ? model.planned(row) : "" }
+    }
+
+    private func save() async -> Bool {
+        how == .set ? await model.plan(amount, note: note, for: row.id, reach) : await model.change(amount, how: how, for: row.id, reach)
+    }
+}
+
+/// Plans what happened before. For one account, or for all that is earned and spent.
+private struct FillBudgetForm: View {
+    let model: BudgetModel
+    let account: BudgetModel.Row?
+    let onDone: () -> Void
+    @State private var from = Date.now
+    @State private var isEven = false
+    @State private var digits: Int?
+
+    var body: some View {
+        Form {
+            if let problem = model.problem { Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem) }
+            Section {
+                DatePicker("From", selection: $from, displayedComponents: .date)
+                Toggle("Each period the same", isOn: $isEven)
+                Picker("Round to", selection: $digits) {
+                    Text("The cent").tag(Int?.none)
+                    Text("One digit").tag(Int?.some(1))
+                    Text("Two digits").tag(Int?.some(2))
+                    Text("Three digits").tag(Int?.some(3))
+                }
+            } footer: {
+                Text("What happened from this day on becomes the plan, period by period, instead of what is planned now. Accounts in which nothing happened keep their plan. Two digits make 950 of 947.")
+            }
+        }
+        .disabled(model.isWorking)
+        .navigationTitle(account?.name ?? say("Fill in from the past"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if account == nil { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { onDone() } } }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Fill in") { Task { if await model.fill(account?.id, from: from, isEven: isEven, digits: digits) { onDone() } } }.disabled(model.isWorking)
+            }
+        }
+        .announces(model.problem)
+        .onAppear { (model.problem, from) = (nil, model.usualPast) }
     }
 }
 

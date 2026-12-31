@@ -11,8 +11,12 @@ public struct ListedSecurity: Equatable, Sendable {
     public let isin: String
     /// How many parts one can be cut into.
     public let parts: Int64
+    /// What desktop GnuCash shows instead of its code. Empty for none.
+    public let symbol: String
 
-    public init(ref: CommodityRef, name: String, isin: String = "", parts: Int64 = 10_000) { (self.ref, self.name, self.isin, self.parts) = (ref, name, isin, parts) }
+    public init(ref: CommodityRef, name: String, isin: String = "", parts: Int64 = 10_000, symbol: String = "") {
+        (self.ref, self.name, self.isin, self.parts, self.symbol) = (ref, name, isin, parts, symbol)
+    }
 }
 
 public enum SecurityError: Error, Equatable, Sendable {

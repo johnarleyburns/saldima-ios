@@ -38,6 +38,25 @@ struct AccountFormTests {
         return model
     }
 
+    @Test("more starting accounts leave alone what is there")
+    func starting() async throws {
+        let model = StartingAccountsModel(tools: tools) { [overview] in await overview.refreshAfterChange() }
+        model.template = BookTemplates.all.first { $0.id == "property-rental" } ?? model.template
+        await model.load()
+        // The book has Assets and Income, so these are not offered.
+        #expect(model.isKnown && !model.rows.contains { $0.id == ["Assets"] } && model.rows.allSatisfy(\.isChosen))
+        let before = try #require(overview.overview?.accounts), old = Set(before.map(\.id))
+        for row in model.rows where row.id.first != "Income" { if model.rows.first(where: { $0.id == row.id })?.isChosen == true { model.turn(row.id) } }
+        #expect(model.rows.filter(\.isChosen).map(\.id) == [["Income", "Rental Income"], ["Income", "Late Fees"]])
+        model.turn(["Income", "Late Fees"])
+        await model.save()
+        #expect(model.isDone && model.problem == nil)
+        let new = try #require(overview.overview?.accounts).filter { !old.contains($0.id) }
+        #expect(new.map(\.path) == ["Income:Rental Income"] && new.first?.parentId == before.first { $0.path == "Income" }?.id)
+        await model.load()
+        #expect(!model.rows.contains { $0.id == ["Income", "Rental Income"] })
+    }
+
     @Test("a new one stands beside its kind, in any currency, with what was in it")
     func adds() async throws {
         let model = try new(), place = try account("Bank").parentId

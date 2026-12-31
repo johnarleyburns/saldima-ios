@@ -138,6 +138,10 @@ public struct PlanAmount: ToolCall, Equatable {
     public let amount: Amount?
     /// Nil keeps what is there.
     public let note: Note?
+    /// Changes what is planned already, by the amount. Nil puts the amount in its place.
+    public let change: Change?
+
+    public enum Change: String, Codable, CaseIterable, Sendable { case add, percent }
 
     public struct Note: Codable, Equatable, Sendable {
         public let period: Int
@@ -145,8 +149,28 @@ public struct PlanAmount: ToolCall, Equatable {
         public init(period: Int, text: String) { (self.period, self.text) = (period, text) }
     }
 
-    public init(budget: Guid, accountId: Guid, periods: [Int], amount: Amount?, note: Note? = nil) {
+    public init(budget: Guid, accountId: Guid, periods: [Int], amount: Amount?, note: Note? = nil, change: Change? = nil) {
+        self.change = change
         (self.budget, self.accountId, self.periods, self.amount, self.note) = (budget, accountId, periods, amount, note)
+    }
+
+    public typealias Reply = CreateBudget.Reply
+}
+
+/// Plans what happened before, for as many periods from a day on.
+public struct FillBudget: ToolCall, Equatable {
+    public static let name = "fill_budget"
+    public let budget: Guid
+    /// Nil for everything that was earned and spent.
+    public let accountId: Guid?
+    public let from: Day
+    /// Each period gets the same.
+    public let isEven: Bool
+    /// How many digits stay. Nil for all.
+    public let digits: Int?
+
+    public init(budget: Guid, accountId: Guid?, from: Day, isEven: Bool, digits: Int?) {
+        (self.budget, self.accountId, self.from, self.isEven, self.digits) = (budget, accountId, from, isEven, digits)
     }
 
     public typealias Reply = CreateBudget.Reply

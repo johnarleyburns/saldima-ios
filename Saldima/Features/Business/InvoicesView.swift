@@ -193,7 +193,7 @@ private struct DueView: View {
                 Section(model.kind.pick(say("Customers"), say("Vendors"), say("Employees"))) {
                     ForEach(model.debtors) { row in
                         NavigationLink {
-                            ReportView(app: app, overview: model.overview, model: model.report(on: row.id))
+                            ReportView(app: app, business: model, model: model.report(on: row.id))
                         } label: {
                             SaldimaRow(title: row.title, subtitle: row.subtitle) { EmptyView() } trailing: {
                                 Text(row.amount).font(.saldimaAmount)
@@ -216,7 +216,7 @@ private struct DueView: View {
 }
 
 /// One invoice or bill, and what can be done with it now.
-private struct DocumentView: View {
+struct DocumentView: View {
     let app: AppModel
     let model: BusinessModel
     let id: Guid
@@ -225,6 +225,8 @@ private struct DocumentView: View {
     @State private var isPosting = false
     @State private var isPrinting = false
     @State private var asksToDelete = false
+    @State private var asksForLink = false
+    @State private var link = ""
     @State private var unwanted: Guid?
     @Environment(\.dismiss) private var dismiss
 
@@ -241,6 +243,7 @@ private struct DocumentView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                if let one = model.document(id) { ToolbarItem(placement: .topBarTrailing) { more(one) } }
                 if let one = model.document(id), one.canEdit {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Edit") {
@@ -260,6 +263,24 @@ private struct DocumentView: View {
         .sheet(isPresented: $isPosting) {
             if let one = model.document(id) { PostView(app: app, model: model, document: one) }
         }
+        .alert("Link to a web page", isPresented: $asksForLink) {
+            TextField("https://", text: $link).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+            Button("Save") { Task { await model.link(id, to: link) } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("An invoice or a contract that you keep online, for example.")
+        }
+    }
+
+    private func more(_ one: BusinessModel.Document) -> some View {
+        Menu("More", systemImage: "ellipsis") {
+            Button("Copy", systemImage: "plus.square.on.square") {
+                model.problem = nil
+                form = DocumentFormModel(model, copying: one)
+            }
+            Button("Link to a web page", systemImage: "link") { (link, asksForLink) = (model.page(one)?.absoluteString ?? "", true) }
+            if !one.link.isEmpty { Button("Remove the link", systemImage: "xmark") { Task { await model.link(id, to: "") } } }
+        }
     }
 
     private var title: String {
@@ -278,6 +299,11 @@ private struct DocumentView: View {
             if let terms = model.terms(one.termsId) { LabeledContent("Payment terms", value: terms.name) }
             if !one.reference.isEmpty { LabeledContent("Reference", value: one.reference) }
             if !one.notes.isEmpty { Text(one.notes) }
+            if let page = model.page(one) {
+                Link(page.host() ?? page.absoluteString, destination: page)
+            } else if let file = model.linkedFile(one) {
+                LabeledContent("Linked document", value: file)
+            }
         }
         Section {
             ForEach(Array(one.lines.enumerated()), id: \.offset) { _, line in
@@ -548,7 +574,7 @@ private struct PartnerView: View {
                     }
                 }
                 Section {
-                    NavigationLink("Invoices and payments") { ReportView(app: app, overview: model.overview, model: model.report(on: id)) }
+                    NavigationLink("Invoices and payments") { ReportView(app: app, business: model, model: model.report(on: id)) }
                 }
                 Section {
                     Button("Delete", role: .destructive) { asksToDelete = true }

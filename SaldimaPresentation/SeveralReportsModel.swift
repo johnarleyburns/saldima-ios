@@ -103,11 +103,11 @@ public final class SeveralReportsModel: Identifiable {
     /// Everything has been counted.
     public var isKnown: Bool { !parts.isEmpty && parts.allSatisfy(\.model.isKnown) }
 
-    public func html(isRightToLeft: Bool = false) -> String {
+    public func html(isRightToLeft: Bool = false, paper: ReportPaper = .init()) -> String {
         let content = parts.map { part in
             let (html, size) = part.model.printed(isRightToLeft: isRightToLeft, heading: "h2")
             return "<article class=s\(size)>\(html)</article>"
         }.joined()
-        return ReportModel.paper("<h1>\(PrintedPage.safe(name))</h1>\(content)", size: 10, isRightToLeft: isRightToLeft)
+        return paper.html("<h1>\(PrintedPage.safe(name))</h1>\(content)", size: 10, isRightToLeft: isRightToLeft)
     }
 }

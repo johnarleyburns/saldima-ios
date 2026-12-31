@@ -7,6 +7,7 @@ import SaldimaPresentation
 
 /// A new invoice or bill, or one that is still a draft.
 struct DocumentFormView: View {
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     private struct Line: Identifiable {
         let id: Guid
     }
@@ -113,6 +114,8 @@ struct DocumentFormView: View {
         }
     }
 
+    private var motion: Animation? { reducesMotion ? nil : .default }
+
     private var who: String { model.kind.pick(say("Customer"), say("Vendor"), say("Employee")) }
 
     private var title: String {
@@ -146,6 +149,9 @@ struct DocumentFormView: View {
         if model.chargeTo != nil { Toggle("The customer pays for it", isOn: line.isCharged) }
         if !line.wrappedValue.isByCard { details(line) }
         if model.lines.count > 1 {
+            let id = line.wrappedValue.id
+            if model.canMove(id, by: -1) { Button("Move up", systemImage: "arrow.up") { withAnimation(motion) { model.move(id, by: -1) } } }
+            if model.canMove(id, by: 1) { Button("Move down", systemImage: "arrow.down") { withAnimation(motion) { model.move(id, by: 1) } } }
             Button("Remove this line", role: .destructive) { model.lines.removeAll { $0.id == line.wrappedValue.id } }
         }
     }

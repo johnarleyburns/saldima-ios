@@ -56,6 +56,24 @@ struct TradeTests {
         #expect(price.unit.code == "ACME" && price.value == "140.00" && price.day.rawValue == "2027-06-16")
     }
 
+    @Test("the number of shares is reconciled with what the broker says")
+    func reconciles() async throws {
+        let bought = try await trade(.buy)
+        (bought.count, bought.amount) = ("0.1234", "20")
+        await bought.save()
+        let model = ReconcileModel(try account("Acme"), tools: tools, clock: phone.clock, when: phone.when)
+        await model.load()
+        model.ending = "17.1233"
+        model.tickAll(true)
+        #expect(!model.canFinish && model.missing == nil)
+        model.ending = "17.1234"
+        #expect(model.canFinish)
+        await model.finish()
+        #expect(model.isDone && model.problem == nil)
+        let after = try await tools.call(GetReconciliation(accountId: try account("Acme").id, through: Day("2027-06-16")!))
+        #expect(after.starting.rawValue == "17.1234" && after.lines.isEmpty)
+    }
+
     @Test("a sale counts the profit over the oldest shares")
     func sells() async throws {
         let model = try await trade(.sell)

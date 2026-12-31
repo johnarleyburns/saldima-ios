@@ -6,7 +6,7 @@ import Testing
 import SaldimaBook
 import SaldimaClient
 import SaldimaCore
-import SaldimaPresentation
+@testable import SaldimaPresentation
 import SaldimaTestKit
 
 /// A bank's files on the way into a real book. It is June 16, 2027.
@@ -185,7 +185,7 @@ struct StatementTests {
         await desk.review.confirmReady()
 
         let model = try await reconciling(desk, desk.bank)
-        #expect(model.question.rawValue == "2027-05-20" && model.ending == "413.50" && model.starting == "$0.00")
+        #expect(model.question.hasPrefix("2027-05-20") && model.ending == "413.50" && model.starting == "$0.00")
         #expect(model.rows.count == 4 && model.areAllTicked && model.difference == "$0.00" && model.canFinish)
         model.tick(model.rows[0].id)
         #expect(!model.canFinish && model.difference == "$500.00")
@@ -197,7 +197,7 @@ struct StatementTests {
         #expect(bank.entries.filter { $0.reconcileState == .reconciled }.count == 4)
         let next = try await reconciling(desk, desk.bank)
         #expect(next.starting == "$413.50" && next.lastReconciled == "Reconciled through May 20, 2027")
-        #expect(next.question.rawValue == "2027-06-16" && next.rows.map(\.title) == ["Ink"] && next.ending.isEmpty)
+        #expect(next.question.hasPrefix("2027-06-16") && next.rows.map(\.title) == ["Ink"] && next.ending.isEmpty)
         // The other side is an expense, which no bank confirms.
         let expense = try await desk.tools.call(GetAccountActivity(accountId: desk.expense))
         #expect(expense.entries.allSatisfy { $0.reconcileState == .new })
@@ -231,6 +231,51 @@ struct StatementTests {
         await #expect(throws: ToolFailure.self) {
             try await desk.tools.call(GetReconciliation(accountId: desk.expense, through: Day("2027-06-16")!))
         }
+    }
+
+    @Test("a fee that only the statement knows is entered from there, and is ticked")
+    func missing() async throws {
+        let desk = try await desk()
+        let model = try await reconciling(desk, desk.bank)
+        #expect(model.missing == nil)
+        model.ending = "395.00"
+        model.tickAll(true)
+        let missing = try #require(model.missing)
+        #expect(missing.amount == "4.50" && !missing.comesIn)
+        model.startEntering()
+        _ = try await desk.tools.call(CreateEntry(
+            id: phone.ids.guid(), date: Day("2027-06-16")!, description: "Fee",
+            sides: [.init(accountId: desk.bank, amount: Amount("-4.50")!), .init(accountId: desk.expense, amount: Amount("4.50")!)]))
+        await model.endEntering()
+        #expect(model.isBalanced && model.missing == nil && model.rows.count == 4)
+        // One that is deleted is gone from the list.
+        let fee = try #require(model.rows.first { $0.title == "Fee" }), header = try #require(model.header(of: fee.id))
+        _ = try await desk.tools.call(DeleteEntry(transactionId: header.id))
+        await model.load()
+        #expect(model.rows.count == 3 && !model.isBalanced)
+    }
+
+    @Test("one statement for an account and those inside it, which the book remembers")
+    func inside() async throws {
+        let desk = try await desk()
+        let store = try await desk.tools.opened().store
+        let inner = try await store.createAccount(.init(name: "Savings", type: .bank, parentGuid: desk.bank), ids: phone.ids)
+        try await phone.post(store, "2027-06-03", "Put aside", from: desk.bank, to: inner, 100_00)
+        await desk.overview.refresh()
+        let alone = try await reconciling(desk, desk.bank)
+        #expect(alone.hasInside && !alone.isInside && alone.rows.count == 4)
+        alone.isInside = true
+        await alone.load()
+        #expect(alone.rows.count == 5)
+        alone.ending = "399.50"
+        alone.tickAll(true)
+        #expect(alone.canFinish)
+        await alone.finish()
+        #expect(alone.isDone && alone.problem == nil)
+        #expect(try await store.reconcilesInside(desk.bank) == true)
+        let next = try await reconciling(desk, desk.bank)
+        #expect(next.isInside && next.starting == "$399.50" && next.rows.isEmpty)
+        #expect(try await !reconciling(desk, inner).hasInside)
     }
 
     @Test("no bank has seen what the demo book makes up")

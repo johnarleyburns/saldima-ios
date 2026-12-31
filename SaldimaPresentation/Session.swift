@@ -186,6 +186,14 @@ public final class Session {
         ) { [weak self] in await self?.bookChanged() }
     }
 
+    /// What a statement has and the book does not, such as a fee or interest.
+    public func entry(missingIn model: ReconcileModel) -> EntryModel? {
+        guard let missing = model.missing else { return nil }
+        let entry = newEntry(in: model.account)
+        entry.start(missing.amount, comesIn: missing.comesIn, on: when.dayOf(missing.date))
+        return entry
+    }
+
     /// The same form for what `model` shows. Nil while that cannot be changed.
     public func entry(changing model: TransactionModel) -> EntryModel? {
         guard model.canChange, let transaction = model.transaction else { return nil }
@@ -240,6 +248,16 @@ public final class Session {
     public func statements() -> StatementsModel {
         StatementsModel(tools: tools, review: review, clock: clock, when: when) { [weak self] in await self?.bookChanged() }
     }
+
+    public func startingAccounts() -> StartingAccountsModel {
+        StartingAccountsModel(tools: tools) { [weak self] in
+            // Nothing happened in them yet, and they are what one wants to see.
+            self?.overview.showsAll = true
+            await self?.bookChanged()
+        }
+    }
+
+    public func links() -> LinksModel { LinksModel(tools: tools, overview: overview, business: business, clock: clock, when: when) }
 
     public func reconciling(_ account: Overview.Account) -> ReconcileModel {
         ReconcileModel(account, tools: tools, clock: clock, when: when) { [weak self] in await self?.bookChanged() }

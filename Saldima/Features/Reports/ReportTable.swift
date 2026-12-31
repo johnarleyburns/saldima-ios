@@ -9,6 +9,8 @@ import SaldimaPresentation
 struct ReportTable: View {
     let model: ReportModel
     let overview: OverviewModel
+    /// Only the lines with these words in them.
+    var words = ""
     /// From a table, in which a line cannot be a link by itself.
     @Binding var opened: Route?
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -16,12 +18,12 @@ struct ReportTable: View {
     var body: some View {
         // With very large letters there is no room for a table.
         if model.isSideBySide, !typeSize.isAccessibilitySize {
-            ReportGrid(columns: model.columns, rows: model.rows) { row in
+            ReportGrid(columns: model.columns, rows: model.rows(with: words)) { row in
                 if let transaction = row.transaction { return { opened = .transaction(transaction) } }
                 return row.account.flatMap { overview.account($0) }.map { account in { opened = .account(account.id) } }
             }
         } else {
-            ForEach(model.rows) { row($0) }
+            ForEach(model.rows(with: words)) { row($0) }
         }
     }
 

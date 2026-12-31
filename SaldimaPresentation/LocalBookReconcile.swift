@@ -45,33 +45,39 @@ extension LocalBook {
 
     func reconciliation(_ call: GetReconciliation) async throws -> GetReconciliation.Reply {
         let (book, store) = try opened()
+        let foreign = try await store.foreignAccounts()
         let account = try await checkReconcilable(call.accountId, in: store)
+        // Only what is counted in the same can be on one statement.
+        let below = Self.flat(account.children).map(\.account.guid).filter { foreign[$0]?.code == foreign[account.guid]?.code }
+        let kept = try await store.reconcilesInside(account.guid), isInside = call.inside ?? kept ?? account.placeholder
+        let accounts = Set([account.guid] + (isInside ? below : [])), there = foreign[account.guid]
         var starting = Money.zero, last: String?, lines: [GetReconciliation.Line] = []
         for transaction in try await store.transactions() where !transaction.voided {
             let date = String(transaction.date.prefix(10))
-            for split in transaction.splits where split.accountGuid == account.guid {
+            for split in transaction.splits where accounts.contains(split.accountGuid) {
                 if split.reconcileState == "y" {
                     starting = try Self.sum(starting, split.quantity ?? split.value)
                     if let on = split.reconcileDate?.prefix(10) { last = max(last ?? "", String(on)) }
                 } else if date <= call.through.rawValue, let id = split.guid, let day = Day(date) {
                     lines.append(.init(
                         transactionId: transaction.guid, splitId: id, date: day, description: transaction.description,
-                        amount: try Self.cents(split.quantity ?? split.value), cleared: split.reconcileState == "c"))
+                        amount: try Self.text(split.quantity ?? split.value, in: there), cleared: split.reconcileState == "c"))
                 }
             }
         }
         lines.sort { ($0.date, $0.splitId) < ($1.date, $1.splitId) }
-        let files = (try? record(of: book))?.files?.first { $0.account == account.guid }
+        // What the bank says is about its own account alone.
+        let files = isInside && !below.isEmpty ? nil : (try? record(of: book))?.files?.first { $0.account == account.guid }
         return .init(
             currency: try await currency(of: account.guid, in: store), creditNormal: Kind(account.accountType).isCreditNormal,
-            starting: try Self.cents(starting), lastReconciled: last.flatMap(Day.init), lines: lines,
-            bankBalance: files?.balance.flatMap(Amount.init), bankBalanceOn: files?.balanceOn.flatMap(Day.init))
+            starting: try Self.text(starting, in: there), lastReconciled: last.flatMap(Day.init), lines: lines,
+            bankBalance: files?.balance.flatMap(Amount.init), bankBalanceOn: files?.balanceOn.flatMap(Day.init), inside: below.isEmpty ? nil : isInside)
     }
 
     /// Nothing is marked as reconciled unless it all adds up to the cent.
     func reconcile(_ call: Reconcile) async throws -> Reconcile.Reply {
         let store = try opened().store
-        let now = try await reconciliation(.init(accountId: call.accountId, through: call.through))
+        let now = try await reconciliation(.init(accountId: call.accountId, through: call.through, inside: call.inside))
         let open = Dictionary(uniqueKeysWithValues: now.lines.map { ($0.splitId, $0) })
         let chosen = Set(call.splitIds)
         guard chosen.allSatisfy({ open[$0] != nil }) else {
@@ -82,7 +88,9 @@ extension LocalBook {
             guard let ending = call.ending else { throw Self.invalid(say("Enter the balance of the statement.")) }
             var total = try Money.parseExact(now.starting.rawValue)
             for id in chosen { total = try Self.sum(total, try Money.parseExact(open[id]?.amount.rawValue ?? "0")) }
-            guard total.normalized() == (try Money.parse(ending.rawValue, in: now.currency)).normalized() else {
+            let isShares = try await store.foreignAccounts()[call.accountId]?.isCurrency == false
+            let wanted = isShares ? try Money.parseExact(ending.rawValue) : try Money.parse(ending.rawValue, in: now.currency)
+            guard total.normalized() == wanted.normalized() else {
                 throw Self.invalid(say("This does not add up to the statement yet, so nothing was marked."))
             }
         }
@@ -92,21 +100,18 @@ extension LocalBook {
             let new = isChosen ? (call.finish ? "y" : "c") : call.finish ? old : "n"
             return new == old ? nil : (line.transactionId, line.splitId, new)
         }
-        try await saving { try await store.setReconcileStates(sides, on: call.through.rawValue) }
+        try await saving { try await store.setReconcileStates(sides, on: call.through.rawValue, of: call.accountId, inside: now.inside) }
         return .init(changed: sides.count)
     }
 
     @discardableResult
     private func checkReconcilable(_ id: Guid, in store: BookStore) async throws -> SaldimaBook.Account {
-        guard let account = try await store.account(id), account.accountType != "ROOT" else {
+        guard let account = Self.flat(try await store.accounts()).first(where: { $0.account.guid == id })?.account, account.accountType != "ROOT" else {
             throw ToolFailure(code: .notFound, message: say("That account is no longer in your book."), retryable: false)
         }
         let kind = Kind(account.accountType)
-        guard kind == .asset || kind == .liability, !account.placeholder else {
+        guard kind == .asset || kind == .liability, !account.placeholder || !account.children.isEmpty else {
             throw Self.invalid(say("Only accounts that have statements can do this, such as a bank account or a card."))
-        }
-        guard try await store.foreignAccounts()[id]?.isCurrency != false else {
-            throw Self.invalid(say("Accounts in shares cannot be reconciled here yet."))
         }
         return account
     }

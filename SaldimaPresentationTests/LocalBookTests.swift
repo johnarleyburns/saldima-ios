@@ -69,6 +69,33 @@ struct LocalBookTests {
         #expect(!seen.isEmpty)
     }
 
+    @Test("what an account has today, later, cleared, reconciled, and at the least")
+    func balances() async throws {
+        let phone = Phone()
+        try await phone.addBook { store, accounts in
+            let bank = try need(accounts, "BANK"), income = try need(accounts, "INCOME"), expense = try need(accounts, "EXPENSE")
+            try await phone.post(store, "2027-02-01", "Sale", from: income, to: bank, 500_00)
+            try await phone.post(store, "2027-03-01", "Paper", from: bank, to: expense, 80_50)
+            try await phone.post(store, "2027-07-01", "Rent", from: bank, to: expense, 400_00)
+            try await phone.post(store, "2027-07-02", "Sale to come", from: income, to: bank, 50_00)
+            for (name, state) in [("Sale", "y"), ("Paper", "c")] {
+                let found = try #require(try await store.transactions().first { $0.description == name })
+                let side = try #require(found.splits.first { $0.accountGuid == bank }?.guid)
+                try await store.setSplitReconcileState(
+                    transactionGuid: found.guid, splitGuid: side, state: state, reconcileDate: state == "y" ? "2027-02-28 10:59:00 +0000" : nil)
+            }
+        }
+        let bank = try #require(try await phone.tools.call(GetOverview()).accounts.first { $0.type == "BANK" && !$0.placeholder }).id
+        let first = try await phone.tools.call(GetAccountActivity(accountId: bank, limit: 1))
+        let found = try #require(first.balances)
+        #expect(found.today.rawValue == "419.50")
+        #expect(found.later.rawValue == "69.50")
+        #expect(found.cleared.rawValue == "419.50")
+        #expect(found.reconciled.rawValue == "500.00")
+        #expect(found.lowest.rawValue == "19.50")
+        #expect(try await phone.tools.call(GetAccountActivity(accountId: bank, limit: 1, cursor: first.nextCursor)).balances == nil)
+    }
+
     @Test("an account lists newest first, page by page, with the balance after each")
     func activity() async throws {
         let phone = Phone()

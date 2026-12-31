@@ -94,9 +94,31 @@ extension LocalBook {
             let typed = try Money.parse(amount.rawValue, in: unit)
             return part.isCreditNormal ? typed.negated() : typed
         }
+        if let change = call.change {
+            guard let amount = call.amount else { throw Self.invalid(say("That is not an amount.")) }
+            let cells = try await store.budgetCells(call.budget, of: account.guid), coins = Money.coins(of: unit)
+            let by: BudgetChange = switch change {
+            case .add: .adding(try part.isCreditNormal ? Money.parse(amount.rawValue, in: unit).negated() : Money.parse(amount.rawValue, in: unit))
+            case .percent: .percent(Mils.of(amount) ?? 0)
+            }
+            let edits = try book.changed(account.guid, in: call.periods, by: by, cells, coins: coins)
+            try await saving { try await store.saveBudgetAmounts(call.budget, edits: edits) }
+            return .init(id: call.budget)
+        }
         let edits = call.periods.map {
             BookStore.BudgetAmountEdit(accountGuid: account.guid, periodIndex: $0, amount: amount, note: $0 == call.note?.period ? call.note.map { Self.trimmed($0.text) } : nil)
         }
+        try await saving { try await store.saveBudgetAmounts(call.budget, edits: edits) }
+        return .init(id: call.budget)
+    }
+
+    func fillBudget(_ call: FillBudget) async throws -> FillBudget.Reply {
+        let store = try opened().store, book = try await found(call.budget, in: store)
+        if let id = call.accountId, try await store.foreignAccounts()[id]?.isCurrency == false { throw Self.invalid(say("Shares cannot be planned for.")) }
+        let edits = try book.past(
+            await store.budgetPeriods(book.budget, from: call.from.rawValue), isEven: call.isEven, digits: call.digits, of: call.accountId,
+            coins: Money.coins(of: await currency(of: store)))
+        guard edits.contains(where: { $0.amount != nil }) else { throw Self.invalid(say("Nothing happened in these days.")) }
         try await saving { try await store.saveBudgetAmounts(call.budget, edits: edits) }
         return .init(id: call.budget)
     }
