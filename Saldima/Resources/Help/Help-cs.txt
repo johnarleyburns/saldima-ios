@@ -1,0 +1,746 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% Nápověda Saldimy v češtině. Help-en.txt říká, jak se píše.
+
+# První kroky
+
+## saldima | Co Saldima dělá
+? o aplikaci, soukromí, účet, cena, offline
+Saldima vede na vašem iPhonu knihy domácnosti nebo malé firmy. Kniha obsahuje vaše účty, všechno, co na ně přišlo a z nich odešlo, vaše vydané i přijaté faktury a sestavy, které z toho plynou.
+Není tu přihlašování ani server. Kniha je soubor v tomto iPhonu, zašifrovaný vaším kódem. Je to stejný druh souboru, jaký používá GnuCash na počítači, takže si ji můžete kdykoli vzít s sebou.
+- {{Accounts}} ukazují, co vlastníte, dlužíte, vyděláváte a utrácíte.
+- Na kartě {{Review}} čekají transakce z vaší banky na kategorii.
+- {{Receipts}} uchovávají fotky vašich účtenek.
+- {{More}} obsahuje všechno, co Saldima umí.
+- {{Find}} prohledá vaši knihu, všechny funkce i tuto nápovědu.
+> Vaše kniha je jen v tomto iPhonu. V prvním týdnu si nastavte zálohu.
+@ start, double, backup
+
+## start | Začněte novou knihu | -
+? nová, začátek, nastavit, účtová osnova, šablona, ukázka
+1. Na kartě {{Accounts}} klepněte vlevo nahoře na knihy a potom na {{Start a new book}}.
+2. Dejte jí název, například název firmy, a zvolte měnu, ve které žijete.
+3. Vyberte {{Starting accounts}}, které se blíží tomu, co děláte. Každý z nich můžete později změnit.
+4. Klepněte na {{Start}}.
+Potom zadejte, co máte dnes: otevřete každý bankovní účet, kartu a úvěr ze seznamu {{Show all accounts}}, nebo je přidejte tlačítkem + a zapište zůstatek do pole {{In it so far}} nebo {{Owed so far}}.
+> Zvolte den, od kterého začnete, například první den měsíce nebo roku. Všechno předtím je shrnuto v těchto prvních zůstatcích.
+Chcete-li se nejdřív rozhlédnout, otevřete ukázkovou knihu. Nic v ní není skutečné a odeberete ji v části {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Otevřete knihu z GnuCash | -
+? import, soubor gnucash, počítač, xml, sqlite, přesunout
+1. Dejte soubor GnuCash tam, kde ho vidí aplikace Soubory, například na iCloud Drive.
+2. Na kartě {{Accounts}} klepněte vlevo nahoře na knihy a potom na {{Open a GnuCash file or backup}}.
+3. Vyberte soubor.
+Saldima pracuje s kopií. Váš původní soubor se nezmění, pokud Saldimu nepožádáte, aby s ním udržovala shodu.
+> Otevřou se soubory uložené jako XML i jako SQLite. Pokud je vaše kniha v databázi MySQL nebo PostgreSQL, uložte ji nejdřív v GnuCash na počítači jako XML.
+@ step, backup
+
+## double | Jak funguje podvojné účetnictví
+? má dáti, dal, účetnictví, základy, rovnováha, rovnice, naučit se
+Peníze se nikdy neobjeví ani nezmizí. Přecházejí z jednoho účtu na druhý. Proto má každý zápis aspoň dvě strany a ty dají dohromady vždy nulu.
+- Koupíte kartou papír za 200 Kč: o 200 víc na účtu Kancelářské potřeby, o 200 větší dluh na kartě.
+- Zákazník vám zaplatí 5000 Kč: o 5000 víc v bance a 5000 příjmu.
+- Převedete 3000 Kč na spoření: o 3000 míň na jednom účtu, o 3000 víc na druhém. Nic jste nevydělali ani neutratili.
+Co vlastníte, minus co dlužíte, je vaše. Říká se tomu vlastní jmění. Příjmy ho zvětšují a výdaje zmenšují.
+Slova Má dáti a Dal v Saldimě nepotřebujete. Pro ty, kdo je chtějí: Má dáti zvyšuje, co vlastníte, a výdaje; Dal zvyšuje, co dlužíte, vlastní jmění a příjmy.
+> Kdyby obě strany nedaly nulu, na něco by se zapomnělo. Takový zápis Saldima neuloží.
+@ accounts, expense, kinds
+
+## kinds | Pět druhů účtů
+? aktiva, závazky, jmění, příjem, výdaj, typ, kategorie
+- Aktiva jsou to, co vlastníte: bankovní účty, hotovost, vybavení a co vám ještě dluží zákazníci.
+- Závazky jsou to, co dlužíte: kreditní karty, úvěry, vybraná daň a nezaplacené přijaté faktury.
+- Vlastní jmění je to, co zbývá vám: co jste vložili, co jste vybrali a zisk z dřívějších let.
+- Příjmy říkají, odkud peníze přicházejí: prodeje, honoráře, úroky.
+- Výdaje říkají, na co peníze jdou: nájem, potřeby, cestování.
+Aktiva, závazky a vlastní jmění mají zůstatek každý den. To je vaše rozvaha. Příjmy a výdaje se počítají za určitou dobu, například za měsíc. To je vaše výsledovka.
+> I kategorie je účet. Když se Saldima ptá na kategorii, ukáže vaše účty příjmů a výdajů.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Přidávejte a uspořádejte účty | accounts
+? nový účet, účtová osnova, kategorie, přejmenovat, přesunout, smazat, skrýt, skupina, číslo
+1. Na kartě {{Accounts}} klepněte na {{Show all accounts}} a potom nahoře na tlačítko nového účtu.
+2. Napište název a vyberte druh.
+3. V poli {{Inside}} vyberte účet, ke kterému patří, například Výdaje.
+4. Klepněte na {{Save}}.
+Chcete-li účet změnit, podržte na něm v seznamu prst a klepněte na {{Edit account}}. Tam můžete také očíslovat účty v něm, dát mu barvu, skrýt ho nebo smazat. Má-li transakce, zeptáme se, kam mají jít.
+- Méně účtů se vede snáz. Přidejte účet, když chcete vidět jeho součet v sestavě.
+- Účet, který jen seskupuje jiné, nemá vlastní transakce.
+- Skryjte, co už nepoužíváte. Historie zůstane.
+{{Add starting accounts…}} v nabídce {{All accounts}} přidá účty pro jinou část vašeho života, například pro firmu nebo pronajímaný dům. Co máte, zůstane, jak je.
+@ kinds, limits, merge
+
+# Každý den
+
+## expense | Zapište výdaj nebo příjem | -
+? přidat, nový zápis, zaznamenat, utratit, nákup, prodej, ručně, transakce
+1. Na kartě {{Accounts}} klepněte nahoře na +.
+2. Vyberte {{Expense}}, {{Income}} nebo {{Transfer}}.
+3. Zadejte částku a za co byla.
+4. Vyberte účet, ze kterého nebo na který se platilo, a kategorii.
+5. Zkontrolujte datum a klepněte na {{Save}}.
+V části {{More}} můžete přidat číslo, například číslo šeku, a poznámky.
+> Je-li vaše banka propojená, potřebujete to jen pro hotovost a pro to, co banka nevidí. Všechno ostatní přijde na kartu {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Rozdělte jednu platbu do více kategorií | -
+? více, rozdělit, části, supermarket, několik kategorií
+Na jedné účtence bývá víc věcí: papír do kanceláře a oběd.
+1. Začněte nový zápis, nebo některý otevřete a klepněte na {{Edit}}.
+2. Klepněte na {{Split…}}.
+3. Dejte každému řádku kategorii a částku. Poslední řádek bere zbytek, dokud do něj něco nenapíšete.
+4. Pro další řádky klepněte na {{Add a line}}, a když části dají celek, na {{Save}}.
+@ expense, sales-tax
+
+## transfer | Přesuňte peníze mezi vlastními účty | -
+? převod, spoření, splatit kreditní kartu, platba kartou, bankomat, výběr hotovosti
+Přesun peněz není příjem ani výdaj, takže nemá kategorii.
+1. Začněte nový zápis a vyberte {{Transfer}}.
+2. Vyberte, odkud peníze jdou a kam.
+3. Zadejte částku a klepněte na {{Save}}.
+Použijte to, když:
+- splácíte kreditní kartu z bankovního účtu. Co jste koupili, bylo výdajem už v den nákupu.
+- vybíráte hotovost z bankomatu: z banky na účet Hotovost.
+- ukládáte peníze na spoření.
+> Jsou-li propojené oba účty, hlásí každá banka svou stranu. Jednu zapište jako převod a druhou s ní spárujte na kartě {{Review}}.
+@ review, match, owner
+
+## change | Změňte, zkopírujte, stornujte nebo smažte zápis | -
+? upravit, opravit, chyba, vzít zpět, odebrat, špatně
+Otevřete zápis z jeho účtu nebo pomocí {{Find}}.
+- {{Edit}} v něm změní cokoli.
+- {{Copy}}, pod tečkami, začne nový stejný.
+- {{Void…}} zápis i důvod ponechá, ale nepočítá ho. Dá se to vzít zpět.
+- {{Reverse…}} zapíše stejné částky opačně k jinému dni a tento nechá být. Použijte to, když je měsíc už hotový.
+- {{Delete…}} ho odstraní nadobro.
+> Stornujte to, na co se může někdo později ptát, například šek, který nikdo nepředložil. Smažte to, co bylo jen špatně napsané.
+Zápis, který vytvořila faktura, se mění na faktuře, aby obojí zůstalo stejné.
+@ locked, reconcile
+
+## receipt | Uchovávejte účtenky | links
+? fotka, skenovat, obrázek, doklad, fotoaparát, kontrola
+1. Na kartě {{Receipts}} klepněte na + a vyfoťte účtenku, nebo vyberte fotku, kterou máte.
+2. Saldima z ní přímo v telefonu přečte částku, den a obchod. Zkontrolujte je.
+3. Vyberte kategorii a z čeho se platilo a klepněte na {{Save}}.
+Je-li nákup už ve vaší knize, Saldima ho ukáže a fotku můžete připojit k němu.
+Můžete také otevřít libovolný zápis a klepnout tam na {{Add photo}}.
+{{Linked files and pages}} uvádí každý zápis a fakturu s odkazem na webovou stránku nebo soubor na počítači.
+> Fotky se uchovávají s vaší knihou. Jsou v zálohách i v souboru zip z funkce {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Najděte cokoli
+? hledat, vyhledat, kde, částka, filtr
+Otevřete {{Find}} a pište.
+- Název, poznámka nebo číslo najde zápisy: „železářství“, „1042“.
+- Částka najde každý zápis, ve kterém je: „31,98“.
+- Slova jako „DPH“ najdou stránku, která se tím zabývá, sestavu i tuto nápovědu.
+Filtr nahoře zúží zápisy na účet, dobu, částku od a do a na to, zda jsou odsouhlasené. Můžete ho použít, i když nic nenapíšete.
+@ change
+
+## repeat | Zápisy, které se stále vracejí | scheduled
+? plánované, opakované, nájem, předplatné, měsíčně, samočinně, připomenutí
+Nájem, plat nebo předplatné stačí zadat jednou.
+1. Na kartě {{More}} klepněte na {{Scheduled}} a potom na +.
+2. Vyplňte zápis jako obvykle.
+3. Zvolte, jak často přichází a kdy končí.
+4. Rozhodněte, zda ho má Saldima ve svůj den zapsat sama, nebo vám ho nejdřív ukázat.
+Můžete také otevřít existující zápis a pod tečkami klepnout na {{Repeat…}}.
+Co je připravené, stojí v části {{Scheduled}} nahoře. Klepněte na {{Enter}}, nebo jen pro tentokrát na {{Skip}}.
+> Hlásí-li platbu i vaše banka, spárujte obojí na kartě {{Review}}, aby se nepočítala dvakrát.
+@ loan, budget, match
+
+# Banka a karty
+
+## link | Propojte svou banku | banks
+? připojit, simplefin, samočinně, stáhnout, synchronizace
+Propojená banka přináší nové transakce na kartu {{Review}}. Saldima je může číst. Nikdy nemůže přesouvat peníze.
+1. Na kartě {{More}} klepněte na {{Linked banks}} a potom na {{Link a bank}}.
+2. Vyberte zemi své banky. Stránka ukáže, co tam funguje.
+3. V USA a Kanadě se zaregistrujte na webu SimpleFIN, připojte tam svou banku a zkopírujte instalační token.
+4. Vložte token do Saldimy.
+5. Pro každý účet v bance vyberte odpovídající účet ve své knize, nebo nechte vytvořit nový.
+SimpleFIN je samostatná služba za malý poplatek. Saldima s ní nemá smlouvu a nic na ní nevydělává.
+Saldima se vaší banky ptá, jen když klepnete na {{Check bank now}} nebo propojíte banku.
+> Pro vaši banku není služba? Stáhněte si výpisy z jejího webu a importujte je. Zbytek funguje stejně.
+@ german-bank, import, review
+
+## german-bank | Propojte německou banku | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, německo
+Saldima mluví s německými bankami přímo přes FinTS, bez čehokoli mezi tím, a jen čte.
+1. Na kartě {{More}} klepněte na {{Linked banks}}, potom na {{Link a bank}} a vyberte Německo.
+2. Zadejte číslo banky, které má osm číslic, a uživatelské jméno a PIN k internetovému bankovnictví.
+3. Není-li vaše banka v seznamu, zadejte i její adresu FinTS. Je na stránkách nápovědy banky.
+4. Klepněte na {{Connect}} a potvrďte kódem TAN nebo v aplikaci banky.
+5. Vyberte účty a klepněte na {{Link}}.
+Většina bank po několika měsících žádá o nové potvrzení. Je to jejich pravidlo.
+> PIN uchovávejte v klíčence, jen když chcete. Bez toho ho zadáváte pokaždé.
+@ link, review
+
+## import | Importujte výpis | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, stáhnout, nahrát, výpis
+1. Na webu své banky stáhněte transakce jednoho účtu. Nejlepší je QFX nebo OFX, potom QIF nebo CSV.
+2. Na kartě {{Review}} nebo {{More}} klepněte na {{Import statements}} a vyberte soubory. Můžete jich vybrat najednou víc.
+3. Vyberte účet, ke kterému patří, a podívejte se na první řádky. Jsou-li příchozí a odchozí peníze prohozené, klepněte na {{Turn around}}.
+4. Klepněte na {{Add}}. Transakce čekají na kartě {{Review}}.
+Můžete importovat soubory, které se překrývají. Co už přišlo dříve, se vynechá.
+> Máte-li jen PDF, může ho s vaším vlastním klíčem přečíst asistent. Saldima zkontroluje, že všechno souhlasí s konečným zůstatkem na haléř. Pokud ne, nic nepřevezme.
+@ review, reconcile, assistant, year
+
+## review | Třiďte nové transakce | -
+? kategorizovat, schránka, potvrdit, kategorie, čekající, návrh
+Všechno z vaší banky a z importovaných souborů čeká na kartě {{Review}} a počítá se, teprve když to potvrdíte.
+1. Podívejte se na navrženou kategorii. Saldima se učí z toho, co jste pro stejný obchod vybrali dříve.
+2. Klepnutím na ni vyberete jinou.
+3. Klepněte na {{Confirm}}, nebo potvrďte najednou všechny, které kategorii mají.
+- {{Match}} ji spojí s něčím, co už ve vaší knize je, aby se nepočítala dvakrát.
+- {{Record payment}} s ní zaplatí nezaplacenou fakturu.
+- {{Skip}} ji vynechá. Vrátíte ji v části {{Skipped}}.
+> Deset minut týdně je snazší než celý den v březnu.
+@ match, customer-pays, transfer
+
+## match | Když je něco v knize dvakrát | -
+? duplicita, dvojmo, dvakrát, spárovat, stejné
+Stává se to, když nákup zapíšete ručně a banka ho ohlásí později.
+Na kartě {{Review}} Saldima označí, co už zřejmě ve vaší knize je: stejný účet a částka, rozdíl nejvýše tři dny.
+- Klepnutím na {{Match}} obojí spojíte. Nic se nepřidá a vaše kategorie i účtenka zůstanou.
+- Klepněte na {{Not the same}}, pokud jste opravdu koupili totéž dvakrát.
+- Když jich souhlasí hodně, vyřídíte je všechny jedním klepnutím.
+Jsou-li už v knize obě, otevřete tu bez účtenky a smažte ji.
+@ review, change
+
+## reconcile | Odsouhlaste knihu s výpisem | reconcile
+? odsouhlasení, zůstatek, zaškrtnout, výpis, konec měsíce, uzávěrka
+Odsouhlasení dokazuje, že vaše kniha a banka říkají totéž. Dělejte to jednou měsíčně pro každý bankovní účet a kartu.
+1. Na kartě {{More}} klepněte na {{Reconcile}} a vyberte účet.
+2. Zadejte datum a konečný zůstatek z výpisu.
+3. Zaškrtněte všechno, co je na výpisu. Co potvrdila banka, už zaškrtnuté je.
+4. Až se objeví {{It adds up}}, klepněte na {{Finish}}.
+Nemáte dost času? Klepněte na {{Close}} a zaškrtnutí si nechte na později.
+- {{Enter what is missing}} otevře nový zápis se zbývající částkou, pro poplatek nebo úrok, o kterém ví jen výpis.
+- {{Show the entry}}, když na řádku podržíte prst, ho otevře, abyste ho mohli opravit.
+- {{With the accounts inside}} je pro jeden výpis, který pokrývá několik účtů. Odsouhlasit lze i akcie: zadejte, kolik jich podle makléře máte.
+> Zbývá-li jen pár zápisů, {{Find what adds up}} vyzkouší všechny jejich kombinace a zaškrtne tu, která sedí.
+@ difference, import, limits
+
+## difference | Když to nesouhlasí
+? rozdíl, špatně, chyba, neshoda, nerovnováha
+Podívejte se na zbývající rozdíl. Často řekne, co je špatně.
+- Je to částka jedné transakce: ta chybí, nebo je v knize dvakrát.
+- Je to dvojnásobek některé částky: byla zapsána opačně, jako příchozí místo odchozí.
+- Dá se dělit devíti: jsou prohozené dvě číslice, například 54 místo 45.
+- Je malý a vrací se každý měsíc: nezapsal se bankovní poplatek nebo úrok.
+Zkontrolujte i počáteční zůstatek. Není-li to ten z posledního výpisu, něco odsouhlaseného se od té doby změnilo nebo smazalo.
+> Napište rozdíl do {{Find}}. Prohledá celou knihu a najde tuto částku.
+{{Balances}}, nahoře u bankovního účtu nebo karty, řeknou, kolik na něm dnes je se vším zapsaným, potvrzeným a odsouhlaseným.
+@ reconcile, match, change
+
+## checks | Tiskněte šeky | checks
+? šek, tisk, platit šekem
+1. Na kartě {{More}} klepněte na {{Print checks}} a vyberte bankovní účet.
+2. Vyberte platby. Jednu platbu otevřete a pod tečkami klepněte na {{Print check}}.
+3. Zvolte rozvržení svých šeků a který je na archu první.
+4. Vytiskněte na obyčejný papír a přiložte k šeku. V části {{Options}} můžete všechno trochu posunout.
+> Tiskárnu nastavte na 100 %, ne na přizpůsobení stránce.
+@ bill, change
+
+## cash | Veďte hotovostní pokladnu
+? kasička, pokladna, bankomat, spropitné, drobné částky
+1. Přidejte účet druhu {{Cash}}, pokud žádný není.
+2. Když vyberete peníze z banky, zapište převod z banky na něj.
+3. Co z něj platíte, zapisujte jako každý jiný výdaj.
+Hotovost občas přepočítejte. Je-li jí míň, než říká kniha, zapište rozdíl jako výdaj, například do Ostatních.
+> Účtenka ke každé částce má větší cenu než dokonalé počítání.
+@ transfer, receipt
+
+# Návody pro vaši firmu
+
+## business-start | Založte knihy firmy
+? začátek, malá firma, na volné noze, osvč, živnost, odděleně
+Jedno odpoledne teď ušetří týden na konci roku.
+1. Začněte pro firmu vlastní knihu s počátečními účty pro firmu. Soukromé peníze mějte v jiné knize.
+2. Bankovní účet a kartu používejte jen pro firmu. Pro čisté knihy to udělá víc než jakýkoli program.
+3. Propojte banku, nebo importujte její výpisy od začátku roku.
+4. Na kartě {{More}} klepněte na {{Your business}} a zadejte jméno, adresu a DIČ, které mají být na fakturách.
+5. V části {{Invoices and bills}} zvolte, kdy se faktura počítá jako příjem: když je zaplacená, nebo podle vlastního data. Použijte to, co vaše daňové přiznání.
+6. Vybíráte-li DPH, přidejte ji v části {{Sales taxes}}.
+7. Co jste do firmy vložili, zapište na účet druhu {{Equity}}.
+Potom si z toho udělejte zvyk: jednou týdně vytřiďte {{Review}}, jednou měsíčně odsouhlaste a při tom se podívejte na výsledovku.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Hotovostní, nebo akruální princip?
+? rozdíl mezi hotovostním a akruálním principem, metoda, kdy se počítá příjem
+Oba způsoby se liší v tom, kdy se něco počítá.
+- Když je zaplacená (hotovostní princip): vydaná faktura je příjmem v den, kdy přijdou peníze, a přijatá faktura výdajem v den, kdy ji zaplatíte. Je to jednodušší a používá to mnoho malých firem.
+- Podle vlastního data (akruální princip): faktura se počítá v den vystavení, ať je zaplacená, nebo ne. Lépe to ukazuje, jaký měsíc opravdu byl, a větší firmy to často musí používat.
+Volíte jednou, v části {{Invoices and bills}} pod tečkami. Platí to společně pro vydané i přijaté faktury.
+> Použijte způsob ze svého daňového přiznání. Nejste-li si jistí, zeptejte se předem toho, kdo ho připravuje. Pozdější změna může vyžadovat souhlas finančního úřadu.
+@ invoice, bill, taxes
+
+## invoice | Napište a odešlete fakturu | invoices
+? fakturovat zákazníkovi, prodat, účtovat, nabídka, odeslat, pdf
+1. Na kartě {{More}} klepněte na {{Invoices and bills}} a potom na +.
+2. Vyberte zákazníka, nebo napište nové jméno.
+3. U každého řádku uveďte, za co je, kolik kusů, cenu a kategorii příjmu.
+4. Nastavte datum a splatnost. Mohou to udělat za vás platební podmínky.
+5. Klepněte na {{Save}}. Teď je to koncept a ještě není na žádném účtu.
+6. Otevřete ji, zkontrolujte a zaúčtujte.
+7. Klepnutím na {{Print or send}} ji sdílíte jako PDF.
+Před první fakturou se podívejte na volby stránky: logo a pár slov na konec, například jak vám zaplatit.
+{{Move up}} a {{Move down}} mění pořadí řádků.
+> Je po zaúčtování něco špatně? {{Turn back into a draft}}, opravte a zaúčtujte znovu. Jakmile ji zákazník má, je čistší dobropis.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Když zákazník platí | invoices
+? platba, přijato, zaplacená faktura, vklad, šek od zákazníka
+Je-li vaše banka propojená, počkejte, až se peníze objeví na kartě {{Review}}. Saldima pozná, že odpovídají nezaplacené faktuře. Klepněte na {{Record payment}}.
+Jinak:
+1. Otevřete fakturu a klepněte na {{Record a payment}}.
+2. Zadejte, kolik přišlo, kdy a na který účet.
+3. Klepněte na {{Save}}.
+- Část: zadejte, co přišlo. Zbytek zůstane nezaplacený.
+- Příliš mnoho: zbytek zůstane jako zaplacený předem a můžete ho použít na další fakturu.
+- Jeden vklad za více faktur: vyberte je společně, když vklad třídíte na kartě {{Review}}.
+> Je-li na peníze faktura, nikdy je sami nezapisujte jako příjem. Počítaly by se dvakrát.
+@ invoice, late, prepaid
+
+## prepaid | Zálohy a peníze zaplacené předem | invoices
+? záloha, akontace, platba předem, přeplatek
+Zaplatil zákazník víc, než kolik byla faktura? Zapište všechno jako platbu. Zbytek najdete v části {{Invoices and bills}} pod nadpisem {{Paid ahead}}. Otevřete další fakturu tohoto zákazníka a použijte ho tam.
+Záloha, dokud není faktura, ještě není příjem. Dlužíte práci, nebo vrácení peněz.
+1. Přidejte účet druhu {{Something you owe}}, například Zálohy od zákazníků.
+2. Když záloha přijde, vyberte tento účet jako její kategorii.
+3. Na fakturu za práci přidejte řádek „Minus záloha“ s cenou pod nulou, například -2000, a stejným účtem jako kategorií.
+4. Zaúčtujte ji. Zákazník dluží zbytek a Zálohy od zákazníků jsou zase na nule.
+Pokud z práce sejde, vraťte peníze převodem z banky na účet Zálohy od zákazníků.
+> Při hotovostním principu chtějí mnohé úřady zálohu počítat jako příjem v den, kdy přijde. Zeptejte se toho, kdo připravuje vaše přiznání.
+@ customer-pays, credit-note
+
+## late | Kdo vám ještě dluží | customers
+? po splatnosti, stáří pohledávek, pohledávka, nezaplaceno, upomínka
+{{Invoices and bills}} nahoře ukazují, co je nezaplacené a co po splatnosti, stejně jako první stránka karty {{Accounts}}. Klepnutím uvidíte rozdělení podle stáří: ještě ne splatné, 1 až 30 dní po splatnosti a tak dále.
+- Pro jednoho zákazníka otevřete {{Customers}}, vyberte jméno a klepněte na {{Invoices and payments}}. Tento seznam můžete poslat jako upomínku.
+- Než napíšete, zavolejte. Většina pozdních plateb je faktura, která se ztratila.
+- Kratší splatnost a malá sleva za rychlou platbu pomáhají víc než třetí upomínka.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Když zákazník nikdy nezaplatí
+? odpis, nedobytné pohledávky, ztráta
+Při hotovostním principu se nezaplacená faktura nikdy nestala příjmem, takže v daních není co odečíst. Vystavte na ni dobropis, aby už nebyla vidět jako nezaplacená.
+Při akruálním principu se jako příjem počítala. Vezměte to zpět:
+1. Vystavte zákazníkovi dobropis na nezaplacenou částku se stejnou kategorií příjmu, jakou má faktura.
+2. Zaúčtujte ho a použijte na fakturu. Obojí je uzavřené a váš zisk je o tolik menší.
+> Poznamenejte si, proč jste ji vzdali, a uchovejte, co jste poslali. Finanční úřad se může zeptat.
+@ credit-note, cash-accrual, late
+
+## credit-note | Vraťte peníze nebo vystavte dobropis | invoices
+? vrácení, reklamace, zrušit fakturu, oprava, peníze zpět
+Dobropis bere zpět celou fakturu, kterou už zákazník má, nebo její část.
+1. V části {{Invoices and bills}} klepněte na tečky a potom na {{New credit note}}.
+2. Vyberte zákazníka a zadejte, co berete zpět, jako kladné částky.
+3. Uložte ho a zaúčtujte.
+4. Použijte ho na fakturu, která ještě není zaplacená, nebo zapište peníze, které vracíte.
+@ invoice, prepaid
+
+## bill | Zapište a zaplaťte přijatou fakturu | vendors
+? dodavatel, závazek, dlužit, splatnost
+Přijatou fakturu zapište, když přijde a platíte ji později. Platíte-li hned, stačí obyčejný výdaj.
+1. V části {{Invoices and bills}} vyberte {{Bills}} a klepněte na +.
+2. Vyberte dodavatele a zadejte číslo, které na faktuře stojí.
+3. Zadejte řádky s kategoriemi výdajů a splatnost. Uložte a zaúčtujte.
+4. Až zaplatíte, otevřete ji a klepněte na {{Record a payment}}, nebo platbu zapište z karty {{Review}}, když ji ohlásí banka.
+První stránka karty {{Accounts}} vás upozorní, když je něco splatné do týdne.
+> Náklad můžete přeúčtovat zákazníkovi: vyberte jméno na přijaté faktuře a nabídne se vám, až budete tomuto zákazníkovi psát další fakturu.
+@ customer-pays, terms, rebill
+
+## rebill | Přeneste náklady na zákazníka
+? přefakturovat, náhrada, výdaje, účtovat zákazníkovi, přirážka
+1. Na přijaté faktuře nebo vyúčtování výdajů vyberte zákazníka v poli {{Charge to a customer}}.
+2. Zaúčtujte ho a zaplaťte jako obvykle.
+3. Až budete zákazníkovi psát další fakturu, klepněte na řádek, který přidá náklady pro něj.
+4. Připočítáváte-li něco za svou námahu, změňte cenu.
+Každý náklad se nabídne jednou, takže se na nic nezapomene a nic se neúčtuje dvakrát.
+@ bill, invoice, jobs
+
+## jobs | Mějte zakázku pohromadě | jobs
+? projekt, zakázka, smlouva, číslo objednávky
+Zakázka sdružuje všechny vydané, nebo všechny přijaté faktury za jednu práci.
+1. Na kartě {{More}} klepněte na {{Jobs}} a potom na {{New job}}.
+2. Vyberte zákazníka, dejte zakázce název a do pole {{Reference}} napište číslo objednávky zákazníka, pokud ho má.
+3. Při psaní faktury zakázku vyberte.
+Otevřete zakázku a klepněte na {{Invoices and payments}}. Uvidíte všechno, co k ní patří.
+@ invoice, rebill
+
+## terms | Platební podmínky a slevy | terms
+? 30 dní, splatnost, rychlá platba, sleva
+Podmínky říkají, kdy je faktura splatná a co se odečte za rychlou platbu.
+1. Na kartě {{More}} klepněte na {{Payment terms}} a přidejte podmínky, například „30 dní“.
+2. Uveďte, po kolika dnech je splatná nebo který den v měsíci.
+3. Chcete-li, přidejte slevu v procentech a dokdy platí.
+Podmínky vyberte na faktuře, nebo u zákazníka. Jeho nové faktury jimi pak budou všechny začínat.
+Obvyklá sleva pro jednoho zákazníka patří také k zákazníkovi, do části {{More}}.
+@ invoice, late
+
+## sales-tax | Vybírejte a odvádějte DPH | salesTaxes
+? dph, daň, vat, gst, odvést, přiznání k dph
+Daň, kterou vám platí zákazníci, není váš příjem. Držíte ji pro finanční úřad.
+1. Na kartě {{More}} klepněte na {{Sales taxes}} a přidejte daň: název, sazbu a účet mezi závazky, na kterém čeká.
+2. Vyberte ji na řádcích faktur. Uveďte, zda cena daň obsahuje.
+3. Na konci období otevřete sestavu {{Sales tax statement}}. Ukáže, co jste prodali a jaká daň k tomu patří.
+4. Až zaplatíte úřadu, zapište převod z banky na účet, kde daň čekala. Není to výdaj.
+- Dostáváte-li zpět daň z vlastních nákupů, vybírejte daň i na přijatých fakturách, s vlastním účtem.
+- Pokud ne, je součástí toho, kolik věc stála.
+> Daň převádějte na spoření, jak přichází. Bude tam, až ji budete muset zaplatit.
+@ invoice, bill, taxes
+
+## employee | Vraťte zaměstnanci jeho výdaje | employees
+? cestovní příkaz, náhrada, vyúčtování, cesta, kilometry, firemní karta
+1. V části {{Invoices and bills}} klepněte na tečky a potom na {{New expense voucher}}.
+2. Vyberte zaměstnance nebo napište nové jméno a zadejte každou koupenou věc.
+3. Zaúčtujte ho.
+4. Až peníze vrátíte, otevřete ho a zapište platbu.
+Má-li zaměstnanec kartu firmy, vyberte tuto kartu u zaměstnance. Řádky zaplacené kartou se nevracejí.
+@ bill, rebill, payroll
+
+## payroll | Zapište mzdy
+? plat, mzdy, srážky, zaměstnanec, daň, výplata, hrubá, čistá
+Saldima daně a odvody ze mzdy nepočítá. Dělá to mzdový program nebo váš účetní. Takto se jejich čísla dostanou do vaší knihy.
+Z hrubé mzdy 40 000 se srážkou 8000 dostane zaměstnanec 32 000:
+1. Začněte nový zápis a vyberte {{Expense}}, zaplaceno z banky, 32 000.
+2. Klepněte na {{Split…}}. Dejte 40 000 na Mzdy.
+3. Dejte -8000 na účet závazků, například Odvody ze mzdy.
+4. Svůj vlastní podíl odvodů zapište jako výdaj, který jde také na Odvody ze mzdy.
+5. Až zaplatíte úřadu, zapište převod z banky na Odvody ze mzdy.
+Potom by Odvody ze mzdy měly být zase na nule. Nejsou-li, něco se nezaplatilo nebo nezapsalo.
+> Uložte to pomocí {{Repeat…}} a pokaždé změňte částky.
+@ split, repeat, owner
+
+## owner | Plaťte sobě a vkládejte peníze
+? zaplatit sobě, výběr, vklad, plat, vlastník, vlastní jmění, soukromé
+Co si vybere jediný vlastník, není výdaj ani plat. Jsou to vaše vlastní peníze, které odcházejí z firmy.
+1. Přidejte dva účty druhu {{Equity}}: Vklady vlastníka a Výběry vlastníka.
+2. Když peníze vyberete, zapište převod z banky na Výběry vlastníka.
+3. Když peníze vložíte, zapište převod z Vkladů vlastníka do banky.
+Koupili jste firemní kartou něco soukromého? Na kartě {{Review}} vyberte jako kategorii Výběry vlastníka. Zaplatili jste něco pro firmu z vlastních peněz? Zapište výdaj zaplacený z Vkladů vlastníka.
+> Ve společnosti vlastníci, kteří v ní pracují, obvykle plat dostávají. Zeptejte se účetního, co platí pro vás.
+@ kinds, payroll, transfer
+
+## equipment | Kupte vybavení a odepisujte ho
+? odpisy, dlouhodobý majetek, počítač, stroj, vozidlo, oprávky
+Co používáte roky, je nejdřív aktivum. Jeho cena se stává výdajem postupně.
+1. Přidejte účet druhu {{Something you own}}, například Vybavení, a v něm jeden pro to, co je odepsáno.
+2. Když vybavení koupíte, zapište převod z banky na Vybavení.
+3. Jednou za rok nebo za měsíc zapište výdaj do Odpisů, zaplacený z účtu pro odepsané.
+Příklad: stroj za 50 000, který vydrží pět let, znamená 10 000 odpisů ročně.
+> Daňová pravidla někdy dovolují odečíst všechno v prvním roce, nebo mají pro každý druh věci pevnou dobu. Na částky se zeptejte účetního a nechte knihu, ať se jimi řídí.
+@ repeat, year-close, taxes
+
+## loan | Vezměte si úvěr a splácejte ho | scheduled
+? hypotéka, úvěr na auto, úrok, jistina, splátky, půjčit si
+Splátka má dvě části. Co splácí úvěr, není výdaj. Úrok ano.
+1. Přidejte pro úvěr účet druhu {{Something you owe}}.
+2. Když peníze přijdou, zapište převod z úvěru do banky. Zaplatil-li úvěr nákup, převeďte z úvěru na to, co jste koupili.
+3. V části {{Scheduled}} klepněte na + a nastavte platbu tak, jak se opakuje.
+4. Klepněte na {{Pay back a loan…}} a zadejte, kolik ještě dlužíte, úrok za rok a kolik plateb zbývá.
+5. Pro první část vyberte úvěr, pro druhou výdaj, například Úroky.
+{{Every payment}} ukazuje, kolik každá splatí a kolik po ní ještě dlužíte.
+> Porovnejte zůstatek úvěru s ročním výpisem banky a rozdíl opravte jako úrok.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Kolik bude úvěr stát? | loan
+? úvěrová kalkulačka, splátka, úroková sazba, hypotéka, kolik si mohu půjčit
+Čtyři čísla úvěru dají páté: dluh, úrok, počet plateb, jedna platba a co zbyde na konci.
+1. Na kartě {{More}} klepněte na {{Loan calculator}}.
+2. V poli {{Work out}} vyberte, co chcete vědět.
+3. Zadejte ostatní čtyři. Odpověď se objeví hned.
+4. Říká-li to smlouva, změňte, jak často platíte a jak často se připisuje úrok.
+> Nic z toho nejde do vaší knihy. Až si úvěr vezmete, nastavte ho v části {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Peníze z plateb kartou a internetových obchodů
+? stripe, square, paypal, gopay, poplatky, výplata, etsy, shopify
+Platební služba si nechá poplatek a zbytek vám vyplatí. Z prodeje za 100 přijde 97.
+1. Když se výplata objeví na kartě {{Review}}, vyberte jako kategorii své prodeje a potvrďte ji.
+2. Otevřete zápis, klepněte na {{Edit}} a potom na {{Split…}}: 100 prodejů a -3 do Poplatků za platby.
+3. Při mnoha prodejích použijte měsíční přehled služby: všechny prodeje, všechny vratky, všechny poplatky. Dohromady musí dát to, co bylo vyplaceno.
+Drží-li služba peníze několik dní, dejte jí vlastní účet, jako bankovní. Prodeje jdou dovnitř, poplatky a výplaty ven a zůstatek je to, co vám ještě dluží.
+> Údaje, které platební služby posílají finančnímu úřadu, ukazují prodeje před poplatky. Vaše příjmy by měly ukazovat totéž.
+@ split, reconcile, taxes
+
+## month-end | Uzavřete měsíc za půl hodiny
+? kontrolní seznam, rutina, měsíčně, zvyk, uzávěrka
+1. Vytřiďte všechno na kartě {{Review}}.
+2. Odsouhlaste každý bankovní účet a kartu s výpisem.
+3. Zapište, co žádná banka nevidí: hotovost, ujeté kilometry, odpisy.
+4. Podívejte se do části {{Invoices and bills}}: napište, co chybí, a zeptejte se na to, co je po splatnosti.
+5. Otevřete výsledovku a porovnejte ji s předchozím měsícem. Klepněte na řádek, který vás překvapí.
+6. Převeďte peníze na daně na spoření.
+7. Na kartě {{More}} klepněte na {{Check and repair}}. Najde zápisy, které ztratily jednu stranu.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Připravte se na daňové přiznání | taxReport
+? schedule c, daňové přiznání, finanční úřad, odpočet, účetní, konec roku
+1. Dokončete a odsouhlaste poslední měsíc roku.
+2. Projděte výsledovku za celý rok. Je v Ostatních něco, co patří jinam?
+3. V USA otevřete sestavu {{US tax return}}. Vyberte, ke kterému řádku patří každý účet. Děláte to jednou.
+4. Sdílejte sestavu jako PDF nebo jako soubor pro daňový program.
+5. Účetnímu dejte výsledovku, rozvahu a hlavní knihu, nebo celou knihu.
+Všude jinde jsou čísla, na která se váš formulář ptá, ve výsledovce za rok.
+> Tato nápověda vysvětluje, jak vést knihy. Není to daňové poradenství a pravidla se místo od místa liší.
+@ income-statement, year-close, card-fees
+
+## year-close | Uzavřete rok | yearClosing
+? uzávěrkové zápisy, nerozdělený zisk, nový rok, konec roku
+Nemusíte. Sestavy ukazují každý rok zvlášť a příjmy a výdaje v každém začínají od nuly.
+Rok uzavřete, pokud si to přeje účetní, nebo chcete-li mít příjmy a výdaje v seznamu účtů na nule:
+1. Vytvořte zálohu.
+2. Na kartě {{More}} klepněte na {{Close a year}} a vyberte jeho poslední den.
+3. Vyberte účet vlastního jmění, který dostane zisk, například Nerozdělený zisk.
+4. Klepněte na {{Close the year}}.
+Přidá to zápisy k tomuto dni a nic nesmaže. Na stejném místě to můžete vzít zpět.
+> Aby se staré zápisy nezměnily omylem, zamkněte je v části {{Book options}}.
+@ locked, taxes, backup
+
+# Sestavy a plánování
+
+## reports | Vyznejte se v sestavách | reports
+? tisk, export, pdf, tabulka, porovnat, volby
+Na kartě {{More}} klepněte na {{All reports}}. Na většinu otázek odpoví tyto tři:
+- {{Balance sheet}}: co k tomuto dni mám a dlužím?
+- {{Income statement}}: co jsem v této době vydělal a utratil?
+- {{Cash flow}}: proč je v bance víc nebo míň peněz?
+V každé sestavě:
+1. Klepnutím na období nahoře vyberete jiné.
+2. Klepnutím na řádek uvidíte, co je za ním.
+3. Klepněte na {{Options}} pro víc nebo míň podrobností, nebo abyste dali měsíce či roky vedle sebe.
+4. Klepnutím na {{Share}} získáte PDF nebo tabulku.
+{{Save this report}} uchová její volby, takže ji příště najdete nahoře.
+Zatažením sestavy dolů v ní můžete hledat slovo.
+Pro tisk otevřete PDF a v nabídce zvolte {{Look}}: barva, písmo, vaše jméno a logo nahoře a řádek dole.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Čtěte rozvahu | reports
+? aktiva, závazky, vlastní jmění, čisté jmění, finanční situace
+Ukazuje jeden den. Na jedné straně je, co vlastníte. Na druhé, co dlužíte a co je vaše. Obě strany jsou vždy stejné.
+- Můžete zaplatit, co je brzy splatné? Porovnejte hotovost a pohledávky za zákazníky s kartami, přijatými fakturami a daněmi.
+- Roste vlastní jmění rok od roku? Pak firma vydělává víc, než si berete.
+- Je zůstatek tam, kde ho nečekáte, například na Odvodech ze mzdy? Něco se nezaplatilo nebo nezapsalo.
+> Než vám banka půjčí peníze, chce vidět tuto sestavu spolu s výsledovkou.
+@ kinds, income-statement, imbalance
+
+## income-statement | Čtěte výsledovku | reports
+? zisk a ztráta, výsledek, marže, tržby
+Ukazuje určitou dobu: co přišlo, co odešlo a co zbylo. Poslední řádek je váš zisk.
+- V části {{Options}} dejte vedle sebe dvanáct měsíců. Na měsíce, které vyčnívají, se vyplatí podívat.
+- Porovnejte každý výdaj s příjmy. Nájem, který byl 10 % a teď je 20 %, říká, že prodeje klesly.
+- Zisk není hotovost. Splátka úvěru nebo nákup stroje bere peníze z banky, ale tady není. Na to se podívejte do peněžního toku.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Kam šly peníze | reports
+? peněžní tok, zisk bez peněz, zůstatek v bance
+Máte zisk, a účet je prázdný? Tato sestava ukazuje proč. Uvádí všechno, co přišlo na vaše bankovní účty a co z nich odešlo, ať to bylo cokoli.
+Často je to něco z tohoto:
+- zákazníci ještě nezaplatili
+- splácel se úvěr
+- kupovalo se vybavení nebo zboží
+- vybrali jste víc, než jste vydělali
+- zaplatila se daň za minulý rok
+{{Balance forecast}} se dívá dopředu: ukazuje, jak se bude zůstatek vyvíjet se vším, co je naplánované.
+@ income-statement, repeat, owner
+
+## own-reports | Použijte sestavu napsanou pro GnuCash | reports
+? scheme, scm, vlastní sestava, guile, uživatelská
+Napsal někdo pro GnuCash sestavu, v souboru s příponou .scm? Může fungovat i tady.
+1. Dejte soubor do aplikace Soubory.
+2. V části {{All reports}} otevřete nahoře nabídku a klepněte na {{Add a report file}}.
+3. Sestava je teď v části {{From files}}. {{Options}} ukazují, co se v ní dá zvolit.
+4. {{Text of the file}} v nabídce {{Share}} ukazuje, co soubor dělá.
+Takový soubor může číst otevřenou knihu a nakreslit stránku. Nemůže knihu změnit, otevřít jiné soubory ani se dostat na internet.
+- Grafy se kreslí jednodušeji než na počítači.
+- Chcete-li soubor smazat, přejeďte po jeho sestavě doleva.
+@ reports
+
+## budget | Plánujte s rozpočtem | budget
+? rozpočet, plán, cíl, omezit výdaje, předpověď
+1. Na kartě {{More}} klepněte na {{Budget}} a potom na {{Make a budget}}.
+2. Zvolte, kdy začíná a jak dlouhé je každé období.
+3. Začněte s částkami z minulého roku, nebo od nuly.
+4. Klepnutím na účet změníte jeho částku, pro jedno období nebo pro všechna.
+Potom se podívejte jednou týdně. Každý řádek říká, kolik zbývá.
+- {{Fill in from the past…}}, v nabídce nebo u účtu, naplánuje, co se opravdu stalo od zvoleného dne. Může dát každému období stejně a částky zaokrouhlit.
+- U účtu {{Add this amount}} a {{Change by percent}} zvětší nebo zmenší najednou mnoho období.
+- {{Left to plan}} je to, co přichází a ještě nemá účel. Na nule má svůj účel každá koruna.
+> Nejdřív plánujte velké věci: nájem, mzdy, daně. Malé málokdy o něčem rozhodnou.
+@ limits, income-statement
+
+## limits | Zjistěte, když je zůstatek příliš vysoký nebo nízký | accounts
+? upozornění, varování, minimální zůstatek, přečerpání, úvěrový limit
+1. V seznamu {{Show all accounts}} podržte prst na účtu a klepněte na {{Edit account}}.
+2. Zadejte nejvyšší zůstatek, nejnižší, nebo oba. Znaménko minus dovolí přečerpání.
+3. Klepněte na {{Save}}.
+Je-li dnešní zůstatek mimo meze, seznam účtů to řekne.
+Použijte to pro bankovní účet, který vyžaduje minimum, nebo pro kartu, kterou chcete udržet pod určitou částkou.
+@ accounts, budget
+
+# Akcie a jiné měny
+
+## shares | Kupujte a prodávejte akcie | securities
+? akcie, fond, etf, investovat, makléř, cenný papír, dividenda, štěpení
+1. Uvnitř účtu u makléře přidejte účet druhu {{Shares}} nebo {{Fund}} s jeho symbolem.
+2. Otevřete ho, klepněte na + a vyberte {{Buy}}, {{Sell}}, {{Dividend}} nebo {{Split (shares)}}.
+3. Zadejte počet, cenu a poplatek.
+Při prodeji Saldima počítá zisk, jako by nejdřív odešly nejstarší akcie. Můžete zadat jiný.
+- Dividenda je příjem vyplacený do hotovosti.
+- Kupují-li se za ni další akcie, zapište dividendu a potom nákup.
+- Štěpení mění, kolik jich máte, ne kolik stály.
+> Sestava {{Investment gains}} ukazuje, co zatím každá vydělala.
+@ prices, currencies
+
+## prices | Udržujte ceny aktuální | prices
+? kurzy, cena akcie, směnný kurz, alpha vantage, internet
+Sestavy potřebují cenu akcií a jiných měn k danému dni.
+- Na kartě {{More}} klepněte na {{Prices}} a potom na + a cenu zadejte.
+- Nebo zapněte {{Online prices}} s vlastním bezplatným klíčem Alpha Vantage. Ceny se pak zjišťují, když si o to řeknete, a nikdy samy.
+- Mnoho cen najednou může přijít ze souboru CSV, v části {{Import lists from CSV}}.
+Každý nákup a každá směna také zanechají cenu svého dne.
+@ shares, currencies, csv
+
+## currencies | Účty v jiných měnách
+? zahraniční, směna, euro, cesta, více měn
+Každý účet má jednu měnu. Jednu má i vaše kniha a v té jsou sestavy.
+1. Přidejte účet a vyberte jeho měnu.
+2. Když peníze přecházejí mezi dvěma měnami, zadejte obě částky: co odešlo a co přišlo. Kurz Saldima spočítá.
+3. V části {{Prices}} udržujte kurz aktuální, aby rozvaha seděla.
+Když se kurz změní, má váš majetek ve vaší měně větší nebo menší hodnotu. Rozvaha to ukazuje jako nerealizované zisky.
+@ prices, transfer
+
+# Vaše kniha a vaše soubory
+
+## backup | Zálohujte svou knihu | backup
+? icloud, obnovit, ztracený telefon, nový telefon, kopie, heslo
+Vaše kniha je jen v tomto iPhonu. Ztratíte-li telefon, ztratíte i knihu, pokud nemáte zálohu.
+1. Na kartě {{More}} klepněte na {{Backup}}.
+2. Vyberte složku na iCloud Drivu nebo jiné místo, které není jen v tomto telefonu.
+3. Mají-li k té složce přístup i jiní, zamkněte zálohu heslem. Heslo si zapište. Nikdo ho nedokáže obnovit.
+Saldima pak ukládá zálohu, když ji otevřete nebo opustíte a něco se změnilo. Za každý den se změnami uchová jednu.
+Chcete-li se vrátit zpět nebo přejít na nový telefon, klepněte na kartě {{Accounts}} na knihy, potom na {{Open a GnuCash file or backup}} a vyberte zálohu z této složky.
+> Vyzkoušejte si to jednou, než to budete potřebovat.
+@ copy, step
+
+## step | Pracujte v telefonu i v GnuCash na počítači | file
+? synchronizace, počítač, obojí, sdílet, icloud, dropbox
+Saldima může udržovat knihu ve shodě se souborem GnuCash.
+1. Dejte soubor na iCloud Drive nebo jinam, kam se dostanou obě zařízení.
+2. Na kartě {{More}} klepněte na {{GnuCash file}} a vyberte ho.
+Změny z jedné strany se přenesou na druhou, když Saldimu otevřete nebo opustíte.
+- Než něco zapíšete v telefonu, zavřete knihu v GnuCash na počítači a potom ji tam znovu otevřete.
+- Změnily-li se obě, nic se nezahodí. Zeptáme se, kterou použít, a druhá zůstane jako samostatná kniha.
+@ open, backup
+
+## copy | Vezměte si všechno s sebou | copy
+? export, sdílet, účetní, odejít, zip, vlastní data
+Na kartě {{More}} klepněte na {{Save a copy to Files}}. Dostanete soubor zip se souborem GnuCash, účtenkami, výpisy a seznamem bankovních transakcí.
+GnuCash na počítači, který je zdarma, soubor otevře ve Windows, macOS i Linuxu. Otevře ho i ten vašeho účetního, pokud ho používá.
+> Soubor zip není zamčený. Neposílejte ho obyčejným e-mailem.
+@ csv, backup
+
+## csv | Tabulky: exportujte a importujte seznamy | exportLists
+? excel, numbers, csv, tabulka, zákazníci, ceník, seznam účtů
+{{Export to CSV}} zapíše všechny vaše účty, nebo všechny zápisy z určité doby, jako tabulku pro Excel nebo Numbers.
+{{Import lists from CSV}} převezme účty, ceny, zákazníky nebo dodavatele:
+1. Vyberte, co v souboru je, a potom soubor.
+2. Podívejte se, co by každý řádek udělal. Zatím se nic nezměnilo.
+3. Klepněte na {{Add}}.
+První řádek souboru by měl pojmenovat sloupce, například company, name, email. Jak má vypadat, uvidíte, když exportujete své účty a soubor otevřete.
+> Pro transakce z banky použijte {{Import statements}}, ne toto.
+@ import, copy
+
+## lock | Kdo může vidět vaši knihu
+? zabezpečení, face id, kód, soukromí, šifrování
+- Saldima se otevře jen pomocí Face ID, Touch ID nebo vašeho kódu. V části {{Settings}} zvolíte, jak brzy se zamkne.
+- Soubory šifruje iOS a při zamčeném telefonu je nelze číst.
+- Není tu žádný server. O vás ani o vaší knize se nic neshromažďuje.
+- Saldima se připojuje jen tam, kam jí řeknete: ke službě vaší banky, pro ceny s vaším klíčem a k asistentovi s vaším klíčem. Před prvním použitím ukáže, co asistent dostane.
+- Propojení s bankami, klíče a hesla jsou v klíčence tohoto telefonu, ne v zálohách. V novém telefonu banku propojíte znovu.
+@ backup, assistant
+
+## assistant | Nechte si pomoct od asistenta | assistant
+? ai, umělá inteligence, claude, openai, chatgpt, klíč api, samočinně
+Saldima funguje i bez něj. S vaším vlastním klíčem pro Claude, OpenAI nebo OpenCode umí asistent dvě věci:
+- číst výpisy, které máte jen jako PDF
+- navrhovat kategorie pro obchody, které jsou ve vaší knize nové
+1. Na kartě {{More}} klepněte na {{Assistant}} a vyberte službu.
+2. Na jejím webu si pořiďte klíč. Potřebujete tam kredit. Předplatné její chatovací aplikace je něco jiného.
+3. Vložte klíč a klepněte na {{Connect}}.
+Před prvním použitím vidíte, co se odešle. Čísla účtů a karet se předtím odstraní.
+> Asistenti dělají chyby. Saldima kontroluje součty na haléř a označí, čím si asistent nebyl jistý.
+@ import, year, lock
+
+## year | Dožeňte celý rok | importStatements
+? pozadu, dohnat, resty, krabice od bot, výpisy za rok, pozdě
+Je leden a nic není zapsané? Zabere to jeden večer.
+1. Stáhněte výpisy za celý rok pro každý účet a kartu, pokud to jde jako QFX, OFX nebo CSV.
+2. Klepněte na {{Import statements}} a vyberte najednou všechny soubory prvního účtu.
+3. Projděte měsíce popořadě. Jakmile obchodu vyberete kategorii, dostanou ji pozdější měsíce samy.
+4. Když je měsíc úplný, klepněte na {{Save and reconcile}}.
+5. Udělejte ostatní účty. Platby karty se spárují s bankou a počítají se jednou.
+6. Podívejte se na výsledovku za rok, měsíc po měsíci. Měsíc bez nájmu je měsíc, kde něco chybí.
+> Začněte účtem, na kterém je toho nejvíc. Druhý jde mnohem rychleji.
+@ import, review, taxes
+
+## locked | Zamkněte, co je hotové | bookOptions
+? jen pro čtení, chránit, zmrazit, uzavřené období
+1. Na kartě {{More}} klepněte na {{Book options}}.
+2. Zapněte {{Lock old entries}} a uveďte, po kolika dnech.
+Starší zápisy se pak dají číst a odsouhlasit, ale ne měnit, mazat ani doplňovat. GnuCash na počítači se řídí stejným nastavením.
+Musíte-li něco opravit, vypněte to, opravte a znovu zapněte.
+Některé zápisy jsou zamčené z jiného důvodu: vytvořila je faktura, nebo jsou stornované. Změňte fakturu, nebo storno zrušte.
+@ change, year-close
+
+# Když je něco špatně
+
+## imbalance | Imbalance a Orphan | check
+? imbalance, orphan, nerovnováha, chybějící kategorie, nezařazené
+Na těchto účtech se sbírají peníze, které ještě nemají správné místo: zápis, který ztratil jednu stranu, nebo zápis z jiného programu, který ji nikdy neměl.
+Měly by být prázdné. Nejsou-li, ukáže to první stránka karty {{Accounts}}.
+1. Klepnutím na řádek uvidíte, co na nich je.
+2. Otevřete každý zápis, klepněte na {{Edit}} a vyberte správnou kategorii.
+{{Check and repair}}, na kartě {{More}}, hledá takové zápisy v celé knize. Než cokoli změní, řekne, co našla.
+@ change, month-end
+
+## merge | Dva účty na totéž | accounts
+? spojit, sloučit, zdvojený účet, přesunout transakce
+1. V seznamu {{Show all accounts}} podržte prst na tom, který si nechcete nechat, a klepněte na {{Edit account}}.
+2. Klepněte na {{Delete account}} a potom na {{Move its transactions…}}.
+3. Vyberte ten, který si necháte.
+Všechny transakce tam přejdou a nic se neztratí. Oba účty musí mít stejnou měnu.
+@ accounts
+
+## missing | Něco tu není
+? ztracené, zmizelo, nemohu najít, prázdné, skryté, pryč
+- V seznamu chybí účet: může být skrytý, nebo ještě neměl transakce. Klepněte na tečky a zapněte {{Show hidden and unused}}.
+- Chybí transakce: podívejte se na kartu {{Review}}, i do části {{Skipped}}. Počítá se, teprve když je potvrzená.
+- Banka nepřináší nic nového: klepněte na {{Check bank now}}. Platbu kartou může banka ohlásit až za několik dní.
+- Celá kniha vypadá jinak: není otevřená jiná? Klepněte na knihy vlevo nahoře na kartě {{Accounts}}.
+- Něco se smazalo: otevřete zálohu z předchozího dne jako samostatnou knihu a zapište to znovu.
+@ find, backup, link
+
+## words | Slova, která používají účetní
+? slovník, slovníček, definice, význam, pojmy
+- Závazky vůči dodavatelům: přijaté faktury, které jste ještě nezaplatili.
+- Pohledávky za zákazníky: faktury, které zákazníci ještě nezaplatili.
+- Akruální princip: něco se počítá, když se to stane, ne když se to zaplatí.
+- Aktivum: něco, co vlastníte.
+- Účtová osnova: seznam všech účtů.
+- Dal a Má dáti: dvě strany zápisu. Žádná není dobrá ani špatná.
+- Odpisy: cena něčeho velkého rozložená na roky používání.
+- Vlastní jmění: co vlastníte, minus co dlužíte.
+- Účetní rok: dvanáct měsíců, za které podáváte přiznání.
+- Hlavní kniha: každý zápis, účet po účtu.
+- Hrubé a čisté: před odečtením něčeho a po něm.
+- Závazek: něco, co dlužíte.
+- Zaúčtování: zapsání něčeho na účty.
+- Odsouhlasení: porovnání vaší knihy s výpisem.
+- Nerozdělený zisk: zisk z dřívějších let, který zůstal ve firmě.
+- Obratová předvaha: všechny zůstatky v jednom seznamu, aby bylo vidět, že jsou obě strany stejné.
+- Odpis pohledávky: něco, co vzdáte a počítáte jako výdaj.
+@ kinds, double

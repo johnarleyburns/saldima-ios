@@ -39,10 +39,10 @@ Saldima lavora su una copia. Il tuo file originale non cambia, a meno che tu non
 ? dare, avere, contabilità, basi, bilancio, equazione, imparare
 Il denaro non compare e non scompare mai. Passa da un conto a un altro. Perciò ogni movimento ha almeno due lati, e insieme danno sempre zero.
 - Compri carta per 20 € con la carta: 20 € in più in Cancelleria, 20 € in più dovuti sulla carta.
-- Un cliente ti paga 500 €: 500 € in più in banca e 500 € di ricavi.
+- Un cliente ti paga 500 €: 500 € in più in banca e 500 € di entrate.
 - Metti 300 € da parte: 300 € in meno in un conto, 300 € in più nell’altro. Niente è stato guadagnato o speso.
-Ciò che hai meno ciò che devi è tuo. In contabilità si chiama patrimonio netto. I ricavi lo aumentano, le spese lo riducono.
-In Saldima non ti servono le parole dare e avere. Per chi le vuole: il dare aumenta ciò che hai e le spese; l’avere aumenta ciò che devi, il patrimonio netto e i ricavi.
+Ciò che hai meno ciò che devi è tuo. In contabilità si chiama patrimonio netto. Le entrate lo aumentano, le spese lo riducono.
+In Saldima non ti servono le parole dare e avere. Per chi le vuole: il dare aumenta ciò che hai e le spese; l’avere aumenta ciò che devi, il patrimonio netto e le entrate.
 > Se i due lati non danno zero, qualcosa è stato dimenticato. Saldima non salva un movimento così.
 @ accounts, expense, kinds
 
@@ -51,10 +51,10 @@ In Saldima non ti servono le parole dare e avere. Per chi le vuole: il dare aume
 - Le attività sono ciò che hai: conti bancari, contanti, attrezzature e ciò che i clienti ti devono ancora.
 - Le passività sono ciò che devi: carte di credito, prestiti, imposte incassate e fatture non pagate.
 - Il patrimonio netto è ciò che resta a te: quanto hai versato, quanto hai prelevato e l’utile degli anni passati.
-- I ricavi dicono da dove arriva il denaro: vendite, compensi, interessi.
+- Le entrate dicono da dove arriva il denaro: vendite, compensi, interessi.
 - Le spese dicono dove va: affitto, materiali, viaggi.
-Attività, passività e patrimonio netto hanno un saldo ogni giorno. È lo stato patrimoniale. Ricavi e spese si contano su un periodo, come un mese. È il conto economico.
-> Anche una categoria è un conto. Quando Saldima chiede una categoria, mostra i tuoi conti di ricavi e spese.
+Attività, passività e patrimonio netto hanno un saldo ogni giorno. È lo stato patrimoniale. Entrate e spese si contano su un periodo, come un mese. È il conto economico.
+> Anche una categoria è un conto. Quando Saldima chiede una categoria, mostra i tuoi conti di entrate e spese.
 @ double, accounts, balance-sheet, income-statement
 
 ## accounts | Aggiungere e ordinare i conti | accounts
@@ -463,7 +463,7 @@ Il gestore dei pagamenti trattiene la commissione e ti paga il resto. 100 € di
 2. Apri il movimento, tocca {{Edit}}, poi {{Split…}}: 100 € di vendite e -3 € in Commissioni.
 3. Per molte vendite, usa il riepilogo mensile del gestore: vendite, rimborsi e commissioni. Insieme devono dare ciò che è stato pagato.
 Se il gestore trattiene il denaro per giorni, dagli un conto suo, come a una banca. Le vendite entrano, commissioni e accrediti escono, e il saldo è ciò che ti deve ancora.
-> I gestori comunicano al fisco le vendite prima delle commissioni. I tuoi ricavi dovrebbero mostrare lo stesso.
+> I gestori comunicano al fisco le vendite prima delle commissioni. Le tue entrate dovrebbero mostrare lo stesso.
 @ split, reconcile, taxes
 
 ## month-end | Chiudere un mese in mezz’ora | -
@@ -490,8 +490,8 @@ Altrove, il conto economico dell’anno ha le cifre che chiede il tuo modulo.
 
 ## year-close | Chiudere un anno | yearClosing
 ? scritture di chiusura, utili a nuovo, anno nuovo, fine esercizio
-Non sei obbligato. I resoconti mostrano ogni anno per sé, e lì ricavi e spese partono da zero.
-Chiudi un anno se lo vuole il commercialista, o se vuoi ricavi e spese a zero nell’elenco dei conti:
+Non sei obbligato. I resoconti mostrano ogni anno per sé, e lì entrate e spese partono da zero.
+Chiudi un anno se lo vuole il commercialista, o se vuoi entrate e spese a zero nell’elenco dei conti:
 1. Fai un backup.
 2. In {{More}}, tocca {{Close a year}} e scegli il suo ultimo giorno.
 3. Scegli il conto di patrimonio netto che riceve l’utile, come Utili a nuovo.
@@ -531,7 +531,7 @@ Mostra un solo giorno. Da una parte c’è ciò che hai. Dall’altra ciò che d
 ? profitti e perdite, utile, margine, fatturato
 Mostra un periodo: che cosa è entrato, che cosa è uscito e che cosa resta. Quell’ultima riga è il tuo utile.
 - Affianca dodici mesi in {{Options}}. I mesi che spiccano meritano un’occhiata.
-- Confronta ogni spesa con i ricavi. Un affitto che era il 10% e ora è il 20% dice che le vendite sono calate.
+- Confronta ogni spesa con le entrate. Un affitto che era il 10% e ora è il 20% dice che le vendite sono calate.
 - L’utile non è denaro in cassa. Restituire un prestito o comprare una macchina fa uscire denaro e non compare qui. Per quello guarda il flusso di cassa.
 @ balance-sheet, cash-flow, cash-accrual
 

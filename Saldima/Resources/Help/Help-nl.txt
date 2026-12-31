@@ -41,8 +41,8 @@ Geld ontstaat niet en verdwijnt niet. Het gaat van de ene rekening naar de ander
 - Je koopt papier voor € 20 met je kaart: € 20 meer bij Kantoorartikelen, € 20 meer schuld op de kaart.
 - Een klant betaalt je € 500: € 500 meer op de bank en € 500 opbrengst.
 - Je zet € 300 op je spaarrekening: € 300 minder op de ene rekening, € 300 meer op de andere. Er is niets verdiend of uitgegeven.
-Wat je hebt min wat je schuldig bent, is van jou. In de boekhouding heet dat eigen vermogen. Opbrengsten maken het groter, uitgaven kleiner.
-De woorden debet en credit heb je in Saldima niet nodig. Voor wie ze wil: debet verhoogt wat je hebt en je uitgaven; credit verhoogt wat je schuldig bent, het eigen vermogen en de opbrengsten.
+Wat je hebt min wat je schuldig bent, is van jou. In de boekhouding heet dat eigen vermogen. Opbrengsten maken het groter, kosten kleiner.
+De woorden debet en credit heb je in Saldima niet nodig. Voor wie ze wil: debet verhoogt wat je hebt en je kosten; credit verhoogt wat je schuldig bent, het eigen vermogen en de opbrengsten.
 > Komen de twee kanten niet op nul uit, dan is er iets vergeten. Zo'n boeking bewaart Saldima niet.
 @ accounts, expense, kinds
 
@@ -52,16 +52,16 @@ De woorden debet en credit heb je in Saldima niet nodig. Voor wie ze wil: debet 
 - Schulden zijn wat je moet betalen: creditcards, leningen, ontvangen btw en onbetaalde facturen.
 - Eigen vermogen is wat voor jou overblijft: wat je inbracht, wat je opnam en de winst van eerdere jaren.
 - Opbrengsten zeggen waar geld vandaan komt: verkoop, honoraria, rente.
-- Uitgaven zeggen waar het heen gaat: huur, materiaal, reizen.
-Bezittingen, schulden en eigen vermogen hebben elke dag een saldo. Dat is je balans. Opbrengsten en uitgaven tel je over een periode, zoals een maand. Dat is je winst-en-verliesrekening.
-> Een categorie is ook een rekening. Vraagt Saldima om een categorie, dan zie je je rekeningen voor opbrengsten en uitgaven.
+- Kosten zeggen waar het heen gaat: huur, materiaal, reizen.
+Bezittingen, schulden en eigen vermogen hebben elke dag een saldo. Dat is je balans. Opbrengsten en kosten tel je over een periode, zoals een maand. Dat is je winst-en-verliesrekening.
+> Een categorie is ook een rekening. Vraagt Saldima om een categorie, dan zie je je rekeningen voor opbrengsten en kosten.
 @ double, accounts, balance-sheet, income-statement
 
 ## accounts | Rekeningen toevoegen en ordenen | accounts
 ? nieuwe rekening, rekeningschema, categorie, hernoemen, verplaatsen, verwijderen, verbergen, groeperen, nummer
 1. Tik bij {{Accounts}} op {{Show all accounts}} en dan bovenaan op de knop voor een nieuwe rekening.
 2. Typ een naam en kies wat voor rekening het is.
-3. Kies bij {{Inside}} de rekening waar die bij hoort, zoals Uitgaven.
+3. Kies bij {{Inside}} de rekening waar die bij hoort, zoals Kosten.
 4. Tik op {{Save}}.
 Om een rekening te wijzigen houd je in de lijst je vinger erop en tik je op {{Edit account}}. Daar kun je ook de rekeningen erin nummeren, een kleur geven, verbergen of verwijderen. Heeft de rekening transacties, dan wordt gevraagd waar die heen moeten.
 - Weinig rekeningen zijn makkelijker bij te houden. Voeg er een toe als je het totaal in een rapport wilt zien.
@@ -248,7 +248,7 @@ Controleer ook het beginsaldo. Is dat niet dat van je laatste afschrift, dan is 
 1. Voeg een rekening van de soort {{Cash}} toe, als die er niet is.
 2. Haal je geld van de bank, voer dan een overboeking van de bank daarheen in.
 3. Wat je ervan betaalt, voer je in zoals elke andere uitgave.
-Tel het geld af en toe. Is er minder dan het boek zegt, voer het verschil dan in als uitgave, bijvoorbeeld bij Overig.
+Tel het geld af en toe. Is er minder dan het boek zegt, voer het verschil dan in als kosten, bijvoorbeeld bij Overig.
 > Een bon bij elk bedrag is meer waard dan een perfecte telling.
 @ transfer, receipt
 
@@ -270,7 +270,7 @@ Maak er daarna een gewoonte van: deel {{Review}} elke week in, stem elke maand a
 ## cash-accrual | Kasstelsel of factuurstelsel? | -
 ? kasstelsel, factuurstelsel, methode, wanneer telt opbrengst, verschil
 Het verschil is wanneer iets telt.
-- Als het betaald is (kasstelsel): een verkoopfactuur telt als opbrengst op de dag dat het geld binnenkomt, en een inkoopfactuur als uitgave op de dag dat je haar betaalt. Dat is eenvoudiger, en veel kleine bedrijven doen het zo.
+- Als het betaald is (kasstelsel): een verkoopfactuur telt als opbrengst op de dag dat het geld binnenkomt, en een inkoopfactuur als kosten op de dag dat je haar betaalt. Dat is eenvoudiger, en veel kleine bedrijven doen het zo.
 - Op de eigen datum (factuurstelsel): een factuur telt op de dag dat je haar schrijft, betaald of niet. Dat laat beter zien hoe een maand echt ging, en grotere bedrijven moeten het vaak zo doen.
 Je kiest het één keer, bij {{Invoices and bills}} onder de puntjes. Het geldt voor alle facturen samen.
 > Neem wat je belastingaangifte gebruikt. Twijfel je, vraag het dan aan je boekhouder voor je begint. Voor later wisselen kan toestemming van de Belastingdienst nodig zijn.
@@ -354,7 +354,7 @@ De eerste pagina van {{Accounts}} zegt het als iets binnen een week betaald moet
 
 ## rebill | Kosten doorberekenen aan een klant | -
 ? declarabel, vergoeden, onkosten, opslag
-1. Kies op de inkoopfactuur of declaratie de klant bij {{Charge to a customer}}.
+1. Kies op de inkoopfactuur of onkostendeclaratie de klant bij {{Charge to a customer}}.
 2. Boek en betaal zoals altijd.
 3. Schrijf je de volgende factuur van de klant, tik dan op de regel die de kosten van deze klant toevoegt.
 4. Wijzig de prijs als je iets rekent voor de moeite.
@@ -393,10 +393,10 @@ De btw die klanten je betalen, is niet jouw opbrengst. Je bewaart haar voor de B
 @ invoice, bill, taxes
 
 ## employee | Terugbetalen wat een werknemer uitgaf | employees
-? declaratie, onkosten, vergoeding, reis, kilometers, bedrijfskaart
+? onkostendeclaratie, onkosten, vergoeding, reis, kilometers, bedrijfskaart
 1. Tik in {{Invoices and bills}} op de puntjes en dan op {{New expense voucher}}.
 2. Kies de werknemer of typ een nieuwe naam, en voer elke aankoop in.
-3. Boek de declaratie.
+3. Boek de onkostendeclaratie.
 4. Betaal je het terug, open haar dan en boek de betaling.
 Heeft de werknemer een kaart van het bedrijf, kies die dan bij de werknemer. Wat daarmee is betaald, wordt niet vergoed.
 @ bill, rebill, payroll
@@ -490,8 +490,8 @@ In andere landen staan de cijfers waar je formulier om vraagt in de winst-en-ver
 
 ## year-close | Een jaar afsluiten | yearClosing
 ? afsluitboekingen, ingehouden winst, nieuw jaar, jaareinde
-Het hoeft niet. Rapporten tonen elk jaar apart, en daarin beginnen opbrengsten en uitgaven op nul.
-Sluit een jaar af als je boekhouder dat wil, of als je opbrengsten en uitgaven in de lijst met rekeningen op nul wilt hebben:
+Het hoeft niet. Rapporten tonen elk jaar apart, en daarin beginnen opbrengsten en kosten op nul.
+Sluit een jaar af als je boekhouder dat wil, of als je opbrengsten en kosten in de lijst met rekeningen op nul wilt hebben:
 1. Maak een back-up.
 2. Tik bij {{More}} op {{Close a year}} en kies de laatste dag.
 3. Kies de rekening van het eigen vermogen die de winst krijgt, zoals Ingehouden winst.
@@ -532,11 +532,11 @@ Een balans toont één dag. Aan de ene kant staat wat je hebt. Aan de andere wat
 Dit rapport toont een periode: wat er binnenkwam, wat eruit ging en wat overblijft. Die laatste regel is je winst.
 - Zet bij {{Options}} twaalf maanden naast elkaar. Maanden die eruit springen zijn het bekijken waard.
 - Vergelijk elke uitgave met je opbrengsten. Was de huur 10% en is die nu 20%, dan is de verkoop gedaald.
-- Winst is geen geld. Een lening aflossen of een machine kopen haalt geld van de bank en staat hier niet in. Kijk daarvoor naar de kasstroom.
+- Winst is geen geld. Een lening aflossen of een machine kopen haalt geld van de bank en staat hier niet in. Kijk daarvoor naar de cashflow.
 @ balance-sheet, cash-flow, cash-accrual
 
 ## cash-flow | Waar het geld bleef | reports
-? kasstroom, winst maar geen geld, banksaldo, liquiditeit
+? cashflow, winst maar geen geld, banksaldo, liquiditeit
 Winst gemaakt en toch een lege rekening? Dit rapport laat zien waarom. Het noemt alles wat op je bankrekeningen kwam en alles wat eraf ging, wat het ook was.
 Vaak is het een van deze dingen:
 - klanten hebben nog niet betaald

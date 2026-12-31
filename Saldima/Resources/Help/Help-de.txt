@@ -270,7 +270,7 @@ Mach dann eine Gewohnheit daraus: {{Review}} einmal in der Woche, Abgleich einma
 ## cash-accrual | Nach Zahlung oder nach Rechnungsdatum? | -
 ? Istversteuerung, Sollversteuerung, Einnahmenüberschussrechnung, EÜR, Methode, wann zählt Ertrag
 Der Unterschied ist, wann etwas zählt.
-- Wenn es bezahlt wird: Eine Rechnung zählt als Ertrag, wenn das Geld da ist, und eine Eingangsrechnung als Ausgabe, wenn du sie bezahlst. Das ist einfacher, und viele kleine Unternehmen machen es so.
+- Wenn es bezahlt wird: Eine Rechnung zählt als Ertrag, wenn das Geld da ist, und eine Lieferantenrechnung als Ausgabe, wenn du sie bezahlst. Das ist einfacher, und viele kleine Unternehmen machen es so.
 - An ihrem Datum: Eine Rechnung zählt an dem Tag, an dem du sie schreibst, ob bezahlt oder nicht. Das zeigt besser, wie ein Monat wirklich lief, und größere Unternehmen müssen es oft so machen.
 Du wählst es einmal, unter {{Invoices and bills}} hinter den Punkten. Es gilt für alle Rechnungen zusammen.
 > Nimm die Art, die für deine Steuer gilt. Bist du unsicher, frag vor dem Anfang deine Steuerberatung. Für einen späteren Wechsel braucht es manchmal die Zustimmung des Finanzamts.
@@ -341,7 +341,7 @@ Eine Gutschrift nimmt eine Rechnung, die der Kunde schon hat, ganz oder teilweis
 4. Nimm sie für eine Rechnung, die noch offen ist, oder erfasse das Geld, das du zurückgibst.
 @ invoice, prepaid
 
-## bill | Eine Eingangsrechnung eintragen und bezahlen | vendors
+## bill | Eine Lieferantenrechnung eintragen und bezahlen | vendors
 ? Lieferant, Verbindlichkeit, schulden, fällig, Lieferantenrechnung
 Trage eine Rechnung ein, wenn sie kommt und du sie später bezahlst. Bezahlst du sofort, reicht eine einfache Ausgabe.
 1. Wähle unter {{Invoices and bills}} {{Bills}} und tippe auf +.
@@ -349,12 +349,12 @@ Trage eine Rechnung ein, wenn sie kommt und du sie später bezahlst. Bezahlst du
 3. Trage die Zeilen mit ihren Ausgabenkategorien ein und wann sie fällig ist. Sichere und buche sie.
 4. Wenn du bezahlst, öffne sie und tippe auf {{Record a payment}}, oder erfasse es unter {{Review}}, sobald die Bank es meldet.
 Die erste Seite von {{Accounts}} sagt dir, wenn etwas innerhalb einer Woche fällig ist.
-> Du kannst Kosten einem Kunden berechnen: Wähle seinen Namen auf der Eingangsrechnung, und sie werden dir bei seiner nächsten Rechnung angeboten.
+> Du kannst Kosten einem Kunden berechnen: Wähle seinen Namen auf der Lieferantenrechnung, und sie werden dir bei seiner nächsten Rechnung angeboten.
 @ customer-pays, terms, rebill
 
 ## rebill | Kosten an einen Kunden weitergeben | -
 ? weiterberechnen, Auslagen, Spesen, Aufschlag, Kunde
-1. Wähle auf der Eingangsrechnung oder Spesenabrechnung den Kunden unter {{Charge to a customer}}.
+1. Wähle auf der Lieferantenrechnung oder Spesenabrechnung den Kunden unter {{Charge to a customer}}.
 2. Buche und bezahle sie wie gewohnt.
 3. Schreibst du die nächste Rechnung des Kunden, tippe auf die Zeile, die seine Kosten hinzufügt.
 4. Ändere den Preis, wenn du etwas für deine Mühe aufschlägst.
@@ -387,7 +387,7 @@ Die Steuer, die Kunden dir zahlen, ist nicht dein Ertrag. Du verwahrst sie für 
 2. Wähle sie in den Zeilen deiner Rechnungen. Gib an, ob der Preis die Steuer enthält.
 3. Öffne am Ende des Zeitraums den Bericht {{Sales tax statement}}. Er zeigt, was du verkauft hast und welche Steuer dazugehört.
 4. Wenn du das Finanzamt bezahlst, trage eine Umbuchung von der Bank auf das Konto ein, auf dem die Steuer wartete. Das ist keine Ausgabe.
-- Bekommst du die Steuer auf eigene Einkäufe zurück, wähle auch auf Eingangsrechnungen eine Steuer, mit einem eigenen Konto.
+- Bekommst du die Steuer auf eigene Einkäufe zurück, wähle auch auf Lieferantenrechnungen eine Steuer, mit einem eigenen Konto.
 - Wenn nicht, gehört sie zu dem, was die Sache gekostet hat.
 > Leg die Steuer aufs Sparkonto, sobald sie eingeht. Dann ist sie da, wenn sie fällig ist.
 @ invoice, bill, taxes
@@ -532,11 +532,11 @@ Sie zeigt einen einzigen Tag. Auf der einen Seite steht, was du hast. Auf der an
 Dieser Bericht zeigt eine Zeit: was hereinkam, was hinausging und was übrig ist. Die letzte Zeile ist dein Gewinn.
 - Stelle unter {{Options}} zwölf Monate nebeneinander. Monate, die herausstechen, sind einen Blick wert.
 - Vergleiche jede Ausgabe mit deinen Erträgen. War die Miete 10 % davon und ist jetzt 20 %, sind die Verkäufe gesunken.
-- Gewinn ist kein Bargeld. Einen Kredit zu tilgen oder eine Maschine zu kaufen kostet Geld und steht nicht hier. Sieh dafür in den Geldfluss.
+- Gewinn ist kein Bargeld. Einen Kredit zu tilgen oder eine Maschine zu kaufen kostet Geld und steht nicht hier. Sieh dafür in den Kapitalfluss.
 @ balance-sheet, cash-flow, cash-accrual
 
 ## cash-flow | Wohin das Geld gegangen ist | reports
-? Geldfluss, Cashflow, Liquidität, Gewinn aber kein Geld, Kontostand
+? Kapitalfluss, Cashflow, Liquidität, Gewinn aber kein Geld, Kontostand
 Gewinn gemacht, und das Konto ist leer? Dieser Bericht zeigt, warum. Er führt alles auf, was auf deine Bankkonten kam und was sie verließ, ganz gleich wofür.
 Oft ist es eines davon:
 - Kunden haben noch nicht bezahlt

@@ -494,7 +494,7 @@ Sinun ei ole pakko. Raportit näyttävät jokaisen vuoden erikseen, ja tulot ja 
 Päätä vuosi, jos kirjanpitäjäsi haluaa sitä tai jos haluat tulot ja kulut nollaan tililuettelossa:
 1. Tee varmuuskopio.
 2. Napauta kohdassa {{More}} {{Close a year}} ja valitse vuoden viimeinen päivä.
-3. Valitse oman pääoman tili, joka saa voiton, esimerkiksi Edellisten tilikausien voitto.
+3. Valitse oman pääoman tili, joka saa voiton, esimerkiksi Kertyneet voittovarat.
 4. Napauta {{Close the year}}.
 Se lisää vientejä sille päivälle eikä poista mitään. Voit perua sen samassa paikassa.
 > Lukitse vanhat viennit kohdassa {{Book options}}, jotta niitä ei muuteta vahingossa.
@@ -740,7 +740,7 @@ Kaikki sen tapahtumat siirtyvät sinne, eikä mitään katoa. Molemmilla tileill
 - Velka: jotain, mitä olet velkaa.
 - Kirjaaminen: jonkin kirjoittaminen tileille.
 - Täsmäytys: kirjanpitosi vertaaminen tiliotteeseen.
-- Edellisten tilikausien voitto: aiempien vuosien voitto, joka jäi yritykseen.
+- Kertyneet voittovarat: aiempien vuosien voitto, joka jäi yritykseen.
 - Koetase: kaikki saldot yhdessä luettelossa, josta näkee, että puolet ovat yhtä suuret.
 - Luottotappio: saatava, josta luovut ja jonka lasket kuluksi.
 @ kinds, double

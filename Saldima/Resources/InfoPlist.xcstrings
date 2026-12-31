@@ -16,6 +16,12 @@
       "value": "يستخدم Saldima الكاميرا لتصوير الإيصالات."
      }
     },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima používá fotoaparát k focení účtenek."
+     }
+    },
     "da": {
      "stringUnit": {
       "state": "translated",
@@ -76,6 +82,12 @@
       "value": "Saldima gebruikt de camera om bonnen te fotograferen."
      }
     },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima używa aparatu do fotografowania paragonów."
+     }
+    },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
@@ -121,6 +133,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "يطلب Saldima بصمة الوجه Face ID قبل عرض دفترك."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima před zobrazením vaší knihy požádá o Face ID."
      }
     },
     "da": {
@@ -181,6 +199,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima vraagt om Face ID voordat je boek wordt getoond."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima prosi o Face ID, zanim pokaże Twoją księgę."
      }
     },
     "pt-BR": {
