@@ -165,6 +165,18 @@ public final class Session {
         AccountFormModel(changing: account, tools: tools, overview: overview, clock: clock, when: when) { [weak self] in await self?.bookChanged() }
     }
 
+    public func bookRules() -> BookRulesModel { BookRulesModel(tools: tools) { [weak self] in await self?.bookChanged() } }
+
+    public func listExport() -> ListExportModel { ListExportModel(tools: tools, bookName: overview.bookName ?? "", clock: clock, when: when) }
+
+    public func listImport() -> ListImportModel {
+        ListImportModel(tools: tools, when: when) { [weak self] in
+            await self?.bookChanged()
+            if self?.business.isKnown == true { await self?.business.load() }
+            if self?.prices.isKnown == true { await self?.prices.load() }
+        }
+    }
+
     /// The form for something new, from the front page or from one account.
     public func newEntry(in account: Overview.Account? = nil) -> EntryModel {
         EntryModel(

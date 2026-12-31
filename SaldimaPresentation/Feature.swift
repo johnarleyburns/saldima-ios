@@ -7,8 +7,8 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
     case invoices, customers, vendors, employees, jobs, salesTaxes, terms, business, importInvoices
     case scheduled, budget
     case importStatements, reconcile, checks, banks
-    case accounts, prices, securities, yearClosing, check
-    case copy, backup, file
+    case accounts, prices, securities, yearClosing, check, bookOptions
+    case copy, backup, file, exportLists, importLists
     case assistant
 
     public var id: String { rawValue }
@@ -26,8 +26,8 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
             Group(title: say("Business"), features: [.invoices, .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices]),
             Group(title: say("Planning"), features: [.scheduled, .budget]),
             Group(title: say("Bank and cash"), features: [.importStatements, .reconcile, .checks, .banks]),
-            Group(title: say("Book"), features: [.accounts, .prices, .securities, .yearClosing, .check]),
-            Group(title: say("Files"), features: [.copy, .backup, .file]),
+            Group(title: say("Book"), features: [.accounts, .prices, .securities, .yearClosing, .check, .bookOptions]),
+            Group(title: say("Files"), features: [.copy, .backup, .file, .exportLists, .importLists]),
             Group(title: say("Help from outside"), features: [.assistant]),
         ]
     }
@@ -57,9 +57,12 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .securities: say("Shares and funds")
         case .yearClosing: say("Close a year")
         case .check: say("Check and repair")
+        case .bookOptions: say("Book options")
         case .copy: say("Save a copy to Files")
         case .backup: say("Backup")
         case .file: say("GnuCash file")
+        case .exportLists: say("Export to CSV")
+        case .importLists: say("Import lists from CSV")
         case .assistant: say("Assistant")
         }
     }
@@ -88,9 +91,12 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .securities: "building.columns.circle"
         case .yearClosing: "calendar.badge.checkmark"
         case .check: "stethoscope"
+        case .bookOptions: "slider.horizontal.3"
         case .copy: "square.and.arrow.up"
         case .backup: "externaldrive"
         case .file: "arrow.triangle.2.circlepath"
+        case .exportLists: "tablecells"
+        case .importLists: "tablecells.badge.ellipsis"
         case .assistant: "sparkles"
         }
     }
@@ -119,9 +125,12 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .securities: say("security editor, stock, symbol, ISIN, CUSIP, market, ticker")
         case .yearClosing: say("close book, retained earnings")
         case .check: say("errors, imbalance, orphan")
+        case .bookOptions: say("read-only, lock, days, red line, split action, number, properties")
         case .copy: say("export, share, zip")
         case .backup: say("iCloud Drive, password")
         case .file: say("sync, desktop, computer")
+        case .exportLists: say("spreadsheet, Excel, account tree, transactions, table")
+        case .importLists: say("spreadsheet, Excel, account tree, prices, customers, vendors, table")
         case .assistant: say("Claude, OpenAI, ChatGPT, OpenCode, key")
         }
     }

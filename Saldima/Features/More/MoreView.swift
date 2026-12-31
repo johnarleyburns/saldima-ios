@@ -47,8 +47,8 @@ struct FeatureRow: View {
         case .budget: NavigationLink(value: Route.budget) { label }
         case .backup: NavigationLink(value: Route.backup) { label }
         case .invoices: NavigationLink(value: Route.invoices) { label }
-        case .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .reconcile, .checks, .banks, .prices, .securities, .yearClosing,
-             .file, .assistant:
+        case .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .reconcile, .checks, .banks, .prices, .securities, .bookOptions, .yearClosing,
+             .file, .exportLists, .importLists, .assistant:
             NavigationLink(value: Route.feature(feature)) { label }
         }
     }
@@ -94,8 +94,11 @@ struct FeaturePage: View {
         case .banks: LinkedBanksView(app: app, bank: session.bank, talk: session.talk)
         case .prices: PricesView(app: app, model: session.prices, quotes: session.quotes)
         case .securities: SecuritiesView(app: app, model: session.securities)
+        case .bookOptions: BookRulesView(model: session.bookRules())
         case .yearClosing: YearClosingView(app: app, session: session)
         case .file: FileLinkView(link: app.link)
+        case .exportLists: ListExportView(model: session.listExport())
+        case .importLists: ListImportView(model: session.listImport())
         case .assistant: AssistantView(model: app.assistant)
         case .reconcile, .checks: AccountForFeature(app: app, session: session, feature: feature)
         default: InvoicesView(app: app, model: session.business, opening: feature)

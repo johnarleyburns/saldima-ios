@@ -27,6 +27,10 @@ public struct AccountRow: Equatable, Identifiable, Sendable {
     }
 }
 
+extension String {
+    fileprivate var nonEmpty: String? { isEmpty ? nil : self }
+}
+
 /// The server's flat list as a tree that opens and closes.
 public struct AccountTree: Equatable, Sendable {
     /// What shows now, from top to bottom.
@@ -107,7 +111,7 @@ public struct AccountTree: Equatable, Sendable {
                 account.total, currency: account.currency, negated: account.creditNormal,
                 sign: isDebt ? .none : .negativeOnly
             ),
-            note: note,
+            note: [note, account.limit.map { $0 == .above ? say("Above your limit") : say("Below your limit") }].compactMap(\.self).joined(separator: ", ").nonEmpty,
             branch: branch,
             isGroup: account.placeholder,
             color: account.color

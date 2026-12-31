@@ -10,6 +10,7 @@ extension LocalBook {
     func createEntry(_ call: CreateEntry) async throws -> CreateEntry.Reply {
         let store = try opened().store
         if try await store.transactions().contains(where: { $0.guid == call.id }) { return .init(transactionId: call.id) }
+        try await checkIsOpen(call.date.rawValue, in: store)
         let description = Self.tidy(call.description)
         guard !description.isEmpty else { throw Self.invalid(say("Add a description.")) }
         let own = try await currency(of: store), code = call.currency ?? own
@@ -75,6 +76,7 @@ extension LocalBook {
         let store = try opened().store
         let found = try await stored(call.transactionId, in: store)
         try await checkIsFree(found, in: store)
+        try await checkIsOpen(call.date.rawValue, in: store)
         // It counts on the day that it was paid.
         if call.date.rawValue != found.date.prefix(10), try await store.isCashBasis() == true { try await checkPaysNothing(found, in: store) }
         let description = Self.tidy(call.description)
@@ -152,7 +154,9 @@ extension LocalBook {
 
     func unvoidEntry(_ id: Guid) async throws -> UnvoidEntry.Reply {
         let store = try opened().store
-        guard try await stored(id, in: store).voided else { throw Self.invalid(say("This transaction is not voided.")) }
+        let found = try await stored(id, in: store)
+        guard found.voided else { throw Self.invalid(say("This transaction is not voided.")) }
+        try await checkIsOpen(found.date, in: store)
         try await saving { try await store.unvoidTransaction(id) }
         return .init(transactionId: id)
     }
@@ -202,6 +206,7 @@ extension LocalBook {
             throw ToolFailure(
                 code: .conflict, message: say("GnuCash has locked this transaction, so it cannot be changed."), retryable: false)
         }
+        try await checkIsOpen(found.date, in: store)
     }
 
     /// What each account is kept in.

@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SaldimaCore
 
+/// What an account should not have more or less of, as it is read: a debt is positive.
+public struct AccountLimits: Codable, Equatable, Sendable {
+    public var highest: Amount?
+    public var lowest: Amount?
+    /// Counts the accounts inside it too.
+    public var includesInside: Bool
+
+    public init(highest: Amount? = nil, lowest: Amount? = nil, includesInside: Bool = false) { (self.highest, self.lowest, self.includesInside) = (highest, lowest, includesInside) }
+}
+
 /// Everything that can be changed about an account.
 public struct AccountCard: Codable, Equatable, Sendable {
     public var name: String
@@ -17,14 +27,15 @@ public struct AccountCard: Codable, Equatable, Sendable {
     public var isGroup: Bool
     public var isHidden: Bool
     public var color: AccountColor?
+    public var limits: AccountLimits?
     /// For an account of shares.
     public var security: SecurityCard?
 
     public init(
         name: String = "", type: String, parentId: Guid? = nil, unit: String, code: String = "", about: String = "", notes: String = "", isGroup: Bool = false,
-        isHidden: Bool = false, color: AccountColor? = nil, security: SecurityCard? = nil
+        isHidden: Bool = false, color: AccountColor? = nil, limits: AccountLimits? = nil, security: SecurityCard? = nil
     ) {
-        (self.color, self.security) = (color, security)
+        (self.color, self.limits, self.security) = (color, limits, security)
         (self.name, self.type, self.parentId, self.unit) = (name, type, parentId, unit)
         (self.code, self.about, self.notes, self.isGroup, self.isHidden) = (code, about, notes, isGroup, isHidden)
     }

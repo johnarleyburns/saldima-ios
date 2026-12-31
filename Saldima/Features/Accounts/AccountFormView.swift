@@ -117,6 +117,13 @@ struct AccountFormView: View {
                     }
                 }
             }
+            Section {
+                LabeledContent("Highest balance") { TextField("None", text: $model.highest).keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing) }
+                LabeledContent("Lowest balance") { TextField("None", text: $model.lowest).keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing) }
+                if model.hasInside { Toggle("Count the accounts inside too", isOn: $model.limitsInside) }
+            } footer: {
+                Text("The list of accounts tells you when there is more or less in it.")
+            }
             if model.hasInside {
                 Section {
                     NavigationLink("Number accounts") { if let inside = model.inside() { NumberAccountsView(model: inside) } }

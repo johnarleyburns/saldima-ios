@@ -158,6 +158,10 @@ public struct Overview: Codable, Equatable, Sendable {
         /// Kept in shares and not in money.
         public let isShares: Bool?
         public let color: AccountColor?
+        /// Today it has more or less than it should.
+        public let limit: LimitPlace?
+
+        public enum LimitPlace: String, Codable, Sendable { case above, below }
 
         public init(
             id: Guid,
@@ -178,9 +182,10 @@ public struct Overview: Codable, Equatable, Sendable {
             latestTransactionOn: Day? = nil,
             waitingSince: Day? = nil,
             isShares: Bool? = nil,
-            color: AccountColor? = nil
+            color: AccountColor? = nil,
+            limit: LimitPlace? = nil
         ) {
-            (self.isShares, self.color) = (isShares, color)
+            (self.isShares, self.color, self.limit) = (isShares, color, limit)
             self.id = id
             self.parentId = parentId
             self.name = name

@@ -935,6 +935,48 @@ final class TapTests: XCTestCase {
         picture("96c found")
     }
 
+    func testOldEntriesAreLockedAndABalanceHasLimits() {
+        let app = start()
+        app.tabBars.buttons["More"].tap()
+        tap("Book options", in: app)
+        expect("Book options", in: app)
+        app.switches["Lock old entries"].switches.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Older than this many days"].waitForExistence(timeout: 10))
+        picture("101 book options")
+        app.tabBars.buttons["Accounts"].tap()
+        tap("Show all accounts", in: app)
+        expect("All accounts", in: app)
+        app.staticTexts["Business Checking"].firstMatch.press(forDuration: 1.2)
+        tap("Edit account", in: app)
+        expect("Edit account", in: app)
+        app.swipeUp()
+        let highest = app.textFields.matching(NSPredicate(format: "label CONTAINS 'Highest balance' OR placeholderValue == 'None'")).firstMatch
+        highest.tap()
+        highest.typeText("100")
+        picture("101a limits")
+        app.navigationBars["Edit account"].buttons["Save"].tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Above your limit'")).firstMatch.waitForExistence(timeout: 10))
+        picture("101b above the limit")
+    }
+
+    func testListsGoOutAndComeIn() {
+        let app = start()
+        app.tabBars.buttons["More"].tap()
+        expect("More", in: app)
+        tap("Import lists from CSV", in: app)
+        expect("Import lists from CSV", in: app)
+        XCTAssertTrue(app.staticTexts["3 of 4 to add"].waitForExistence(timeout: 10) || app.staticTexts["3 OF 4 TO ADD"].exists)
+        picture("100 a list of accounts")
+        app.navigationBars["Import lists from CSV"].buttons["Add"].tap()
+        XCTAssertTrue(app.staticTexts["Added: 2, Changed: 1"].waitForExistence(timeout: 10))
+        back(app)
+        tap("Export to CSV", in: app)
+        expect("Export to CSV", in: app)
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'one line for each account'")).firstMatch.tap()
+        XCTAssertTrue(app.switches["Only some days"].waitForExistence(timeout: 10))
+        picture("100a export")
+    }
+
     func testAGermanBankIsLinkedWithATan() {
         let app = start()
         app.tabBars.buttons["More"].tap()

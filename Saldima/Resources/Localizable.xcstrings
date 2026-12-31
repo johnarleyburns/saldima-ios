@@ -694,6 +694,83 @@
     }
    }
   },
+  "\"%@\" is not a kind of account.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" ليس نوع حساب."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" ist keine Kontoart."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" no es un tipo de cuenta."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" n’est pas un type de compte."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" non è un tipo di conto."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\"という勘定科目の種類はありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\"은(는) 계정 종류가 아닙니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" is geen soort rekening."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" não é um tipo de conta."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" — нет такого вида счёта."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\"不是科目类型。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\"不是科目類型。"
+     }
+    }
+   }
+  },
   "\"%@\" is not a price.": {
    "extractionState": "manual",
    "localizations": {
@@ -844,6 +921,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "«%@» — не количество."
+     }
+    }
+   }
+  },
+  "\"%@\" is not another currency.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" ليست عملة أخرى."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" ist keine andere Währung."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" no es otra moneda."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" n’est pas une autre devise."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" non è un’altra valuta."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\"は別の通貨ではありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\"은(는) 다른 통화가 아닙니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" is geen andere munteenheid."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" não é outra moeda."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\" — это не другая валюта."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\"不是另一种货币。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "\"%@\"不是另一種貨幣。"
      }
     }
    }
@@ -9216,6 +9370,160 @@
     }
    }
   },
+  "A CSV file as GnuCash and Export to CSV write it, with the columns Type, Full Account Name, Account Code, Description, Notes, Symbol and Namespace.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ملف CSV كما يكتبه GnuCash والتصدير إلى CSV، بالأعمدة Type وFull Account Name وAccount Code وDescription وNotes وSymbol وNamespace."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eine CSV-Datei, wie GnuCash und „Als CSV exportieren“ sie schreiben, mit den Spalten Type, Full Account Name, Account Code, Description, Notes, Symbol und Namespace."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un archivo CSV como el que escriben GnuCash y «Exportar a CSV», con las columnas Type, Full Account Name, Account Code, Description, Notes, Symbol y Namespace."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un fichier CSV tel que l’écrivent GnuCash et « Exporter en CSV », avec les colonnes Type, Full Account Name, Account Code, Description, Notes, Symbol et Namespace."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un file CSV come quello scritto da GnuCash e da “Esporta in CSV”, con le colonne Type, Full Account Name, Account Code, Description, Notes, Symbol e Namespace."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCashや「CSVに書き出す」で作成したCSVファイル。列はType、Full Account Name、Account Code、Description、Notes、Symbol、Namespaceです。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash와 ‘CSV로 내보내기’가 만드는 형식의 CSV 파일. 열: Type, Full Account Name, Account Code, Description, Notes, Symbol, Namespace."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een CSV-bestand zoals GnuCash en ‘Exporteer naar CSV’ het schrijven, met de kolommen Type, Full Account Name, Account Code, Description, Notes, Symbol en Namespace."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Um arquivo CSV como o GnuCash e “Exportar para CSV” gravam, com as colunas Type, Full Account Name, Account Code, Description, Notes, Symbol e Namespace."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Файл CSV в том виде, в каком его пишут GnuCash и «Экспорт в CSV», со столбцами Type, Full Account Name, Account Code, Description, Notes, Symbol и Namespace."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "由 GnuCash 或“导出为 CSV”生成的 CSV 文件，包含列 Type、Full Account Name、Account Code、Description、Notes、Symbol 和 Namespace。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "由 GnuCash 或「輸出為 CSV」產生的 CSV 檔案，包含欄位 Type、Full Account Name、Account Code、Description、Notes、Symbol 和 Namespace。"
+     }
+    }
+   }
+  },
+  "A CSV file with GnuCash's columns, or with headings such as id, company, name, addr1, phone, email and notes.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ملف CSV بأعمدة GnuCash، أو بعناوين مثل id وcompany وname وaddr1 وphone وemail وnotes."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eine CSV-Datei mit den Spalten von GnuCash oder mit Überschriften wie id, company, name, addr1, phone, email und notes."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un archivo CSV con las columnas de GnuCash o con encabezados como id, company, name, addr1, phone, email y notes."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un fichier CSV avec les colonnes de GnuCash, ou avec des en-têtes tels que id, company, name, addr1, phone, email et notes."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un file CSV con le colonne di GnuCash o con intestazioni come id, company, name, addr1, phone, email e notes."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCashの列を持つCSVファイル、またはid、company、name、addr1、phone、email、notesなどの見出しがあるCSVファイル。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash 열 형식의 CSV 파일 또는 id, company, name, addr1, phone, email, notes 같은 제목이 있는 CSV 파일."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een CSV-bestand met de kolommen van GnuCash, of met koppen als id, company, name, addr1, phone, email en notes."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Um arquivo CSV com as colunas do GnuCash ou com títulos como id, company, name, addr1, phone, email e notes."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Файл CSV со столбцами GnuCash или с заголовками id, company, name, addr1, phone, email и notes."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "使用 GnuCash 列格式的 CSV 文件，或带有 id、company、name、addr1、phone、email、notes 等标题的 CSV 文件。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "使用 GnuCash 欄位格式的 CSV 檔案，或帶有 id、company、name、addr1、phone、email、notes 等標題的 CSV 檔案。"
+     }
+    }
+   }
+  },
   "A CSV file with one row for each line, as desktop GnuCash imports it. With headings, the columns can be in any order: id, owner_name, date_opened, desc, quantity, price, account, due_date.": {
    "extractionState": "manual",
    "localizations": {
@@ -9289,6 +9597,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Файл CSV, где каждая позиция в своей строке, как его импортирует GnuCash на компьютере. С заголовками порядок столбцов любой: id, owner_name, date_opened, desc, quantity, price, account, due_date."
+     }
+    }
+   }
+  },
+  "A CSV file with the columns date and price, and if you like symbol, namespace and currency.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ملف CSV بالعمودين date وprice، ويمكن إضافة symbol وnamespace وcurrency."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eine CSV-Datei mit den Spalten date und price und, wenn du magst, symbol, namespace und currency."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un archivo CSV con las columnas date y price y, si quieres, symbol, namespace y currency."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un fichier CSV avec les colonnes date et price et, si vous le souhaitez, symbol, namespace et currency."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un file CSV con le colonne date e price e, se vuoi, symbol, namespace e currency."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "dateとpriceの列を持つCSVファイル。必要に応じてsymbol、namespace、currencyの列も使えます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "date와 price 열이 있는 CSV 파일. 원하면 symbol, namespace, currency 열도 넣을 수 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een CSV-bestand met de kolommen date en price, en als je wilt symbol, namespace en currency."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Um arquivo CSV com as colunas date e price e, se quiser, symbol, namespace e currency."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Файл CSV со столбцами date и price и, по желанию, symbol, namespace и currency."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "包含列 date 和 price 的 CSV 文件，还可以包含 symbol、namespace 和 currency。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "包含欄位 date 和 price 的 CSV 檔案，也可以包含 symbol、namespace 和 currency。"
      }
     }
    }
@@ -10987,6 +11372,83 @@
     }
    }
   },
+  "A number for each side": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "رقم لكل طرف"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eine Nummer je Seite"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un número por cada lado"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un numéro pour chaque côté"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un numero per ogni lato"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "明細ごとに番号を付ける"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "항목마다 번호 사용"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een nummer per zijde"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Um número para cada lado"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Номер у каждой стороны"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "每一方单独编号"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "每一方單獨編號"
+     }
+    }
+   }
+  },
   "A part of it is paid, so it stays with this customer.": {
    "extractionState": "manual",
    "localizations": {
@@ -11753,6 +12215,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Ключ API"
+     }
+    }
+   }
+  },
+  "Above your limit": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أعلى من الحد"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Über deiner Grenze"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Por encima de tu límite"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Au-dessus de votre limite"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sopra il tuo limite"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "上限を超えています"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "한도 초과"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Boven je limiet"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Acima do seu limite"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Выше вашего предела"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "高于您的上限"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "高於您的上限"
      }
     }
    }
@@ -14371,6 +14910,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "增加"
+     }
+    }
+   }
+  },
+  "Added: %lld": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أُضيف: %lld"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hinzugefügt: %lld"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Añadidos: %lld"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajouts : %lld"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aggiunti: %lld"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "追加：%lld"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "추가됨: %lld"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toegevoegd: %lld"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Adicionados: %lld"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Добавлено: %lld"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已添加：%lld"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已加入：%lld"
      }
     }
    }
@@ -21394,6 +22010,83 @@
     }
    }
   },
+  "Below your limit": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أقل من الحد"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Unter deiner Grenze"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Por debajo de tu límite"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En dessous de votre limite"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sotto il tuo limite"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "下限を下回っています"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "한도 미달"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Onder je limiet"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abaixo do seu limite"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ниже вашего предела"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "低于您的下限"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "低於您的下限"
+     }
+    }
+   }
+  },
   "Between %@ and %@ something is missing: %@ does not open with what %@ closed with.": {
    "extractionState": "manual",
    "localizations": {
@@ -21929,6 +22622,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Книга"
+     }
+    }
+   }
+  },
+  "Book options": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "خيارات الدفتر"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buchoptionen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opciones del libro"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Options du livre"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opzioni del libro"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿のオプション"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부 옵션"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Boekopties"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opções do livro"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Параметры книги"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "账簿选项"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿選項"
      }
     }
    }
@@ -24865,6 +25635,83 @@
     }
    }
   },
+  "Changed: %lld": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تغيّر: %lld"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Geändert: %lld"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cambiados: %lld"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modifications : %lld"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modificati: %lld"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "変更：%lld"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "변경됨: %lld"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gewijzigd: %lld"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alterados: %lld"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Изменено: %lld"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已更改：%lld"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已變更：%lld"
+     }
+    }
+   }
+  },
   "Changes the category": {
    "extractionState": "manual",
    "localizations": {
@@ -25015,6 +25862,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Изменяет черновик в вашей книге"
+     }
+    }
+   }
+  },
+  "Changes what is in your book": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يغيّر ما في دفترك"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ändert, was in deinem Buch steht"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cambia lo que hay en tu libro"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modifie ce qui est dans votre livre"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modifica ciò che c’è nel libro"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿の内容を変更"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부의 내용을 변경"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wijzigt wat in je boek staat"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Altera o que está no seu livro"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Изменит то, что есть в книге"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "更改账簿中的内容"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "變更帳簿中的內容"
      }
     }
    }
@@ -28403,6 +29327,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "請選擇兩個不同的。"
+     }
+    }
+   }
+  },
+  "Choose what these prices are of.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اختر ما تخصه هذه الأسعار."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wähle aus, wofür diese Kurse gelten."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige de qué son estos precios."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choisissez à quoi correspondent ces cours."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scegli a cosa si riferiscono questi prezzi."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "何の価格かを選択してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "무엇의 가격인지 선택하십시오."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kies waarvan deze prijzen zijn."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolha do que são estes preços."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Выберите, к чему относятся эти цены."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请选择这些价格对应的项目。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請選擇這些價格對應的項目。"
      }
     }
    }
@@ -33722,6 +34723,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "從發票日期起計算天數"
+     }
+    }
+   }
+  },
+  "Count the accounts inside too": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "احتساب الحسابات الداخلية أيضًا"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Konten darin mitzählen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contar también las cuentas incluidas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compter aussi les comptes contenus"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conta anche i conti contenuti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "中の勘定科目も含める"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "안에 있는 계정도 포함"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tel de rekeningen erin mee"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contar também as contas incluídas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Учитывать и счета внутри"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "也计入其中的科目"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "也計入其中的科目"
      }
     }
    }
@@ -45821,6 +46899,160 @@
     }
    }
   },
+  "Entries, one line for each": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "القيود، سطر لكل قيد"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buchungen, eine Zeile je Buchung"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Asientos, una línea por asiento"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Écritures, une ligne par écriture"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Movimenti, una riga per movimento"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "取引（1件につき1行）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "거래, 거래마다 한 줄"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Boekingen, één regel per boeking"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lançamentos, uma linha para cada"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Проводки, по строке на проводку"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易，每笔一行"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易，每筆一行"
+     }
+    }
+   }
+  },
+  "Entries, one line for each account": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "القيود، سطر لكل حساب"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buchungen, eine Zeile je Konto"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Asientos, una línea por cuenta"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Écritures, une ligne par compte"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Movimenti, una riga per conto"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "取引（勘定科目ごとに1行）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "거래, 계정마다 한 줄"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Boekingen, één regel per rekening"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lançamentos, uma linha para cada conta"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Проводки, по строке на счёт"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易，每个科目一行"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易，每個科目一行"
+     }
+    }
+   }
+  },
   "Equipment Loan": {
    "extractionState": "manual",
    "localizations": {
@@ -48589,6 +49821,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "費用轉入"
+     }
+    }
+   }
+  },
+  "Export to CSV": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "التصدير إلى CSV"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Als CSV exportieren"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Exportar a CSV"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Exporter en CSV"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esporta in CSV"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "CSVに書き出す"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "CSV로 내보내기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Exporteer naar CSV"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Exportar para CSV"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Экспорт в CSV"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "导出为 CSV"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "輸出為 CSV"
      }
     }
    }
@@ -55298,6 +56607,83 @@
     }
    }
   },
+  "Highest balance": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أعلى رصيد"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Höchster Saldo"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo máximo"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solde maximal"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo massimo"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "残高の上限"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "최고 잔액"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hoogste saldo"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo máximo"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Наибольший остаток"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "最高余额"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "最高餘額"
+     }
+    }
+   }
+  },
   "Home Office": {
    "extractionState": "manual",
    "localizations": {
@@ -56218,6 +57604,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "匯入發票和帳單"
+     }
+    }
+   }
+  },
+  "Import lists from CSV": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "استيراد قوائم من CSV"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Listen aus CSV importieren"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importar listas de CSV"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importer des listes CSV"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importa elenchi da CSV"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "CSVからリストを読み込む"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "CSV에서 목록 가져오기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importeer lijsten uit CSV"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Importar listas de CSV"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Импорт списков из CSV"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "从 CSV 导入列表"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "從 CSV 輸入列表"
      }
     }
    }
@@ -60149,6 +61612,83 @@
     }
    }
   },
+  "It does not say which shares it holds.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يذكر الأسهم التي يحتويها."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es sagt nicht, welche Anteile darin sind."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No dice qué acciones contiene."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il n’indique pas quels titres il contient."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non dice quali titoli contiene."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "どの株式の勘定科目かが書かれていません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "어떤 주식의 계정인지 나와 있지 않습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er staat niet bij welke aandelen erin zitten."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não diz quais ações contém."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Не указано, какие бумаги на этом счёте."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未说明持有哪种股票。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未說明持有哪種股票。"
+     }
+    }
+   }
+  },
   "It gets all the words on them: your name and address, every transaction with its day and amount, and the balances. Account and card numbers are taken out before. You are not asked again for later statements.": {
    "extractionState": "manual",
    "localizations": {
@@ -60453,6 +61993,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "В нём нет строк."
+     }
+    }
+   }
+  },
+  "It has no name.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا اسم له."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es fehlt der Name."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No tiene nombre."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il n’a pas de nom."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manca il nome."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "名前がありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이름이 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er is geen naam."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não tem nome."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Нет названия."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "没有名称。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "沒有名稱。"
      }
     }
    }
@@ -60838,6 +62455,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Он выставлен двум разным клиентам."
+     }
+    }
+   }
+  },
+  "It is in the file twice.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "موجود مرتين في الملف."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es steht zweimal in der Datei."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Está dos veces en el archivo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il figure deux fois dans le fichier."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "È presente due volte nel file."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ファイルに2回あります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "파일에 두 번 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dit staat twee keer in het bestand."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Está duas vezes no arquivo."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Встречается в файле дважды."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "文件中出现了两次。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "檔案中出現了兩次。"
      }
     }
    }
@@ -62070,6 +63764,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "تمت تسوية كشف حساب البطاقة، لذا يبقى كما هو."
+     }
+    }
+   }
+  },
+  "Its name and its place do not fit together.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الاسم والمكان غير متطابقين."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Name und Platz passen nicht zusammen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El nombre y el lugar no coinciden."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le nom et l’emplacement ne correspondent pas."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il nome e la posizione non corrispondono."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "名前と場所が一致しません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이름과 위치가 맞지 않습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De naam en de plaats passen niet bij elkaar."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O nome e o lugar não combinam."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Название и место не совпадают."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "名称与位置不一致。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "名稱與位置不一致。"
      }
     }
    }
@@ -67162,6 +68933,83 @@
     }
    }
   },
+  "Lock old entries": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قفل القيود القديمة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alte Buchungen sperren"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bloquear asientos antiguos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verrouiller les anciennes écritures"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Blocca i movimenti vecchi"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "古い取引をロック"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "오래된 거래 잠그기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vergrendel oude boekingen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bloquear lançamentos antigos"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Блокировать старые проводки"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "锁定旧交易"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "鎖定舊交易"
+     }
+    }
+   }
+  },
   "Lock with a password": {
    "extractionState": "manual",
    "localizations": {
@@ -68005,6 +69853,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "最低"
+     }
+    }
+   }
+  },
+  "Lowest balance": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أدنى رصيد"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Niedrigster Saldo"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo mínimo"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solde minimal"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo minimo"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "残高の下限"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "최저 잔액"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Laagste saldo"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo mínimo"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Наименьший остаток"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "最低余额"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "最低餘額"
      }
     }
    }
@@ -81259,6 +83184,83 @@
     }
    }
   },
+  "Older than this many days": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أقدم من هذا العدد من الأيام"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Älter als so viele Tage"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Con más de estos días"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Datant de plus de tant de jours"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Più vecchi di questi giorni"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この日数より前"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 일수보다 오래된 것"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ouder dan zoveel dagen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mais antigos do que estes dias"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Старше стольких дней"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "早于此天数"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "早於此天數"
+     }
+    }
+   }
+  },
   "Older transactions did not load. Try again.": {
    "extractionState": "manual",
    "localizations": {
@@ -83180,6 +85182,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "僅在此報表中"
+     }
+    }
+   }
+  },
+  "Only some days": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أيام محددة فقط"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nur bestimmte Tage"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solo algunos días"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seulement certains jours"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solo alcuni giorni"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "期間を指定"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "일부 기간만"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alleen bepaalde dagen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Só alguns dias"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Только за часть дней"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "仅部分日期"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "僅部分日期"
      }
     }
    }
@@ -98288,6 +100367,83 @@
     }
    }
   },
+  "Replace prices in the book": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "استبدال الأسعار في الدفتر"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kurse im Buch ersetzen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sustituir los precios del libro"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remplacer les cours du livre"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sostituisci i prezzi nel libro"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿の価格を置き換える"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부의 가격 바꾸기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vervang prijzen in het boek"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Substituir preços no livro"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Заменять цены в книге"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "替换账簿中的价格"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "取代帳簿中的價格"
+     }
+    }
+   }
+  },
   "Reports": {
    "extractionState": "manual",
    "localizations": {
@@ -99747,6 +101903,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Проверка"
+     }
+    }
+   }
+  },
+  "Row %lld": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الصف %lld"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zeile %lld"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fila %lld"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ligne %lld"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Riga %lld"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%lld行目"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%lld행"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rij %lld"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Linha %lld"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Строка %lld"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "第 %lld 行"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "第 %lld 列"
      }
     }
    }
@@ -102673,6 +104906,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "儲存此報表"
+     }
+    }
+   }
+  },
+  "Save to Files": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "حفظ في الملفات"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In Dateien sichern"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Guardar en Archivos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enregistrer dans Fichiers"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Salva su File"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "“ファイル”に保存"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "파일에 저장"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bewaar in Bestanden"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Salvar em Arquivos"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сохранить в Файлы"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "存储到“文件”"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "儲存到「檔案」"
      }
     }
    }
@@ -120790,6 +123100,83 @@
     }
    }
   },
+  "The file has the same columns as the one that desktop GnuCash exports. Whoever has it can read it.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "للملف الأعمدة نفسها التي يصدّرها GnuCash على الكمبيوتر. ويمكن لأي شخص لديه الملف قراءته."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Datei hat dieselben Spalten wie die, die GnuCash am Computer exportiert. Wer sie hat, kann sie lesen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El archivo tiene las mismas columnas que el que exporta GnuCash en el ordenador. Quien lo tenga puede leerlo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le fichier a les mêmes colonnes que celui qu’exporte GnuCash sur ordinateur. Quiconque l’a peut le lire."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il file ha le stesse colonne di quello esportato da GnuCash sul computer. Chiunque lo abbia può leggerlo."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "パソコン版GnuCashが書き出すファイルと同じ列です。ファイルを持っている人は誰でも読めます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "데스크톱 GnuCash가 내보내는 파일과 열이 같습니다. 파일을 가진 사람은 누구나 읽을 수 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het bestand heeft dezelfde kolommen als dat van GnuCash op de computer. Wie het heeft, kan het lezen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O arquivo tem as mesmas colunas do que o GnuCash exporta no computador. Quem o tiver pode lê-lo."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В файле те же столбцы, что и при экспорте из GnuCash на компьютере. Прочитать его сможет любой, у кого он есть."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "文件的列与桌面版 GnuCash 导出的相同。任何拿到文件的人都能读取。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "檔案的欄位與桌面版 GnuCash 輸出的相同。任何拿到檔案的人都能讀取。"
+     }
+    }
+   }
+  },
   "The full price": {
    "extractionState": "manual",
    "localizations": {
@@ -121094,6 +123481,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "其中記錄的收益為 %@"
+     }
+    }
+   }
+  },
+  "The highest balance has to be more than the lowest.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يجب أن يكون أعلى رصيد أكبر من الأدنى."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Der höchste Saldo muss über dem niedrigsten liegen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El saldo máximo debe ser mayor que el mínimo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le solde maximal doit être supérieur au solde minimal."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il saldo massimo deve essere superiore al minimo."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "上限は下限より大きくしてください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "최고 잔액은 최저 잔액보다 커야 합니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het hoogste saldo moet hoger zijn dan het laagste."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O saldo máximo tem de ser maior do que o mínimo."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Наибольший остаток должен быть больше наименьшего."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "最高余额必须大于最低余额。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "最高餘額必須大於最低餘額。"
      }
     }
    }
@@ -121945,6 +124409,83 @@
     }
    }
   },
+  "The list of accounts tells you when there is more or less in it.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تخبرك قائمة الحسابات عندما يكون فيه أكثر أو أقل."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Kontenliste sagt dir, wenn mehr oder weniger darauf ist."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La lista de cuentas te avisa cuando haya más o menos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La liste des comptes vous indique quand il y a plus ou moins."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "L’elenco dei conti ti avvisa quando c’è di più o di meno."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "これを上回るか下回ると、勘定科目の一覧に表示されます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이보다 많거나 적으면 계정 목록에 표시됩니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De lijst met rekeningen laat zien wanneer er meer of minder op staat."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A lista de contas avisa quando houver mais ou menos."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Список счетов сообщит, когда остаток станет больше или меньше."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "余额高于或低于限额时，科目列表会提示您。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "餘額高於或低於限額時，科目列表會提示您。"
+     }
+    }
+   }
+  },
   "The list of linked banks could not be read. Your book is fine.": {
    "extractionState": "manual",
    "localizations": {
@@ -122326,6 +124867,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "先賣最新的股票"
+     }
+    }
+   }
+  },
+  "The number that you enter, such as that of a check, then belongs to the side in the bank account and not to the whole entry. GnuCash calls this \"Use Split Action Field for Number\".": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الرقم الذي تدخله، مثل رقم الشيك، يخص عندئذٍ الطرف الموجود في الحساب البنكي وليس القيد بأكمله. يسميه GnuCash \"Use Split Action Field for Number\"."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Nummer, die du eingibst, etwa die eines Schecks, gehört dann zur Seite im Bankkonto und nicht zur ganzen Buchung. In GnuCash heißt das \"Use Split Action Field for Number\"."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El número que introduces, como el de un cheque, pertenece entonces al lado de la cuenta bancaria y no a todo el asiento. GnuCash lo llama \"Use Split Action Field for Number\"."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le numéro que vous saisissez, celui d’un chèque par exemple, appartient alors au côté du compte bancaire et non à toute l’écriture. GnuCash appelle cela \"Use Split Action Field for Number\"."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il numero che inserisci, per esempio quello di un assegno, appartiene allora al lato del conto bancario e non all’intero movimento. In GnuCash si chiama \"Use Split Action Field for Number\"."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "小切手番号などの入力した番号は、取引全体ではなく銀行口座側の明細に付きます。GnuCashでは\"Use Split Action Field for Number\"と呼ばれます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "입력한 번호(예: 수표 번호)가 거래 전체가 아니라 은행 계정 쪽 항목에 붙습니다. GnuCash에서는 \"Use Split Action Field for Number\"라고 합니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het nummer dat je invoert, zoals dat van een cheque, hoort dan bij de zijde op de bankrekening en niet bij de hele boeking. GnuCash noemt dit \"Use Split Action Field for Number\"."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O número que você digita, como o de um cheque, passa a pertencer ao lado da conta bancária e não ao lançamento inteiro. O GnuCash chama isso de \"Use Split Action Field for Number\"."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Введённый номер, например номер чека, относится тогда к стороне банковского счёта, а не ко всей проводке. В GnuCash это \"Use Split Action Field for Number\"."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您输入的编号（例如支票号）将属于银行科目一方，而不是整笔交易。GnuCash 中称为\"Use Split Action Field for Number\"。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您輸入的編號（例如支票號碼）將屬於銀行科目一方，而不是整筆交易。GnuCash 中稱為\"Use Split Action Field for Number\"。"
      }
     }
    }
@@ -127104,6 +129722,160 @@
     }
    }
   },
+  "There is another price for this day in the file.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يوجد سعر آخر لهذا اليوم في الملف."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In der Datei steht noch ein Kurs für diesen Tag."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En el archivo hay otro precio para este día."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le fichier contient un autre cours pour ce jour."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nel file c’è un altro prezzo per questo giorno."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この日の価格がファイルにもう1つあります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "파일에 이 날짜의 다른 가격이 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er staat nog een prijs voor deze dag in het bestand."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Há outro preço para este dia no arquivo."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В файле есть другая цена за этот день."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "文件中有同一天的另一个价格。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "檔案中有同一天的另一個價格。"
+     }
+    }
+   }
+  },
+  "There is no account for it to be in, so it goes to the top.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يوجد حساب ليكون بداخله، لذا يوضع في الأعلى."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das Konto darüber fehlt, deshalb kommt es ganz nach oben."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Falta la cuenta que lo contiene, así que va al nivel superior."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le compte qui le contient n’existe pas, il va donc au premier niveau."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manca il conto che lo contiene, quindi va al primo livello."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "親の勘定科目がないため、最上位に置かれます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "상위 계정이 없어 맨 위에 놓입니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De rekening erboven ontbreekt, dus komt deze bovenaan."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Falta a conta que a contém, por isso vai para o topo."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Счёта, в котором он должен быть, нет, поэтому он попадёт на верхний уровень."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "缺少上级科目，因此放在最上层。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "缺少上層科目，因此放在最上層。"
+     }
+    }
+   }
+  },
   "There is no book on this iPhone.": {
    "extractionState": "manual",
    "localizations": {
@@ -127566,6 +130338,83 @@
     }
    }
   },
+  "There is nothing to export on these days.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا شيء للتصدير في هذه الأيام."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "An diesen Tagen gibt es nichts zu exportieren."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No hay nada que exportar en esos días."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il n’y a rien à exporter pour ces jours."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non c’è nulla da esportare in questi giorni."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この期間には書き出すものがありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 기간에는 내보낼 내용이 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er is niets om te exporteren op deze dagen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não há nada para exportar nesses dias."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "За эти дни экспортировать нечего."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "这些日期没有可导出的内容。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "這些日期沒有可輸出的內容。"
+     }
+    }
+   }
+  },
   "There is nothing to go back to.": {
    "extractionState": "manual",
    "localizations": {
@@ -127947,6 +130796,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Это не счета. Файлу нужны столбцы «id» и «price» или 22 столбца GnuCash."
+     }
+    }
+   }
+  },
+  "These are not prices. The file needs a column \"date\" and a column \"price\".": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هذه ليست أسعارًا. يحتاج الملف إلى عمود \"date\" وعمود \"price\"."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das sind keine Kurse. Die Datei braucht eine Spalte \"date\" und eine Spalte \"price\"."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esto no son precios. El archivo necesita una columna \"date\" y una columna \"price\"."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce ne sont pas des cours. Le fichier doit avoir une colonne \"date\" et une colonne \"price\"."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questi non sono prezzi. Il file deve avere una colonna \"date\" e una colonna \"price\"."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "価格のリストではありません。\"date\"と\"price\"の列が必要です。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "가격 목록이 아닙니다. \"date\" 열과 \"price\" 열이 필요합니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dit zijn geen prijzen. Het bestand moet een kolom \"date\" en een kolom \"price\" hebben."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Isto não são preços. O arquivo precisa de uma coluna \"date\" e uma coluna \"price\"."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Это не цены. В файле должны быть столбцы \"date\" и \"price\"."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "这不是价格列表。文件需要有\"date\"列和\"price\"列。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "這不是價格列表。檔案需要有\"date\"欄和\"price\"欄。"
      }
     }
    }
@@ -128563,6 +131489,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Они уже есть в вашей книге. Выберите ту, которой это оплачено, и ничего не посчитается дважды."
+     }
+    }
+   }
+  },
+  "They can still be read and reconciled, but not changed, deleted or added to.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يزال بإمكانك قراءتها وتسويتها، لكن لا يمكن تغييرها أو حذفها أو الإضافة إليها."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Du kannst sie noch lesen und abgleichen, aber nicht ändern, löschen oder neue hinzufügen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aún se pueden leer y conciliar, pero no cambiar, eliminar ni añadir otros."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vous pouvez encore les lire et les rapprocher, mais pas les modifier, les supprimer ni en ajouter."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Si possono ancora leggere e riconciliare, ma non modificare, eliminare o aggiungerne altri."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "閲覧と照合はできますが、変更、削除、追加はできません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "읽고 대조할 수는 있지만 변경, 삭제, 추가는 할 수 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je kunt ze nog lezen en afstemmen, maar niet wijzigen, verwijderen of toevoegen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ainda podem ser lidos e conciliados, mas não alterados, apagados nem acrescentados."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Их можно читать и сверять, но нельзя изменять, удалять или добавлять новые."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "仍可查看和对账，但无法更改、删除或添加。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "仍可檢視和對帳，但無法變更、刪除或加入。"
      }
     }
    }
@@ -129795,6 +132798,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Не удалось прочитать эту книгу. В ней ничего не изменено."
+     }
+    }
+   }
+  },
+  "This book locks entries that are older than %lld days. You can change that under Book options.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يقفل هذا الدفتر القيود الأقدم من %lld يوم. يمكنك تغيير ذلك ضمن خيارات الدفتر."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dieses Buch sperrt Buchungen, die älter als %lld Tage sind. Das kannst du unter Buchoptionen ändern."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este libro bloquea los asientos de más de %lld días. Puedes cambiarlo en Opciones del libro."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce livre verrouille les écritures de plus de %lld jours. Vous pouvez le modifier dans Options du livre."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo libro blocca i movimenti più vecchi di %lld giorni. Puoi cambiarlo in Opzioni del libro."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この帳簿では%lld日より前の取引がロックされます。「帳簿のオプション」で変更できます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 장부는 %lld일보다 오래된 거래를 잠급니다. ‘장부 옵션’에서 변경할 수 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dit boek vergrendelt boekingen ouder dan %lld dagen. Je kunt dat wijzigen bij Boekopties."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este livro bloqueia lançamentos com mais de %lld dias. Você pode mudar isso em Opções do livro."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В этой книге заблокированы проводки старше %lld дн. Это можно изменить в разделе «Параметры книги»."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此账簿会锁定超过 %lld 天的交易。您可以在“账簿选项”中更改。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此帳簿會鎖定超過 %lld 天的交易。您可以在「帳簿選項」中變更。"
      }
     }
    }
@@ -131339,6 +134419,160 @@
     }
    }
   },
+  "This is not a list of accounts. The file needs the columns \"Type\" and \"Full Account Name\", as GnuCash writes them.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هذه ليست قائمة حسابات. يحتاج الملف إلى العمودين \"Type\" و\"Full Account Name\" كما يكتبهما GnuCash."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das ist keine Kontenliste. Die Datei braucht die Spalten \"Type\" und \"Full Account Name\", wie GnuCash sie schreibt."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esto no es una lista de cuentas. El archivo necesita las columnas \"Type\" y \"Full Account Name\", como las escribe GnuCash."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce n’est pas une liste de comptes. Le fichier doit avoir les colonnes \"Type\" et \"Full Account Name\", comme GnuCash les écrit."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo non è un elenco di conti. Il file deve avere le colonne \"Type\" e \"Full Account Name\", come le scrive GnuCash."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "勘定科目のリストではありません。GnuCashが書き出す\"Type\"と\"Full Account Name\"の列が必要です。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "계정 목록이 아닙니다. GnuCash가 만드는 \"Type\" 열과 \"Full Account Name\" 열이 필요합니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dit is geen lijst met rekeningen. Het bestand moet de kolommen \"Type\" en \"Full Account Name\" hebben, zoals GnuCash ze schrijft."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Isto não é uma lista de contas. O arquivo precisa das colunas \"Type\" e \"Full Account Name\", como o GnuCash as grava."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Это не список счетов. В файле должны быть столбцы \"Type\" и \"Full Account Name\", как их пишет GnuCash."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "这不是科目列表。文件需要有 GnuCash 写入的\"Type\"列和\"Full Account Name\"列。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "這不是科目列表。檔案需要有 GnuCash 寫入的\"Type\"欄和\"Full Account Name\"欄。"
+     }
+    }
+   }
+  },
+  "This is not a list of customers or vendors. The file needs headings such as \"id\", \"company\", \"name\" and \"email\", or GnuCash's columns.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هذه ليست قائمة عملاء أو موردين. يحتاج الملف إلى عناوين مثل \"id\" و\"company\" و\"name\" و\"email\"، أو أعمدة GnuCash."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das ist keine Liste von Kunden oder Lieferanten. Die Datei braucht Überschriften wie \"id\", \"company\", \"name\" und \"email\" oder die Spalten von GnuCash."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esto no es una lista de clientes o proveedores. El archivo necesita encabezados como \"id\", \"company\", \"name\" y \"email\", o las columnas de GnuCash."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce n’est pas une liste de clients ou de fournisseurs. Le fichier doit avoir des en-têtes tels que \"id\", \"company\", \"name\" et \"email\", ou les colonnes de GnuCash."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo non è un elenco di clienti o fornitori. Il file deve avere intestazioni come \"id\", \"company\", \"name\" ed \"email\", o le colonne di GnuCash."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "顧客または仕入先のリストではありません。\"id\"、\"company\"、\"name\"、\"email\"などの見出し、またはGnuCashの列が必要です。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "고객 또는 공급업체 목록이 아닙니다. \"id\", \"company\", \"name\", \"email\" 같은 제목이나 GnuCash 열이 필요합니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dit is geen lijst met klanten of leveranciers. Het bestand heeft koppen als \"id\", \"company\", \"name\" en \"email\" nodig, of de kolommen van GnuCash."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Isto não é uma lista de clientes ou fornecedores. O arquivo precisa de títulos como \"id\", \"company\", \"name\" e \"email\", ou das colunas do GnuCash."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Это не список клиентов или поставщиков. В файле нужны заголовки \"id\", \"company\", \"name\" и \"email\" или столбцы GnuCash."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "这不是客户或供应商列表。文件需要\"id\"、\"company\"、\"name\"、\"email\"等标题，或 GnuCash 的列格式。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "這不是客戶或供應商列表。檔案需要\"id\"、\"company\"、\"name\"、\"email\"等標題，或 GnuCash 的欄位格式。"
+     }
+    }
+   }
+  },
   "This is the same switch as Get Online Quotes in GnuCash. Shares outside the US need the symbol with its market, such as TSCO.LON.": {
    "extractionState": "manual",
    "localizations": {
@@ -131566,6 +134800,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "لم يعد هذا المشروع في دفترك. اختر مشروعًا آخر."
+     }
+    }
+   }
+  },
+  "This kind of account cannot be there.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يمكن أن يكون هذا النوع من الحسابات هناك."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese Kontoart kann dort nicht stehen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este tipo de cuenta no puede estar ahí."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce type de compte ne peut pas être là."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo tipo di conto non può stare lì."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この種類の勘定科目はそこに置けません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 종류의 계정은 그 위치에 둘 수 없습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dit soort rekening kan daar niet staan."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este tipo de conta não pode ficar aí."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Счёт такого вида не может там находиться."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "该类型的科目不能放在那里。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此類型的科目不能放在那裡。"
      }
     }
    }
@@ -141361,6 +144672,83 @@
     }
    }
   },
+  "What": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المحتوى"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Was"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Qué"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quoi"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cosa"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "内容"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "내용"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wat"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O quê"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Что"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "内容"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "內容"
+     }
+    }
+   }
+  },
   "What is dated after that day is due a month later. 0 is the last day of the month. The discount is a note, and nothing is taken off by itself.": {
    "extractionState": "manual",
    "localizations": {
@@ -146366,6 +149754,160 @@
     }
    }
   },
+  "Your book has another price for this day.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "في دفترك سعر آخر لهذا اليوم."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dein Buch hat für diesen Tag einen anderen Kurs."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu libro tiene otro precio para este día."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre livre a un autre cours pour ce jour."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il libro ha un altro prezzo per questo giorno."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿にはこの日の別の価格があります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부에 이 날짜의 다른 가격이 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je boek heeft een andere prijs voor deze dag."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O seu livro tem outro preço para este dia."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В книге есть другая цена за этот день."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "账簿中这一天有另一个价格。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿中這一天有另一個價格。"
+     }
+    }
+   }
+  },
+  "Your book has no %@. Add it under Shares and funds first.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يوجد %@ في دفترك. أضفه أولًا ضمن الأسهم والصناديق."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dein Buch hat kein %@. Füge es zuerst unter „Aktien und Fonds“ hinzu."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu libro no tiene %@. Añádelo primero en Acciones y fondos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre livre n’a pas %@. Ajoutez-le d’abord sous Actions et fonds."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il libro non ha %@. Aggiungilo prima in Azioni e fondi."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿に%@がありません。先に「株式とファンド」で追加してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부에 %@이(가) 없습니다. 먼저 ‘주식과 펀드’에서 추가하십시오."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je boek heeft geen %@. Voeg het eerst toe bij Aandelen en fondsen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O seu livro não tem %@. Adicione primeiro em Ações e fundos."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В книге нет %@. Сначала добавьте в разделе «Акции и фонды»."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "账簿中没有 %@。请先在“股票和基金”中添加。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿中沒有 %@。請先在「股票和基金」中加入。"
+     }
+    }
+   }
+  },
   "Your book has no price that says what %@ is worth in %@. Add one under Settings, Prices.": {
    "extractionState": "manual",
    "localizations": {
@@ -148984,6 +152526,83 @@
     }
    }
   },
+  "read-only, lock, days, red line, split action, number, properties": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "للقراءة فقط، قفل، أيام، رقم، خصائص"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "schreibgeschützt, sperren, Tage, rote Linie, Nummer, Eigenschaften"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "solo lectura, bloquear, días, línea roja, número, propiedades"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "lecture seule, verrouiller, jours, ligne rouge, numéro, propriétés"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "sola lettura, bloccare, giorni, linea rossa, numero, proprietà"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "読み取り専用, ロック, 日数, 赤い線, 番号, プロパティ"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "읽기 전용, 잠금, 일수, 빨간 선, 번호, 속성"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "alleen-lezen, vergrendelen, dagen, rode lijn, nummer, eigenschappen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "somente leitura, bloquear, dias, linha vermelha, número, propriedades"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "только чтение, блокировка, дни, красная линия, номер, свойства"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "只读, 锁定, 天数, 红线, 编号, 属性"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "唯讀, 鎖定, 天數, 紅線, 編號, 屬性"
+     }
+    }
+   }
+  },
   "record %lld: %@": {
    "extractionState": "manual",
    "localizations": {
@@ -150135,6 +153754,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "已略過（日期無效）"
+     }
+    }
+   }
+  },
+  "spreadsheet, Excel, account tree, prices, customers, vendors, table": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "جدول بيانات، إكسل، شجرة الحسابات، أسعار، عملاء، موردون، جدول"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tabelle, Excel, Kontenplan, Kurse, Kunden, Lieferanten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "hoja de cálculo, Excel, plan de cuentas, precios, clientes, proveedores, tabla"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "tableur, Excel, plan comptable, cours, clients, fournisseurs, tableau"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "foglio di calcolo, Excel, piano dei conti, prezzi, clienti, fornitori, tabella"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "表計算, Excel, 勘定科目表, 価格, 顧客, 仕入先, 表"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "스프레드시트, 엑셀, 계정 과목표, 가격, 고객, 공급업체, 표"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "spreadsheet, Excel, rekeningschema, prijzen, klanten, leveranciers, tabel"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "planilha, Excel, plano de contas, preços, clientes, fornecedores, tabela"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "таблица, Excel, план счетов, цены, клиенты, поставщики"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "电子表格, Excel, 科目表, 价格, 客户, 供应商, 表格"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "試算表, Excel, 科目表, 價格, 客戶, 供應商, 表格"
+     }
+    }
+   }
+  },
+  "spreadsheet, Excel, account tree, transactions, table": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "جدول بيانات، إكسل، شجرة الحسابات، معاملات، جدول"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tabelle, Excel, Kontenplan, Buchungen, Transaktionen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "hoja de cálculo, Excel, plan de cuentas, transacciones, tabla"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "tableur, Excel, plan comptable, transactions, tableau"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "foglio di calcolo, Excel, piano dei conti, transazioni, tabella"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "表計算, Excel, 勘定科目表, 取引, 表"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "스프레드시트, 엑셀, 계정 과목표, 거래, 표"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "spreadsheet, Excel, rekeningschema, transacties, tabel"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "planilha, Excel, plano de contas, transações, tabela"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "таблица, Excel, план счетов, транзакции"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "电子表格, Excel, 科目表, 交易, 表格"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "試算表, Excel, 科目表, 交易, 表格"
      }
     }
    }
