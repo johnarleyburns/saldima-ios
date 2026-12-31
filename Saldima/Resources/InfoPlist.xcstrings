@@ -16,6 +16,12 @@
       "value": "يستخدم Saldima الكاميرا لتصوير الإيصالات."
      }
     },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima bruger kameraet til at fotografere kvitteringer."
+     }
+    },
     "de": {
      "stringUnit": {
       "state": "translated",
@@ -26,6 +32,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima usa la cámara para fotografiar recibos."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima käyttää kameraa kuittien kuvaamiseen."
      }
     },
     "fr": {
@@ -52,6 +64,12 @@
       "value": "Saldima는 영수증을 촬영하기 위해 카메라를 사용합니다."
      }
     },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima bruker kameraet til å ta bilde av kvitteringer."
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -68,6 +86,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima использует камеру, чтобы фотографировать чеки."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima använder kameran för att fotografera kvitton."
      }
     },
     "zh-Hans": {
@@ -99,6 +123,12 @@
       "value": "يطلب Saldima بصمة الوجه Face ID قبل عرض دفترك."
      }
     },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima beder om Face ID, før dit regnskab vises."
+     }
+    },
     "de": {
      "stringUnit": {
       "state": "translated",
@@ -109,6 +139,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima pide Face ID antes de mostrar tu libro."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima pyytää Face ID:tä ennen kuin näyttää kirjanpitosi."
      }
     },
     "fr": {
@@ -135,6 +171,12 @@
       "value": "Saldima는 장부를 표시하기 전에 Face ID를 요청합니다."
      }
     },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima ber om Face ID før regnskapet ditt vises."
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -151,6 +193,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima запрашивает Face ID, прежде чем показать вашу книгу."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima ber om Face ID innan din bok visas."
      }
     },
     "zh-Hans": {

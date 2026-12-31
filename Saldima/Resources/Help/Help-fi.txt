@@ -1,0 +1,746 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% Saldiman ohje suomeksi. Help-en.txt kertoo, miten se kirjoitetaan.
+
+# Ensiaskeleet
+
+## saldima | Mitä Saldima tekee
+? tietoja, yksityisyys, tili, hinta, ilman verkkoa
+Saldima pitää kotitalouden tai pienen yrityksen kirjanpitoa iPhonessasi. Kirjanpidossa ovat tilisi, kaikki niille tullut ja niiltä lähtenyt, laskusi ja ostolaskusi sekä raportit, jotka tästä kaikesta syntyvät.
+Kirjautumista ja palvelinta ei ole. Kirjanpito on tiedosto tässä iPhonessa, salattuna pääsykoodisi takana. Se on samanlainen tiedosto kuin tietokoneen GnuCashin käyttämä, joten voit ottaa sen mukaasi milloin tahansa.
+- {{Accounts}} näyttää, mitä omistat, olet velkaa, ansaitset ja kulutat.
+- Kohdassa {{Review}} pankkisi tapahtumat odottavat luokkaa.
+- {{Receipts}} säilyttää kuvat kuiteistasi.
+- {{More}} luettelee kaiken, mitä Saldima osaa.
+- {{Find}} etsii kirjanpidostasi, kaikista toiminnoista ja tästä ohjeesta.
+> Kirjanpitosi on vain tässä iPhonessa. Ota varmuuskopio käyttöön ensimmäisen viikon aikana.
+@ start, double, backup
+
+## start | Aloita uusi kirjanpito | -
+? uusi, aloita, käyttöönotto, tilikartta, malli, esittely
+1. Napauta kohdassa {{Accounts}} vasemmassa yläkulmassa kirjanpitoja ja sitten {{Start a new book}}.
+2. Anna sille nimi, esimerkiksi yrityksesi nimi, ja valitse valuutta, jossa elät.
+3. Valitse {{Starting accounts}}, jotka ovat lähellä sitä, mitä teet. Voit muuttaa niistä jokaista myöhemmin.
+4. Napauta {{Start}}.
+Kirjoita sitten, mitä sinulla on tänään: avaa jokainen pankkitili, kortti ja laina kohdasta {{Show all accounts}}, tai lisää se painikkeella + ja kirjoita sen saldo kohtaan {{In it so far}} tai {{Owed so far}}.
+> Valitse aloituspäivä, esimerkiksi kuukauden tai vuoden ensimmäinen. Kaikki sitä aiempi sisältyy näihin ensimmäisiin saldoihin.
+Jos haluat ensin katsella ympärillesi, avaa esittelykirjanpito. Mikään siinä ei ole totta, ja voit poistaa sen kohdassa {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Avaa GnuCash-kirjanpito | -
+? tuo, gnucash-tiedosto, tietokone, xml, sqlite, siirrä
+1. Laita GnuCash-tiedosto paikkaan, jonka Tiedostot-sovellus näkee, esimerkiksi iCloud Driveen.
+2. Napauta kohdassa {{Accounts}} vasemmassa yläkulmassa kirjanpitoja ja sitten {{Open a GnuCash file or backup}}.
+3. Valitse tiedosto.
+Saldima käyttää kopiota. Alkuperäinen tiedostosi ei muutu, ellet pyydä Saldimaa pitämään sitä ajan tasalla.
+> Sekä XML- että SQLite-muodossa tallennetut tiedostot avautuvat. Jos kirjanpitosi on MySQL- tai PostgreSQL-tietokannassa, tallenna se ensin XML-muodossa tietokoneen GnuCashissa.
+@ step, backup
+
+## double | Miten kahdenkertainen kirjanpito toimii
+? debet, kredit, kirjanpito, perusteet, tasapaino, yhtälö, opi
+Raha ei koskaan synny eikä katoa. Se siirtyy tililtä toiselle. Siksi jokaisella viennillä on ainakin kaksi puolta, ja ne ovat yhteensä aina nolla.
+- Ostat kortilla paperia 20 eurolla: 20 enemmän tilille Toimistotarvikkeet, 20 enemmän korttivelkaa.
+- Asiakas maksaa sinulle 500 euroa: 500 enemmän pankissa ja 500 tuloa.
+- Siirrät 300 euroa säästötilille: 300 vähemmän yhdellä tilillä, 300 enemmän toisella. Mitään ei ansaittu eikä kulutettu.
+Se, mitä omistat, miinus se, mitä olet velkaa, on sinun. Sitä sanotaan omaksi pääomaksi. Tulot kasvattavat sitä ja kulut pienentävät sitä.
+Et tarvitse Saldimassa sanoja debet ja kredit. Jos haluat ne: debet lisää omaisuutta ja kuluja, kredit lisää velkoja, omaa pääomaa ja tuloja.
+> Jos puolet eivät olisi yhteensä nolla, jotain olisi unohtunut. Saldima ei tallenna sellaista vientiä.
+@ accounts, expense, kinds
+
+## kinds | Viisi tilityyppiä
+? varat, velka, oma pääoma, tulo, kulu, tyyppi, luokka
+- Varat ovat sitä, mitä omistat: pankkitilit, käteinen, laitteet ja asiakkaiden velat sinulle.
+- Velat ovat sitä, mitä olet velkaa: luottokortit, lainat, keräämäsi verot ja maksamattomat ostolaskut.
+- Oma pääoma on se, mitä sinulle jää: sijoittamasi, nostamasi ja aiempien vuosien voitto.
+- Tulot kertovat, mistä raha tulee: myynti, palkkiot, korot.
+- Kulut kertovat, mihin raha menee: vuokra, tarvikkeet, matkat.
+Varoilla, veloilla ja omalla pääomalla on saldo joka päivä. Se on taseesi. Tulot ja kulut lasketaan ajalta, esimerkiksi kuukaudelta. Se on tuloslaskelmasi.
+> Luokkakin on tili. Kun Saldima kysyy luokkaa, se näyttää tulo- ja kulutilisi.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Lisää ja järjestä tilejä | accounts
+? uusi tili, tilikartta, luokka, nimeä uudelleen, siirrä, poista, piilota, ryhmä, numero
+1. Napauta kohdassa {{Accounts}} {{Show all accounts}} ja sitten yläreunasta uuden tilin painiketta.
+2. Kirjoita nimi ja valitse tyyppi.
+3. Valitse kohdassa {{Inside}} tili, johon se kuuluu, esimerkiksi Kulut.
+4. Napauta {{Save}}.
+Kun haluat muuttaa tiliä, pidä sormea sen päällä luettelossa ja napauta {{Edit account}}. Siellä voit myös numeroida sen sisällä olevat tilit, antaa sille värin, piilottaa sen tai poistaa sen. Jos sillä on tapahtumia, sinulta kysytään, minne ne siirretään.
+- Muutamaa tiliä on helpompi pitää. Lisää tili, kun haluat nähdä sen summan raportissa.
+- Tilillä, joka vain kokoaa muita, ei ole omia tapahtumia.
+- Piilota se, mitä et enää käytä. Sen historia säilyy.
+{{Add starting accounts…}}, kohdan {{All accounts}} valikossa, lisää tilejä elämäsi toiselle osalle, esimerkiksi yritykselle tai vuokra-asunnolle. Se, mitä sinulla on, pysyy ennallaan.
+@ kinds, limits, merge
+
+# Joka päivä
+
+## expense | Kirjaa kulu tai tulo | -
+? lisää, uusi vienti, kirjaa, kulutus, osto, myynti, käsin, tapahtuma
+1. Napauta kohdassa {{Accounts}} yläreunasta +.
+2. Valitse {{Expense}}, {{Income}} tai {{Transfer}}.
+3. Kirjoita summa ja mitä se koski.
+4. Valitse tili, jolta tai jolle maksettiin, ja luokka.
+5. Tarkista päivä ja napauta {{Save}}.
+Kohdassa {{More}} voit lisätä numeron, esimerkiksi sekin, ja huomautuksia.
+> Jos pankkisi on yhdistetty, tarvitset tätä vain käteiselle ja sille, mitä pankki ei näe. Kaikki muu tulee kohtaan {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Jaa maksu useaan luokkaan | -
+? useita, jaa, osat, ruokakauppa, monta luokkaa
+Yhdellä kuitilla on usein monta asiaa: paperia toimistoon ja lounas.
+1. Aloita uusi vienti tai avaa vanha ja napauta {{Edit}}.
+2. Napauta {{Split…}}.
+3. Anna jokaiselle riville luokka ja summa. Viimeinen rivi ottaa loput, kunnes kirjoitat siihen jotain.
+4. Napauta {{Add a line}}, kun tarvitset lisää, ja {{Save}}, kun osat ovat yhteensä koko summa.
+@ expense, sales-tax
+
+## transfer | Siirrä rahaa omien tiliesi välillä | -
+? siirto, säästöt, maksa luottokortti, korttimaksu, pankkiautomaatti, nosta käteistä
+Rahan siirtäminen ei ole tulo eikä kulu, joten sillä ei ole luokkaa.
+1. Aloita uusi vienti ja valitse {{Transfer}}.
+2. Valitse, mistä raha tulee ja minne se menee.
+3. Kirjoita summa ja napauta {{Save}}.
+Käytä tätä, kun:
+- maksat luottokorttisi pankkitililtä. Ostoksesi oli kulu jo sinä päivänä, kun ostit sen.
+- nostat käteistä automaatista: pankista tilille Käteinen.
+- siirrät rahaa säästöön.
+> Jos molemmat tilit on yhdistetty, kumpikin pankki ilmoittaa oman puolensa. Kirjaa toinen siirtona ja kohdista toinen siihen kohdassa {{Review}}.
+@ review, match, owner
+
+## change | Muuta, kopioi, mitätöi tai poista vienti | -
+? muokkaa, korjaa, virhe, peru, poista, väärin
+Avaa vienti sen tililtä tai kohdasta {{Find}}.
+- {{Edit}} muuttaa mitä tahansa siinä.
+- {{Copy}}, pisteiden alla, aloittaa uuden samanlaisen.
+- {{Void…}} säilyttää viennin ja syyn, mutta sitä ei lasketa. Voit perua sen.
+- {{Reverse…}} kirjaa samat summat toisin päin toiselle päivälle ja jättää tämän rauhaan. Käytä sitä, kun kuukausi on jo valmis.
+- {{Delete…}} poistaa sen lopullisesti.
+> Mitätöi se, mistä muut voivat myöhemmin kysyä, esimerkiksi sekki, jota ei koskaan lunastettu. Poista se, mikä vain kirjoitettiin väärin.
+Laskun kirjoittamaa vientiä muutetaan laskulla, jotta molemmat pysyvät samoina.
+@ locked, reconcile
+
+## receipt | Säilytä kuitit | links
+? kuva, skannaa, tosite, kamera, tarkastus
+1. Napauta kohdassa {{Receipts}} + ja ota kuva tai valitse sellainen, joka sinulla on.
+2. Saldima lukee siitä summan, päivän ja kaupan puhelimessa. Tarkista ne.
+3. Valitse luokka ja miltä tililtä maksettiin, ja napauta {{Save}}.
+Jos osto on jo kirjanpidossasi, Saldima näyttää sen, ja voit liittää kuvan siihen.
+Voit myös avata minkä tahansa viennin ja napauttaa siellä {{Add photo}}.
+{{Linked files and pages}} luettelee kaikki viennit, laskut ja ostolaskut, joissa on linkki verkkosivulle tai tietokoneesi tiedostoon.
+> Kuvat säilytetään kirjanpidossasi. Ne ovat varmuuskopioissasi ja zip-tiedostossa, jonka teet kohdassa {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Löydä mitä tahansa
+? hae, etsi, missä, summa, suodatin
+Avaa {{Find}} ja kirjoita.
+- Nimi, muistiinpano, huomautus tai numero löytää vientejä: ”rautakauppa”, ”1042”.
+- Summa löytää jokaisen viennin, jossa se on: ”31,98”.
+- Sanat kuten ”arvonlisävero” löytävät sivun, joka hoitaa sen, raportin ja tämän ohjeen.
+Yläreunan suodatin rajaa viennit tiliin, aikaan, summaan mistä mihin ja siihen, onko ne täsmäytetty. Voit käyttää sitä kirjoittamatta mitään.
+@ change
+
+## repeat | Yhä uudelleen toistuvat viennit | scheduled
+? ajastettu, toistuva, vuokra, tilaus, kuukausittain, automaattinen, muistutus
+Vuokra, palkka tai tilaus tarvitsee kirjoittaa vain kerran.
+1. Napauta kohdassa {{More}} {{Scheduled}} ja sitten +.
+2. Täytä vienti kuten tavallisesti.
+3. Valitse, kuinka usein se tulee ja milloin se päättyy.
+4. Päätä, kirjaako Saldima sen päivänään itsestään vai näyttääkö se sen sinulle ensin.
+Voit myös avata olemassa olevan viennin ja napauttaa pisteiden alta {{Repeat…}}.
+Valmiina oleva on ylimpänä kohdassa {{Scheduled}}. Napauta {{Enter}}, tai {{Skip}} vain tämän kerran osalta.
+> Jos myös pankkisi ilmoittaa maksun, kohdista ne kohdassa {{Review}}, jottei sitä lasketa kahdesti.
+@ loan, budget, match
+
+# Pankki ja kortit
+
+## link | Yhdistä pankkisi | banks
+? yhteys, simplefin, automaattinen, lataa, synkronoi
+Yhdistetty pankki tuo uudet tapahtumat kohtaan {{Review}}. Saldima voi lukea ne. Se ei voi koskaan siirtää rahaa.
+1. Napauta kohdassa {{More}} {{Linked banks}} ja sitten {{Link a bank}}.
+2. Valitse maa, jossa pankkisi on. Sivu näyttää, mikä siellä toimii.
+3. Yhdysvalloissa ja Kanadassa rekisteröidy SimpleFINin verkkosivustolla, yhdistä pankkisi siellä ja kopioi setup-token.
+4. Liitä token Saldimaan.
+5. Valitse jokaiselle pankin tilille vastaava tili kirjanpidostasi tai anna luoda uusi.
+SimpleFIN on erillinen palvelu, joka maksaa vähän. Saldimalla ei ole sopimusta sen kanssa eikä se ansaitse siitä mitään.
+Saldima kysyy pankistasi vain, kun napautat {{Check bank now}} tai yhdistät pankin.
+> Eikö pankillesi ole palvelua? Lataa tiliotteet sen verkkosivustolta ja tuo ne. Kaikki muu toimii samalla tavalla.
+@ german-bank, import, review
+
+## german-bank | Yhdistä saksalainen pankki | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, saksa
+Saldima keskustelee saksalaisten pankkien kanssa suoraan FinTS-yhteydellä, ilman mitään välissä, ja vain lukee.
+1. Napauta kohdassa {{More}} {{Linked banks}}, sitten {{Link a bank}}, ja valitse Saksa.
+2. Kirjoita pankkinumero, jossa on kahdeksan numeroa, sekä verkkopankkisi käyttäjätunnus ja PIN-koodi.
+3. Jos pankkisi ei ole luettelossa, kirjoita myös sen FinTS-osoite. Se on pankin ohjesivuilla.
+4. Napauta {{Connect}} ja vahvista TAN-koodilla tai pankkisi sovelluksessa.
+5. Valitse tilit ja napauta {{Link}}.
+Useimmat pankit pyytävät vahvistuksen uudelleen joidenkin kuukausien kuluttua. Se on niiden sääntö.
+> Säilytä PIN-koodi avainnipussa vain, jos haluat. Ilman sitä kirjoitat sen joka kerta.
+@ link, review
+
+## import | Tuo tiliote | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, lataa, tiliote
+1. Lataa pankkisi verkkosivustolta yhden tilin tapahtumat. QFX tai OFX on paras, sitten QIF tai CSV.
+2. Napauta kohdassa {{Review}} tai {{More}} {{Import statements}} ja valitse tiedostot. Voit valita useita kerralla.
+3. Valitse tili, johon ne kuuluvat, ja katso ensimmäisiä rivejä. Jos raha sisään ja ulos ovat väärin päin, napauta {{Turn around}}.
+4. Napauta {{Add}}. Tapahtumat odottavat kohdassa {{Review}}.
+Voit tuoda päällekkäisiä tiedostoja. Jo aiemmin tullut jätetään pois.
+> Jos sinulla on vain PDF, avustaja voi lukea sen omalla avaimellasi. Saldima tarkistaa, että kaikki täsmää loppusaldoon sentilleen. Jos ei täsmää, mitään ei oteta.
+@ review, reconcile, assistant, year
+
+## review | Lajittele uudet tapahtumat | -
+? luokittele, saapuneet, vahvista, luokka, odottaa, ehdotus
+Kaikki pankistasi ja tuoduista tiedostoista odottaa kohdassa {{Review}}, ja se lasketaan vasta, kun vahvistat sen.
+1. Katso ehdotettua luokkaa. Saldima oppii siitä, mitä olet valinnut samalle kaupalle aiemmin.
+2. Valitse toinen napauttamalla sitä.
+3. Napauta {{Confirm}}, tai vahvista kerralla kaikki, joilla on luokka.
+- {{Match}} liittää sen johonkin, mikä on jo kirjanpidossasi, jottei sitä lasketa kahdesti.
+- {{Record payment}} maksaa sillä avoimen laskun tai ostolaskun.
+- {{Skip}} jättää sen pois. Voit palauttaa sen kohdasta {{Skipped}}.
+> Kymmenen minuuttia viikossa on helpompaa kuin kokonainen päivä maaliskuussa.
+@ match, customer-pays, transfer
+
+## match | Kun jokin on kirjanpidossasi kahdesti | -
+? kaksoiskappale, kahdesti, tupla, kohdista, sama
+Näin käy, kun kirjaat oston käsin ja pankki ilmoittaa sen myöhemmin.
+Kohdassa {{Review}} Saldima merkitsee sen, mikä näyttää olevan jo kirjanpidossasi: sama tili ja summa, enintään kolmen päivän ero.
+- Napauta {{Match}}, niin ne liitetään yhteen. Mitään ei lisätä, ja luokkasi ja kuittisi säilyvät.
+- Napauta {{Not the same}}, jos todella ostit saman asian kahdesti.
+- Kun moni täsmää, voit hoitaa kaikki yhdellä napautuksella.
+Jos molemmat ovat jo kirjanpidossasi, avaa se, jolla ei ole kuittia, ja poista se.
+@ review, change
+
+## reconcile | Täsmäytä kirjanpitosi tiliotteeseen | reconcile
+? täsmäytä, saldo, merkitse, tiliote, kuun loppu, päättäminen
+Täsmäytys todistaa, että kirjanpitosi ja pankki sanovat samaa. Tee se kerran kuussa jokaiselle pankkitilille ja kortille.
+1. Napauta kohdassa {{More}} {{Reconcile}} ja valitse tili.
+2. Kirjoita tiliotteen päivä ja loppusaldo.
+3. Merkitse kaikki, mikä on tiliotteella. Pankin vahvistamat on jo merkitty.
+4. Kun siinä lukee {{It adds up}}, napauta {{Finish}}.
+Eikö aika riitä? Napauta {{Close}} ja säilytä merkinnät myöhemmäksi.
+- {{Enter what is missing}} avaa uuden viennin jäljellä olevalla summalla, kulua tai korkoa varten, josta vain tiliote tietää.
+- {{Show the entry}}, kun pidät sormea rivin päällä, avaa sen korjattavaksi.
+- {{With the accounts inside}} on tiliotteelle, joka kattaa useita tilejä. Myös osakkeet voi täsmäyttää: kirjoita, kuinka monta välittäjä sanoo sinulla olevan.
+> Jos vain muutama on jäljellä, {{Find what adds up}} kokeilee niiden kaikki yhdistelmät ja merkitsee sopivan.
+@ difference, import, limits
+
+## difference | Kun se ei täsmää
+? erotus, väärin, virhe, poikkeama, epätasapaino
+Katso jäljellä olevaa erotusta. Se kertoo usein, mikä on vialla.
+- Se on yhden tapahtuman summa: se puuttuu tai on kirjanpidossa kahdesti.
+- Se on kaksi kertaa jokin summa: se kirjattiin väärin päin, rahana sisään eikä ulos.
+- Se on jaollinen yhdeksällä: kaksi numeroa on vaihtanut paikkaa, esimerkiksi 54 ja 45.
+- Se on pieni ja tulee joka kuukausi: pankin kulu tai korko, jota ei kirjattu.
+Tarkista myös alkusaldo. Jos se ei ole edellisen tiliotteesi saldo, jotain täsmäytettyä on sen jälkeen muutettu tai poistettu.
+> Kirjoita erotus kohtaan {{Find}}. Se etsii sitä summaa koko kirjanpidostasi.
+{{Balances}}, pankkitilin tai kortin yläosassa, kertoo tämän päivän saldon kaikella kirjatulla, vahvistetulla ja täsmäytetyllä.
+@ reconcile, match, change
+
+## checks | Tulosta sekkejä | checks
+? sekki, shekki, tulosta, maksa sekillä
+1. Napauta kohdassa {{More}} {{Print checks}} ja valitse pankkitili.
+2. Valitse maksut. Yhtä maksua varten avaa se ja napauta pisteiden alta {{Print check}}.
+3. Valitse sekkiesi asettelu ja mikä niistä on arkilla ensimmäinen.
+4. Tulosta tavalliselle paperille ja vertaa sitä sekkiin. Kohdassa {{Options}} voit siirtää kaikkea hieman.
+> Aseta tulostimen kooksi 100 %, älä sovita sivulle.
+@ bill, change
+
+## cash | Pidä käteiskassaa
+? kassalipas, kassa, pankkiautomaatti, juomarahat, pienet summat
+1. Lisää tili, jonka tyyppi on {{Cash}}, jos sellaista ei ole.
+2. Kun nostat rahaa pankista, kirjaa siirto pankista sille.
+3. Kirjaa siitä maksamasi kuten mikä tahansa muu kulu.
+Laske käteinen silloin tällöin. Jos sitä on vähemmän kuin kirjanpito sanoo, kirjaa erotus kuluksi, esimerkiksi luokkaan Muu.
+> Kuitti jokaisesta summasta on arvokkaampi kuin täydellinen laskenta.
+@ transfer, receipt
+
+# Oppaita yrityksellesi
+
+## business-start | Perusta yrityksen kirjanpito
+? aloita, pienyritys, freelance, itsenäinen, toiminimi, erillinen
+Yksi iltapäivä nyt säästää viikon vuoden lopussa.
+1. Aloita yritykselle oma kirjanpito, yrityksen aloitustileillä. Pidä yksityiset rahasi toisessa kirjanpidossa.
+2. Käytä pankkitiliä ja korttia vain yritykselle. Se auttaa siistiä kirjanpitoa enemmän kuin mikään ohjelma.
+3. Yhdistä pankki tai tuo sen tiliotteet vuoden alusta.
+4. Napauta kohdassa {{More}} {{Your business}} ja kirjoita nimi, osoite ja Y-tunnus, jotka tulevat laskuillesi.
+5. Valitse kohdassa {{Invoices and bills}}, milloin lasku lasketaan tuloksi: kun se on maksettu vai omana päivänään. Käytä sitä, mitä veroilmoituksesi käyttää.
+6. Jos keräät arvonlisäveroa, lisää se kohdassa {{Sales taxes}}.
+7. Kirjaa yritykseen sijoittamasi tilille, jonka tyyppi on {{Equity}}.
+Tee siitä sitten tapa: lajittele {{Review}} kerran viikossa, täsmäytä kerran kuussa ja katso samalla tuloslaskelmaa.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Maksuperuste vai suoriteperuste?
+? maksuperusteen ja suoriteperusteen ero, menetelmä, milloin tulo lasketaan
+Nämä kaksi tapaa eroavat siinä, milloin jokin lasketaan.
+- Kun se on maksettu (maksuperuste): lasku lasketaan tuloksi sinä päivänä, kun rahat tulevat, ja ostolasku kuluksi sinä päivänä, kun maksat sen. Tämä on yksinkertaisempaa, ja useimmat pienet yritykset käyttävät sitä.
+- Omana päivänään (suoriteperuste): lasku lasketaan sinä päivänä, kun kirjoitat sen, oli se maksettu tai ei. Tämä näyttää paremmin, miten kuukausi todella meni, ja suurempien yritysten on usein käytettävä sitä.
+Valitset kerran, kohdassa {{Invoices and bills}} pisteiden alta. Se koskee sekä laskuja että ostolaskuja.
+> Käytä tapaa, jota veroilmoituksesi käyttää. Jos et ole varma, kysy ennen aloittamista siltä, joka sen tekee. Muuttaminen myöhemmin voi vaatia luvan verottajalta.
+@ invoice, bill, taxes
+
+## invoice | Kirjoita ja lähetä lasku | invoices
+? laskuta asiakasta, myy, veloita, tarjous, lähetä, pdf
+1. Napauta kohdassa {{More}} {{Invoices and bills}} ja sitten +.
+2. Valitse asiakas tai kirjoita uusi nimi.
+3. Kirjoita joka riville, mitä se koskee, määrä, hinta ja tulon luokka.
+4. Aseta päivä ja eräpäivä. Maksuehdot voivat tehdä sen puolestasi.
+5. Napauta {{Save}}. Nyt se on luonnos, eikä vielä millään tilillä.
+6. Avaa se, tarkista se ja kirjaa se.
+7. Napauta {{Print or send}}, niin voit jakaa sen PDF-tiedostona.
+Katso ennen ensimmäistä sivun valintoja: logosi ja muutama sana loppuun, esimerkiksi miten sinulle maksetaan.
+{{Move up}} ja {{Move down}} muuttavat rivien järjestystä.
+> Huomasitko virheen kirjaamisen jälkeen? {{Turn back into a draft}}, muuta se ja kirjaa uudelleen. Kun asiakas on saanut sen, hyvityslasku on siistimpi.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Kun asiakas maksaa | invoices
+? maksu, saatu, maksettu lasku, talletus, asiakkaan sekki
+Jos pankkisi on yhdistetty, odota, että rahat näkyvät kohdassa {{Review}}. Saldima näkee, että ne sopivat avoimeen laskuun. Napauta {{Record payment}}.
+Muuten:
+1. Avaa lasku ja napauta {{Record a payment}}.
+2. Kirjoita, paljonko tuli, milloin ja mille tilille.
+3. Napauta {{Save}}.
+- Osa siitä: kirjoita, mitä tuli. Loput jää avoimeksi.
+- Liikaa: loput säilyy etukäteen maksettuna, ja voit käyttää sen seuraavaan laskuun.
+- Yksi talletus useasta laskusta: valitse ne yhdessä, kun lajittelet talletuksen kohdassa {{Review}}.
+> Älä koskaan kirjaa rahoja itse tuloksi, kun niistä on lasku. Ne laskettaisiin kahdesti.
+@ invoice, late, prepaid
+
+## prepaid | Ennakot ja etukäteen maksettu raha | invoices
+? ennakko, käsiraha, etumaksu, ennakkomaksu, maksettu liikaa
+Maksoiko asiakas enemmän kuin laskun verran? Kirjaa kaikki maksuna. Loput näkyy kohdassa {{Invoices and bills}} otsikon {{Paid ahead}} alla. Avaa saman asiakkaan seuraava lasku ja käytä se siellä.
+Ennakko ennen laskua ei ole vielä tuloa. Olet velkaa työn tai rahat takaisin.
+1. Lisää tili, jonka tyyppi on {{Something you owe}}, esimerkiksi Asiakkaiden ennakot.
+2. Kun ennakko tulee, valitse se tili sen luokaksi.
+3. Lisää työn laskulle rivi ”Vähennetään ennakko” nollaa pienemmällä hinnalla, esimerkiksi -200, ja samalla tilillä luokkana.
+4. Kirjaa se. Asiakas on velkaa loput, ja Asiakkaiden ennakot on taas nollassa.
+Jos työtä ei koskaan tehdä, anna rahat takaisin siirrolla pankista tilille Asiakkaiden ennakot.
+> Maksuperusteella monet verottajat haluavat ennakon tuloksi sinä päivänä, kun se tulee. Kysy veroilmoituksesi tekijältä.
+@ customer-pays, credit-note
+
+## late | Kuka on sinulle vielä velkaa | customers
+? myöhässä, ikäjakauma, saatava, maksamaton, muistutus, perintä
+{{Invoices and bills}} näyttää yläosassa, mikä on avoinna ja mikä myöhässä, samoin kohdan {{Accounts}} ensimmäinen sivu. Napauta sitä, niin näet iän mukaan: ei vielä erääntynyt, 1–30 päivää myöhässä ja niin edelleen.
+- Yhden asiakkaan osalta avaa {{Customers}}, valitse nimi ja napauta {{Invoices and payments}}. Voit lähettää sen luettelon muistutuksena.
+- Soita ennen kuin kirjoitat. Useimmat myöhästyneet maksut ovat kadonneita laskuja.
+- Lyhyemmät maksuajat ja pieni alennus nopeasta maksusta auttavat enemmän kuin kolmas muistutus.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Kun asiakas ei koskaan maksa
+? luottotappio, poista saatava, epävarma, tappio
+Maksuperusteella maksamaton lasku ei koskaan tullut tuloksi, joten verotuksessa ei ole mitään vähennettävää. Kirjoita siitä hyvityslasku, jottei se enää näy avoimena.
+Suoriteperusteella se laskettiin tuloksi. Ota se takaisin:
+1. Tee asiakkaalle hyvityslasku avoimesta summasta, samalla tulon luokalla kuin lasku.
+2. Kirjaa se ja käytä se laskuun. Molemmat ovat valmiit, ja voittosi on sen verran pienempi.
+> Kirjoita muistiin, miksi luovuit siitä, ja säilytä lähettämäsi. Verottaja voi kysyä.
+@ credit-note, cash-accrual, late
+
+## credit-note | Anna hyvitys tai hyvityslasku | invoices
+? hyvitys, palautus, peru lasku, oikaisu, rahat takaisin
+Hyvityslasku ottaa takaisin asiakkaalla jo olevan laskun kokonaan tai osittain.
+1. Napauta kohdassa {{Invoices and bills}} pisteitä ja sitten {{New credit note}}.
+2. Valitse asiakas ja kirjoita takaisin otettavat positiivisina summina.
+3. Tallenna se ja kirjaa se.
+4. Käytä se vielä avoimeen laskuun, tai kirjaa rahat, jotka annat takaisin.
+@ invoice, prepaid
+
+## bill | Kirjaa ja maksa ostolasku | vendors
+? toimittaja, ostovelka, velkaa, eräpäivä
+Kirjaa ostolasku, kun se saapuu ja maksetaan myöhemmin. Jos maksat heti, tavallinen kulu riittää.
+1. Valitse kohdassa {{Invoices and bills}} {{Bills}} ja napauta +.
+2. Valitse toimittaja ja kirjoita ostolaskussa oleva numero.
+3. Kirjoita rivit kululuokkineen ja eräpäivä. Tallenna ja kirjaa se.
+4. Kun maksat, avaa se ja napauta {{Record a payment}}, tai kirjaa maksu kohdasta {{Review}}, kun pankki ilmoittaa sen.
+Kohdan {{Accounts}} ensimmäinen sivu kertoo, kun jokin erääntyy viikon sisällä.
+> Voit veloittaa kulun asiakkaalta: valitse nimi ostolaskulla, niin sitä tarjotaan, kun kirjoitat asiakkaan seuraavan laskun.
+@ customer-pays, terms, rebill
+
+## rebill | Siirrä kulut asiakkaan maksettaviksi
+? laskuta edelleen, korvaus, kulut, veloita asiakkaalta, lisä
+1. Valitse asiakas ostolaskun tai kululaskun kohdassa {{Charge to a customer}}.
+2. Kirjaa ja maksa se kuten tavallisesti.
+3. Kun kirjoitat asiakkaan seuraavan laskun, napauta riviä, joka lisää tämän asiakkaan kulut.
+4. Muuta hintaa, jos lisäät jotain vaivastasi.
+Jokaista kulua tarjotaan kerran, joten mitään ei unohdu eikä mitään veloiteta kahdesti.
+@ bill, invoice, jobs
+
+## jobs | Pidä projekti koossa | jobs
+? projekti, työ, sopimus, tilausnumero
+Projekti kokoaa yhden työn kaikki laskut tai kaikki ostolaskut.
+1. Napauta kohdassa {{More}} {{Jobs}} ja sitten {{New job}}.
+2. Valitse asiakas, anna projektille nimi ja kirjoita asiakkaan oma tilausnumero kohtaan {{Reference}}, jos sellainen on.
+3. Valitse projekti, kun kirjoitat laskun.
+Avaa projekti ja napauta {{Invoices and payments}}, niin näet kaiken siitä.
+@ invoice, rebill
+
+## terms | Maksuehdot ja alennukset | terms
+? 30 päivää netto, eräpäivä, nopea maksu, alennus
+Ehdot kertovat, milloin lasku erääntyy ja mitä nopeasta maksusta vähennetään.
+1. Napauta kohdassa {{More}} {{Payment terms}} ja lisää yhdet, esimerkiksi ”30 päivää”.
+2. Kerro, monenko päivän kuluttua lasku erääntyy tai minä kuukauden päivänä.
+3. Lisää halutessasi alennusprosentti ja kuinka kauan se on voimassa.
+Valitse ehdot laskulla tai asiakkaalla, jonka uudet laskut alkavat silloin kaikki niillä.
+Yhden asiakkaan tavallinen alennus merkitään myös asiakkaalle, kohtaan {{More}}.
+@ invoice, late
+
+## sales-tax | Kerää ja maksa arvonlisävero | salesTaxes
+? alv, arvonlisävero, vat, gst, vero, tilitä, veroilmoitus
+Asiakkaiden sinulle maksama vero ei ole tuloasi. Pidät sitä verottajalle.
+1. Napauta kohdassa {{More}} {{Sales taxes}} ja lisää vero: sen nimi, verokanta ja velkatili, jolla se odottaa.
+2. Valitse se laskujesi riveille. Kerro, sisältääkö hinta veron.
+3. Avaa kauden lopussa raportti {{Sales tax statement}}. Se näyttää, mitä myit ja mikä vero siihen kuuluu.
+4. Kun maksat verottajalle, kirjaa siirto pankista tilille, jolla vero odotti. Se ei ole kulu.
+- Jos saat omien ostojesi veron takaisin, valitse vero myös ostolaskuille, omalla tilillään.
+- Jos et saa, se on osa siitä, mitä asia maksoi.
+> Siirrä vero säästötilille sitä mukaa kuin se tulee. Silloin se on siellä, kun se pitää maksaa.
+@ invoice, bill, taxes
+
+## employee | Maksa takaisin työntekijän kulut | employees
+? matkalasku, korvaus, tosite, matka, kilometrikorvaus, yrityskortti
+1. Napauta kohdassa {{Invoices and bills}} pisteitä ja sitten {{New expense voucher}}.
+2. Valitse työntekijä tai kirjoita uusi nimi, ja kirjoita jokainen ostettu asia.
+3. Kirjaa se.
+4. Kun maksat sen takaisin, avaa se ja kirjaa maksu.
+Jos työntekijällä on yrityksen kortti, valitse se kortti työntekijän tiedoissa. Sillä maksettuja rivejä ei makseta takaisin.
+@ bill, rebill, payroll
+
+## payroll | Kirjaa palkat
+? palkka, palkat, ennakonpidätys, työntekijä, vero, palkkalaskelma, brutto, netto
+Saldima ei laske palkkojen veroja ja maksuja. Sen tekee palkkapalvelu tai kirjanpitäjäsi. Näin sen luvut tulevat kirjanpitoosi.
+Kun bruttopalkka on 2 000 ja siitä pidätetään 400, työntekijä saa 1 600:
+1. Aloita uusi vienti ja valitse {{Expense}}, maksettu pankista, 1 600.
+2. Napauta {{Split…}}. Laita 2 000 luokkaan Palkat.
+3. Laita -400 velkatilille, esimerkiksi Palkkojen verot.
+4. Kirjaa oma osuutesi maksuista kuluna, joka menee myös tilille Palkkojen verot.
+5. Kun maksat verottajalle, kirjaa siirto pankista tilille Palkkojen verot.
+Sen jälkeen tilin Palkkojen verot pitäisi olla nollassa. Jos ei ole, jotain jäi maksamatta tai kirjaamatta.
+> Tallenna se kohdassa {{Repeat…}} ja muuta summat joka kerta.
+@ split, repeat, owner
+
+## owner | Maksa itsellesi ja sijoita rahaa
+? maksa itselleni, nosto, sijoitus, palkka, omistaja, oma pääoma, yksityinen
+Yksinyrittäjän nosto ei ole kulu eikä palkka. Se on omaa rahaasi, joka siirtyy pois yrityksestä.
+1. Lisää kaksi tiliä, joiden tyyppi on {{Equity}}: Yksityissijoitukset ja Yksityisotot.
+2. Kun nostat rahaa, kirjaa siirto pankista tilille Yksityisotot.
+3. Kun sijoitat rahaa, kirjaa siirto tililtä Yksityissijoitukset pankkiin.
+Ostitko yrityksen kortilla jotain yksityistä? Valitse kohdassa {{Review}} luokaksi Yksityisotot. Maksoitko omilla rahoillasi jotain yritykselle? Kirjaa kulu, maksettu tililtä Yksityissijoitukset.
+> Osakeyhtiössä siellä työskentelevät omistajat saavat yleensä palkkaa. Kysy kirjanpitäjältäsi, kumpi koskee sinua.
+@ kinds, payroll, transfer
+
+## equipment | Osta laitteita ja tee poistot
+? poisto, käyttöomaisuus, tietokone, kone, ajoneuvo, kalusto
+Se, mitä käytät vuosia, on ensin omaisuutta. Sen hinta muuttuu kuluksi vähitellen.
+1. Lisää tili, jonka tyyppi on {{Something you own}}, esimerkiksi Laitteet, ja sen sisään toinen poistoja varten.
+2. Kun ostat laitteen, kirjaa siirto pankista tilille Laitteet.
+3. Kirjaa kerran vuodessa tai kuussa kulu luokkaan Poistot, maksettu poistojen tililtä.
+Esimerkki: 5 000 maksanut kone, joka kestää viisi vuotta, tuo 1 000 poistoa joka vuosi.
+> Verosäännöt antavat joskus vähentää kaiken ensimmäisenä vuonna, tai niissä on kiinteät ajat eri asioille. Kysy summat kirjanpitäjältäsi ja anna kirjanpitosi seurata niitä.
+@ repeat, year-close, taxes
+
+## loan | Ota laina ja maksa se takaisin | scheduled
+? asuntolaina, autolaina, korko, lyhennys, lainaa
+Maksussa on kaksi osaa. Lainan lyhennys ei ole kulu. Korko on.
+1. Lisää lainalle tili, jonka tyyppi on {{Something you owe}}.
+2. Kun rahat tulevat, kirjaa siirto lainasta pankkiin. Jos laina maksaa oston, siirrä lainasta siihen, mitä ostit.
+3. Napauta kohdassa {{Scheduled}} + ja aseta maksu toistumaan.
+4. Napauta {{Pay back a loan…}} ja kirjoita, paljonko on velkaa, korko vuodessa ja montako maksua on jäljellä.
+5. Valitse ensimmäiselle osalle laina ja toiselle kulu, esimerkiksi Korot.
+{{Every payment}} näyttää, mitä jokainen maksu lyhentää ja mitä sen jälkeen on yhä velkaa.
+> Vertaa lainan saldoa pankin vuosi-ilmoitukseen ja korjaa erotus korkona.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Mitä laina maksaa? | loan
+? lainalaskuri, maksuerä, korkokanta, asuntolaina, paljonko voin lainata
+Neljä lainan lukua antaa viidennen: velka, korko, maksujen määrä, yksi maksu ja se, mitä lopussa jää.
+1. Napauta kohdassa {{More}} {{Loan calculator}}.
+2. Valitse kohdassa {{Work out}}, mitä haluat tietää.
+3. Kirjoita muut neljä. Vastaus näkyy heti.
+4. Jos sopimus sanoo niin, muuta, kuinka usein maksat ja kuinka usein korko lisätään.
+> Mikään tästä ei mene kirjanpitoosi. Kun otat lainan, aseta se kohdassa {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Korttimaksujen ja verkkokaupan rahat
+? stripe, square, paypal, klarna, kulut, tilitys, etsy, shopify
+Maksupalvelu pitää palkkionsa ja maksaa sinulle loput. 100 myynnistä saapuu 97.
+1. Kun tilitys näkyy kohdassa {{Review}}, valitse sen luokaksi myyntisi ja vahvista se.
+2. Avaa vienti, napauta {{Edit}} ja sitten {{Split…}}: 100 myyntiä ja -3 luokkaan Maksupalvelun kulut.
+3. Jos myyntejä on paljon, käytä palvelun kuukausiyhteenvetoa: kaikki myynnit, kaikki hyvitykset, kaikki kulut. Niiden on oltava yhteensä se, mitä tilitettiin.
+Jos palvelu pitää rahoja päiviä, anna sille oma tili kuin pankkitili. Myynnit menevät sisään, kulut ja tilitykset ulos, ja sen saldo on se, mitä palvelu on sinulle vielä velkaa.
+> Maksupalvelujen verottajalle lähettämissä tiedoissa myynti on ennen kuluja. Tulojesi pitäisi näyttää samaa.
+@ split, reconcile, taxes
+
+## month-end | Päätä kuukausi puolessa tunnissa
+? tarkistuslista, rutiini, kuukausittain, tapa, päättäminen
+1. Lajittele kaikki kohdassa {{Review}}.
+2. Täsmäytä jokainen pankkitili ja kortti tiliotteeseensa.
+3. Kirjaa se, mitä mikään pankki ei näe: käteinen, ajetut kilometrit, poistot.
+4. Katso kohtaa {{Invoices and bills}}: kirjoita puuttuvat laskut ja kysy myöhässä olevien perään.
+5. Avaa tuloslaskelma ja vertaa sitä edelliseen kuukauteen. Napauta riviä, joka yllättää sinut.
+6. Siirrä verorahat säästöön.
+7. Napauta kohdassa {{More}} {{Check and repair}}. Se löytää viennit, joilta puuttuu puoli.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Valmistaudu veroilmoitukseen | taxReport
+? schedule c, veroilmoitus, verottaja, vähennys, kirjanpitäjä, vuoden loppu
+1. Tee vuoden viimeinen kuukausi valmiiksi ja täsmäytä se.
+2. Käy läpi koko vuoden tuloslaskelma. Onko luokassa Muu jotain, mikä kuuluu muualle?
+3. Yhdysvalloissa avaa raportti {{US tax return}}. Valitse, mille riville kukin tili kuuluu. Teet sen kerran.
+4. Jaa raportti PDF-tiedostona tai tiedostona vero-ohjelmalle.
+5. Anna kirjanpitäjällesi tuloslaskelma, tase ja pääkirja, tai koko kirjanpito.
+Kaikkialla muualla vuoden tuloslaskelmassa ovat luvut, joita lomakkeesi kysyy.
+> Tämä ohje selittää, miten kirjanpitoa pidetään. Se ei ole veroneuvontaa, ja säännöt vaihtelevat paikasta toiseen.
+@ income-statement, year-close, card-fees
+
+## year-close | Päätä vuosi | yearClosing
+? päätösviennit, edellisten tilikausien voitto, uusi vuosi, tilinpäätös
+Sinun ei ole pakko. Raportit näyttävät jokaisen vuoden erikseen, ja tulot ja kulut alkavat jokaisessa nollasta.
+Päätä vuosi, jos kirjanpitäjäsi haluaa sitä tai jos haluat tulot ja kulut nollaan tililuettelossa:
+1. Tee varmuuskopio.
+2. Napauta kohdassa {{More}} {{Close a year}} ja valitse vuoden viimeinen päivä.
+3. Valitse oman pääoman tili, joka saa voiton, esimerkiksi Edellisten tilikausien voitto.
+4. Napauta {{Close the year}}.
+Se lisää vientejä sille päivälle eikä poista mitään. Voit perua sen samassa paikassa.
+> Lukitse vanhat viennit kohdassa {{Book options}}, jotta niitä ei muuteta vahingossa.
+@ locked, taxes, backup
+
+# Raportit ja suunnittelu
+
+## reports | Löydä oikea raportti | reports
+? tulosta, vie, pdf, laskentataulukko, vertaa, valinnat
+Napauta kohdassa {{More}} {{All reports}}. Nämä kolme vastaavat useimpiin kysymyksiin:
+- {{Balance sheet}}: mitä minulla on ja mitä olen velkaa tänä päivänä?
+- {{Income statement}}: mitä ansaitsin ja kulutin tänä aikana?
+- {{Cash flow}}: miksi pankissa on enemmän tai vähemmän rahaa?
+Jokaisessa raportissa:
+1. Valitse toinen kausi napauttamalla sitä yläreunassa.
+2. Napauta riviä, niin näet, mitä sen takana on.
+3. Napauta {{Options}}, kun haluat enemmän tai vähemmän tietoja tai kuukaudet tai vuodet vierekkäin.
+4. Napauta {{Share}}, kun haluat PDF-tiedoston tai laskentataulukon.
+{{Save this report}} säilyttää sen valinnat, joten löydät sen seuraavalla kerralla ylimpänä.
+Vedä raportissa alas, niin voit etsiä siitä sanaa.
+Paperia varten avaa PDF ja valitse sen valikosta {{Look}}: väri, kirjasin, nimesi ja logosi ylös ja rivi alas.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Lue tasetta | reports
+? varat, velat, oma pääoma, nettovarallisuus, taloudellinen asema
+Se näyttää yhden päivän. Toisella puolella on se, mitä omistat. Toisella on se, mitä olet velkaa, ja se, mikä on sinun. Puolet ovat aina yhtä suuret.
+- Voitko maksaa sen, mikä pian erääntyy? Vertaa käteistä ja asiakkaiden velkoja sinulle kortteihin, ostolaskuihin ja veroihin.
+- Kasvaako oma pääoma vuodesta toiseen? Silloin yritys ansaitsee enemmän kuin nostat.
+- Onko jossain saldo, jossa et odota sitä, esimerkiksi tilillä Palkkojen verot? Jotain jäi maksamatta tai kirjaamatta.
+> Pankki haluaa nähdä tämän ennen kuin lainaa sinulle rahaa, yhdessä tuloslaskelman kanssa.
+@ kinds, income-statement, imbalance
+
+## income-statement | Lue tuloslaskelmaa | reports
+? voitto ja tappio, tulos, kate, liikevaihto
+Se näyttää ajanjakson: mitä tuli, mitä meni ja mitä jäi. Viimeinen rivi on voittosi.
+- Laita kaksitoista kuukautta vierekkäin kohdassa {{Options}}. Poikkeavia kuukausia kannattaa katsoa.
+- Vertaa jokaista kulua tuloihisi. Jos vuokra oli 10 % ja on nyt 20 %, myynti on laskenut.
+- Voitto ei ole käteistä. Lainan lyhennys tai koneen osto vie rahaa pankista eikä näy täällä. Katso sitä varten kassavirtaa.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Minne rahat menivät | reports
+? kassavirta, voittoa mutta ei rahaa, pankkisaldo
+Teit voittoa, mutta tili on tyhjä? Tämä raportti näyttää miksi. Se luettelee kaiken, mitä pankkitileillesi tuli ja mitä niiltä lähti, oli se mitä tahansa.
+Usein syy on jokin näistä:
+- asiakkaat eivät ole vielä maksaneet
+- lainaa lyhennettiin
+- ostettiin laitteita tai varastoa
+- nostit enemmän kuin ansaitsit
+- maksettiin viime vuoden vero
+{{Balance forecast}} katsoo eteenpäin: se näyttää, miten saldosi kehittyy kaiken ajastetun kanssa.
+@ income-statement, repeat, owner
+
+## own-reports | Käytä GnuCashille kirjoitettua raporttia | reports
+? scheme, scm, oma raportti, guile, mukautettu
+Onko joku kirjoittanut GnuCashille raportin, tiedostona, jonka pääte on .scm? Se voi toimia täälläkin.
+1. Laita tiedosto Tiedostot-sovellukseen.
+2. Avaa kohdassa {{All reports}} yläreunan valikko ja napauta {{Add a report file}}.
+3. Raportti on nyt kohdassa {{From files}}. {{Options}} näyttää, mitä siinä voi valita.
+4. {{Text of the file}} valikossa {{Share}} näyttää, mitä tiedosto tekee.
+Tällainen tiedosto voi lukea avointa kirjanpitoa ja piirtää sivun. Se ei voi muuttaa kirjanpitoa, avata muita tiedostoja eikä päästä internetiin.
+- Kaaviot piirretään yksinkertaisemmin kuin tietokoneella.
+- Poista tiedosto pyyhkäisemällä sen raporttia vasemmalle.
+@ reports
+
+## budget | Suunnittele budjetilla | budget
+? budjetti, suunnitelma, tavoite, rajoita kulutusta, ennuste
+1. Napauta kohdassa {{More}} {{Budget}} ja sitten {{Make a budget}}.
+2. Valitse, milloin se alkaa ja kuinka pitkä kukin kausi on.
+3. Aloita viime vuoden summista tai tyhjästä.
+4. Napauta tiliä, kun haluat muuttaa sen summaa, yhdelle kaudelle tai kaikille.
+Katso sitä sitten kerran viikossa. Jokainen rivi kertoo, paljonko on jäljellä.
+- {{Fill in from the past…}}, valikossa tai tilillä, suunnittelee sen, mitä todella tapahtui tietystä päivästä alkaen. Se voi antaa jokaiselle kaudelle saman summan ja pyöristää sen.
+- Tilillä {{Add this amount}} ja {{Change by percent}} suurentavat tai pienentävät montaa kautta kerralla.
+- {{Left to plan}} on se, mitä tulee ja millä ei ole vielä tarkoitusta. Kun se on nolla, jokaisella eurolla on tehtävä.
+> Suunnittele ensin suuret: vuokra, palkat, verot. Pienet ratkaisevat harvoin mitään.
+@ limits, income-statement
+
+## limits | Saa tieto, kun saldo on liian suuri tai pieni | accounts
+? varoitus, hälytys, vähimmäissaldo, tilinylitys, luottoraja
+1. Pidä kohdassa {{Show all accounts}} sormea tilin päällä ja napauta {{Edit account}}.
+2. Kirjoita suurin saldo, pienin tai molemmat. Miinusmerkki sallii ylityksen.
+3. Napauta {{Save}}.
+Kun tämän päivän saldo on rajojen ulkopuolella, tililuettelo kertoo sen.
+Käytä sitä pankkitilille, joka vaatii vähimmäissaldon, tai kortille, jonka haluat pitää jonkin summan alla.
+@ accounts, budget
+
+# Osakkeet ja muut valuutat
+
+## shares | Osta ja myy osakkeita | securities
+? osake, rahasto, etf, sijoita, välittäjä, arvopaperi, osinko, splitti
+1. Lisää tili, jonka tyyppi on {{Shares}} tai {{Fund}}, välittäjätilisi sisälle ja anna sille tunnus.
+2. Avaa se, napauta + ja valitse {{Buy}}, {{Sell}}, {{Dividend}} tai {{Split (shares)}}.
+3. Kirjoita määrä, hinta ja kulu.
+Kun myyt, Saldima laskee voiton kuin vanhimmat osakkeet menisivät ensin. Voit kirjoittaa toisen.
+- Osinko on tuloa, joka maksetaan käteisvaroihisi.
+- Jos sillä ostetaan lisää osakkeita, kirjaa ensin osinko ja sitten osto.
+- Splitti muuttaa osakkeidesi määrää, ei niiden hankintahintaa.
+> Raportti {{Investment gains}} näyttää, mitä kukin on tähän mennessä tuottanut.
+@ prices, currencies
+
+## prices | Pidä hinnat ajan tasalla | prices
+? kurssit, osakekurssi, valuuttakurssi, alpha vantage, verkosta
+Raportit tarvitsevat osakkeille ja muille valuutoille hinnan omalta päivältään.
+- Napauta kohdassa {{More}} {{Prices}} ja kirjoita hinta painikkeella +.
+- Tai kytke päälle {{Online prices}} omalla ilmaisella Alpha Vantage -avaimellasi. Hinnat haetaan silloin, kun pyydät, eikä koskaan itsestään.
+- Monta hintaa kerralla voi tulla CSV-tiedostosta, kohdassa {{Import lists from CSV}}.
+Jokainen osto ja valuutanvaihto jättää myös oman päivänsä hinnan.
+@ shares, currencies, csv
+
+## currencies | Tilit muissa valuutoissa
+? ulkomainen, vaihto, euro, matka, monta valuuttaa
+Jokaisella tilillä on yksi valuutta. Myös kirjanpidollasi on yksi, ja raportit ovat siinä.
+1. Lisää tili ja valitse sen valuutta.
+2. Kun raha siirtyy kahden valuutan välillä, kirjoita molemmat summat: mitä lähti ja mitä saapui. Saldima laskee kurssin.
+3. Pidä vaihtokurssi ajan tasalla kohdassa {{Prices}}, jotta tase on oikein.
+Kun kurssi muuttuu, omaisuutesi on omassa valuutassasi enemmän tai vähemmän arvoinen. Tase näyttää sen realisoitumattomana voittona.
+@ prices, transfer
+
+# Kirjanpitosi ja tiedostosi
+
+## backup | Varmuuskopioi kirjanpitosi | backup
+? icloud, palauta, kadonnut puhelin, uusi puhelin, kopio, salasana
+Kirjanpitosi on vain tässä iPhonessa. Jos puhelin katoaa, kirjanpitokin katoaa, ellei ole varmuuskopiota.
+1. Napauta kohdassa {{More}} {{Backup}}.
+2. Valitse kansio iCloud Drivesta tai muu paikka, joka ei ole vain tässä puhelimessa.
+3. Lukitse se salasanalla, jos muut pääsevät kansioon. Kirjoita salasana muistiin. Kukaan ei voi palauttaa sitä.
+Sen jälkeen Saldima tallentaa varmuuskopion, kun avaat sovelluksen tai poistut siitä ja jokin on muuttunut. Jokaiselta muutospäivältä säilytetään yksi.
+Kun haluat palata taaksepäin tai siirtyä uuteen puhelimeen, napauta kohdassa {{Accounts}} kirjanpitoja, sitten {{Open a GnuCash file or backup}}, ja valitse varmuuskopio siitä kansiosta.
+> Kokeile sitä kerran ennen kuin tarvitset sitä.
+@ copy, step
+
+## step | Työskentele puhelimella ja tietokoneen GnuCashissa | file
+? synkronoi, tietokone, molemmat, jaa, icloud, dropbox
+Saldima voi pitää kirjanpidon ajan tasalla GnuCash-tiedoston kanssa.
+1. Laita tiedosto iCloud Driveen tai muualle, minne molemmat laitteet pääsevät.
+2. Napauta kohdassa {{More}} {{GnuCash file}} ja valitse se.
+Kummankin puolen muutokset viedään toiselle, kun avaat Saldiman tai poistut siitä.
+- Sulje kirjanpito tietokoneen GnuCashissa ennen kuin kirjaat puhelimella mitään, ja avaa se siellä sen jälkeen uudelleen.
+- Jos molemmat ovat muuttuneet, mitään ei heitetä pois. Sinulta kysytään, kumpaa käytetään, ja toinen säilyy omana kirjanpitonaan.
+@ open, backup
+
+## copy | Ota kaikki mukaasi | copy
+? vie, jaa, kirjanpitäjä, lähde, zip, omat tiedot
+Napauta kohdassa {{More}} {{Save a copy to Files}}. Saat zip-tiedoston, jossa ovat GnuCash-tiedosto, kuittisi, tiliotteesi ja pankkitapahtumien luettelo.
+Tietokoneen GnuCash, joka on ilmainen, avaa tiedoston Windowsissa, macOS:ssä ja Linuxissa. Niin avaa myös kirjanpitäjäsi, jos hän käyttää sitä.
+> Zip-tiedostoa ei ole lukittu. Älä lähetä sitä tavallisella sähköpostilla.
+@ csv, backup
+
+## csv | Laskentataulukot: vie ja tuo luetteloita | exportLists
+? excel, numbers, csv, taulukko, asiakkaat, hinnasto, tililuettelo
+{{Export to CSV}} kirjoittaa kaikki tilisi tai kaikki tietyn ajan viennit taulukoksi Exceliä tai Numbersia varten.
+{{Import lists from CSV}} tuo tilejä, hintoja, asiakkaita tai toimittajia:
+1. Valitse, mitä tiedostossa on, ja sitten tiedosto.
+2. Katso, mitä kukin rivi tekisi. Mikään ei ole vielä muuttunut.
+3. Napauta {{Add}}.
+Tiedoston ensimmäisen rivin pitäisi nimetä sarakkeet, esimerkiksi company, name, email. Näet, miltä sen pitää näyttää, kun viet tilisi ja avaat tiedoston.
+> Pankin tapahtumille käytä toimintoa {{Import statements}}, ei tätä.
+@ import, copy
+
+## lock | Kuka näkee kirjanpitosi
+? turvallisuus, face id, pääsykoodi, yksityisyys, salaus
+- Saldima avautuu vain Face ID:llä, Touch ID:llä tai pääsykoodillasi. Kohdassa {{Settings}} valitset, kuinka pian se lukittuu.
+- iOS salaa tiedostot, eikä niitä voi lukea, kun puhelin on lukittu.
+- Palvelinta ei ole. Sinusta tai kirjanpidostasi ei kerätä mitään.
+- Saldima ottaa yhteyttä vain sinne, minne käsket: pankkisi palveluun, hintoihin omalla avaimellasi ja avustajaan omalla avaimellasi. Se näyttää ennen ensimmäistä kertaa, mitä avustaja saa.
+- Pankkiyhteydet, avaimet ja salasanat ovat tämän puhelimen avainnipussa, eivät varmuuskopioissa. Uudessa puhelimessa yhdistät pankkisi uudelleen.
+@ backup, assistant
+
+## assistant | Anna avustajan auttaa | assistant
+? tekoäly, ai, claude, openai, chatgpt, api-avain, automaattinen
+Saldima toimii ilman avustajaa. Omalla Claude-, OpenAI- tai OpenCode-avaimellasi avustaja voi tehdä kaksi asiaa:
+- lukea tiliotteita, jotka sinulla on vain PDF-tiedostoina
+- ehdottaa luokkia kaupoille, jotka ovat uusia kirjanpidossasi
+1. Napauta kohdassa {{More}} {{Assistant}} ja valitse palvelu.
+2. Hanki avain sen verkkosivustolta. Tarvitset sieltä saldoa. Palvelun keskustelusovelluksen tilaus on eri asia.
+3. Liitä avain ja napauta {{Connect}}.
+Näet ennen ensimmäistä kertaa, mitä lähetetään. Tili- ja korttinumerot poistetaan sitä ennen.
+> Avustajat tekevät virheitä. Saldima tarkistaa summat sentilleen ja merkitsee sen, mistä avustaja ei ollut varma.
+@ import, year, lock
+
+## year | Ota kiinni kokonainen vuosi | importStatements
+? jäljessä, ota kiinni, rästit, kenkälaatikko, vuoden tiliotteet, myöhässä
+On tammikuu, eikä mitään ole kirjattu? Siihen menee ilta.
+1. Lataa koko vuoden tiliotteet jokaiselle tilille ja kortille, QFX-, OFX- tai CSV-muodossa, jos voit.
+2. Napauta {{Import statements}} ja valitse kaikki ensimmäisen tilin tiedostot yhdessä.
+3. Käy kuukaudet läpi järjestyksessä. Kun olet valinnut kaupalle luokan, myöhemmät kuukaudet saavat sen itsestään.
+4. Kun kuukausi on valmis, napauta {{Save and reconcile}}.
+5. Tee muut tilit. Kortin maksut kohdistetaan pankkiin ja lasketaan kerran.
+6. Katso vuoden tuloslaskelmaa kuukausi kerrallaan. Kuukausi ilman vuokraa on kuukausi, josta puuttuu jotain.
+> Aloita tilistä, jolla on eniten. Toinen käy paljon nopeammin.
+@ import, review, taxes
+
+## locked | Lukitse valmis | bookOptions
+? vain luku, suojaa, jäädytä, suljettu kausi
+1. Napauta kohdassa {{More}} {{Book options}}.
+2. Kytke päälle {{Lock old entries}} ja kerro, monenko päivän jälkeen.
+Vanhempia vientejä voi silloin lukea ja täsmäyttää, mutta ei muuttaa, poistaa eikä niihin voi lisätä. Tietokoneen GnuCash noudattaa samaa asetusta.
+Jos sinun on korjattava jotain, kytke se pois, korjaa ja kytke se taas päälle.
+Jotkin viennit on lukittu muusta syystä: ne on kirjoittanut lasku tai ne on mitätöity. Muuta laskua tai peru mitätöinti.
+@ change, year-close
+
+# Kun jokin on vialla
+
+## imbalance | Imbalance ja Orphan | check
+? imbalance, orphan, epätasapaino, puuttuva luokka, sijoittamaton
+Näille tileille kertyy raha, jolla ei ole vielä oikeaa paikkaa: vienti, jolta puuttuu puoli, tai toisesta ohjelmasta tullut, jolla sitä ei koskaan ollut.
+Niiden pitäisi olla tyhjiä. Jos ne eivät ole, kohdan {{Accounts}} ensimmäinen sivu näyttää sen.
+1. Napauta riviä, niin näet, mitä siellä on.
+2. Avaa jokainen vienti, napauta {{Edit}} ja valitse oikea luokka.
+{{Check and repair}}, kohdassa {{More}}, etsii sellaisia vientejä koko kirjanpidosta. Se kertoo löytönsä ennen kuin muuttaa mitään.
+@ change, month-end
+
+## merge | Kaksi tiliä samalle asialle | accounts
+? yhdistä, päällekkäinen tili, siirrä tapahtumat
+1. Pidä kohdassa {{Show all accounts}} sormea sen päällä, jota et halua pitää, ja napauta {{Edit account}}.
+2. Napauta {{Delete account}} ja sitten {{Move its transactions…}}.
+3. Valitse se, jonka pidät.
+Kaikki sen tapahtumat siirtyvät sinne, eikä mitään katoa. Molemmilla tileillä on oltava sama valuutta.
+@ accounts
+
+## missing | Jotain puuttuu
+? kadonnut, hävinnyt, ei löydy, tyhjä, piilossa, poissa
+- Tili puuttuu luettelosta: se voi olla piilotettu, tai sillä ei ollut vielä tapahtumia. Napauta pisteitä ja kytke päälle {{Show hidden and unused}}.
+- Tapahtuma puuttuu: katso kohtaa {{Review}}, myös {{Skipped}}. Se lasketaan vasta, kun se on vahvistettu.
+- Pankista ei tule mitään uutta: napauta {{Check bank now}}. Korttimaksussa voi mennä päiviä ennen kuin pankki ilmoittaa sen.
+- Koko kirjanpito näyttää erilaiselta: onko toinen kirjanpito auki? Napauta kirjanpitoja kohdan {{Accounts}} vasemmassa yläkulmassa.
+- Jotain poistettiin: avaa edellisen päivän varmuuskopio omana kirjanpitonaan ja kirjaa se uudelleen.
+@ find, backup, link
+
+## words | Kirjanpitäjien sanoja
+? sanasto, sanakirja, määritelmä, merkitys, käsitteet
+- Ostovelat: ostolaskut, joita et ole vielä maksanut.
+- Myyntisaamiset: laskut, joita asiakkaat eivät ole vielä maksaneet.
+- Suoriteperuste: jokin lasketaan, kun se tapahtuu, ei kun se maksetaan.
+- Varat: jotain, mitä omistat.
+- Tilikartta: kaikkien tilien luettelo.
+- Kredit ja debet: viennin kaksi puolta. Kumpikaan ei ole hyvä tai huono.
+- Poisto: suuren hankinnan hinta jaettuna vuosille, joina käytät sitä.
+- Oma pääoma: mitä omistat miinus mitä olet velkaa.
+- Tilikausi: ne kaksitoista kuukautta, joilta teet veroilmoituksen.
+- Pääkirja: jokainen vienti tileittäin.
+- Brutto ja netto: ennen kuin jotain vähennetään ja sen jälkeen.
+- Velka: jotain, mitä olet velkaa.
+- Kirjaaminen: jonkin kirjoittaminen tileille.
+- Täsmäytys: kirjanpitosi vertaaminen tiliotteeseen.
+- Edellisten tilikausien voitto: aiempien vuosien voitto, joka jäi yritykseen.
+- Koetase: kaikki saldot yhdessä luettelossa, josta näkee, että puolet ovat yhtä suuret.
+- Luottotappio: saatava, josta luovut ja jonka lasket kuluksi.
+@ kinds, double

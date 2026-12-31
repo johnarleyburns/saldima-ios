@@ -374,7 +374,8 @@ The other banks outside the US (6b.2, 6b.3, 6b.5 and 6b.6) come after the releas
     own (Gregorian) on a phone with another calendar. `scripts/words.py check` fails for a text without a
     translation in any language that the app has.
   - [ ] 8.3b The languages. Done: Arabic, Chinese (simplified and traditional), Dutch, French, German, Italian,
-    Japanese, Korean, Portuguese (Brazil), Russian, Spanish. To do: the other store languages.
+    Japanese, Korean, Portuguese (Brazil), Russian, Spanish, Swedish, Danish, Norwegian,
+    Finnish. To do: the other store languages.
   - [ ] 8.3c Store pictures in each language: the `screenshots` workflow takes a list of languages.
 - [ ] 8.4 Somebody who speaks them reads the translations. 8.5 Submit.
 
