@@ -26,6 +26,7 @@ public struct PhoneBooks: Sendable {
     private static let pageName = "page.json"
     private static let reportsName = "reports.json"
     private static let checksName = "checks.json"
+    private static let reportFilesName = "report-files.json"
     private let root: URL
 
     public init(root: URL) {
@@ -182,7 +183,7 @@ public struct PhoneBooks: Sendable {
             let path = String(entry.name.dropFirst(folder.count))
             if path == noteName {
                 name = (try? JSONDecoder().decode(PhoneBook.self, from: entry.data))?.name
-            } else if path == bankName || path == pageName || path == reportsName || path == checksName || isAttachmentPath(path) {
+            } else if path == bankName || path == pageName || path == reportsName || path == checksName || path == reportFilesName || isAttachmentPath(path) {
                 rest.append(.init(name: path, data: entry.data))
             }
         }
@@ -313,6 +314,15 @@ public struct PhoneBooks: Sendable {
         try write(data, to: file(of: id).deletingLastPathComponent().appendingPathComponent(Self.checksName))
     }
 
+    /// The reports in Scheme that somebody added to it.
+    public func reportFiles(of id: String) -> Data? {
+        (try? file(of: id)).flatMap { try? Data(contentsOf: $0.deletingLastPathComponent().appendingPathComponent(Self.reportFilesName)) }
+    }
+
+    public func saveReportFiles(_ data: Data, of id: String) throws {
+        try write(data, to: file(of: id).deletingLastPathComponent().appendingPathComponent(Self.reportFilesName))
+    }
+
     /// What an assistant read in a PDF, so that it is not sent and paid for twice. In no
     /// copy or backup.
     public func reading(_ name: String, of id: String) -> Data? {
@@ -394,6 +404,7 @@ public struct PhoneBooks: Sendable {
         if let page = page(of: id) { entries.append(.init(name: Self.pageName, data: page)) }
         if let reports = reports(of: id) { entries.append(.init(name: Self.reportsName, data: reports)) }
         if let checks = checks(of: id) { entries.append(.init(name: Self.checksName, data: checks)) }
+        if let files = reportFiles(of: id) { entries.append(.init(name: Self.reportFilesName, data: files)) }
         for kind in Self.attachments {
             let files = folder.appendingPathComponent(kind, isDirectory: true)
             for name in ((try? FileManager.default.contentsOfDirectory(atPath: files.path)) ?? []).sorted() {

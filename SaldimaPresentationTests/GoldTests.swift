@@ -438,12 +438,7 @@ struct GoldTests {
         #expect(fingerprint(try await reopened.transactions()) == gold.fingerprint)
         #expect(try await reopened.transactions().count { $0.simplefinId != nil } == 1)
 
-        let status = (try? String(contentsOfFile: "/proc/self/status", encoding: .utf8)) ?? ""
-        if let peak = status.split(separator: "\n").first(where: { $0.hasPrefix("VmHWM") })?
-            .split(whereSeparator: { !$0.isNumber }).first.flatMap({ Int($0) }) {
-            print("GOLD most memory: \(peak / 1024) MB")
-            #expect(peak / 1024 < 800)
-        }
+        checkMemory()
         for (what, took, limit) in limits { #expect(took < limit, "\(what)") }
     }
 }

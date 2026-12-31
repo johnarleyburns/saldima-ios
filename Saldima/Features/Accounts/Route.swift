@@ -17,6 +17,8 @@ enum Route: Hashable {
     case reports
     case report(ReportName)
     case savedReport(SavedReport)
+    /// One of a file: which file, and which report in it.
+    case fileReport(Guid, String)
     /// The report of one account.
     case register(Guid)
     case backup
@@ -49,6 +51,10 @@ extension View {
                 ReportsView(app: app, session: session, model: session.savedReports)
             case .report(let report):
                 ReportView(app: app, session: session, report: report)
+            case .fileReport(let id, let report):
+                if let file = session.reportFiles.files.first(where: { $0.id == id }), let one = file.reports.first(where: { $0.id == report }) {
+                    FileReportView(app: app, session: session, model: session.report(one, in: file))
+                }
             case .savedReport(let saved):
                 if saved.report == .several {
                     SeveralReportsView(app: app, session: session, page: saved)

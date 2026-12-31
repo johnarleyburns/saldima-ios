@@ -52,6 +52,30 @@ enum TapTestBook {
 
         """.utf8)
 
+    /// A report as somebody could have written it for GnuCash.
+    static let report = Data("""
+        (define (options)
+          (let ((o (gnc-new-optiondb)))
+            (gnc-register-string-option o "General" "Words" "a" "What stands above it" "What there is")
+            (gnc-register-simple-boolean-option o "Display" "With zero" "a" "Accounts without a balance too" #f)
+            (gnc-register-account-list-option o "Accounts" "Accounts" "a" "Which" (gnc-account-get-descendants-sorted (gnc-get-current-root-account)))
+            o))
+        (define (renderer r)
+          (define (chosen page name) (gnc-optiondb-lookup-value (gnc:optiondb (gnc:report-options r)) page name))
+          (let ((document (gnc:make-html-document)) (table (gnc:make-html-table)))
+            (gnc:html-document-set-title! document (chosen "General" "Words"))
+            (gnc:html-table-set-col-headers! table (list "Account" (gnc:make-html-table-header-cell/markup "number-header" "Balance")))
+            (for-each
+              (lambda (a)
+                (if (or (chosen "Display" "With zero") (not (zero? (xaccAccountGetBalance a))))
+                    (gnc:html-table-append-row! table
+                      (list (gnc:html-account-anchor a) (gnc:make-html-table-cell/markup "number-cell" (gnc:make-gnc-monetary (xaccAccountGetCommodity a) (xaccAccountGetBalance a)))))))
+              (chosen "Accounts" "Accounts"))
+            (gnc:html-document-add-object! document table)
+            document))
+        (gnc:define-report 'version 1 'name "All balances" 'report-guid "5a1d1ba0000000000000000000000003" 'menu-tip "Each account" 'options-generator options 'renderer renderer)
+        """.utf8)
+
     /// The demo book, with one expense that nobody has placed.
     @MainActor
     static func open(in model: AppModel) async {

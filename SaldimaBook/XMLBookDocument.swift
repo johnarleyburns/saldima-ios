@@ -3466,6 +3466,43 @@ extension XMLBookDocument {
         return (number(of: node), slotText(node, key: "notes") ?? "")
     }
 
+    /// All that a report file may see, taken out of the book.
+    func schemeBook(now: Int) -> SchemeBook? {
+        guard let root = accounts().first(where: { $0.type == "ROOT" && $0.parentGuid == nil && $0.name != "Template Root" })?.guid else { return nil }
+        var templates: Set<Guid> = Set(accounts().filter { $0.type == "ROOT" && $0.guid != root }.map(\.guid))
+        for account in accounts() where account.parentGuid.map(templates.contains) == true { templates.insert(account.guid) }
+        let own = currency()?.code ?? "USD"
+        let accounts = accounts().filter { !templates.contains($0.guid) }.map { row -> SchemeBook.Account in
+            let node = accountIndex[row.guid]
+            return SchemeBook.Account(
+                guid: row.guid, name: row.name, type: row.type, parent: row.parentGuid, code: row.code, description: row.description, notes: notes(ofAccount: row.guid),
+                color: node.flatMap { readStringSlot($0, key: "color") } ?? "", isHidden: row.hidden, isPlaceholder: row.placeholder,
+                isTaxRelated: node.flatMap { readStringSlot($0, key: "tax-related") } == "1",
+                commodity: node.flatMap { readCommodityRef($0, localName: "commodity") } ?? CommodityRef(space: "CURRENCY", id: own))
+        }
+        let entries = children(book, localName: "transaction").compactMap { node -> SchemeBook.Transaction? in
+            guard let row = transactionRow(node) else { return nil }
+            return SchemeBook.Transaction(row: row, more: node.folded.map { .bytes($0.bytes) } ?? .known(Self.rest(of: node)))
+        }
+        let prices = prices().map { SchemeBook.Price(guid: $0.guid, commodity: $0.commodity, currency: $0.currency, time: SchemeDates.time($0.date) ?? 0, value: $0.value) }
+        return SchemeBook(root: root, accounts: accounts, transactions: entries, securities: securities(), prices: prices, currency: own, business: ownBusiness(), now: now)
+    }
+
+    static func rest(of bytes: Data) -> SchemeBook.Rest { (try? parseXMLTree(bytes, folding: false).children.first).map(rest) ?? .init() }
+
+    private static func rest(of node: XNode) -> SchemeBook.Rest {
+        func child(_ node: XNode, _ name: String) -> XNode? { node.children.first { $0.local == name } }
+        func text(_ node: XNode?) -> String? { node.map { decodeXmlEntities($0.text).trimmingCharacters(in: .whitespacesAndNewlines) } }
+        var rest = SchemeBook.Rest()
+        rest.entered = text(child(node, "date-entered").flatMap { child($0, "date") }).flatMap(SchemeDates.time) ?? 0
+        if let currency = child(node, "currency"), let space = text(child(currency, "space")), let id = text(child(currency, "id")) { rest.currency = CommodityRef(space: space, id: id) }
+        rest.kind = text(child(node, "slots")?.children.first { text(child($0, "key")) == "trans-txn-type" }.flatMap { child($0, "value") }) ?? ""
+        for split in child(node, "splits")?.children ?? [] {
+            if let action = text(child(split, "action")), !action.isEmpty, let guid = text(child(split, "id")).flatMap(Guid.init) { rest.actions[guid] = action }
+        }
+        return rest
+    }
+
     func details(of transaction: Guid) -> TransactionDetails {
         guard let node = transactionIndex[transaction]?.peek else { return TransactionDetails() }
         let entered = firstChild(node, localName: "date-entered").flatMap { firstChild($0, localName: "date") }.map(decodedText) ?? ""

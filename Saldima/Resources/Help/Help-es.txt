@@ -547,6 +547,19 @@ Suele ser algo de esto:
 La {{Balance forecast}} mira hacia delante: muestra cómo evoluciona tu saldo con todo lo programado.
 @ income-statement, repeat, owner
 
+## own-reports | Usar un informe escrito para GnuCash | reports
+? scheme, scm, informe propio, guile, personalizado
+¿Alguien ha escrito un informe para GnuCash, en un archivo que termina en .scm? También puede funcionar aquí.
+1. Pon el archivo en la app Archivos.
+2. En {{All reports}}, abre el menú de arriba y toca {{Add a report file}}.
+3. El informe está ahora en {{From files}}. {{Options}} muestra lo que se puede elegir.
+4. {{Text of the file}}, en el menú {{Share}}, muestra lo que hace el archivo.
+Un archivo así puede leer el libro abierto y dibujar una página. No puede cambiar el libro, abrir otros archivos ni usar internet.
+- Los informes sobre facturas, clientes y presupuestos todavía no funcionan así.
+- Los gráficos son más sencillos que en un ordenador.
+- Para borrar un archivo, desliza su informe hacia la izquierda.
+@ reports
+
 ## budget | Planificar con un presupuesto | budget
 ? plan, objetivo, limitar gastos, previsión
 1. En {{More}}, toca {{Budget}} y luego {{Make a budget}}.

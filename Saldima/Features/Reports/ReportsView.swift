@@ -12,6 +12,9 @@ struct ReportsView: View {
     let app: AppModel
     let session: Session
     @Bindable var model: SavedReportsModel
+    /// What the file is that is being picked.
+    private enum Picking { case saved, own }
+    @State private var picking = Picking.saved
     @State private var isPicking = false
     /// A new page with several.
     @State private var page: SeveralReportsModel?
@@ -31,6 +34,21 @@ struct ReportsView: View {
                     }
                 }
             }
+            if !session.reportFiles.files.isEmpty {
+                Section("From files") {
+                    ForEach(session.reportFiles.files) { file in
+                        ForEach(file.reports) { report in
+                            NavigationLink(value: Route.fileReport(file.id, report.id)) {
+                                VStack(alignment: .leading, spacing: Spacing.xs) {
+                                    Text(report.name)
+                                    Text(file.name).font(.saldimaCaption).foregroundStyle(.secondary)
+                                }
+                            }
+                            .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { Task { await session.reportFiles.delete(file) } } }
+                        }
+                    }
+                }
+            }
             ForEach(ReportModel.groups, id: \.title) { group in
                 Section(group.title) {
                     ForEach(group.reports) { NavigationLink(ReportModel.title(of: $0), value: Route.report($0)) }
@@ -39,11 +57,17 @@ struct ReportsView: View {
         }
         .navigationTitle("Reports")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await model.load() }
+        .task {
+            await model.load()
+            await session.reportFiles.load()
+        }
         .toolbar {
             Menu("Saved reports", systemImage: "ellipsis") {
                 Button("Several on one page", systemImage: "rectangle.grid.1x2") { page = session.several(nil) }
-                Button("Take in from GnuCash", systemImage: "square.and.arrow.down") { isPicking = true }
+                Button("Take in from GnuCash", systemImage: "square.and.arrow.down") { (picking, isPicking) = (.saved, true) }
+                Button("Add a report file", systemImage: "doc.badge.plus") {
+                    if TapTestBook.isWanted { Task { await session.reportFiles.add(TapTestBook.report, named: "sales.scm") } } else { (picking, isPicking) = (.own, true) }
+                }
                 if let file = model.file {
                     ShareLink(item: SavedReportsFile(text: file), preview: SharePreview(SavedReportsModel.fileName, image: Image(systemName: "doc.text"))) {
                         Label("For GnuCash", systemImage: "square.and.arrow.up")
@@ -53,12 +77,21 @@ struct ReportsView: View {
         }
         .sheet(item: $page) { SeveralReportsForm(app: app, model: $0) }
         .fileImporter(isPresented: $isPicking, allowedContentTypes: [.item]) { result in
-            if case .success(let url) = result { Task { await model.takeIn(BookFile.contents(of: url)) } }
+            guard case .success(let url) = result else { return }
+            Task {
+                let data = await BookFile.contents(of: url)
+                if picking == .own { await session.reportFiles.add(data, named: url.lastPathComponent) } else { await model.takeIn(data) }
+            }
         }
         .alert("Saved reports", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
             Button("OK") {}
         } message: {
             Text(model.notice ?? "")
+        }
+        .alert("Add a report file", isPresented: Binding(get: { session.reportFiles.problem != nil }, set: { if !$0 { session.reportFiles.problem = nil } })) {
+            Button("OK") {}
+        } message: {
+            Text(session.reportFiles.problem ?? "")
         }
     }
 }
@@ -591,7 +624,7 @@ private struct ReportOptionsView: View {
 }
 
 /// The one account that a report is about. A tap takes it and goes back.
-private struct ReportAccountView: View {
+struct ReportAccountView: View {
     let accounts: [Overview.Account]
     @Binding var chosen: Guid?
     @Environment(\.dismiss) private var dismiss
@@ -619,10 +652,12 @@ private struct ReportAccountView: View {
 struct ReportAccountsView: View {
     let accounts: [Overview.Account]
     @Binding var chosen: Set<Guid>?
+    /// The report has some of its own when none are chosen.
+    var hasUsual = true
 
     var body: some View {
         List {
-            Section { Button("Take the usual ones") { chosen = nil }.disabled(chosen == nil) }
+            if hasUsual { Section { Button("Take the usual ones") { chosen = nil }.disabled(chosen == nil) } }
             Section {
                 ForEach(accounts, id: \.id) { account in
                     Toggle(isOn: Binding(get: { chosen?.contains(account.id) ?? false }, set: { isOn in
