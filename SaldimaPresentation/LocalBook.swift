@@ -86,6 +86,8 @@ public actor LocalBook: ToolCaller {
         case let call as NumberAccounts: return (try await numberAccounts(call), [])
         case let call as PassOnToAccounts: return (try await passOn(call), [])
         case let call as RemoveAccount: return (try await removeAccount(call), [])
+        case let call as ExportList: return (try await exportList(call), [])
+        case let call as TakeList: return (try await takeList(call), [])
         case is ListSecurities: return (try await listSecurities(), [])
         case let call as SaveSecurity: return (try await saveSecurity(call), [])
         case let call as RemoveSecurity: return (try await removeSecurity(call), [])

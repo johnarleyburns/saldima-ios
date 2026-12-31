@@ -307,7 +307,9 @@ Found on December 30, 2026, when every screen was held against the menus of GnuC
   the account list shows. Checked against what GnuCash 5.16 did with the same book.
 - [x] 7.9 Shares and funds: a list of all of them, with name, symbol, market, ISIN and the smallest part. A change goes through the whole
   book, as with GnuCash 5.16. One that no account is kept in can be taken out.
-- [ ] 7.10 Customers, vendors, prices and the account tree from CSV, and the account tree and entries out to CSV.
+- [x] 7.10 Lists as CSV: the account tree and the entries go out with GnuCash's columns (days as 2027-01-31, amounts as 1234.50), and accounts,
+  prices, customers and vendors come in, with GnuCash's columns or with headings in any order. What each row would do is shown first. Other than
+  in GnuCash, a kind of account that does not exist is refused, and a customer without a number changes the one with the same name.
 - [ ] 7.11 Limits for an account's balance, entries that are locked after so many days, the split's action as number, a customer's credit limit,
   reminders of due bills, colours of accounts, linked documents, and a plan of a loan's payments. Kept in the file today, but not shown or set.
 - [ ] 7.12 Whatever else of the parity list turns up when it is gone through line by line. That has to happen before 8.1.

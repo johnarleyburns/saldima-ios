@@ -935,6 +935,24 @@ final class TapTests: XCTestCase {
         picture("96c found")
     }
 
+    func testListsGoOutAndComeIn() {
+        let app = start()
+        app.tabBars.buttons["More"].tap()
+        expect("More", in: app)
+        tap("Import lists from CSV", in: app)
+        expect("Import lists from CSV", in: app)
+        XCTAssertTrue(app.staticTexts["3 of 4 to add"].waitForExistence(timeout: 10) || app.staticTexts["3 OF 4 TO ADD"].exists)
+        picture("100 a list of accounts")
+        app.navigationBars["Import lists from CSV"].buttons["Add"].tap()
+        XCTAssertTrue(app.staticTexts["Added: 2, Changed: 1"].waitForExistence(timeout: 10))
+        back(app)
+        tap("Export to CSV", in: app)
+        expect("Export to CSV", in: app)
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'one line for each account'")).firstMatch.tap()
+        XCTAssertTrue(app.switches["Only some days"].waitForExistence(timeout: 10))
+        picture("100a export")
+    }
+
     func testAGermanBankIsLinkedWithATan() {
         let app = start()
         app.tabBars.buttons["More"].tap()

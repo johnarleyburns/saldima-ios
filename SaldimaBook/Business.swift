@@ -234,7 +234,9 @@ extension BookStore {
     }
 
     /// GnuCash's own way to count, six digits long, past any that were given by hand.
-    func next(_ counter: String, taken: [String], in document: XMLBookDocument) -> String {
+    func next(_ counter: String, taken: [String], in document: XMLBookDocument) -> String { Self.next(counter, taken: taken, in: document) }
+
+    static func next(_ counter: String, taken: [String], in document: XMLBookDocument) -> String {
         let highest = taken.compactMap { $0.count <= 12 ? Int64($0) : nil }.max() ?? 0
         let next = max(document.counter(counter), highest) + 1
         document.setCounter(counter, next)

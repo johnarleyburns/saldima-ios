@@ -1,0 +1,8 @@
+Date,Transaction ID,Number,Description,Notes,Commodity/Currency,Void Reason,Action,Memo,Full Account Name,Account Name,Amount With Sym,Amount Num.,Value With Sym,Value Num.,Reconcile,Reconcile Date,Rate/Price
+02/03/26,c87d15eb93714dbd9ac27cbc01712628,7,Téa & <cake>,"Two
+lines",CURRENCY::USD,,Check,Out,Assets:Bank,Bank,-$12.50,-12.50,-$12.50,-12.50,y,02/28/26,1.00
+02/03/26,c87d15eb93714dbd9ac27cbc01712628,7,Téa & <cake>,"Two
+lines",CURRENCY::USD,,,,Paper,Paper,$12.50,12.50,$12.50,12.50,c,,1.00
+03/02/26,17ed9f7af9c44bda9b750f7f6d218c16,1001,Client & Co,,CURRENCY::USD,,Invoice,For the roof,Assets:Receivable,Receivable,$90.00,90.00,$90.00,90.00,n,,1.00
+03/02/26,17ed9f7af9c44bda9b750f7f6d218c16,1001,Client & Co,,CURRENCY::USD,,Invoice,For the roof,Tax,Tax,-$9.01,-9.01,-$9.01,-9.01,n,,1.00
+03/02/26,17ed9f7af9c44bda9b750f7f6d218c16,1001,Client & Co,,CURRENCY::USD,,Invoice,For the roof,Sales <b> & more,Sales <b> & more,-$80.99,-80.99,-$80.99,-80.99,n,,1.00

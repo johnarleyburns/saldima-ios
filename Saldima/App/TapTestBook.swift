@@ -35,6 +35,15 @@ enum TapTestBook {
     }
 
     /// Two invoices, one of them with a category that the demo book does not have.
+    static let accountList = Data("""
+        Type,Full Account Name,Account Name,Account Code,Description,Symbol,Namespace
+        EXPENSE,Expenses:Rent,Rent,6200,The office,USD,CURRENCY
+        EXPENSE,Expenses:Travel,Travel,6300,,USD,CURRENCY
+        EXPENSE,Expenses:Travel:Trains,Trains,6310,,USD,CURRENCY
+        STOCK,Assets:Acme,Acme,,,ACME,OTHER
+
+        """.utf8)
+
     static let invoices = Data("""
         id,owner_name,date_opened,desc,quantity,price,account
         1001,Example Client,2026-12-01,Tax return,1.5,200.00,

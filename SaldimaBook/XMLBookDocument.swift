@@ -1982,6 +1982,25 @@ final class XMLBookDocument {
         }
     }
 
+    func units() -> [Guid: CommodityRef] {
+        accountIndex.compactMapValues { firstChild($0, localName: "commodity").flatMap(ref) }
+    }
+
+    /// The ones that the tax return is asked to show.
+    func taxedAccounts() -> Set<Guid> { Set(accountIndex.filter { ["true", "1"].contains(readStringSlot($0.value, key: "tax-related") ?? "") }.keys) }
+
+    /// What a list of entries says besides what is always read. Leaves an entry folded.
+    func extras(of transaction: Guid) -> (number: String, notes: String, currency: String?, actions: [Guid: String]) {
+        guard let node = transactionIndex[transaction]?.peek else { return ("", "", nil, [:]) }
+        var actions: [Guid: String] = [:]
+        for split in splitNodes(node) {
+            let action = text(split, "action")
+            if !action.isEmpty, let guid = guidValue(split, localName: "id") { actions[guid] = action }
+        }
+        let currency = firstChild(node, localName: "currency").flatMap { firstChild($0, localName: "id") }.map(decodedText)
+        return (text(node, "num"), slotText(node, key: "notes") ?? "", currency, actions)
+    }
+
     private func entries(in unit: CommodityRef) -> [XNode] {
         children(book, localName: "transaction").filter { firstChild($0.peek, localName: "currency").flatMap(ref) == unit }
     }
@@ -3595,6 +3614,25 @@ extension XMLBookDocument {
         }
         set(address, "addr", "phone", fields.phone, in: Self.addressOrder)
         set(address, "addr", "email", fields.email, in: Self.addressOrder)
+    }
+
+    /// The fax, and where a customer's goods go to. Nil, or a name that is not there, stays as it is.
+    func setContacts(fax: String?, shipping: [String: String], ofOwner guid: Guid) {
+        guard let node = ownerNode(guid) else { return }
+        if let fax, let address = firstChild(node, localName: "addr") { set(address, "addr", "fax", fax, in: Self.addressOrder) }
+        guard node.local == "GncCustomer", !shipping.isEmpty else { return }
+        let address = firstChild(node, localName: "shipaddr") ?? {
+            let new = XNode(name: "cust:shipaddr", attributes: ["version": "2.0.0"])
+            put(new, into: node, Self.ownerOrder)
+            return new
+        }()
+        for (name, value) in shipping { set(address, "addr", name, value, in: Self.addressOrder) }
+    }
+
+    func hasContacts(fax: String?, shipping: [String: String], ofOwner guid: Guid) -> Bool {
+        guard let node = ownerNode(guid) else { return false }
+        func value(_ part: String, _ name: String) -> String { firstChild(node, localName: part).map { text($0, name) } ?? "" }
+        return fax.map { $0 == value("addr", "fax") } ?? true && shipping.allSatisfy { value("shipaddr", $0.key) == $0.value }
     }
 
     func deleteOwner(_ guid: Guid) { counting { ownerNode(guid)?.detach() } }
