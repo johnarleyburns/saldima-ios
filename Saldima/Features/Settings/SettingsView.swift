@@ -28,7 +28,7 @@ struct SettingsView: View {
                 .roomyPickers()
                 Section {
                     NavigationLink {
-                        LinkedBanksView(app: app, bank: session.bank)
+                        LinkedBanksView(app: app, bank: session.bank, talk: session.talk)
                     } label: {
                         LabeledContent("Linked banks", value: "\(session.overview.overview?.bank.links ?? 0)")
                     }

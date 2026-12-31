@@ -14,15 +14,17 @@ struct SaldimaApp: App {
     init() {
         let cryptography = SystemCryptography()
         let keychain = SystemKeychain()
-        let bankKeys = BankKeychain()
+        var bankKeys: any BankKeys = BankKeychain()
         var books = URL.applicationSupportDirectory.appending(path: "Books", directoryHint: .isDirectory)
         var vault: any SecretVault = GuardedVault(keychain: keychain, cryptography: cryptography)
         var transport: any HTTPTransport = URLSessionTransport()
         var assistantSecret: any AssistantSecret = AssistantKeychain()
         var quoteSecret: any AssistantSecret = QuoteKeychain()
+        var germanBanks = FinTSRegistration.number(from: Bundle.main.object(forInfoDictionaryKey: "SaldimaGermanBanks") as? String ?? "")
         #if DEBUG
         if TapTestBook.isWanted {
             (books, vault) = (TapTestBook.folder(), TapTestVault())
+            (germanBanks, bankKeys) = (TapTestGermanBank.registration, TapTestGermanBank.Keys())
             (transport, assistantSecret, quoteSecret) = (TapTestAssistant(), TapTestAssistant.Secret(), TapTestAssistant.Secret())
         }
         #endif
@@ -50,6 +52,9 @@ struct SaldimaApp: App {
                 quoteSecret: quoteSecret,
                 pause: { try? await Task.sleep(for: .seconds(1.3)) },
                 pages: PdfPages(),
+                germanBanks: germanBanks,
+                germanBankList: Bundle.main.url(forResource: "GermanBanks", withExtension: "gz").flatMap { try? Data(contentsOf: $0) }.map(GermanBankList.init) ?? GermanBankList(),
+                wait: { try await Task.sleep(for: .seconds($0)) },
                 apple: AppleCloudAssistant.ifOffered,
                 cryptography: cryptography,
                 clock: SystemClock()

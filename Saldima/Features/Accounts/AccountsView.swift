@@ -65,7 +65,7 @@ struct AccountsView: View {
             linking = session.bank.connecting()
         }
         .sheet(item: $linking) { connecting in
-            ConnectBankView(app: app, model: connecting, isOffer: true) {
+            ConnectBankView(app: app, model: connecting, talk: session.talk, isOffer: true) {
                 if let book = model.overview?.book.id { app.bankOffer.notNow(in: book) }
             }
         }

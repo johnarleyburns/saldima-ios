@@ -345,6 +345,27 @@ public struct ClaimSimplefinToken: ToolCall, Equatable {
     }
 }
 
+/// A German bank, asked directly over FinTS with the person's own access to online banking.
+public struct ConnectGermanBank: ToolCall, Equatable {
+    public static let name = "connect_german_bank"
+
+    /// Eight digits.
+    public let bank: String
+    public let address: String
+    public let user: String
+    /// Only where the bank has one besides the user.
+    public let customer: String
+    public let pin: String
+    /// In the Keychain of this phone. Otherwise it is asked for at every refresh.
+    public let keepsPin: Bool
+
+    public init(bank: String, address: String, user: String, customer: String, pin: String, keepsPin: Bool) {
+        (self.bank, self.address, self.user, self.customer, self.pin, self.keepsPin) = (bank, address, user, customer, pin, keepsPin)
+    }
+
+    public typealias Reply = ClaimSimplefinToken.Reply
+}
+
 public struct CreateBankLink: ToolCall, Equatable {
     public static let name = "create_bank_link"
 

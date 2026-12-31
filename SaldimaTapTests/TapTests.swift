@@ -355,8 +355,11 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(app.buttons["Sign up with SimpleFIN"].exists || app.links["Sign up with SimpleFIN"].exists)
         tap("Your bank is in", in: app)
         tap("Germany", in: app)
-        XCTAssertTrue(app.descendants(matching: .any)["Sign up with Synci"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.textFields["Bank number"].firstMatch.waitForExistence(timeout: 10))
         picture("21 a bank in Germany")
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching: .any)["Other services"].firstMatch.waitForExistence(timeout: 10))
+        app.swipeDown(velocity: .fast)
         // Off to sign up: the card keeps the place.
         app.swipeDown(velocity: .fast)
         app.swipeDown(velocity: .fast)
@@ -904,6 +907,32 @@ final class TapTests: XCTestCase {
         field.typeText("unknown")
         XCTAssertTrue(app.staticTexts["Entries"].firstMatch.waitForExistence(timeout: 10) || app.staticTexts["ENTRIES"].firstMatch.exists)
         picture("96c found")
+    }
+
+    func testAGermanBankIsLinkedWithATan() {
+        let app = start()
+        app.tabBars.buttons["More"].tap()
+        tap("Linked banks", in: app)
+        tap("Link a bank", in: app)
+        expect("Link a bank", in: app)
+        tap("Your bank is in", in: app)
+        tap("Germany", in: app)
+        fill("Bank number", with: "12345678", in: app)
+        fill("FinTS address", with: "https://bank.example/fints", in: app)
+        fill("User name", with: "erika", in: app)
+        picture("97 german bank")
+        let pin = app.secureTextFields["PIN"].firstMatch
+        pin.tap()
+        pin.typeText("12345")
+        app.swipeUp()
+        tap("Connect", in: app)
+        XCTAssertTrue(app.textFields["TAN"].firstMatch.waitForExistence(timeout: 15))
+        picture("97a tan")
+        fill("TAN", with: "123456", in: app)
+        tap("Continue", in: app)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Flussbank Girokonto'")).firstMatch.waitForExistence(timeout: 15))
+        picture("97b choose the account")
+        app.navigationBars.buttons["Cancel"].firstMatch.tap()
     }
 
     func testSettingsOpen() {

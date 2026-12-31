@@ -32,11 +32,14 @@ public final class BankModel {
     private let tools: any ToolCaller
     private let overview: OverviewModel
     private let review: ReviewModel
+    /// Nil when this build may not ask them.
+    private let germanBanks: GermanBankList?
 
     public init(
         tools: any ToolCaller, overview: OverviewModel, review: ReviewModel, clock: any Clock,
-        when: WhenText = WhenText()
+        when: WhenText = WhenText(), germanBanks: GermanBankList? = nil
     ) {
+        self.germanBanks = germanBanks
         self.tools = tools
         self.overview = overview
         self.review = review
@@ -89,7 +92,7 @@ public final class BankModel {
 
     public func connecting() -> ConnectBankModel {
         ConnectBankModel(
-            tools: tools,
+            tools: tools, germanBanks: germanBanks,
             onLinked: { [weak self] in
                 guard let self else { return }
                 await self.overview.refreshAfterChange()

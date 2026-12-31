@@ -9293,6 +9293,83 @@
     }
    }
   },
+  "A German bank number has eight digits.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "رقم البنك الألماني مكوّن من ثمانية أرقام."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eine Bankleitzahl hat acht Ziffern."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un código bancario alemán tiene ocho cifras."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un code bancaire allemand a huit chiffres."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un codice bancario tedesco ha otto cifre."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ドイツの銀行コードは8桁です。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "독일 은행 코드는 여덟 자리입니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een Duitse bankcode heeft acht cijfers."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Um código bancário alemão tem oito dígitos."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Код немецкого банка состоит из восьми цифр."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "德国银行代码为八位数字。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "德國銀行代碼為八位數字。"
+     }
+    }
+   }
+  },
   "A PDF can be read by Claude, OpenAI or OpenCode with your own key. Without one, download the same statement as CSV, OFX or QFX.": {
    "extractionState": "manual",
    "localizations": {
@@ -20316,6 +20393,83 @@
     }
    }
   },
+  "Bank number": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "رقم البنك"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bankleitzahl"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Código bancario"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Code bancaire"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Codice bancario"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行コード"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행 코드"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bankcode"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Código do banco"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Код банка"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "银行代码"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行代碼"
+     }
+    }
+   }
+  },
   "Bars": {
    "extractionState": "manual",
    "localizations": {
@@ -27406,6 +27560,83 @@
     }
    }
   },
+  "Choose the accounts": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اختر الحسابات"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Konten wählen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige las cuentas"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choisissez les comptes"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scegli i conti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "口座を選択"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "계좌 선택"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kies de rekeningen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolha as contas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Выберите счета"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "选择账户"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "選擇帳戶"
+     }
+    }
+   }
+  },
   "Choose the file": {
    "extractionState": "manual",
    "localizations": {
@@ -30184,6 +30415,83 @@
     }
    }
   },
+  "Confirm it in your bank's app": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أكّد ذلك في تطبيق بنكك"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In der App deiner Bank freigeben"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Confírmalo en la app de tu banco"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Confirmez dans l'app de votre banque"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conferma nell'app della tua banca"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行のアプリで承認してください"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행 앱에서 승인하세요"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bevestig in de app van je bank"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Confirme no app do seu banco"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Подтвердите в приложении банка"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "在银行的 App 中确认"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "在銀行的 App 中確認"
+     }
+    }
+   }
+  },
   "Connect": {
    "extractionState": "manual",
    "localizations": {
@@ -31181,6 +31489,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Контакт"
+     }
+    }
+   }
+  },
+  "Continue": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "متابعة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Weiter"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continuar"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continuer"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continua"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "続ける"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "계속"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ga door"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continuar"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Продолжить"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "继续"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "繼續"
      }
     }
    }
@@ -34030,6 +34415,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "客戶編號"
+     }
+    }
+   }
+  },
+  "Customer number, if you have one": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "رقم العميل، إن وُجد"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kundennummer, falls vorhanden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Número de cliente, si tienes"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Numéro de client, si vous en avez un"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Numero cliente, se ne hai uno"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "お客様番号（ある場合）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "고객 번호(있는 경우)"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Klantnummer, als je dat hebt"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Número de cliente, se tiver"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Номер клиента, если есть"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "客户号（如有）"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "客戶號（如有）"
      }
     }
    }
@@ -43511,6 +43973,83 @@
     }
    }
   },
+  "Enter the FinTS address of your bank. It starts with https:// and stands on the bank's help pages.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أدخل عنوان FinTS الخاص ببنكك. يبدأ بـ https:// وتجده في صفحات مساعدة البنك."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gib die FinTS-Adresse deiner Bank ein. Sie beginnt mit https:// und steht auf den Hilfeseiten der Bank."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Introduce la dirección FinTS de tu banco. Empieza por https:// y está en las páginas de ayuda del banco."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saisissez l'adresse FinTS de votre banque. Elle commence par https:// et figure dans les pages d'aide de la banque."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inserisci l'indirizzo FinTS della tua banca. Inizia con https:// e si trova nelle pagine di aiuto della banca."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行のFinTSアドレスを入力してください。https://で始まり、銀行のヘルプページに記載されています。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행의 FinTS 주소를 입력하세요. https://로 시작하며 은행 도움말 페이지에 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voer het FinTS-adres van je bank in. Het begint met https:// en staat op de hulppagina's van de bank."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Digite o endereço FinTS do seu banco. Ele começa com https:// e está nas páginas de ajuda do banco."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Введите адрес FinTS вашего банка. Он начинается с https:// и указан на страницах помощи банка."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请输入银行的 FinTS 地址。它以 https:// 开头，可在银行的帮助页面找到。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請輸入銀行的 FinTS 位址。它以 https:// 開頭，可在銀行的說明頁面找到。"
+     }
+    }
+   }
+  },
   "Enter the amount and where the money went.": {
    "extractionState": "manual",
    "localizations": {
@@ -44123,6 +44662,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "不詢問直接記入"
+     }
+    }
+   }
+  },
+  "Enter your user name and PIN for online banking.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أدخل اسم المستخدم ورمز PIN للخدمات المصرفية عبر الإنترنت."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gib deinen Anmeldenamen und deine PIN für das Online-Banking ein."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Introduce tu usuario y tu PIN de la banca en línea."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saisissez votre identifiant et votre code PIN de banque en ligne."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inserisci il nome utente e il PIN dell'home banking."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "オンラインバンキングのユーザー名とPINを入力してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "온라인 뱅킹의 사용자 이름과 PIN을 입력하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voer je gebruikersnaam en pincode voor internetbankieren in."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Digite seu usuário e PIN do internet banking."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Введите имя пользователя и PIN-код интернет-банка."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请输入网上银行的用户名和 PIN。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請輸入網路銀行的使用者名稱和 PIN。"
      }
     }
    }
@@ -47742,6 +48358,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "篩選"
+     }
+    }
+   }
+  },
+  "FinTS address": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "عنوان FinTS"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "FinTS-Adresse"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dirección FinTS"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Adresse FinTS"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Indirizzo FinTS"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "FinTSアドレス"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "FinTS 주소"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "FinTS-adres"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Endereço FinTS"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Адрес FinTS"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "FinTS 地址"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "FinTS 位址"
      }
     }
    }
@@ -53835,6 +54528,83 @@
     }
    }
   },
+  "How do you want to confirm it?": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كيف تريد التأكيد؟"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wie möchtest du freigeben?"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Cómo quieres confirmarlo?"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comment voulez-vous confirmer ?"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Come vuoi confermare?"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "どの方法で承認しますか?"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "어떻게 승인하시겠습니까?"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hoe wil je bevestigen?"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Como você quer confirmar?"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Как вы хотите подтвердить?"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您想如何确认？"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您想如何確認？"
+     }
+    }
+   }
+  },
   "How it changed": {
    "extractionState": "manual",
    "localizations": {
@@ -58532,6 +59302,83 @@
     }
    }
   },
+  "It goes only to your bank and is not kept.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يُرسل إلى بنكك فقط ولا يُحفظ."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sie geht nur an deine Bank und wird nicht gespeichert."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solo va a tu banco y no se guarda."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il est envoyé uniquement à votre banque et n'est pas conservé."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Va solo alla tua banca e non viene conservato."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行にのみ送信され、保存されません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행에만 전송되며 보관되지 않습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hij gaat alleen naar je bank en wordt niet bewaard."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ele vai só para o seu banco e não é guardado."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Он отправляется только в банк и не сохраняется."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "仅发送给您的银行，不会保存。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "僅傳送給您的銀行，不會儲存。"
+     }
+    }
+   }
+  },
   "It has no lines.": {
    "extractionState": "manual",
    "localizations": {
@@ -59606,6 +60453,237 @@
      "stringUnit": {
       "state": "translated",
       "value": "Неясно, это деньги на счёте или долг."
+     }
+    }
+   }
+  },
+  "It was not confirmed in time. Please try again.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم يتم التأكيد في الوقت المحدد. حاول مرة أخرى."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es wurde nicht rechtzeitig freigegeben. Bitte versuche es noch einmal."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se confirmó a tiempo. Inténtalo de nuevo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La confirmation n'est pas arrivée à temps. Veuillez réessayer."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non è stato confermato in tempo. Riprova."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "時間内に承認されませんでした。もう一度お試しください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "시간 안에 승인되지 않았습니다. 다시 시도하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het is niet op tijd bevestigd. Probeer het opnieuw."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não foi confirmado a tempo. Tente novamente."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Подтверждение не пришло вовремя. Повторите попытку."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未及时确认。请重试。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未及時確認。請再試一次。"
+     }
+    }
+   }
+  },
+  "It was not confirmed, so nothing was fetched.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم يتم التأكيد، لذلك لم يُجلب شيء."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es wurde nicht freigegeben, deshalb wurde nichts abgerufen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se confirmó, así que no se obtuvo nada."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sans confirmation, rien n'a été récupéré."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non è stato confermato, quindi non è stato scaricato nulla."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "承認されなかったため、何も取得しませんでした。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "승인되지 않아 아무것도 가져오지 않았습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het is niet bevestigd, dus er is niets opgehaald."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não foi confirmado, então nada foi obtido."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Подтверждения не было, поэтому ничего не загружено."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未确认，因此未获取任何内容。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未確認，因此未取得任何內容。"
+     }
+    }
+   }
+  },
+  "It was not confirmed, so nothing was linked.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم يتم التأكيد، لذلك لم يُربط شيء."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es wurde nicht freigegeben, deshalb wurde nichts verbunden."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se confirmó, así que no se vinculó nada."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sans confirmation, rien n'a été relié."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non è stato confermato, quindi non è stato collegato nulla."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "承認されなかったため、連携しませんでした。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "승인되지 않아 아무것도 연결하지 않았습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het is niet bevestigd, dus er is niets gekoppeld."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não foi confirmado, então nada foi vinculado."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Подтверждения не было, поэтому ничего не подключено."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未确认，因此未关联任何内容。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "未確認，因此未連結任何內容。"
      }
     }
    }
@@ -60761,6 +61839,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Синхронизировать с этим файлом?"
+     }
+    }
+   }
+  },
+  "Keep the PIN in the Keychain": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "حفظ رمز PIN في سلسلة المفاتيح"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "PIN im Schlüsselbund behalten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Guardar el PIN en el llavero"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conserver le code PIN dans le trousseau"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conserva il PIN nel portachiavi"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "PINをキーチェーンに保存"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "키체인에 PIN 보관"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pincode in sleutelhanger bewaren"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Guardar o PIN nas Chaves"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Хранить PIN-код в Связке ключей"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "将 PIN 保存在钥匙串中"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "將 PIN 儲存在鑰匙圈中"
      }
     }
    }
@@ -81881,6 +83036,83 @@
     }
    }
   },
+  "Open your bank's app, confirm the access there, and come back.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "افتح تطبيق بنكك وأكّد الوصول هناك ثم عد إلى هنا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Öffne die App deiner Bank, gib den Zugriff dort frei und komm zurück."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abre la app de tu banco, confirma el acceso allí y vuelve."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ouvrez l'app de votre banque, confirmez l'accès puis revenez ici."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apri l'app della tua banca, conferma lì l'accesso e torna qui."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行のアプリを開いてアクセスを承認し、ここに戻ってください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행 앱을 열어 접근을 승인한 뒤 돌아오세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Open de app van je bank, bevestig daar de toegang en kom terug."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abra o app do seu banco, confirme o acesso lá e volte."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Откройте приложение банка, подтвердите там доступ и вернитесь."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "打开银行的 App，在其中确认访问，然后返回。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "打開銀行的 App，在其中確認存取，然後返回。"
+     }
+    }
+   }
+  },
   "Open your book": {
    "extractionState": "manual",
    "localizations": {
@@ -82493,6 +83725,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "الخيارات"
+     }
+    }
+   }
+  },
+  "Or paste a setup token of another service": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أو ألصق رمز إعداد من خدمة أخرى"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Oder Setup-Token eines anderen Dienstes einsetzen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O pega un token de otro servicio"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ou collez un jeton d'un autre service"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Oppure incolla un token di un altro servizio"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "または別のサービスのセットアップトークンをペースト"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "또는 다른 서비스의 설정 토큰 붙여넣기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Of plak een setup-token van een andere dienst"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ou cole um token de outro serviço"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Или вставьте токен другой службы"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "或粘贴其他服务的设置令牌"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "或貼上其他服務的設定權杖"
      }
     }
    }
@@ -115246,6 +116555,83 @@
     }
    }
   },
+  "The bank did not accept that TAN. Please try again.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم يقبل البنك رمز TAN هذا. حاول مرة أخرى."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Bank hat diese TAN nicht angenommen. Bitte versuche es noch einmal."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El banco no aceptó ese TAN. Inténtalo de nuevo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La banque n'a pas accepté ce TAN. Veuillez réessayer."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La banca non ha accettato quel TAN. Riprova."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行がこのTANを受け付けませんでした。もう一度お試しください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행에서 이 TAN을 받아들이지 않았습니다. 다시 시도하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De bank accepteerde die TAN niet. Probeer het opnieuw."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O banco não aceitou esse TAN. Tente novamente."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Банк не принял этот TAN. Повторите попытку."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "银行未接受该 TAN。请重试。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行未接受該 TAN。請再試一次。"
+     }
+    }
+   }
+  },
   "The bank did not answer.": {
    "extractionState": "manual",
    "localizations": {
@@ -115319,6 +116705,391 @@
      "stringUnit": {
       "state": "translated",
       "value": "Банк не ответил."
+     }
+    }
+   }
+  },
+  "The bank does not accept this user name or PIN. Please check it: after three wrong tries, banks lock the access.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يقبل البنك اسم المستخدم أو رمز PIN هذا. تحقّق منه: تقفل البنوك الوصول بعد ثلاث محاولات خاطئة."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Bank nimmt diesen Anmeldenamen oder diese PIN nicht an. Bitte prüfe sie: Nach drei falschen Versuchen sperren Banken den Zugang."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El banco no acepta este usuario o PIN. Compruébalo: tras tres intentos fallidos, los bancos bloquean el acceso."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La banque n'accepte pas cet identifiant ou ce code PIN. Vérifiez-le : après trois erreurs, les banques bloquent l'accès."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La banca non accetta questo nome utente o PIN. Controllalo: dopo tre tentativi errati le banche bloccano l'accesso."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行がこのユーザー名またはPINを受け付けません。ご確認ください。3回間違えると、銀行はアクセスをロックします。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행에서 이 사용자 이름 또는 PIN을 받아들이지 않습니다. 확인하세요. 세 번 틀리면 은행이 접근을 잠급니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De bank accepteert deze gebruikersnaam of pincode niet. Controleer het: na drie foute pogingen blokkeren banken de toegang."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O banco não aceita este usuário ou PIN. Verifique: após três tentativas erradas, os bancos bloqueiam o acesso."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Банк не принимает это имя пользователя или PIN-код. Проверьте их: после трёх ошибок банки блокируют доступ."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "银行不接受此用户名或 PIN。请检查：错误三次后银行会锁定访问。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行不接受此使用者名稱或 PIN。請檢查：錯誤三次後銀行會鎖定存取。"
+     }
+    }
+   }
+  },
+  "The bank does not show this account any more.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم يعد البنك يعرض هذا الحساب."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Bank zeigt dieses Konto nicht mehr an."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El banco ya no muestra esta cuenta."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La banque n'affiche plus ce compte."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La banca non mostra più questo conto."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行でこの口座が表示されなくなりました。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행에 이 계좌가 더 이상 표시되지 않습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De bank toont deze rekening niet meer."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O banco não mostra mais esta conta."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Банк больше не показывает этот счёт."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "银行不再显示此账户。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行不再顯示此帳戶。"
+     }
+    }
+   }
+  },
+  "The bank has locked this access. Unlock it in your online banking first.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أقفل البنك هذا الوصول. افتحه أولًا في خدماتك المصرفية عبر الإنترنت."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Bank hat diesen Zugang gesperrt. Entsperre ihn zuerst in deinem Online-Banking."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El banco ha bloqueado este acceso. Desbloquéalo primero en tu banca en línea."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La banque a bloqué cet accès. Débloquez-le d'abord dans votre banque en ligne."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La banca ha bloccato questo accesso. Sbloccalo prima nel tuo home banking."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行がこのアクセスをロックしています。まずオンラインバンキングで解除してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행이 이 접근을 잠갔습니다. 먼저 온라인 뱅킹에서 잠금을 해제하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De bank heeft deze toegang geblokkeerd. Deblokkeer die eerst in je internetbankieren."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O banco bloqueou este acesso. Desbloqueie-o primeiro no internet banking."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Банк заблокировал этот доступ. Сначала разблокируйте его в интернет-банке."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "银行已锁定此访问。请先在网上银行中解锁。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行已鎖定此存取。請先在網路銀行中解鎖。"
+     }
+    }
+   }
+  },
+  "The bank number (BLZ) has eight digits. The address starts with https:// and is on your bank's help pages about FinTS or HBCI.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "رقم البنك (BLZ) من ثمانية أرقام. يبدأ العنوان بـ https:// وتجده في صفحات مساعدة بنكك عن FinTS أو HBCI."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Bankleitzahl (BLZ) hat acht Ziffern. Die Adresse beginnt mit https:// und steht auf den Hilfeseiten deiner Bank zu FinTS oder HBCI."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El código bancario (BLZ) tiene ocho cifras. La dirección empieza por https:// y está en las páginas de ayuda de tu banco sobre FinTS o HBCI."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le code bancaire (BLZ) a huit chiffres. L'adresse commence par https:// et figure dans les pages d'aide de votre banque sur FinTS ou HBCI."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il codice bancario (BLZ) ha otto cifre. L'indirizzo inizia con https:// e si trova nelle pagine di aiuto della tua banca su FinTS o HBCI."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行コード（BLZ）は8桁です。アドレスはhttps://で始まり、銀行のFinTSまたはHBCIのヘルプページにあります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행 코드(BLZ)는 여덟 자리입니다. 주소는 https://로 시작하며 은행의 FinTS 또는 HBCI 도움말 페이지에 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De bankcode (BLZ) heeft acht cijfers. Het adres begint met https:// en staat op de hulppagina's van je bank over FinTS of HBCI."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O código do banco (BLZ) tem oito dígitos. O endereço começa com https:// e está nas páginas de ajuda do banco sobre FinTS ou HBCI."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Код банка (BLZ) состоит из восьми цифр. Адрес начинается с https:// и указан на страницах помощи банка о FinTS или HBCI."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "银行代码 (BLZ) 为八位数字。地址以 https:// 开头，可在银行关于 FinTS 或 HBCI 的帮助页面找到。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行代碼 (BLZ) 為八位數字。位址以 https:// 開頭，可在銀行關於 FinTS 或 HBCI 的說明頁面找到。"
+     }
+    }
+   }
+  },
+  "The bank says: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يقول البنك: %@"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Bank meldet: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El banco dice: %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La banque indique : %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La banca dice: %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行からのメッセージ: %@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행 메시지: %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De bank zegt: %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O banco diz: %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сообщение банка: %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "银行提示：%@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行提示：%@"
      }
     }
    }
@@ -119400,6 +121171,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Фото не сохранено. Попробуйте ещё раз."
+     }
+    }
+   }
+  },
+  "The picture for your bank's app or device": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الصورة الخاصة بتطبيق بنكك أو جهازه"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das Bild für die App oder das Gerät deiner Bank"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La imagen para la app o el dispositivo de tu banco"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "L'image pour l'app ou l'appareil de votre banque"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "L'immagine per l'app o il dispositivo della tua banca"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行のアプリまたは端末用の画像"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행 앱 또는 기기용 이미지"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De afbeelding voor de app of het apparaat van je bank"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A imagem para o app ou aparelho do seu banco"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Изображение для приложения или устройства банка"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "用于银行 App 或设备的图片"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "用於銀行 App 或裝置的圖片"
      }
     }
    }
@@ -125410,6 +127258,160 @@
     }
    }
   },
+  "This bank does not hand out the entries of this account.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يقدّم هذا البنك قيود هذا الحساب."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese Bank gibt die Umsätze dieses Kontos nicht heraus."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este banco no entrega los movimientos de esta cuenta."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cette banque ne fournit pas les opérations de ce compte."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questa banca non fornisce i movimenti di questo conto."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この銀行はこの口座の取引明細を提供していません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 은행은 이 계좌의 거래 내역을 제공하지 않습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze bank geeft de boekingen van deze rekening niet door."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este banco não fornece os lançamentos desta conta."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Этот банк не выдаёт операции по этому счёту."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "该银行不提供此账户的明细。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "該銀行不提供此帳戶的明細。"
+     }
+    }
+   }
+  },
+  "This bank does not know Saldima yet. German banks take new apps in one after the other, which can take some weeks. Please try again later.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يعرف هذا البنك Saldima بعد. تضيف البنوك الألمانية التطبيقات الجديدة تباعًا، وقد يستغرق ذلك أسابيع. حاول لاحقًا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese Bank kennt Saldima noch nicht. Deutsche Banken nehmen neue Apps nach und nach auf, das kann einige Wochen dauern. Bitte versuche es später noch einmal."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este banco aún no conoce Saldima. Los bancos alemanes incorporan las apps nuevas poco a poco, y puede tardar unas semanas. Inténtalo más tarde."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cette banque ne connaît pas encore Saldima. Les banques allemandes ajoutent les nouvelles apps l'une après l'autre, ce qui peut prendre quelques semaines. Réessayez plus tard."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questa banca non conosce ancora Saldima. Le banche tedesche aggiungono le nuove app una alla volta e possono servire alcune settimane. Riprova più tardi."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この銀行はまだSaldimaを認識していません。ドイツの銀行は新しいアプリを順次登録するため、数週間かかることがあります。後でもう一度お試しください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 은행은 아직 Saldima를 모릅니다. 독일 은행은 새 앱을 차례로 등록하므로 몇 주가 걸릴 수 있습니다. 나중에 다시 시도하세요."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze bank kent Saldima nog niet. Duitse banken nemen nieuwe apps een voor een op, wat enkele weken kan duren. Probeer het later opnieuw."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este banco ainda não conhece o Saldima. Os bancos alemães incluem apps novos aos poucos, o que pode levar algumas semanas. Tente mais tarde."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Этот банк ещё не знает Saldima. Немецкие банки добавляют новые приложения постепенно, это может занять несколько недель. Повторите попытку позже."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "该银行尚未识别 Saldima。德国银行会逐步收录新 App，可能需要几周。请稍后再试。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "該銀行尚未識別 Saldima。德國銀行會逐步收錄新 App，可能需要幾週。請稍後再試。"
+     }
+    }
+   }
+  },
   "This book": {
    "extractionState": "manual",
    "localizations": {
@@ -125791,6 +127793,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Это подключение прекращено. Удалите этот банк и подключите снова."
+     }
+    }
+   }
+  },
+  "This copy of Saldima was built without a registration for German banks. Statements from your bank can still be imported.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بُنيت هذه النسخة من Saldima دون تسجيل لدى البنوك الألمانية. لا يزال بإمكانك استيراد كشوف بنكك."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese Kopie von Saldima wurde ohne Registrierung für deutsche Banken erstellt. Kontoauszüge deiner Bank lassen sich trotzdem importieren."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta copia de Saldima se creó sin registro para bancos alemanes. Aún puedes importar extractos de tu banco."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cette copie de Saldima a été créée sans enregistrement auprès des banques allemandes. Vous pouvez toujours importer les relevés de votre banque."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questa copia di Saldima è stata creata senza registrazione per le banche tedesche. Puoi comunque importare gli estratti conto della tua banca."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "このSaldimaはドイツの銀行向けの登録なしで作られています。銀行の明細を読み込むことは引き続きできます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 Saldima 사본은 독일 은행 등록 없이 만들어졌습니다. 은행 명세서는 계속 가져올 수 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze kopie van Saldima is gemaakt zonder registratie voor Duitse banken. Afschriften van je bank kun je nog steeds importeren."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta cópia do Saldima foi criada sem registro para bancos alemães. Você ainda pode importar extratos do seu banco."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Эта копия Saldima собрана без регистрации для немецких банков. Выписки банка по-прежнему можно импортировать."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此 Saldima 版本未包含德国银行的注册。您仍可导入银行对账单。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此 Saldima 版本未包含德國銀行的註冊。您仍可匯入銀行對帳單。"
      }
     }
    }
@@ -126407,6 +128486,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "內容已變更。請下拉更新。"
+     }
+    }
+   }
+  },
+  "This iPhone asks your bank directly, with nothing in between. Saldima can read your accounts, and can never move money. Without the PIN in the Keychain, you enter it each time.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يسأل هذا الـ iPhone بنكك مباشرة دون وسيط. يستطيع Saldima قراءة حساباتك ولا يمكنه أبدًا تحويل الأموال. من دون حفظ رمز PIN في سلسلة المفاتيح ستُدخله كل مرة."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dieses iPhone fragt deine Bank direkt, ohne etwas dazwischen. Saldima kann deine Konten lesen und niemals Geld bewegen. Ohne die PIN im Schlüsselbund gibst du sie jedes Mal ein."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este iPhone consulta tu banco directamente, sin intermediarios. Saldima puede leer tus cuentas y nunca puede mover dinero. Sin el PIN en el llavero, lo introduces cada vez."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cet iPhone interroge votre banque directement, sans intermédiaire. Saldima peut lire vos comptes et ne peut jamais déplacer d'argent. Sans le code PIN dans le trousseau, vous le saisissez à chaque fois."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo iPhone interroga direttamente la tua banca, senza intermediari. Saldima può leggere i tuoi conti e non può mai spostare denaro. Senza il PIN nel portachiavi, lo inserisci ogni volta."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "このiPhoneが銀行に直接問い合わせます。間に入るものはありません。Saldimaは口座を読み取れますが、お金を動かすことは決してできません。PINをキーチェーンに保存しない場合は、毎回入力します。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 iPhone이 중간 과정 없이 은행에 직접 묻습니다. Saldima는 계좌를 읽을 수 있지만 돈을 옮길 수는 없습니다. 키체인에 PIN을 보관하지 않으면 매번 입력합니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze iPhone vraagt het je bank rechtstreeks, zonder iets ertussen. Saldima kan je rekeningen lezen en kan nooit geld overmaken. Zonder de pincode in de sleutelhanger voer je die elke keer in."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este iPhone consulta seu banco diretamente, sem intermediários. O Saldima pode ler suas contas e nunca pode mover dinheiro. Sem o PIN nas Chaves, você o digita a cada vez."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Этот iPhone обращается к банку напрямую, без посредников. Saldima может читать ваши счета и никогда не может переводить деньги. Если PIN-код не хранится в Связке ключей, вы вводите его каждый раз."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此 iPhone 直接向您的银行查询，中间没有任何环节。Saldima 可以读取您的账户，但绝不能转移资金。如果不将 PIN 保存在钥匙串中，则每次都需输入。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此 iPhone 直接向您的銀行查詢，中間沒有任何環節。Saldima 可以讀取您的帳戶，但絕不能轉移資金。如果不將 PIN 儲存在鑰匙圈中，則每次都需輸入。"
      }
     }
    }
@@ -135118,6 +137274,83 @@
     }
    }
   },
+  "User name": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اسم المستخدم"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anmeldename"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usuario"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Identifiant"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nome utente"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ユーザー名"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "사용자 이름"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gebruikersnaam"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usuário"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Имя пользователя"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "用户名"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "使用者名稱"
+     }
+    }
+   }
+  },
   "Usual (accounts of a report)": {
    "extractionState": "manual",
    "localizations": {
@@ -136352,6 +138585,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "المصروفات"
+     }
+    }
+   }
+  },
+  "Waiting for you": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "في انتظارك"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Warten auf dich"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esperándote"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En attente de vous"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In attesa di te"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "承認をお待ちしています"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "승인을 기다리는 중"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wachten op jou"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aguardando você"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ждём вас"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "正在等待您"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "正在等待您"
      }
     }
    }
@@ -138974,6 +141284,83 @@
     }
    }
   },
+  "Which phone or device?": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أي هاتف أو جهاز؟"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Welches Telefon oder Gerät?"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Qué teléfono o dispositivo?"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quel téléphone ou appareil ?"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quale telefono o dispositivo?"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "どの電話または端末ですか?"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "어떤 전화 또는 기기입니까?"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Welke telefoon of welk apparaat?"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Qual telefone ou aparelho?"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Какой телефон или устройство?"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "哪个手机或设备？"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "哪個手機或裝置？"
+     }
+    }
+   }
+  },
   "Who files": {
    "extractionState": "manual",
    "localizations": {
@@ -141207,6 +143594,314 @@
     }
    }
   },
+  "Your bank": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بنكك"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deine Bank"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu banco"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre banque"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La tua banca"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "お使いの銀行"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "내 은행"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je bank"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seu banco"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ваш банк"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的银行"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的銀行"
+     }
+    }
+   }
+  },
+  "Your bank asks for a TAN": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يطلب بنكك رمز TAN"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deine Bank fragt nach einer TAN"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu banco pide un TAN"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre banque demande un TAN"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La tua banca chiede un TAN"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行がTANを求めています"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행에서 TAN을 요청합니다"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je bank vraagt om een TAN"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seu banco pede um TAN"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Банк запрашивает TAN"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的银行要求输入 TAN"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的銀行要求輸入 TAN"
+     }
+    }
+   }
+  },
+  "Your bank did not name a way to confirm access that Saldima knows.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم يذكر بنكك طريقة لتأكيد الوصول يعرفها Saldima."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deine Bank hat kein Freigabeverfahren genannt, das Saldima kennt."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu banco no indicó una forma de confirmar el acceso que Saldima conozca."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre banque n'a pas indiqué de moyen de confirmation connu de Saldima."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La tua banca non ha indicato un modo di confermare l'accesso noto a Saldima."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldimaが対応する承認方法が銀行から示されませんでした。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행이 Saldima가 아는 승인 방법을 알려 주지 않았습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je bank noemde geen manier van bevestigen die Saldima kent."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seu banco não indicou uma forma de confirmar o acesso que o Saldima conheça."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Банк не назвал способа подтверждения, известного Saldima."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的银行未提供 Saldima 支持的确认方式。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的銀行未提供 Saldima 支援的確認方式。"
+     }
+    }
+   }
+  },
+  "Your bank did not name any accounts.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم يذكر بنكك أي حسابات."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deine Bank hat keine Konten genannt."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu banco no indicó ninguna cuenta."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre banque n'a indiqué aucun compte."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La tua banca non ha indicato alcun conto."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "銀行から口座が示されませんでした。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "은행이 계좌를 알려 주지 않았습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je bank noemde geen rekeningen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seu banco não indicou nenhuma conta."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Банк не назвал ни одного счёта."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的银行未提供任何账户。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的銀行未提供任何帳戶。"
+     }
+    }
+   }
+  },
   "Your bank is in": {
    "extractionState": "manual",
    "localizations": {
@@ -141742,6 +144437,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "您的企業"
+     }
+    }
+   }
+  },
+  "Your online banking": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "خدماتك المصرفية عبر الإنترنت"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dein Online-Banking"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu banca en línea"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre banque en ligne"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il tuo home banking"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "オンラインバンキング"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "온라인 뱅킹"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je internetbankieren"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seu internet banking"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ваш интернет-банк"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的网上银行"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的網路銀行"
      }
     }
    }

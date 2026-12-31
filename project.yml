@@ -47,6 +47,8 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         SaldimaSourceCommit: "$(SALDIMA_SOURCE_COMMIT)"
+        # See scripts/hide-registration.py. Empty in every build but the one for TestFlight.
+        SaldimaGermanBanks: ""
         # "YES" only once Apple has granted the Private Cloud Compute entitlement and it is
         # in the provisioning profile. Without it, asking the model stops the app.
         SaldimaAppleCloud: "NO"

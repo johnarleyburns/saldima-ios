@@ -8,6 +8,7 @@ import SaldimaPresentation
 struct LinkedBanksView: View {
     let app: AppModel
     let bank: BankModel
+    let talk: BankTalkModel
     @State private var connecting: ConnectBankModel?
     @State private var removing: BankModel.LinkedBank?
 
@@ -52,6 +53,6 @@ struct LinkedBanksView: View {
                 ? say("\(count: link.waiting) waiting in Review will be thrown away. What is in your book stays.")
                 : say("What is in your book stays."))
         }
-        .sheet(item: $connecting) { ConnectBankView(app: app, model: $0) }
+        .sheet(item: $connecting) { ConnectBankView(app: app, model: $0, talk: talk) }
     }
 }
