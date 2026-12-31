@@ -169,6 +169,12 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   one table whose names stay in place, on paper and as a spreadsheet.
 - [x] 5.1l Invoices in three styles, the Transaction Breakdown Report, and the American tax return: each account on its line, the report, and the
   file for tax programs (TXF)
+- [x] 5.1m Schedule C (owner's word of December 31, 2026). A book says what it is for: a sole proprietorship, a business of a married couple
+  (qualified joint venture), private money, or both together (`TaxSettings`, kept beside the book in `tax.json`). A button suggests a line for each
+  account by its name (`SaldimaBook/TaxGuess.swift`), as a list to check first. The report follows the form with its sums, for a couple with a column
+  for each spouse (`SaldimaBook/ScheduleC.swift`), and the TXF file then holds a form for each. Depreciation, energy efficient buildings and the home
+  office have no number in TXF: the GnuCash file has them as "only in the report", and which line it is stands in `tax.json`.
+  Open: contributions that are transfers (IRA, HSA), and stock at the beginning and end of the year (lines 35 and 41).
 - [x] 5.2a The language itself, in `SaldimaBook/Scheme`: what Guile 3 answers to 259 lines (`scripts/scheme-answers.py`), with exact fractions, macros,
   exceptions and continuations. A file has no way to files, the network or the book; one that never ends or calls itself too often is stopped.
 - [x] 5.2b What report files call, in `SaldimaBook/Scheme`: the book to read, questions about it, options, days, amounts, rates and pages of tables, text
@@ -374,8 +380,10 @@ The other banks outside the US (6b.2, 6b.3, 6b.5 and 6b.6) come after the releas
     own (Gregorian) on a phone with another calendar. `scripts/words.py check` fails for a text without a
     translation in any language that the app has.
   - [ ] 8.3b The languages. Done: Arabic, Chinese (simplified and traditional), Dutch, French, German, Italian,
-    Japanese, Korean, Portuguese (Brazil), Russian, Spanish, Swedish, Danish, Norwegian,
-    Finnish. To do: the other store languages.
+    Japanese, Korean, Portuguese (Brazil and Portugal), Russian, Spanish, Swedish, Danish, Norwegian,
+    Finnish, Polish, Czech, Catalan, Ukrainian, Greek, Turkish, Hungarian. To do: the other store languages.
+    Words that GnuCash users know (owner, December 31, 2026): a bookkeeping term is the one that GnuCash shows in that
+    language, unless that one is wrong or misleading there. Single terms only: its sentences are not copied.
   - [ ] 8.3c Store pictures in each language: the `screenshots` workflow takes a list of languages.
 - [ ] 8.4 Somebody who speaks them reads the translations. 8.5 Submit.
 

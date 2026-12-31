@@ -168,7 +168,7 @@ extension ReportModel {
     public var nothingToDraw: String? {
         if let noBudget { return noBudget }
         if report == .transactionBreakdown, isKnown, rows.isEmpty { return account == nil ? say("Choose an account.") : say("Nothing happened in this time.") }
-        if report == .taxReturn, isKnown, rows.isEmpty { return say("No account with money in this time is on the return.") }
+        if report.isTaxReturn, isKnown, rows.isEmpty { return say("No account with money in this time is on the return.") }
         if let averaged, averaged.steps.isEmpty { return averaged.account == nil ? say("There are no shares in this book.") : say("Nothing happened in this time.") }
         if report == .shareLots, isKnown, rows.isEmpty { return say("No shares are in lots in this time.") }
         guard let drawn, drawn.series.isEmpty else { return nil }

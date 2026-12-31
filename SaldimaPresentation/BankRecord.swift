@@ -257,7 +257,8 @@ struct PayeeHistory {
     }
 
     private static func words(in text: String) -> [String] {
-        text.lowercased().split { !($0.isASCII && ($0.isLetter || $0.isNumber)) }.map(String.init)
-            .filter { $0.count > 2 && !common.contains($0) }
+        // A name in Chinese or Japanese can be two letters long.
+        text.lowercased().split { !($0.isLetter || $0.isNumber) }.map(String.init)
+            .filter { ($0.count > 2 || !$0.allSatisfy(\.isASCII)) && !common.contains($0) }
     }
 }

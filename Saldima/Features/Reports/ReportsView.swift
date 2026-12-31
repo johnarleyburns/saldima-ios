@@ -169,8 +169,9 @@ struct ReportView: View {
                         }
                     }
                     period
-                    if model.report == .taxReturn, let session {
+                    if model.report.isTaxReturn, let session {
                         NavigationLink("Accounts on the return") { TaxReturnView(app: app, model: session.taxReturn()) }
+                        if model.report == .taxReturn, model.hasBusinesses { NavigationLink(ReportModel.title(of: .scheduleC), value: Route.report(.scheduleC)) }
                     }
                 }
             }
@@ -305,7 +306,7 @@ private struct ReportOptionsView: View {
                         Text("Otherwise they are taken from the gain at once.")
                     }
                 }
-                if model.report == .taxReturn { tax }
+                if model.report.isTaxReturn { tax }
                 if model.report.isBudget { budget }
                 if hasTable { table }
                 if model.report == .transactionBreakdown {
@@ -457,9 +458,9 @@ private struct ReportOptionsView: View {
 
     private var tax: some View {
         Section {
-            Toggle("Every transaction", isOn: $model.tax.showsTransactions)
+            if model.report == .taxReturn { Toggle("Every transaction", isOn: $model.tax.showsTransactions) }
             Toggle("Lines without any money", isOn: $model.tax.showsUnused)
-            Toggle("Estimated taxes with the year they are for", isOn: $model.tax.movesEstimates)
+            if model.report == .taxReturn { Toggle("Estimated taxes with the year they are for", isOn: $model.tax.movesEstimates) }
             Toggle("Other currencies at the price of the last day", isOn: $model.tax.countsAtEnd)
             NavigationLink {
                 ReportAccountsView(accounts: accounts.filter { ["INCOME", "EXPENSE"].contains($0.type) }, chosen: $model.tax.accounts)

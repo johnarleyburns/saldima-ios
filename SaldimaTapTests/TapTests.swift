@@ -147,6 +147,29 @@ final class TapTests: XCTestCase {
         picture("54b tax return")
     }
 
+    func testScheduleCIsSetUpByItself() {
+        let app = start()
+        tap("Reports", in: app)
+        tap("Schedule C (US)", in: app)
+        expect("Schedule C (US)", in: app)
+        tap("Accounts on the return", in: app)
+        expect("Accounts on the return", in: app)
+        app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "This book is for")).firstMatch.tap()
+        tap("A business of a married couple (qualified joint venture)", in: app)
+        XCTAssertTrue(app.textFields["Second spouse"].waitForExistence(timeout: 10), app.debugDescription)
+        picture("54c a couple")
+        tap("Suggest lines for all accounts", in: app)
+        expect("Suggested lines", in: app)
+        XCTAssertTrue(app.buttons["Use these"].wait(for: \.isEnabled, toEqual: true, timeout: 10), app.debugDescription)
+        picture("54d suggested lines")
+        tap("Use these", in: app)
+        expect("Accounts on the return", in: app)
+        back(app)
+        XCTAssertTrue(app.staticTexts["Part I: Income"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        app.swipeUp()
+        picture("54e schedule c")
+    }
+
     func testStatementsOpenAndSoDoTheirAccounts() {
         let app = start()
         picture("1 front page")

@@ -486,7 +486,21 @@ Si el procesador retiene el dinero varios días, dale una cuenta propia, como a 
 5. Da a tu asesor la cuenta de resultados, el balance y el libro mayor, o el libro entero.
 En los demás países, la cuenta de resultados del año tiene las cifras que pide tu formulario.
 > Esta ayuda explica cómo llevar libros. No es asesoramiento fiscal, y las normas cambian de un lugar a otro.
-@ income-statement, year-close, card-fees
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | El Schedule C de tu negocio | taxReport
+? autónomo, empresa individual, qualified joint venture, cónyuge, matrimonio, w-2, deducción, 1040
+Para EE. UU. Lleva un libro para cada negocio y otro para tu dinero personal.
+1. En {{More}}, toca {{US tax return}} y después {{Accounts on the return}}.
+2. En {{This book is for}}, elige un negocio de una sola persona, uno de un matrimonio o el dinero personal. Un matrimonio escribe también los dos nombres y la parte del primero.
+3. Toca {{Suggest lines for all accounts}}. Mira primero las que están en {{Please check these}} y toca una cuenta para cambiar su línea. Después toca {{Use these}}.
+4. Abre el informe {{Schedule C (US)}}. Sigue el formulario línea a línea hasta el beneficio neto, con una columna para cada cónyuge.
+5. Compártelo como PDF o como archivo para programas de impuestos. Para un matrimonio, ese archivo lleva dos formularios.
+- La depreciación y la oficina en casa están en el informe, pero no en el archivo. Introdúcelas en el programa de impuestos.
+- Una transferencia a una cuenta de jubilación o de ahorro para la salud no es un gasto, así que aquí no está en la declaración.
+- Un matrimonio que tiene el negocio a través de una LLC normalmente no puede declarar así. Algunos estados con bienes gananciales son una excepción. Pregunta a tu asesor fiscal.
+> Esta ayuda explica cómo llevar libros. No es asesoramiento fiscal, y las normas cambian de un lugar a otro.
+@ taxes, equipment, owner
 
 ## year-close | Cerrar un año | yearClosing
 ? asientos de cierre, resultados acumulados, año nuevo, fin de ejercicio

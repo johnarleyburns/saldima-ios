@@ -486,7 +486,21 @@ Se a operadora segura o dinheiro por dias, dê a ela uma conta própria, como a 
 5. Dê ao seu contador a demonstração de resultado, o balanço patrimonial e o razão geral, ou o livro inteiro.
 Nos outros países, a demonstração de resultado do ano tem os números que o seu formulário pede.
 > Esta ajuda explica como manter livros. Não é consultoria fiscal, e as regras mudam de um lugar para outro.
-@ income-statement, year-close, card-fees
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | O Schedule C do seu negócio | taxReport
+? empresa individual, qualified joint venture, cônjuge, casal, w-2, autônomo, dedução, 1040
+Para os EUA. Mantenha um livro para cada negócio e outro para o seu dinheiro pessoal.
+1. Em {{More}}, toque em {{US tax return}} e depois em {{Accounts on the return}}.
+2. Em {{This book is for}}, escolha uma empresa individual, um negócio de um casal ou o dinheiro pessoal. Um casal digita também os dois nomes e a parte do primeiro.
+3. Toque em {{Suggest lines for all accounts}}. Veja primeiro as que estão em {{Please check these}} e toque em uma conta para mudar a linha dela. Depois toque em {{Use these}}.
+4. Abra o relatório {{Schedule C (US)}}. Ele segue o formulário linha por linha até o lucro líquido, com uma coluna para cada cônjuge.
+5. Compartilhe em PDF ou como arquivo para programas de impostos. Para um casal, esse arquivo tem dois formulários.
+- A depreciação e o escritório em casa estão no relatório, mas não no arquivo. Informe-os no programa de impostos.
+- Uma transferência para uma conta de aposentadoria ou de poupança para a saúde não é uma despesa, por isso não está na declaração aqui.
+- Um casal que tem o negócio por meio de uma LLC geralmente não pode declarar assim. Alguns estados com comunhão de bens são uma exceção. Pergunte ao seu contador.
+> Esta ajuda explica como manter livros. Não é consultoria fiscal, e as regras mudam de um lugar para outro.
+@ taxes, equipment, owner
 
 ## year-close | Encerrar um ano | yearClosing
 ? lançamentos de encerramento, lucros acumulados, ano novo, fim do exercício

@@ -77,3 +77,7 @@ ReportPaper.swift|\n            <!DOCTYPE
 ReportPaper.swift|ui-serif
 ReportPaper.swift|-apple-system
 ReportPaper.swift|tr:nth-child
+# The American form is in English everywhere.
+ReportModelTax.swift|Part 
+ReportModelTax.swift|Schedule C
+TaxReturnModel.swift|Schedule C

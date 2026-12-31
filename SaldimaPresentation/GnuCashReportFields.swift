@@ -247,6 +247,8 @@ extension GnuCashReports {
                 settings.choices.mostColumns = min(max(number, 2), 50)
                 return true
             })]
+        // GnuCash has no such report.
+        case .scheduleC: return []
         case .taxReturn:
             return [
                 accounts(\.tax.accounts, "Accounts/Select Accounts (none = all)"), flag("Display/Do not print transaction detail", \.tax.showsTransactions, false),

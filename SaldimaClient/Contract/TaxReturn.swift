@@ -12,7 +12,7 @@ public enum TaxFilerKind: String, Codable, CaseIterable, Identifiable, Sendable 
 
 /// Where an account goes on the return.
 public struct TaxPlace: Codable, Equatable, Hashable, Sendable {
-    /// The number of the line, as in "304", or empty when only GnuCash knows that it is on the return.
+    /// The number of the line, as in "304", one of `TaxExtra`, or empty when only GnuCash knows that it is on the return.
     public var code: String
     /// Which one of several forms.
     public var copy: Int
@@ -46,9 +46,59 @@ public struct GetTaxReturn: ToolCall, Equatable {
         public let kind: TaxFilerKind?
         /// All of income and expenses.
         public let accounts: [Account]
+        public let settings: TaxSettings
 
-        public init(filer: String, kind: TaxFilerKind?, accounts: [Account]) { (self.filer, self.kind, self.accounts) = (filer, kind, accounts) }
+        public init(filer: String, kind: TaxFilerKind?, accounts: [Account], settings: TaxSettings = .init()) {
+            (self.filer, self.kind, self.accounts, self.settings) = (filer, kind, accounts, settings)
+        }
     }
+}
+
+/// What the book is for on the return, and how a couple divides its business.
+public struct SaveTaxSettings: ToolCall, Equatable {
+    public static let name = "save_tax_settings"
+
+    public let settings: TaxSettings
+
+    public init(_ settings: TaxSettings) { self.settings = settings }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}
+
+/// A line for each account that has none, by its name. Nothing is changed.
+public struct GuessTaxPlaces: ToolCall, Equatable {
+    public static let name = "guess_tax_places"
+
+    public init() {}
+
+    public struct Guess: Codable, Equatable, Identifiable, Sendable {
+        public let account: GetTaxReturn.Account
+        /// Nil for one that is not on the return.
+        public var place: TaxPlace?
+        /// The name says it clearly. Otherwise somebody should look at it.
+        public let isSure: Bool
+
+        public var id: Guid { account.id }
+
+        public init(account: GetTaxReturn.Account, place: TaxPlace?, isSure: Bool) { (self.account, self.place, self.isSure) = (account, place, isSure) }
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let guesses: [Guess]
+
+        public init(guesses: [Guess]) { self.guesses = guesses }
+    }
+}
+
+/// Many at once. Accounts that are not named keep what they have.
+public struct SaveTaxPlaces: ToolCall, Equatable {
+    public static let name = "save_tax_places"
+
+    public let places: [Guid: TaxPlace]
+
+    public init(_ places: [Guid: TaxPlace]) { self.places = places }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
 }
 
 public struct SaveTaxFiler: ToolCall, Equatable {
@@ -141,9 +191,48 @@ public struct RunTaxReturn: ToolCall, Equatable {
         }
     }
 
+    /// One Schedule C, with all that the form adds up.
+    public struct Business: Codable, Equatable, Sendable {
+        public struct Part: Codable, Equatable, Sendable {
+            public let id: Guid
+            public let name: String
+            public let amounts: [Amount]
+
+            public init(id: Guid, name: String, amounts: [Amount]) { (self.id, self.name, self.amounts) = (id, name, amounts) }
+        }
+
+        public struct Row: Codable, Equatable, Sendable {
+            /// As in "24b", or empty for one of the other expenses.
+            public let line: String
+            public let name: String
+            /// One, or the whole and the shares of both.
+            public let amounts: [Amount]
+            public let accounts: [Part]
+            public let isSum: Bool
+
+            public init(line: String, name: String, amounts: [Amount], accounts: [Part], isSum: Bool) {
+                (self.line, self.name, self.amounts, self.accounts, self.isSum) = (line, name, amounts, accounts, isSum)
+            }
+        }
+
+        public struct Section: Codable, Equatable, Sendable {
+            public let part: String
+            public let rows: [Row]
+
+            public init(part: String, rows: [Row]) { (self.part, self.rows) = (part, rows) }
+        }
+
+        public let copy: Int
+        public let sections: [Section]
+
+        public init(copy: Int, sections: [Section]) { (self.copy, self.sections) = (copy, sections) }
+    }
+
     public struct Reply: Codable, Equatable, Sendable {
         public let currency: String
         public let filer: String
+        public let settings: TaxSettings
+        public let businesses: [Business]
         public let lines: [Line]
         /// Accounts that are marked, but with no line that fits them.
         public let unplaced: [String]
@@ -153,8 +242,10 @@ public struct RunTaxReturn: ToolCall, Equatable {
         public let untold: [String]
         public let complete: Bool
 
-        public init(currency: String, filer: String, lines: [Line], unplaced: [String], txf: String?, untold: [String], complete: Bool) {
-            (self.currency, self.filer, self.lines, self.unplaced) = (currency, filer, lines, unplaced)
+        public init(
+            currency: String, filer: String, settings: TaxSettings, businesses: [Business], lines: [Line], unplaced: [String], txf: String?, untold: [String], complete: Bool
+        ) {
+            (self.currency, self.filer, self.lines, self.unplaced, self.settings, self.businesses) = (currency, filer, lines, unplaced, settings, businesses)
             (self.txf, self.untold, self.complete) = (txf, untold, complete)
         }
     }

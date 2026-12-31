@@ -39,29 +39,29 @@ Saldima arbetar med en kopia. Din ursprungliga fil ändras inte, om du inte ber 
 ? debet, kredit, bokföring, grunder, balans, ekvation, lära
 Pengar uppstår aldrig och försvinner aldrig. De flyttas från ett konto till ett annat. Därför har varje post minst två sidor, och de blir alltid noll tillsammans.
 - Du köper papper för 20 med ditt kort: 20 mer på Kontorsmaterial, 20 mer i skuld på kortet.
-- En kund betalar dig 500: 500 mer på banken, och 500 i intäkt.
+- En kund betalar dig 500: 500 mer på banken, och 500 i inkomst.
 - Du flyttar 300 till sparkontot: 300 mindre på ett konto, 300 mer på det andra. Inget har tjänats eller gjorts av med.
-Det du äger minus det du är skyldig är ditt. Det kallas eget kapital. Intäkter gör det större och kostnader gör det mindre.
-Du behöver inte orden debet och kredit i Saldima. För den som vill ha dem: debet ökar det du äger och kostnaderna, kredit ökar det du är skyldig, det egna kapitalet och intäkterna.
+Det du äger minus det du är skyldig är ditt. Det kallas eget kapital. Inkomster gör det större och utgifter gör det mindre.
+Du behöver inte orden debet och kredit i Saldima. För den som vill ha dem: debet ökar det du äger och utgifterna, kredit ökar det du är skyldig, det egna kapitalet och inkomsterna.
 > Om de två sidorna inte blev noll skulle något ha glömts. Saldima sparar inte en sådan post.
 @ accounts, expense, kinds
 
 ## kinds | De fem slagen av konton
-? tillgång, skuld, eget kapital, intäkt, kostnad, typ, kategori
+? tillgång, skuld, eget kapital, inkomst, utgift, typ, kategori
 - Tillgångar är det du äger: bankkonton, kontanter, utrustning och det som kunder fortfarande är skyldiga dig.
 - Skulder är det du är skyldig: kreditkort, lån, moms du har tagit in och leverantörsfakturor du inte har betalat.
 - Eget kapital är det som är kvar till dig: det du satt in, det du tagit ut och vinsten från tidigare år.
-- Intäkter är var pengar kommer ifrån: försäljning, arvoden, ränta.
-- Kostnader är vad pengar går till: hyra, material, resor.
-Tillgångar, skulder och eget kapital har ett saldo varje dag. Det är din balansräkning. Intäkter och kostnader räknas över en tid, till exempel en månad. Det är din resultaträkning.
-> En kategori är också ett konto. När Saldima frågar efter en kategori visas dina konton för intäkter och kostnader.
+- Inkomster är var pengar kommer ifrån: försäljning, arvoden, ränta.
+- Utgifter är vad pengar går till: hyra, material, resor.
+Tillgångar, skulder och eget kapital har ett saldo varje dag. Det är din balansräkning. Inkomster och utgifter räknas över en tid, till exempel en månad. Det är din resultaträkning.
+> En kategori är också ett konto. När Saldima frågar efter en kategori visas dina konton för inkomster och utgifter.
 @ double, accounts, balance-sheet, income-statement
 
 ## accounts | Lägg till och ordna konton | accounts
 ? nytt konto, kontoplan, kategori, byta namn, flytta, radera, dölja, grupp, nummer
 1. Tryck på {{Show all accounts}} i {{Accounts}}, och sedan på knappen för ett nytt konto överst.
 2. Skriv ett namn och välj vilken typ det är.
-3. Under {{Inside}} väljer du kontot som det hör till, till exempel Kostnader.
+3. Under {{Inside}} väljer du kontot som det hör till, till exempel Utgifter.
 4. Tryck på {{Save}}.
 Håll fingret på ett konto i listan och tryck på {{Edit account}} för att ändra det. Där kan du också numrera kontona inuti det, ge det en färg, dölja det eller radera det. Har det transaktioner får du frågan vart de ska flyttas.
 - Få konton är lättare att sköta. Lägg till ett när du vill se dess summa i en rapport.
@@ -72,7 +72,7 @@ Håll fingret på ett konto i listan och tryck på {{Edit account}} för att än
 
 # Varje dag
 
-## expense | Bokför en kostnad eller intäkt | -
+## expense | Bokför en utgift eller inkomst | -
 ? lägga till, ny post, bokföra, göra av med, köp, försäljning, för hand, transaktion
 1. Tryck på + överst i {{Accounts}}.
 2. Välj {{Expense}}, {{Income}} eller {{Transfer}}.
@@ -94,12 +94,12 @@ Ett kvitto har ofta mer än en sak på sig: papper till kontoret, och lunch.
 
 ## transfer | Flytta pengar mellan dina egna konton | -
 ? överföring, sparande, betala kreditkort, kortbetalning, bankomat, ta ut kontanter
-Att flytta pengar är varken en intäkt eller en kostnad, så det har ingen kategori.
+Att flytta pengar är varken en inkomst eller en utgift, så det har ingen kategori.
 1. Börja en ny post och välj {{Transfer}}.
 2. Välj var pengarna kommer ifrån och vart de går.
 3. Skriv beloppet och tryck på {{Save}}.
 Använd det här för att:
-- betala ditt kreditkort från bankkontot. Det du köpte var en kostnad redan den dag du köpte det.
+- betala ditt kreditkort från bankkontot. Det du köpte var en utgift redan den dag du köpte det.
 - ta ut kontanter i en bankomat: från banken till Kontanter.
 - sätta in pengar på sparkontot.
 > Är båda kontona länkade rapporterar varje bank sin egen sida. Bokför den ena som överföring och matcha den andra med den i {{Review}}.
@@ -247,8 +247,8 @@ Kontrollera ingående saldo också. Är det inte det från ditt senaste kontoutd
 ? kassaskrin, kassa, bankomat, dricks, småbelopp
 1. Lägg till ett konto av typen {{Cash}}, om det inte finns något.
 2. När du tar ut pengar från banken bokför du en överföring från banken till det.
-3. Bokför det du betalar ur den som vilken kostnad som helst.
-Räkna kontanterna då och då. Är det mindre än boken säger, bokför skillnaden som en kostnad, till exempel under Övrigt.
+3. Bokför det du betalar ur den som vilken utgift som helst.
+Räkna kontanterna då och då. Är det mindre än boken säger, bokför skillnaden som en utgift, till exempel under Övrigt.
 > Ett kvitto för varje belopp är värt mer än en perfekt räkning.
 @ transfer, receipt
 
@@ -261,16 +261,16 @@ En eftermiddag nu sparar en vecka vid årets slut.
 2. Använd ett bankkonto och ett kort bara för företaget. Det gör mer för en ren bokföring än något program.
 3. Länka banken, eller importera dess kontoutdrag sedan årets början.
 4. Tryck på {{Your business}} i {{More}} och skriv namnet, adressen och skattenumret som ska stå på dina fakturor.
-5. I {{Invoices and bills}} väljer du när en faktura räknas som intäkt: när den är betald, eller på sitt eget datum. Använd det som din deklaration använder.
+5. I {{Invoices and bills}} väljer du när en faktura räknas som inkomst: när den är betald, eller på sitt eget datum. Använd det som din deklaration använder.
 6. Tar du ut moms lägger du till den under {{Sales taxes}}.
 7. Bokför det du har satt in i företaget som {{Equity}}.
 Gör det sedan till en vana: sortera {{Review}} en gång i veckan, stäm av en gång i månaden, och titta på resultaträkningen då.
 @ cash-accrual, owner, invoice, sales-tax, month-end
 
 ## cash-accrual | Kontantprincipen eller bokföringsmässigt?
-? skillnad mellan kontantmetoden och faktureringsmetoden, metod, när räknas intäkt
+? skillnad mellan kontantmetoden och faktureringsmetoden, metod, när räknas inkomst
 De två sätten skiljer sig i när något räknas.
-- När den är betald (kontantprincipen): en faktura räknas som intäkt den dag pengarna kommer, och en leverantörsfaktura som kostnad den dag du betalar den. Det är enklare, och många små företag använder det.
+- När den är betald (kontantprincipen): en faktura räknas som inkomst den dag pengarna kommer, och en leverantörsfaktura som utgift den dag du betalar den. Det är enklare, och många små företag använder det.
 - På sitt eget datum (bokföringsmässiga grunder): en faktura räknas den dag du skriver den, vare sig den är betald eller inte. Det visar bättre hur en månad verkligen gick, och större företag måste ofta använda det.
 Du väljer en gång, i {{Invoices and bills}} under punkterna. Det gäller både fakturor och leverantörsfakturor.
 > Använd det sätt som din deklaration använder. Är du osäker, fråga den som gör den innan du börjar. Att ändra senare kan kräva tillstånd från skattemyndigheten.
@@ -280,7 +280,7 @@ Du väljer en gång, i {{Invoices and bills}} under punkterna. Det gäller både
 ? fakturera en kund, sälja, ta betalt, offert, skicka, pdf
 1. Tryck på {{Invoices and bills}} i {{More}}, och sedan på +.
 2. Välj en kund, eller skriv ett nytt namn.
-3. För varje rad skriver du vad det gäller, hur många, priset och intäktens kategori.
+3. För varje rad skriver du vad det gäller, hur många, priset och inkomstens kategori.
 4. Ange datumet och när den förfaller. Betalningsvillkor kan göra det åt dig.
 5. Tryck på {{Save}}. Nu är den ett utkast, och finns inte på något konto än.
 6. Öppna den, kontrollera den och bokför den.
@@ -300,19 +300,19 @@ Annars:
 - En del av den: ange det som kom. Resten är fortfarande obetalt.
 - För mycket: resten sparas som betalt i förskott, och du kan använda det för nästa faktura.
 - En insättning för flera fakturor: välj dem tillsammans när du sorterar insättningen i {{Review}}.
-> Bokför aldrig pengarna som intäkt själv när det finns en faktura för dem. Då räknas de två gånger.
+> Bokför aldrig pengarna som inkomst själv när det finns en faktura för dem. Då räknas de två gånger.
 @ invoice, late, prepaid
 
 ## prepaid | Förskott och pengar betalda i förväg | invoices
 ? förskott, handpenning, delbetalning, betalt för mycket
 Betalade en kund mer än fakturan gällde? Bokför allt som betalningen. Resten visas i {{Invoices and bills}} under {{Paid ahead}}. Öppna kundens nästa faktura och använd det där.
-Ett förskott innan det finns någon faktura är ingen intäkt än. Du är skyldig arbetet, eller pengarna tillbaka.
+Ett förskott innan det finns någon faktura är ingen inkomst än. Du är skyldig arbetet, eller pengarna tillbaka.
 1. Lägg till ett konto av typen {{Something you owe}}, till exempel Förskott från kunder.
 2. När förskottet kommer väljer du det kontot som dess kategori.
 3. På fakturan för arbetet lägger du till en rad ”Avgår förskott” med ett pris under noll, till exempel -200, och samma konto som kategori.
 4. Bokför den. Kunden är skyldig resten, och Förskott från kunder är tillbaka på noll.
 Blir arbetet aldrig av, ge tillbaka pengarna med en överföring från banken till Förskott från kunder.
-> Enligt kontantprincipen vill många skattemyndigheter att ett förskott räknas som intäkt den dag det kommer. Fråga den som gör din deklaration.
+> Enligt kontantprincipen vill många skattemyndigheter att ett förskott räknas som inkomst den dag det kommer. Fråga den som gör din deklaration.
 @ customer-pays, credit-note
 
 ## late | Vem som fortfarande är skyldig dig | customers
@@ -325,9 +325,9 @@ Blir arbetet aldrig av, ge tillbaka pengarna med en överföring från banken ti
 
 ## bad-debt | När en kund aldrig betalar
 ? skriva av, kundförlust, osäker fordran, förlust
-Enligt kontantprincipen blev en obetald faktura aldrig en intäkt, så det finns inget att dra av i deklarationen. Skriv en kreditfaktura för den, så att den inte längre visas som obetald.
-Enligt bokföringsmässiga grunder räknades den som intäkt. Ta tillbaka det:
-1. Ge kunden en kreditfaktura på det obetalda beloppet, med samma intäktskategori som fakturan.
+Enligt kontantprincipen blev en obetald faktura aldrig en inkomst, så det finns inget att dra av i deklarationen. Skriv en kreditfaktura för den, så att den inte längre visas som obetald.
+Enligt bokföringsmässiga grunder räknades den som inkomst. Ta tillbaka det:
+1. Ge kunden en kreditfaktura på det obetalda beloppet, med samma inkomstkategori som fakturan.
 2. Bokför den och använd den för fakturan. Båda är avslutade, och din vinst är så mycket mindre.
 > Skriv ner varför du gav upp den, och spara det du skickade. En skattemyndighet kan fråga.
 @ credit-note, cash-accrual, late
@@ -343,10 +343,10 @@ En kreditfaktura tar tillbaka hela eller en del av en faktura som kunden redan h
 
 ## bill | Bokför och betala en leverantörsfaktura | vendors
 ? leverantör, leverantörsskuld, skyldig, förfaller
-Bokför en leverantörsfaktura när den kommer och betalas senare. Betalar du genast räcker det med en enkel kostnad.
+Bokför en leverantörsfaktura när den kommer och betalas senare. Betalar du genast räcker det med en enkel utgift.
 1. Välj {{Bills}} i {{Invoices and bills}} och tryck på +.
 2. Välj leverantören och skriv numret som står på fakturan.
-3. Ange raderna med sina kostnadskategorier, och när den förfaller. Spara och bokför den.
+3. Ange raderna med sina utgiftskategorier, och när den förfaller. Spara och bokför den.
 4. När du betalar öppnar du den och trycker på {{Record a payment}}, eller bokför det från {{Review}} när banken rapporterar det.
 Första sidan i {{Accounts}} säger till när något förfaller inom en vecka.
 > Du kan debitera en kund en kostnad: välj namnet på leverantörsfakturan, så erbjuds den när du skriver kundens nästa faktura.
@@ -382,11 +382,11 @@ En vanlig rabatt för en kund anges också på kunden, under {{More}}.
 
 ## sales-tax | Ta in och betala moms | salesTaxes
 ? moms, vat, gst, skatt, redovisa, momsdeklaration
-Momsen som kunder betalar dig är inte din intäkt. Du håller den åt skattemyndigheten.
+Momsen som kunder betalar dig är inte din inkomst. Du håller den åt skattemyndigheten.
 1. Tryck på {{Sales taxes}} i {{More}} och lägg till en: dess namn, dess sats och ett konto bland dina skulder där den väntar.
 2. Välj den på raderna i dina fakturor. Ange om priset innehåller momsen.
 3. I slutet av perioden öppnar du rapporten {{Sales tax statement}}. Den visar vad du sålde och vilken moms som hör till.
-4. När du betalar skattemyndigheten bokför du en överföring från banken till kontot där momsen väntade. Det är ingen kostnad.
+4. När du betalar skattemyndigheten bokför du en överföring från banken till kontot där momsen väntade. Det är ingen utgift.
 - Får du tillbaka momsen på dina egna inköp väljer du en moms på leverantörsfakturor också, med ett eget konto.
 - Får du inte det är den en del av vad saken kostade.
 > Flytta momsen till ett sparkonto när den kommer in. Då finns den där när den ska betalas.
@@ -408,7 +408,7 @@ Av en bruttolön på 2 000 med 400 i avdragen skatt når 1 600 medarbetaren:
 1. Börja en ny post och välj {{Expense}}, betald från banken, på 1 600.
 2. Tryck på {{Split…}}. Sätt 2 000 på Löner.
 3. Sätt -400 på ett skuldkonto som Löneskatter.
-4. Bokför din egen del av avgifterna som en kostnad som också går till Löneskatter.
+4. Bokför din egen del av avgifterna som en utgift som också går till Löneskatter.
 5. När du betalar skattemyndigheten bokför du en överföring från banken till Löneskatter.
 Efter det ska Löneskatter vara tillbaka på noll. Är det inte det har något inte betalats eller inte bokförts.
 > Spara den med {{Repeat…}} och ändra beloppen varje gång.
@@ -416,32 +416,32 @@ Efter det ska Löneskatter vara tillbaka på noll. Är det inte det har något i
 
 ## owner | Betala dig själv, och sätt in pengar
 ? betala mig själv, uttag, insättning, lön, ägare, eget kapital, privat
-Det som en ensam ägare tar ut är ingen kostnad och ingen lön. Det är dina egna pengar som lämnar företaget.
+Det som en ensam ägare tar ut är ingen utgift och ingen lön. Det är dina egna pengar som lämnar företaget.
 1. Lägg till två konton av typen {{Equity}}: Egna insättningar och Egna uttag.
 2. När du tar ut pengar bokför du en överföring från banken till Egna uttag.
 3. När du sätter in pengar bokför du en överföring från Egna insättningar till banken.
-Köpte du något privat med företagets kort? Välj Egna uttag som dess kategori i {{Review}}. Betalade du något för företaget med egna pengar? Bokför kostnaden, betald från Egna insättningar.
+Köpte du något privat med företagets kort? Välj Egna uttag som dess kategori i {{Review}}. Betalade du något för företaget med egna pengar? Bokför utgiften, betald från Egna insättningar.
 > I ett aktiebolag får ägare som arbetar där oftast en lön. Fråga din redovisningskonsult vad som gäller för dig.
 @ kinds, payroll, transfer
 
 ## equipment | Köp utrustning och skriv av den
 ? avskrivning, anläggningstillgång, dator, maskin, fordon, inventarier
-Något som du använder i flera år är först en tillgång. Dess kostnad blir en kostnad lite i taget.
+Något som du använder i flera år är först en tillgång. Priset blir en utgift lite i taget.
 1. Lägg till ett konto av typen {{Something you own}}, till exempel Utrustning, och ett inuti det för det som skrivits av.
 2. När du köper den bokför du en överföring från banken till Utrustning.
-3. En gång om året, eller en gång i månaden, bokför du en kostnad under Avskrivning, betald från kontot för det som skrivits av.
+3. En gång om året, eller en gång i månaden, bokför du en utgift under Avskrivning, betald från kontot för det som skrivits av.
 Exempel: en maskin för 5 000 som håller i fem år ger 1 000 i avskrivning varje år.
 > Skatteregler låter dig ibland dra av allt första året, eller har fasta tider för varje slags sak. Fråga din redovisningskonsult om beloppen, och låt boken följa dem.
 @ repeat, year-close, taxes
 
 ## loan | Ta ett lån och betala av det | scheduled
 ? bolån, billån, ränta, amortering, låna
-En betalning har två delar. Det som betalar av lånet är ingen kostnad. Räntan är det.
+En betalning har två delar. Det som betalar av lånet är ingen utgift. Räntan är det.
 1. Lägg till ett konto av typen {{Something you owe}} för lånet.
 2. När pengarna kommer bokför du en överföring från lånet till banken. För ett köp som lånet betalar, överför från lånet till det du köpte.
 3. Tryck på + i {{Scheduled}} och ställ in betalningen så som den upprepas.
 4. Tryck på {{Pay back a loan…}} och skriv vad som är kvar att betala, räntan per år och hur många betalningar som är kvar.
-5. Välj lånet för den första delen och en kostnad som Ränta för den andra.
+5. Välj lånet för den första delen och en utgift som Ränta för den andra.
 {{Every payment}} visar vad varje betalning betalar av, och vad som är kvar efter den.
 > Jämför lånets saldo med bankens årsbesked, och rätta skillnaden som ränta.
 @ loan-calculator, repeat, transfer
@@ -463,7 +463,7 @@ En betaltjänst behåller sin avgift och betalar dig resten. 100 i försäljning
 2. Öppna posten, tryck på {{Edit}}, sedan på {{Split…}}: 100 i försäljning, och -3 under Betalavgifter.
 3. Har du många försäljningar använder du tjänstens månadsöversikt: all försäljning, alla återbetalningar, alla avgifter. Tillsammans ska de bli det som betalades ut.
 Håller tjänsten kvar pengar i flera dagar ger du den ett eget konto, som ett bankkonto. Försäljning går in, avgifter och utbetalningar går ut, och dess saldo är vad den fortfarande är skyldig dig.
-> Uppgifterna som betaltjänster skickar till skattemyndigheten visar försäljning före avgifter. Dina intäkter bör visa samma sak.
+> Uppgifterna som betaltjänster skickar till skattemyndigheten visar försäljning före avgifter. Dina inkomster bör visa samma sak.
 @ split, reconcile, taxes
 
 ## month-end | Avsluta en månad på en halvtimme
@@ -486,15 +486,29 @@ Håller tjänsten kvar pengar i flera dagar ger du den ett eget konto, som ett b
 5. Ge din redovisningskonsult resultaträkningen, balansräkningen och huvudboken, eller hela boken.
 Överallt annars har årets resultaträkning siffrorna som din blankett frågar efter.
 > Den här hjälpen förklarar hur man för bok. Den är ingen skatterådgivning, och regler skiljer sig från plats till plats.
-@ income-statement, year-close, card-fees
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C för ditt företag | taxReport
+? enskild firma, qualified joint venture, make, gift par, w-2, egenföretagare, avdrag, 1040
+För USA. Ha en bok för varje företag och en för dina privata pengar.
+1. I {{More}} trycker du på {{US tax return}} och sedan på {{Accounts on the return}}.
+2. Under {{This book is for}} väljer du en enskild firma, ett gift pars företag eller privata pengar. Ett par skriver också båda namnen och den förstas andel.
+3. Tryck på {{Suggest lines for all accounts}}. Titta först på dem under {{Please check these}}, och tryck på ett konto för att ändra dess rad. Tryck sedan på {{Use these}}.
+4. Öppna rapporten {{Schedule C (US)}}. Den följer blanketten rad för rad ner till nettoresultatet, med en kolumn för var och en i ett par.
+5. Dela den som PDF eller som en fil för skatteprogram. För ett par innehåller filen två blanketter.
+- Avskrivningar och hemmakontoret finns i rapporten men inte i filen. Ange dem i skatteprogrammet.
+- En överföring till ett pensions- eller hälsosparkonto är ingen kostnad, så den finns inte i deklarationen här.
+- Ett par som äger företaget genom ett LLC kan oftast inte deklarera så här. Vissa delstater med gemensam egendom är ett undantag. Fråga din skatterådgivare.
+> Den här hjälpen förklarar hur man för bok. Den är ingen skatterådgivning, och regler skiljer sig från plats till plats.
+@ taxes, equipment, owner
 
 ## year-close | Stäng ett år | yearClosing
 ? bokslutsposter, balanserad vinst, nytt år, årsslut, bokslut
-Du måste inte. Rapporter visar varje år för sig, och intäkter och kostnader börjar på noll i vart och ett.
-Stäng ett år om din redovisningskonsult vill det, eller om du vill ha intäkter och kostnader på noll i listan med konton:
+Du måste inte. Rapporter visar varje år för sig, och inkomster och utgifter börjar på noll i vart och ett.
+Stäng ett år om din redovisningskonsult vill det, eller om du vill ha inkomster och utgifter på noll i listan med konton:
 1. Gör en säkerhetskopia.
 2. Tryck på {{Close a year}} i {{More}} och välj årets sista dag.
-3. Välj kontot för eget kapital som får vinsten, till exempel Balanserad vinst.
+3. Välj kontot för eget kapital som får vinsten, till exempel Balanserade vinstmedel.
 4. Tryck på {{Close the year}}.
 Det lägger till poster den dagen och raderar inget. Du kan ångra det på samma ställe.
 > Lås gamla poster under {{Book options}}, så att de inte ändras av misstag.
@@ -531,7 +545,7 @@ Den visar en dag. Det du äger står på ena sidan. Det du är skyldig, och det 
 ? vinst och förlust, resultat, marginal, intäkter
 Den visar en tid: vad som kom in, vad som gick ut och vad som är kvar. Den sista raden är din vinst.
 - Ställ tolv månader bredvid varandra under {{Options}}. Månader som sticker ut är värda en titt.
-- Jämför varje kostnad med dina intäkter. En hyra som var 10 % och nu är 20 % säger att försäljningen har sjunkit.
+- Jämför varje utgift med dina inkomster. En hyra som var 10 % och nu är 20 % säger att försäljningen har sjunkit.
 - Vinst är inte kontanter. Att betala av ett lån eller köpa en maskin tar pengar från banken och finns inte här. Titta på kassaflödet för det.
 @ balance-sheet, cash-flow, cash-accrual
 
@@ -589,7 +603,7 @@ Använd det för ett bankkonto som kräver ett lägsta saldo, eller för ett kor
 2. Öppna det, tryck på + och välj {{Buy}}, {{Sell}}, {{Dividend}} eller {{Split (shares)}}.
 3. Skriv hur många, priset och avgiften.
 När du säljer räknar Saldima ut vinsten som om de äldsta aktierna gick först. Du kan skriva en annan.
-- En utdelning är en intäkt, betald till dina kontanter.
+- En utdelning är en inkomst, betald till dina kontanter.
 - Används den till att köpa fler aktier bokför du utdelningen och sedan köpet.
 - En split ändrar hur många du har, inte vad de kostade.
 > Rapporten {{Investment gains}} visar vad var och en har tjänat hittills.
@@ -740,7 +754,7 @@ Alla dess transaktioner flyttas dit, och inget går förlorat. Båda kontona må
 - Skuld: något som du är skyldig.
 - Bokföra: att skriva in något på kontona.
 - Stämma av: att jämföra din bok med ett kontoutdrag.
-- Balanserad vinst: vinst från tidigare år som stannat i företaget.
+- Balanserade vinstmedel: vinst från tidigare år som stannat i företaget.
 - Råbalans: alla saldon i en lista, för att se att båda sidorna är lika.
-- Avskriva en fordran: att ge upp något och räkna det som kostnad.
+- Avskriva en fordran: att ge upp något och räkna det som utgift.
 @ kinds, double

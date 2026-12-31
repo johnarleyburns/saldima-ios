@@ -91,6 +91,9 @@ public struct TaxScheduleOptions: Equatable, Sendable {
 }
 
 extension ReportBook {
+    /// Those that a transaction touches.
+    public var usedAccounts: Set<Guid> { transactions.reduce(into: []) { used, one in for split in one.splits { used.insert(split.accountGuid) } } }
+
     public func taxSchedule(
         _ marks: [Guid: TaxMark], for filer: TaxFiler, from: String, to: String, _ options: TaxScheduleOptions = .init(),
         details: [Guid: TransactionDetails] = [:], order: @escaping Order = { $0.localizedCompare($1) }
@@ -233,9 +236,11 @@ extension BookStore {
     }
 
     /// Nil takes the account off the return.
-    public func setTaxMark(_ mark: TaxMark?, of account: Guid) throws {
+    public func setTaxMark(_ mark: TaxMark?, of account: Guid) throws { try setTaxMarks([account: mark]) }
+
+    public func setTaxMarks(_ marks: [Guid: TaxMark?]) throws {
         guard let document else { throw BookStoreError.cannotOpen }
-        document.setTaxMark(mark, of: account)
+        for (account, mark) in marks { document.setTaxMark(mark, of: account) }
         try save()
     }
 }

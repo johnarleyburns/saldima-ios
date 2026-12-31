@@ -1,0 +1,760 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% Saldima’nın Türkçe yardımı. Nasıl yazıldığı Help-en.txt dosyasında.
+
+# İlk adımlar
+
+## saldima | Saldima ne yapar
+? hakkında, gizlilik, hesap, ücret, çevrimdışı
+Saldima bir evin ya da küçük bir işletmenin defterini iPhone’unuzda tutar. Bir defterde hesaplarınız, onlara giren ve çıkan her şey, satış ve alış faturalarınız ve bunlardan çıkan raporlar bulunur.
+Oturum açma ve sunucu yoktur. Defter, bu iPhone’da parolanızla şifrelenmiş bir dosyadır. Masaüstü GnuCash’in kullandığı dosya türüyle aynıdır, bu yüzden istediğiniz zaman yanınıza alabilirsiniz.
+- {{Accounts}}: neye sahip olduğunuzu, ne borçlu olduğunuzu, ne kazanıp ne harcadığınızı gösterir.
+- {{Review}}: bankanızdan gelen işlemler burada kategori bekler.
+- {{Receipts}}: fişlerinizin fotoğraflarını saklar.
+- {{More}}: Saldima’nın yapabildiği her şeyi listeler.
+- {{Find}}: defterinizde, bütün özelliklerde ve bu yardımda arar.
+> Defteriniz yalnızca bu iPhone’da. İlk haftanızda bir yedek kurun.
+@ start, double, backup
+
+## start | Yeni bir defter başlatın | -
+? yeni, başla, kurulum, hesap planı, şablon, örnek
+1. {{Accounts}} sayfasında sol üstteki defterlere, sonra {{Start a new book}} düğmesine dokunun.
+2. Ona bir ad verin, örneğin işletmenizin adını, ve yaşadığınız yerin para birimini seçin.
+3. Yaptığınız işe yakın {{Starting accounts}} seçin. Hepsini sonra değiştirebilirsiniz.
+4. {{Start}} düğmesine dokunun.
+Sonra bugün elinizde olanı girin: her banka hesabını, kartı ve krediyi {{Show all accounts}} listesinden açın ya da + ile ekleyip bakiyesini {{In it so far}} veya {{Owed so far}} alanına yazın.
+> Başlamak için bir gün seçin, örneğin bir ayın ya da yılın ilki. Ondan önceki her şey bu ilk bakiyelerde özetlenir.
+Önce göz atmak için örnek defteri açın. İçindeki hiçbir şey gerçek değildir ve onu {{Settings}} sayfasından kaldırabilirsiniz.
+@ double, accounts, link, backup
+
+## open | GnuCash’ten bir defter açın | -
+? içe aktar, gnucash dosyası, masaüstü, xml, sqlite, taşı
+1. GnuCash dosyasını Dosyalar uygulamasının görebileceği bir yere koyun, örneğin iCloud Drive’a.
+2. {{Accounts}} sayfasında sol üstteki defterlere, sonra {{Open a GnuCash file or backup}} düğmesine dokunun.
+3. Dosyayı seçin.
+Saldima bir kopya üzerinde çalışır. Saldima’dan eşitlemesini istemediğiniz sürece özgün dosyanız değişmez.
+> Hem XML hem SQLite olarak kaydedilmiş dosyalar açılır. Defteriniz bir MySQL ya da PostgreSQL veritabanındaysa önce masaüstü GnuCash’te XML olarak kaydedin.
+@ step, backup
+
+## double | Çift taraflı kayıt nasıl çalışır
+? borç, alacak, muhasebe, temel bilgiler, bakiye, denklem, öğren
+Para yoktan var olmaz, kaybolmaz da. Bir hesaptan diğerine geçer. Bu yüzden her kaydın en az iki tarafı vardır ve toplamları her zaman sıfırdır.
+- Kartınızla 20 $’lık kâğıt alırsınız: Ofis malzemeleri 20 $ artar, karttaki borç 20 $ artar.
+- Bir müşteri size 500 $ öder: bankada 500 $ fazla ve 500 $ gelir.
+- Birikiminize 300 $ aktarırsınız: bir hesapta 300 $ eksik, diğerinde 300 $ fazla. Ne kazanıldı ne harcandı.
+Sahip olduklarınızdan borçlarınızı çıkarınca kalan sizindir. Muhasebeciler buna özkaynak der. Gelir onu büyütür, giderler küçültür.
+Saldima’da borç ve alacak sözcüklerine ihtiyacınız yoktur. Bilmek isteyenler için: borç, sahip olduklarınızı ve giderleri; alacak ise borçlarınızı, özkaynağı ve geliri artırır.
+> İki tarafın toplamı sıfır etmiyorsa bir şey unutulmuştur. Saldima böyle bir kaydı kaydetmez.
+@ accounts, expense, kinds
+
+## kinds | Beş hesap türü
+? varlık, yükümlülük, özkaynak, gelir, gider, tür, kategori
+- Varlıklar sahip olduklarınızdır: banka hesapları, nakit, ekipman ve müşterilerin size olan borcu.
+- Yükümlülükler borçlu olduklarınızdır: kredi kartları, krediler, topladığınız vergiler ve ödemediğiniz alış faturaları.
+- Özkaynak size kalandır: koyduğunuz, çektiğiniz ve önceki yılların kârı.
+- Gelir paranın geldiği yerdir: satışlar, ücretler, faiz.
+- Giderler paranın gittiği yerdir: kira, malzeme, seyahat.
+Varlıkların, yükümlülüklerin ve özkaynağın her gün bir bakiyesi vardır. Bu sizin bilançonuzdur. Gelir ve giderler bir süre boyunca sayılır, örneğin bir ay. Bu da gelir tablonuzdur.
+> Kategori de bir hesaptır. Saldima kategori istediğinde gelir ve gider hesaplarınızı gösterir.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Hesap ekleyin ve düzenleyin | accounts
+? yeni hesap, hesap planı, kategori, yeniden adlandır, taşı, sil, gizle, grup, kod
+1. {{Accounts}} sayfasında {{Show all accounts}}, sonra üstteki yeni hesap düğmesine dokunun.
+2. Bir ad yazın ve türünü seçin.
+3. {{Inside}} alanında ait olduğu hesabı seçin, örneğin Giderler.
+4. {{Save}} düğmesine dokunun.
+Bir hesabı değiştirmek için listede parmağınızı üzerinde tutun ve {{Edit account}} seçeneğine dokunun. Orada içindeki hesapları numaralayabilir, ona renk verebilir, gizleyebilir ya da silebilirsiniz. İşlemleri varsa nereye gitmeleri gerektiği sorulur.
+- Az hesap tutmak daha kolaydır. Toplamını bir raporda görmek istediğinizde ekleyin.
+- Yalnızca başkalarını gruplayan bir hesap kendisi işlem almaz.
+- Artık kullanmadıklarınızı gizleyin. Geçmişi kalır.
+{{Add starting accounts…}}, {{All accounts}} menüsünde, hayatınızın başka bir kısmı için hesaplar ekler, örneğin bir işletme ya da kiraya verilen bir ev. Var olanlar olduğu gibi kalır.
+@ kinds, limits, merge
+
+# Her gün
+
+## expense | Gider ya da gelir girin | -
+? ekle, yeni kayıt, kaydet, harca, alışveriş, satış, elle, işlem
+1. {{Accounts}} sayfasında üstteki + işaretine dokunun.
+2. {{Expense}}, {{Income}} ya da {{Transfer}} seçin.
+3. Tutarı ve ne için olduğunu yazın.
+4. Ödendiği ya da yatırıldığı hesabı ve kategoriyi seçin.
+5. Tarihi denetleyin ve {{Save}} düğmesine dokunun.
+{{More}} altında bir numara, örneğin çek numarası, ve notlar ekleyebilirsiniz.
+> Bankanız bağlıysa bu yalnızca nakit ve bankanın görmedikleri için gerekir. Diğer her şey {{Review}} sayfasına gelir.
+@ split, transfer, receipt, review
+
+## split | Bir ödemeyi birkaç kategoriye bölün | -
+? birkaç, böl, parçalar, süpermarket, çoklu kategori
+Bir fişte çoğu zaman birden fazla şey olur: ofis için kâğıt ve öğle yemeği.
+1. Yeni bir kayıt başlatın ya da birini açıp {{Edit}} düğmesine dokunun.
+2. {{Split…}} seçeneğine dokunun.
+3. Her satıra kategorisini ve tutarını verin. Son satır, siz bir şey yazana kadar kalanı alır.
+4. Daha fazlası için {{Add a line}}, parçalar bütünü tuttuğunda {{Save}} düğmesine dokunun.
+@ expense, sales-tax
+
+## transfer | Kendi hesaplarınız arasında para aktarın | -
+? aktarma, birikim, kredi kartı öde, kart ödemesi, atm, nakit çek
+Para aktarmak ne gelir ne de giderdir, bu yüzden kategorisi yoktur.
+1. Yeni bir kayıt başlatın ve {{Transfer}} seçin.
+2. Paranın nereden gelip nereye gittiğini seçin.
+3. Tutarı yazın ve {{Save}} düğmesine dokunun.
+Bunu şunlar için kullanın:
+- banka hesabınızdan kredi kartınızı ödemek. Aldığınız şey, aldığınız gün zaten bir giderdi.
+- bankamatikten nakit çekmek: bankadan Nakit hesabına.
+- birikime para koymak.
+> İki hesap da bağlıysa her banka kendi tarafını bildirir. Birini aktarma olarak kaydedin, diğerini {{Review}} sayfasında onunla eşleştirin.
+@ review, match, owner
+
+## change | Bir kaydı değiştirin, kopyalayın, geçersiz kılın ya da silin | -
+? düzenle, düzelt, hata, geri al, kaldır, yanlış
+Kaydı hesabından ya da {{Find}} ile açın.
+- {{Edit}}: içindeki her şeyi değiştirir.
+- {{Copy}}: noktaların altındadır, tıpatıp aynı yeni bir kayıt başlatır.
+- {{Void…}}: kaydı ve nedenini saklar, ama hiçbir şeye sayılmaz. Bunu geri alabilirsiniz.
+- {{Reverse…}}: aynı tutarları başka bir günde ters yönde girer ve bu kayda dokunmaz. Bitmiş bir ay için bunu kullanın.
+- {{Delete…}}: kaydı tamamen çıkarır.
+> Başkalarının sonra sorabileceği şeyleri geçersiz kılın, örneğin hiç bozdurulmamış bir çeki. Yalnızca yanlış yazılmış olanı silin.
+Bir faturanın yazdığı kayıt faturada değiştirilir, böylece ikisi aynı kalır.
+@ locked, reconcile
+
+## receipt | Fişleri saklayın | links
+? fotoğraf, tara, resim, belge, kamera, denetim
+1. {{Receipts}} sayfasında + işaretine dokunup fotoğraf çekin ya da elinizdekini seçin.
+2. Saldima toplamı, günü ve mağazayı telefonda fotoğraftan okur. Bunları denetleyin.
+3. Kategoriyi ve neyle ödendiğini seçin, {{Save}} düğmesine dokunun.
+Alışveriş zaten defterinizdeyse Saldima onu gösterir ve fotoğrafı ona ekleyebilirsiniz.
+Herhangi bir kaydı açıp orada {{Add photo}} düğmesine de dokunabilirsiniz.
+{{Linked files and pages}}, bir web sayfasına ya da bilgisayarınızdaki bir dosyaya bağlı her kaydı ve faturayı listeler.
+> Fotoğraflar defterinizle birlikte saklanır. Yedeklerinizde ve {{Save a copy to Files}} ile alınan zip dosyasında bulunurlar.
+@ expense, backup
+
+## find | Her şeyi bulun
+? ara, bak, nerede, tutar, filtre
+{{Find}} sayfasını açın ve yazın.
+- Bir ad, bilgi notu, not ya da numara kayıtları bulur: "hırdavat", "1042".
+- Bir tutar, o tutardaki her kaydı bulur: "31.98".
+- "satış vergisi" gibi sözcükler bunu yapan sayfayı, raporu ve bu yardımı bulur.
+Üstteki filtre kayıtları bir hesaba, bir süreye, tutar aralığına ve mutabık olup olmadıklarına göre daraltır. Hiçbir şey yazmadan da kullanabilirsiniz.
+@ change
+
+## repeat | Tekrar tekrar gelen kayıtlar | scheduled
+? ileri tarihli, yinelenen, kira, abonelik, aylık, otomatik, anımsatma
+Bir kira, maaş ya da abonelik yalnızca bir kez yazılır.
+1. {{More}} sayfasında {{Scheduled}}, sonra + işaretine dokunun.
+2. Kaydı her zamanki gibi doldurun.
+3. Ne sıklıkta geleceğini ve ne zaman biteceğini seçin.
+4. Saldima’nın onu gününde kendiliğinden mi gireceğine yoksa önce size mi göstereceğine karar verin.
+Var olan bir kaydı açıp noktaların altındaki {{Repeat…}} seçeneğine de dokunabilirsiniz.
+Hazır olanlar {{Scheduled}} sayfasının üstünde durur. {{Enter}} ya da yalnızca bu kez için {{Skip}} düğmesine dokunun.
+> Bankanız da ödemeyi bildiriyorsa iki kez sayılmaması için ikisini {{Review}} sayfasında eşleştirin.
+@ loan, budget, match
+
+# Banka ve kartlar
+
+## link | Bankanızı bağlayın | banks
+? bağlan, simplefin, otomatik, indir, akış, eşitle
+Bağlı bir banka yeni işlemleri {{Review}} sayfasına getirir. Saldima onları okuyabilir. Asla para aktaramaz.
+1. {{More}} sayfasında {{Linked banks}}, sonra {{Link a bank}} seçeneğine dokunun.
+2. Bankanızın bulunduğu ülkeyi seçin. Sayfa orada neyin çalıştığını gösterir.
+3. ABD ve Kanada’da SimpleFIN’e kendi sitesinden kaydolun, bankanızı orada bağlayın ve kurulum kodunu kopyalayın.
+4. Kodu Saldima’ya yapıştırın.
+5. Bankanın her hesabı için defterinizdekini seçin ya da yeni bir tane açtırın.
+SimpleFIN küçük bir ücreti olan ayrı bir hizmettir. Saldima’nın onunla bir anlaşması yoktur ve ondan hiçbir şey kazanmaz.
+Saldima bankanıza yalnızca {{Check bank now}} düğmesine dokunduğunuzda ya da bir banka bağladığınızda sorar.
+> Bankanız için hizmet yok mu? Ekstreleri sitesinden indirip içe aktarın. Gerisi aynı çalışır.
+@ german-bank, import, review
+
+## german-bank | Alman bankası bağlayın | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, almanya
+Saldima Alman bankalarıyla FinTS üzerinden doğrudan konuşur, arada hiçbir şey yoktur, ve yalnızca okur.
+1. {{More}} sayfasında {{Linked banks}}, sonra {{Link a bank}} seçeneğine dokunun ve Almanya’yı seçin.
+2. Sekiz haneli banka numarasını, çevrimiçi bankacılık kullanıcı adınızı ve PIN’inizi yazın.
+3. Bankanız listede yoksa FinTS adresini de yazın. Bankanın yardım sayfalarında bulunur.
+4. {{Connect}} düğmesine dokunun ve bir TAN ile ya da bankanızın uygulamasında onaylayın.
+5. Hesapları seçin ve {{Link}} düğmesine dokunun.
+Çoğu banka birkaç ay sonra yeniden onay ister. Bu onların kuralıdır.
+> PIN’i Anahtar Zinciri’nde yalnızca isterseniz saklayın. Saklamazsanız her seferinde yazarsınız.
+@ link, review
+
+## import | Ekstre içe aktarın | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, indir, yükle, ekstre
+1. Bankanızın sitesinden bir hesabın işlemlerini indirin. En iyisi QFX ya da OFX, sonra QIF ya da CSV’dir.
+2. {{Review}} ya da {{More}} sayfasında {{Import statements}} seçeneğine dokunun ve dosyaları seçin. Birkaçını birden seçebilirsiniz.
+3. Ait oldukları hesabı seçin ve ilk satırlara bakın. Giren ve çıkan para ters duruyorsa {{Turn around}} düğmesine dokunun.
+4. {{Add}} düğmesine dokunun. İşlemler {{Review}} sayfasında bekler.
+Çakışan dosyaları içe aktarabilirsiniz. Önceden gelenler atlanır.
+> Elinizde yalnızca PDF varsa onu kendi anahtarınızla bir yardımcı okuyabilir. Saldima her şeyin kapanış bakiyesini kuruşu kuruşuna tuttuğunu denetler. Tutmuyorsa hiçbir şey alınmaz.
+@ review, reconcile, assistant, year
+
+## review | Yeni işlemleri sınıflandırın | -
+? kategorile, gelen kutusu, onayla, kategori, bekleyen, öner
+Bankanızdan ve içe aktarılan dosyalardan gelen her şey {{Review}} sayfasında bekler ve ancak siz onaylayınca sayılır.
+1. Önerilen kategoriye bakın. Saldima aynı mağaza için daha önce seçtiklerinizden öğrenir.
+2. Başkasını seçmek için ona dokunun.
+3. {{Confirm}} düğmesine dokunun ya da kategorisi olanların hepsini birden onaylayın.
+- {{Match}}: onu zaten defterinizde olan bir şeye bağlar, böylece iki kez sayılmaz.
+- {{Record payment}}: onunla açık bir faturayı öder.
+- {{Skip}}: onu dışarıda bırakır. {{Skipped}} altından geri getirebilirsiniz.
+> Haftada on dakika, martta bütün bir günden kolaydır.
+@ match, customer-pays, transfer
+
+## match | Bir şey defterinizde iki kez olduğunda | -
+? yinelenen, çift, iki kez, eşleştir, aynı
+Bu, bir alışverişi elle girdiğinizde ve banka onu sonra bildirdiğinde olur.
+Saldima {{Review}} sayfasında zaten defterinizde gibi görünenleri işaretler: aynı hesap ve tutar, en çok üç gün arayla.
+- İkisini bağlamak için {{Match}} düğmesine dokunun. Hiçbir şey eklenmez, kategoriniz ve fişiniz kalır.
+- Aynı şeyi gerçekten iki kez aldıysanız {{Not the same}} düğmesine dokunun.
+- Çok sayıda eşleşme varsa hepsini tek dokunuşla yapabilirsiniz.
+İkisi de zaten defterinizdeyse fişi olmayanı açıp silin.
+@ review, change
+
+## reconcile | Defterinizi bir ekstreyle karşılaştırın | reconcile
+? mutabakat, bakiye, işaretle, ekstre, ay sonu, kapanış
+Mutabakat, defterinizle bankanın aynı şeyi söylediğini kanıtlar. Her banka hesabı ve kart için ayda bir yapın.
+1. {{More}} sayfasında {{Reconcile}} seçeneğine dokunun ve hesabı seçin.
+2. Ekstredeki tarihi ve kapanış bakiyesini yazın.
+3. Ekstrede olan her şeyi işaretleyin. Bankanın onayladıkları zaten işaretlidir.
+4. {{It adds up}} yazdığında {{Finish}} düğmesine dokunun.
+Zamanınız mı yok? {{Close}} düğmesine dokunun ve işaretleri sonrası için saklayın.
+- {{Enter what is missing}}: yalnızca ekstrenin bildiği bir ücret ya da faiz için, kalan tutarla yeni bir kayıt açar.
+- {{Show the entry}}: bir satırı basılı tuttuğunuzda, düzeltebilmeniz için onu açar.
+- {{With the accounts inside}}: birkaç hesabı kapsayan tek ekstre içindir. Hisselerin de mutabakatı yapılabilir: aracı kurumun söylediği adedi yazın.
+> Birkaç tane kaldıysa {{Find what adds up}} hepsinin birleşimlerini dener ve uyanı işaretler.
+@ difference, import, limits
+
+## difference | Tutmadığında
+? fark, yanlış, hata, uyuşmazlık, dengesiz
+Kalan farka bakın. Çoğu zaman neyin yanlış olduğunu söyler.
+- Bir işlemin tutarına eşit: o işlem eksiktir ya da defterde iki kez vardır.
+- Bir işlemin tutarının iki katı: o işlem ters girilmiştir, çıkan yerine giren para olarak.
+- 9’a bölünebiliyor: iki rakam yer değiştirmiştir, örneğin 45 yerine 54.
+- Küçük ve her ay geliyor: girilmemiş bir banka ücreti ya da faiz.
+Başlangıç bakiyesini de denetleyin. Son ekstrenizinkiyle aynı değilse, mutabakatı yapılmış bir şey o zamandan beri değiştirilmiş ya da silinmiştir.
+> Farkı {{Find}} sayfasına yazın. O tutarı bütün defterinizde arar.
+Bir banka hesabının ya da kartın üstündeki {{Balances}}, girilen, onaylanan ve mutabakatı yapılan her şeyle bugünkü durumu gösterir.
+@ reconcile, match, change
+
+## checks | Çek yazdırın | checks
+? çek, yazdır, çekle öde
+1. {{More}} sayfasında {{Print checks}} seçeneğine dokunun ve banka hesabını seçin.
+2. Ödemeleri seçin. Tek bir ödeme için onu açıp noktaların altındaki {{Print check}} seçeneğine dokunun.
+3. Çeklerinizin düzenini ve sayfada hangisinin ilk olduğunu seçin.
+4. Düz kâğıda yazdırıp bir çekin üzerine tutun. {{Options}} altında her şeyi biraz kaydırabilirsiniz.
+> Yazıcıyı sayfaya sığdırmaya değil %100’e ayarlayın.
+@ bill, change
+
+## cash | Küçük kasa tutun
+? kasa, para çekmecesi, atm, bahşiş, küçük tutarlar
+1. Yoksa {{Cash}} türünde bir hesap ekleyin.
+2. Bankadan para çektiğinizde bankadan ona bir aktarma girin.
+3. Ondan ödediğinizi diğer giderler gibi girin.
+Nakdi arada bir sayın. Defterin söylediğinden azsa farkı gider olarak girin, örneğin Diğer altında.
+> Her tutar için bir fiş, kusursuz bir sayımdan daha değerlidir.
+@ transfer, receipt
+
+# İşletmeniz için öğreticiler
+
+## business-start | Bir işletmenin defterini kurun
+? başla, küçük işletme, serbest çalışan, serbest meslek, tek kişilik işletme, ayrı
+Şimdi harcanan bir öğleden sonra, yıl sonunda bir hafta kazandırır.
+1. İşletme için, işletme başlangıç hesaplarıyla ayrı bir defter başlatın. Kişisel paranızı başka bir defterde tutun.
+2. Yalnızca işletme için bir banka hesabı ve bir kart kullanın. Temiz defterler için bu, herhangi bir programdan daha çok işe yarar.
+3. Bankayı bağlayın ya da yılın başından bu yana ekstrelerini içe aktarın.
+4. {{More}} sayfasında {{Your business}} seçeneğine dokunup faturalarınızda yer alacak adı, adresi ve vergi numarasını yazın.
+5. {{Invoices and bills}} sayfasında bir faturanın ne zaman gelir sayılacağını seçin: ödendiğinde ya da kendi tarihinde. Vergi beyannamenizde kullanılanı seçin.
+6. Satış vergisi topluyorsanız {{Sales taxes}} altında ekleyin.
+7. İşletmeye koyduğunuzu {{Equity}} olarak girin.
+Sonra bunu alışkanlık edinin: haftada bir {{Review}} sayfasını temizleyin, ayda bir mutabakat yapın ve o sırada gelir tablosuna bakın.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Nakit mi, tahakkuk mu?
+? nakit esası ile tahakkuk esası arasındaki fark, yöntem, gelir ne zaman sayılır
+İki yöntem, bir şeyin ne zaman sayıldığında ayrılır.
+- Ödendiğinde (nakit esası): satış faturası paranın geldiği gün gelir, alış faturası ödediğiniz gün gider sayılır. Bu daha basittir ve küçük işletmelerin çoğu bunu kullanır.
+- Kendi tarihinde (tahakkuk esası): fatura, ödenmiş olsun olmasın, yazdığınız gün sayılır. Bir ayın gerçekte nasıl geçtiğini daha iyi gösterir ve büyük işletmeler çoğu zaman bunu kullanmak zorundadır.
+{{Invoices and bills}} sayfasında, noktaların altında bir kez seçersiniz. Satış ve alış faturaları için birlikte geçerlidir.
+> Vergi beyannamenizin kullandığı yöntemi kullanın. Emin değilseniz başlamadan önce onu hazırlayana sorun. Sonradan değiştirmek vergi dairesinin iznini gerektirebilir.
+@ invoice, bill, taxes
+
+## invoice | Fatura yazın ve gönderin | invoices
+? müşteriye fatura, sat, ücret, teklif, gönder, pdf
+1. {{More}} sayfasında {{Invoices and bills}}, sonra + işaretine dokunun.
+2. Bir müşteri seçin ya da yeni bir ad yazın.
+3. Her satır için ne olduğunu, kaç tane olduğunu, fiyatı ve gelir kategorisini yazın.
+4. Tarihi ve vadeyi belirleyin. Ödeme koşulları bunu sizin için yapabilir.
+5. {{Save}} düğmesine dokunun. Artık bir taslaktır ve henüz hiçbir hesapta değildir.
+6. Açın, denetleyin ve muhasebeleştirin.
+7. PDF olarak paylaşmak için {{Print or send}} düğmesine dokunun.
+İlkinden önce sayfanın seçeneklerine bakın: logonuz ve sonda birkaç söz, örneğin size nasıl ödeneceği.
+{{Move up}} ve {{Move down}} satırların sırasını değiştirir.
+> Muhasebeleştirdikten sonra bir yanlış mı var? {{Turn back into a draft}}, değiştirin ve yeniden muhasebeleştirin. Müşterinin eline geçtiyse kredi notu daha temizdir.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Bir müşteri ödediğinde | invoices
+? ödeme, alındı, ödenmiş fatura, yatırma, müşteri çeki
+Bankanız bağlıysa paranın {{Review}} sayfasında görünmesini bekleyin. Saldima onun açık bir faturaya uyduğunu görür. {{Record payment}} düğmesine dokunun.
+Değilse:
+1. Faturayı açın ve {{Record a payment}} düğmesine dokunun.
+2. Ne kadar, ne zaman ve hangi hesaba geldiğini yazın.
+3. {{Save}} düğmesine dokunun.
+- Bir kısmı: geleni girin. Kalan açık kalır.
+- Fazlası: kalan peşin ödenmiş olarak saklanır ve sonraki faturada kullanabilirsiniz.
+- Birkaç fatura için tek yatırma: yatırmayı {{Review}} sayfasında sınıflandırırken faturaları birlikte seçin.
+> Bir fatura varsa parayı asla kendiniz gelir olarak girmeyin. İki kez sayılır.
+@ invoice, late, prepaid
+
+## prepaid | Depozitolar ve peşin ödenen para | invoices
+? avans, kapora, ön ödeme, peşinat, fazla ödeme
+Bir müşteri faturadan fazlasını mı ödedi? Tamamını ödeme olarak kaydedin. Kalan, {{Invoices and bills}} sayfasında {{Paid ahead}} altında görünür. O müşterinin sonraki faturasını açıp orada kullanın.
+Henüz fatura yokken alınan depozito gelir değildir. İşi ya da parayı geri borçlusunuzdur.
+1. {{Something you owe}} türünde bir hesap ekleyin, örneğin Müşteri avansları.
+2. Depozito geldiğinde kategorisi olarak o hesabı seçin.
+3. İşin faturasına, fiyatı sıfırın altında, örneğin -200 olan ve kategorisi aynı hesap olan "Eksi avans" satırını ekleyin.
+4. Muhasebeleştirin. Müşteri kalanı borçludur ve Müşteri avansları yeniden sıfırdır.
+İş hiç yapılmazsa parayı bankadan Müşteri avansları hesabına bir aktarmayla geri verin.
+> Nakit esasında birçok vergi dairesi depozitonun geldiği gün gelir sayılmasını ister. Beyannamenizi hazırlayana sorun.
+@ customer-pays, credit-note
+
+## late | Size hâlâ kim borçlu | customers
+? gecikmiş, yaşlandırma, alacak, ödenmemiş, anımsatma, ihtar
+{{Invoices and bills}} sayfası üstte neyin açık, neyin gecikmiş olduğunu gösterir; {{Accounts}} sayfasının ilk ekranında da görünür. Yaşına göre görmek için dokunun: vadesi gelmemiş, 1–30 gün gecikmiş ve devamı.
+- Tek bir müşteri için {{Customers}} sayfasını açın, adı seçin ve {{Invoices and payments}} seçeneğine dokunun. Bu listeyi anımsatma olarak gönderebilirsiniz.
+- Yazmadan önce arayın. Geciken ödemelerin çoğu, kaybolmuş bir faturadır.
+- Daha kısa vadeler ve erken ödemeye küçük bir indirim, üçüncü bir anımsatmadan daha çok işe yarar.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Bir müşteri hiç ödemediğinde
+? silme, şüpheli alacak, tahsil edilemez, zarar
+Nakit esasında ödenmeyen bir fatura hiç gelir olmamıştır, bu yüzden vergi açısından kaybedilecek bir şey yoktur. Artık açık görünmemesi için ona bir kredi notu yazın.
+Tahakkuk esasında gelir sayılmıştı. Bunu geri alın:
+1. Müşteriye açık tutar için, faturayla aynı gelir kategorisinde bir kredi notu yazın.
+2. Muhasebeleştirin ve fatura için kullanın. İkisi de kapanır ve kârınız o tutar kadar azalır.
+> Neden vazgeçtiğinizi yazın ve gönderdiklerinizi saklayın. Vergi dairesi sorabilir.
+@ credit-note, cash-accrual, late
+
+## credit-note | Para iadesi ya da kredi notu verin | invoices
+? iade, geri verme, fatura iptali, düzeltme, para iadesi
+Kredi notu, müşterinin elindeki bir faturanın tamamını ya da bir kısmını geri alır.
+1. {{Invoices and bills}} sayfasında noktalara, sonra {{New credit note}} seçeneğine dokunun.
+2. Müşteriyi seçin ve geri aldığınızı artı tutar olarak girin.
+3. Kaydedin ve muhasebeleştirin.
+4. Onu hâlâ açık bir fatura için kullanın ya da geri verdiğiniz parayı kaydedin.
+@ invoice, prepaid
+
+## bill | Alış faturası girin ve ödeyin | vendors
+? tedarikçi, satıcı, ödenecek, borç, vade
+Alış faturasını, geldiğinde ve sonra ödenecekse girin. Hemen ödüyorsanız basit bir gider yeterlidir.
+1. {{Invoices and bills}} sayfasında {{Bills}} seçin ve + işaretine dokunun.
+2. Satıcıyı seçin ve faturanın üzerindeki numarayı yazın.
+3. Satırları gider kategorileriyle ve vadeyi girin. Kaydedip muhasebeleştirin.
+4. Ödediğinizde açıp {{Record a payment}} düğmesine dokunun ya da banka bildirdiğinde {{Review}} sayfasından kaydedin.
+{{Accounts}} sayfasının ilk ekranı, vadesi bir hafta içinde gelenleri size söyler.
+> Bir masrafı müşteriye yansıtabilirsiniz: alış faturasında adı seçin, o müşterinin sonraki faturasını yazarken size önerilir.
+@ customer-pays, terms, rebill
+
+## rebill | Masrafları müşteriye yansıtın
+? faturalanabilir, geri ödeme, giderler, müşteriye yansıt, kâr payı
+1. Alış faturasında ya da gider alındısında {{Charge to a customer}} altında müşteriyi seçin.
+2. Her zamanki gibi muhasebeleştirin ve ödeyin.
+3. Müşterinin sonraki faturasını yazarken bu müşterinin masraflarını ekleyen satıra dokunun.
+4. Emeğiniz için bir şey ekliyorsanız fiyatı değiştirin.
+Her masraf bir kez önerilir, böylece ne unutulur ne de iki kez istenir.
+@ bill, invoice, jobs
+
+## jobs | Bir projeyi bir arada tutun | jobs
+? proje, iş, sözleşme, sipariş numarası
+Bir iş, aynı çalışmanın bütün satış ya da bütün alış faturalarını toplar.
+1. {{More}} sayfasında {{Jobs}}, sonra {{New job}} seçeneğine dokunun.
+2. Müşteriyi seçin, bir ad verin ve varsa müşterinin kendi sipariş numarasını {{Reference}} alanına yazın.
+3. Fatura yazarken işi seçin.
+Hakkındaki her şeyi görmek için işi açıp {{Invoices and payments}} seçeneğine dokunun.
+@ invoice, rebill
+
+## terms | Ödeme koşulları ve indirimler | terms
+? 30 gün, vade tarihi, erken ödeme, indirim
+Koşullar, bir faturanın vadesini ve erken ödemede ne düşüleceğini belirtir.
+1. {{More}} sayfasında {{Payment terms}} seçeneğine dokunun ve bir tane ekleyin, örneğin "30 gün".
+2. Vadenin kaç gün sonra ya da ayın hangi gününde geldiğini belirtin.
+3. İsterseniz yüzde olarak bir indirim ve ne zamana kadar geçerli olduğunu ekleyin.
+Koşulları bir faturada ya da müşteride seçin; müşteride seçerseniz bütün yeni faturaları onlarla başlar.
+Bir müşterinin olağan indirimi de müşteride, {{More}} altında girilir.
+@ invoice, late
+
+## sales-tax | Satış vergisi ya da KDV toplayın ve ödeyin | salesTaxes
+? kdv, gst, vergi, topla, öde, beyanname
+Müşterilerin size ödediği vergi geliriniz değildir. Onu vergi dairesi için tutarsınız.
+1. {{More}} sayfasında {{Sales taxes}} seçeneğine dokunun ve bir tane ekleyin: adı, oranı ve beklediği bir yükümlülük hesabı.
+2. Onu faturalarınızın satırlarında seçin. Fiyata verginin dahil olup olmadığını belirtin.
+3. Dönem sonunda {{Sales tax statement}} açın. Ne sattığınızı ve ona ait vergiyi gösterir.
+4. Vergi dairesine ödediğinizde, bankadan verginin beklediği hesaba bir aktarma girin. Bu bir gider değildir.
+- Kendi alışlarınızın vergisini geri alıyorsanız alış faturalarında da, kendi hesabı olan bir vergi seçin.
+- Almıyorsanız vergi, malın maliyetinin parçasıdır.
+> Vergiyi geldikçe bir birikim hesabına aktarın. Böylece vadesi geldiğinde orada olur.
+@ invoice, bill, taxes
+
+## employee | Bir personelin harcadığını geri ödeyin | employees
+? masraf raporu, geri ödeme, alındı, seyahat, kilometre, şirket kartı
+1. {{Invoices and bills}} sayfasında noktalara, sonra {{New expense voucher}} seçeneğine dokunun.
+2. Personeli seçin ya da yeni bir ad yazın ve alınan her şeyi girin.
+3. Muhasebeleştirin.
+4. Geri ödediğinizde açıp ödemeyi kaydedin.
+Personelde işletmenin bir kartı varsa o kartı personelde seçin. Onunla ödenen satırlar geri ödenmez.
+@ bill, rebill, payroll
+
+## payroll | Bordro kaydedin
+? maaş, ücret, kesinti, personel, vergi, bordro, brüt, net
+Saldima bordro vergilerini hesaplamaz. Bunu bir bordro hizmeti ya da muhasebeciniz yapar. Sayıları defterinize şöyle girer.
+400 $ kesintisi olan 2.000 $ brüt ücretten personelin eline 1.600 $ geçer:
+1. Yeni bir kayıt başlatın ve bankadan ödenen 1.600 $ için {{Expense}} seçin.
+2. {{Split…}} seçeneğine dokunun. Ücretler’e 2.000 $ yazın.
+3. Bordro vergileri gibi bir yükümlülük hesabına -400 $ yazın.
+4. Vergilerdeki kendi payınızı, yine Bordro vergileri’ne giden bir gider olarak girin.
+5. Vergi dairesine ödediğinizde bankadan Bordro vergileri’ne bir aktarma girin.
+Bundan sonra Bordro vergileri yeniden sıfır olmalıdır. Değilse bir şey ödenmemiş ya da girilmemiştir.
+> {{Repeat…}} ile kaydedin ve tutarları her seferinde değiştirin.
+@ split, repeat, owner
+
+## owner | Kendinize ödeyin ve para koyun
+? kendime öde, para çekme, katkı, maaş, işletme sahibi, özkaynak, kişisel
+Tek sahibin aldığı para ne giderdir ne maaş. İşletmeden çıkan kendi parasıdır.
+1. {{Equity}} türünde iki hesap ekleyin: Sahibin koyduğu ve Sahibin çektiği.
+2. Para çektiğinizde bankadan Sahibin çektiği hesabına bir aktarma girin.
+3. Para koyduğunuzda Sahibin koyduğu hesabından bankaya bir aktarma girin.
+İşletme kartıyla kişisel bir şey mi aldınız? {{Review}} sayfasında kategori olarak Sahibin çektiği hesabını seçin. İşletme için kendi paranızla mı ödediniz? Gideri, Sahibin koyduğu hesabından ödenmiş olarak girin.
+> Bir anonim şirkette çalışan sahipler genellikle maaş alır. Sizinkinin hangisi olduğunu muhasebecinize sorun.
+@ kinds, payroll, transfer
+
+## equipment | Ekipman alın ve amortismanını ayırın
+? amortisman, sabit kıymet, bilgisayar, makine, araç, section 179, itfa
+Yıllarca kullandığınız bir şey önce bir varlıktır. Maliyeti azar azar gidere dönüşür.
+1. {{Something you own}} türünde, örneğin Ekipman adlı bir hesap ve içine ayrılan amortisman için bir hesap ekleyin.
+2. Aldığınızda bankadan Ekipman hesabına bir aktarma girin.
+3. Yılda ya da ayda bir, Amortisman altında, ayrılan amortisman hesabından ödenmiş bir gider girin.
+Örnek: beş yıl dayanan 5.000 $’lık bir makine, her yıl 1.000 $ amortismandır.
+> Vergi kuralları çoğu zaman tamamını ilk yıl düşmenize izin verir ya da her tür için sabit ömürler belirler. Tutarları muhasebecinize sorun ve defteriniz onlara uysun.
+@ repeat, year-close, taxes
+
+## loan | Kredi alın ve geri ödeyin | scheduled
+? konut kredisi, taşıt kredisi, faiz, anapara, itfa, borç al
+Bir ödemenin iki kısmı vardır. Krediyi geri ödeyen kısım gider değildir. Faiz ise giderdir.
+1. Kredi için {{Something you owe}} türünde bir hesap ekleyin.
+2. Para geldiğinde krediden bankaya bir aktarma girin. Kredinin ödediği bir alım için krediden aldığınız şeye aktarın.
+3. {{Scheduled}} sayfasında + işaretine dokunun ve ödemeyi yinelendiği gibi kurun.
+4. {{Pay back a loan…}} seçeneğine dokunup kalan borcu, yıllık faizi ve kaç ödeme kaldığını yazın.
+5. İlk kısım için krediyi, ikincisi için Faiz gibi bir gideri seçin.
+{{Every payment}}, her birinin ne kadar geri ödediğini ve sonra ne kaldığını gösterir.
+> Kredinin bakiyesini bankanın yıllık ekstresiyle karşılaştırın ve farkı faiz olarak düzeltin.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Bir kredi kaça mal olur? | loan
+? kredi hesaplayıcı, ödeme, faiz oranı, konut kredisi, ne kadar borç alabilirim
+Bir kredinin dört sayısı beşincisini verir: borç, faiz, ödeme sayısı, her ödeme ve sonunda kalan.
+1. {{More}} sayfasında {{Loan calculator}} seçeneğine dokunun.
+2. {{Work out}} altında bilmek istediğinizi seçin.
+3. Diğer dördünü yazın. Yanıt hemen görünür.
+4. Sözleşmede öyleyse ne sıklıkta ödediğinizi ve faizin ne sıklıkta eklendiğini değiştirin.
+> Bunların hiçbiri defterinize girmez. Krediyi aldığınızda {{Scheduled}} altında kurun.
+@ loan, repeat
+
+## card-fees | Kartlı ödemelerden ve çevrimiçi mağazalardan gelen para
+? stripe, square, paypal, ücret, hakediş, ödeme kuruluşu, etsy, shopify
+Ödeme kuruluşu ücretini keser ve kalanını size öder. 100 $’lık satış 97 $ olarak gelir.
+1. Ödeme {{Review}} sayfasında göründüğünde kategori olarak satışlarınızı seçip onaylayın.
+2. Kaydı açın, {{Edit}}, sonra {{Split…}} seçeneğine dokunun: 100 $ satış ve Ödeme ücretleri altında -3 $.
+3. Çok satış varsa kuruluşun aylık özetini kullanın: bütün satışlar, bütün iadeler, bütün ücretler. Toplamları size ödeneni tutmalıdır.
+Kuruluş parayı günlerce tutuyorsa ona banka hesabı gibi kendi hesabını verin. Satışlar girer, ücretler ve ödemeler çıkar, bakiyesi size hâlâ borçlu olduğudur.
+> Ödeme kuruluşlarının vergi dairesine gönderdiği formlar satışları ücretlerden önce gösterir. Geliriniz de aynısını göstermelidir.
+@ split, reconcile, taxes
+
+## month-end | Bir ayı yarım saatte kapatın
+? denetim listesi, düzen, aylık, alışkanlık, kapanış
+1. {{Review}} sayfasındaki her şeyi sınıflandırın.
+2. Her banka hesabının ve kartın ekstresiyle mutabakatını yapın.
+3. Hiçbir bankanın görmediğini girin: nakit, kilometre, amortisman.
+4. {{Invoices and bills}} sayfasına bakın: eksik olanı yazın, gecikeni sorun.
+5. Gelir tablosunu açıp önceki ayla karşılaştırın. Sizi şaşırtan satıra dokunun.
+6. Vergiler için ayrılan parayı birikime aktarın.
+7. {{More}} sayfasında {{Check and repair}} seçeneğine dokunun. Bir tarafını yitirmiş kayıtları bulur.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Vergilerinize hazırlanın | taxReport
+? schedule c, vergi beyannamesi, irs, indirim, muhasebeci, yıl sonu
+1. Yılın son ayını bitirin ve mutabakatını yapın.
+2. Bütün yılın gelir tablosuna göz atın. Diğer altında başka yere ait bir şey var mı?
+3. ABD’de {{US tax return}} raporunu açın. Her hesabın hangi satıra ait olduğunu seçin. Bunu bir kez yaparsınız.
+4. Raporu PDF ya da vergi yazılımı dosyası olarak paylaşın.
+5. Muhasebecinize gelir tablosunu, bilançoyu ve büyük defteri ya da defterin tamamını verin.
+Başka her yerde, yılın gelir tablosunda formunuzun istediği sayılar bulunur.
+> Bu yardım defterin nasıl tutulduğunu anlatır. Vergi danışmanlığı değildir ve kurallar yerden yere değişir.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | İşletmeniz için Schedule C | taxReport
+? tek kişilik işletme, qualified joint venture, eş, evli çift, w-2, serbest meslek, indirim, 1040
+ABD içindir. Her işletme için bir defter, kişisel paranız için ayrı bir defter tutun.
+1. {{More}} sayfasında {{US tax return}}, sonra {{Accounts on the return}} seçeneğine dokunun.
+2. {{This book is for}} altında tek kişilik işletme, evli bir çiftin işletmesi ya da kişisel para seçin. Çiftler iki adı ve birincinin payını da yazar.
+3. {{Suggest lines for all accounts}} seçeneğine dokunun. Önce {{Please check these}} altındakilere bakın ve satırını değiştirmek için bir hesaba dokunun. Sonra {{Use these}} düğmesine dokunun.
+4. {{Schedule C (US)}} raporunu açın. Net kâra kadar formu satır satır izler; çiftlerde her eş için bir sütun vardır.
+5. Onu PDF ya da vergi yazılımı dosyası olarak paylaşın. Çiftlerde bu dosyada iki form bulunur.
+- Amortisman ve ev ofisi raporda vardır, ama dosyada yoktur. Onları vergi programına girin.
+- Emeklilik ya da sağlık birikim hesabına yapılan aktarma gider değildir, bu yüzden burada beyannamede yer almaz.
+- İşletmesine bir LLC aracılığıyla sahip olan bir çift genellikle böyle beyan edemez. Eşler arasında mal ortaklığı olan bazı eyaletler istisnadır. Vergi danışmanınıza sorun.
+> Bu yardım defterin nasıl tutulduğunu anlatır. Vergi danışmanlığı değildir ve kurallar yerden yere değişir.
+@ taxes, equipment, owner
+
+## year-close | Bir yılı kapatın | yearClosing
+? kapanış kayıtları, dağıtılmamış kârlar, yeni yıl, yıl sonu
+Bunu yapmak zorunda değilsiniz. Raporlar her yılı ayrı gösterir, gelir ve giderler her birinde sıfırdan başlar.
+Muhasebeciniz istiyorsa ya da hesap listesinde gelir ve giderleri sıfır görmek istiyorsanız yılı kapatın:
+1. Yedek alın.
+2. {{More}} sayfasında {{Close a year}} seçeneğine dokunun ve son gününü seçin.
+3. Kârı alacak özkaynak hesabını seçin, örneğin Dağıtılmamış kârlar.
+4. {{Close the year}} düğmesine dokunun.
+O güne kayıtlar ekler ve hiçbir şey silmez. Aynı yerden geri alabilirsiniz.
+> Eski kayıtların yanlışlıkla değişmemesi için onları {{Book options}} altında kilitleyin.
+@ locked, taxes, backup
+
+# Raporlar ve planlama
+
+## reports | Raporlarda yolunuzu bulun | reports
+? yazdır, dışa aktar, pdf, hesap tablosu, karşılaştır, seçenekler
+{{More}} sayfasında {{All reports}} seçeneğine dokunun. Şu üçü soruların çoğunu yanıtlar:
+- {{Balance sheet}}: bu gün neyim var ve ne borcum var?
+- {{Income statement}}: bu sürede ne kazandım, ne harcadım?
+- {{Cash flow}}: bankada neden daha çok ya da daha az para var?
+Her raporda:
+1. Başka bir dönem seçmek için üstteki döneme dokunun.
+2. Arkasında ne olduğunu görmek için bir satıra dokunun.
+3. Daha çok ya da daha az ayrıntı için veya ayları ya da yılları yan yana koymak için {{Options}} düğmesine dokunun.
+4. PDF ya da hesap tablosu için {{Share}} düğmesine dokunun.
+{{Save this report}} seçeneklerini saklar, böylece bir dahaki sefere onu üstte bulursunuz.
+İçinde bir sözcük aramak için raporu aşağı çekin.
+Kâğıt için PDF’yi açıp menüsünden {{Look}} seçin: renk, yazı, üstte adınız ve logonuz, altta bir satır.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Bilanço okuyun | reports
+? varlıklar, yükümlülükler, özkaynak, net değer, mali durum
+Tek bir günü gösterir. Bir tarafta sahip olduklarınız vardır. Diğer tarafta borçlarınız ve sizin olan vardır. İkisi her zaman eşittir.
+- Yakında vadesi gelecekleri ödeyebilir misiniz? Nakdi ve müşterilerin borcunu kartlarla, alış faturalarıyla ve vergilerle karşılaştırın.
+- Özkaynak yıldan yıla büyüyor mu? O zaman işletme çektiğinizden fazlasını kazanıyor.
+- Beklemediğiniz bir yerde, örneğin Bordro vergileri’nde bakiye mi var? Bir şey ödenmemiş ya da girilmemiştir.
+> Bir banka size borç vermeden önce, gelir tablosuyla birlikte bunu görmek ister.
+@ kinds, income-statement, imbalance
+
+## income-statement | Gelir tablosu okuyun | reports
+? kâr ve zarar, sonuç, marj, ciro
+Bir süreyi gösterir: ne girdi, ne çıktı ve ne kaldı. O son satır kârınızdır.
+- {{Options}} altında on iki ayı yan yana koyun. Göze çarpan aylar bakmaya değer.
+- Her gideri gelirinizle karşılaştırın. Eskiden %10 iken şimdi %20 olan kira, satışların düştüğünü söyler.
+- Kâr nakit değildir. Kredi geri ödemek ya da makine almak bankadan para çıkarır ama burada görünmez. Bunun için nakit akışına bakın.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Para nereye gitti | reports
+? nakit akışı, kâr var para yok, banka bakiyesi
+Kâr ettiniz ama hesap boş mu? Bu rapor nedenini gösterir. Banka hesaplarınıza giren ve çıkan her şeyi, ne olursa olsun, listeler.
+Çoğu zaman şunlardan biridir:
+- müşteriler henüz ödememiştir
+- bir kredi geri ödenmiştir
+- ekipman ya da stok alınmıştır
+- kazandığınızdan fazlasını çekmişsinizdir
+- geçen yılın vergisi ödenmiştir
+{{Balance forecast}} ileriye bakar: bakiyenizin, ileri tarihli her şeyle nasıl gelişeceğini gösterir.
+@ income-statement, repeat, owner
+
+## own-reports | GnuCash için yazılmış bir raporu kullanın | reports
+? scheme, scm, özel rapor, guile, kendi raporum
+Biri GnuCash için .scm ile biten bir dosyada rapor mu yazdı? Burada da çalışabilir.
+1. Dosyayı Dosyalar uygulamasına koyun.
+2. {{All reports}} sayfasında üstteki menüyü açıp {{Add a report file}} seçeneğine dokunun.
+3. Rapor artık {{From files}} altındadır. {{Options}} neyin seçilebileceğini gösterir.
+4. {{Share}} menüsündeki {{Text of the file}}, dosyanın ne yaptığını gösterir.
+Böyle bir dosya açık defteri okuyup bir sayfa çizebilir. Defteri değiştiremez, başka dosyaları açamaz ve internete ulaşamaz.
+- Grafikler bilgisayardakinden daha yalın çizilir.
+- Bir dosyayı silmek için raporunu sola kaydırın.
+@ reports
+
+## budget | Bütçeyle planlayın | budget
+? bütçe, plan, hedef, harcama sınırı, tahmin
+1. {{More}} sayfasında {{Budget}}, sonra {{Make a budget}} seçeneğine dokunun.
+2. Ne zaman başlayacağını ve her dönemin ne kadar süreceğini seçin.
+3. Geçen yılın tutarlarıyla ya da sıfırdan başlayın.
+4. Bir dönem ya da tüm dönemler için tutarını değiştirmek üzere bir hesaba dokunun.
+Sonra haftada bir bakın. Her satır ne kadar kaldığını söyler.
+- Menüdeki ya da bir hesaptaki {{Fill in from the past…}}, belirli bir günden sonra gerçekten olanı planlar. Her döneme aynısını verebilir ve yuvarlayabilir.
+- Bir hesapta {{Add this amount}} ve {{Change by percent}}, birçok dönemi birden büyütür ya da küçültür.
+- {{Left to plan}}, gelen ve henüz amacı olmayan paradır. Sıfır olduğunda her kuruşun bir amacı vardır.
+> Önce büyükleri planlayın: kira, ücretler, vergiler. Küçükler nadiren belirleyici olur.
+@ limits, income-statement
+
+## limits | Bakiye çok yüksek ya da çok düşükse uyarı alın | accounts
+? uyarı, bildirim, en düşük bakiye, eksi bakiye, kredi kartı limiti
+1. {{Show all accounts}} listesinde parmağınızı hesabın üzerinde tutun ve {{Edit account}} seçeneğine dokunun.
+2. En yüksek bakiyeyi, en düşüğü ya da ikisini yazın. Eksi işareti eksi bakiyeye izin verir.
+3. {{Save}} düğmesine dokunun.
+Bugünün bakiyesi bunun dışına çıktığında hesap listesi bunu söyler.
+Bunu en az bakiye isteyen bir banka hesabı ya da belirli bir tutarın altında tutmak istediğiniz bir kart için kullanın.
+@ accounts, budget
+
+# Hisseler ve diğer para birimleri
+
+## shares | Hisse alın ve satın | securities
+? hisse senedi, fon, etf, yatırım, aracı kurum, menkul kıymet, temettü, bölünme
+1. Aracı kurumunuzun hesabının içine, sembolüyle birlikte {{Shares}} ya da {{Fund}} türünde bir hesap ekleyin.
+2. Açın, + işaretine dokunun ve {{Buy}}, {{Sell}}, {{Dividend}} ya da {{Split (shares)}} seçin.
+3. Kaç tane olduğunu, fiyatı ve komisyonu yazın.
+Sattığınızda Saldima kârı önce en eski hisseler gitmiş gibi hesaplar. Başka bir tutar yazabilirsiniz.
+- Temettü, nakdinize ödenen bir gelirdir.
+- Daha fazla hisse almakta kullanıldıysa önce temettüyü, sonra alımı girin.
+- Bölünme, kaç hisseniz olduğunu değiştirir, maliyetlerini değil.
+> {{Investment gains}} raporu her birinin şimdiye kadar ne kazandırdığını gösterir.
+@ prices, currencies
+
+## prices | Fiyatları güncel tutun | prices
+? kotasyon, hisse fiyatı, döviz kuru, alpha vantage, çevrimiçi
+Raporların, hisseler ve diğer para birimleri için o günkü bir fiyata ihtiyacı vardır.
+- {{More}} sayfasında {{Prices}}, sonra fiyat yazmak için + işaretine dokunun.
+- Ya da {{Online prices}} seçeneğini Alpha Vantage’dan aldığınız ücretsiz anahtarla açın. Fiyatlar o zaman siz istediğinizde denetlenir, asla kendiliğinden değil.
+- Bir kerede birçok fiyat, {{Import lists from CSV}} altında bir CSV dosyasından gelebilir.
+Her alım ve her döviz değişimi de o günün fiyatını bırakır.
+@ shares, currencies, csv
+
+## currencies | Başka para birimlerinde hesaplar
+? yabancı, döviz, euro, seyahat, çoklu para birimi
+Her hesabın bir para birimi vardır. Defterinizin de bir tane vardır ve raporlar onunla hazırlanır.
+1. Hesabı ekleyin ve para birimini seçin.
+2. Para iki para birimi arasında geçtiğinde iki tutarı da yazın: çıkanı ve geleni. Saldima kuru hesaplar.
+3. Bilançonun doğru olması için döviz kurunu {{Prices}} altında güncel tutun.
+Kur değiştiğinde elinizdekinin kendi para biriminizdeki değeri artar ya da azalır. Bilanço bunu gerçekleşmemiş kazanç olarak gösterir.
+@ prices, transfer
+
+# Defteriniz ve dosyalarınız
+
+## backup | Defterinizi yedekleyin | backup
+? icloud, geri yükle, kayıp telefon, yeni telefon, kopya, parola
+Defteriniz yalnızca bu iPhone’da. Telefon kaybolursa, yedeği yoksa defter de kaybolur.
+1. {{More}} sayfasında {{Backup}} seçeneğine dokunun.
+2. iCloud Drive’da ya da yalnızca bu telefonda olmayan başka bir yerde bir klasör seçin.
+3. O klasöre başkaları ulaşabiliyorsa parolayla kilitleyin. Parolayı bir yere yazın. Kimse kurtaramaz.
+Saldima bundan sonra, açtığınızda ya da kapattığınızda bir şey değişmişse yedek kaydeder. Değişiklik olan her gün için bir tane tutar.
+Geri dönmek ya da yeni bir telefona geçmek için {{Accounts}} sayfasında defterlere, sonra {{Open a GnuCash file or backup}} seçeneğine dokunun ve o klasörden bir yedek seçin.
+> İhtiyacınız olmadan önce bir kez deneyin.
+@ copy, step
+
+## step | Telefonda ve masaüstü GnuCash’te çalışın | file
+? eşitle, bilgisayar, ikisi, paylaş, icloud, dropbox
+Saldima bir defteri bir GnuCash dosyasıyla eşitleyebilir.
+1. Dosyayı iCloud Drive’a ya da iki aygıtın da ulaştığı başka bir yere koyun.
+2. {{More}} sayfasında {{GnuCash file}} seçeneğine dokunup onu seçin.
+İki taraftaki değişiklikler, Saldima’yı açtığınızda ya da kapattığınızda birbirine aktarılır.
+- Telefonda bir şey girmeden önce defteri masaüstü GnuCash’te kapatın, sonra orada yeniden açın.
+- İkisi de değişmişse hiçbir şey atılmaz. Hangisinin kullanılacağı sorulur, diğeri ayrı bir defter olarak saklanır.
+@ open, backup
+
+## copy | Her şeyi yanınıza alın | copy
+? dışa aktar, paylaş, muhasebeci, ayrıl, zip, kendi verilerim
+{{More}} sayfasında {{Save a copy to Files}} seçeneğine dokunun. GnuCash dosyasını, fişlerinizi, ekstrelerinizi ve banka işlemleri listesini içeren bir zip dosyası alırsınız.
+Ücretsiz olan masaüstü GnuCash dosyayı Windows, macOS ve Linux’ta açar. Kullanıyorsa muhasebecinizinki de açar.
+> Zip dosyası kilitli değildir. Düz e-postayla göndermeyin.
+@ csv, backup
+
+## csv | Hesap tabloları: liste dışa ve içe aktarın | exportLists
+? excel, numbers, csv, tablo, müşteriler, fiyat listesi, hesap listesi
+{{Export to CSV}}, bütün hesaplarınızı ya da bir sürenin bütün kayıtlarını Excel ya da Numbers için tablo olarak yazar.
+{{Import lists from CSV}} hesapları, fiyatları, müşterileri ya da satıcıları alır:
+1. Dosyada ne olduğunu, sonra dosyayı seçin.
+2. Her satırın ne yapacağına bakın. Henüz hiçbir şey değişmedi.
+3. {{Add}} düğmesine dokunun.
+Dosyanın ilk satırı sütunları adlandırmalıdır, örneğin company, name, email. Nasıl görünmesi gerektiğini görmek için hesaplarınızı dışa aktarıp dosyayı açın.
+> Bankadan gelen işlemler için bunu değil {{Import statements}} seçeneğini kullanın.
+@ import, copy
+
+## lock | Defterinizi kim görebilir
+? güvenlik, face id, parola, gizlilik, şifreleme
+- Saldima yalnızca Face ID, Touch ID ya da parolanızla açılır. {{Settings}} altında ne kadar çabuk kilitleneceğini seçersiniz.
+- Dosyaları iOS şifreler ve telefon kilitliyken okunamazlar.
+- Sunucu yoktur. Sizin ya da defterinizin hakkında hiçbir şey toplanmaz.
+- Saldima yalnızca sizin söylediğiniz yere bağlanır: bankanızın hizmetine, kendi anahtarınızla fiyatlara ve kendi anahtarınızla bir yardımcıya. İlk seferden önce yardımcının ne alacağını gösterir.
+- Banka bağlantıları, anahtarlar ve parolalar bu telefonun Anahtar Zinciri’ndedir, yedeklerde değildir. Yeni bir telefonda bankanızı yeniden bağlarsınız.
+@ backup, assistant
+
+## assistant | Bir yardımcıdan destek alın | assistant
+? yapay zekâ, claude, openai, chatgpt, api anahtarı, otomatik
+Saldima onsuz da çalışır. Claude, OpenAI ya da OpenCode için kendi anahtarınızla bir yardımcı iki şey yapabilir:
+- yalnızca PDF olarak elinizde olan ekstreleri okumak
+- defterinizde yeni olan mağazalar için kategori önermek
+1. {{More}} sayfasında {{Assistant}} seçeneğine dokunun ve bir hizmet seçin.
+2. Sitesinden bir anahtar alın. Orada kredinizin olması gerekir. Sohbet uygulamasının aboneliği başka bir şeydir.
+3. Anahtarı yapıştırın ve {{Connect}} düğmesine dokunun.
+İlk seferden önce neyin gönderildiğini görürsünüz. Hesap ve kart numaraları ondan önce çıkarılır.
+> Yardımcılar hata yapar. Saldima toplamları kuruşu kuruşuna denetler ve yardımcının emin olmadıklarını işaretler.
+@ import, year, lock
+
+## year | Bütün bir yılı yetiştirin | importStatements
+? geride kalmak, yetişmek, birikmiş iş, fiş kutusu, bir yıllık ekstre, geç
+Ocak ayındasınız ve hiçbir şey girilmedi mi? Bir akşam yeter.
+1. Her hesap ve kart için bütün yılın ekstrelerini, mümkünse QFX, OFX ya da CSV olarak indirin.
+2. {{Import statements}} seçeneğine dokunun ve ilk hesabın bütün dosyalarını birlikte seçin.
+3. Ayları sırayla geçin. Bir mağaza için kategori seçtiğinizde sonraki aylar onu kendiliğinden alır.
+4. Bir ay tamamlandığında {{Save and reconcile}} düğmesine dokunun.
+5. Diğer hesapları yapın. Kart ödemeleri bankayla eşleştirilir ve bir kez sayılır.
+6. Yılın gelir tablosuna ay ay bakın. Kirasız bir ay, bir şeyin eksik olduğu bir aydır.
+> En çok hareketi olan hesapla başlayın. İkincisi çok daha hızlı gider.
+@ import, review, taxes
+
+## locked | Biteni kilitleyin | bookOptions
+? salt okunur, koru, dondur, kapanmış dönem
+1. {{More}} sayfasında {{Book options}} seçeneğine dokunun.
+2. {{Lock old entries}} seçeneğini açın ve kaç gün sonra kilitleneceğini belirtin.
+Daha eski kayıtlar o zaman okunabilir ve mutabakatı yapılabilir, ama değiştirilemez, silinemez ya da eklenemez. Masaüstü GnuCash de aynı ayara uyar.
+Bir şeyi düzeltmeniz gerekiyorsa kapatın, düzeltin ve yeniden açın.
+Bazı kayıtlar başka bir nedenle kilitlidir: onları bir fatura yazmıştır ya da geçersiz kılınmışlardır. Faturayı değiştirin ya da kaydı yeniden geçerli kılın.
+@ change, year-close
+
+# Bir şey ters gittiğinde
+
+## imbalance | Imbalance ve Orphan | check
+? dengesizlik, sahipsiz, eksik kategori, yerleşmemiş, kategorisiz
+Bu hesaplar henüz uygun yeri olmayan parayı toplar: bir tarafını yitirmiş bir kayıt ya da başka bir programdan gelip o tarafı hiç olmamış bir kayıt.
+Boş olmaları gerekir. Değillerse {{Accounts}} sayfasının ilk ekranı bunu gösterir.
+1. İçinde ne olduğunu görmek için satıra dokunun.
+2. Her kaydı açın, {{Edit}} düğmesine dokunun ve doğru kategoriyi seçin.
+{{More}} altındaki {{Check and repair}}, bütün defterde böyle kayıtları arar. Bir şeyi değiştirmeden önce ne bulduğunu söyler.
+@ change, month-end
+
+## merge | Aynı şey için iki hesap | accounts
+? birleştir, yinelenen hesap, işlemleri taşı
+1. {{Show all accounts}} listesinde, saklamak istemediğinizin üzerinde parmağınızı tutun ve {{Edit account}} seçeneğine dokunun.
+2. {{Delete account}}, sonra {{Move its transactions…}} seçeneğine dokunun.
+3. Sakladığınızı seçin.
+Bütün işlemleri oraya geçer ve hiçbir şey kaybolmaz. İki hesabın para birimi aynı olmalıdır.
+@ accounts
+
+## missing | Bir şey yerinde yok
+? kayıp, kayboldu, bulamıyorum, boş, gizli, gitti
+- Listede bir hesap eksik: gizlenmiş olabilir ya da henüz işlemi yoktur. Noktalara dokunup {{Show hidden and unused}} seçeneğini açın.
+- Bir işlem eksik: {{Review}} sayfasına, {{Skipped}} altına da bakın. Ancak onaylandığında sayılır.
+- Banka yeni bir şey getirmiyor: {{Check bank now}} düğmesine dokunun. Kartla yapılan bir ödemenin bankaca bildirilmesi birkaç gün sürebilir.
+- Bütün defter farklı görünüyor: başka bir defter mi açık? {{Accounts}} sayfasında sol üstteki defterlere dokunun.
+- Bir şey silinmiş: önceki günün yedeğini ayrı bir defter olarak açın ve onu yeniden girin.
+@ find, backup, link
+
+## words | Muhasebecilerin kullandığı sözcükler
+? sözlük, tanım, anlam, terimler
+- Ödenecek hesaplar: henüz ödemediğiniz alış faturaları.
+- Alacak hesapları: müşterilerin henüz ödemediği satış faturaları.
+- Tahakkuk: bir şeyi ödendiğinde değil, gerçekleştiğinde saymak.
+- Varlık: sahip olduğunuz bir şey.
+- Hesap planı: bütün hesapların listesi.
+- Alacak ve borç: bir kaydın iki tarafı. İkisi de iyi ya da kötü değildir.
+- Amortisman: büyük bir şeyin, kullandığınız yıllara yayılan maliyeti.
+- Özkaynak: sahip olduklarınız eksi borçlarınız.
+- Mali yıl: vergisini verdiğiniz on iki ay.
+- Büyük defter: hesap hesap her kayıt.
+- Brüt ve net: bir şey düşülmeden önce ve sonra.
+- Yükümlülük: borçlu olduğunuz bir şey.
+- Muhasebeleştirme: bir şeyi hesaplara yazmak.
+- Mutabakat: defterinizi bir ekstreyle karşılaştırmak.
+- Dağıtılmamış kârlar: işletmede kalan önceki yılların kârı.
+- Mizan: iki tarafın eşit olduğunu görmek için bütün bakiyeler tek listede.
+- Silme: vazgeçtiğiniz ve gider saydığınız bir şey.
+@ kinds, double

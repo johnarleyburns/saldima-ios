@@ -16,6 +16,18 @@
       "value": "يستخدم Saldima الكاميرا لتصوير الإيصالات."
      }
     },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima fa servir la càmera per fotografiar tiquets."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima používá fotoaparát k focení účtenek."
+     }
+    },
     "da": {
      "stringUnit": {
       "state": "translated",
@@ -26,6 +38,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima nimmt die Kamera, um Belege zu fotografieren."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Το Saldima χρησιμοποιεί την κάμερα για να φωτογραφίζει αποδείξεις."
      }
     },
     "es": {
@@ -44,6 +62,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima utilise l’appareil photo pour photographier les reçus."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A Saldima a kamerával bizonylatokat fényképez."
      }
     },
     "it": {
@@ -76,10 +100,22 @@
       "value": "Saldima gebruikt de camera om bonnen te fotograferen."
      }
     },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima używa aparatu do fotografowania paragonów."
+     }
+    },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
       "value": "O Saldima usa a câmera para fotografar recibos."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A Saldima usa a câmara para fotografar recibos."
      }
     },
     "ru": {
@@ -92,6 +128,18 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima använder kameran för att fotografera kvitton."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima fişlerin fotoğrafını çekmek için kamerayı kullanır."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima використовує камеру, щоб фотографувати чеки."
      }
     },
     "zh-Hans": {
@@ -123,6 +171,18 @@
       "value": "يطلب Saldima بصمة الوجه Face ID قبل عرض دفترك."
      }
     },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima demana Face ID abans de mostrar el llibre."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima před zobrazením vaší knihy požádá o Face ID."
+     }
+    },
     "da": {
      "stringUnit": {
       "state": "translated",
@@ -133,6 +193,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima fragt nach Face ID, bevor dein Buch gezeigt wird."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Το Saldima ζητά Face ID πριν δείξει το βιβλίο σας."
      }
     },
     "es": {
@@ -151,6 +217,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima demande Face ID avant d’afficher votre livre."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A Saldima Face ID-t kér, mielőtt megmutatja a könyvét."
      }
     },
     "it": {
@@ -183,10 +255,22 @@
       "value": "Saldima vraagt om Face ID voordat je boek wordt getoond."
      }
     },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima prosi o Face ID, zanim pokaże Twoją księgę."
+     }
+    },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
       "value": "O Saldima pede o Face ID antes de mostrar seu livro."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A Saldima pede o Face ID antes de mostrar o seu livro."
      }
     },
     "ru": {
@@ -199,6 +283,18 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima ber om Face ID innan din bok visas."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima defterinizi göstermeden önce Face ID ister."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima запитує Face ID, перш ніж показати вашу книгу."
      }
     },
     "zh-Hans": {
