@@ -81,3 +81,57 @@ public struct RecordTrade: ToolCall, Equatable {
 
     public typealias Reply = CreateEntry.Reply
 }
+
+/// Shares and funds as the book lists them, whether there are any in an account or not.
+public struct ListSecurities: ToolCall, Equatable {
+    public static let name = "list_securities"
+
+    public init() {}
+
+    public struct Security: Codable, Equatable, Hashable, Identifiable, Sendable {
+        public var card: SecurityCard
+        /// An ISIN or the like.
+        public var isin: String
+        /// How many parts one can be cut into.
+        public var parts: Int64
+        /// Accounts that are kept in it.
+        public let accounts: Int
+        public let prices: Int
+
+        public var id: String { card.market + ":" + card.code }
+
+        public init(card: SecurityCard, isin: String = "", parts: Int64 = 10_000, accounts: Int = 0, prices: Int = 0) {
+            (self.card, self.isin, self.parts, self.accounts, self.prices) = (card, isin, parts, accounts, prices)
+        }
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let securities: [Security]
+
+        public init(_ securities: [Security]) { self.securities = securities }
+    }
+}
+
+/// Changes one everywhere in the book, or lists a new one.
+public struct SaveSecurity: ToolCall, Equatable {
+    public static let name = "save_security"
+
+    /// Its market and symbol until now. Nil for a new one.
+    public let old: SecurityCard?
+    public let security: ListSecurities.Security
+
+    public init(_ security: ListSecurities.Security, old: SecurityCard?) { (self.security, self.old) = (security, old) }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}
+
+/// Takes one out with its prices. Not while an account is kept in it.
+public struct RemoveSecurity: ToolCall, Equatable {
+    public static let name = "remove_security"
+
+    public let card: SecurityCard
+
+    public init(_ card: SecurityCard) { self.card = card }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}

@@ -157,6 +157,7 @@ public struct Overview: Codable, Equatable, Sendable {
         public let waitingSince: Day?
         /// Kept in shares and not in money.
         public let isShares: Bool?
+        public let color: AccountColor?
 
         public init(
             id: Guid,
@@ -176,9 +177,10 @@ public struct Overview: Codable, Equatable, Sendable {
             reconciledOn: Day? = nil,
             latestTransactionOn: Day? = nil,
             waitingSince: Day? = nil,
-            isShares: Bool? = nil
+            isShares: Bool? = nil,
+            color: AccountColor? = nil
         ) {
-            self.isShares = isShares
+            (self.isShares, self.color) = (isShares, color)
             self.id = id
             self.parentId = parentId
             self.name = name

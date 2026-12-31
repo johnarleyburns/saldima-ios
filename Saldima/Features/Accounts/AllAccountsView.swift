@@ -72,6 +72,10 @@ struct AccountRowView: View {
                     .navigationLinkIndicatorVisibility(.hidden)
             }
         }
+        // At the edge, where it takes no room from the name.
+        .overlay(alignment: .leading) {
+            if let color = row.color { Capsule().fill(Color(color)).frame(width: 4).padding(.vertical, Spacing.xs).accessibilityHidden(true) }
+        }
         .listRowInsets(.leading, 0)
         .listRowInsets(.vertical, 0)
     }

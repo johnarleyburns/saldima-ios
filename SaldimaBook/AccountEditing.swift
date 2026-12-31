@@ -29,6 +29,7 @@ extension AccountType {
 public struct AccountDetails: Equatable, Sendable {
     public let account: Account
     public let notes: String
+    public let color: AccountColor?
     /// "EUR", or the sign of a share.
     public let unit: String
     public let isShares: Bool
@@ -53,14 +54,14 @@ extension BookStore {
         guard let account = try account(guid), account.accountType != "ROOT" else { throw AccountEditError.unknownAccount(guid) }
         let foreign = document.foreignAccounts()[guid]
         return AccountDetails(
-            account: account, notes: document.notes(ofAccount: guid), unit: foreign?.code ?? document.currency()?.code ?? "", isShares: foreign?.isCurrency == false,
+            account: account, notes: document.notes(ofAccount: guid), color: document.accountColors()[guid], unit: foreign?.code ?? document.currency()?.code ?? "", isShares: foreign?.isCurrency == false,
             isUsed: document.splitCount(forAccount: guid) > 0 || document.isMentioned(guid),
             children: document.accounts().filter { $0.parentGuid == guid }.compactMap { try? self.account($0.guid) })
     }
 
     /// A new account, or another name, kind, place or currency for one that is there. Without a parent it stands at the top.
     public func saveAccount(
-        _ guid: Guid?, as draft: AccountDraft, unit: String?, security: Security? = nil, notes: String, opening: OpeningBalance? = nil, ids: any IDGenerator
+        _ guid: Guid?, as draft: AccountDraft, unit: String?, security: Security? = nil, notes: String, color: AccountColor? = nil, opening: OpeningBalance? = nil, ids: any IDGenerator
     ) throws -> Guid {
         guard let document else { throw BookStoreError.cannotOpen }
         let all = document.accounts(), root = all.first { $0.type == "ROOT" }?.guid, name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -100,6 +101,7 @@ extension BookStore {
                 placeholder: draft.placeholder, commodityGuid: nil)
         }
         document.setNotes(notes, ofAccount: id)
+        if color != old?.color { document.setColor(color, ofAccount: id) }
         if let security { if isOther { document.keep(id, in: security) } } else if let unit, unit != old?.unit || had != nil { document.keep(id, in: unit) }
         if guid == nil, let opening, opening.value.num != 0 {
             guard Self.isDate(opening.date) else { throw JournalError.invalidDate }

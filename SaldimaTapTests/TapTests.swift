@@ -237,6 +237,32 @@ final class TapTests: XCTestCase {
         expect("All accounts", in: app)
     }
 
+    func testTheAccountsInsideGetNumbersAndColors() {
+        let app = start()
+        tap("Show all accounts", in: app)
+        expect("All accounts", in: app)
+        app.staticTexts["Expenses"].firstMatch.press(forDuration: 1.2)
+        tap("Edit account", in: app)
+        expect("Edit account", in: app)
+        tap("Number accounts", in: app)
+        expect("Number accounts", in: app)
+        fill("Nothing", with: "6", in: app)
+        XCTAssertTrue(app.staticTexts["6-010"].waitForExistence(timeout: 10))
+        picture("98 number accounts")
+        app.navigationBars["Number accounts"].buttons["Apply"].tap()
+        XCTAssertTrue(app.navigationBars["Number accounts"].waitForNonExistence(timeout: 10))
+        tap("Same settings", in: app)
+        expect("Same settings", in: app)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Color'")).firstMatch.tap()
+        tap("Choose a color", in: app)
+        picture("98a same settings")
+        app.navigationBars["Same settings"].buttons["Apply"].tap()
+        XCTAssertTrue(app.navigationBars["Same settings"].waitForNonExistence(timeout: 10))
+        app.navigationBars["Edit account"].buttons["Cancel"].tap()
+        expect("All accounts", in: app)
+        picture("98b colors in the list")
+    }
+
     func testImbalanceIsPlacedFromTheFrontPage() {
         let app = start()
         tap("Imbalance-USD", in: app)
@@ -1065,6 +1091,14 @@ final class TapTests: XCTestCase {
         tap("Prices", in: app)
         expect("Prices", in: app)
         picture("95c prices from the internet")
+        back(app)
+        app.navigationBars["Settings"].buttons["Done"].firstMatch.tap()
+        app.tabBars.buttons["More"].firstMatch.tap()
+        tap("Shares and funds", in: app)
+        expect("Shares and funds", in: app)
+        app.collectionViews.buttons.firstMatch.tap()
+        expect("Edit shares", in: app)
+        picture("99 edit shares")
     }
 
     func testAEuroAccountPaysInDollars() {

@@ -95,26 +95,20 @@ public struct ReportBook: Sendable {
         marked = closing
         isPart = false
         self.units = units
-        let types = ["STOCK", "MUTUAL", "CASH", "ASSET", "RECEIVABLE", "CREDIT", "LIABILITY", "PAYABLE", "INCOME", "EXPENSE", "EQUITY", "BANK"]
         var parts: [Guid: ReportPart] = [:], owing: Set<Guid> = [], holding: Set<Guid> = []
-        // By code, then by type, then by name.
-        func inOrder(_ accounts: [Account]) -> [(account: Account, rank: Int, name: String)] {
-            accounts.map { (account: $0, rank: types.firstIndex(of: $0.accountType) ?? types.count, name: $0.name.lowercased()) }
-                .sorted { ($0.account.code, $0.rank, $0.name, $0.account.name) < ($1.account.code, $1.rank, $1.name, $1.account.name) }
-        }
         func nodes(_ accounts: [Account]) -> [Node] {
-            inOrder(accounts)
-                .compactMap { one in
-                    guard let part = ReportPart(accountType: one.account.accountType) else { return nil }
-                    parts[one.account.guid] = part
-                    if one.account.accountType == "RECEIVABLE" { owing.insert(one.account.guid) }
-                    if ["BANK", "CASH", "CREDIT"].contains(one.account.accountType) { holding.insert(one.account.guid) }
-                    return Node(id: one.account.guid, name: one.account.name, code: one.account.code, part: part, children: nodes(one.account.children))
+            Account.sorted(accounts)
+                .compactMap { account in
+                    guard let part = ReportPart(accountType: account.accountType) else { return nil }
+                    parts[account.guid] = part
+                    if account.accountType == "RECEIVABLE" { owing.insert(account.guid) }
+                    if ["BANK", "CASH", "CREDIT"].contains(account.accountType) { holding.insert(account.guid) }
+                    return Node(id: account.guid, name: account.name, code: account.code, part: part, children: nodes(account.children))
                 }
         }
         roots = nodes(accounts)
         func flat(_ accounts: [Account]) -> [Account] { accounts.flatMap { [$0] + flat($0.children) } }
-        places = Dictionary(inOrder(flat(accounts)).enumerated().map { ($0.element.account.guid, $0.offset) }, uniquingKeysWith: min)
+        places = Dictionary(Account.sorted(flat(accounts)).enumerated().map { ($0.element.guid, $0.offset) }, uniquingKeysWith: min)
         self.parts = parts
         self.owing = owing
         self.holding = holding

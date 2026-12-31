@@ -17,6 +17,7 @@ public final class Session {
     public let plans: PlansModel
     public let budgets: BudgetModel
     public let prices: PricesModel
+    public let securities: SecuritiesModel
     public let quotes: QuotesModel
     public let find: FindModel
     /// What a bank wants to know while it is asked.
@@ -64,6 +65,7 @@ public final class Session {
         plans = PlansModel(tools: tools, overview: overview, clock: parts.clock, when: parts.when)
         budgets = BudgetModel(tools: tools, overview: overview, clock: parts.clock, ids: parts.ids, when: parts.when)
         savedReports = SavedReportsModel(tools: tools, clock: parts.clock, ids: parts.ids, when: parts.when)
+        securities = SecuritiesModel(tools: tools) { [overview] in await overview.refreshAfterChange() }
         prices = PricesModel(tools: tools, clock: parts.clock, ids: parts.ids, when: parts.when) { [overview] in await overview.refreshAfterChange() }
         quotes = QuotesModel(
             tools: tools, transport: parts.transport, secret: parts.quoteSecret, books: parts.books, clock: parts.clock, when: parts.when, pause: parts.pause

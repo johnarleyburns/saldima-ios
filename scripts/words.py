@@ -27,7 +27,7 @@ TEMPLATES = ["Templates.swift", "MoreTemplates.swift", "ShowcaseBook.swift"]
 
 # SwiftUI looks these up itself.
 VIEWS = re.compile(
-    r"(?:\b(?:Text|Button|Label|Section|Toggle|Picker|TextField|SecureField|LabeledContent|DatePicker|DisclosureGroup|Menu"
+    r"(?:\b(?:Text|Button|Label|Section|Toggle|Picker|ColorPicker|TextField|SecureField|LabeledContent|DatePicker|DisclosureGroup|Menu"
     r"|NavigationLink|Link|ProgressView|ContentUnavailableView|Tab)"
     r"|\.(?:navigationTitle|navigationSubtitle|accessibilityLabel|accessibilityHint|accessibilityValue|alert|confirmationDialog))\(\s*$")
 

@@ -7,7 +7,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
     case invoices, customers, vendors, employees, jobs, salesTaxes, terms, business, importInvoices
     case scheduled, budget
     case importStatements, reconcile, checks, banks
-    case accounts, prices, yearClosing, check
+    case accounts, prices, securities, yearClosing, check
     case copy, backup, file
     case assistant
 
@@ -26,7 +26,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
             Group(title: say("Business"), features: [.invoices, .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices]),
             Group(title: say("Planning"), features: [.scheduled, .budget]),
             Group(title: say("Bank and cash"), features: [.importStatements, .reconcile, .checks, .banks]),
-            Group(title: say("Book"), features: [.accounts, .prices, .yearClosing, .check]),
+            Group(title: say("Book"), features: [.accounts, .prices, .securities, .yearClosing, .check]),
             Group(title: say("Files"), features: [.copy, .backup, .file]),
             Group(title: say("Help from outside"), features: [.assistant]),
         ]
@@ -54,6 +54,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .banks: say("Linked banks")
         case .accounts: say("All accounts")
         case .prices: say("Prices")
+        case .securities: say("Shares and funds")
         case .yearClosing: say("Close a year")
         case .check: say("Check and repair")
         case .copy: say("Save a copy to Files")
@@ -84,6 +85,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .banks: "link"
         case .accounts: "list.bullet"
         case .prices: "chart.line.uptrend.xyaxis"
+        case .securities: "building.columns.circle"
         case .yearClosing: "calendar.badge.checkmark"
         case .check: "stethoscope"
         case .copy: "square.and.arrow.up"
@@ -114,6 +116,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .banks: say("SimpleFIN, link a bank, refresh")
         case .accounts: say("chart of accounts, new account, category")
         case .prices: say("price database, exchange rate, currency, stock, share, online quotes")
+        case .securities: say("security editor, stock, symbol, ISIN, CUSIP, market, ticker")
         case .yearClosing: say("close book, retained earnings")
         case .check: say("errors, imbalance, orphan")
         case .copy: say("export, share, zip")
