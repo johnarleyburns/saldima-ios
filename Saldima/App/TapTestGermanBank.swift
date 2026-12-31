@@ -3,12 +3,22 @@
 import Foundation
 
 import SaldimaClient
+import SaldimaCore
 import SaldimaPresentation
 
 /// Answers like a German bank would, as far as the tap tests go. The registration is made up.
 enum TapTestGermanBank {
     static let registration = "0123456789ABCDEF012345678"
     static let host = "bank.example"
+
+    /// The app of the tap tests is not signed, so it has no Keychain.
+    actor Keys: BankKeys {
+        private var addresses: [Guid: String] = [:]
+
+        func keep(_ address: String, for connection: Guid) { addresses[connection] = address }
+        func address(for connection: Guid) -> String? { addresses[connection] }
+        func forget(_ connection: Guid) { addresses[connection] = nil }
+    }
 
     static func answer(_ request: HTTPRequest) -> HTTPResponse {
         let sent = Data(base64Encoded: request.body).map { String(decoding: $0, as: UTF8.self) } ?? ""

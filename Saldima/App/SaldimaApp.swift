@@ -14,7 +14,7 @@ struct SaldimaApp: App {
     init() {
         let cryptography = SystemCryptography()
         let keychain = SystemKeychain()
-        let bankKeys = BankKeychain()
+        var bankKeys: any BankKeys = BankKeychain()
         var books = URL.applicationSupportDirectory.appending(path: "Books", directoryHint: .isDirectory)
         var vault: any SecretVault = GuardedVault(keychain: keychain, cryptography: cryptography)
         var transport: any HTTPTransport = URLSessionTransport()
@@ -24,7 +24,7 @@ struct SaldimaApp: App {
         #if DEBUG
         if TapTestBook.isWanted {
             (books, vault) = (TapTestBook.folder(), TapTestVault())
-            germanBanks = TapTestGermanBank.registration
+            (germanBanks, bankKeys) = (TapTestGermanBank.registration, TapTestGermanBank.Keys())
             (transport, assistantSecret, quoteSecret) = (TapTestAssistant(), TapTestAssistant.Secret(), TapTestAssistant.Secret())
         }
         #endif

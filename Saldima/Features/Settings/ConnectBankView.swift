@@ -35,7 +35,8 @@ struct ConnectBankView: View {
                         }
                     }
                 }
-                if model.isWorking {
+                // Not while it waits for the person.
+                if model.isWorking, talk.question == nil {
                     LabeledContent("Asking your bank") { ProgressView() }
                 }
             }

@@ -356,8 +356,10 @@ final class TapTests: XCTestCase {
         tap("Your bank is in", in: app)
         tap("Germany", in: app)
         XCTAssertTrue(app.textFields["Bank number"].firstMatch.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.descendants(matching: .any)["Other services"].firstMatch.exists)
         picture("21 a bank in Germany")
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching: .any)["Other services"].firstMatch.waitForExistence(timeout: 10))
+        app.swipeDown(velocity: .fast)
         // Off to sign up: the card keeps the place.
         app.swipeDown(velocity: .fast)
         app.swipeDown(velocity: .fast)
