@@ -127,9 +127,7 @@ public final class TransactionModel {
     public var page: URL? { transaction?.docLink.flatMap(BookTransaction.page) }
     /// A file that desktop GnuCash knows, by its name. The phone cannot open it.
     public var linkedFile: String? {
-        guard let link = transaction?.docLink, !link.isEmpty, page == nil, !PhoneBooks.isReceiptPath(link) else { return nil }
-        let name = link.split(separator: "/").last.map(String.init) ?? link
-        return name.removingPercentEncoding ?? name
+        transaction?.docLink.flatMap(BookTransaction.linkedFile)
     }
     public var canLink: Bool { canChange && !hasReceipt }
 
@@ -271,5 +269,12 @@ extension BookTransaction {
     static func page(_ link: String) -> URL? {
         guard let url = URL(string: link), ["https", "http"].contains(url.scheme?.lowercased()), url.host()?.contains(".") == true else { return nil }
         return url
+    }
+
+    /// The name of a file that only desktop GnuCash can open.
+    static func linkedFile(_ link: String) -> String? {
+        guard !link.isEmpty, page(link) == nil, !PhoneBooks.isReceiptPath(link) else { return nil }
+        let name = link.split(separator: "/").last.map(String.init) ?? link
+        return name.removingPercentEncoding ?? name
     }
 }

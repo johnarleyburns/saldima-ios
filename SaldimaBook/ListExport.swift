@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+
 import SaldimaCore
 
 /// Tables with the columns that desktop GnuCash 5.16 writes, so that it and other programs can read them.
@@ -31,6 +33,12 @@ public enum ExportedList: String, Codable, CaseIterable, Sendable {
 }
 
 extension BookStore {
+    /// A GnuCash file with the accounts, shares and currencies, and nothing else.
+    public func accountsOnly(ids: any IDGenerator) throws -> Data {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.accountsOnly(id: ids.guid())
+    }
+
     /// Nil for `accounts` is all of them. An entry comes once, with the first account that it touches.
     public func csv(_ list: ExportedList, accounts chosen: Set<Guid>? = nil, from: String? = nil, to: String? = nil) throws -> (text: String, count: Int) {
         guard let document else { throw BookStoreError.cannotOpen }

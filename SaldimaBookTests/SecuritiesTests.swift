@@ -41,6 +41,21 @@ struct SecuritiesTests {
         #expect(text.components(separatedBy: "<cmdty:id>NEWM</cmdty:id>").count == 4 + old.prices)
     }
 
+    @Test("the symbol that a computer shows is kept where GnuCash has it, and can go again")
+    func symbol() async throws {
+        defer { try? FileManager.default.removeItem(at: url) }
+        func text() throws -> String {
+            let file = try Data(contentsOf: url)
+            return String(decoding: file.starts(with: [0x1f, 0x8b]) ? try Gzip.inflate(file) : file, as: UTF8.self)
+        }
+        let old = try #require(try await store.securities().first { $0.security.ref == alder }).security
+        try await store.saveSecurity(alder, as: .init(ref: alder, name: old.name, isin: old.isin, parts: old.parts, symbol: "Al$"))
+        #expect(try await store.securities().first { $0.security.ref == alder }?.security.symbol == "Al$")
+        #expect(try text().contains("<slot:key>user_symbol</slot:key>"))
+        try await store.saveSecurity(alder, as: old)
+        #expect(try !text().contains("user_symbol"))
+    }
+
     @Test("what GnuCash refuses is refused, and one that nobody has can go")
     func refuses() async throws {
         defer { try? FileManager.default.removeItem(at: url) }

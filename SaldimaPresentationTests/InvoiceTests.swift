@@ -403,6 +403,32 @@ struct InvoiceModelTests {
         #expect(again.job == nil)
     }
 
+    @Test("one is copied as a draft of today, and is linked to a page on the web")
+    func copied() async throws {
+        let (_, overview, model) = try await desk(), first = DocumentFormModel(model), earning = try income(overview)
+        (first.newName, first.reference, first.notes, first.number) = ("Ann Example", "PO 9", "Thanks", "A7")
+        first.opened = phone.clock.now().addingTimeInterval(-60 * 86_400)
+        (first.lines[0].text, first.lines[0].quantity, first.lines[0].price, first.lines[0].discount, first.lines[0].account) = ("Work", "2.5", "40", "10", earning)
+        await first.save()
+        let old = try #require(model.documents.first)
+        await model.link(old.id, to: "example.com/po9")
+        #expect(model.document(old.id).flatMap(model.page)?.absoluteString == "https://example.com/po9")
+        await model.link(old.id, to: "file:///etc/hosts")
+        #expect(model.problem != nil)
+        await model.post(old.id, on: phone.clock.now(), due: phone.clock.now())
+
+        let copy = DocumentFormModel(model, copying: try #require(model.document(old.id)))
+        #expect(copy.isNew && copy.kind == .invoice && copy.partner == old.partnerId && copy.reference == "PO 9" && copy.notes == "Thanks" && copy.number.isEmpty)
+        #expect(copy.total == first.total)
+        await copy.save()
+        #expect(model.documents.count == 2)
+        let new = try #require(model.documents.first { $0.id != old.id }), today = phone.when.dayOf(phone.clock.now())
+        #expect(new.posted == nil && new.opened == today && new.number != "A7" && new.lines.map(\.date) == [today] && new.lines[0].quantity == "2.5")
+        #expect(new.link == "https://example.com/po9" && model.document(old.id)?.lines.count == 1)
+        await model.link(new.id, to: "")
+        #expect(model.document(new.id)?.link == "")
+    }
+
     @Test("a customer has a usual discount and a credit limit, and what is due soon is told")
     func usual() async throws {
         let (_, overview, model) = try await desk()

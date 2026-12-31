@@ -436,7 +436,17 @@ Saldima 不计算工资税。这由工资服务机构或您的会计完成。以
 5. 第一部分选择贷款账户，第二部分选择支出，例如“利息”。
 {{Every payment}}显示每期偿还多少，以及之后还欠多少。
 > 请用银行的年度对账单核对贷款余额，并把差额更正为利息。
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | 贷款要花多少钱？ | loan
+? 贷款计算器, 还款额, 利率, 房贷, 能借多少
+贷款的四个数字可以算出第五个：欠款、利率、还款次数、每次还款额，以及最后还欠多少。
+1. 在{{More}}中，轻点{{Loan calculator}}。
+2. 在{{Work out}}中，选择您想知道的内容。
+3. 输入其他四个数字，结果会立即显示。
+4. 如果合同另有规定，请更改还款频率和计息频率。
+> 这里的计算不会记入账簿。贷款后，请在{{Scheduled}}中设置。
+@ loan, repeat
 
 ## card-fees | 刷卡收款和网店收入 | -
 ? stripe, square, paypal, 手续费, 结算, 支付平台, etsy, shopify

@@ -95,6 +95,14 @@ final class XNode {
         set { unfold(); ownText = newValue }
     }
 
+    /// Everything in it once more, on its own.
+    func copy() -> XNode {
+        let new = XNode(name: name, attributes: attributes)
+        new.text = text
+        for child in children { new.addChild(child.copy()) }
+        return new
+    }
+
     private func unfold() {
         guard let folded else { return }
         self.folded = nil

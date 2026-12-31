@@ -436,6 +436,12 @@ public final class BusinessModel {
         await move(id, .post(on: when.dayOf(day), due: when.dayOf(max(day, due))))
     }
 
+    /// The page on the web that it is linked to.
+    public func page(_ one: Document) -> URL? { BookTransaction.page(one.link) }
+    /// A file that desktop GnuCash knows, by its name. The phone cannot open it.
+    public func linkedFile(_ one: Document) -> String? { BookTransaction.linkedFile(one.link) }
+    public func link(_ id: Guid, to address: String) async { await run { _ = try await $0.call(LinkDocument(id: id, link: address)) } }
+
     public func unpost(_ id: Guid) async { await move(id, .unpost) }
     public func delete(_ id: Guid) async { await move(id, .delete) }
 
@@ -531,6 +537,8 @@ public struct DocumentFormLine: Equatable, Identifiable, Sendable {
     public var isCharged = true
     /// It comes from a bill or voucher, which says what it is and how much of it.
     public var isShared = false
+    /// "Hours", or whatever stands for the unit.
+    var action = ""
     public var isByCard = false {
         // GnuCash takes the tax of such a line for paid by the employee, who would get it back.
         didSet { if isByCard { tax = nil } }
@@ -620,6 +628,8 @@ public final class DocumentFormModel: Identifiable {
     public var notes = ""
     public var lines: [DocumentFormLine]
     private let documentId: Guid
+    /// Of the one that this is a copy of.
+    private var link = ""
     private let business: BusinessModel
 
     public init(_ business: BusinessModel, editing old: BusinessModel.Document? = nil, isCreditNote: Bool = false) {
@@ -645,9 +655,26 @@ public final class DocumentFormModel: Identifiable {
                 price: AmountText.typed(line.price), account: line.accountId, discount: line.discount.map { AmountText.typed($0.amount) } ?? "",
                 isPercent: line.discount?.isPercent ?? true, order: line.discount?.order ?? .beforeTax, tax: line.tax?.id,
                 isTaxIncluded: line.tax?.isIncluded ?? false,
-                isCharged: line.isCharged || old?.chargeToId == nil, isShared: line.isShared, isByCard: line.isByCard)
+                isCharged: line.isCharged || old?.chargeToId == nil, isShared: line.isShared, action: line.action, isByCard: line.isByCard)
         } ?? []
         if lines.isEmpty { addLine() }
+    }
+
+    /// A new draft of today that is like another one, for the same customer or vendor.
+    public init(_ business: BusinessModel, copying other: BusinessModel.Document) {
+        self.business = business
+        old = nil
+        (kind, isNew, isCreditNote) = (business.kind(of: other.id), true, other.isCreditNote)
+        (documentId, newCurrency, opened) = (business.ids.guid(), other.currency, business.clock.now())
+        (partner, job, terms, chargeTo) = (other.partnerId, other.jobId, other.termsId, other.chargeToId)
+        (reference, notes, link) = (other.reference, other.notes, other.link)
+        lines = other.lines.map { line in
+            DocumentFormLine(
+                id: business.ids.guid(), known: nil, date: nil, text: line.text, quantity: AmountText.typed(line.quantity),
+                price: AmountText.typed(line.price), account: line.accountId, discount: line.discount.map { AmountText.typed($0.amount) } ?? "",
+                isPercent: line.discount?.isPercent ?? true, order: line.discount?.order ?? .beforeTax, tax: line.tax?.id,
+                isTaxIncluded: line.tax?.isIncluded ?? false, isCharged: line.isCharged || other.chargeToId == nil, action: line.action, isByCard: line.isByCard)
+        }
     }
 
     public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
@@ -682,7 +709,7 @@ public final class DocumentFormModel: Identifiable {
     private func call(_ line: DocumentFormLine) -> SaveDocument.Line {
         let off = line.discount.trimmingCharacters(in: .whitespaces)
         return .init(
-            id: line.known, date: line.date ?? business.when.dayOf(opened), text: line.text, quantity: AmountText.plain(line.quantity),
+            id: line.known, date: line.date ?? business.when.dayOf(opened), text: line.text, action: line.action, quantity: AmountText.plain(line.quantity),
             price: AmountText.plain(line.price), accountId: line.account,
             discount: off.isEmpty || kind != .invoice ? nil : .init(amount: AmountText.plain(off), isPercent: line.isPercent, order: line.order),
             tax: line.tax.map { .init(id: $0, isIncluded: line.isTaxIncluded) }, isByCard: line.isByCard,
@@ -729,7 +756,11 @@ public final class DocumentFormModel: Identifiable {
             notes: notes,
             lines: lines.filter { !isEmpty($0) }.map(call), terms: TermsChoice(terms), isCreditNote: isCreditNote, job: JobChoice(job),
             chargeTo: kind == .invoice ? nil : ChargeChoice(chargeTo))
-        isSaved = await business.run { _ = try await $0.call(call) }
+        let link = link
+        isSaved = await business.run {
+            let done = try await $0.call(call)
+            if BookTransaction.page(link) != nil { _ = try await $0.call(LinkDocument(id: done.id, link: link)) }
+        }
     }
 }
 

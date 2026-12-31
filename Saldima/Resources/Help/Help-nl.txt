@@ -436,7 +436,17 @@ Een termijn heeft twee delen. De aflossing is geen uitgave. De rente wel.
 5. Kies de lening voor het eerste deel en een uitgave zoals Rente voor het tweede.
 {{Every payment}} toont wat elke termijn aflost en wat er daarna nog open staat.
 > Vergelijk het saldo van de lening met het jaaroverzicht van de bank, en boek het verschil als rente.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Wat gaat een lening kosten? | loan
+? leningcalculator, termijn, rentepercentage, hypotheek, hoeveel kan ik lenen
+Vier getallen van een lening geven het vijfde: wat je schuldig bent, de rente, het aantal betalingen, elke betaling en wat er aan het eind over is.
+1. Tik bij {{More}} op {{Loan calculator}}.
+2. Kies bij {{Work out}} wat je wilt weten.
+3. Typ de andere vier. Het antwoord verschijnt meteen.
+4. Staat het zo in het contract, wijzig dan hoe vaak je betaalt en hoe vaak er rente bij komt.
+> Niets hiervan komt in je boek. Sluit je de lening af, stel haar dan in bij {{Scheduled}}.
+@ loan, repeat
 
 ## card-fees | Geld van kaartbetalingen en webwinkels | -
 ? stripe, mollie, sumup, paypal, kosten, uitbetaling, etsy, shopify

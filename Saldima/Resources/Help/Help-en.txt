@@ -321,7 +321,7 @@ If the work never happens, give the money back with a transfer from the bank to 
 ? write off, bad debts, uncollectible, loss
 On the cash basis, an invoice that is not paid never became income, so there is nothing to lose for your taxes. Write a credit note for it, so that it no longer shows as open.
 On the accrual basis, it did count as income. Take that back:
-1. Write a credit note for the customer over the open amount, with the same category of income as the invoice.
+1. Give the customer a credit note for the open amount, with the same category of income as the invoice.
 2. Post it, and use it for the invoice. Both are closed, and your profit is smaller by that amount.
 > Write down why you gave up on it, and keep what you sent. A tax office may ask.
 @ credit-note, cash-accrual, late
@@ -399,7 +399,7 @@ If the employee has a card of the business, choose that card on the employee. Li
 ? salary, wages, withholding, employee, tax, paycheck, gross, net
 Saldima does not work out payroll taxes. A payroll service does, or your accountant. Here is how its numbers go into your book.
 For a gross pay of $2,000 with $400 withheld, $1,600 reaches the employee:
-1. Start a new entry and choose {{Expense}}, paid from the bank, over $1,600.
+1. Start a new entry and choose {{Expense}}, paid from the bank, for $1,600.
 2. Tap {{Split…}}. Put $2,000 on Wages.
 3. Put -$400 on a liability account such as Payroll taxes.
 4. Enter your own share of the taxes as an expense that also goes to Payroll taxes.
@@ -438,7 +438,17 @@ A payment has two parts. What pays back the loan is no expense. The interest is.
 5. Choose the loan for the first part and an expense such as Interest for the second.
 {{Every payment}} shows what each one pays back, and what is still owed after it.
 > Check the balance of the loan against the bank's yearly statement, and correct the difference as interest.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | What will a loan cost? | loan
+? loan calculator, payment, interest rate, mortgage, how much can I borrow
+Four numbers of a loan give the fifth: what is owed, the interest, the number of payments, each payment, and what is left at the end.
+1. In {{More}}, tap {{Loan calculator}}.
+2. Under {{Work out}}, choose what you want to know.
+3. Type the other four. The answer appears at once.
+4. If the contract says so, change how often you pay and how often interest is added.
+> Nothing of this goes into your book. When you take the loan, set it up under {{Scheduled}}.
+@ loan, repeat
 
 ## card-fees | Money from card payments and online shops
 ? stripe, square, paypal, fees, payout, processor, etsy, shopify

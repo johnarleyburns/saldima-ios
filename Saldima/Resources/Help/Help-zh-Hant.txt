@@ -436,7 +436,17 @@ Saldima 不計算工資稅。這由工資服務機構或您的會計完成。以
 5. 第一部分選擇貸款帳戶，第二部分選擇支出，例如「利息」。
 {{Every payment}}顯示每期償還多少，以及之後還欠多少。
 > 請用銀行的年度對帳單核對貸款餘額，並把差額更正為利息。
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | 貸款要花多少錢？ | loan
+? 貸款計算機, 還款額, 利率, 房貸, 能借多少
+貸款的四個數字可以算出第五個：欠款、利率、還款次數、每次還款額，以及最後還欠多少。
+1. 在{{More}}中，點一下{{Loan calculator}}。
+2. 在{{Work out}}中，選擇您想知道的內容。
+3. 輸入其他四個數字，結果會立即顯示。
+4. 如果合約另有規定，請更改還款頻率和計息頻率。
+> 這裡的計算不會記入帳簿。貸款後，請在{{Scheduled}}中設定。
+@ loan, repeat
 
 ## card-fees | 刷卡收款和網店收入 | -
 ? stripe, square, paypal, 手續費, 結算, 支付平臺, etsy, shopify

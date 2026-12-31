@@ -935,6 +935,22 @@ final class TapTests: XCTestCase {
         picture("96c found")
     }
 
+    func testALoanIsWorkedOut() {
+        let app = start()
+        app.tabBars.buttons["More"].tap()
+        tap("Loan calculator", in: app)
+        expect("Loan calculator", in: app)
+        for (field, text) in [("Number of payments", "360"), ("Interest a year, in percent", "6"), ("Owed at first", "200000")] {
+            let typed = app.textFields.matching(NSPredicate(format: "label == %@", field)).firstMatch
+            XCTAssertTrue(typed.waitForExistence(timeout: 10), field)
+            typed.tap()
+            typed.typeText(text)
+        }
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '$1,199.10' OR value CONTAINS '$1,199.10'")).firstMatch.waitForExistence(timeout: 10))
+        picture("103 loan")
+    }
+
     func testHelpIsReadAndFound() {
         let app = start()
         app.tabBars.buttons["More"].tap()

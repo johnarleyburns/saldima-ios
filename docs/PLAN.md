@@ -313,8 +313,11 @@ Found on December 30, 2026, when every screen was held against the menus of GnuC
 - [x] 7.11a Limits for an account's balance, shown in the list of accounts; entries that are locked after so many days; the number in the side of
   the bank account ("Use Split Action Field for Number"). The last two are under Book options. All as GnuCash 5.16 keeps and shows them.
 - [x] 7.11b A customer's credit limit, reminders of due bills, linked documents, and a plan of a loan's payments.
-- [ ] 7.12 Whatever else of the parity list turns up when it is gone through line by line. That has to happen before 8.1. Known
-  so far: "Export Accounts" (a book with accounts only), the display symbol of a share, blank cells in a list of accounts, a linked document on an invoice, a loan calculator that works out any one of its numbers.
+- [x] 7.12a Accounts only as a GnuCash file, which GnuCash's own "Export Accounts" also opens as; the display symbol of a share; a page on the web linked
+  to an invoice or bill, also a posted one; an invoice copied as a draft of today; a loan calculator that works out any one of its numbers.
+- [ ] 7.12b Whatever else turns up when GnuCash 5.16's menus are gone through line by line. That has to happen before 8.1. Known so far: a list of
+  everything that is linked to a document (entries, invoices), more starting accounts for a book that exists ("New Account Hierarchy"), moving the lines of an
+  invoice up and down, blank cells in a list of accounts, what the menus of a register, a budget and a report offer.
 
 **How all of it is reached** (owner, December 30, 2026): the tab More lists every feature by name (`Feature.swift`), and the tab Find looks through features,
 accounts, reports and entries. A new page is not done before it is in `Feature`. What stood under Settings and on the front page still does.
@@ -325,7 +328,7 @@ The owner (2026-12-30) wants abundant help in the spirit of GnuCash's and indepe
 business tasks, all of it searchable. It is written from scratch: no sentence of GnuCash's Guide or Help is used, or read for it.
 Part of the release, in every language of the app.
 
-- [x] 7b.1 65 pages in English in `Saldima/Resources/Help/Help-en.txt`: first steps, daily work, bank and cards, 22 tutorials for a
+- [x] 7b.1 66 pages in English in `Saldima/Resources/Help/Help-en.txt`: first steps, daily work, bank and cards, 23 tutorials for a
   business, reports, shares and currencies, files, and what to do when something is wrong. They are under More, and Find looks
   through them with everything else. Each page opens the part of the app it is about. The words of buttons are looked up
   in the app's own texts, and a test fails when a button is renamed or a step is missing in a translation.

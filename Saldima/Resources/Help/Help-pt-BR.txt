@@ -436,7 +436,17 @@ Uma parcela tem duas partes. O que paga o empréstimo não é despesa. Os juros 
 5. Escolha o empréstimo para a primeira parte e uma despesa como Juros para a segunda.
 {{Every payment}} mostra o que cada uma paga e o que ainda se deve depois dela.
 > Compare o saldo do empréstimo com o informe anual do banco e corrija a diferença como juros.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Quanto vai custar um empréstimo? | loan
+? calculadora de empréstimo, parcela, taxa de juros, financiamento, quanto posso pedir
+Quatro números de um empréstimo dão o quinto: o que se deve, os juros, o número de pagamentos, cada pagamento e o que resta no fim.
+1. Em {{More}}, toque em {{Loan calculator}}.
+2. Em {{Work out}}, escolha o que você quer saber.
+3. Digite os outros quatro. A resposta aparece na hora.
+4. Se o contrato disser, mude de quanto em quanto tempo você paga e os juros são somados.
+> Nada disso entra no seu livro. Quando fizer o empréstimo, prepare-o em {{Scheduled}}.
+@ loan, repeat
 
 ## card-fees | Dinheiro de pagamentos com cartão e lojas on-line | -
 ? stripe, mercado pago, paypal, tarifas, repasse, maquininha, etsy, shopify

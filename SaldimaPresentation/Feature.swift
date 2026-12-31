@@ -5,7 +5,7 @@ import SaldimaCore
 public enum Feature: String, CaseIterable, Identifiable, Sendable {
     case reports, taxReport, severalReports
     case invoices, customers, vendors, employees, jobs, salesTaxes, terms, business, importInvoices
-    case scheduled, budget
+    case scheduled, budget, loan
     case importStatements, reconcile, checks, banks
     case accounts, prices, securities, yearClosing, check, bookOptions
     case copy, backup, file, exportLists, importLists
@@ -26,7 +26,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
             Group(title: say("Help"), features: [.help]),
             Group(title: say("Reports"), features: [.reports, .taxReport, .severalReports]),
             Group(title: say("Business"), features: [.invoices, .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices]),
-            Group(title: say("Planning"), features: [.scheduled, .budget]),
+            Group(title: say("Planning"), features: [.scheduled, .budget, .loan]),
             Group(title: say("Bank and cash"), features: [.importStatements, .reconcile, .checks, .banks]),
             Group(title: say("Book"), features: [.accounts, .prices, .securities, .yearClosing, .check, .bookOptions]),
             Group(title: say("Files"), features: [.copy, .backup, .file, .exportLists, .importLists]),
@@ -50,6 +50,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .importInvoices: say("Import invoices and bills")
         case .scheduled: say("Scheduled")
         case .budget: say("Budget")
+        case .loan: say("Loan calculator")
         case .importStatements: say("Import statements")
         case .reconcile: say("Reconcile")
         case .checks: say("Print checks")
@@ -86,6 +87,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .importInvoices, .importStatements: "square.and.arrow.down"
         case .scheduled: "repeat"
         case .budget: "target"
+        case .loan: "function"
         case .reconcile: "checkmark.circle"
         case .checks: "banknote"
         case .banks: "link"
@@ -121,6 +123,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .importInvoices, .importStatements: say("CSV, OFX, QFX, QIF, PDF, MT940, CAMT, download")
         case .scheduled: say("recurring, repeat, loan, mortgage, since last run")
         case .budget: say("plan, forecast")
+        case .loan: say("mortgage, interest, payment, repayment, present value, future value")
         case .reconcile: say("statement, tick off")
         case .checks: say("cheque")
         case .banks: say("SimpleFIN, link a bank, refresh")

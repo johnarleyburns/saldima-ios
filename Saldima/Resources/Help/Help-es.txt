@@ -436,7 +436,17 @@ Una cuota tiene dos partes. Lo que devuelve el préstamo no es un gasto. Los int
 5. Elige el préstamo para la primera parte y un gasto como Intereses para la segunda.
 {{Every payment}} muestra lo que devuelve cada cuota y lo que queda después.
 > Compara el saldo del préstamo con el resumen anual del banco y corrige la diferencia como intereses.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | ¿Cuánto costará un préstamo? | loan
+? calculadora de préstamos, cuota, tipo de interés, hipoteca, cuánto puedo pedir
+Cuatro números de un préstamo dan el quinto: lo que se debe, el interés, el número de cuotas, cada cuota y lo que queda al final.
+1. En {{More}}, toca {{Loan calculator}}.
+2. En {{Work out}}, elige lo que quieres saber.
+3. Escribe los otros cuatro. La respuesta aparece enseguida.
+4. Si el contrato lo dice, cambia cada cuánto pagas y cada cuánto se suman los intereses.
+> Nada de esto entra en tu libro. Cuando tomes el préstamo, prepáralo en {{Scheduled}}.
+@ loan, repeat
 
 ## card-fees | Dinero de pagos con tarjeta y tiendas en línea | -
 ? stripe, square, paypal, comisiones, liquidación, procesador, etsy, shopify

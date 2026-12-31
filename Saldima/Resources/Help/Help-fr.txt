@@ -436,7 +436,17 @@ Une échéance a deux parties. Ce qui rembourse le prêt n’est pas une dépens
 5. Choisissez le prêt pour la première partie et une dépense comme Intérêts pour la seconde.
 {{Every payment}} montre ce que chacune rembourse, et ce qui reste dû ensuite.
 > Comparez le solde du prêt au relevé annuel de la banque, et corrigez l’écart en intérêts.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Combien coûtera un prêt ? | loan
+? calculateur de prêt, mensualité, taux d’intérêt, hypothèque, combien emprunter
+Quatre nombres d’un prêt donnent le cinquième : ce qui est dû, l’intérêt, le nombre de paiements, chaque paiement et ce qui reste à la fin.
+1. Dans {{More}}, touchez {{Loan calculator}}.
+2. Sous {{Work out}}, choisissez ce que vous voulez savoir.
+3. Tapez les quatre autres. La réponse apparaît aussitôt.
+4. Si le contrat le dit, changez le rythme des paiements et celui auquel les intérêts s’ajoutent.
+> Rien de cela n’entre dans votre livre. Quand vous prenez le prêt, préparez-le sous {{Scheduled}}.
+@ loan, repeat
 
 ## card-fees | Paiements par carte et boutiques en ligne | -
 ? stripe, square, paypal, frais, versement, prestataire, etsy, shopify

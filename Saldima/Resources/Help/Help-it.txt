@@ -436,7 +436,17 @@ Una rata ha due parti. Ciò che restituisce il prestito non è una spesa. Gli in
 5. Scegli il prestito per la prima parte e una spesa come Interessi per la seconda.
 {{Every payment}} mostra quanto restituisce ognuna e quanto resta dovuto dopo.
 > Confronta il saldo del prestito con il prospetto annuale della banca e correggi la differenza come interessi.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Quanto costerà un prestito? | loan
+? calcolatore di prestiti, rata, tasso di interesse, mutuo, quanto posso chiedere
+Quattro numeri di un prestito danno il quinto: quanto è dovuto, l’interesse, il numero di rate, ogni rata e quanto resta alla fine.
+1. In {{More}}, tocca {{Loan calculator}}.
+2. In {{Work out}}, scegli che cosa vuoi sapere.
+3. Scrivi gli altri quattro. La risposta appare subito.
+4. Se il contratto lo dice, cambia ogni quanto paghi e ogni quanto si aggiungono gli interessi.
+> Niente di questo entra nel tuo libro. Quando prendi il prestito, impostalo in {{Scheduled}}.
+@ loan, repeat
 
 ## card-fees | Denaro da pagamenti con carta e negozi online | -
 ? stripe, square, sumup, paypal, commissioni, accredito, etsy, shopify

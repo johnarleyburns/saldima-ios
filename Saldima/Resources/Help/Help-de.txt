@@ -436,7 +436,17 @@ Eine Rate hat zwei Teile. Die Tilgung ist keine Ausgabe. Die Zinsen sind eine.
 5. Wähle für den ersten Teil den Kredit und für den zweiten eine Ausgabe wie Zinsen.
 {{Every payment}} zeigt, was jede Rate tilgt und was danach noch offen ist.
 > Vergleiche den Saldo des Kredits mit der Jahresabrechnung der Bank, und buche eine Abweichung als Zinsen.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Was kostet ein Kredit? | loan
+? Kreditrechner, Rate, Zinssatz, Hypothek, wie viel kann ich leihen
+Aus vier Zahlen eines Kredits ergibt sich die fünfte: was geschuldet wird, der Zins, die Zahl der Raten, die Höhe jeder Rate und was am Ende übrig bleibt.
+1. Tippe unter {{More}} auf {{Loan calculator}}.
+2. Wähle bei {{Work out}}, was du wissen willst.
+3. Gib die anderen vier ein. Die Antwort erscheint sofort.
+4. Steht es so im Vertrag, ändere, wie oft du zahlst und wie oft Zinsen dazukommen.
+> Nichts davon kommt in dein Buch. Nimmst du den Kredit auf, richte ihn unter {{Scheduled}} ein.
+@ loan, repeat
 
 ## card-fees | Geld aus Kartenzahlungen und Onlineshops | -
 ? Stripe, SumUp, PayPal, Gebühren, Auszahlung, Zahlungsanbieter, Etsy, Shopify
