@@ -9,6 +9,8 @@ import SaldimaCore
 extension ReportModel {
     /// The file for programs that make returns.
     public var txf: String? { filed?.txf }
+    /// Something is on a Schedule C.
+    public var hasBusinesses: Bool { filed?.businesses.isEmpty == false }
 
     /// "Schedule C (2)" is the second one.
     private static func form(_ line: RunTaxReturn.Line) -> String {
@@ -24,6 +26,12 @@ extension ReportModel {
     var taxCaveat: String? {
         guard let filed else { return nil }
         var caveats: [String] = []
+        let lines = filed.businesses.flatMap { $0.sections.flatMap(\.rows) }
+        if report == .scheduleC, !lines.isEmpty {
+            if lines.contains(where: { $0.line == "24b" }), filed.settings.meals < 100 { caveats.append(say("Only the part of the meals that can be deducted is counted.")) }
+            if lines.contains(where: { $0.line == "42" }) { caveats.append(say("Lines 35 and 41, what was in stock, are not in this report.")) }
+        }
+        if lines.contains(where: { line in TaxExtra.allCases.contains { $0.line == line.line } }) { caveats.append(say("Depreciation, energy efficient buildings and the home office are not in the TXF file. Enter them in the tax program.")) }
         if !filed.unplaced.isEmpty { caveats.append(say("No line of the return fits these accounts: \(filed.unplaced.joined(separator: ", ")).")) }
         if !filed.untold.isEmpty { caveats.append(say("Sales of shares are not in the TXF file. Enter them in the tax program.")) }
         return caveats.isEmpty ? nil : caveats.joined(separator: " ")
@@ -78,6 +86,57 @@ extension ReportModel {
                                 + [entry.number, entry.description, entry.notes, entry.memo, entry.others.joined(separator: ", ")].map(Self.field) + [entry.amount.rawValue])
                     }
                 }
+            }
+        }
+        return lines.map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
+    }
+
+    // MARK: Schedule C
+
+    /// For a business of a couple: the whole, and each of the two.
+    var coupleColumns: [String] {
+        guard let filed, filed.settings.use == .jointVenture else { return [] }
+        return [say("Together")] + TaxReturnModel.names(of: filed.settings)
+    }
+
+    /// The names of the parts are those of the form, which is English.
+    private static func title(ofPart part: String) -> String {
+        switch part {
+        case "I": "Part I: Income"
+        case "II": "Part II: Expenses"
+        case "III": "Part III: Cost of Goods Sold"
+        default: "Part V: Other Expenses"
+        }
+    }
+
+    func businessRows(_ reply: RunTaxReturn.Reply) -> [Row] {
+        var rows: [Row] = []
+        func add(_ title: String, _ amounts: [Amount], depth: Int = 0, account: Guid? = nil, heading: Bool = false, total: Bool = false) {
+            rows.append(Row(id: rows.count, title: title, depth: depth, amounts: amounts.map { AmountText.text($0, currency: reply.currency) }, account: account, isHeading: heading, isTotal: total))
+        }
+        for business in reply.businesses {
+            for section in business.sections {
+                let part = Self.title(ofPart: section.part)
+                add(reply.businesses.count > 1 ? "Schedule C (\(business.copy)), \(part)" : part, [], heading: true)
+                for row in section.rows {
+                    // One account with the name of the line says nothing new.
+                    let isPlain = row.line.isEmpty && row.accounts.count == 1
+                    add(row.line.isEmpty ? row.name : "\(row.line)  \(row.name)", row.amounts, account: isPlain ? row.accounts[0].id : nil, total: row.isSum)
+                    guard !isPlain else { continue }
+                    for account in row.accounts { add(account.name, account.amounts, depth: 1, account: account.id) }
+                }
+            }
+        }
+        return rows
+    }
+
+    func businessCsv(_ reply: RunTaxReturn.Reply) -> String {
+        var lines = [([say("Form"), say("Line", about: "of a tax return"), say("Name"), say("Account")] + (coupleColumns.isEmpty ? [say("Amount")] : coupleColumns)).map(Self.field)]
+        for business in reply.businesses {
+            let form = "Schedule C" + (business.copy > 1 ? " (\(business.copy))" : "")
+            for row in business.sections.flatMap(\.rows) {
+                lines.append([form, row.line, row.name, ""].map(Self.field) + row.amounts.map(\.rawValue))
+                for account in row.accounts { lines.append([form, row.line, row.name, account.name].map(Self.field) + account.amounts.map(\.rawValue)) }
             }
         }
         return lines.map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"

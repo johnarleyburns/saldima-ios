@@ -486,7 +486,21 @@ Jos palvelu pitää rahoja päiviä, anna sille oma tili kuin pankkitili. Myynni
 5. Anna kirjanpitäjällesi tuloslaskelma, tase ja pääkirja, tai koko kirjanpito.
 Kaikkialla muualla vuoden tuloslaskelmassa ovat luvut, joita lomakkeesi kysyy.
 > Tämä ohje selittää, miten kirjanpitoa pidetään. Se ei ole veroneuvontaa, ja säännöt vaihtelevat paikasta toiseen.
-@ income-statement, year-close, card-fees
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Yrityksesi Schedule C | taxReport
+? toiminimi, qualified joint venture, puoliso, aviopari, w-2, yrittäjä, vähennys, 1040
+Yhdysvaltoja varten. Pidä yhtä kirjaa kutakin yritystä varten ja yhtä yksityisiä rahoja varten.
+1. Napauta kohdassa {{More}} {{US tax return}} ja sitten {{Accounts on the return}}.
+2. Valitse kohdassa {{This book is for}} yhden henkilön yritys, avioparin yritys tai yksityiset rahat. Aviopari kirjoittaa myös molempien nimet ja ensimmäisen osuuden.
+3. Napauta {{Suggest lines for all accounts}}. Katso ensin tilit kohdassa {{Please check these}}, ja vaihda rivi napauttamalla tiliä. Napauta sitten {{Use these}}.
+4. Avaa raportti {{Schedule C (US)}}. Se seuraa lomaketta rivi riviltä nettotulokseen asti, ja avioparilla kummallakin on oma sarake.
+5. Jaa se PDF:nä tai tiedostona vero-ohjelmaa varten. Avioparin tiedostossa on kaksi lomaketta.
+- Poistot ja kotitoimisto ovat raportissa mutta eivät tiedostossa. Kirjoita ne vero-ohjelmaan.
+- Siirto eläke- tai terveyssäästötilille ei ole meno, joten se ei näy täällä veroilmoituksella.
+- Aviopari, joka omistaa yrityksen LLC:n kautta, ei yleensä voi ilmoittaa näin. Jotkin osavaltiot, joissa omaisuus on yhteistä, ovat poikkeus. Kysy veroneuvojaltasi.
+> Tämä ohje selittää, miten kirjanpitoa pidetään. Se ei ole veroneuvontaa, ja säännöt vaihtelevat paikasta toiseen.
+@ taxes, equipment, owner
 
 ## year-close | Päätä vuosi | yearClosing
 ? päätösviennit, edellisten tilikausien voitto, uusi vuosi, tilinpäätös
@@ -494,7 +508,7 @@ Sinun ei ole pakko. Raportit näyttävät jokaisen vuoden erikseen, ja tulot ja 
 Päätä vuosi, jos kirjanpitäjäsi haluaa sitä tai jos haluat tulot ja kulut nollaan tililuettelossa:
 1. Tee varmuuskopio.
 2. Napauta kohdassa {{More}} {{Close a year}} ja valitse vuoden viimeinen päivä.
-3. Valitse oman pääoman tili, joka saa voiton, esimerkiksi Edellisten tilikausien voitto.
+3. Valitse oman pääoman tili, joka saa voiton, esimerkiksi Kertyneet voittovarat.
 4. Napauta {{Close the year}}.
 Se lisää vientejä sille päivälle eikä poista mitään. Voit perua sen samassa paikassa.
 > Lukitse vanhat viennit kohdassa {{Book options}}, jotta niitä ei muuteta vahingossa.
@@ -740,7 +754,7 @@ Kaikki sen tapahtumat siirtyvät sinne, eikä mitään katoa. Molemmilla tileill
 - Velka: jotain, mitä olet velkaa.
 - Kirjaaminen: jonkin kirjoittaminen tileille.
 - Täsmäytys: kirjanpitosi vertaaminen tiliotteeseen.
-- Edellisten tilikausien voitto: aiempien vuosien voitto, joka jäi yritykseen.
+- Kertyneet voittovarat: aiempien vuosien voitto, joka jäi yritykseen.
 - Koetase: kaikki saldot yhdessä luettelossa, josta näkee, että puolet ovat yhtä suuret.
 - Luottotappio: saatava, josta luovut ja jonka lasket kuluksi.
 @ kinds, double

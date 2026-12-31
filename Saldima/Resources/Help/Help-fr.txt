@@ -39,10 +39,10 @@ Saldima travaille sur une copie. Votre fichier d’origine ne change pas, sauf s
 ? débit, crédit, comptabilité, bases, bilan, équation, apprendre
 L’argent n’apparaît ni ne disparaît jamais. Il passe d’un compte à un autre. Chaque écriture a donc au moins deux côtés, et leur somme est toujours zéro.
 - Vous achetez du papier à 20 € par carte : 20 € de plus en Fournitures, 20 € de plus dus sur la carte.
-- Un client vous paie 500 € : 500 € de plus en banque, et 500 € de produits.
+- Un client vous paie 500 € : 500 € de plus en banque, et 500 € de revenus.
 - Vous mettez 300 € de côté : 300 € de moins sur un compte, 300 € de plus sur l’autre. Rien n’a été gagné ni dépensé.
-Ce que vous possédez moins ce que vous devez est à vous. Les comptables parlent de capitaux propres. Les produits les augmentent, les dépenses les diminuent.
-Vous n’avez pas besoin des mots débit et crédit dans Saldima. Pour qui les veut : le débit augmente ce que vous possédez et les dépenses ; le crédit augmente ce que vous devez, les capitaux propres et les produits.
+Ce que vous possédez moins ce que vous devez est à vous. Les comptables parlent de capitaux propres. Les revenus les augmentent, les dépenses les diminuent.
+Vous n’avez pas besoin des mots débit et crédit dans Saldima. Pour qui les veut : le débit augmente ce que vous possédez et les dépenses ; le crédit augmente ce que vous devez, les capitaux propres et les revenus.
 > Si les deux côtés ne donnent pas zéro, quelque chose a été oublié. Saldima n’enregistre pas une telle écriture.
 @ accounts, expense, kinds
 
@@ -51,10 +51,10 @@ Vous n’avez pas besoin des mots débit et crédit dans Saldima. Pour qui les v
 - L’actif est ce que vous possédez : comptes bancaires, espèces, matériel, et ce que vos clients vous doivent encore.
 - Le passif est ce que vous devez : cartes de crédit, prêts, taxes collectées et factures non payées.
 - Les capitaux propres sont ce qui vous reste : vos apports, vos retraits et le bénéfice des années passées.
-- Les produits disent d’où vient l’argent : ventes, honoraires, intérêts.
+- Les revenus disent d’où vient l’argent : ventes, honoraires, intérêts.
 - Les dépenses disent où il va : loyer, fournitures, voyages.
-Actif, passif et capitaux propres ont un solde chaque jour. C’est le bilan. Produits et dépenses se comptent sur une durée, comme un mois. C’est le compte de résultat.
-> Une catégorie est aussi un compte. Quand Saldima demande une catégorie, il montre vos comptes de produits et de dépenses.
+Actif, passif et capitaux propres ont un solde chaque jour. C’est le bilan. Revenus et dépenses se comptent sur une durée, comme un mois. C’est le compte de résultat.
+> Une catégorie est aussi un compte. Quand Saldima demande une catégorie, il montre vos comptes de revenus et de dépenses.
 @ double, accounts, balance-sheet, income-statement
 
 ## accounts | Ajouter et ranger des comptes | accounts
@@ -463,7 +463,7 @@ Un prestataire garde ses frais et vous verse le reste. 100 € de ventes arriven
 2. Ouvrez l’écriture, touchez {{Edit}}, puis {{Split…}} : 100 € de ventes, et -3 € sous Frais de paiement.
 3. Pour beaucoup de ventes, prenez le résumé mensuel du prestataire : ventes, remboursements, frais. Le tout doit donner ce qui a été versé.
 Si le prestataire garde l’argent plusieurs jours, donnez-lui un compte à lui, comme à une banque. Les ventes y entrent, les frais et versements en sortent, et son solde est ce qu’il vous doit encore.
-> Ce que les prestataires déclarent au fisc, ce sont les ventes avant frais. Vos produits devraient montrer la même chose.
+> Ce que les prestataires déclarent au fisc, ce sont les ventes avant frais. Vos revenus devraient montrer la même chose.
 @ split, reconcile, taxes
 
 ## month-end | Clore un mois en une demi-heure | -
@@ -486,12 +486,26 @@ Si le prestataire garde l’argent plusieurs jours, donnez-lui un compte à lui,
 5. Donnez à votre comptable le compte de résultat, le bilan et le grand livre, ou le livre entier.
 Partout ailleurs, le compte de résultat de l’année a les chiffres que demande votre formulaire.
 > Cette aide explique comment tenir des livres. Ce n’est pas un conseil fiscal, et les règles varient d’un lieu à l’autre.
-@ income-statement, year-close, card-fees
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Le Schedule C de votre entreprise | taxReport
+? entreprise individuelle, qualified joint venture, époux, couple marié, w-2, indépendant, déduction, 1040
+Pour les États-Unis. Tenez un livre par entreprise, et un autre pour votre argent privé.
+1. Dans {{More}}, touchez {{US tax return}}, puis {{Accounts on the return}}.
+2. Sous {{This book is for}}, choisissez une entreprise individuelle, celle d’un couple marié ou l’argent privé. Un couple saisit aussi les deux noms et la part du premier.
+3. Touchez {{Suggest lines for all accounts}}. Regardez d’abord ceux sous {{Please check these}}, et touchez un compte pour changer sa ligne. Touchez ensuite {{Use these}}.
+4. Ouvrez le rapport {{Schedule C (US)}}. Il suit le formulaire ligne par ligne jusqu’au bénéfice net, avec une colonne pour chaque époux.
+5. Partagez-le en PDF ou comme fichier pour les logiciels d’impôts. Pour un couple, ce fichier contient deux formulaires.
+- L’amortissement et le bureau à domicile sont dans le rapport, mais pas dans le fichier. Saisissez-les dans le logiciel d’impôts.
+- Un virement vers un compte de retraite ou d’épargne santé n’est pas une dépense : il n’est donc pas dans la déclaration ici.
+- Un couple qui détient l’entreprise par une LLC ne peut généralement pas déclarer ainsi. Certains États à biens communs font exception. Demandez à votre conseiller fiscal.
+> Cette aide explique comment tenir des livres. Ce n’est pas un conseil fiscal, et les règles varient d’un lieu à l’autre.
+@ taxes, equipment, owner
 
 ## year-close | Clôturer une année | yearClosing
 ? écritures de clôture, report à nouveau, nouvelle année, fin d’exercice
-Rien ne vous y oblige. Les rapports montrent chaque année pour elle-même, et produits et dépenses y partent de zéro.
-Clôturez une année si votre comptable le veut, ou si vous voulez produits et dépenses à zéro dans la liste des comptes :
+Rien ne vous y oblige. Les rapports montrent chaque année pour elle-même, et revenus et dépenses y partent de zéro.
+Clôturez une année si votre comptable le veut, ou si vous voulez revenus et dépenses à zéro dans la liste des comptes :
 1. Faites une sauvegarde.
 2. Dans {{More}}, touchez {{Close a year}} et choisissez son dernier jour.
 3. Choisissez le compte de capitaux propres qui reçoit le bénéfice, comme Report à nouveau.
@@ -531,7 +545,7 @@ Il montre un seul jour. D’un côté, ce que vous possédez. De l’autre, ce q
 ? pertes et profits, bénéfice, marge, chiffre d’affaires
 Il montre une durée : ce qui est entré, ce qui est sorti, et ce qui reste. Cette dernière ligne est votre bénéfice.
 - Mettez douze mois côte à côte sous {{Options}}. Les mois qui ressortent méritent un regard.
-- Comparez chaque dépense à vos produits. Un loyer passé de 10 % à 20 % dit que les ventes ont baissé.
+- Comparez chaque dépense à vos revenus. Un loyer passé de 10 % à 20 % dit que les ventes ont baissé.
 - Le bénéfice n’est pas de l’argent en banque. Rembourser un prêt ou acheter une machine fait sortir de l’argent et n’est pas ici. Voyez pour cela le flux de trésorerie.
 @ balance-sheet, cash-flow, cash-accrual
 
@@ -732,9 +746,9 @@ Toutes ses opérations y passent, et rien n’est perdu. Les deux comptes doiven
 - Brut et net : avant et après qu’on a retiré quelque chose.
 - Capitaux propres : ce que vous possédez moins ce que vous devez.
 - Comptabiliser : écrire quelque chose dans les comptes.
-- Créances clients : les factures que vos clients n’ont pas encore payées.
+- Comptes clients : les factures que vos clients n’ont pas encore payées.
 - Débit et crédit : les deux côtés d’une écriture. Aucun n’est bon ou mauvais.
-- Dettes fournisseurs : les factures que vous n’avez pas encore payées.
+- Comptes fournisseurs : les factures que vous n’avez pas encore payées.
 - Engagement : compter quelque chose quand il a lieu, pas quand il est payé.
 - Exercice : les douze mois pour lesquels vous déclarez vos impôts.
 - Grand livre : toutes les écritures, compte par compte.

@@ -43,6 +43,20 @@ public final class TaxReturnModel {
 
     // MARK: Words
 
+    public static func name(of use: TaxUse) -> String {
+        switch use {
+        case .everything: say("Private and business together")
+        case .business: say("A sole proprietorship (Schedule C)")
+        case .jointVenture: say("A business of a married couple (qualified joint venture)")
+        case .household: say("Private: wages, deductions and contributions")
+        }
+    }
+
+    /// Of the two of a couple, also before somebody typed them.
+    public static func names(of settings: TaxSettings) -> [String] {
+        [settings.first.isEmpty ? say("First spouse") : settings.first, settings.second.isEmpty ? say("Second spouse") : settings.second]
+    }
+
     public static func name(of kind: TaxFilerKind) -> String {
         switch kind {
         case .person: say("A person (Form 1040)")
@@ -55,10 +69,21 @@ public final class TaxReturnModel {
 
     /// Where the account goes, as in "Schedule C: Advertising".
     public func words(_ account: GetTaxReturn.Account) -> String {
-        guard let place = account.place else { return "" }
+        account.place.map(words) ?? ""
+    }
+
+    public func words(_ place: TaxPlace) -> String {
+        if let extra = TaxExtra(rawValue: place.code) { return "Schedule C" + (place.copy > 1 ? " (\(place.copy))" : "") + ": " + extra.name }
         guard !place.code.isEmpty else { return say("On the return, but without a line") }
         guard !kind.isBusiness, let line = Int(place.code).flatMap(TaxLine.of) else { return ReportModel.title(ofTax: place.code, isKnown: false) }
         return line.form + (place.copy > 1 ? " (\(place.copy))" : "") + ": " + line.name
+    }
+
+    /// Lines of Schedule C that have no number in a TXF file.
+    public func extras(for account: GetTaxReturn.Account, matching word: String = "") -> [TaxExtra] {
+        guard !account.isIncome else { return [] }
+        let word = word.trimmingCharacters(in: .whitespaces)
+        return TaxExtra.allCases.filter { word.isEmpty || "Schedule C \($0.name)".localizedStandardContains(word) }
     }
 
     /// The lines that an account can go on, form by form. A word finds a name, a form or a number.
@@ -87,6 +112,53 @@ public final class TaxReturnModel {
     public func place(_ place: TaxPlace?, for account: Guid) async {
         guard self.account(account)?.place != place else { return }
         await save { try await self.tools.call(SaveTaxPlace(account, place: place)) }
+    }
+
+    public var settings: TaxSettings { reply?.settings ?? TaxSettings() }
+
+    public func save(_ settings: TaxSettings) async {
+        guard reply != nil, settings != self.settings else { return }
+        // What the book is for says which lines are likely.
+        if settings.use != self.settings.use { guesses = nil }
+        await save { try await self.tools.call(SaveTaxSettings(settings)) }
+    }
+
+    // MARK: Lines for all accounts at once
+
+    /// Nil until somebody asks. Nothing of it counts before it is applied.
+    public private(set) var guesses: [GuessTaxPlaces.Guess]?
+    /// Accounts that have a line already, and keep it.
+    public var kept: Int { reply?.accounts.filter { !($0.place?.code.isEmpty ?? true) }.count ?? 0 }
+    /// First what somebody should look at, then what goes on the return, then the rest.
+    public var unsure: [GuessTaxPlaces.Guess] { guesses?.filter { !$0.isSure } ?? [] }
+    public var placed: [GuessTaxPlaces.Guess] { guesses?.filter { $0.isSure && $0.place != nil } ?? [] }
+    public var left: [GuessTaxPlaces.Guess] { guesses?.filter { $0.isSure && $0.place == nil } ?? [] }
+    public var hasPlaces: Bool { guesses?.contains { $0.place != nil } ?? false }
+
+    public func guess() async {
+        do {
+            (guesses, problem) = (try await tools.call(GuessTaxPlaces()).guesses, nil)
+        } catch {
+            problem = if case .refused(let message) = LoadTrouble(error) { message } else { say("Please try again. If it keeps happening, update the app.") }
+        }
+    }
+
+    public func guess(for account: Guid) -> GuessTaxPlaces.Guess? { guesses?.first { $0.id == account } }
+
+    public func change(_ account: Guid, to place: TaxPlace?) {
+        guard let index = guesses?.firstIndex(where: { $0.id == account }) else { return }
+        guesses?[index].place = place
+    }
+
+    /// Returns whether all of them are on their lines.
+    public func applyGuesses() async -> Bool {
+        var places: [Guid: TaxPlace] = [:]
+        for guess in guesses ?? [] { places[guess.id] = guess.place }
+        guard !places.isEmpty else { return false }
+        await save { [places] in try await self.tools.call(SaveTaxPlaces(places)) }
+        guard problem == nil else { return false }
+        guesses = nil
+        return true
     }
 
     private func save<Reply>(_ work: () async throws -> Reply) async {

@@ -1,0 +1,760 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% L’ajuda de Saldima en català. Help-en.txt diu com s’escriu.
+
+# Primers passos
+
+## saldima | Què fa Saldima
+? sobre, privacitat, compte, cost, sense connexió
+Saldima porta els llibres d’una casa o d’un petit negoci al vostre iPhone. Un llibre té els vostres comptes, tot el que hi ha entrat i n’ha sortit, les factures que feu i les que rebeu, i els informes que en resulten.
+No cal iniciar cap sessió i no hi ha cap servidor. El llibre és un fitxer en aquest iPhone, xifrat amb el vostre codi. És el mateix tipus de fitxer que fa servir el GnuCash d’escriptori, així que us el podeu endur quan vulgueu.
+- {{Accounts}} mostra què teniu, deveu, guanyeu i gasteu.
+- A {{Review}}, els assentaments del banc esperen una categoria.
+- {{Receipts}} guarda fotos dels vostres tiquets.
+- {{More}} conté tot el que Saldima sap fer.
+- {{Find}} cerca al llibre, a totes les funcions i en aquesta ajuda.
+> El llibre només és en aquest iPhone. Configureu una còpia de seguretat la primera setmana.
+@ start, double, backup
+
+## start | Començar un llibre nou | -
+? nou, començar, configurar, pla comptable, plantilla, demostració
+1. A {{Accounts}}, toqueu els llibres a dalt a l’esquerra i després {{Start a new book}}.
+2. Poseu-li un nom, com ara el del negoci, i trieu la divisa del lloc on viviu.
+3. Trieu els {{Starting accounts}} que s’assemblin més al que feu. Després els podeu canviar tots.
+4. Toqueu {{Start}}.
+Introduïu llavors el que teniu avui: obriu cada compte bancari, targeta i préstec des de {{Show all accounts}}, o afegiu-los amb + i escriviu-ne el saldo a {{In it so far}} o {{Owed so far}}.
+> Trieu un dia per començar, com ara el primer d’un mes o d’un any. Tot el que hi havia abans queda resumit en aquests primers saldos.
+Per fer-hi primer un cop d’ull, obriu el llibre de demostració. No hi ha res de real, i el podeu treure a {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Obrir un llibre de GnuCash | -
+? importar, fitxer gnucash, escriptori, xml, sqlite, moure
+1. Poseu el fitxer de GnuCash on l’app Fitxers el pugui veure, per exemple a iCloud Drive.
+2. A {{Accounts}}, toqueu els llibres a dalt a l’esquerra i després {{Open a GnuCash file or backup}}.
+3. Trieu el fitxer.
+Saldima treballa amb una còpia. El fitxer original no es canvia, tret que demaneu a Saldima que hi estigui sincronitzat.
+> S’obren tant els fitxers desats com a XML com els desats com a SQLite. Si el llibre és en una base de dades MySQL o PostgreSQL, deseu-lo primer com a XML al GnuCash d’escriptori.
+@ step, backup
+
+## double | Com funciona la partida doble
+? deure, haver, comptabilitat, conceptes bàsics, saldo, equació, aprendre
+Els diners no apareixen ni desapareixen mai. Passen d’un compte a un altre. Per això cada assentament té almenys dos costats, que sempre sumen zero.
+- Compreu paper per 20 $ amb la targeta: 20 $ més a Material d’oficina, 20 $ més de deute a la targeta.
+- Un client us paga 500 $: 500 $ més al banc, i 500 $ d’ingressos.
+- Passeu 300 $ als estalvis: 300 $ menys en un compte, 300 $ més a l’altre. No s’ha guanyat ni gastat res.
+El que teniu menys el que deveu és el que és vostre. Els comptables en diuen patrimoni. Els ingressos el fan créixer i les despeses el fan minvar.
+A Saldima no us calen les paraules deure i haver. Per a qui les vulgui: el deure augmenta el que teniu i les despeses, i l’haver augmenta el que deveu, el patrimoni i els ingressos.
+> Si dos costats no sumessin zero, és que s’ha oblidat alguna cosa. Saldima no desa un assentament així.
+@ accounts, expense, kinds
+
+## kinds | Els cinc tipus de comptes
+? actiu, passiu, patrimoni, ingressos, despeses, tipus, categoria
+- L’actiu és el que teniu: comptes bancaris, efectiu, equipament i el que encara us deuen els clients.
+- El passiu és el que deveu: targetes de crèdit, préstecs, impostos que heu cobrat i factures que no heu pagat.
+- El patrimoni és el que us queda: el que hi heu posat, el que n’heu tret i els guanys d’anys anteriors.
+- Els ingressos són d’on venen els diners: vendes, honoraris, interessos.
+- Les despeses són on van els diners: lloguer, material, viatges.
+L’actiu, el passiu i el patrimoni tenen un saldo cada dia. Això és el balanç de situació. Els ingressos i les despeses es compten en un temps, com ara un mes. Això és el balanç de resultats.
+> Una categoria també és un compte. Quan Saldima demana una categoria, mostra els vostres comptes d’ingressos i despeses.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Afegir i ordenar comptes | accounts
+? compte nou, pla comptable, categoria, canviar el nom, moure, eliminar, amagar, grup, codi
+1. A {{Accounts}}, toqueu {{Show all accounts}} i després el botó de compte nou a dalt.
+2. Escriviu un nom i trieu de quin tipus és.
+3. A {{Inside}}, trieu el compte al qual pertany, com ara Despeses.
+4. Toqueu {{Save}}.
+Per canviar un compte, manteniu-hi el dit a la llista i toqueu {{Edit account}}. Allà també podeu numerar els comptes de dins, posar-hi un color, amagar-lo o eliminar-lo. Si té assentaments, se us pregunta on han d’anar.
+- Pocs comptes són més fàcils de portar. Afegiu-ne un quan en vulgueu veure el total en un informe.
+- Un compte que només n’agrupa d’altres no té assentaments propis.
+- Amagueu el que ja no feu servir. La història es conserva.
+{{Add starting accounts…}}, al menú de {{All accounts}}, afegeix comptes per a una altra part de la vostra vida, com ara un negoci o una casa llogada. El que ja teniu queda com està.
+@ kinds, limits, merge
+
+# Cada dia
+
+## expense | Introduir una despesa o un ingrés | -
+? afegir, assentament nou, registrar, gastar, compra, venda, a mà, assentament
+1. A {{Accounts}}, toqueu + a dalt.
+2. Trieu {{Expense}}, {{Income}} o {{Transfer}}.
+3. Escriviu l’import i per a què era.
+4. Trieu el compte des del qual o al qual s’ha pagat, i la categoria.
+5. Comproveu la data i toqueu {{Save}}.
+A {{More}} podeu afegir un número, com ara el d’un xec, i notes.
+> Si teniu el banc enllaçat, això només cal per a l’efectiu i per al que el banc no veu. Tota la resta arriba a {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Repartir un pagament entre diverses categories | -
+? diverses, dividir, parts, supermercat, múltiples categories
+En un tiquet sovint hi ha més d’una cosa: paper per a l’oficina, i el dinar.
+1. Comenceu un assentament nou, o obriu-ne un i toqueu {{Edit}}.
+2. Toqueu {{Split…}}.
+3. Doneu a cada línia la categoria i l’import. L’última es queda la resta fins que hi escriviu alguna cosa.
+4. Toqueu {{Add a line}} per afegir-ne més, i {{Save}} quan les parts sumin el total.
+@ expense, sales-tax
+
+## transfer | Moure diners entre els vostres comptes | -
+? transferència, estalvis, pagar la targeta, pagament de targeta, caixer, treure efectiu
+Moure diners no és ni un ingrés ni una despesa, així que no té categoria.
+1. Comenceu un assentament nou i trieu {{Transfer}}.
+2. Trieu d’on venen els diners i on van.
+3. Escriviu l’import i toqueu {{Save}}.
+Feu-ho servir per a:
+- pagar la targeta de crèdit des del compte bancari. El que vau comprar ja era una despesa el dia de la compra.
+- treure efectiu d’un caixer: del banc a Efectiu.
+- posar diners als estalvis.
+> Si tots dos comptes estan enllaçats, cada banc comunica el seu costat. Registreu-ne un com a transferència, i aparelleu-hi l’altre a {{Review}}.
+@ review, match, owner
+
+## change | Canviar, copiar, invalidar o eliminar un assentament | -
+? editar, corregir, error, desfer, treure, equivocat
+Obriu l’assentament des del seu compte o amb {{Find}}.
+- {{Edit}} hi canvia qualsevol cosa.
+- {{Copy}}, als punts, en comença un de nou igual.
+- {{Void…}} conserva l’assentament i el motiu, però no compta per a res. Ho podeu desfer.
+- {{Reverse…}} introdueix els mateixos imports en sentit contrari un altre dia, i no toca aquest. Feu-ho servir per a un mes que ja està tancat.
+- {{Delete…}} l’elimina del tot.
+> Invalideu allò que algú pugui preguntar més endavant, com ara un xec que no es va cobrar mai. Elimineu el que simplement s’havia escrit malament.
+Un assentament que ha escrit una factura es canvia a la factura, perquè tots dos continuïn igual.
+@ locked, reconcile
+
+## receipt | Guardar els tiquets | links
+? foto, escanejar, imatge, comprovant, càmera, inspecció
+1. A {{Receipts}}, toqueu + i feu una foto, o trieu-ne una que tingueu.
+2. Saldima en llegeix el total, el dia i la botiga, al mateix telèfon. Comproveu-ho.
+3. Trieu la categoria i amb què es va pagar, i toqueu {{Save}}.
+Si la compra ja és al llibre, Saldima us la mostra, i hi podeu afegir la foto.
+També podeu obrir qualsevol assentament i tocar-hi {{Add photo}}.
+{{Linked files and pages}} mostra cada assentament i cada factura que té un enllaç a una pàgina web o a un fitxer de l’ordinador.
+> Les fotos es guarden amb el llibre. Són a les còpies de seguretat i al fitxer zip de {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Trobar qualsevol cosa
+? cercar, buscar, on, import, filtre
+Obriu {{Find}} i escriviu.
+- Un nom, una nota o un número troba assentaments: "ferreteria", "1042".
+- Un import troba tots els assentaments que el tenen: "31.98".
+- Paraules com ara "impost sobre vendes" troben la pàgina que ho fa, l’informe i aquesta ajuda.
+El filtre de dalt limita els assentaments a un compte, un temps, un import des de i fins a, i si s’han conciliat. El podeu fer servir sense escriure res.
+@ change
+
+## repeat | Assentaments que es repeteixen | scheduled
+? programat, recurrent, lloguer, subscripció, mensual, automàtic, recordatori
+Un lloguer, un sou o una subscripció només s’ha d’escriure una vegada.
+1. A {{More}}, toqueu {{Scheduled}} i després +.
+2. Ompliu l’assentament com sempre.
+3. Trieu cada quant torna i quan acaba.
+4. Decidiu si Saldima l’introdueix sol el seu dia o us el mostra abans.
+També podeu obrir un assentament que ja hi és i tocar {{Repeat…}} als punts.
+El que és a punt surt a dalt de {{Scheduled}}. Toqueu {{Enter}}, o {{Skip}} només per aquesta vegada.
+> Si el banc també comunica el pagament, aparelleu els dos a {{Review}} perquè no compti dues vegades.
+@ loan, budget, match
+
+# Banc i targetes
+
+## link | Enllaçar el banc | banks
+? connectar, simplefin, automàtic, baixar, sincronitzar
+Un banc enllaçat porta els assentaments nous a {{Review}}. Saldima els pot llegir. No pot moure mai diners.
+1. A {{More}}, toqueu {{Linked banks}} i després {{Link a bank}}.
+2. Trieu el país del banc. La pàgina mostra què hi funciona.
+3. Als EUA i al Canadà, registreu-vos al web de SimpleFIN, connecteu-hi el banc i copieu el codi de configuració.
+4. Enganxeu el codi a Saldima.
+5. Per a cada compte del banc, trieu el del llibre, o feu-ne crear un de nou.
+SimpleFIN és un servei independent que costa una petita quota. Saldima no hi té cap acord ni hi guanya res.
+Saldima pregunta al banc només quan toqueu {{Check bank now}} o enllaceu un banc.
+> No hi ha cap servei per al vostre banc? Baixeu els extractes del seu web i importeu-los. La resta funciona igual.
+@ german-bank, import, review
+
+## german-bank | Enllaçar un banc alemany | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, alemanya
+Saldima parla amb els bancs alemanys directament per FinTS, sense res entremig, i només llegeix.
+1. A {{More}}, toqueu {{Linked banks}}, després {{Link a bank}}, i trieu Alemanya.
+2. Escriviu el número de banc, que té vuit xifres, i el nom d’usuari i el PIN de la banca en línia.
+3. Si el banc no és a la llista, escriviu també la seva adreça FinTS. És a les pàgines d’ajuda del banc.
+4. Toqueu {{Connect}} i confirmeu-ho amb un TAN o a l’app del banc.
+5. Trieu els comptes i toqueu {{Link}}.
+La majoria de bancs us demanen confirmar-ho de nou al cap d’uns mesos. És la seva norma.
+> Deseu el PIN al Clauer només si voleu. Si no, l’escriviu cada vegada.
+@ link, review
+
+## import | Importar un extracte | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, baixar, carregar, extracte
+1. Al web del banc, baixeu els assentaments d’un compte. El millor és QFX o OFX, després QIF o CSV.
+2. A {{Review}} o {{More}}, toqueu {{Import statements}} i trieu els fitxers. Podeu triar-ne diversos alhora.
+3. Trieu el compte al qual pertanyen i mireu les primeres línies. Si les entrades i les sortides són al revés, toqueu {{Turn around}}.
+4. Toqueu {{Add}}. Els assentaments esperen a {{Review}}.
+Podeu importar fitxers que se superposen. El que ja havia arribat s’omet.
+> Si només teniu un PDF, un assistent el pot llegir amb la vostra clau. Saldima comprova que tot quadri al cèntim amb el saldo final. Si no quadra, no se’n pren res.
+@ review, reconcile, assistant, year
+
+## review | Classificar els assentaments nous | -
+? categoritzar, safata, confirmar, categoria, pendent, suggerir
+Tot el que ve del banc i dels fitxers importats espera a {{Review}}, i només compta quan ho confirmeu.
+1. Mireu la categoria suggerida. Saldima aprèn del que vau triar abans per a la mateixa botiga.
+2. Toqueu-la per triar-ne una altra.
+3. Toqueu {{Confirm}}, o confirmeu alhora tots els que tenen categoria.
+- {{Match}} l’uneix a una cosa que ja és al llibre, perquè no compti dues vegades.
+- {{Record payment}} en paga una factura oberta.
+- {{Skip}} l’omet. El podeu recuperar a {{Skipped}}.
+> Deu minuts cada setmana són més fàcils que un dia sencer al març.
+@ match, customer-pays, transfer
+
+## match | Quan una cosa és dues vegades al llibre | -
+? duplicat, doble, dues vegades, aparellar, igual
+Passa quan introduïu una compra a mà i el banc la comunica després.
+A {{Review}}, Saldima marca el que sembla ser ja al llibre: el mateix compte i import, amb tres dies de diferència com a màxim.
+- Toqueu {{Match}} per unir els dos. No s’afegeix res, i la vostra categoria i el tiquet es conserven.
+- Toqueu {{Not the same}} si realment vau comprar el mateix dues vegades.
+- Quan n’hi ha molts, els podeu aparellar tots amb un toc.
+Si tots dos ja són al llibre, obriu el que no té tiquet i elimineu-lo.
+@ review, change
+
+## reconcile | Comparar el llibre amb un extracte | reconcile
+? conciliar, saldo, marcar, extracte, final de mes, tancament
+La conciliació demostra que el llibre i el banc diuen el mateix. Feu-la un cop al mes per a cada compte bancari i cada targeta.
+1. A {{More}}, toqueu {{Reconcile}} i trieu el compte.
+2. Escriviu la data i el saldo final de l’extracte.
+3. Marqueu tot el que hi ha a l’extracte. El que el banc ha confirmat ja està marcat.
+4. Quan digui {{It adds up}}, toqueu {{Finish}}.
+No teniu prou temps? Toqueu {{Close}} i guardeu les marques per a més tard.
+- {{Enter what is missing}} obre un assentament nou amb l’import que falta, per a una comissió o un interès que només coneix l’extracte.
+- {{Show the entry}}, si manteniu el dit en una línia, l’obre perquè la pugueu corregir.
+- {{With the accounts inside}} és per a un extracte que cobreix diversos comptes. També es poden conciliar accions: escriviu quantes diu el corredor que en teniu.
+> Si en queden poques, {{Find what adds up}} prova totes les combinacions i marca la que quadra.
+@ difference, import, limits
+
+## difference | Quan no quadra
+? diferència, malament, error, no coincideix, desquadrat
+Mireu la diferència que queda. Sovint us diu què falla.
+- És l’import d’un assentament: aquest falta, o és dues vegades al llibre.
+- És el doble de l’import d’un: es va introduir al revés, com a entrada i no com a sortida.
+- Es pot dividir per 9: hi ha dues xifres intercanviades, com ara 54 per 45.
+- És petita i torna cada mes: una comissió o un interès que no s’ha introduït.
+Comproveu també el saldo inicial. Si no és el de l’últim extracte, des de llavors s’ha canviat o eliminat alguna cosa que estava conciliada.
+> Escriviu la diferència a {{Find}}. Cerca aquest import a tot el llibre.
+{{Balances}}, a dalt d’un compte bancari o una targeta, diu quin és el saldo avui, amb tot el que s’ha introduït, liquidat i conciliat.
+@ reconcile, match, change
+
+## checks | Imprimir xecs | checks
+? xec, taló, imprimir, pagar amb xec
+1. A {{More}}, toqueu {{Print checks}} i trieu el compte bancari.
+2. Trieu els pagaments. Per a un de sol, obriu-lo i toqueu {{Print check}} als punts.
+3. Trieu el disseny dels vostres xecs i quin és el primer del full.
+4. Imprimiu en paper normal i compareu-lo amb un xec. A {{Options}} ho podeu moure tot una mica.
+> Configureu la impressora al 100%, no per ajustar a la pàgina.
+@ bill, change
+
+## cash | Portar una caixa petita
+? caixa, calaix, caixer, propines, imports petits
+1. Afegiu un compte del tipus {{Cash}}, si no n’hi ha cap.
+2. Quan traieu diners del banc, introduïu una transferència del banc a aquest compte.
+3. Introduïu el que en pagueu com qualsevol altra despesa.
+Compteu l’efectiu de tant en tant. Si n’hi ha menys del que diu el llibre, introduïu la diferència com a despesa, per exemple a Altres.
+> Un tiquet per a cada import val més que un recompte perfecte.
+@ transfer, receipt
+
+# Tutorials per al negoci
+
+## business-start | Preparar els llibres d’un negoci
+? començar, petita empresa, autònom, per compte propi, separat
+Una tarda ara us estalvia una setmana a final d’any.
+1. Comenceu un llibre propi per al negoci, amb comptes inicials de negoci. Porteu els diners privats en un altre llibre.
+2. Feu servir un compte bancari i una targeta només per al negoci. Això ajuda més que cap programa.
+3. Enllaceu el banc, o importeu-ne els extractes des de principi d’any.
+4. A {{More}}, toqueu {{Your business}} i escriviu el nom, l’adreça i el número fiscal que surten a les factures.
+5. A {{Invoices and bills}}, trieu quan compta com a ingrés una factura: quan està pagada, o en la seva data. Feu servir el mateix que a la declaració d’impostos.
+6. Si cobreu impost sobre vendes, afegiu-lo a {{Sales taxes}}.
+7. Introduïu el que vau aportar al negoci com a {{Equity}}.
+Després feu-ne un costum: classifiqueu {{Review}} un cop a la setmana, concilieu un cop al mes, i mireu llavors el balanç de resultats.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Caixa o meritació?
+? diferència entre criteri de caixa i de meritació, mètode, quan compta l’ingrés
+Les dues maneres es diferencien en quan compta una cosa.
+- Quan està pagada (criteri de caixa): una factura compta com a ingrés el dia que arriben els diners, i una factura de proveïdor com a despesa el dia que la pagueu. És més senzill, i ho fan la majoria de negocis petits.
+- En la seva data (criteri de meritació): una factura compta el dia que la feu, estigui pagada o no. Mostra millor com ha anat realment un mes, i les empreses més grans sovint ho han de fer així.
+Ho trieu una vegada, als punts de {{Invoices and bills}}. Val alhora per a les factures que feu i les que rebeu.
+> Feu servir el mateix que a la declaració d’impostos. Si no n’esteu segur, pregunteu abans de començar a qui us la prepara. Canviar-ho després pot necessitar permís d’hisenda.
+@ invoice, bill, taxes
+
+## invoice | Fer i enviar una factura | invoices
+? facturar, vendre, cobrar, pressupost, enviar, pdf
+1. A {{More}}, toqueu {{Invoices and bills}} i després +.
+2. Trieu un client, o escriviu un nom nou.
+3. A cada línia, escriviu per a què és, quants, el preu i la categoria d’ingressos.
+4. Poseu la data i quan venç. Les condicions de pagament ho poden fer per vós.
+5. Toqueu {{Save}}. Ara és un esborrany, i encara no és a cap compte.
+6. Obriu-la, comproveu-la i comptabilitzeu-la.
+7. Toqueu {{Print or send}} per compartir-la com a PDF.
+Abans de la primera, mireu les opcions de la pàgina per posar-hi el logotip i unes paraules al final, com ara de quina manera us poden pagar.
+{{Move up}} i {{Move down}} canvien l’ordre de les línies.
+> Alguna cosa malament després de comptabilitzar? {{Turn back into a draft}}, canvieu-la i torneu-la a comptabilitzar. Quan el client ja la té, és més net fer una nota de crèdit.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Quan paga un client | invoices
+? pagament, rebut, factura pagada, ingrés, xec d’un client
+Si teniu el banc enllaçat, espereu que els diners surtin a {{Review}}. Saldima veu que encaixen amb una factura oberta. Toqueu {{Record payment}}.
+Si no:
+1. Obriu la factura i toqueu {{Record a payment}}.
+2. Escriviu quant ha arribat, quan i a quin compte.
+3. Toqueu {{Save}}.
+- Només una part: introduïu el que ha arribat. La resta queda oberta.
+- Massa: la resta es guarda com a pagat per avançat, i la podeu fer servir per a la factura següent.
+- Un sol ingrés per a diverses factures: trieu-les juntes quan classifiqueu l’ingrés a {{Review}}.
+> No introduïu mai els diners com a ingrés vós mateix quan hi ha una factura. Comptarien dues vegades.
+@ invoice, late, prepaid
+
+## prepaid | Dipòsits i diners pagats per avançat | invoices
+? bestreta, provisió, paga i senyal, pagament anticipat, pagat de més
+Un client ha pagat més del que deia la factura? Registreu-ho tot com a pagament. La resta surt a {{Invoices and bills}}, a {{Paid ahead}}. Obriu la factura següent d’aquest client i feu-la servir allà.
+Un dipòsit abans que hi hagi cap factura encara no és un ingrés. Deveu la feina, o els diners.
+1. Afegiu un compte del tipus {{Something you owe}}, com ara Dipòsits de clients.
+2. Quan arribi el dipòsit, trieu aquest compte com a categoria.
+3. A la factura de la feina, afegiu una línia "Menys el dipòsit" amb un preu per sota de zero, com ara -200, i el mateix compte com a categoria.
+4. Comptabilitzeu-la. El client deu la resta, i Dipòsits de clients torna a zero.
+Si la feina no es fa, torneu els diners amb una transferència del banc a Dipòsits de clients.
+> Amb el criteri de caixa, moltes oficines d’impostos volen que un dipòsit compti com a ingrés el dia que arriba. Pregunteu-ho a qui us prepara la declaració.
+@ customer-pays, credit-note
+
+## late | Qui us deu encara | customers
+? vençut, antiguitat, per cobrar, impagat, recordatori, reclamació
+{{Invoices and bills}} mostra a dalt què hi ha obert i què ha vençut, i també surt a la primera pàgina de {{Accounts}}. Toqueu-ho per veure-ho per antiguitat: encara no vençut, d’1 a 30 dies de retard, i així successivament.
+- Per a un client, obriu {{Customers}}, trieu el nom i toqueu {{Invoices and payments}}. Podeu enviar aquesta llista com a recordatori.
+- Truqueu abans d’escriure. La majoria de retards són una factura que s’ha perdut.
+- Uns terminis més curts i un petit descompte per pagar abans ajuden més que un tercer recordatori.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Quan un client no paga mai
+? donar de baixa, deutes incobrables, incobrable, pèrdua
+Amb el criteri de caixa, una factura que no es paga no ha estat mai un ingrés, així que no hi ha res per restar als impostos. Feu-ne una nota de crèdit, perquè deixi de sortir com a oberta.
+Amb el criteri de meritació sí que va comptar com a ingrés. Desfeu-ho:
+1. Feu al client una nota de crèdit per l’import obert, amb la mateixa categoria d’ingressos que la factura.
+2. Comptabilitzeu-la i feu-la servir per a la factura. Totes dues queden tancades, i el guany es redueix en aquest import.
+> Apunteu per què ho heu donat per perdut, i guardeu el que vau enviar. Hisenda ho pot preguntar.
+@ credit-note, cash-accrual, late
+
+## credit-note | Fer un reemborsament o una nota de crèdit | invoices
+? reemborsament, devolució, anul·lar una factura, correcció, diners tornats
+Una nota de crèdit desfà tota una factura, o una part, que el client ja té.
+1. A {{Invoices and bills}}, toqueu els punts i després {{New credit note}}.
+2. Trieu el client i introduïu el que desfeu, com a imports positius.
+3. Deseu-la i comptabilitzeu-la.
+4. Feu-la servir per a una factura que encara sigui oberta, o registreu els diners que torneu.
+@ invoice, prepaid
+
+## bill | Introduir i pagar una factura de proveïdor | vendors
+? subministrador, proveïdor, per pagar, deure, venciment
+Introduïu una factura de proveïdor quan arriba i es paga més tard. Si pagueu de seguida, n’hi ha prou amb una despesa.
+1. A {{Invoices and bills}}, trieu {{Bills}} i toqueu +.
+2. Trieu el proveïdor, i escriviu el número que porta la factura.
+3. Introduïu les línies amb les categories de despesa, i quan venç. Deseu-la i comptabilitzeu-la.
+4. Quan pagueu, obriu-la i toqueu {{Record a payment}}, o registreu-ho des de {{Review}} quan el banc ho comuniqui.
+La primera pàgina de {{Accounts}} us avisa quan alguna cosa venç en una setmana.
+> Podeu carregar un cost a un client: trieu-ne el nom a la factura, i se us oferirà quan feu la pròxima factura d’aquest client.
+@ customer-pays, terms, rebill
+
+## rebill | Carregar costos a un client
+? facturable, reemborsar, despeses, carregar al client, marge
+1. A la factura de proveïdor o al comprovant de despeses, trieu el client a {{Charge to a customer}}.
+2. Comptabilitzeu-la i pagueu-la com sempre.
+3. Quan feu la pròxima factura del client, toqueu la línia que afegeix els costos d’aquest client.
+4. Canvieu el preu si hi afegiu alguna cosa per la feina.
+Cada cost s’ofereix una vegada, així que no s’oblida res ni es cobra res dues vegades.
+@ bill, invoice, jobs
+
+## jobs | Mantenir junt un projecte | jobs
+? projecte, tasca, contracte, número de comanda
+Una tasca reuneix totes les factures que feu, o totes les que rebeu, d’una mateixa feina.
+1. A {{More}}, toqueu {{Jobs}} i després {{New job}}.
+2. Trieu el client, poseu-hi un nom, i escriviu el número de comanda del client a {{Reference}} si n’hi ha.
+3. Trieu la tasca quan feu una factura.
+Obriu la tasca i toqueu {{Invoices and payments}} per veure’n tot el que hi ha.
+@ invoice, rebill
+
+## terms | Condicions de pagament i descomptes | terms
+? 30 dies, data de pagament, pagament anticipat, descompte
+Les condicions diuen quan venç una factura, i què es descompta per pagar abans.
+1. A {{More}}, toqueu {{Payment terms}} i afegiu-ne unes, com ara "30 dies".
+2. Digueu al cap de quants dies venç, o quin dia del mes.
+3. Si voleu, afegiu un descompte en percentatge i fins quan val.
+Trieu les condicions en una factura, o en el client, i llavors totes les seves factures noves comencen així.
+El descompte habitual d’un client també es posa al client, a {{More}}.
+@ invoice, late
+
+## sales-tax | Cobrar i pagar l’impost sobre vendes o l’IVA | salesTaxes
+? iva, gst, impost, cobrar, ingressar, declaració
+L’impost que us paguen els clients no és un ingrés vostre. El guardeu per a hisenda.
+1. A {{More}}, toqueu {{Sales taxes}} i afegiu-ne un: el nom, la taxa, i un compte del passiu on esperi.
+2. Trieu-lo a les línies de les factures. Digueu si el preu inclou l’impost.
+3. A final de període, obriu l’informe {{Sales tax statement}}. Mostra què heu venut i quin impost hi correspon.
+4. Quan pagueu a hisenda, introduïu una transferència del banc al compte on esperava l’impost. Això no és una despesa.
+- Si us tornen l’impost de les vostres compres, trieu també un impost a les factures de proveïdor, amb un compte propi.
+- Si no, forma part del que ha costat la cosa.
+> Passeu l’impost a un compte d’estalvi a mesura que entra. Així hi és quan venç.
+@ invoice, bill, taxes
+
+## employee | Tornar el que ha gastat un treballador | employees
+? nota de despeses, reemborsament, comprovant, viatge, quilometratge, targeta de l’empresa
+1. A {{Invoices and bills}}, toqueu els punts i després {{New expense voucher}}.
+2. Trieu el treballador o escriviu un nom nou, i introduïu cada cosa que s’ha comprat.
+3. Comptabilitzeu-lo.
+4. Quan ho torneu, obriu-lo i registreu el pagament.
+Si el treballador té una targeta del negoci, trieu-la al treballador. Les línies pagades amb aquesta targeta no es tornen.
+@ bill, rebill, payroll
+
+## payroll | Registrar la nòmina
+? sou, salari, retenció, treballador, impost, nòmina, brut, net
+Saldima no calcula els impostos de la nòmina. Ho fa un servei de nòmines, o el vostre comptable. Així entren els seus números al llibre.
+Per a un sou brut de 2.000 $ amb 400 $ retinguts, al treballador li arriben 1.600 $:
+1. Comenceu un assentament nou i trieu {{Expense}}, pagat des del banc, de 1.600 $.
+2. Toqueu {{Split…}}. Poseu 2.000 $ a Sous.
+3. Poseu -400 $ en un compte del passiu, com ara Impostos de la nòmina.
+4. Introduïu la vostra part dels impostos com una despesa que també va a Impostos de la nòmina.
+5. Quan pagueu a hisenda, introduïu una transferència del banc a Impostos de la nòmina.
+Després d’això, Impostos de la nòmina hauria de tornar a zero. Si no, hi ha alguna cosa que no s’ha pagat o no s’ha introduït.
+> Deseu-ho amb {{Repeat…}} i canvieu els imports cada vegada.
+@ split, repeat, owner
+
+## owner | Pagar-vos, i posar-hi diners
+? pagar-me, retirar, retirada, aportació, sou, propietari, patrimoni, personal
+El que en treu un propietari únic no és una despesa ni un sou. Són els seus propis diners que surten del negoci.
+1. Afegiu dos comptes del tipus {{Equity}}: Aportacions del propietari i Retirades del propietari.
+2. Quan traieu diners, introduïu una transferència del banc a Retirades del propietari.
+3. Quan hi poseu diners, introduïu una transferència d’Aportacions del propietari al banc.
+Heu comprat una cosa privada amb la targeta del negoci? A {{Review}}, trieu Retirades del propietari com a categoria. Heu pagat una cosa del negoci amb els vostres diners? Introduïu la despesa, pagada des d’Aportacions del propietari.
+> En una societat, els propietaris que hi treballen normalment sí que cobren un sou. Pregunteu al comptable quin és el vostre cas.
+@ kinds, payroll, transfer
+
+## equipment | Comprar equipament i amortitzar-lo
+? amortització, immobilitzat, ordinador, màquina, vehicle, secció 179, amortitzar
+Una cosa que feu servir durant anys és primer un actiu. El seu cost es converteix en despesa a poc a poc.
+1. Afegiu un compte del tipus {{Something you own}}, com ara Equipament, i un a dins per al que ja s’ha amortitzat.
+2. Quan el compreu, introduïu una transferència del banc a Equipament.
+3. Un cop l’any, o un cop al mes, introduïu una despesa a Amortització, pagada des del compte del que s’ha amortitzat.
+Exemple: una màquina de 5.000 $ que dura cinc anys són 1.000 $ d’amortització cada any.
+> Les normes fiscals sovint us deixen deduir-ho tot el primer any, o fixen els anys per a cada tipus de cosa. Demaneu els imports al comptable, i feu que el llibre els segueixi.
+@ repeat, year-close, taxes
+
+## loan | Agafar un préstec i tornar-lo | scheduled
+? hipoteca, préstec del cotxe, interès, principal, amortització, manllevar
+Un pagament té dues parts. El que torna el préstec no és una despesa. Els interessos sí.
+1. Afegiu un compte del tipus {{Something you owe}} per al préstec.
+2. Quan arribin els diners, introduïu una transferència del préstec al banc. Per a una compra pagada pel préstec, transferiu del préstec al que heu comprat.
+3. A {{Scheduled}}, toqueu + i prepareu el pagament tal com es repeteix.
+4. Toqueu {{Pay back a loan…}} i escriviu què es deu encara, l’interès anual i quants pagaments queden.
+5. Trieu el préstec per a la primera part i una despesa com ara Interessos per a la segona.
+{{Every payment}} mostra què torna cada un, i què es deu encara després.
+> Compareu el saldo del préstec amb l’extracte anual del banc, i corregiu la diferència com a interessos.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Quant costarà un préstec? | loan
+? calculadora de préstecs, pagament, tipus d’interès, hipoteca, quant puc demanar
+Quatre números d’un préstec donen el cinquè: el que es deu, l’interès, el nombre de pagaments, cada pagament, i el que queda al final.
+1. A {{More}}, toqueu {{Loan calculator}}.
+2. A {{Work out}}, trieu què voleu saber.
+3. Escriviu els altres quatre. La resposta surt de seguida.
+4. Si el contracte ho diu, canvieu cada quant pagueu i cada quant s’afegeixen interessos.
+> Res d’això no va al llibre. Quan agafeu el préstec, prepareu-lo a {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Diners de pagaments amb targeta i botigues en línia
+? stripe, square, paypal, comissions, liquidació, processador, etsy, shopify
+Un processador es queda la comissió i us paga la resta. 100 $ de vendes arriben com a 97 $.
+1. Quan la liquidació surti a {{Review}}, trieu les vendes com a categoria i confirmeu-la.
+2. Obriu l’assentament, toqueu {{Edit}} i després {{Split…}}: 100 $ de vendes, i -3 $ a Comissions de pagament.
+3. Si hi ha moltes vendes, feu servir el resum mensual del processador: totes les vendes, tots els reemborsaments, totes les comissions. Han de sumar el que s’ha pagat.
+Si el processador reté els diners uns dies, doneu-li un compte propi, com un compte bancari. Hi entren les vendes, en surten les comissions i les liquidacions, i el saldo és el que encara us deu.
+> Els formularis que els processadors envien a hisenda mostren les vendes abans de comissions. Els vostres ingressos haurien de mostrar el mateix.
+@ split, reconcile, taxes
+
+## month-end | Tancar un mes en mitja hora
+? llista, rutina, mensual, costum, tancament
+1. Classifiqueu tot el que hi ha a {{Review}}.
+2. Concilieu cada compte bancari i cada targeta amb el seu extracte.
+3. Introduïu el que cap banc no veu: efectiu, quilometratge, amortització.
+4. Mireu {{Invoices and bills}}: feu el que falta, i reclameu el que va tard.
+5. Obriu el balanç de resultats i compareu-lo amb el mes anterior. Toqueu una línia que us sorprengui.
+6. Passeu als estalvis els diners per als impostos.
+7. A {{More}}, toqueu {{Check and repair}}. Troba assentaments que han perdut un costat.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Preparar els impostos | taxReport
+? schedule c, declaració, irs, deducció, comptable, final d’any
+1. Acabeu i concilieu l’últim mes de l’any.
+2. Repasseu el balanç de resultats de tot l’any. Hi ha alguna cosa a Altres que hauria d’anar en un altre lloc?
+3. Als EUA, obriu l’informe {{US tax return}}. Trieu a quina línia va cada compte. Això ho feu una vegada.
+4. Compartiu l’informe com a PDF, o com a fitxer per a programes d’impostos.
+5. Doneu al comptable el balanç de resultats, el balanç de situació i el llibre major, o tot el llibre.
+A la resta de llocs, el balanç de resultats de l’any té els números que demana el vostre formulari.
+> Aquesta ajuda explica com es porten els llibres. No és assessorament fiscal, i les normes canvien d’un lloc a un altre.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | El Schedule C del vostre negoci | taxReport
+? empresa individual, qualified joint venture, cònjuge, matrimoni, w-2, autònom, deducció, 1040
+Per als EUA. Porteu un llibre per a cada negoci, i un altre per als diners privats.
+1. A {{More}}, toqueu {{US tax return}} i després {{Accounts on the return}}.
+2. A {{This book is for}}, trieu una empresa individual, un negoci d’un matrimoni o els diners privats. Un matrimoni escriu també els dos noms i la part del primer.
+3. Toqueu {{Suggest lines for all accounts}}. Mireu primer els que són a {{Please check these}}, i toqueu un compte per canviar-ne la línia. Després toqueu {{Use these}}.
+4. Obriu l’informe {{Schedule C (US)}}. Segueix el formulari línia per línia fins al guany net, amb una columna per a cada cònjuge.
+5. Compartiu-lo com a PDF, o com a fitxer per a programes d’impostos. Per a un matrimoni, aquest fitxer conté dos formularis.
+- L’amortització i l’oficina a casa són a l’informe, però no al fitxer. Introduïu-les al programa d’impostos.
+- Una transferència a un compte de jubilació o d’estalvi per a la salut no és una despesa, així que aquí no és a la declaració.
+- Un matrimoni que té el negoci mitjançant una LLC normalment no pot declarar així. Alguns estats amb comunitat de béns en són una excepció. Pregunteu-ho al vostre assessor fiscal.
+> Aquesta ajuda explica com es porten els llibres. No és assessorament fiscal, i les normes canvien d’un lloc a un altre.
+@ taxes, equipment, owner
+
+## year-close | Tancar un any | yearClosing
+? assentaments de tancament, guanys retinguts, any nou, final d’any
+No cal que ho feu. Els informes mostren cada any per separat, i els ingressos i les despeses hi comencen de zero.
+Tanqueu un any si ho vol el comptable, o si voleu els ingressos i les despeses a zero a la llista de comptes:
+1. Feu una còpia de seguretat.
+2. A {{More}}, toqueu {{Close a year}} i trieu-ne l’últim dia.
+3. Trieu el compte de patrimoni que rep el guany, com ara Guanys retinguts.
+4. Toqueu {{Close the year}}.
+Afegeix assentaments en aquell dia i no elimina res. Ho podeu desfer al mateix lloc.
+> Perquè els assentaments antics no es canviïn per error, bloquegeu-los a {{Book options}}.
+@ locked, taxes, backup
+
+# Informes i planificació
+
+## reports | Orientar-se entre els informes | reports
+? imprimir, exportar, pdf, full de càlcul, comparar, opcions
+A {{More}}, toqueu {{All reports}}. Aquests tres responen la majoria de preguntes:
+- {{Balance sheet}}: què tinc i què dec aquest dia?
+- {{Income statement}}: què he guanyat i gastat en aquest temps?
+- {{Cash flow}}: per què hi ha més o menys diners al banc?
+A cada informe:
+1. Toqueu el període a dalt per triar-ne un altre.
+2. Toqueu una línia per veure què hi ha al darrere.
+3. Toqueu {{Options}} per tenir més o menys detall, o per posar mesos o anys de costat.
+4. Toqueu {{Share}} per a un PDF o un full de càlcul.
+{{Save this report}} en guarda les opcions, i la pròxima vegada el trobeu a dalt.
+Estireu cap avall en un informe per cercar-hi una paraula.
+Per al paper, obriu el PDF i trieu {{Look}} al menú: color, lletres, el vostre nom i logotip a dalt, i una línia a sota.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Llegir un balanç de situació | reports
+? actiu, passiu, patrimoni, valor net, situació financera
+Mostra un dia. En un costat hi ha el que teniu. A l’altre, el que deveu i el que és vostre. Tots dos són sempre iguals.
+- Podeu pagar el que venç aviat? Compareu l’efectiu i el que us deuen els clients amb les targetes, les factures i els impostos.
+- Creix el patrimoni d’any en any? Llavors el negoci guanya més del que en traieu.
+- Hi ha un saldo on no n’hi hauria d’haver, com ara a Impostos de la nòmina? Hi ha alguna cosa que no s’ha pagat o no s’ha introduït.
+> Un banc vol veure aquest abans de deixar-vos diners, juntament amb el balanç de resultats.
+@ kinds, income-statement, imbalance
+
+## income-statement | Llegir un balanç de resultats | reports
+? pèrdues i guanys, resultat, marge, facturació
+Mostra un temps: què ha entrat, què ha sortit, i què queda. Aquesta última línia és el guany.
+- Poseu dotze mesos de costat a {{Options}}. Val la pena mirar els mesos que destaquen.
+- Compareu cada despesa amb els ingressos. Un lloguer que era el 10% i ara és el 20% diu que les vendes han baixat.
+- El guany no són diners. Tornar un préstec o comprar una màquina treu diners del banc i no surt aquí. Per a això, mireu el flux de caixa.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | On han anat els diners | reports
+? flux de caixa, guany però sense diners, saldo del banc
+Heu tingut guany, i el compte és buit? Aquest informe mostra per què. Conté tot el que ha entrat als comptes bancaris i tot el que n’ha sortit, fos el que fos.
+Sovint és una d’aquestes coses:
+- els clients encara no han pagat
+- s’ha tornat un préstec
+- s’ha comprat equipament o existències
+- n’heu tret més del que heu guanyat
+- s’ha pagat l’impost de l’any passat
+La {{Balance forecast}} mira endavant: mostra com evoluciona el saldo amb tot el que està programat.
+@ income-statement, repeat, owner
+
+## own-reports | Fer servir un informe escrit per a GnuCash | reports
+? scheme, scm, informe propi, guile, informe personalitzat
+Algú ha escrit un informe per a GnuCash, en un fitxer que acaba en .scm? També pot funcionar aquí.
+1. Poseu el fitxer a l’app Fitxers.
+2. A {{All reports}}, obriu el menú de dalt i toqueu {{Add a report file}}.
+3. L’informe és ara a {{From files}}. {{Options}} mostra què s’hi pot triar.
+4. {{Text of the file}}, al menú {{Share}}, mostra què fa el fitxer.
+Un fitxer així pot llegir el llibre obert i dibuixar una pàgina. No pot canviar el llibre, obrir altres fitxers ni arribar a internet.
+- Els gràfics es dibuixen de manera més senzilla que en un ordinador.
+- Per eliminar un fitxer, feu lliscar l’informe cap a l’esquerra.
+@ reports
+
+## budget | Planificar amb un pressupost | budget
+? pressupost, pla, objectiu, limitar despeses, previsió
+1. A {{More}}, toqueu {{Budget}} i després {{Make a budget}}.
+2. Trieu quan comença i com és de llarg cada període.
+3. Comenceu amb els imports de l’any passat, o amb res.
+4. Toqueu un compte per canviar-ne l’import, per a un període o per a tots.
+Després mireu-ho un cop a la setmana. Cada línia diu quant queda.
+- {{Fill in from the past…}}, al menú o en un compte, preveu el que va passar realment des d’un dia. Pot donar el mateix a cada període, i arrodonir-ho.
+- En un compte, {{Add this amount}} i {{Change by percent}} fan més grans o més petits molts períodes alhora.
+- {{Left to plan}} és el que entra i encara no té destinació. A zero, cada diner en té una.
+> Preveieu primer els imports grans: lloguer, sous, impostos. Els petits rarament decideixen res.
+@ limits, income-statement
+
+## limits | Rebre un avís si un saldo és massa alt o massa baix | accounts
+? avís, alerta, saldo mínim, descobert, límit de la targeta
+1. A {{Show all accounts}}, manteniu el dit al compte i toqueu {{Edit account}}.
+2. Escriviu un saldo màxim, un de mínim, o tots dos. Un signe menys permet un descobert.
+3. Toqueu {{Save}}.
+Quan el saldo d’avui en surt, la llista de comptes ho diu.
+Feu-ho servir per a un compte bancari que necessita un mínim, o per a una targeta que voleu mantenir per sota d’un import.
+@ accounts, budget
+
+# Accions i altres divises
+
+## shares | Comprar i vendre accions | securities
+? borsa, fons, etf, invertir, corredor, valor, dividend, divisió
+1. Afegiu un compte del tipus {{Shares}} o {{Fund}} dins del compte del corredor, amb el seu símbol.
+2. Obriu-lo, toqueu + i trieu {{Buy}}, {{Sell}}, {{Dividend}} o {{Split (shares)}}.
+3. Escriviu quantes, el preu i la comissió.
+Quan veneu, Saldima calcula el guany com si primer sortissin les accions més antigues. En podeu escriure un altre.
+- Un dividend és un ingrés, pagat a l’efectiu.
+- Si es fa servir per comprar més accions, introduïu el dividend i després la compra.
+- Una divisió canvia quantes en teniu, no el que han costat.
+> L’informe {{Investment gains}} mostra què ha guanyat cada una fins ara.
+@ prices, currencies
+
+## prices | Mantenir els preus al dia | prices
+? cotitzacions, preu de les accions, tipus de canvi, alpha vantage, en línia
+Els informes necessiten un preu per a les accions i les altres divises en el seu dia.
+- A {{More}}, toqueu {{Prices}} i després + per escriure’n un.
+- O activeu {{Online prices}} amb la vostra clau gratuïta d’Alpha Vantage. Els preus es consulten llavors quan ho demaneu, i mai sols.
+- Molts preus alhora poden venir d’un fitxer CSV, a {{Import lists from CSV}}.
+Cada compra i cada canvi de divisa també deixa un preu d’aquell dia.
+@ shares, currencies, csv
+
+## currencies | Comptes en altres divises
+? estranger, canvi, euro, viatge, diverses divises
+Cada compte té una divisa. El llibre també en té una, i els informes són en aquesta.
+1. Afegiu el compte i trieu-ne la divisa.
+2. Quan els diners passin d’una divisa a una altra, escriviu tots dos imports: el que ha sortit i el que ha arribat. Saldima calcula el tipus de canvi.
+3. Manteniu el tipus de canvi al dia a {{Prices}}, perquè el balanç de situació sigui correcte.
+Quan canvia un tipus de canvi, el que teniu val més o menys en la vostra divisa. El balanç de situació ho mostra com a guanys no realitzats.
+@ prices, transfer
+
+# El vostre llibre i els fitxers
+
+## backup | Fer una còpia de seguretat del llibre | backup
+? icloud, restaurar, telèfon perdut, telèfon nou, còpia, contrasenya
+El llibre només és en aquest iPhone. Si es perd el telèfon, es perd el llibre, tret que hi hagi una còpia.
+1. A {{More}}, toqueu {{Backup}}.
+2. Trieu una carpeta a iCloud Drive, o un altre lloc que no sigui només en aquest telèfon.
+3. Bloquegeu-la amb una contrasenya si altres persones hi poden arribar. Apunteu la contrasenya. Ningú no la pot recuperar.
+Saldima desa llavors una còpia quan l’obriu o en sortiu i alguna cosa ha canviat. En conserva una per a cada dia amb canvis.
+Per tornar enrere, o per passar a un telèfon nou, toqueu els llibres a {{Accounts}}, després {{Open a GnuCash file or backup}}, i trieu una còpia d’aquella carpeta.
+> Proveu-ho una vegada, abans que us faci falta.
+@ copy, step
+
+## step | Treballar al telèfon i al GnuCash d’escriptori | file
+? sincronitzar, ordinador, tots dos, compartir, icloud, dropbox
+Saldima pot mantenir un llibre sincronitzat amb un fitxer de GnuCash.
+1. Poseu el fitxer a iCloud Drive, o en un altre lloc on arribin els dos dispositius.
+2. A {{More}}, toqueu {{GnuCash file}} i trieu-lo.
+Els canvis d’un costat passen a l’altre quan obriu Saldima o en sortiu.
+- Tanqueu el llibre al GnuCash d’escriptori abans d’introduir res al telèfon, i torneu-l’hi a obrir després.
+- Si han canviat tots dos, no es perd res. Se us pregunta quin voleu fer servir, i l’altre es conserva com un llibre propi.
+@ open, backup
+
+## copy | Endur-se-ho tot | copy
+? exportar, compartir, comptable, marxar, zip, dades pròpies
+A {{More}}, toqueu {{Save a copy to Files}}. Rebeu un fitxer zip amb el fitxer de GnuCash, els tiquets, els extractes i la llista d’assentaments del banc.
+El GnuCash d’escriptori, que és gratuït, obre el fitxer a Windows, macOS i Linux. També el del vostre comptable, si el fa servir.
+> El fitxer zip no està bloquejat. No l’envieu per correu normal.
+@ csv, backup
+
+## csv | Fulls de càlcul: exportar i importar llistes | exportLists
+? excel, numbers, csv, taula, clients, llista de preus, llista de comptes
+{{Export to CSV}} escriu tots els comptes, o tots els assentaments d’un temps, com una taula per a Excel o Numbers.
+{{Import lists from CSV}} recull comptes, preus, clients o proveïdors:
+1. Trieu què hi ha al fitxer, i després el fitxer.
+2. Mireu què faria cada línia. Encara no ha canviat res.
+3. Toqueu {{Add}}.
+La primera línia del fitxer hauria de donar nom a les columnes, com ara company, name, email. Per veure com ha de ser, exporteu els vostres comptes i obriu el fitxer.
+> Per als assentaments d’un banc, feu servir {{Import statements}} i no això.
+@ import, copy
+
+## lock | Qui pot veure el llibre
+? seguretat, face id, codi, privacitat, xifratge
+- Saldima només s’obre amb Face ID, Touch ID o el vostre codi. A {{Settings}} trieu quan es bloqueja.
+- iOS xifra els fitxers, i no es poden llegir mentre el telèfon està bloquejat.
+- No hi ha cap servidor. No es recull res sobre vós ni sobre el llibre.
+- Saldima només es connecta on li dieu: el servei del vostre banc, els preus amb la vostra clau, i un assistent amb la vostra clau. Us mostra què rep un assistent abans de la primera vegada.
+- Els enllaços amb bancs, les claus i les contrasenyes són al Clauer d’aquest telèfon, i no a les còpies de seguretat. En un telèfon nou, torneu a enllaçar el banc.
+@ backup, assistant
+
+## assistant | Deixar que ajudi un assistent | assistant
+? ia, claude, openai, chatgpt, clau api, automàtic
+Saldima funciona sense cap. Amb la vostra clau de Claude, OpenAI o OpenCode, un assistent pot fer dues coses:
+- llegir extractes que només teniu com a PDF
+- suggerir categories per a botigues que són noves al llibre
+1. A {{More}}, toqueu {{Assistant}} i trieu un servei.
+2. Obteniu una clau al seu web. Hi necessiteu crèdit. Una subscripció a la seva app de xat és una altra cosa.
+3. Enganxeu la clau i toqueu {{Connect}}.
+La primera vegada veieu abans què s’envia. Abans es treuen els números de compte i de targeta.
+> Els assistents s’equivoquen. Saldima comprova les sumes al cèntim, i marca allò de què un assistent no estava segur.
+@ import, year, lock
+
+## year | Posar al dia tot un any | importStatements
+? endarrerit, posar al dia, pendent, caixa de sabates, extractes d’un any, tard
+És gener, i no hi ha res introduït? Es fa en un vespre.
+1. Baixeu els extractes de tot l’any per a cada compte i targeta, com a QFX, OFX o CSV si podeu.
+2. Toqueu {{Import statements}} i trieu junts tots els fitxers del primer compte.
+3. Seguiu els mesos per ordre. Quan trieu una categoria per a una botiga, els mesos següents ja la reben sols.
+4. Quan un mes està complet, toqueu {{Save and reconcile}}.
+5. Feu els altres comptes. Els pagaments de la targeta s’aparellen amb el banc, i compten una vegada.
+6. Mireu el balanç de resultats de l’any, mes a mes. Un mes sense lloguer és un mes on falta alguna cosa.
+> Comenceu pel compte que té més moviment. El segon va molt més de pressa.
+@ import, review, taxes
+
+## locked | Bloquejar el que està acabat | bookOptions
+? només lectura, protegir, congelar, període tancat
+1. A {{More}}, toqueu {{Book options}}.
+2. Activeu {{Lock old entries}} i digueu al cap de quants dies.
+Els assentaments més antics es poden llegir i conciliar, però no canviar ni eliminar, ni afegir-n’hi. El GnuCash d’escriptori segueix la mateixa opció.
+Si heu de corregir alguna cosa, desactiveu-ho, corregiu-la, i torneu-ho a activar.
+Alguns assentaments estan bloquejats per un altre motiu: els ha escrit una factura, o s’han invalidat. Canvieu la factura, o desfeu la invalidació.
+@ change, year-close
+
+# Quan alguna cosa va malament
+
+## imbalance | Imbalance i Orphan | check
+? desequilibri, orfe, sense categoria, sense lloc, no categoritzat
+Aquests comptes recullen diners que encara no tenen un lloc adequat: un assentament que ha perdut un costat, o un d’un altre programa que no el va tenir mai.
+Haurien de ser buits. Si no ho són, la primera pàgina de {{Accounts}} ho mostra.
+1. Toqueu la línia per veure què hi ha.
+2. Obriu cada assentament, toqueu {{Edit}} i trieu la categoria correcta.
+{{Check and repair}}, a {{More}}, busca assentaments així a tot el llibre. Us diu què ha trobat abans de canviar res.
+@ change, month-end
+
+## merge | Dos comptes per a la mateixa cosa | accounts
+? combinar, fusionar, compte duplicat, moure assentaments
+1. A {{Show all accounts}}, manteniu el dit en el que no voleu conservar, i toqueu {{Edit account}}.
+2. Toqueu {{Delete account}} i després {{Move its transactions…}}.
+3. Trieu el que conserveu.
+Tots els assentaments hi passen, i no es perd res. Tots dos comptes han de tenir la mateixa divisa.
+@ accounts
+
+## missing | Hi ha una cosa que no hi és
+? perdut, desaparegut, no el trobo, buit, amagat
+- Falta un compte a la llista: potser està amagat, o encara no tenia assentaments. Toqueu els punts i activeu {{Show hidden and unused}}.
+- Falta un assentament: mireu a {{Review}}, i també a {{Skipped}}. Només compta quan s’ha confirmat.
+- El banc no porta res de nou: toqueu {{Check bank now}}. Un pagament amb targeta pot trigar uns dies fins que el banc el comunica.
+- Tot el llibre es veu diferent: hi ha un altre llibre obert? Toqueu els llibres a dalt a l’esquerra de {{Accounts}}.
+- S’ha eliminat alguna cosa: obriu la còpia del dia abans com un llibre propi, i torneu-la a introduir.
+@ find, backup, link
+
+## words | Paraules que fan servir els comptables
+? glossari, diccionari, definició, significat, termes
+- Comptes a pagar: factures de proveïdors que encara no heu pagat.
+- Comptes a cobrar: factures que els clients encara no han pagat.
+- Meritació: comptar una cosa quan passa, no quan es paga.
+- Actiu: una cosa que teniu.
+- Pla comptable: la llista de tots els comptes.
+- Deure i haver: els dos costats d’un assentament. Cap dels dos no és bo ni dolent.
+- Amortització: el cost d’una cosa gran, repartit entre els anys que la feu servir.
+- Patrimoni: el que teniu menys el que deveu.
+- Exercici fiscal: els dotze mesos pels quals declareu els impostos.
+- Llibre major general: tots els assentaments, compte per compte.
+- Brut i net: abans i després de descomptar alguna cosa.
+- Passiu: una cosa que deveu.
+- Comptabilitzar: escriure alguna cosa als comptes.
+- Conciliar: comparar el llibre amb un extracte.
+- Guanys retinguts: els guanys d’anys anteriors que s’han quedat al negoci.
+- Balanç de comprovació: tots els saldos en una llista, per veure que els dos costats són iguals.
+- Donar de baixa: una cosa que doneu per perduda i compteu com a despesa.
+@ kinds, double

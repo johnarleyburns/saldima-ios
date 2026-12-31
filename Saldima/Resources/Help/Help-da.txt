@@ -486,7 +486,21 @@ Holder tjenesten på penge i flere dage, så giv den en konto for sig, som en ba
 5. Giv din revisor resultatopgørelsen, balancen og hovedbogen eller hele regnskabet.
 Alle andre steder har årets resultatopgørelse de tal, din blanket spørger om.
 > Denne hjælp forklarer, hvordan man fører regnskab. Den er ikke skatterådgivning, og reglerne er forskellige fra sted til sted.
-@ income-statement, year-close, card-fees
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C for din virksomhed | taxReport
+? enkeltmandsvirksomhed, qualified joint venture, ægtefælle, w-2, selvstændig, fradrag, 1040
+Til USA. Hav én bog til hver virksomhed og én til dine private penge.
+1. I {{More}} trykker du på {{US tax return}} og så på {{Accounts on the return}}.
+2. Under {{This book is for}} vælger du en enkeltmandsvirksomhed, et ægtepars virksomhed eller private penge. Et ægtepar skriver også begge navne og den førstes andel.
+3. Tryk på {{Suggest lines for all accounts}}. Se først på dem under {{Please check these}}, og tryk på en konto for at ændre dens linje. Tryk så på {{Use these}}.
+4. Åbn rapporten {{Schedule C (US)}}. Den følger blanketten linje for linje ned til nettoresultatet, med en kolonne til hver ægtefælle.
+5. Del den som PDF eller som en fil til skatteprogrammer. For et ægtepar er der to blanketter i filen.
+- Afskrivninger og hjemmekontoret er med i rapporten, men ikke i filen. Skriv dem ind i skatteprogrammet.
+- En overførsel til en pensions- eller sundhedsopsparing er ikke en udgift, så den er ikke med på selvangivelsen her.
+- Et ægtepar, der ejer virksomheden gennem en LLC, kan normalt ikke gøre det på denne måde. Nogle stater med formuefællesskab er en undtagelse. Spørg din skatterådgiver.
+> Denne hjælp forklarer, hvordan man fører regnskab. Den er ikke skatterådgivning, og reglerne er forskellige fra sted til sted.
+@ taxes, equipment, owner
 
 ## year-close | Afslut et år | yearClosing
 ? afslutningsposteringer, overført resultat, nyt år, årsafslutning

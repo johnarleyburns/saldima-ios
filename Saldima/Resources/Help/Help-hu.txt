@@ -1,0 +1,760 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% A Saldima magyar súgója. Hogy hogyan készül, a Help-en.txt írja le.
+
+# Első lépések
+
+## saldima | Mire való a Saldima
+? névjegy, adatvédelem, fiók, ár, offline
+A Saldima egy háztartás vagy kisvállalkozás könyveit vezeti az iPhone-ján. Egy könyvben ott vannak a számlái, minden, ami rájuk érkezett és róluk elment, a kimenő és bejövő számlái, és a jelentések, amelyek mindebből következnek.
+Nincs bejelentkezés, és nincs szerver. A könyv egy fájl ezen az iPhone-on, a jelkódjával titkosítva. Ugyanaz a fájltípus, amelyet a számítógépes GnuCash használ, így bármikor magával viheti.
+- {{Accounts}}: megmutatja, mije van, mivel tartozik, mit keres és mit költ.
+- {{Review}}: itt várnak kategóriára a banktól jött tranzakciók.
+- {{Receipts}}: a bizonylatai fényképeit őrzi.
+- {{More}}: mindent felsorol, amit a Saldima tud.
+- {{Find}}: a könyvében, a funkciók között és ebben a súgóban keres.
+> A könyve csak ezen az iPhone-on van. Már az első héten állítson be biztonsági mentést.
+@ start, double, backup
+
+## start | Új könyv kezdése | -
+? új, kezdés, beállítás, számlatükör, sablon, bemutató
+1. A {{Accounts}} lapon koppintson bal felül a könyvekre, majd erre: {{Start a new book}}.
+2. Adjon neki nevet, például a vállalkozásáét, és válassza ki a pénznemet, amelyben él.
+3. Válassza azt a készletet a {{Starting accounts}} közül, amely a legközelebb áll ahhoz, amit csinál. Később bármelyik számla módosítható.
+4. Koppintson erre: {{Start}}.
+Ezután írja be, amije ma van: nyissa meg a bankszámlákat, kártyákat és kölcsönöket innen: {{Show all accounts}}, vagy vegye fel őket a + jellel, és írja be az egyenleget ide: {{In it so far}} vagy {{Owed so far}}.
+> Válasszon kezdőnapot, például egy hónap vagy év elsejét. Minden korábbi ezekben az első egyenlegekben van összegezve.
+Ha előbb csak körülnézne, nyissa meg a bemutatókönyvet. Semmi sem valódi benne, és itt távolíthatja el: {{Settings}}.
+@ double, accounts, link, backup
+
+## open | GnuCash-könyv megnyitása | -
+? importálás, gnucash fájl, számítógép, xml, sqlite, áthozás
+1. Tegye a GnuCash-fájlt olyan helyre, ahol a Fájlok alkalmazás látja, például az iCloud Drive-ba.
+2. A {{Accounts}} lapon koppintson bal felül a könyvekre, majd erre: {{Open a GnuCash file or backup}}.
+3. Válassza ki a fájlt.
+A Saldima másolattal dolgozik. Az eredeti fájl nem változik, hacsak nem kéri, hogy a Saldima szinkronban tartsa vele.
+> Az XML-ként és az SQLite-ként mentett fájlok is megnyithatók. Ha a könyve MySQL- vagy PostgreSQL-adatbázisban van, előbb mentse XML-ként a számítógépes GnuCashben.
+@ step, backup
+
+## double | Hogyan működik a kettős könyvvitel
+? tartozik, követel, könyvelés, alapok, egyenleg, egyenlet, tanulás
+A pénz nem keletkezik, és nem tűnik el. Egyik számláról a másikra kerül. Ezért minden tételnek legalább két oldala van, és ezek összege mindig nulla.
+- Papírt vesz 20 $-ért kártyával: az Irodaszerek számlán 20 $-ral több, a kártyán 20 $-ral több tartozás.
+- Egy ügyfél fizet 500 $-t: 500 $-ral több a bankban, és 500 $ bevétel.
+- 300 $-t átvezet a megtakarításba: az egyik számlán 300 $-ral kevesebb, a másikon 300 $-ral több. Se bevétel, se költség.
+Amije van, mínusz amivel tartozik: ez az Öné. A könyvelők saját tőkének hívják. A bevétel növeli, a költség csökkenti.
+A Saldimában nincs szüksége a tartozik és a követel szóra. Aki mégis kíváncsi rá: a tartozik növeli az eszközöket és a költségeket, a követel növeli a kötelezettségeket, a tőkét és a bevételt.
+> Ha a két oldal nem adna nullát, valami kimaradt volna. Ilyen tételt a Saldima nem ment el.
+@ accounts, expense, kinds
+
+## kinds | Az ötféle számla
+? eszköz, kötelezettség, tőke, bevétel, költség, típus, kategória
+- Eszköz, amije van: bankszámlák, készpénz, felszerelés, és amivel az ügyfelek még tartoznak.
+- Kötelezettség, amivel tartozik: hitelkártyák, kölcsönök, beszedett adók és ki nem fizetett bejövő számlák.
+- Saját tőke, ami Önnek marad: amit befizetett, amit kivett, és a korábbi évek nyeresége.
+- Bevétel, ahonnan a pénz jön: értékesítés, díjak, kamat.
+- Költség, ahová a pénz megy: bérleti díj, kellékek, utazás.
+Az eszközöknek, a kötelezettségeknek és a tőkének minden napon van egyenlegük. Ez a mérleg. A bevételt és a költséget egy időszakra számoljuk, például egy hónapra. Ez az eredménykimutatás.
+> A kategória is számla. Amikor a Saldima kategóriát kér, a bevétel- és költségszámláit mutatja.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Számlák felvétele és rendezése | accounts
+? új számla, számlatükör, kategória, átnevezés, áthelyezés, törlés, elrejtés, csoport, kód
+1. A {{Accounts}} lapon koppintson erre: {{Show all accounts}}, majd felül az új számla gombjára.
+2. Írjon be egy nevet, és válassza ki a típusát.
+3. Az {{Inside}} mezőben válassza ki, melyik számlához tartozik, például a Költségekhez.
+4. Koppintson erre: {{Save}}.
+Egy számla módosításához tartsa rajta az ujját a listában, és koppintson erre: {{Edit account}}. Itt meg is számozhatja a benne lévő számlákat, színt adhat neki, elrejtheti vagy törölheti. Ha vannak tranzakciói, megkérdezzük, hová kerüljenek.
+- Kevesebb számlát könnyebb vezetni. Akkor vegyen fel újat, ha az összegét jelentésben szeretné látni.
+- Az a számla, amely csak másokat fog össze, maga nem fogad tranzakciót.
+- Rejtse el, amit már nem használ. A múltja megmarad.
+Az {{All accounts}} menüjében az {{Add starting accounts…}} számlákat ad hozzá élete egy másik részéhez, például egy vállalkozáshoz vagy egy bérbe adott házhoz. Ami már megvan, az úgy marad.
+@ kinds, limits, merge
+
+# Mindennap
+
+## expense | Költség vagy bevétel beírása | -
+? hozzáadás, új tétel, rögzítés, költés, vásárlás, eladás, kézi, tranzakció
+1. A {{Accounts}} lapon koppintson felül a + jelre.
+2. Válasszon: {{Expense}}, {{Income}} vagy {{Transfer}}.
+3. Írja be az összeget, és hogy mire volt.
+4. Válassza ki a számlát, amelyről vagy amelyre fizették, és a kategóriát.
+5. Ellenőrizze a dátumot, és koppintson erre: {{Save}}.
+A {{More}} alatt számot is megadhat, például egy csekkét, és megjegyzést.
+> Ha a bankja össze van kapcsolva, ez csak készpénzhez kell, és ahhoz, amit a bank nem lát. Minden más ide érkezik: {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Egy fizetés felosztása több kategóriára | -
+? több, felosztás, részek, bevásárlás, több kategória
+Egy bizonylaton gyakran több dolog is van: papír az irodába és ebéd.
+1. Kezdjen új tételt, vagy nyisson meg egyet, és koppintson erre: {{Edit}}.
+2. Koppintson erre: {{Split…}}.
+3. Adjon minden sornak kategóriát és összeget. Az utolsó sor a maradékot kapja, amíg be nem ír oda valamit.
+4. További sorhoz koppintson erre: {{Add a line}}, és ha a részek kiadják az egészet, erre: {{Save}}.
+@ expense, sales-tax
+
+## transfer | Pénz mozgatása a saját számlái között | -
+? átvezetés, megtakarítás, hitelkártya fizetése, kártyatörlesztés, atm, készpénzfelvétel
+A pénz átvezetése se nem bevétel, se nem költség, ezért nincs kategóriája.
+1. Kezdjen új tételt, és válassza ezt: {{Transfer}}.
+2. Válassza ki, honnan jön a pénz, és hová megy.
+3. Írja be az összeget, és koppintson erre: {{Save}}.
+Használja ezt:
+- a hitelkártya fizetésére a bankszámláról. Amit vett, az már a vásárlás napján költség volt.
+- készpénzfelvételhez automatából: a bankból a Készpénz számlára.
+- pénz félretételéhez a megtakarításba.
+> Ha mindkét számla össze van kapcsolva, mindkét bank jelzi a maga oldalát. Az egyiket rögzítse átvezetésként, a másikat párosítsa vele itt: {{Review}}.
+@ review, match, owner
+
+## change | Tétel módosítása, másolása, érvénytelenítése vagy törlése | -
+? szerkesztés, javítás, hiba, visszavonás, eltávolítás, rossz
+Nyissa meg a tételt a számlájáról vagy innen: {{Find}}.
+- {{Edit}}: bármit módosíthat benne.
+- {{Copy}}: a pontok alatt van, és egy ugyanilyen újat kezd.
+- {{Void…}}: megőrzi a tételt és az okát, de semmibe sem számít bele. Visszavonható.
+- {{Reverse…}}: másik napon fordítva írja be ugyanezeket az összegeket, ezt pedig békén hagyja. Már lezárt hónaphoz használja.
+- {{Delete…}}: végleg kiveszi.
+> Érvénytelenítse, amire később rákérdezhetnek, például egy soha be nem váltott csekket. Törölje, amit egyszerűen elírt.
+A számla által írt tételt a számlán módosítsa, hogy a kettő ugyanaz maradjon.
+@ locked, reconcile
+
+## receipt | Bizonylatok megőrzése | links
+? fénykép, beolvasás, kép, igazolás, kamera, ellenőrzés
+1. A {{Receipts}} lapon koppintson a + jelre, és készítsen fényképet, vagy válasszon meglévőt.
+2. A Saldima a telefonon kiolvassa belőle az összeget, a napot és az üzletet. Ellenőrizze őket.
+3. Válassza ki a kategóriát, és hogy miből fizették, majd koppintson erre: {{Save}}.
+Ha a vásárlás már a könyvben van, a Saldima megmutatja, és a fényképet ahhoz is csatolhatja.
+Bármelyik tételt is megnyithatja, és ott koppinthat erre: {{Add photo}}.
+A {{Linked files and pages}} felsorol minden tételt és számlát, amelyhez weboldal vagy a számítógépén lévő fájl kapcsolódik.
+> A fényképek a könyvével együtt maradnak meg. Benne vannak a mentésekben és a {{Save a copy to Files}} zip-fájljában.
+@ expense, backup
+
+## find | Bármi megkeresése
+? keresés, hol, összeg, szűrő
+Nyissa meg ezt: {{Find}}, és írjon be valamit.
+- Név, feljegyzés, megjegyzés vagy szám tételeket talál: "szerszám", "1042".
+- Összeg minden ilyen összegű tételt megtalál: "31.98".
+- Az olyan szavak, mint a "forgalmi adó", megtalálják az oldalt, ahol ez intézhető, a jelentést és ezt a súgót.
+A felül lévő szűrő számlára, időszakra, összeghatárokra és arra szűkít, hogy egyeztették-e a tételt. Beírás nélkül is használható.
+@ change
+
+## repeat | Újra és újra ismétlődő tételek | scheduled
+? ütemezett, ismétlődő, bérleti díj, előfizetés, havi, automatikus, emlékeztető
+A bérleti díjat, a fizetést vagy egy előfizetést csak egyszer kell beírni.
+1. A {{More}} lapon koppintson erre: {{Scheduled}}, majd a + jelre.
+2. Töltse ki a tételt a szokásos módon.
+3. Válassza ki, milyen gyakran jön, és mikor ér véget.
+4. Döntse el, hogy a Saldima magától írja be a napján, vagy előbb megmutassa.
+Meglévő tételt is megnyithat, és a pontok alatt koppinthat erre: {{Repeat…}}.
+Ami kész, felül áll itt: {{Scheduled}}. Koppintson erre: {{Enter}}, vagy csak most az egyszer erre: {{Skip}}.
+> Ha a bankja is jelzi a fizetést, párosítsa a kettőt itt: {{Review}}, hogy ne számítson kétszer.
+@ loan, budget, match
+
+# Bank és kártyák
+
+## link | A bankja összekapcsolása | banks
+? csatlakozás, simplefin, automatikus, letöltés, szinkronizálás
+Az összekapcsolt bank ide hozza az új tranzakciókat: {{Review}}. A Saldima olvasni tudja őket. Pénzt mozgatni soha.
+1. A {{More}} lapon koppintson erre: {{Linked banks}}, majd erre: {{Link a bank}}.
+2. Válassza ki a bankja országát. Az oldal megmutatja, mi működik ott.
+3. Az USA-ban és Kanadában regisztráljon a SimpleFIN webhelyén, csatlakoztassa ott a bankját, és másolja ki a beállítókódot.
+4. Illessze be a kódot a Saldimába.
+5. A bank minden számlájához válassza ki a könyvében lévőt, vagy hozasson létre újat.
+A SimpleFIN önálló szolgáltatás, kis díjért. A Saldimának nincs vele megállapodása, és nem keres rajta.
+A Saldima csak akkor kérdezi a bankját, ha erre koppint: {{Check bank now}}, vagy bankot kapcsol össze.
+> Nincs szolgáltatás a bankjához? Töltse le a kivonatokat a webhelyéről, és importálja őket. A többi ugyanúgy működik.
+@ german-bank, import, review
+
+## german-bank | Német bank összekapcsolása | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, németország
+A Saldima FinTS-en át közvetlenül beszél a német bankokkal, közbeeső szereplő nélkül, és csak olvas.
+1. A {{More}} lapon koppintson erre: {{Linked banks}}, majd erre: {{Link a bank}}, és válassza Németországot.
+2. Írja be a nyolc számjegyű banki azonosítót, valamint az internetbank felhasználónevét és PIN-kódját.
+3. Ha a bankja nincs a listán, írja be a FinTS-címét is. A bank súgóoldalain található.
+4. Koppintson erre: {{Connect}}, és erősítse meg TAN-nal vagy a bank alkalmazásában.
+5. Válassza ki a számlákat, és koppintson erre: {{Link}}.
+A legtöbb bank néhány hónap múlva újra megerősítést kér. Ez az ő szabályuk.
+> A PIN-t csak akkor őrizze a kulcskarikában, ha szeretné. Különben minden alkalommal beírja.
+@ link, review
+
+## import | Kivonat importálása | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, letöltés, feltöltés, kivonat
+1. A bank webhelyéről töltse le egy számla tranzakcióit. A legjobb a QFX vagy az OFX, aztán a QIF vagy a CSV.
+2. A {{Review}} vagy a {{More}} lapon koppintson erre: {{Import statements}}, és válassza ki a fájlokat. Többet is kiválaszthat egyszerre.
+3. Válassza ki, melyik számlához tartoznak, és nézze meg az első sorokat. Ha a bejövő és a kimenő pénz fel van cserélve, koppintson erre: {{Turn around}}.
+4. Koppintson erre: {{Add}}. A tranzakciók itt várnak: {{Review}}.
+Egymást átfedő fájlokat is importálhat. Ami már megvolt, kimarad.
+> Ha csak PDF-je van, azt a saját kulcsával egy segítő el tudja olvasni. A Saldima ellenőrzi, hogy minden fillérre kiadja-e a záró egyenleget. Ha nem, semmi sem kerül át.
+@ review, reconcile, assistant, year
+
+## review | Új tranzakciók besorolása | -
+? kategorizálás, beérkező, megerősítés, kategória, függő, javaslat
+Minden, ami a banktól és importált fájlokból jön, itt vár: {{Review}}, és csak a megerősítése után számít.
+1. Nézze meg a javasolt kategóriát. A Saldima abból tanul, amit ugyanannál az üzletnél korábban választott.
+2. Koppintson rá, ha másikat választana.
+3. Koppintson erre: {{Confirm}}, vagy erősítse meg egyszerre mindet, amelynek van kategóriája.
+- {{Match}}: összeköti valamivel, ami már a könyvben van, hogy ne számítson kétszer.
+- {{Record payment}}: nyitott számlát egyenlít ki vele.
+- {{Skip}}: kihagyja. Innen hozhatja vissza: {{Skipped}}.
+> Heti tíz perc könnyebb, mint egy egész nap márciusban.
+@ match, customer-pays, transfer
+
+## match | Ha valami kétszer van a könyvben | -
+? ismétlődés, dupla, kétszer, párosítás, ugyanaz
+Ez akkor fordul elő, ha egy vásárlást kézzel ír be, és a bank később jelzi.
+Az {{Review}} lapon a Saldima megjelöli, ami valószínűleg már a könyvben van: ugyanaz a számla és összeg, legfeljebb három nap eltéréssel.
+- A kettő összekötéséhez koppintson erre: {{Match}}. Semmi sem adódik hozzá, a kategóriája és a bizonylata megmarad.
+- Ha valóban kétszer vette meg ugyanazt, koppintson erre: {{Not the same}}.
+- Ha sok a pár, egy koppintással mind elintézhető.
+Ha már mindkettő a könyvben van, nyissa meg a bizonylat nélkülit, és törölje.
+@ review, change
+
+## reconcile | A könyv összevetése egy kivonattal | reconcile
+? egyeztetés, egyenleg, kipipálás, kivonat, hó vége, zárás
+Az egyeztetés igazolja, hogy a könyve és a bank ugyanazt mondja. Végezze el havonta egyszer, minden bankszámlára és kártyára.
+1. A {{More}} lapon koppintson erre: {{Reconcile}}, és válassza ki a számlát.
+2. Írja be a dátumot és a záró egyenleget a kivonatról.
+3. Jelöljön meg mindent, ami a kivonaton van. Amit a bank megerősített, már meg van jelölve.
+4. Ha ezt látja: {{It adds up}}, koppintson erre: {{Finish}}.
+Nincs elég ideje? Koppintson erre: {{Close}}, és őrizze meg a jelöléseket későbbre.
+- {{Enter what is missing}}: új tételt nyit a hiányzó összeggel, olyan díjhoz vagy kamathoz, amelyről csak a kivonat tud.
+- {{Show the entry}}: ha egy sort nyomva tart, megnyitja, hogy kijavíthassa.
+- {{With the accounts inside}}: olyan kivonathoz való, amely több számlára szól. Részvényeket is lehet egyeztetni: írja be, hány darabot mutat a bróker.
+> Ha már csak néhány maradt, a {{Find what adds up}} minden kombinációt kipróbál, és megjelöli az egyezőt.
+@ difference, import, limits
+
+## difference | Ha nem egyezik
+? különbség, rossz, eltérés, hiba, nem stimmel
+Nézze meg a fennmaradó különbséget. Sokszor elárulja, mi a baj.
+- Megegyezik egy tranzakció összegével: az hiányzik, vagy kétszer van a könyvben.
+- Egy tranzakció összegének kétszerese: azt fordítva írták be, kimenő helyett bejövő pénzként.
+- Osztható 9-cel: két számjegy felcserélődött, például 45 helyett 54.
+- Kicsi, és minden hónapban előjön: egy be nem írt banki díj vagy kamat.
+Nézze meg a nyitó egyenleget is. Ha nem egyezik az előző kivonatéval, azóta módosítottak vagy töröltek valamit, ami már egyeztetve volt.
+> Írja be a különbséget ide: {{Find}}. Az egész könyvben megkeresi ezt az összeget.
+A bankszámla vagy kártya tetején a {{Balances}} megmutatja a mai állást: mindennel, ami be van írva, el van számolva és egyeztetve van.
+@ reconcile, match, change
+
+## checks | Csekkek nyomtatása | checks
+? csekk, nyomtatás, fizetés csekkel
+1. A {{More}} lapon koppintson erre: {{Print checks}}, és válassza ki a bankszámlát.
+2. Válassza ki a fizetéseket. Egyetlen fizetésnél nyissa meg, és a pontok alatt koppintson erre: {{Print check}}.
+3. Válassza ki a csekkjei elrendezését, és hogy melyik az első a lapon.
+4. Nyomtasson sima papírra, és tartsa egy csekkhez. Az {{Options}} alatt mindent eltolhat egy kicsit.
+> A nyomtatót 100%-ra állítsa, ne oldalhoz igazításra.
+@ bill, change
+
+## cash | Házipénztár vezetése
+? pénztár, kassza, atm, borravaló, kis összegek
+1. Vegyen fel egy {{Cash}} típusú számlát, ha még nincs.
+2. Ha pénzt vesz ki a bankból, írjon be átvezetést a bankból erre a számlára.
+3. Amit ebből fizet, írja be, mint bármely más költséget.
+Időnként számolja meg a készpénzt. Ha kevesebb van, mint amennyit a könyv mutat, írja be a különbséget költségként, például az Egyéb alá.
+> Minden összeghez egy bizonylat többet ér a tökéletes számlálásnál.
+@ transfer, receipt
+
+# Útmutatók a vállalkozásához
+
+## business-start | Egy vállalkozás könyveinek beállítása
+? kezdés, kisvállalkozás, szabadúszó, önálló vállalkozó, egyéni vállalkozó, külön
+Egy most rászánt délután egy hetet spórol az év végén.
+1. Kezdjen a vállalkozásnak külön könyvet, vállalkozási kezdő számlákkal. A magánpénzét másik könyvben vezesse.
+2. Legyen egy bankszámlája és egy kártyája csak a vállalkozáshoz. Ez minden programnál többet tesz a rendezett könyvekért.
+3. Kapcsolja össze a bankot, vagy importálja a kivonatait az év elejétől.
+4. A {{More}} lapon koppintson erre: {{Your business}}, és írja be a számláira kerülő nevet, címet és adószámot.
+5. A {{Invoices and bills}} oldalon válassza ki, mikor számít bevételnek egy számla: amikor kifizetik, vagy a saját dátumán. Azt válassza, amit az adóbevallása használ.
+6. Ha forgalmi adót szed be, vegye fel itt: {{Sales taxes}}.
+7. Amit a vállalkozásba bevitt, írja be így: {{Equity}}.
+Aztán legyen szokássá: hetente egyszer ürítse ki ezt: {{Review}}, havonta egyszer egyeztessen, és olyankor nézze meg az eredménykimutatást is.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Pénzforgalom vagy elhatárolás?
+? a pénzforgalmi és az elhatárolási elv különbsége, módszer, mikor számít a bevétel
+A két mód abban tér el, mikor számít valami.
+- Amikor kifizetik (pénzforgalmi elv): a kimenő számla a pénz beérkezésének napján bevétel, a bejövő a kifizetés napján költség. Ez egyszerűbb, és a legtöbb kisvállalkozás ezt használja.
+- A saját dátumán (elhatárolási elv): a számla a kiállítás napján számít, akár kifizették, akár nem. Ez jobban mutatja, milyen volt valójában egy hónap, és a nagyobb cégeknek gyakran ezt kell használniuk.
+Egyszer választ, a {{Invoices and bills}} oldalon, a pontok alatt. A kimenő és a bejövő számlákra együtt érvényes.
+> Azt a módot használja, amelyet az adóbevallása. Ha nem biztos benne, kezdés előtt kérdezze meg azt, aki készíti. A későbbi váltáshoz az adóhivatal engedélye kellhet.
+@ invoice, bill, taxes
+
+## invoice | Számla írása és küldése | invoices
+? számlázás ügyfélnek, eladás, díj, árajánlat, küldés, pdf
+1. A {{More}} lapon koppintson erre: {{Invoices and bills}}, majd a + jelre.
+2. Válasszon ügyfelet, vagy írjon be új nevet.
+3. Minden sorba írja be, mire szól, hány darab, mennyi az ár, és mi a bevételi kategória.
+4. Állítsa be a dátumot és a határidőt. Ezt a fizetési feltételek is megtehetik Ön helyett.
+5. Koppintson erre: {{Save}}. Most piszkozat, és még egyik számlán sem szerepel.
+6. Nyissa meg, ellenőrizze, és könyvelje le.
+7. Koppintson erre: {{Print or send}}, ha PDF-ként osztaná meg.
+Az első előtt nézze meg az oldal beállításait: ott a logója, és néhány szó a végére, például hogyan lehet Önnek fizetni.
+A {{Move up}} és a {{Move down}} a sorok sorrendjét módosítja.
+> Könyvelés után derül ki, hogy valami rossz? {{Turn back into a draft}}, módosítsa, és könyvelje le újra. Ha már az ügyfélnél van, tisztább egy jóváírás.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Amikor egy ügyfél fizet | invoices
+? fizetés, beérkezett, kifizetett számla, befizetés, csekk az ügyféltől
+Ha a bankja össze van kapcsolva, várja meg, amíg a pénz megjelenik itt: {{Review}}. A Saldima látja, hogy egy nyitott számlához illik. Koppintson erre: {{Record payment}}.
+Különben:
+1. Nyissa meg a számlát, és koppintson erre: {{Record a payment}}.
+2. Írja be, mennyi érkezett, mikor és melyik számlára.
+3. Koppintson erre: {{Save}}.
+- Csak egy része: írja be, ami megjött. A többi nyitva marad.
+- Túl sok: a többlet előre fizetettként megmarad, és a következő számlához felhasználhatja.
+- Egy befizetés több számlára: válassza ki őket együtt, amikor a befizetést besorolja itt: {{Review}}.
+> Soha ne írja be a pénzt saját maga bevételként, ha számla van róla. Kétszer számítana.
+@ invoice, late, prepaid
+
+## prepaid | Előlegek és előre fizetett pénz | invoices
+? előleg, foglaló, részfizetés, előre fizetés, túlfizetés
+Egy ügyfél többet fizetett a számlánál? Rögzítse az egészet fizetésként. A többlet a {{Invoices and bills}} oldalon látszik, itt: {{Paid ahead}}. Nyissa meg az ügyfél következő számláját, és ott használja fel.
+Az előleg, amíg nincs számla, még nem bevétel. Ön a munkával vagy a pénzzel tartozik.
+1. Vegyen fel egy {{Something you owe}} típusú számlát, például Ügyfélelőlegek néven.
+2. Amikor az előleg megérkezik, ezt a számlát válassza a kategóriájának.
+3. A munka számlájára vegyen fel egy "Mínusz előleg" sort nulla alatti árral, például -200, és kategóriának ugyanezzel a számlával.
+4. Könyvelje le. Az ügyfél a maradékkal tartozik, az Ügyfélelőlegek pedig újra nullán áll.
+Ha a munka elmarad, adja vissza a pénzt egy átvezetéssel a bankból az Ügyfélelőlegek számlára.
+> Pénzforgalmi elvnél sok adóhivatal azt kéri, hogy az előleg a beérkezése napján számítson bevételnek. Kérdezze meg azt, aki a bevallását készíti.
+@ customer-pays, credit-note
+
+## late | Ki tartozik még Önnek | customers
+? lejárt, korosítás, követelés, kifizetetlen, emlékeztető, felszólítás
+A {{Invoices and bills}} felül mutatja, mi nyitott és mi járt le, és ez a {{Accounts}} lap első oldalán is látszik. Koppintson rá, hogy kor szerint lássa: még nem esedékes, 1–30 napos késés és így tovább.
+- Egy ügyfélhez nyissa meg ezt: {{Customers}}, válassza ki a nevet, és koppintson erre: {{Invoices and payments}}. Ezt a listát emlékeztetőként elküldheti.
+- Telefonáljon, mielőtt ír. A legtöbb késés oka egy elveszett számla.
+- A rövidebb határidő és egy kis engedmény a korai fizetésért többet segít, mint a harmadik emlékeztető.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Ha egy ügyfél soha nem fizet
+? leírás, behajthatatlan követelés, veszteség
+Pénzforgalmi elvnél a ki nem fizetett számlából sosem lett bevétel, ezért adózásilag nincs mit elveszíteni. Írjon róla jóváírást, hogy ne látsszon tovább nyitottnak.
+Elhatárolási elvnél bevételnek számított. Ezt vegye vissza:
+1. Adjon az ügyfélnek jóváírást a nyitott összegről, ugyanazzal a bevételi kategóriával, mint a számlán.
+2. Könyvelje le, és használja fel a számlához. Mindkettő lezárul, a nyeresége pedig ennyivel kisebb.
+> Írja fel, miért mondott le róla, és őrizze meg, amit elküldött. Az adóhivatal rákérdezhet.
+@ credit-note, cash-accrual, late
+
+## credit-note | Visszatérítés vagy jóváírás | invoices
+? visszatérítés, visszáru, számla érvénytelenítése, helyesbítés, pénzvisszaadás
+A jóváírás egy már az ügyfélnél lévő számlát vesz vissza egészben vagy részben.
+1. A {{Invoices and bills}} oldalon koppintson a pontokra, majd erre: {{New credit note}}.
+2. Válassza ki az ügyfelet, és írja be pozitív összegként, amit visszavesz.
+3. Mentse, és könyvelje le.
+4. Használja fel egy még nyitott számlához, vagy rögzítse a visszaadott pénzt.
+@ invoice, prepaid
+
+## bill | Bejövő számla beírása és kifizetése | vendors
+? szállító, beszállító, tartozás, esedékes
+Akkor írjon be bejövő számlát, ha megérkezik, de később fizeti ki. Ha azonnal fizet, elég egy egyszerű költség.
+1. A {{Invoices and bills}} oldalon válassza ezt: {{Bills}}, és koppintson a + jelre.
+2. Válassza ki a beszállítót, és írja be a számlán lévő számot.
+3. Írja be a sorokat a költségkategóriájukkal és a határidőt. Mentse, és könyvelje le.
+4. Amikor fizet, nyissa meg, és koppintson erre: {{Record a payment}}, vagy rögzítse innen: {{Review}}, amikor a bank jelzi.
+A {{Accounts}} lap első oldala szól, ha valami egy héten belül esedékes.
+> A költséget továbbszámlázhatja egy ügyfélnek: válassza ki a nevét a bejövő számlán, és felajánljuk, amikor a következő számláját írja.
+@ customer-pays, terms, rebill
+
+## rebill | Költségek áthárítása ügyfélre
+? továbbszámlázás, megtérítés, költségek, felár
+1. A bejövő számlán vagy a költségbizonylaton válassza ki az ügyfelet itt: {{Charge to a customer}}.
+2. Könyvelje le, és fizesse ki a szokásos módon.
+3. Amikor az ügyfél következő számláját írja, koppintson arra a sorra, amely hozzáadja a rá eső költségeket.
+4. Módosítsa az árat, ha a fáradságáért hozzátesz valamit.
+Minden költséget egyszer ajánlunk fel, így semmi sem marad ki, és semmit sem számláz kétszer.
+@ bill, invoice, jobs
+
+## jobs | Egy projekt egyben tartása | jobs
+? projekt, megbízás, szerződés, rendelésszám
+Egy megbízás összegyűjti az egy munkához tartozó összes kimenő vagy összes bejövő számlát.
+1. A {{More}} lapon koppintson erre: {{Jobs}}, majd erre: {{New job}}.
+2. Válassza ki az ügyfelet, adjon neki nevet, és ha van, írja be az ügyfél rendelésszámát ide: {{Reference}}.
+3. Számlaíráskor válassza ki a megbízást.
+Nyissa meg a megbízást, és koppintson erre: {{Invoices and payments}}, hogy mindent lásson róla.
+@ invoice, rebill
+
+## terms | Fizetési feltételek és engedmények | terms
+? 30 nap, határidő, korai fizetés, engedmény
+A feltételek megmondják, mikor esedékes egy számla, és mennyi vonható le korai fizetésért.
+1. A {{More}} lapon koppintson erre: {{Payment terms}}, és vegyen fel egyet, például "30 nap" néven.
+2. Adja meg, hány nap múlva vagy a hónap melyik napján esedékes.
+3. Ha szeretné, adjon meg engedményt százalékban, és hogy meddig érvényes.
+A feltételeket a számlán vagy az ügyfélnél válassza ki; utóbbi esetben minden új számlája ezekkel indul.
+Egy ügyfél szokásos engedménye is az ügyfélhez kerül, ide: {{More}}.
+@ invoice, late
+
+## sales-tax | Forgalmi adó vagy áfa beszedése és befizetése | salesTaxes
+? áfa, gst, adó, beszedés, befizetés, bevallás
+Az adó, amelyet az ügyfelek Önnek fizetnek, nem az Ön bevétele. Az adóhivatalnak őrzi.
+1. A {{More}} lapon koppintson erre: {{Sales taxes}}, és vegyen fel egyet: a nevét, a kulcsát és egy kötelezettségszámlát, ahol várakozik.
+2. Válassza ki a számlái soraiban. Adja meg, hogy az ár tartalmazza-e az adót.
+3. Az időszak végén nyissa meg ezt a jelentést: {{Sales tax statement}}. Megmutatja, mit adott el, és mennyi adó tartozik hozzá.
+4. Amikor befizeti az adóhivatalnak, írjon be átvezetést a bankból arra a számlára, ahol az adó várt. Ez nem költség.
+- Ha a saját beszerzései adóját visszakapja, a bejövő számlákon is válasszon adót, saját számlával.
+- Ha nem, az adó a dolog bekerülési értékének része.
+> Vezesse át az adót megtakarítási számlára, ahogy befolyik. Így ott lesz, amikor esedékes.
+@ invoice, bill, taxes
+
+## employee | Egy alkalmazott költésének megtérítése | employees
+? költségelszámolás, megtérítés, bizonylat, utazás, kilométer, céges kártya
+1. A {{Invoices and bills}} oldalon koppintson a pontokra, majd erre: {{New expense voucher}}.
+2. Válassza ki az alkalmazottat, vagy írjon be új nevet, és írjon be mindent, amit vettek.
+3. Könyvelje le.
+4. Amikor megtéríti, nyissa meg, és rögzítse a fizetést.
+Ha az alkalmazottnak céges kártyája van, válassza ki azt az alkalmazottnál. Az azzal fizetett sorokat nem kell megtéríteni.
+@ bill, rebill, payroll
+
+## payroll | Bérek rögzítése
+? fizetés, bér, levonás, alkalmazott, adó, bérszámfejtés, bruttó, nettó
+A Saldima nem számol béradót. Azt egy bérszámfejtő vagy a könyvelője végzi. Így kerülnek a számai a könyvébe.
+2000 $ bruttó bérből 400 $ levonással 1600 $ jut az alkalmazotthoz:
+1. Kezdjen új tételt, válassza ezt: {{Expense}}, a bankból fizetve, 1600 $.
+2. Koppintson erre: {{Split…}}. A Bérekhez írjon 2000 $-t.
+3. Egy kötelezettségszámlához, például Béradók, írjon -400 $-t.
+4. Az adók Önre eső részét írja be költségként, amely szintén a Béradók számlára megy.
+5. Amikor befizeti az adóhivatalnak, írjon be átvezetést a bankból a Béradók számlára.
+Ezután a Béradók számlának újra nullán kell állnia. Ha nem így van, valamit nem fizettek be, vagy nem írtak be.
+> Mentse el így: {{Repeat…}}, és minden alkalommal módosítsa az összegeket.
+@ split, repeat, owner
+
+## owner | Kifizetés saját magának, és pénz bevitele
+? kivét, saját fizetés, befizetés, bér, tulajdonos, tőke, személyes
+Amit az egyedüli tulajdonos kivesz, az se nem költség, se nem fizetés. A saját pénze hagyja el a vállalkozást.
+1. Vegyen fel két {{Equity}} típusú számlát: Tulajdonosi befizetés és Tulajdonosi kivét.
+2. Ha pénzt vesz ki, írjon be átvezetést a bankból a Tulajdonosi kivét számlára.
+3. Ha pénzt tesz be, írjon be átvezetést a Tulajdonosi befizetés számláról a bankba.
+Magáncélra vásárolt a céges kártyával? A {{Review}} lapon kategóriának válassza a Tulajdonosi kivét számlát. A vállalkozásnak vett valamit a saját pénzéből? Írja be a költséget úgy, hogy a Tulajdonosi befizetés számláról fizették.
+> Részvénytársaságnál az ott dolgozó tulajdonosok általában fizetést kapnak. Kérdezze meg a könyvelőjét, az Öné melyik eset.
+@ kinds, payroll, transfer
+
+## equipment | Felszerelés vásárlása és leírása
+? értékcsökkenés, tárgyi eszköz, számítógép, gép, jármű, section 179, leírás
+Amit évekig használ, először eszköz. A bekerülési értéke apránként lesz költség.
+1. Vegyen fel egy {{Something you own}} típusú számlát, például Felszerelés néven, és benne egyet a leírt értéknek.
+2. Amikor megveszi, írjon be átvezetést a bankból a Felszerelés számlára.
+3. Évente vagy havonta egyszer írjon be költséget az Értékcsökkenés alá, a leírt érték számlájáról fizetve.
+Példa: egy öt évig tartó, 5000 $-os gép évente 1000 $ értékcsökkenés.
+> Az adószabályok gyakran megengedik, hogy az egészet az első évben levonja, vagy típusonként megszabják az időtartamot. Az összegeket kérdezze meg a könyvelőjétől, és a könyve kövesse azokat.
+@ repeat, year-close, taxes
+
+## loan | Kölcsön felvétele és törlesztése | scheduled
+? jelzálog, autóhitel, kamat, tőke, törlesztés, hitel
+Egy törlesztésnek két része van. Ami a kölcsönt fizeti vissza, nem költség. A kamat az.
+1. Vegyen fel a kölcsönnek egy {{Something you owe}} típusú számlát.
+2. Amikor megérkezik a pénz, írjon be átvezetést a kölcsönről a bankba. Ha a kölcsön közvetlenül egy vásárlást fizetett ki, a kölcsönről arra vezessen át, amit vett.
+3. A {{Scheduled}} oldalon koppintson a + jelre, és állítsa be a fizetést úgy, ahogy ismétlődik.
+4. Koppintson erre: {{Pay back a loan…}}, és írja be a fennálló tartozást, az éves kamatot és a hátralévő fizetések számát.
+5. Az első részhez válassza a kölcsönt, a másodikhoz egy költséget, például a Kamatot.
+Az {{Every payment}} megmutatja, mennyit törleszt mindegyik, és mennyi marad utána.
+> Vesse össze a kölcsön egyenlegét a bank éves kivonatával, és a különbséget kamatként javítsa ki.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Mennyibe kerül egy kölcsön? | loan
+? hitelkalkulátor, törlesztő, kamatláb, jelzálog, mennyit vehetek fel
+Egy kölcsön négy száma megadja az ötödiket: a tartozás, a kamat, a fizetések száma, az egyes fizetések és ami a végén marad.
+1. A {{More}} lapon koppintson erre: {{Loan calculator}}.
+2. A {{Work out}} mezőben válassza ki, mit szeretne tudni.
+3. Írja be a másik négyet. A válasz azonnal megjelenik.
+4. Ha a szerződés így szól, módosítsa, milyen gyakran fizet, és milyen gyakran adódik hozzá a kamat.
+> Ebből semmi sem kerül a könyvébe. Ha felveszi a kölcsönt, itt állítsa be: {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Pénz kártyás fizetésekből és webáruházakból
+? stripe, square, paypal, díjak, kifizetés, szolgáltató, etsy, shopify
+A fizetési szolgáltató megtartja a díját, és a maradékot fizeti ki. 100 $ értékesítésből 97 $ érkezik.
+1. Amikor a kifizetés megjelenik itt: {{Review}}, kategóriának válassza az értékesítését, és erősítse meg.
+2. Nyissa meg a tételt, koppintson erre: {{Edit}}, majd erre: {{Split…}}: 100 $ értékesítés és -3 $ a Fizetési díjakhoz.
+3. Sok értékesítésnél használja a szolgáltató havi összesítőjét: minden értékesítés, minden visszatérítés, minden díj. Az összegüknek ki kell adnia a kifizetést.
+Ha a szolgáltató napokig tartja a pénzt, adjon neki saját számlát, mintha bankszámla volna. Az értékesítés bejön, a díjak és a kifizetések kimennek, az egyenleg pedig az, amivel még tartozik Önnek.
+> A szolgáltatók által az adóhivatalnak küldött nyomtatványok a díjak előtti értékesítést mutatják. A bevételének ugyanezt kell mutatnia.
+@ split, reconcile, taxes
+
+## month-end | Hónapzárás fél óra alatt
+? ellenőrzőlista, rutin, havi, szokás, zárás
+1. Soroljon be mindent itt: {{Review}}.
+2. Egyeztessen minden bankszámlát és kártyát a kivonatával.
+3. Írja be, amit egyik bank sem lát: készpénz, kilométer, értékcsökkenés.
+4. Nézze meg a {{Invoices and bills}} oldalt: írja meg, ami hiányzik, és kérdezzen rá arra, ami késik.
+5. Nyissa meg az eredménykimutatást, és vesse össze az előző hónappal. Koppintson arra a sorra, amely meglepi.
+6. Vezesse át az adóra szánt pénzt a megtakarításba.
+7. A {{More}} lapon koppintson erre: {{Check and repair}}. Megtalálja azokat a tételeket, amelyeknek elveszett az egyik oldala.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Felkészülés az adózásra | taxReport
+? schedule c, adóbevallás, irs, levonás, könyvelő, év vége
+1. Fejezze be és egyeztesse az év utolsó hónapját.
+2. Nézze át az egész év eredménykimutatását. Van valami az Egyéb alatt, ami máshová tartozik?
+3. Az USA-ban nyissa meg ezt a jelentést: {{US tax return}}. Válassza ki, melyik sorhoz tartoznak a számlák. Ezt egyszer kell megtenni.
+4. Ossza meg a jelentést PDF-ként vagy adóprogramhoz való fájlként.
+5. Adja oda a könyvelőjének az eredménykimutatást, a mérleget és a főkönyvet, vagy az egész könyvet.
+Mindenhol máshol az éves eredménykimutatásban vannak azok a számok, amelyeket a nyomtatvány kér.
+> Ez a súgó azt magyarázza el, hogyan vezessen könyvet. Nem adótanácsadás, és a szabályok helyenként eltérnek.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C a vállalkozásához | taxReport
+? egyéni vállalkozó, qualified joint venture, házastárs, házaspár, w-2, önfoglalkoztató, levonás, 1040
+Az USA-hoz. Vezessen külön könyvet minden vállalkozáshoz, és egyet a magánpénzéhez.
+1. A {{More}} lapon koppintson erre: {{US tax return}}, majd erre: {{Accounts on the return}}.
+2. A {{This book is for}} mezőben válasszon: egyéni vállalkozás, házaspár vállalkozása vagy magánpénz. A házaspár mindkét nevet és az első részarányát is beírja.
+3. Koppintson erre: {{Suggest lines for all accounts}}. Előbb azokat nézze meg, amelyek itt vannak: {{Please check these}}, és koppintson egy számlára, ha más sort választana. Aztán koppintson erre: {{Use these}}.
+4. Nyissa meg ezt a jelentést: {{Schedule C (US)}}. Sorról sorra követi a nyomtatványt a nettó nyereségig, házaspárnál mindkét félnek külön oszloppal.
+5. Ossza meg PDF-ként vagy adóprogramhoz való fájlként. Házaspárnál ebben a fájlban két nyomtatvány van.
+- Az értékcsökkenés és az otthoni iroda a jelentésben benne van, a fájlban nincs. Írja be őket az adóprogramba.
+- A nyugdíj- vagy egészségügyi megtakarítási számlára tett átvezetés nem költség, ezért itt nem kerül a bevallásba.
+- Az a házaspár, amelyé egy LLC-n keresztül a vállalkozás, általában nem vallhat be így. Kivétel néhány vagyonközösségi állam. Kérdezze meg az adótanácsadóját.
+> Ez a súgó azt magyarázza el, hogyan vezessen könyvet. Nem adótanácsadás, és a szabályok helyenként eltérnek.
+@ taxes, equipment, owner
+
+## year-close | Egy év lezárása | yearClosing
+? záró tételek, eredménytartalék, új év, év vége
+Nem kötelező. A jelentések évenként külön mutatnak mindent, a bevételek és a költségek minden évben nulláról indulnak.
+Akkor zárjon évet, ha a könyvelője kéri, vagy ha a számlalistában nullán szeretné látni a bevételeket és a költségeket:
+1. Készítsen biztonsági mentést.
+2. A {{More}} lapon koppintson erre: {{Close a year}}, és válassza ki az utolsó napját.
+3. Válassza ki a sajáttőke-számlát, amely a nyereséget kapja, például az Eredménytartalékot.
+4. Koppintson erre: {{Close the year}}.
+Tételeket ad hozzá azon a napon, és semmit sem töröl. Ugyanott visszavonhatja.
+> Hogy a régi tételek véletlenül se módosuljanak, zárolja őket itt: {{Book options}}.
+@ locked, taxes, backup
+
+# Jelentések és tervezés
+
+## reports | Eligazodás a jelentések között | reports
+? nyomtatás, exportálás, pdf, táblázat, összehasonlítás, beállítások
+A {{More}} lapon koppintson erre: {{All reports}}. A legtöbb kérdésre ez a három válaszol:
+- {{Balance sheet}}: mim van, és mivel tartozom ezen a napon?
+- {{Income statement}}: mit kerestem és mit költöttem ebben az időben?
+- {{Cash flow}}: miért van több vagy kevesebb pénz a bankban?
+Minden jelentésben:
+1. Koppintson felül az időszakra, ha másikat választana.
+2. Koppintson egy sorra, hogy lássa, mi van mögötte.
+3. Koppintson erre: {{Options}}, ha több vagy kevesebb részletet szeretne, vagy hónapokat, éveket tenne egymás mellé.
+4. Koppintson erre: {{Share}}, ha PDF vagy táblázat kell.
+A {{Save this report}} megőrzi a beállításait, így legközelebb felül találja.
+Húzza le a jelentést, ha egy szót keresne benne.
+Papírhoz nyissa meg a PDF-et, és a menüjében válassza ezt: {{Look}}: szín, betűk, felül a neve és a logója, alul egy sor.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | A mérleg olvasása | reports
+? eszközök, kötelezettségek, saját tőke, nettó vagyon, pénzügyi helyzet
+Egyetlen napot mutat. Az egyik oldalon az áll, amije van. A másikon az, amivel tartozik, és ami az Öné. A kettő mindig egyenlő.
+- Ki tudja fizetni, ami hamarosan esedékes? Vesse össze a készpénzt és az ügyfelek tartozását a kártyákkal, a bejövő számlákkal és az adókkal.
+- Nő a saját tőke évről évre? Akkor a vállalkozás többet keres, mint amennyit kivesz.
+- Van egyenleg ott, ahol nem várná, például a Béradókon? Valamit nem fizettek be, vagy nem írtak be.
+> Hitel előtt a bank ezt szeretné látni, az eredménykimutatással együtt.
+@ kinds, income-statement, imbalance
+
+## income-statement | Az eredménykimutatás olvasása | reports
+? nyereség és veszteség, eredmény, árrés, árbevétel
+Egy időszakot mutat: mi jött be, mi ment ki, és mi maradt. Az utolsó sor a nyeresége.
+- Az {{Options}} alatt tegyen egymás mellé tizenkét hónapot. A kiugró hónapokat érdemes megnézni.
+- Minden költséget hasonlítson a bevételéhez. Ha a bérleti díj 10% volt, és most 20%, akkor az értékesítés esett vissza.
+- A nyereség nem készpénz. Egy kölcsön törlesztése vagy egy gép vásárlása pénzt visz ki a bankból, de itt nem látszik. Ehhez a pénzforgalmat nézze meg.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Hová tűnt a pénz | reports
+? pénzforgalom, nyereség pénz nélkül, bankegyenleg
+Nyereséges volt, a számla mégis üres? Ez a jelentés megmutatja, miért. Felsorol mindent, ami a bankszámláira érkezett, és ami elment onnan, bármi volt is az.
+Gyakran ezek egyike az ok:
+- az ügyfelek még nem fizettek
+- kölcsönt törlesztettek
+- felszerelést vagy készletet vettek
+- többet vett ki, mint amennyit keresett
+- befizették a tavalyi adót
+Az {{Balance forecast}} előre néz: megmutatja, hogyan alakul az egyenlege mindazzal, ami ütemezve van.
+@ income-statement, repeat, owner
+
+## own-reports | GnuCashhez írt jelentés használata | reports
+? scheme, scm, egyéni jelentés, guile, saját jelentés
+Valaki írt egy jelentést a GnuCashhez, .scm végű fájlban? Itt is működhet.
+1. Tegye a fájlt a Fájlok alkalmazásba.
+2. Az {{All reports}} oldalon nyissa meg a felső menüt, és koppintson erre: {{Add a report file}}.
+3. A jelentés mostantól itt van: {{From files}}. Az {{Options}} megmutatja, mi választható benne.
+4. A {{Share}} menü {{Text of the file}} pontja megmutatja, mit csinál a fájl.
+Az ilyen fájl el tudja olvasni a nyitott könyvet, és oldalt tud rajzolni. A könyvet nem módosíthatja, más fájlt nem nyithat meg, és az internetet nem éri el.
+- A grafikonok egyszerűbbek, mint számítógépen.
+- Fájl törléséhez húzza balra a jelentését.
+@ reports
+
+## budget | Tervezés költségvetéssel | budget
+? költségvetés, terv, cél, költési korlát, előrejelzés
+1. A {{More}} lapon koppintson erre: {{Budget}}, majd erre: {{Make a budget}}.
+2. Válassza ki, mikor kezdődjön, és milyen hosszúak legyenek az időszakok.
+3. Induljon a tavalyi összegekkel vagy nulláról.
+4. Koppintson egy számlára, hogy módosítsa az összegét egy időszakra vagy az összesre.
+Aztán hetente egyszer nézzen rá. Minden sor megmondja, mennyi maradt.
+- A {{Fill in from the past…}}, a menüben vagy egy számlán, azt tervezi be, ami egy adott naptól valóban történt. Minden időszaknak adhat ugyanannyit, és kerekíthet is.
+- Egy számlán az {{Add this amount}} és a {{Change by percent}} egyszerre sok időszakot növel vagy csökkent.
+- A {{Left to plan}} az, ami bejön, és még nincs célja. Nullánál minden fillérnek van.
+> Előbb a nagyokat tervezze: bérleti díj, bérek, adók. A kicsik ritkán döntenek el bármit.
+@ limits, income-statement
+
+## limits | Figyelmeztetés túl magas vagy túl alacsony egyenlegre | accounts
+? figyelmeztetés, riasztás, minimális egyenleg, folyószámlahitel, kártyalimit
+1. A {{Show all accounts}} listában tartsa az ujját a számlán, és koppintson erre: {{Edit account}}.
+2. Írjon be legmagasabb egyenleget, legalacsonyabbat vagy mindkettőt. A mínuszjel megengedi a mínuszos egyenleget.
+3. Koppintson erre: {{Save}}.
+Ha a mai egyenleg kívül esik rajta, a számlalista jelzi.
+Használja olyan bankszámlához, amelyen kell egy minimum, vagy olyan kártyához, amelyet egy összeg alatt szeretne tartani.
+@ accounts, budget
+
+# Részvények és más pénznemek
+
+## shares | Részvények vétele és eladása | securities
+? részvény, alap, etf, befektetés, bróker, értékpapír, osztalék, felaprózás
+1. Vegyen fel a brókerszámláján belül egy {{Shares}} vagy {{Fund}} típusú számlát a szimbólumával.
+2. Nyissa meg, koppintson a + jelre, és válasszon: {{Buy}}, {{Sell}}, {{Dividend}} vagy {{Split (shares)}}.
+3. Írja be a darabszámot, az árat és a díjat.
+Eladáskor a Saldima úgy számolja ki a nyereséget, mintha előbb a legrégebbi részvények mennének el. Mást is beírhat.
+- Az osztalék bevétel, amely a készpénzére érkezik.
+- Ha további részvények vételére fordítják, írja be az osztalékot, aztán a vételt.
+- A felaprózás azt módosítja, hány részvénye van, nem azt, mennyibe kerültek.
+> Az {{Investment gains}} jelentés megmutatja, melyik mennyit hozott eddig.
+@ prices, currencies
+
+## prices | Az árak naprakészen tartása | prices
+? árjegyzés, részvényár, árfolyam, alpha vantage, online
+A jelentésekhez kell a részvények és más pénznemek adott napi ára.
+- A {{More}} lapon koppintson erre: {{Prices}}, majd a + jelre, és írjon be egyet.
+- Vagy kapcsolja be ezt: {{Online prices}}, a saját ingyenes Alpha Vantage-kulcsával. Az árakat akkor kérdezzük le, amikor kéri, magától soha.
+- Sok ár egyszerre CSV-fájlból jöhet, itt: {{Import lists from CSV}}.
+Minden vétel és minden átváltás is hagy maga után egy aznapi árat.
+@ shares, currencies, csv
+
+## currencies | Számlák más pénznemben
+? külföldi, deviza, euró, utazás, több pénznem
+Minden számlának egy pénzneme van. A könyvének is van egy, és a jelentések abban készülnek.
+1. Vegye fel a számlát, és válassza ki a pénznemét.
+2. Ha a pénz egyik pénznemből a másikba megy, írja be mindkét összeget: ami elment, és ami megérkezett. A Saldima kiszámolja az árfolyamot.
+3. Tartsa naprakészen az árfolyamot itt: {{Prices}}, hogy a mérleg helyes legyen.
+Ha egy árfolyam változik, amije van, többet vagy kevesebbet ér a saját pénznemében. A mérleg ezt nem realizált nyereségként mutatja.
+@ prices, transfer
+
+# A könyve és a fájljai
+
+## backup | A könyv biztonsági mentése | backup
+? icloud, visszaállítás, elveszett telefon, új telefon, másolat, jelszó
+A könyve csak ezen az iPhone-on van. Ha a telefon elvész, a könyv is, hacsak nincs mentés.
+1. A {{More}} lapon koppintson erre: {{Backup}}.
+2. Válasszon mappát az iCloud Drive-ban vagy más helyen, amely nem csak ezen a telefonon van.
+3. Zárolja jelszóval, ha mások is hozzáférnek a mappához. Írja fel a jelszót. Senki sem tudja visszaállítani.
+Ezután a Saldima mentést készít, amikor megnyitja vagy elhagyja, és valami változott. Minden olyan napról megtart egyet, amelyen volt változás.
+Ha vissza szeretne térni, vagy új telefonra váltana, a {{Accounts}} lapon koppintson a könyvekre, majd erre: {{Open a GnuCash file or backup}}, és válasszon egy mentést abból a mappából.
+> Próbálja ki egyszer, mielőtt szüksége lenne rá.
+@ copy, step
+
+## step | Munka a telefonon és a számítógépes GnuCashben | file
+? szinkronizálás, számítógép, mindkettő, megosztás, icloud, dropbox
+A Saldima szinkronban tud tartani egy könyvet egy GnuCash-fájllal.
+1. Tegye a fájlt az iCloud Drive-ba, vagy máshová, amit mindkét eszköz elér.
+2. A {{More}} lapon koppintson erre: {{GnuCash file}}, és válassza ki.
+A változások mindkét irányban átkerülnek, amikor megnyitja vagy elhagyja a Saldimát.
+- Mielőtt a telefonon beír valamit, zárja be a könyvet a számítógépes GnuCashben, és utána nyissa meg ott újra.
+- Ha mindkettő változott, semmi sem vész el. Megkérdezzük, melyiket használja, a másik pedig külön könyvként megmarad.
+@ open, backup
+
+## copy | Mindent magával vihet | copy
+? exportálás, megosztás, könyvelő, távozás, zip, saját adatok
+A {{More}} lapon koppintson erre: {{Save a copy to Files}}. Zip-fájlt kap a GnuCash-fájllal, a bizonylataival, a kivonataival és a banki tranzakciók listájával.
+Az ingyenes számítógépes GnuCash Windowson, macOS-en és Linuxon is megnyitja a fájlt. A könyvelőjéé is, ha azt használja.
+> A zip-fájl nincs zárolva. Ne küldje el sima e-mailben.
+@ csv, backup
+
+## csv | Táblázatok: listák exportálása és importálása | exportLists
+? excel, numbers, csv, táblázat, ügyfelek, árlista, számlalista
+Az {{Export to CSV}} kiírja az összes számláját vagy egy időszak összes tételét táblázatként, Excelhez vagy Numbershöz.
+Az {{Import lists from CSV}} számlákat, árakat, ügyfeleket vagy beszállítókat vesz át:
+1. Válassza ki, mi van a fájlban, aztán a fájlt.
+2. Nézze meg, mit tenne az egyes sorok. Még semmi sem változott.
+3. Koppintson erre: {{Add}}.
+A fájl első sorában az oszlopok nevének kell állnia, például company, name, email. Hogy lássa, milyennek kell lennie, exportálja a számláit, és nyissa meg a fájlt.
+> Banki tranzakciókhoz ne ezt, hanem ezt használja: {{Import statements}}.
+@ import, copy
+
+## lock | Ki láthatja a könyvét
+? biztonság, face id, jelkód, adatvédelem, titkosítás
+- A Saldima csak Face ID-val, Touch ID-val vagy a jelkódjával nyílik meg. A {{Settings}} oldalon választhatja ki, milyen hamar zároljon.
+- A fájlokat az iOS titkosítja, és zárolt telefonon nem olvashatók.
+- Nincs szerver. Sem Önről, sem a könyvéről nem gyűjtünk semmit.
+- A Saldima csak oda csatlakozik, ahová Ön mondja: a bankja szolgáltatásához, árakért a saját kulcsával, és egy segítőhöz a saját kulcsával. Az első alkalom előtt megmutatja, mit kap egy segítő.
+- A bankkapcsolatok, kulcsok és jelszavak ennek a telefonnak a kulcskarikájában vannak, a mentésekben nem. Új telefonon újra összekapcsolja a bankját.
+@ backup, assistant
+
+## assistant | Segítő igénybevétele | assistant
+? mesterséges intelligencia, claude, openai, chatgpt, api-kulcs, automatikus
+A Saldima nélküle is működik. A saját Claude-, OpenAI- vagy OpenCode-kulcsával egy segítő két dolgot tehet:
+- elolvassa azokat a kivonatokat, amelyek csak PDF-ben vannak meg
+- kategóriát javasol a könyvében új üzletekhez
+1. A {{More}} lapon koppintson erre: {{Assistant}}, és válasszon szolgáltatást.
+2. Kérjen kulcsot a webhelyén. Ott egyenlegre is szüksége van. A csevegőalkalmazás előfizetése más.
+3. Illessze be a kulcsot, és koppintson erre: {{Connect}}.
+Az első alkalom előtt látja, mit küldünk el. A számla- és kártyaszámokat előtte kivesszük.
+> A segítők tévednek. A Saldima fillérre ellenőrzi az összegeket, és megjelöli, amiben a segítő nem volt biztos.
+@ import, year, lock
+
+## year | Egy egész év bepótlása | importStatements
+? lemaradás, pótlás, hátralék, cipősdoboz, éves kivonatok, késés
+Január van, és semmi sincs beírva? Egy este elég hozzá.
+1. Töltse le minden számla és kártya egész éves kivonatait, lehetőleg QFX, OFX vagy CSV formátumban.
+2. Koppintson erre: {{Import statements}}, és válassza ki együtt az első számla összes fájlját.
+3. Haladjon sorban a hónapokon. Ha egyszer kategóriát választott egy üzletnek, a későbbi hónapok maguktól megkapják.
+4. Ha egy hónap teljes, koppintson erre: {{Save and reconcile}}.
+5. Végezze el a többi számlát. A kártya fizetései a bankkal párosulnak, és egyszer számítanak.
+6. Nézze meg az éves eredménykimutatást hónapról hónapra. Ha egy hónapban nincs bérleti díj, ott hiányzik valami.
+> Azzal a számlával kezdje, amelyiken a legtöbb van. A második sokkal gyorsabban megy.
+@ import, review, taxes
+
+## locked | Zárolja, ami kész | bookOptions
+? csak olvasható, védelem, befagyasztás, lezárt időszak
+1. A {{More}} lapon koppintson erre: {{Book options}}.
+2. Kapcsolja be ezt: {{Lock old entries}}, és adja meg, hány nap után.
+A régebbi tételek ekkor olvashatók és egyeztethetők, de nem módosíthatók, nem törölhetők és nem bővíthetők. A számítógépes GnuCash is követi ezt a beállítást.
+Ha valamit ki kell javítania, kapcsolja ki, javítsa ki, és kapcsolja be újra.
+Néhány tétel más okból zárolt: számla írta, vagy érvénytelenítették. Módosítsa a számlát, vagy vonja vissza az érvénytelenítést.
+@ change, year-close
+
+# Ha valami nem stimmel
+
+## imbalance | Imbalance és Orphan | check
+? egyensúlyhiány, árva, hiányzó kategória, elhelyezetlen, kategória nélküli
+Ezek a számlák azt a pénzt gyűjtik, amelynek még nincs megfelelő helye: egy tételt, amely elvesztette az egyik oldalát, vagy más programból jövőt, amelynek sosem volt.
+Üresnek kellene lenniük. Ha nem azok, a {{Accounts}} lap első oldala megmutatja.
+1. Koppintson a sorra, hogy lássa, mi van ott.
+2. Nyissa meg a tételeket, koppintson erre: {{Edit}}, és válassza ki a megfelelő kategóriát.
+A {{More}} lapon az {{Check and repair}} az egész könyvben keresi az ilyen tételeket. Mielőtt bármit módosítana, megmondja, mit talált.
+@ change, month-end
+
+## merge | Két számla ugyanarra | accounts
+? egyesítés, összevonás, ismétlődő számla, tranzakciók áthelyezése
+1. A {{Show all accounts}} listában tartsa az ujját azon, amelyet nem tart meg, és koppintson erre: {{Edit account}}.
+2. Koppintson erre: {{Delete account}}, majd erre: {{Move its transactions…}}.
+3. Válassza ki azt, amelyet megtart.
+Minden tranzakciója átkerül oda, és semmi sem vész el. A két számla pénznemének egyeznie kell.
+@ accounts
+
+## missing | Valami nincs meg
+? elveszett, eltűnt, nem találom, üres, rejtett
+- Hiányzik egy számla a listából: lehet, hogy rejtett, vagy még nem volt tranzakciója. Koppintson a pontokra, és kapcsolja be ezt: {{Show hidden and unused}}.
+- Hiányzik egy tranzakció: nézze meg itt: {{Review}}, és itt is: {{Skipped}}. Csak megerősítés után számít.
+- A bank nem hoz újat: koppintson erre: {{Check bank now}}. Egy kártyás fizetésnél napokba telhet, amíg a bank jelzi.
+- Az egész könyv másképp néz ki: nem másik könyv van nyitva? Koppintson a könyvekre bal felül a {{Accounts}} lapon.
+- Valamit töröltek: nyissa meg az előző napi mentést külön könyvként, és írja be újra.
+@ find, backup, link
+
+## words | A könyvelők szavai
+? szószedet, szótár, meghatározás, jelentés, kifejezések
+- Szállítói tartozások: bejövő számlák, amelyeket még nem fizetett ki.
+- Vevőkövetelések: kimenő számlák, amelyeket az ügyfelek még nem fizettek ki.
+- Elhatárolás: valami akkor számít, amikor megtörténik, nem amikor kifizetik.
+- Eszköz: ami az Öné.
+- Számlatükör: az összes számla listája.
+- Követel és tartozik: egy tétel két oldala. Egyik sem jó vagy rossz.
+- Értékcsökkenés: egy nagyobb dolog bekerülési értéke a használat éveire elosztva.
+- Saját tőke: amije van, mínusz amivel tartozik.
+- Üzleti év: az a tizenkét hónap, amelyről adót vall be.
+- Főkönyv: minden tétel, számláról számlára.
+- Bruttó és nettó: valaminek a levonása előtt és után.
+- Kötelezettség: amivel tartozik.
+- Könyvelés: valaminek a számlákra írása.
+- Egyeztetés: a könyv összevetése egy kivonattal.
+- Eredménytartalék: a korábbi évek vállalkozásban maradt nyeresége.
+- Próbaegyenleg: minden egyenleg egy listában, hogy látsszon, a két oldal egyenlő.
+- Leírás: amiről lemond, és költségként számol el.
+@ kinds, double

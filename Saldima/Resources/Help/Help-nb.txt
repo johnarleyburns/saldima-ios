@@ -41,27 +41,27 @@ Penger oppstår aldri og forsvinner aldri. De flytter fra én konto til en annen
 - Du kjøper papir for 200 med kortet: 200 mer på Kontorrekvisita, 200 mer i gjeld på kortet.
 - En kunde betaler deg 5000: 5000 mer i banken, og 5000 i inntekt.
 - Du flytter 3000 til sparekontoen: 3000 mindre på den ene kontoen, 3000 mer på den andre. Ingenting er tjent eller brukt.
-Det du eier minus det du skylder, er ditt. Det kalles egenkapital. Inntekter gjør den større, og utgifter gjør den mindre.
-Du trenger ikke ordene debet og kredit i Saldima. For dem som vil ha dem: debet øker det du eier og utgiftene, kredit øker det du skylder, egenkapitalen og inntektene.
+Det du eier minus det du skylder, er ditt. Det kalles egenkapital. Inntekter gjør den større, og kostnader gjør den mindre.
+Du trenger ikke ordene debet og kredit i Saldima. For dem som vil ha dem: debet øker det du eier og kostnadene, kredit øker det du skylder, egenkapitalen og inntektene.
 > Hvis de to sidene ikke ble null, ville noe være glemt. Saldima lagrer ikke en slik postering.
 @ accounts, expense, kinds
 
 ## kinds | De fem slagene kontoer
-? eiendel, gjeld, egenkapital, inntekt, utgift, type, kategori
+? eiendel, gjeld, egenkapital, inntekt, kostnad, type, kategori
 - Eiendeler er det du eier: bankkontoer, kontanter, utstyr og det kunder fortsatt skylder deg.
 - Gjeld er det du skylder: kredittkort, lån, merverdiavgift du har krevd inn, og regninger du ikke har betalt.
 - Egenkapital er det som er igjen til deg: det du har skutt inn, det du har tatt ut, og overskuddet fra tidligere år.
 - Inntekter er hvor penger kommer fra: salg, honorarer, renter.
-- Utgifter er hva penger går til: husleie, forsyninger, reiser.
-Eiendeler, gjeld og egenkapital har en saldo på enhver dag. Det er balansen din. Inntekter og utgifter telles over en tid, for eksempel en måned. Det er resultatregnskapet ditt.
-> En kategori er også en konto. Når Saldima spør om en kategori, vises kontoene dine for inntekter og utgifter.
+- Kostnader er hva penger går til: husleie, forsyninger, reiser.
+Eiendeler, gjeld og egenkapital har en saldo på enhver dag. Det er balansen din. Inntekter og kostnader telles over en tid, for eksempel en måned. Det er resultatregnskapet ditt.
+> En kategori er også en konto. Når Saldima spør om en kategori, vises kontoene dine for inntekter og kostnader.
 @ double, accounts, balance-sheet, income-statement
 
 ## accounts | Legg til og ordne kontoer | accounts
 ? ny konto, kontoplan, kategori, gi nytt navn, flytt, slett, skjul, gruppe, nummer
 1. Trykk på {{Show all accounts}} i {{Accounts}}, og deretter på knappen for en ny konto øverst.
 2. Skriv et navn og velg hvilken type det er.
-3. Under {{Inside}} velger du kontoen den hører til, for eksempel Utgifter.
+3. Under {{Inside}} velger du kontoen den hører til, for eksempel Kostnader.
 4. Trykk på {{Save}}.
 Hold fingeren på en konto i listen og trykk på {{Edit account}} for å endre den. Der kan du også nummerere kontoene i den, gi den en farge, skjule den eller slette den. Har den transaksjoner, blir du spurt hvor de skal.
 - Færre kontoer er lettere å holde styr på. Legg til en når du vil se totalen i en rapport.
@@ -72,7 +72,7 @@ Hold fingeren på en konto i listen og trykk på {{Edit account}} for å endre d
 
 # Hver dag
 
-## expense | Bokfør en utgift eller inntekt | -
+## expense | Bokfør en kostnad eller inntekt | -
 ? legg til, ny postering, registrer, bruk, kjøp, salg, for hånd, transaksjon
 1. Trykk på + øverst i {{Accounts}}.
 2. Velg {{Expense}}, {{Income}} eller {{Transfer}}.
@@ -94,12 +94,12 @@ Det står ofte mer enn én ting på en kvittering: papir til kontoret, og lunsj.
 
 ## transfer | Flytt penger mellom dine egne kontoer | -
 ? overføring, sparing, betal kredittkort, kortbetaling, minibank, ta ut kontanter
-Å flytte penger er verken en inntekt eller en utgift, så det har ingen kategori.
+Å flytte penger er verken en inntekt eller en kostnad, så det har ingen kategori.
 1. Begynn en ny postering og velg {{Transfer}}.
 2. Velg hvor pengene kommer fra og hvor de går.
 3. Skriv beløpet og trykk på {{Save}}.
 Bruk dette til å:
-- betale kredittkortet fra bankkontoen. Det du kjøpte, var en utgift allerede den dagen du kjøpte det.
+- betale kredittkortet fra bankkontoen. Det du kjøpte, var en kostnad allerede den dagen du kjøpte det.
 - ta ut kontanter i en minibank: fra banken til Kontanter.
 - sette penger inn på sparekontoen.
 > Er begge kontoene koblet til, melder hver bank sin egen side. Bokfør den ene som en overføring, og match den andre med den i {{Review}}.
@@ -247,8 +247,8 @@ Sjekk startsaldoen også. Er den ikke den fra forrige kontoutskrift, er noe avst
 ? pengeskrin, kasse, minibank, tips, småbeløp
 1. Legg til en konto av typen {{Cash}}, hvis det ikke er noen.
 2. Når du tar ut penger fra banken, bokfører du en overføring fra banken til den.
-3. Bokfør det du betaler fra den, som enhver annen utgift.
-Tell kontantene av og til. Er det mindre enn regnskapet sier, bokfører du forskjellen som en utgift, for eksempel under Annet.
+3. Bokfør det du betaler fra den, som enhver annen kostnad.
+Tell kontantene av og til. Er det mindre enn regnskapet sier, bokfører du forskjellen som en kostnad, for eksempel under Annet.
 > En kvittering for hvert beløp er mer verdt enn en perfekt opptelling.
 @ transfer, receipt
 
@@ -270,7 +270,7 @@ Gjør det så til en vane: sorter {{Review}} én gang i uken, avstem én gang i 
 ## cash-accrual | Kontantprinsippet eller periodisering?
 ? forskjell på kontantprinsippet og periodiseringsprinsippet, metode, når teller inntekt
 De to måtene skiller seg i når noe teller.
-- Når den er betalt (kontantprinsippet): en faktura teller som inntekt den dagen pengene kommer, og en regning som utgift den dagen du betaler den. Det er enklere, og mange små bedrifter bruker det.
+- Når den er betalt (kontantprinsippet): en faktura teller som inntekt den dagen pengene kommer, og en regning som kostnad den dagen du betaler den. Det er enklere, og mange små bedrifter bruker det.
 - På sin egen dato (periodiseringsprinsippet): en faktura teller den dagen du skriver den, enten den er betalt eller ikke. Det viser bedre hvordan en måned virkelig gikk, og større bedrifter må ofte bruke det.
 Du velger én gang, i {{Invoices and bills}} under prikkene. Det gjelder både fakturaer og regninger.
 > Bruk den måten skattemeldingen din bruker. Er du ikke sikker, spør du den som lager den, før du begynner. Å endre det senere kan kreve tillatelse fra skattemyndigheten.
@@ -343,10 +343,10 @@ En kreditnota tar tilbake hele eller en del av en faktura som kunden allerede ha
 
 ## bill | Bokfør og betal en regning | vendors
 ? leverandør, gjeld, skylder, forfall
-Bokfør en regning når den kommer og først betales senere. Betaler du med en gang, er en vanlig utgift nok.
+Bokfør en regning når den kommer og først betales senere. Betaler du med en gang, er en vanlig kostnad nok.
 1. Velg {{Bills}} i {{Invoices and bills}} og trykk på +.
 2. Velg leverandøren, og skriv nummeret som står på regningen.
-3. Skriv linjene med utgiftskategoriene sine, og når den forfaller. Lagre og bokfør den.
+3. Skriv linjene med kostnadskategoriene sine, og når den forfaller. Lagre og bokfør den.
 4. Når du betaler, åpner du den og trykker på {{Record a payment}}, eller bokfører det fra {{Review}} når banken melder det.
 Førstesiden i {{Accounts}} sier fra når noe forfaller innen en uke.
 > Du kan viderefakturere en kostnad til en kunde: velg navnet på regningen, så tilbys den når du skriver kundens neste faktura.
@@ -386,7 +386,7 @@ Avgiften kundene betaler deg, er ikke din inntekt. Du oppbevarer den for skattem
 1. Trykk på {{Sales taxes}} i {{More}} og legg til en: navnet, satsen og en konto blant gjelden din der den venter.
 2. Velg den på linjene i fakturaene dine. Angi om prisen er med avgift.
 3. På slutten av perioden åpner du rapporten {{Sales tax statement}}. Den viser hva du solgte og hvilken avgift som hører til.
-4. Når du betaler skattemyndigheten, bokfører du en overføring fra banken til kontoen der avgiften ventet. Det er ikke en utgift.
+4. Når du betaler skattemyndigheten, bokfører du en overføring fra banken til kontoen der avgiften ventet. Det er ikke en kostnad.
 - Får du tilbake avgiften på dine egne kjøp, velger du en avgift på regninger også, med sin egen konto.
 - Gjør du ikke det, er den en del av hva tingen kostet.
 > Flytt avgiften til en sparekonto etter hvert som den kommer inn. Da er den der når den skal betales.
@@ -408,7 +408,7 @@ Av en bruttolønn på 20 000 med 4000 i trekk når 16 000 fram til medarbeideren
 1. Begynn en ny postering og velg {{Expense}}, betalt fra banken, på 16 000.
 2. Trykk på {{Split…}}. Sett 20 000 på Lønn.
 3. Sett -4000 på en gjeldskonto som Skyldig skattetrekk.
-4. Bokfør din egen del av avgiftene som en utgift som også går til Skyldig skattetrekk.
+4. Bokfør din egen del av avgiftene som en kostnad som også går til Skyldig skattetrekk.
 5. Når du betaler skattemyndigheten, bokfører du en overføring fra banken til Skyldig skattetrekk.
 Etter det skal Skyldig skattetrekk være tilbake på null. Er den ikke det, er noe ikke betalt eller ikke bokført.
 > Lagre den med {{Repeat…}} og endre beløpene hver gang.
@@ -416,32 +416,32 @@ Etter det skal Skyldig skattetrekk være tilbake på null. Er den ikke det, er n
 
 ## owner | Betal deg selv, og skyt inn penger
 ? betal meg selv, uttak, innskudd, lønn, eier, egenkapital, privat
-Det en eneeier tar ut, er verken en utgift eller en lønn. Det er dine egne penger som flytter ut av bedriften.
+Det en eneeier tar ut, er verken en kostnad eller en lønn. Det er dine egne penger som flytter ut av bedriften.
 1. Legg til to kontoer av typen {{Equity}}: Private innskudd og Privatuttak.
 2. Når du tar ut penger, bokfører du en overføring fra banken til Privatuttak.
 3. Når du skyter inn penger, bokfører du en overføring fra Private innskudd til banken.
-Kjøpte du noe privat med bedriftens kort? Velg Privatuttak som kategori i {{Review}}. Betalte du noe for bedriften med egne penger? Bokfør utgiften, betalt fra Private innskudd.
+Kjøpte du noe privat med bedriftens kort? Velg Privatuttak som kategori i {{Review}}. Betalte du noe for bedriften med egne penger? Bokfør kostnaden, betalt fra Private innskudd.
 > I et aksjeselskap får eiere som arbeider der, som regel lønn. Spør regnskapsføreren din hva som gjelder for deg.
 @ kinds, payroll, transfer
 
 ## equipment | Kjøp utstyr og avskriv det
 ? avskrivning, anleggsmiddel, datamaskin, maskin, bil, driftsmidler
-Noe du bruker i årevis, er først en eiendel. Kostnaden blir til en utgift litt etter litt.
+Noe du bruker i årevis, er først en eiendel. Prisen blir til en kostnad litt etter litt.
 1. Legg til en konto av typen {{Something you own}}, for eksempel Utstyr, og en i den for det som er avskrevet.
 2. Når du kjøper det, bokfører du en overføring fra banken til Utstyr.
-3. Én gang i året, eller én gang i måneden, bokfører du en utgift under Avskrivninger, betalt fra kontoen for det avskrevne.
+3. Én gang i året, eller én gang i måneden, bokfører du en kostnad under Avskrivninger, betalt fra kontoen for det avskrevne.
 Eksempel: en maskin til 50 000 som varer i fem år, gir 10 000 i avskrivning hvert år.
 > Skatteregler lar deg av og til trekke fra alt det første året, eller har faste levetider for hvert slags ting. Spør regnskapsføreren din om beløpene, og la regnskapet følge dem.
 @ repeat, year-close, taxes
 
 ## loan | Ta et lån og betal det tilbake | scheduled
 ? boliglån, billån, rente, avdrag, lån
-En betaling har to deler. Det som betaler ned lånet, er ikke en utgift. Renten er det.
+En betaling har to deler. Det som betaler ned lånet, er ikke en kostnad. Renten er det.
 1. Legg til en konto av typen {{Something you owe}} for lånet.
 2. Når pengene kommer, bokfører du en overføring fra lånet til banken. Betaler lånet et kjøp, overfører du fra lånet til det du kjøpte.
 3. Trykk på + i {{Scheduled}} og sett opp betalingen slik den gjentas.
 4. Trykk på {{Pay back a loan…}} og skriv hva som fortsatt skyldes, renten i året og hvor mange betalinger som er igjen.
-5. Velg lånet for den første delen og en utgift som Renter for den andre.
+5. Velg lånet for den første delen og en kostnad som Renter for den andre.
 {{Every payment}} viser hva hver betaling betaler ned, og hva som fortsatt skyldes etterpå.
 > Sammenlign saldoen på lånet med årsoppgaven fra banken, og rett forskjellen som rente.
 @ loan-calculator, repeat, transfer
@@ -486,12 +486,26 @@ Holder tjenesten på penger i flere dager, gir du den en egen konto, som en bank
 5. Gi regnskapsføreren din resultatregnskapet, balansen og hovedboken, eller hele regnskapet.
 Alle andre steder har resultatregnskapet for året tallene skjemaet ditt spør etter.
 > Denne hjelpen forklarer hvordan man fører regnskap. Den er ikke skatteråd, og reglene er forskjellige fra sted til sted.
-@ income-statement, year-close, card-fees
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C for virksomheten din | taxReport
+? enkeltpersonforetak, qualified joint venture, ektefelle, ektepar, w-2, selvstendig, fradrag, 1040
+For USA. Ha én bok for hver virksomhet og én for de private pengene dine.
+1. I {{More}} trykker du på {{US tax return}} og så på {{Accounts on the return}}.
+2. Under {{This book is for}} velger du et enkeltpersonforetak, et ektepars virksomhet eller private penger. Et ektepar skriver også begge navnene og andelen til den første.
+3. Trykk på {{Suggest lines for all accounts}}. Se først på dem under {{Please check these}}, og trykk på en konto for å endre linjen. Trykk så på {{Use these}}.
+4. Åpne rapporten {{Schedule C (US)}}. Den følger skjemaet linje for linje ned til nettoresultatet, med en kolonne for hver ektefelle.
+5. Del den som PDF eller som en fil til skatteprogrammer. For et ektepar er det to skjemaer i filen.
+- Avskrivninger og hjemmekontoret er med i rapporten, men ikke i filen. Skriv dem inn i skatteprogrammet.
+- En overføring til pensjons- eller helsesparing er ikke en utgift, så den er ikke med i skattemeldingen her.
+- Et ektepar som eier virksomheten gjennom et LLC, kan vanligvis ikke gjøre det slik. Noen stater med formuesfellesskap er et unntak. Spør skatterådgiveren din.
+> Denne hjelpen forklarer hvordan man fører regnskap. Den er ikke skatteråd, og reglene er forskjellige fra sted til sted.
+@ taxes, equipment, owner
 
 ## year-close | Avslutt et år | yearClosing
 ? avslutningsposteringer, opptjent egenkapital, nytt år, årsslutt, årsoppgjør
-Du må ikke. Rapporter viser hvert år for seg, og inntekter og utgifter begynner på null i hvert av dem.
-Avslutt et år hvis regnskapsføreren din vil det, eller hvis du vil ha inntekter og utgifter på null i listen over kontoer:
+Du må ikke. Rapporter viser hvert år for seg, og inntekter og kostnader begynner på null i hvert av dem.
+Avslutt et år hvis regnskapsføreren din vil det, eller hvis du vil ha inntekter og kostnader på null i listen over kontoer:
 1. Lag en sikkerhetskopi.
 2. Trykk på {{Close a year}} i {{More}} og velg den siste dagen i året.
 3. Velg egenkapitalkontoen som får overskuddet, for eksempel Opptjent egenkapital.
@@ -531,7 +545,7 @@ Den viser én dag. Det du eier, står på den ene siden. Det du skylder, og det 
 ? overskudd og underskudd, resultat, margin, omsetning
 Det viser en tid: hva som kom inn, hva som gikk ut, og hva som er igjen. Den siste linjen er overskuddet ditt.
 - Sett tolv måneder ved siden av hverandre under {{Options}}. Måneder som skiller seg ut, er verdt en titt.
-- Sammenlign hver utgift med inntektene dine. En husleie som var 10 % og nå er 20 %, sier at salget har falt.
+- Sammenlign hver kostnad med inntektene dine. En husleie som var 10 % og nå er 20 %, sier at salget har falt.
 - Overskudd er ikke kontanter. Å betale ned et lån eller kjøpe en maskin tar penger fra banken og er ikke med her. Se på kontantstrømmen for det.
 @ balance-sheet, cash-flow, cash-accrual
 
@@ -742,5 +756,5 @@ Alle transaksjonene flytter dit, og ingenting går tapt. Begge kontoene må ha s
 - Avstemming: å sjekke regnskapet ditt mot en kontoutskrift.
 - Opptjent egenkapital: overskudd fra tidligere år som ble i bedriften.
 - Råbalanse: alle saldoer på én liste, for å se at de to sidene er like.
-- Avskriving av en fordring: noe du gir opp og regner som en utgift.
+- Avskriving av en fordring: noe du gir opp og regner som en kostnad.
 @ kinds, double

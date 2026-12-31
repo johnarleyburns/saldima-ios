@@ -488,7 +488,21 @@ If the processor holds money for days, give it an account of its own, like a ban
 5. Give your accountant the income statement, the balance sheet and the general ledger, or the whole book.
 Everywhere else, the income statement for the year has the numbers that your form asks for.
 > This help explains how to keep books. It is not tax advice, and rules differ from place to place.
-@ income-statement, year-close, card-fees
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C for your business | taxReport
+? sole proprietor, qualified joint venture, spouse, married couple, w-2, self-employed, deduction, 1040
+For the US. Keep one book for each business, and one for your private money.
+1. In {{More}}, tap {{US tax return}}, then {{Accounts on the return}}.
+2. Under {{This book is for}}, choose a sole proprietorship, a business of a married couple, or private money. A couple also types both names and the first one's share.
+3. Tap {{Suggest lines for all accounts}}. Look first at the ones under {{Please check these}}, and tap an account to change its line. Then tap {{Use these}}.
+4. Open the report {{Schedule C (US)}}. It follows the form line by line down to the net profit, with a column for each spouse of a couple.
+5. Share it as a PDF, or as a file for tax software. For a couple, that file holds two forms.
+- Depreciation and the home office are in the report, but not in the file. Enter them in the tax program.
+- A transfer to a retirement or health savings account is not an expense, so it is not on the return here.
+- A couple that owns its business through an LLC usually cannot file this way. Some states with community property are an exception. Ask your tax adviser.
+> This help explains how to keep books. It is not tax advice, and rules differ from place to place.
+@ taxes, equipment, owner
 
 ## year-close | Close a year | yearClosing
 ? closing entries, retained earnings, new year, year end

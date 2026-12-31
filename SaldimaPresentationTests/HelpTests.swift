@@ -45,7 +45,7 @@ struct HelpTests {
         ("payroll", "payroll"), ("sales tax", "sales-tax"), ("How do I record payroll?", "payroll"), ("refund", "credit-note"),
         ("loan", "loan"), ("how do I pay myself", "owner"), ("depreciation", "equipment"), ("reconcile", "reconcile"), ("restore", "backup"),
         ("stripe", "card-fees"), ("debit", "double"), ("What is the difference between cash and accrual?", "cash-accrual"), ("mortgage", "loan"),
-        ("schedule c", "taxes"), ("write an invoice", "invoice"), ("split", "split"), ("TAN", "german-bank"), ("bad debts", "bad-debt"),
+        ("schedule c", "schedule-c"), ("write an invoice", "invoice"), ("split", "split"), ("TAN", "german-bank"), ("bad debts", "bad-debt"),
     ])
     func looking(_ typed: String, _ id: String) throws {
         let found = try HelpBook(Self.text("en")).pages(about: typed).map(\.id)

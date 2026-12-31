@@ -24,6 +24,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case securities, priceChart
     /// What goes on the American tax return, asked for with `RunTaxReturn`.
     case taxReturn
+    /// One form for each business of a person, with all its sums. It is asked for in the same way.
+    case scheduleC
     /// Of one account. It is opened from that account.
     case register
     /// About one customer, vendor, employee or job, asked for with `RunParty`. It is opened from there.
@@ -53,6 +55,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
         default: false
         }
     }
+    /// About the American tax return.
+    public var isTaxReturn: Bool { self == .taxReturn || self == .scheduleC }
     /// Its days are still to come.
     public var looksAhead: Bool { self == .balanceForecast || self == .plannedSummary }
 }
