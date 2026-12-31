@@ -13,7 +13,7 @@ public final class ListExportModel {
         switch list {
         case .accounts: say("All accounts")
         case .entries: say("Entries, one line for each account")
-        case .shortEntries: say("Entries, one line for each")
+        case .shortEntries: say("One line for each entry")
         }
     }
 

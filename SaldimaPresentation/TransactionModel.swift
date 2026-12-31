@@ -2,6 +2,7 @@
 import Foundation
 import Observation
 
+import SaldimaBook
 import SaldimaClient
 import SaldimaCore
 
@@ -120,6 +121,21 @@ public final class TransactionModel {
         guard let transaction else { return [] }
         return [(say("Number"), transaction.num), (say("Notes"), transaction.notes)]
             .filter { !$0.1.isEmpty }.map { DateFact(label: $0.0, value: $0.1) }
+    }
+
+    /// The page that the entry is linked to.
+    public var page: URL? { transaction?.docLink.flatMap(BookTransaction.page) }
+    /// A file that desktop GnuCash knows, by its name. The phone cannot open it.
+    public var linkedFile: String? {
+        guard let link = transaction?.docLink, !link.isEmpty, page == nil, !PhoneBooks.isReceiptPath(link) else { return nil }
+        let name = link.split(separator: "/").last.map(String.init) ?? link
+        return name.removingPercentEncoding ?? name
+    }
+    public var canLink: Bool { canChange && !hasReceipt }
+
+    public func link(to address: String) async {
+        guard canLink else { return }
+        if await change(SetLink(transactionId: header.id, link: address), or: say("That was not saved. Please try again.")) { await reload() }
     }
 
     /// Not before it is known, and not when GnuCash has locked it.
@@ -247,5 +263,13 @@ public final class TransactionModel {
         case .refused(let message): message
         default: say("The receipt could not be loaded.")
         }
+    }
+}
+
+extension BookTransaction {
+    /// Only pages on the web are opened. Anything else in a book can be from anywhere.
+    static func page(_ link: String) -> URL? {
+        guard let url = URL(string: link), ["https", "http"].contains(url.scheme?.lowercased()), url.host()?.contains(".") == true else { return nil }
+        return url
     }
 }

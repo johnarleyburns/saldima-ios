@@ -56,6 +56,7 @@ struct SaldimaApp: App {
                 germanBankList: Bundle.main.url(forResource: "GermanBanks", withExtension: "gz").flatMap { try? Data(contentsOf: $0) }.map(GermanBankList.init) ?? GermanBankList(),
                 wait: { try await Task.sleep(for: .seconds($0)) },
                 apple: AppleCloudAssistant.ifOffered,
+                help: .ofThisApp,
                 cryptography: cryptography,
                 clock: SystemClock()
             ),

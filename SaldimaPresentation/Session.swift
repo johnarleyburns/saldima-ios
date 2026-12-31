@@ -20,6 +20,7 @@ public final class Session {
     public let securities: SecuritiesModel
     public let quotes: QuotesModel
     public let find: FindModel
+    public let help: HelpBook
     /// What a bank wants to know while it is asked.
     public let talk = BankTalkModel()
     public let tools: any ToolCaller
@@ -73,7 +74,8 @@ public final class Session {
             await overview.refreshAfterChange()
             if prices.isKnown { await prices.load() }
         }
-        find = FindModel(tools: tools, overview: overview, saved: savedReports, clock: parts.clock, when: parts.when)
+        find = FindModel(tools: tools, overview: overview, saved: savedReports, help: parts.help, clock: parts.clock, when: parts.when)
+        help = parts.help
         review.openDocuments = { [business] in business.open($0) }
         review.onPaid = { [business] in await business.load() }
         plans.onChange = { [weak self] in await self?.bookChanged() }
@@ -277,12 +279,13 @@ public struct AppParts: Sendable {
     /// Seconds between two questions to a bank.
     let wait: @Sendable (Int) async throws -> Void
     let apple: (any Assistant)?
+    let help: HelpBook
     let passwordWork: Int
 
     public init(
         books: PhoneBooks, transport: any HTTPTransport, bankKeys: any BankKeys, vault: any SecretVault,
         files: any CacheFiles, outsideFile: any OutsideFile, backupFolder: any BackupFolder, backupPassword: any BackupPassword,
-        assistantSecret: any AssistantSecret, quoteSecret: any AssistantSecret, pause: @escaping @Sendable () async -> Void, pages: any StatementPages, germanBanks: String = "", germanBankList: GermanBankList = GermanBankList(), wait: @escaping @Sendable (Int) async throws -> Void = { _ in }, apple: (any Assistant)? = nil,
+        assistantSecret: any AssistantSecret, quoteSecret: any AssistantSecret, pause: @escaping @Sendable () async -> Void, pages: any StatementPages, germanBanks: String = "", germanBankList: GermanBankList = GermanBankList(), wait: @escaping @Sendable (Int) async throws -> Void = { _ in }, apple: (any Assistant)? = nil, help: HelpBook = HelpBook(),
         cryptography: any Cryptography, clock: any Clock, ids: any IDGenerator = SystemIDGenerator(),
         when: WhenText = WhenText(), passwordWork: Int = 16
     ) {
@@ -297,6 +300,7 @@ public struct AppParts: Sendable {
         self.germanBankList = germanBankList
         self.wait = wait
         self.apple = apple
+        self.help = help
         self.passwordWork = passwordWork
         self.books = books
         self.transport = transport

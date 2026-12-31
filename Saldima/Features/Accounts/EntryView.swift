@@ -219,6 +219,9 @@ private struct LoanView: View {
                 } footer: {
                     if let payment = loan.payment(currency: currency) { Text(say("Each payment is \(payment).")) }
                 }
+                if loan.payment(currency: currency) != nil {
+                    Section { NavigationLink("Every payment") { LoanPlanView(payments: loan.plan(currency: currency)) } }
+                }
             }
             .navigationTitle("Loan")
             .navigationBarTitleDisplayMode(.inline)
@@ -242,5 +245,23 @@ private struct LoanView: View {
             Text(title).layoutPriority(1).accessibilityHidden(true)
             TextField(empty, text: text).keyboardType(keyboard).multilineTextAlignment(.trailing).accessibilityLabel(Text(title))
         }
+    }
+}
+
+/// What each payment of a loan pays back, and what is interest.
+private struct LoanPlanView: View {
+    let payments: [LoanModel.Payment]
+
+    var body: some View {
+        List(payments) { payment in
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                LabeledContent(say("Payment \(count: payment.id)")) { Text(payment.left).font(.saldimaRowAmount) }
+                Text(say("\(payment.back) paid back, \(payment.interest) interest")).font(.saldimaCaption).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        }
+        .navigationTitle("Every payment")
+        .navigationSubtitle("What is still owed after each one")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -17,7 +17,7 @@ struct BookRulesView: View {
                     if model.isLocking {
                         LabeledContent("Older than this many days") {
                             TextField("Days", value: Binding(get: { model.lockDays }, set: { set(max(1, $0)) }), format: .number.grouping(.never))
-                                .keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                                .keyboardType(.numberPad).multilineTextAlignment(.trailing).fixedSize()
                         }
                     }
                 } footer: {

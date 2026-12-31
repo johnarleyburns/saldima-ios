@@ -58,7 +58,7 @@ struct InvoiceCurrencyTests {
         #expect(model.openText(posted) == "\u{20AC}100.00")
         // On the front page it counts in the currency of the book.
         #expect(posted.worth?.rawValue == "115.00")
-        #expect(model.summary == "$115.00 to come in")
+        #expect(model.summary == "$115.00 to come in, $115.00 due within a week")
         #expect(model.debtors.map(\.amount) == ["\u{20AC}100.00"])
         #expect(model.page(for: posted.id)?.left.value == "\u{20AC}100.00")
         let holder = try await tools.call(GetOverview()).accounts.first { $0.type == "RECEIVABLE" && $0.currency == "EUR" }

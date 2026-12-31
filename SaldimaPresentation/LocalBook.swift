@@ -88,6 +88,7 @@ public actor LocalBook: ToolCaller {
         case let call as RemoveAccount: return (try await removeAccount(call), [])
         case let call as ExportList: return (try await exportList(call), [])
         case let call as TakeList: return (try await takeList(call), [])
+        case let call as SetLink: return (try await setLink(call), [])
         case is GetBookRules: return (try await bookRules(), [])
         case let call as SetBookRules: return (try await setBookRules(call), [])
         case is ListSecurities: return (try await listSecurities(), [])

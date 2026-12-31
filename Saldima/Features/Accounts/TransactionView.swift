@@ -15,6 +15,8 @@ struct TransactionView: View {
     @State private var asksToVoid = false
     @State private var reason = ""
     @State private var checks: CheckModel?
+    @State private var asksForLink = false
+    @State private var link = ""
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -40,6 +42,11 @@ struct TransactionView: View {
                 Section {
                     ForEach(model.extras) { LabeledContent($0.label, value: $0.value) }
                 }
+            }
+            if let page = model.page {
+                Section("Linked document") { Link(page.host() ?? page.absoluteString, destination: page) }
+            } else if let file = model.linkedFile {
+                Section { LabeledContent("Linked document", value: file) } footer: { Text("This file is on a computer. Desktop GnuCash can open it.") }
             }
             Section("Receipt") {
                 if model.receipt != .none { receipt }
@@ -87,6 +94,13 @@ struct TransactionView: View {
         } message: {
             Text("It stays in the book and counts for nothing. You can take this back.")
         }
+        .alert("Link to a web page", isPresented: $asksForLink) {
+            TextField("https://", text: $link).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+            Button("Save") { Task { await model.link(to: link) } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("An invoice or a contract that you keep online, for example.")
+        }
         .sheet(item: $entry) { EntryView(app: app, model: $0) }
         .sheet(item: $checks) { ChecksView(app: app, model: $0) }
         .takesReceiptPhoto(from: $source) { photo, _ in
@@ -107,6 +121,10 @@ struct TransactionView: View {
                 Button("Copy", systemImage: "plus.square.on.square") { entry = session.copy(of: model) }
                 Button("Repeat\u{2026}", systemImage: "repeat") { entry = session.plan(like: model) }
                 Button("Print check", systemImage: "printer") { checks = session.checks(for: model.id) }
+            }
+            if model.canLink {
+                Button("Link to a web page", systemImage: "link") { (link, asksForLink) = (model.page?.absoluteString ?? "", true) }
+                if model.page != nil || model.linkedFile != nil { Button("Remove the link", systemImage: "xmark") { Task { await model.link(to: "") } } }
             }
             if model.canChange {
                 Button("Void\u{2026}", systemImage: "nosign") { (reason, asksToVoid) = ("", true) }

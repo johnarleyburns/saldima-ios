@@ -77,6 +77,11 @@ public final class BusinessModel {
                 let overdue = text(late, currency)
                 return kind == .invoice ? say("\(amount) to come in, \(overdue) overdue") : say("\(amount) to pay, \(overdue) overdue")
             }
+            // GnuCash reminds of these a week ahead, with a window. Here, a line does.
+            if let soon = Self.worth(all.filter(isSoon)), soon.num > 0 {
+                let next = text(soon, currency)
+                return kind == .invoice ? say("\(amount) to come in, \(next) due within a week") : say("\(amount) to pay, \(next) due within a week")
+            }
             return kind == .invoice ? say("\(amount) to come in") : say("\(amount) to pay")
         }
         return parts.isEmpty ? say("Nothing open") : parts.joined(separator: ", ")
@@ -105,6 +110,12 @@ public final class BusinessModel {
 
     private func isLate(_ one: Document) -> Bool {
         guard let due = one.due, due < when.dayOf(clock.now()) else { return false }
+        return !Self.isZero(one.open) && !one.open.rawValue.hasPrefix("-")
+    }
+
+    private func isSoon(_ one: Document) -> Bool {
+        let today = when.dayOf(clock.now())
+        guard let due = one.due, due >= today, today.days(to: due) <= 7 else { return false }
         return !Self.isZero(one.open) && !one.open.rawValue.hasPrefix("-")
     }
 
@@ -465,6 +476,12 @@ public struct PartnerText: Equatable, Sendable {
     /// Of an employee.
     public var cardAccount: Guid?
     public var currency: String?
+    public var fax = "", shipName = "", shipAddress = ""
+    /// As typed: in percent, and in money.
+    public var discount = "", creditLimit = ""
+    public var tax: Guid?
+    public var includesTax = false
+    private let hasExtras: Bool
 
     public init(_ partner: ListBusiness.Partner) {
         let card = partner.card
@@ -472,12 +489,25 @@ public struct PartnerText: Equatable, Sendable {
         address = card.address.joined(separator: "\n")
         terms = partner.termsId
         (cardAccount, currency) = (card.cardAccountId, card.currency)
+        hasExtras = card.extras != nil
+        if let extras = card.extras {
+            (fax, shipName, shipAddress) = (extras.fax, extras.shipName, extras.shipAddress.joined(separator: "\n"))
+            (discount, creditLimit, tax, includesTax) = (AmountText.typed(extras.discount), AmountText.typed(extras.creditLimit), extras.taxId, extras.includesTax)
+        }
     }
+
+    /// Numbers that are none would be lost without a word.
+    public var isComplete: Bool { [discount, creditLimit].allSatisfy { $0.allSatisfy(\.isWhitespace) || InvoiceNumber.money(AmountText.plain($0)).map { $0.num >= 0 } == true } }
+
+    private static func lines(_ address: String) -> [String] { address.split(separator: "\n", maxSplits: 3).map { String($0).replacing("\n", with: ", ") } }
 
     var card: PartnerCard {
         PartnerCard(
-            name: name, contact: contact, address: address.split(separator: "\n", maxSplits: 3).map { String($0).replacing("\n", with: ", ") },
-            phone: phone, email: email, notes: notes, cardAccountId: cardAccount, currency: currency)
+            name: name, contact: contact, address: Self.lines(address),
+            phone: phone, email: email, notes: notes, cardAccountId: cardAccount, currency: currency,
+            extras: hasExtras ? PartnerExtrasCard(
+                fax: fax, shipName: shipName, shipAddress: Self.lines(shipAddress), discount: AmountText.plain(discount), creditLimit: AmountText.plain(creditLimit),
+                taxId: tax, includesTax: tax != nil && includesTax) : nil)
     }
 }
 
@@ -523,6 +553,8 @@ public final class DocumentFormModel: Identifiable {
             job = nil
             // Those costs were another customer's.
             lines.removeAll(where: \.isShared)
+            // What is usual for this customer, in lines that nobody has touched.
+            if lines.allSatisfy(isEmpty) { lines = [] }
             if lines.isEmpty { addLine() }
         }
     }
@@ -627,9 +659,13 @@ public final class DocumentFormModel: Identifiable {
     /// The next line is most often for the same thing.
     public func addLine() {
         let habit = lines.last?.account ?? business.documents.sorted { $0.opened > $1.opened }.lazy.flatMap(\.lines).compactMap(\.accountId).first
-        let last = lines.last
+        let last = lines.last, usual = isNew && last == nil ? business.partners.first { $0.id == partner }?.card.extras : nil
+        // A tax that is gone or hidden is none.
+        let tax = usual?.taxId.flatMap { id in taxRates.first { $0.id == id }?.id }
+        let discount = business.partners.first { $0.id == partner }?.card.extras?.discount ?? ""
         lines.append(DocumentFormLine(
-            id: business.ids.guid(), known: nil, date: nil, account: habit, tax: last?.tax, isTaxIncluded: last?.isTaxIncluded ?? false))
+            id: business.ids.guid(), known: nil, date: nil, account: habit, discount: kind == .invoice ? AmountText.typed(discount) : "", tax: last?.tax ?? tax,
+            isTaxIncluded: last?.isTaxIncluded ?? (tax != nil && usual?.includesTax == true)))
     }
 
     /// Income for an invoice, expenses for a bill.

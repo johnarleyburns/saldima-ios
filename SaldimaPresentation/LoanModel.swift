@@ -33,6 +33,31 @@ public struct LoanModel: Equatable, Sendable {
         }
     }
 
+    public struct Payment: Equatable, Identifiable, Sendable {
+        public let id: Int
+        public let interest: String
+        public let back: String
+        /// What is still owed after it.
+        public let left: String
+    }
+
+    /// Every payment until nothing is owed. The last one takes what rounding has left, so the end is always zero.
+    public func plan(currency: String) -> [Payment] {
+        guard let formulas, let count, let start = LocalBook.cents(of: Self.tidy(owed)) else { return [] }
+        let coins = Money.coins(of: currency)
+        func money(_ formula: String, _ number: Int) -> Money? { LocalBook.cents(of: formula.replacing(": i :", with: ": \(number) :")).flatMap { try? $0.roundedHalfUp(toFraction: coins) } }
+        func text(_ money: Money) -> String { (try? money.written()).flatMap { Amount($0) }.map { AmountText.text($0, currency: currency) } ?? "" }
+        var left = start, rows: [Payment] = []
+        for number in 1...count {
+            guard let interest = money(formulas.interest, number), var back = money(formulas.back, number) else { return [] }
+            if number == count { back = left }
+            guard let rest = try? Money.subtract(left, back) else { return [] }
+            left = rest
+            rows.append(Payment(id: number, interest: text(interest), back: text(back), left: text(left)))
+        }
+        return rows
+    }
+
     /// "$1,580.17", to see whether it is the one from the contract.
     public func payment(currency: String) -> String? {
         guard let formulas, let money = LocalBook.cents(of: formulas.whole), let text = try? money.roundedHalfUp(toFraction: Money.coins(of: currency)).written(), let amount = Amount(text) else { return nil }

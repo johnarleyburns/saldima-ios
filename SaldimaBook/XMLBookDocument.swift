@@ -3543,9 +3543,48 @@ extension XMLBookDocument {
             fields: PartnerFields(
                 name: isEmployee && name.isEmpty ? text(node, "username") : name, contact: isEmployee ? "" : part("name"), address: (1...4).map { part("addr\($0)") },
                 phone: part("phone"), email: part("email"), notes: text(node, "notes"), isActive: text(node, "active") != "0",
-                card: guidValue(node, localName: "ccard")),
+                card: guidValue(node, localName: "ccard"), extras: isEmployee ? nil : extras(of: node)),
             number: text(node, "id"), terms: guidValue(node, localName: "terms"),
             currency: firstChild(node, localName: "currency").flatMap { firstChild($0, localName: "id") }.map(decodedText))
+    }
+
+    private func extras(of owner: XNode) -> PartnerExtras {
+        var extras = PartnerExtras()
+        if let address = firstChild(owner, localName: "addr") { extras.fax = text(address, "fax") }
+        if let ship = firstChild(owner, localName: "shipaddr") {
+            extras.shipName = text(ship, "name")
+            extras.shipAddress = (1...4).map { text(ship, "addr\($0)") }
+            while extras.shipAddress.last?.isEmpty == true { extras.shipAddress.removeLast() }
+        }
+        extras.discount = rational(text(owner, "discount"))?.normalized() ?? .zero
+        extras.credit = rational(text(owner, "credit"))?.normalized() ?? .zero
+        if ["1", "true"].contains(text(owner, "use-tt")) { extras.tax = guidValue(owner, localName: "taxtable") }
+        extras.includesTax = text(owner, "taxincluded") == "YES"
+        return extras
+    }
+
+    private func setExtras(_ new: PartnerExtras, of owner: XNode, _ prefix: String) {
+        let old = extras(of: owner)
+        guard new != old else { return }
+        if new.fax != old.fax, let address = firstChild(owner, localName: "addr") { set(address, "addr", "fax", new.fax, in: Self.addressOrder) }
+        if new.tax != old.tax {
+            set(owner, prefix, "use-tt", new.tax == nil ? "0" : "1", in: Self.ownerOrder)
+            set(owner, prefix, "taxtable", new.tax?.rawValue ?? "", in: Self.ownerOrder, type: "guid")
+        }
+        if new.includesTax != old.includesTax { set(owner, prefix, "taxincluded", new.includesTax ? "YES" : "NO", in: Self.ownerOrder) }
+        guard prefix == "cust" else { return }
+        func number(_ money: Money) -> String { "\(money.num)/\(money.denom)" }
+        if new.discount != old.discount { set(owner, prefix, "discount", number(new.discount), in: Self.ownerOrder) }
+        if new.credit != old.credit { set(owner, prefix, "credit", number(new.credit), in: Self.ownerOrder) }
+        if new.shipName != old.shipName || new.shipAddress != old.shipAddress {
+            let ship = firstChild(owner, localName: "shipaddr") ?? {
+                let made = XNode(name: "cust:shipaddr", attributes: ["version": "2.0.0"])
+                put(made, into: owner, Self.ownerOrder)
+                return made
+            }()
+            set(ship, "addr", "name", new.shipName, in: Self.addressOrder)
+            for place in 0..<4 { set(ship, "addr", "addr\(place + 1)", new.shipAddress.indices.contains(place) ? new.shipAddress[place] : "", in: Self.addressOrder) }
+        }
     }
 
     func setCurrency(_ code: String, ofOwner guid: Guid) {
@@ -3609,6 +3648,7 @@ extension XMLBookDocument {
         set(node, prefix, "notes", fields.notes, in: Self.ownerOrder)
         set(node, prefix, "active", fields.isActive ? "1" : "0", in: Self.ownerOrder)
         setAddress(of: node, prefix, name: fields.contact, fields, in: Self.ownerOrder)
+        if let extras = fields.extras { counting { setExtras(extras, of: node, prefix) } }
     }
 
     private func setAddress(of node: XNode, _ prefix: String, name: String, _ fields: PartnerFields, in order: [String]) {

@@ -50,12 +50,13 @@ public final class FindModel {
     private let tools: any ToolCaller
     private let overview: OverviewModel
     private let saved: SavedReportsModel
+    private let help: HelpBook
     private let clock: any Clock
     private let when: WhenText
     private static let limit = 100
 
-    init(tools: any ToolCaller, overview: OverviewModel, saved: SavedReportsModel, clock: any Clock, when: WhenText) {
-        (self.tools, self.overview, self.saved, self.clock, self.when) = (tools, overview, saved, clock, when)
+    init(tools: any ToolCaller, overview: OverviewModel, saved: SavedReportsModel, help: HelpBook = HelpBook(), clock: any Clock, when: WhenText) {
+        (self.tools, self.overview, self.saved, self.help, self.clock, self.when) = (tools, overview, saved, help, clock, when)
     }
 
     /// Everything that the answer depends on.
@@ -76,7 +77,7 @@ public final class FindModel {
     public var isFiltered: Bool { filter != Filter() }
     public var accounts: [Overview.Account] { (overview.overview?.accounts ?? []).sorted { $0.path < $1.path } }
     /// Nothing at all has these words.
-    public var foundNothing: Bool { !question.isEmpty && answered == question && rows.isEmpty && features.isEmpty && reports.isEmpty && savedReports.isEmpty && foundAccounts.isEmpty }
+    public var foundNothing: Bool { !question.isEmpty && answered == question && rows.isEmpty && features.isEmpty && reports.isEmpty && savedReports.isEmpty && foundAccounts.isEmpty && helpPages.isEmpty }
 
     // MARK: At once
 
@@ -87,6 +88,9 @@ public final class FindModel {
     public var reports: [ReportName] {
         isFiltered ? [] : ReportModel.groups.flatMap(\.reports).filter { matches(ReportModel.title(of: $0)) }
     }
+
+    /// The best few. All of them are in the help itself.
+    public var helpPages: [HelpBook.Page] { isFiltered ? [] : Array(help.pages(about: question.words).prefix(5)) }
 
     public var savedReports: [SavedReport] { isFiltered ? [] : saved.reports.filter { matches($0.name) } }
 
