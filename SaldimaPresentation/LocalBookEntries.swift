@@ -152,14 +152,36 @@ extension LocalBook {
         return .init(transactionId: call.transactionId)
     }
 
+    /// Also of one that is too old to be changed: that is what it is for.
+    func reverseEntry(_ call: ReverseEntry) async throws -> ReverseEntry.Reply {
+        let store = try opened().store, found = try await stored(call.transactionId, in: store)
+        guard !found.voided, try await store.readOnlyReason(of: found.guid) == nil else {
+            throw ToolFailure(code: .conflict, message: say("GnuCash has locked this transaction, so it cannot be changed."), retryable: false)
+        }
+        try await checkPaysNothing(found, in: store)
+        guard try await store.reversal(of: found.guid) == nil else { throw Self.invalid(say("There is an entry already that reverses this one.")) }
+        try await checkIsOpen(call.date.rawValue, in: store)
+        let ids = ids
+        let new = try await saving { try await store.reverse(found.guid, on: call.date.rawValue, ids: ids) }
+        return .init(transactionId: new)
+    }
+
     func setLink(_ call: SetLink) async throws -> SetLink.Reply {
-        let store = try opened().store, found = try await stored(call.transactionId, in: store), text = call.link.trimmingCharacters(in: .whitespacesAndNewlines)
+        let store = try opened().store, found = try await stored(call.transactionId, in: store)
         try await checkIsFree(found, in: store)
         guard !PhoneBooks.isReceiptPath(found.docLink ?? "") else { throw Self.invalid(say("This entry has a photo of its receipt.")) }
-        let link: String? = text.isEmpty ? nil : text.contains("://") ? text : "https://" + text
-        if let link { guard BookTransaction.page(link) != nil else { throw Self.invalid(say("That is not the address of a web page.")) } }
+        let link = try Self.webLink(call.link)
         try await saving { try await store.attachReceipt(link, to: found.guid) }
         return .init()
+    }
+
+    /// As typed, with or without "https://". Nil for nothing.
+    static func webLink(_ typed: String) throws -> String? {
+        let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        let link = text.contains("://") ? text : "https://" + text
+        guard BookTransaction.page(link) != nil else { throw invalid(say("That is not the address of a web page.")) }
+        return link
     }
 
     func unvoidEntry(_ id: Guid) async throws -> UnvoidEntry.Reply {

@@ -42,9 +42,9 @@ struct ActivityView: View {
                             Button("Import statements", systemImage: "square.and.arrow.down") {
                                 importing = session.importing(to: model.account.id)
                             }
-                            Button("Reconcile", systemImage: "checkmark.circle") {
-                                reconciling = session.reconciling(model.account)
-                            }
+                        }
+                        if model.canReconcile {
+                            Button("Reconcile", systemImage: "checkmark.circle") { reconciling = session.reconciling(model.account) }
                         }
                         NavigationLink(value: Route.register(model.account.id)) { Label("Print or export", systemImage: "printer") }
                         if model.account.type == "BANK" { Button("Print checks", systemImage: "banknote") { checks = session.checks(of: model.account.id) } }
@@ -57,7 +57,7 @@ struct ActivityView: View {
             .sheet(item: $form) { AccountFormView(app: app, model: $0) }
             .sheet(item: $entry) { EntryView(app: app, model: $0) }
             .sheet(item: $importing) { ImportView(app: app, model: $0) }
-            .sheet(item: $reconciling) { ReconcileView(app: app, model: $0) }
+            .sheet(item: $reconciling) { ReconcileView(app: app, session: session, model: $0) }
     }
 
     /// As it is by now: it may have another name, or be gone.
@@ -77,6 +77,11 @@ struct ActivityView: View {
                         .font(.saldimaCaption)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
+                }
+                if !model.balances.isEmpty, !model.days.isEmpty {
+                    DisclosureGroup("Balances") {
+                        ForEach(model.balances) { fact in LabeledContent(fact.label) { Text(fact.value).font(.saldimaRowAmount) } }
+                    }
                 }
                 ForEach(model.days) { day in
                     Section(day.title) {

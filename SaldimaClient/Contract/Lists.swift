@@ -23,6 +23,19 @@ public struct ExportList: ToolCall, Equatable {
     }
 }
 
+/// A GnuCash file with the accounts of the book and nothing else, to start another book with.
+public struct ExportAccounts: ToolCall, Equatable {
+    public static let name = "export_accounts"
+
+    public init() {}
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let file: Data
+
+        public init(file: Data) { self.file = file }
+    }
+}
+
 /// Reads a list from a table, and puts it into the book unless it is only a trial.
 public struct TakeList: ToolCall, Equatable {
     public static let name = "take_list"

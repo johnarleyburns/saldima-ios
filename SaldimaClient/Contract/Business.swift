@@ -484,14 +484,16 @@ public struct ListBusiness: ToolCall, Equatable {
         public let currency: String
         /// What is open, in the currency of the book, at the price nearest to today. Nil when there is none.
         public let worth: Amount?
+        /// A page on the web, or a file on a computer. Empty for none.
+        public let link: String
 
         public init(
             id: Guid, number: String, partnerId: Guid, partnerName: String, opened: Day, posted: Day?, due: Day?, reference: String,
             notes: String, isCreditNote: Bool, total: Amount?, open: Amount, lines: [Line], payments: [Payment], canEdit: Bool,
             taxes: [Tax] = [], termsId: Guid? = nil, jobId: Guid? = nil, card: Amount? = nil, chargeToId: Guid? = nil, chargedOn: String? = nil,
-            currency: String, worth: Amount?
+            currency: String, worth: Amount?, link: String = ""
         ) {
-            (self.currency, self.worth) = (currency, worth)
+            (self.currency, self.worth, self.link) = (currency, worth, link)
             self.chargeToId = chargeToId
             self.chargedOn = chargedOn
             self.card = card
@@ -678,6 +680,19 @@ public struct MoveDocument: ToolCall, Equatable {
         self.id = id
         self.step = step
     }
+
+    public typealias Reply = BusinessDone
+}
+
+/// Links an invoice or bill to a page on the web, or takes the link off.
+public struct LinkDocument: ToolCall, Equatable {
+    public static let name = "link_document"
+
+    public let id: Guid
+    /// Empty takes it off.
+    public let link: String
+
+    public init(id: Guid, link: String) { (self.id, self.link) = (id, link) }
 
     public typealias Reply = BusinessDone
 }

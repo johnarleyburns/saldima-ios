@@ -109,6 +109,11 @@ public final class EntryModel: Identifiable {
         start = fields
     }
 
+    /// The amount and the day are known already.
+    func start(_ amount: String, comesIn: Bool, on day: Day) {
+        (fields.kind, fields.amount, fields.date) = (comesIn ? .income : .expense, amount, day)
+    }
+
     /// A new one of today, like one that is in the book.
     public init(
         copying transaction: BookTransaction, repeats: RepeatModel? = nil, tools: any ToolCaller, overview: OverviewModel, cache: SecureCache,

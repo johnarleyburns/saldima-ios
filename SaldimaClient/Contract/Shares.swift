@@ -94,14 +94,16 @@ public struct ListSecurities: ToolCall, Equatable {
         public var isin: String
         /// How many parts one can be cut into.
         public var parts: Int64
+        /// What desktop GnuCash shows instead of the code. Empty for none.
+        public var symbol: String
         /// Accounts that are kept in it.
         public let accounts: Int
         public let prices: Int
 
         public var id: String { card.market + ":" + card.code }
 
-        public init(card: SecurityCard, isin: String = "", parts: Int64 = 10_000, accounts: Int = 0, prices: Int = 0) {
-            (self.card, self.isin, self.parts, self.accounts, self.prices) = (card, isin, parts, accounts, prices)
+        public init(card: SecurityCard, isin: String = "", parts: Int64 = 10_000, symbol: String = "", accounts: Int = 0, prices: Int = 0) {
+            (self.card, self.isin, self.parts, self.symbol, self.accounts, self.prices) = (card, isin, parts, symbol, accounts, prices)
         }
     }
 

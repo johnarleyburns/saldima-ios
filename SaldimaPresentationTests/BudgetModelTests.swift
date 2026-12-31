@@ -70,6 +70,50 @@ struct BudgetModelTests {
         #expect(model.budgets.map(\.name) == ["Plan"] && model.budget?.name == "Plan")
     }
 
+    @Test("the past fills in one account or all, and plans go up by an amount or a percentage")
+    func filling() async throws {
+        let phone = phone
+        let (model, overview, _) = try await model { store, accounts in
+            let bank = try need(accounts, "BANK"), expense = try need(accounts, "EXPENSE"), income = try need(accounts, "INCOME")
+            try await phone.post(store, "2027-01-05", "Sale", from: income, to: bank, 947_20)
+            try await phone.post(store, "2027-02-10", "Paper", from: bank, to: expense, 125_00)
+            try await phone.post(store, "2027-03-10", "Paper back", from: expense, to: bank, 15_50)
+        }
+        let used = try #require(overview.overview).accounts.filter { AmountText.direction($0.balance) != .zero }
+        let expense = try #require(used.first { $0.type == "EXPENSE" }).id, income = try #require(used.first { $0.type == "INCOME" }).id
+        #expect(await model.create("Next", first: try day("2028-01-01"), step: .month, count: 3, start: .empty))
+        await model.choose(period: 0)
+        let start = try day("2027-01-01")
+        #expect(model.leftToPlan == nil && model.usualPast == start)
+        #expect(await !model.fill(nil, from: try day("2020-01-01"), isEven: false, digits: nil))
+        #expect(model.problem == "Nothing happened in these days.")
+        #expect(await model.fill(nil, from: try day("2027-01-01"), isEven: false, digits: 2))
+        func planned() async -> [String] {
+            var found: [String] = []
+            for period in 0..<3 {
+                await model.choose(period: period)
+                found.append([income, expense].map { model.row(for: $0)?.planned?.rawValue ?? "-" }.joined(separator: " "))
+            }
+            return found
+        }
+        #expect(await planned() == ["950.00 -", "- 130.00", "- -16.00"])
+        await model.choose(period: 0)
+        #expect(model.leftToPlan == "$950.00")
+        // One tenth more, and ten less. Nothing planned stays nothing for a percentage.
+        #expect(await model.change("10", how: .percent, for: expense, .all))
+        #expect(await planned() == ["950.00 -", "- 143.00", "- -17.60"])
+        await model.choose(period: 1)
+        #expect(await model.change("-10", how: .add, for: expense, .onwards))
+        #expect(await model.change("5.5", how: .add, for: income, .one))
+        #expect(await planned() == ["950.00 -", "5.50 133.00", "- -27.60"])
+        #expect(await !model.change("ten", how: .add, for: income, .one))
+        // The same for each, and only this account.
+        #expect(await model.fill(expense, from: try day("2027-01-01"), isEven: true, digits: nil))
+        #expect(await planned() == ["950.00 36.50", "5.50 36.50", "- 36.50"])
+        await model.choose(period: 1)
+        #expect(model.leftToPlan == "\u{2212}$31.00")
+    }
+
     @Test("an amount is planned for one month, for all after it, or for every one, with a note")
     func planning() async throws {
         let (model, overview, _) = try await model { _, _ in }

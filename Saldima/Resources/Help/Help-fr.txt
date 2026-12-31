@@ -67,6 +67,7 @@ Pour changer un compte, gardez le doigt dessus dans la liste et touchez {{Edit a
 - Peu de comptes, c’est plus facile à tenir. Ajoutez-en un quand vous voulez voir son total dans un rapport.
 - Un compte qui ne fait que regrouper les autres ne reçoit pas d’opérations.
 - Masquez ce qui ne sert plus. Son histoire reste.
+{{Add starting accounts…}}, dans le menu de {{All accounts}}, ajoute des comptes pour une autre partie de votre vie, comme une entreprise ou une maison louée. Ce que vous avez reste tel quel.
 @ kinds, limits, merge
 
 # Tous les jours
@@ -110,18 +111,20 @@ Ouvrez l’écriture depuis son compte ou avec {{Find}}.
 - {{Edit}} change tout ce qu’elle contient.
 - {{Copy}}, sous les points, en commence une pareille.
 - {{Void…}} garde l’écriture et sa raison, mais elle ne compte plus. Vous pouvez revenir dessus.
+- {{Reverse…}} enregistre les mêmes montants en sens inverse un autre jour, sans toucher à celle-ci. Utile pour un mois terminé.
 - {{Delete…}} l’enlève pour de bon.
 > Annulez ce sur quoi on pourrait vous interroger, comme un chèque jamais encaissé. Supprimez ce qui était seulement une faute de frappe.
 Une écriture qui vient d’une facture se modifie sur la facture, pour que les deux restent pareilles.
 @ locked, reconcile
 
-## receipt | Garder les reçus | -
+## receipt | Garder les reçus | links
 ? photo, numériser, image, justificatif, appareil photo, contrôle, ticket
 1. Dans {{Receipts}}, touchez + et prenez une photo, ou choisissez-en une.
 2. Saldima y lit le total, le jour et le magasin, sur le téléphone. Vérifiez-les.
 3. Choisissez la catégorie et ce qui a payé, puis touchez {{Save}}.
 Si l’achat est déjà dans votre livre, Saldima le montre et vous pouvez y joindre la photo.
 Vous pouvez aussi ouvrir n’importe quelle écriture et toucher {{Add photo}}.
+{{Linked files and pages}} montre toutes les écritures et factures liées à une page web ou à un fichier de votre ordinateur.
 > Les photos restent avec votre livre. Elles sont dans vos sauvegardes et dans le fichier zip de {{Save a copy to Files}}.
 @ expense, backup
 
@@ -213,6 +216,9 @@ Le rapprochement prouve que votre livre et la banque disent la même chose. Fait
 3. Cochez tout ce qui est sur le relevé. Ce que la banque a confirmé est déjà coché.
 4. Quand vous lisez {{It adds up}}, touchez {{Finish}}.
 Pas assez de temps ? Touchez {{Close}} et gardez les coches pour plus tard.
+- {{Enter what is missing}} ouvre une nouvelle écriture avec le montant qui reste, pour des frais ou des intérêts que seul le relevé connaît.
+- {{Show the entry}}, en touchant longuement une ligne, l’ouvre pour que vous puissiez la corriger.
+- {{With the accounts inside}} sert pour un relevé qui couvre plusieurs comptes. Les actions se rapprochent aussi : saisissez combien vous en avez selon le courtier.
 > S’il en reste peu, {{Find what adds up}} essaie toutes les combinaisons et coche celle qui convient.
 @ difference, import, limits
 
@@ -225,6 +231,7 @@ Regardez l’écart qui reste. Il dit souvent ce qui ne va pas.
 - Il est petit et revient chaque mois : des frais ou des intérêts oubliés.
 Vérifiez aussi le solde de départ. Si ce n’est pas celui de votre dernier relevé, quelque chose de rapproché a été modifié ou supprimé depuis.
 > Tapez l’écart dans {{Find}}. Ce montant est cherché dans tout votre livre.
+{{Balances}}, en haut d’un compte bancaire ou d’une carte, indique le solde du jour, avec tout ce qui est saisi, pointé et rapproché.
 @ reconcile, match, change
 
 ## checks | Imprimer des chèques | checks
@@ -279,6 +286,7 @@ Vous choisissez une fois, dans {{Invoices and bills}} sous les points. Cela vaut
 6. Ouvrez-la, vérifiez-la et comptabilisez-la.
 7. Touchez {{Print or send}} pour la partager en PDF.
 Avant la première, voyez les options de la page pour votre logo et quelques mots à la fin, comme la façon de vous payer.
+{{Move up}} et {{Move down}} changent l’ordre des lignes.
 > Une erreur après la comptabilisation ? {{Turn back into a draft}}, corrigez et comptabilisez de nouveau. Si le client l’a déjà, un avoir est plus propre.
 @ customer-pays, terms, credit-note, sales-tax
 
@@ -436,7 +444,17 @@ Une échéance a deux parties. Ce qui rembourse le prêt n’est pas une dépens
 5. Choisissez le prêt pour la première partie et une dépense comme Intérêts pour la seconde.
 {{Every payment}} montre ce que chacune rembourse, et ce qui reste dû ensuite.
 > Comparez le solde du prêt au relevé annuel de la banque, et corrigez l’écart en intérêts.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Combien coûtera un prêt ? | loan
+? calculateur de prêt, mensualité, taux d’intérêt, hypothèque, combien emprunter
+Quatre nombres d’un prêt donnent le cinquième : ce qui est dû, l’intérêt, le nombre de paiements, chaque paiement et ce qui reste à la fin.
+1. Dans {{More}}, touchez {{Loan calculator}}.
+2. Sous {{Work out}}, choisissez ce que vous voulez savoir.
+3. Tapez les quatre autres. La réponse apparaît aussitôt.
+4. Si le contrat le dit, changez le rythme des paiements et celui auquel les intérêts s’ajoutent.
+> Rien de cela n’entre dans votre livre. Quand vous prenez le prêt, préparez-le sous {{Scheduled}}.
+@ loan, repeat
 
 ## card-fees | Paiements par carte et boutiques en ligne | -
 ? stripe, square, paypal, frais, versement, prestataire, etsy, shopify
@@ -534,6 +552,9 @@ La {{Balance forecast}} regarde devant : elle montre comment votre solde évolue
 3. Partez des montants de l’an dernier, ou de rien.
 4. Touchez un compte pour changer son montant, pour une période ou pour toutes.
 Puis regardez une fois par semaine. Chaque ligne dit ce qui reste.
+- {{Fill in from the past…}}, dans le menu ou dans un compte, planifie ce qui s’est vraiment passé à partir d’un jour. Il peut donner le même montant à chaque période et l’arrondir.
+- Dans un compte, {{Add this amount}} et {{Change by percent}} augmentent ou réduisent plusieurs périodes à la fois.
+- {{Left to plan}} est ce qui rentre et n’a pas encore d’usage. À zéro, tout l’argent en a un.
 > Prévoyez d’abord le plus gros : loyer, salaires, impôts. Le petit décide rarement de quelque chose.
 @ limits, income-statement
 

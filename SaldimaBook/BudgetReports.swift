@@ -282,6 +282,19 @@ extension BookStore {
         return try zip(starts, starts.dropFirst()).map { (from: $0, to: try addDays($1, -1)) }
     }
 
+    /// As many periods of the same kind, from another day on.
+    public func budgetPeriods(_ budget: Budget, from day: String) throws -> [(from: String, to: String)] {
+        var days = budget.recurrence
+        days.start = day
+        return try budgetPeriods(Budget(guid: budget.guid, name: budget.name, description: budget.description, periodCount: budget.periodCount, recurrence: days))
+    }
+
+    /// Of one account, as they are in the book.
+    public func budgetCells(_ budget: Guid, of account: Guid) throws -> [Int: Money] {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.budgetCells(budget).0[account] ?? [:]
+    }
+
     public func budgetBook(_ guid: Guid) throws -> BudgetBook {
         guard let document else { throw BookStoreError.cannotOpen }
         guard let budget = try budget(guid) else { throw BudgetError.unknownBudget(guid) }

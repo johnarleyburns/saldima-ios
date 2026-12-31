@@ -14,7 +14,8 @@ struct ListExportView: View {
         Form {
             Section {
                 Picker("What", selection: $model.list) {
-                    ForEach(ExportList.List.allCases, id: \.self) { Text(ListExportModel.title(of: $0)).tag($0) }
+                    ForEach(ExportList.List.allCases, id: \.self) { Text(ListExportModel.title(of: $0)).tag(ExportList.List?.some($0)) }
+                    Text("Accounts only, as a GnuCash file").tag(ExportList.List?.none)
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
@@ -40,7 +41,9 @@ struct ListExportView: View {
                 }
                 .disabled(model.isWorking)
             } footer: {
-                Text(model.problem ?? say("The file has the same columns as the one that desktop GnuCash exports. Whoever has it can read it."))
+                Text(model.problem ?? (model.list == nil
+                    ? say("For another book with the same accounts, such as one for the next year. No amounts, entries, customers or invoices are in it.")
+                    : say("The file has the same columns as the one that desktop GnuCash exports. Whoever has it can read it.")))
             }
         }
         .navigationTitle("Export to CSV")
@@ -48,15 +51,19 @@ struct ListExportView: View {
         .announces(model.problem)
         .fileExporter(
             isPresented: Binding(get: { model.file != nil }, set: { if !$0 { model.forget() } }),
-            document: model.file.map { TableFile(data: $0.data) }, contentType: .commaSeparatedText, defaultFilename: model.file?.name
+            document: model.file.map { TableFile(data: $0.data) }, contentType: model.file?.isBook == true ? .gnuCashBook : .commaSeparatedText, defaultFilename: model.file?.name
         ) { result in
             if case .failure = result { model.problem = say("The copy was not saved. Please try again.") }
         }
     }
 }
 
+private extension UTType {
+    static let gnuCashBook = UTType(filenameExtension: "gnucash") ?? .xml
+}
+
 private struct TableFile: FileDocument {
-    static let readableContentTypes = [UTType.commaSeparatedText]
+    static let readableContentTypes = [UTType.commaSeparatedText, .gnuCashBook]
     let data: Data
 
     init(data: Data) { self.data = data }

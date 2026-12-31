@@ -5,7 +5,7 @@ import Observation
 import SaldimaClient
 import SaldimaCore
 
-/// Writes the accounts or the entries of the book as a table.
+/// Writes the accounts or the entries of the book as a table, or the accounts as a book.
 @MainActor
 @Observable
 public final class ListExportModel {
@@ -17,14 +17,15 @@ public final class ListExportModel {
         }
     }
 
-    public var list = ExportList.List.accounts
+    /// Nil for a GnuCash file with accounts only.
+    public var list: ExportList.List? = .accounts
     public var hasDays = false
     public var from: Date
     public var to: Date
     public private(set) var isWorking = false
     public var problem: String?
     /// Ready to be saved.
-    public private(set) var file: (name: String, data: Data)?
+    public private(set) var file: (name: String, data: Data, isBook: Bool)?
 
     private let tools: any ToolCaller
     private let bookName: String
@@ -37,7 +38,7 @@ public final class ListExportModel {
         from = Day(today.rawValue.prefix(4) + "-01-01").flatMap(when.date) ?? clock.now()
     }
 
-    public var takesDays: Bool { list != .accounts }
+    public var takesDays: Bool { list == .entries || list == .shortEntries }
 
     public func make() async {
         guard !isWorking else { return }
@@ -45,11 +46,15 @@ public final class ListExportModel {
         defer { isWorking = false }
         let limits = takesDays && hasDays ? (when.dayOf(from), when.dayOf(to)) : nil
         do {
+            guard let list else {
+                file = ([bookName, say("Accounts")].filter { !$0.isEmpty }.joined(separator: " ") + ".gnucash", try await tools.call(ExportAccounts()).file, true)
+                return
+            }
             let made = try await tools.call(ExportList(list, from: limits?.0, to: limits?.1))
             guard made.count > 0 else { return problem = say("There is nothing to export on these days.") }
             let what = list == .accounts ? say("Accounts") : say("Entries")
             // The mark at the start tells Excel that it is UTF-8.
-            file = ([bookName, what].filter { !$0.isEmpty }.joined(separator: " "), Data(("\u{FEFF}" + made.csv).utf8))
+            file = ([bookName, what].filter { !$0.isEmpty }.joined(separator: " "), Data(("\u{FEFF}" + made.csv).utf8), false)
         } catch {
             problem = say("The book could not be read. Please try again.")
         }

@@ -67,6 +67,7 @@ Per cambiare un conto, tieni il dito su di esso nell’elenco e tocca {{Edit acc
 - Pochi conti sono più facili da tenere. Aggiungine uno quando vuoi vederne il totale in un resoconto.
 - Un conto che serve solo a raggruppare gli altri non riceve movimenti.
 - Nascondi ciò che non usi più. La sua storia resta.
+{{Add starting accounts…}}, nel menu di {{All accounts}}, aggiunge conti per un’altra parte della tua vita, come un’attività o una casa in affitto. Quello che hai resta com’è.
 @ kinds, limits, merge
 
 # Ogni giorno
@@ -110,18 +111,20 @@ Apri il movimento dal suo conto o con {{Find}}.
 - {{Edit}} cambia qualsiasi cosa al suo interno.
 - {{Copy}}, sotto i puntini, ne inizia uno uguale.
 - {{Void…}} conserva il movimento e il motivo, ma non conta più. Puoi tornare indietro.
+- {{Reverse…}} registra gli stessi importi al contrario in un altro giorno e lascia stare questa. Usalo per un mese già chiuso.
 - {{Delete…}} lo toglie per sempre.
 > Annulla ciò su cui altri potrebbero farti domande, come un assegno mai incassato. Elimina ciò che era solo un errore di battitura.
 Un movimento nato da una fattura si cambia nella fattura, così i due restano uguali.
 @ locked, reconcile
 
-## receipt | Conservare le ricevute | -
+## receipt | Conservare le ricevute | links
 ? foto, scansione, immagine, giustificativo, fotocamera, controllo, scontrino
 1. In {{Receipts}}, tocca + e scatta una foto, o scegline una che hai già.
 2. Saldima ne legge il totale, il giorno e il negozio, sul telefono. Controllali.
 3. Scegli la categoria e con che cosa è stato pagato, e tocca {{Save}}.
 Se l’acquisto è già nel tuo libro, Saldima lo mostra e puoi allegare lì la foto.
 Puoi anche aprire qualsiasi movimento e toccare {{Add photo}}.
+{{Linked files and pages}} elenca tutte le registrazioni e le fatture collegate a una pagina web o a un file sul tuo computer.
 > Le foto stanno con il tuo libro. Sono nei tuoi backup e nel file zip di {{Save a copy to Files}}.
 @ expense, backup
 
@@ -213,6 +216,9 @@ Riconciliare dimostra che il tuo libro e la banca dicono la stessa cosa. Fallo u
 3. Spunta tutto ciò che è nell’estratto conto. Ciò che la banca ha confermato è già spuntato.
 4. Quando leggi {{It adds up}}, tocca {{Finish}}.
 Non hai tempo? Tocca {{Close}} e tieni le spunte per dopo.
+- {{Enter what is missing}} apre una nuova registrazione con l’importo che resta, per una commissione o interessi che solo l’estratto conto conosce.
+- {{Show the entry}}, tenendo premuta una riga, la apre così puoi correggerla.
+- {{With the accounts inside}} serve per un estratto conto che copre più conti. Anche le azioni si possono riconciliare: scrivi quante ne hai secondo il broker.
 > Se ne restano pochi, {{Find what adds up}} prova ogni combinazione e spunta quella giusta.
 @ difference, import, limits
 
@@ -225,6 +231,7 @@ Guarda la differenza che resta. Spesso dice che cosa non va.
 - È piccola e torna ogni mese: una commissione o degli interessi dimenticati.
 Controlla anche il saldo iniziale. Se non è quello dell’ultimo estratto conto, qualcosa di riconciliato è stato cambiato o eliminato da allora.
 > Scrivi la differenza in {{Find}}. Quell’importo viene cercato in tutto il libro.
+{{Balances}}, in cima a un conto bancario o a una carta, dice quanto c’è oggi, con tutto ciò che è inserito, confermato e riconciliato.
 @ reconcile, match, change
 
 ## checks | Stampare assegni | checks
@@ -279,6 +286,7 @@ Si sceglie una volta sola, in {{Invoices and bills}} sotto i puntini. Vale per t
 6. Aprila, controllala e registrala nei conti.
 7. Tocca {{Print or send}} per condividerla come PDF.
 Prima della prima, guarda le opzioni della pagina per il logo e qualche parola in fondo, come il modo di pagarti.
+{{Move up}} e {{Move down}} cambiano l’ordine delle righe.
 > Qualcosa di sbagliato dopo la registrazione? {{Turn back into a draft}}, cambiala e registrala di nuovo. Se il cliente l’ha già, è più pulita una nota di credito.
 @ customer-pays, terms, credit-note, sales-tax
 
@@ -436,7 +444,17 @@ Una rata ha due parti. Ciò che restituisce il prestito non è una spesa. Gli in
 5. Scegli il prestito per la prima parte e una spesa come Interessi per la seconda.
 {{Every payment}} mostra quanto restituisce ognuna e quanto resta dovuto dopo.
 > Confronta il saldo del prestito con il prospetto annuale della banca e correggi la differenza come interessi.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Quanto costerà un prestito? | loan
+? calcolatore di prestiti, rata, tasso di interesse, mutuo, quanto posso chiedere
+Quattro numeri di un prestito danno il quinto: quanto è dovuto, l’interesse, il numero di rate, ogni rata e quanto resta alla fine.
+1. In {{More}}, tocca {{Loan calculator}}.
+2. In {{Work out}}, scegli che cosa vuoi sapere.
+3. Scrivi gli altri quattro. La risposta appare subito.
+4. Se il contratto lo dice, cambia ogni quanto paghi e ogni quanto si aggiungono gli interessi.
+> Niente di questo entra nel tuo libro. Quando prendi il prestito, impostalo in {{Scheduled}}.
+@ loan, repeat
 
 ## card-fees | Denaro da pagamenti con carta e negozi online | -
 ? stripe, square, sumup, paypal, commissioni, accredito, etsy, shopify
@@ -534,6 +552,9 @@ La {{Balance forecast}} guarda avanti: mostra come si muove il tuo saldo con tut
 3. Parti dagli importi dell’anno scorso, o da niente.
 4. Tocca un conto per cambiarne l’importo, per un periodo o per tutti.
 Poi guardalo una volta a settimana. Ogni riga dice quanto resta.
+- {{Fill in from the past…}}, nel menu o in un conto, pianifica ciò che è successo davvero da un certo giorno. Può dare lo stesso a ogni periodo e arrotondare.
+- In un conto, {{Add this amount}} e {{Change by percent}} aumentano o riducono molti periodi insieme.
+- {{Left to plan}} è ciò che entra e non ha ancora uno scopo. A zero, tutto il denaro ne ha uno.
 > Pianifica prima le cose grandi: affitto, stipendi, tasse. Le piccole di rado decidono qualcosa.
 @ limits, income-statement
 

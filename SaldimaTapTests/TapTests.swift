@@ -223,6 +223,9 @@ final class TapTests: XCTestCase {
         tap("Business Checking", in: app)
         expect("Business Checking", in: app)
         picture("6 one account")
+        tap("Balances", in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Lowest from today on'")).firstMatch.waitForExistence(timeout: 10))
+        picture("6b balances")
         app.navigationBars["Business Checking"].buttons["More"].tap()
         app.buttons["Print or export"].firstMatch.tap()
         expect("Account report", in: app)
@@ -374,6 +377,14 @@ final class TapTests: XCTestCase {
         app.navigationBars.buttons["More"].firstMatch.tap()
         tap("Unvoid", in: app)
         XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 10))
+
+        app.navigationBars.buttons["More"].firstMatch.tap()
+        tap("Reverse", in: app)
+        expect("Reverse", in: app)
+        picture("104 reverse")
+        app.buttons["Save"].firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Reversed'")).firstMatch.waitForExistence(timeout: 10))
+        picture("105 reversed")
     }
 
     func testTheBankIsOfferedOnce() {
@@ -433,7 +444,9 @@ final class TapTests: XCTestCase {
             return XCTFail("there is no field for the balance")
         }
         box.tap()
-        app.typeText("-30.90")
+        app.typeText("-3")
+        picture("24a something is missing")
+        app.typeText("0.90")
         let agrees = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'It adds up'")).firstMatch
             .waitForExistence(timeout: 10)
         picture("25 reconcile")
@@ -933,6 +946,22 @@ final class TapTests: XCTestCase {
         field.typeText("unknown")
         XCTAssertTrue(app.staticTexts["Entries"].firstMatch.waitForExistence(timeout: 10) || app.staticTexts["ENTRIES"].firstMatch.exists)
         picture("96c found")
+    }
+
+    func testALoanIsWorkedOut() {
+        let app = start()
+        app.tabBars.buttons["More"].tap()
+        tap("Loan calculator", in: app)
+        expect("Loan calculator", in: app)
+        for (field, text) in [("Number of payments", "360"), ("Interest a year, in percent", "6"), ("Owed at first", "200000")] {
+            let typed = app.textFields.matching(NSPredicate(format: "label == %@", field)).firstMatch
+            XCTAssertTrue(typed.waitForExistence(timeout: 10), field)
+            typed.tap()
+            typed.typeText(text)
+        }
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '$1,199.10' OR value CONTAINS '$1,199.10'")).firstMatch.waitForExistence(timeout: 10))
+        picture("103 loan")
     }
 
     func testHelpIsReadAndFound() {

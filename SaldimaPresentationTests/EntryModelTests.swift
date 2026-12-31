@@ -322,6 +322,34 @@ struct EntryModelTests {
         #expect(await model.delete())
     }
 
+    @Test("the same the other way round, on another day, and only once")
+    func reversed() async throws {
+        let (desk, _) = try await deskWithLoan(), loan = try await transaction(desk, "Loan")
+        let list = ActivityModel(account: desk.bank, tools: desk.tools, cache: desk.cache, clock: phone.clock, when: phone.when)
+        await list.load()
+        let model = TransactionModel(
+            try #require(list.days.first?.rows.first).header(currency: "USD"),
+            tools: desk.tools, clock: phone.clock, ids: phone.ids, when: phone.when)
+        await model.load()
+        #expect(model.canReverse && model.reversal == nil && model.paper == nil)
+        await model.reverse(on: phone.clock.now())
+        #expect(model.changeProblem == nil && !model.canReverse && model.canChange)
+        #expect(try await balance(desk, desk.bank) == "500.00")
+        let other = try #require(model.reversal)
+        let new = try await desk.tools.call(GetTransaction(transactionId: other.id)).transaction
+        #expect(new.date.rawValue == "2027-06-16" && new.description == loan.description)
+        #expect(new.num == "101" && new.notes == "paid late")
+        #expect(new.splits.map(\.memo) == loan.splits.map(\.memo))
+        #expect(new.splits.map(\.accountGuid) == loan.splits.map(\.accountGuid))
+        #expect(Set(new.splits.map(\.splitId)).isDisjoint(with: loan.splits.map(\.splitId)))
+        #expect(new.reversal == nil)
+        await #expect(throws: (any Error).self) { try await desk.tools.call(ReverseEntry(transactionId: loan.guid, date: loan.date)) }
+        // Once that is out of the book, it can be done again.
+        _ = try await desk.tools.call(DeleteEntry(transactionId: other.id))
+        await model.reload()
+        #expect(model.canReverse && model.reversal == nil)
+    }
+
     @Test("says before saving that a reconciled side loses its mark")
     func reconciled() async throws {
         try await phone.addBook { store, accounts in

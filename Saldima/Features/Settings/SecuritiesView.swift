@@ -61,6 +61,7 @@ private struct SecurityFormView: View {
                     TextField("Company or fund", text: $draft.security.card.name)
                     TextField("Symbol, such as ACME", text: $draft.security.card.code).textInputAutocapitalization(.characters).autocorrectionDisabled()
                     TextField("Market, if it matters", text: $draft.security.card.market).autocorrectionDisabled()
+                    TextField("Shown on a computer as", text: $draft.security.symbol).autocorrectionDisabled()
                     TextField("ISIN or another number", text: $draft.security.isin).textInputAutocapitalization(.characters).autocorrectionDisabled()
                     Picker("Smallest part", selection: $draft.security.parts) {
                         ForEach(SecuritiesModel.parts(with: draft.security.parts), id: \.self) { parts in

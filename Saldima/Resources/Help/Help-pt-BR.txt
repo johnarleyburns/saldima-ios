@@ -67,6 +67,7 @@ Para mudar uma conta, mantenha o dedo sobre ela na lista e toque em {{Edit accou
 - Poucas contas são mais fáceis de cuidar. Adicione uma quando quiser ver o total dela em um relatório.
 - Uma conta que só agrupa outras não recebe transações.
 - Oculte o que não usa mais. O histórico fica.
+{{Add starting accounts…}}, no menu de {{All accounts}}, adiciona contas para outra parte da sua vida, como um negócio ou uma casa alugada. O que você tem fica como está.
 @ kinds, limits, merge
 
 # Todo dia
@@ -110,18 +111,20 @@ Abra o lançamento pela conta dele ou com {{Find}}.
 - {{Edit}} muda qualquer coisa nele.
 - {{Copy}}, nos pontinhos, começa um novo igual.
 - {{Void…}} mantém o lançamento e o motivo, mas ele não conta mais. Dá para voltar atrás.
+- {{Reverse…}} lança os mesmos valores ao contrário em outro dia e deixa este como está. Use para um mês já fechado.
 - {{Delete…}} remove de vez.
 > Anule aquilo sobre o que podem perguntar depois, como um cheque nunca descontado. Exclua o que foi só erro de digitação.
 Um lançamento que veio de uma fatura é mudado na fatura, para os dois continuarem iguais.
 @ locked, reconcile
 
-## receipt | Guardar recibos | -
+## receipt | Guardar recibos | links
 ? foto, digitalizar, imagem, comprovante, câmera, fiscalização, nota
 1. Em {{Receipts}}, toque em + e tire uma foto, ou escolha uma que você já tem.
 2. O Saldima lê nela o total, o dia e a loja, no telefone. Confira.
 3. Escolha a categoria e com o que foi pago, e toque em {{Save}}.
 Se a compra já está no seu livro, o Saldima a mostra, e você pode anexar a foto nela.
 Você também pode abrir qualquer lançamento e tocar em {{Add photo}}.
+{{Linked files and pages}} mostra todos os lançamentos e faturas vinculados a uma página da web ou a um arquivo no seu computador.
 > As fotos ficam com o seu livro. Estão nos seus backups e no arquivo zip de {{Save a copy to Files}}.
 @ expense, backup
 
@@ -213,6 +216,9 @@ A conciliação prova que o seu livro e o banco dizem a mesma coisa. Faça uma v
 3. Marque tudo o que está no extrato. O que o banco confirmou já vem marcado.
 4. Quando aparecer {{It adds up}}, toque em {{Finish}}.
 Sem tempo agora? Toque em {{Close}} e guarde as marcas para depois.
+- {{Enter what is missing}} abre um novo lançamento com o valor que resta, para uma tarifa ou juros que só o extrato conhece.
+- {{Show the entry}}, ao tocar e segurar uma linha, abre o lançamento para você corrigir.
+- {{With the accounts inside}} é para um extrato que cobre várias contas. Ações também podem ser conciliadas: digite quantas você tem segundo a corretora.
 > Se faltam poucas, {{Find what adds up}} testa todas as combinações e marca a que serve.
 @ difference, import, limits
 
@@ -225,6 +231,7 @@ Olhe a diferença que sobra. Muitas vezes ela diz o que está errado.
 - É pequena e vem todo mês: uma tarifa ou juros que não foram lançados.
 Confira também o saldo inicial. Se não é o do último extrato, algo conciliado foi mudado ou excluído desde então.
 > Digite a diferença em {{Find}}. Esse valor é procurado no livro inteiro.
+{{Balances}}, no topo de uma conta bancária ou cartão, diz quanto há hoje, com tudo o que foi lançado, confirmado e conciliado.
 @ reconcile, match, change
 
 ## checks | Imprimir cheques | checks
@@ -279,6 +286,7 @@ Você escolhe uma vez só, em {{Invoices and bills}}, nos pontinhos. Vale para f
 6. Abra, confira e contabilize.
 7. Toque em {{Print or send}} para compartilhá-la como PDF.
 Antes da primeira, veja as opções da página para o seu logotipo e algumas palavras no fim, como a forma de pagar.
+{{Move up}} e {{Move down}} mudam a ordem das linhas.
 > Algo errado depois de contabilizar? {{Turn back into a draft}}, mude e contabilize de novo. Se o cliente já a tem, uma nota de crédito é mais limpa.
 @ customer-pays, terms, credit-note, sales-tax
 
@@ -436,7 +444,17 @@ Uma parcela tem duas partes. O que paga o empréstimo não é despesa. Os juros 
 5. Escolha o empréstimo para a primeira parte e uma despesa como Juros para a segunda.
 {{Every payment}} mostra o que cada uma paga e o que ainda se deve depois dela.
 > Compare o saldo do empréstimo com o informe anual do banco e corrija a diferença como juros.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Quanto vai custar um empréstimo? | loan
+? calculadora de empréstimo, parcela, taxa de juros, financiamento, quanto posso pedir
+Quatro números de um empréstimo dão o quinto: o que se deve, os juros, o número de pagamentos, cada pagamento e o que resta no fim.
+1. Em {{More}}, toque em {{Loan calculator}}.
+2. Em {{Work out}}, escolha o que você quer saber.
+3. Digite os outros quatro. A resposta aparece na hora.
+4. Se o contrato disser, mude de quanto em quanto tempo você paga e os juros são somados.
+> Nada disso entra no seu livro. Quando fizer o empréstimo, prepare-o em {{Scheduled}}.
+@ loan, repeat
 
 ## card-fees | Dinheiro de pagamentos com cartão e lojas on-line | -
 ? stripe, mercado pago, paypal, tarifas, repasse, maquininha, etsy, shopify
@@ -534,6 +552,9 @@ A {{Balance forecast}} olha para a frente: mostra como o saldo evolui com tudo o
 3. Comece com os valores do ano passado, ou com nada.
 4. Toque em uma conta para mudar o valor dela, em um período ou em todos.
 Depois olhe uma vez por semana. Cada linha diz quanto resta.
+- {{Fill in from the past…}}, no menu ou em uma conta, planeja o que realmente aconteceu a partir de um dia. Pode dar o mesmo a cada período e arredondar.
+- Em uma conta, {{Add this amount}} e {{Change by percent}} aumentam ou diminuem vários períodos de uma vez.
+- {{Left to plan}} é o que entra e ainda não tem destino. Em zero, todo o dinheiro tem um.
 > Planeje primeiro o que é grande: aluguel, salários, impostos. O pequeno raramente decide alguma coisa.
 @ limits, income-statement
 
