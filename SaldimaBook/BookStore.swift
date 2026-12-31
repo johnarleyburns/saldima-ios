@@ -1016,6 +1016,29 @@ public actor BookStore {
         try save()
     }
 
+    /// Whether an account is reconciled with those inside it, when that was ever chosen.
+    public func reconcilesInside(_ account: Guid) throws -> Bool? {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.reconcilesInside(account)
+    }
+
+    /// The entry that takes this one back, while it is there.
+    public func reversal(of transaction: Guid) throws -> StoredTransaction? {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard let other = document.reversal(of: transaction) else { return nil }
+        return try transactions().first { $0.guid == other }
+    }
+
+    /// Enters the same with everything the other way round.
+    public func reverse(_ transaction: Guid, on day: String, ids: any IDGenerator) throws -> Guid {
+        guard let document else { throw BookStoreError.cannotOpen }
+        guard document.transaction(transaction) != nil else { throw JournalError.unknownTransaction(transaction) }
+        let new = ids.guid()
+        document.reverse(transaction, on: day, as: new, ids: ids)
+        try save()
+        return new
+    }
+
     public func readOnlyReason(of transaction: Guid) throws -> String? {
         guard let document else { throw BookStoreError.cannotOpen }
         return document.readOnlyReason(of: transaction)

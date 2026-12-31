@@ -124,7 +124,9 @@ extension BookStore {
                 add(say("Its name and its place do not fit together."), .unusable)
                 continue
             }
-            let code = table.known(row, "code"), about = table.known(row, "about"), notes = table.known(row, "notes"), color = table.known(row, "color").map { AccountColor($0) }
+            // An empty cell takes nothing away from an account that is there, as in GnuCash 5.16.
+            func given(_ column: String) -> String? { table.known(row, column).flatMap { $0.isEmpty ? nil : $0 } }
+            let code = given("code"), about = given("about"), notes = given("notes"), color = given("color").map { AccountColor($0) }
             if let old = known[path] {
                 guard let account = document.account(old.guid) else {
                     add(say("It is in the file twice."), .unusable)

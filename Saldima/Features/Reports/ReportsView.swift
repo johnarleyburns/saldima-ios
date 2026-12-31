@@ -67,11 +67,13 @@ struct ReportView: View {
     let app: AppModel
     let overview: OverviewModel
     private let session: Session?
+    private let business: BusinessModel
     @State private var model: ReportModel
     /// From a table, in which a line cannot be a link by itself.
     @State private var opened: Route?
     @State private var showsOptions = false
     @State private var isPrinting = false
+    @State private var words = ""
     @State private var asksForLots = false
     @State private var lotTrouble: String?
 
@@ -79,6 +81,7 @@ struct ReportView: View {
         self.app = app
         self.session = session
         overview = session.overview
+        business = session.business
         _model = State(initialValue: session.report(report, of: account))
     }
 
@@ -86,6 +89,7 @@ struct ReportView: View {
         self.app = app
         self.session = session
         overview = session.overview
+        business = session.business
         _model = State(initialValue: session.report(saved))
     }
 
@@ -94,13 +98,15 @@ struct ReportView: View {
         self.app = app
         self.session = session
         overview = session.overview
+        business = session.business
         _model = State(initialValue: model)
     }
 
     /// About one customer or job, opened from there.
-    init(app: AppModel, overview: OverviewModel, model: ReportModel) {
+    init(app: AppModel, business: BusinessModel, model: ReportModel) {
         self.app = app
-        self.overview = overview
+        overview = business.overview
+        self.business = business
         session = nil
         _model = State(initialValue: model)
     }
@@ -133,7 +139,8 @@ struct ReportView: View {
                 if let picture = model.picture { Section { ReportChart(picture: picture, title: model.title) } }
                 if let nothing = model.nothingToDraw { Text(nothing).foregroundStyle(.secondary) }
                 Section {
-                    ReportTable(model: model, overview: overview, opened: $opened)
+                    ReportTable(model: model, overview: overview, words: words, opened: $opened)
+                    if !words.isEmpty, model.rows(with: words).isEmpty { Text("Nothing found").foregroundStyle(.secondary) }
                 } footer: {
                     if let caveat = model.caveat { Text(caveat) }
                 }
@@ -184,7 +191,8 @@ struct ReportView: View {
         .onChange(of: overview.changes) { Task { await model.load() } }
         .opens($opened, app: app, session: session)
         .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model, saved: session?.savedReports) }
-        .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, name: model.title) { model.html(isRightToLeft: $0) } }
+        .searchable(text: $words, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text("In this report"))
+        .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, business: business, name: model.title) { model.html(isRightToLeft: $0, paper: $1) } }
     }
 
     /// Which budget, and which of its periods.
@@ -637,10 +645,12 @@ struct ReportAccountsView: View {
 
 struct ReportPrintView: View {
     let app: AppModel
+    let business: BusinessModel
     let name: String
-    /// From right to left or not.
-    let html: (Bool) -> String
+    /// From right to left or not, and what stands around it.
+    let html: (Bool, ReportPaper) -> String
     @State private var pdf: Data?
+    @State private var showsLook = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.layoutDirection) private var direction
     @Environment(\.locale) private var locale
@@ -654,11 +664,23 @@ struct ReportPrintView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .secondaryAction) { Button("Look", systemImage: "paintpalette") { showsLook = true } }
                 ToolbarItem(placement: .primaryAction) { if let pdf { PdfFile(data: pdf, name: name).link } }
             }
         }
         .coveredWhenAway(app)
-        .onAppear { pdf = PagePrinter.pdf(html(direction == .rightToLeft), isLetter: locale.measurementSystem == .us) }
+        .task {
+            if !business.isKnown { await business.load() }
+            draw(business.reportPaper)
+        }
+        .onChange(of: business.reportPaper) { _, paper in if pdf != nil { draw(paper) } }
+        .sheet(isPresented: $showsLook) { ReportLookView(app: app, business: business) }
+    }
+
+    private func draw(_ paper: ReportPaper) {
+        let isRightToLeft = direction == .rightToLeft
+        let logo = paper.logo.flatMap(UIImage.init).map { PagePrinter.Logo(image: $0, height: CGFloat(paper.logoHeight), place: isRightToLeft ? 1 : 0) }
+        pdf = PagePrinter.pdf(html(isRightToLeft, paper), isLetter: locale.measurementSystem == .us, logo: logo)
     }
 }
 

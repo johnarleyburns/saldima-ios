@@ -10,6 +10,7 @@ struct AllAccountsView: View {
     let session: Session
     @Bindable var model: OverviewModel
     @State private var form: AccountFormModel?
+    @State private var starting: StartingAccountsModel?
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     private var motion: Animation? { reducesMotion ? nil : .default }
@@ -44,6 +45,7 @@ struct AllAccountsView: View {
                 Menu("View options", systemImage: "ellipsis") {
                     Button("Expand all", systemImage: "chevron.down") { withAnimation(motion) { model.openAll() } }
                     Button("Collapse all", systemImage: "chevron.right") { withAnimation(motion) { model.closeAll() } }
+                    Button("Add starting accounts\u{2026}", systemImage: "text.badge.plus") { starting = session.startingAccounts() }
                     if model.tree.leavesSomeOut {
                         Toggle("Show hidden and unused", isOn: $model.showsAll)
                     }
@@ -51,6 +53,7 @@ struct AllAccountsView: View {
             }
         }
         .refreshable { await model.refresh() }
+        .sheet(item: $starting) { StartingAccountsView(app: app, model: $0) }
     }
 }
 

@@ -217,6 +217,61 @@ public final class BudgetModel {
         }
     }
 
+    /// How what is typed is meant.
+    public enum How: Hashable, CaseIterable, Sendable {
+        case set, add, percent
+
+        public var title: String {
+            switch self {
+            case .set: say("Plan this amount")
+            case .add: say("Add this amount")
+            case .percent: say("Change by percent")
+            }
+        }
+    }
+
+    /// Every period that is meant, and a minus makes it less.
+    public func change(_ typed: String, how: How, for account: Guid, _ reach: Reach) async -> Bool {
+        guard let budget else { return false }
+        let unit = how == .percent ? "" : overview.account(account)?.currency ?? ""
+        guard let amount = Mils.read(typed, in: unit).flatMap(Mils.amount) else {
+            problem = say("That is not an amount.")
+            return false
+        }
+        return await work(PlanAmount(budget: budget.id, accountId: account, periods: periods(reach), amount: amount, change: how == .percent ? .percent : .add))
+    }
+
+    /// Plans what happened from a day on. Of one account, or of all that was earned and spent.
+    public func fill(_ account: Guid?, from day: Date, isEven: Bool, digits: Int?) async -> Bool {
+        guard let budget else { return false }
+        return await work(FillBudget(budget: budget.id, accountId: account, from: when.dayOf(day), isEven: isEven, digits: digits))
+    }
+
+    /// One year before the budget starts.
+    public var usualPast: Date { Calendar(identifier: .gregorian).date(byAdding: .year, value: -1, to: firstDate) ?? firstDate }
+
+    /// GnuCash's "Remaining to Budget": what comes in and has no purpose yet. What is put aside or paid back has one.
+    public var leftToPlan: String? {
+        guard let budget, let shown, shown.budget == budget.id, shown.period == period, shown.reply.sections.contains(where: { $0.rows.contains { $0.planned != nil } }) else { return nil }
+        let left = try? shown.reply.sections.reduce(Money.zero) { sum, section in
+            let planned = try Money.parseExact(section.planned.rawValue)
+            return switch section.part {
+            case .income, .liabilities, .equity: try Money.add(sum, planned)
+            default: try Money.subtract(sum, planned)
+            }
+        }
+        return left.flatMap { try? $0.written() }.flatMap(Amount.init).map(text)
+    }
+
+    private func periods(_ reach: Reach) -> [Int] {
+        let first = period ?? 0, all = Array((budget?.periods ?? []).indices)
+        return switch period == nil ? .all : reach {
+        case .one: [first]
+        case .onwards: Array(all.dropFirst(first))
+        case .all: all
+        }
+    }
+
     /// Nothing typed takes the plan away. True when it is saved.
     public func plan(_ typed: String, note: String, for account: Guid, _ reach: Reach) async -> Bool {
         guard let budget else { return false }
@@ -225,14 +280,8 @@ public final class BudgetModel {
             problem = say("That is not an amount.")
             return false
         }
-        let first = period ?? 0
-        let periods = switch period == nil ? .all : reach {
-        case .one: [first]
-        case .onwards: Array(first..<budget.periods.count)
-        case .all: Array(budget.periods.indices)
-        }
         // The note belongs to the period that is looked at.
-        return await work(PlanAmount(budget: budget.id, accountId: account, periods: periods, amount: amount, note: period.map { .init(period: $0, text: note) }))
+        return await work(PlanAmount(budget: budget.id, accountId: account, periods: periods(reach), amount: amount, note: period.map { .init(period: $0, text: note) }))
     }
 
     public func create(_ title: String, first: Date, step: CreateBudget.Step, count: Int, start: CreateBudget.Start, copied: Guid? = nil) async -> Bool {

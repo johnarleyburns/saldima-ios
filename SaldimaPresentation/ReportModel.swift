@@ -576,9 +576,9 @@ public final class ReportModel {
     }
 
     /// Pages of HTML that need nothing from anywhere else.
-    public func html(isRightToLeft: Bool = false) -> String {
+    public func html(isRightToLeft: Bool = false, paper: ReportPaper = .init()) -> String {
         let (html, size) = printed(isRightToLeft: isRightToLeft, heading: "h1")
-        return Self.paper(html, size: size, isRightToLeft: isRightToLeft)
+        return paper.html(html, size: size, isRightToLeft: isRightToLeft)
     }
 
     /// Without the head of the page, and how large its letters are.
@@ -604,20 +604,5 @@ public final class ReportModel {
     private func page(_ content: String, columns: Int, heading: String) -> (html: String, size: Int) {
         let note = caveat.map { "<p>\(PrintedPage.safe($0))</p>" } ?? ""
         return ("<\(heading)>\(PrintedPage.safe(title))</\(heading)><p>\(PrintedPage.safe(covers))</p>\(content)\n\(note)", columns > 8 ? 6 : columns > 2 ? 8 : 10)
-    }
-
-    static func paper(_ body: String, size: Int, isRightToLeft: Bool) -> String {
-        let start = isRightToLeft ? "right" : "left", end = isRightToLeft ? "left" : "right"
-        return """
-            <!DOCTYPE html><html dir="\(isRightToLeft ? "rtl" : "ltr")"><head><meta charset="utf-8"><style>
-            body { font-family: -apple-system, sans-serif; font-size: \(size)pt; color: #000; background: #fff; margin: 0; }
-            h1 { font-size: 18pt; margin: 0; } h2 { font-size: 14pt; margin: 14pt 0 0 0; page-break-after: avoid; }
-            p { margin: 2pt 0 14pt 0; } table { border-collapse: collapse; width: 100%; font-size: inherit; }
-            td, th { vertical-align: top; text-align: \(start); padding: 2.5pt 0; } th { border-bottom: 1pt solid #000; }
-            td.n, th.n { text-align: \(end); padding-\(start): 6pt; } td.n { white-space: nowrap; }
-            .h td { font-weight: bold; padding-top: 12pt; } .t td { font-weight: bold; border-top: 0.5pt solid #888; } tr { page-break-inside: avoid; }
-            .s6 { font-size: 6pt; } .s8 { font-size: 8pt; } .s10 { font-size: 10pt; }
-            </style></head><body>\(body)</body></html>
-            """
     }
 }

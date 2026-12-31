@@ -146,6 +146,13 @@ private struct PageOptionsView: View {
     @State private var failed = false
     @Environment(\.dismiss) private var dismiss
 
+    /// How reports look is chosen elsewhere, and stays.
+    private var usual: PageChoices {
+        var usual = PageChoices()
+        usual.reports = page.reports
+        return usual
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -187,7 +194,7 @@ private struct PageOptionsView: View {
                 } footer: {
                     Text("These are kept with your book, for every invoice.")
                 }
-                if page != PageChoices() { Section { Button("Reset the options") { page = PageChoices() } } }
+                if page != usual { Section { Button("Reset the options") { page = usual } } }
             }
             .disabled(model.isWorking)
             .navigationTitle("Options")

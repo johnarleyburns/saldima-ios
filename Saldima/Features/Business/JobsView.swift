@@ -75,7 +75,7 @@ private struct JobFormView: View {
                 }
                 if !isNew {
                     Section {
-                        NavigationLink("Invoices and payments") { ReportView(app: app, overview: model.overview, model: model.report(on: job)) }
+                        NavigationLink("Invoices and payments") { ReportView(app: app, business: model, model: model.report(on: job)) }
                     }
                     Section {
                         Button("Delete", role: .destructive) { asksToDelete = true }

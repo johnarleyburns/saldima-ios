@@ -23,6 +23,11 @@ public struct BudgetOverview: Equatable, Sendable {
     public let sections: [Section]
 }
 
+public enum BudgetChange: Sendable {
+    case adding(Money)
+    case percent(Int64)
+}
+
 extension BudgetBook {
     /// Income and expenses first, and the others only when something is planned for them.
     public func overview(_ range: ClosedRange<Int>) throws -> BudgetOverview {
@@ -69,26 +74,70 @@ extension BudgetBook {
             let year = (Int(day.prefix(4)) ?? 1) - 1, rest = String(day.dropFirst(4))
             return String(repeating: "0", count: max(0, 4 - String(year).count)) + String(year) + (rest == "-02-29" ? "-02-28" : rest)
         }
-        let spans = periods.map { (from: earlier($0.from), to: earlier($0.to)) }
+        return try past(periods.map { (from: earlier($0.from), to: earlier($0.to)) }, isEven: isEven, coins: ownCoins)
+    }
+
+    /// What happened in these days, one for each period, as a plan. Of everything that was earned and spent, or of one account with
+    /// those inside it that are kept in the same. Without a number of `digits`, amounts stay as they are.
+    public func past(_ spans: [(from: String, to: String)], isEven: Bool, digits: Int? = nil, of account: Guid? = nil, coins ownCoins: Int64 = 100) throws -> [BookStore.BudgetAmountEdit] {
         // An account in euros is planned in euros.
         let units = LedgerUnits(book.units, book.transactions, .nearest, only: nil)
+        func unit(_ account: Guid) -> CommodityRef? { book.units.map { $0.units[account] ?? $0.base } }
+        var inside: Set<Guid>?
+        if let account, let node = book.roots.lazy.compactMap({ Self.find(account, in: $0) }).first {
+            func ids(_ node: ReportBook.Node) -> [Guid] { [node.id] + node.children.flatMap(ids) }
+            inside = Set(ids(node).filter { unit($0) == unit(account) })
+        }
         var sums: [Guid: [Money]] = [:]
         for transaction in book.transactions where !book.isMarkedClosing(transaction.guid) {
             let day = String(transaction.date.prefix(10))
             guard let place = spans.firstIndex(where: { $0.from <= day && day <= $0.to }) else { continue }
-            for split in transaction.splits where [.income, .expenses].contains(book.parts[split.accountGuid]) {
-                var own = sums[split.accountGuid] ?? Array(repeating: .zero, count: spans.count)
+            for split in transaction.splits where inside?.contains(split.accountGuid) ?? [.income, .expenses].contains(book.parts[split.accountGuid]) {
+                let owner = account ?? split.accountGuid
+                var own = sums[owner] ?? Array(repeating: .zero, count: spans.count)
                 own[place] = try Money.add(own[place], units.own(split))
-                sums[split.accountGuid] = own
+                sums[owner] = own
             }
         }
         return try sums.flatMap { account, months -> [BookStore.BudgetAmountEdit] in
-            guard isEven else { return months.enumerated().filter { $0.element.num != 0 }.map { .init(accountGuid: account, periodIndex: $0.offset, amount: $0.element.normalized()) } }
-            let total = try months.reduce(.zero, Money.add)
-            guard total.num != 0 else { return [] }
-            let unit = book.units.map { $0.units[account] ?? $0.base }, coins = unit.map { $0.space == "CURRENCY" ? Money.coins(of: $0.id) : 100 } ?? ownCoins
-            let share = try Self.share(of: total, among: Int64(months.count), coins)
-            return months.indices.map { .init(accountGuid: account, periodIndex: $0, amount: share) }
+            let coins = unit(account).map { $0.space == "CURRENCY" ? Money.coins(of: $0.id) : 100 } ?? ownCoins
+            var months = months
+            if isEven {
+                let total = try months.reduce(.zero, Money.add)
+                months = Array(repeating: try Self.share(of: total, among: Int64(months.count), coins), count: months.count)
+            }
+            // Nothing is no plan, and takes away what there was.
+            return try months.enumerated().map {
+                let amount = try digits.map { [month = $0.element] in try Self.rounded(month, digits: $0, coins) } ?? $0.element
+                return .init(accountGuid: account, periodIndex: $0.offset, amount: amount.num == 0 ? nil : amount.normalized())
+            }
+        }
+    }
+
+    private static func find(_ account: Guid, in node: ReportBook.Node) -> ReportBook.Node? {
+        node.id == account ? node : node.children.lazy.compactMap { find(account, in: $0) }.first
+    }
+
+    /// 947.20 is 900, 950 or 947, half up.
+    private static func rounded(_ amount: Money, digits: Int, _ coins: Int64) throws -> Money {
+        let whole = try amount.roundedHalfUp(toFraction: coins), size = abs(whole.num * (coins / whole.denom))
+        var step: Int64 = 1, limit: Int64 = 10
+        for _ in 1..<max(2, min(digits, 9)) where digits > 1 { limit *= 10 }
+        while size / step >= limit { step *= 10 }
+        let new = (size + step / 2) / step * step
+        return try Money(num: amount.num < 0 ? -new : new, denom: coins)
+    }
+
+    /// Every plan of an account made larger or smaller: by an amount, or by thousandths of a percent.
+    public func changed(_ account: Guid, in chosen: [Int], by change: BudgetChange, _ cells: [Int: Money], coins: Int64) throws -> [BookStore.BudgetAmountEdit] {
+        try chosen.compactMap { period in
+            switch change {
+            case .adding(let more): return .init(accountGuid: account, periodIndex: period, amount: try Money.add(cells[period] ?? .zero, more).normalized())
+            case .percent(let thousandths):
+                guard let old = cells[period] else { return nil }
+                let new = try Money.multiply(old, Money(num: 100_000 + thousandths, denom: 100_000))
+                return .init(accountGuid: account, periodIndex: period, amount: try new.roundedHalfUp(toFraction: coins).normalized())
+            }
         }
     }
 

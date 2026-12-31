@@ -75,6 +75,10 @@ public final class ActivityModel {
         Self.kindsWithStatements.contains(account.type) && !account.placeholder
     }
 
+    /// Shares too, and an account that only holds others.
+    public var canReconcile: Bool { Self.kindsToReconcile.contains(account.type) && (!account.placeholder || isWithoutSubaccounts) }
+
+    static let kindsToReconcile = kindsWithStatements + ["STOCK", "MUTUAL"]
     static let kindsWithStatements = ["BANK", "CREDIT", "CASH", "ASSET", "LIABILITY"]
 
     /// When the screen appears. Coming back from a transaction asks for nothing,
@@ -135,6 +139,15 @@ public final class ActivityModel {
         case .negative where isDebt: say("\(text(.none)) in your favor")
         default: text(.negativeOnly)
         }
+    }
+
+    /// For an account that a bank knows of. The lowest only when money is there, and not for a debt.
+    public var balances: [DateFact] {
+        guard hasStatements, let activity, let known = activity.balances else { return [] }
+        func text(_ amount: Amount) -> String { AmountText.text(amount, currency: activity.currency, negated: activity.creditNormal) }
+        var all = [(say("Today"), known.today), (say("With all that is entered"), known.later), (say("Cleared"), known.cleared), (say("Reconciled"), known.reconciled)]
+        if !activity.creditNormal { all.append((say("Lowest from today on"), known.lowest)) }
+        return all.map { DateFact(label: $0.0, value: text($0.1)) }
     }
 
     /// The Accounts screen shows a parent with everything below it. This does not.

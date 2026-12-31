@@ -72,6 +72,11 @@ extension LocalBook {
         guard (page.logo?.count ?? 0) <= 2_000_000 else { throw Self.invalid(say("This picture is too large.")) }
         page.logoHeight = page.logo == nil ? nil : page.logoHeight.map { min(max($0, 20), 200) }
         page.closing = String(page.closing.trimmingCharacters(in: .whitespacesAndNewlines).prefix(2000))
+        if var look = page.reports {
+            for part in [\ReportLook.madeBy, \.madeFor] { look[keyPath: part] = Self.short(look[keyPath: part]) }
+            look.closing = String(look.closing.trimmingCharacters(in: .whitespacesAndNewlines).prefix(2000))
+            page.reports = look
+        }
         let id = try opened().id, data = try JSONEncoder().encode(page)
         try await saving { try books.savePage(data, of: id) }
         return .init()
@@ -186,7 +191,7 @@ extension LocalBook {
             taxes: try (found.worked?.taxes ?? []).filter { $0.amount.num != 0 }.map {
                 .init(account: accounts[$0.account] ?? "", amount: try cents(turned($0.amount)))
             }, termsId: found.terms, jobId: found.job, card: found.card.num == 0 ? nil : try cents(found.card),
-            chargeToId: found.chargeTo, chargedOn: chargedOn, currency: found.currency, worth: try worth(open).map(cents))
+            chargeToId: found.chargeTo, chargedOn: chargedOn, currency: found.currency, worth: try worth(open).map(cents), link: found.link)
     }
 
     /// A line that only says that a part was paid.
@@ -265,6 +270,12 @@ extension LocalBook {
             partner: partner, number: number, opened: call.opened.rawValue, reference: Self.short(call.reference),
             notes: Self.short(call.notes), terms: terms, due: call.due?.rawValue ?? known.flatMap { $0.posted == nil ? $0.due : nil },
             lines: lines + paid, isCreditNote: isCredit, job: call.job.map(\.id), chargeTo: call.chargeTo.map(\.id))
+    }
+
+    func linkDocument(_ call: LinkDocument) async throws -> BusinessDone {
+        let store = try opened().store, link = try Self.webLink(call.link)
+        try await checked { try await store.link(link ?? "", toDocument: call.id) }
+        return .init(id: call.id)
     }
 
     func moveDocument(_ call: MoveDocument) async throws -> BusinessDone {

@@ -120,6 +120,41 @@ struct PrintTests {
         }
     }
 
+    @Test("the look of reports is kept with the book, beside that of invoices")
+    func look() async throws {
+        let phone = Phone(), (tools, model) = try await desk(phone)
+        let report = ReportModel(.balanceSheet, tools: tools, clock: phone.clock, when: phone.when)
+        await report.load()
+        #expect(model.reportPaper == ReportPaper() && !report.html(paper: model.reportPaper).contains("nth-child"))
+        var page = PageChoices()
+        (page.title, page.logo) = ("Rechnung", Data([1, 2, 3]))
+        #expect(await model.savePage(page))
+        #expect(await model.saveOwn(Self.card))
+        var look = ReportLook()
+        (look.font, look.color, look.hasStripes, look.hasBusiness, look.hasLogo, look.saysDay) = (.serif, .blue, true, true, true, true)
+        (look.madeBy, look.madeFor, look.closing) = (" J. <Burns> ", "The board", "Not audited")
+        #expect(await model.saveLook(look))
+        #expect(model.pageChoices.title == "Rechnung" && model.pageChoices.reports?.madeBy == "J. <Burns>")
+        let paper = model.reportPaper, html = report.html(paper: paper)
+        #expect(paper.logo == page.logo && paper.own.first == Self.card.name)
+        for part in ["nth-child(even)", "ui-serif", "#1f4e8c", "Prepared by J. &lt;Burns&gt;", "Prepared for The board", "Not audited", "Printed on ", "height: 76pt", "Juniper &amp; Sons"] {
+            #expect(html.contains(part), "\(part)")
+        }
+        #expect(await model.saveLook(.init()))
+        #expect(model.pageChoices.reports == nil && model.pageChoices.logo != nil && model.reportPaper == ReportPaper())
+    }
+
+    @Test("a word is found in a report")
+    func search() async throws {
+        let phone = Phone(), (tools, _) = try await desk(phone)
+        let report = ReportModel(.accountSummary, tools: tools, clock: phone.clock, when: phone.when)
+        await report.load()
+        #expect(report.rows(with: " ") == report.rows && report.rows(with: "no such words").isEmpty)
+        let some = try #require(report.rows.first { !$0.title.isEmpty && !$0.isHeading })
+        let found = report.rows(with: some.title.lowercased())
+        #expect(found.contains(some) && found.count < report.rows.count)
+    }
+
     @Test("what is chosen for the page is kept with the book, and moves with it")
     func kept() async throws {
         let phone = Phone(), (_, model) = try await desk(phone)

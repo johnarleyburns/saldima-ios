@@ -9,14 +9,14 @@ import SaldimaCore
 extension LocalBook {
     func listSecurities() async throws -> ListSecurities.Reply {
         .init(try await opened().store.securities().map {
-            .init(card: .init(market: $0.security.ref.space, code: $0.security.ref.id, name: $0.security.name), isin: $0.security.isin, parts: $0.security.parts, accounts: $0.accounts, prices: $0.prices)
+            .init(card: .init(market: $0.security.ref.space, code: $0.security.ref.id, name: $0.security.name), isin: $0.security.isin, parts: $0.security.parts, symbol: $0.security.symbol, accounts: $0.accounts, prices: $0.prices)
         })
     }
 
     func saveSecurity(_ call: SaveSecurity) async throws -> SaveSecurity.Reply {
         func tidy(_ text: String) -> String { String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200)) }
         let store = try opened().store, card = call.security.card, market = tidy(card.market), code = tidy(card.code)
-        let new = ListedSecurity(ref: .init(space: market.isEmpty ? "OTHER" : market, id: code), name: tidy(card.name), isin: tidy(call.security.isin), parts: call.security.parts)
+        let new = ListedSecurity(ref: .init(space: market.isEmpty ? "OTHER" : market, id: code), name: tidy(card.name), isin: tidy(call.security.isin), parts: call.security.parts, symbol: tidy(call.security.symbol))
         try await naming { try await store.saveSecurity(call.old.map { .init(space: $0.market, id: $0.code) }, as: new) }
         return .init()
     }

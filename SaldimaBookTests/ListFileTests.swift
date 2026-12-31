@@ -85,6 +85,10 @@ struct ListFileTests {
         #expect(lines.contains("BANK,Assets:Savings,Savings,1200,Saved,,,USD,CURRENCY,F,F,F") && lines.contains("EXPENSE,Lost,Lost,,,,,USD,CURRENCY,F,F,F"))
         #expect(lines.contains("EXPENSE,Travel:Rail,Rail,,,,,EUR,CURRENCY,T,F,F"))
         #expect(try await store.take(.accounts, list, isTrial: true, ids: ids).rows.prefix(3).allSatisfy { $0.fate == .same })
+        // GnuCash 5.16 takes a code of its own from such a line, and lets the rest be.
+        let blank = Data("Type,Full Account Name,Account Name,Account Code,Description,Account Color,Notes\nBANK,Assets:Bank,Bank,77,,,\n".utf8)
+        #expect(try await store.take(.accounts, blank, isTrial: false, ids: ids).rows.map(\.fate) == [.changed])
+        #expect(try await store.csv(.accounts).text.contains("BANK,Assets:Bank,Bank,77,New words,\"rgb(9,8,7)\",A note,USD"))
     }
 
     @Test("a book's own list comes back unchanged, and makes the same accounts in an empty one")
@@ -96,6 +100,21 @@ struct ListFileTests {
         #expect(try await other.take(.accounts, Data(text.utf8), isTrial: false, ids: ids).rows.allSatisfy { $0.fate != .unusable })
         let mine = Set(rows(try await other.csv(.accounts).text).map { $0.prefix(9) }), wanted = rows(text).map { $0.prefix(9) }
         #expect(wanted.filter { $0[1] != "Assets" && $0[1] != "Assets:Bank" }.allSatisfy(mine.contains))
+    }
+
+    @Test("a file with accounts only, from here and from GnuCash, is a book with the same accounts")
+    func accountsOnly() async throws {
+        let store = try book("everything"), whole = try await store.csv(.accounts), file = try await store.accountsOnly(ids: SystemIDGenerator())
+        let place = FileManager.default.temporaryDirectory.appendingPathComponent("accounts-\(UUID().uuidString).gnucash")
+        defer { try? FileManager.default.removeItem(at: place) }
+        try file.write(to: place)
+        for made in [try BookStore(url: place), try book("accounts-only")] {
+            #expect(try await made.csv(.accounts).text == whole.text)
+            #expect(try await made.transactions().isEmpty)
+            #expect(try await made.documents().isEmpty)
+            await made.close()
+        }
+        #expect(!String(decoding: file, as: UTF8.self).contains("GncInvoice"))
     }
 
     @Test("prices, with and without headings")

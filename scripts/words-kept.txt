@@ -69,3 +69,9 @@ SaldimaApp.swift|SaldimaGermanBanks
 TapTestGermanBank.swift|
 SaldimaApp.swift|GermanBanks
 HelpView.swift|Help-
+ReportPaper.swift|<div style
+ReportPaper.swift|<p class
+ReportPaper.swift|\n            <!DOCTYPE
+ReportPaper.swift|ui-serif
+ReportPaper.swift|-apple-system
+ReportPaper.swift|tr:nth-child
