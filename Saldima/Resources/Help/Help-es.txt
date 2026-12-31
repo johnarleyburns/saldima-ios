@@ -555,7 +555,6 @@ La {{Balance forecast}} mira hacia delante: muestra cómo evoluciona tu saldo co
 3. El informe está ahora en {{From files}}. {{Options}} muestra lo que se puede elegir.
 4. {{Text of the file}}, en el menú {{Share}}, muestra lo que hace el archivo.
 Un archivo así puede leer el libro abierto y dibujar una página. No puede cambiar el libro, abrir otros archivos ni usar internet.
-- Los informes sobre facturas, clientes y presupuestos todavía no funcionan así.
 - Los gráficos son más sencillos que en un ordenador.
 - Para borrar un archivo, desliza su informe hacia la izquierda.
 @ reports

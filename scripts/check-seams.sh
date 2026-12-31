@@ -36,4 +36,14 @@ if ((fail)); then
     echo "Seam guard: FAILED" >&2
     exit 1
 fi
+# What only the tap tests need is not in the app that is uploaded, which would not be built with it.
+outside="$(find Saldima -name '*.swift' ! -name 'TapTest*' -exec awk '
+    /^[ \t]*#if DEBUG/ { inside = 1 }
+    /^[ \t]*#(else|endif)/ { inside = 0 }
+    /TapTest/ && !inside { print FILENAME ":" FNR ": " $0 }' {} \;)"
+if [ -n "$outside" ]; then
+    echo "TapTest outside #if DEBUG:" >&2
+    printf '%s\n' "$outside"
+    exit 1
+fi
 echo "Seam guard: OK"

@@ -34,7 +34,7 @@ struct ReportFileTests {
     /// GnuCash writes "17." for 17 where no decimals are needed.
     private static func withoutPoint(_ text: String) -> String { text.replacing(/([0-9])\.(?=[ "])/) { String($0.output.1) } }
 
-    @Test("each word answers what GnuCash answers", arguments: ["report-words", "report-currencies"])
+    @Test("each word answers what GnuCash answers", arguments: ["report-words", "report-currencies", "report-trade", "report-budgets"])
     func words(_ name: String) async throws {
         let answers = try JSONDecoder().decode(Answers.self, from: Data(contentsOf: Self.fixtures.appendingPathComponent("answers/\(name).json")))
         #expect(answers.answers.count > 20)
@@ -123,10 +123,38 @@ struct ReportFileTests {
         #expect(try file.page("Kinds", ["G/Num": .number(70), "G/One": .one("z")], book, Self.english).html.contains("5.0x"))
     }
 
+    @Test("an invoice, a customer and a budget can be chosen")
+    func things() async throws {
+        let text = """
+            (define (options)
+              (let ((o (gnc-new-optiondb)))
+                (gnc-register-invoice-option o "G" "Invoice" "a" "" '())
+                (gnc-register-owner-option o "G" "Vendor" "b" "" '() GNC-OWNER-VENDOR)
+                (gnc-register-budget-option o "G" "Budget" "c" "" (gnc-budget-get-default (gnc-get-current-book)))
+                o))
+            (gnc:define-report 'name "Things" 'options-generator options 'renderer
+              (lambda (r)
+                (let ((d (gnc:make-html-document)) (i (gnc-optiondb-lookup-value (gnc:report-options r) "G" "Invoice")))
+                  (gnc:html-document-add-object! d (if (null? i) "nothing" (gncInvoiceGetID i)))
+                  d)))
+            """
+        let file = ReportFile(text: text), book = try await book("2026-12-31", "business-desktop").book, report = try #require(try file.reports(book, Self.english).first)
+        #expect(report.choices.map(\.value).prefix(3) == [.one("()"), .one("()"), .one("()")])
+        guard case .one(let invoices) = report.choices[0].kind, case .one(let vendors) = report.choices[1].kind else {
+            Issue.record("nothing to choose from")
+            return
+        }
+        #expect(invoices.contains { $0.title == "1001, Example Client" } && vendors.map(\.title).dropFirst() == ["Paper House"])
+        #expect(try file.page("Things", [:], book, Self.english).html.contains("nothing"))
+        let chosen = try #require(invoices.first { $0.title == "1001, Example Client" })
+        let page = try file.page("Things", ["G/Invoice": .one(chosen.key)], book, Self.english)
+        #expect(page.html.contains("1001</body>") && page.choices[0].value == .one(chosen.key))
+    }
+
     @Test("mistakes and files without an end are told")
     func trouble() async throws {
         let book = try await book().book
-        #expect(throws: ReportFile.Trouble(message: "Unbound variable: gncInvoiceGetID", isEndless: false)) { try ReportFile(text: "(gncInvoiceGetID 5)").reports(book, Self.english) }
+        #expect(throws: ReportFile.Trouble(message: "Unbound variable: gnc-ab-trans", isEndless: false)) { try ReportFile(text: "(gnc-ab-trans 5)").reports(book, Self.english) }
         let endless = ReportFile(text: "(gnc:define-report 'name \"E\" 'renderer (lambda (r) (let loop () (loop))))")
         #expect(throws: ReportFile.Trouble(message: "It takes too long, and was stopped.", isEndless: true)) { try endless.page("E", [:], book, Self.english, limit: 100_000) }
         #expect(try ReportFile(text: "(display 5)").reports(book, Self.english).isEmpty)

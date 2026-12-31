@@ -17,6 +17,8 @@ struct SchemeLibrary {
         printing()
         dates()
         queries()
+        trade()
+        plans()
         SchemeOptions(desk: desk, machine: machine).add()
         SchemePages(desk: desk, machine: machine).add()
         _ = try machine.run(SchemeReports.text)
@@ -34,12 +36,12 @@ struct SchemeLibrary {
     static func maybe<Kind: SchemeThing>(_ value: SchemeValue, _ kind: Kind.Type) -> Kind? { if case .thing(let thing) = value { thing as? Kind } else { nil } }
     static func value(_ money: Money) -> SchemeValue { (try? SchemeNumbers.exact(Int128(money.num), Int128(max(money.denom, 1)))) ?? .int(0) }
 
-    private func ask<Kind: SchemeThing>(_ name: String, _ kind: Kind.Type, _ answer: @escaping (Kind) throws -> SchemeValue) {
+    func ask<Kind: SchemeThing>(_ name: String, _ kind: Kind.Type, _ answer: @escaping (Kind) throws -> SchemeValue) {
         machine.define(name, 1, 1) { values, _ in try answer(Self.thing(values[0], kind, name)) }
     }
 
     /// The same about whatever is there, and `usual` about nothing.
-    private func ask<Kind: SchemeThing>(_ name: String, _ kind: Kind.Type, or usual: SchemeValue, _ answer: @escaping (Kind) throws -> SchemeValue) {
+    func ask<Kind: SchemeThing>(_ name: String, _ kind: Kind.Type, or usual: SchemeValue, _ answer: @escaping (Kind) throws -> SchemeValue) {
         machine.define(name, 1, 1) { values, _ in try Self.maybe(values[0], kind).map(answer) ?? usual }
     }
 
@@ -178,7 +180,6 @@ struct SchemeLibrary {
         ask("xaccSplitGetParent", SchemeSplit.self, or: .null) { .thing($0.entry) }
         ask("gncSplitGetGUID", SchemeSplit.self) { .text($0.guid) }
         ask("xaccSplitGetOtherSplit", SchemeSplit.self, or: .null) { Self.maybe($0.other) }
-        ask("xaccSplitGetLot", SchemeSplit.self) { _ in .null }
         func across(_ split: SchemeSplit, _ text: (SchemeAccount) -> String, or many: String) -> SchemeValue { .text(split.other.map { text($0.account) } ?? many) }
         ask("xaccSplitGetCorrAccountName", SchemeSplit.self) { across($0, \.row.name, or: "-- Split Transaction --") }
         ask("xaccSplitGetCorrAccountFullName", SchemeSplit.self) { across($0, \.fullName, or: "-- Split Transaction --") }

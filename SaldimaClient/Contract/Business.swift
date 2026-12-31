@@ -125,6 +125,31 @@ public struct PageChoices: Codable, Equatable, Hashable, Sendable {
     public var logoHeight: Int?
     /// How reports look on paper. Nil for the usual.
     public var reports: ReportLook?
+    /// What came later. Nil for nothing of it.
+    public var more: PageExtras?
+
+    public init() {}
+}
+
+/// Words, letters and places of an invoice on paper.
+public struct PageExtras: Codable, Equatable, Hashable, Sendable {
+    /// A heading that can be called something else, such as "GST" for the tax.
+    public enum Word: String, Codable, CaseIterable, Identifiable, Sendable {
+        case unit, quantity, price, discount, beforeTax, taxRate, tax, total, due, reference, job
+        public var id: Self { self }
+    }
+
+    /// By the name of the word. Empty for the usual one.
+    public var words: [String: String] = [:]
+    public var font = ReportLook.Font.usual
+    public var color = ReportLook.Color.black
+    /// The business stands on the left, and the customer on the right.
+    public var isTurned = false
+    public var saysDay = false
+    /// What a discount takes off, beside what it is.
+    public var showsTakenOff = false
+    /// Once it is paid in full, such as "Payment received, thank you".
+    public var received = ""
 
     public init() {}
 }

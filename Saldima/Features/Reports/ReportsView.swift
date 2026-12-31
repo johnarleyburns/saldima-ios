@@ -66,7 +66,13 @@ struct ReportsView: View {
                 Button("Several on one page", systemImage: "rectangle.grid.1x2") { page = session.several(nil) }
                 Button("Take in from GnuCash", systemImage: "square.and.arrow.down") { (picking, isPicking) = (.saved, true) }
                 Button("Add a report file", systemImage: "doc.badge.plus") {
-                    if TapTestBook.isWanted { Task { await session.reportFiles.add(TapTestBook.report, named: "sales.scm") } } else { (picking, isPicking) = (.own, true) }
+                    #if DEBUG
+                    if TapTestBook.isWanted {
+                        Task { await session.reportFiles.add(TapTestBook.report, named: "sales.scm") }
+                        return
+                    }
+                    #endif
+                    (picking, isPicking) = (.own, true)
                 }
                 if let file = model.file {
                     ShareLink(item: SavedReportsFile(text: file), preview: SharePreview(SavedReportsModel.fileName, image: Image(systemName: "doc.text"))) {

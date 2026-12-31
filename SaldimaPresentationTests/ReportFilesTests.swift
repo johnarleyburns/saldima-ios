@@ -75,8 +75,8 @@ struct ReportFilesTests {
     func trouble() async throws {
         await model.add(Data("(display 5)".utf8), named: "a.scm")
         #expect(model.problem == "There is no report in this file.")
-        await model.add(Data("(gncInvoiceGetID 5)".utf8), named: "a.scm")
-        #expect(model.problem == "The file has a mistake, or needs something that Saldima does not have: Unbound variable: gncInvoiceGetID")
+        await model.add(Data("(gnc-ab-trans 5)".utf8), named: "a.scm")
+        #expect(model.problem == "The file has a mistake, or needs something that Saldima does not have: Unbound variable: gnc-ab-trans")
         await model.add(Data(), named: "a.scm")
         #expect(model.problem == "This file cannot be read." && model.files.isEmpty)
     }

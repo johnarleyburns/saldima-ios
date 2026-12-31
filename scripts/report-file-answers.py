@@ -7,8 +7,8 @@
 FOLDER is an empty folder that GnuCash may use as its home. The command starts a program there and can be more than one
 word, such as "chroot /somewhere"; FOLDER is then the path inside, and ROOT=/somewhere says what comes before it.
 
-Each line of Fixtures/scheme/book.scm and currency.scm is one question, answered in Fixtures/answers/report-words.json
-and report-currencies.json. Each report in
+Each line of Fixtures/scheme/book.scm, currency.scm, trade.scm and budget.scm is one question, answered in
+Fixtures/answers/report-words.json, report-currencies.json, report-trade.json and report-budgets.json. Each report in
 Fixtures/scheme/pages gets its page into Fixtures/answers/report-pages."""
 import datetime, json, os, pathlib, re, shutil, subprocess, sys
 
@@ -45,7 +45,8 @@ asking = """(define-module (gnucash report mine))
   (gnc:make-html-document))
 (gnc:define-report 'version 1 'name "Answers" 'report-guid "5a1d1ba0000000000000000000000009" 'options-generator gnc-new-optiondb 'renderer answer-all)
 """
-for questions, name, about in [("book", "report-words", "ledger-desktop"), ("currency", "report-currencies", "currency-desktop")]:
+for questions, name, about in [("book", "report-words", "ledger-desktop"), ("currency", "report-currencies", "currency-desktop"),
+                               ("trade", "report-trade", "business-desktop"), ("budget", "report-budgets", "budget-desktop")]:
     book = root / ("Fixtures/books/%s.gnucash" % about)
     lines = [line for line in (root / ("Fixtures/scheme/%s.scm" % questions)).read_text().split("\n") if line and not line.startswith(";;")]
     run(asking % (inside, "\n".join("    (answer %s)" % json.dumps(line, ensure_ascii=False) for line in lines)), "Answers")

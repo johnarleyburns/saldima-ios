@@ -114,10 +114,11 @@ public struct ReportFile: Sendable, Equatable {
         .column-heading-center, .centered-label-cell { text-align: center; }
         .column-heading-right { text-align: end; }
         .neg { color: #c5221f; }
+        a { color: #1f7a5c; }
         svg { max-width: 640px; width: 100%; height: auto; font-size: 11px; }
         svg text { fill: currentColor; }
         .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
-        @media (prefers-color-scheme: dark) { .neg { color: #ff8a80; } }
+        @media (prefers-color-scheme: dark) { .neg { color: #ff8a80; } a { color: #6fcfae; } }
         \(style.replacing("</", with: ""))
         </style></head><body>\(body)</body></html>
         """

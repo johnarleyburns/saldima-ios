@@ -555,7 +555,6 @@ Hat jemand einen Bericht für GnuCash geschrieben, in einer Datei, die auf .scm 
 3. Der Bericht steht jetzt unter {{From files}}. {{Options}} zeigt, was man an ihm einstellen kann.
 4. {{Text of the file}} im Menü {{Share}} zeigt, was die Datei tut.
 So eine Datei kann das offene Buch lesen und eine Seite zeichnen. Sie kann das Buch nicht ändern, keine anderen Dateien öffnen und nicht ins Internet.
-- Berichte über Rechnungen, Kunden und Budgets gehen auf diesem Weg noch nicht.
 - Diagramme sind einfacher gezeichnet als am Computer.
 - Um eine Datei zu löschen, wische ihren Bericht nach links.
 @ reports

@@ -120,12 +120,12 @@ Later versions of GnuCash can add some. The list is compared again before the re
 - [ ] Vendor Report
 - [ ] Employee Report
 - [ ] Job Report
-- [ ] Printable Invoice
+- [x] Printable Invoice
 - [x] Easy Invoice (the same as the Printable Invoice, with another place for the date of today)
 - [x] Fancy Invoice (the same, without it)
-- [ ] Tax Invoice
-- [ ] Australian Tax Invoice
-- [ ] Receipt
+- [x] Tax Invoice (headings of one's own, letters and color; no style sheets or template files of one's own)
+- [x] Australian Tax Invoice (the Tax Invoice with other headings)
+- [x] Receipt (with one picture, at the top)
 
 ## Taxes
 

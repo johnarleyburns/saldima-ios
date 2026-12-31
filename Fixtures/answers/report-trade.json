@@ -1,0 +1,382 @@
+{
+ "book": "business-desktop",
+ "day": "2026-12-31",
+ "answers": [
+  {
+   "line": "(define book (gnc-get-current-book))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define usd (gnc-default-report-currency))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define (day t) (and (number? t) (gnc-print-time64 t \"%Y-%m-%d\")))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define q (qof-query-create-for-invoices))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(qof-query-set-book q book)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define all (sort (qof-query-run-for-invoices q) (lambda (a b) (string<? (gncInvoiceReturnGUID a) (gncInvoiceReturnGUID b)))))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(length all)",
+   "answer": "5"
+  },
+  {
+   "line": "(map gncInvoiceGetID all)",
+   "answer": "(\"1001\" \"CN1\" \"B1\" \"1002\" \"1003\")"
+  },
+  {
+   "line": "(list GNC-INVOICE-UNDEFINED GNC-INVOICE-CUST-INVOICE GNC-INVOICE-VEND-INVOICE GNC-INVOICE-EMPL-INVOICE GNC-INVOICE-CUST-CREDIT-NOTE GNC-INVOICE-VEND-CREDIT-NOTE GNC-INVOICE-EMPL-CREDIT-NOTE)",
+   "answer": "(0 1 2 3 4 5 6)"
+  },
+  {
+   "line": "(map gncInvoiceGetType all)",
+   "answer": "(1 4 2 1 1)"
+  },
+  {
+   "line": "(map gncInvoiceGetTypeString all)",
+   "answer": "(\"Invoice\" \"Credit Note\" \"Bill\" \"Invoice\" \"Invoice\")"
+  },
+  {
+   "line": "(map gncInvoiceGetIsCreditNote all)",
+   "answer": "(#f #t #f #f #f)"
+  },
+  {
+   "line": "(map gncInvoiceGetActive all)",
+   "answer": "(#t #t #t #t #t)"
+  },
+  {
+   "line": "(map gncInvoiceIsPosted all)",
+   "answer": "(#t #t #t #t #f)"
+  },
+  {
+   "line": "(map gncInvoiceIsPaid all)",
+   "answer": "(#t #f #t #f #f)"
+  },
+  {
+   "line": "(map (lambda (i) (day (gncInvoiceGetDateOpened i))) all)",
+   "answer": "(\"2027-01-05\" \"2027-01-05\" \"2027-01-05\" \"2027-01-05\" \"2027-01-05\")"
+  },
+  {
+   "line": "(map (lambda (i) (day (gncInvoiceGetDatePosted i))) all)",
+   "answer": "(\"2027-01-05\" \"2027-01-07\" \"2027-01-08\" \"2027-01-06\" \"1969-12-31\")"
+  },
+  {
+   "line": "(map (lambda (i) (day (gncInvoiceGetDateDue i))) all)",
+   "answer": "(\"2027-02-04\" \"2027-01-07\" \"2027-02-08\" \"2027-02-05\" \"1969-12-31\")"
+  },
+  {
+   "line": "(map gncInvoiceGetBillingID all)",
+   "answer": "(\"\" \"\" \"\" \"\" \"\")"
+  },
+  {
+   "line": "(map gncInvoiceGetNotes all)",
+   "answer": "(\"\" \"\" \"\" \"\" \"\")"
+  },
+  {
+   "line": "(map gncInvoiceGetDocLink all)",
+   "answer": "(\"\" \"\" \"\" \"\" \"\")"
+  },
+  {
+   "line": "(map gncInvoiceGetTotal all)",
+   "answer": "(35099/100 25 25 433/4 100)"
+  },
+  {
+   "line": "(map gncInvoiceGetTotalSubtotal all)",
+   "answer": "(35099/100 25 25 100 100)"
+  },
+  {
+   "line": "(map gncInvoiceGetTotalTax all)",
+   "answer": "(0 0 0 33/4 0)"
+  },
+  {
+   "line": "(map (lambda (i) (map (lambda (x) (cons (xaccAccountGetName (car x)) (cdr x))) (gncInvoiceGetTotalTaxList i))) all)",
+   "answer": "(() () () ((\"Sales Tax\" . 33/4)) ())"
+  },
+  {
+   "line": "(map (lambda (i) (gnc-commodity-get-mnemonic (gncInvoiceGetCurrency i))) all)",
+   "answer": "(\"USD\" \"USD\" \"USD\" \"USD\" \"USD\")"
+  },
+  {
+   "line": "(map (lambda (i) (let ((t (gncInvoiceGetTerms i))) (if (null? t) t (list (gncBillTermGetName t) (gncBillTermGetDescription t))))) all)",
+   "answer": "(() () () () ())"
+  },
+  {
+   "line": "(map (lambda (i) (let ((t (gncInvoiceGetPostedTxn i))) (if (null? t) t (xaccTransGetDescription t)))) all)",
+   "answer": "(\"Example Client\" \"Example Client\" \"Paper House\" \"Example Client\" ())"
+  },
+  {
+   "line": "(map (lambda (i) (let ((t (gncInvoiceGetPostedAcc i))) (if (null? t) t (xaccAccountGetName t)))) all)",
+   "answer": "(\"Accounts Receivable\" \"Accounts Receivable\" \"Accounts Payable\" \"Accounts Receivable\" ())"
+  },
+  {
+   "line": "(map (lambda (i) (let ((t (gncInvoiceGetPostedLot i))) (if (null? t) t (list (gnc-lot-get-title t) (gnc-lot-get-balance t) (gnc-lot-is-closed t) (gnc-lot-count-splits t))))) all)",
+   "answer": "((\"Invoice 1001\" 0 #t 3) (\"Credit Note CN1\" -25 #f 1) (\"Bill B1\" 0 #t 2) (\"Invoice 1002\" 433/4 #f 1) ())"
+  },
+  {
+   "line": "(map (lambda (i) (gncOwnerGetName (gncInvoiceGetOwner i))) all)",
+   "answer": "(\"Example Client\" \"Example Client\" \"Paper House\" \"Example Client\" \"Example Client\")"
+  },
+  {
+   "line": "(map (lambda (i) (gncOwnerGetType (gncInvoiceGetOwner i))) all)",
+   "answer": "(2 2 4 2 2)"
+  },
+  {
+   "line": "(map (lambda (i) (gncOwnerGetTypeString (gncInvoiceGetOwner i))) all)",
+   "answer": "(\"Customer\" \"Customer\" \"Vendor\" \"Customer\" \"Customer\")"
+  },
+  {
+   "line": "(map (lambda (i) (gncOwnerGetID (gncInvoiceGetOwner i))) all)",
+   "answer": "(\"000001\" \"000001\" \"000001\" \"000001\" \"000001\")"
+  },
+  {
+   "line": "(map (lambda (i) (gncOwnerGetName (gncOwnerGetEndOwner (gncInvoiceGetOwner i)))) all)",
+   "answer": "(\"Example Client\" \"Example Client\" \"Paper House\" \"Example Client\" \"Example Client\")"
+  },
+  {
+   "line": "(map (lambda (i) (gncOwnerGetType (gncOwnerGetEndOwner (gncInvoiceGetOwner i)))) all)",
+   "answer": "(2 2 4 2 2)"
+  },
+  {
+   "line": "(map (lambda (i) (gnc:owner-get-name-dep (gncInvoiceGetOwner i))) all)",
+   "answer": "(\"Example Client\" \"Example Client\" \"Paper House\" \"Example Client\" \"Example Client\")"
+  },
+  {
+   "line": "(map (lambda (i) (gnc:owner-get-owner-id (gncInvoiceGetOwner i))) all)",
+   "answer": "(\"000001\" \"000001\" \"000001\" \"000001\" \"000001\")"
+  },
+  {
+   "line": "(map (lambda (i) (gnc:owner-get-address-dep (gncInvoiceGetOwner i))) all)",
+   "answer": "(\"Pat Example\\n1 Hill Rd\" \"Pat Example\\n1 Hill Rd\" \"\" \"Pat Example\\n1 Hill Rd\" \"Pat Example\\n1 Hill Rd\")"
+  },
+  {
+   "line": "(map (lambda (i) (gnc:owner-get-name-and-address-dep (gncInvoiceGetOwner i))) all)",
+   "answer": "(\"Example Client\\nPat Example\\n1 Hill Rd\" \"Example Client\\nPat Example\\n1 Hill Rd\" \"Paper House\\n\" \"Example Client\\nPat Example\\n1 Hill Rd\" \"Example Client\\nPat Example\\n1 Hill Rd\")"
+  },
+  {
+   "line": "(map (lambda (i) (let ((a (gncOwnerGetAddr (gncInvoiceGetOwner i)))) (if (null? a) a (list (gncAddressGetName a) (gncAddressGetAddr1 a) (gncAddressGetAddr2 a) (gncAddressGetAddr3 a) (gncAddressGetAddr4 a) (gncAddressGetPhone a) (gncAddressGetFax a) (gncAddressGetEmail a))))) all)",
+   "answer": "((\"Pat Example\" \"1 Hill Rd\" \"\" \"\" \"\" \"\" \"\" \"p@example.test\") (\"Pat Example\" \"1 Hill Rd\" \"\" \"\" \"\" \"\" \"\" \"p@example.test\") (\"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\") (\"Pat Example\" \"1 Hill Rd\" \"\" \"\" \"\" \"\" \"\" \"p@example.test\") (\"Pat Example\" \"1 Hill Rd\" \"\" \"\" \"\" \"\" \"\" \"p@example.test\"))"
+  },
+  {
+   "line": "(map (lambda (i) (length (gncInvoiceGetEntries i))) all)",
+   "answer": "(3 1 1 1 1)"
+  },
+  {
+   "line": "(define lines (append-map gncInvoiceGetEntries all))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map (lambda (e) (day (gncEntryGetDate e))) lines)",
+   "answer": "(\"2027-01-05\" \"2027-01-05\" \"2027-01-05\" \"2027-01-05\" \"2027-01-05\" \"2027-01-05\" \"2027-01-05\")"
+  },
+  {
+   "line": "(map gncEntryGetDescription lines)",
+   "answer": "(\"Copies\" \"More work\" \"Representation\" \"Back\" \"Paper\" \"Taxed\" \"Draft\")"
+  },
+  {
+   "line": "(map gncEntryGetAction lines)",
+   "answer": "(\"\" \"\" \"\" \"\" \"\" \"\" \"\")"
+  },
+  {
+   "line": "(map gncEntryGetNotes lines)",
+   "answer": "(\"\" \"\" \"\" \"\" \"\" \"\" \"\")"
+  },
+  {
+   "line": "(map gncEntryGetQuantity lines)",
+   "answer": "(3 1 3/2 -1 2 1 1)"
+  },
+  {
+   "line": "(map gncEntryGetInvPrice lines)",
+   "answer": "(33/100 50 200 25 0 100 100)"
+  },
+  {
+   "line": "(map gncEntryGetBillPrice lines)",
+   "answer": "(0 0 0 0 25/2 0 0)"
+  },
+  {
+   "line": "(map gncEntryGetInvDiscount lines)",
+   "answer": "(0 0 0 0 0 0 0)"
+  },
+  {
+   "line": "(map gncEntryGetInvDiscountType lines)",
+   "answer": "(2 2 2 2 2 2 2)"
+  },
+  {
+   "line": "(map gncEntryGetInvDiscountHow lines)",
+   "answer": "(1 1 1 1 1 1 1)"
+  },
+  {
+   "line": "(map gncEntryGetInvTaxable lines)",
+   "answer": "(#f #f #f #f #t #t #f)"
+  },
+  {
+   "line": "(map gncEntryGetInvTaxIncluded lines)",
+   "answer": "(#f #f #f #f #f #f #f)"
+  },
+  {
+   "line": "(map gncEntryGetBillTaxable lines)",
+   "answer": "(#t #t #t #t #f #t #t)"
+  },
+  {
+   "line": "(map gncEntryGetBillable lines)",
+   "answer": "(#f #f #f #f #f #f #f)"
+  },
+  {
+   "line": "(map (lambda (e) (let ((a (gncEntryGetInvAccount e))) (if (null? a) a (xaccAccountGetName a)))) lines)",
+   "answer": "(\"Other\" \"Fees\" \"Fees\" \"Fees\" () \"Fees\" \"Fees\")"
+  },
+  {
+   "line": "(map (lambda (e) (let ((a (gncEntryGetBillAccount e))) (if (null? a) a (xaccAccountGetName a)))) lines)",
+   "answer": "(() () () () \"Supplies\" () ())"
+  },
+  {
+   "line": "(append-map (lambda (i) (map (lambda (e) (gncEntryGetDocQuantity e (gncInvoiceGetIsCreditNote i))) (gncInvoiceGetEntries i))) all)",
+   "answer": "(3 1 3/2 1 2 1 1)"
+  },
+  {
+   "line": "(append-map (lambda (i) (map (lambda (e) (gncEntryGetPrice e #t #f)) (gncInvoiceGetEntries i))) all)",
+   "answer": "(33/100 50 200 25 0 100 100)"
+  },
+  {
+   "line": "(append-map (lambda (i) (map (lambda (e) (gncEntryGetDocValue e #t #t (gncInvoiceGetIsCreditNote i))) (gncInvoiceGetEntries i))) all)",
+   "answer": "(99/100 50 300 25 0 100 100)"
+  },
+  {
+   "line": "(append-map (lambda (i) (map (lambda (e) (gncEntryGetDocTaxValue e #t #t (gncInvoiceGetIsCreditNote i))) (gncInvoiceGetEntries i))) all)",
+   "answer": "(0 0 0 0 0 33/4 0)"
+  },
+  {
+   "line": "(append-map (lambda (i) (map (lambda (e) (gncEntryGetDocDiscountValue e #t #t (gncInvoiceGetIsCreditNote i))) (gncInvoiceGetEntries i))) all)",
+   "answer": "(0 0 0 0 0 0 0)"
+  },
+  {
+   "line": "(append-map (lambda (i) (map (lambda (e) (map (lambda (x) (cons (xaccAccountGetName (car x)) (cdr x))) (gncEntryGetDocTaxValues e #t (gncInvoiceGetIsCreditNote i)))) (gncInvoiceGetEntries i))) all)",
+   "answer": "(() () () () () ((\"Sales Tax\" . 33/4)) ())"
+  },
+  {
+   "line": "(append-map (lambda (i) (map (lambda (e) (gncEntryGetDocValue e #t #f (gncInvoiceGetIsCreditNote i))) (gncInvoiceGetEntries i))) all)",
+   "answer": "(0 0 0 0 25 0 0)"
+  },
+  {
+   "line": "(define ar (find (lambda (a) (eqv? (xaccAccountGetType a) ACCT-TYPE-RECEIVABLE)) (gnc-account-get-descendants-sorted (gnc-get-current-root-account))))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(length (xaccAccountGetLotList ar))",
+   "answer": "3"
+  },
+  {
+   "line": "(map (lambda (l) (let ((i (gncInvoiceGetInvoiceFromLot l))) (if (null? i) i (gncInvoiceGetID i)))) (xaccAccountGetLotList ar))",
+   "answer": "(\"1002\" \"CN1\" \"1001\")"
+  },
+  {
+   "line": "(map (lambda (s) (let ((l (xaccSplitGetLot s))) (if (null? l) l (gnc-lot-get-balance l)))) (xaccAccountGetSplitList ar))",
+   "answer": "(0 433/4 -25 0 0)"
+  },
+  {
+   "line": "(map (lambda (s) (let ((i (gncInvoiceGetInvoiceFromTxn (xaccSplitGetParent s)))) (if (null? i) i (gncInvoiceGetID i)))) (xaccAccountGetSplitList ar))",
+   "answer": "(\"1001\" \"1002\" \"CN1\" () ())"
+  },
+  {
+   "line": "(gnc:invoice-anchor-text (car all))",
+   "answer": "\"invoice=195fac949ca94256a122170c239e1513#\""
+  },
+  {
+   "line": "(gnc:owner-anchor-text (gncInvoiceGetOwner (car all)))",
+   "answer": "\"customer=ff9d219aa1b54666bb77ad29488852f8#\""
+  },
+  {
+   "line": "(gnc:owner-report-text (gncInvoiceGetOwner (car all)) ar)",
+   "answer": "\"owner=c:ff9d219aa1b54666bb77ad29488852f8&acct=cfde6a55a47e442c898af72167811421#\""
+  },
+  {
+   "line": "(gnc:strify (gncInvoiceGetOwner (car all)))",
+   "answer": "\"[Customer:Example Client]\""
+  },
+  {
+   "line": "(define owners (delete-duplicates (map gncInvoiceGetOwner all) gncOwnerEqual))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(length owners)",
+   "answer": "2"
+  },
+  {
+   "line": "(map (lambda (o) (list (gncOwnerGetName o) (gncOwnerGetID o) (gncOwnerGetActive o) (gnc-commodity-get-mnemonic (gncOwnerGetCurrency o)) (gncOwnerReturnGUID o))) owners)",
+   "answer": "((\"Example Client\" \"000001\" #t \"USD\" \"ff9d219aa1b54666bb77ad29488852f8\") (\"Paper House\" \"000001\" #t \"USD\" \"067c6f53f38747e699f6fdde0b6b6b56\"))"
+  },
+  {
+   "line": "(map (lambda (o) (gncOwnerGetBalanceInCurrency o usd)) owners)",
+   "answer": "(333/4 0)"
+  },
+  {
+   "line": "(let ((o (car owners))) (let ((c (gncOwnerGetCustomer o))) (list (gncCustomerGetName c) (gncCustomerGetID c) (gncCustomerGetNotes c) (gncCustomerGetActive c) (gncCustomerGetCredit c) (gncCustomerGetDiscount c) (gncCustomerReturnGUID c) (gncAddressGetName (gncCustomerGetAddr c)))))",
+   "answer": "(\"Example Client\" \"000001\" \"\" #t 0 0 \"ff9d219aa1b54666bb77ad29488852f8\" \"Pat Example\")"
+  },
+  {
+   "line": "(gnc:customer-anchor-text (gncOwnerGetCustomer (car owners)))",
+   "answer": "\"customer=ff9d219aa1b54666bb77ad29488852f8#\""
+  },
+  {
+   "line": "(let ((f (gnc:make-split->owner))) (map (lambda (s) (let ((o (f s))) (if (null? o) o (gncOwnerGetName o)))) (xaccAccountGetSplitList ar)))",
+   "answer": "(\"Example Client\" \"Example Client\" \"Example Client\" \"Example Client\" \"Example Client\")"
+  },
+  {
+   "line": "(map (lambda (s) (let ((o (gncOwnerNew))) (list (gncOwnerGetOwnerFromTxn (xaccSplitGetParent s) o) (gncOwnerGetName o)))) (xaccAccountGetSplitList ar))",
+   "answer": "((#t \"Example Client\") (#t \"Example Client\") (#t \"Example Client\") (#t \"Example Client\") (#t \"Example Client\"))"
+  },
+  {
+   "line": "(map (lambda (l) (let ((o (gncOwnerNew))) (list (gncOwnerGetOwnerFromLot l o) (gncOwnerGetName o)))) (xaccAccountGetLotList ar))",
+   "answer": "((#f \"\") (#f \"\") (#f \"\"))"
+  },
+  {
+   "line": "(map (lambda (l) (list (gnc-lot-get-title l) (gnc-lot-get-notes l) (map xaccSplitGetAmount (gnc-lot-get-split-list l)) (day (xaccTransGetDate (xaccSplitGetParent (gnc-lot-get-earliest-split l)))) (day (xaccTransGetDate (xaccSplitGetParent (gnc-lot-get-latest-split l)))) (xaccAccountGetName (gnc-lot-get-account l)))) (xaccAccountGetLotList ar))",
+   "answer": "((\"Invoice 1002\" \"\" (433/4) \"2027-01-06\" \"2027-01-06\" \"Accounts Receivable\") (\"Credit Note CN1\" \"\" (-25) \"2027-01-07\" \"2027-01-07\" \"Accounts Receivable\") (\"Invoice 1001\" \"\" (35099/100 -100 -25099/100) \"2027-01-05\" \"2027-01-25\" \"Accounts Receivable\"))"
+  },
+  {
+   "line": "(map (lambda (e) (let ((t (gncEntryGetInvTaxTable e))) (if (null? t) t (list (gncTaxTableGetName t) (map (lambda (x) (list (xaccAccountGetName (gncTaxTableEntryGetAccount x)) (gncTaxTableEntryGetType x) (gncTaxTableEntryGetAmount x))) (gncTaxTableGetEntries t)))))) lines)",
+   "answer": "(() () () () () (\"Tax\" ((\"Sales Tax\" 2 33/4))) ())"
+  },
+  {
+   "line": "(gncEntryDiscountHowToString 1)",
+   "answer": "\"PRETAX\""
+  },
+  {
+   "line": "(define o (gnc-new-optiondb))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-invoice-option o \"General\" \"Inv\" \"a\" \"help\" (car all))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gncInvoiceGetID (gnc-optiondb-lookup-value o \"General\" \"Inv\"))",
+   "answer": "\"1001\""
+  },
+  {
+   "line": "(gnc-register-owner-option o \"General\" \"Own\" \"a\" \"help\" (car owners) GNC-OWNER-CUSTOMER)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gncOwnerGetName (gnc-optiondb-lookup-value o \"General\" \"Own\"))",
+   "answer": "\"Example Client\""
+  },
+  {
+   "line": "(gnc-register-taxtable-option o \"General\" \"Tax\" \"a\" \"help\" '())",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"General\" \"Tax\")",
+   "answer": "()"
+  }
+ ]
+}
