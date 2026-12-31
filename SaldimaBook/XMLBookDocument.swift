@@ -1878,6 +1878,33 @@ final class XMLBookDocument {
         if let slots = firstChild(node, localName: "slots"), children(slots, localName: "slot").isEmpty { slots.detach() }
     }
 
+    func accountColors() -> [Guid: AccountColor] { accountIndex.compactMapValues { readStringSlot($0, key: "color").flatMap(AccountColor.init) } }
+
+    func setColor(_ color: AccountColor?, ofAccount guid: Guid) {
+        changeSlots(ofAccount: guid) { setStringSlot($0, key: "color", value: color?.text) }
+    }
+
+    func setCode(_ code: String, ofAccount guid: Guid) {
+        guard let node = accountIndex[guid] else { return }
+        setChildText(node, localName: "code", tag: "act:code", value: code)
+    }
+
+    /// Nil leaves one as it is.
+    func setFlags(hidden: Bool?, placeholder: Bool?, ofAccount guid: Guid) {
+        guard hidden != nil || placeholder != nil else { return }
+        changeSlots(ofAccount: guid) { slots in
+            if let hidden { setBooleanSlot(slots, key: "hidden", value: hidden) }
+            if let placeholder { setBooleanSlot(slots, key: "placeholder", value: placeholder) }
+        }
+    }
+
+    private func changeSlots(ofAccount guid: Guid, _ change: (XNode) -> Void) {
+        guard let node = accountIndex[guid] else { return }
+        let slots = accountSlots(node)
+        change(slots)
+        if children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
+
     /// GnuCash reads them in any place, and writes them before the parent.
     private func accountSlots(_ node: XNode) -> XNode {
         if let slots = firstChild(node, localName: "slots") { return slots }
@@ -1933,6 +1960,70 @@ final class XMLBookDocument {
         node.insertChild(leaf("cmdty:quote_source", "alphavantage"), at: place)
         node.insertChild(XNode(name: "cmdty:quote_tz"), at: place + 1)
     }
+
+    private func ref(_ node: XNode) -> CommodityRef? {
+        guard let space = firstChild(node, localName: "space").map(decodedText), let id = firstChild(node, localName: "id").map(decodedText) else { return nil }
+        return CommodityRef(space: space, id: id)
+    }
+
+    func securities() -> [ListedSecurity] {
+        children(book, localName: "commodity").compactMap { node in
+            guard let ref = ref(node), !["CURRENCY", "ISO4217", "template"].contains(ref.space) else { return nil }
+            func text(_ name: String) -> String { firstChild(node, localName: name).map(decodedText) ?? "" }
+            return ListedSecurity(ref: ref, name: text("name"), isin: text("xcode"), parts: Int64(text("fraction")) ?? 10_000)
+        }.sorted { ($0.name.lowercased(), $0.ref.id, $0.ref.space) < ($1.name.lowercased(), $1.ref.id, $1.ref.space) }
+    }
+
+    /// What each account is kept in.
+    func accountUnits(withTrading: Bool) -> [CommodityRef] {
+        children(book, localName: "account").compactMap { node in
+            guard withTrading || firstChild(node, localName: "type").map(decodedText) != "TRADING" else { return nil }
+            return firstChild(node, localName: "commodity").flatMap(ref)
+        }
+    }
+
+    private func entries(in unit: CommodityRef) -> [XNode] {
+        children(book, localName: "transaction").filter { firstChild($0.peek, localName: "currency").flatMap(ref) == unit }
+    }
+
+    /// GnuCash allows that in old books, though it is hardly ever so.
+    func isCurrencyOfEntries(_ unit: CommodityRef) -> Bool { !entries(in: unit).isEmpty }
+
+    /// Everything that points to it follows. Names of trading accounts stay, and so does whatever else the book says about it.
+    func setSecurity(_ old: CommodityRef?, to new: ListedSecurity) {
+        let node: XNode
+        if let old, let known = commodity(old.space, old.id) {
+            node = known
+            if old != new.ref {
+                let owners = children(book, localName: "account") + (findPricedbNode().map { children($0, localName: "price") } ?? []) + entries(in: old)
+                for link in owners.flatMap({ [firstChild($0, localName: "commodity"), firstChild($0, localName: "currency")] }) {
+                    guard let link, ref(link) == old else { continue }
+                    setChildText(link, localName: "space", tag: "cmdty:space", value: new.ref.space)
+                    setChildText(link, localName: "id", tag: "cmdty:id", value: new.ref.id)
+                }
+            }
+        } else {
+            node = XNode(name: "gnc:commodity", attributes: ["version": "2.0.0"])
+            let place = children(book, localName: "commodity").last?.indexInParent ?? firstChild(book, localName: "id")?.indexInParent ?? -1
+            book.insertChild(node, at: place + 1)
+        }
+        // In the order that GnuCash writes them.
+        var place = 0
+        for (name, value) in [("space", new.ref.space), ("id", new.ref.id), ("name", new.name), ("xcode", new.isin), ("fraction", String(new.parts))] {
+            if let known = firstChild(node, localName: name) {
+                if value.isEmpty { known.detach() } else {
+                    setChildText(node, localName: name, tag: "cmdty:" + name, value: value)
+                    place = (known.indexInParent ?? place) + 1
+                }
+            } else if !value.isEmpty {
+                node.insertChild(leaf("cmdty:" + name, value), at: place)
+                place += 1
+            }
+        }
+        invalidateTransactionsCache()
+    }
+
+    func removeSecurity(_ unit: CommodityRef) { commodity(unit.space, unit.id)?.detach() }
 
     /// How many parts one share can be cut into.
     func parts(of security: Security) -> Int64 {

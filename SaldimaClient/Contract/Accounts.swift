@@ -16,14 +16,15 @@ public struct AccountCard: Codable, Equatable, Sendable {
     /// Only groups others.
     public var isGroup: Bool
     public var isHidden: Bool
+    public var color: AccountColor?
     /// For an account of shares.
     public var security: SecurityCard?
 
     public init(
         name: String = "", type: String, parentId: Guid? = nil, unit: String, code: String = "", about: String = "", notes: String = "", isGroup: Bool = false,
-        isHidden: Bool = false, security: SecurityCard? = nil
+        isHidden: Bool = false, color: AccountColor? = nil, security: SecurityCard? = nil
     ) {
-        self.security = security
+        (self.color, self.security) = (color, security)
         (self.name, self.type, self.parentId, self.unit) = (name, type, parentId, unit)
         (self.code, self.about, self.notes, self.isGroup, self.isHidden) = (code, about, notes, isGroup, isHidden)
     }
@@ -79,6 +80,43 @@ public struct RemoveAccount: ToolCall, Equatable {
     public let other: Guid?
 
     public init(_ id: Guid, movingTo other: Guid? = nil) { (self.id, self.other) = (id, other) }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}
+
+/// Gives the accounts right inside another new numbers, in the order that they are in.
+public struct NumberAccounts: ToolCall, Equatable {
+    public static let name = "number_accounts"
+
+    public let inside: Guid
+    public let prefix: String
+    public let interval: Int
+    public let digits: Int
+
+    public init(inside: Guid, prefix: String, interval: Int, digits: Int) {
+        (self.inside, self.prefix, self.interval, self.digits) = (inside, prefix, interval, digits)
+    }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}
+
+/// Gives an account and all below it the same color or switches. Nil leaves a thing as it is.
+public struct PassOnToAccounts: ToolCall, Equatable {
+    public static let name = "pass_on_to_accounts"
+
+    public let from: Guid
+    public let changesColor: Bool
+    /// Nil takes the color off.
+    public let color: AccountColor?
+    /// Otherwise only accounts without a color get one.
+    public let replacesColors: Bool
+    public let isGroup: Bool?
+    public let isHidden: Bool?
+
+    public init(from: Guid, changesColor: Bool = false, color: AccountColor? = nil, replacesColors: Bool = false, isGroup: Bool? = nil, isHidden: Bool? = nil) {
+        (self.from, self.changesColor, self.color, self.replacesColors) = (from, changesColor, color, replacesColors)
+        (self.isGroup, self.isHidden) = (isGroup, isHidden)
+    }
 
     public struct Reply: Codable, Equatable, Sendable { public init() {} }
 }

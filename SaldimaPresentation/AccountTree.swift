@@ -18,6 +18,7 @@ public struct AccountRow: Equatable, Identifiable, Sendable {
     public let branch: Branch
     /// Only groups others: it has no transactions of its own to look at.
     public let isGroup: Bool
+    public let color: AccountColor?
 
     /// For VoiceOver: a minus sign on its own is easily missed.
     public var spoken: String {
@@ -108,7 +109,8 @@ public struct AccountTree: Equatable, Sendable {
             ),
             note: note,
             branch: branch,
-            isGroup: account.placeholder
+            isGroup: account.placeholder,
+            color: account.color
         )
     }
 }
