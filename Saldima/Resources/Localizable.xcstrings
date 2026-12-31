@@ -2051,13 +2051,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "%@可以读取 PDF 对账单，并为账簿中没有的交易建议类别。首次使用前你会看到要发送的内容，确认之前不会保存任何内容。"
+      "value": "%@可以读取 PDF 对账单，并为账簿中没有的交易建议类别。首次使用前您会看到要发送的内容，确认之前不会保存任何内容。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "%@可以讀取 PDF 對帳單，併為帳簿中沒有的交易建議類別。首次使用前你會看到要傳送的內容，確認之前不會儲存任何內容。"
+      "value": "%@可以讀取 PDF 對帳單，併為帳簿中沒有的交易建議類別。首次使用前您會看到要傳送的內容，確認之前不會儲存任何內容。"
      }
     },
     "ja": {
@@ -2128,13 +2128,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "费用由%@从你在那里的账户收取。"
+      "value": "费用由%@从您在那里的账户收取。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "費用由%@從你在那裡的帳戶收取。"
+      "value": "費用由%@從您在那裡的帳戶收取。"
      }
     },
     "ja": {
@@ -2667,13 +2667,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "%@，对你有利"
+      "value": "%@，对您有利"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "%@，對你有利"
+      "value": "%@，對您有利"
      }
     },
     "ja": {
@@ -2821,13 +2821,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "%@是独立的付费服务，替你读取银行数据。价格以及是否支持你的银行，请查看其网站。Saldima 与其没有任何协议，也不从中获利。"
+      "value": "%@是独立的付费服务，替您读取银行数据。价格以及是否支持您的银行，请查看其网站。Saldima 与其没有任何协议，也不从中获利。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "%@是獨立的付費服務，替你讀取銀行資料。價格以及是否支援你的銀行，請查看其網站。Saldima 與其沒有任何協議，也不從中獲利。"
+      "value": "%@是獨立的付費服務，替您讀取銀行資料。價格以及是否支援您的銀行，請查看其網站。Saldima 與其沒有任何協議，也不從中獲利。"
      }
     },
     "ja": {
@@ -2898,13 +2898,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "%@正忙，或你已达到其限额。请几分钟后重试。"
+      "value": "%@正忙，或您已达到其限额。请几分钟后重试。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "%@正忙，或你已達到其限額。請幾分鐘後重試。"
+      "value": "%@正忙，或您已達到其限額。請幾分鐘後重試。"
      }
     },
     "ja": {
@@ -4236,6 +4236,83 @@
     }
    }
   },
+  "%@ paid back, %@ interest": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ سداد، %2$@ فائدة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ Tilgung, %2$@ Zinsen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ de capital, %2$@ de intereses"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ de capital, %2$@ d’intérêts"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ di capitale, %2$@ di interessi"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "元金%1$@、利息%2$@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "원금 %1$@, 이자 %2$@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ aflossing, %2$@ rente"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ de capital, %2$@ de juros"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ — долг, %2$@ — проценты"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "本金 %1$@，利息 %2$@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "本金 %1$@，利息 %2$@"
+     }
+    }
+   }
+  },
   "%@ says that a payment is due. Sign in there to see it.": {
    "extractionState": "manual",
    "localizations": {
@@ -4621,6 +4698,83 @@
     }
    }
   },
+  "%@ to come in, %@ due within a week": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ مستحق لك، منها %2$@ خلال أسبوع"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ zu bekommen, %2$@ davon binnen einer Woche fällig"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ por cobrar, %2$@ vence en una semana"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ à recevoir, dont %2$@ d’ici une semaine"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ da incassare, %2$@ in scadenza entro una settimana"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "入金予定%1$@、うち1週間以内が期限%2$@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "받을 금액 %1$@, 일주일 내 만기 %2$@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ te ontvangen, %2$@ binnen een week"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ a receber, %2$@ vence em uma semana"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "К получению %1$@, из них %2$@ в течение недели"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "待收 %1$@，其中 %2$@ 一周内到期"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "待收 %1$@，其中 %2$@ 一週內到期"
+     }
+    }
+   }
+  },
   "%@ to come in, %@ overdue": {
    "extractionState": "manual",
    "localizations": {
@@ -4848,6 +5002,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "%@ к оплате"
+     }
+    }
+   }
+  },
+  "%@ to pay, %@ due within a week": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ مستحق عليك، منها %2$@ خلال أسبوع"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ zu zahlen, %2$@ davon binnen einer Woche fällig"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ por pagar, %2$@ vence en una semana"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ à payer, dont %2$@ d’ici une semaine"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ da pagare, %2$@ in scadenza entro una settimana"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "支払予定%1$@、うち1週間以内が期限%2$@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "낼 금액 %1$@, 일주일 내 만기 %2$@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ te betalen, %2$@ binnen een week"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ a pagar, %2$@ vence em uma semana"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "К оплате %1$@, из них %2$@ в течение недели"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "待付 %1$@，其中 %2$@ 一周内到期"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "待付 %1$@，其中 %2$@ 一週內到期"
      }
     }
    }
@@ -9803,13 +10034,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "Claude、OpenAI 或 OpenCode 可以用你自己的密钥读取 PDF。没有密钥时，请下载同一份对账单的 CSV、OFX 或 QFX 格式。"
+      "value": "Claude、OpenAI 或 OpenCode 可以用您自己的密钥读取 PDF。没有密钥时，请下载同一份对账单的 CSV、OFX 或 QFX 格式。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "Claude、OpenAI 或 OpenCode 可以用你自己的金鑰讀取 PDF。沒有金鑰時，請下載同一份對帳單的 CSV、OFX 或 QFX 格式。"
+      "value": "Claude、OpenAI 或 OpenCode 可以用您自己的金鑰讀取 PDF。沒有金鑰時，請下載同一份對帳單的 CSV、OFX 或 QFX 格式。"
      }
     },
     "ja": {
@@ -10685,7 +10916,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ein Auftrag fasst die Eingangsrechnungen für eine Arbeit zusammen. Legen Sie zuerst den Lieferanten mit einer Eingangsrechnung an."
+      "value": "Ein Auftrag fasst die Eingangsrechnungen für eine Arbeit zusammen. Lege zuerst den Lieferanten mit einer Eingangsrechnung an."
      }
     },
     "es": {
@@ -10762,7 +10993,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ein Auftrag fasst die Rechnungen für eine Arbeit zusammen. Legen Sie zuerst den Kunden mit einer Rechnung an."
+      "value": "Ein Auftrag fasst die Rechnungen für eine Arbeit zusammen. Lege zuerst den Kunden mit einer Rechnung an."
      }
     },
     "es": {
@@ -10916,7 +11147,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Eine Zeile davon steht auf einer Rechnung. Nehmen Sie sie zuerst dort heraus."
+      "value": "Eine Zeile davon steht auf einer Rechnung. Nimm sie dort zuerst heraus."
      }
     },
     "es": {
@@ -10993,7 +11224,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Eine Zeile davon steht auf Rechnung %@. Nehmen Sie sie dort heraus, bevor Sie hier etwas ändern."
+      "value": "Eine Zeile davon steht auf Rechnung %@. Nimm sie dort heraus, bevor du hier etwas änderst."
      }
     },
     "es": {
@@ -11029,7 +11260,7 @@
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Een regel ervan staat op factuur %@. Haal die daar af voordat u dit wijzigt."
+      "value": "Een regel ervan staat op factuur %@. Haal die daar af voordat je dit wijzigt."
      }
     },
     "pt-BR": {
@@ -11218,79 +11449,79 @@
     }
    }
   },
-  "A name, a number, a memo or an amount from your whole book. An account, a report, or anything Saldima can do.": {
+  "A name, a number, a memo or an amount from your whole book. An account, a report, or how something is done.": {
    "extractionState": "manual",
    "localizations": {
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "اسم أو رقم أو مذكرة أو مبلغ من دفترك كله. حساب أو تقرير أو أي شيء يستطيع Saldima فعله."
+      "value": "اسم أو رقم أو ملاحظة أو مبلغ من دفترك كله. حساب أو تقرير، أو كيف يُنجز شيء ما."
      }
     },
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ein Name, eine Nummer, ein Vermerk oder ein Betrag aus deinem ganzen Buch. Ein Konto, ein Bericht oder alles, was Saldima kann."
+      "value": "Ein Name, eine Nummer, ein Buchungstext oder ein Betrag aus dem ganzen Buch. Ein Konto, ein Bericht oder wie etwas geht."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Un nombre, un número, una nota o un importe de todo tu libro. Una cuenta, un informe o cualquier cosa que Saldima pueda hacer."
+      "value": "Un nombre, un número, una nota o un importe de todo tu libro. Una cuenta, un informe o cómo se hace algo."
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Un nom, un numéro, un mémo ou un montant dans tout votre livre. Un compte, un rapport ou tout ce que Saldima sait faire."
+      "value": "Un nom, un numéro, un mémo ou un montant dans tout votre livre. Un compte, un rapport, ou comment faire quelque chose."
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Un nome, un numero, un promemoria o un importo di tutto il tuo libro. Un conto, un resoconto o qualsiasi cosa Saldima sappia fare."
+      "value": "Un nome, un numero, un promemoria o un importo in tutto il libro. Un conto, un resoconto o come si fa qualcosa."
      }
     },
     "ja": {
      "stringUnit": {
       "state": "translated",
-      "value": "帳簿全体から名前、番号、メモ、金額を検索できます。勘定科目、レポート、Saldimaの機能も見つかります。"
+      "value": "帳簿全体から、名前、番号、メモ、金額を探せます。勘定科目、レポート、使い方も見つかります。"
      }
     },
     "ko": {
      "stringUnit": {
       "state": "translated",
-      "value": "장부 전체에서 이름, 번호, 메모, 금액을 찾습니다. 계정, 보고서, Saldima의 모든 기능도 찾을 수 있습니다."
+      "value": "장부 전체에서 이름, 번호, 메모, 금액을 찾습니다. 계정, 보고서, 사용 방법도 찾을 수 있습니다."
      }
     },
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Een naam, nummer, memo of bedrag uit je hele boek. Een rekening, een rapport of alles wat Saldima kan."
+      "value": "Een naam, een nummer, een notitie of een bedrag uit je hele boek. Een rekening, een rapport of hoe iets gaat."
      }
     },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Um nome, um número, uma nota ou um valor de todo o seu livro. Uma conta, um relatório ou qualquer coisa que o Saldima faça."
+      "value": "Um nome, um número, um memorando ou um valor de todo o seu livro. Uma conta, um relatório ou como se faz algo."
      }
     },
     "ru": {
      "stringUnit": {
       "state": "translated",
-      "value": "Имя, номер, заметка или сумма из всей книги. Счёт, отчёт или всё, что умеет Saldima."
+      "value": "Имя, номер, примечание или сумма из всей книги. Счёт, отчёт или как что-то сделать."
      }
     },
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "整个账本中的名称、编号、备注或金额。也可以查找科目、报表或 Saldima 的任何功能。"
+      "value": "整本账簿中的名称、编号、备注或金额。也可以找科目、报表，或某件事怎么做。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "整個帳本中的名稱、編號、備註或金額。也可以尋找科目、報表或 Saldima 的任何功能。"
+      "value": "整本帳簿中的名稱、編號、備註或金額。也可以找科目、報表，或某件事怎麼做。"
      }
     }
    }
@@ -11686,7 +11917,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ein Teil davon wurde mit Karte bezahlt. Erstatten Sie daher den ganzen Rest auf einmal."
+      "value": "Ein Teil davon wurde mit Karte bezahlt. Erstatte daher den ganzen Rest auf einmal."
      }
     },
     "es": {
@@ -17840,6 +18071,83 @@
     }
    }
   },
+  "An invoice or a contract that you keep online, for example.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "فاتورة أو عقد تحتفظ به على الإنترنت مثلًا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zum Beispiel eine Rechnung oder ein Vertrag, die online liegen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Por ejemplo, una factura o un contrato que guardas en internet."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Par exemple une facture ou un contrat que vous conservez en ligne."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Per esempio una fattura o un contratto che conservi online."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "オンラインに保存している請求書や契約書など。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "예를 들어 온라인에 보관하는 청구서나 계약서."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bijvoorbeeld een factuur of contract dat je online bewaart."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Por exemplo, uma fatura ou um contrato que você guarda on-line."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Например, счёт или договор, который хранится в интернете."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "例如您保存在网上的账单或合同。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "例如您儲存在網路上的帳單或合約。"
+     }
+    }
+   }
+  },
   "And on": {
    "extractionState": "manual",
    "localizations": {
@@ -18279,13 +18587,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "拿到此文件的人都能读取你的账簿。"
+      "value": "拿到此文件的人都能读取您的账簿。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "拿到此檔案的人都能讀取你的帳簿。"
+      "value": "拿到此檔案的人都能讀取您的帳簿。"
      }
     },
     "ja": {
@@ -28182,7 +28490,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Wählen Sie einen Mitarbeiter."
+      "value": "Wähle einen Mitarbeiter."
      }
     },
     "es": {
@@ -32234,13 +32542,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "在那里连接你的银行，然后添加 SimpleFIN 目标并拷贝其设置代码。"
+      "value": "在那里连接您的银行，然后添加 SimpleFIN 目标并拷贝其设置代码。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "在那裡連線你的銀行，然後新增 SimpleFIN 目標並複製其設定碼。"
+      "value": "在那裡連線您的銀行，然後新增 SimpleFIN 目標並複製其設定碼。"
      }
     },
     "ja": {
@@ -32311,13 +32619,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "在那里连接你的银行，然后选择 SimpleFIN 并拷贝设置代码。"
+      "value": "在那里连接您的银行，然后选择 SimpleFIN 并拷贝设置代码。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "在那裡連線你的銀行，然後選擇 SimpleFIN 並複製設定碼。"
+      "value": "在那裡連線您的銀行，然後選擇 SimpleFIN 並複製設定碼。"
      }
     },
     "ja": {
@@ -32388,13 +32696,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "在那里连接你的银行，然后打开 Destinations，选择 SimpleFIN 并拷贝设置代码。"
+      "value": "在那里连接您的银行，然后打开 Destinations，选择 SimpleFIN 并拷贝设置代码。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "在那裡連線你的銀行，然後開啟 Destinations，選擇 SimpleFIN 並複製設定碼。"
+      "value": "在那裡連線您的銀行，然後開啟 Destinations，選擇 SimpleFIN 並複製設定碼。"
      }
     },
     "ja": {
@@ -32465,13 +32773,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "在那里连接你的银行，然后打开 My Account，添加 App 连接并拷贝其设置代码。"
+      "value": "在那里连接您的银行，然后打开 My Account，添加 App 连接并拷贝其设置代码。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "在那裡連線你的銀行，然後開啟 My Account，新增 App 連線並複製其設定碼。"
+      "value": "在那裡連線您的銀行，然後開啟 My Account，新增 App 連線並複製其設定碼。"
      }
     },
     "ja": {
@@ -32542,13 +32850,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "在那里连接你的银行，然后打开设置，选择 SimpleFIN 并拷贝设置代码。请选择包含 SimpleFIN 的方案。"
+      "value": "在那里连接您的银行，然后打开设置，选择 SimpleFIN 并拷贝设置代码。请选择包含 SimpleFIN 的方案。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "在那裡連線你的銀行，然後開啟設定，選擇 SimpleFIN 並複製設定碼。請選擇包含 SimpleFIN 的方案。"
+      "value": "在那裡連線您的銀行，然後開啟設定，選擇 SimpleFIN 並複製設定碼。請選擇包含 SimpleFIN 的方案。"
      }
     },
     "ja": {
@@ -35262,6 +35570,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "信用卡"
+     }
+    }
+   }
+  },
+  "Credit limit": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "حد الائتمان"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kreditlimit"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Límite de crédito"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Limite de crédit"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Limite di credito"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "与信限度額"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "신용 한도"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kredietlimiet"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Limite de crédito"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Кредитный лимит"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "信用额度"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "信用額度"
      }
     }
    }
@@ -46331,13 +46716,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "请输入你为备份设定的密码。"
+      "value": "请输入您为备份设定的密码。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "請輸入你為備份設定的密碼。"
+      "value": "請輸入您為備份設定的密碼。"
      }
     },
     "ja": {
@@ -46443,13 +46828,13 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Erfassen Sie, was ein Mitarbeiter für Ihr Unternehmen ausgegeben hat, und wann Sie es erstatten."
+      "value": "Erfasse, was ein Mitarbeiter für dein Unternehmen ausgegeben hat, und wann du es erstattest."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Anote lo que un empleado gastó para su negocio y regístrelo cuando se lo reembolse."
+      "value": "Anota lo que un empleado gastó para tu negocio y regístralo cuando se lo reembolses."
      }
     },
     "fr": {
@@ -46479,7 +46864,7 @@
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Voer in wat een werknemer voor uw bedrijf heeft uitgegeven, en leg vast wanneer u het terugbetaalt."
+      "value": "Voer in wat een werknemer voor je bedrijf heeft uitgegeven, en leg vast wanneer je het terugbetaalt."
      }
     },
     "pt-BR": {
@@ -46895,83 +47280,6 @@
      "stringUnit": {
       "state": "translated",
       "value": "分錄"
-     }
-    }
-   }
-  },
-  "Entries, one line for each": {
-   "extractionState": "manual",
-   "localizations": {
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "القيود، سطر لكل قيد"
-     }
-    },
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Buchungen, eine Zeile je Buchung"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Asientos, una línea por asiento"
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Écritures, une ligne par écriture"
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Movimenti, una riga per movimento"
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "取引（1件につき1行）"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "거래, 거래마다 한 줄"
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Boekingen, één regel per boeking"
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Lançamentos, uma linha para cada"
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Проводки, по строке на проводку"
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "交易，每笔一行"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "交易，每筆一行"
      }
     }
    }
@@ -48435,6 +48743,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "每月"
+     }
+    }
+   }
+  },
+  "Every payment": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "كل الدفعات"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alle Raten"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todos los pagos"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toutes les échéances"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tutte le rate"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "毎回の支払い"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "모든 상환"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alle termijnen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todas as parcelas"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Все платежи"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "每期还款"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "每期還款"
      }
     }
    }
@@ -51833,7 +52218,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Für den Handel mit der EU schreiben Sie *EUVAT* in die Beschreibung eines Steuerkontos und *EUGOODS* in die eines Warenkontos, wie bei GnuCash."
+      "value": "Für den Handel mit der EU schreibst du *EUVAT* in die Beschreibung eines Steuerkontos und *EUGOODS* in die eines Warenkontos, wie bei GnuCash."
      }
     },
     "es": {
@@ -55529,6 +55914,83 @@
     }
    }
   },
+  "Go there": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الانتقال إلى هناك"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dorthin"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ir allí"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Y aller"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vai lì"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "開く"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "바로 가기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ga erheen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ir para lá"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Перейти"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "前往"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "前往"
+     }
+    }
+   }
+  },
   "Goal": {
    "extractionState": "manual",
    "localizations": {
@@ -56372,6 +56834,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "Медицинская страховка"
+     }
+    }
+   }
+  },
+  "Help": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المساعدة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hilfe"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ayuda"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aide"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aiuto"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ヘルプ"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "도움말"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hulp"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajuda"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Справка"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帮助"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "說明"
+     }
+    }
+   }
+  },
+  "Help and tutorials": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المساعدة والشروح"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hilfe und Anleitungen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ayuda y guías"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aide et guides"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aiuto e guide"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ヘルプと手引き"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "도움말과 안내"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hulp en uitleg"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajuda e tutoriais"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Справка и уроки"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帮助与教程"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "說明與教學"
      }
     }
    }
@@ -58426,13 +59042,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "对你有利"
+      "value": "对您有利"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "對你有利"
+      "value": "對您有利"
      }
     },
     "ja": {
@@ -61737,13 +62353,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "它会得到对账单上的所有文字：你的姓名和地址、每笔交易的日期和金额，以及余额。账户和卡号会事先去除。以后的对账单不会再次询问。"
+      "value": "它会得到对账单上的所有文字：您的姓名和地址、每笔交易的日期和金额，以及余额。账户和卡号会事先去除。以后的对账单不会再次询问。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "它會得到對帳單上的所有文字：你的姓名和地址、每筆交易的日期和金額，以及餘額。帳戶和卡號會事先去除。以後的對帳單不會再次詢問。"
+      "value": "它會得到對帳單上的所有文字：您的姓名和地址、每筆交易的日期和金額，以及餘額。帳戶和卡號會事先去除。以後的對帳單不會再次詢問。"
      }
     },
     "ja": {
@@ -61814,13 +62430,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "它会得到没有类别的交易名称（按银行的写法）、款项是收入还是支出，以及你的账户名称。其中可能包含人名。不会发送金额、日期和余额，长号码会被去除。不会再次询问。"
+      "value": "它会得到没有类别的交易名称（按银行的写法）、款项是收入还是支出，以及您的账户名称。其中可能包含人名。不会发送金额、日期和余额，长号码会被去除。不会再次询问。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "它會得到沒有類別的交易名稱（按銀行的寫法）、款項是收入還是支出，以及你的帳戶名稱。其中可能包含人名。不會發送金額、日期和餘額，長號碼會被去除。不會再次詢問。"
+      "value": "它會得到沒有類別的交易名稱（按銀行的寫法）、款項是收入還是支出，以及您的帳戶名稱。其中可能包含人名。不會發送金額、日期和餘額，長號碼會被去除。不會再次詢問。"
      }
     },
     "ja": {
@@ -63046,13 +63662,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "它会留在账簿中，但不计入任何金额。你可以撤回。"
+      "value": "它会留在账簿中，但不计入任何金额。您可以撤回。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "它會留在帳簿中，但不計入任何金額。你可以撤回。"
+      "value": "它會留在帳簿中，但不計入任何金額。您可以撤回。"
      }
     },
     "ja": {
@@ -68394,6 +69010,83 @@
     }
    }
   },
+  "Link to a web page": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ربط بصفحة ويب"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mit einer Webseite verknüpfen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enlazar a una página web"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lier à une page web"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Collega a una pagina web"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Webページにリンク"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "웹 페이지에 연결"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Koppel aan een webpagina"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vincular a uma página da web"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Связать с веб-страницей"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "链接到网页"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "連結到網頁"
+     }
+    }
+   }
+  },
   "Link your bank account": {
    "extractionState": "manual",
    "localizations": {
@@ -68442,13 +69135,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "关联你的银行账户"
+      "value": "关联您的银行账户"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "連結你的銀行帳戶"
+      "value": "連結您的銀行帳戶"
      }
     },
     "ja": {
@@ -68519,13 +69212,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "请在“设置”中关联银行，或使用上方按钮导入对账单。交易会在这里等你处理。"
+      "value": "请在“设置”中关联银行，或使用上方按钮导入对账单。交易会在这里等您处理。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "請在「設定」中連結銀行，或使用上方按鈕匯入對帳單。交易會在這裡等你處理。"
+      "value": "請在「設定」中連結銀行，或使用上方按鈕匯入對帳單。交易會在這裡等您處理。"
      }
     },
     "ja": {
@@ -68698,6 +69391,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Привязанные банки"
+     }
+    }
+   }
+  },
+  "Linked document": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مستند مرتبط"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verknüpftes Dokument"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Documento enlazado"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Document lié"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Documento collegato"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "リンクされた書類"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "연결된 문서"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gekoppeld document"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Documento vinculado"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Связанный документ"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "链接的文档"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "連結的文件"
      }
     }
    }
@@ -74833,13 +75603,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "新的银行交易会在这里等你处理。"
+      "value": "新的银行交易会在这里等您处理。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "新的銀行交易會在這裡等你處理。"
+      "value": "新的銀行交易會在這裡等您處理。"
      }
     },
     "ja": {
@@ -75632,6 +76402,83 @@
     }
    }
   },
+  "New invoices start with the usual discount and tax. The credit limit is for you to look up, and stops nothing.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تبدأ الفواتير الجديدة بالخصم والضريبة المعتادين. حد الائتمان للاطلاع فقط ولا يمنع شيئًا."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Neue Rechnungen beginnen mit dem üblichen Rabatt und der üblichen Steuer. Das Kreditlimit dient zum Nachsehen und hält nichts auf."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Las facturas nuevas empiezan con el descuento y el impuesto habituales. El límite de crédito es solo informativo y no impide nada."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les nouvelles factures commencent avec la remise et la taxe habituelles. La limite de crédit est là pour information et ne bloque rien."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le nuove fatture iniziano con lo sconto e l’imposta abituali. Il limite di credito è solo da consultare e non blocca nulla."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新しい請求書には通常の割引と税が最初から入ります。与信限度額は確認用で、制限はかかりません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "새 청구서는 기본 할인과 세금으로 시작합니다. 신용 한도는 참고용이며 아무것도 막지 않습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nieuwe facturen beginnen met de gebruikelijke korting en belasting. De kredietlimiet is ter informatie en houdt niets tegen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Novas faturas começam com o desconto e o imposto habituais. O limite de crédito serve só para consulta e não impede nada."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Новые счета начинаются с обычной скидки и налога. Кредитный лимит нужен только для справки и ничего не запрещает."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新发票会带有常用折扣和税。信用额度仅供查看，不会阻止任何操作。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "新發票會帶有常用折扣和稅。信用額度僅供查看，不會阻止任何操作。"
+     }
+    }
+   }
+  },
   "New job": {
    "extractionState": "manual",
    "localizations": {
@@ -76296,13 +77143,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "之后新交易会自动进入，供你检查和归类。"
+      "value": "之后新交易会自动进入，供您检查和归类。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "之後新交易會自動進入，供你檢查和歸類。"
+      "value": "之後新交易會自動進入，供您檢查和歸類。"
      }
     },
     "ja": {
@@ -76373,13 +77220,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "之后新交易会自动进入，供你检查和归类。Saldima 只能读取，绝不能转移资金。"
+      "value": "之后新交易会自动进入，供您检查和归类。Saldima 只能读取，绝不能转移资金。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "之後新交易會自動進入，供你檢查和歸類。Saldima 只能讀取，絕不能轉移資金。"
+      "value": "之後新交易會自動進入，供您檢查和歸類。Saldima 只能讀取，絕不能轉移資金。"
      }
     },
     "ja": {
@@ -76450,13 +77297,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "新交易会在“审核”中等你处理。"
+      "value": "新交易会在“审核”中等您处理。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "新交易會在「審核」中等你處理。"
+      "value": "新交易會在「審核」中等您處理。"
      }
     },
     "ja": {
@@ -77451,13 +78298,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "无需账号，无需登录。你的原始文件不会改变。"
+      "value": "无需账号，无需登录。您的原始文件不会改变。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "無需帳號，無需登入。你的原始檔案不會改變。"
+      "value": "無需帳號，無需登入。您的原始檔案不會改變。"
      }
     },
     "ja": {
@@ -78452,13 +79299,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "无连接。收据会保留在此 iPhone 上，直到你保存。"
+      "value": "无连接。收据会保留在此 iPhone 上，直到您保存。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "無連線。收據會保留在此 iPhone 上，直到你儲存。"
+      "value": "無連線。收據會保留在此 iPhone 上，直到您儲存。"
      }
     },
     "ja": {
@@ -82805,7 +83652,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Aus Ihren Umsatzsteuern"
+      "value": "Aus deinen Umsatzsteuern"
      }
     },
     "es": {
@@ -84335,6 +85182,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "Один файл за каждый день с изменениями, хранятся последние %lld. Чтобы вернуться к одному из них, откройте его через «Открыть файл GnuCash или копию» в меню «Книги»."
+     }
+    }
+   }
+  },
+  "One line for each entry": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "القيود، سطر لكل قيد"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buchungen, eine Zeile je Buchung"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Asientos, una línea por asiento"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Écritures, une ligne par écriture"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Movimenti, una riga per movimento"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "取引（1件につき1行）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "거래, 거래마다 한 줄"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Boekingen, één regel per boeking"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lançamentos, uma linha para cada"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Проводки, по строке на проводку"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易，每笔一行"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "交易，每筆一行"
      }
     }
    }
@@ -86472,13 +87396,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "打开你的 GnuCash 文件，或新建账簿。它保留在此 iPhone 上，并由密码加密。"
+      "value": "打开您的 GnuCash 文件，或新建账簿。它保留在此 iPhone 上，并由密码加密。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "開啟你的 GnuCash 檔案，或新建帳簿。它保留在此 iPhone 上，並由密碼加密。"
+      "value": "開啟您的 GnuCash 檔案，或新建帳簿。它保留在此 iPhone 上，並由密碼加密。"
      }
     },
     "ja": {
@@ -86626,13 +87550,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "打开你的账簿"
+      "value": "打开您的账簿"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "開啟你的帳簿"
+      "value": "開啟您的帳簿"
      }
     },
     "ja": {
@@ -90126,6 +91050,83 @@
     }
    }
   },
+  "Payment %lld": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الدفعة %lld"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rate %lld"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pago %lld"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Échéance %lld"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rata %lld"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%lld回目"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%lld회차"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Termijn %lld"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parcela %lld"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Платёж %lld"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "第 %lld 期"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "第 %lld 期"
+     }
+    }
+   }
+  },
   "Payment Processor Clearing": {
    "extractionState": "manual",
    "localizations": {
@@ -91945,13 +92946,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "请在 iCloud 云盘或其他不只在此 iPhone 上的位置选取文件夹。当你打开或离开 Saldima 且内容有更改时，会在那里保存备份。"
+      "value": "请在 iCloud 云盘或其他不只在此 iPhone 上的位置选取文件夹。当您打开或离开 Saldima 且内容有更改时，会在那里保存备份。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "請在 iCloud 雲碟或其他不只在此 iPhone 上的位置選取檔案夾。當你開啟或離開 Saldima 且內容有更改時，會在那裡儲存備份。"
+      "value": "請在 iCloud 雲碟或其他不只在此 iPhone 上的位置選取檔案夾。當您開啟或離開 Saldima 且內容有更改時，會在那裡儲存備份。"
      }
     },
     "ja": {
@@ -92022,13 +93023,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "选取桌面版 GnuCash 打开的文件，例如在 iCloud 云盘中。任何一方的更改都会带到另一方。如果双方都有更改，会询问你。收据照片保留在此 iPhone 及其备份中。"
+      "value": "选取桌面版 GnuCash 打开的文件，例如在 iCloud 云盘中。任何一方的更改都会带到另一方。如果双方都有更改，会询问您。收据照片保留在此 iPhone 及其备份中。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "選取桌面版 GnuCash 開啟的檔案，例如在 iCloud 雲碟中。任何一方的更改都會帶到另一方。如果雙方都有更改，會詢問你。收據照片保留在此 iPhone 及其備份中。"
+      "value": "選取桌面版 GnuCash 開啟的檔案，例如在 iCloud 雲碟中。任何一方的更改都會帶到另一方。如果雙方都有更改，會詢問您。收據照片保留在此 iPhone 及其備份中。"
      }
     },
     "ja": {
@@ -93177,13 +94178,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "已过账的供应商账单在其日期计为支出。如果你仅在付款时申报支出，请保持关闭。"
+      "value": "已过账的供应商账单在其日期计为支出。如果您仅在付款时申报支出，请保持关闭。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "已過帳的供應商帳單在其日期計為支出。如果你僅在付款時申報支出，請保持關閉。"
+      "value": "已過帳的供應商帳單在其日期計為支出。如果您僅在付款時申報支出，請保持關閉。"
      }
     },
     "ja": {
@@ -93254,13 +94255,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "已过账的发票在其日期计为收入。如果你仅在收款时申报收入，请保持关闭。"
+      "value": "已过账的发票在其日期计为收入。如果您仅在收款时申报收入，请保持关闭。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "已過帳的發票在其日期計為收入。如果你僅在收款時申報收入，請保持關閉。"
+      "value": "已過帳的發票在其日期計為收入。如果您僅在收款時申報收入，請保持關閉。"
      }
     },
     "ja": {
@@ -99212,6 +100213,83 @@
     }
    }
   },
+  "Remove the link": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إزالة الرابط"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verknüpfung entfernen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quitar el enlace"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Supprimer le lien"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rimuovi il collegamento"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "リンクを削除"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "연결 제거"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verwijder koppeling"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remover o vínculo"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Удалить ссылку"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "移除链接"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "移除連結"
+     }
+    }
+   }
+  },
   "Remove the logo": {
    "extractionState": "manual",
    "localizations": {
@@ -102648,13 +103726,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "只有当你轻点“立即查询银行”或关联银行时，Saldima 才会查询你的银行服务。"
+      "value": "只有当您轻点“立即查询银行”或关联银行时，Saldima 才会查询您的银行服务。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "只有當你點一下「立即查詢銀行」或連結銀行時，Saldima 才會查詢你的銀行服務。"
+      "value": "只有當您點一下「立即查詢銀行」或連結銀行時，Saldima 才會查詢您的銀行服務。"
      }
     },
     "ja": {
@@ -102802,13 +103880,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "Saldima 可以将你的更改存回%@，并读入桌面版 GnuCash 在那里所做的更改。"
+      "value": "Saldima 可以将您的更改存回%@，并读入桌面版 GnuCash 在那里所做的更改。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "Saldima 可以將你的更改存回%@，並讀入桌面版 GnuCash 在那裡所做的更改。"
+      "value": "Saldima 可以將您的更改存回%@，並讀入桌面版 GnuCash 在那裡所做的更改。"
      }
     },
     "ja": {
@@ -103341,13 +104419,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "Saldima 会在你打开或离开时检查。在这里录入之前，请先在桌面版 GnuCash 中关闭账簿，之后再在那里打开。"
+      "value": "Saldima 会在您打开或离开时检查。在这里录入之前，请先在桌面版 GnuCash 中关闭账簿，之后再在那里打开。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "Saldima 會在你開啟或離開時檢查。在這裡輸入之前，請先在桌面版 GnuCash 中關閉帳簿，之後再在那裡開啟。"
+      "value": "Saldima 會在您開啟或離開時檢查。在這裡輸入之前，請先在桌面版 GnuCash 中關閉帳簿，之後再在那裡開啟。"
      }
     },
     "ja": {
@@ -106219,6 +107297,83 @@
     }
    }
   },
+  "See also": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "انظر أيضًا"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Siehe auch"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver también"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voir aussi"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vedi anche"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "関連項目"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "함께 보기"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zie ook"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Veja também"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "См. также"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "另请参阅"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "另請參閱"
+     }
+    }
+   }
+  },
   "Self-Employment Tax": {
    "extractionState": "manual",
    "localizations": {
@@ -106960,13 +108115,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "请先在此 iPhone 上设置密码。它用来加密你的账簿。"
+      "value": "请先在此 iPhone 上设置密码。它用来加密您的账簿。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "請先在此 iPhone 上設定密碼。它用來加密你的帳簿。"
+      "value": "請先在此 iPhone 上設定密碼。它用來加密您的帳簿。"
      }
     },
     "ja": {
@@ -108685,6 +109840,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "股數或其他貨幣"
+     }
+    }
+   }
+  },
+  "Ship to": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الشحن إلى"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Versand an"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviar a"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Expédier à"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spedire a"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "配送先"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "배송 대상"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verzenden naar"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviar para"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Получатель доставки"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收货人"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收件人"
+     }
+    }
+   }
+  },
+  "Shipping address": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "عنوان الشحن"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lieferadresse"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dirección de envío"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Adresse de livraison"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Indirizzo di spedizione"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "配送先住所"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "배송 주소"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verzendadres"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Endereço de entrega"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Адрес доставки"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "收货地址"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "送貨地址"
      }
     }
    }
@@ -112202,13 +113511,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "你拥有或欠下的"
+      "value": "您拥有或欠下的"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "你擁有或欠下的"
+      "value": "您擁有或欠下的"
      }
     },
     "ja": {
@@ -115756,13 +117065,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "轻点 + 拍摄收据。Saldima 会为你读取总额、日期和商店。"
+      "value": "轻点 + 拍摄收据。Saldima 会为您读取总额、日期和商店。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "點一下 + 拍攝收據。Saldima 會為你讀取總額、日期和商店。"
+      "value": "點一下 + 拍攝收據。Saldima 會為您讀取總額、日期和商店。"
      }
     },
     "ja": {
@@ -118024,13 +119333,13 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Dieser Mitarbeiter ist nicht mehr in Ihrem Buch."
+      "value": "Dieser Mitarbeiter ist nicht mehr in deinem Buch."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ese empleado ya no está en su libro."
+      "value": "Ese empleado ya no está en tu libro."
      }
     },
     "fr": {
@@ -118060,7 +119369,7 @@
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Die werknemer staat niet meer in uw boek."
+      "value": "Die werknemer staat niet meer in je boek."
      }
     },
     "pt-BR": {
@@ -118630,6 +119939,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "這不是金額。"
+     }
+    }
+   }
+  },
+  "That is not the address of a web page.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هذا ليس عنوان صفحة ويب."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das ist keine Adresse einer Webseite."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esa no es la dirección de una página web."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce n’est pas l’adresse d’une page web."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non è l’indirizzo di una pagina web."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Webページのアドレスではありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "웹 페이지 주소가 아닙니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dat is geen adres van een webpagina."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esse não é o endereço de uma página da web."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Это не адрес веб-страницы."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "这不是网页地址。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "這不是網頁地址。"
      }
     }
    }
@@ -122952,13 +124338,13 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Die Spesenabrechnung ist wieder offen. Was von Ihrer Bank kam, geht zurück zur Prüfung, und was vorher in Ihrem Buch war, bleibt dort."
+      "value": "Die Spesenabrechnung ist wieder offen. Was von deiner Bank kam, geht zurück zur Prüfung, und was vorher in deinem Buch war, bleibt dort."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "La nota de gastos vuelve a estar abierta. Lo que vino de su banco vuelve a Revisar, y lo que ya estaba en su libro se queda allí."
+      "value": "La nota de gastos vuelve a estar abierta. Lo que vino de tu banco vuelve a Revisar, y lo que ya estaba en tu libro se queda allí."
      }
     },
     "fr": {
@@ -122988,7 +124374,7 @@
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "De declaratie staat weer open. Wat van uw bank kwam, gaat terug naar Controleren, en wat al in uw boek stond, blijft daar."
+      "value": "De declaratie staat weer open. Wat van je bank kwam, gaat terug naar Nakijken, en wat al in je boek stond, blijft daar."
      }
     },
     "pt-BR": {
@@ -124534,13 +125920,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "无法读取已关联银行列表。你的账簿没有问题。"
+      "value": "无法读取已关联银行列表。您的账簿没有问题。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "無法讀取已連結銀行清單。你的帳簿沒有問題。"
+      "value": "無法讀取已連結銀行清單。您的帳簿沒有問題。"
      }
     },
     "ja": {
@@ -126844,13 +128230,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "总额在此日期计为支出，并计为你的欠款。"
+      "value": "总额在此日期计为支出，并计为您的欠款。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "總額在此日期計為支出，並計為你的欠款。"
+      "value": "總額在此日期計為支出，並計為您的欠款。"
      }
     },
     "ja": {
@@ -126921,13 +128307,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "总额在此日期计为收入，并计为客户欠你的款项。"
+      "value": "总额在此日期计为收入，并计为客户欠您的款项。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "總額在此日期計為收入，並計為客戶欠你的款項。"
+      "value": "總額在此日期計為收入，並計為客戶欠您的款項。"
      }
     },
     "ja": {
@@ -132275,13 +133661,13 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Steht auf den Rechnungen, die Sie drucken oder senden, und bleibt in Ihrem Buch."
+      "value": "Steht auf den Rechnungen, die du druckst oder sendest, und bleibt in deinem Buch."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Aparece en las facturas que imprime o envía, y se guarda en su libro."
+      "value": "Aparece en las facturas que imprimes o envías, y se guarda en tu libro."
      }
     },
     "fr": {
@@ -132311,7 +133697,7 @@
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Staat op de facturen die u afdrukt of verstuurt, en wordt in uw boek bewaard."
+      "value": "Staat op de facturen die je afdrukt of verstuurt, en wordt in je boek bewaard."
      }
     },
     "pt-BR": {
@@ -133495,6 +134881,83 @@
     }
    }
   },
+  "This entry has a photo of its receipt.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لهذا القيد صورة لإيصاله."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese Buchung hat ein Foto ihres Belegs."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este asiento tiene una foto de su recibo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cette écriture a une photo de son reçu."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo movimento ha una foto della ricevuta."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この取引にはレシートの写真があります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 거래에는 영수증 사진이 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze boeking heeft een foto van de bon."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este lançamento tem uma foto do recibo."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "У этой проводки есть фото чека."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此交易已有收据照片。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此交易已有收據照片。"
+     }
+    }
+   }
+  },
   "This file could not be read.": {
    "extractionState": "manual",
    "localizations": {
@@ -133722,6 +135185,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "В этом файле несколько счетов. Скачивайте по одному счёту."
+     }
+    }
+   }
+  },
+  "This file is on a computer. Desktop GnuCash can open it.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هذا الملف موجود على كمبيوتر. يمكن لـ GnuCash على الكمبيوتر فتحه."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese Datei liegt auf einem Computer. GnuCash am Computer kann sie öffnen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este archivo está en un ordenador. GnuCash de escritorio puede abrirlo."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce fichier est sur un ordinateur. GnuCash sur ordinateur peut l’ouvrir."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo file è su un computer. GnuCash per computer può aprirlo."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "このファイルはパソコンにあります。パソコン版GnuCashで開けます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 파일은 컴퓨터에 있습니다. 데스크톱 GnuCash에서 열 수 있습니다."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dit bestand staat op een computer. GnuCash op de computer kan het openen."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este arquivo está em um computador. O GnuCash para computador pode abri-lo."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Этот файл находится на компьютере. Его может открыть GnuCash на компьютере."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此文件在电脑上，可用桌面版 GnuCash 打开。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此檔案在電腦上，可用桌面版 GnuCash 開啟。"
      }
     }
    }
@@ -134733,13 +136273,13 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Dieser Auftrag ist nicht mehr in Ihrem Buch. Wählen Sie einen anderen."
+      "value": "Dieser Auftrag ist nicht mehr in deinem Buch. Wähle einen anderen."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Este trabajo ya no está en su libro. Elija otro."
+      "value": "Este trabajo ya no está en tu libro. Elige otro."
      }
     },
     "fr": {
@@ -134769,7 +136309,7 @@
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Deze opdracht staat niet meer in uw boek. Kies een andere."
+      "value": "Deze opdracht staat niet meer in je boek. Kies een andere."
      }
     },
     "pt-BR": {
@@ -135237,13 +136777,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "此模型不能与你的密钥一起使用。请在“设置”中选择其他模型。"
+      "value": "此模型不能与您的密钥一起使用。请在“设置”中选择其他模型。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "此模型不能與你的金鑰一起使用。請在「設定」中選擇其他模型。"
+      "value": "此模型不能與您的金鑰一起使用。請在「設定」中選擇其他模型。"
      }
     },
     "ja": {
@@ -135580,7 +137120,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Damit wurde Spesenabrechnung %@ bezahlt. Öffnen Sie diese und nehmen Sie die Zahlung zurück."
+      "value": "Damit wurde Spesenabrechnung %@ bezahlt. Öffne sie und nimm die Zahlung zurück."
      }
     },
     "es": {
@@ -142712,13 +144252,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "请与你的报税方式一致。它适用于发票和账单，以后可以更改。"
+      "value": "请与您的报税方式一致。它适用于发票和账单，以后可以更改。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "請與你的報稅方式一致。它適用於發票和帳單，以後可以更改。"
+      "value": "請與您的報稅方式一致。它適用於發票和帳單，以後可以更改。"
      }
     },
     "ja": {
@@ -142974,6 +144514,160 @@
      "stringUnit": {
       "state": "translated",
       "value": "常用"
+     }
+    }
+   }
+  },
+  "Usual discount, in percent": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الخصم المعتاد بالنسبة المئوية"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Üblicher Rabatt in Prozent"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Descuento habitual, en porcentaje"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remise habituelle, en pourcentage"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sconto abituale, in percentuale"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "通常の割引（%）"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "기본 할인(%)"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gebruikelijke korting, in procenten"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desconto habitual, em porcentagem"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Обычная скидка в процентах"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "常用折扣（百分比）"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "常用折扣（百分比）"
+     }
+    }
+   }
+  },
+  "Usual sales tax": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ضريبة المبيعات المعتادة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Übliche Umsatzsteuer"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impuesto sobre las ventas habitual"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Taxe de vente habituelle"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imposta sulle vendite abituale"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "通常の消費税"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "기본 판매세"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gebruikelijke btw"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imposto sobre vendas habitual"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Обычный налог с продаж"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "常用销售税"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "常用銷售稅"
      }
     }
    }
@@ -144412,13 +146106,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "我们尚不了解适用于该国家/地区银行的简单服务。如果你的服务提供 SimpleFIN 设置代码，在这里也能使用。你始终可以导入银行提供下载的文件：在“审核”中轻点“导入对账单”。"
+      "value": "我们尚不了解适用于该国家/地区银行的简单服务。如果您的服务提供 SimpleFIN 设置代码，在这里也能使用。您始终可以导入银行提供下载的文件：在“审核”中轻点“导入对账单”。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "我們尚不瞭解適用於該國家/地區銀行的簡單服務。如果你的服務提供 SimpleFIN 設定碼，在這裡也能使用。你始終可以匯入銀行提供下載的檔案：在「審核」中點一下「匯入對帳單」。"
+      "value": "我們尚不瞭解適用於該國家/地區銀行的簡單服務。如果您的服務提供 SimpleFIN 設定碼，在這裡也能使用。您始終可以匯入銀行提供下載的檔案：在「審核」中點一下「匯入對帳單」。"
      }
     },
     "ja": {
@@ -145361,6 +147055,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "三月至次年二月底支付的款項，計入該三月所在的年度。"
+     }
+    }
+   }
+  },
+  "What is still owed after each one": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المتبقي بعد كل دفعة"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Was nach jeder Rate noch offen ist"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lo que queda por pagar tras cada uno"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce qui reste dû après chacune"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quanto resta dovuto dopo ognuna"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "支払い後の残高"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "각 상환 후 남은 금액"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wat er na elke termijn nog openstaat"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O que ainda resta após cada uma"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Остаток долга после каждого"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "每期还款后的欠款"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "每期還款後的欠款"
      }
     }
    }
@@ -147723,13 +149494,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "用你的密码"
+      "value": "用您的密码"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "用你的密碼"
+      "value": "用您的密碼"
      }
     },
     "ja": {
@@ -148724,13 +150495,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "开具发票，查看谁还欠你款项，并在收款时记录。"
+      "value": "开具发票，查看谁还欠您款项，并在收款时记录。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "開具發票，查看誰還欠你款項，並在收款時記錄。"
+      "value": "開具發票，查看誰還欠您款項，並在收款時記錄。"
      }
     },
     "ja": {
@@ -149032,13 +150803,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "你需要那里的 API 密钥和额度，这与 ChatGPT 或 Claude 订阅是分开的。"
+      "value": "您需要那里的 API 密钥和额度，这与 ChatGPT 或 Claude 订阅是分开的。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "你需要那裡的 API 金鑰和額度，這與 ChatGPT 或 Claude 訂閱是分開的。"
+      "value": "您需要那裡的 API 金鑰和額度，這與 ChatGPT 或 Claude 訂閱是分開的。"
      }
     },
     "ja": {
@@ -149109,13 +150880,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "你欠"
+      "value": "您欠"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "你欠"
+      "value": "您欠"
      }
     },
     "ja": {
@@ -149186,13 +150957,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "你欠%@"
+      "value": "您欠%@"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "你欠%@"
+      "value": "您欠%@"
      }
     },
     "ja": {
@@ -149263,13 +151034,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "你在%@的账户额度已用完。请在其网站上充值。"
+      "value": "您在%@的账户额度已用完。请在其网站上充值。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "你在%@的帳戶額度已用完。請在其網站上充值。"
+      "value": "您在%@的帳戶額度已用完。請在其網站上充值。"
      }
     },
     "ja": {
@@ -149648,13 +151419,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "你的银行所在国家/地区"
+      "value": "您的银行所在国家/地区"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "你的銀行所在國家/地區"
+      "value": "您的銀行所在國家/地區"
      }
     },
     "ja": {
@@ -150110,13 +151881,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "你的账簿只在此 iPhone 上。如果手机丢失，账簿也会丢失。"
+      "value": "您的账簿只在此 iPhone 上。如果手机丢失，账簿也会丢失。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "你的帳簿只在此 iPhone 上。如果手機丟失，帳簿也會丟失。"
+      "value": "您的帳簿只在此 iPhone 上。如果手機丟失，帳簿也會丟失。"
      }
     },
     "ja": {
@@ -150187,13 +151958,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "你的账簿，\n就在手机上"
+      "value": "您的账簿，\n就在手机上"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "你的帳簿，\n就在手機上"
+      "value": "您的帳簿，\n就在手機上"
      }
     },
     "ja": {
@@ -150228,13 +151999,13 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ihr Unternehmen"
+      "value": "Dein Unternehmen"
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Su negocio"
+      "value": "Tu negocio"
      }
     },
     "fr": {
@@ -150264,7 +152035,7 @@
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Uw bedrijf"
+      "value": "Je bedrijf"
      }
     },
     "pt-BR": {
@@ -151752,6 +153523,83 @@
      "stringUnit": {
       "state": "translated",
       "value": "吋"
+     }
+    }
+   }
+  },
+  "manual, guide, how to, learn, support, question": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "دليل، إرشاد، كيف، تعلّم، دعم، سؤال"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Handbuch, Anleitung, wie geht, lernen, Support, Frage"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "manual, guía, cómo se hace, aprender, soporte, pregunta"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "manuel, guide, comment faire, apprendre, assistance, question"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "manuale, guida, come si fa, imparare, assistenza, domanda"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "マニュアル、ガイド、使い方、学ぶ、サポート、質問"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "설명서, 안내, 방법, 배우기, 지원, 질문"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "handleiding, gids, hoe werkt, leren, ondersteuning, vraag"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "manual, guia, como fazer, aprender, suporte, pergunta"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "руководство, инструкция, как сделать, учиться, поддержка, вопрос"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "手册, 指南, 怎么做, 学习, 支持, 问题"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "手冊, 指南, 怎麼做, 學習, 支援, 問題"
      }
     }
    }
@@ -155115,13 +156963,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "translated",
-      "value": "“%@”保存时没有包含你在此 iPhone 上录入的内容。"
+      "value": "“%@”保存时没有包含您在此 iPhone 上录入的内容。"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "translated",
-      "value": "「%@」儲存時沒有包含你在此 iPhone 上輸入的內容。"
+      "value": "「%@」儲存時沒有包含您在此 iPhone 上輸入的內容。"
      }
     },
     "ja": {

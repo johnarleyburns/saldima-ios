@@ -1,0 +1,711 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% Translated from Help-en.txt, which says how it is written.
+
+# Eerste stappen
+
+## saldima | Wat Saldima doet | -
+? over, privacy, account, kosten, offline
+Saldima houdt op je iPhone de boeken bij van een huishouden of een klein bedrijf. In een boek staan je rekeningen, alles wat erin en eruit ging, je facturen en de rapporten die daaruit volgen.
+Je hoeft niet in te loggen en er is geen server. Het boek is een bestand op deze iPhone, versleuteld achter je toegangscode. Het is hetzelfde soort bestand dat GnuCash op de computer gebruikt, dus je kunt het altijd meenemen.
+- {{Accounts}} toont wat je hebt, schuldig bent, verdient en uitgeeft.
+- Bij {{Review}} wachten transacties van je bank op een categorie.
+- {{Receipts}} bewaart foto's van je bonnen.
+- {{More}} noemt alles wat Saldima kan.
+- {{Find}} zoekt in je boek, in alle functies en in deze hulp.
+> Je boek staat alleen op deze iPhone. Stel in de eerste week een back-up in.
+@ start, double, backup
+
+## start | Een nieuw boek beginnen | -
+? nieuw, beginnen, instellen, rekeningschema, sjabloon, demo
+1. Tik bij {{Accounts}} linksboven op de boeken en dan op {{Start a new book}}.
+2. Geef het een naam, zoals die van je bedrijf, en kies je munteenheid.
+3. Kies {{Starting accounts}} die passen bij wat je doet. Je kunt ze later allemaal wijzigen.
+4. Tik op {{Start}}.
+Voer dan in wat je vandaag hebt: open elke bankrekening, kaart en lening bij {{Show all accounts}}, of voeg die toe met + en typ het saldo bij {{In it so far}} of {{Owed so far}}.
+> Kies een dag om te beginnen, zoals de eerste van een maand of jaar. Alles daarvoor zit in die eerste saldi.
+Eerst rondkijken? Open het demoboek. Niets daarin is echt, en bij {{Settings}} verwijder je het weer.
+@ double, accounts, link, backup
+
+## open | Een boek uit GnuCash openen | -
+? importeren, gnucash-bestand, computer, xml, sqlite, verhuizen
+1. Zet het GnuCash-bestand waar de app Bestanden het kan zien, bijvoorbeeld in iCloud Drive.
+2. Tik bij {{Accounts}} linksboven op de boeken en dan op {{Open a GnuCash file or backup}}.
+3. Kies het bestand.
+Saldima werkt met een kopie. Je eigen bestand verandert niet, tenzij je Saldima vraagt om ermee gelijk te blijven.
+> Bestanden in XML en SQLite gaan allebei open. Staat je boek in een database zoals MySQL of PostgreSQL, bewaar het dan eerst als XML in GnuCash.
+@ step, backup
+
+## double | Hoe dubbel boekhouden werkt | -
+? debet, credit, boekhouden, basis, balans, vergelijking, leren
+Geld ontstaat niet en verdwijnt niet. Het gaat van de ene rekening naar de andere. Daarom heeft elke boeking minstens twee kanten, en samen zijn die altijd nul.
+- Je koopt papier voor € 20 met je kaart: € 20 meer bij Kantoorartikelen, € 20 meer schuld op de kaart.
+- Een klant betaalt je € 500: € 500 meer op de bank en € 500 opbrengst.
+- Je zet € 300 op je spaarrekening: € 300 minder op de ene rekening, € 300 meer op de andere. Er is niets verdiend of uitgegeven.
+Wat je hebt min wat je schuldig bent, is van jou. In de boekhouding heet dat eigen vermogen. Opbrengsten maken het groter, uitgaven kleiner.
+De woorden debet en credit heb je in Saldima niet nodig. Voor wie ze wil: debet verhoogt wat je hebt en je uitgaven; credit verhoogt wat je schuldig bent, het eigen vermogen en de opbrengsten.
+> Komen de twee kanten niet op nul uit, dan is er iets vergeten. Zo'n boeking bewaart Saldima niet.
+@ accounts, expense, kinds
+
+## kinds | De vijf soorten rekeningen | -
+? activa, passiva, eigen vermogen, opbrengst, kosten, soort, categorie
+- Bezittingen zijn wat je hebt: bankrekeningen, contant geld, apparatuur en wat klanten je nog schuldig zijn.
+- Schulden zijn wat je moet betalen: creditcards, leningen, ontvangen btw en onbetaalde facturen.
+- Eigen vermogen is wat voor jou overblijft: wat je inbracht, wat je opnam en de winst van eerdere jaren.
+- Opbrengsten zeggen waar geld vandaan komt: verkoop, honoraria, rente.
+- Uitgaven zeggen waar het heen gaat: huur, materiaal, reizen.
+Bezittingen, schulden en eigen vermogen hebben elke dag een saldo. Dat is je balans. Opbrengsten en uitgaven tel je over een periode, zoals een maand. Dat is je winst-en-verliesrekening.
+> Een categorie is ook een rekening. Vraagt Saldima om een categorie, dan zie je je rekeningen voor opbrengsten en uitgaven.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Rekeningen toevoegen en ordenen | accounts
+? nieuwe rekening, rekeningschema, categorie, hernoemen, verplaatsen, verwijderen, verbergen, groeperen, nummer
+1. Tik bij {{Accounts}} op {{Show all accounts}} en dan bovenaan op de knop voor een nieuwe rekening.
+2. Typ een naam en kies wat voor rekening het is.
+3. Kies bij {{Inside}} de rekening waar die bij hoort, zoals Uitgaven.
+4. Tik op {{Save}}.
+Om een rekening te wijzigen houd je in de lijst je vinger erop en tik je op {{Edit account}}. Daar kun je ook de rekeningen erin nummeren, een kleur geven, verbergen of verwijderen. Heeft de rekening transacties, dan wordt gevraagd waar die heen moeten.
+- Weinig rekeningen zijn makkelijker bij te houden. Voeg er een toe als je het totaal in een rapport wilt zien.
+- Een rekening die alleen andere groepeert, krijgt zelf geen transacties.
+- Verberg wat je niet meer gebruikt. De geschiedenis blijft.
+@ kinds, limits, merge
+
+# Elke dag
+
+## expense | Een uitgave of opbrengst invoeren | -
+? toevoegen, nieuwe boeking, vastleggen, uitgeven, aankoop, verkoop, met de hand
+1. Tik bij {{Accounts}} bovenaan op +.
+2. Kies {{Expense}}, {{Income}} of {{Transfer}}.
+3. Typ het bedrag en waar het voor was.
+4. Kies de rekening waarvan of waarop is betaald, en de categorie.
+5. Controleer de datum en tik op {{Save}}.
+Bij {{More}} kun je een nummer toevoegen, zoals dat van een cheque, en notities.
+> Is je bank gekoppeld, dan heb je dit alleen nodig voor contant geld en voor wat de bank niet ziet. Al het andere komt binnen bij {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Eén betaling over meer categorieën verdelen | -
+? splitsen, delen, supermarkt, meer categorieën
+Op een bon staat vaak meer dan één ding: papier voor kantoor en de lunch.
+1. Begin een nieuwe boeking, of open er een en tik op {{Edit}}.
+2. Tik op {{Split…}}.
+3. Geef elke regel een categorie en een bedrag. De laatste regel neemt de rest, tot je daar iets typt.
+4. Tik op {{Add a line}} voor meer regels en op {{Save}} als de delen samen kloppen.
+@ expense, sales-tax
+
+## transfer | Geld tussen je eigen rekeningen verplaatsen | -
+? overboeken, sparen, creditcard betalen, geldautomaat, pinnen, contant geld
+Geld verplaatsen is geen opbrengst en geen uitgave, dus er hoort geen categorie bij.
+1. Begin een nieuwe boeking en kies {{Transfer}}.
+2. Kies waar het geld vandaan komt en waar het heen gaat.
+3. Typ het bedrag en tik op {{Save}}.
+Gebruik dit voor:
+- je creditcard betalen van je bankrekening. Wat je kocht was al een uitgave op de dag van de aankoop.
+- geld uit de automaat halen: van de bank naar Contant geld.
+- geld op je spaarrekening zetten.
+> Zijn beide rekeningen gekoppeld, dan meldt elke bank haar eigen kant. Boek de ene als overboeking en koppel de andere eraan bij {{Review}}.
+@ review, match, owner
+
+## change | Een boeking wijzigen, kopiëren, ongeldig maken of verwijderen | -
+? corrigeren, fout, ongedaan maken, weghalen, verkeerd
+Open de boeking vanuit de rekening of met {{Find}}.
+- {{Edit}} wijzigt alles erin.
+- {{Copy}}, onder de puntjes, begint een nieuwe die hetzelfde is.
+- {{Void…}} houdt de boeking en de reden, maar ze telt nergens meer mee. Dat kun je terugdraaien.
+- {{Delete…}} haalt haar voorgoed weg.
+> Maak ongeldig waar iemand later naar kan vragen, zoals een cheque die nooit is geïnd. Verwijder wat alleen verkeerd getypt was.
+Een boeking die van een factuur komt, wijzig je op de factuur, zodat beide gelijk blijven.
+@ locked, reconcile
+
+## receipt | Bonnen bewaren | -
+? foto, scannen, afbeelding, bewijs, camera, controle, kassabon
+1. Tik bij {{Receipts}} op + en maak een foto, of kies er een die je al hebt.
+2. Saldima leest het totaal, de dag en de winkel ervan af, op de telefoon. Controleer ze.
+3. Kies de categorie en waarmee is betaald, en tik op {{Save}}.
+Staat de aankoop al in je boek, dan toont Saldima die, en kun je de foto daaraan hangen.
+Je kunt ook elke boeking openen en daar op {{Add photo}} tikken.
+> De foto's horen bij je boek. Ze zitten in je back-ups en in het zipbestand van {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Alles vinden | -
+? zoeken, opzoeken, waar, bedrag, filter
+Open {{Find}} en typ.
+- Een naam, een memo, een notitie of een nummer vindt boekingen: "bouwmarkt", "1042".
+- Een bedrag vindt elke boeking met dat bedrag: "31,98".
+- Woorden zoals "btw" vinden de pagina die het doet, het rapport en deze hulp.
+Het filter bovenaan beperkt boekingen tot een rekening, een periode, een bedrag van en tot, en of ze zijn afgestemd. Het werkt ook zonder iets te typen.
+@ change
+
+## repeat | Boekingen die steeds terugkomen | scheduled
+? gepland, terugkerend, huur, abonnement, maandelijks, automatisch, herinnering
+Huur, salaris of een abonnement hoef je maar één keer te typen.
+1. Tik bij {{More}} op {{Scheduled}} en dan op +.
+2. Vul de boeking in zoals altijd.
+3. Kies hoe vaak ze komt en wanneer ze stopt.
+4. Bepaal of Saldima haar op de dag zelf invoert of eerst aan jou laat zien.
+Je kunt ook een bestaande boeking openen en onder de puntjes op {{Repeat…}} tikken.
+Wat klaarstaat, vind je bovenaan bij {{Scheduled}}. Tik op {{Enter}}, of alleen voor deze keer op {{Skip}}.
+> Meldt je bank de betaling ook, koppel de twee dan bij {{Review}}, zodat ze niet dubbel telt.
+@ loan, budget, match
+
+# Bank en kaarten
+
+## link | Je bank koppelen | banks
+? verbinden, simplefin, automatisch, downloaden, synchroniseren
+Een gekoppelde bank brengt nieuwe transacties naar {{Review}}. Saldima kan ze lezen. Geld verplaatsen kan het nooit.
+1. Tik bij {{More}} op {{Linked banks}} en dan op {{Link a bank}}.
+2. Kies het land van je bank. De pagina toont wat daar werkt.
+3. In de VS en Canada meld je je aan op de website van SimpleFIN, verbind je daar je bank en kopieer je het setup-token.
+4. Plak het token in Saldima.
+5. Kies voor elke rekening van de bank die in je boek, of laat een nieuwe maken.
+SimpleFIN is een aparte dienst en kost een klein bedrag. Saldima heeft er geen afspraken mee en verdient er niets aan.
+Saldima vraagt je bank alleen iets als je op {{Check bank now}} tikt of een bank koppelt.
+> Geen dienst voor je bank? Download afschriften van haar website en importeer ze. De rest werkt hetzelfde.
+@ german-bank, import, review
+
+## german-bank | Een Duitse bank koppelen | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, duitsland
+Saldima praat met Duitse banken rechtstreeks via FinTS, met niets ertussen, en leest alleen.
+1. Tik bij {{More}} op {{Linked banks}}, dan op {{Link a bank}}, en kies Duitsland.
+2. Typ het banknummer van acht cijfers, en je gebruikersnaam en pincode voor internetbankieren.
+3. Staat je bank niet in de lijst, typ dan ook het FinTS-adres. Dat staat op de hulppagina's van de bank.
+4. Tik op {{Connect}} en bevestig met een TAN of in de app van je bank.
+5. Kies de rekeningen en tik op {{Link}}.
+De meeste banken vragen na een paar maanden opnieuw om bevestiging. Dat is hun regel.
+> Bewaar de pincode alleen in de sleutelhanger als je dat wilt. Anders typ je die elke keer.
+@ link, review
+
+## import | Een afschrift importeren | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, downloaden, uploaden, bankafschrift
+1. Download op de website van je bank de transacties van één rekening. QFX of OFX is het best, daarna QIF of CSV.
+2. Tik bij {{Review}} of {{More}} op {{Import statements}} en kies de bestanden. Het mogen er meer tegelijk zijn.
+3. Kies bij welke rekening ze horen en bekijk de eerste regels. Zijn bij en af verwisseld, tik dan op {{Turn around}}.
+4. Tik op {{Add}}. De transacties wachten bij {{Review}}.
+Bestanden mogen elkaar overlappen. Wat er al was, wordt weggelaten.
+> Heb je alleen een pdf, dan kan een assistent die lezen, met je eigen sleutel. Saldima controleert tot op de cent of alles op het eindsaldo uitkomt. Zo niet, dan wordt er niets overgenomen.
+@ review, reconcile, assistant, year
+
+## review | Nieuwe transacties indelen | -
+? categoriseren, postvak, bevestigen, categorie, open, voorstel
+Alles van je bank en uit geïmporteerde bestanden wacht bij {{Review}}, en telt pas als je het bevestigt.
+1. Bekijk de voorgestelde categorie. Saldima leert van wat je eerder voor dezelfde winkel koos.
+2. Tik erop om een andere te kiezen.
+3. Tik op {{Confirm}}, of bevestig in één keer alles wat een categorie heeft.
+- {{Match}} verbindt de transactie met iets dat al in je boek staat, zodat ze niet dubbel telt.
+- {{Record payment}} betaalt er een open factuur mee.
+- {{Skip}} laat haar weg. Je vindt haar terug bij {{Skipped}}.
+> Tien minuten per week is makkelijker dan een hele dag in maart.
+@ match, customer-pays, transfer
+
+## match | Als iets twee keer in je boek staat | -
+? dubbel, duplicaat, twee keer, koppelen, zelfde
+Dit gebeurt als je een aankoop zelf invoert en de bank die later meldt.
+Bij {{Review}} markeert Saldima wat al in je boek lijkt te staan: dezelfde rekening, hetzelfde bedrag en hooguit drie dagen verschil.
+- Tik op {{Match}} om de twee te verbinden. Er komt niets bij, en je categorie en bon blijven.
+- Tik op {{Not the same}} als je echt twee keer hetzelfde kocht.
+- Zijn het er veel, dan koppel je ze met één tik allemaal.
+Staan beide al in je boek, open dan die zonder bon en verwijder haar.
+@ review, change
+
+## reconcile | Je boek met een afschrift vergelijken | reconcile
+? afstemmen, saldo, afvinken, bankafschrift, maandeinde, eindsaldo
+Afstemmen bewijst dat je boek en de bank hetzelfde zeggen. Doe het elke maand voor elke bankrekening en kaart.
+1. Tik bij {{More}} op {{Reconcile}} en kies de rekening.
+2. Typ de datum en het eindsaldo van het afschrift.
+3. Vink alles aan wat op het afschrift staat. Wat de bank heeft bevestigd, is al aangevinkt.
+4. Staat er {{It adds up}}, tik dan op {{Finish}}.
+Geen tijd meer? Tik op {{Close}} en bewaar de vinkjes voor later.
+> Zijn er nog maar een paar over, dan probeert {{Find what adds up}} elke combinatie en vinkt de juiste aan.
+@ difference, import, limits
+
+## difference | Als het niet klopt | -
+? verschil, fout, verkeerd, afwijking, klopt niet
+Kijk naar het verschil dat overblijft. Vaak zegt het wat er mis is.
+- Het is het bedrag van één transactie: die ontbreekt, of staat twee keer in het boek.
+- Het is het dubbele van één transactie: die is verkeerd om ingevoerd, als bij in plaats van af.
+- Het is deelbaar door 9: twee cijfers zijn verwisseld, zoals 54 voor 45.
+- Het is klein en komt elke maand: bankkosten of rente die niet zijn ingevoerd.
+Controleer ook het beginsaldo. Is dat niet dat van je laatste afschrift, dan is er sindsdien iets gewijzigd of verwijderd dat al was afgestemd.
+> Typ het verschil bij {{Find}}. Dan wordt je hele boek op dat bedrag doorzocht.
+@ reconcile, match, change
+
+## checks | Cheques afdrukken | checks
+? cheque, afdrukken, met cheque betalen
+1. Tik bij {{More}} op {{Print checks}} en kies de bankrekening.
+2. Kies de betalingen. Voor één betaling open je die en tik je onder de puntjes op {{Print check}}.
+3. Kies de indeling van je cheques en welke de eerste op het vel is.
+4. Druk af op gewoon papier en houd het tegen een cheque. Bij {{Options}} kun je alles een beetje verschuiven.
+> Zet de printer op 100%, niet op aanpassen aan de pagina.
+@ bill, change
+
+## cash | Een kleine kas bijhouden | -
+? kas, contant, geldautomaat, fooi, kleine bedragen
+1. Voeg een rekening van de soort {{Cash}} toe, als die er niet is.
+2. Haal je geld van de bank, voer dan een overboeking van de bank daarheen in.
+3. Wat je ervan betaalt, voer je in zoals elke andere uitgave.
+Tel het geld af en toe. Is er minder dan het boek zegt, voer het verschil dan in als uitgave, bijvoorbeeld bij Overig.
+> Een bon bij elk bedrag is meer waard dan een perfecte telling.
+@ transfer, receipt
+
+# Uitleg voor je bedrijf
+
+## business-start | De boeken van een bedrijf opzetten | -
+? beginnen, klein bedrijf, zzp, freelance, eenmanszaak, gescheiden
+Een middag nu bespaart een week aan het eind van het jaar.
+1. Begin een eigen boek voor het bedrijf, met beginrekeningen voor een bedrijf. Je privégeld hoort in een ander boek.
+2. Gebruik een bankrekening en een kaart alleen voor het bedrijf. Dat helpt meer dan welk programma ook.
+3. Koppel de bank, of importeer de afschriften sinds het begin van het jaar.
+4. Tik bij {{More}} op {{Your business}} en typ de naam, het adres en het btw-nummer voor op je facturen.
+5. Kies bij {{Invoices and bills}} wanneer een factuur als opbrengst telt: als ze betaald is, of op haar eigen datum. Neem wat je belastingaangifte gebruikt.
+6. Bereken je btw, voeg die dan toe bij {{Sales taxes}}.
+7. Voer in wat je in het bedrijf hebt gestoken als {{Equity}}.
+Maak er daarna een gewoonte van: deel {{Review}} elke week in, stem elke maand af en bekijk dan de winst-en-verliesrekening.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Kasstelsel of factuurstelsel? | -
+? kasstelsel, factuurstelsel, methode, wanneer telt opbrengst, verschil
+Het verschil is wanneer iets telt.
+- Als het betaald is (kasstelsel): een verkoopfactuur telt als opbrengst op de dag dat het geld binnenkomt, en een inkoopfactuur als uitgave op de dag dat je haar betaalt. Dat is eenvoudiger, en veel kleine bedrijven doen het zo.
+- Op de eigen datum (factuurstelsel): een factuur telt op de dag dat je haar schrijft, betaald of niet. Dat laat beter zien hoe een maand echt ging, en grotere bedrijven moeten het vaak zo doen.
+Je kiest het één keer, bij {{Invoices and bills}} onder de puntjes. Het geldt voor alle facturen samen.
+> Neem wat je belastingaangifte gebruikt. Twijfel je, vraag het dan aan je boekhouder voor je begint. Voor later wisselen kan toestemming van de Belastingdienst nodig zijn.
+@ invoice, bill, taxes
+
+## invoice | Een factuur schrijven en versturen | invoices
+? klant factureren, verkopen, berekenen, offerte, versturen, pdf, verkoopfactuur
+1. Tik bij {{More}} op {{Invoices and bills}} en dan op +.
+2. Kies een klant, of typ een nieuwe naam.
+3. Typ op elke regel waar het voor is, hoeveel, de prijs en de opbrengstcategorie.
+4. Zet de datum en wanneer ze betaald moet zijn. Betalingsvoorwaarden kunnen dat voor je doen.
+5. Tik op {{Save}}. Nu is het een concept, dat nog op geen enkele rekening staat.
+6. Open de factuur, controleer haar en boek haar.
+7. Tik op {{Print or send}} om haar als pdf te delen.
+Bekijk voor de eerste keer de opties van de pagina, voor je logo en een paar woorden onderaan, zoals hoe men je betaalt.
+> Klopt er na het boeken iets niet? {{Turn back into a draft}}, wijzig en boek opnieuw. Heeft de klant de factuur al, dan is een creditnota netter.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Als een klant betaalt | invoices
+? betaling, ontvangen, betaalde factuur, storting, cheque van klant
+Is je bank gekoppeld, wacht dan tot het geld bij {{Review}} verschijnt. Saldima ziet dat het bij een open factuur past. Tik op {{Record payment}}.
+Anders:
+1. Open de factuur en tik op {{Record a payment}}.
+2. Typ hoeveel er kwam, wanneer en op welke rekening.
+3. Tik op {{Save}}.
+- Een deel: voer in wat er kwam. De rest blijft open.
+- Te veel: de rest geldt als vooruitbetaald, en je kunt die voor de volgende factuur gebruiken.
+- Eén storting voor meer facturen: kies ze samen als je de storting indeelt bij {{Review}}.
+> Voer het geld nooit zelf in als opbrengst als er een factuur voor is. Dan telt het dubbel.
+@ invoice, late, prepaid
+
+## prepaid | Aanbetalingen en vooruitbetaald geld | invoices
+? voorschot, aanbetaling, vooruitbetaling, te veel betaald
+Heeft een klant meer betaald dan de factuur? Boek alles als betaling. De rest staat in {{Invoices and bills}} onder {{Paid ahead}}. Open de volgende factuur van die klant en gebruik het daar.
+Een aanbetaling waar nog geen factuur voor is, is nog geen opbrengst. Je bent het werk schuldig, of het geld.
+1. Voeg een rekening toe van de soort {{Something you owe}}, zoals Aanbetalingen van klanten.
+2. Komt de aanbetaling binnen, kies dan die rekening als categorie.
+3. Voeg op de factuur voor het werk een regel "Min aanbetaling" toe, met een prijs onder nul, zoals -200, en dezelfde rekening als categorie.
+4. Boek de factuur. De klant is de rest schuldig, en Aanbetalingen van klanten staat weer op nul.
+Gaat het werk niet door, geef het geld dan terug met een overboeking van de bank naar Aanbetalingen van klanten.
+> Bij het kasstelsel moet een aanbetaling vaak al tellen op de dag dat ze binnenkomt. Vraag het je boekhouder.
+@ customer-pays, credit-note
+
+## late | Wie je nog geld schuldig is | customers
+? te laat, ouderdom, debiteuren, onbetaald, aanmaning, herinnering
+{{Invoices and bills}} toont bovenaan wat open staat en wat te laat is, net als de eerste pagina van {{Accounts}}. Tik erop om het op leeftijd te zien: nog niet vervallen, 1 tot 30 dagen te laat, enzovoort.
+- Voor één klant open je {{Customers}}, kies je de naam en tik je op {{Invoices and payments}}. Die lijst kun je als herinnering sturen.
+- Bel voor je schrijft. Meestal is de factuur gewoon zoekgeraakt.
+- Kortere termijnen en een kleine korting voor snel betalen helpen meer dan een derde herinnering.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Als een klant nooit betaalt | -
+? oninbaar, afschrijven, verlies, dubieuze debiteur
+Bij het kasstelsel is een onbetaalde factuur nooit opbrengst geworden, dus voor je belasting valt er niets te verliezen. Maak er een creditnota voor, zodat ze niet meer open staat.
+Bij het factuurstelsel telde ze wel als opbrengst. Draai dat terug:
+1. Maak voor de klant een creditnota over het open bedrag, met dezelfde opbrengstcategorie als de factuur.
+2. Boek die en gebruik haar voor de factuur. Beide zijn afgehandeld, en je winst is zoveel lager.
+> Schrijf op waarom je het opgaf en bewaar wat je hebt gestuurd. De Belastingdienst kan ernaar vragen.
+@ credit-note, cash-accrual, late
+
+## credit-note | Geld teruggeven of een creditnota maken | invoices
+? terugbetaling, retour, factuur annuleren, correctie, geld terug
+Een creditnota draait een factuur die de klant al heeft geheel of deels terug.
+1. Tik in {{Invoices and bills}} op de puntjes en dan op {{New credit note}}.
+2. Kies de klant en voer in wat je terugneemt, als positieve bedragen.
+3. Bewaar en boek haar.
+4. Gebruik haar voor een factuur die nog open staat, of boek het geld dat je teruggeeft.
+@ invoice, prepaid
+
+## bill | Een inkoopfactuur invoeren en betalen | vendors
+? leverancier, crediteuren, schuldig, vervaldatum
+Voer een factuur in als ze binnenkomt en je later betaalt. Betaal je meteen, dan is een gewone uitgave genoeg.
+1. Kies in {{Invoices and bills}} {{Bills}} en tik op +.
+2. Kies de leverancier en typ het nummer dat op de factuur staat.
+3. Voer de regels in met hun uitgavencategorie, en de vervaldatum. Bewaar en boek haar.
+4. Als je betaalt, open je haar en tik je op {{Record a payment}}, of je doet het bij {{Review}} als de bank het meldt.
+De eerste pagina van {{Accounts}} zegt het als iets binnen een week betaald moet zijn.
+> Je kunt kosten doorberekenen aan een klant: kies de naam op de inkoopfactuur, en ze worden aangeboden bij de volgende factuur van die klant.
+@ customer-pays, terms, rebill
+
+## rebill | Kosten doorberekenen aan een klant | -
+? declarabel, vergoeden, onkosten, opslag
+1. Kies op de inkoopfactuur of declaratie de klant bij {{Charge to a customer}}.
+2. Boek en betaal zoals altijd.
+3. Schrijf je de volgende factuur van de klant, tik dan op de regel die de kosten van deze klant toevoegt.
+4. Wijzig de prijs als je iets rekent voor de moeite.
+Alle kosten worden één keer aangeboden. Zo wordt niets vergeten en niets dubbel berekend.
+@ bill, invoice, jobs
+
+## jobs | Een project bij elkaar houden | jobs
+? project, opdracht, contract, ordernummer
+Een opdracht verzamelt alle verkoopfacturen, of alle inkoopfacturen, van één klus.
+1. Tik bij {{More}} op {{Jobs}} en dan op {{New job}}.
+2. Kies de klant, geef een naam en typ bij {{Reference}} het ordernummer van de klant, als dat er is.
+3. Kies de opdracht als je een factuur schrijft.
+Open de opdracht en tik op {{Invoices and payments}} om er alles over te zien.
+@ invoice, rebill
+
+## terms | Betalingsvoorwaarden en kortingen | terms
+? 30 dagen, vervaldatum, snel betalen, korting
+Voorwaarden zeggen wanneer een factuur betaald moet zijn en wat eraf gaat voor wie snel betaalt.
+1. Tik bij {{More}} op {{Payment terms}} en voeg er een toe, zoals "30 dagen".
+2. Geef aan na hoeveel dagen, of op welke dag van de maand.
+3. Als je wilt, voeg je een korting in procenten toe en tot wanneer die geldt.
+Kies de voorwaarden op een factuur, of bij de klant. Dan beginnen alle nieuwe facturen daarmee.
+Een vaste korting voor een klant staat ook bij die klant, onder {{More}}.
+@ invoice, late
+
+## sales-tax | Btw innen en afdragen | salesTaxes
+? btw, omzetbelasting, voorbelasting, afdragen, aangifte, belastingdienst
+De btw die klanten je betalen, is niet jouw opbrengst. Je bewaart haar voor de Belastingdienst.
+1. Tik bij {{More}} op {{Sales taxes}} en voeg er een toe: de naam, het tarief en een rekening bij je schulden waar ze wacht.
+2. Kies die op de regels van je facturen. Geef aan of de prijs de btw bevat.
+3. Open aan het eind van de periode het rapport {{Sales tax statement}}. Het toont wat je hebt verkocht en welke btw erbij hoort.
+4. Betaal je de Belastingdienst, voer dan een overboeking in van de bank naar de rekening waar de btw wachtte. Dat is geen uitgave.
+- Krijg je de btw op je eigen inkopen terug, kies dan ook op inkoopfacturen een btw, met een eigen rekening.
+- Zo niet, dan hoort ze bij wat het gekost heeft.
+> Zet de btw op een spaarrekening zodra ze binnenkomt. Dan is ze er als je haar moet betalen.
+@ invoice, bill, taxes
+
+## employee | Terugbetalen wat een werknemer uitgaf | employees
+? declaratie, onkosten, vergoeding, reis, kilometers, bedrijfskaart
+1. Tik in {{Invoices and bills}} op de puntjes en dan op {{New expense voucher}}.
+2. Kies de werknemer of typ een nieuwe naam, en voer elke aankoop in.
+3. Boek de declaratie.
+4. Betaal je het terug, open haar dan en boek de betaling.
+Heeft de werknemer een kaart van het bedrijf, kies die dan bij de werknemer. Wat daarmee is betaald, wordt niet vergoed.
+@ bill, rebill, payroll
+
+## payroll | Salarissen boeken | -
+? loon, salaris, inhouding, werknemer, loonheffing, loonstrook, bruto, netto
+Saldima berekent geen loonheffing. Dat doet een salariskantoor of je boekhouder. Zo komen hun cijfers in je boek.
+Bij € 2.000 bruto en € 400 inhouding krijgt de werknemer € 1.600:
+1. Begin een nieuwe boeking en kies {{Expense}}, betaald van de bank, van € 1.600.
+2. Tik op {{Split…}}. Zet € 2.000 op Lonen.
+3. Zet € -400 op een schuldrekening, zoals Loonheffing.
+4. Voer je eigen deel van de premies in als een uitgave die ook naar Loonheffing gaat.
+5. Betaal je de Belastingdienst, voer dan een overboeking in van de bank naar Loonheffing.
+Daarna hoort Loonheffing weer op nul te staan. Zo niet, dan is er iets niet betaald of niet ingevoerd.
+> Bewaar dit met {{Repeat…}} en wijzig elke keer de bedragen.
+@ split, repeat, owner
+
+## owner | Jezelf betalen en geld inbrengen | -
+? privéopname, storting, eigenaar, eigen vermogen, privé
+Wat je als enige eigenaar opneemt, is geen uitgave en geen salaris. Het is je eigen geld dat het bedrijf verlaat.
+1. Voeg twee rekeningen toe van de soort {{Equity}}: Privéstortingen en Privéopnamen.
+2. Neem je geld op, voer dan een overboeking in van de bank naar Privéopnamen.
+3. Breng je geld in, voer dan een overboeking in van Privéstortingen naar de bank.
+Iets privé gekocht met de bedrijfskaart? Kies bij {{Review}} Privéopnamen als categorie. Iets voor het bedrijf met je eigen geld betaald? Voer de uitgave in, betaald van Privéstortingen.
+> In een bv krijgen eigenaren die er werken meestal wel salaris. Vraag je boekhouder wat voor jou geldt.
+@ kinds, payroll, transfer
+
+## equipment | Apparatuur kopen en afschrijven | -
+? afschrijving, vaste activa, computer, machine, voertuig
+Wat je jaren gebruikt, is eerst een bezitting. De kosten worden beetje bij beetje een uitgave.
+1. Voeg een rekening toe van de soort {{Something you own}}, zoals Apparatuur, en daarin een voor wat is afgeschreven.
+2. Koop je iets, voer dan een overboeking in van de bank naar Apparatuur.
+3. Voer eens per jaar of maand een uitgave in bij Afschrijving, betaald van de rekening voor wat is afgeschreven.
+Voorbeeld: een machine van € 5.000 die vijf jaar meegaat, geeft € 1.000 afschrijving per jaar.
+> Soms mag je van de belasting alles in het eerste jaar aftrekken, of liggen termijnen vast. Vraag je boekhouder de bedragen en volg die in je boek.
+@ repeat, year-close, taxes
+
+## loan | Een lening afsluiten en aflossen | scheduled
+? hypotheek, autolening, rente, aflossing, aflossingsschema, lenen
+Een termijn heeft twee delen. De aflossing is geen uitgave. De rente wel.
+1. Voeg voor de lening een rekening toe van de soort {{Something you owe}}.
+2. Komt het geld binnen, voer dan een overboeking in van de lening naar de bank. Betaalt de lening rechtstreeks een aankoop, boek dan van de lening naar wat je kocht.
+3. Tik bij {{Scheduled}} op + en stel de termijn in zoals die terugkomt.
+4. Tik op {{Pay back a loan…}} en typ wat nog open staat, de rente per jaar en hoeveel termijnen er over zijn.
+5. Kies de lening voor het eerste deel en een uitgave zoals Rente voor het tweede.
+{{Every payment}} toont wat elke termijn aflost en wat er daarna nog open staat.
+> Vergelijk het saldo van de lening met het jaaroverzicht van de bank, en boek het verschil als rente.
+@ repeat, transfer, equipment
+
+## card-fees | Geld van kaartbetalingen en webwinkels | -
+? stripe, mollie, sumup, paypal, kosten, uitbetaling, etsy, shopify
+Een betaaldienst houdt haar kosten in en betaalt je de rest. € 100 verkoop komt binnen als € 97.
+1. Verschijnt de uitbetaling bij {{Review}}, kies dan je verkoop als categorie en bevestig haar.
+2. Open de boeking, tik op {{Edit}} en dan op {{Split…}}: € 100 verkoop en € -3 bij Betaalkosten.
+3. Gebruik bij veel verkopen het maandoverzicht van de dienst: alle verkopen, terugbetalingen en kosten. Samen moeten ze zijn wat is uitbetaald.
+Houdt de dienst geld dagenlang vast, geef haar dan een eigen rekening, net als een bank. Verkopen gaan erin, kosten en uitbetalingen eruit, en het saldo is wat ze je nog schuldig is.
+> Wat betaaldiensten aan de belasting melden, is verkoop vóór kosten. Je opbrengsten horen hetzelfde te tonen.
+@ split, reconcile, taxes
+
+## month-end | Een maand afsluiten in een half uur | -
+? checklist, routine, maandelijks, gewoonte, afsluiting
+1. Deel alles in bij {{Review}}.
+2. Stem elke bankrekening en kaart af met het afschrift.
+3. Voer in wat geen bank ziet: contant geld, kilometers, afschrijving.
+4. Bekijk {{Invoices and bills}}: schrijf wat ontbreekt en vraag naar wat te laat is.
+5. Open de winst-en-verliesrekening en vergelijk met de maand ervoor. Tik op elke regel die je verrast.
+6. Zet het geld voor de belasting opzij.
+7. Tik bij {{More}} op {{Check and repair}}. Dat vindt boekingen die een kant kwijt zijn.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Je belastingaangifte voorbereiden | taxReport
+? schedule c, aangifte, belastingdienst, aftrek, boekhouder, jaareinde
+1. Maak de laatste maand van het jaar af en stem die af.
+2. Loop de winst-en-verliesrekening van het hele jaar door. Staat er iets bij Overig dat ergens anders hoort?
+3. In de VS open je het rapport {{US tax return}}. Kies bij welke regel elke rekening hoort. Dat doe je één keer.
+4. Deel het rapport als pdf, of als bestand voor belastingsoftware.
+5. Geef je boekhouder de winst-en-verliesrekening, de balans en het grootboek, of het hele boek.
+In andere landen staan de cijfers waar je formulier om vraagt in de winst-en-verliesrekening van het jaar.
+> Deze hulp legt uit hoe je boeken bijhoudt. Het is geen belastingadvies, en regels verschillen per plaats.
+@ income-statement, year-close, card-fees
+
+## year-close | Een jaar afsluiten | yearClosing
+? afsluitboekingen, ingehouden winst, nieuw jaar, jaareinde
+Het hoeft niet. Rapporten tonen elk jaar apart, en daarin beginnen opbrengsten en uitgaven op nul.
+Sluit een jaar af als je boekhouder dat wil, of als je opbrengsten en uitgaven in de lijst met rekeningen op nul wilt hebben:
+1. Maak een back-up.
+2. Tik bij {{More}} op {{Close a year}} en kies de laatste dag.
+3. Kies de rekening van het eigen vermogen die de winst krijgt, zoals Ingehouden winst.
+4. Tik op {{Close the year}}.
+Dit voegt op die dag boekingen toe en verwijdert niets. Op dezelfde plek kun je het terugdraaien.
+> Zodat niemand per ongeluk oude boekingen wijzigt, vergrendel je ze bij {{Book options}}.
+@ locked, taxes, backup
+
+# Rapporten en plannen
+
+## reports | De weg vinden in de rapporten | reports
+? afdrukken, exporteren, pdf, spreadsheet, vergelijken, opties
+Tik bij {{More}} op {{All reports}}. Deze drie beantwoorden de meeste vragen:
+- {{Balance sheet}}: wat heb ik en wat ben ik schuldig op deze dag?
+- {{Income statement}}: wat heb ik in deze tijd verdiend en uitgegeven?
+- {{Cash flow}}: waarom staat er meer of minder geld op de bank?
+In elk rapport:
+1. Tik bovenaan op de periode om een andere te kiezen.
+2. Tik op een regel om te zien wat erachter zit.
+3. Tik op {{Options}} voor meer of minder detail, of om maanden of jaren naast elkaar te zetten.
+4. Tik op {{Share}} voor een pdf of een spreadsheet.
+{{Save this report}} onthoudt de opties. De volgende keer staat het bovenaan.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Een balans lezen | reports
+? activa, passiva, eigen vermogen, financiële positie
+Een balans toont één dag. Aan de ene kant staat wat je hebt. Aan de andere wat je schuldig bent en wat van jou is. Beide zijn altijd gelijk.
+- Kun je betalen wat binnenkort moet? Vergelijk je geld en wat klanten je schuldig zijn met kaarten, facturen en belasting.
+- Groeit het eigen vermogen van jaar tot jaar? Dan verdient het bedrijf meer dan je opneemt.
+- Staat er een saldo waar je er geen verwacht, zoals bij Loonheffing? Dan is er iets niet betaald of niet ingevoerd.
+> Een bank wil dit rapport zien voor ze je geld leent, samen met de winst-en-verliesrekening.
+@ kinds, income-statement, imbalance
+
+## income-statement | Een winst-en-verliesrekening lezen | reports
+? resultaat, winst, marge, omzet
+Dit rapport toont een periode: wat er binnenkwam, wat eruit ging en wat overblijft. Die laatste regel is je winst.
+- Zet bij {{Options}} twaalf maanden naast elkaar. Maanden die eruit springen zijn het bekijken waard.
+- Vergelijk elke uitgave met je opbrengsten. Was de huur 10% en is die nu 20%, dan is de verkoop gedaald.
+- Winst is geen geld. Een lening aflossen of een machine kopen haalt geld van de bank en staat hier niet in. Kijk daarvoor naar de kasstroom.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Waar het geld bleef | reports
+? kasstroom, winst maar geen geld, banksaldo, liquiditeit
+Winst gemaakt en toch een lege rekening? Dit rapport laat zien waarom. Het noemt alles wat op je bankrekeningen kwam en alles wat eraf ging, wat het ook was.
+Vaak is het een van deze dingen:
+- klanten hebben nog niet betaald
+- een lening is afgelost
+- er is apparatuur of voorraad gekocht
+- je hebt meer opgenomen dan verdiend
+- de belasting van vorig jaar is betaald
+De {{Balance forecast}} kijkt vooruit: die toont hoe je saldo verloopt met alles wat gepland is.
+@ income-statement, repeat, owner
+
+## budget | Plannen met een budget | budget
+? begroting, plan, doel, uitgaven beperken, prognose
+1. Tik bij {{More}} op {{Budget}} en dan op {{Make a budget}}.
+2. Kies wanneer het begint en hoe lang elke periode is.
+3. Begin met de bedragen van vorig jaar, of met niets.
+4. Tik op een rekening om het bedrag te wijzigen, voor één periode of voor alle.
+Kijk daarna één keer per week. Elke regel zegt hoeveel er over is.
+> Plan eerst het grote: huur, lonen, belasting. Het kleine beslist zelden iets.
+@ limits, income-statement
+
+## limits | Horen wanneer een saldo te hoog of te laag is | accounts
+? waarschuwing, melding, minimumsaldo, rood staan, kaartlimiet
+1. Houd bij {{Show all accounts}} je vinger op de rekening en tik op {{Edit account}}.
+2. Typ een hoogste saldo, een laagste, of beide. Met een minteken sta je rood staan toe.
+3. Tik op {{Save}}.
+Valt het saldo van vandaag erbuiten, dan staat dat in de lijst met rekeningen.
+Gebruik dit voor een rekening met een minimum, of voor een kaart die je onder een bedrag wilt houden.
+@ accounts, budget
+
+# Aandelen en andere munteenheden
+
+## shares | Aandelen kopen en verkopen | securities
+? beurs, fonds, etf, beleggen, broker, effect, dividend, splitsing
+1. Voeg in de rekening van je broker een rekening toe van de soort {{Shares}} of {{Fund}}, met het symbool.
+2. Open die, tik op + en kies {{Buy}}, {{Sell}}, {{Dividend}} of {{Split (shares)}}.
+3. Typ hoeveel, de koers en de kosten.
+Verkoop je, dan berekent Saldima de winst alsof de oudste aandelen eerst gaan. Je kunt een andere typen.
+- Dividend is een opbrengst, betaald op je geldrekening.
+- Worden er nieuwe aandelen van gekocht, voer dan eerst het dividend en daarna de aankoop in.
+- Een splitsing verandert hoeveel je er hebt, niet wat ze gekost hebben.
+> Het rapport {{Investment gains}} toont wat elk aandeel tot nu toe heeft opgebracht.
+@ prices, currencies
+
+## prices | Koersen bijhouden | prices
+? aandelenkoers, wisselkoers, alpha vantage, online
+Voor aandelen en andere munteenheden hebben rapporten een koers van die dag nodig.
+- Tik bij {{More}} op {{Prices}} en dan op + om er een te typen.
+- Of zet {{Online prices}} aan met je eigen gratis sleutel van Alpha Vantage. Koersen worden opgevraagd als jij het vraagt, nooit vanzelf.
+- Veel koersen tegelijk kunnen uit een CSV-bestand komen, bij {{Import lists from CSV}}.
+Elke aankoop en elke wisseling laat ook een koers van die dag achter.
+@ shares, currencies, csv
+
+## currencies | Rekeningen in andere munteenheden | -
+? vreemde valuta, wisselen, dollar, reis, meer munteenheden
+Elke rekening heeft één munteenheid. Je boek heeft er ook een, en daarin staan de rapporten.
+1. Voeg de rekening toe en kies de munteenheid.
+2. Gaat geld van de ene munteenheid naar de andere, typ dan beide bedragen: wat wegging en wat aankwam. Saldima berekent de koers.
+3. Houd de wisselkoers bij in {{Prices}}, zodat de balans klopt.
+Verandert een koers, dan is wat je hebt meer of minder waard in je eigen munteenheid. De balans toont dat als ongerealiseerde winst.
+@ prices, transfer
+
+# Je boek en je bestanden
+
+## backup | Een back-up van je boek maken | backup
+? icloud, terugzetten, telefoon kwijt, nieuwe telefoon, kopie, wachtwoord
+Je boek staat alleen op deze iPhone. Is de telefoon weg, dan is het boek ook weg, tenzij er een back-up is.
+1. Tik bij {{More}} op {{Backup}}.
+2. Kies een map in iCloud Drive, of een andere plek die niet alleen op deze telefoon is.
+3. Beveilig haar met een wachtwoord als anderen bij die map kunnen. Schrijf het wachtwoord op. Niemand kan het terughalen.
+Saldima bewaart dan een back-up als je de app opent of verlaat en er iets veranderd is. Voor elke dag met wijzigingen blijft er een.
+Om terug te gaan of naar een nieuwe telefoon te verhuizen, tik je bij {{Accounts}} op de boeken, dan op {{Open a GnuCash file or backup}}, en kies je een back-up uit die map.
+> Probeer het een keer, voor je het nodig hebt.
+@ copy, step
+
+## step | Werken op de telefoon en in GnuCash op de computer | file
+? synchroniseren, computer, beide, delen, icloud, dropbox
+Saldima kan een boek gelijk houden met een GnuCash-bestand.
+1. Zet het bestand in iCloud Drive, of ergens anders waar beide apparaten bij kunnen.
+2. Tik bij {{More}} op {{GnuCash file}} en kies het.
+Wijzigingen aan de ene kant gaan naar de andere als je Saldima opent of verlaat.
+- Sluit het boek in GnuCash voor je iets op de telefoon invoert, en open het daar daarna opnieuw.
+- Zijn beide gewijzigd, dan gaat er niets verloren. Je wordt gevraagd welk je wilt gebruiken, en het andere blijft als apart boek.
+@ open, backup
+
+## copy | Alles meenemen | copy
+? exporteren, delen, boekhouder, stoppen, zip, eigen gegevens
+Tik bij {{More}} op {{Save a copy to Files}}. Je krijgt een zipbestand met het GnuCash-bestand, je bonnen, je afschriften en de lijst met banktransacties.
+GnuCash voor de computer is gratis en opent het bestand op Windows, macOS en Linux. Je boekhouder kan dat ook.
+> Het zipbestand is niet beveiligd. Stuur het niet met een gewone e-mail.
+@ csv, backup
+
+## csv | Spreadsheets: lijsten exporteren en importeren | exportLists
+? excel, numbers, csv, tabel, klanten, prijslijst, lijst met rekeningen
+{{Export to CSV}} schrijft al je rekeningen, of alle boekingen van een periode, als tabel voor Excel of Numbers.
+{{Import lists from CSV}} neemt rekeningen, koersen, klanten of leveranciers over:
+1. Kies wat er in het bestand staat, en dan het bestand.
+2. Bekijk wat elke regel zou doen. Er is nog niets veranderd.
+3. Tik op {{Add}}.
+De eerste regel van het bestand hoort de kolommen te noemen, zoals company, name, email. Hoe het eruit moet zien, zie je als je je rekeningen exporteert en het bestand opent.
+> Gebruik voor transacties van een bank {{Import statements}} en niet dit.
+@ import, copy
+
+## lock | Wie je boek kan zien | -
+? beveiliging, face id, toegangscode, privacy, versleuteling
+- Saldima opent alleen met Face ID, Touch ID of je toegangscode. Bij {{Settings}} kies je hoe snel het vergrendelt.
+- iOS versleutelt de bestanden, en ze zijn niet te lezen zolang de telefoon vergrendeld is.
+- Er is geen server. Over jou of je boek wordt niets verzameld.
+- Saldima maakt alleen verbinding waar jij het zegt: met de dienst van je bank, met koersen met je eigen sleutel en met een assistent met je eigen sleutel. Voor de eerste keer zie je wat een assistent krijgt.
+- Banktoegang, sleutels en wachtwoorden staan in de sleutelhanger van deze telefoon, niet in back-ups. Op een nieuwe telefoon koppel je de bank opnieuw.
+@ backup, assistant
+
+## assistant | Een assistent laten helpen | assistant
+? ai, claude, openai, chatgpt, api-sleutel, automatisch
+Saldima werkt ook zonder. Met je eigen sleutel voor Claude, OpenAI of OpenCode kan een assistent twee dingen:
+- afschriften lezen die je alleen als pdf hebt
+- categorieën voorstellen voor winkels die nieuw zijn in je boek
+1. Tik bij {{More}} op {{Assistant}} en kies een dienst.
+2. Haal een sleutel op de website ervan. Je hebt daar tegoed nodig. Een abonnement op de chatapp is iets anders.
+3. Plak de sleutel en tik op {{Connect}}.
+Voor de eerste keer zie je wat er wordt verstuurd. Rekening- en kaartnummers worden er eerst uitgehaald.
+> Assistenten maken fouten. Saldima controleert de sommen tot op de cent en markeert waar een assistent niet zeker van was.
+@ import, year, lock
+
+## year | Een heel jaar inhalen | importStatements
+? achterstand, inhalen, schoenendoos, afschriften van een jaar, laat
+Is het januari en is er niets ingevoerd? Het kost een avond.
+1. Download de afschriften van het hele jaar voor elke rekening en kaart, als het kan in QFX, OFX of CSV.
+2. Tik op {{Import statements}} en kies alle bestanden van de eerste rekening samen.
+3. Loop de maanden op volgorde door. Heb je voor een winkel een categorie gekozen, dan krijgen latere maanden die vanzelf.
+4. Is een maand compleet, tik dan op {{Save and reconcile}}.
+5. Doe de andere rekeningen. Betalingen van de kaart worden aan de bank gekoppeld en tellen één keer.
+6. Bekijk de winst-en-verliesrekening van het jaar, maand voor maand. In een maand zonder huur ontbreekt iets.
+> Begin met de rekening waar het meest gebeurt. De tweede gaat veel sneller.
+@ import, review, taxes
+
+## locked | Vergrendelen wat klaar is | bookOptions
+? alleen lezen, beveiligen, bevriezen, afgesloten periode
+1. Tik bij {{More}} op {{Book options}}.
+2. Zet {{Lock old entries}} aan en zeg na hoeveel dagen.
+Oudere boekingen kun je dan lezen en afstemmen, maar niet wijzigen, verwijderen of aanvullen. GnuCash op de computer volgt dezelfde instelling.
+Moet je iets corrigeren, zet het dan uit, corrigeer en zet het weer aan.
+Sommige boekingen zijn om een andere reden vergrendeld: ze komen van een factuur, of ze zijn ongeldig gemaakt. Wijzig de factuur, of maak de boeking weer geldig.
+@ change, year-close
+
+# Als er iets mis is
+
+## imbalance | Onbalans en Wees | check
+? imbalance, orphan, categorie ontbreekt, niet ingedeeld, zonder categorie
+Op deze rekeningen komt geld dat nog geen plek heeft: een boeking die een kant kwijt is, of een uit een ander programma die er nooit een had. In sommige boeken heten ze Imbalance en Orphan.
+Ze horen leeg te zijn. Zo niet, dan toont de eerste pagina van {{Accounts}} het.
+1. Tik op de regel om te zien wat erin staat.
+2. Open elke boeking, tik op {{Edit}} en kies de juiste categorie.
+{{Check and repair}}, onder {{More}}, zoekt in het hele boek naar zulke boekingen. Het zegt wat het vond voor het iets wijzigt.
+@ change, month-end
+
+## merge | Twee rekeningen voor hetzelfde | accounts
+? samenvoegen, dubbele rekening, transacties verplaatsen
+1. Houd bij {{Show all accounts}} je vinger op die je niet wilt houden, en tik op {{Edit account}}.
+2. Tik op {{Delete account}} en dan op {{Move its transactions…}}.
+3. Kies die je houdt.
+Alle transacties gaan daarheen, en er gaat niets verloren. Beide rekeningen moeten dezelfde munteenheid hebben.
+@ accounts
+
+## missing | Er ontbreekt iets | -
+? kwijt, verdwenen, niet te vinden, leeg, verborgen, weg
+- Een rekening ontbreekt in de lijst: misschien is ze verborgen, of heeft ze nog geen transacties. Tik op de puntjes en zet {{Show hidden and unused}} aan.
+- Een transactie ontbreekt: kijk bij {{Review}}, ook onder {{Skipped}}. Ze telt pas als ze bevestigd is.
+- De bank brengt niets nieuws: tik op {{Check bank now}}. Een kaartbetaling kan een paar dagen duren.
+- Het hele boek ziet er anders uit: is er een ander boek open? Tik linksboven bij {{Accounts}} op de boeken.
+- Er is iets verwijderd: open de back-up van de dag ervoor als apart boek en voer het opnieuw in.
+@ find, backup, link
+
+## words | Woorden uit de boekhouding | -
+? woordenlijst, woordenboek, definitie, betekenis, begrippen
+- Afschrijving: de kosten van iets groots, verdeeld over de jaren dat je het gebruikt.
+- Afstemmen: je boek vergelijken met een afschrift.
+- Bezitting: iets wat je hebt.
+- Boeken: iets op de rekeningen schrijven.
+- Boekjaar: de twaalf maanden waarover je aangifte doet.
+- Bruto en netto: voor en nadat er iets af is gegaan.
+- Crediteuren: facturen die jij nog niet hebt betaald.
+- Debet en credit: de twee kanten van een boeking. Geen van beide is goed of slecht.
+- Debiteuren: facturen die klanten nog niet hebben betaald.
+- Eigen vermogen: wat je hebt min wat je schuldig bent.
+- Grootboek: elke boeking, rekening voor rekening.
+- Ingehouden winst: winst van eerdere jaren die in het bedrijf bleef.
+- Oninbaar: iets wat je opgeeft en van de winst aftrekt.
+- Proefbalans: alle saldi in één lijst, om te zien dat beide kanten gelijk zijn.
+- Rekeningschema: de lijst van alle rekeningen.
+- Schuld: iets wat je nog moet betalen.
+- Toerekening: iets tellen als het gebeurt, niet als het betaald wordt.
+@ kinds, double

@@ -38,6 +38,12 @@ struct BookRulesModelTests {
         _ = try await tools.call(try entry("2027-03-18"))
         await model.setLockDays(0)
         _ = try await tools.call(try entry("2027-03-17"))
+        // An entry can point to a page on the web, and to nothing else.
+        _ = try await tools.call(SetLink(transactionId: old, link: "example.com/bill"))
+        #expect(try await tools.call(GetTransaction(transactionId: old)).transaction.docLink == "https://example.com/bill")
+        await #expect(throws: ToolFailure.self) { try await tools.call(SetLink(transactionId: old, link: "file:///etc/hosts")) }
+        _ = try await tools.call(SetLink(transactionId: old, link: " "))
+        #expect(try await tools.call(GetTransaction(transactionId: old)).transaction.docLink?.isEmpty != false)
         await model.setNumbersSides(true)
         let again = BookRulesModel(tools: tools) {}
         await again.load()

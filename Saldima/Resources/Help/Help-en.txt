@@ -1,0 +1,713 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% The help of Saldima, written for it and taken from nowhere else.
+% "# " begins a group, "## id | title | feature" a page, "? " words that also find it, "1. " a step, "- " a point,
+% "> " something good to know, "@ " pages that go with it. {{Words}} are the words of a button, in the language of the app.
+
+# First steps
+
+## saldima | What Saldima does
+? about, privacy, account, cost, offline
+Saldima keeps the books of a household or a small business on your iPhone. A book has your accounts, everything that went in and out of them, your invoices and bills, and the reports that follow from all of it.
+There is no sign-in and no server. The book is a file on this iPhone, encrypted behind your passcode. It is the same kind of file that desktop GnuCash uses, so you can take it with you at any time.
+- {{Accounts}} shows what you own, owe, earn and spend.
+- {{Review}} is where transactions from your bank wait for a category.
+- {{Receipts}} keeps photos of your receipts.
+- {{More}} lists everything that Saldima can do.
+- {{Find}} looks through your book, through every feature and through this help.
+> Your book is only on this iPhone. Set up a backup in your first week.
+@ start, double, backup
+
+## start | Start a new book | -
+? new, begin, set up, chart of accounts, template, demo
+1. In {{Accounts}}, tap the books at the top left, then {{Start a new book}}.
+2. Give it a name, such as that of your business, and choose the currency that you live in.
+3. Choose {{Starting accounts}} that come close to what you do. You can change every one of them later.
+4. Tap {{Start}}.
+Then enter what you have today: open each bank account, card and loan from {{Show all accounts}}, or add it with + and type its balance under {{In it so far}} or {{Owed so far}}.
+> Pick a day to start from, such as the first of a month or of a year. Everything before it is summed up in those first balances.
+To look around first, open the demo book. Nothing in it is real, and you can remove it under {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Open a book from GnuCash | -
+? import, gnucash file, desktop, xml, sqlite, move
+1. Put the GnuCash file where the Files app can see it, for example in iCloud Drive.
+2. In {{Accounts}}, tap the books at the top left, then {{Open a GnuCash file or backup}}.
+3. Choose the file.
+Saldima works on a copy. Your original file is not changed, unless you ask Saldima to keep in step with it.
+> Files saved as XML or as SQLite both open. If your book is in a MySQL or PostgreSQL database, save it as XML in desktop GnuCash first.
+@ step, backup
+
+## double | How double-entry works
+? debit, credit, bookkeeping, basics, balance, equation, learn
+Money never appears or disappears. It moves from one account to another. So every entry has at least two sides, and they always come to zero.
+- You buy paper for $20 with your card: $20 more in Office Supplies, $20 more owed on the card.
+- A customer pays you $500: $500 more in the bank, and $500 of income.
+- You move $300 to savings: $300 less in one account, $300 more in the other. Nothing was earned or spent.
+What you own minus what you owe is what is yours. Accountants call that equity. Income makes it larger and expenses make it smaller.
+You do not need the words debit and credit in Saldima. For those who want them: a debit adds to what you own and to expenses, a credit adds to what you owe, to equity and to income.
+> If two sides did not come to zero, something was forgotten. Saldima does not save such an entry.
+@ accounts, expense, kinds
+
+## kinds | The five kinds of accounts
+? asset, liability, equity, income, expense, type, category
+- Assets are what you own: bank accounts, cash, equipment, and what customers still owe you.
+- Liabilities are what you owe: credit cards, loans, taxes that you collected, and bills that you have not paid.
+- Equity is what is left for you: what you put in, what you took out, and the profit of earlier years.
+- Income is where money comes from: sales, fees, interest.
+- Expenses are what money goes to: rent, supplies, travel.
+Assets, liabilities and equity have a balance on any day. That is your balance sheet. Income and expenses are counted over a time, such as a month. That is your income statement.
+> A category is an account too. When Saldima asks for a category, it shows your income and expense accounts.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Add and arrange accounts | accounts
+? new account, chart of accounts, category, rename, move, delete, hide, group, code
+1. In {{Accounts}}, tap {{Show all accounts}}, then the button for a new account at the top.
+2. Type a name and choose what kind it is.
+3. Under {{Inside}}, choose the account that it belongs to, such as Expenses.
+4. Tap {{Save}}.
+To change an account, hold your finger on it in the list and tap {{Edit account}}. There you can also number the accounts inside it, give it a color, hide it, or delete it. If it has transactions, you are asked where they should go.
+- Fewer accounts are easier to keep. Add one when you want to see its total in a report.
+- An account that only groups others takes no transactions itself.
+- Hide what you no longer use. Its history stays.
+@ kinds, limits, merge
+
+# Every day
+
+## expense | Enter an expense or income | -
+? add, new entry, record, spend, purchase, sale, manual, transaction
+1. In {{Accounts}}, tap + at the top.
+2. Choose {{Expense}}, {{Income}} or {{Transfer}}.
+3. Type the amount and what it was for.
+4. Choose the account that it was paid from or into, and the category.
+5. Check the date and tap {{Save}}.
+Under {{More}} you can add a number, such as that of a check, and notes.
+> If your bank is linked, you need this only for cash and for what the bank does not see. Everything else comes to {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Split one payment into several categories | -
+? several, divide, parts, supermarket, multiple categories
+One receipt often has more than one thing on it: paper for the office, and lunch.
+1. Start a new entry, or open one and tap {{Edit}}.
+2. Tap {{Split…}}.
+3. Give each line its category and its amount. The last line takes the rest until you type something there.
+4. Tap {{Add a line}} for more, and {{Save}} when the parts come to the whole.
+@ expense, sales-tax
+
+## transfer | Move money between your own accounts | -
+? transfer, savings, pay credit card, card payment, atm, withdraw cash
+Moving money is neither income nor an expense, so it has no category.
+1. Start a new entry and choose {{Transfer}}.
+2. Choose where the money comes from and where it goes.
+3. Type the amount and tap {{Save}}.
+Use this for:
+- paying your credit card from your bank account. What you bought was an expense already, on the day you bought it.
+- taking cash out of a machine: from the bank to Cash.
+- putting money into savings.
+> If both accounts are linked, each bank reports its own side. Record one of them as a transfer, and match the other one to it in {{Review}}.
+@ review, match, owner
+
+## change | Change, copy, void or delete an entry | -
+? edit, correct, mistake, undo, remove, wrong
+Open the entry from its account or with {{Find}}.
+- {{Edit}} changes anything in it.
+- {{Copy}}, under the dots, starts a new one just like it.
+- {{Void…}} keeps the entry and its reason, but it counts for nothing. You can take that back.
+- {{Delete…}} takes it out for good.
+> Void what others may ask about later, such as a check that was never cashed. Delete what was simply typed wrong.
+An entry that was written by an invoice is changed at the invoice, so that both stay the same.
+@ locked, reconcile
+
+## receipt | Keep receipts | -
+? photo, scan, picture, proof, camera, audit
+1. In {{Receipts}}, tap + and take a photo, or choose one that you have.
+2. Saldima reads the total, the day and the shop from it, on the phone. Check them.
+3. Choose the category and what it was paid from, and tap {{Save}}.
+If the purchase is in your book already, Saldima shows it, and you can attach the photo to it instead.
+You can also open any entry and tap {{Add photo}} there.
+> Photos are kept with your book. They are in your backups and in the zip file of {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Find anything
+? search, look up, where, amount, filter
+Open {{Find}} and type.
+- A name, a memo, a note or a number finds entries: "hardware", "1042".
+- An amount finds every entry with it: "31.98".
+- Words such as "sales tax" find the page that does it, the report and this help.
+The filter at the top narrows entries to an account, a time, an amount from and to, and whether they were reconciled. You can use it without typing anything.
+@ change
+
+## repeat | Entries that come again and again | scheduled
+? scheduled, recurring, rent, subscription, monthly, automatic, reminder
+Rent, a salary or a subscription needs to be typed only once.
+1. In {{More}}, tap {{Scheduled}}, then +.
+2. Fill in the entry as usual.
+3. Choose how often it comes and when it ends.
+4. Decide whether Saldima enters it by itself on its day or shows it to you first.
+You can also open an entry that is there and tap {{Repeat…}} under the dots.
+What is ready stands at the top of {{Scheduled}}. Tap {{Enter}}, or {{Skip}} for this time only.
+> If your bank reports the payment too, match the two in {{Review}} so that it does not count twice.
+@ loan, budget, match
+
+# Bank and cards
+
+## link | Link your bank | banks
+? connect, simplefin, automatic, download, feed, sync
+A linked bank brings new transactions into {{Review}}. Saldima can read them. It can never move money.
+1. In {{More}}, tap {{Linked banks}}, then {{Link a bank}}.
+2. Choose the country that your bank is in. The page shows what works there.
+3. In the US and Canada, sign up with SimpleFIN on its website, connect your bank there, and copy the setup token.
+4. Paste the token in Saldima.
+5. For each account of the bank, choose the one in your book, or have a new one made.
+SimpleFIN is a separate service that costs a small fee. Saldima has no agreement with it and earns nothing from it.
+Saldima asks your bank only when you tap {{Check bank now}} or link a bank.
+> No service for your bank? Download statements from its website and import them. The rest works the same.
+@ german-bank, import, review
+
+## german-bank | Link a German bank | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, germany
+Saldima talks to German banks directly over FinTS, with nothing in between, and only reads.
+1. In {{More}}, tap {{Linked banks}}, then {{Link a bank}}, and choose Germany.
+2. Type the bank number, which has eight digits, and your user name and PIN for online banking.
+3. If your bank is not on the list, type its FinTS address too. It is on the bank's help pages.
+4. Tap {{Connect}} and confirm with a TAN or in your bank's app.
+5. Choose the accounts and tap {{Link}}.
+Most banks ask you to confirm again after some months. That is their rule.
+> Keep the PIN in the Keychain only if you want to. Without it, you type it each time.
+@ link, review
+
+## import | Import a statement | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, download, upload, statement
+1. On your bank's website, download the transactions of one account. QFX or OFX is best, then QIF or CSV.
+2. In {{Review}} or {{More}}, tap {{Import statements}} and choose the files. You can choose several at once.
+3. Choose the account that they belong to, and look at the first lines. If money in and money out are the wrong way round, tap {{Turn around}}.
+4. Tap {{Add}}. The transactions wait in {{Review}}.
+You can import files that overlap. What came before is left out.
+> If all you have is a PDF, an assistant can read it, with your own key. Saldima checks that everything adds up to the closing balance to the cent. If it does not, nothing is taken.
+@ review, reconcile, assistant, year
+
+## review | Sort new transactions | -
+? categorize, inbox, confirm, category, pending, suggest
+Everything from your bank and from imported files waits in {{Review}}, and counts only when you confirm it.
+1. Look at the suggested category. Saldima learns from what you chose for the same shop before.
+2. Tap it to choose another one.
+3. Tap {{Confirm}}, or confirm all that have a category at once.
+- {{Match}} ties it to something that is in your book already, so that it does not count twice.
+- {{Record payment}} pays an open invoice or bill with it.
+- {{Skip}} leaves it out. You can bring it back under {{Skipped}}.
+> Ten minutes a week is easier than a day in March.
+@ match, customer-pays, transfer
+
+## match | When something is in your book twice | -
+? duplicate, double, twice, match, same
+This happens when you enter a purchase by hand and the bank reports it later.
+In {{Review}}, Saldima marks what looks like it is in your book already: the same account and amount, at most three days apart.
+- Tap {{Match}} to tie the two together. Nothing is added, and your category and receipt stay.
+- Tap {{Not the same}} if you really bought the same thing twice.
+- When many match, you can do them all with one tap.
+If both are in your book already, open the one without a receipt and delete it.
+@ review, change
+
+## reconcile | Check your book against a statement | reconcile
+? reconcile, balance, tick, statement, month end, closing
+Reconciling proves that your book and the bank say the same. Do it once a month for every bank account and card.
+1. In {{More}}, tap {{Reconcile}} and choose the account.
+2. Type the date and the ending balance from the statement.
+3. Tick everything that is on the statement. What the bank confirmed is ticked already.
+4. When it says {{It adds up}}, tap {{Finish}}.
+Not enough time? Tap {{Close}} and keep the ticks for later.
+> If only a few are left, {{Find what adds up}} tries every combination of them and ticks the one that fits.
+@ difference, import, limits
+
+## difference | When it does not add up
+? difference, wrong, off, error, mismatch, out of balance
+Look at the difference that is left. It often tells you what is wrong.
+- It is the amount of one transaction: that one is missing, or in the book twice.
+- It is twice the amount of one: it was entered the wrong way round, as money in and not out.
+- It can be divided by 9: two digits are swapped, such as 54 for 45.
+- It is small and comes every month: a bank fee or interest that was not entered.
+Check the starting balance too. If it is not that of your last statement, something that was reconciled was changed or deleted since then.
+> Type the difference into {{Find}}. It looks for that amount in your whole book.
+@ reconcile, match, change
+
+## checks | Print checks | checks
+? check, cheque, print, pay by check
+1. In {{More}}, tap {{Print checks}} and choose the bank account.
+2. Choose the payments. For one payment, open it and tap {{Print check}} under the dots.
+3. Choose the layout of your checks and which one is first on the sheet.
+4. Print on plain paper and hold it against a check. Under {{Options}} you can move everything a little.
+> Set the printer to 100%, not to fit the page.
+@ bill, change
+
+## cash | Keep petty cash
+? cash box, till, atm, tips, small amounts
+1. Add an account of the kind {{Cash}}, if there is none.
+2. When you take money out of the bank, enter a transfer from the bank to it.
+3. Enter what you pay from it like any other expense.
+Count the cash now and then. If there is less than the book says, enter the difference as an expense, for example under Other.
+> A receipt for each amount is worth more than a perfect count.
+@ transfer, receipt
+
+# Tutorials for your business
+
+## business-start | Set up the books of a business
+? begin, small business, freelance, self-employed, sole proprietor, separate
+An afternoon now saves a week at the end of the year.
+1. Start a book of its own for the business, with starting accounts for a business. Keep your private money in another book.
+2. Use a bank account and a card only for the business. That does more for clean books than any program.
+3. Link the bank, or import its statements since the first of the year.
+4. In {{More}}, tap {{Your business}} and type the name, address and tax number that go on your invoices.
+5. In {{Invoices and bills}}, choose when an invoice counts as income: when it is paid, or on its own date. Use what your tax return uses.
+6. If you collect sales tax, add it under {{Sales taxes}}.
+7. Enter what you brought into the business as {{Equity}}.
+Then make a habit of it: sort {{Review}} once a week, reconcile once a month, and look at the income statement when you do.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Cash or accrual?
+? difference between cash basis and accrual basis, method, when does income count
+The two ways differ in when something counts.
+- When it is paid (cash basis): an invoice counts as income on the day the money arrives, and a bill as an expense on the day you pay it. This is simpler, and most small businesses use it.
+- On its own date (accrual basis): an invoice counts on the day you write it, whether or not it is paid. This shows better how a month really went, and larger businesses often have to use it.
+You choose once, in {{Invoices and bills}} under the dots. It holds for invoices and bills together.
+> Use the way that your tax return uses. If you are not sure, ask whoever prepares it before you begin. Changing it later can need permission from the tax office.
+@ invoice, bill, taxes
+
+## invoice | Write and send an invoice | invoices
+? bill a customer, sell, charge, quote, send, pdf
+1. In {{More}}, tap {{Invoices and bills}}, then +.
+2. Choose a customer, or type a new name.
+3. For each line, type what it is for, how many, the price and the category of income.
+4. Set the date and when it is due. Payment terms can do that for you.
+5. Tap {{Save}}. It is a draft now, and in no account yet.
+6. Open it, check it, and post it.
+7. Tap {{Print or send}} to share it as a PDF.
+Before the first one, look at the options of the page for your logo and a few words at the end, such as how to pay you.
+> Something wrong after posting? {{Turn back into a draft}}, change it and post it again. Once a customer has it, a credit note is cleaner.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | When a customer pays | invoices
+? payment, received, paid invoice, deposit, check from customer
+If your bank is linked, wait for the money to show up in {{Review}}. Saldima sees that it fits an open invoice. Tap {{Record payment}}.
+Otherwise:
+1. Open the invoice and tap {{Record a payment}}.
+2. Type how much came, when, and into which account.
+3. Tap {{Save}}.
+- Part of it: enter what came. The rest stays open.
+- Too much: the rest is kept as paid ahead, and you can use it for the next invoice.
+- One deposit for several invoices: choose them together when you sort the deposit in {{Review}}.
+> Never enter the money as income yourself when there is an invoice for it. It would count twice.
+@ invoice, late, prepaid
+
+## prepaid | Deposits and money paid ahead | invoices
+? advance, retainer, down payment, prepayment, overpaid
+Did a customer pay more than an invoice was for? Record all of it as the payment. The rest is shown in {{Invoices and bills}} under {{Paid ahead}}. Open the next invoice of that customer and use it there.
+A deposit before there is any invoice is not income yet. You owe the work, or the money back.
+1. Add an account of the kind {{Something you owe}}, such as Customer deposits.
+2. When the deposit arrives, choose that account as its category.
+3. On the invoice for the work, add a line "Less deposit" with a price below zero, such as -200, and the same account as its category.
+4. Post it. The customer owes the rest, and Customer deposits is back at zero.
+If the work never happens, give the money back with a transfer from the bank to Customer deposits.
+> On the cash basis, many tax offices want a deposit counted as income on the day it arrives. Ask whoever prepares your return.
+@ customer-pays, credit-note
+
+## late | Who still owes you | customers
+? overdue, aging, receivable, unpaid, reminder, dunning
+{{Invoices and bills}} shows at the top what is open and what is overdue, also on the first page of {{Accounts}}. Tap it to see it by age: not due yet, 1 to 30 days late, and so on.
+- For one customer, open {{Customers}}, choose the name and tap {{Invoices and payments}}. You can send that list as a reminder.
+- Call before you write. Most late payments are an invoice that got lost.
+- Shorter terms and a small discount for paying early help more than a third reminder.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | When a customer never pays
+? write off, bad debts, uncollectible, loss
+On the cash basis, an invoice that is not paid never became income, so there is nothing to lose for your taxes. Write a credit note for it, so that it no longer shows as open.
+On the accrual basis, it did count as income. Take that back:
+1. Write a credit note for the customer over the open amount, with the same category of income as the invoice.
+2. Post it, and use it for the invoice. Both are closed, and your profit is smaller by that amount.
+> Write down why you gave up on it, and keep what you sent. A tax office may ask.
+@ credit-note, cash-accrual, late
+
+## credit-note | Give a refund or a credit note | invoices
+? refund, return, cancel invoice, correction, money back
+A credit note takes back all or part of an invoice that the customer has already.
+1. In {{Invoices and bills}}, tap the dots, then {{New credit note}}.
+2. Choose the customer and enter what you take back, as positive amounts.
+3. Save it and post it.
+4. Use it for an invoice that is still open, or record the money that you give back.
+@ invoice, prepaid
+
+## bill | Enter and pay a bill | vendors
+? supplier, vendor, payable, owe, due
+Enter a bill when it arrives and is paid later. If you pay at once, a simple expense is enough.
+1. In {{Invoices and bills}}, choose {{Bills}} and tap +.
+2. Choose the vendor, and type the number that stands on the bill.
+3. Enter the lines with their expense categories, and when it is due. Save and post it.
+4. When you pay, open it and tap {{Record a payment}}, or record it from {{Review}} when the bank reports it.
+The first page of {{Accounts}} tells you when something is due within a week.
+> You can charge a cost to a customer: choose the name on the bill, and it is offered when you write that customer's next invoice.
+@ customer-pays, terms, rebill
+
+## rebill | Pass costs on to a customer
+? billable, reimburse, expenses, charge to customer, markup
+1. On the bill or the expense voucher, choose the customer under {{Charge to a customer}}.
+2. Post and pay it as usual.
+3. When you write the customer's next invoice, tap the line that adds the costs for this customer.
+4. Change the price if you add something for your trouble.
+Each cost is offered once, so nothing is forgotten and nothing is charged twice.
+@ bill, invoice, jobs
+
+## jobs | Keep a project together | jobs
+? project, job, contract, order number
+A job collects all invoices, or all bills, for one piece of work.
+1. In {{More}}, tap {{Jobs}}, then {{New job}}.
+2. Choose the customer, give it a name, and type the customer's own order number under {{Reference}} if there is one.
+3. Choose the job when you write an invoice.
+Open the job and tap {{Invoices and payments}} to see everything about it.
+@ invoice, rebill
+
+## terms | Payment terms and discounts | terms
+? net 30, due date, early payment, discount
+Terms say when an invoice is due, and what is taken off for paying early.
+1. In {{More}}, tap {{Payment terms}} and add one, such as "30 days".
+2. Say after how many days it is due, or on which day of the month.
+3. If you like, add a discount in percent and until when it holds.
+Choose the terms on an invoice, or on the customer, whose new invoices then all start with them.
+A usual discount for one customer goes on the customer too, under {{More}}.
+@ invoice, late
+
+## sales-tax | Collect and pay sales tax or VAT | salesTaxes
+? gst, vat, tax, collect, remit, tax return
+The tax that customers pay you is not your income. You hold it for the tax office.
+1. In {{More}}, tap {{Sales taxes}} and add one: its name, its rate, and an account among your liabilities where it waits.
+2. Choose it on the lines of your invoices. Say whether the price includes the tax.
+3. At the end of the period, open the report {{Sales tax statement}}. It shows what you sold and what tax belongs to it.
+4. When you pay the tax office, enter a transfer from the bank to the account where the tax waited. That is not an expense.
+- If you get back the tax on your own purchases, choose a tax on bills too, with an account of its own.
+- If you do not, it is a part of what the thing cost.
+> Move the tax to a savings account as it comes in. Then it is there when it is due.
+@ invoice, bill, taxes
+
+## employee | Pay back what an employee spent | employees
+? expense report, reimbursement, voucher, travel, mileage, company card
+1. In {{Invoices and bills}}, tap the dots, then {{New expense voucher}}.
+2. Choose the employee or type a new name, and enter each thing that was bought.
+3. Post it.
+4. When you pay it back, open it and record the payment.
+If the employee has a card of the business, choose that card on the employee. Lines paid with it are not paid back.
+@ bill, rebill, payroll
+
+## payroll | Record payroll
+? salary, wages, withholding, employee, tax, paycheck, gross, net
+Saldima does not work out payroll taxes. A payroll service does, or your accountant. Here is how its numbers go into your book.
+For a gross pay of $2,000 with $400 withheld, $1,600 reaches the employee:
+1. Start a new entry and choose {{Expense}}, paid from the bank, over $1,600.
+2. Tap {{Split…}}. Put $2,000 on Wages.
+3. Put -$400 on a liability account such as Payroll taxes.
+4. Enter your own share of the taxes as an expense that also goes to Payroll taxes.
+5. When you pay the tax office, enter a transfer from the bank to Payroll taxes.
+After that, Payroll taxes should be back at zero. If it is not, something was not paid or not entered.
+> Save it with {{Repeat…}} and change the amounts each time.
+@ split, repeat, owner
+
+## owner | Pay yourself, and put money in
+? pay myself, draw, withdrawal, contribution, salary, owner, equity, personal
+What a sole owner takes out is not an expense and not a salary. It is your own money moving out of the business.
+1. Add two accounts of the kind {{Equity}}: Owner contributions and Owner draws.
+2. When you take money out, enter a transfer from the bank to Owner draws.
+3. When you put money in, enter a transfer from Owner contributions to the bank.
+Bought something private with the business card? In {{Review}}, choose Owner draws as its category. Paid something for the business with your own money? Enter the expense, paid from Owner contributions.
+> In a corporation, owners who work there usually do get a salary. Ask your accountant which one is yours.
+@ kinds, payroll, transfer
+
+## equipment | Buy equipment and write it off
+? depreciation, fixed asset, computer, machine, vehicle, section 179, amortize
+Something that you use for years is an asset first. Its cost becomes an expense little by little.
+1. Add an account of the kind {{Something you own}}, such as Equipment, and one inside it for what was written off.
+2. When you buy it, enter a transfer from the bank to Equipment.
+3. Once a year, or once a month, enter an expense under Depreciation, paid from the account for what was written off.
+Example: a machine for $5,000 that lasts five years is $1,000 of depreciation each year.
+> Tax rules often let you deduct all of it in the first year, or have fixed lives for each kind of thing. Ask your accountant for the amounts, and let your book follow.
+@ repeat, year-close, taxes
+
+## loan | Take out a loan and pay it back | scheduled
+? mortgage, car loan, interest, principal, amortization, borrow
+A payment has two parts. What pays back the loan is no expense. The interest is.
+1. Add an account of the kind {{Something you owe}} for the loan.
+2. When the money arrives, enter a transfer from the loan to the bank. For a purchase paid by the loan, transfer from the loan to what you bought.
+3. In {{Scheduled}}, tap + and set up the payment as it repeats.
+4. Tap {{Pay back a loan…}} and type what is still owed, the interest a year and how many payments are left.
+5. Choose the loan for the first part and an expense such as Interest for the second.
+{{Every payment}} shows what each one pays back, and what is still owed after it.
+> Check the balance of the loan against the bank's yearly statement, and correct the difference as interest.
+@ repeat, transfer, equipment
+
+## card-fees | Money from card payments and online shops
+? stripe, square, paypal, fees, payout, processor, etsy, shopify
+A processor keeps its fee and pays you the rest. $100 of sales arrive as $97.
+1. When the payout shows up in {{Review}}, choose your sales as its category and confirm it.
+2. Open the entry, tap {{Edit}}, then {{Split…}}: $100 of sales, and -$3 under Payment fees.
+3. For many sales, use the monthly summary of the processor: all sales, all refunds, all fees. They must come to what was paid out.
+If the processor holds money for days, give it an account of its own, like a bank account. Sales go in, fees and payouts go out, and its balance is what they still owe you.
+> The forms that processors send to the tax office show sales before fees. Your income should show the same.
+@ split, reconcile, taxes
+
+## month-end | Close a month in half an hour
+? checklist, routine, monthly, habit, closing
+1. Sort everything in {{Review}}.
+2. Reconcile every bank account and card with its statement.
+3. Enter what no bank sees: cash, mileage, depreciation.
+4. Look at {{Invoices and bills}}: write what is missing, and ask after what is late.
+5. Open the income statement and compare it with the month before. Tap a line that surprises you.
+6. Move the money for taxes to savings.
+7. In {{More}}, tap {{Check and repair}}. It finds entries that lost a side.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Get ready for your taxes | taxReport
+? schedule c, tax return, irs, deduction, accountant, year end
+1. Finish and reconcile the last month of the year.
+2. Look through the income statement for the whole year. Is anything under Other that belongs somewhere else?
+3. In the US, open the report {{US tax return}}. Choose which line each account belongs to. You do that once.
+4. Share the report as a PDF, or as a file for tax software.
+5. Give your accountant the income statement, the balance sheet and the general ledger, or the whole book.
+Everywhere else, the income statement for the year has the numbers that your form asks for.
+> This help explains how to keep books. It is not tax advice, and rules differ from place to place.
+@ income-statement, year-close, card-fees
+
+## year-close | Close a year | yearClosing
+? closing entries, retained earnings, new year, year end
+You do not have to. Reports show each year by itself, and income and expenses start at zero in each of them.
+Close a year if your accountant wants it, or if you want income and expenses at zero in the list of accounts:
+1. Make a backup.
+2. In {{More}}, tap {{Close a year}} and choose its last day.
+3. Choose the equity account that gets the profit, such as Retained earnings.
+4. Tap {{Close the year}}.
+It adds entries on that day and deletes nothing. You can take it back at the same place.
+> To keep old entries from being changed by accident, lock them under {{Book options}}.
+@ locked, taxes, backup
+
+# Reports and planning
+
+## reports | Find your way around the reports | reports
+? print, export, pdf, spreadsheet, compare, options
+In {{More}}, tap {{All reports}}. These three answer most questions:
+- {{Balance sheet}}: what do I have and owe on this day?
+- {{Income statement}}: what did I earn and spend in this time?
+- {{Cash flow}}: why is there more or less money in the bank?
+In every report:
+1. Tap the period at the top to choose another one.
+2. Tap a line to see what is behind it.
+3. Tap {{Options}} for more detail or less, or to set months or years next to each other.
+4. Tap {{Share}} for a PDF or a spreadsheet.
+{{Save this report}} keeps its options, so that you find it at the top the next time.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Read a balance sheet | reports
+? assets, liabilities, equity, net worth, financial position
+It shows one day. What you own is on one side. What you owe, and what is yours, is on the other. Both are always the same.
+- Can you pay what is due soon? Compare cash and what customers owe you with cards, bills and taxes.
+- Does equity grow from year to year? Then the business earns more than you take out.
+- Is there a balance where you expect none, such as in Payroll taxes? Something was not paid or not entered.
+> A bank wants to see this one before it lends you money, together with the income statement.
+@ kinds, income-statement, imbalance
+
+## income-statement | Read an income statement | reports
+? profit and loss, p&l, earnings, margin, revenue
+It shows a time: what came in, what went out, and what is left. That last line is your profit.
+- Set twelve months next to each other under {{Options}}. Months that stand out are worth a look.
+- Compare each expense with your income. Rent that was 10% and is now 20% says that sales fell.
+- Profit is not cash. Paying back a loan or buying a machine takes money out of the bank and is not in here. Look at the cash flow for that.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Where the money went | reports
+? cash flow, profit but no money, bank balance
+You made a profit, and the account is empty? This report shows why. It lists everything that came into your bank accounts and everything that left them, whatever it was.
+Often it is one of these:
+- customers have not paid yet
+- a loan was paid back
+- equipment or stock was bought
+- you took out more than you earned
+- the tax of last year was paid
+The {{Balance forecast}} looks ahead: it shows how your balance develops with everything that is scheduled.
+@ income-statement, repeat, owner
+
+## budget | Plan with a budget | budget
+? budget, plan, goal, limit spending, forecast
+1. In {{More}}, tap {{Budget}}, then {{Make a budget}}.
+2. Choose when it starts and how long each period is.
+3. Begin with last year's amounts, or with nothing.
+4. Tap an account to change its amount, for one period or for all.
+Then look once a week. Each line says how much is left.
+> Plan the large ones first: rent, wages, taxes. The small ones rarely decide anything.
+@ limits, income-statement
+
+## limits | Get told when a balance is too high or too low | accounts
+? warning, alert, minimum balance, overdraft, credit card limit
+1. In {{Show all accounts}}, hold your finger on the account and tap {{Edit account}}.
+2. Type a highest balance, a lowest one, or both. A minus sign allows an overdraft.
+3. Tap {{Save}}.
+When today's balance is outside of it, the list of accounts says so.
+Use it for a bank account that needs a minimum, or for a card that you want to keep below an amount.
+@ accounts, budget
+
+# Shares and other currencies
+
+## shares | Buy and sell shares | securities
+? stock, fund, etf, invest, broker, security, dividend, split
+1. Add an account of the kind {{Shares}} or {{Fund}} inside your broker's account, with its symbol.
+2. Open it, tap + and choose {{Buy}}, {{Sell}}, {{Dividend}} or {{Split (shares)}}.
+3. Type how many, the price and the fee.
+When you sell, Saldima works out the profit as if the oldest shares went first. You can type another one.
+- A dividend is income, paid into your cash.
+- If it is used to buy more shares, enter the dividend and then the purchase.
+- A split changes how many you have, not what they cost.
+> The report {{Investment gains}} shows what each one has earned so far.
+@ prices, currencies
+
+## prices | Keep prices up to date | prices
+? quotes, stock price, exchange rate, alpha vantage, online
+Reports need a price for shares and other currencies on their day.
+- In {{More}}, tap {{Prices}}, then + to type one.
+- Or turn on {{Online prices}} with your own free key from Alpha Vantage. Prices are then checked when you ask for it, and never by themselves.
+- Many prices at once can come from a CSV file, under {{Import lists from CSV}}.
+Each purchase and each exchange also leaves a price of its day.
+@ shares, currencies, csv
+
+## currencies | Accounts in other currencies
+? foreign, exchange, euro, travel, multi-currency
+Each account has one currency. Your book has one too, and reports are in that one.
+1. Add the account and choose its currency.
+2. When money moves between two currencies, type both amounts: what left, and what arrived. Saldima works out the rate.
+3. Keep the exchange rate up to date under {{Prices}}, so that the balance sheet is right.
+When a rate changes, what you have is worth more or less in your own currency. The balance sheet shows that as gains that were not realized.
+@ prices, transfer
+
+# Your book and your files
+
+## backup | Back up your book | backup
+? icloud, restore, lost phone, new phone, copy, password
+Your book is only on this iPhone. If the phone is lost, so is the book, unless there is a backup.
+1. In {{More}}, tap {{Backup}}.
+2. Choose a folder in iCloud Drive, or another place that is not only on this phone.
+3. Lock it with a password if others can get at that folder. Write the password down. Nobody can recover it.
+Saldima then saves a backup when you open or leave it and something has changed. It keeps one for each day with changes.
+To go back, or to move to a new phone, tap the books in {{Accounts}}, then {{Open a GnuCash file or backup}}, and choose a backup from that folder.
+> Try it once, before you need it.
+@ copy, step
+
+## step | Work on the phone and in desktop GnuCash | file
+? sync, computer, both, share, icloud, dropbox
+Saldima can keep a book in step with a GnuCash file.
+1. Put the file in iCloud Drive, or somewhere else that both devices reach.
+2. In {{More}}, tap {{GnuCash file}} and choose it.
+Changes on either side are brought to the other when you open or leave Saldima.
+- Close the book in desktop GnuCash before you enter something on the phone, and open it again there afterwards.
+- If both changed, nothing is thrown away. You are asked which one to use, and the other is kept as a book of its own.
+@ open, backup
+
+## copy | Take everything with you | copy
+? export, share, accountant, leave, zip, own data
+In {{More}}, tap {{Save a copy to Files}}. You get a zip file with the GnuCash file, your receipts, your statements and the list of bank transactions.
+Desktop GnuCash, which is free, opens the file on Windows, macOS and Linux. So does your accountant's, if they use it.
+> The zip file is not locked. Do not send it by plain email.
+@ csv, backup
+
+## csv | Spreadsheets: export and import lists | exportLists
+? excel, numbers, csv, table, customers, price list, accounts list
+{{Export to CSV}} writes all your accounts, or all entries of a time, as a table for Excel or Numbers.
+{{Import lists from CSV}} takes in accounts, prices, customers or vendors:
+1. Choose what is in the file, and then the file.
+2. Look at what each line would do. Nothing has changed yet.
+3. Tap {{Add}}.
+The first line of the file should name the columns, such as company, name, email. To see how it should look, export your accounts and open the file.
+> For transactions from a bank, use {{Import statements}} and not this.
+@ import, copy
+
+## lock | Who can see your book
+? security, face id, passcode, privacy, encryption
+- Saldima opens only with Face ID, Touch ID or your passcode. Under {{Settings}} you choose how soon it locks.
+- The files are encrypted by iOS and cannot be read while the phone is locked.
+- There is no server. Nothing about you or your book is collected.
+- Saldima connects only where you tell it to: your bank's service, prices with your own key, and an assistant with your own key. It shows you what an assistant gets before the first time.
+- Bank links, keys and passwords are in the Keychain of this phone, and not in backups. On a new phone, you link your bank again.
+@ backup, assistant
+
+## assistant | Let an assistant help | assistant
+? ai, claude, openai, chatgpt, api key, automatic
+Saldima works without one. With your own key for Claude, OpenAI or OpenCode, an assistant can do two things:
+- read statements that you have only as PDF
+- suggest categories for shops that are new to your book
+1. In {{More}}, tap {{Assistant}} and choose a service.
+2. Get a key on its website. You need credit there. A subscription to its chat app is something else.
+3. Paste the key and tap {{Connect}}.
+You see what is sent before the first time. Account and card numbers are taken out before that.
+> Assistants make mistakes. Saldima checks sums to the cent, and marks what an assistant was not sure about.
+@ import, year, lock
+
+## year | Catch up a whole year | importStatements
+? behind, catch up, backlog, shoebox, year of statements, late
+It is January, and nothing is entered? It takes an evening.
+1. Download the statements of the whole year for every account and card, as QFX, OFX or CSV if you can.
+2. Tap {{Import statements}} and choose all files of the first account together.
+3. Go through the months in order. Once you choose a category for a shop, the later months get it by themselves.
+4. When a month is complete, tap {{Save and reconcile}}.
+5. Do the other accounts. Payments of the card are matched with the bank, and count once.
+6. Look at the income statement for the year, month by month. A month without rent is a month where something is missing.
+> Start with the account that has the most in it. The second one is much faster.
+@ import, review, taxes
+
+## locked | Lock what is finished | bookOptions
+? read-only, protect, freeze, closed period
+1. In {{More}}, tap {{Book options}}.
+2. Turn on {{Lock old entries}} and say after how many days.
+Older entries can then be read and reconciled, but not changed, deleted or added to. Desktop GnuCash follows the same setting.
+If you must correct something, turn it off, correct it, and turn it on again.
+Some entries are locked for another reason: they were written by an invoice, or they were voided. Change the invoice, or take back the voiding.
+@ change, year-close
+
+# When something is wrong
+
+## imbalance | Imbalance and Orphan | check
+? imbalance, orphan, missing category, unplaced, uncategorized
+These accounts collect money that has no proper place yet: an entry that lost a side, or one from another program that never had it.
+They should be empty. If they are not, the first page of {{Accounts}} shows it.
+1. Tap the line to see what is in there.
+2. Open each entry, tap {{Edit}} and choose the right category.
+{{Check and repair}}, under {{More}}, looks through the whole book for entries like that. It tells you what it found before it changes anything.
+@ change, month-end
+
+## merge | Two accounts for the same thing | accounts
+? combine, merge, duplicate account, move transactions
+1. In {{Show all accounts}}, hold your finger on the one that you do not want to keep, and tap {{Edit account}}.
+2. Tap {{Delete account}}, then {{Move its transactions…}}.
+3. Choose the one that you keep.
+All its transactions move there, and nothing is lost. Both accounts must have the same currency.
+@ accounts
+
+## missing | Something is not there
+? lost, disappeared, cannot find, empty, hidden, gone
+- An account is missing from the list: it may be hidden, or it had no transactions yet. Tap the dots and turn on {{Show hidden and unused}}.
+- A transaction is missing: look in {{Review}}, also under {{Skipped}}. It counts only when it was confirmed.
+- The bank brings nothing new: tap {{Check bank now}}. A payment by card can take some days until the bank reports it.
+- The whole book looks different: is another book open? Tap the books at the top left of {{Accounts}}.
+- Something was deleted: open the backup from the day before as a book of its own, and enter it again.
+@ find, backup, link
+
+## words | Words that accountants use
+? glossary, dictionary, definition, meaning, terms
+- Accounts payable: bills that you have not paid yet.
+- Accounts receivable: invoices that customers have not paid yet.
+- Accrual: counting something when it happens, not when it is paid.
+- Asset: something that you own.
+- Chart of accounts: the list of all accounts.
+- Credit and debit: the two sides of an entry. Neither of them is good or bad.
+- Depreciation: the cost of something large, spread over the years that you use it.
+- Equity: what you own minus what you owe.
+- Fiscal year: the twelve months that you do your taxes for.
+- General ledger: every entry, account by account.
+- Gross and net: before and after something is taken off.
+- Liability: something that you owe.
+- Posting: writing something into the accounts.
+- Reconciling: checking your book against a statement.
+- Retained earnings: the profit of earlier years that stayed in the business.
+- Trial balance: all balances in one list, to see that both sides are the same.
+- Write-off: something that you give up and count as an expense.
+@ kinds, double

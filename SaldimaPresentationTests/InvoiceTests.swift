@@ -403,6 +403,36 @@ struct InvoiceModelTests {
         #expect(again.job == nil)
     }
 
+    @Test("a customer has a usual discount and a credit limit, and what is due soon is told")
+    func usual() async throws {
+        let (_, overview, model) = try await desk()
+        let first = DocumentFormModel(model), earning = try income(overview)
+        (first.newName, first.lines[0].text, first.lines[0].price, first.lines[0].account) = ("Ann Example", "Work", "100", earning)
+        await first.save()
+        let ann = try #require(model.partners.first { $0.card.name == "Ann Example" })
+        var text = PartnerText(ann)
+        #expect(text.isComplete && text.discount.isEmpty && text.creditLimit.isEmpty)
+        (text.discount, text.creditLimit, text.fax, text.shipName, text.shipAddress) = ("x", "1000.50", "555", "Bob", "1 Quay\nPort")
+        #expect(!text.isComplete)
+        text.discount = "5"
+        await model.savePartner(ann.id, text)
+        #expect(model.problem == nil)
+        let extras = try #require(model.partners.first { $0.id == ann.id }?.card.extras)
+        #expect(extras == PartnerExtrasCard(fax: "555", shipName: "Bob", shipAddress: ["1 Quay", "Port"], discount: "5", creditLimit: "1000.5"))
+
+        let second = DocumentFormModel(model)
+        #expect(second.lines[0].discount.isEmpty)
+        second.partner = ann.id
+        #expect(second.lines.count == 1 && second.lines[0].discount == "5" && second.lines[0].isPercent)
+        (second.lines[0].text, second.lines[0].price, second.lines[0].account) = ("More", "200", earning)
+        #expect(second.total == "$190.00")
+        second.due = phone.clock.now().addingTimeInterval(6 * 86_400)
+        await second.save()
+        let draft = try #require(model.documents.first { $0.lines.first?.text == "More" })
+        await model.post(draft.id, on: phone.clock.now(), due: second.due)
+        #expect(model.summary == "$190.00 to come in, $190.00 due within a week")
+    }
+
     @Test("what an employee spent, partly with the card of the business, is written, printed and paid back", arguments: [true, false])
     func voucher(isCash: Bool) async throws {
         let (tools, overview, model) = try await desk()
@@ -627,7 +657,7 @@ struct InvoiceModelTests {
         let (tools, _, model, review) = try await review(
             [("2027-06-02", "ZELLE FROM MARTHA QUINN", "300.00"), ("2027-06-03", "DEPOSIT", "75.00"), ("2027-06-04", "RENT", "-300.00")],
             invoices: [("1001", "Martha Quinn", "300"), ("1002", "Paul Reyes", "300"), ("1003", "Ana Ortiz", "75")])
-        #expect(model.sections.map(\.title) == ["Not paid"] && model.summary == "$675.00 to come in")
+        #expect(model.sections.map(\.title) == ["Not paid"] && model.summary == "$675.00 to come in, $675.00 due within a week")
         #expect(try await sums(tools)["RECEIVABLE"] == "0.00")
         let said = Dictionary(uniqueKeysWithValues: review.rows.map { ($0.title, $0.choice) })
         #expect(said["ZELLE FROM MARTHA QUINN"] == .payment("Pays invoice 1001, Martha Quinn"))
@@ -671,7 +701,7 @@ struct InvoiceModelTests {
         let left = try #require(model.document(second))
         #expect(model.documents.count == 2 && left.open.rawValue == "200.00" && left.total?.rawValue == "300.00")
         #expect(left.lines.count == 1 && left.payments.map(\.amount.rawValue) == ["100.00"])
-        #expect(model.summary == "$500.00 to come in")
+        #expect(model.summary == "$500.00 to come in, $500.00 due within a week")
         // Now only one can be it.
         #expect(review.rows.first?.choice == .payment("Pays invoice 1001, Martha Quinn"))
 

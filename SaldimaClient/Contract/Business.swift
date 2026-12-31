@@ -5,6 +5,25 @@ import SaldimaCore
 
 // Customers, vendors, invoices and bills. Only the book on the phone answers these.
 
+/// What only some customers and vendors have. Numbers are empty when there is none.
+public struct PartnerExtrasCard: Codable, Equatable, Hashable, Sendable {
+    public var fax: String
+    /// Where a customer's goods go to.
+    public var shipName: String
+    public var shipAddress: [String]
+    /// "5", in percent, for each new line of an invoice.
+    public var discount: String
+    public var creditLimit: String
+    /// For new lines.
+    public var taxId: Guid?
+    public var includesTax: Bool
+
+    public init(fax: String = "", shipName: String = "", shipAddress: [String] = [], discount: String = "", creditLimit: String = "", taxId: Guid? = nil, includesTax: Bool = false) {
+        (self.fax, self.shipName, self.shipAddress, self.discount) = (fax, shipName, shipAddress, discount)
+        (self.creditLimit, self.taxId, self.includesTax) = (creditLimit, taxId, includesTax)
+    }
+}
+
 /// What can be said about a customer or a vendor.
 public struct PartnerCard: Codable, Equatable, Hashable, Sendable {
     public var name: String
@@ -18,12 +37,14 @@ public struct PartnerCard: Codable, Equatable, Hashable, Sendable {
     public var cardAccountId: Guid?
     /// What its invoices or bills are in. Nil for the book's own, or for what it has.
     public var currency: String?
+    /// Nil for an employee, or to leave all of it as it is.
+    public var extras: PartnerExtrasCard?
 
     public init(
         name: String = "", contact: String = "", address: [String] = [], phone: String = "", email: String = "", notes: String = "", cardAccountId: Guid? = nil,
-        currency: String? = nil
+        currency: String? = nil, extras: PartnerExtrasCard? = nil
     ) {
-        self.currency = currency
+        (self.currency, self.extras) = (currency, extras)
         self.cardAccountId = cardAccountId
         self.name = name
         self.contact = contact

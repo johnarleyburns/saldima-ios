@@ -152,6 +152,16 @@ extension LocalBook {
         return .init(transactionId: call.transactionId)
     }
 
+    func setLink(_ call: SetLink) async throws -> SetLink.Reply {
+        let store = try opened().store, found = try await stored(call.transactionId, in: store), text = call.link.trimmingCharacters(in: .whitespacesAndNewlines)
+        try await checkIsFree(found, in: store)
+        guard !PhoneBooks.isReceiptPath(found.docLink ?? "") else { throw Self.invalid(say("This entry has a photo of its receipt.")) }
+        let link: String? = text.isEmpty ? nil : text.contains("://") ? text : "https://" + text
+        if let link { guard BookTransaction.page(link) != nil else { throw Self.invalid(say("That is not the address of a web page.")) } }
+        try await saving { try await store.attachReceipt(link, to: found.guid) }
+        return .init()
+    }
+
     func unvoidEntry(_ id: Guid) async throws -> UnvoidEntry.Reply {
         let store = try opened().store
         let found = try await stored(id, in: store)

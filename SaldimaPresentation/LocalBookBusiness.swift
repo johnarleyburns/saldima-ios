@@ -629,7 +629,24 @@ extension LocalBook {
     private static func fields(_ card: PartnerCard) -> PartnerFields {
         PartnerFields(
             name: short(card.name), contact: short(card.contact), address: card.address.prefix(4).map(short), phone: short(card.phone),
-            email: short(card.email), notes: short(card.notes), card: card.cardAccountId)
+            email: short(card.email), notes: short(card.notes), card: card.cardAccountId, extras: card.extras.map(extras))
+    }
+
+    private static func extras(_ card: PartnerExtrasCard) -> PartnerExtras {
+        var extras = PartnerExtras()
+        (extras.fax, extras.shipName, extras.shipAddress) = (short(card.fax), short(card.shipName), card.shipAddress.prefix(4).map(short))
+        while extras.shipAddress.last?.isEmpty == true { extras.shipAddress.removeLast() }
+        extras.discount = InvoiceNumber.money(card.discount)?.normalized() ?? .zero
+        extras.credit = InvoiceNumber.money(card.creditLimit)?.normalized() ?? .zero
+        (extras.tax, extras.includesTax) = (card.taxId, card.includesTax)
+        return extras
+    }
+
+    private static func card(_ extras: PartnerExtras) -> PartnerExtrasCard {
+        func text(_ money: Money) -> String { money.num == 0 ? "" : plain(money) ?? "" }
+        return PartnerExtrasCard(
+            fax: extras.fax, shipName: extras.shipName, shipAddress: extras.shipAddress, discount: text(extras.discount), creditLimit: text(extras.credit), taxId: extras.tax,
+            includesTax: extras.includesTax)
     }
 
     private static func card(_ fields: PartnerFields, _ currency: String) -> PartnerCard {
@@ -637,7 +654,7 @@ extension LocalBook {
         while address.last?.isEmpty == true { address.removeLast() }
         return PartnerCard(
             name: fields.name, contact: fields.contact, address: address, phone: fields.phone, email: fields.email, notes: fields.notes,
-            cardAccountId: fields.card, currency: currency)
+            cardAccountId: fields.card, currency: currency, extras: fields.extras.map(card))
     }
 
     /// "1.5". Nil for a third, say, which no decimal can write.

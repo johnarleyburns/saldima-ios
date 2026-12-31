@@ -312,12 +312,25 @@ Found on December 30, 2026, when every screen was held against the menus of GnuC
   in GnuCash, a kind of account that does not exist is refused, and a customer without a number changes the one with the same name.
 - [x] 7.11a Limits for an account's balance, shown in the list of accounts; entries that are locked after so many days; the number in the side of
   the bank account ("Use Split Action Field for Number"). The last two are under Book options. All as GnuCash 5.16 keeps and shows them.
-- [ ] 7.11b A customer's credit limit, reminders of due bills, linked documents, and a plan of a loan's payments.
+- [x] 7.11b A customer's credit limit, reminders of due bills, linked documents, and a plan of a loan's payments.
 - [ ] 7.12 Whatever else of the parity list turns up when it is gone through line by line. That has to happen before 8.1. Known
-  so far: "Export Accounts" (a book with accounts only), the display symbol of a share, blank cells in a list of accounts.
+  so far: "Export Accounts" (a book with accounts only), the display symbol of a share, blank cells in a list of accounts, a linked document on an invoice, a loan calculator that works out any one of its numbers.
 
 **How all of it is reached** (owner, December 30, 2026): the tab More lists every feature by name (`Feature.swift`), and the tab Find looks through features,
 accounts, reports and entries. A new page is not done before it is in `Feature`. What stood under Settings and on the front page still does.
+
+## 7b. Help
+
+The owner (2026-12-30) wants abundant help in the spirit of GnuCash's and independent of it, with tutorials for common
+business tasks, all of it searchable. It is written from scratch: no sentence of GnuCash's Guide or Help is used, or read for it.
+Part of the release, in every language of the app.
+
+- [x] 7b.1 65 pages in English in `Saldima/Resources/Help/Help-en.txt`: first steps, daily work, bank and cards, 22 tutorials for a
+  business, reports, shares and currencies, files, and what to do when something is wrong. They are under More, and Find looks
+  through them with everything else. Each page opens the part of the app it is about. The words of buttons are looked up
+  in the app's own texts, and a test fails when a button is renamed or a step is missing in a translation.
+- [x] 7b.2 The help in the 12 other languages that the app has. A new language brings its `Help-<language>.txt` with it; English is shown until then.
+- [ ] 7b.3 A new feature brings its page with it. `HelpTests` lists the features without one.
 
 ## 8. Release
 
@@ -325,8 +338,9 @@ accounts, reports and entries. A new page is not done before it is in `Feature`.
 
 1. Full parity with desktop GnuCash: every open line of sections 3 to 7 and of the parity list (8.1).
 2. A person's own reports in Scheme (5.2).
-3. Every language of the store, translated in full in the app, not only in the store texts (8.3b).
+3. Every language of the store, translated in full in the app and its help, not only in the store texts (8.3b).
 4. German banks over FinTS (6b.1). The registration came on December 30, 2026.
+5. The help, in every language of the app (7b).
 
 The other banks outside the US (6b.2, 6b.3, 6b.5 and 6b.6) come after the release. Files from banks (6b.4) are parity and stay in.
 
