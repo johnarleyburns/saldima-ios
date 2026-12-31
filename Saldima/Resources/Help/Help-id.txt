@@ -1,0 +1,762 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% The help of Saldima, written for it and taken from nowhere else.
+% "# " begins a group, "## id | title | feature" a page, "? " words that also find it, "1. " a step, "- " a point,
+% "> " something good to know, "@ " pages that go with it. {{Words}} are the words of a button, in the language of the app.
+
+# Langkah pertama
+
+## saldima | Apa yang dilakukan Saldima
+? tentang, privasi, akun, biaya, offline
+Saldima mengurus pembukuan rumah tangga atau usaha kecil di iPhone Anda. Sebuah buku berisi akun Anda, semua yang masuk dan keluar darinya, faktur dan tagihan Anda, serta laporan yang dihasilkan dari semua itu.
+Tidak ada login dan tidak ada server. Buku itu adalah file di iPhone ini, terenkripsi di balik kode sandi Anda. Jenis filenya sama dengan yang dipakai GnuCash di komputer, jadi Anda dapat membawanya kapan saja.
+- {{Accounts}} menunjukkan apa yang Anda miliki, utang, peroleh dan belanjakan.
+- {{Review}} adalah tempat transaksi dari bank Anda menunggu kategori.
+- {{Receipts}} menyimpan foto struk Anda.
+- {{More}} mencantumkan semua yang dapat dilakukan Saldima.
+- {{Find}} mencari di buku Anda, di semua fitur dan di bantuan ini.
+> Buku Anda hanya ada di iPhone ini. Siapkan cadangan pada minggu pertama.
+@ start, double, backup
+
+## start | Memulai buku baru | -
+? baru, mulai, siapkan, bagan akun, templat, demo
+1. Di {{Accounts}}, ketuk buku di kiri atas, lalu {{Start a new book}}.
+2. Berilah nama, misalnya nama usaha Anda, dan pilih mata uang yang Anda pakai sehari-hari.
+3. Pilih {{Starting accounts}} yang mendekati kegiatan Anda. Semuanya dapat Anda ubah nanti.
+4. Ketuk {{Start}}.
+Lalu masukkan yang Anda miliki hari ini: buka setiap akun bank, kartu dan pinjaman dari {{Show all accounts}}, atau tambahkan dengan + dan ketik saldonya di {{In it so far}} atau {{Owed so far}}.
+> Pilih hari untuk memulai, misalnya awal bulan atau awal tahun. Semua yang terjadi sebelumnya terangkum dalam saldo pertama itu.
+Untuk melihat-lihat dulu, buka buku demo. Isinya tidak nyata, dan Anda dapat menghapusnya di {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Membuka buku dari GnuCash | -
+? impor, file gnucash, desktop, xml, sqlite, pindah
+1. Letakkan file GnuCash di tempat yang terlihat oleh aplikasi File, misalnya di iCloud Drive.
+2. Di {{Accounts}}, ketuk buku di kiri atas, lalu {{Open a GnuCash file or backup}}.
+3. Pilih filenya.
+Saldima bekerja dengan salinan. File asli Anda tidak diubah, kecuali Anda meminta Saldima menjaganya tetap selaras.
+> File yang disimpan sebagai XML maupun SQLite dapat dibuka. Jika buku Anda ada di basis data MySQL atau PostgreSQL, simpan dulu sebagai XML di GnuCash di komputer.
+@ step, backup
+
+## double | Cara kerja pembukuan berpasangan
+? debit, kredit, pembukuan, dasar, saldo, persamaan, belajar
+Uang tidak pernah muncul atau hilang begitu saja. Uang berpindah dari satu akun ke akun lain. Karena itu setiap entri punya setidaknya dua sisi, dan jumlahnya selalu nol.
+- Anda membeli kertas seharga $20 dengan kartu: Perlengkapan Kantor bertambah $20, utang di kartu bertambah $20.
+- Pelanggan membayar Anda $500: di bank bertambah $500, dan ada pendapatan $500.
+- Anda memindahkan $300 ke tabungan: satu akun berkurang $300, yang lain bertambah $300. Tidak ada yang diperoleh atau dibelanjakan.
+Yang Anda miliki dikurangi yang Anda utang adalah milik Anda. Akuntan menyebutnya ekuitas. Pendapatan memperbesarnya dan pengeluaran memperkecilnya.
+Di Saldima Anda tidak memerlukan kata debit dan kredit. Bagi yang menginginkannya: debit menambah yang Anda miliki dan pengeluaran, kredit menambah yang Anda utang, ekuitas dan pendapatan.
+> Jika kedua sisi tidak berjumlah nol, ada yang terlupa. Saldima tidak menyimpan entri seperti itu.
+@ accounts, expense, kinds
+
+## kinds | Lima jenis akun
+? aset, liabilitas, ekuitas, pendapatan, pengeluaran, tipe, kategori
+- Aset adalah yang Anda miliki: akun bank, uang tunai, peralatan, dan yang masih diutang pelanggan kepada Anda.
+- Liabilitas adalah yang Anda utang: kartu kredit, pinjaman, pajak yang Anda pungut, dan tagihan yang belum Anda bayar.
+- Ekuitas adalah yang tersisa bagi Anda: yang Anda setor, yang Anda ambil, dan laba tahun-tahun sebelumnya.
+- Pendapatan adalah asal uang: penjualan, honor, bunga.
+- Pengeluaran adalah tujuan uang: sewa, perlengkapan, perjalanan.
+Aset, liabilitas dan ekuitas punya saldo pada hari apa pun. Itulah neraca Anda. Pendapatan dan pengeluaran dihitung selama suatu waktu, misalnya sebulan. Itulah laporan laba rugi Anda.
+> Kategori juga merupakan akun. Saat meminta kategori, Saldima menampilkan akun pendapatan dan pengeluaran Anda.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Menambah dan menata akun | accounts
+? akun baru, bagan akun, kategori, ganti nama, pindah, hapus, sembunyikan, kelompok, kode
+1. Di {{Accounts}}, ketuk {{Show all accounts}}, lalu tombol akun baru di bagian atas.
+2. Ketik nama dan pilih jenisnya.
+3. Di {{Inside}}, pilih akun induknya, misalnya Pengeluaran.
+4. Ketuk {{Save}}.
+Untuk mengubah akun, tahan jari Anda pada akun itu di daftar lalu ketuk {{Edit account}}. Di sana Anda juga dapat memberi nomor pada akun di dalamnya, memberi warna, menyembunyikan atau menghapusnya. Jika ada transaksinya, Anda ditanya ke mana transaksi itu dipindahkan.
+- Akun yang lebih sedikit lebih mudah diurus. Tambahkan akun jika Anda ingin melihat totalnya di laporan.
+- Akun yang hanya mengelompokkan akun lain tidak menerima transaksi.
+- Sembunyikan yang tidak lagi Anda pakai. Riwayatnya tetap ada.
+{{Add starting accounts…}}, di menu {{All accounts}}, menambahkan akun untuk bagian lain dari hidup Anda, misalnya usaha atau rumah yang disewakan. Yang sudah ada tetap seperti adanya.
+@ kinds, limits, merge
+
+# Setiap hari
+
+## expense | Memasukkan pengeluaran atau pendapatan | -
+? tambah, entri baru, catat, belanja, pembelian, penjualan, manual, transaksi
+1. Di {{Accounts}}, ketuk + di bagian atas.
+2. Pilih {{Expense}}, {{Income}} atau {{Transfer}}.
+3. Ketik jumlahnya dan untuk apa.
+4. Pilih akun asal atau tujuan pembayarannya, dan kategorinya.
+5. Periksa tanggalnya lalu ketuk {{Save}}.
+Di {{More}} Anda dapat menambahkan nomor, misalnya nomor cek, dan catatan.
+> Jika bank Anda tertaut, ini hanya diperlukan untuk uang tunai dan hal yang tidak dilihat bank. Selebihnya masuk ke {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Memecah satu pembayaran ke beberapa kategori | -
+? beberapa, bagi, bagian, supermarket, banyak kategori
+Satu struk sering memuat lebih dari satu hal: kertas untuk kantor, dan makan siang.
+1. Mulai entri baru, atau buka entri yang ada dan ketuk {{Edit}}.
+2. Ketuk {{Split…}}.
+3. Beri setiap baris kategori dan jumlahnya. Baris terakhir mengambil sisanya sampai Anda mengetik sesuatu di sana.
+4. Ketuk {{Add a line}} untuk menambah, dan {{Save}} saat bagian-bagiannya sama dengan keseluruhan.
+@ expense, sales-tax
+
+## transfer | Memindahkan uang antara akun sendiri | -
+? transfer, tabungan, bayar kartu kredit, pembayaran kartu, atm, tarik tunai
+Memindahkan uang bukan pendapatan dan bukan pengeluaran, jadi tidak ada kategorinya.
+1. Mulai entri baru dan pilih {{Transfer}}.
+2. Pilih dari mana uangnya datang dan ke mana perginya.
+3. Ketik jumlahnya dan ketuk {{Save}}.
+Gunakan ini untuk:
+- membayar kartu kredit dari akun bank Anda. Yang Anda beli sudah menjadi pengeluaran pada hari Anda membelinya.
+- menarik uang tunai dari mesin: dari bank ke Kas.
+- memasukkan uang ke tabungan.
+> Jika kedua akun tertaut, setiap bank melaporkan sisinya sendiri. Catat salah satunya sebagai transfer, dan cocokkan yang lain dengannya di {{Review}}.
+@ review, match, owner
+
+## change | Mengubah, menyalin, menganulir atau menghapus entri | -
+? edit, koreksi, kesalahan, urungkan, hapus, salah
+Buka entri dari akunnya atau dengan {{Find}}.
+- {{Edit}} mengubah apa pun di dalamnya.
+- {{Copy}}, di bawah titik-titik, memulai entri baru yang sama persis.
+- {{Void…}} mempertahankan entri dan alasannya, tetapi tidak dihitung. Anda dapat menariknya kembali.
+- {{Reverse…}} memasukkan jumlah yang sama dalam arah sebaliknya pada hari lain, dan tidak menyentuh entri ini. Gunakan untuk bulan yang sudah selesai.
+- {{Delete…}} menghapusnya untuk selamanya.
+> Anulir yang mungkin ditanyakan orang lain nanti, misalnya cek yang tidak pernah dicairkan. Hapus yang sekadar salah ketik.
+Entri yang ditulis oleh faktur diubah di fakturnya, supaya keduanya tetap sama.
+@ locked, reconcile
+
+## receipt | Menyimpan struk | links
+? foto, pindai, gambar, bukti, kamera, audit, nota
+1. Di {{Receipts}}, ketuk + lalu ambil foto, atau pilih foto yang sudah ada.
+2. Saldima membaca total, hari dan toko darinya, di ponsel ini. Periksalah.
+3. Pilih kategori dan dari mana dibayar, lalu ketuk {{Save}}.
+Jika pembeliannya sudah ada di buku Anda, Saldima menampilkannya, dan Anda dapat melampirkan foto ke entri itu.
+Anda juga dapat membuka entri mana pun dan mengetuk {{Add photo}} di sana.
+{{Linked files and pages}} mencantumkan setiap entri, faktur dan tagihan yang tertaut ke halaman web atau file di komputer Anda.
+> Foto disimpan bersama buku Anda. Foto ada di cadangan dan di file zip dari {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Mencari apa saja
+? cari, telusuri, di mana, jumlah, filter
+Buka {{Find}} dan ketik.
+- Nama, memo, catatan atau nomor menemukan entri: "perkakas", "1042".
+- Jumlah menemukan setiap entri dengan jumlah itu: "31.98".
+- Kata seperti "pajak penjualan" menemukan halaman yang mengurusnya, laporannya dan bantuan ini.
+Filter di bagian atas mempersempit entri ke satu akun, satu waktu, jumlah dari dan sampai, dan apakah sudah direkonsiliasi. Anda dapat memakainya tanpa mengetik apa pun.
+@ change
+
+## repeat | Entri yang datang berulang kali | scheduled
+? terjadwal, berulang, sewa, langganan, bulanan, otomatis, pengingat
+Sewa, gaji atau langganan cukup diketik sekali.
+1. Di {{More}}, ketuk {{Scheduled}}, lalu +.
+2. Isi entri seperti biasa.
+3. Pilih seberapa sering datangnya dan kapan berakhir.
+4. Tentukan apakah Saldima memasukkannya sendiri pada harinya atau menunjukkannya dulu kepada Anda.
+Anda juga dapat membuka entri yang sudah ada dan mengetuk {{Repeat…}} di bawah titik-titik.
+Yang sudah siap ada di bagian atas {{Scheduled}}. Ketuk {{Enter}}, atau {{Skip}} untuk kali ini saja.
+> Jika bank Anda juga melaporkan pembayarannya, cocokkan keduanya di {{Review}} supaya tidak dihitung dua kali.
+@ loan, budget, match
+
+# Bank dan kartu
+
+## link | Menautkan bank Anda | banks
+? hubungkan, simplefin, otomatis, unduh, umpan, sinkronisasi
+Bank yang tertaut membawa transaksi baru ke {{Review}}. Saldima dapat membacanya. Saldima tidak pernah dapat memindahkan uang.
+1. Di {{More}}, ketuk {{Linked banks}}, lalu {{Link a bank}}.
+2. Pilih negara tempat bank Anda. Halaman itu menunjukkan apa yang berfungsi di sana.
+3. Di AS dan Kanada, daftarlah ke SimpleFIN di situs webnya, hubungkan bank Anda di sana, dan salin token penyiapannya.
+4. Tempelkan token itu di Saldima.
+5. Untuk setiap rekening bank, pilih akunnya di buku Anda, atau buat yang baru.
+SimpleFIN adalah layanan terpisah dengan biaya kecil. Saldima tidak punya perjanjian dengannya dan tidak memperoleh apa pun darinya.
+Saldima bertanya ke bank Anda hanya saat Anda mengetuk {{Check bank now}} atau menautkan bank.
+> Tidak ada layanan untuk bank Anda? Unduh rekening koran dari situs webnya dan impor. Selebihnya berjalan sama.
+@ german-bank, import, review
+
+## german-bank | Menautkan bank Jerman | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, jerman
+Saldima berbicara langsung dengan bank Jerman lewat FinTS, tanpa perantara, dan hanya membaca.
+1. Di {{More}}, ketuk {{Linked banks}}, lalu {{Link a bank}}, dan pilih Jerman.
+2. Ketik nomor bank, yang terdiri dari delapan angka, serta nama pengguna dan PIN perbankan online Anda.
+3. Jika bank Anda tidak ada di daftar, ketik juga alamat FinTS-nya. Alamat itu ada di halaman bantuan bank.
+4. Ketuk {{Connect}} dan konfirmasikan dengan TAN atau di aplikasi bank Anda.
+5. Pilih akunnya dan ketuk {{Link}}.
+Kebanyakan bank meminta konfirmasi lagi setelah beberapa bulan. Itu aturan mereka.
+> Simpan PIN di Rantai Kunci hanya jika Anda mau. Tanpa itu, Anda mengetiknya setiap kali.
+@ link, review
+
+## import | Mengimpor rekening koran | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, unduh, unggah, mutasi
+1. Di situs web bank Anda, unduh transaksi satu rekening. QFX atau OFX paling baik, lalu QIF atau CSV.
+2. Di {{Review}} atau {{More}}, ketuk {{Import statements}} dan pilih filenya. Anda dapat memilih beberapa sekaligus.
+3. Pilih akun pemiliknya, dan lihat baris-baris pertama. Jika uang masuk dan uang keluar tertukar, ketuk {{Turn around}}.
+4. Ketuk {{Add}}. Transaksinya menunggu di {{Review}}.
+Anda dapat mengimpor file yang tumpang tindih. Yang sudah pernah masuk diabaikan.
+> Jika Anda hanya punya PDF, asisten dapat membacanya, dengan kunci Anda sendiri. Saldima memeriksa bahwa semuanya cocok dengan saldo akhir sampai ke sen. Jika tidak, tidak ada yang diambil.
+@ review, reconcile, assistant, year
+
+## review | Memilah transaksi baru | -
+? kategorikan, kotak masuk, konfirmasi, kategori, tertunda, saran
+Semua dari bank Anda dan dari file yang diimpor menunggu di {{Review}}, dan baru dihitung saat Anda mengonfirmasinya.
+1. Lihat kategori yang disarankan. Saldima belajar dari pilihan Anda sebelumnya untuk toko yang sama.
+2. Ketuk untuk memilih yang lain.
+3. Ketuk {{Confirm}}, atau konfirmasikan sekaligus semua yang berkategori.
+- {{Match}} mengikatnya dengan sesuatu yang sudah ada di buku Anda, supaya tidak dihitung dua kali.
+- {{Record payment}} memakainya untuk membayar faktur atau tagihan yang terbuka.
+- {{Skip}} mengabaikannya. Anda dapat mengembalikannya di {{Skipped}}.
+> Sepuluh menit seminggu lebih ringan daripada seharian di bulan Maret.
+@ match, customer-pays, transfer
+
+## match | Jika sesuatu ada dua kali di buku Anda | -
+? duplikat, ganda, dua kali, cocokkan, sama
+Ini terjadi saat Anda memasukkan pembelian secara manual dan bank melaporkannya kemudian.
+Di {{Review}}, Saldima menandai yang tampaknya sudah ada di buku Anda: akun dan jumlahnya sama, berselang paling banyak tiga hari.
+- Ketuk {{Match}} untuk mengikat keduanya. Tidak ada yang ditambahkan, dan kategori serta struk Anda tetap ada.
+- Ketuk {{Not the same}} jika Anda memang membeli hal yang sama dua kali.
+- Jika banyak yang cocok, Anda dapat menyelesaikan semuanya dengan satu ketukan.
+Jika keduanya sudah ada di buku Anda, buka yang tanpa struk dan hapus.
+@ review, change
+
+## reconcile | Memeriksa buku dengan rekening koran | reconcile
+? rekonsiliasi, saldo, centang, rekening koran, akhir bulan, penutupan
+Rekonsiliasi membuktikan bahwa buku Anda dan bank mengatakan hal yang sama. Lakukan sebulan sekali untuk setiap akun bank dan kartu.
+1. Di {{More}}, ketuk {{Reconcile}} dan pilih akunnya.
+2. Ketik tanggal dan saldo akhir dari rekening koran.
+3. Centang semua yang ada di rekening koran. Yang dikonfirmasi bank sudah tercentang.
+4. Saat muncul {{It adds up}}, ketuk {{Finish}}.
+Tidak cukup waktu? Ketuk {{Close}} dan simpan centangnya untuk nanti.
+- {{Enter what is missing}} membuka entri baru dengan jumlah yang tersisa, untuk biaya atau bunga yang hanya diketahui rekening koran.
+- {{Show the entry}}, saat Anda menyentuh dan menahan sebuah baris, membukanya supaya dapat Anda perbaiki.
+- {{With the accounts inside}} untuk satu rekening koran yang mencakup beberapa akun. Saham juga dapat direkonsiliasi: ketik berapa yang Anda miliki menurut broker.
+> Jika hanya tersisa sedikit, {{Find what adds up}} mencoba setiap kombinasinya dan mencentang yang cocok.
+@ difference, import, limits
+
+## difference | Jika jumlahnya tidak cocok
+? selisih, salah, meleset, kesalahan, tidak seimbang
+Lihat selisih yang tersisa. Sering kali selisih itu memberi tahu apa yang salah.
+- Sama dengan jumlah satu transaksi: transaksi itu kurang, atau ada dua kali di buku.
+- Dua kali jumlah satu transaksi: arahnya tertukar, sebagai uang masuk padahal keluar.
+- Dapat dibagi 9: dua angka tertukar, misalnya 54 dan 45.
+- Kecil dan datang setiap bulan: biaya bank atau bunga yang belum dimasukkan.
+Periksa juga saldo awalnya. Jika bukan saldo rekening koran terakhir Anda, ada yang sudah direkonsiliasi lalu diubah atau dihapus sejak itu.
+> Ketik selisihnya di {{Find}}. Jumlah itu dicari di seluruh buku Anda.
+{{Balances}}, di bagian atas akun bank atau kartu, menunjukkan saldo hari ini, dengan semua yang dimasukkan, yang klir dan yang direkonsiliasi.
+@ reconcile, match, change
+
+## checks | Mencetak cek | checks
+? cek, cetak, bayar dengan cek
+1. Di {{More}}, ketuk {{Print checks}} dan pilih akun banknya.
+2. Pilih pembayarannya. Untuk satu pembayaran, buka dan ketuk {{Print check}} di bawah titik-titik.
+3. Pilih tata letak cek Anda dan cek mana yang pertama di lembarannya.
+4. Cetak di kertas biasa dan bandingkan dengan cek. Di {{Options}} Anda dapat menggeser semuanya sedikit.
+> Atur printer ke 100%, jangan sesuaikan dengan halaman.
+@ bill, change
+
+## cash | Mengurus kas kecil
+? kotak kas, laci kas, atm, tip, jumlah kecil
+1. Tambahkan akun berjenis {{Cash}}, jika belum ada.
+2. Saat mengambil uang dari bank, masukkan transfer dari bank ke akun itu.
+3. Masukkan yang Anda bayar darinya seperti pengeluaran lain.
+Hitunglah uang tunainya sesekali. Jika kurang dari yang tertulis di buku, masukkan selisihnya sebagai pengeluaran, misalnya di Lainnya.
+> Struk untuk setiap jumlah lebih berharga daripada hitungan yang sempurna.
+@ transfer, receipt
+
+# Tutorial untuk bisnis Anda
+
+## business-start | Menyiapkan pembukuan sebuah usaha
+? mulai, usaha kecil, pekerja lepas, wiraswasta, usaha perorangan, pisah
+Satu sore sekarang menghemat seminggu di akhir tahun.
+1. Mulai buku tersendiri untuk usaha, dengan akun awal untuk usaha. Simpan uang pribadi di buku lain.
+2. Gunakan akun bank dan kartu khusus untuk usaha. Itu lebih membantu kerapian pembukuan daripada program apa pun.
+3. Tautkan bank, atau impor rekening korannya sejak awal tahun.
+4. Di {{More}}, ketuk {{Your business}} dan ketik nama, alamat dan nomor pajak yang tercantum di faktur Anda.
+5. Di {{Invoices and bills}}, pilih kapan faktur dihitung sebagai pendapatan: saat dibayar, atau pada tanggalnya sendiri. Gunakan yang dipakai SPT Anda.
+6. Jika Anda memungut pajak penjualan, tambahkan di {{Sales taxes}}.
+7. Masukkan yang Anda setorkan ke usaha sebagai {{Equity}}.
+Lalu jadikan kebiasaan: pilah {{Review}} seminggu sekali, rekonsiliasi sebulan sekali, dan lihat laporan laba rugi saat melakukannya.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Basis kas atau akrual?
+? perbedaan basis kas dan basis akrual, metode, kapan pendapatan dihitung
+Kedua cara ini berbeda dalam hal kapan sesuatu dihitung.
+- Saat dibayar (basis kas): faktur menjadi pendapatan pada hari uangnya tiba, dan tagihan menjadi pengeluaran pada hari Anda membayarnya. Ini lebih sederhana, dan dipakai kebanyakan usaha kecil.
+- Pada tanggalnya sendiri (basis akrual): faktur dihitung pada hari Anda menulisnya, sudah dibayar atau belum. Ini lebih tepat menunjukkan bagaimana suatu bulan berjalan, dan usaha yang lebih besar sering wajib memakainya.
+Anda memilih sekali, di {{Invoices and bills}} di bawah titik-titik. Ini berlaku untuk faktur dan tagihan sekaligus.
+> Gunakan cara yang dipakai SPT Anda. Jika ragu, tanyakan kepada yang menyiapkannya sebelum mulai. Mengubahnya nanti mungkin memerlukan izin kantor pajak.
+@ invoice, bill, taxes
+
+## invoice | Menulis dan mengirim faktur | invoices
+? tagih pelanggan, jual, invoice, penawaran, kirim, pdf
+1. Di {{More}}, ketuk {{Invoices and bills}}, lalu +.
+2. Pilih pelanggan, atau ketik nama baru.
+3. Untuk setiap baris, ketik untuk apa, berapa banyak, harganya dan kategori pendapatannya.
+4. Tentukan tanggal dan jatuh temponya. Termin pembayaran dapat melakukannya untuk Anda.
+5. Ketuk {{Save}}. Sekarang faktur itu masih draf, dan belum ada di akun mana pun.
+6. Buka, periksa, lalu posting.
+7. Ketuk {{Print or send}} untuk membagikannya sebagai PDF.
+Sebelum faktur pertama, lihat opsi halamannya untuk logo Anda dan beberapa kata di akhir, misalnya cara membayar Anda.
+{{Move up}} dan {{Move down}} mengubah urutan baris.
+> Ada yang salah setelah diposting? {{Turn back into a draft}}, ubah, lalu posting lagi. Jika pelanggan sudah menerimanya, nota kredit lebih rapi.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Saat pelanggan membayar | invoices
+? pembayaran, diterima, faktur dibayar, setoran, cek dari pelanggan
+Jika bank Anda tertaut, tunggu uangnya muncul di {{Review}}. Saldima melihat bahwa itu sesuai dengan faktur terbuka. Ketuk {{Record payment}}.
+Jika tidak:
+1. Buka fakturnya dan ketuk {{Record a payment}}.
+2. Ketik berapa yang masuk, kapan, dan ke akun mana.
+3. Ketuk {{Save}}.
+- Sebagian: masukkan yang datang. Sisanya tetap terbuka.
+- Terlalu banyak: sisanya disimpan sebagai dibayar di muka, dan dapat Anda pakai untuk faktur berikutnya.
+- Satu setoran untuk beberapa faktur: pilih semuanya bersama saat Anda memilah setoran itu di {{Review}}.
+> Jangan pernah memasukkan sendiri uangnya sebagai pendapatan jika ada fakturnya. Nanti dihitung dua kali.
+@ invoice, late, prepaid
+
+## prepaid | Uang muka dan uang yang dibayar lebih awal | invoices
+? uang muka, dp, panjar, pembayaran di muka, kelebihan bayar
+Apakah pelanggan membayar lebih dari nilai faktur? Catat semuanya sebagai pembayaran. Sisanya terlihat di {{Invoices and bills}} di bawah {{Paid ahead}}. Buka faktur berikutnya untuk pelanggan itu dan pakai di sana.
+Uang muka sebelum ada faktur belum menjadi pendapatan. Anda masih berutang pekerjaannya, atau uangnya.
+1. Tambahkan akun berjenis {{Something you owe}}, misalnya Uang muka pelanggan.
+2. Saat uang mukanya tiba, pilih akun itu sebagai kategorinya.
+3. Di faktur untuk pekerjaan itu, tambahkan baris "Dikurangi uang muka" dengan harga di bawah nol, misalnya -200, dan akun yang sama sebagai kategorinya.
+4. Posting. Pelanggan berutang sisanya, dan Uang muka pelanggan kembali ke nol.
+Jika pekerjaannya tidak jadi, kembalikan uangnya dengan transfer dari bank ke Uang muka pelanggan.
+> Pada basis kas, banyak kantor pajak ingin uang muka dihitung sebagai pendapatan pada hari tibanya. Tanyakan kepada yang menyiapkan SPT Anda.
+@ customer-pays, credit-note
+
+## late | Siapa yang masih berutang kepada Anda | customers
+? lewat jatuh tempo, umur piutang, piutang, belum dibayar, pengingat, tagih
+{{Invoices and bills}} menunjukkan di bagian atas apa yang terbuka dan apa yang lewat jatuh tempo, juga di halaman pertama {{Accounts}}. Ketuk untuk melihatnya menurut umur: belum jatuh tempo, terlambat 1 sampai 30 hari, dan seterusnya.
+- Untuk satu pelanggan, buka {{Customers}}, pilih namanya dan ketuk {{Invoices and payments}}. Anda dapat mengirim daftar itu sebagai pengingat.
+- Teleponlah sebelum menulis surat. Kebanyakan keterlambatan terjadi karena fakturnya hilang.
+- Termin yang lebih pendek dan diskon kecil untuk pembayaran awal lebih membantu daripada pengingat ketiga.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Jika pelanggan tidak pernah membayar
+? hapus buku, piutang tak tertagih, kerugian
+Pada basis kas, faktur yang tidak dibayar tidak pernah menjadi pendapatan, jadi tidak ada yang hilang untuk pajak Anda. Tulis nota kredit untuknya, supaya tidak lagi tampak terbuka.
+Pada basis akrual, faktur itu sudah dihitung sebagai pendapatan. Tarik kembali:
+1. Beri pelanggan nota kredit sebesar jumlah yang terbuka, dengan kategori pendapatan yang sama seperti fakturnya.
+2. Posting, lalu pakai untuk faktur itu. Keduanya ditutup, dan laba Anda berkurang sebesar jumlah itu.
+> Tuliskan mengapa Anda merelakannya, dan simpan yang Anda kirim. Kantor pajak mungkin bertanya.
+@ credit-note, cash-accrual, late
+
+## credit-note | Memberi pengembalian dana atau nota kredit | invoices
+? pengembalian dana, retur, batalkan faktur, koreksi, uang kembali
+Nota kredit menarik kembali seluruh atau sebagian faktur yang sudah diterima pelanggan.
+1. Di {{Invoices and bills}}, ketuk titik-titik, lalu {{New credit note}}.
+2. Pilih pelanggan dan masukkan yang Anda tarik kembali, sebagai jumlah positif.
+3. Simpan lalu posting.
+4. Pakai untuk faktur yang masih terbuka, atau catat uang yang Anda kembalikan.
+@ invoice, prepaid
+
+## bill | Memasukkan dan membayar tagihan | vendors
+? pemasok, vendor, utang, terutang, jatuh tempo
+Masukkan tagihan saat tiba dan dibayar kemudian. Jika Anda langsung membayar, pengeluaran biasa sudah cukup.
+1. Di {{Invoices and bills}}, pilih {{Bills}} dan ketuk +.
+2. Pilih pemasok, dan ketik nomor yang tertera di tagihan.
+3. Masukkan baris-barisnya dengan kategori pengeluaran, dan jatuh temponya. Simpan lalu posting.
+4. Saat membayar, buka tagihannya dan ketuk {{Record a payment}}, atau catat dari {{Review}} saat bank melaporkannya.
+Halaman pertama {{Accounts}} memberi tahu Anda jika ada yang jatuh tempo dalam seminggu.
+> Anda dapat membebankan biaya ke pelanggan: pilih namanya di tagihan, dan biaya itu ditawarkan saat Anda menulis faktur berikutnya untuk pelanggan itu.
+@ customer-pays, terms, rebill
+
+## rebill | Meneruskan biaya ke pelanggan
+? dapat ditagihkan, penggantian, pengeluaran, bebankan ke pelanggan, tambahan harga
+1. Di tagihan atau voucer pengeluaran, pilih pelanggan di {{Charge to a customer}}.
+2. Posting dan bayar seperti biasa.
+3. Saat menulis faktur berikutnya untuk pelanggan itu, ketuk baris yang menambahkan biaya untuk pelanggan ini.
+4. Ubah harganya jika Anda menambahkan sesuatu untuk jerih payah Anda.
+Setiap biaya ditawarkan satu kali, jadi tidak ada yang terlupa dan tidak ada yang ditagih dua kali.
+@ bill, invoice, jobs
+
+## jobs | Menyatukan sebuah proyek | jobs
+? proyek, pekerjaan, kontrak, nomor pesanan
+Pekerjaan mengumpulkan semua faktur, atau semua tagihan, untuk satu proyek.
+1. Di {{More}}, ketuk {{Jobs}}, lalu {{New job}}.
+2. Pilih pelanggan, beri nama, dan ketik nomor pesanan milik pelanggan di {{Reference}} jika ada.
+3. Pilih pekerjaan itu saat Anda menulis faktur.
+Buka pekerjaannya dan ketuk {{Invoices and payments}} untuk melihat semua tentangnya.
+@ invoice, rebill
+
+## terms | Termin pembayaran dan diskon | terms
+? net 30, tanggal jatuh tempo, pembayaran awal, diskon
+Termin menyatakan kapan faktur jatuh tempo, dan berapa potongannya untuk pembayaran awal.
+1. Di {{More}}, ketuk {{Payment terms}} dan tambahkan satu, misalnya "30 hari".
+2. Tentukan setelah berapa hari jatuh temponya, atau pada tanggal berapa setiap bulan.
+3. Jika mau, tambahkan diskon dalam persen dan sampai kapan berlakunya.
+Pilih termin di faktur, atau di pelanggan, sehingga semua faktur barunya dimulai dengan termin itu.
+Diskon biasa untuk satu pelanggan juga diatur di pelanggan itu, di {{More}}.
+@ invoice, late
+
+## sales-tax | Memungut dan membayar pajak penjualan atau PPN | salesTaxes
+? gst, vat, ppn, pajak, pungut, setor, spt
+Pajak yang dibayar pelanggan kepada Anda bukan pendapatan Anda. Anda memegangnya untuk kantor pajak.
+1. Di {{More}}, ketuk {{Sales taxes}} dan tambahkan satu: namanya, tarifnya, dan akun di antara liabilitas Anda tempat pajak itu menunggu.
+2. Pilih pajak itu di baris faktur Anda. Tentukan apakah harganya sudah termasuk pajak.
+3. Di akhir periode, buka laporan {{Sales tax statement}}. Laporan itu menunjukkan yang Anda jual dan pajaknya.
+4. Saat membayar kantor pajak, masukkan transfer dari bank ke akun tempat pajak itu menunggu. Itu bukan pengeluaran.
+- Jika pajak atas pembelian Anda dikembalikan, pilih pajak juga di tagihan, dengan akun tersendiri.
+- Jika tidak, pajak itu bagian dari harga barangnya.
+> Pindahkan pajaknya ke tabungan saat masuk. Dengan begitu uangnya ada ketika jatuh tempo.
+@ invoice, bill, taxes
+
+## employee | Mengganti uang yang dibelanjakan pegawai | employees
+? laporan pengeluaran, penggantian, voucer, perjalanan, jarak tempuh, kartu perusahaan
+1. Di {{Invoices and bills}}, ketuk titik-titik, lalu {{New expense voucher}}.
+2. Pilih pegawai atau ketik nama baru, dan masukkan setiap hal yang dibeli.
+3. Posting.
+4. Saat menggantinya, buka voucernya dan catat pembayarannya.
+Jika pegawai memegang kartu milik bisnis, pilih kartu itu di data pegawai. Baris yang dibayar dengan kartu itu tidak diganti.
+@ bill, rebill, payroll
+
+## payroll | Mencatat penggajian
+? gaji, upah, potongan, pegawai, pajak, slip gaji, bruto, neto
+Saldima tidak menghitung pajak gaji. Itu dikerjakan layanan penggajian, atau akuntan Anda. Beginilah angkanya masuk ke buku Anda.
+Untuk gaji bruto $2,000 dengan potongan $400, pegawai menerima $1,600:
+1. Mulai entri baru dan pilih {{Expense}}, dibayar dari bank, sebesar $1,600.
+2. Ketuk {{Split…}}. Tulis $2,000 di Upah.
+3. Tulis -$400 di akun liabilitas, misalnya Pajak gaji.
+4. Masukkan bagian pajak yang Anda tanggung sendiri sebagai pengeluaran yang juga masuk ke Pajak gaji.
+5. Saat membayar kantor pajak, masukkan transfer dari bank ke Pajak gaji.
+Setelah itu Pajak gaji seharusnya kembali ke nol. Jika tidak, ada yang belum dibayar atau belum dimasukkan.
+> Simpan dengan {{Repeat…}} dan ubah jumlahnya setiap kali.
+@ split, repeat, owner
+
+## owner | Membayar diri sendiri, dan menyetor uang
+? bayar diri sendiri, prive, pengambilan, setoran, gaji, pemilik, ekuitas, pribadi
+Yang diambil pemilik tunggal bukan pengeluaran dan bukan gaji. Itu uang Anda sendiri yang keluar dari usaha.
+1. Tambahkan dua akun berjenis {{Equity}}: Setoran pemilik dan Prive pemilik.
+2. Saat mengambil uang, masukkan transfer dari bank ke Prive pemilik.
+3. Saat menyetor uang, masukkan transfer dari Setoran pemilik ke bank.
+Membeli sesuatu yang pribadi dengan kartu bisnis? Di {{Review}}, pilih Prive pemilik sebagai kategorinya. Membayar sesuatu untuk usaha dengan uang sendiri? Masukkan pengeluarannya, dibayar dari Setoran pemilik.
+> Di korporasi, pemilik yang bekerja di sana biasanya memang menerima gaji. Tanyakan kepada akuntan Anda mana yang berlaku.
+@ kinds, payroll, transfer
+
+## equipment | Membeli peralatan dan menyusutkannya
+? penyusutan, aset tetap, komputer, mesin, kendaraan, section 179, amortisasi
+Sesuatu yang Anda pakai bertahun-tahun mula-mula adalah aset. Biayanya menjadi pengeluaran sedikit demi sedikit.
+1. Tambahkan akun berjenis {{Something you own}}, misalnya Peralatan, dan satu akun di dalamnya untuk yang sudah disusutkan.
+2. Saat membelinya, masukkan transfer dari bank ke Peralatan.
+3. Setahun sekali, atau sebulan sekali, masukkan pengeluaran di Penyusutan, dibayar dari akun untuk yang sudah disusutkan.
+Contoh: mesin seharga $5,000 yang bertahan lima tahun menghasilkan penyusutan $1,000 setiap tahun.
+> Aturan pajak sering membolehkan Anda mengurangkan semuanya pada tahun pertama, atau menetapkan umur untuk setiap jenis barang. Tanyakan jumlahnya kepada akuntan Anda, dan biarkan buku Anda mengikuti.
+@ repeat, year-close, taxes
+
+## loan | Mengambil pinjaman dan melunasinya | scheduled
+? kpr, kredit mobil, bunga, pokok, amortisasi, pinjam
+Sebuah pembayaran punya dua bagian. Yang melunasi pinjaman bukan pengeluaran. Bunganya adalah pengeluaran.
+1. Tambahkan akun berjenis {{Something you owe}} untuk pinjaman itu.
+2. Saat uangnya tiba, masukkan transfer dari pinjaman ke bank. Untuk pembelian yang dibayar pinjaman, transfer dari pinjaman ke yang Anda beli.
+3. Di {{Scheduled}}, ketuk + dan siapkan pembayarannya sebagai entri berulang.
+4. Ketuk {{Pay back a loan…}} dan ketik yang masih terutang, bunga setahun dan berapa pembayaran yang tersisa.
+5. Pilih pinjaman itu untuk bagian pertama dan pengeluaran seperti Bunga untuk bagian kedua.
+{{Every payment}} menunjukkan apa yang dilunasi setiap pembayaran, dan apa yang masih terutang sesudahnya.
+> Bandingkan saldo pinjaman dengan laporan tahunan bank, dan koreksi selisihnya sebagai bunga.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Berapa biaya sebuah pinjaman? | loan
+? kalkulator pinjaman, pembayaran, suku bunga, kpr, berapa yang bisa saya pinjam
+Empat angka dari sebuah pinjaman menghasilkan yang kelima: yang terutang, bunganya, jumlah pembayaran, setiap pembayaran, dan yang tersisa pada akhirnya.
+1. Di {{More}}, ketuk {{Loan calculator}}.
+2. Di {{Work out}}, pilih yang ingin Anda ketahui.
+3. Ketik keempat angka lainnya. Jawabannya langsung muncul.
+4. Jika kontraknya menyebutkan demikian, ubah seberapa sering Anda membayar dan seberapa sering bunga ditambahkan.
+> Tidak ada dari ini yang masuk ke buku Anda. Saat Anda mengambil pinjaman, siapkan di {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Uang dari pembayaran kartu dan toko online
+? stripe, square, paypal, biaya, pencairan, pemroses, etsy, shopify
+Pemroses pembayaran memotong biayanya dan membayar sisanya kepada Anda. Penjualan $100 tiba sebagai $97.
+1. Saat pencairannya muncul di {{Review}}, pilih penjualan Anda sebagai kategorinya lalu konfirmasikan.
+2. Buka entrinya, ketuk {{Edit}}, lalu {{Split…}}: penjualan $100, dan -$3 di Biaya pembayaran.
+3. Untuk banyak penjualan, gunakan ringkasan bulanan dari pemroses: semua penjualan, semua pengembalian dana, semua biaya. Jumlahnya harus sama dengan yang dicairkan.
+Jika pemroses menahan uang selama beberapa hari, beri akun tersendiri, seperti akun bank. Penjualan masuk, biaya dan pencairan keluar, dan saldonya adalah yang masih mereka utang kepada Anda.
+> Formulir yang dikirim pemroses ke kantor pajak menunjukkan penjualan sebelum biaya. Pendapatan Anda sebaiknya menunjukkan hal yang sama.
+@ split, reconcile, taxes
+
+## month-end | Menutup bulan dalam setengah jam
+? daftar periksa, rutinitas, bulanan, kebiasaan, penutupan
+1. Pilah semua di {{Review}}.
+2. Rekonsiliasi setiap akun bank dan kartu dengan rekening korannya.
+3. Masukkan yang tidak dilihat bank: uang tunai, jarak tempuh, penyusutan.
+4. Lihat {{Invoices and bills}}: tulis yang kurang, dan tanyakan yang terlambat.
+5. Buka laporan laba rugi dan bandingkan dengan bulan sebelumnya. Ketuk baris yang mengejutkan Anda.
+6. Pindahkan uang untuk pajak ke tabungan.
+7. Di {{More}}, ketuk {{Check and repair}}. Fitur ini menemukan entri yang kehilangan satu sisi.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Bersiap untuk pajak | taxReport
+? schedule c, spt, irs, pengurangan, akuntan, akhir tahun
+1. Selesaikan dan rekonsiliasi bulan terakhir tahun itu.
+2. Telusuri laporan laba rugi untuk setahun penuh. Adakah yang tercatat di Lainnya padahal seharusnya di tempat lain?
+3. Di AS, buka laporan {{US tax return}}. Pilih baris untuk setiap akun. Itu cukup dilakukan sekali.
+4. Bagikan laporannya sebagai PDF, atau sebagai file untuk perangkat lunak pajak.
+5. Beri akuntan Anda laporan laba rugi, neraca dan buku besar umum, atau seluruh bukunya.
+Di tempat lain, laporan laba rugi setahun memuat angka yang diminta formulir Anda.
+> Bantuan ini menjelaskan cara mengurus pembukuan. Ini bukan nasihat pajak, dan aturannya berbeda di setiap tempat.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C untuk usaha Anda | taxReport
+? usaha perorangan, qualified joint venture, pasangan, suami istri, w-2, wiraswasta, pengurangan, 1040
+Untuk AS. Buat satu buku untuk setiap usaha, dan satu untuk uang pribadi Anda.
+1. Di {{More}}, ketuk {{US tax return}}, lalu {{Accounts on the return}}.
+2. Di {{This book is for}}, pilih usaha perorangan, bisnis pasangan suami istri, atau uang pribadi. Pasangan juga mengetik kedua nama dan porsi yang pertama.
+3. Ketuk {{Suggest lines for all accounts}}. Lihat dulu yang ada di bawah {{Please check these}}, dan ketuk akun untuk mengubah barisnya. Lalu ketuk {{Use these}}.
+4. Buka laporan {{Schedule C (US)}}. Laporan ini mengikuti formulir baris demi baris sampai laba bersih, dengan satu kolom untuk masing-masing suami dan istri.
+5. Bagikan sebagai PDF, atau sebagai file untuk perangkat lunak pajak. Untuk pasangan, file itu memuat dua formulir.
+- Penyusutan dan kantor di rumah ada di laporan, tetapi tidak di file. Masukkan di program pajak.
+- Transfer ke rekening pensiun atau tabungan kesehatan bukan pengeluaran, jadi tidak ada di SPT di sini.
+- Pasangan yang memiliki usahanya lewat LLC biasanya tidak dapat melapor dengan cara ini. Beberapa negara bagian dengan harta bersama merupakan pengecualian. Tanyakan kepada konsultan pajak Anda.
+> Bantuan ini menjelaskan cara mengurus pembukuan. Ini bukan nasihat pajak, dan aturannya berbeda di setiap tempat.
+@ taxes, equipment, owner
+
+## year-close | Menutup tahun | yearClosing
+? entri penutupan, laba ditahan, tahun baru, akhir tahun
+Anda tidak harus melakukannya. Laporan menampilkan setiap tahun tersendiri, dan pendapatan serta pengeluaran mulai dari nol di masing-masing tahun.
+Tutup tahun jika akuntan Anda menginginkannya, atau jika Anda ingin pendapatan dan pengeluaran menjadi nol di daftar akun:
+1. Buat cadangan.
+2. Di {{More}}, ketuk {{Close a year}} dan pilih hari terakhirnya.
+3. Pilih akun ekuitas yang menerima labanya, misalnya Laba ditahan.
+4. Ketuk {{Close the year}}.
+Ini menambahkan entri pada hari itu dan tidak menghapus apa pun. Anda dapat menariknya kembali di tempat yang sama.
+> Supaya entri lama tidak berubah tanpa sengaja, kunci di {{Book options}}.
+@ locked, taxes, backup
+
+# Laporan dan perencanaan
+
+## reports | Mengenal laporan | reports
+? cetak, ekspor, pdf, lembar sebar, bandingkan, opsi
+Di {{More}}, ketuk {{All reports}}. Ketiga laporan ini menjawab kebanyakan pertanyaan:
+- {{Balance sheet}}: apa yang saya miliki dan utang pada hari ini?
+- {{Income statement}}: apa yang saya peroleh dan belanjakan selama waktu ini?
+- {{Cash flow}}: mengapa uang di bank bertambah atau berkurang?
+Di setiap laporan:
+1. Ketuk periode di bagian atas untuk memilih yang lain.
+2. Ketuk baris untuk melihat apa yang ada di baliknya.
+3. Ketuk {{Options}} untuk rincian yang lebih banyak atau lebih sedikit, atau untuk menjajarkan bulan atau tahun.
+4. Ketuk {{Share}} untuk PDF atau lembar sebar.
+{{Save this report}} menyimpan opsinya, sehingga lain kali Anda menemukannya di bagian atas.
+Tarik ke bawah di laporan untuk mencari kata di dalamnya.
+Untuk kertas, buka PDF-nya dan pilih {{Look}} di menunya: warna, huruf, nama dan logo Anda di atas, dan satu baris di bawah.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Membaca neraca | reports
+? aset, liabilitas, ekuitas, kekayaan bersih, posisi keuangan
+Neraca menunjukkan satu hari. Yang Anda miliki ada di satu sisi. Yang Anda utang, dan yang menjadi milik Anda, ada di sisi lain. Keduanya selalu sama.
+- Dapatkah Anda membayar yang segera jatuh tempo? Bandingkan kas dan yang diutang pelanggan kepada Anda dengan kartu, tagihan dan pajak.
+- Apakah ekuitas tumbuh dari tahun ke tahun? Berarti usaha menghasilkan lebih banyak daripada yang Anda ambil.
+- Adakah saldo di tempat yang seharusnya kosong, misalnya di Pajak gaji? Ada yang belum dibayar atau belum dimasukkan.
+> Bank ingin melihat laporan ini sebelum meminjamkan uang kepada Anda, bersama laporan laba rugi.
+@ kinds, income-statement, imbalance
+
+## income-statement | Membaca laporan laba rugi | reports
+? laba rugi, p&l, laba, margin, pendapatan
+Laporan ini menunjukkan suatu waktu: yang masuk, yang keluar, dan yang tersisa. Baris terakhir itulah laba Anda.
+- Jajarkan dua belas bulan di {{Options}}. Bulan yang menonjol patut dilihat.
+- Bandingkan setiap pengeluaran dengan pendapatan Anda. Sewa yang dulu 10% dan sekarang 20% berarti penjualan turun.
+- Laba bukan uang tunai. Melunasi pinjaman atau membeli mesin mengeluarkan uang dari bank dan tidak ada di sini. Untuk itu, lihat arus kas.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Ke mana uangnya pergi | reports
+? arus kas, laba tetapi tidak ada uang, saldo bank
+Anda memperoleh laba, tetapi rekeningnya kosong? Laporan ini menunjukkan sebabnya. Semua yang masuk ke akun bank Anda dan semua yang keluar tercantum di sini, apa pun itu.
+Sering kali salah satu dari ini:
+- pelanggan belum membayar
+- pinjaman dilunasi
+- peralatan atau persediaan dibeli
+- Anda mengambil lebih banyak daripada yang diperoleh
+- pajak tahun lalu dibayar
+{{Balance forecast}} melihat ke depan: laporan ini menunjukkan bagaimana saldo Anda berkembang dengan semua yang terjadwal.
+@ income-statement, repeat, owner
+
+## own-reports | Menggunakan laporan yang ditulis untuk GnuCash | reports
+? scheme, scm, laporan khusus, guile, laporan sendiri
+Adakah yang menulis laporan untuk GnuCash, dalam file yang berakhiran .scm? Laporan itu juga dapat berfungsi di sini.
+1. Letakkan filenya di aplikasi File.
+2. Di {{All reports}}, buka menu di bagian atas dan ketuk {{Add a report file}}.
+3. Laporannya sekarang ada di {{From files}}. {{Options}} menunjukkan apa yang dapat dipilih.
+4. {{Text of the file}} di menu {{Share}} menunjukkan apa yang dilakukan file itu.
+File seperti itu dapat membaca buku yang terbuka dan menggambar halaman. File itu tidak dapat mengubah buku, membuka file lain atau menjangkau internet.
+- Grafik digambar lebih sederhana daripada di komputer.
+- Untuk menghapus file, geser laporannya ke kiri.
+@ reports
+
+## budget | Merencanakan dengan anggaran | budget
+? anggaran, rencana, target, batasi pengeluaran, prakiraan
+1. Di {{More}}, ketuk {{Budget}}, lalu {{Make a budget}}.
+2. Pilih kapan dimulai dan berapa panjang setiap periode.
+3. Mulailah dengan jumlah tahun lalu, atau dari nol.
+4. Ketuk akun untuk mengubah jumlahnya, untuk satu periode atau semuanya.
+Lalu lihatlah seminggu sekali. Setiap baris menyebutkan berapa yang tersisa.
+- {{Fill in from the past…}}, di menu atau di sebuah akun, merencanakan apa yang benar-benar terjadi sejak suatu hari. Setiap periode dapat dibuat sama, dan dibulatkan.
+- Di sebuah akun, {{Add this amount}} dan {{Change by percent}} membuat banyak periode lebih besar atau lebih kecil sekaligus.
+- {{Left to plan}} adalah yang masuk dan belum punya tujuan. Jika nol, setiap uang sudah punya tujuan.
+> Rencanakan dulu yang besar: sewa, upah, pajak. Yang kecil jarang menentukan.
+@ limits, income-statement
+
+## limits | Diberi tahu saat saldo terlalu tinggi atau terlalu rendah | accounts
+? peringatan, pemberitahuan, saldo minimum, cerukan, batas kartu kredit
+1. Di {{Show all accounts}}, tahan jari Anda pada akunnya lalu ketuk {{Edit account}}.
+2. Ketik saldo tertinggi, saldo terendah, atau keduanya. Tanda minus membolehkan cerukan.
+3. Ketuk {{Save}}.
+Jika saldo hari ini berada di luar batas itu, daftar akun memberi tahu Anda.
+Gunakan untuk akun bank yang memerlukan saldo minimum, atau untuk kartu yang ingin Anda jaga di bawah suatu jumlah.
+@ accounts, budget
+
+# Saham dan mata uang lain
+
+## shares | Membeli dan menjual saham | securities
+? saham, reksa dana, etf, investasi, broker, sekuritas, dividen, pemecahan
+1. Tambahkan akun berjenis {{Shares}} atau {{Fund}} di dalam akun broker Anda, dengan simbolnya.
+2. Buka akunnya, ketuk + lalu pilih {{Buy}}, {{Sell}}, {{Dividend}} atau {{Split (shares)}}.
+3. Ketik berapa banyak, harganya dan biayanya.
+Saat Anda menjual, Saldima menghitung laba seolah-olah saham terlama keluar lebih dulu. Anda dapat mengetik angka lain.
+- Dividen adalah pendapatan, dibayarkan ke kas Anda.
+- Jika dipakai untuk membeli saham lagi, masukkan dividennya lalu pembeliannya.
+- Pemecahan mengubah berapa yang Anda miliki, bukan biaya perolehannya.
+> Laporan {{Investment gains}} menunjukkan hasil masing-masing sejauh ini.
+@ prices, currencies
+
+## prices | Menjaga harga tetap mutakhir | prices
+? kutipan, harga saham, nilai tukar, alpha vantage, online
+Laporan memerlukan harga untuk saham dan mata uang lain pada harinya.
+- Di {{More}}, ketuk {{Prices}}, lalu + untuk mengetik harga.
+- Atau nyalakan {{Online prices}} dengan kunci gratis Anda sendiri dari Alpha Vantage. Harga lalu diperiksa saat Anda memintanya, dan tidak pernah dengan sendirinya.
+- Banyak harga sekaligus dapat berasal dari file CSV, di {{Import lists from CSV}}.
+Setiap pembelian dan setiap penukaran juga meninggalkan harga pada harinya.
+@ shares, currencies, csv
+
+## currencies | Akun dalam mata uang lain
+? asing, kurs, euro, perjalanan, multi mata uang
+Setiap akun punya satu mata uang. Buku Anda juga punya satu, dan laporan memakai mata uang itu.
+1. Tambahkan akunnya dan pilih mata uangnya.
+2. Saat uang berpindah antara dua mata uang, ketik kedua jumlahnya: yang keluar, dan yang tiba. Saldima menghitung kursnya.
+3. Jaga nilai tukar tetap mutakhir di {{Prices}}, supaya neraca benar.
+Saat kurs berubah, yang Anda miliki bernilai lebih atau kurang dalam mata uang Anda sendiri. Neraca menunjukkannya sebagai keuntungan yang belum terealisasi.
+@ prices, transfer
+
+# Buku dan file Anda
+
+## backup | Mencadangkan buku Anda | backup
+? icloud, pulihkan, ponsel hilang, ponsel baru, salinan, kata sandi
+Buku Anda hanya ada di iPhone ini. Jika ponselnya hilang, bukunya juga hilang, kecuali ada cadangan.
+1. Di {{More}}, ketuk {{Backup}}.
+2. Pilih folder di iCloud Drive, atau tempat lain yang tidak hanya ada di ponsel ini.
+3. Kunci dengan kata sandi jika orang lain dapat mengakses folder itu. Tulis kata sandinya. Tidak ada yang dapat memulihkannya.
+Setelah itu Saldima menyimpan cadangan saat Anda membuka atau meninggalkannya dan ada yang berubah. Satu cadangan disimpan untuk setiap hari yang ada perubahannya.
+Untuk kembali, atau pindah ke ponsel baru, ketuk buku di {{Accounts}}, lalu {{Open a GnuCash file or backup}}, dan pilih cadangan dari folder itu.
+> Cobalah sekali, sebelum Anda membutuhkannya.
+@ copy, step
+
+## step | Bekerja di ponsel dan di GnuCash di komputer | file
+? sinkronisasi, komputer, keduanya, bagikan, icloud, dropbox
+Saldima dapat menjaga buku tetap selaras dengan file GnuCash.
+1. Letakkan filenya di iCloud Drive, atau di tempat lain yang dapat dijangkau kedua perangkat.
+2. Di {{More}}, ketuk {{GnuCash file}} dan pilih filenya.
+Perubahan di satu sisi dibawa ke sisi lainnya saat Anda membuka atau meninggalkan Saldima.
+- Tutup buku di GnuCash di komputer sebelum Anda memasukkan sesuatu di ponsel, dan buka lagi di sana sesudahnya.
+- Jika keduanya berubah, tidak ada yang dibuang. Anda ditanya mana yang akan dipakai, dan yang lain disimpan sebagai buku tersendiri.
+@ open, backup
+
+## copy | Membawa semuanya | copy
+? ekspor, bagikan, akuntan, keluar, zip, data sendiri
+Di {{More}}, ketuk {{Save a copy to Files}}. Anda mendapat file zip dengan file GnuCash, struk, rekening koran dan daftar transaksi bank Anda.
+GnuCash untuk komputer, yang gratis, membuka file itu di Windows, macOS dan Linux. Akuntan Anda juga dapat membukanya, jika memakainya.
+> File zip ini tidak terkunci. Jangan kirim lewat email biasa.
+@ csv, backup
+
+## csv | Lembar sebar: mengekspor dan mengimpor daftar | exportLists
+? excel, numbers, csv, tabel, pelanggan, daftar harga, daftar akun
+{{Export to CSV}} menulis semua akun Anda, atau semua entri selama suatu waktu, sebagai tabel untuk Excel atau Numbers.
+{{Import lists from CSV}} mengambil akun, harga, pelanggan atau pemasok:
+1. Pilih apa isi filenya, lalu filenya.
+2. Lihat apa yang akan dilakukan setiap baris. Belum ada yang berubah.
+3. Ketuk {{Add}}.
+Baris pertama file sebaiknya menyebut nama kolom, seperti company, name, email. Untuk melihat bentuknya, ekspor akun Anda dan buka filenya.
+> Untuk transaksi dari bank, gunakan {{Import statements}}, bukan ini.
+@ import, copy
+
+## lock | Siapa yang dapat melihat buku Anda
+? keamanan, face id, kode sandi, privasi, enkripsi
+- Saldima hanya terbuka dengan Face ID, Touch ID atau kode sandi Anda. Di {{Settings}} Anda memilih seberapa cepat aplikasi terkunci.
+- Filenya dienkripsi oleh iOS dan tidak dapat dibaca selama ponsel terkunci.
+- Tidak ada server. Tidak ada tentang Anda atau buku Anda yang dikumpulkan.
+- Saldima hanya terhubung ke tempat yang Anda tentukan: layanan bank Anda, harga dengan kunci Anda sendiri, dan asisten dengan kunci Anda sendiri. Sebelum pertama kali, Anda diperlihatkan apa yang diterima asisten.
+- Tautan bank, kunci dan kata sandi ada di Rantai Kunci ponsel ini, dan tidak di cadangan. Di ponsel baru, Anda menautkan bank lagi.
+@ backup, assistant
+
+## assistant | Meminta bantuan asisten | assistant
+? ai, claude, openai, chatgpt, kunci api, otomatis
+Saldima berfungsi tanpa asisten. Dengan kunci Anda sendiri untuk Claude, OpenAI atau OpenCode, asisten dapat melakukan dua hal:
+- membaca rekening koran yang hanya Anda miliki sebagai PDF
+- menyarankan kategori untuk toko yang baru bagi buku Anda
+1. Di {{More}}, ketuk {{Assistant}} dan pilih layanan.
+2. Dapatkan kunci di situs webnya. Anda memerlukan kredit di sana. Langganan aplikasi obrolannya adalah hal lain.
+3. Tempelkan kuncinya dan ketuk {{Connect}}.
+Anda melihat apa yang dikirim sebelum pertama kali. Nomor rekening dan kartu dihapus sebelum itu.
+> Asisten bisa keliru. Saldima memeriksa penjumlahan sampai ke sen, dan menandai yang tidak diyakini asisten.
+@ import, year, lock
+
+## year | Mengejar ketinggalan setahun penuh | importStatements
+? tertinggal, kejar, menumpuk, kotak struk, rekening koran setahun, terlambat
+Sudah Januari, dan belum ada yang dimasukkan? Ini hanya butuh satu malam.
+1. Unduh rekening koran setahun penuh untuk setiap akun dan kartu, sebagai QFX, OFX atau CSV jika bisa.
+2. Ketuk {{Import statements}} dan pilih semua file akun pertama sekaligus.
+3. Kerjakan bulan demi bulan secara berurutan. Setelah Anda memilih kategori untuk sebuah toko, bulan-bulan berikutnya mendapatkannya sendiri.
+4. Saat satu bulan lengkap, ketuk {{Save and reconcile}}.
+5. Kerjakan akun lainnya. Pembayaran kartu dicocokkan dengan bank, dan dihitung sekali.
+6. Lihat laporan laba rugi tahun itu, bulan demi bulan. Bulan tanpa sewa adalah bulan yang ada kekurangannya.
+> Mulailah dengan akun yang isinya paling banyak. Yang kedua jauh lebih cepat.
+@ import, review, taxes
+
+## locked | Mengunci yang sudah selesai | bookOptions
+? hanya baca, lindungi, bekukan, periode tertutup
+1. Di {{More}}, ketuk {{Book options}}.
+2. Nyalakan {{Lock old entries}} dan tentukan setelah berapa hari.
+Entri yang lebih lama lalu dapat dibaca dan direkonsiliasi, tetapi tidak dapat diubah, dihapus atau ditambah. GnuCash di komputer mengikuti pengaturan yang sama.
+Jika Anda harus mengoreksi sesuatu, matikan, koreksi, lalu nyalakan lagi.
+Beberapa entri terkunci karena alasan lain: ditulis oleh faktur, atau dianulir. Ubah fakturnya, atau tarik kembali anulirnya.
+@ change, year-close
+
+# Jika ada yang salah
+
+## imbalance | Imbalance dan Orphan | check
+? ketidakseimbangan, imbalance, orphan, kategori kurang, tanpa tempat, tanpa kategori
+Akun ini mengumpulkan uang yang belum punya tempat yang tepat: entri yang kehilangan satu sisi, atau entri dari program lain yang memang tidak pernah memilikinya.
+Seharusnya akun ini kosong. Jika tidak, halaman pertama {{Accounts}} menunjukkannya.
+1. Ketuk barisnya untuk melihat isinya.
+2. Buka setiap entri, ketuk {{Edit}} dan pilih kategori yang benar.
+{{Check and repair}}, di {{More}}, menelusuri seluruh buku untuk entri seperti itu. Anda diberi tahu apa yang ditemukan sebelum ada yang diubah.
+@ change, month-end
+
+## merge | Dua akun untuk hal yang sama | accounts
+? gabungkan, satukan, akun ganda, pindahkan transaksi
+1. Di {{Show all accounts}}, tahan jari Anda pada akun yang tidak ingin Anda pertahankan, lalu ketuk {{Edit account}}.
+2. Ketuk {{Delete account}}, lalu {{Move its transactions…}}.
+3. Pilih akun yang Anda pertahankan.
+Semua transaksinya pindah ke sana, dan tidak ada yang hilang. Kedua akun harus memakai mata uang yang sama.
+@ accounts
+
+## missing | Ada yang tidak terlihat
+? hilang, lenyap, tidak ditemukan, kosong, tersembunyi
+- Akun tidak ada di daftar: mungkin tersembunyi, atau belum punya transaksi. Ketuk titik-titik dan nyalakan {{Show hidden and unused}}.
+- Transaksi tidak ada: lihat di {{Review}}, juga di {{Skipped}}. Transaksi baru dihitung setelah dikonfirmasi.
+- Bank tidak membawa yang baru: ketuk {{Check bank now}}. Pembayaran dengan kartu bisa memakan beberapa hari sampai dilaporkan bank.
+- Seluruh buku tampak berbeda: apakah buku lain yang terbuka? Ketuk buku di kiri atas {{Accounts}}.
+- Ada yang terhapus: buka cadangan dari hari sebelumnya sebagai buku tersendiri, dan masukkan lagi.
+@ find, backup, link
+
+## words | Kata yang dipakai akuntan
+? glosarium, kamus, definisi, arti, istilah
+- Utang usaha: tagihan yang belum Anda bayar.
+- Piutang usaha: faktur yang belum dibayar pelanggan.
+- Akrual: menghitung sesuatu saat terjadi, bukan saat dibayar.
+- Aset: sesuatu yang Anda miliki.
+- Bagan akun: daftar semua akun.
+- Kredit dan debit: dua sisi sebuah entri. Tidak ada yang baik atau buruk.
+- Penyusutan: biaya sesuatu yang besar, disebar ke tahun-tahun pemakaiannya.
+- Ekuitas: yang Anda miliki dikurangi yang Anda utang.
+- Tahun fiskal: dua belas bulan yang menjadi dasar pajak Anda.
+- Buku besar umum: setiap entri, akun demi akun.
+- Bruto dan neto: sebelum dan sesudah ada yang dipotong.
+- Liabilitas: sesuatu yang Anda utang.
+- Posting: menuliskan sesuatu ke dalam akun.
+- Rekonsiliasi: memeriksa buku Anda dengan rekening koran.
+- Laba ditahan: laba tahun-tahun sebelumnya yang tetap di dalam usaha.
+- Neraca saldo: semua saldo dalam satu daftar, untuk melihat bahwa kedua sisi sama.
+- Penghapusbukuan: sesuatu yang Anda relakan dan hitung sebagai pengeluaran.
+@ kinds, double

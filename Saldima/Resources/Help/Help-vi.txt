@@ -1,0 +1,762 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% The help of Saldima, written for it and taken from nowhere else.
+% "# " begins a group, "## id | title | feature" a page, "? " words that also find it, "1. " a step, "- " a point,
+% "> " something good to know, "@ " pages that go with it. {{Words}} are the words of a button, in the language of the app.
+
+# Những bước đầu tiên
+
+## saldima | Saldima làm gì
+? giới thiệu, quyền riêng tư, tài khoản, chi phí, ngoại tuyến
+Saldima giữ sổ sách cho gia đình hoặc doanh nghiệp nhỏ ngay trên iPhone của bạn. Một sổ có các tài khoản của bạn, mọi thứ vào và ra khỏi chúng, các hóa đơn bán và mua, và những báo cáo rút ra từ tất cả.
+Không có đăng nhập và không có máy chủ. Sổ là một tệp trên iPhone này, được mã hóa sau mật mã của bạn. Đó là cùng loại tệp mà GnuCash trên máy tính dùng, nên bạn có thể mang đi bất cứ lúc nào.
+- {{Accounts}} cho thấy bạn có gì, nợ gì, thu và chi bao nhiêu.
+- {{Review}} là nơi giao dịch từ ngân hàng chờ được gán hạng mục.
+- {{Receipts}} giữ ảnh biên lai của bạn.
+- {{More}} liệt kê mọi thứ Saldima làm được.
+- {{Find}} tìm trong sổ của bạn, trong mọi tính năng và trong phần trợ giúp này.
+> Sổ của bạn chỉ nằm trên iPhone này. Hãy thiết lập sao lưu ngay trong tuần đầu.
+@ start, double, backup
+
+## start | Bắt đầu một sổ mới | -
+? mới, bắt đầu, thiết lập, hệ thống tài khoản, mẫu, thử
+1. Trong {{Accounts}}, chạm vào các sổ ở trên cùng bên trái, rồi {{Start a new book}}.
+2. Đặt tên, chẳng hạn tên doanh nghiệp của bạn, và chọn tiền tệ bạn dùng hằng ngày.
+3. Chọn {{Starting accounts}} gần với việc bạn làm. Sau này bạn có thể thay đổi từng tài khoản.
+4. Chạm {{Start}}.
+Sau đó nhập những gì bạn có hôm nay: mở từng tài khoản ngân hàng, thẻ và khoản vay từ {{Show all accounts}}, hoặc thêm bằng + rồi gõ số dư ở {{In it so far}} hoặc {{Owed so far}}.
+> Hãy chọn một ngày để bắt đầu, chẳng hạn ngày đầu tháng hoặc đầu năm. Mọi thứ trước đó được gộp trong những số dư đầu tiên ấy.
+Để xem qua trước, hãy mở sổ mẫu. Không có gì trong đó là thật, và bạn có thể gỡ bỏ ở {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Mở một sổ từ GnuCash | -
+? nhập, tệp gnucash, máy tính, xml, sqlite, chuyển
+1. Đặt tệp GnuCash ở nơi ứng dụng Tệp nhìn thấy, chẳng hạn trong iCloud Drive.
+2. Trong {{Accounts}}, chạm vào các sổ ở trên cùng bên trái, rồi {{Open a GnuCash file or backup}}.
+3. Chọn tệp.
+Saldima làm việc trên một bản sao. Tệp gốc không bị thay đổi, trừ khi bạn yêu cầu Saldima giữ đồng bộ với nó.
+> Cả tệp lưu dạng XML lẫn SQLite đều mở được. Nếu sổ của bạn nằm trong cơ sở dữ liệu MySQL hoặc PostgreSQL, trước hết hãy lưu thành XML trong GnuCash trên máy tính.
+@ step, backup
+
+## double | Ghi sổ kép hoạt động thế nào
+? nợ, có, kế toán, cơ bản, số dư, phương trình, học
+Tiền không bao giờ tự xuất hiện hay biến mất. Nó đi từ tài khoản này sang tài khoản khác. Vì vậy mỗi bút toán có ít nhất hai bên, và cộng lại luôn bằng không.
+- Bạn mua giấy giá $20 bằng thẻ: Văn phòng phẩm thêm $20, nợ trên thẻ thêm $20.
+- Khách hàng trả bạn $500: ngân hàng thêm $500, và có $500 thu nhập.
+- Bạn chuyển $300 vào tiết kiệm: tài khoản này bớt $300, tài khoản kia thêm $300. Không thu cũng không chi.
+Những gì bạn có trừ đi những gì bạn nợ là phần của bạn. Kế toán gọi đó là vốn chủ sở hữu. Thu nhập làm nó lớn lên và chi phí làm nó nhỏ đi.
+Trong Saldima bạn không cần đến hai chữ nợ và có. Với ai muốn dùng: bên nợ làm tăng những gì bạn có và chi phí, bên có làm tăng những gì bạn nợ, vốn và thu nhập.
+> Nếu hai bên không cộng lại bằng không, đã có gì đó bị quên. Saldima không lưu bút toán như vậy.
+@ accounts, expense, kinds
+
+## kinds | Năm loại tài khoản
+? tài sản, nợ phải trả, vốn chủ sở hữu, thu nhập, chi phí, loại, hạng mục
+- Tài sản là những gì bạn có: tài khoản ngân hàng, tiền mặt, thiết bị, và số khách hàng còn nợ bạn.
+- Nợ phải trả là những gì bạn nợ: thẻ tín dụng, khoản vay, thuế bạn đã thu hộ, và hóa đơn mua chưa trả.
+- Vốn chủ sở hữu là phần còn lại của bạn: số bạn góp vào, số bạn rút ra, và lợi nhuận các năm trước.
+- Thu nhập là nơi tiền đến từ đó: bán hàng, phí dịch vụ, tiền lãi.
+- Chi phí là nơi tiền đi đến: tiền thuê, vật tư, đi lại.
+Tài sản, nợ phải trả và vốn có số dư vào bất kỳ ngày nào. Đó là bảng cân đối kế toán. Thu nhập và chi phí được tính theo một khoảng thời gian, chẳng hạn một tháng. Đó là báo cáo thu nhập.
+> Hạng mục cũng là tài khoản. Khi Saldima hỏi hạng mục, ứng dụng hiển thị các tài khoản thu nhập và chi phí của bạn.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Thêm và sắp xếp tài khoản | accounts
+? tài khoản mới, hệ thống tài khoản, hạng mục, đổi tên, chuyển, xóa, ẩn, nhóm, mã
+1. Trong {{Accounts}}, chạm {{Show all accounts}}, rồi nút thêm tài khoản ở trên cùng.
+2. Gõ tên và chọn loại.
+3. Ở {{Inside}}, chọn tài khoản chứa nó, chẳng hạn Chi phí.
+4. Chạm {{Save}}.
+Để thay đổi một tài khoản, hãy giữ ngón tay trên nó trong danh sách rồi chạm {{Edit account}}. Ở đó bạn cũng có thể đánh số các tài khoản bên trong, đặt màu, ẩn hoặc xóa nó. Nếu nó có giao dịch, bạn sẽ được hỏi chuyển chúng đi đâu.
+- Càng ít tài khoản càng dễ giữ. Hãy thêm khi bạn muốn thấy tổng của nó trong báo cáo.
+- Tài khoản chỉ dùng để nhóm thì không nhận giao dịch.
+- Hãy ẩn những gì không còn dùng. Lịch sử của nó vẫn còn.
+{{Add starting accounts…}}, trong menu của {{All accounts}}, thêm các tài khoản cho một phần khác trong cuộc sống của bạn, chẳng hạn một doanh nghiệp hay căn nhà cho thuê. Những gì bạn đang có giữ nguyên.
+@ kinds, limits, merge
+
+# Mỗi ngày
+
+## expense | Nhập chi phí hoặc thu nhập | -
+? thêm, bút toán mới, ghi, chi tiêu, mua, bán, bằng tay, giao dịch
+1. Trong {{Accounts}}, chạm + ở trên cùng.
+2. Chọn {{Expense}}, {{Income}} hoặc {{Transfer}}.
+3. Gõ số tiền và mục đích.
+4. Chọn tài khoản tiền đi ra hoặc đi vào, và hạng mục.
+5. Kiểm tra ngày rồi chạm {{Save}}.
+Ở {{More}} bạn có thể thêm một số, chẳng hạn số séc, và ghi chú.
+> Nếu ngân hàng đã liên kết, bạn chỉ cần làm việc này cho tiền mặt và những gì ngân hàng không thấy. Mọi thứ khác về {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Tách một khoản thanh toán thành nhiều hạng mục | -
+? nhiều, chia, phần, siêu thị, nhiều hạng mục
+Một biên lai thường có nhiều thứ: giấy cho văn phòng, và bữa trưa.
+1. Bắt đầu bút toán mới, hoặc mở một bút toán rồi chạm {{Edit}}.
+2. Chạm {{Split…}}.
+3. Cho mỗi dòng hạng mục và số tiền. Dòng cuối nhận phần còn lại cho đến khi bạn gõ gì ở đó.
+4. Chạm {{Add a line}} để thêm, và {{Save}} khi các phần cộng lại bằng toàn bộ.
+@ expense, sales-tax
+
+## transfer | Chuyển tiền giữa các tài khoản của bạn | -
+? chuyển khoản, tiết kiệm, trả thẻ tín dụng, atm, rút tiền mặt
+Chuyển tiền không phải thu nhập cũng không phải chi phí, nên không có hạng mục.
+1. Bắt đầu bút toán mới và chọn {{Transfer}}.
+2. Chọn tiền từ đâu đến và đi đâu.
+3. Gõ số tiền rồi chạm {{Save}}.
+Dùng cách này khi:
+- trả thẻ tín dụng từ tài khoản ngân hàng. Những gì bạn mua đã là chi phí từ ngày bạn mua.
+- rút tiền mặt từ máy: từ ngân hàng sang Tiền mặt.
+- gửi tiền vào tiết kiệm.
+> Nếu cả hai tài khoản đều liên kết, mỗi ngân hàng báo phần của mình. Hãy ghi một bên là chuyển khoản, và ghép bên kia với nó trong {{Review}}.
+@ review, match, owner
+
+## change | Sửa, sao chép, vô hiệu hóa hoặc xóa bút toán | -
+? sửa, chỉnh, nhầm, hoàn tác, bỏ, sai
+Mở bút toán từ tài khoản của nó hoặc bằng {{Find}}.
+- {{Edit}} thay đổi bất cứ điều gì trong đó.
+- {{Copy}}, dưới dấu ba chấm, bắt đầu một bút toán mới giống hệt.
+- {{Void…}} giữ lại bút toán và lý do, nhưng nó không được tính. Bạn có thể hoàn lại.
+- {{Reverse…}} nhập cùng số tiền theo chiều ngược lại vào một ngày khác, và để yên bút toán này. Hãy dùng cho tháng đã xong.
+- {{Delete…}} xóa hẳn.
+> Hãy vô hiệu hóa những gì sau này có thể bị hỏi đến, chẳng hạn tờ séc không bao giờ được lĩnh. Hãy xóa những gì chỉ là gõ nhầm.
+Bút toán do hóa đơn tạo ra thì sửa ở hóa đơn, để cả hai luôn giống nhau.
+@ locked, reconcile
+
+## receipt | Giữ biên lai | links
+? ảnh, quét, hình, bằng chứng, camera, kiểm toán, hóa đơn lẻ
+1. Trong {{Receipts}}, chạm + rồi chụp ảnh, hoặc chọn ảnh có sẵn.
+2. Saldima đọc tổng tiền, ngày và cửa hàng từ ảnh, ngay trên điện thoại. Hãy kiểm tra.
+3. Chọn hạng mục và nguồn tiền đã trả, rồi chạm {{Save}}.
+Nếu lần mua đã có trong sổ, Saldima sẽ hiển thị, và bạn có thể đính ảnh vào đó.
+Bạn cũng có thể mở bất kỳ bút toán nào và chạm {{Add photo}}.
+{{Linked files and pages}} liệt kê mọi bút toán và hóa đơn có liên kết đến trang web hoặc tệp trên máy tính.
+> Ảnh được giữ cùng sổ của bạn. Chúng có trong bản sao lưu và trong tệp zip của {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Tìm bất cứ thứ gì
+? tìm kiếm, tra, ở đâu, số tiền, bộ lọc
+Mở {{Find}} và gõ.
+- Tên, ghi nhớ, ghi chú hoặc số sẽ tìm ra bút toán: "ngũ kim", "1042".
+- Một số tiền sẽ tìm ra mọi bút toán có số đó: "31.98".
+- Những từ như "thuế bán hàng" sẽ tìm ra trang làm việc đó, báo cáo và phần trợ giúp này.
+Bộ lọc ở trên cùng thu hẹp bút toán theo tài khoản, thời gian, số tiền từ và đến, và đã đối chiếu hay chưa. Bạn có thể dùng mà không cần gõ gì.
+@ change
+
+## repeat | Những bút toán lặp đi lặp lại | scheduled
+? đã lên lịch, định kỳ, tiền thuê, thuê bao, hằng tháng, tự động, nhắc
+Tiền thuê, tiền lương hay một thuê bao chỉ cần gõ một lần.
+1. Trong {{More}}, chạm {{Scheduled}}, rồi +.
+2. Điền bút toán như thường lệ.
+3. Chọn bao lâu lặp lại một lần và khi nào kết thúc.
+4. Quyết định Saldima tự nhập vào ngày của nó hay cho bạn xem trước.
+Bạn cũng có thể mở một bút toán có sẵn và chạm {{Repeat…}} dưới dấu ba chấm.
+Những gì đã sẵn sàng nằm ở đầu {{Scheduled}}. Chạm {{Enter}}, hoặc {{Skip}} chỉ cho lần này.
+> Nếu ngân hàng cũng báo khoản này, hãy ghép hai mục trong {{Review}} để không bị tính hai lần.
+@ loan, budget, match
+
+# Ngân hàng và thẻ
+
+## link | Liên kết ngân hàng của bạn | banks
+? kết nối, simplefin, tự động, tải về, nguồn, đồng bộ
+Ngân hàng đã liên kết đưa giao dịch mới vào {{Review}}. Saldima có thể đọc chúng. Saldima không bao giờ có thể chuyển tiền.
+1. Trong {{More}}, chạm {{Linked banks}}, rồi {{Link a bank}}.
+2. Chọn quốc gia của ngân hàng. Trang này cho biết ở đó dùng được gì.
+3. Ở Mỹ và Canada, hãy đăng ký SimpleFIN trên trang web của họ, kết nối ngân hàng ở đó, và sao chép mã thiết lập.
+4. Dán mã vào Saldima.
+5. Với mỗi tài khoản của ngân hàng, chọn tài khoản tương ứng trong sổ, hoặc tạo mới.
+SimpleFIN là một dịch vụ riêng có phí nhỏ. Saldima không có thỏa thuận nào với họ và không được hưởng gì từ đó.
+Saldima chỉ hỏi ngân hàng khi bạn chạm {{Check bank now}} hoặc liên kết ngân hàng.
+> Không có dịch vụ cho ngân hàng của bạn? Hãy tải sao kê từ trang web của họ và nhập vào. Phần còn lại vẫn như vậy.
+@ german-bank, import, review
+
+## german-bank | Liên kết ngân hàng Đức | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, đức
+Saldima nói chuyện trực tiếp với ngân hàng Đức qua FinTS, không qua trung gian, và chỉ đọc.
+1. Trong {{More}}, chạm {{Linked banks}}, rồi {{Link a bank}}, và chọn Đức.
+2. Gõ mã ngân hàng gồm tám chữ số, cùng tên người dùng và mã PIN ngân hàng trực tuyến.
+3. Nếu ngân hàng không có trong danh sách, hãy gõ cả địa chỉ FinTS. Địa chỉ có trên trang trợ giúp của ngân hàng.
+4. Chạm {{Connect}} và xác nhận bằng mã TAN hoặc trong ứng dụng ngân hàng.
+5. Chọn các tài khoản rồi chạm {{Link}}.
+Hầu hết ngân hàng yêu cầu xác nhận lại sau vài tháng. Đó là quy định của họ.
+> Chỉ giữ mã PIN trong Chuỗi khóa nếu bạn muốn. Nếu không, bạn gõ mỗi lần.
+@ link, review
+
+## import | Nhập sao kê | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, tải về, tải lên, sao kê
+1. Trên trang web ngân hàng, tải giao dịch của một tài khoản. QFX hoặc OFX là tốt nhất, sau đó là QIF hoặc CSV.
+2. Trong {{Review}} hoặc {{More}}, chạm {{Import statements}} rồi chọn tệp. Bạn có thể chọn nhiều tệp cùng lúc.
+3. Chọn tài khoản của chúng, và xem các dòng đầu. Nếu tiền vào và tiền ra bị ngược, chạm {{Turn around}}.
+4. Chạm {{Add}}. Các giao dịch chờ trong {{Review}}.
+Bạn có thể nhập các tệp chồng ngày lên nhau. Những gì đã có từ trước sẽ được loại ra.
+> Nếu bạn chỉ có PDF, trợ lý có thể đọc bằng khóa của chính bạn. Saldima kiểm tra mọi thứ khớp với số dư cuối kỳ đến từng xu. Nếu không khớp, không lấy gì cả.
+@ review, reconcile, assistant, year
+
+## review | Sắp xếp giao dịch mới | -
+? phân loại, hộp thư, xác nhận, hạng mục, đang chờ, gợi ý
+Mọi thứ từ ngân hàng và từ tệp đã nhập đều chờ trong {{Review}}, và chỉ được tính khi bạn xác nhận.
+1. Xem hạng mục được gợi ý. Saldima học từ lựa chọn trước đây của bạn cho cùng cửa hàng.
+2. Chạm vào để chọn hạng mục khác.
+3. Chạm {{Confirm}}, hoặc xác nhận một lượt tất cả các mục đã có hạng mục.
+- {{Match}} gắn mục này với thứ đã có trong sổ, để không bị tính hai lần.
+- {{Record payment}} dùng nó để trả một hóa đơn còn mở.
+- {{Skip}} bỏ nó ra. Bạn có thể đưa trở lại ở {{Skipped}}.
+> Mười phút mỗi tuần dễ hơn cả một ngày vào tháng 3.
+@ match, customer-pays, transfer
+
+## match | Khi một thứ có hai lần trong sổ | -
+? trùng, gấp đôi, hai lần, ghép, giống
+Điều này xảy ra khi bạn nhập một lần mua bằng tay và ngân hàng báo sau đó.
+Trong {{Review}}, Saldima đánh dấu những gì có vẻ đã có trong sổ: cùng tài khoản và số tiền, cách nhau nhiều nhất ba ngày.
+- Chạm {{Match}} để gắn hai mục với nhau. Không thêm gì, và hạng mục cùng biên lai vẫn còn.
+- Chạm {{Not the same}} nếu bạn thật sự mua cùng thứ đó hai lần.
+- Khi có nhiều mục khớp, bạn có thể ghép tất cả bằng một lần chạm.
+Nếu cả hai đã nằm trong sổ, hãy mở mục không có biên lai và xóa nó.
+@ review, change
+
+## reconcile | Kiểm tra sổ với sao kê | reconcile
+? đối chiếu, số dư, đánh dấu, sao kê, cuối tháng, khóa sổ
+Đối chiếu chứng minh rằng sổ của bạn và ngân hàng nói cùng một điều. Hãy làm mỗi tháng một lần cho từng tài khoản ngân hàng và thẻ.
+1. Trong {{More}}, chạm {{Reconcile}} rồi chọn tài khoản.
+2. Gõ ngày và số dư cuối kỳ từ sao kê.
+3. Đánh dấu mọi mục có trên sao kê. Những gì ngân hàng đã xác nhận thì đã được đánh dấu.
+4. Khi hiện {{It adds up}}, chạm {{Finish}}.
+Chưa đủ thời gian? Chạm {{Close}} và giữ các dấu chọn để sau.
+- {{Enter what is missing}} mở bút toán mới với số tiền còn lại, cho phí hoặc tiền lãi mà chỉ sao kê biết.
+- {{Show the entry}}, khi bạn chạm giữ một dòng, mở bút toán để bạn sửa.
+- {{With the accounts inside}} dành cho một sao kê bao gồm nhiều tài khoản. Cổ phiếu cũng đối chiếu được: gõ số lượng mà nhà môi giới nói bạn có.
+> Nếu chỉ còn vài mục, {{Find what adds up}} thử mọi cách kết hợp và đánh dấu cách khớp.
+@ difference, import, limits
+
+## difference | Khi không khớp
+? chênh lệch, sai, lệch, lỗi, mất cân đối
+Hãy nhìn vào phần chênh lệch còn lại. Nó thường cho biết sai ở đâu.
+- Bằng số tiền của một giao dịch: giao dịch đó bị thiếu, hoặc có hai lần trong sổ.
+- Gấp đôi số tiền của một giao dịch: đã nhập ngược chiều, thành tiền vào thay vì tiền ra.
+- Chia hết cho 9: hai chữ số bị đổi chỗ, chẳng hạn 54 thay cho 45.
+- Nhỏ và tháng nào cũng có: phí ngân hàng hoặc tiền lãi chưa được nhập.
+Hãy kiểm tra cả số dư đầu kỳ. Nếu nó không phải là số dư của sao kê trước, thì có mục đã đối chiếu bị sửa hoặc xóa từ đó đến nay.
+> Gõ phần chênh lệch vào {{Find}}. Số tiền đó được tìm trong toàn bộ sổ.
+{{Balances}}, ở đầu tài khoản ngân hàng hoặc thẻ, cho biết số dư hôm nay, với mọi thứ đã nhập, đã qua ngân hàng và đã đối chiếu.
+@ reconcile, match, change
+
+## checks | In séc | checks
+? séc, chi phiếu, in, trả bằng séc
+1. Trong {{More}}, chạm {{Print checks}} rồi chọn tài khoản ngân hàng.
+2. Chọn các khoản thanh toán. Với một khoản, hãy mở nó và chạm {{Print check}} dưới dấu ba chấm.
+3. Chọn bố cục séc của bạn và tờ nào là đầu tiên trên trang.
+4. In trên giấy thường và áp lên tờ séc để so. Ở {{Options}} bạn có thể dịch mọi thứ một chút.
+> Đặt máy in ở 100%, không chọn vừa trang.
+@ bill, change
+
+## cash | Giữ quỹ tiền mặt nhỏ
+? hộp tiền, ngăn kéo tiền, atm, tiền boa, số tiền nhỏ
+1. Thêm một tài khoản loại {{Cash}}, nếu chưa có.
+2. Khi rút tiền từ ngân hàng, nhập chuyển khoản từ ngân hàng sang đó.
+3. Nhập những gì bạn trả từ đó như mọi chi phí khác.
+Thỉnh thoảng hãy đếm tiền. Nếu ít hơn số trong sổ, nhập phần chênh lệch là chi phí, chẳng hạn ở mục Khác.
+> Có biên lai cho từng khoản đáng giá hơn là đếm đúng tuyệt đối.
+@ transfer, receipt
+
+# Hướng dẫn cho doanh nghiệp của bạn
+
+## business-start | Lập sổ sách cho doanh nghiệp
+? bắt đầu, doanh nghiệp nhỏ, làm tự do, tự doanh, hộ kinh doanh, tách riêng
+Một buổi chiều bây giờ tiết kiệm một tuần vào cuối năm.
+1. Bắt đầu một sổ riêng cho doanh nghiệp, với các tài khoản khởi đầu cho doanh nghiệp. Giữ tiền cá nhân ở sổ khác.
+2. Dùng một tài khoản ngân hàng và một thẻ chỉ cho doanh nghiệp. Điều đó giúp sổ sách gọn gàng hơn bất kỳ phần mềm nào.
+3. Liên kết ngân hàng, hoặc nhập sao kê từ đầu năm.
+4. Trong {{More}}, chạm {{Your business}} rồi gõ tên, địa chỉ và mã số thuế sẽ in trên hóa đơn của bạn.
+5. Trong {{Invoices and bills}}, chọn khi nào hóa đơn bán được tính là thu nhập: khi đã trả, hoặc vào ngày của chính nó. Hãy dùng cách mà tờ khai thuế của bạn dùng.
+6. Nếu bạn thu thuế bán hàng, hãy thêm ở {{Sales taxes}}.
+7. Nhập những gì bạn góp vào doanh nghiệp là {{Equity}}.
+Sau đó hãy tạo thói quen: sắp xếp {{Review}} mỗi tuần, đối chiếu mỗi tháng, và xem báo cáo thu nhập khi làm việc đó.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Cơ sở tiền mặt hay dồn tích?
+? khác nhau giữa cơ sở tiền mặt và cơ sở dồn tích, phương pháp, khi nào thu nhập được tính
+Hai cách khác nhau ở thời điểm một khoản được tính.
+- Khi đã trả (cơ sở tiền mặt): hóa đơn bán là thu nhập vào ngày tiền đến, và hóa đơn mua là chi phí vào ngày bạn trả. Cách này đơn giản hơn, và hầu hết doanh nghiệp nhỏ dùng nó.
+- Vào ngày của chính nó (cơ sở dồn tích): hóa đơn được tính vào ngày bạn viết, dù đã trả hay chưa. Cách này cho thấy rõ hơn một tháng thực sự diễn ra thế nào, và doanh nghiệp lớn hơn thường bắt buộc phải dùng.
+Bạn chọn một lần, trong {{Invoices and bills}} dưới dấu ba chấm. Lựa chọn áp dụng cho cả hóa đơn bán và mua.
+> Hãy dùng cách mà tờ khai thuế của bạn dùng. Nếu không chắc, hãy hỏi người lập tờ khai trước khi bắt đầu. Đổi sau này có thể cần cơ quan thuế cho phép.
+@ invoice, bill, taxes
+
+## invoice | Viết và gửi hóa đơn bán | invoices
+? tính tiền khách, bán, thu tiền, báo giá, gửi, pdf
+1. Trong {{More}}, chạm {{Invoices and bills}}, rồi +.
+2. Chọn khách hàng, hoặc gõ tên mới.
+3. Với mỗi dòng, gõ nội dung, số lượng, giá và hạng mục thu nhập.
+4. Đặt ngày và hạn thanh toán. Điều khoản thanh toán có thể làm việc này giúp bạn.
+5. Chạm {{Save}}. Bây giờ nó là bản nháp, và chưa nằm trong tài khoản nào.
+6. Mở ra, kiểm tra, rồi ghi sổ.
+7. Chạm {{Print or send}} để chia sẻ dạng PDF.
+Trước hóa đơn đầu tiên, hãy xem tùy chọn của trang để đặt logo và vài lời ở cuối, chẳng hạn cách thanh toán cho bạn.
+{{Move up}} và {{Move down}} thay đổi thứ tự các dòng.
+> Có gì sai sau khi ghi sổ? {{Turn back into a draft}}, sửa rồi ghi sổ lại. Khi khách hàng đã nhận hóa đơn, dùng phiếu ghi có sẽ rõ ràng hơn.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Khi khách hàng trả tiền | invoices
+? thanh toán, đã nhận, hóa đơn đã trả, tiền gửi, séc của khách
+Nếu ngân hàng đã liên kết, hãy chờ tiền hiện ra trong {{Review}}. Saldima nhận ra nó hợp với một hóa đơn còn mở. Chạm {{Record payment}}.
+Nếu không:
+1. Mở hóa đơn và chạm {{Record a payment}}.
+2. Gõ số tiền đã nhận, khi nào, và vào tài khoản nào.
+3. Chạm {{Save}}.
+- Một phần: nhập số đã nhận. Phần còn lại vẫn mở.
+- Quá nhiều: phần dư được giữ là trả trước, và bạn có thể dùng cho hóa đơn sau.
+- Một khoản tiền cho nhiều hóa đơn: chọn chúng cùng lúc khi bạn sắp xếp khoản đó trong {{Review}}.
+> Đừng bao giờ tự nhập tiền là thu nhập khi đã có hóa đơn cho nó. Nó sẽ bị tính hai lần.
+@ invoice, late, prepaid
+
+## prepaid | Tiền cọc và tiền trả trước | invoices
+? tạm ứng, đặt cọc, trả trước, trả thừa
+Khách hàng trả nhiều hơn hóa đơn? Hãy ghi nhận toàn bộ là khoản thanh toán. Phần dư hiện trong {{Invoices and bills}} ở mục {{Paid ahead}}. Mở hóa đơn tiếp theo của khách đó và dùng ở đấy.
+Tiền cọc trước khi có hóa đơn chưa phải là thu nhập. Bạn còn nợ công việc, hoặc nợ tiền.
+1. Thêm một tài khoản loại {{Something you owe}}, chẳng hạn Tiền cọc của khách.
+2. Khi tiền cọc đến, chọn tài khoản đó làm hạng mục.
+3. Trên hóa đơn cho công việc, thêm dòng "Trừ tiền cọc" với giá dưới không, chẳng hạn -200, và cùng tài khoản đó làm hạng mục.
+4. Ghi sổ. Khách hàng nợ phần còn lại, và Tiền cọc của khách trở về không.
+Nếu công việc không diễn ra, hãy trả lại tiền bằng một chuyển khoản từ ngân hàng sang Tiền cọc của khách.
+> Theo cơ sở tiền mặt, nhiều cơ quan thuế muốn tiền cọc được tính là thu nhập vào ngày nhận. Hãy hỏi người lập tờ khai của bạn.
+@ customer-pays, credit-note
+
+## late | Ai còn nợ bạn | customers
+? quá hạn, tuổi nợ, phải thu, chưa trả, nhắc nợ, đòi nợ
+{{Invoices and bills}} cho thấy ở trên cùng những gì còn mở và quá hạn, và cả trên trang đầu của {{Accounts}}. Chạm để xem theo tuổi nợ: chưa đến hạn, trễ 1 đến 30 ngày, và cứ thế.
+- Với một khách hàng, mở {{Customers}}, chọn tên rồi chạm {{Invoices and payments}}. Bạn có thể gửi danh sách đó làm lời nhắc.
+- Hãy gọi điện trước khi viết thư. Hầu hết các khoản trễ là do hóa đơn bị thất lạc.
+- Thời hạn ngắn hơn và một chiết khấu nhỏ khi trả sớm có ích hơn lời nhắc thứ ba.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Khi khách hàng không bao giờ trả
+? xóa nợ, nợ khó đòi, nợ xấu, tổn thất
+Theo cơ sở tiền mặt, hóa đơn chưa trả chưa bao giờ là thu nhập, nên không có gì để mất về thuế. Hãy viết phiếu ghi có cho nó, để nó không còn hiện là đang mở.
+Theo cơ sở dồn tích, nó đã được tính là thu nhập. Hãy rút lại:
+1. Lập cho khách hàng một phiếu ghi có bằng số còn mở, với cùng hạng mục thu nhập như hóa đơn.
+2. Ghi sổ, rồi dùng nó cho hóa đơn. Cả hai được đóng, và lợi nhuận của bạn giảm chừng đó.
+> Hãy ghi lại vì sao bạn từ bỏ khoản này, và giữ những gì bạn đã gửi. Cơ quan thuế có thể hỏi.
+@ credit-note, cash-accrual, late
+
+## credit-note | Hoàn tiền hoặc lập phiếu ghi có | invoices
+? hoàn tiền, trả hàng, hủy hóa đơn, điều chỉnh, tiền trả lại
+Phiếu ghi có rút lại toàn bộ hoặc một phần hóa đơn mà khách hàng đã nhận.
+1. Trong {{Invoices and bills}}, chạm dấu ba chấm, rồi {{New credit note}}.
+2. Chọn khách hàng và nhập những gì bạn rút lại, bằng số dương.
+3. Lưu và ghi sổ.
+4. Dùng nó cho một hóa đơn còn mở, hoặc ghi nhận số tiền bạn trả lại.
+@ invoice, prepaid
+
+## bill | Nhập và trả hóa đơn mua | vendors
+? nhà cung cấp, người bán, phải trả, nợ, đến hạn
+Hãy nhập hóa đơn mua khi nó đến và được trả sau. Nếu trả ngay, một chi phí đơn giản là đủ.
+1. Trong {{Invoices and bills}}, chọn {{Bills}} rồi chạm +.
+2. Chọn nhà cung cấp, và gõ số ghi trên hóa đơn.
+3. Nhập các dòng với hạng mục chi phí, và hạn trả. Lưu rồi ghi sổ.
+4. Khi trả, mở hóa đơn và chạm {{Record a payment}}, hoặc ghi nhận từ {{Review}} khi ngân hàng báo.
+Trang đầu của {{Accounts}} cho biết khi có khoản đến hạn trong vòng một tuần.
+> Bạn có thể tính một chi phí cho khách hàng: chọn tên trên hóa đơn mua, và chi phí đó được đề nghị khi bạn viết hóa đơn tiếp theo cho khách ấy.
+@ customer-pays, terms, rebill
+
+## rebill | Chuyển chi phí cho khách hàng
+? tính lại, hoàn trả, chi phí, tính cho khách hàng, phụ thu
+1. Trên hóa đơn mua hoặc phiếu chi phí, chọn khách hàng ở {{Charge to a customer}}.
+2. Ghi sổ và trả như thường lệ.
+3. Khi viết hóa đơn tiếp theo cho khách, chạm vào dòng thêm chi phí cho khách hàng này.
+4. Đổi giá nếu bạn cộng thêm công sức của mình.
+Mỗi chi phí được đề nghị một lần, nên không có gì bị quên và không có gì bị tính hai lần.
+@ bill, invoice, jobs
+
+## jobs | Gom một dự án lại với nhau | jobs
+? dự án, công việc, hợp đồng, số đơn hàng
+Công việc gom mọi hóa đơn bán, hoặc mọi hóa đơn mua, của một việc.
+1. Trong {{More}}, chạm {{Jobs}}, rồi {{New job}}.
+2. Chọn khách hàng, đặt tên, và gõ số đơn hàng của khách ở {{Reference}} nếu có.
+3. Chọn công việc đó khi bạn viết hóa đơn.
+Mở công việc và chạm {{Invoices and payments}} để xem mọi thứ về nó.
+@ invoice, rebill
+
+## terms | Điều khoản thanh toán và chiết khấu | terms
+? net 30, ngày đến hạn, trả sớm, chiết khấu
+Điều khoản cho biết khi nào hóa đơn đến hạn, và được giảm bao nhiêu khi trả sớm.
+1. Trong {{More}}, chạm {{Payment terms}} rồi thêm một điều khoản, chẳng hạn "30 ngày".
+2. Cho biết đến hạn sau bao nhiêu ngày, hoặc vào ngày nào trong tháng.
+3. Nếu muốn, thêm chiết khấu theo phần trăm và thời hạn áp dụng.
+Chọn điều khoản trên hóa đơn, hoặc ở khách hàng, khi đó mọi hóa đơn mới của họ đều bắt đầu với nó.
+Chiết khấu thường dùng cho một khách hàng cũng đặt ở khách đó, trong {{More}}.
+@ invoice, late
+
+## sales-tax | Thu và nộp thuế bán hàng hoặc VAT | salesTaxes
+? gst, vat, gtgt, thuế, thu, nộp, tờ khai thuế
+Thuế mà khách hàng trả cho bạn không phải là thu nhập của bạn. Bạn giữ hộ cho cơ quan thuế.
+1. Trong {{More}}, chạm {{Sales taxes}} rồi thêm một loại: tên, thuế suất, và một tài khoản trong nợ phải trả để thuế chờ ở đó.
+2. Chọn thuế trên các dòng của hóa đơn. Cho biết giá đã gồm thuế hay chưa.
+3. Cuối kỳ, mở báo cáo {{Sales tax statement}}. Báo cáo cho thấy bạn đã bán gì và thuế tương ứng.
+4. Khi nộp cho cơ quan thuế, nhập chuyển khoản từ ngân hàng sang tài khoản mà thuế đang chờ. Đó không phải là chi phí.
+- Nếu bạn được hoàn thuế trên hàng mua, hãy chọn thuế cả trên hóa đơn mua, với một tài khoản riêng.
+- Nếu không, thuế là một phần giá của món hàng.
+> Hãy chuyển tiền thuế vào tài khoản tiết kiệm ngay khi thu được. Như vậy đến hạn là có sẵn.
+@ invoice, bill, taxes
+
+## employee | Hoàn lại tiền nhân viên đã chi | employees
+? báo cáo chi phí, hoàn tiền, phiếu, công tác, số km, thẻ công ty
+1. Trong {{Invoices and bills}}, chạm dấu ba chấm, rồi {{New expense voucher}}.
+2. Chọn nhân viên hoặc gõ tên mới, và nhập từng thứ đã mua.
+3. Ghi sổ.
+4. Khi hoàn tiền, mở phiếu và ghi nhận khoản thanh toán.
+Nếu nhân viên giữ thẻ của doanh nghiệp, hãy chọn thẻ đó ở nhân viên. Những dòng trả bằng thẻ này không được hoàn lại.
+@ bill, rebill, payroll
+
+## payroll | Ghi nhận tiền lương
+? lương, tiền công, khấu trừ, nhân viên, thuế, phiếu lương, gộp, thực lĩnh
+Saldima không tính thuế lương. Việc đó do dịch vụ tính lương hoặc kế toán của bạn làm. Dưới đây là cách đưa các con số vào sổ.
+Với lương gộp $2,000 và khấu trừ $400, nhân viên nhận $1,600:
+1. Bắt đầu bút toán mới và chọn {{Expense}}, trả từ ngân hàng, $1,600.
+2. Chạm {{Split…}}. Ghi $2,000 vào Tiền lương.
+3. Ghi -$400 vào một tài khoản nợ phải trả như Thuế lương.
+4. Nhập phần thuế do bạn chịu là một chi phí cũng đi vào Thuế lương.
+5. Khi nộp cho cơ quan thuế, nhập chuyển khoản từ ngân hàng sang Thuế lương.
+Sau đó Thuế lương phải trở về không. Nếu không, có khoản chưa nộp hoặc chưa nhập.
+> Lưu lại bằng {{Repeat…}} và đổi số tiền mỗi lần.
+@ split, repeat, owner
+
+## owner | Trả cho chính mình, và góp tiền vào
+? tự trả lương, rút vốn, rút tiền, góp vốn, lương, chủ, vốn, cá nhân
+Những gì chủ duy nhất rút ra không phải là chi phí cũng không phải lương. Đó là tiền của chính bạn đi ra khỏi doanh nghiệp.
+1. Thêm hai tài khoản loại {{Equity}}: Chủ góp vốn và Chủ rút vốn.
+2. Khi rút tiền, nhập chuyển khoản từ ngân hàng sang Chủ rút vốn.
+3. Khi góp tiền, nhập chuyển khoản từ Chủ góp vốn sang ngân hàng.
+Mua đồ cá nhân bằng thẻ doanh nghiệp? Trong {{Review}}, chọn Chủ rút vốn làm hạng mục. Trả khoản cho doanh nghiệp bằng tiền riêng? Nhập chi phí đó, trả từ Chủ góp vốn.
+> Trong công ty cổ phần, chủ sở hữu làm việc ở đó thường có nhận lương. Hãy hỏi kế toán xem trường hợp của bạn là gì.
+@ kinds, payroll, transfer
+
+## equipment | Mua thiết bị và khấu hao
+? khấu hao, tài sản cố định, máy tính, máy móc, xe, section 179, phân bổ
+Thứ bạn dùng nhiều năm trước hết là tài sản. Giá của nó trở thành chi phí dần dần.
+1. Thêm một tài khoản loại {{Something you own}}, chẳng hạn Thiết bị, và một tài khoản bên trong cho phần đã khấu hao.
+2. Khi mua, nhập chuyển khoản từ ngân hàng sang Thiết bị.
+3. Mỗi năm một lần, hoặc mỗi tháng một lần, nhập một chi phí ở Khấu hao, trả từ tài khoản của phần đã khấu hao.
+Ví dụ: một máy giá $5,000 dùng năm năm có khấu hao $1,000 mỗi năm.
+> Quy định thuế thường cho phép bạn khấu trừ toàn bộ trong năm đầu, hoặc ấn định thời hạn cho từng loại. Hãy hỏi kế toán về số tiền, và để sổ của bạn theo đó.
+@ repeat, year-close, taxes
+
+## loan | Vay tiền và trả nợ | scheduled
+? thế chấp, vay mua xe, tiền lãi, gốc, trả dần, mượn
+Một lần trả có hai phần. Phần trả gốc không phải là chi phí. Tiền lãi mới là chi phí.
+1. Thêm một tài khoản loại {{Something you owe}} cho khoản vay.
+2. Khi tiền đến, nhập chuyển khoản từ khoản vay sang ngân hàng. Với món hàng do khoản vay trả, chuyển từ khoản vay sang thứ bạn mua.
+3. Trong {{Scheduled}}, chạm + và thiết lập khoản trả lặp lại.
+4. Chạm {{Pay back a loan…}} rồi gõ số còn nợ, lãi suất năm và số lần trả còn lại.
+5. Chọn khoản vay cho phần thứ nhất và một chi phí như Tiền lãi cho phần thứ hai.
+{{Every payment}} cho thấy mỗi lần trả được bao nhiêu gốc, và sau đó còn nợ bao nhiêu.
+> Hãy so số dư khoản vay với bản kê hằng năm của ngân hàng, và chỉnh phần chênh lệch là tiền lãi.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Một khoản vay sẽ tốn bao nhiêu? | loan
+? máy tính khoản vay, khoản trả, lãi suất, thế chấp, vay được bao nhiêu
+Bốn con số của một khoản vay cho ra con số thứ năm: số nợ, tiền lãi, số lần trả, mỗi lần trả, và số còn lại lúc cuối.
+1. Trong {{More}}, chạm {{Loan calculator}}.
+2. Ở {{Work out}}, chọn điều bạn muốn biết.
+3. Gõ bốn số kia. Câu trả lời hiện ra ngay.
+4. Nếu hợp đồng quy định, hãy đổi bao lâu bạn trả một lần và bao lâu tiền lãi được cộng một lần.
+> Không có gì trong này vào sổ của bạn. Khi bạn vay thật, hãy thiết lập ở {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Tiền từ thanh toán thẻ và cửa hàng trực tuyến
+? stripe, square, paypal, phí, chi trả, đơn vị xử lý, etsy, shopify
+Đơn vị xử lý giữ phí của họ và trả bạn phần còn lại. Doanh số $100 về thành $97.
+1. Khi khoản chi trả hiện trong {{Review}}, chọn doanh thu của bạn làm hạng mục và xác nhận.
+2. Mở bút toán, chạm {{Edit}}, rồi {{Split…}}: doanh thu $100, và -$3 ở Phí thanh toán.
+3. Với nhiều lần bán, dùng bản tổng hợp hằng tháng của đơn vị xử lý: mọi doanh thu, mọi khoản hoàn, mọi khoản phí. Cộng lại phải bằng số đã chi trả.
+Nếu đơn vị xử lý giữ tiền nhiều ngày, hãy cho nó một tài khoản riêng, như tài khoản ngân hàng. Doanh thu đi vào, phí và chi trả đi ra, và số dư là số họ còn nợ bạn.
+> Biểu mẫu mà các đơn vị xử lý gửi cơ quan thuế ghi doanh thu trước phí. Thu nhập của bạn cũng nên ghi như vậy.
+@ split, reconcile, taxes
+
+## month-end | Khép lại một tháng trong nửa giờ
+? danh sách việc, thói quen, hằng tháng, khóa sổ
+1. Sắp xếp mọi thứ trong {{Review}}.
+2. Đối chiếu từng tài khoản ngân hàng và thẻ với sao kê.
+3. Nhập những gì ngân hàng không thấy: tiền mặt, số km, khấu hao.
+4. Xem {{Invoices and bills}}: viết những hóa đơn còn thiếu, và hỏi về những khoản trễ.
+5. Mở báo cáo thu nhập và so với tháng trước. Chạm vào dòng khiến bạn ngạc nhiên.
+6. Chuyển tiền thuế vào tiết kiệm.
+7. Trong {{More}}, chạm {{Check and repair}}. Tính năng này tìm ra những bút toán bị mất một bên.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Chuẩn bị cho mùa thuế | taxReport
+? schedule c, tờ khai thuế, irs, khấu trừ, kế toán, cuối năm
+1. Hoàn tất và đối chiếu tháng cuối của năm.
+2. Xem qua báo cáo thu nhập của cả năm. Có gì ở mục Khác mà đáng lẽ thuộc chỗ khác không?
+3. Ở Mỹ, mở báo cáo {{US tax return}}. Chọn mỗi tài khoản thuộc dòng nào. Bạn chỉ làm việc này một lần.
+4. Chia sẻ báo cáo dạng PDF, hoặc dạng tệp cho phần mềm thuế.
+5. Đưa cho kế toán báo cáo thu nhập, bảng cân đối kế toán và sổ cái chung, hoặc cả sổ.
+Ở những nơi khác, báo cáo thu nhập cả năm có các con số mà biểu mẫu của bạn hỏi.
+> Phần trợ giúp này giải thích cách giữ sổ sách. Đây không phải là tư vấn thuế, và quy định mỗi nơi một khác.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C cho doanh nghiệp của bạn | taxReport
+? hộ kinh doanh cá thể, qualified joint venture, vợ chồng, w-2, tự doanh, khấu trừ, 1040
+Dành cho Mỹ. Hãy giữ một sổ cho mỗi doanh nghiệp, và một sổ cho tiền cá nhân.
+1. Trong {{More}}, chạm {{US tax return}}, rồi {{Accounts on the return}}.
+2. Ở {{This book is for}}, chọn hộ kinh doanh cá thể, doanh nghiệp của vợ chồng, hoặc tiền cá nhân. Vợ chồng còn gõ tên hai người và phần của người thứ nhất.
+3. Chạm {{Suggest lines for all accounts}}. Trước hết hãy xem các mục ở {{Please check these}}, và chạm vào tài khoản để đổi dòng. Rồi chạm {{Use these}}.
+4. Mở báo cáo {{Schedule C (US)}}. Báo cáo theo biểu mẫu từng dòng đến lợi nhuận ròng, với một cột cho mỗi người nếu là vợ chồng.
+5. Chia sẻ dạng PDF, hoặc dạng tệp cho phần mềm thuế. Với vợ chồng, tệp đó có hai biểu mẫu.
+- Khấu hao và văn phòng tại nhà có trong báo cáo, nhưng không có trong tệp. Hãy nhập vào chương trình thuế.
+- Chuyển khoản vào tài khoản hưu trí hoặc tiết kiệm y tế không phải là chi phí, nên không có trên tờ khai ở đây.
+- Vợ chồng sở hữu doanh nghiệp qua LLC thường không thể khai theo cách này. Một số bang có chế độ tài sản chung là ngoại lệ. Hãy hỏi cố vấn thuế của bạn.
+> Phần trợ giúp này giải thích cách giữ sổ sách. Đây không phải là tư vấn thuế, và quy định mỗi nơi một khác.
+@ taxes, equipment, owner
+
+## year-close | Khóa sổ một năm | yearClosing
+? bút toán kết chuyển, lợi nhuận giữ lại, năm mới, cuối năm
+Bạn không bắt buộc phải làm. Báo cáo hiển thị riêng từng năm, và trong mỗi năm thu nhập và chi phí đều bắt đầu từ không.
+Hãy khóa sổ năm nếu kế toán của bạn muốn, hoặc nếu bạn muốn thu nhập và chi phí về không trong danh sách tài khoản:
+1. Tạo bản sao lưu.
+2. Trong {{More}}, chạm {{Close a year}} rồi chọn ngày cuối của năm.
+3. Chọn tài khoản vốn nhận lợi nhuận, chẳng hạn Lợi nhuận giữ lại.
+4. Chạm {{Close the year}}.
+Việc này thêm bút toán vào ngày đó và không xóa gì. Bạn có thể hoàn lại ở cùng chỗ.
+> Để các bút toán cũ không bị sửa do vô ý, hãy khóa chúng ở {{Book options}}.
+@ locked, taxes, backup
+
+# Báo cáo và kế hoạch
+
+## reports | Làm quen với các báo cáo | reports
+? in, xuất, pdf, bảng tính, so sánh, tùy chọn
+Trong {{More}}, chạm {{All reports}}. Ba báo cáo này trả lời hầu hết câu hỏi:
+- {{Balance sheet}}: vào ngày này tôi có gì và nợ gì?
+- {{Income statement}}: trong thời gian này tôi thu và chi bao nhiêu?
+- {{Cash flow}}: vì sao tiền trong ngân hàng nhiều lên hay ít đi?
+Trong mỗi báo cáo:
+1. Chạm vào kỳ ở trên cùng để chọn kỳ khác.
+2. Chạm vào một dòng để xem những gì phía sau nó.
+3. Chạm {{Options}} để có nhiều hoặc ít chi tiết hơn, hoặc để đặt các tháng hay năm cạnh nhau.
+4. Chạm {{Share}} để có PDF hoặc bảng tính.
+{{Save this report}} giữ các tùy chọn, để lần sau bạn thấy nó ở trên cùng.
+Kéo xuống trong báo cáo để tìm một từ trong đó.
+Khi cần in giấy, mở PDF và chọn {{Look}} trong menu: màu, chữ, tên và logo ở trên, và một dòng ở dưới.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Đọc bảng cân đối kế toán | reports
+? tài sản, nợ phải trả, vốn chủ sở hữu, tài sản ròng, tình hình tài chính
+Bảng này cho thấy một ngày. Những gì bạn có nằm ở một bên. Những gì bạn nợ, và phần của bạn, nằm ở bên kia. Hai bên luôn bằng nhau.
+- Bạn có trả được những khoản sắp đến hạn không? So tiền mặt và số khách nợ bạn với thẻ, hóa đơn mua và thuế.
+- Vốn có tăng qua từng năm không? Nếu có, doanh nghiệp kiếm được nhiều hơn số bạn rút ra.
+- Có số dư ở nơi bạn nghĩ là không có, chẳng hạn ở Thuế lương? Có khoản chưa trả hoặc chưa nhập.
+> Ngân hàng muốn xem bảng này trước khi cho bạn vay, cùng với báo cáo thu nhập.
+@ kinds, income-statement, imbalance
+
+## income-statement | Đọc báo cáo thu nhập | reports
+? lãi và lỗ, p&l, lợi nhuận, biên lợi nhuận, doanh thu
+Báo cáo này cho thấy một khoảng thời gian: tiền vào, tiền ra, và phần còn lại. Dòng cuối cùng đó là lợi nhuận của bạn.
+- Đặt mười hai tháng cạnh nhau ở {{Options}}. Những tháng nổi bật đáng để xem kỹ.
+- So từng chi phí với thu nhập. Tiền thuê trước là 10% nay là 20% cho thấy doanh số đã giảm.
+- Lợi nhuận không phải là tiền mặt. Trả nợ vay hoặc mua máy lấy tiền ra khỏi ngân hàng nhưng không có trong này. Hãy xem dòng tiền cho việc đó.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Tiền đã đi đâu | reports
+? dòng tiền, có lợi nhuận nhưng không có tiền, số dư ngân hàng
+Bạn có lợi nhuận mà tài khoản lại trống? Báo cáo này cho biết vì sao. Nó liệt kê mọi thứ vào và mọi thứ ra khỏi các tài khoản ngân hàng, dù là gì.
+Thường là một trong những lý do sau:
+- khách hàng chưa trả
+- một khoản vay đã được trả
+- đã mua thiết bị hoặc hàng tồn kho
+- bạn rút ra nhiều hơn số kiếm được
+- đã nộp thuế của năm trước
+{{Balance forecast}} nhìn về phía trước: nó cho thấy số dư diễn biến thế nào với mọi thứ đã lên lịch.
+@ income-statement, repeat, owner
+
+## own-reports | Dùng báo cáo viết cho GnuCash | reports
+? scheme, scm, báo cáo tùy chỉnh, guile, báo cáo riêng
+Có ai đã viết báo cáo cho GnuCash, trong tệp có đuôi .scm? Nó cũng có thể chạy ở đây.
+1. Đặt tệp vào ứng dụng Tệp.
+2. Trong {{All reports}}, mở menu ở trên cùng và chạm {{Add a report file}}.
+3. Báo cáo giờ nằm ở {{From files}}. {{Options}} cho thấy những gì có thể chọn.
+4. {{Text of the file}} trong menu {{Share}} cho thấy tệp làm gì.
+Tệp như vậy có thể đọc sổ đang mở và vẽ một trang. Nó không thể thay đổi sổ, mở tệp khác hay truy cập internet.
+- Biểu đồ được vẽ đơn giản hơn trên máy tính.
+- Để xóa một tệp, vuốt báo cáo của nó sang trái.
+@ reports
+
+## budget | Lập kế hoạch với ngân sách | budget
+? ngân sách, kế hoạch, mục tiêu, giới hạn chi tiêu, dự báo
+1. Trong {{More}}, chạm {{Budget}}, rồi {{Make a budget}}.
+2. Chọn khi nào bắt đầu và mỗi kỳ dài bao lâu.
+3. Bắt đầu với số tiền của năm trước, hoặc từ số không.
+4. Chạm vào một tài khoản để đổi số tiền, cho một kỳ hoặc tất cả.
+Sau đó mỗi tuần xem một lần. Mỗi dòng cho biết còn lại bao nhiêu.
+- {{Fill in from the past…}}, trong menu hoặc trong một tài khoản, lập kế hoạch theo những gì thực sự đã xảy ra từ một ngày. Có thể cho mọi kỳ như nhau, và làm tròn.
+- Trong một tài khoản, {{Add this amount}} và {{Change by percent}} làm nhiều kỳ lớn hơn hoặc nhỏ hơn cùng lúc.
+- {{Left to plan}} là khoản sẽ thu mà chưa có mục đích. Khi bằng không, mọi đồng tiền đều đã có việc.
+> Hãy lập kế hoạch cho những khoản lớn trước: tiền thuê, tiền lương, thuế. Khoản nhỏ hiếm khi quyết định điều gì.
+@ limits, income-statement
+
+## limits | Được báo khi số dư quá cao hoặc quá thấp | accounts
+? cảnh báo, nhắc, số dư tối thiểu, thấu chi, hạn mức thẻ tín dụng
+1. Trong {{Show all accounts}}, giữ ngón tay trên tài khoản rồi chạm {{Edit account}}.
+2. Gõ số dư cao nhất, thấp nhất, hoặc cả hai. Dấu trừ cho phép thấu chi.
+3. Chạm {{Save}}.
+Khi số dư hôm nay nằm ngoài khoảng đó, danh sách tài khoản sẽ báo.
+Hãy dùng cho tài khoản ngân hàng cần mức tối thiểu, hoặc cho thẻ bạn muốn giữ dưới một số tiền.
+@ accounts, budget
+
+# Cổ phiếu và tiền tệ khác
+
+## shares | Mua và bán cổ phiếu | securities
+? cổ phiếu, quỹ, etf, đầu tư, môi giới, chứng khoán, cổ tức, chia tách
+1. Thêm một tài khoản loại {{Shares}} hoặc {{Fund}} bên trong tài khoản môi giới của bạn, cùng ký hiệu.
+2. Mở nó, chạm + rồi chọn {{Buy}}, {{Sell}}, {{Dividend}} hoặc {{Split (shares)}}.
+3. Gõ số lượng, giá và phí.
+Khi bạn bán, Saldima tính lợi nhuận như thể cổ phiếu cũ nhất đi trước. Bạn có thể gõ số khác.
+- Cổ tức là thu nhập, trả vào tiền mặt của bạn.
+- Nếu dùng để mua thêm cổ phiếu, hãy nhập cổ tức rồi nhập lần mua.
+- Chia tách thay đổi số lượng bạn có, không thay đổi giá vốn.
+> Báo cáo {{Investment gains}} cho thấy mỗi loại đã sinh lời bao nhiêu đến nay.
+@ prices, currencies
+
+## prices | Giữ giá luôn cập nhật | prices
+? báo giá, giá cổ phiếu, tỷ giá, alpha vantage, trực tuyến
+Báo cáo cần giá của cổ phiếu và tiền tệ khác vào ngày của chúng.
+- Trong {{More}}, chạm {{Prices}}, rồi + để gõ một giá.
+- Hoặc bật {{Online prices}} với khóa miễn phí của chính bạn từ Alpha Vantage. Khi đó giá được kiểm tra khi bạn yêu cầu, và không bao giờ tự động.
+- Nhiều giá cùng lúc có thể lấy từ tệp CSV, ở {{Import lists from CSV}}.
+Mỗi lần mua và mỗi lần đổi tiền cũng để lại giá của ngày đó.
+@ shares, currencies, csv
+
+## currencies | Tài khoản bằng tiền tệ khác
+? ngoại tệ, đổi tiền, euro, du lịch, nhiều tiền tệ
+Mỗi tài khoản có một tiền tệ. Sổ của bạn cũng có một, và báo cáo dùng tiền tệ đó.
+1. Thêm tài khoản và chọn tiền tệ của nó.
+2. Khi tiền đi giữa hai tiền tệ, gõ cả hai số tiền: số đi ra, và số đến nơi. Saldima tính tỷ giá.
+3. Giữ tỷ giá cập nhật ở {{Prices}}, để bảng cân đối kế toán đúng.
+Khi tỷ giá thay đổi, những gì bạn có đáng giá hơn hoặc kém đi theo tiền tệ của bạn. Bảng cân đối kế toán hiển thị điều đó là lãi vốn chưa thực hiện.
+@ prices, transfer
+
+# Sổ và tệp của bạn
+
+## backup | Sao lưu sổ của bạn | backup
+? icloud, khôi phục, mất điện thoại, điện thoại mới, bản sao, mật khẩu
+Sổ của bạn chỉ nằm trên iPhone này. Mất điện thoại là mất sổ, trừ khi có bản sao lưu.
+1. Trong {{More}}, chạm {{Backup}}.
+2. Chọn một thư mục trong iCloud Drive, hoặc nơi khác không chỉ nằm trên điện thoại này.
+3. Khóa bằng mật khẩu nếu người khác vào được thư mục đó. Hãy ghi lại mật khẩu. Không ai khôi phục được nó.
+Từ đó Saldima lưu bản sao lưu khi bạn mở hoặc rời ứng dụng và có gì đó đã thay đổi. Mỗi ngày có thay đổi được giữ một bản.
+Để quay về, hoặc để chuyển sang điện thoại mới, chạm vào các sổ trong {{Accounts}}, rồi {{Open a GnuCash file or backup}}, và chọn một bản sao lưu từ thư mục đó.
+> Hãy thử một lần, trước khi bạn cần đến.
+@ copy, step
+
+## step | Làm việc trên điện thoại và trong GnuCash trên máy tính | file
+? đồng bộ, máy tính, cả hai, chia sẻ, icloud, dropbox
+Saldima có thể giữ một sổ đồng bộ với một tệp GnuCash.
+1. Đặt tệp trong iCloud Drive, hoặc nơi khác mà cả hai thiết bị đều vào được.
+2. Trong {{More}}, chạm {{GnuCash file}} rồi chọn tệp.
+Thay đổi ở bên này được đưa sang bên kia khi bạn mở hoặc rời Saldima.
+- Hãy đóng sổ trong GnuCash trên máy tính trước khi nhập gì trên điện thoại, rồi mở lại ở đó sau.
+- Nếu cả hai đều thay đổi, không có gì bị bỏ đi. Bạn được hỏi dùng bản nào, và bản kia được giữ thành một sổ riêng.
+@ open, backup
+
+## copy | Mang theo mọi thứ | copy
+? xuất, chia sẻ, kế toán, rời đi, zip, dữ liệu của mình
+Trong {{More}}, chạm {{Save a copy to Files}}. Bạn nhận một tệp zip gồm tệp GnuCash, biên lai, sao kê và danh sách giao dịch ngân hàng.
+GnuCash cho máy tính, miễn phí, mở tệp đó trên Windows, macOS và Linux. Kế toán của bạn cũng mở được nếu họ dùng nó.
+> Tệp zip không bị khóa. Đừng gửi qua email thông thường.
+@ csv, backup
+
+## csv | Bảng tính: xuất và nhập danh sách | exportLists
+? excel, numbers, csv, bảng, khách hàng, bảng giá, danh sách tài khoản
+{{Export to CSV}} ghi mọi tài khoản, hoặc mọi bút toán trong một thời gian, thành bảng cho Excel hoặc Numbers.
+{{Import lists from CSV}} lấy vào tài khoản, giá, khách hàng hoặc nhà cung cấp:
+1. Chọn nội dung của tệp, rồi chọn tệp.
+2. Xem mỗi dòng sẽ làm gì. Chưa có gì thay đổi.
+3. Chạm {{Add}}.
+Dòng đầu của tệp nên nêu tên các cột, như company, name, email. Để biết nó trông thế nào, hãy xuất các tài khoản của bạn và mở tệp đó.
+> Với giao dịch từ ngân hàng, hãy dùng {{Import statements}} chứ không dùng mục này.
+@ import, copy
+
+## lock | Ai có thể xem sổ của bạn
+? bảo mật, face id, mật mã, quyền riêng tư, mã hóa
+- Saldima chỉ mở bằng Face ID, Touch ID hoặc mật mã của bạn. Ở {{Settings}} bạn chọn sau bao lâu thì khóa.
+- Các tệp được iOS mã hóa và không thể đọc khi điện thoại đang khóa.
+- Không có máy chủ. Không có gì về bạn hay sổ của bạn bị thu thập.
+- Saldima chỉ kết nối đến nơi bạn yêu cầu: dịch vụ ngân hàng của bạn, giá với khóa của chính bạn, và trợ lý với khóa của chính bạn. Trước lần đầu, ứng dụng cho bạn xem trợ lý sẽ nhận những gì.
+- Liên kết ngân hàng, khóa và mật khẩu nằm trong Chuỗi khóa của điện thoại này, không nằm trong bản sao lưu. Trên điện thoại mới, bạn liên kết ngân hàng lại.
+@ backup, assistant
+
+## assistant | Nhờ trợ lý giúp | assistant
+? ai, claude, openai, chatgpt, khóa api, tự động
+Saldima chạy được mà không cần trợ lý. Với khóa của chính bạn cho Claude, OpenAI hoặc OpenCode, trợ lý có thể làm hai việc:
+- đọc sao kê mà bạn chỉ có dạng PDF
+- gợi ý hạng mục cho những cửa hàng mới với sổ của bạn
+1. Trong {{More}}, chạm {{Assistant}} rồi chọn một dịch vụ.
+2. Lấy khóa trên trang web của họ. Bạn cần có tín dụng ở đó. Gói thuê bao ứng dụng trò chuyện của họ là chuyện khác.
+3. Dán khóa rồi chạm {{Connect}}.
+Bạn được xem những gì sẽ gửi trước lần đầu. Số tài khoản và số thẻ được bỏ ra trước đó.
+> Trợ lý có thể nhầm. Saldima kiểm tra các tổng đến từng xu, và đánh dấu những gì trợ lý không chắc chắn.
+@ import, year, lock
+
+## year | Bắt kịp cả một năm | importStatements
+? chậm, bắt kịp, tồn đọng, hộp biên lai, sao kê cả năm, trễ
+Đã tháng 1 mà chưa nhập gì? Chỉ mất một buổi tối.
+1. Tải sao kê cả năm cho từng tài khoản và thẻ, dạng QFX, OFX hoặc CSV nếu được.
+2. Chạm {{Import statements}} rồi chọn cùng lúc mọi tệp của tài khoản đầu tiên.
+3. Đi qua các tháng theo thứ tự. Khi bạn đã chọn hạng mục cho một cửa hàng, các tháng sau tự nhận.
+4. Khi một tháng đã đủ, chạm {{Save and reconcile}}.
+5. Làm các tài khoản khác. Các khoản trả thẻ được ghép với ngân hàng, và chỉ tính một lần.
+6. Xem báo cáo thu nhập của năm, từng tháng một. Tháng không có tiền thuê là tháng còn thiếu gì đó.
+> Hãy bắt đầu với tài khoản có nhiều mục nhất. Tài khoản thứ hai nhanh hơn nhiều.
+@ import, review, taxes
+
+## locked | Khóa những gì đã xong | bookOptions
+? chỉ đọc, bảo vệ, đóng băng, kỳ đã khóa
+1. Trong {{More}}, chạm {{Book options}}.
+2. Bật {{Lock old entries}} và cho biết sau bao nhiêu ngày.
+Khi đó các bút toán cũ hơn có thể đọc và đối chiếu, nhưng không thể thay đổi, xóa hay thêm vào. GnuCash trên máy tính cũng theo thiết lập này.
+Nếu phải sửa gì đó, hãy tắt, sửa, rồi bật lại.
+Một số bút toán bị khóa vì lý do khác: chúng do hóa đơn tạo ra, hoặc đã vô hiệu. Hãy sửa hóa đơn, hoặc hoàn lại việc vô hiệu hóa.
+@ change, year-close
+
+# Khi có gì đó không ổn
+
+## imbalance | Imbalance và Orphan | check
+? mất cân đối, imbalance, orphan, thiếu hạng mục, chưa xếp chỗ, chưa phân loại
+Các tài khoản này gom tiền chưa có chỗ phù hợp: bút toán bị mất một bên, hoặc bút toán từ phần mềm khác vốn chưa bao giờ có.
+Đáng lẽ chúng phải trống. Nếu không, trang đầu của {{Accounts}} sẽ hiển thị.
+1. Chạm vào dòng đó để xem có gì.
+2. Mở từng bút toán, chạm {{Edit}} rồi chọn hạng mục đúng.
+{{Check and repair}}, ở {{More}}, dò toàn bộ sổ để tìm những bút toán như vậy. Nó cho bạn biết tìm thấy gì trước khi thay đổi bất cứ điều gì.
+@ change, month-end
+
+## merge | Hai tài khoản cho cùng một thứ | accounts
+? gộp, nhập làm một, tài khoản trùng, chuyển giao dịch
+1. Trong {{Show all accounts}}, giữ ngón tay trên tài khoản bạn không muốn giữ, rồi chạm {{Edit account}}.
+2. Chạm {{Delete account}}, rồi {{Move its transactions…}}.
+3. Chọn tài khoản bạn giữ lại.
+Mọi giao dịch của nó chuyển sang đó, và không mất gì. Hai tài khoản phải dùng cùng tiền tệ.
+@ accounts
+
+## missing | Có thứ không thấy đâu
+? mất, biến mất, không tìm thấy, trống, bị ẩn
+- Thiếu một tài khoản trong danh sách: có thể nó bị ẩn, hoặc chưa có giao dịch. Chạm dấu ba chấm và bật {{Show hidden and unused}}.
+- Thiếu một giao dịch: hãy xem trong {{Review}}, cả ở {{Skipped}}. Nó chỉ được tính khi đã xác nhận.
+- Ngân hàng không đưa gì mới: chạm {{Check bank now}}. Khoản trả bằng thẻ có thể mất vài ngày ngân hàng mới báo.
+- Cả sổ trông khác: có phải đang mở sổ khác không? Chạm vào các sổ ở trên cùng bên trái của {{Accounts}}.
+- Có thứ đã bị xóa: mở bản sao lưu của ngày hôm trước thành một sổ riêng, và nhập lại.
+@ find, backup, link
+
+## words | Những từ kế toán hay dùng
+? bảng thuật ngữ, từ điển, định nghĩa, ý nghĩa, thuật ngữ
+- Phải trả người bán: hóa đơn mua bạn chưa trả.
+- Phải thu khách hàng: hóa đơn bán khách chưa trả.
+- Dồn tích: tính một khoản khi nó xảy ra, không phải khi được trả.
+- Tài sản: thứ bạn sở hữu.
+- Hệ thống tài khoản: danh sách mọi tài khoản.
+- Bên có và bên nợ: hai bên của một bút toán. Không bên nào tốt hay xấu.
+- Khấu hao: giá của một thứ lớn, trải ra những năm bạn dùng nó.
+- Vốn chủ sở hữu: những gì bạn có trừ đi những gì bạn nợ.
+- Năm tài chính: mười hai tháng mà bạn khai thuế.
+- Sổ cái chung: mọi bút toán, theo từng tài khoản.
+- Gộp và ròng: trước và sau khi trừ đi một khoản.
+- Nợ phải trả: thứ bạn nợ.
+- Ghi sổ: đưa một khoản vào các tài khoản.
+- Đối chiếu: kiểm tra sổ của bạn với sao kê.
+- Lợi nhuận giữ lại: lợi nhuận các năm trước còn ở lại trong doanh nghiệp.
+- Bảng cân đối thử: mọi số dư trong một danh sách, để thấy hai bên bằng nhau.
+- Xóa sổ: thứ bạn từ bỏ và tính là chi phí.
+@ kinds, double

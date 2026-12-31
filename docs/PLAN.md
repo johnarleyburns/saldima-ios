@@ -381,7 +381,7 @@ The other banks outside the US (6b.2, 6b.3, 6b.5 and 6b.6) come after the releas
     translation in any language that the app has.
   - [ ] 8.3b The languages. Done: Arabic, Chinese (simplified and traditional), Dutch, French, German, Italian,
     Japanese, Korean, Portuguese (Brazil and Portugal), Russian, Spanish, Swedish, Danish, Norwegian,
-    Finnish, Polish, Czech, Catalan, Ukrainian, Greek, Turkish, Hungarian. To do: the other store languages.
+    Finnish, Polish, Czech, Catalan, Ukrainian, Greek, Turkish, Hungarian, Romanian, Slovak, Croatian, Hebrew, Hindi, Indonesian, Vietnamese, Bulgarian. To do: the other store languages.
     Words that GnuCash users know (owner, December 31, 2026): a bookkeeping term is the one that GnuCash shows in that
     language, unless that one is wrong or misleading there. Single terms only: its sentences are not copied.
   - [ ] 8.3c Store pictures in each language: the `screenshots` workflow takes a list of languages.
