@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+import SaldimaCore
+
+/// A report that somebody wrote for GnuCash, in a file ending in .scm. It gets a copy of the book to read, and what
+/// it makes is a page. It can reach no file, no network and nothing else of the phone.
+public struct ReportFile: Sendable, Equatable {
+    public struct Report: Identifiable, Equatable, Sendable {
+        public let name: String
+        /// What the file calls it when nobody else reads. Its name when it has none.
+        public let id: String
+        public let tip: String
+        public var choices: [ReportChoice]
+    }
+
+    /// In the words of the language, for whoever wrote the file.
+    public struct Page: Equatable, Sendable {
+        /// Everything that can be chosen, as it is on this page.
+        public let choices: [ReportChoice]
+        public let html: String
+    }
+
+    public struct Trouble: Error, Equatable, Sendable {
+        public let message: String
+        /// It was stopped because it did not come to an end.
+        public let isEndless: Bool
+    }
+
+    public let text: String
+    public init(text: String) { self.text = text }
+
+    /// All reports of the file, with what can be chosen about each.
+    func reports(_ book: SchemeBook, _ locale: Locale, limit: Int = 200_000_000) throws -> [Report] {
+        try telling {
+            let (machine, desk) = try machine(book, locale, limit)
+            let options = SchemeOptions(desk: desk, machine: machine)
+            return try found(machine).map { one in
+                Report(name: one.name, id: one.id, tip: one.tip, choices: shown(try base(one, machine), options))
+            }
+        }
+    }
+
+    /// The page of one, as HTML that needs nothing from anywhere.
+    func page(_ id: String, _ choices: [String: ReportChoice.Value], _ book: SchemeBook, _ locale: Locale, limit: Int = 200_000_000) throws -> Page {
+        try telling {
+            let (machine, desk) = try machine(book, locale, limit)
+            guard let one = try found(machine).first(where: { $0.id == id }) else { throw SchemeError(key: "misc-error", message: "No such report: \(id)") }
+            let base = try base(one, machine), options = SchemeOptions(desk: desk, machine: machine)
+            for option in base.options { if let value = choices[option.section + "/" + option.title] { options.set(option, to: value) } }
+            let all = shown(base, options)
+            guard let make = machine.value(of: "%make-report") else { throw SchemeError(key: "misc-error", message: "report") }
+            let made = try machine.call(one.renderer, [machine.call(make, [.text(one.name), .thing(base)])])
+            if case .string(let text) = made { return Page(choices: all, html: Self.whole(text.text, "", one.name)) }
+            guard let document = SchemeLibrary.maybe(made, SchemeDocument.self) else { throw SchemeError.wrongType("renderer", made) }
+            return try Page(choices: all, html: Self.whole(SchemePainter().body(document), document.styleText, document.title.isEmpty ? one.name : document.title))
+        }
+    }
+
+    private func shown(_ base: SchemeOptionBase, _ options: SchemeOptions) -> [ReportChoice] { base.sorted.filter { $0.kind != .hidden }.map(options.choice) }
+
+    private struct Found {
+        let name: String
+        let id: String
+        let tip: String
+        let generator: SchemeValue
+        let renderer: SchemeValue
+    }
+
+    private func telling<Value>(_ work: () throws -> Value) throws -> Value {
+        do { return try work() } catch let error as SchemeError { throw Trouble(message: error.message, isEndless: error.isFinal) }
+    }
+
+    private func machine(_ book: SchemeBook, _ locale: Locale, _ limit: Int) throws -> (SchemeMachine, SchemeDesk) {
+        let machine = try SchemeMachine(), desk = try SchemeDesk(book, locale)
+        try SchemeLibrary(desk: desk, machine: machine).add()
+        machine.limit = machine.steps + limit
+        _ = try machine.run(text)
+        return (machine, desk)
+    }
+
+    private func found(_ machine: SchemeMachine) throws -> [Found] {
+        (machine.value(of: "%reports")?.array ?? []).compactMap { one in
+            guard let parts = one.array, parts.count == 5, parts[2].isProcedure else { return nil }
+            let name = parts[0].isTrue ? parts[0].displayed : "?"
+            return Found(name: name, id: parts[3].isTrue ? parts[3].displayed : name, tip: parts[4].isTrue ? parts[4].displayed : "", generator: parts[1], renderer: parts[2])
+        }
+    }
+
+    private func base(_ one: Found, _ machine: SchemeMachine) throws -> SchemeOptionBase {
+        let base = SchemeLibrary.maybe(try machine.call(one.generator, []), SchemeOptionBase.self) ?? SchemeOptionBase()
+        // Every report has a name that can be changed.
+        if base.find("General", "Report name") == nil {
+            base.put(SchemeOption("General", "Report name", "0a", "", .text(lines: false), .text(one.name)))
+        }
+        return base
+    }
+
+    private static func whole(_ body: String, _ style: String, _ title: String) -> String {
+        """
+        <!DOCTYPE html>
+        <html dir="auto"><head><meta charset="utf-8">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>\(title.replacing("&", with: "&amp;").replacing("<", with: "&lt;"))</title>
+        <style>
+        :root { color-scheme: light dark; }
+        body { font: -apple-system-body; background: transparent; margin: 16px; }
+        table { border-collapse: collapse; margin: 0 0 16px; }
+        tr { background: transparent; }
+        th { text-align: start; }
+        td, th { vertical-align: top; }
+        .number-cell, .total-number-cell, .number-header { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .total-number-cell, .total-label-cell { font-weight: 600; }
+        .column-heading-center, .centered-label-cell { text-align: center; }
+        .column-heading-right { text-align: end; }
+        .neg { color: #c5221f; }
+        svg { max-width: 640px; width: 100%; height: auto; font-size: 11px; }
+        svg text { fill: currentColor; }
+        .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+        @media (prefers-color-scheme: dark) { .neg { color: #ff8a80; } }
+        \(style.replacing("</", with: ""))
+        </style></head><body>\(body)</body></html>
+        """
+    }
+}
+
+extension BookStore {
+    /// What a file has in it, for this book. `today` is "2026-01-31".
+    public nonisolated func reports(in file: ReportFile, today: String, locale: Locale) async throws -> [ReportFile.Report] {
+        try await file.reports(schemeBook(today: today), locale)
+    }
+
+    public nonisolated func page(of id: String, in file: ReportFile, _ choices: [String: ReportChoice.Value], today: String, locale: Locale) async throws -> ReportFile.Page {
+        try await file.page(id, choices, schemeBook(today: today), locale)
+    }
+
+    private func schemeBook(today: String) throws -> SchemeBook { try schemeBook(now: SchemeDates.neutral(SchemeDates.time(today) ?? 0)) }
+}

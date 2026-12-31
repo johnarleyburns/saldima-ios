@@ -1,0 +1,122 @@
+{
+ "book": "currency-desktop",
+ "day": "2026-12-31",
+ "answers": [
+  {
+   "line": "(define root (gnc-get-current-root-account))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define all (gnc-account-get-descendants-sorted root))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define usd (gnc-default-report-currency))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-commodity-get-mnemonic usd)",
+   "answer": "\"USD\""
+  },
+  {
+   "line": "(map (lambda (c) (list (gnc-commodity-get-namespace c) (gnc-commodity-get-mnemonic c) (gnc-commodity-get-fraction c))) (gnc:accounts-get-commodities all #f))",
+   "answer": "((\"CURRENCY\" \"KWD\" 1000) (\"CURRENCY\" \"JPY\" 1) (\"INVENTED\" \"ACME\" 10000) (\"INVENTED\" \"FUND\" 1000) (\"CURRENCY\" \"GBP\" 100) (\"CURRENCY\" \"EUR\" 100) (\"CURRENCY\" \"USD\" 100))"
+  },
+  {
+   "line": "(define now (gnc-dmy2time64-end 31 12 2026))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define all-of-it (gnc:account-get-comm-balance-at-date root now #t))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(all-of-it 'format (lambda (c a) (list (gnc-commodity-get-mnemonic c) a)) #f)",
+   "answer": "((\"GBP\" 100) (\"FUND\" 33333/1000) (\"ACME\" 17) (\"KWD\" 801/8) (\"JPY\" 50000) (\"EUR\" 1520) (\"USD\" -4599) (\"\" 0))"
+  },
+  {
+   "line": "(define assets (car all))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define sum (gnc:account-get-comm-balance-at-date assets now #t))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map (lambda (source) (list source (gnc:monetary->string (gnc:sum-collector-commodity sum usd (gnc:case-exchange-fn source usd now))))) '(average-cost weighted-average pricedb-latest pricedb-nearest))",
+   "answer": "((average-cost \"$24,474.84\") (weighted-average \"$24,760.81\") (pricedb-latest \"$25,112.33\") (pricedb-nearest \"$25,112.33\"))"
+  },
+  {
+   "line": "(map (lambda (source) (map (lambda (c) (let ((x ((gnc:case-exchange-fn source usd now) (gnc:make-gnc-monetary c 100) usd))) (if (gnc:gnc-monetary? x) (gnc:monetary->string x) x))) (gnc:accounts-get-commodities all usd))) '(average-cost weighted-average pricedb-latest pricedb-nearest))",
+   "answer": "((\"$325 + 475/801\" \"$0.68\" \"$9,823 + 9/17\" \"$1,500 + 500/33333\" \"$130.00\" \"$107 + 33/76\") (\"$325 + 475/801\" \"$0.68\" \"$11,000.00\" \"$1,500 + 500/33333\" \"$130.00\" \"$111 + 79/126\") (\"$336.30\" \"$0.64\" \"$13,106.25\" \"$1,500.00\" \"$0.00\" \"$118.00\") (\"$336.30\" \"$0.64\" \"$13,106.25\" \"$1,500.00\" \"$0.00\" \"$118.00\"))"
+  },
+  {
+   "line": "(map (lambda (source) (map (lambda (c) (let ((x ((gnc:case-exchange-time-fn source usd (gnc:accounts-get-commodities all usd) (gnc-dmy2time64-end 1 6 2026) 0 100) (gnc:make-gnc-monetary c 100) usd (gnc-dmy2time64-end 1 3 2026)))) (if (gnc:gnc-monetary? x) (gnc:monetary->string x) x))) (gnc:accounts-get-commodities all usd))) '(average-cost weighted-average pricedb-latest pricedb-nearest))",
+   "answer": "((\"$325 + 475/801\" \"$0.68\" \"$10,000.00\" \"$0.00\" \"$0.00\" \"$110.00\") (\"$325 + 475/801\" \"$0.68\" \"$10,000.00\" \"$0.00\" \"$0.00\" \"$110.00\") (\"$336.30\" \"$0.64\" \"$13,106.25\" \"$1,500.00\" \"$0.00\" \"$118.00\") (\"$327.75\" \"$0.68\" \"$10,000.00\" \"$1,500.00\" \"$0.00\" \"$115.00\"))"
+  },
+  {
+   "line": "(map (lambda (a) (list (xaccAccountGetName a) (gnc:monetary->string (gnc:make-gnc-monetary (xaccAccountGetCommodity a) (xaccAccountGetBalance a))))) (filter (lambda (a) (not (equal? (xaccAccountGetName a) \"Dinars\"))) all))",
+   "answer": "((\"Assets\" \"$0.00\") (\"Yen\" \"JP¥50,000.\") (\"Broker\" \"$0.00\") (\"Acme\" \"17. ACME\") (\"Fund\" \"33.333 FUND\") (\"Bank\" \"$19,305.90\") (\"Euro bank\" \"€2,050.50\") (\"Pounds\" \"£100.00\") (\"Euro card\" \"-€45.67\") (\"Income\" \"$0.00\") (\"Euro sales\" \"-€850.50\") (\"Salary\" \"-$4,000.00\") (\"Expenses\" \"$0.00\") (\"Fees\" \"$7.00\") (\"Food\" \"$88.10\") (\"Paris\" \"€365.67\") (\"Equity\" \"-$20,000.00\"))"
+  },
+  {
+   "line": "(map (lambda (a) (map (lambda (s) (list (xaccSplitGetSharePrice s) (xaccSplitGetAmount s) (xaccSplitGetValue s))) (xaccAccountGetSplitList a))) (filter gnc:account-has-shares? all))",
+   "answer": "(((100 10 1000) (110 12 1320) (130 -5 -650)) ((500000/33333 33333/1000 500)))"
+  },
+  {
+   "line": "(define db (gnc-pricedb-get-db (gnc-get-current-book)))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map (lambda (c) (let ((p (gnc-pricedb-lookup-latest db c usd))) (if (null? p) p (list (gnc-price-get-value p) (qof-print-date (gnc-price-get-time64 p)) (gnc-commodity-get-mnemonic (gnc-price-get-currency p)))))) (gnc:accounts-get-commodities all usd))",
+   "answer": "(() (621/4 \"11/30/26\" \"JPY\") (2097/16 \"11/01/26\" \"USD\") (15 \"05/20/26\" \"USD\") () (59/50 \"12/20/26\" \"USD\"))"
+  },
+  {
+   "line": "(map (lambda (c) (let ((p (gnc-pricedb-lookup-nearest-in-time64 db c usd (gnc-dmy2time64-end 1 3 2026)))) (if (null? p) p (list (gnc-price-get-value p) (qof-print-date (gnc-price-get-time64 p)))))) (gnc:accounts-get-commodities all usd))",
+   "answer": "(() (295/2 \"02/01/26\") (100 \"02/10/26\") (15 \"05/20/26\") () (23/20 \"03/31/26\"))"
+  },
+  {
+   "line": "(map (lambda (c) (length (gnc-pricedb-get-prices db c usd))) (gnc:accounts-get-commodities all usd))",
+   "answer": "(0 0 3 1 0 4)"
+  },
+  {
+   "line": "(map (lambda (f) (f 'format (lambda (c a) (list (gnc-commodity-get-mnemonic c) a)) #f)) (list (gnc:account-get-comm-value-at-date assets now #t)))",
+   "answer": "(((\"EUR\" 1101/2) (\"USD\" 238819/10)))"
+  },
+  {
+   "line": "(define acme (xaccAccountGetCommodity (gnc-account-lookup-by-name (gnc-get-current-root-account) \"Acme\")))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define usd (gnc-default-report-currency))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map (lambda (x) (xaccPrintAmount x (gnc-commodity-print-info usd #t))) '(-4/3 -1/3 7/3 10000/3))",
+   "answer": "(\"-$1 - 1/3\" \"-$1/3\" \"$2 + 1/3\" \"$3,333 + 1/3\")"
+  },
+  {
+   "line": "(map (lambda (x) (xaccPrintAmount x (gnc-commodity-print-info acme #t))) '(-4/3 5/2 1/8 12345 1/100000))",
+   "answer": "(\"-1 - 1/3 ACME\" \"2.5 ACME\" \"0.125 ACME\" \"12,345. ACME\" \"0.00001 ACME\")"
+  },
+  {
+   "line": "(map (lambda (x) (xaccPrintAmount x (gnc-commodity-print-info acme #f))) '(-4/3 5/2 1/8 12345))",
+   "answer": "(\"-1 - 1/3\" \"2.5\" \"0.125\" \"12,345.\")"
+  },
+  {
+   "line": "(map (lambda (x) (xaccPrintAmount x (gnc-account-print-info (gnc-account-lookup-by-name (gnc-get-current-root-account) \"Acme\") #f))) '(-4/3 5/2 1/8 12345))",
+   "answer": "(\"-1 - 1/3\" \"2.5\" \"0.125\" \"12,345.\")"
+  },
+  {
+   "line": "(map (lambda (x) (xaccPrintAmount x (gnc-share-print-info-places 4))) '(-4/3 5/2 1/8 12345 1/100000))",
+   "answer": "(\"-1.3333\" \"2.5000\" \"0.1250\" \"12,345.0000\" \"0.0000\")"
+  },
+  {
+   "line": "(map (lambda (x) (gnc:default-html-gnc-monetary-renderer (gnc:make-gnc-monetary acme x) #f)) '(-4/3 5/2 1/8 12345 1/100000))",
+   "answer": "(\"-1.3333 ACME\" \"2.5 ACME\" \"0.125 ACME\" \"12,345. ACME\" \"0. ACME\")"
+  },
+  {
+   "line": "(gnc:monetary->string ((gnc:case-exchange-fn 'pricedb-latest usd now) (gnc:make-gnc-monetary (xaccAccountGetCommodity (gnc-account-lookup-by-name (gnc-get-current-root-account) \"Yen\")) 1) usd))",
+   "answer": "\"$0.01\""
+  }
+ ]
+}

@@ -547,6 +547,19 @@ Vaak is het een van deze dingen:
 De {{Balance forecast}} kijkt vooruit: die toont hoe je saldo verloopt met alles wat gepland is.
 @ income-statement, repeat, owner
 
+## own-reports | Een rapport gebruiken dat voor GnuCash is geschreven | reports
+? scheme, scm, eigen rapport, guile, aangepast
+Heeft iemand een rapport voor GnuCash geschreven, in een bestand dat eindigt op .scm? Het kan ook hier werken.
+1. Zet het bestand in de app Bestanden.
+2. Open bij {{All reports}} het menu bovenaan en tik op {{Add a report file}}.
+3. Het rapport staat nu onder {{From files}}. {{Options}} laat zien wat je kunt kiezen.
+4. {{Text of the file}} in het menu {{Share}} laat zien wat het bestand doet.
+Zo’n bestand kan het geopende boek lezen en een pagina tekenen. Het kan het boek niet veranderen, geen andere bestanden openen en niet op internet komen.
+- Rapporten over facturen, klanten en budgetten werken zo nog niet.
+- Grafieken zijn eenvoudiger dan op een computer.
+- Veeg het rapport naar links om het bestand te verwijderen.
+@ reports
+
 ## budget | Plannen met een budget | budget
 ? begroting, plan, doel, uitgaven beperken, prognose
 1. Tik bij {{More}} op {{Budget}} en dan op {{Make a budget}}.

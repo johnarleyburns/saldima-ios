@@ -547,6 +547,19 @@ Muitas vezes é um destes motivos:
 A {{Balance forecast}} olha para a frente: mostra como o saldo evolui com tudo o que está agendado.
 @ income-statement, repeat, owner
 
+## own-reports | Usar um relatório escrito para o GnuCash | reports
+? scheme, scm, relatório próprio, guile, personalizado
+Alguém escreveu um relatório para o GnuCash, em um arquivo que termina em .scm? Ele também pode funcionar aqui.
+1. Coloque o arquivo no app Arquivos.
+2. Em {{All reports}}, abra o menu no alto e toque em {{Add a report file}}.
+3. O relatório está agora em {{From files}}. {{Options}} mostra o que se pode escolher.
+4. {{Text of the file}}, no menu {{Share}}, mostra o que o arquivo faz.
+Um arquivo assim pode ler o livro aberto e desenhar uma página. Ele não pode mudar o livro, abrir outros arquivos nem usar a internet.
+- Relatórios sobre faturas, clientes e orçamentos ainda não funcionam assim.
+- Os gráficos são mais simples do que em um computador.
+- Para apagar um arquivo, deslize o relatório para a esquerda.
+@ reports
+
 ## budget | Planejar com um orçamento | budget
 ? plano, meta, limitar gastos, previsão
 1. Em {{More}}, toque em {{Budget}} e depois em {{Make a budget}}.

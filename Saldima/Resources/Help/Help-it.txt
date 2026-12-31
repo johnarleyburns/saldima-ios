@@ -547,6 +547,19 @@ Spesso è una di queste cose:
 La {{Balance forecast}} guarda avanti: mostra come si muove il tuo saldo con tutto ciò che è pianificato.
 @ income-statement, repeat, owner
 
+## own-reports | Usare un resoconto scritto per GnuCash | reports
+? scheme, scm, resoconto personalizzato, guile
+Qualcuno ha scritto un resoconto per GnuCash, in un file che finisce in .scm? Può funzionare anche qui.
+1. Metti il file nell’app File.
+2. In {{All reports}}, apri il menu in alto e tocca {{Add a report file}}.
+3. Ora il resoconto è sotto {{From files}}. {{Options}} mostra che cosa si può scegliere.
+4. {{Text of the file}}, nel menu {{Share}}, mostra che cosa fa il file.
+Un file così può leggere il libro aperto e disegnare una pagina. Non può cambiare il libro, aprire altri file o andare su internet.
+- I resoconti su fatture, clienti e budget non funzionano ancora in questo modo.
+- I grafici sono più semplici che su un computer.
+- Per eliminare un file, scorri il suo resoconto verso sinistra.
+@ reports
+
 ## budget | Pianificare con un budget | budget
 ? piano, obiettivo, limitare le spese, previsione
 1. In {{More}}, tocca {{Budget}}, poi {{Make a budget}}.

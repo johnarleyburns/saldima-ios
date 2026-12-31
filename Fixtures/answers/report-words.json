@@ -1,0 +1,1154 @@
+{
+ "book": "ledger-desktop",
+ "day": "2026-12-31",
+ "answers": [
+  {
+   "line": "(define root (gnc-get-current-root-account))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define all (gnc-account-get-descendants-sorted root))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map xaccAccountGetName all)",
+   "answer": "(\"Assets\" \"Owed to us\" \"Cash\" \"Bank\" \"Card\" \"Loan\" \"Capital\" \"Income\" \"Sales\" \"Interest\" \"Expenses\" \"Office\" \"Paper\" \"Rent\")"
+  },
+  {
+   "line": "(map xaccAccountGetName (gnc-account-get-children root))",
+   "answer": "(\"Assets\" \"Card\" \"Loan\" \"Capital\" \"Income\" \"Expenses\")"
+  },
+  {
+   "line": "(map xaccAccountGetType all)",
+   "answer": "(2 2 1 0 3 4 10 8 8 8 9 9 9 9)"
+  },
+  {
+   "line": "(list ACCT-TYPE-BANK ACCT-TYPE-CASH ACCT-TYPE-ASSET ACCT-TYPE-CREDIT ACCT-TYPE-LIABILITY ACCT-TYPE-STOCK ACCT-TYPE-MUTUAL ACCT-TYPE-CURRENCY ACCT-TYPE-INCOME ACCT-TYPE-EXPENSE ACCT-TYPE-EQUITY ACCT-TYPE-RECEIVABLE ACCT-TYPE-PAYABLE ACCT-TYPE-ROOT ACCT-TYPE-TRADING ACCT-TYPE-INVALID ACCT-TYPE-NONE)",
+   "answer": "(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 -1 -1)"
+  },
+  {
+   "line": "(map (lambda (a) (xaccAccountTypeEnumAsString (xaccAccountGetType a))) all)",
+   "answer": "(\"ASSET\" \"ASSET\" \"CASH\" \"BANK\" \"CREDIT\" \"LIABILITY\" \"EQUITY\" \"INCOME\" \"INCOME\" \"INCOME\" \"EXPENSE\" \"EXPENSE\" \"EXPENSE\" \"EXPENSE\")"
+  },
+  {
+   "line": "(map (lambda (a) (xaccAccountGetTypeStr (xaccAccountGetType a))) all)",
+   "answer": "(\"Asset\" \"Asset\" \"Cash\" \"Bank\" \"Credit Card\" \"Liability\" \"Equity\" \"Income\" \"Income\" \"Income\" \"Expense\" \"Expense\" \"Expense\" \"Expense\")"
+  },
+  {
+   "line": "(map xaccAccountGetCode all)",
+   "answer": "(\"1000\" \"\" \"1100\" \"1200\" \"2100\" \"2200\" \"3000\" \"4000\" \"4100\" \"4200\" \"5000\" \"5100\" \"5110\" \"5200\")"
+  },
+  {
+   "line": "(map xaccAccountGetDescription all)",
+   "answer": "(\"\" \"\" \"In the drawer\" \"The account at the corner\" \"Blue card\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"For the shop\")"
+  },
+  {
+   "line": "(map xaccAccountGetNotes all)",
+   "answer": "(\"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\")"
+  },
+  {
+   "line": "(map xaccAccountGetColor all)",
+   "answer": "(\"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\")"
+  },
+  {
+   "line": "(map xaccAccountGetPlaceholder all)",
+   "answer": "(#f #f #f #f #f #f #f #f #f #f #f #f #f #f)"
+  },
+  {
+   "line": "(map xaccAccountGetHidden all)",
+   "answer": "(#f #f #f #f #f #f #f #f #f #f #f #f #f #f)"
+  },
+  {
+   "line": "(map xaccAccountIsHidden all)",
+   "answer": "(#f #f #f #f #f #f #f #f #f #f #f #f #f #f)"
+  },
+  {
+   "line": "(map xaccAccountGetTaxRelated all)",
+   "answer": "(#f #f #f #f #f #f #f #f #f #f #f #f #f #f)"
+  },
+  {
+   "line": "(map xaccAccountGetBalance all)",
+   "answer": "(0 0 699/10 40659/50 799/100 -900 -2195 0 -2261/2 -117/100 0 15/2 881/10 3240)"
+  },
+  {
+   "line": "(define bank (gnc-account-lookup-by-name root \"Bank\"))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-account-lookup-by-name root \"Nothing\")",
+   "answer": "()"
+  },
+  {
+   "line": "(gncAccountGetGUID bank)",
+   "answer": "\"08a9c76561f4488a82d4e347b51f6476\""
+  },
+  {
+   "line": "(gnc-account-get-current-depth bank)",
+   "answer": "2"
+  },
+  {
+   "line": "(gnc-account-get-tree-depth root)",
+   "answer": "4"
+  },
+  {
+   "line": "(xaccAccountGetName (gnc-account-get-parent bank))",
+   "answer": "\"Assets\""
+  },
+  {
+   "line": "(gnc-account-get-parent root)",
+   "answer": "()"
+  },
+  {
+   "line": "(gnc-account-n-children root)",
+   "answer": "6"
+  },
+  {
+   "line": "(equal? bank (gnc-account-lookup-by-code root \"1200\"))",
+   "answer": "#t"
+  },
+  {
+   "line": "(let ((h (make-hash-table))) (hash-set! h bank 1) (hash-ref h (gnc-account-lookup-by-code root \"1200\")))",
+   "answer": "1"
+  },
+  {
+   "line": "(define splits (xaccAccountGetSplitList bank))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(length splits)",
+   "answer": "18"
+  },
+  {
+   "line": "(define s1 (car splits))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(xaccSplitGetAmount s1)",
+   "answer": "3000"
+  },
+  {
+   "line": "(xaccSplitGetValue s1)",
+   "answer": "3000"
+  },
+  {
+   "line": "(map xaccSplitGetAmount splits)",
+   "answer": "(3000 -800 -800 450 117/100 -800 241/2 -2599/100 200 0 -820 1000 -820 -205/2 -40 -30 -20 300)"
+  },
+  {
+   "line": "(map xaccSplitGetBalance splits)",
+   "answer": "(3000 2200 1400 1850 185117/100 105117/100 117167/100 28642/25 33642/25 33642/25 13142/25 38142/25 17642/25 30159/50 28159/50 26659/50 25659/50 40659/50)"
+  },
+  {
+   "line": "(map xaccSplitGetMemo splits)",
+   "answer": "(\"\" \"December\" \"January\" \"\" \"\" \"February\" \"\" \"\" \"\" \"\" \"March\" \"\" \"April\" \"\" \"\" \"first\" \"second\" \"\")"
+  },
+  {
+   "line": "(map xaccSplitGetAction splits)",
+   "answer": "(\"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\")"
+  },
+  {
+   "line": "(map xaccSplitGetReconcile splits)",
+   "answer": "(#\\y #\\y #\\y #\\y #\\y #\\c #\\c #\\c #\\n #\\v #\\n #\\n #\\n #\\n #\\n #\\n #\\n #\\n)"
+  },
+  {
+   "line": "(map xaccSplitGetDateReconciled splits)",
+   "answer": "(1767204000 1767204000 1769882400 1769882400 1769882400 0 0 0 0 0 0 0 0 0 0 0 0 0)"
+  },
+  {
+   "line": "(map xaccSplitGetSharePrice splits)",
+   "answer": "(1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1)"
+  },
+  {
+   "line": "(map (lambda (s) (xaccSplitGetCorrAccountName s)) splits)",
+   "answer": "(\"Capital\" \"Rent\" \"Rent\" \"Sales\" \"Interest\" \"Rent\" \"Owed to us\" \"Card\" \"-- Split Transaction --\" \"Sales\" \"Rent\" \"Loan\" \"Rent\" \"-- Split Transaction --\" \"Cash\" \"-- Split Transaction --\" \"-- Split Transaction --\" \"Sales\")"
+  },
+  {
+   "line": "(map (lambda (s) (xaccSplitGetCorrAccountCode s)) splits)",
+   "answer": "(\"3000\" \"5200\" \"5200\" \"4100\" \"4200\" \"5200\" \"\" \"2100\" \"Split\" \"4100\" \"5200\" \"2200\" \"5200\" \"Split\" \"1100\" \"Split\" \"Split\" \"4100\")"
+  },
+  {
+   "line": "(define t1 (xaccSplitGetParent s1))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map (lambda (s) (xaccTransGetDate (xaccSplitGetParent s))) splits)",
+   "answer": "(1764327540 1765796340 1767351540 1767610740 1769857140 1770029940 1770116340 1771066740 1771066740 1771239540 1772362740 1772967540 1775041140 1775473140 1782817140 1782903540 1782903540 1798369140)"
+  },
+  {
+   "line": "(map (lambda (s) (xaccTransGetNum (xaccSplitGetParent s))) splits)",
+   "answer": "(\"\" \"101\" \"102\" \"7\" \"\" \"103\" \"\" \"\" \"11\" \"12\" \"104\" \"\" \"105\" \"\" \"\" \"\" \"\" \"13\")"
+  },
+  {
+   "line": "(map (lambda (s) (xaccTransGetDescription (xaccSplitGetParent s))) splits)",
+   "answer": "(\"Start\" \"Rent\" \"Rent\" \"Sale to Ann\" \"Interest\" \"Rent\" \"Bob\" \"Card\" \"Sale, some in cash\" \"Sale to Ann\" \"rent\" \"Loan\" \"Rent\" \"Loan\" \"Between accounts\" \"Twice in one account\" \"Twice in one account\" \"Sale to Zoe\")"
+  },
+  {
+   "line": "(map (lambda (s) (xaccTransGetNotes (xaccSplitGetParent s))) splits)",
+   "answer": "(\"\" \"\" \"\" \"\" \"\" \"\" \"\" \"\" \"The market on Saturday\" \"Voided transaction\" \"\" \"From my aunt\" \"\" \"\" \"\" \"\" \"\" \"\")"
+  },
+  {
+   "line": "(map (lambda (s) (xaccTransGetVoidStatus (xaccSplitGetParent s))) splits)",
+   "answer": "(#f #f #f #f #f #f #f #f #f #t #f #f #f #f #f #f #f #f)"
+  },
+  {
+   "line": "(map (lambda (s) (xaccTransCountSplits (xaccSplitGetParent s))) splits)",
+   "answer": "(2 2 2 2 2 2 2 2 3 2 2 2 2 3 2 3 3 2)"
+  },
+  {
+   "line": "(xaccTransGetDateEntered t1)",
+   "answer": "1764352800"
+  },
+  {
+   "line": "(xaccTransRetDatePosted t1)",
+   "answer": "1764327540"
+  },
+  {
+   "line": "(map xaccAccountGetName (map xaccSplitGetAccount (xaccTransGetSplitList t1)))",
+   "answer": "(\"Bank\" \"Capital\")"
+  },
+  {
+   "line": "(xaccSplitGetMemo (xaccTransGetSplit t1 1))",
+   "answer": "\"\""
+  },
+  {
+   "line": "(xaccTransGetTxnType t1)",
+   "answer": "#\\nul"
+  },
+  {
+   "line": "(xaccTransGetIsClosingTxn t1)",
+   "answer": "#f"
+  },
+  {
+   "line": "(xaccTransGetReadOnly t1)",
+   "answer": "\"\""
+  },
+  {
+   "line": "(xaccTransGetDocLink t1)",
+   "answer": "\"\""
+  },
+  {
+   "line": "(gncTransGetGUID t1)",
+   "answer": "\"d6c56aff371c472cb1c7abdbf5ca0d47\""
+  },
+  {
+   "line": "(gncSplitGetGUID s1)",
+   "answer": "\"90075edbd1aa4579a8c6366086903b28\""
+  },
+  {
+   "line": "(define usd (xaccAccountGetCommodity bank))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(list (gnc-commodity-get-mnemonic usd) (gnc-commodity-get-namespace usd) (gnc-commodity-get-fullname usd) (gnc-commodity-get-printname usd) (gnc-commodity-get-fraction usd) (gnc-commodity-is-currency usd) (gnc-commodity-is-iso usd) (gnc-commodity-get-unique-name usd) (gnc-commodity-get-nice-symbol usd) (gnc-commodity-get-user-symbol usd) (gnc-commodity-get-default-symbol usd))",
+   "answer": "(\"USD\" \"CURRENCY\" \"US Dollar\" \"USD (US Dollar)\" 100 #t #t \"CURRENCY::USD\" \"$\" \"\" \"$\")"
+  },
+  {
+   "line": "(gnc-commodity-equiv usd (gnc-default-currency))",
+   "answer": "#t"
+  },
+  {
+   "line": "(gnc-reverse-balance bank)",
+   "answer": "#f"
+  },
+  {
+   "line": "(map gnc-reverse-balance all)",
+   "answer": "(#f #f #f #f #t #t #t #t #t #t #f #f #f #f)"
+  },
+  {
+   "line": "(xaccAccountGetBalanceAsOfDate bank (gnc-dmy2time64-end 1 3 2026))",
+   "answer": "13142/25"
+  },
+  {
+   "line": "(xaccAccountGetReconciledBalance bank)",
+   "answer": "185117/100"
+  },
+  {
+   "line": "(xaccAccountGetClearedBalance bank)",
+   "answer": "28642/25"
+  },
+  {
+   "line": "(xaccAccountGetPresentBalance bank)",
+   "answer": "40659/50"
+  },
+  {
+   "line": "(xaccPrintAmount 1234567/100 (gnc-default-print-info #t))",
+   "answer": "\"$12,345.67\""
+  },
+  {
+   "line": "(xaccPrintAmount -1234567/100 (gnc-default-print-info #f))",
+   "answer": "\"-12,345.67\""
+  },
+  {
+   "line": "(xaccPrintAmount 1/3 (gnc-commodity-print-info usd #t))",
+   "answer": "\"$1/3\""
+  },
+  {
+   "line": "(xaccPrintAmount 5 (gnc-account-print-info bank #t))",
+   "answer": "\"$5.00\""
+  },
+  {
+   "line": "(xaccPrintAmount 5/2 (gnc-share-print-info-places 4))",
+   "answer": "\"2.5000\""
+  },
+  {
+   "line": "(define root (gnc-get-current-root-account))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define all (gnc-account-get-descendants-sorted root))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define bank (gnc-account-lookup-by-name root \"Bank\"))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define usd (xaccAccountGetCommodity bank))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define eur (gnc-commodity-table-lookup (gnc-commodity-table-get-table (gnc-get-current-book)) \"CURRENCY\" \"EUR\"))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define m (gnc:make-gnc-monetary usd 5/2))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:gnc-monetary? m)",
+   "answer": "#t"
+  },
+  {
+   "line": "(gnc:gnc-monetary-amount m)",
+   "answer": "5/2"
+  },
+  {
+   "line": "(gnc:gnc-monetary-amount (gnc:monetary-neg m))",
+   "answer": "-5/2"
+  },
+  {
+   "line": "(gnc:monetary->string m)",
+   "answer": "\"$2.50\""
+  },
+  {
+   "line": "(gnc:monetary->string (gnc:monetary+ m m))",
+   "answer": "\"$5.00\""
+  },
+  {
+   "line": "(map gnc:monetary->string (list (gnc:make-gnc-monetary usd -1234567/100) (gnc:make-gnc-monetary eur 1234567/100) (gnc:make-gnc-monetary eur -5) (gnc:make-gnc-monetary usd 0)))",
+   "answer": "(\"-$12,345.67\" \"€12,345.67\" \"-€5.00\" \"$0.00\")"
+  },
+  {
+   "line": "(define c (gnc:make-commodity-collector))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(c 'add usd 5)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(c 'add usd 5/2)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(c 'add eur 1)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(c 'format (lambda (com amt) (list (gnc-commodity-get-mnemonic com) amt)) #f)",
+   "answer": "((\"EUR\" 1) (\"USD\" 15/2))"
+  },
+  {
+   "line": "(c 'format (lambda (com amt) (list (gnc-commodity-get-mnemonic com) amt)) #t)",
+   "answer": "((\"EUR\" 1) (\"USD\" 15/2))"
+  },
+  {
+   "line": "(map gnc:monetary->string (c 'format gnc:make-gnc-monetary #f))",
+   "answer": "(\"€1.00\" \"$7.50\")"
+  },
+  {
+   "line": "(gnc:monetary->string (c 'getmonetary usd #f))",
+   "answer": "\"$7.50\""
+  },
+  {
+   "line": "(gnc:monetary->string (c 'getmonetary usd #t))",
+   "answer": "\"-$7.50\""
+  },
+  {
+   "line": "(let ((d (gnc:make-commodity-collector))) (d 'merge c #f) (d 'minusmerge c #f) (d 'format (lambda (com amt) (list (gnc-commodity-get-mnemonic com) amt)) #f))",
+   "answer": "((\"USD\" 0) (\"EUR\" 0))"
+  },
+  {
+   "line": "(gnc-commodity-collector-allzero? c)",
+   "answer": "#f"
+  },
+  {
+   "line": "(gnc-commodity-collector-allzero? (gnc:make-commodity-collector))",
+   "answer": "#t"
+  },
+  {
+   "line": "(c 'reset #f #f)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(c 'format (lambda (com amt) amt) #f)",
+   "answer": "()"
+  },
+  {
+   "line": "((gnc:collector+ c c) 'format list #f)",
+   "answer": "()"
+  },
+  {
+   "line": "(let ((v (gnc:make-value-collector))) (v 'add 5) (v 'add 1/2) (list (v 'total #f) (v 'getnum #f) (v 'reset #f)))",
+   "answer": "(11/2 #<unspecified> #<unspecified>)"
+  },
+  {
+   "line": "(map gnc:monetary->string ((gnc:monetaries-add m m (gnc:make-gnc-monetary eur 1)) 'format gnc:make-gnc-monetary #f))",
+   "answer": "(\"€1.00\" \"$5.00\")"
+  },
+  {
+   "line": "((gnc:account-get-comm-balance-at-date bank (gnc-dmy2time64-end 1 3 2026) #f) 'format (lambda (c a) a) #f)",
+   "answer": "(13142/25)"
+  },
+  {
+   "line": "((gnc:account-get-comm-balance-interval bank (gnc-dmy2time64 1 1 2026) (gnc-dmy2time64-end 1 3 2026) #f) 'format (lambda (c a) a) #f)",
+   "answer": "(-41858/25)"
+  },
+  {
+   "line": "(gnc:account-get-balance-interval bank (gnc-dmy2time64 1 1 2026) (gnc-dmy2time64-end 1 3 2026) #f)",
+   "answer": "-41858/25"
+  },
+  {
+   "line": "(map gnc:monetary->string (gnc:account-get-balances-at-dates bank (list (gnc-dmy2time64-end 1 1 2026) (gnc-dmy2time64-end 1 3 2026))))",
+   "answer": "(\"$2,200.00\" \"$525.68\")"
+  },
+  {
+   "line": "(gnc:account-has-shares? bank)",
+   "answer": "#f"
+  },
+  {
+   "line": "(map gnc:account-is-inc-exp? all)",
+   "answer": "(#f #f #f #f #f #f #f (8 9) (8 9) (8 9) (9) (9) (9) (9))"
+  },
+  {
+   "line": "(gnc:accounts-count-splits all)",
+   "answer": "52"
+  },
+  {
+   "line": "(map (lambda (p) (cons (car p) (map xaccAccountGetName (cdr p)))) (gnc:decompose-accountlist all))",
+   "answer": "((2 \"Assets\" \"Owed to us\" \"Cash\" \"Bank\") (4 \"Card\" \"Loan\") (10 \"Capital\") (8 \"Income\" \"Sales\" \"Interest\") (9 \"Expenses\" \"Office\" \"Paper\" \"Rent\") (14))"
+  },
+  {
+   "line": "(gnc:get-current-account-tree-depth)",
+   "answer": "4"
+  },
+  {
+   "line": "(map gnc-commodity-get-mnemonic (gnc:accounts-get-commodities all #f))",
+   "answer": "(\"USD\")"
+  },
+  {
+   "line": "(gnc:account-get-type-string-plural ACCT-TYPE-BANK)",
+   "answer": "\"Bank\""
+  },
+  {
+   "line": "(gnc:strify m)",
+   "answer": "\"[$2.50]\""
+  },
+  {
+   "line": "(gnc:strify bank)",
+   "answer": "\"Acc<Bank>\""
+  },
+  {
+   "line": "(gnc:strify (list 1 \"a\" 'b))",
+   "answer": "\"(list 1 a 'b)\""
+  },
+  {
+   "line": "(define q (qof-query-create-for-splits))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(qof-query-set-book q (gnc-get-current-book))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(xaccQueryAddSingleAccountMatch q bank QOF-QUERY-AND)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(length (qof-query-run q))",
+   "answer": "18"
+  },
+  {
+   "line": "(length (qof-query-run q))",
+   "answer": "18"
+  },
+  {
+   "line": "(xaccQueryAddDateMatchTT q #t (gnc-dmy2time64 1 2 2026) #t (gnc-dmy2time64-end 28 2 2026) QOF-QUERY-AND)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map (lambda (s) (xaccTransGetDescription (xaccSplitGetParent s))) (qof-query-run q))",
+   "answer": "(\"Rent\" \"Bob\" \"Card\" \"Sale, some in cash\" \"Sale to Ann\")"
+  },
+  {
+   "line": "(qof-query-set-sort-order q (list SPLIT-VALUE) '() '())",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map xaccSplitGetValue (qof-query-run q))",
+   "answer": "(-800 -2599/100 0 241/2 200)"
+  },
+  {
+   "line": "(qof-query-set-sort-increasing q #f #f #f)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map xaccSplitGetValue (qof-query-run q))",
+   "answer": "(200 241/2 0 -2599/100 -800)"
+  },
+  {
+   "line": "(qof-query-destroy q)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(let ((q (qof-query-create-for-splits))) (qof-query-set-book q (gnc-get-current-book)) (xaccQueryAddAccountMatch q (list bank (gnc-account-lookup-by-name root \"Card\")) QOF-GUID-MATCH-ANY QOF-QUERY-AND) (map (lambda (s) (list (xaccTransGetDate (xaccSplitGetParent s)) (xaccAccountGetName (xaccSplitGetAccount s)) (xaccSplitGetAmount s))) (qof-query-run q)))",
+   "answer": "((1764327540 \"Bank\" 3000) (1765796340 \"Bank\" -800) (1767351540 \"Card\" -2599/100) (1767351540 \"Bank\" -800) (1767610740 \"Bank\" 450) (1769857140 \"Bank\" 117/100) (1770029940 \"Bank\" -800) (1770116340 \"Bank\" 241/2) (1771066740 \"Bank\" -2599/100) (1771066740 \"Card\" 2599/100) (1771066740 \"Bank\" 200) (1771239540 \"Bank\" 0) (1772362740 \"Bank\" -820) (1772967540 \"Bank\" 1000) (1773053940 \"Card\" 799/100) (1775041140 \"Bank\" -820) (1775473140 \"Bank\" -205/2) (1782817140 \"Bank\" -40) (1782903540 \"Bank\" -30) (1782903540 \"Bank\" -20) (1798369140 \"Bank\" 300))"
+  },
+  {
+   "line": "(let ((q (qof-query-create-for-splits))) (qof-query-set-book q (gnc-get-current-book)) (length (xaccQueryGetSplitsUniqueTrans q)))",
+   "answer": "24"
+  },
+  {
+   "line": "(let ((q (qof-query-create-for-splits))) (qof-query-set-book q (gnc-get-current-book)) (qof-query-set-sort-order q (list SPLIT-TRANS TRANS-DATE-POSTED) (list QUERY-DEFAULT-SORT) '()) (qof-query-set-max-results q 3) (map (lambda (s) (xaccTransGetDescription (xaccSplitGetParent s))) (qof-query-run q)))",
+   "answer": "(\"Sale to Zoe\" \"Sale to Zoe\" \"Sale to Zoe\")"
+  },
+  {
+   "line": "(list QOF-QUERY-AND QOF-QUERY-OR QOF-GUID-MATCH-ANY QOF-GUID-MATCH-NONE SPLIT-TRANS TRANS-DATE-POSTED SPLIT-VALUE QUERY-DEFAULT-SORT SPLIT-ACCOUNT ACCOUNT-CODE-)",
+   "answer": "(1 2 1 2 \"trans\" \"date-posted\" \"value\" \"QofQueryDefaultSort\" \"account\" \"code\")"
+  },
+  {
+   "line": "(gnc-numeric-add 1/3 1/6 GNC-DENOM-AUTO GNC-DENOM-LCD)",
+   "answer": "1/2"
+  },
+  {
+   "line": "(gnc-numeric-convert 1/3 100 GNC-RND-ROUND)",
+   "answer": "33/100"
+  },
+  {
+   "line": "(gnc-numeric-convert 1/3 100 GNC-HOW-RND-ROUND)",
+   "answer": "33/100"
+  },
+  {
+   "line": "(list (gnc-numeric-zero) (gnc-numeric-zero-p 0) (gnc-numeric-negative-p -1) (gnc-numeric-positive-p 1) (gnc-numeric-neg 5) (gnc-numeric-abs -5) (gnc-numeric-to-double 1/4) (gnc-numeric-num 3/4) (gnc-numeric-denom 3/4) (gnc-numeric-compare 1 2) (gnc-numeric-equal 1 1))",
+   "answer": "(0 #t #t #t -5 5 0.25 3 4 -1 #t)"
+  },
+  {
+   "line": "(gnc-numeric-mul 1/3 100 100 GNC-RND-ROUND)",
+   "answer": "3333/100"
+  },
+  {
+   "line": "(gnc-numeric-div 1 3 GNC-DENOM-AUTO (logior (GNC-DENOM-SIGFIGS 6) GNC-RND-ROUND))",
+   "answer": "333333/1000000"
+  },
+  {
+   "line": "(list (GNC-DENOM-SIGFIGS 6) GNC-RND-ROUND GNC-DENOM-LCD GNC-DENOM-AUTO GNC-DENOM-REDUCE GNC-DENOM-FIXED)",
+   "answer": "(1616 7 48 0 32 64)"
+  },
+  {
+   "line": "(double-to-gnc-numeric 1.2345 100 GNC-RND-ROUND)",
+   "answer": "123/100"
+  },
+  {
+   "line": "(define o (gnc-new-optiondb))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-simple-boolean-option o \"General\" \"Bool\" \"a\" \"help\" #t)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-string-option o \"General\" \"Str\" \"b\" \"help\" \"hello\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-text-option o \"General\" \"Txt\" \"c\" \"help\" \"many\\nlines\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-font-option o \"General\" \"Font\" \"c\" \"help\" \"Sans 12\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-color-option o \"General\" \"Color\" \"d\" \"help\" \"ff0000ff\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-number-range-option o \"General\" \"Num\" \"e\" \"help\" 10 0 100 0.5)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-multichoice-option o \"General\" \"Multi\" \"f\" \"help\" \"two\" (list (vector 'one \"One\") (vector 'two \"Two\")))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-list-option o \"General\" \"List\" \"g\" \"help\" \"two\" (list (vector 'one \"One\") (vector 'two \"Two\")))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-start-date-option o \"General\" \"Start\" \"h\" \"help\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-end-date-option o \"General\" \"End\" \"h\" \"help\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-date-option-set o \"General\" \"DateSet\" \"h\" \"help\" '(today start-cal-year end-prev-month) #t)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-currency-option o \"General\" \"Cur\" \"i\" \"help\" (gnc-default-report-currency))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-commodity-option o \"General\" \"Com\" \"i\" \"help\" \"EUR\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-account-list-option o \"Accounts\" \"Accs\" \"a\" \"help\" (gnc-account-get-children (gnc-get-current-root-account)))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-account-list-limited-option o \"Accounts\" \"Lim\" \"b\" \"help\" '() (list ACCT-TYPE-BANK))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-account-sel-limited-option o \"Accounts\" \"Sel\" \"b\" \"help\" '() (list ACCT-TYPE-BANK))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-pixmap-option o \"Display\" \"Pix\" \"a\" \"help\" \"\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-number-plot-size-option o \"Display\" \"Plot\" \"a\" \"help\" 100)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-complex-boolean-option o \"Display\" \"Cplx\" \"a\" \"help\" #t (lambda (x) x))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"General\" \"Date\")",
+   "answer": "#f"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"General\" \"Start\")",
+   "answer": "(relative . start-accounting-period)"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"General\" \"End\")",
+   "answer": "(relative . end-accounting-period)"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"General\" \"DateSet\")",
+   "answer": "(relative . end-prev-month)"
+  },
+  {
+   "line": "(gnc:date-option-absolute-time (gnc-optiondb-lookup-value o \"General\" \"Date\"))",
+   "answer": "#f"
+  },
+  {
+   "line": "(gnc:date-option-absolute-time (gnc-optiondb-lookup-value o \"General\" \"Start\"))",
+   "answer": "1767225600"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"Display\" \"Plot\")",
+   "answer": "(percent . 100)"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"Display\" \"Cplx\")",
+   "answer": "#t"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"Nope\" \"Nope\")",
+   "answer": "#f"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"General\" \"Nope\")",
+   "answer": "#f"
+  },
+  {
+   "line": "(gnc-set-option o \"General\" \"Bool\" #f)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"General\" \"Bool\")",
+   "answer": "#f"
+  },
+  {
+   "line": "(gnc-set-option o \"General\" \"Multi\" 'one)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"General\" \"Multi\")",
+   "answer": "one"
+  },
+  {
+   "line": "(gnc-set-option o \"General\" \"Str\" \"x\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"General\" \"Str\")",
+   "answer": "\"x\""
+  },
+  {
+   "line": "(define n (gnc:new-options))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:register-option n (gnc:make-simple-boolean-option \"General\" \"B\" \"a\" \"help\" #t))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:register-option n (gnc:make-string-option \"General\" \"S\" \"a\" \"help\" \"str\"))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:register-option n (gnc:make-multichoice-option \"General\" \"M\" \"a\" \"help\" 'one (list (vector 'one \"One\" \"x\") (vector 'two \"Two\" \"x\"))))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:register-option n (gnc:make-date-option \"General\" \"D\" \"a\" \"help\" (lambda () (cons 'relative 'start-this-month)) #f 'relative '(start-this-month today)))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:register-option n (gnc:make-number-range-option \"General\" \"N\" \"a\" \"help\" 5 1 10 0 1))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:register-option n (gnc:make-account-list-option \"Accounts\" \"A\" \"a\" \"help\" (lambda () (gnc-account-get-children (gnc-get-current-root-account))) #f #t))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:register-option n (gnc:make-list-option \"General\" \"L\" \"a\" \"help\" '(one) (list (vector 'one \"One\" \"x\") (vector 'two \"Two\" \"x\"))))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:option-value (gnc:lookup-option n \"General\" \"B\"))",
+   "answer": "#t"
+  },
+  {
+   "line": "(length (gnc:option-value (gnc:lookup-option n \"Accounts\" \"A\")))",
+   "answer": "6"
+  },
+  {
+   "line": "(gnc:lookup-option n \"General\" \"Zzz\")",
+   "answer": "#f"
+  },
+  {
+   "line": "(gnc:option-set-value (gnc:lookup-option n \"General\" \"S\") \"new\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:option-value (gnc:lookup-option n \"General\" \"S\"))",
+   "answer": "\"new\""
+  },
+  {
+   "line": "(list gnc:pagename-general gnc:pagename-accounts gnc:pagename-display gnc:optname-reportname gnc:menuname-reports gnc:menuname-example gnc:menuname-income-expense gnc:menuname-asset-liability gnc:menuname-custom gnc:menuname-taxes gnc:menuname-budget gnc:menuname-multicolumn gnc:menuname-business-reports gnc:menuname-experimental)",
+   "answer": "(\"General\" \"Accounts\" \"Display\" \"Report name\" \"Reports/StandardReports\" \"E_xamples\" \"_Income & Expense\" \"_Assets & Liabilities\" \"_Custom\" \"_Taxes\" \"B_udget\" \"_Multicolumn\" \"_Business\" \"_Experimental\")"
+  },
+  {
+   "line": "(define usd (gnc-default-report-currency))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:monetary->string (gnc:make-gnc-monetary usd 1/8))",
+   "answer": "\"$0.125\""
+  },
+  {
+   "line": "(gnc:monetary->string (gnc:make-gnc-monetary usd 3/8))",
+   "answer": "\"$0.375\""
+  },
+  {
+   "line": "(gnc:monetary->string (gnc:make-gnc-monetary usd 1/3))",
+   "answer": "\"$1/3\""
+  },
+  {
+   "line": "(xaccPrintAmount 1/8 (gnc-default-print-info #f))",
+   "answer": "\"0.125\""
+  },
+  {
+   "line": "(xaccPrintAmount 3/8 (gnc-default-print-info #f))",
+   "answer": "\"0.375\""
+  },
+  {
+   "line": "(xaccPrintAmount 5 (gnc-default-print-info #f))",
+   "answer": "\"5.00\""
+  },
+  {
+   "line": "(xaccPrintAmount 5/2 (gnc-commodity-print-info usd #f))",
+   "answer": "\"2.50\""
+  },
+  {
+   "line": "(xaccPrintAmount 1234567/1000 (gnc-commodity-print-info usd #t))",
+   "answer": "\"$1,234.567\""
+  },
+  {
+   "line": "(xaccPrintAmount 1234567/1000 (gnc-account-print-info (gnc-account-lookup-by-name (gnc-get-current-root-account) \"Bank\") #f))",
+   "answer": "\"1,234.567\""
+  },
+  {
+   "line": "(gnc:date-get-year (gnc-localtime 1767225600))",
+   "answer": "2026"
+  },
+  {
+   "line": "(gnc-dmy2time64 5 2 2026)",
+   "answer": "1770249600"
+  },
+  {
+   "line": "(gnc-dmy2time64-end 5 2 2026)",
+   "answer": "1770335999"
+  },
+  {
+   "line": "(gnc-dmy2time64-neutral 5 2 2026)",
+   "answer": "1770289140"
+  },
+  {
+   "line": "(gnc:time64-start-day-time 1770303540)",
+   "answer": "1770249600"
+  },
+  {
+   "line": "(gnc:time64-end-day-time 1770303540)",
+   "answer": "1770335999"
+  },
+  {
+   "line": "(gnc:time64-previous-day 1770303540)",
+   "answer": "1770217140"
+  },
+  {
+   "line": "(gnc:time64-next-day 1770303540)",
+   "answer": "1770389940"
+  },
+  {
+   "line": "(list (gnc:time64-get-year 1770303540) (gnc:time64-get-quarter 1770303540) (gnc:time64-get-month 1770303540) (gnc:time64-get-week 1770303540) (gnc:time64-get-week-day 1770303540) (gnc:time64-get-month-day 1770303540) (gnc:time64-get-year-day 1770303540))",
+   "answer": "(2026 1 2 2926 5 5 36)"
+  },
+  {
+   "line": "(map (lambda (x) (qof-print-date x)) (gnc:make-date-list (gnc-dmy2time64 1 1 2026) (gnc-dmy2time64-end 31 5 2026) MonthDelta))",
+   "answer": "(\"01/01/26\" \"02/01/26\" \"03/01/26\" \"04/01/26\" \"05/01/26\" \"05/31/26\")"
+  },
+  {
+   "line": "(let ((d (gnc:make-date-list (gnc-dmy2time64 31 1 2026) (gnc-dmy2time64-end 31 5 2026) MonthDelta))) (map (lambda (x) (qof-print-date x)) d))",
+   "answer": "(\"01/31/26\" \"02/28/26\" \"03/31/26\" \"04/30/26\" \"05/31/26\" \"05/31/26\")"
+  },
+  {
+   "line": "(map (lambda (s) (qof-print-date (gnc:get-absolute-from-relative-date s))) '(today start-this-month end-this-month start-prev-month end-prev-month start-current-quarter end-current-quarter start-prev-quarter end-prev-quarter start-cal-year end-cal-year start-prev-year end-prev-year start-accounting-period end-accounting-period))",
+   "answer": "(\"12/31/26\" \"12/01/26\" \"12/31/26\" \"11/01/26\" \"11/30/26\" \"10/01/26\" \"12/31/26\" \"07/01/26\" \"09/30/26\" \"01/01/26\" \"12/31/26\" \"01/01/25\" \"12/31/25\" \"01/01/26\" \"12/31/26\")"
+  },
+  {
+   "line": "(gnc:date-get-month-string (gnc-localtime 1770303540))",
+   "answer": "\"February\""
+  },
+  {
+   "line": "(gnc:date-get-month-year-string (gnc-localtime 1770303540))",
+   "answer": "\"February 2026\""
+  },
+  {
+   "line": "(gnc:date-get-quarter-string (gnc-localtime 1770303540))",
+   "answer": "\"Q1\""
+  },
+  {
+   "line": "(gnc:date-get-year-string (gnc-localtime 1770303540))",
+   "answer": "\"2026\""
+  },
+  {
+   "line": "(gnc:date-get-week-year-string (gnc-localtime 1770303540))",
+   "answer": "\"2/1/2026\\u2009–\\u20092/7/2026\""
+  },
+  {
+   "line": "(gnc-mktime (gnc-localtime 1770303540))",
+   "answer": "1770303540"
+  },
+  {
+   "line": "(strftime \"%Y/%m\" (gnc-localtime 1770303540))",
+   "answer": "\"2026/02\""
+  },
+  {
+   "line": "(tm:mon (gnc-localtime 1770303540))",
+   "answer": "1"
+  },
+  {
+   "line": "(decdate 1770303540 MonthDelta)",
+   "answer": "1767625140"
+  },
+  {
+   "line": "(incdate 1770303540 MonthDelta)",
+   "answer": "1772722740"
+  },
+  {
+   "line": "(gnc:date-to-year-fraction 1770303540)",
+   "answer": "4095/73"
+  },
+  {
+   "line": "(gnc:days-in-month 2 2026)",
+   "answer": "28"
+  },
+  {
+   "line": "(gnc:leap-year? 2024)",
+   "answer": "#t"
+  },
+  {
+   "line": "(time64CanonicalDayTime 1770300000)",
+   "answer": "1770292800"
+  },
+  {
+   "line": "(gnc-time64-get-day-start 1770303540)",
+   "answer": "1770249600"
+  },
+  {
+   "line": "(gnc-time64-get-day-end 1770303540)",
+   "answer": "1770335999"
+  },
+  {
+   "line": "(gnc-print-time64 1770303540 \"%Y-%m-%d\")",
+   "answer": "\"2026-02-05\""
+  },
+  {
+   "line": "(gnc-print-time64 1770303540 \"%x\")",
+   "answer": "\"02/05/26\""
+  },
+  {
+   "line": "(G_ \"Account\")",
+   "answer": "\"Account\""
+  },
+  {
+   "line": "(N_ \"x\")",
+   "answer": "\"x\""
+  },
+  {
+   "line": "(C_ \"ctx\" \"x\")",
+   "answer": "\"x\""
+  },
+  {
+   "line": "(NG_ \"one\" \"many\" 2)",
+   "answer": "\"many\""
+  },
+  {
+   "line": "(gnc:format \"${a} and ${b}\" 'a 1 'b \"two\")",
+   "answer": "\"1 and two\""
+  },
+  {
+   "line": "(gnc:string-locale<? \"a\" \"B\")",
+   "answer": "#t"
+  },
+  {
+   "line": "(gnc-get-num-action (xaccSplitGetParent (car (xaccAccountGetSplitList (gnc-account-lookup-by-name (gnc-get-current-root-account) \"Bank\")))) (car (xaccAccountGetSplitList (gnc-account-lookup-by-name (gnc-get-current-root-account) \"Bank\"))))",
+   "answer": "\"\""
+  },
+  {
+   "line": "(list gnc:*tax-label*)",
+   "answer": "(\"Tax\")"
+  },
+  {
+   "line": "(gnc:date-option-absolute-time (cons 'absolute 1770303540))",
+   "answer": "1770303540"
+  },
+  {
+   "line": "(define o (gnc-new-optiondb))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:options-add-report-date! o \"General\" \"Day\" \"a\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:options-add-interval-choice! o \"General\" \"Step\" \"b\" 'MonthDelta)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:options-add-account-levels! o \"Accounts\" \"Lev\" \"c\" \"help\" 'all)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:options-add-account-selection! o \"Accounts\" \"DL\" \"Sub\" \"Accts\" \"d\" 2 (lambda () (gnc-account-get-children (gnc-get-current-root-account))) #t)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:options-add-currency! o \"General\" \"Curr\" \"e\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:options-add-price-source! o \"General\" \"Price\" \"f\" 'average-cost)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:options-add-plot-size! o \"Display\" \"W\" \"H\" \"g\" (cons 'percent 100.0) (cons 'percent 80.0))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:options-add-marker-choice! o \"Display\" \"Mark\" \"h\" 'filledsquare)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:options-add-subtotal-view! o \"Accounts\" \"PST\" \"ST\" \"i\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:options-add-sort-method! o \"Display\" \"Sort\" \"j\" 'acct-code)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-set-option o \"General\" \"Step\" 'Nonsense)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-optiondb-lookup-value o \"General\" \"Step\")",
+   "answer": "MonthDelta"
+  },
+  {
+   "line": "(gnc:options-set-default-section o \"General\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-color-option o \"General\" \"Color\" \"d\" \"help\" \"ff8000\")",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc:color->html \"ff8000\")",
+   "answer": "\"#ff8000\""
+  },
+  {
+   "line": "(gnc:option-section (gnc:lookup-option o \"General\" \"Step\"))",
+   "answer": "\"General\""
+  },
+  {
+   "line": "(define c (gnc:make-value-collector))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(c 'add 5)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(c 'total #f)",
+   "answer": "5"
+  },
+  {
+   "line": "(define a (gnc:make-date-interval-list (gnc-dmy2time64 1 1 2026) (gnc-dmy2time64-end 31 3 2026) MonthDelta))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map car a)",
+   "answer": "(1767225600 1769904000 1772323200)"
+  },
+  {
+   "line": "(define bank (gnc-account-lookup-by-name (gnc-get-current-root-account) \"Bank\"))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define ass (gnc-account-lookup-by-name (gnc-get-current-root-account) \"Assets\"))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define end (gnc-dmy2time64-end 1 3 2026))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define (all f) (map gnc:monetary->string (f 'format gnc:make-gnc-monetary #f)))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(all (gnc:account-get-comm-balance-at-date ass end #t))",
+   "answer": "(\"$575.68\")"
+  },
+  {
+   "line": "(all (gnc:account-get-comm-balance-at-date ass end #f))",
+   "answer": "(\"$0.00\")"
+  },
+  {
+   "line": "(all (gnc:account-get-comm-balance-interval ass 0 end #t))",
+   "answer": "(\"$575.68\")"
+  },
+  {
+   "line": "(gnc:account-get-balance-interval ass 0 end #t)",
+   "answer": "14392/25"
+  },
+  {
+   "line": "(all (gnc:account-get-comm-value-at-date ass end #t))",
+   "answer": "(\"$575.68\")"
+  },
+  {
+   "line": "(all (gnc:account-get-comm-value-interval ass 0 end #t))",
+   "answer": "(\"$575.68\")"
+  },
+  {
+   "line": "(all (gnc:accountlist-get-comm-balance-at-date (list bank ass) end))",
+   "answer": "(\"$525.68\")"
+  },
+  {
+   "line": "(all (gnc:accountlist-get-comm-balance-interval (list bank) (gnc-dmy2time64 1 1 2026) end))",
+   "answer": "(\"-$1,674.32\")"
+  },
+  {
+   "line": "(all (gnc:accountlist-get-comm-balance-interval-with-closing (list bank) (gnc-dmy2time64 1 1 2026) end))",
+   "answer": "(\"-$1,674.32\")"
+  },
+  {
+   "line": "(all (gnc:accounts-get-comm-total-assets (list bank ass) (lambda (x) (gnc:account-get-comm-balance-at-date x end #f))))",
+   "answer": "(\"$525.68\")"
+  },
+  {
+   "line": "(gnc:accounts-get-children-depth (list ass))",
+   "answer": "2"
+  },
+  {
+   "line": "(all (gnc:select-assoc-account-balance (gnc:get-assoc-account-balances (list bank) (lambda (x) (gnc:account-get-comm-balance-at-date x end #f))) bank))",
+   "answer": "(\"$525.68\")"
+  },
+  {
+   "line": "(all (gnc:get-assoc-account-balances-total (gnc:get-assoc-account-balances (list bank) (lambda (x) (gnc:account-get-comm-balance-at-date x end #f)))))",
+   "answer": "(\"$525.68\")"
+  },
+  {
+   "line": "(map (lambda (x) (gnc:account-get-type-string-plural x)) '(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14))",
+   "answer": "(\"Bank\" \"Cash\" \"Assets\" \"Credits\" \"Liabilities\" \"Stocks\" \"Mutual Funds\" \"Currencies\" \"Income\" \"Expenses\" \"Equities\" \"Accounts Receivable\" \"Accounts Payable\" #f \"Trading Accounts\")"
+  },
+  {
+   "line": "(gnc:not-all-zeros '(0 0 (0 1)))",
+   "answer": "#t"
+  },
+  {
+   "line": "(gnc:not-all-zeros '(0 0 (0 0)))",
+   "answer": "#f"
+  },
+  {
+   "line": "(list-ref-safe '(1 2) 5)",
+   "answer": "#f"
+  },
+  {
+   "line": "(length (gnc:account-get-trans-type-splits-interval (list bank) #f 0 end))",
+   "answer": "10"
+  },
+  {
+   "line": "(all (gnc:account-get-trans-type-balance-interval (list bank) '((str \"Rent\") (cased #f) (regexp #f)) 0 end))",
+   "answer": "(\"-$3,220.00\")"
+  },
+  {
+   "line": "(gnc:monetary->string (gnc:exchange-if-same (gnc:make-gnc-monetary (xaccAccountGetCommodity bank) 1) (xaccAccountGetCommodity bank)))",
+   "answer": "\"$1.00\""
+  },
+  {
+   "line": "(gnc:date-get-month (gnc-localtime end))",
+   "answer": "3"
+  },
+  {
+   "line": "(list (gnc:date-get-year (gnc-localtime end)) (gnc:date-get-month-day (gnc-localtime end)) (gnc:date-get-week-day (gnc-localtime end)) (gnc:date-get-year-day (gnc-localtime end)) (gnc:date-get-quarter (gnc-localtime end)) (gnc:date-get-week (gnc-localtime end)))",
+   "answer": "(2026 1 1 60 1 2930)"
+  },
+  {
+   "line": "(map (lambda (x) (gnc:get-start-this-month x)) '())",
+   "answer": "()"
+  }
+ ]
+}

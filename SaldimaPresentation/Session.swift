@@ -27,6 +27,7 @@ public final class Session {
     private let local: LocalBook
 
     public let savedReports: SavedReportsModel
+    public let reportFiles: ReportFilesModel
 
     let cache: SecureCache
     private let phone: PhoneBooks
@@ -66,6 +67,7 @@ public final class Session {
         plans = PlansModel(tools: tools, overview: overview, clock: parts.clock, when: parts.when)
         budgets = BudgetModel(tools: tools, overview: overview, clock: parts.clock, ids: parts.ids, when: parts.when)
         savedReports = SavedReportsModel(tools: tools, clock: parts.clock, ids: parts.ids, when: parts.when)
+        reportFiles = ReportFilesModel(tools: tools)
         securities = SecuritiesModel(tools: tools) { [overview] in await overview.refreshAfterChange() }
         prices = PricesModel(tools: tools, clock: parts.clock, ids: parts.ids, when: parts.when) { [overview] in await overview.refreshAfterChange() }
         quotes = QuotesModel(
@@ -118,6 +120,8 @@ public final class Session {
     }
 
     public func report(_ report: ReportName, of account: Guid? = nil) -> ReportModel { ReportModel(report, of: account, tools: tools, clock: clock, when: when) }
+
+    public func report(_ report: ReportFileCard.Report, in file: ReportFileCard) -> FileReportModel { FileReportModel(file, report, tools: tools, clock: clock, when: when) }
 
     public func report(_ saved: SavedReport) -> ReportModel {
         let model = report(saved.report)

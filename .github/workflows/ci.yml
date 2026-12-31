@@ -44,7 +44,9 @@ jobs:
       - name: Every number right, within the limits
         env:
           GOLD: "1"
-        run: swift test -c release -Xswiftc -enable-testing --filter GoldTests
+        run: |
+          swift test -c release -Xswiftc -enable-testing --filter GoldTests
+          swift test -c release -Xswiftc -enable-testing --filter BigReportTests
       - name: Books as the app writes them
         env:
           DESKTOP: desktop

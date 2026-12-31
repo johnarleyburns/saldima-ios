@@ -547,6 +547,19 @@ Saldima 不计算工资税。这由工资服务机构或您的会计完成。以
 {{Balance forecast}}着眼于未来：根据所有计划交易显示余额将如何变化。
 @ income-statement, repeat, owner
 
+## own-reports | 使用为 GnuCash 编写的报表 | reports
+? scheme, scm, 自定义报表, guile, 自己的报表
+有人为 GnuCash 写了报表，保存在以 .scm 结尾的文件里？它在这里也可以使用。
+1. 把文件放进“文件”App。
+2. 在{{All reports}}中打开上方的菜单，轻点{{Add a report file}}。
+3. 报表现在位于{{From files}}下方。{{Options}}显示可以选择的内容。
+4. {{Share}}菜单里的{{Text of the file}}显示文件的内容。
+这样的文件可以读取打开的账簿并绘制页面。它不能更改账簿、打开其他文件或访问互联网。
+- 关于发票、客户和预算的报表目前还不能这样使用。
+- 图表比电脑上的简单。
+- 要删除文件，请向左轻扫它的报表。
+@ reports
+
 ## budget | 用预算做规划 | budget
 ? 计划, 目标, 限制支出, 预测
 1. 在{{More}}中，轻点{{Budget}}，然后轻点{{Make a budget}}。

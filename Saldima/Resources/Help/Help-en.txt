@@ -549,6 +549,19 @@ Often it is one of these:
 The {{Balance forecast}} looks ahead: it shows how your balance develops with everything that is scheduled.
 @ income-statement, repeat, owner
 
+## own-reports | Use a report written for GnuCash | reports
+? scheme, scm, custom report, guile, own report
+Has somebody written a report for GnuCash, in a file that ends in .scm? It can work here too.
+1. Put the file into the Files app.
+2. In {{All reports}}, open the menu at the top and tap {{Add a report file}}.
+3. The report is now under {{From files}}. {{Options}} shows what can be chosen about it.
+4. {{Text of the file}} in the menu {{Share}} shows what the file does.
+Such a file can read the open book and draw a page. It cannot change the book, open other files or reach the internet.
+- Reports about invoices, customers and budgets do not work this way yet.
+- Charts are drawn more simply than on a computer.
+- To delete a file, swipe its report to the left.
+@ reports
+
 ## budget | Plan with a budget | budget
 ? budget, plan, goal, limit spending, forecast
 1. In {{More}}, tap {{Budget}}, then {{Make a budget}}.

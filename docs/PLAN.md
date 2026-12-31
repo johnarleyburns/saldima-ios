@@ -169,6 +169,13 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   one table whose names stay in place, on paper and as a spreadsheet.
 - [x] 5.1l Invoices in three styles, the Transaction Breakdown Report, and the American tax return: each account on its line, the report, and the
   file for tax programs (TXF)
+- [x] 5.2a The language itself, in `SaldimaBook/Scheme`: what Guile 3 answers to 259 lines (`scripts/scheme-answers.py`), with exact fractions, macros,
+  exceptions and continuations. A file has no way to files, the network or the book; one that never ends or calls itself too often is stopped.
+- [x] 5.2b What report files call, in `SaldimaBook/Scheme`: the book to read, questions about it, options, days, amounts, rates and pages of tables, text
+  and charts. 316 lines and two pages with every kind of part are worth what GnuCash 5.16 says (`scripts/report-file-answers.py`).
+- [x] 5.2c The page in the app: a file is added under Reports, its options and its text can be seen, and the page is drawn without any program, picture or
+  link that leads outside. It is read only, and one file, `FileReportView.swift`, with two places in `ReportsView.swift` to leave out if Apple objects.
+- [ ] 5.2d What such files cannot ask yet: customers, vendors, invoices, lots and budgets.
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
   2026-12-26). And saved report settings. This needs an interpreter of
   our own for the part of Guile and of the report functions that such files use, behaviour only, no code from

@@ -62,6 +62,30 @@ final class TapTests: XCTestCase {
         (named.exists ? named : app.navigationBars.buttons.element(boundBy: 0)).firstMatch.tap()
     }
 
+    func testAReportFromAFile() {
+        let app = start()
+        tap("Reports", in: app)
+        expect("Reports", in: app)
+        app.navigationBars["Reports"].buttons["Saved reports"].tap()
+        app.buttons["Add a report file"].tap()
+        XCTAssertTrue(app.staticTexts["From files"].waitForExistence(timeout: 20))
+        picture("106 reports from files")
+        tap("All balances", in: app)
+        expect("All balances", in: app)
+        XCTAssertTrue(app.webViews.staticTexts["What there is"].waitForExistence(timeout: 30))
+        picture("106a a report from a file")
+        app.navigationBars["All balances"].buttons["Options"].tap()
+        expect("Options", in: app)
+        app.switches["With zero"].firstMatch.switches.firstMatch.tap()
+        picture("106b its options")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.webViews.staticTexts["$0.00"].firstMatch.waitForExistence(timeout: 30))
+        app.navigationBars["All balances"].buttons["Share"].tap()
+        app.buttons["Text of the file"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "gnc:define-report")).firstMatch.waitForExistence(timeout: 10))
+        picture("106c its text")
+    }
+
     func testStatementsStandSideBySide() {
         let app = start()
         tap("Reports", in: app)
