@@ -16,6 +16,12 @@
       "value": "يستخدم Saldima الكاميرا لتصوير الإيصالات."
      }
     },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima използва камерата, за да снима касови бележки."
+     }
+    },
     "ca": {
      "stringUnit": {
       "state": "translated",
@@ -64,10 +70,34 @@
       "value": "Saldima utilise l’appareil photo pour photographier les reçus."
      }
     },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima משתמשת במצלמה כדי לצלם קבלות."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima रसीदों की फ़ोटो लेने के लिए कैमरे का इस्तेमाल करती है।"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima kamerom fotografira potvrde."
+     }
+    },
     "hu": {
      "stringUnit": {
       "state": "translated",
       "value": "A Saldima a kamerával bizonylatokat fényképez."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima menggunakan kamera untuk memotret struk."
      }
     },
     "it": {
@@ -118,10 +148,22 @@
       "value": "A Saldima usa a câmara para fotografar recibos."
      }
     },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima folosește camera ca să fotografieze bonuri."
+     }
+    },
     "ru": {
      "stringUnit": {
       "state": "translated",
       "value": "Saldima использует камеру, чтобы фотографировать чеки."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima používa fotoaparát na fotenie bločkov."
      }
     },
     "sv": {
@@ -140,6 +182,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima використовує камеру, щоб фотографувати чеки."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima dùng camera để chụp biên lai."
      }
     },
     "zh-Hans": {
@@ -169,6 +217,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "يطلب Saldima بصمة الوجه Face ID قبل عرض دفترك."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima иска Face ID, преди да покаже книгата ви."
      }
     },
     "ca": {
@@ -219,10 +273,34 @@
       "value": "Saldima demande Face ID avant d’afficher votre livre."
      }
     },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima מבקשת Face ID לפני שהיא מציגה את הספר שלכם."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima आपकी बही दिखाने से पहले Face ID माँगती है।"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima traži Face ID prije nego što prikaže vašu knjigu."
+     }
+    },
     "hu": {
      "stringUnit": {
       "state": "translated",
       "value": "A Saldima Face ID-t kér, mielőtt megmutatja a könyvét."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima meminta Face ID sebelum menampilkan buku Anda."
      }
     },
     "it": {
@@ -273,10 +351,22 @@
       "value": "A Saldima pede o Face ID antes de mostrar o seu livro."
      }
     },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima cere Face ID înainte de a arăta registrul."
+     }
+    },
     "ru": {
      "stringUnit": {
       "state": "translated",
       "value": "Saldima запрашивает Face ID, прежде чем показать вашу книгу."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima pred zobrazením vašej knihy požiada o Face ID."
      }
     },
     "sv": {
@@ -295,6 +385,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima запитує Face ID, перш ніж показати вашу книгу."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima yêu cầu Face ID trước khi hiển thị sổ của bạn."
      }
     },
     "zh-Hans": {

@@ -1,0 +1,760 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% Ajutorul Saldima în română. Cum este alcătuit se explică în Help-en.txt.
+
+# Primii pași
+
+## saldima | Ce face Saldima
+? despre, intimitate, cont, preț, offline
+Saldima ține registrele unei gospodării sau ale unei firme mici pe iPhone. Un registru cuprinde conturile dvs., tot ce a intrat și a ieșit din ele, facturile emise și primite și rapoartele care rezultă din toate acestea.
+Nu există autentificare și nu există server. Registrul este un fișier pe acest iPhone, criptat cu codul de acces. Este același tip de fișier pe care îl folosește GnuCash pe computer, deci îl puteți lua oricând cu dvs.
+- {{Accounts}}: arată ce dețineți, ce datorați, ce câștigați și ce cheltuiți.
+- {{Review}}: aici tranzacțiile de la bancă așteaptă o categorie.
+- {{Receipts}}: păstrează pozele bonurilor.
+- {{More}}: enumeră tot ce poate face Saldima.
+- {{Find}}: caută în registru, printre funcții și în acest ajutor.
+> Registrul este doar pe acest iPhone. Configurați o copie de rezervă în prima săptămână.
+@ start, double, backup
+
+## start | Începeți un registru nou | -
+? nou, început, configurare, plan de conturi, model, demonstrativ
+1. În {{Accounts}}, atingeți registrele din stânga sus, apoi {{Start a new book}}.
+2. Dați-i un nume, de exemplu cel al firmei, și alegeți valuta în care trăiți.
+3. Alegeți din {{Starting accounts}} setul cel mai apropiat de ce faceți. Puteți modifica mai târziu oricare cont.
+4. Atingeți {{Start}}.
+Introduceți apoi ce aveți astăzi: deschideți fiecare cont bancar, card și împrumut din {{Show all accounts}} sau adăugați-l cu + și scrieți soldul la {{In it so far}} sau {{Owed so far}}.
+> Alegeți o zi de început, de exemplu prima zi a unei luni sau a unui an. Tot ce a fost înainte este cuprins în aceste prime solduri.
+Ca să vă uitați mai întâi în jur, deschideți registrul demonstrativ. Nimic din el nu este real și îl puteți elimina din {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Deschideți un registru din GnuCash | -
+? import, fișier gnucash, computer, xml, sqlite, mutare
+1. Puneți fișierul GnuCash într-un loc pe care îl vede aplicația Fișiere, de exemplu în iCloud Drive.
+2. În {{Accounts}}, atingeți registrele din stânga sus, apoi {{Open a GnuCash file or backup}}.
+3. Alegeți fișierul.
+Saldima lucrează pe o copie. Fișierul original nu se modifică decât dacă îi cereți să rămână sincronizată cu el.
+> Se deschid atât fișierele salvate ca XML, cât și cele SQLite. Dacă registrul este într-o bază de date MySQL sau PostgreSQL, salvați-l mai întâi ca XML în GnuCash pe computer.
+@ step, backup
+
+## double | Cum funcționează partida dublă
+? debit, credit, contabilitate, bazele, sold, ecuație, învățare
+Banii nu apar și nu dispar niciodată. Trec dintr-un cont în altul. De aceea fiecare înregistrare are cel puțin două părți, care dau împreună zero.
+- Cumpărați hârtie de 20 $ cu cardul: cu 20 $ mai mult la Rechizite de birou, cu 20 $ mai mult datorați pe card.
+- Un client vă plătește 500 $: cu 500 $ mai mult în bancă și 500 $ venit.
+- Mutați 300 $ la economii: cu 300 $ mai puțin într-un cont, cu 300 $ mai mult în celălalt. Nu s-a câștigat și nu s-a cheltuit nimic.
+Ce dețineți minus ce datorați este al dvs. Contabilii îi spun capital propriu. Veniturile îl măresc, iar cheltuielile îl micșorează.
+În Saldima nu aveți nevoie de cuvintele debit și credit. Pentru cine le vrea: un debit mărește ce dețineți și cheltuielile, iar un credit mărește ce datorați, capitalul propriu și veniturile.
+> Dacă cele două părți nu ar da zero, ceva a fost uitat. Saldima nu salvează o astfel de înregistrare.
+@ accounts, expense, kinds
+
+## kinds | Cele cinci tipuri de conturi
+? activ, datorie, capital propriu, venit, cheltuială, tip, categorie
+- Activele sunt ce dețineți: conturi bancare, numerar, echipamente și ce vă mai datorează clienții.
+- Datoriile sunt ce datorați: carduri de credit, împrumuturi, taxe încasate și facturi primite neplătite.
+- Capitalul propriu este ce vă rămâne: ce ați adus, ce ați retras și profitul anilor trecuți.
+- Veniturile arată de unde vin banii: vânzări, onorarii, dobânzi.
+- Cheltuielile arată unde se duc banii: chirie, consumabile, călătorii.
+Activele, datoriile și capitalul propriu au un sold în orice zi. Acesta este bilanțul. Veniturile și cheltuielile se numără pe o perioadă, de exemplu o lună. Acesta este contul de profit și pierdere.
+> Și o categorie este un cont. Când Saldima cere o categorie, arată conturile dvs. de venituri și cheltuieli.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Adăugați și aranjați conturi | accounts
+? cont nou, plan de conturi, categorie, redenumire, mutare, ștergere, ascundere, grup, cod
+1. În {{Accounts}}, atingeți {{Show all accounts}}, apoi butonul pentru cont nou, sus.
+2. Scrieți un nume și alegeți tipul.
+3. La {{Inside}}, alegeți contul de care ține, de exemplu Cheltuieli.
+4. Atingeți {{Save}}.
+Ca să modificați un cont, țineți degetul pe el în listă și atingeți {{Edit account}}. Acolo puteți și să numerotați conturile din interior, să îi dați o culoare, să îl ascundeți sau să îl ștergeți. Dacă are tranzacții, sunteți întrebat unde să meargă.
+- Mai puține conturi sunt mai ușor de ținut. Adăugați unul când vreți să îi vedeți totalul într-un raport.
+- Un cont care doar grupează altele nu primește el însuși tranzacții.
+- Ascundeți ce nu mai folosiți. Istoricul rămâne.
+În meniul {{All accounts}}, {{Add starting accounts…}} adaugă conturi pentru altă parte a vieții, de exemplu o firmă sau o casă închiriată. Ce aveți rămâne așa cum este.
+@ kinds, limits, merge
+
+# În fiecare zi
+
+## expense | Introduceți o cheltuială sau un venit | -
+? adăugare, înregistrare nouă, notare, cumpărătură, vânzare, manual, tranzacție
+1. În {{Accounts}}, atingeți + sus.
+2. Alegeți {{Expense}}, {{Income}} sau {{Transfer}}.
+3. Scrieți suma și pentru ce a fost.
+4. Alegeți contul din care sau în care s-a plătit și categoria.
+5. Verificați data și atingeți {{Save}}.
+La {{More}} puteți adăuga un număr, de exemplu al unui cec, și observații.
+> Dacă banca este asociată, aveți nevoie de asta doar pentru numerar și pentru ce nu vede banca. Tot restul ajunge la {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Împărțiți o plată în mai multe categorii | -
+? mai multe, împărțire, părți, supermarket, categorii multiple
+Pe un bon sunt adesea mai multe lucruri: hârtie pentru birou și prânzul.
+1. Începeți o înregistrare nouă sau deschideți una și atingeți {{Edit}}.
+2. Atingeți {{Split…}}.
+3. Dați fiecărui rând categoria și suma. Ultimul rând ia restul până scrieți ceva acolo.
+4. Atingeți {{Add a line}} pentru mai multe și {{Save}} când părțile dau întregul.
+@ expense, sales-tax
+
+## transfer | Mutați bani între conturile dvs. | -
+? transfer, economii, plata cardului de credit, bancomat, retragere numerar
+Mutarea banilor nu este nici venit, nici cheltuială, deci nu are categorie.
+1. Începeți o înregistrare nouă și alegeți {{Transfer}}.
+2. Alegeți de unde vin banii și unde merg.
+3. Scrieți suma și atingeți {{Save}}.
+Folosiți asta pentru:
+- plata cardului de credit din contul bancar. Ce ați cumpărat era deja cheltuială în ziua cumpărării.
+- retragerea de numerar de la bancomat: din bancă în Numerar.
+- punerea de bani la economii.
+> Dacă ambele conturi sunt asociate, fiecare bancă își anunță partea. Înregistrați una ca transfer și potriviți-o pe cealaltă cu ea la {{Review}}.
+@ review, match, owner
+
+## change | Modificați, copiați, invalidați sau ștergeți o înregistrare | -
+? editare, corectare, greșeală, anulare, eliminare, greșit
+Deschideți înregistrarea din contul ei sau cu {{Find}}.
+- {{Edit}}: modifică orice din ea.
+- {{Copy}}: sub puncte, începe una nouă la fel.
+- {{Void…}}: păstrează înregistrarea și motivul, dar nu mai contează nicăieri. Puteți reveni.
+- {{Reverse…}}: introduce aceleași sume invers în altă zi și o lasă pe aceasta în pace. Folosiți-o pentru o lună încheiată.
+- {{Delete…}}: o scoate definitiv.
+> Invalidați ce ar putea fi întrebat mai târziu, de exemplu un cec neîncasat. Ștergeți ce a fost pur și simplu scris greșit.
+O înregistrare scrisă de o factură se modifică în factură, ca ambele să rămână la fel.
+@ locked, reconcile
+
+## receipt | Păstrați bonurile | links
+? poză, scanare, imagine, dovadă, cameră, control
+1. În {{Receipts}}, atingeți + și faceți o poză sau alegeți una existentă.
+2. Saldima citește din ea, pe telefon, totalul, ziua și magazinul. Verificați-le.
+3. Alegeți categoria și din ce s-a plătit, apoi atingeți {{Save}}.
+Dacă cumpărătura este deja în registru, Saldima o arată și puteți atașa poza la ea.
+Puteți și să deschideți orice înregistrare și să atingeți acolo {{Add photo}}.
+{{Linked files and pages}} enumeră toate înregistrările și facturile legate de o pagină web sau de un fișier de pe computer.
+> Pozele se păstrează cu registrul. Sunt în copiile de rezervă și în fișierul zip de la {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Găsiți orice
+? căutare, unde, sumă, filtru
+Deschideți {{Find}} și scrieți.
+- Un nume, o notă, o observație sau un număr găsește înregistrări: "scule", "1042".
+- O sumă găsește toate înregistrările cu ea: "31.98".
+- Cuvinte precum "taxă pe vânzări" găsesc pagina respectivă, raportul și acest ajutor.
+Filtrul de sus restrânge la un cont, o perioadă, o sumă minimă și maximă și la ce a fost sau nu reconciliat. Îl puteți folosi fără să scrieți nimic.
+@ change
+
+## repeat | Înregistrări care revin mereu | scheduled
+? programat, recurent, chirie, abonament, lunar, automat, memento
+Chiria, un salariu sau un abonament se scriu o singură dată.
+1. În {{More}}, atingeți {{Scheduled}}, apoi +.
+2. Completați înregistrarea ca de obicei.
+3. Alegeți cât de des vine și când se termină.
+4. Hotărâți dacă Saldima o introduce singură în ziua ei sau v-o arată mai întâi.
+Puteți și să deschideți o înregistrare existentă și să atingeți {{Repeat…}} sub puncte.
+Ce este gata stă sus la {{Scheduled}}. Atingeți {{Enter}} sau, doar de data aceasta, {{Skip}}.
+> Dacă și banca anunță plata, potriviți-le pe cele două la {{Review}}, ca să nu conteze de două ori.
+@ loan, budget, match
+
+# Bancă și carduri
+
+## link | Asociați-vă banca | banks
+? conectare, simplefin, automat, descărcare, sincronizare
+O bancă asociată aduce tranzacțiile noi la {{Review}}. Saldima le poate citi. Nu poate muta niciodată bani.
+1. În {{More}}, atingeți {{Linked banks}}, apoi {{Link a bank}}.
+2. Alegeți țara băncii. Pagina arată ce funcționează acolo.
+3. În SUA și Canada, înscrieți-vă pe site-ul SimpleFIN, conectați-vă acolo banca și copiați codul de configurare.
+4. Lipiți codul în Saldima.
+5. Pentru fiecare cont de la bancă, alegeți-l pe cel din registru sau creați unul nou.
+SimpleFIN este un serviciu separat, cu un cost mic. Saldima nu are nicio înțelegere cu el și nu câștigă nimic de la el.
+Saldima întreabă banca doar când atingeți {{Check bank now}} sau asociați o bancă.
+> Nu există un serviciu pentru banca dvs.? Descărcați extrasele de pe site-ul ei și importați-le. Restul funcționează la fel.
+@ german-bank, import, review
+
+## german-bank | Asociați o bancă germană | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, germania
+Saldima vorbește direct cu băncile germane prin FinTS, fără intermediari, și doar citește.
+1. În {{More}}, atingeți {{Linked banks}}, apoi {{Link a bank}}, și alegeți Germania.
+2. Scrieți codul băncii, care are opt cifre, numele de utilizator și PIN-ul pentru online banking.
+3. Dacă banca nu este în listă, scrieți și adresa ei FinTS. Se află în paginile de ajutor ale băncii.
+4. Atingeți {{Connect}} și confirmați cu un TAN sau în aplicația băncii.
+5. Alegeți conturile și atingeți {{Link}}.
+Majoritatea băncilor cer o nouă confirmare după câteva luni. Este regula lor.
+> Păstrați PIN-ul în portchei doar dacă doriți. Altfel îl scrieți de fiecare dată.
+@ link, review
+
+## import | Importați un extras | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, descărcare, încărcare, extras
+1. Pe site-ul băncii, descărcați tranzacțiile unui cont. Cel mai bine QFX sau OFX, apoi QIF sau CSV.
+2. În {{Review}} sau {{More}}, atingeți {{Import statements}} și alegeți fișierele. Puteți alege mai multe odată.
+3. Alegeți contul de care țin și priviți primele rânduri. Dacă banii intrați și cei ieșiți sunt inversați, atingeți {{Turn around}}.
+4. Atingeți {{Add}}. Tranzacțiile așteaptă la {{Review}}.
+Puteți importa fișiere care se suprapun. Ce exista deja se omite.
+> Dacă aveți doar un PDF, un asistent îl poate citi cu cheia dvs. Saldima verifică dacă totul dă soldul final la ban. Dacă nu, nu se preia nimic.
+@ review, reconcile, assistant, year
+
+## review | Clasați tranzacțiile noi | -
+? categorii, confirmare, în așteptare, sugestie
+Tot ce vine de la bancă și din fișiere importate așteaptă la {{Review}} și contează doar după ce confirmați.
+1. Priviți categoria sugerată. Saldima învață din ce ați ales înainte pentru același magazin.
+2. Atingeți-o ca să alegeți alta.
+3. Atingeți {{Confirm}} sau confirmați-le odată pe toate cele cu categorie.
+- {{Match}}: o leagă de ceva aflat deja în registru, ca să nu conteze de două ori.
+- {{Record payment}}: achită cu ea o factură deschisă.
+- {{Skip}}: o omite. O puteți aduce înapoi de la {{Skipped}}.
+> Zece minute pe săptămână sunt mai ușoare decât o zi întreagă în martie.
+@ match, customer-pays, transfer
+
+## match | Când ceva este de două ori în registru | -
+? duplicat, dublu, de două ori, potrivire, la fel
+Se întâmplă când introduceți o cumpărătură manual, iar banca o anunță mai târziu.
+La {{Review}}, Saldima marchează ce pare să fie deja în registru: același cont și aceeași sumă, la cel mult trei zile distanță.
+- Atingeți {{Match}} ca să le legați. Nu se adaugă nimic, iar categoria și bonul rămân.
+- Atingeți {{Not the same}} dacă ați cumpărat într-adevăr același lucru de două ori.
+- Când sunt multe potriviri, le puteți rezolva pe toate cu o atingere.
+Dacă ambele sunt deja în registru, deschideți-o pe cea fără bon și ștergeți-o.
+@ review, change
+
+## reconcile | Comparați registrul cu un extras | reconcile
+? reconciliere, sold, bifare, extras, sfârșit de lună, închidere
+Reconcilierea dovedește că registrul și banca spun același lucru. Faceți-o o dată pe lună pentru fiecare cont bancar și card.
+1. În {{More}}, atingeți {{Reconcile}} și alegeți contul.
+2. Scrieți data și soldul final de pe extras.
+3. Bifați tot ce este pe extras. Ce a confirmat banca este deja bifat.
+4. Când scrie {{It adds up}}, atingeți {{Finish}}.
+Nu aveți destul timp? Atingeți {{Close}} și păstrați bifele pentru mai târziu.
+- {{Enter what is missing}}: deschide o înregistrare nouă cu suma rămasă, pentru un comision sau o dobândă pe care le știe doar extrasul.
+- {{Show the entry}}: când țineți apăsat un rând, îl deschide ca să îl puteți corecta.
+- {{With the accounts inside}}: pentru un extras care cuprinde mai multe conturi. Se pot reconcilia și acțiuni: scrieți câte spune brokerul că aveți.
+> Dacă au rămas doar câteva, {{Find what adds up}} încearcă toate combinațiile și o bifează pe cea care se potrivește.
+@ difference, import, limits
+
+## difference | Când nu se potrivește
+? diferență, greșit, abatere, eroare, nepotrivire
+Priviți diferența rămasă. Adesea vă spune ce este greșit.
+- Este suma unei tranzacții: aceea lipsește sau este de două ori în registru.
+- Este dublul sumei uneia: a fost introdusă invers, ca bani intrați în loc de ieșiți.
+- Se împarte la 9: două cifre sunt inversate, de exemplu 54 în loc de 45.
+- Este mică și apare în fiecare lună: un comision bancar sau o dobândă neintrodusă.
+Verificați și soldul inițial. Dacă nu este cel de pe ultimul extras, ceva reconciliat a fost modificat sau șters între timp.
+> Scrieți diferența la {{Find}}. Caută acea sumă în tot registrul.
+{{Balances}}, sus într-un cont bancar sau card, arată cât este astăzi, cu tot ce este introdus, decontat și reconciliat.
+@ reconcile, match, change
+
+## checks | Tipăriți cecuri | checks
+? cec, tipărire, plată prin cec
+1. În {{More}}, atingeți {{Print checks}} și alegeți contul bancar.
+2. Alegeți plățile. Pentru o singură plată, deschideți-o și atingeți {{Print check}} sub puncte.
+3. Alegeți aranjamentul cecurilor și care este primul de pe foaie.
+4. Tipăriți pe hârtie simplă și suprapuneți-o pe un cec. La {{Options}} puteți deplasa puțin totul.
+> Setați imprimanta la 100%, nu la încadrare în pagină.
+@ bill, change
+
+## cash | Țineți evidența numerarului
+? casă, casierie, bancomat, bacșiș, sume mici
+1. Adăugați un cont de tipul {{Cash}}, dacă nu există.
+2. Când scoateți bani din bancă, introduceți un transfer din bancă în el.
+3. Introduceți ce plătiți din el ca orice altă cheltuială.
+Numărați numerarul din când în când. Dacă este mai puțin decât spune registrul, introduceți diferența ca o cheltuială, de exemplu la Altele.
+> Un bon pentru fiecare sumă valorează mai mult decât o numărătoare perfectă.
+@ transfer, receipt
+
+# Tutoriale pentru firma dvs.
+
+## business-start | Configurați registrele unei firme
+? început, firmă mică, liber profesionist, pfa, întreprindere individuală, separat
+O după-amiază acum economisește o săptămână la sfârșitul anului.
+1. Începeți un registru separat pentru firmă, cu conturi inițiale pentru firme. Țineți banii personali în alt registru.
+2. Folosiți un cont bancar și un card doar pentru firmă. Asta ajută mai mult decât orice program.
+3. Asociați banca sau importați extrasele ei de la începutul anului.
+4. În {{More}}, atingeți {{Your business}} și scrieți numele, adresa și codul fiscal care apar pe facturi.
+5. În {{Invoices and bills}}, alegeți când se socotește venit o factură: când este plătită sau la data ei. Folosiți ce folosește declarația fiscală.
+6. Dacă încasați taxă pe vânzări, adăugați-o la {{Sales taxes}}.
+7. Introduceți ce ați adus în firmă ca {{Equity}}.
+Apoi faceți-vă un obicei: clasați {{Review}} o dată pe săptămână, reconciliați o dată pe lună și priviți atunci și contul de profit și pierdere.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Casă sau angajamente?
+? diferența dintre contabilitatea de casă și cea de angajamente, metodă, când contează venitul
+Cele două metode diferă prin momentul în care ceva contează.
+- Când este plătită (contabilitate de casă): o factură emisă este venit în ziua în care sosesc banii, iar una primită este cheltuială în ziua în care o plătiți. Este mai simplu și majoritatea firmelor mici procedează așa.
+- La data ei (contabilitate de angajamente): o factură contează în ziua în care o scrieți, plătită sau nu. Arată mai bine cum a fost de fapt o lună, iar firmele mai mari trebuie adesea să o folosească.
+Alegeți o singură dată, în {{Invoices and bills}}, sub puncte. Este valabil pentru facturile emise și primite împreună.
+> Folosiți metoda declarației fiscale. Dacă nu sunteți sigur, întrebați înainte de a începe pe cine o pregătește. Schimbarea ulterioară poate cere aprobarea fiscului.
+@ invoice, bill, taxes
+
+## invoice | Scrieți și trimiteți o factură | invoices
+? facturare client, vânzare, ofertă, trimitere, pdf
+1. În {{More}}, atingeți {{Invoices and bills}}, apoi +.
+2. Alegeți un client sau scrieți un nume nou.
+3. Pentru fiecare rând, scrieți pentru ce este, câte, prețul și categoria de venit.
+4. Setați data și scadența. Termenii de plată pot face asta pentru dvs.
+5. Atingeți {{Save}}. Acum este o ciornă și nu apare încă în niciun cont.
+6. Deschideți-o, verificați-o și contabilizați-o.
+7. Atingeți {{Print or send}} ca să o partajați ca PDF.
+Înainte de prima, priviți opțiunile paginii pentru logo și câteva cuvinte la sfârșit, de exemplu cum puteți fi plătit.
+{{Move up}} și {{Move down}} schimbă ordinea rândurilor.
+> Ceva greșit după contabilizare? {{Turn back into a draft}}, modificați și contabilizați din nou. Dacă a ajuns deja la client, o notă de credit este mai curată.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Când plătește un client | invoices
+? plată, încasat, factură plătită, depunere, cec de la client
+Dacă banca este asociată, așteptați ca banii să apară la {{Review}}. Saldima vede că se potrivesc unei facturi deschise. Atingeți {{Record payment}}.
+Altfel:
+1. Deschideți factura și atingeți {{Record a payment}}.
+2. Scrieți cât a venit, când și în ce cont.
+3. Atingeți {{Save}}.
+- O parte: introduceți ce a venit. Restul rămâne deschis.
+- Prea mult: restul se păstrează ca plătit în avans și îl puteți folosi pentru factura următoare.
+- O depunere pentru mai multe facturi: alegeți-le împreună când clasați depunerea la {{Review}}.
+> Nu introduceți niciodată banii ca venit dacă există o factură pentru ei. Ar conta de două ori.
+@ invoice, late, prepaid
+
+## prepaid | Avansuri și bani plătiți dinainte | invoices
+? avans, acont, plată anticipată, plătit în plus
+Un client a plătit mai mult decât factura? Înregistrați toată suma ca plată. Restul apare în {{Invoices and bills}}, la {{Paid ahead}}. Deschideți următoarea factură a clientului și folosiți-l acolo.
+Un avans primit înainte de orice factură nu este încă venit. Datorați munca sau banii.
+1. Adăugați un cont de tipul {{Something you owe}}, de exemplu Avansuri de la clienți.
+2. Când sosește avansul, alegeți acel cont drept categorie.
+3. Pe factura pentru lucrare, adăugați un rând "Minus avans" cu un preț sub zero, de exemplu -200, și același cont drept categorie.
+4. Contabilizați-o. Clientul datorează restul, iar Avansuri de la clienți revine la zero.
+Dacă lucrarea nu mai are loc, dați banii înapoi cu un transfer din bancă în Avansuri de la clienți.
+> La contabilitatea de casă, multe administrații fiscale vor ca avansul să fie venit în ziua sosirii. Întrebați pe cine vă pregătește declarația.
+@ customer-pays, credit-note
+
+## late | Cine vă mai datorează | customers
+? restant, vechime, creanță, neplătit, memento, somație
+{{Invoices and bills}} arată sus ce este deschis și ce este restant, la fel și prima pagină din {{Accounts}}. Atingeți ca să vedeți după vechime: încă nescadent, întârziere de 1–30 de zile și așa mai departe.
+- Pentru un client, deschideți {{Customers}}, alegeți numele și atingeți {{Invoices and payments}}. Puteți trimite lista ca memento.
+- Sunați înainte de a scrie. Cele mai multe întârzieri sunt facturi rătăcite.
+- Termenele mai scurte și o mică reducere pentru plata anticipată ajută mai mult decât al treilea memento.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Când un client nu plătește niciodată
+? anulare, creanțe neîncasabile, pierdere
+La contabilitatea de casă, o factură neplătită nu a devenit niciodată venit, deci fiscal nu aveți ce pierde. Scrieți pentru ea o notă de credit, ca să nu mai apară deschisă.
+La contabilitatea de angajamente, s-a socotit venit. Retrageți-l:
+1. Dați clientului o notă de credit pentru suma deschisă, cu aceeași categorie de venit ca factura.
+2. Contabilizați-o și folosiți-o pentru factură. Ambele se închid, iar profitul scade cu acea sumă.
+> Notați de ce ați renunțat și păstrați ce ați trimis. Fiscul poate întreba.
+@ credit-note, cash-accrual, late
+
+## credit-note | Faceți o rambursare sau o notă de credit | invoices
+? rambursare, retur, anulare factură, corecție, bani înapoi
+O notă de credit retrage total sau parțial o factură ajunsă deja la client.
+1. În {{Invoices and bills}}, atingeți punctele, apoi {{New credit note}}.
+2. Alegeți clientul și introduceți ce retrageți, ca sume pozitive.
+3. Salvați-o și contabilizați-o.
+4. Folosiți-o pentru o factură încă deschisă sau înregistrați banii pe care îi dați înapoi.
+@ invoice, prepaid
+
+## bill | Introduceți și plătiți o factură primită | vendors
+? furnizor, datorie, de plătit, scadent
+Introduceți o factură primită când sosește și se plătește mai târziu. Dacă plătiți imediat, ajunge o simplă cheltuială.
+1. În {{Invoices and bills}}, alegeți {{Bills}} și atingeți +.
+2. Alegeți furnizorul și scrieți numărul de pe factură.
+3. Introduceți rândurile cu categoriile de cheltuieli și scadența. Salvați și contabilizați.
+4. Când plătiți, deschideți-o și atingeți {{Record a payment}} sau înregistrați plata din {{Review}} când o anunță banca.
+Prima pagină din {{Accounts}} vă spune când ceva este scadent într-o săptămână.
+> Puteți refactura un cost unui client: alegeți numele pe factura primită și vi se propune când scrieți următoarea factură a acelui client.
+@ customer-pays, terms, rebill
+
+## rebill | Treceți costurile în seama unui client
+? refacturare, rambursare, cheltuieli, adaos
+1. Pe factura primită sau pe decontul de cheltuieli, alegeți clientul la {{Charge to a customer}}.
+2. Contabilizați și plătiți ca de obicei.
+3. Când scrieți următoarea factură a clientului, atingeți rândul care adaugă costurile pentru el.
+4. Modificați prețul dacă adăugați ceva pentru efort.
+Fiecare cost se propune o singură dată, deci nimic nu se uită și nimic nu se facturează de două ori.
+@ bill, invoice, jobs
+
+## jobs | Țineți un proiect împreună | jobs
+? proiect, lucrare, contract, număr de comandă
+O lucrare adună toate facturile emise sau toate cele primite pentru aceeași muncă.
+1. În {{More}}, atingeți {{Jobs}}, apoi {{New job}}.
+2. Alegeți clientul, dați-i un nume și scrieți numărul de comandă al clientului la {{Reference}}, dacă există.
+3. Alegeți lucrarea când scrieți o factură.
+Deschideți lucrarea și atingeți {{Invoices and payments}} ca să vedeți tot ce ține de ea.
+@ invoice, rebill
+
+## terms | Termeni de plată și reduceri | terms
+? 30 de zile, scadență, plată anticipată, reducere
+Termenii spun când este scadentă o factură și cât se scade pentru plata anticipată.
+1. În {{More}}, atingeți {{Payment terms}} și adăugați unul, de exemplu "30 de zile".
+2. Spuneți după câte zile este scadentă sau în ce zi a lunii.
+3. Dacă doriți, adăugați o reducere în procente și până când este valabilă.
+Alegeți termenii pe o factură sau la client, ale cărui facturi noi încep apoi toate cu ei.
+Tot la client se pune și reducerea lui obișnuită, la {{More}}.
+@ invoice, late
+
+## sales-tax | Încasați și plătiți taxa pe vânzări sau TVA | salesTaxes
+? tva, gst, taxă, încasare, virare, declarație
+Taxa pe care v-o plătesc clienții nu este venitul dvs. O păstrați pentru fisc.
+1. În {{More}}, atingeți {{Sales taxes}} și adăugați una: numele, cota și un cont de datorii în care așteaptă.
+2. Alegeți-o pe rândurile facturilor. Spuneți dacă prețul include taxa.
+3. La sfârșitul perioadei, deschideți raportul {{Sales tax statement}}. Arată ce ați vândut și ce taxă îi corespunde.
+4. Când plătiți fiscului, introduceți un transfer din bancă în contul în care a așteptat taxa. Nu este o cheltuială.
+- Dacă primiți înapoi taxa pentru achizițiile proprii, alegeți o taxă și pe facturile primite, cu un cont al ei.
+- Dacă nu, ea face parte din costul lucrului.
+> Mutați taxa într-un cont de economii pe măsură ce intră. Astfel va fi acolo la scadență.
+@ invoice, bill, taxes
+
+## employee | Dați înapoi ce a cheltuit un angajat | employees
+? decont, rambursare, călătorie, kilometraj, card de firmă
+1. În {{Invoices and bills}}, atingeți punctele, apoi {{New expense voucher}}.
+2. Alegeți angajatul sau scrieți un nume nou și introduceți fiecare lucru cumpărat.
+3. Contabilizați-l.
+4. Când dați banii înapoi, deschideți-l și înregistrați plata.
+Dacă angajatul are un card al firmei, alegeți-l la angajat. Rândurile plătite cu el nu se rambursează.
+@ bill, rebill, payroll
+
+## payroll | Înregistrați salariile
+? salariu, reținere, angajat, taxe, stat de plată, brut, net
+Saldima nu calculează taxele pe salarii. O face un serviciu de salarizare sau contabilul. Iată cum ajung numerele lui în registru.
+Pentru un salariu brut de 2.000 $ cu 400 $ reținuți, la angajat ajung 1.600 $:
+1. Începeți o înregistrare nouă și alegeți {{Expense}}, plătită din bancă, de 1.600 $.
+2. Atingeți {{Split…}}. Puneți 2.000 $ la Salarii.
+3. Puneți -400 $ la un cont de datorii, de exemplu Taxe pe salarii.
+4. Introduceți partea dvs. de taxe ca o cheltuială care merge tot la Taxe pe salarii.
+5. Când plătiți fiscului, introduceți un transfer din bancă în Taxe pe salarii.
+După aceea, Taxe pe salarii ar trebui să fie din nou la zero. Dacă nu, ceva nu s-a plătit sau nu s-a introdus.
+> Salvați-o cu {{Repeat…}} și modificați sumele de fiecare dată.
+@ split, repeat, owner
+
+## owner | Plătiți-vă pe dvs. și aduceți bani
+? retragere, aport, salariu, proprietar, capital, personal
+Ce retrage un proprietar unic nu este cheltuială și nici salariu. Sunt banii dvs. care ies din firmă.
+1. Adăugați două conturi de tipul {{Equity}}: Aporturi ale proprietarului și Retrageri ale proprietarului.
+2. Când retrageți bani, introduceți un transfer din bancă în Retrageri ale proprietarului.
+3. Când aduceți bani, introduceți un transfer din Aporturi ale proprietarului în bancă.
+Ați cumpărat ceva personal cu cardul firmei? La {{Review}}, alegeți categoria Retrageri ale proprietarului. Ați plătit ceva pentru firmă din banii dvs.? Introduceți cheltuiala, plătită din Aporturi ale proprietarului.
+> Într-o societate pe acțiuni, proprietarii care lucrează acolo primesc de obicei salariu. Întrebați contabilul care este cazul dvs.
+@ kinds, payroll, transfer
+
+## equipment | Cumpărați echipamente și amortizați-le
+? amortizare, mijloc fix, computer, mașină, vehicul, section 179, uzură
+Ceva ce folosiți ani de zile este mai întâi un activ. Costul lui devine cheltuială puțin câte puțin.
+1. Adăugați un cont de tipul {{Something you own}}, de exemplu Echipamente, și unul în interior pentru ce s-a amortizat.
+2. Când cumpărați, introduceți un transfer din bancă în Echipamente.
+3. O dată pe an sau pe lună, introduceți o cheltuială la Amortizare, plătită din contul pentru ce s-a amortizat.
+Exemplu: o mașină de 5.000 $ care ține cinci ani înseamnă 1.000 $ amortizare pe an.
+> Regulile fiscale permit adesea deducerea întregii sume în primul an sau fixează durate pentru fiecare tip. Cereți sumele contabilului și țineți registrul după ele.
+@ repeat, year-close, taxes
+
+## loan | Luați un împrumut și rambursați-l | scheduled
+? ipotecă, credit auto, dobândă, principal, rată, credit
+O rată are două părți. Ce rambursează împrumutul nu este cheltuială. Dobânda este.
+1. Adăugați pentru împrumut un cont de tipul {{Something you owe}}.
+2. Când sosesc banii, introduceți un transfer din împrumut în bancă. Pentru o cumpărare plătită de împrumut, transferați din împrumut în ce ați cumpărat.
+3. În {{Scheduled}}, atingeți + și configurați plata așa cum se repetă.
+4. Atingeți {{Pay back a loan…}} și scrieți ce mai datorați, dobânda pe an și câte plăți au rămas.
+5. Alegeți împrumutul pentru prima parte și o cheltuială, de exemplu Dobânzi, pentru a doua.
+{{Every payment}} arată cât rambursează fiecare și cât se mai datorează după ea.
+> Comparați soldul împrumutului cu extrasul anual al băncii și corectați diferența la dobândă.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Cât costă un împrumut? | loan
+? calculator de credit, rată, dobândă, ipotecă, cât pot împrumuta
+Patru numere ale unui împrumut îl dau pe al cincilea: ce se datorează, dobânda, câte plăți, cât este fiecare și ce rămâne la sfârșit.
+1. În {{More}}, atingeți {{Loan calculator}}.
+2. La {{Work out}}, alegeți ce vreți să aflați.
+3. Scrieți-le pe celelalte patru. Răspunsul apare imediat.
+4. Dacă așa spune contractul, modificați cât de des plătiți și cât de des se adaugă dobânda.
+> Nimic de aici nu ajunge în registru. Dacă luați împrumutul, configurați-l la {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Bani din plăți cu cardul și magazine online
+? stripe, square, paypal, comisioane, virare, procesator, etsy, shopify
+Un procesator de plăți își oprește comisionul și vă trimite restul. O vânzare de 100 $ sosește ca 97 $.
+1. Când virarea apare la {{Review}}, alegeți vânzările drept categorie și confirmați.
+2. Deschideți înregistrarea, atingeți {{Edit}}, apoi {{Split…}}: 100 $ la vânzări și -3 $ la Comisioane de plată.
+3. Pentru multe vânzări, folosiți sumarul lunar al procesatorului: toate vânzările, toate rambursările, toate comisioanele. Împreună trebuie să dea virarea.
+Dacă procesatorul ține banii câteva zile, dați-i un cont propriu, ca și cum ar fi un cont bancar. Vânzările intră, comisioanele și virările ies, iar soldul este ce vă mai datorează.
+> Formularele trimise fiscului de procesatori arată vânzările dinaintea comisioanelor. Veniturile dvs. ar trebui să arate la fel.
+@ split, reconcile, taxes
+
+## month-end | Încheiați o lună în jumătate de oră
+? listă de verificare, rutină, lunar, obicei, închidere
+1. Clasați tot ce este la {{Review}}.
+2. Reconciliați fiecare cont bancar și card cu extrasul lui.
+3. Introduceți ce nu vede nicio bancă: numerar, kilometraj, amortizare.
+4. Priviți {{Invoices and bills}}: scrieți ce lipsește și întrebați de ce întârzie.
+5. Deschideți contul de profit și pierdere și comparați-l cu luna trecută. Atingeți orice rând care vă surprinde.
+6. Mutați banii pentru taxe la economii.
+7. În {{More}}, atingeți {{Check and repair}}. Găsește înregistrările care și-au pierdut o parte.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Pregătiți-vă pentru taxe | taxReport
+? schedule c, declarație fiscală, irs, deduceri, contabil, sfârșit de an
+1. Încheiați ultima lună a anului și reconciliați-o.
+2. Citiți contul de profit și pierdere al întregului an. Este ceva la Altele care ține de altă parte?
+3. În SUA, deschideți raportul {{US tax return}}. Alegeți rândul de care ține fiecare cont. Faceți asta o singură dată.
+4. Partajați raportul ca PDF sau ca fișier pentru programul fiscal.
+5. Dați-i contabilului contul de profit și pierdere, bilanțul și cartea mare sau tot registrul.
+Oriunde altundeva, contul de profit și pierdere al anului are numerele cerute de formular.
+> Acest ajutor explică cum să țineți un registru. Nu este consultanță fiscală, iar regulile diferă de la un loc la altul.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C pentru firma dvs. | taxReport
+? întreprinzător individual, qualified joint venture, soț, soție, cuplu, w-2, independent, deduceri, 1040
+Pentru SUA. Țineți câte un registru pentru fiecare firmă și unul pentru banii personali.
+1. În {{More}}, atingeți {{US tax return}}, apoi {{Accounts on the return}}.
+2. La {{This book is for}}, alegeți o întreprindere individuală, firma unui cuplu căsătorit sau personal. Un cuplu scrie ambele nume și partea primului.
+3. Atingeți {{Suggest lines for all accounts}}. Priviți mai întâi {{Please check these}} și atingeți un cont ca să alegeți alt rând. Apoi atingeți {{Use these}}.
+4. Deschideți raportul {{Schedule C (US)}}. Urmează formularul rând cu rând până la profitul net, iar pentru un cuplu are câte o coloană pentru fiecare.
+5. Partajați-l ca PDF sau ca fișier pentru programul fiscal. Pentru un cuplu, acel fișier conține două formulare.
+- Amortizarea și biroul de acasă sunt în raport, dar nu și în fișier. Introduceți-le în programul fiscal.
+- Un transfer către un cont de pensie sau de economii pentru sănătate nu este cheltuială, deci nu apare aici în declarație.
+- Un cuplu care deține firma printr-un LLC de obicei nu poate declara așa. Fac excepție câteva state cu regim de comunitate de bunuri. Întrebați consultantul fiscal.
+> Acest ajutor explică cum să țineți un registru. Nu este consultanță fiscală, iar regulile diferă de la un loc la altul.
+@ taxes, equipment, owner
+
+## year-close | Închideți un an | yearClosing
+? înregistrări de închidere, rezultat reportat, an nou, sfârșit de an
+Nu este obligatoriu. Rapoartele arată fiecare an separat, iar veniturile și cheltuielile încep în fiecare an de la zero.
+Închideți un an dacă o cere contabilul sau dacă vreți ca veniturile și cheltuielile să fie la zero în lista conturilor:
+1. Faceți o copie de rezervă.
+2. În {{More}}, atingeți {{Close a year}} și alegeți ultima lui zi.
+3. Alegeți contul de capital propriu care primește profitul, de exemplu Rezultat reportat.
+4. Atingeți {{Close the year}}.
+Adaugă înregistrări în acea zi și nu șterge nimic. Puteți reveni în același loc.
+> Ca înregistrările vechi să nu fie modificate din greșeală, blocați-le la {{Book options}}.
+@ locked, taxes, backup
+
+# Rapoarte și planificare
+
+## reports | Găsiți-vă drumul prin rapoarte | reports
+? tipărire, export, pdf, foaie de calcul, comparare, opțiuni
+În {{More}}, atingeți {{All reports}}. Trei răspund la majoritatea întrebărilor:
+- {{Balance sheet}}: ce am și ce datorez în această zi?
+- {{Income statement}}: cât am câștigat și cât am cheltuit în această perioadă?
+- {{Cash flow}}: de ce sunt mai mulți sau mai puțini bani în bancă?
+În fiecare raport:
+1. Atingeți perioada de sus ca să alegeți alta.
+2. Atingeți un rând ca să vedeți ce este în spatele lui.
+3. Atingeți {{Options}} pentru mai multe sau mai puține detalii ori ca să puneți luni sau ani unii lângă alții.
+4. Atingeți {{Share}} pentru un PDF sau o foaie de calcul.
+{{Save this report}} îi păstrează opțiunile, ca să îl găsiți sus data viitoare.
+Trageți în jos într-un raport ca să căutați un cuvânt în el.
+Pentru hârtie, deschideți PDF-ul și alegeți {{Look}} din meniul lui: culoare, litere, numele și logoul sus și un rând jos.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Citiți un bilanț | reports
+? active, datorii, capital propriu, avere netă, poziție financiară
+Arată o singură zi. Pe o parte este ce dețineți. Pe cealaltă este ce datorați și ce este al dvs. Cele două sunt mereu egale.
+- Puteți plăti ce este scadent în curând? Comparați numerarul și ce vă datorează clienții cu cardurile, facturile primite și taxele.
+- Crește capitalul propriu de la an la an? Atunci firma câștigă mai mult decât retrageți.
+- Este un sold unde nu vă așteptați, de exemplu la Taxe pe salarii? Ceva nu s-a plătit sau nu s-a introdus.
+> O bancă vrea să îl vadă înainte de a vă împrumuta, împreună cu contul de profit și pierdere.
+@ kinds, income-statement, imbalance
+
+## income-statement | Citiți un cont de profit și pierdere | reports
+? rezultat, câștig, marjă, cifră de afaceri
+Arată o perioadă: ce a intrat, ce a ieșit și ce a rămas. Ultimul rând este profitul.
+- Puneți douăsprezece luni una lângă alta la {{Options}}. Lunile care ies în evidență merită privite.
+- Comparați fiecare cheltuială cu veniturile. O chirie care era 10% și acum este 20% spune că vânzările au scăzut.
+- Profitul nu este numerar. Rambursarea unui împrumut sau cumpărarea unei mașini scoate bani din bancă și nu apare aici. Pentru asta priviți fluxul de numerar.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Unde s-au dus banii | reports
+? flux de numerar, profit dar fără bani, sold bancar
+Ați avut profit, dar contul este gol? Acest raport arată de ce. Enumeră tot ce a intrat în conturile bancare și tot ce a ieșit, orice ar fi fost.
+Adesea este unul dintre acestea:
+- clienții nu au plătit încă
+- s-a rambursat un împrumut
+- s-au cumpărat echipamente sau marfă
+- ați retras mai mult decât ați câștigat
+- s-a plătit impozitul pe anul trecut
+{{Balance forecast}} privește înainte: arată cum evoluează soldul cu tot ce este programat.
+@ income-statement, repeat, owner
+
+## own-reports | Folosiți un raport scris pentru GnuCash | reports
+? scheme, scm, raport personalizat, guile, raport propriu
+A scris cineva un raport pentru GnuCash, într-un fișier care se termină în .scm? Poate funcționa și aici.
+1. Puneți fișierul în aplicația Fișiere.
+2. În {{All reports}}, deschideți meniul de sus și atingeți {{Add a report file}}.
+3. Raportul este acum la {{From files}}. {{Options}} arată ce se poate alege la el.
+4. {{Text of the file}} din meniul {{Share}} arată ce face fișierul.
+Un astfel de fișier poate citi registrul deschis și poate desena o pagină. Nu poate modifica registrul, nu poate deschide alte fișiere și nu are acces la internet.
+- Graficele sunt desenate mai simplu decât pe computer.
+- Ca să ștergeți un fișier, glisați raportul lui spre stânga.
+@ reports
+
+## budget | Planificați cu un buget | budget
+? buget, plan, obiectiv, limită de cheltuieli, prognoză
+1. În {{More}}, atingeți {{Budget}}, apoi {{Make a budget}}.
+2. Alegeți când începe și cât ține fiecare perioadă.
+3. Începeți cu sumele de anul trecut sau cu nimic.
+4. Atingeți un cont ca să îi modificați suma, pentru o perioadă sau pentru toate.
+Apoi priviți o dată pe săptămână. Fiecare rând spune cât a rămas.
+- {{Fill in from the past…}}: în meniu sau într-un cont, planifică ce s-a întâmplat de fapt începând cu o zi. Poate da fiecărei perioade la fel și poate rotunji.
+- Într-un cont, {{Add this amount}} și {{Change by percent}} măresc sau micșorează multe perioade odată.
+- {{Left to plan}} este ce intră și nu are încă o destinație. La zero, fiecare ban are una.
+> Planificați întâi ce este mare: chirie, salarii, taxe. Ce este mic decide rareori ceva.
+@ limits, income-statement
+
+## limits | Aflați când un sold este prea mare sau prea mic | accounts
+? avertisment, alertă, sold minim, descoperit de cont, limita cardului
+1. În {{Show all accounts}}, țineți degetul pe cont și atingeți {{Edit account}}.
+2. Scrieți cel mai mare sold, cel mai mic sau ambele. Semnul minus permite un descoperit de cont.
+3. Atingeți {{Save}}.
+Când soldul de astăzi este în afara limitelor, lista conturilor o spune.
+Folosiți asta pentru un cont bancar care are nevoie de un minim sau pentru un card pe care vreți să îl țineți sub o sumă.
+@ accounts, budget
+
+# Acțiuni și alte valute
+
+## shares | Cumpărați și vindeți acțiuni | securities
+? acțiune, fond, etf, investiție, broker, titlu, dividend, divizare
+1. Adăugați un cont de tipul {{Shares}} sau {{Fund}} în contul de la broker, cu simbolul lui.
+2. Deschideți-l, atingeți + și alegeți {{Buy}}, {{Sell}}, {{Dividend}} sau {{Split (shares)}}.
+3. Scrieți câte, prețul și comisionul.
+Când vindeți, Saldima calculează profitul ca și cum ar pleca întâi cele mai vechi acțiuni. Puteți scrie altul.
+- Un dividend este venit, plătit în numerarul dvs.
+- Dacă se folosește ca să se cumpere alte acțiuni, introduceți dividendul și apoi cumpărarea.
+- O divizare schimbă câte aveți, nu cât au costat.
+> Raportul {{Investment gains}} arată cât a adus fiecare până acum.
+@ prices, currencies
+
+## prices | Țineți prețurile la zi | prices
+? cotații, prețul acțiunilor, curs de schimb, alpha vantage, online
+Rapoartele au nevoie de un preț al acțiunilor și al altor valute în ziua lor.
+- În {{More}}, atingeți {{Prices}}, apoi + ca să scrieți unul.
+- Sau activați {{Online prices}} cu cheia dvs. gratuită de la Alpha Vantage. Prețurile se verifică atunci când cereți, niciodată singure.
+- Multe prețuri odată pot veni dintr-un fișier CSV, la {{Import lists from CSV}}.
+Fiecare cumpărare și fiecare schimb lasă și ele un preț al zilei.
+@ shares, currencies, csv
+
+## currencies | Conturi în alte valute
+? valută străină, schimb, euro, călătorie, mai multe valute
+Fiecare cont are o valută. Și registrul are una, iar rapoartele sunt în ea.
+1. Adăugați contul și alegeți-i valuta.
+2. Când banii trec dintr-o valută în alta, scrieți ambele sume: ce a plecat și ce a sosit. Saldima calculează cursul.
+3. Țineți cursul la zi la {{Prices}}, ca bilanțul să fie corect.
+Când se schimbă un curs, ce aveți valorează mai mult sau mai puțin în valuta dvs. Bilanțul arată asta drept câștiguri nerealizate.
+@ prices, transfer
+
+# Registrul și fișierele dvs.
+
+## backup | Faceți o copie de rezervă | backup
+? icloud, restaurare, telefon pierdut, telefon nou, copie, parolă
+Registrul este doar pe acest iPhone. Dacă pierdeți telefonul, pierdeți și registrul, dacă nu există o copie.
+1. În {{More}}, atingeți {{Backup}}.
+2. Alegeți un dosar în iCloud Drive sau alt loc care nu este doar pe acest telefon.
+3. Blocați-o cu o parolă dacă și alții au acces la acel dosar. Notați parola. Nimeni nu o poate recupera.
+Saldima salvează apoi o copie când o deschideți sau o părăsiți și s-a schimbat ceva. Păstrează una pentru fiecare zi cu modificări.
+Ca să reveniți sau să treceți pe un telefon nou, atingeți registrele din {{Accounts}}, apoi {{Open a GnuCash file or backup}}, și alegeți o copie din acel dosar.
+> Încercați o dată, înainte de a avea nevoie.
+@ copy, step
+
+## step | Lucrați pe telefon și în GnuCash pe computer | file
+? sincronizare, computer, ambele, partajare, icloud, dropbox
+Saldima poate ține un registru sincronizat cu un fișier GnuCash.
+1. Puneți fișierul în iCloud Drive sau în alt loc la care ajung ambele dispozitive.
+2. În {{More}}, atingeți {{GnuCash file}} și alegeți-l.
+Modificările dintr-o parte ajung în cealaltă când deschideți sau părăsiți Saldima.
+- Închideți registrul în GnuCash pe computer înainte de a introduce ceva pe telefon și redeschideți-l acolo după aceea.
+- Dacă s-au schimbat ambele, nu se pierde nimic. Sunteți întrebat pe care să îl folosiți, iar celălalt se păstrează ca registru separat.
+@ open, backup
+
+## copy | Luați totul cu dvs. | copy
+? export, partajare, contabil, plecare, zip, date proprii
+În {{More}}, atingeți {{Save a copy to Files}}. Primiți un fișier zip cu fișierul GnuCash, bonurile, extrasele și lista tranzacțiilor bancare.
+GnuCash pentru computer, care este gratuit, deschide fișierul pe Windows, macOS și Linux. La fel și cel al contabilului, dacă îl folosește.
+> Fișierul zip nu este blocat. Nu îl trimiteți prin e-mail simplu.
+@ csv, backup
+
+## csv | Foi de calcul: exportați și importați liste | exportLists
+? excel, numbers, csv, tabel, clienți, listă de prețuri, lista conturilor
+{{Export to CSV}} scrie toate conturile sau toate înregistrările unei perioade ca tabel pentru Excel sau Numbers.
+{{Import lists from CSV}} preia conturi, prețuri, clienți sau furnizori:
+1. Alegeți ce este în fișier, apoi fișierul.
+2. Priviți ce ar face fiecare rând. Încă nu s-a schimbat nimic.
+3. Atingeți {{Add}}.
+Primul rând al fișierului trebuie să numească coloanele, de exemplu company, name, email. Ca să vedeți cum ar trebui să arate, exportați conturile și deschideți fișierul.
+> Pentru tranzacții de la bancă, folosiți {{Import statements}}, nu aceasta.
+@ import, copy
+
+## lock | Cine vă poate vedea registrul
+? securitate, face id, cod de acces, intimitate, criptare
+- Saldima se deschide doar cu Face ID, Touch ID sau codul de acces. La {{Settings}} alegeți cât de repede se blochează.
+- Fișierele sunt criptate de iOS și nu pot fi citite cât timp telefonul este blocat.
+- Nu există server. Nu se colectează nimic despre dvs. sau registrul dvs.
+- Saldima se conectează doar unde îi spuneți: la serviciul băncii, la prețuri cu cheia dvs. și la un asistent cu cheia dvs. Înainte de prima utilizare vă arată ce primește un asistent.
+- Conexiunile bancare, cheile și parolele sunt în portcheiul acestui telefon, nu în copiile de rezervă. Pe un telefon nou vă asociați din nou banca.
+@ backup, assistant
+
+## assistant | Lăsați un asistent să ajute | assistant
+? inteligență artificială, claude, openai, chatgpt, cheie api, automat
+Saldima funcționează și fără. Cu cheia dvs. pentru Claude, OpenAI sau OpenCode, un asistent poate face două lucruri:
+- să citească extrase pe care le aveți doar ca PDF
+- să sugereze categorii pentru magazine noi în registru
+1. În {{More}}, atingeți {{Assistant}} și alegeți un serviciu.
+2. Obțineți o cheie de pe site-ul lui. Aveți nevoie acolo de credit. Abonamentul la aplicația de chat este altceva.
+3. Lipiți cheia și atingeți {{Connect}}.
+Vedeți ce se trimite înainte de prima utilizare. Numerele de cont și de card se scot înainte.
+> Asistenții greșesc. Saldima verifică sumele la ban și marchează ce nu a fost sigur pentru asistent.
+@ import, year, lock
+
+## year | Recuperați un an întreg | importStatements
+? rămas în urmă, recuperare, restanțe, cutie de pantofi, extrase pe un an, târziu
+Este ianuarie și nu este introdus nimic? Durează o seară.
+1. Descărcați extrasele întregului an pentru fiecare cont și card, ca QFX, OFX sau CSV, dacă se poate.
+2. Atingeți {{Import statements}} și alegeți împreună toate fișierele primului cont.
+3. Parcurgeți lunile în ordine. După ce alegeți o categorie pentru un magazin, lunile următoare o primesc singure.
+4. Când o lună este completă, atingeți {{Save and reconcile}}.
+5. Faceți și celelalte conturi. Plățile cardului se potrivesc cu banca și contează o dată.
+6. Priviți contul de profit și pierdere al anului, lună cu lună. O lună fără chirie este o lună în care lipsește ceva.
+> Începeți cu contul în care sunt cele mai multe. Al doilea merge mult mai repede.
+@ import, review, taxes
+
+## locked | Blocați ce este încheiat | bookOptions
+? doar citire, protecție, înghețare, perioadă închisă
+1. În {{More}}, atingeți {{Book options}}.
+2. Activați {{Lock old entries}} și spuneți după câte zile.
+Înregistrările mai vechi se pot atunci citi și reconcilia, dar nu se pot modifica, șterge sau completa. GnuCash pe computer respectă aceeași setare.
+Dacă trebuie să corectați ceva, dezactivați, corectați și activați din nou.
+Unele înregistrări sunt blocate din alt motiv: au fost scrise de o factură sau au fost invalidate. Modificați factura sau revalidați-le.
+@ change, year-close
+
+# Când ceva nu este în regulă
+
+## imbalance | Imbalance și Orphan | check
+? dezechilibru, orfan, categorie lipsă, nerepartizat, fără categorie
+Aceste conturi adună bani care nu au încă un loc potrivit: o înregistrare care și-a pierdut o parte sau una din alt program care nu a avut-o niciodată.
+Ar trebui să fie goale. Dacă nu sunt, prima pagină din {{Accounts}} o arată.
+1. Atingeți rândul ca să vedeți ce este acolo.
+2. Deschideți fiecare înregistrare, atingeți {{Edit}} și alegeți categoria corectă.
+{{Check and repair}}, la {{More}}, caută astfel de înregistrări în tot registrul. Vă spune ce a găsit înainte de a modifica ceva.
+@ change, month-end
+
+## merge | Două conturi pentru același lucru | accounts
+? combinare, unire, cont dublat, mutarea tranzacțiilor
+1. În {{Show all accounts}}, țineți degetul pe cel pe care nu vreți să îl păstrați și atingeți {{Edit account}}.
+2. Atingeți {{Delete account}}, apoi {{Move its transactions…}}.
+3. Alegeți-l pe cel pe care îl păstrați.
+Toate tranzacțiile lui se mută acolo și nu se pierde nimic. Ambele conturi trebuie să aibă aceeași valută.
+@ accounts
+
+## missing | Ceva nu este acolo
+? pierdut, dispărut, nu găsesc, gol, ascuns
+- Lipsește un cont din listă: poate este ascuns sau nu a avut încă tranzacții. Atingeți punctele și activați {{Show hidden and unused}}.
+- Lipsește o tranzacție: căutați la {{Review}}, și la {{Skipped}}. Contează doar după ce a fost confirmată.
+- Banca nu aduce nimic nou: atingeți {{Check bank now}}. O plată cu cardul poate ajunge la bancă după câteva zile.
+- Tot registrul arată altfel: este deschis alt registru? Atingeți registrele din stânga sus în {{Accounts}}.
+- S-a șters ceva: deschideți copia din ziua dinainte ca registru separat și introduceți din nou.
+@ find, backup, link
+
+## words | Cuvinte folosite de contabili
+? glosar, dicționar, definiție, înțeles, termeni
+- Datorii către furnizori: facturi primite pe care nu le-ați plătit încă.
+- Creanțe de la clienți: facturi emise pe care clienții nu le-au plătit încă.
+- Angajamente: socotirea a ceva când se întâmplă, nu când se plătește.
+- Activ: ceva ce dețineți.
+- Plan de conturi: lista tuturor conturilor.
+- Credit și debit: cele două părți ale unei înregistrări. Niciuna nu este bună sau rea.
+- Amortizare: costul a ceva mare, împărțit pe anii în care îl folosiți.
+- Capital propriu: ce dețineți minus ce datorați.
+- An fiscal: cele douăsprezece luni pentru care vă faceți taxele.
+- Cartea mare: toate înregistrările, cont cu cont.
+- Brut și net: înainte și după ce se scade ceva.
+- Datorie: ceva ce datorați.
+- Contabilizare: scrierea a ceva în conturi.
+- Reconciliere: compararea registrului cu un extras.
+- Rezultat reportat: profitul anilor trecuți rămas în firmă.
+- Balanță de verificare: toate soldurile într-o listă, ca să se vadă că cele două părți sunt egale.
+- Scoatere din evidență: ceva la care renunțați și pe care îl socotiți cheltuială.
+@ kinds, double

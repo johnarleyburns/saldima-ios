@@ -1,0 +1,760 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% Pomoć za Saldimu na hrvatskom. Kako se piše, stoji u Help-en.txt.
+
+# Prvi koraci
+
+## saldima | Što Saldima radi
+? o aplikaciji, privatnost, račun, cijena, izvan mreže
+Saldima na vašem iPhoneu vodi knjige kućanstva ili male tvrtke. U knjizi su vaša konta, sve što je na njih ušlo i s njih izašlo, izlazni i ulazni računi te izvještaji koji iz svega toga slijede.
+Nema prijave ni poslužitelja. Knjiga je datoteka na ovom iPhoneu, šifrirana vašom šifrom. To je ista vrsta datoteke kojom se služi GnuCash na računalu, pa je u svakom trenutku možete ponijeti sa sobom.
+- {{Accounts}}: pokazuju što posjedujete, dugujete, zarađujete i trošite.
+- {{Review}}: ondje transakcije iz vaše banke čekaju kategoriju.
+- {{Receipts}}: čuvaju fotografije vaših potvrda.
+- {{More}}: navodi sve što Saldima može.
+- {{Find}}: pretražuje vašu knjigu, sve mogućnosti i ovu pomoć.
+> Vaša je knjiga samo na ovom iPhoneu. U prvom tjednu postavite sigurnosnu kopiju.
+@ start, double, backup
+
+## start | Započnite novu knjigu | -
+? nova, početak, postavljanje, kontni plan, predložak, ogled
+1. Na kartici {{Accounts}} dodirnite knjige gore lijevo, zatim {{Start a new book}}.
+2. Dajte joj naziv, na primjer naziv tvrtke, i odaberite valutu u kojoj živite.
+3. Odaberite {{Starting accounts}} koja su najbliža onome što radite. Svako možete kasnije promijeniti.
+4. Dodirnite {{Start}}.
+Zatim unesite što danas imate: otvorite svaki bankovni račun, karticu i kredit iz popisa {{Show all accounts}} ili ih dodajte tipkom + i upišite saldo u {{In it so far}} ili {{Owed so far}}.
+> Odaberite dan od kojeg počinjete, na primjer prvi u mjesecu ili godini. Sve prije njega sažeto je u ta prva salda.
+Ako se najprije želite osvrnuti, otvorite oglednu knjigu. Ništa u njoj nije stvarno, a uklanja se u {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Otvorite knjigu iz GnuCasha | -
+? uvoz, gnucash datoteka, računalo, xml, sqlite, prijelaz
+1. Stavite GnuCash datoteku ondje gdje je vidi aplikacija Datoteke, na primjer na iCloud Drive.
+2. Na kartici {{Accounts}} dodirnite knjige gore lijevo, zatim {{Open a GnuCash file or backup}}.
+3. Odaberite datoteku.
+Saldima radi na kopiji. Vaša se izvorna datoteka ne mijenja, osim ako zatražite da Saldima ostane sinkronizirana s njom.
+> Otvaraju se datoteke spremljene kao XML i kao SQLite. Ako je vaša knjiga u bazi MySQL ili PostgreSQL, najprije je u GnuCashu na računalu spremite kao XML.
+@ step, backup
+
+## double | Kako radi dvojno knjigovodstvo
+? duguje, potražuje, knjigovodstvo, osnove, ravnoteža, jednadžba, učenje
+Novac nikad ne nastaje i ne nestaje. Prelazi s jednog konta na drugi. Zato svaki unos ima barem dvije strane, a one zajedno uvijek daju nulu.
+- Karticom kupite papir za 20 €: 20 € više na kontu Uredski pribor, 20 € većeg duga na kartici.
+- Kupac vam plati 500 €: 500 € više u banci i 500 € prihoda.
+- Prebacite 300 € na štednju: 300 € manje na jednom kontu, 300 € više na drugom. Ništa niste zaradili ni potrošili.
+Ono što posjedujete minus ono što dugujete vaše je. Računovođe to zovu kapital. Prihodi ga povećavaju, a rashodi smanjuju.
+Riječi duguje i potražuje u Saldimi vam ne trebaju. Za one koji ih žele: duguje povećava ono što posjedujete i rashode, a potražuje povećava ono što dugujete, kapital i prihode.
+> Kad dvije strane ne bi dale nulu, nešto bi bilo zaboravljeno. Saldima takav unos ne sprema.
+@ accounts, expense, kinds
+
+## kinds | Pet vrsta konta
+? imovina, obveze, kapital, prihod, rashod, vrsta, kategorija
+- Imovina je ono što posjedujete: bankovni računi, gotovina, oprema i ono što vam kupci još duguju.
+- Obveze su ono što dugujete: kreditne kartice, krediti, naplaćeni porez i neplaćeni ulazni računi.
+- Kapital je ono što vama ostaje: što ste uložili, što ste podigli i dobit ranijih godina.
+- Prihodi govore odakle novac dolazi: prodaja, naknade, kamate.
+- Rashodi govore na što novac odlazi: najamnina, potrepštine, putovanja.
+Imovina, obveze i kapital imaju saldo na svaki dan. To je vaša bilanca. Prihodi i rashodi broje se kroz neko vrijeme, na primjer mjesec. To je vaš račun dobiti i gubitka.
+> I kategorija je konto. Kad Saldima traži kategoriju, prikazuje vaša konta prihoda i rashoda.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Dodajte i posložite konta | accounts
+? novi konto, kontni plan, kategorija, preimenovanje, premještanje, brisanje, skrivanje, grupa, šifra
+1. Na kartici {{Accounts}} dodirnite {{Show all accounts}}, zatim gore tipku za novi konto.
+2. Upišite naziv i odaberite vrstu.
+3. Pod {{Inside}} odaberite konto kojem pripada, na primjer Rashodi.
+4. Dodirnite {{Save}}.
+Da promijenite konto, držite prst na njemu u popisu i dodirnite {{Edit account}}. Ondje možete i numerirati konta unutar njega, dati mu boju, sakriti ga ili izbrisati. Ako ima transakcije, pitamo vas kamo trebaju ići.
+- Manje je konta lakše voditi. Dodajte novi kad njegov zbroj želite vidjeti u izvještaju.
+- Konto koji samo grupira druga sam ne prima transakcije.
+- Sakrijte što više ne koristite. Povijest ostaje.
+{{Add starting accounts…}} u izborniku {{All accounts}} dodaje konta za drugi dio vašeg života, na primjer za tvrtku ili iznajmljenu kuću. Što imate, ostaje kakvo jest.
+@ kinds, limits, merge
+
+# Svaki dan
+
+## expense | Unesite rashod ili prihod | -
+? dodavanje, novi unos, bilježenje, trošak, kupnja, prodaja, ručno, transakcija
+1. Na kartici {{Accounts}} dodirnite + gore.
+2. Odaberite {{Expense}}, {{Income}} ili {{Transfer}}.
+3. Upišite iznos i za što je bio.
+4. Odaberite konto s kojeg je ili na koji je plaćeno i kategoriju.
+5. Provjerite datum i dodirnite {{Save}}.
+Pod {{More}} možete dodati broj, na primjer broj čeka, i napomene.
+> Ako je vaša banka povezana, ovo vam treba samo za gotovinu i za ono što banka ne vidi. Sve ostalo stiže u {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Podijelite jednu uplatu na više kategorija | -
+? više, podjela, dijelovi, supermarket, nekoliko kategorija
+Na jednoj je potvrdi često više stvari: papir za ured i ručak.
+1. Započnite novi unos ili otvorite neki i dodirnite {{Edit}}.
+2. Dodirnite {{Split…}}.
+3. Svakom retku dajte kategoriju i iznos. Zadnji redak uzima ostatak dok ondje nešto ne upišete.
+4. Za još redaka dodirnite {{Add a line}}, a kad dijelovi daju cjelinu, {{Save}}.
+@ expense, sales-tax
+
+## transfer | Premjestite novac između vlastitih konta | -
+? prijenos, štednja, plaćanje kreditne kartice, bankomat, podizanje gotovine
+Premještanje novca nije ni prihod ni rashod, pa nema kategoriju.
+1. Započnite novi unos i odaberite {{Transfer}}.
+2. Odaberite odakle novac dolazi i kamo ide.
+3. Upišite iznos i dodirnite {{Save}}.
+Služi za:
+- plaćanje kreditne kartice s bankovnog računa. Kupljeno je bilo rashod već na dan kupnje.
+- podizanje gotovine na bankomatu: iz banke na Gotovinu.
+- stavljanje novca na štednju.
+> Ako su oba računa povezana, svaka banka javlja svoju stranu. Jednu zabilježite kao prijenos, a drugu s njom uparite u {{Review}}.
+@ review, match, owner
+
+## change | Promijenite, kopirajte, anulirajte ili izbrišite unos | -
+? uređivanje, ispravak, pogreška, poništavanje, uklanjanje, krivo
+Otvorite unos s njegova konta ili putem {{Find}}.
+- {{Edit}}: mijenja bilo što u njemu.
+- {{Copy}}: pod točkicama, započinje novi jednaki.
+- {{Void…}}: čuva unos i razlog, ali se ne računa. To možete poništiti.
+- {{Reverse…}}: upisuje iste iznose obrnuto na drugi dan, a ovaj ostavlja na miru. Upotrijebite za mjesec koji je završen.
+- {{Delete…}}: uklanja ga zauvijek.
+> Anulirajte ono za što bi tko kasnije mogao pitati, na primjer ček koji nikad nije unovčen. Izbrišite ono što je samo krivo upisano.
+Unos koji je napisao račun mijenja se na računu, da oboje ostane isto.
+@ locked, reconcile
+
+## receipt | Čuvajte potvrde | links
+? fotografija, skeniranje, slika, dokaz, račun iz trgovine, kamera, nadzor
+1. Na kartici {{Receipts}} dodirnite + i snimite fotografiju ili odaberite postojeću.
+2. Saldima s nje na telefonu čita iznos, dan i trgovinu. Provjerite ih.
+3. Odaberite kategoriju i čime je plaćeno pa dodirnite {{Save}}.
+Ako je kupnja već u vašoj knjizi, Saldima je pokaže i fotografiju možete priložiti njoj.
+Možete i otvoriti bilo koji unos i ondje dodirnuti {{Add photo}}.
+{{Linked files and pages}} navodi svaki unos i račun povezan s web-stranicom ili datotekom na računalu.
+> Fotografije se čuvaju s vašom knjigom. Nalaze se u sigurnosnim kopijama i u zip datoteci koju stvara {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Nađite bilo što
+? traženje, gdje, iznos, filtar
+Otvorite {{Find}} i pišite.
+- Naziv, bilješka, napomena ili broj nalazi unose: "alat", "1042".
+- Iznos nalazi svaki unos s njim: "31,98".
+- Riječi kao "porez na promet" nalaze stranicu na kojoj se to radi, izvještaj i ovu pomoć.
+Filtar na vrhu sužava unose na konto, razdoblje, iznos od i do te na to jesu li usklađeni. Možete ga koristiti i ako ništa ne upišete.
+@ change
+
+## repeat | Unosi koji se stalno vraćaju | scheduled
+? terminirano, ponavljanje, najamnina, pretplata, mjesečno, automatski, podsjetnik
+Najamninu, plaću ili pretplatu treba upisati samo jednom.
+1. Na kartici {{More}} dodirnite {{Scheduled}}, zatim +.
+2. Ispunite unos kao i inače.
+3. Odaberite koliko često dolazi i kad prestaje.
+4. Odlučite unosi li ga Saldima sama na njegov dan ili vam ga najprije pokaže.
+Možete i otvoriti postojeći unos i pod točkicama dodirnuti {{Repeat…}}.
+Što je spremno, stoji na vrhu pod {{Scheduled}}. Dodirnite {{Enter}} ili samo ovaj put {{Skip}}.
+> Ako uplatu javlja i vaša banka, uparite ih u {{Review}} da se ne računa dvaput.
+@ loan, budget, match
+
+# Banka i kartice
+
+## link | Povežite svoju banku | banks
+? spajanje, simplefin, automatski, preuzimanje, sinkronizacija
+Povezana banka donosi nove transakcije u {{Review}}. Saldima ih može čitati. Novac ne može nikada premještati.
+1. Na kartici {{More}} dodirnite {{Linked banks}}, zatim {{Link a bank}}.
+2. Odaberite zemlju svoje banke. Stranica pokazuje što ondje radi.
+3. U SAD-u i Kanadi registrirajte se na stranici SimpleFIN-a, ondje povežite svoju banku i kopirajte kod za postavljanje.
+4. Zalijepite kod u Saldimu.
+5. Za svaki račun banke odaberite onaj u svojoj knjizi ili dajte da se napravi novi.
+SimpleFIN je zasebna usluga uz malu naknadu. Saldima nema dogovor s njim i ništa od njega ne zarađuje.
+Saldima pita vašu banku samo kad dodirnete {{Check bank now}} ili povežete banku.
+> Nema usluge za vašu banku? Preuzmite izvode s njezine stranice i uvezite ih. Ostalo radi jednako.
+@ german-bank, import, review
+
+## german-bank | Povežite njemačku banku | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, njemačka
+Saldima s njemačkim bankama razgovara izravno putem FinTS-a, bez posrednika, i samo čita.
+1. Na kartici {{More}} dodirnite {{Linked banks}}, zatim {{Link a bank}} i odaberite Njemačku.
+2. Upišite broj banke, koji ima osam znamenki, te korisničko ime i PIN za internetsko bankarstvo.
+3. Ako vaše banke nema na popisu, upišite i njezinu FinTS adresu. Nalazi se na stranicama pomoći banke.
+4. Dodirnite {{Connect}} i potvrdite TAN-om ili u aplikaciji banke.
+5. Odaberite račune i dodirnite {{Link}}.
+Većina banaka nakon nekoliko mjeseci traži novu potvrdu. To je njihovo pravilo.
+> PIN čuvajte u privjesku ključeva samo ako želite. Bez toga ga upisujete svaki put.
+@ link, review
+
+## import | Uvezite izvod | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, preuzimanje, učitavanje, izvod
+1. Na stranici svoje banke preuzmite transakcije jednog računa. Najbolji su QFX ili OFX, zatim QIF ili CSV.
+2. Na kartici {{Review}} ili {{More}} dodirnite {{Import statements}} i odaberite datoteke. Možete ih odabrati više odjednom.
+3. Odaberite konto kojem pripadaju i pogledajte prve retke. Ako su ulazni i izlazni novac zamijenjeni, dodirnite {{Turn around}}.
+4. Dodirnite {{Add}}. Transakcije čekaju u {{Review}}.
+Možete uvoziti datoteke koje se preklapaju. Što je već došlo, izostavlja se.
+> Ako imate samo PDF, pomoćnik ga može pročitati vašim ključem. Saldima provjerava daje li sve završni saldo u cent. Ako ne daje, ništa se ne preuzima.
+@ review, reconcile, assistant, year
+
+## review | Razvrstajte nove transakcije | -
+? kategorije, potvrda, na čekanju, prijedlog
+Sve iz vaše banke i iz uvezenih datoteka čeka u {{Review}} i računa se tek kad potvrdite.
+1. Pogledajte predloženu kategoriju. Saldima uči iz onoga što ste prije odabrali za istu trgovinu.
+2. Dodirnite je da odaberete drugu.
+3. Dodirnite {{Confirm}} ili odjednom potvrdite sve koje imaju kategoriju.
+- {{Match}}: povezuje je s nečime što je već u vašoj knjizi, da se ne računa dvaput.
+- {{Record payment}}: njome plaća otvoreni račun.
+- {{Skip}}: izostavlja je. Vratiti je možete pod {{Skipped}}.
+> Deset minuta na tjedan lakše je od cijelog dana u ožujku.
+@ match, customer-pays, transfer
+
+## match | Kad je nešto u knjizi dvaput | -
+? duplikat, dvostruko, dvaput, uparivanje, isto
+To se događa kad kupnju unesete ručno, a banka je javi kasnije.
+U {{Review}} Saldima označava što je izgleda već u vašoj knjizi: isti konto i iznos, najviše tri dana razlike.
+- Dodirnite {{Match}} da ih povežete. Ništa se ne dodaje, a vaša kategorija i potvrda ostaju.
+- Dodirnite {{Not the same}} ako ste istu stvar doista kupili dvaput.
+- Kad ih je mnogo, sve možete riješiti jednim dodirom.
+Ako su obje već u knjizi, otvorite onu bez potvrde i izbrišite je.
+@ review, change
+
+## reconcile | Usporedite knjigu s izvodom | reconcile
+? usklađivanje, saldo, kvačica, izvod, kraj mjeseca, zaključivanje
+Usklađivanje dokazuje da vaša knjiga i banka govore isto. Učinite to jednom mjesečno za svaki bankovni račun i karticu.
+1. Na kartici {{More}} dodirnite {{Reconcile}} i odaberite konto.
+2. Upišite datum i završni saldo s izvoda.
+3. Označite sve što je na izvodu. Što je banka potvrdila, već je označeno.
+4. Kad piše {{It adds up}}, dodirnite {{Finish}}.
+Nemate dovoljno vremena? Dodirnite {{Close}} i zadržite kvačice za kasnije.
+- {{Enter what is missing}}: otvara novi unos s preostalim iznosom, za naknadu ili kamatu za koju zna samo izvod.
+- {{Show the entry}}: kad držite prst na retku, otvara ga da ga možete ispraviti.
+- {{With the accounts inside}}: za jedan izvod koji obuhvaća više konta. I dionice se mogu uskladiti: upišite koliko ih prema brokeru imate.
+> Ako ih je preostalo tek nekoliko, {{Find what adds up}} isprobava sve njihove kombinacije i označava onu koja odgovara.
+@ difference, import, limits
+
+## difference | Kad se ne slaže
+? razlika, krivo, odstupanje, pogreška, nepodudaranje
+Pogledajte preostalu razliku. Često govori što nije u redu.
+- To je iznos jedne transakcije: ona nedostaje ili je u knjizi dvaput.
+- To je dvostruki iznos neke: unesena je obrnuto, kao ulaz umjesto izlaza.
+- Djeljiva je s 9: dvije su znamenke zamijenjene, na primjer 54 umjesto 45.
+- Mala je i vraća se svaki mjesec: bankovna naknada ili kamata koja nije unesena.
+Provjerite i početni saldo. Ako nije onaj sa zadnjeg izvoda, nešto usklađeno otad je promijenjeno ili izbrisano.
+> Upišite razliku u {{Find}}. Taj iznos traži u cijeloj knjizi.
+{{Balances}}, na vrhu bankovnog računa ili kartice, govore koliko je danas, sa svime što je uneseno, potvrđeno i usklađeno.
+@ reconcile, match, change
+
+## checks | Ispišite čekove | checks
+? ček, ispis, plaćanje čekom
+1. Na kartici {{More}} dodirnite {{Print checks}} i odaberite bankovni račun.
+2. Odaberite uplate. Za jednu uplatu otvorite je i pod točkicama dodirnite {{Print check}}.
+3. Odaberite raspored svojih čekova i koji je prvi na listu.
+4. Ispišite na običan papir i prislonite ga uz ček. Pod {{Options}} sve možete malo pomaknuti.
+> Pisač postavite na 100 %, a ne na prilagodbu stranici.
+@ bill, change
+
+## cash | Vodite malu blagajnu
+? kutija s novcem, blagajna, bankomat, napojnice, sitni iznosi
+1. Dodajte konto vrste {{Cash}}, ako ga nema.
+2. Kad podignete novac iz banke, unesite prijenos iz banke na njega.
+3. Što iz njega platite, unesite kao svaki drugi rashod.
+Povremeno prebrojite gotovinu. Ako je ima manje nego što kaže knjiga, unesite razliku kao rashod, na primjer pod Ostalo.
+> Potvrda za svaki iznos vrijedi više od savršenog brojanja.
+@ transfer, receipt
+
+# Vodiči za vašu tvrtku
+
+## business-start | Postavite knjige tvrtke
+? početak, mala tvrtka, slobodnjak, samozaposleni, obrt, odvojeno
+Jedno poslijepodne sada štedi tjedan dana na kraju godine.
+1. Za tvrtku započnite zasebnu knjigu, s početnim kontima za tvrtku. Privatni novac držite u drugoj knjizi.
+2. Bankovni račun i karticu koristite samo za tvrtku. To za uredne knjige čini više od bilo kojeg programa.
+3. Povežite banku ili uvezite njezine izvode od početka godine.
+4. Na kartici {{More}} dodirnite {{Your business}} i upišite naziv, adresu i porezni broj za račune.
+5. Pod {{Invoices and bills}} odaberite kad se izlazni račun računa kao prihod: kad je plaćen ili na svoj datum. Uzmite ono što koristi vaša porezna prijava.
+6. Ako naplaćujete porez na promet, dodajte ga pod {{Sales taxes}}.
+7. Što ste uložili u tvrtku, unesite kao {{Equity}}.
+Zatim neka postane navika: jednom tjedno razvrstajte {{Review}}, jednom mjesečno uskladite i tada pogledajte račun dobiti i gubitka.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Novčano načelo ili nastanak događaja?
+? razlika između novčanog načela i načela nastanka događaja, metoda, kad se računa prihod
+Dva se načina razlikuju po tome kad se nešto računa.
+- Kad je plaćen (novčano načelo): izlazni račun je prihod na dan kad novac stigne, a ulazni rashod na dan kad ga platite. To je jednostavnije i većina malih tvrtki radi tako.
+- Na svoj datum (načelo nastanka događaja): račun se računa na dan kad ga napišete, plaćen ili ne. To bolje pokazuje kakav je mjesec doista bio, a veće tvrtke to često moraju koristiti.
+Birate jednom, pod {{Invoices and bills}}, u točkicama. Vrijedi zajedno za izlazne i ulazne račune.
+> Uzmite način svoje porezne prijave. Ako niste sigurni, prije početka pitajte onoga tko je priprema. Kasnija promjena može tražiti dopuštenje porezne uprave.
+@ invoice, bill, taxes
+
+## invoice | Napišite i pošaljite račun | invoices
+? naplata kupcu, prodaja, ponuda, slanje, pdf
+1. Na kartici {{More}} dodirnite {{Invoices and bills}}, zatim +.
+2. Odaberite kupca ili upišite novo ime.
+3. Za svaki redak upišite za što je, koliko, cijenu i kategoriju prihoda.
+4. Postavite datum i dospijeće. Uvjeti plaćanja mogu to učiniti umjesto vas.
+5. Dodirnite {{Save}}. Sada je skica i još nije ni na jednom kontu.
+6. Otvorite ga, provjerite i uknjižite.
+7. Dodirnite {{Print or send}} da ga podijelite kao PDF.
+Prije prvoga pogledajte opcije stranice za logotip i nekoliko riječi na kraju, na primjer kako vam platiti.
+{{Move up}} i {{Move down}} mijenjaju redoslijed redaka.
+> Nešto nije u redu nakon knjiženja? {{Turn back into a draft}}, promijenite i ponovno uknjižite. Kad ga kupac već ima, čišće je knjižno odobrenje.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Kad kupac plati | invoices
+? uplata, primljeno, plaćen račun, polog, ček od kupca
+Ako je vaša banka povezana, pričekajte da se novac pojavi u {{Review}}. Saldima vidi da odgovara otvorenom računu. Dodirnite {{Record payment}}.
+Inače:
+1. Otvorite račun i dodirnite {{Record a payment}}.
+2. Upišite koliko je stiglo, kad i na koji konto.
+3. Dodirnite {{Save}}.
+- Dio: unesite što je stiglo. Ostatak ostaje otvoren.
+- Previše: ostatak se čuva kao plaćeno unaprijed i možete ga iskoristiti za sljedeći račun.
+- Jedan polog za više računa: odaberite ih zajedno kad polog razvrstavate u {{Review}}.
+> Novac nikad ne unosite sami kao prihod ako za njega postoji račun. Računao bi se dvaput.
+@ invoice, late, prepaid
+
+## prepaid | Predujmovi i novac plaćen unaprijed | invoices
+? avans, predujam, kapara, plaćanje unaprijed, preplata
+Je li kupac platio više nego što je račun iznosio? Zabilježite sve kao uplatu. Ostatak se vidi u {{Invoices and bills}} pod {{Paid ahead}}. Otvorite sljedeći račun tog kupca i ondje ga iskoristite.
+Predujam prije ikakva računa još nije prihod. Dugujete posao ili povrat novca.
+1. Dodajte konto vrste {{Something you owe}}, na primjer Predujmovi kupaca.
+2. Kad predujam stigne, odaberite taj konto kao kategoriju.
+3. Na račun za posao dodajte redak "Minus predujam" s cijenom ispod nule, na primjer -200, i istim kontom kao kategorijom.
+4. Uknjižite ga. Kupac duguje ostatak, a Predujmovi kupaca opet su na nuli.
+Ako posla ne bude, vratite novac prijenosom iz banke na Predujmove kupaca.
+> Uz novčano načelo mnoge porezne uprave žele da se predujam računa kao prihod na dan kad stigne. Pitajte onoga tko priprema vašu prijavu.
+@ customer-pays, credit-note
+
+## late | Tko vam još duguje | customers
+? dospjelo, starost potraživanja, potraživanja, neplaćeno, podsjetnik, opomena
+{{Invoices and bills}} na vrhu pokazuju što je otvoreno i što je dospjelo, a tako i prva stranica kartice {{Accounts}}. Dodirnite da vidite po starosti: još nije dospjelo, kasni 1 do 30 dana i tako dalje.
+- Za jednog kupca otvorite {{Customers}}, odaberite ime i dodirnite {{Invoices and payments}}. Taj popis možete poslati kao podsjetnik.
+- Nazovite prije nego što pišete. Većina kašnjenja su računi koji su se zagubili.
+- Kraći rokovi i mali popust za ranije plaćanje pomažu više od treće opomene.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Kad kupac nikad ne plati
+? otpis, nenaplativa potraživanja, gubitak
+Uz novčano načelo neplaćeni račun nikad nije postao prihod, pa se porezno nema što odbiti. Napišite za njega knjižno odobrenje da više ne izgleda otvoren.
+Uz načelo nastanka događaja računao se kao prihod. Poništite to:
+1. Dajte kupcu knjižno odobrenje na otvoreni iznos, s istom kategorijom prihoda kao na računu.
+2. Uknjižite ga i iskoristite za račun. Oboje je zatvoreno, a vaša je dobit manja za taj iznos.
+> Zapišite zašto ste odustali i sačuvajte što ste poslali. Porezna uprava može pitati.
+@ credit-note, cash-accrual, late
+
+## credit-note | Vratite novac ili dajte knjižno odobrenje | invoices
+? povrat, reklamacija, storno računa, ispravak, novac natrag
+Knjižno odobrenje poništava cijeli račun koji kupac već ima ili njegov dio.
+1. Pod {{Invoices and bills}} dodirnite točkice, zatim {{New credit note}}.
+2. Odaberite kupca i unesite što vraćate, kao pozitivne iznose.
+3. Spremite ga i uknjižite.
+4. Iskoristite ga za račun koji je još otvoren ili zabilježite novac koji vraćate.
+@ invoice, prepaid
+
+## bill | Unesite i platite ulazni račun | vendors
+? dobavljač, obveza, dug, dospijeće
+Ulazni račun unesite kad stigne, a plaća se kasnije. Ako plaćate odmah, dovoljan je običan rashod.
+1. Pod {{Invoices and bills}} odaberite {{Bills}} i dodirnite +.
+2. Odaberite dobavljača i upišite broj koji stoji na računu.
+3. Unesite retke s kategorijama rashoda i dospijeće. Spremite i uknjižite.
+4. Kad platite, otvorite ga i dodirnite {{Record a payment}} ili uplatu zabilježite iz {{Review}} kad je banka javi.
+Prva stranica kartice {{Accounts}} javlja vam kad nešto dospijeva unutar tjedan dana.
+> Trošak možete zaračunati kupcu: na ulaznom računu odaberite ime i ponudit će vam se kad tom kupcu budete pisali sljedeći račun.
+@ customer-pays, terms, rebill
+
+## rebill | Prenesite troškove na kupca
+? prefakturiranje, naknada, troškovi, zaračunavanje kupcu, marža
+1. Na ulaznom računu ili obračunu troškova odaberite kupca pod {{Charge to a customer}}.
+2. Uknjižite i platite kao i inače.
+3. Kad kupcu pišete sljedeći račun, dodirnite redak koji dodaje troškove za tog kupca.
+4. Promijenite cijenu ako dodajete nešto za svoj trud.
+Svaki se trošak nudi jednom, pa se ništa ne zaboravi i ništa ne naplati dvaput.
+@ bill, invoice, jobs
+
+## jobs | Držite projekt na okupu | jobs
+? projekt, nalog, ugovor, broj narudžbe
+Nalog okuplja sve izlazne ili sve ulazne račune za jedan posao.
+1. Na kartici {{More}} dodirnite {{Jobs}}, zatim {{New job}}.
+2. Odaberite kupca, dajte mu naziv i pod {{Reference}} upišite kupčev broj narudžbe, ako postoji.
+3. Odaberite nalog kad pišete račun.
+Otvorite nalog i dodirnite {{Invoices and payments}} da vidite sve o njemu.
+@ invoice, rebill
+
+## terms | Uvjeti plaćanja i popusti | terms
+? 30 dana, dospijeće, ranije plaćanje, popust
+Uvjeti kažu kad račun dospijeva i što se oduzima za ranije plaćanje.
+1. Na kartici {{More}} dodirnite {{Payment terms}} i dodajte ih, na primjer "30 dana".
+2. Navedite nakon koliko dana dospijeva ili kojeg dana u mjesecu.
+3. Ako želite, dodajte popust u postocima i dokad vrijedi.
+Uvjete odaberite na računu ili kod kupca, čiji novi računi onda svi počinju s njima.
+I uobičajeni popust za jednog kupca ide kod kupca, pod {{More}}.
+@ invoice, late
+
+## sales-tax | Naplatite i platite porez na promet ili PDV | salesTaxes
+? pdv, gst, porez, naplata, uplata, porezna prijava
+Porez koji vam plaćaju kupci nije vaš prihod. Čuvate ga za poreznu upravu.
+1. Na kartici {{More}} dodirnite {{Sales taxes}} i dodajte ga: naziv, stopu i konto među obvezama na kojem čeka.
+2. Odaberite ga na recima računa. Navedite uključuje li cijena porez.
+3. Na kraju razdoblja otvorite izvještaj {{Sales tax statement}}. Pokazuje što ste prodali i koji porez tome pripada.
+4. Kad platite poreznoj upravi, unesite prijenos iz banke na konto na kojem je porez čekao. To nije rashod.
+- Ako vam se vraća porez na vlastitu nabavu, porez odaberite i na ulaznim računima, s vlastitim kontom.
+- Ako ne, dio je onoga što je stvar stajala.
+> Porez prebacujte na štednju kako stiže. Bit će ondje kad dospije.
+@ invoice, bill, taxes
+
+## employee | Vratite zaposleniku što je potrošio | employees
+? putni nalog, naknada troškova, obračun, putovanje, kilometri, kartica tvrtke
+1. Pod {{Invoices and bills}} dodirnite točkice, zatim {{New expense voucher}}.
+2. Odaberite zaposlenika ili upišite novo ime i unesite svaku kupljenu stvar.
+3. Uknjižite ga.
+4. Kad vratite novac, otvorite ga i zabilježite uplatu.
+Ako zaposlenik ima karticu tvrtke, odaberite tu karticu kod zaposlenika. Reci plaćeni njome ne vraćaju se.
+@ bill, rebill, payroll
+
+## payroll | Zabilježite plaće
+? plaća, obustave, zaposlenik, porez, isplatna lista, bruto, neto
+Saldima ne računa porez i doprinose na plaće. To radi usluga za plaće ili vaš računovođa. Ovako njihovi brojevi dolaze u vašu knjigu.
+Od bruto plaće 2.000 € s obustavom 400 € zaposleniku stiže 1.600 €:
+1. Započnite novi unos i odaberite {{Expense}}, plaćeno iz banke, 1.600 €.
+2. Dodirnite {{Split…}}. Na Plaće stavite 2.000 €.
+3. Na konto obveza, na primjer Davanja na plaće, stavite -400 €.
+4. Vlastiti dio davanja unesite kao rashod koji također ide na Davanja na plaće.
+5. Kad platite poreznoj upravi, unesite prijenos iz banke na Davanja na plaće.
+Nakon toga Davanja na plaće trebaju opet biti na nuli. Ako nisu, nešto nije plaćeno ili uneseno.
+> Spremite ga naredbom {{Repeat…}} i svaki put promijenite iznose.
+@ split, repeat, owner
+
+## owner | Isplatite sebe i uložite novac
+? isplata sebi, podizanje, ulog, plaća, vlasnik, kapital, privatno
+Što jedini vlasnik podigne, nije ni rashod ni plaća. To je vaš vlastiti novac koji izlazi iz tvrtke.
+1. Dodajte dva konta vrste {{Equity}}: Ulozi vlasnika i Podizanja vlasnika.
+2. Kad podignete novac, unesite prijenos iz banke na Podizanja vlasnika.
+3. Kad uložite novac, unesite prijenos s Uloga vlasnika u banku.
+Kupili ste nešto privatno karticom tvrtke? U {{Review}} kao kategoriju odaberite Podizanja vlasnika. Platili ste nešto za tvrtku vlastitim novcem? Unesite rashod, plaćen s Uloga vlasnika.
+> U dioničkom društvu vlasnici koji ondje rade obično primaju plaću. Pitajte računovođu što vrijedi za vas.
+@ kinds, payroll, transfer
+
+## equipment | Kupite opremu i otpisujte je
+? amortizacija, dugotrajna imovina, računalo, stroj, vozilo, section 179, otpis
+Ono što koristite godinama najprije je imovina. Njezina cijena malo-pomalo postaje rashod.
+1. Dodajte konto vrste {{Something you own}}, na primjer Oprema, i jedan unutar njega za ono što je otpisano.
+2. Kad je kupite, unesite prijenos iz banke na Opremu.
+3. Jednom na godinu ili mjesec unesite rashod pod Amortizacija, plaćen s konta za otpisano.
+Primjer: stroj od 5.000 € koji traje pet godina znači 1.000 € amortizacije na godinu.
+> Porezna pravila često dopuštaju da sve odbijete u prvoj godini ili za svaku vrstu stvari propisuju trajanje. Iznose zatražite od računovođe i neka ih vaša knjiga slijedi.
+@ repeat, year-close, taxes
+
+## loan | Uzmite kredit i otplaćujte ga | scheduled
+? hipoteka, kredit za auto, kamata, glavnica, otplata, posudba
+Uplata ima dva dijela. Ono što otplaćuje kredit nije rashod. Kamata jest.
+1. Za kredit dodajte konto vrste {{Something you owe}}.
+2. Kad novac stigne, unesite prijenos s kredita u banku. Ako je kredit platio kupnju, prenesite s kredita na ono što ste kupili.
+3. Pod {{Scheduled}} dodirnite + i postavite uplatu kako se ponavlja.
+4. Dodirnite {{Pay back a loan…}} i upišite koliko još dugujete, kamatu na godinu i koliko je uplata preostalo.
+5. Za prvi dio odaberite kredit, a za drugi rashod, na primjer Kamate.
+{{Every payment}} pokazuje koliko svaka otplaćuje i koliko nakon nje još dugujete.
+> Usporedite saldo kredita s godišnjim izvodom banke i razliku ispravite kao kamatu.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Koliko stoji kredit? | loan
+? kalkulator kredita, rata, kamatna stopa, hipoteka, koliko mogu posuditi
+Četiri broja kredita daju peti: dug, kamatu, broj uplata, iznos svake i ono što ostaje na kraju.
+1. Na kartici {{More}} dodirnite {{Loan calculator}}.
+2. Pod {{Work out}} odaberite što želite znati.
+3. Upišite ostala četiri. Odgovor se odmah pojavi.
+4. Ako tako kaže ugovor, promijenite koliko često plaćate i koliko se često pripisuje kamata.
+> Ništa od ovoga ne ide u vašu knjigu. Ako uzmete kredit, postavite ga pod {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Novac od kartičnih plaćanja i internetskih trgovina
+? stripe, square, paypal, naknade, isplata, usluga plaćanja, etsy, shopify
+Usluga plaćanja zadržava svoju naknadu, a ostatak vam isplaćuje. Prodaja od 100 € stiže kao 97 €.
+1. Kad se isplata pojavi u {{Review}}, kao kategoriju odaberite svoju prodaju i potvrdite.
+2. Otvorite unos, dodirnite {{Edit}}, zatim {{Split…}}: 100 € prodaje i -3 € na Naknade za plaćanja.
+3. Uz mnogo prodaja upotrijebite mjesečni pregled usluge: sve prodaje, svi povrati, sve naknade. Zajedno moraju dati isplaćeno.
+Ako usluga drži novac danima, dajte joj vlastiti konto, kao da je bankovni račun. Prodaja ulazi, naknade i isplate izlaze, a saldo je ono što vam još duguje.
+> Obrasci koje usluge plaćanja šalju poreznoj upravi pokazuju prodaju prije naknada. Vaši prihodi trebaju pokazivati isto.
+@ split, reconcile, taxes
+
+## month-end | Završite mjesec za pola sata
+? popis provjera, rutina, mjesečno, navika, zaključivanje
+1. Razvrstajte sve u {{Review}}.
+2. Uskladite svaki bankovni račun i karticu s izvodom.
+3. Unesite što nijedna banka ne vidi: gotovinu, kilometre, amortizaciju.
+4. Pogledajte {{Invoices and bills}}: napišite što nedostaje i pitajte za ono što kasni.
+5. Otvorite račun dobiti i gubitka i usporedite ga s prošlim mjesecom. Dodirnite redak koji vas iznenadi.
+6. Novac za porez prebacite na štednju.
+7. Na kartici {{More}} dodirnite {{Check and repair}}. Nalazi unose koji su izgubili jednu stranu.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Pripremite se za porez | taxReport
+? schedule c, porezna prijava, irs, odbici, računovođa, kraj godine
+1. Dovršite zadnji mjesec godine i uskladite ga.
+2. Pročitajte račun dobiti i gubitka za cijelu godinu. Je li pod Ostalo nešto što pripada drugamo?
+3. U SAD-u otvorite izvještaj {{US tax return}}. Odaberite kojem retku pripada svaki konto. To radite jednom.
+4. Podijelite izvještaj kao PDF ili kao datoteku za porezni program.
+5. Računovođi dajte račun dobiti i gubitka, bilancu i glavnu knjigu ili cijelu knjigu.
+Svugdje drugdje brojevi koje traži vaš obrazac nalaze se u računu dobiti i gubitka za godinu.
+> Ova pomoć objašnjava kako voditi knjigu. Nije porezni savjet, a pravila se od mjesta do mjesta razlikuju.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C za vaš posao | taxReport
+? obrt, qualified joint venture, supružnik, bračni par, w-2, samozaposleni, odbici, 1040
+Za SAD. Vodite jednu knjigu za svaki posao i jednu za svoj privatni novac.
+1. Na kartici {{More}} dodirnite {{US tax return}}, zatim {{Accounts on the return}}.
+2. Pod {{This book is for}} odaberite obrt jednog vlasnika, posao bračnog para ili privatno. Par upisuje oba imena i udio prvoga.
+3. Dodirnite {{Suggest lines for all accounts}}. Najprije pogledajte {{Please check these}} i dodirnite konto da odaberete drugi redak. Zatim dodirnite {{Use these}}.
+4. Otvorite izvještaj {{Schedule C (US)}}. Prati obrazac redak po redak do neto dobiti, a za par ima stupac za svakoga.
+5. Podijelite ga kao PDF ili kao datoteku za porezni program. Za par su u toj datoteci dva obrasca.
+- Amortizacija i kućni ured su u izvještaju, ali ne i u datoteci. Unesite ih u porezni program.
+- Prijenos na mirovinski ili zdravstveni štedni račun nije rashod, pa ovdje ne ulazi u prijavu.
+- Par koji posao posjeduje putem LLC-a obično ne može prijaviti ovako. Iznimka je nekoliko saveznih država sa zajedničkom bračnom imovinom. Pitajte poreznog savjetnika.
+> Ova pomoć objašnjava kako voditi knjigu. Nije porezni savjet, a pravila se od mjesta do mjesta razlikuju.
+@ taxes, equipment, owner
+
+## year-close | Zaključite godinu | yearClosing
+? zaključni unosi, zadržana dobit, nova godina, kraj godine
+Ne morate. Izvještaji svaku godinu prikazuju zasebno, a prihodi i rashodi u svakoj počinju od nule.
+Zaključite godinu ako to traži računovođa ili ako u popisu konta želite prihode i rashode na nuli:
+1. Napravite sigurnosnu kopiju.
+2. Na kartici {{More}} dodirnite {{Close a year}} i odaberite njezin zadnji dan.
+3. Odaberite konto kapitala koji dobiva dobit, na primjer Zadržana dobit.
+4. Dodirnite {{Close the year}}.
+Na taj dan dodaje unose i ništa ne briše. Na istom mjestu to možete poništiti.
+> Da se stari unosi ne bi slučajno promijenili, zaključajte ih pod {{Book options}}.
+@ locked, taxes, backup
+
+# Izvještaji i planiranje
+
+## reports | Snađite se u izvještajima | reports
+? ispis, izvoz, pdf, tablica, usporedba, opcije
+Na kartici {{More}} dodirnite {{All reports}}. Tri odgovaraju na većinu pitanja:
+- {{Balance sheet}}: što na ovaj dan imam i dugujem?
+- {{Income statement}}: što sam u ovom razdoblju zaradio i potrošio?
+- {{Cash flow}}: zašto je u banci više ili manje novca?
+U svakom izvještaju:
+1. Dodirnite razdoblje na vrhu da odaberete drugo.
+2. Dodirnite redak da vidite što je iza njega.
+3. Dodirnite {{Options}} za više ili manje pojedinosti ili da mjesece ili godine stavite jedne uz druge.
+4. Dodirnite {{Share}} za PDF ili tablicu.
+{{Save this report}} čuva njegove opcije, pa ga sljedeći put nađete na vrhu.
+Povucite izvještaj prema dolje da u njemu potražite riječ.
+Za papir otvorite PDF i u izborniku odaberite {{Look}}: boja, slova, vaš naziv i logotip na vrhu te redak na dnu.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Čitajte bilancu | reports
+? imovina, obveze, kapital, neto vrijednost, financijski položaj
+Pokazuje jedan dan. Na jednoj je strani ono što posjedujete. Na drugoj je ono što dugujete i ono što je vaše. Obje su uvijek jednake.
+- Možete li platiti ono što uskoro dospijeva? Usporedite gotovinu i dugove kupaca s karticama, ulaznim računima i porezom.
+- Raste li kapital iz godine u godinu? Tada tvrtka zarađuje više nego što podižete.
+- Ima li saldo ondje gdje ga ne očekujete, na primjer na Davanjima na plaće? Nešto nije plaćeno ili uneseno.
+> Banka ovo želi vidjeti prije nego što vam posudi novac, zajedno s računom dobiti i gubitka.
+@ kinds, income-statement, imbalance
+
+## income-statement | Čitajte račun dobiti i gubitka | reports
+? dobit i gubitak, zarada, marža, prihod
+Pokazuje razdoblje: što je ušlo, što je izašlo i što je ostalo. Zadnji redak je vaša dobit.
+- Pod {{Options}} stavite dvanaest mjeseci jedan uz drugi. Mjesece koji odskaču vrijedi pogledati.
+- Usporedite svaki rashod s prihodima. Najamnina koja je bila 10 %, a sada je 20 %, govori da je prodaja pala.
+- Dobit nije gotovina. Otplata kredita ili kupnja stroja uzima novac iz banke, a ovdje je nema. Za to pogledajte novčani tok.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Kamo je otišao novac | reports
+? novčani tok, dobit bez novca, saldo u banci
+Ostvarili ste dobit, a račun je prazan? Ovaj izvještaj pokazuje zašto. Navodi sve što je ušlo na vaše bankovne račune i sve što je s njih izašlo, što god to bilo.
+Često je jedno od ovoga:
+- kupci još nisu platili
+- otplaćivao se kredit
+- kupljena je oprema ili roba
+- podigli ste više nego što ste zaradili
+- plaćen je porez za prošlu godinu
+{{Balance forecast}} gleda unaprijed: pokazuje kako se vaš saldo razvija sa svime što je terminirano.
+@ income-statement, repeat, owner
+
+## own-reports | Upotrijebite izvještaj napisan za GnuCash | reports
+? scheme, scm, vlastiti izvještaj, guile, prilagođeni
+Je li netko napisao izvještaj za GnuCash, u datoteci koja završava na .scm? Može raditi i ovdje.
+1. Stavite datoteku u aplikaciju Datoteke.
+2. Pod {{All reports}} otvorite izbornik na vrhu i dodirnite {{Add a report file}}.
+3. Izvještaj je sada pod {{From files}}. {{Options}} pokazuju što se kod njega može birati.
+4. {{Text of the file}} u izborniku {{Share}} pokazuje što datoteka radi.
+Takva datoteka može čitati otvorenu knjigu i nacrtati stranicu. Ne može promijeniti knjigu, otvoriti druge datoteke ni doći na internet.
+- Grafikoni su nacrtani jednostavnije nego na računalu.
+- Da izbrišete datoteku, povucite njezin izvještaj ulijevo.
+@ reports
+
+## budget | Planirajte s proračunom | budget
+? proračun, plan, cilj, ograničenje potrošnje, predviđanje
+1. Na kartici {{More}} dodirnite {{Budget}}, zatim {{Make a budget}}.
+2. Odaberite kad počinje i koliko traje svako razdoblje.
+3. Počnite s iznosima od prošle godine ili od nule.
+4. Dodirnite konto da mu promijenite iznos, za jedno razdoblje ili za sva.
+Zatim pogledajte jednom tjedno. Svaki redak kaže koliko je ostalo.
+- {{Fill in from the past…}}: u izborniku ili na kontu, planira ono što se doista dogodilo od nekog dana. Može svakom razdoblju dati jednako i zaokružiti.
+- Na kontu {{Add this amount}} i {{Change by percent}} odjednom povećavaju ili smanjuju mnogo razdoblja.
+- {{Left to plan}} je ono što ulazi, a još nema namjenu. Na nuli je ima svaki cent.
+> Najprije planirajte veliko: najamninu, plaće, porez. Malo rijetko o čemu odlučuje.
+@ limits, income-statement
+
+## limits | Saznajte kad je saldo previsok ili prenizak | accounts
+? upozorenje, najmanji saldo, prekoračenje, limit kartice
+1. U popisu {{Show all accounts}} držite prst na kontu i dodirnite {{Edit account}}.
+2. Upišite najviši saldo, najniži ili oba. Znak minus dopušta prekoračenje.
+3. Dodirnite {{Save}}.
+Kad je današnji saldo izvan toga, popis konta to kaže.
+Koristite to za bankovni račun koji traži najmanji iznos ili za karticu koju želite držati ispod nekog iznosa.
+@ accounts, budget
+
+# Dionice i druge valute
+
+## shares | Kupujte i prodajte dionice | securities
+? dionica, fond, etf, ulaganje, broker, vrijednosni papir, dividenda, podjela
+1. Unutar konta kod brokera dodajte konto vrste {{Shares}} ili {{Fund}} s njegovim simbolom.
+2. Otvorite ga, dodirnite + i odaberite {{Buy}}, {{Sell}}, {{Dividend}} ili {{Split (shares)}}.
+3. Upišite koliko, cijenu i naknadu.
+Kad prodajete, Saldima računa dobit kao da najprije odlaze najstarije dionice. Možete upisati i drugu.
+- Dividenda je prihod, uplaćen u vašu gotovinu.
+- Ako se njome kupuju nove dionice, unesite dividendu pa kupnju.
+- Podjela mijenja koliko ih imate, a ne koliko su stajale.
+> Izvještaj {{Investment gains}} pokazuje što je svaka dosad zaradila.
+@ prices, currencies
+
+## prices | Držite cijene ažurnima | prices
+? kotacije, cijena dionice, tečaj, alpha vantage, internet
+Izvještaji trebaju cijenu dionica i drugih valuta na svoj dan.
+- Na kartici {{More}} dodirnite {{Prices}}, zatim + da je upišete.
+- Ili uključite {{Online prices}} vlastitim besplatnim ključem Alpha Vantagea. Cijene se tada provjeravaju kad to zatražite, a nikad same.
+- Mnogo cijena odjednom može doći iz CSV datoteke, pod {{Import lists from CSV}}.
+Svaka kupnja i svaka zamjena također ostavljaju cijenu svojeg dana.
+@ shares, currencies, csv
+
+## currencies | Konta u drugim valutama
+? strana valuta, mjenjačnica, dolar, putovanje, više valuta
+Svaki konto ima jednu valutu. Jednu ima i vaša knjiga, a izvještaji su u njoj.
+1. Dodajte konto i odaberite mu valutu.
+2. Kad novac prelazi između dviju valuta, upišite oba iznosa: što je otišlo i što je stiglo. Saldima izračuna tečaj.
+3. Tečaj držite ažurnim pod {{Prices}}, da bilanca bude točna.
+Kad se tečaj promijeni, ono što imate vrijedi više ili manje u vašoj valuti. Bilanca to prikazuje kao neostvarene dobitke.
+@ prices, transfer
+
+# Vaša knjiga i vaše datoteke
+
+## backup | Napravite sigurnosnu kopiju knjige | backup
+? icloud, vraćanje, izgubljen telefon, novi telefon, kopija, lozinka
+Vaša je knjiga samo na ovom iPhoneu. Ako izgubite telefon, gubite i knjigu, osim ako postoji kopija.
+1. Na kartici {{More}} dodirnite {{Backup}}.
+2. Odaberite mapu na iCloud Driveu ili drugo mjesto koje nije samo na ovom telefonu.
+3. Zaključajte je lozinkom ako toj mapi mogu pristupiti i drugi. Zapišite lozinku. Nitko je ne može vratiti.
+Saldima zatim sprema kopiju kad je otvorite ili napustite, a nešto se promijenilo. Čuva jednu za svaki dan s promjenama.
+Da se vratite ili prijeđete na novi telefon, na kartici {{Accounts}} dodirnite knjige, zatim {{Open a GnuCash file or backup}} i odaberite kopiju iz te mape.
+> Isprobajte to jednom, prije nego što vam zatreba.
+@ copy, step
+
+## step | Radite na telefonu i u GnuCashu na računalu | file
+? sinkronizacija, računalo, oboje, dijeljenje, icloud, dropbox
+Saldima može knjigu držati sinkroniziranom s GnuCash datotekom.
+1. Stavite datoteku na iCloud Drive ili drugamo kamo dolaze oba uređaja.
+2. Na kartici {{More}} dodirnite {{GnuCash file}} i odaberite je.
+Promjene s jedne strane prenose se na drugu kad otvorite ili napustite Saldimu.
+- Prije nego što nešto unesete na telefonu, zatvorite knjigu u GnuCashu na računalu, a poslije je ondje ponovno otvorite.
+- Ako su se obje promijenile, ništa se ne baca. Pitamo vas koju upotrijebiti, a druga ostaje kao zasebna knjiga.
+@ open, backup
+
+## copy | Ponesite sve sa sobom | copy
+? izvoz, dijeljenje, računovođa, odlazak, zip, vlastiti podaci
+Na kartici {{More}} dodirnite {{Save a copy to Files}}. Dobivate zip datoteku s GnuCash datotekom, potvrdama, izvodima i popisom bankovnih transakcija.
+GnuCash za računalo, koji je besplatan, otvara datoteku na Windowsima, macOS-u i Linuxu. Otvara je i onaj vašeg računovođe, ako ga koristi.
+> Zip datoteka nije zaključana. Ne šaljite je običnom e-poštom.
+@ csv, backup
+
+## csv | Tablice: izvoz i uvoz popisa | exportLists
+? excel, numbers, csv, tablica, kupci, cjenik, popis konta
+{{Export to CSV}} zapisuje sva vaša konta ili sve unose nekog razdoblja kao tablicu za Excel ili Numbers.
+{{Import lists from CSV}} preuzima konta, cijene, kupce ili dobavljače:
+1. Odaberite što je u datoteci, a zatim datoteku.
+2. Pogledajte što bi svaki redak učinio. Još ništa nije promijenjeno.
+3. Dodirnite {{Add}}.
+Prvi redak datoteke treba imenovati stupce, na primjer company, name, email. Kako treba izgledati, vidite ako izvezete svoja konta i otvorite datoteku.
+> Za transakcije iz banke upotrijebite {{Import statements}}, a ne ovo.
+@ import, copy
+
+## lock | Tko može vidjeti vašu knjigu
+? sigurnost, face id, šifra, privatnost, šifriranje
+- Saldima se otvara samo pomoću Face ID-a, Touch ID-a ili vaše šifre. U {{Settings}} birate koliko se brzo zaključava.
+- Datoteke šifrira iOS i ne mogu se čitati dok je telefon zaključan.
+- Nema poslužitelja. O vama i vašoj knjizi ništa se ne prikuplja.
+- Saldima se povezuje samo kamo joj kažete: s uslugom vaše banke, za cijene vašim ključem i s pomoćnikom vašim ključem. Prije prvog puta pokazuje što pomoćnik dobiva.
+- Veze s bankama, ključevi i lozinke su u privjesku ključeva ovog telefona, a ne u kopijama. Na novom telefonu banku povezujete ponovno.
+@ backup, assistant
+
+## assistant | Neka vam pomogne pomoćnik | assistant
+? umjetna inteligencija, claude, openai, chatgpt, api ključ, automatski
+Saldima radi i bez njega. S vašim ključem za Claude, OpenAI ili OpenCode pomoćnik može dvije stvari:
+- čitati izvode koje imate samo kao PDF
+- predlagati kategorije za trgovine koje su nove u vašoj knjizi
+1. Na kartici {{More}} dodirnite {{Assistant}} i odaberite uslugu.
+2. Nabavite ključ na njezinoj stranici. Ondje trebate sredstva. Pretplata na njezinu aplikaciju za razgovor nešto je drugo.
+3. Zalijepite ključ i dodirnite {{Connect}}.
+Prije prvog puta vidite što se šalje. Brojevi računa i kartica prije toga se uklanjaju.
+> Pomoćnici griješe. Saldima provjerava zbrojeve u cent i označava ono u što pomoćnik nije bio siguran.
+@ import, year, lock
+
+## year | Nadoknadite cijelu godinu | importStatements
+? zaostatak, nadoknada, kutija za cipele, izvodi za godinu, kasno
+Siječanj je, a ništa nije uneseno? Treba vam jedna večer.
+1. Preuzmite izvode za cijelu godinu za svaki račun i karticu, po mogućnosti kao QFX, OFX ili CSV.
+2. Dodirnite {{Import statements}} i zajedno odaberite sve datoteke prvog računa.
+3. Prođite mjesece redom. Kad trgovini odaberete kategoriju, kasniji je mjeseci dobivaju sami.
+4. Kad je mjesec potpun, dodirnite {{Save and reconcile}}.
+5. Napravite ostala konta. Uplate kartice uparuju se s bankom i računaju se jednom.
+6. Pogledajte račun dobiti i gubitka za godinu, mjesec po mjesec. Mjesec bez najamnine je mjesec u kojem nešto nedostaje.
+> Počnite s kontom na kojem ih je najviše. Drugi ide mnogo brže.
+@ import, review, taxes
+
+## locked | Zaključajte ono što je gotovo | bookOptions
+? samo za čitanje, zaštita, zamrzavanje, zaključeno razdoblje
+1. Na kartici {{More}} dodirnite {{Book options}}.
+2. Uključite {{Lock old entries}} i navedite nakon koliko dana.
+Stariji se unosi tada mogu čitati i usklađivati, ali ne i mijenjati, brisati ni dopunjavati. GnuCash na računalu slijedi istu postavku.
+Ako nešto morate ispraviti, isključite to, ispravite i ponovno uključite.
+Neki su unosi zaključani iz drugog razloga: napisao ih je račun ili su anulirani. Promijenite račun ili poništite anuliranje.
+@ change, year-close
+
+# Kad nešto nije u redu
+
+## imbalance | Imbalance i Orphan | check
+? neravnoteža, siroče, kategorija nedostaje, neraspoređeno, bez kategorije
+Ova konta skupljaju novac koji još nema pravo mjesto: unos koji je izgubio jednu stranu ili onaj iz drugog programa koji je nikad nije imao.
+Trebala bi biti prazna. Ako nisu, pokazuje to prva stranica kartice {{Accounts}}.
+1. Dodirnite redak da vidite što je ondje.
+2. Otvorite svaki unos, dodirnite {{Edit}} i odaberite pravu kategoriju.
+{{Check and repair}}, na kartici {{More}}, traži takve unose u cijeloj knjizi. Prije ikakve promjene kaže što je našao.
+@ change, month-end
+
+## merge | Dva konta za istu stvar | accounts
+? spajanje, dvostruki konto, premještanje transakcija
+1. U popisu {{Show all accounts}} držite prst na onome koji ne želite zadržati i dodirnite {{Edit account}}.
+2. Dodirnite {{Delete account}}, zatim {{Move its transactions…}}.
+3. Odaberite onaj koji zadržavate.
+Sve njegove transakcije prelaze onamo i ništa se ne gubi. Oba konta moraju imati istu valutu.
+@ accounts
+
+## missing | Nečega nema
+? izgubljeno, nestalo, ne mogu naći, prazno, skriveno
+- Na popisu nema konta: možda je skriven ili još nije imao transakcija. Dodirnite točkice i uključite {{Show hidden and unused}}.
+- Nema transakcije: pogledajte u {{Review}}, i pod {{Skipped}}. Računa se tek kad je potvrđena.
+- Banka ne donosi ništa novo: dodirnite {{Check bank now}}. Kartično plaćanje banka može javiti tek za nekoliko dana.
+- Cijela knjiga izgleda drukčije: je li otvorena druga? Dodirnite knjige gore lijevo na kartici {{Accounts}}.
+- Nešto je izbrisano: otvorite kopiju od dana prije kao zasebnu knjigu i unesite ponovno.
+@ find, backup, link
+
+## words | Riječi kojima se služe računovođe
+? pojmovnik, rječnik, definicija, značenje, izrazi
+- Obveze prema dobavljačima: ulazni računi koje još niste platili.
+- Potraživanja od kupaca: izlazni računi koje kupci još nisu platili.
+- Nastanak događaja: nešto se računa kad se dogodi, a ne kad se plati.
+- Imovina: ono što posjedujete.
+- Kontni plan: popis svih konta.
+- Potražuje i duguje: dvije strane unosa. Nijedna nije dobra ni loša.
+- Amortizacija: cijena nečega velikog raspoređena na godine korištenja.
+- Kapital: ono što posjedujete minus ono što dugujete.
+- Poslovna godina: dvanaest mjeseci za koje prijavljujete porez.
+- Glavna knjiga: svaki unos, konto po konto.
+- Bruto i neto: prije i nakon što se nešto oduzme.
+- Obveza: ono što dugujete.
+- Knjiženje: upisivanje nečega na konta.
+- Usklađivanje: usporedba knjige s izvodom.
+- Zadržana dobit: dobit ranijih godina koja je ostala u tvrtki.
+- Probna bilanca: sva salda na jednom popisu, da se vidi da su obje strane jednake.
+- Otpis: ono od čega odustanete i računate kao rashod.
+@ kinds, double
