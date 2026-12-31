@@ -3485,7 +3485,24 @@ extension XMLBookDocument {
             return SchemeBook.Transaction(row: row, more: node.folded.map { .bytes($0.bytes) } ?? .known(Self.rest(of: node)))
         }
         let prices = prices().map { SchemeBook.Price(guid: $0.guid, commodity: $0.commodity, currency: $0.currency, time: SchemeDates.time($0.date) ?? 0, value: $0.value) }
-        return SchemeBook(root: root, accounts: accounts, transactions: entries, securities: securities(), prices: prices, currency: own, business: ownBusiness(), now: now)
+        return SchemeBook(root: root, accounts: accounts, transactions: entries, securities: securities(), prices: prices, currency: own, business: ownBusiness(), lots: schemeLots(), budgets: budgets().map { budget in
+            let cells = budgetCells(budget.guid)
+            let periods = (0..<budget.periodCount).compactMap { place in (try? periodRange(budget, periodIndex: place)).map { (from: $0.start, to: $0.end) } }
+            return SchemeBook.Budget(guid: budget.guid, name: budget.name, description: budget.description, periods: periods, amounts: cells.amounts, notes: cells.notes)
+        }, now: now)
+    }
+
+    private func schemeLots() -> [SchemeBook.Lot] {
+        accounts().flatMap { account -> [SchemeBook.Lot] in
+            guard let node = accountIndex[account.guid], let lots = firstChild(node, localName: "lots") else { return [] }
+            return children(lots, localName: "lot").compactMap { lot in
+                guard let id = guidValue(lot, localName: "id") else { return nil }
+                func slot(_ key: String) -> String {
+                    firstChild(lot, localName: "slots").flatMap { findSlot($0, key: key) }.flatMap { firstChild($0, localName: "value") }.map(decodedText) ?? ""
+                }
+                return SchemeBook.Lot(guid: id, account: account.guid, title: slot("title"), notes: slot("notes"))
+            }
+        }
     }
 
     static func rest(of bytes: Data) -> SchemeBook.Rest { (try? parseXMLTree(bytes, folding: false).children.first).map(rest) ?? .init() }
@@ -3498,7 +3515,9 @@ extension XMLBookDocument {
         if let currency = child(node, "currency"), let space = text(child(currency, "space")), let id = text(child(currency, "id")) { rest.currency = CommodityRef(space: space, id: id) }
         rest.kind = text(child(node, "slots")?.children.first { text(child($0, "key")) == "trans-txn-type" }.flatMap { child($0, "value") }) ?? ""
         for split in child(node, "splits")?.children ?? [] {
-            if let action = text(child(split, "action")), !action.isEmpty, let guid = text(child(split, "id")).flatMap(Guid.init) { rest.actions[guid] = action }
+            guard let guid = text(child(split, "id")).flatMap(Guid.init) else { continue }
+            if let action = text(child(split, "action")), !action.isEmpty { rest.actions[guid] = action }
+            if let lot = text(child(split, "lot")).flatMap(Guid.init) { rest.lots[guid] = lot }
         }
         return rest
     }

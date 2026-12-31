@@ -190,6 +190,42 @@ struct PrintTests {
         #expect(phone.books.page(of: beside.id) != nil)
     }
 
+    @Test("headings of one's own, another place and color, and a word of thanks once it is paid")
+    func extras() async throws {
+        let phone = Phone(), (_, model) = try await desk(phone)
+        #expect(await model.saveOwn(Self.card))
+        let paid = try #require(model.documents.first { $0.number == "1001" }?.id), open = try #require(model.documents.first { $0.number == "1002" }?.id)
+        var page = PageChoices(), more = PageExtras()
+        more.words = ["tax": " GST ", "due": "To pay", "price": ""]
+        (more.font, more.color, more.isTurned, more.saysDay, more.received) = (.serif, .blue, true, true, "Payment received, thank you!")
+        page.more = more
+        #expect(await model.savePage(page))
+        #expect(model.pageChoices.more?.words == ["tax": "GST", "due": "To pay"])
+        let one = try #require(model.page(for: open)), html = one.html()
+        #expect(one.left.name == "To pay" && one.sums.map(\.name) == ["Before tax", "GST", "Total"] && one.columns.map(\.title).contains("GST"))
+        #expect(html.contains("ui-serif") && html.contains("#1f4e8c") && !one.closing.contains("Payment received, thank you!") && one.closing.last?.hasPrefix("Printed on ") == true)
+        let customer = try #require(html.range(of: "Example Client")), business = try #require(html.range(of: "Juniper"))
+        #expect(customer.lowerBound < business.lowerBound)
+        #expect(model.page(for: paid)?.closing.first == "Payment received, thank you!")
+        // Nothing chosen is nothing kept, as in books from before.
+        page.more = PageExtras()
+        #expect(await model.savePage(page))
+        #expect(model.pageChoices == PageChoices())
+    }
+
+    @Test("a discount says what it takes off")
+    func takenOff() async throws {
+        let phone = Phone(), (_, model) = try await desk(phone), form = DocumentFormModel(model)
+        (form.newName, form.lines[0].text, form.lines[0].quantity, form.lines[0].price, form.lines[0].discount) = ("Ann", "Work", "3", "9.99", "10")
+        await form.save()
+        var page = PageChoices(), more = PageExtras()
+        more.showsTakenOff = true
+        page.more = more
+        #expect(await model.savePage(page))
+        let id = try #require(model.documents.first { $0.partnerName == "Ann" }?.id), printed = try #require(model.page(for: id))
+        #expect(printed.rows.map(\.takenOff) == ["$3.00"] && printed.rows.map(\.amount) == ["$26.97"] && printed.columns.map(\.title).contains("Taken off"))
+    }
+
     @Test("on the cash basis, one that waits for its money is no draft, and keeps its date once it is paid")
     func cash() async throws {
         let phone = Phone()

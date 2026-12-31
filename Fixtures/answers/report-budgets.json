@@ -1,0 +1,110 @@
+{
+ "book": "budget-desktop",
+ "day": "2026-12-31",
+ "answers": [
+  {
+   "line": "(define book (gnc-get-current-book))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define (day t) (gnc-print-time64 t \"%Y-%m-%d %H:%M:%S\"))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define b (gnc-budget-get-default book))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-budget-get-name b)",
+   "answer": "\"Two weeks\""
+  },
+  {
+   "line": "(gnc-budget-get-description b)",
+   "answer": "\"Nearly empty\""
+  },
+  {
+   "line": "(gnc-budget-get-num-periods b)",
+   "answer": "6"
+  },
+  {
+   "line": "(map (lambda (n) (day (gnc-budget-get-period-start-date b n))) (iota (gnc-budget-get-num-periods b)))",
+   "answer": "(\"2026-07-27 00:00:00\" \"2026-08-10 00:00:00\" \"2026-08-24 00:00:00\" \"2026-09-07 00:00:00\" \"2026-09-21 00:00:00\" \"2026-10-05 00:00:00\")"
+  },
+  {
+   "line": "(map (lambda (n) (day (gnc-budget-get-period-end-date b n))) (iota (gnc-budget-get-num-periods b)))",
+   "answer": "(\"2026-08-09 23:59:59\" \"2026-08-23 23:59:59\" \"2026-09-06 23:59:59\" \"2026-09-20 23:59:59\" \"2026-10-04 23:59:59\" \"2026-10-18 23:59:59\")"
+  },
+  {
+   "line": "(define all (gnc-account-get-descendants-sorted (gnc-get-current-root-account)))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map (lambda (a) (cons (xaccAccountGetName a) (map (lambda (n) (gnc-budget-is-account-period-value-set b a n)) (iota 3)))) all)",
+   "answer": "((\"Assets\" #f #f #f) (\"Current\" #f #f #f) (\"Cash\" #f #f #f) (\"Bank\" #f #f #f) (\"Savings\" #f #f #f) (\"Deep\" #f #f #f) (\"Empty\" #f #f #f) (\"Liabilities\" #f #f #f) (\"Card\" #f #f #f) (\"Loan\" #f #f #f) (\"Income\" #f #f #f) (\"Interest\" #f #f #f) (\"Sales\" #f #f #f) (\"Online\" #f #f #f) (\"Expenses\" #f #f #f) (\"Auto\" #f #f #f) (\"Gas\" #t #f #t) (\"Rent\" #f #f #f) (\"Unused\" #f #f #f) (\"Equity\" #f #f #f) (\"Drawings\" #f #f #f) (\"Opening\" #f #f #f) (\"Retained\" #f #f #f))"
+  },
+  {
+   "line": "(map (lambda (a) (cons (xaccAccountGetName a) (map (lambda (n) (gnc-budget-get-account-period-value b a n)) (iota 4)))) all)",
+   "answer": "((\"Assets\" 0 0 0 0) (\"Current\" 0 0 0 0) (\"Cash\" 0 0 0 0) (\"Bank\" 0 0 0 0) (\"Savings\" 0 0 0 0) (\"Deep\" 0 0 0 0) (\"Empty\" 0 0 0 0) (\"Liabilities\" 0 0 0 0) (\"Card\" 0 0 0 0) (\"Loan\" 0 0 0 0) (\"Income\" 0 0 0 0) (\"Interest\" 0 0 0 0) (\"Sales\" 0 0 0 0) (\"Online\" 0 0 0 0) (\"Expenses\" 0 0 0 0) (\"Auto\" 0 0 0 0) (\"Gas\" 617/50 0 777/100 0) (\"Rent\" 0 0 0 0) (\"Unused\" 0 0 0 0) (\"Equity\" 0 0 0 0) (\"Drawings\" 0 0 0 0) (\"Opening\" 0 0 0 0) (\"Retained\" 0 0 0 0))"
+  },
+  {
+   "line": "(map (lambda (a) (cons (xaccAccountGetName a) (map (lambda (n) (gnc-budget-get-account-period-actual-value b a n)) (iota 4)))) all)",
+   "answer": "((\"Assets\" 970 -220 40 0) (\"Current\" 970 -220 40 0) (\"Cash\" 0 -20 0 0) (\"Bank\" 970 -200 40 0) (\"Savings\" 0 0 400 0) (\"Deep\" 0 0 0 0) (\"Empty\" 0 0 0 0) (\"Liabilities\" 0 200 -70 0) (\"Card\" 0 200 0 0) (\"Loan\" 0 0 -70 0) (\"Income\" -1000 -30 0 0) (\"Interest\" 0 0 0 0) (\"Sales\" -1000 -30 0 0) (\"Online\" -1000 0 0 0) (\"Expenses\" 30 50 70 0) (\"Auto\" 30 0 0 0) (\"Gas\" 0 0 0 0) (\"Rent\" 0 50 70 0) (\"Unused\" 0 0 0 0) (\"Equity\" 0 0 -40 0) (\"Drawings\" 0 0 40 0) (\"Opening\" 0 -100 -80 0) (\"Retained\" 0 100 0 0))"
+  },
+  {
+   "line": "(map (lambda (a) (cons (xaccAccountGetName a) (map (lambda (n) (gnc-budget-get-account-period-note b a n)) (iota 4)))) all)",
+   "answer": "((\"Assets\" \"\" \"\" \"\" \"\") (\"Current\" \"\" \"\" \"\" \"\") (\"Cash\" \"\" \"\" \"\" \"\") (\"Bank\" \"\" \"\" \"\" \"\") (\"Savings\" \"\" \"\" \"\" \"\") (\"Deep\" \"\" \"\" \"\" \"\") (\"Empty\" \"\" \"\" \"\" \"\") (\"Liabilities\" \"\" \"\" \"\" \"\") (\"Card\" \"\" \"\" \"\" \"\") (\"Loan\" \"\" \"\" \"\" \"\") (\"Income\" \"\" \"\" \"\" \"\") (\"Interest\" \"\" \"\" \"\" \"\") (\"Sales\" \"\" \"\" \"\" \"\") (\"Online\" \"\" \"\" \"\" \"\") (\"Expenses\" \"\" \"\" \"\" \"\") (\"Auto\" \"\" \"\" \"\" \"\") (\"Gas\" \"\" \"Nothing\" \"\" \"\") (\"Rent\" \"\" \"\" \"\" \"\") (\"Unused\" \"\" \"\" \"\" \"\") (\"Equity\" \"\" \"\" \"\" \"\") (\"Drawings\" \"\" \"\" \"\" \"\") (\"Opening\" \"\" \"\" \"\" \"\") (\"Retained\" \"\" \"\" \"\" \"\"))"
+  },
+  {
+   "line": "(day (gnc:budget-get-start-date b))",
+   "answer": "\"2026-07-27 00:00:00\""
+  },
+  {
+   "line": "(day (gnc:budget-get-end-date b))",
+   "answer": "\"2026-10-18 23:59:59\""
+  },
+  {
+   "line": "(map (lambda (a) (gnc:monetary->string ((gnc:budget-account-get-net b a 0 2) 'getmonetary (xaccAccountGetCommodity a) #f))) all)",
+   "answer": "(\"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$12.34\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\")"
+  },
+  {
+   "line": "(map (lambda (a) (gnc:monetary->string ((gnc:budget-account-get-net b a #f #f) 'getmonetary (xaccAccountGetCommodity a) #f))) all)",
+   "answer": "(\"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$20.11\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\" \"$0.00\")"
+  },
+  {
+   "line": "(map (lambda (a) (gnc:monetary->string ((gnc:budget-account-get-initial-balance b a) 'getmonetary (xaccAccountGetCommodity a) #f))) all)",
+   "answer": "(\"$0.00\" \"$0.00\" \"$99.75\" \"$7,010.00\" \"$300.50\" \"$1.23\" \"$0.00\" \"$0.00\" \"-$45.10\" \"-$2,050.00\" \"$0.00\" \"-$1.23\" \"-$900.00\" \"$0.00\" \"$0.00\" \"$100.25\" \"-$10.00\" \"$900.00\" \"$0.00\" \"$0.00\" \"$250.00\" \"-$5,000.00\" \"-$655.40\")"
+  },
+  {
+   "line": "((gnc:budget-accountlist-get-net b all #f #f) 'format (lambda (c a) a) #f)",
+   "answer": "(2011/100)"
+  },
+  {
+   "line": "((gnc:budget-accountlist-get-initial-balance b all) 'format (lambda (c a) a) #f)",
+   "answer": "(0)"
+  },
+  {
+   "line": "(map (lambda (a) (gnc:get-account-period-rolledup-budget-value b a 1)) all)",
+   "answer": "(0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0)"
+  },
+  {
+   "line": "(define o (gnc-new-optiondb))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-register-budget-option o \"General\" \"Budget\" \"a\" \"help\" b)",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(gnc-budget-get-name (gnc-optiondb-lookup-value o \"General\" \"Budget\"))",
+   "answer": "\"Two weeks\""
+  },
+  {
+   "line": "(gnc-budget-get-name (gnc-budget-lookup (gnc-budget-get-guid b) book))",
+   "answer": "\"Two weeks\""
+  },
+  {
+   "line": "(map (lambda (a) (gnc:budget-account-get-rolledup-net b a #f #f)) all)",
+   "answer": "(0 0 0 0 0 0 0 0 0 0 0 0 0 0 2011/100 2011/100 2011/100 0 0 0 0 0 0)"
+  }
+ ]
+}

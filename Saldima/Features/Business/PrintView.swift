@@ -146,6 +146,8 @@ private struct PageOptionsView: View {
     @State private var failed = false
     @Environment(\.dismiss) private var dismiss
 
+    private var more: Binding<PageExtras> { Binding(get: { page.more ?? .init() }, set: { page.more = $0 == .init() ? nil : $0 }) }
+
     /// How reports look is chosen elsewhere, and stays.
     private var usual: PageChoices {
         var usual = PageChoices()
@@ -163,6 +165,16 @@ private struct PageOptionsView: View {
                     Picker("Style", selection: $page.style) {
                         ForEach(PageChoices.Style.allCases) { Text(PrintedPage.title(of: $0)) }
                     }
+                }
+                Section {
+                    Picker("Letters", selection: more.font) {
+                        Text("Without serifs").tag(ReportLook.Font.usual)
+                        Text("With serifs").tag(ReportLook.Font.serif)
+                    }
+                    Picker("Color", selection: more.color) {
+                        ForEach(ReportLook.Color.allCases, id: \.self) { Text(ReportPaper.title(of: $0)) }
+                    }
+                    if page.style != .receipt { Toggle("Customer on the right", isOn: more.isTurned) }
                 }
                 Section {
                     if let logo = page.logo.flatMap(UIImage.init) {
@@ -184,11 +196,22 @@ private struct PageOptionsView: View {
                                 if isOn { page.parts.insert(part) } else { page.parts.remove(part) }
                             }))
                         }
+                        if page.parts.contains(.discount) { Toggle("What the discount takes off", isOn: more.showsTakenOff) }
+                        Toggle("The day it was printed", isOn: more.saysDay)
+                    }
+                    DisclosureGroup("Headings of your own") {
+                        ForEach(PageExtras.Word.allCases) { word in
+                            LabeledContent(PrintedPage.title(of: word)) {
+                                TextField(PrintedPage.title(of: word), text: Binding(get: { page.more?.words[word.rawValue] ?? "" }, set: { more.words.wrappedValue[word.rawValue] = $0 }))
+                                    .multilineTextAlignment(.trailing)
+                            }
+                        }
                     }
                     DisclosureGroup("Words of your own") {
                         TextField("Instead of \u{201C}Invoice\u{201D}", text: $page.title)
                         TextField("Before your name, such as Pay to", text: $page.payable)
                         TextField("Before your contact, such as Questions to", text: $page.contact)
+                        TextField("Once it is paid, such as Payment received", text: more.received)
                         TextField("At the end, such as Thank you", text: $page.closing, axis: .vertical).lineLimit(1...5)
                     }
                 } footer: {

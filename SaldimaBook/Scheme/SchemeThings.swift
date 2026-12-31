@@ -154,6 +154,8 @@ final class SchemeDesk {
     let prices: [SchemePrice]
     let wholeBook = SchemeSource("Book"), pricesSource = SchemeSource("PriceDB"), commodities = SchemeSource("CommodityTable")
     private var known: [CommodityRef: SchemeCommodity] = [:]
+    /// Customers, invoices and lots, put together when a file asks for the first of them.
+    lazy var trade = SchemeTrade(self)
 
     init(_ book: SchemeBook, _ locale: Locale) throws {
         (self.book, self.locale) = (book, locale)

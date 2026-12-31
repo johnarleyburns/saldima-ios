@@ -175,7 +175,7 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   and charts. 316 lines and two pages with every kind of part are worth what GnuCash 5.16 says (`scripts/report-file-answers.py`).
 - [x] 5.2c The page in the app: a file is added under Reports, its options and its text can be seen, and the page is drawn without any program, picture or
   link that leads outside. It is read only, and one file, `FileReportView.swift`, with two places in `ReportsView.swift` to leave out if Apple objects.
-- [ ] 5.2d What such files cannot ask yet: customers, vendors, invoices, lots and budgets.
+- [x] 5.2d Customers, vendors, jobs, invoices with their lines and taxes, lots and budgets: 120 more lines the same as GnuCash.
 - [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
   2026-12-26). And saved report settings. This needs an interpreter of
   our own for the part of Guile and of the report functions that such files use, behaviour only, no code from

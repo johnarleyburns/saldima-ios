@@ -50,7 +50,7 @@ struct SchemeOptions {
             guard let real = try? SchemeNumbers.real(value, ""), real >= from, real <= to else { return nil }
             return .real(real)
         case .one:
-            guard option.isUnit else { return option.keys[value.displayed] }
+            guard option.isUnit else { return option.keys[Self.key(value)] }
             if case .string(let text) = value {
                 return (desk.find("CURRENCY", text.text) ?? desk.book.securities.first { $0.ref.id == text.text }.map { desk.commodity($0.ref) }).map(SchemeValue.thing)
             }
@@ -83,7 +83,7 @@ struct SchemeOptions {
         case .flag: return .flag(option.value.isTrue)
         case .text, .color: return .text(option.value.displayed)
         case .number: return (try? SchemeNumbers.real(option.value, "")).map(ReportChoice.Value.number) ?? .none
-        case .one: return .one(SchemeLibrary.maybe(option.value, SchemeCommodity.self).map(Self.key) ?? option.value.displayed)
+        case .one: return .one(Self.key(option.value))
         case .several: return .several((option.value.array ?? []).map(\.displayed))
         case .day:
             guard case .pair(let pair) = option.value else { return .none }
@@ -117,6 +117,26 @@ struct SchemeOptions {
         case .none: nil
         }
         if let new, let fits = fitting(new, option) { option.value = fits }
+    }
+
+    /// What a value is called where it is kept.
+    private static func key(_ value: SchemeValue) -> String {
+        guard case .thing(let thing) = value else { return value.displayed }
+        return switch thing {
+        case let unit as SchemeCommodity: key(unit)
+        case let invoice as SchemeInvoice: invoice.row.id.description
+        case let owner as SchemeOwner: owner.guid
+        case let budget as SchemeBudget: budget.row.guid.description
+        case let table as SchemeTaxTable: table.row.guid.description
+        default: value.displayed
+        }
+    }
+
+    /// One of these things, or none.
+    private func pick(_ things: [(thing: SchemeThing, title: String)]) -> (kind: ReportChoice.Kind, keys: [String: SchemeValue], value: SchemeValue?) {
+        var keys: [String: SchemeValue] = ["()": .null]
+        for one in things { keys[Self.key(.thing(one.thing))] = .thing(one.thing) }
+        return (.one([.init(key: "()", title: say("None"))] + things.map { .init(key: Self.key(.thing($0.thing)), title: $0.title) }), keys, .null)
     }
 
     /// "CURRENCY::EUR"
@@ -210,7 +230,14 @@ struct SchemeOptions {
             let types = accountTypes(more.first)
             return (.account(types: types), [:], SchemeLibrary.maybe(first(types)))
         }
-        for name in ["pixmap", "internal", "budget", "query", "invoice", "owner", "taxtable", "report-placement", "counter", "invoice-print-report"] {
+        kind("gnc-register-invoice-option", 0) { _, _ in pick(desk.trade.invoices.map { ($0, "\($0.row.number), \($0.owner.title)") }) }
+        kind("gnc-register-owner-option", 1) { _, more in
+            let wanted = more.first.flatMap { if case .int(let type) = $0 { type } else { nil } }
+            return pick(desk.trade.owners.filter { wanted == nil || $0.type == wanted }.map { ($0, $0.title) })
+        }
+        kind("gnc-register-budget-option", 0) { _, _ in pick(desk.trade.budgets.map { ($0, $0.row.name) }) }
+        kind("gnc-register-taxtable-option", 0) { _, _ in pick(desk.trade.tables.filter { !$0.row.invisible }.map { ($0, $0.row.name) }) }
+        for name in ["pixmap", "internal", "query", "report-placement", "counter", "invoice-print-report"] {
             kind("gnc-register-\(name)-option", 2) { _, _ in (.hidden, [:], nil) }
         }
 

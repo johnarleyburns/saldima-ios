@@ -39,6 +39,8 @@ struct SchemeBook: Sendable {
         /// GnuCash's letter for an invoice or a payment.
         var kind = ""
         var actions: [Guid: String] = [:]
+        /// Which lot each split is in.
+        var lots: [Guid: Guid] = [:]
     }
 
     struct Price: Sendable {
@@ -49,6 +51,31 @@ struct SchemeBook: Sendable {
         let value: Money
     }
 
+    struct Lot: Sendable {
+        let guid: Guid
+        let account: Guid
+        let title: String
+        let notes: String
+    }
+
+    struct Budget: Sendable {
+        let guid: Guid
+        let name: String
+        let description: String
+        /// The first and the last day of each.
+        let periods: [(from: String, to: String)]
+        let amounts: [Guid: [Int: Money]]
+        let notes: [Guid: [Int: String]]
+    }
+
+    struct Business: Sendable {
+        var documents: [BusinessDocument] = []
+        var partners: [Partner] = []
+        var jobs: [Job] = []
+        var taxes: [TaxTable] = []
+        var terms: [BillTerm] = []
+    }
+
     let root: Guid
     let accounts: [Account]
     let transactions: [Transaction]
@@ -56,6 +83,9 @@ struct SchemeBook: Sendable {
     let prices: [Price]
     let currency: String
     let business: [OwnBusinessPart: String]
+    let lots: [Lot]
+    let budgets: [Budget]
+    var trade = Business()
     /// In seconds, as if the phone stood in Greenwich: a report counts days, and its days are those of the person.
     let now: Int
 }
@@ -117,7 +147,9 @@ extension SchemeBook.More {
 extension BookStore {
     func schemeBook(now: Int) throws -> SchemeBook {
         guard let document else { throw BookStoreError.cannotOpen }
-        guard let book = document.schemeBook(now: now) else { throw BookStoreError.cannotOpen }
+        guard var book = document.schemeBook(now: now) else { throw BookStoreError.cannotOpen }
+        book.trade = try .init(
+            documents: documents(), partners: BusinessKind.allCases.flatMap { try partners($0) }, jobs: jobs(), taxes: document.taxTables(), terms: document.billTerms())
         return book
     }
 }

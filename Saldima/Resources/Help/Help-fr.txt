@@ -555,7 +555,6 @@ Quelqu’un a écrit un rapport pour GnuCash, dans un fichier qui se termine par
 3. Le rapport se trouve maintenant sous {{From files}}. {{Options}} montre ce qu’on peut choisir.
 4. {{Text of the file}}, dans le menu {{Share}}, montre ce que fait le fichier.
 Un tel fichier peut lire le livre ouvert et dessiner une page. Il ne peut ni modifier le livre, ni ouvrir d’autres fichiers, ni aller sur Internet.
-- Les rapports sur les factures, les clients et les budgets ne marchent pas encore ainsi.
 - Les graphiques sont plus simples que sur un ordinateur.
 - Pour supprimer un fichier, balayez son rapport vers la gauche.
 @ reports

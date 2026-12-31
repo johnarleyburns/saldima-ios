@@ -77,6 +77,11 @@ extension LocalBook {
             look.closing = String(look.closing.trimmingCharacters(in: .whitespacesAndNewlines).prefix(2000))
             page.reports = look
         }
+        if var more = page.more {
+            more.words = more.words.mapValues(Self.short).filter { !$0.value.isEmpty }
+            more.received = String(more.received.trimmingCharacters(in: .whitespacesAndNewlines).prefix(2000))
+            page.more = more == .init() ? nil : more
+        }
         let id = try opened().id, data = try JSONEncoder().encode(page)
         try await saving { try books.savePage(data, of: id) }
         return .init()

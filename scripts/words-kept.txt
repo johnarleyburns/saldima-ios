@@ -38,6 +38,8 @@ SaldimaApp.swift|SaldimaSourceCommit
 ImportView.swift|November.pdf
 PrintedPage.swift|<
 PrintedPage.swift|\n            <!DOCTYPE
+PrintedPage.swift|ui-serif
+PrintedPage.swift|-apple-system
 ReceiptText.swift
 ReportModel.swift|<
 ReportModel.swift|\n            <!DOCTYPE
