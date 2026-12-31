@@ -8,6 +8,23 @@ extension BusinessKind {
     var partnerCounter: String { pick("gncCustomer", "gncVendor", "gncEmployee") }
 }
 
+/// What only some customers and vendors have.
+public struct PartnerExtras: Equatable, Sendable {
+    public var fax = ""
+    /// Where a customer's goods go to.
+    public var shipName = ""
+    public var shipAddress: [String] = []
+    /// In percent, for each new line of an invoice.
+    public var discount = Money.zero
+    /// GnuCash keeps it to be looked up, and stops nothing.
+    public var credit = Money.zero
+    /// For new lines.
+    public var tax: Guid?
+    public var includesTax = false
+
+    public init() {}
+}
+
 /// What a person can say about a customer, a vendor or an employee.
 public struct PartnerFields: Equatable, Sendable {
     public var name: String
@@ -20,12 +37,14 @@ public struct PartnerFields: Equatable, Sendable {
     public var isActive: Bool
     /// The card of the business that an employee has.
     public var card: Guid?
+    /// Nil leaves all of it as it is.
+    public var extras: PartnerExtras?
 
     public init(
         name: String, contact: String = "", address: [String] = [], phone: String = "", email: String = "", notes: String = "",
-        isActive: Bool = true, card: Guid? = nil
+        isActive: Bool = true, card: Guid? = nil, extras: PartnerExtras? = nil
     ) {
-        self.card = card
+        (self.card, self.extras) = (card, extras)
         self.name = name
         self.contact = contact
         self.address = address

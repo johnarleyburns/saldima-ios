@@ -26,7 +26,8 @@ If these disagree, stop and write it under "Open questions" in the plan.
 - The only purchases are optional support consumables. They never unlock anything.
 - Nothing is submitted to the App Store before all of it is done: full parity, a person's own Scheme reports, every language of the store,
   and German banks over FinTS (owner, 2026-12-30). See section 8 of the plan.
-- A new page goes into `Feature`, so that More lists it and Find finds it.
+- A new page goes into `Feature`, so that More lists it and Find finds it. The help (`Saldima/Resources/Help`) explains it, in our own
+  words: never copy from GnuCash's Guide or Help. It is part of the release, in every language of the app (owner, 2026-12-30).
 - An assistant proposes; only a person's tap saves. Each one asks permission before its first use.
 
 ## Online prices

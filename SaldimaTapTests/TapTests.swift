@@ -935,6 +935,36 @@ final class TapTests: XCTestCase {
         picture("96c found")
     }
 
+    func testHelpIsReadAndFound() {
+        let app = start()
+        app.tabBars.buttons["More"].tap()
+        tap("Help and tutorials", in: app)
+        expect("Help and tutorials", in: app)
+        picture("102 help")
+        tap("Start a new book", in: app)
+        expect("Start a new book", in: app)
+        picture("102a a page")
+        back(app)
+        app.tabBars.buttons["Find"].firstMatch.tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        picture("102b nothing typed")
+        field.tap()
+        field.typeText("how do I record payroll")
+        tap("Record payroll", in: app)
+        expect("Record payroll", in: app)
+        picture("102c a tutorial")
+        back(app)
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.buttons.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("prices up to date")
+        tap("Keep prices up to date", in: app)
+        expect("Keep prices up to date", in: app)
+        app.swipeUp()
+        tap("Prices", in: app)
+        expect("Prices", in: app)
+    }
+
     func testOldEntriesAreLockedAndABalanceHasLimits() {
         let app = start()
         app.tabBars.buttons["More"].tap()

@@ -26,6 +26,11 @@ struct FindView: View {
                         ForEach(model.features) { FeatureRow(session: session, feature: $0, opened: $opened) }
                     }
                 }
+                if !model.helpPages.isEmpty {
+                    Section("Help") {
+                        ForEach(model.helpPages) { HelpRow(page: $0) }
+                    }
+                }
                 if !model.foundAccounts.isEmpty {
                     Section("Accounts") {
                         ForEach(model.foundAccounts) { account in
@@ -63,10 +68,14 @@ struct FindView: View {
                 if model.foundNothing {
                     ContentUnavailableView.search(text: model.words)
                 } else if model.question.isEmpty {
-                    ContentUnavailableView(
-                        "Find", systemImage: "magnifyingglass",
-                        description: Text("A name, a number, a memo or an amount from your whole book. An account, a report, or anything Saldima can do."))
-                } else if model.isLooking, model.rows.isEmpty, model.features.isEmpty {
+                    ContentUnavailableView {
+                        Label("Find", systemImage: "magnifyingglass")
+                    } description: {
+                        Text("A name, a number, a memo or an amount from your whole book. An account, a report, or how something is done.")
+                    } actions: {
+                        NavigationLink(Feature.help.title, value: Route.feature(.help))
+                    }
+                } else if model.isLooking, model.rows.isEmpty, model.features.isEmpty, model.helpPages.isEmpty {
                     ProgressView()
                 }
             }

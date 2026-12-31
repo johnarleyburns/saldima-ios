@@ -25,6 +25,7 @@ enum Route: Hashable {
     case budget
     /// Something that only More and Find lead to.
     case feature(Feature)
+    case helpPage(String)
 }
 
 extension View {
@@ -66,6 +67,8 @@ extension View {
                 BudgetView(app: app, session: session)
             case .feature(let feature):
                 FeaturePage(app: app, session: session, feature: feature)
+            case .helpPage(let id):
+                if let page = session.help.page(id) { HelpPageView(app: app, session: session, page: page) }
             }
         }
     }

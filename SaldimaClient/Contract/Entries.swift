@@ -141,3 +141,16 @@ public struct AddBankAccount: ToolCall, Equatable {
         public init(accountId: Guid) { self.accountId = accountId }
     }
 }
+
+/// Links an entry to a page on the web, or takes the link off. A photo of a receipt is not one.
+public struct SetLink: ToolCall, Equatable {
+    public static let name = "set_link"
+
+    public let transactionId: Guid
+    /// Empty takes it off.
+    public let link: String
+
+    public init(transactionId: Guid, link: String) { (self.transactionId, self.link) = (transactionId, link) }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}

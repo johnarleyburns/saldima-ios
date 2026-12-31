@@ -119,6 +119,19 @@ struct FindTests {
         #expect(other.problem == "No combination of these entries adds up to that balance.")
     }
 
+    @Test("the help is found with everything else, and not when entries are filtered")
+    func help() async throws {
+        let first = try await open()
+        #expect(await titles(first, "payroll").isEmpty && first.foundNothing)
+        let model = FindModel(tools: phone.tools, overview: OverviewModel(tools: phone.tools, cache: SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32)), clock: phone.clock, when: phone.when),
+                              saved: SavedReportsModel(tools: phone.tools, clock: phone.clock, ids: phone.ids, when: phone.when), help: HelpBook(try HelpTests.text("en")), clock: phone.clock, when: phone.when)
+        model.words = "payroll"
+        await model.find()
+        #expect(model.helpPages.first?.id == "payroll" && model.helpPages.count <= 5 && !model.foundNothing)
+        model.filter.least = "5"
+        #expect(model.helpPages.isEmpty)
+    }
+
     @Test("More lists every feature, and each only once")
     func more() {
         let listed = Feature.groups.flatMap(\.features)

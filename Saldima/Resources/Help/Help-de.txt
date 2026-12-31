@@ -1,0 +1,711 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% Translated from Help-en.txt, which says how it is written.
+
+# Erste Schritte
+
+## saldima | Was Saldima kann | -
+? über, Datenschutz, Konto, Kosten, offline
+Saldima führt die Bücher eines Haushalts oder eines kleinen Unternehmens auf deinem iPhone. In einem Buch stehen deine Konten, alles, was hinein- und hinausging, deine Rechnungen und die Berichte, die sich daraus ergeben.
+Es gibt keine Anmeldung und keinen Server. Das Buch ist eine Datei auf diesem iPhone, verschlüsselt hinter deinem Code. Es ist die gleiche Art Datei, die GnuCash auf dem Computer benutzt. Du kannst sie also jederzeit mitnehmen.
+- {{Accounts}} zeigt, was du hast, schuldest, einnimmst und ausgibst.
+- Unter {{Review}} warten Umsätze von deiner Bank auf eine Kategorie.
+- {{Receipts}} bewahrt Fotos deiner Belege auf.
+- {{More}} führt alles auf, was Saldima kann.
+- {{Find}} durchsucht dein Buch, alle Funktionen und diese Hilfe.
+> Dein Buch ist nur auf diesem iPhone. Richte in der ersten Woche ein Backup ein.
+@ start, double, backup
+
+## start | Ein neues Buch beginnen | -
+? neu, anfangen, einrichten, Kontenrahmen, Kontenplan, Vorlage, Demo
+1. Tippe unter {{Accounts}} oben links auf die Bücher und dann auf {{Start a new book}}.
+2. Gib ihm einen Namen, etwa den deines Unternehmens, und wähle deine Währung.
+3. Wähle {{Starting accounts}}, die ungefähr zu dir passen. Du kannst später jedes davon ändern.
+4. Tippe auf {{Start}}.
+Trage dann ein, was du heute hast: Öffne jedes Bankkonto, jede Karte und jeden Kredit unter {{Show all accounts}}, oder lege sie mit + an und trage den Stand unter {{In it so far}} oder {{Owed so far}} ein.
+> Nimm einen Tag als Anfang, etwa den ersten eines Monats oder Jahres. Alles davor steckt in diesen ersten Salden.
+Willst du dich erst umsehen? Öffne das Demobuch. Nichts darin ist echt, und unter {{Settings}} kannst du es wieder entfernen.
+@ double, accounts, link, backup
+
+## open | Ein Buch aus GnuCash öffnen | -
+? importieren, gnucash-Datei, Computer, XML, SQLite, umziehen
+1. Lege die GnuCash-Datei dorthin, wo die App „Dateien“ sie sieht, zum Beispiel in iCloud Drive.
+2. Tippe unter {{Accounts}} oben links auf die Bücher und dann auf {{Open a GnuCash file or backup}}.
+3. Wähle die Datei.
+Saldima arbeitet mit einer Kopie. Deine Datei wird nicht verändert, außer du lässt Saldima mit ihr Schritt halten.
+> Dateien im Format XML und SQLite gehen beide auf. Liegt dein Buch in einer Datenbank wie MySQL oder PostgreSQL, sichere es in GnuCash zuerst als XML.
+@ step, backup
+
+## double | So funktioniert doppelte Buchführung | -
+? Soll, Haben, Buchhaltung, Grundlagen, Bilanz, Gleichung, lernen
+Geld entsteht nicht und verschwindet nicht. Es wandert von einem Konto auf ein anderes. Deshalb hat jede Buchung mindestens zwei Seiten, und zusammen ergeben sie immer null.
+- Du kaufst mit der Karte Papier für 20 €: 20 € mehr bei Büromaterial, 20 € mehr Schulden auf der Karte.
+- Ein Kunde zahlt dir 500 €: 500 € mehr auf der Bank und 500 € Ertrag.
+- Du legst 300 € aufs Sparkonto: 300 € weniger auf dem einen Konto, 300 € mehr auf dem anderen. Verdient oder ausgegeben wurde nichts.
+Was du hast, weniger was du schuldest, gehört dir. In der Buchhaltung heißt das Eigenkapital. Erträge machen es größer, Ausgaben kleiner.
+Die Wörter Soll und Haben brauchst du in Saldima nicht. Wer sie will: Im Soll wächst, was du hast und was du ausgibst. Im Haben wächst, was du schuldest, das Eigenkapital und die Erträge.
+> Wenn beide Seiten nicht null ergeben, wurde etwas vergessen. So eine Buchung sichert Saldima nicht.
+@ accounts, expense, kinds
+
+## kinds | Die fünf Arten von Konten | -
+? Aktiva, Passiva, Eigenkapital, Ertrag, Aufwand, Kontoart, Kategorie
+- Vermögen ist, was du hast: Bankkonten, Bargeld, Geräte und was Kunden dir noch schulden.
+- Verbindlichkeiten sind, was du schuldest: Kreditkarten, Kredite, eingenommene Steuern und offene Rechnungen.
+- Eigenkapital ist, was für dich bleibt: deine Einlagen, deine Entnahmen und der Gewinn früherer Jahre.
+- Erträge sagen, woher Geld kommt: Verkäufe, Honorare, Zinsen.
+- Ausgaben sagen, wohin es geht: Miete, Material, Reisen.
+Vermögen, Verbindlichkeiten und Eigenkapital haben an jedem Tag einen Saldo. Das ist die Bilanz. Erträge und Ausgaben zählt man über eine Zeit, etwa einen Monat. Das ist Gewinn und Verlust.
+> Auch eine Kategorie ist ein Konto. Fragt Saldima nach einer Kategorie, siehst du deine Konten für Erträge und Ausgaben.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Konten anlegen und ordnen | accounts
+? neues Konto, Kontenplan, Kategorie, umbenennen, verschieben, löschen, verstecken, gruppieren, Kontonummer
+1. Tippe unter {{Accounts}} auf {{Show all accounts}} und dann oben auf den Knopf für ein neues Konto.
+2. Gib einen Namen ein und wähle, was für ein Konto es ist.
+3. Wähle unter {{Inside}} das Konto, zu dem es gehört, etwa Ausgaben.
+4. Tippe auf {{Save}}.
+Um ein Konto zu ändern, halte in der Liste den Finger darauf und tippe auf {{Edit account}}. Dort kannst du auch die Konten darin nummerieren, ihm eine Farbe geben, es verstecken oder löschen. Hat es Buchungen, wirst du gefragt, wohin sie sollen.
+- Wenige Konten sind leichter zu pflegen. Lege eins an, wenn du seine Summe in einem Bericht sehen willst.
+- Ein Konto, das nur andere zusammenfasst, nimmt selbst keine Buchungen auf.
+- Verstecke, was du nicht mehr brauchst. Seine Geschichte bleibt erhalten.
+@ kinds, limits, merge
+
+# Jeden Tag
+
+## expense | Eine Ausgabe oder Einnahme eintragen | -
+? hinzufügen, neue Buchung, erfassen, ausgeben, Einkauf, Verkauf, von Hand, buchen
+1. Tippe unter {{Accounts}} oben auf +.
+2. Wähle {{Expense}}, {{Income}} oder {{Transfer}}.
+3. Gib den Betrag ein und wofür er war.
+4. Wähle das Konto, von dem oder auf das gezahlt wurde, und die Kategorie.
+5. Prüfe das Datum und tippe auf {{Save}}.
+Unter {{More}} kannst du eine Nummer, etwa die eines Schecks, und Notizen ergänzen.
+> Ist deine Bank verknüpft, brauchst du das nur für Bargeld und für das, was die Bank nicht sieht. Alles andere kommt unter {{Review}} an.
+@ split, transfer, receipt, review
+
+## split | Eine Zahlung auf mehrere Kategorien aufteilen | -
+? Splitbuchung, teilen, Teile, Supermarkt, mehrere Kategorien
+Auf einem Beleg steht oft mehr als eine Sache: Papier fürs Büro und das Mittagessen.
+1. Beginne eine neue Buchung, oder öffne eine und tippe auf {{Edit}}.
+2. Tippe auf {{Split…}}.
+3. Gib jeder Zeile ihre Kategorie und ihren Betrag. Die letzte Zeile nimmt den Rest auf, bis du dort etwas eingibst.
+4. Tippe für weitere auf {{Add a line}} und auf {{Save}}, sobald die Teile das Ganze ergeben.
+@ expense, sales-tax
+
+## transfer | Geld zwischen eigenen Konten umbuchen | -
+? Umbuchung, sparen, Kreditkarte bezahlen, Kartenabrechnung, Geldautomat, Bargeld abheben, überweisen
+Geld umzubuchen ist weder Ertrag noch Ausgabe und braucht deshalb keine Kategorie.
+1. Beginne eine neue Buchung und wähle {{Transfer}}.
+2. Wähle, woher das Geld kommt und wohin es geht.
+3. Gib den Betrag ein und tippe auf {{Save}}.
+Nimm das, wenn du:
+- deine Kreditkarte vom Bankkonto bezahlst. Was du gekauft hast, war schon am Tag des Kaufs eine Ausgabe.
+- Geld am Automaten abhebst: von der Bank zum Bargeld.
+- etwas aufs Sparkonto legst.
+> Sind beide Konten verknüpft, meldet jede Bank ihre eigene Seite. Buche die eine als Umbuchung und ordne ihr die andere unter {{Review}} zu.
+@ review, match, owner
+
+## change | Eine Buchung ändern, kopieren, stornieren oder löschen | -
+? bearbeiten, korrigieren, Fehler, rückgängig, entfernen, falsch
+Öffne die Buchung in ihrem Konto oder mit {{Find}}.
+- {{Edit}} ändert alles darin.
+- {{Copy}}, unter den Punkten, beginnt eine neue, die genauso aussieht.
+- {{Void…}} behält die Buchung mit ihrem Grund, aber sie zählt nicht mehr. Das kannst du zurücknehmen.
+- {{Delete…}} entfernt sie für immer.
+> Storniere, wonach später jemand fragen könnte, etwa einen Scheck, der nie eingelöst wurde. Lösche, was nur vertippt war.
+Eine Buchung, die von einer Rechnung stammt, änderst du an der Rechnung, damit beide gleich bleiben.
+@ locked, reconcile
+
+## receipt | Belege aufbewahren | -
+? Quittung, Foto, scannen, Bild, Nachweis, Kamera, Prüfung, Bon
+1. Tippe unter {{Receipts}} auf + und mach ein Foto, oder wähle eins, das du schon hast.
+2. Saldima liest Summe, Tag und Geschäft davon ab, auf dem Telefon. Prüfe sie.
+3. Wähle die Kategorie und womit bezahlt wurde, und tippe auf {{Save}}.
+Steht der Einkauf schon in deinem Buch, zeigt Saldima ihn, und du kannst das Foto dort anhängen.
+Du kannst auch jede Buchung öffnen und dort auf {{Add photo}} tippen.
+> Die Fotos liegen bei deinem Buch. Sie sind in deinen Backups und in der ZIP-Datei von {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Alles finden | -
+? Suche, nachschlagen, wo, Betrag, Filter
+Öffne {{Find}} und tippe los.
+- Ein Name, ein Buchungstext, eine Notiz oder eine Nummer findet Buchungen: „Baumarkt“, „1042“.
+- Ein Betrag findet jede Buchung mit ihm: „31,98“.
+- Wörter wie „Umsatzsteuer“ finden die Seite dafür, den Bericht und diese Hilfe.
+Der Filter oben engt Buchungen ein: auf ein Konto, eine Zeit, Beträge von und bis, und ob sie abgeglichen sind. Er geht auch, ohne dass du etwas eintippst.
+@ change
+
+## repeat | Buchungen, die immer wieder kommen | scheduled
+? geplant, wiederkehrend, Miete, Abo, monatlich, automatisch, Erinnerung, Dauerauftrag
+Miete, Gehalt oder ein Abo brauchst du nur einmal einzugeben.
+1. Tippe unter {{More}} auf {{Scheduled}} und dann auf +.
+2. Fülle die Buchung aus wie sonst auch.
+3. Wähle, wie oft sie kommt und wann sie endet.
+4. Entscheide, ob Saldima sie an ihrem Tag selbst einträgt oder dir zuerst zeigt.
+Du kannst auch eine vorhandene Buchung öffnen und unter den Punkten auf {{Repeat…}} tippen.
+Was fällig ist, steht oben unter {{Scheduled}}. Tippe auf {{Enter}}, oder nur für dieses Mal auf {{Skip}}.
+> Meldet deine Bank die Zahlung auch, dann ordne beide unter {{Review}} einander zu, damit sie nicht doppelt zählt.
+@ loan, budget, match
+
+# Bank und Karten
+
+## link | Deine Bank verknüpfen | banks
+? verbinden, SimpleFIN, automatisch, herunterladen, Kontoabruf, synchronisieren
+Eine verknüpfte Bank bringt neue Umsätze nach {{Review}}. Saldima kann sie lesen. Geld bewegen kann es nie.
+1. Tippe unter {{More}} auf {{Linked banks}} und dann auf {{Link a bank}}.
+2. Wähle das Land deiner Bank. Die Seite zeigt, was dort geht.
+3. In den USA und Kanada meldest du dich auf der Website von SimpleFIN an, verbindest dort deine Bank und kopierst das Setup Token.
+4. Füge das Token in Saldima ein.
+5. Wähle für jedes Konto der Bank das passende in deinem Buch, oder lass ein neues anlegen.
+SimpleFIN ist ein eigener Dienst und kostet eine kleine Gebühr. Saldima hat keine Vereinbarung mit ihm und verdient nichts daran.
+Saldima fragt deine Bank nur, wenn du auf {{Check bank now}} tippst oder eine Bank verknüpfst.
+> Kein Dienst für deine Bank? Lade Auszüge von ihrer Website und importiere sie. Alles andere geht genauso.
+@ german-bank, import, review
+
+## german-bank | Eine deutsche Bank verknüpfen | banks
+? FinTS, HBCI, TAN, PIN, BLZ, Sparkasse, Volksbank, Deutschland
+Saldima spricht mit deutschen Banken direkt über FinTS, mit nichts dazwischen, und liest nur.
+1. Tippe unter {{More}} auf {{Linked banks}}, dann auf {{Link a bank}}, und wähle Deutschland.
+2. Gib die achtstellige Bankleitzahl ein, dazu Benutzername und PIN fürs Onlinebanking.
+3. Steht deine Bank nicht in der Liste, gib auch ihre FinTS-Adresse ein. Du findest sie auf den Hilfeseiten der Bank.
+4. Tippe auf {{Connect}} und bestätige mit einer TAN oder in der App deiner Bank.
+5. Wähle die Konten und tippe auf {{Link}}.
+Die meisten Banken wollen nach einigen Monaten eine neue Bestätigung. Das ist ihre Vorschrift.
+> Bewahre die PIN nur im Schlüsselbund auf, wenn du das möchtest. Sonst gibst du sie jedes Mal ein.
+@ link, review
+
+## import | Einen Kontoauszug importieren | importStatements
+? CSV, OFX, QFX, QIF, PDF, MT940, CAMT, herunterladen, hochladen, Auszug
+1. Lade auf der Website deiner Bank die Umsätze eines Kontos herunter. Am besten sind QFX oder OFX, dann QIF oder CSV.
+2. Tippe unter {{Review}} oder {{More}} auf {{Import statements}} und wähle die Dateien, auch mehrere auf einmal.
+3. Wähle das Konto, zu dem sie gehören, und sieh dir die ersten Zeilen an. Sind Eingänge und Ausgänge vertauscht, tippe auf {{Turn around}}.
+4. Tippe auf {{Add}}. Die Umsätze warten dann unter {{Review}}.
+Die Dateien dürfen sich überschneiden. Was schon da war, wird ausgelassen.
+> Hast du nur ein PDF, kann ein Assistent es lesen, mit deinem eigenen Schlüssel. Saldima prüft auf den Cent, ob alles den Endsaldo ergibt. Wenn nicht, wird nichts übernommen.
+@ review, reconcile, assistant, year
+
+## review | Neue Umsätze einordnen | -
+? kategorisieren, Eingang, bestätigen, Kategorie, offen, Vorschlag
+Alles von deiner Bank und aus importierten Dateien wartet unter {{Review}} und zählt erst, wenn du es bestätigst.
+1. Sieh dir die vorgeschlagene Kategorie an. Saldima lernt aus dem, was du beim gleichen Geschäft früher gewählt hast.
+2. Tippe darauf, um eine andere zu wählen.
+3. Tippe auf {{Confirm}}, oder bestätige alle auf einmal, die eine Kategorie haben.
+- {{Match}} verbindet den Umsatz mit einer Buchung, die schon da ist, damit er nicht doppelt zählt.
+- {{Record payment}} bezahlt damit eine offene Rechnung.
+- {{Skip}} lässt ihn weg. Unter {{Skipped}} holst du ihn zurück.
+> Zehn Minuten in der Woche sind leichter als ein ganzer Tag im März.
+@ match, customer-pays, transfer
+
+## match | Wenn etwas doppelt im Buch steht | -
+? Duplikat, doppelt, zweimal, zuordnen, gleich
+Das passiert, wenn du einen Einkauf von Hand einträgst und die Bank ihn später meldet.
+Unter {{Review}} markiert Saldima, was anscheinend schon im Buch steht: gleiches Konto, gleicher Betrag, höchstens drei Tage Abstand.
+- Tippe auf {{Match}}, um beide zu verbinden. Es kommt nichts dazu, und Kategorie und Beleg bleiben.
+- Tippe auf {{Not the same}}, wenn du wirklich zweimal das Gleiche gekauft hast.
+- Bei vielen Treffern kannst du alle mit einem Tippen zuordnen.
+Stehen beide schon im Buch, öffne die Buchung ohne Beleg und lösche sie.
+@ review, change
+
+## reconcile | Das Buch mit einem Auszug abgleichen | reconcile
+? abstimmen, Saldo, abhaken, Kontoauszug, Monatsende, Endsaldo
+Der Abgleich beweist, dass dein Buch und die Bank dasselbe sagen. Mach ihn einmal im Monat für jedes Bankkonto und jede Karte.
+1. Tippe unter {{More}} auf {{Reconcile}} und wähle das Konto.
+2. Gib Datum und Endsaldo vom Auszug ein.
+3. Hake alles ab, was auf dem Auszug steht. Was die Bank bestätigt hat, ist schon abgehakt.
+4. Steht dort {{It adds up}}, tippe auf {{Finish}}.
+Keine Zeit mehr? Tippe auf {{Close}} und behalte die Haken für später.
+> Fehlen nur noch wenige, probiert {{Find what adds up}} jede Kombination davon durch und hakt die passende ab.
+@ difference, import, limits
+
+## difference | Wenn es nicht aufgeht | -
+? Differenz, falsch, Fehler, Abweichung, stimmt nicht
+Sieh dir die Differenz an, die übrig ist. Oft sagt sie, was nicht stimmt.
+- Sie ist so groß wie ein Umsatz: Der fehlt oder steht doppelt im Buch.
+- Sie ist doppelt so groß wie einer: Er wurde verkehrt herum eingetragen, als Eingang statt als Ausgang.
+- Sie ist durch 9 teilbar: Zwei Ziffern sind vertauscht, etwa 54 statt 45.
+- Sie ist klein und kommt jeden Monat: eine Bankgebühr oder Zinsen, die fehlen.
+Prüfe auch den Anfangssaldo. Ist es nicht der vom letzten Auszug, wurde seitdem etwas Abgeglichenes geändert oder gelöscht.
+> Gib die Differenz unter {{Find}} ein. Dort wird das ganze Buch nach diesem Betrag durchsucht.
+@ reconcile, match, change
+
+## checks | Schecks drucken | checks
+? Scheck, drucken, mit Scheck bezahlen
+1. Tippe unter {{More}} auf {{Print checks}} und wähle das Bankkonto.
+2. Wähle die Zahlungen. Für eine einzelne öffnest du sie und tippst unter den Punkten auf {{Print check}}.
+3. Wähle das Layout deiner Schecks und welcher auf dem Blatt der erste ist.
+4. Drucke auf normales Papier und halte es gegen einen Scheck. Unter {{Options}} kannst du alles ein wenig verschieben.
+> Stelle den Drucker auf 100 %, nicht auf „An Seite anpassen“.
+@ bill, change
+
+## cash | Eine Barkasse führen | -
+? Kasse, Portokasse, Geldautomat, Trinkgeld, kleine Beträge, bar
+1. Lege ein Konto der Art {{Cash}} an, wenn es noch keins gibt.
+2. Hebst du Geld ab, trage eine Umbuchung von der Bank dorthin ein.
+3. Was du daraus bezahlst, trägst du ein wie jede andere Ausgabe.
+Zähle die Kasse ab und zu. Ist weniger darin, als im Buch steht, trage die Differenz als Ausgabe ein, etwa unter Sonstiges.
+> Ein Beleg für jeden Betrag ist mehr wert als eine perfekte Zählung.
+@ transfer, receipt
+
+# Anleitungen für dein Unternehmen
+
+## business-start | Die Bücher eines Unternehmens einrichten | -
+? anfangen, Kleinunternehmen, freiberuflich, selbstständig, Einzelunternehmen, trennen, Gründung
+Ein Nachmittag jetzt spart eine Woche am Jahresende.
+1. Beginne für das Unternehmen ein eigenes Buch mit Anfangskonten für Unternehmen. Dein privates Geld gehört in ein anderes Buch.
+2. Nimm ein Bankkonto und eine Karte nur für das Unternehmen. Das hilft mehr als jedes Programm.
+3. Verknüpfe die Bank, oder importiere ihre Auszüge seit Jahresbeginn.
+4. Tippe unter {{More}} auf {{Your business}} und gib Name, Adresse und Steuernummer für deine Rechnungen ein.
+5. Wähle unter {{Invoices and bills}}, wann eine Rechnung als Ertrag zählt: wenn sie bezahlt wird oder an ihrem Datum. Nimm, was für deine Steuer gilt.
+6. Berechnest du Umsatzsteuer, lege sie unter {{Sales taxes}} an.
+7. Trage, was du ins Unternehmen eingebracht hast, als {{Equity}} ein.
+Mach dann eine Gewohnheit daraus: {{Review}} einmal in der Woche, Abgleich einmal im Monat, und dabei ein Blick auf Gewinn und Verlust.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Nach Zahlung oder nach Rechnungsdatum? | -
+? Istversteuerung, Sollversteuerung, Einnahmenüberschussrechnung, EÜR, Methode, wann zählt Ertrag
+Der Unterschied ist, wann etwas zählt.
+- Wenn es bezahlt wird: Eine Rechnung zählt als Ertrag, wenn das Geld da ist, und eine Eingangsrechnung als Ausgabe, wenn du sie bezahlst. Das ist einfacher, und viele kleine Unternehmen machen es so.
+- An ihrem Datum: Eine Rechnung zählt an dem Tag, an dem du sie schreibst, ob bezahlt oder nicht. Das zeigt besser, wie ein Monat wirklich lief, und größere Unternehmen müssen es oft so machen.
+Du wählst es einmal, unter {{Invoices and bills}} hinter den Punkten. Es gilt für alle Rechnungen zusammen.
+> Nimm die Art, die für deine Steuer gilt. Bist du unsicher, frag vor dem Anfang deine Steuerberatung. Für einen späteren Wechsel braucht es manchmal die Zustimmung des Finanzamts.
+@ invoice, bill, taxes
+
+## invoice | Eine Rechnung schreiben und senden | invoices
+? Kunde, verkaufen, berechnen, Angebot, senden, PDF, Ausgangsrechnung
+1. Tippe unter {{More}} auf {{Invoices and bills}} und dann auf +.
+2. Wähle einen Kunden, oder gib einen neuen Namen ein.
+3. Gib in jeder Zeile an, wofür sie ist, wie viele, den Preis und die Ertragskategorie.
+4. Lege das Datum fest und wann sie fällig ist. Zahlungsbedingungen können dir das abnehmen.
+5. Tippe auf {{Save}}. Jetzt ist sie ein Entwurf und steht noch auf keinem Konto.
+6. Öffne sie, prüfe sie und buche sie.
+7. Tippe auf {{Print or send}}, um sie als PDF zu teilen.
+Sieh dir vor der ersten die Optionen der Druckseite an, für dein Logo und ein paar Worte am Ende, etwa wie man dich bezahlt.
+> Nach dem Buchen stimmt etwas nicht? {{Turn back into a draft}}, ändern und neu buchen. Hat der Kunde sie schon, ist eine Gutschrift sauberer.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Wenn ein Kunde bezahlt | invoices
+? Zahlungseingang, erhalten, bezahlte Rechnung, Einzahlung, Scheck vom Kunden
+Ist deine Bank verknüpft, warte, bis das Geld unter {{Review}} erscheint. Saldima erkennt, dass es zu einer offenen Rechnung passt. Tippe auf {{Record payment}}.
+Sonst:
+1. Öffne die Rechnung und tippe auf {{Record a payment}}.
+2. Gib ein, wie viel kam, wann und auf welches Konto.
+3. Tippe auf {{Save}}.
+- Nur ein Teil: Gib ein, was kam. Der Rest bleibt offen.
+- Zu viel: Der Rest gilt als im Voraus bezahlt, und du kannst ihn für die nächste Rechnung nehmen.
+- Eine Einzahlung für mehrere Rechnungen: Wähle sie zusammen, wenn du die Einzahlung unter {{Review}} einordnest.
+> Trage das Geld nie selbst als Ertrag ein, wenn es eine Rechnung dafür gibt. Es würde doppelt zählen.
+@ invoice, late, prepaid
+
+## prepaid | Anzahlungen und Vorauszahlungen | invoices
+? Vorschuss, Anzahlung, Abschlag, Vorkasse, überzahlt
+Hat ein Kunde mehr bezahlt, als auf der Rechnung stand? Erfasse alles als Zahlung. Der Rest steht unter {{Invoices and bills}} bei {{Paid ahead}}. Öffne die nächste Rechnung dieses Kunden und nimm ihn dort.
+Eine Anzahlung, für die es noch keine Rechnung gibt, ist noch kein Ertrag. Du schuldest die Arbeit oder das Geld.
+1. Lege ein Konto der Art {{Something you owe}} an, etwa Anzahlungen von Kunden.
+2. Kommt die Anzahlung, wähle dieses Konto als Kategorie.
+3. Füge der Rechnung für die Arbeit eine Zeile „Abzüglich Anzahlung“ hinzu, mit einem Preis unter null, etwa -200, und demselben Konto als Kategorie.
+4. Buche sie. Der Kunde schuldet den Rest, und Anzahlungen von Kunden steht wieder auf null.
+Kommt die Arbeit nie zustande, gib das Geld mit einer Umbuchung von der Bank zu Anzahlungen von Kunden zurück.
+> Wer nach Zahlung versteuert, muss Anzahlungen oft schon an dem Tag als Ertrag zählen, an dem sie kommen. Frag deine Steuerberatung.
+@ customer-pays, credit-note
+
+## late | Wer dir noch etwas schuldet | customers
+? überfällig, Altersstruktur, Forderungen, unbezahlt, Mahnung, Erinnerung
+{{Invoices and bills}} zeigt oben, was offen und was überfällig ist, ebenso die erste Seite von {{Accounts}}. Tippe darauf, um es nach Alter zu sehen: noch nicht fällig, 1 bis 30 Tage zu spät und so weiter.
+- Für einen einzelnen Kunden öffne {{Customers}}, wähle den Namen und tippe auf {{Invoices and payments}}. Diese Liste kannst du als Erinnerung senden.
+- Ruf an, bevor du schreibst. Meistens ist nur die Rechnung verloren gegangen.
+- Kürzere Fristen und ein kleiner Nachlass für schnelle Zahlung helfen mehr als die dritte Mahnung.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Wenn ein Kunde nie bezahlt | -
+? abschreiben, uneinbringlich, Verlust, Forderungsausfall
+Zählst du nach Zahlung, wurde eine unbezahlte Rechnung nie zum Ertrag. Steuerlich gibt es also nichts zu verlieren. Schreib eine Gutschrift dafür, damit sie nicht mehr offen steht.
+Zählst du nach Rechnungsdatum, war sie schon ein Ertrag. Nimm ihn zurück:
+1. Schreib dem Kunden eine Gutschrift über den offenen Betrag, mit derselben Ertragskategorie wie auf der Rechnung.
+2. Buche sie und nimm sie für die Rechnung. Beide sind damit erledigt, und dein Gewinn ist um diesen Betrag kleiner.
+> Schreib auf, warum du aufgegeben hast, und bewahre auf, was du geschickt hast. Das Finanzamt könnte fragen.
+@ credit-note, cash-accrual, late
+
+## credit-note | Geld erstatten oder eine Gutschrift geben | invoices
+? Erstattung, Rückgabe, Rechnung stornieren, Korrektur, Geld zurück
+Eine Gutschrift nimmt eine Rechnung, die der Kunde schon hat, ganz oder teilweise zurück.
+1. Tippe unter {{Invoices and bills}} auf die Punkte und dann auf {{New credit note}}.
+2. Wähle den Kunden und trage ein, was du zurücknimmst, als positive Beträge.
+3. Sichere und buche sie.
+4. Nimm sie für eine Rechnung, die noch offen ist, oder erfasse das Geld, das du zurückgibst.
+@ invoice, prepaid
+
+## bill | Eine Eingangsrechnung eintragen und bezahlen | vendors
+? Lieferant, Verbindlichkeit, schulden, fällig, Lieferantenrechnung
+Trage eine Rechnung ein, wenn sie kommt und du sie später bezahlst. Bezahlst du sofort, reicht eine einfache Ausgabe.
+1. Wähle unter {{Invoices and bills}} {{Bills}} und tippe auf +.
+2. Wähle den Lieferanten und gib die Nummer ein, die auf der Rechnung steht.
+3. Trage die Zeilen mit ihren Ausgabenkategorien ein und wann sie fällig ist. Sichere und buche sie.
+4. Wenn du bezahlst, öffne sie und tippe auf {{Record a payment}}, oder erfasse es unter {{Review}}, sobald die Bank es meldet.
+Die erste Seite von {{Accounts}} sagt dir, wenn etwas innerhalb einer Woche fällig ist.
+> Du kannst Kosten einem Kunden berechnen: Wähle seinen Namen auf der Eingangsrechnung, und sie werden dir bei seiner nächsten Rechnung angeboten.
+@ customer-pays, terms, rebill
+
+## rebill | Kosten an einen Kunden weitergeben | -
+? weiterberechnen, Auslagen, Spesen, Aufschlag, Kunde
+1. Wähle auf der Eingangsrechnung oder Spesenabrechnung den Kunden unter {{Charge to a customer}}.
+2. Buche und bezahle sie wie gewohnt.
+3. Schreibst du die nächste Rechnung des Kunden, tippe auf die Zeile, die seine Kosten hinzufügt.
+4. Ändere den Preis, wenn du etwas für deine Mühe aufschlägst.
+Alle Kosten werden einmal angeboten. So wird nichts vergessen und nichts doppelt berechnet.
+@ bill, invoice, jobs
+
+## jobs | Ein Projekt zusammenhalten | jobs
+? Projekt, Auftrag, Vertrag, Bestellnummer
+Ein Auftrag sammelt alle Rechnungen für eine Arbeit, entweder die an Kunden oder die von Lieferanten.
+1. Tippe unter {{More}} auf {{Jobs}} und dann auf {{New job}}.
+2. Wähle den Kunden, gib einen Namen ein und unter {{Reference}} die Bestellnummer des Kunden, falls es eine gibt.
+3. Wähle den Auftrag, wenn du eine Rechnung schreibst.
+Öffne den Auftrag und tippe auf {{Invoices and payments}}, um alles dazu zu sehen.
+@ invoice, rebill
+
+## terms | Zahlungsbedingungen und Skonto | terms
+? 30 Tage netto, Fälligkeit, frühe Zahlung, Rabatt, Skonto
+Zahlungsbedingungen sagen, wann eine Rechnung fällig ist und was bei früher Zahlung abgezogen wird.
+1. Tippe unter {{More}} auf {{Payment terms}} und füge eine hinzu, etwa „30 Tage“.
+2. Lege fest, nach wie vielen Tagen oder an welchem Tag des Monats sie fällig ist.
+3. Wenn du magst, gib Skonto in Prozent an und bis wann es gilt.
+Wähle die Bedingungen auf einer Rechnung oder beim Kunden. Dann beginnen seine neuen Rechnungen damit.
+Auch ein üblicher Rabatt für einen Kunden steht bei ihm, unter {{More}}.
+@ invoice, late
+
+## sales-tax | Umsatzsteuer einnehmen und abführen | salesTaxes
+? Mehrwertsteuer, MwSt, USt, Vorsteuer, Voranmeldung, abführen, Finanzamt
+Die Steuer, die Kunden dir zahlen, ist nicht dein Ertrag. Du verwahrst sie für das Finanzamt.
+1. Tippe unter {{More}} auf {{Sales taxes}} und lege eine an: ihren Namen, den Satz und ein Konto unter deinen Verbindlichkeiten, auf dem sie wartet.
+2. Wähle sie in den Zeilen deiner Rechnungen. Gib an, ob der Preis die Steuer enthält.
+3. Öffne am Ende des Zeitraums den Bericht {{Sales tax statement}}. Er zeigt, was du verkauft hast und welche Steuer dazugehört.
+4. Wenn du das Finanzamt bezahlst, trage eine Umbuchung von der Bank auf das Konto ein, auf dem die Steuer wartete. Das ist keine Ausgabe.
+- Bekommst du die Steuer auf eigene Einkäufe zurück, wähle auch auf Eingangsrechnungen eine Steuer, mit einem eigenen Konto.
+- Wenn nicht, gehört sie zu dem, was die Sache gekostet hat.
+> Leg die Steuer aufs Sparkonto, sobald sie eingeht. Dann ist sie da, wenn sie fällig ist.
+@ invoice, bill, taxes
+
+## employee | Auslagen von Angestellten erstatten | employees
+? Spesen, Reisekosten, Kilometergeld, Erstattung, Firmenkarte, Mitarbeiter
+1. Tippe unter {{Invoices and bills}} auf die Punkte und dann auf {{New expense voucher}}.
+2. Wähle die Person oder gib einen neuen Namen ein und trage alles ein, was gekauft wurde.
+3. Buche die Abrechnung.
+4. Wenn du das Geld erstattest, öffne sie und erfasse die Zahlung.
+Hat die Person eine Karte des Unternehmens, wähle diese Karte bei ihr aus. Damit bezahlte Zeilen werden nicht erstattet.
+@ bill, rebill, payroll
+
+## payroll | Löhne und Gehälter buchen | -
+? Lohn, Gehalt, Lohnsteuer, Sozialabgaben, Mitarbeiter, brutto, netto, Lohnabrechnung
+Saldima rechnet keine Lohnsteuer aus. Das macht ein Lohnbüro oder deine Steuerberatung. So kommen deren Zahlen in dein Buch.
+Bei 2.000 € brutto und 400 € Abzügen bekommt die Person 1.600 €:
+1. Beginne eine neue Buchung und wähle {{Expense}}, von der Bank bezahlt, über 1.600 €.
+2. Tippe auf {{Split…}}. Trage 2.000 € bei Löhne ein.
+3. Trage -400 € bei einem Verbindlichkeitskonto ein, etwa Lohnabgaben.
+4. Trage deinen eigenen Anteil an den Abgaben als Ausgabe ein, die auch auf Lohnabgaben geht.
+5. Wenn du die Abgaben überweist, trage eine Umbuchung von der Bank auf Lohnabgaben ein.
+Danach sollte Lohnabgaben wieder auf null stehen. Wenn nicht, wurde etwas nicht bezahlt oder nicht eingetragen.
+> Sichere das mit {{Repeat…}} und ändere jedes Mal nur die Beträge.
+@ split, repeat, owner
+
+## owner | Dir selbst Geld auszahlen oder einlegen | -
+? Privatentnahme, Privateinlage, Entnahme, Einlage, Inhaber, Eigenkapital, privat
+Was du als alleiniger Inhaber entnimmst, ist keine Ausgabe und kein Gehalt. Es ist dein eigenes Geld, das das Unternehmen verlässt.
+1. Lege zwei Konten der Art {{Equity}} an: Privateinlagen und Privatentnahmen.
+2. Nimmst du Geld heraus, trage eine Umbuchung von der Bank zu Privatentnahmen ein.
+3. Legst du Geld ein, trage eine Umbuchung von Privateinlagen zur Bank ein.
+Mit der Firmenkarte etwas Privates gekauft? Wähle unter {{Review}} Privatentnahmen als Kategorie. Etwas fürs Unternehmen mit eigenem Geld bezahlt? Trage die Ausgabe ein, bezahlt von Privateinlagen.
+> In einer Kapitalgesellschaft bekommen mitarbeitende Inhaber meist doch ein Gehalt. Frag deine Steuerberatung, was für dich gilt.
+@ kinds, payroll, transfer
+
+## equipment | Geräte kaufen und abschreiben | -
+? Abschreibung, AfA, Anlagevermögen, Computer, Maschine, Fahrzeug, GWG
+Was du jahrelang benutzt, ist zuerst Vermögen. Seine Kosten werden nach und nach zur Ausgabe.
+1. Lege ein Konto der Art {{Something you own}} an, etwa Geräte, und darin eins für das, was abgeschrieben ist.
+2. Beim Kauf trägst du eine Umbuchung von der Bank zu Geräte ein.
+3. Trage einmal im Jahr oder im Monat eine Ausgabe unter Abschreibung ein, bezahlt von dem Konto für das Abgeschriebene.
+Beispiel: Eine Maschine für 5.000 €, die fünf Jahre hält, macht 1.000 € Abschreibung im Jahr.
+> Steuerregeln erlauben manchmal, alles im ersten Jahr abzusetzen, oder schreiben feste Zeiten vor. Lass dir die Beträge von deiner Steuerberatung geben und richte dein Buch danach.
+@ repeat, year-close, taxes
+
+## loan | Einen Kredit aufnehmen und zurückzahlen | scheduled
+? Hypothek, Autokredit, Zinsen, Tilgung, Tilgungsplan, Darlehen, leihen
+Eine Rate hat zwei Teile. Die Tilgung ist keine Ausgabe. Die Zinsen sind eine.
+1. Lege für den Kredit ein Konto der Art {{Something you owe}} an.
+2. Kommt das Geld, trage eine Umbuchung vom Kredit zur Bank ein. Bezahlt der Kredit direkt einen Kauf, buche vom Kredit auf das Gekaufte.
+3. Tippe unter {{Scheduled}} auf + und richte die Rate ein, wie sie sich wiederholt.
+4. Tippe auf {{Pay back a loan…}} und gib ein, was noch offen ist, den Jahreszins und wie viele Raten bleiben.
+5. Wähle für den ersten Teil den Kredit und für den zweiten eine Ausgabe wie Zinsen.
+{{Every payment}} zeigt, was jede Rate tilgt und was danach noch offen ist.
+> Vergleiche den Saldo des Kredits mit der Jahresabrechnung der Bank, und buche eine Abweichung als Zinsen.
+@ repeat, transfer, equipment
+
+## card-fees | Geld aus Kartenzahlungen und Onlineshops | -
+? Stripe, SumUp, PayPal, Gebühren, Auszahlung, Zahlungsanbieter, Etsy, Shopify
+Ein Zahlungsanbieter behält seine Gebühr und zahlt dir den Rest. Aus 100 € Verkäufen werden 97 €.
+1. Erscheint die Auszahlung unter {{Review}}, wähle deine Verkäufe als Kategorie und bestätige sie.
+2. Öffne die Buchung, tippe auf {{Edit}} und dann auf {{Split…}}: 100 € Verkäufe und -3 € unter Zahlungsgebühren.
+3. Bei vielen Verkäufen nimm die Monatsübersicht des Anbieters: alle Verkäufe, alle Erstattungen, alle Gebühren. Zusammen müssen sie die Auszahlungen ergeben.
+Behält der Anbieter Geld tagelang, gib ihm ein eigenes Konto wie einer Bank. Verkäufe gehen hinein, Gebühren und Auszahlungen hinaus, und der Saldo ist, was er dir noch schuldet.
+> Was Anbieter an Steuerbehörden melden, sind Verkäufe vor Gebühren. Deine Erträge sollten dasselbe zeigen.
+@ split, reconcile, taxes
+
+## month-end | Einen Monat in einer halben Stunde abschließen | -
+? Checkliste, Routine, monatlich, Gewohnheit, Monatsabschluss
+1. Ordne alles unter {{Review}} ein.
+2. Gleiche jedes Bankkonto und jede Karte mit dem Auszug ab.
+3. Trage ein, was keine Bank sieht: Bargeld, Kilometer, Abschreibung.
+4. Sieh unter {{Invoices and bills}} nach: Schreib, was fehlt, und frag nach dem, was überfällig ist.
+5. Öffne Gewinn und Verlust und vergleiche mit dem Monat davor. Tippe auf jede Zeile, die dich überrascht.
+6. Leg das Geld für Steuern aufs Sparkonto.
+7. Tippe unter {{More}} auf {{Check and repair}}. Das findet Buchungen, denen eine Seite fehlt.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Die Steuererklärung vorbereiten | taxReport
+? Schedule C, Steuer, Finanzamt, absetzen, Steuerberater, Jahresende, EÜR
+1. Schließe den letzten Monat des Jahres ab und gleiche ihn ab.
+2. Geh Gewinn und Verlust für das ganze Jahr durch. Steht etwas unter Sonstiges, das woanders hingehört?
+3. In den USA öffnest du den Bericht {{US tax return}}. Wähle, in welche Zeile jedes Konto gehört. Das machst du nur einmal.
+4. Teile den Bericht als PDF oder als Datei für Steuerprogramme.
+5. Gib deiner Steuerberatung Gewinn und Verlust, die Bilanz und das Hauptbuch, oder das ganze Buch.
+Überall sonst stehen die Zahlen, nach denen dein Formular fragt, in Gewinn und Verlust für das Jahr.
+> Diese Hilfe erklärt, wie man Bücher führt. Sie ist keine Steuerberatung, und die Regeln sind überall anders.
+@ income-statement, year-close, card-fees
+
+## year-close | Ein Jahr abschließen | yearClosing
+? Abschlussbuchungen, Gewinnvortrag, neues Jahr, Jahresabschluss
+Du musst es nicht. Berichte zeigen jedes Jahr für sich, und Erträge und Ausgaben beginnen darin jeweils bei null.
+Schließe ein Jahr ab, wenn deine Steuerberatung es will oder wenn Erträge und Ausgaben in der Kontenliste bei null stehen sollen:
+1. Mach ein Backup.
+2. Tippe unter {{More}} auf {{Close a year}} und wähle den letzten Tag.
+3. Wähle das Eigenkapitalkonto, das den Gewinn bekommt, etwa Gewinnvortrag.
+4. Tippe auf {{Close the year}}.
+Das fügt an diesem Tag Buchungen hinzu und löscht nichts. An derselben Stelle kannst du es zurücknehmen.
+> Damit niemand alte Buchungen aus Versehen ändert, sperre sie unter {{Book options}}.
+@ locked, taxes, backup
+
+# Berichte und Planung
+
+## reports | Sich in den Berichten zurechtfinden | reports
+? drucken, exportieren, PDF, Tabelle, vergleichen, Optionen, Auswertung
+Tippe unter {{More}} auf {{All reports}}. Diese drei beantworten die meisten Fragen:
+- {{Balance sheet}}: Was habe und schulde ich an diesem Tag?
+- {{Income statement}}: Was habe ich in dieser Zeit verdient und ausgegeben?
+- {{Cash flow}}: Warum ist mehr oder weniger Geld auf der Bank?
+In jedem Bericht:
+1. Tippe oben auf den Zeitraum, um einen anderen zu wählen.
+2. Tippe auf eine Zeile, um zu sehen, was dahintersteckt.
+3. Tippe auf {{Options}} für mehr oder weniger Einzelheiten, oder um Monate oder Jahre nebeneinanderzustellen.
+4. Tippe auf {{Share}} für ein PDF oder eine Tabelle.
+{{Save this report}} merkt sich die Optionen. Beim nächsten Mal steht der Bericht ganz oben.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Eine Bilanz lesen | reports
+? Aktiva, Passiva, Eigenkapital, Vermögen, Finanzlage
+Sie zeigt einen einzigen Tag. Auf der einen Seite steht, was du hast. Auf der anderen, was du schuldest und was dir gehört. Beide sind immer gleich.
+- Kannst du bezahlen, was bald fällig ist? Vergleiche Bargeld und offene Kundenrechnungen mit Karten, Rechnungen und Steuern.
+- Wächst das Eigenkapital von Jahr zu Jahr? Dann verdient das Unternehmen mehr, als du entnimmst.
+- Steht irgendwo ein Saldo, wo keiner sein sollte, etwa bei Lohnabgaben? Dann wurde etwas nicht bezahlt oder nicht eingetragen.
+> Eine Bank will sie sehen, bevor sie dir Geld leiht, zusammen mit Gewinn und Verlust.
+@ kinds, income-statement, imbalance
+
+## income-statement | Gewinn und Verlust lesen | reports
+? GuV, Ergebnis, Gewinn, Marge, Umsatz, Erfolgsrechnung
+Dieser Bericht zeigt eine Zeit: was hereinkam, was hinausging und was übrig ist. Die letzte Zeile ist dein Gewinn.
+- Stelle unter {{Options}} zwölf Monate nebeneinander. Monate, die herausstechen, sind einen Blick wert.
+- Vergleiche jede Ausgabe mit deinen Erträgen. War die Miete 10 % davon und ist jetzt 20 %, sind die Verkäufe gesunken.
+- Gewinn ist kein Bargeld. Einen Kredit zu tilgen oder eine Maschine zu kaufen kostet Geld und steht nicht hier. Sieh dafür in den Geldfluss.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Wohin das Geld gegangen ist | reports
+? Geldfluss, Cashflow, Liquidität, Gewinn aber kein Geld, Kontostand
+Gewinn gemacht, und das Konto ist leer? Dieser Bericht zeigt, warum. Er führt alles auf, was auf deine Bankkonten kam und was sie verließ, ganz gleich wofür.
+Oft ist es eines davon:
+- Kunden haben noch nicht bezahlt
+- ein Kredit wurde getilgt
+- Geräte oder Ware wurden gekauft
+- du hast mehr entnommen als verdient
+- die Steuer vom letzten Jahr wurde bezahlt
+Die {{Balance forecast}} blickt voraus: Sie zeigt, wie sich dein Saldo mit allem Geplanten entwickelt.
+@ income-statement, repeat, owner
+
+## budget | Mit einem Budget planen | budget
+? Haushaltsplan, planen, Ziel, Ausgaben begrenzen, Prognose
+1. Tippe unter {{More}} auf {{Budget}} und dann auf {{Make a budget}}.
+2. Wähle, wann es beginnt und wie lang jeder Zeitraum ist.
+3. Beginne mit den Beträgen vom letzten Jahr oder mit nichts.
+4. Tippe auf ein Konto, um seinen Betrag zu ändern, für einen Zeitraum oder für alle.
+Schau dann einmal in der Woche hinein. Jede Zeile sagt, wie viel übrig ist.
+> Plane zuerst das Große: Miete, Löhne, Steuern. Das Kleine entscheidet selten etwas.
+@ limits, income-statement
+
+## limits | Erfahren, wenn ein Saldo zu hoch oder zu niedrig ist | accounts
+? Warnung, Hinweis, Mindestsaldo, Dispo, Überziehung, Kartenlimit
+1. Halte unter {{Show all accounts}} den Finger auf das Konto und tippe auf {{Edit account}}.
+2. Gib einen höchsten Saldo ein, einen niedrigsten oder beide. Ein Minuszeichen erlaubt eine Überziehung.
+3. Tippe auf {{Save}}.
+Liegt der heutige Saldo außerhalb, steht das in der Kontenliste.
+Nimm das für ein Konto mit Mindestsaldo oder für eine Karte, die unter einem Betrag bleiben soll.
+@ accounts, budget
+
+# Aktien und andere Währungen
+
+## shares | Aktien kaufen und verkaufen | securities
+? Fonds, ETF, anlegen, Depot, Broker, Wertpapier, Dividende, Aktiensplit
+1. Lege im Konto deines Brokers ein Konto der Art {{Shares}} oder {{Fund}} an, mit dem Kürzel.
+2. Öffne es, tippe auf + und wähle {{Buy}}, {{Sell}}, {{Dividend}} oder {{Split (shares)}}.
+3. Gib Anzahl, Preis und Gebühr ein.
+Beim Verkauf rechnet Saldima den Gewinn so aus, als gingen die ältesten Aktien zuerst. Du kannst einen anderen eingeben.
+- Eine Dividende ist Ertrag und kommt auf dein Geldkonto.
+- Werden davon neue Aktien gekauft, trage erst die Dividende und dann den Kauf ein.
+- Ein Split ändert, wie viele du hast, nicht, was sie gekostet haben.
+> Der Bericht {{Investment gains}} zeigt, was jede bisher gebracht hat.
+@ prices, currencies
+
+## prices | Kurse aktuell halten | prices
+? Aktienkurs, Wechselkurs, Alpha Vantage, online, Kursabruf
+Berichte brauchen für Aktien und andere Währungen einen Kurs von ihrem Tag.
+- Tippe unter {{More}} auf {{Prices}} und dann auf +, um einen einzugeben.
+- Oder schalte {{Online prices}} mit deinem eigenen kostenlosen Schlüssel von Alpha Vantage ein. Kurse werden dann abgefragt, wenn du es willst, und nie von selbst.
+- Viele Kurse auf einmal kommen aus einer CSV-Datei, unter {{Import lists from CSV}}.
+Auch jeder Kauf und jeder Umtausch hinterlässt einen Kurs von seinem Tag.
+@ shares, currencies, csv
+
+## currencies | Konten in anderen Währungen | -
+? Fremdwährung, Umtausch, Dollar, Franken, Reise, mehrere Währungen
+Jedes Konto hat eine Währung. Dein Buch hat auch eine, und Berichte sind in dieser.
+1. Lege das Konto an und wähle seine Währung.
+2. Geht Geld von einer Währung in eine andere, gib beide Beträge ein: was wegging und was ankam. Saldima rechnet den Kurs aus.
+3. Halte den Wechselkurs unter {{Prices}} aktuell, damit die Bilanz stimmt.
+Ändert sich ein Kurs, ist dein Geld in deiner Währung mehr oder weniger wert. Die Bilanz zeigt das als nicht realisierte Gewinne.
+@ prices, transfer
+
+# Dein Buch und deine Dateien
+
+## backup | Das Buch sichern | backup
+? Datensicherung, iCloud, wiederherstellen, Telefon verloren, neues Telefon, Kopie, Passwort
+Dein Buch ist nur auf diesem iPhone. Geht das Telefon verloren, ist auch das Buch weg, außer es gibt ein Backup.
+1. Tippe unter {{More}} auf {{Backup}}.
+2. Wähle einen Ordner in iCloud Drive oder an einem anderen Ort, der nicht nur auf diesem Telefon ist.
+3. Schütze es mit einem Passwort, wenn andere an den Ordner kommen. Schreib das Passwort auf. Niemand kann es wiederherstellen.
+Saldima sichert dann ein Backup, wenn du die App öffnest oder verlässt und sich etwas geändert hat. Für jeden Tag mit Änderungen bleibt eins.
+Um zurückzugehen oder auf ein neues Telefon umzuziehen, tippe unter {{Accounts}} auf die Bücher, dann auf {{Open a GnuCash file or backup}}, und wähle ein Backup aus dem Ordner.
+> Probier es einmal aus, bevor du es brauchst.
+@ copy, step
+
+## step | Auf dem Telefon und in GnuCash am Computer arbeiten | file
+? synchronisieren, Computer, beide, teilen, iCloud, Dropbox
+Saldima kann ein Buch mit einer GnuCash-Datei Schritt halten lassen.
+1. Lege die Datei in iCloud Drive oder an einen anderen Ort, den beide Geräte erreichen.
+2. Tippe unter {{More}} auf {{GnuCash file}} und wähle sie.
+Änderungen auf der einen Seite kommen auf die andere, wenn du Saldima öffnest oder verlässt.
+- Schließe das Buch in GnuCash, bevor du auf dem Telefon etwas einträgst, und öffne es dort danach neu.
+- Haben sich beide geändert, geht nichts verloren. Du wirst gefragt, welches gelten soll, und das andere bleibt als eigenes Buch.
+@ open, backup
+
+## copy | Alles mitnehmen | copy
+? exportieren, teilen, Steuerberater, aufhören, ZIP, eigene Daten
+Tippe unter {{More}} auf {{Save a copy to Files}}. Du bekommst eine ZIP-Datei mit der GnuCash-Datei, deinen Belegen, deinen Auszügen und der Liste der Bankumsätze.
+GnuCash für den Computer ist kostenlos und öffnet die Datei unter Windows, macOS und Linux. Auch deine Steuerberatung kann das.
+> Die ZIP-Datei ist nicht geschützt. Schick sie nicht mit einer gewöhnlichen E-Mail.
+@ csv, backup
+
+## csv | Tabellen: Listen exportieren und importieren | exportLists
+? Excel, Numbers, CSV, Tabelle, Kunden, Preisliste, Kontenliste
+{{Export to CSV}} schreibt alle Konten oder alle Buchungen einer Zeit als Tabelle für Excel oder Numbers.
+{{Import lists from CSV}} übernimmt Konten, Kurse, Kunden oder Lieferanten:
+1. Wähle, was in der Datei steht, und dann die Datei.
+2. Sieh dir an, was jede Zeile bewirken würde. Noch ist nichts geändert.
+3. Tippe auf {{Add}}.
+Die erste Zeile der Datei sollte die Spalten benennen, etwa company, name, email. Wie es aussehen soll, siehst du, wenn du deine Konten exportierst und die Datei öffnest.
+> Für Umsätze von einer Bank nimm {{Import statements}} und nicht das hier.
+@ import, copy
+
+## lock | Wer dein Buch sehen kann | -
+? Sicherheit, Face ID, Code, Datenschutz, Verschlüsselung, Sperre
+- Saldima öffnet sich nur mit Face ID, Touch ID oder deinem Code. Unter {{Settings}} wählst du, wie schnell es sich sperrt.
+- Die Dateien sind von iOS verschlüsselt und nicht lesbar, solange das Telefon gesperrt ist.
+- Es gibt keinen Server. Über dich und dein Buch wird nichts gesammelt.
+- Saldima verbindet sich nur, wohin du es willst: zum Dienst deiner Bank, zu Kursen mit deinem Schlüssel und zu einem Assistenten mit deinem Schlüssel. Vor dem ersten Mal siehst du, was ein Assistent bekommt.
+- Bankzugänge, Schlüssel und Passwörter liegen im Schlüsselbund dieses Telefons und nicht in Backups. Auf einem neuen Telefon verknüpfst du die Bank neu.
+@ backup, assistant
+
+## assistant | Einen Assistenten helfen lassen | assistant
+? KI, Claude, OpenAI, ChatGPT, API-Schlüssel, automatisch
+Saldima geht auch ohne. Mit deinem eigenen Schlüssel für Claude, OpenAI oder OpenCode kann ein Assistent zwei Dinge:
+- Auszüge lesen, die du nur als PDF hast
+- Kategorien für Geschäfte vorschlagen, die dein Buch noch nicht kennt
+1. Tippe unter {{More}} auf {{Assistant}} und wähle einen Dienst.
+2. Hol dir auf seiner Website einen Schlüssel. Du brauchst dort Guthaben. Ein Abo für seine Chat-App ist etwas anderes.
+3. Füge den Schlüssel ein und tippe auf {{Connect}}.
+Vor dem ersten Mal siehst du, was gesendet wird. Konto- und Kartennummern werden vorher entfernt.
+> Assistenten machen Fehler. Saldima prüft Summen auf den Cent und markiert, wo ein Assistent unsicher war.
+@ import, year, lock
+
+## year | Ein ganzes Jahr nachholen | importStatements
+? Rückstand, aufholen, Schuhkarton, Auszüge eines Jahres, spät
+Es ist Januar, und nichts ist eingetragen? Das dauert einen Abend.
+1. Lade für jedes Konto und jede Karte die Auszüge des ganzen Jahres herunter, möglichst als QFX, OFX oder CSV.
+2. Tippe auf {{Import statements}} und wähle alle Dateien des ersten Kontos zusammen.
+3. Geh die Monate der Reihe nach durch. Hast du für ein Geschäft einmal eine Kategorie gewählt, bekommen die späteren Monate sie von selbst.
+4. Ist ein Monat vollständig, tippe auf {{Save and reconcile}}.
+5. Mach die anderen Konten. Zahlungen der Karte werden der Bank zugeordnet und zählen einmal.
+6. Sieh dir Gewinn und Verlust für das Jahr an, Monat für Monat. In einem Monat ohne Miete fehlt etwas.
+> Beginne mit dem Konto, auf dem am meisten passiert. Das zweite geht viel schneller.
+@ import, review, taxes
+
+## locked | Sperren, was fertig ist | bookOptions
+? schreibgeschützt, schützen, einfrieren, abgeschlossener Zeitraum
+1. Tippe unter {{More}} auf {{Book options}}.
+2. Schalte {{Lock old entries}} ein und gib an, nach wie vielen Tagen.
+Ältere Buchungen lassen sich dann lesen und abgleichen, aber nicht ändern, löschen oder ergänzen. GnuCash auf dem Computer hält sich an dieselbe Einstellung.
+Musst du etwas korrigieren, schalte es aus, korrigiere und schalte es wieder ein.
+Manche Buchungen sind aus einem anderen Grund gesperrt: Sie stammen von einer Rechnung oder wurden storniert. Ändere die Rechnung, oder nimm das Storno zurück.
+@ change, year-close
+
+# Wenn etwas nicht stimmt
+
+## imbalance | Ausgleichskonto und Ausbuchungskonto | check
+? Imbalance, Orphan, Kategorie fehlt, nicht zugeordnet, ohne Kategorie
+Diese Konten sammeln Geld, das noch keinen richtigen Platz hat: eine Buchung, die eine Seite verloren hat, oder eine aus einem anderen Programm, die nie eine hatte. In manchen Büchern heißen sie Imbalance und Orphan.
+Sie sollten leer sein. Wenn nicht, zeigt es die erste Seite von {{Accounts}}.
+1. Tippe auf die Zeile, um zu sehen, was darin steht.
+2. Öffne jede Buchung, tippe auf {{Edit}} und wähle die richtige Kategorie.
+{{Check and repair}}, unter {{More}}, sucht im ganzen Buch nach solchen Buchungen. Es sagt dir, was es gefunden hat, bevor es etwas ändert.
+@ change, month-end
+
+## merge | Zwei Konten für dieselbe Sache | accounts
+? zusammenlegen, zusammenführen, doppeltes Konto, Buchungen verschieben
+1. Halte unter {{Show all accounts}} den Finger auf das Konto, das du nicht behalten willst, und tippe auf {{Edit account}}.
+2. Tippe auf {{Delete account}} und dann auf {{Move its transactions…}}.
+3. Wähle das Konto, das du behältst.
+Alle Buchungen ziehen dorthin um, und nichts geht verloren. Beide Konten müssen dieselbe Währung haben.
+@ accounts
+
+## missing | Etwas ist nicht da | -
+? verloren, verschwunden, nicht gefunden, leer, versteckt, weg
+- Ein Konto fehlt in der Liste: Vielleicht ist es versteckt oder hat noch keine Buchungen. Tippe auf die Punkte und schalte {{Show hidden and unused}} ein.
+- Ein Umsatz fehlt: Sieh unter {{Review}} nach, auch unter {{Skipped}}. Er zählt erst, wenn er bestätigt ist.
+- Von der Bank kommt nichts Neues: Tippe auf {{Check bank now}}. Eine Kartenzahlung kann einige Tage brauchen, bis die Bank sie meldet.
+- Das ganze Buch sieht anders aus: Ist ein anderes Buch offen? Tippe unter {{Accounts}} oben links auf die Bücher.
+- Etwas wurde gelöscht: Öffne das Backup vom Tag davor als eigenes Buch und trage es neu ein.
+@ find, backup, link
+
+## words | Wörter aus der Buchhaltung | -
+? Glossar, Wörterbuch, Definition, Bedeutung, Begriffe
+- Abschreibung: die Kosten von etwas Großem, verteilt auf die Jahre, in denen du es benutzt.
+- Abgleichen: das Buch mit einem Kontoauszug vergleichen.
+- Ausbuchen: etwas aufgeben und als Verlust zählen.
+- Bilanzposten der Aktivseite: etwas, das du hast.
+- Brutto und netto: bevor und nachdem etwas abgezogen wurde.
+- Buchen: etwas auf die Konten schreiben.
+- Eigenkapital: was du hast, weniger was du schuldest.
+- Forderungen: Rechnungen, die Kunden noch nicht bezahlt haben.
+- Geschäftsjahr: die zwölf Monate, für die du Steuern erklärst.
+- Gewinnvortrag: Gewinn früherer Jahre, der im Unternehmen blieb.
+- Hauptbuch: jede Buchung, Konto für Konto.
+- Kontenplan: die Liste aller Konten.
+- Periodengerecht: etwas zählen, wenn es geschieht, nicht wenn es bezahlt wird.
+- Saldenliste: alle Salden in einer Liste, um zu sehen, dass beide Seiten gleich sind.
+- Soll und Haben: die beiden Seiten einer Buchung. Keine davon ist gut oder schlecht.
+- Verbindlichkeiten: etwas, das du schuldest.
+- Verbindlichkeiten aus Lieferungen: Rechnungen von Lieferanten, die du noch nicht bezahlt hast.
+@ kinds, double

@@ -525,6 +525,28 @@ private struct PartnerView: View {
                         }
                     }
                 }
+                if model.kind != .voucher {
+                    Section {
+                        DisclosureGroup("More") {
+                            TextField("Fax", text: $card.fax).keyboardType(.phonePad)
+                            if model.kind == .invoice {
+                                TextField("Ship to", text: $card.shipName)
+                                TextField("Shipping address", text: $card.shipAddress, axis: .vertical).lineLimit(1...4)
+                                LabeledContent("Usual discount, in percent") { TextField("0", text: $card.discount).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
+                                LabeledContent("Credit limit") { TextField("None", text: $card.creditLimit).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
+                            }
+                            if !model.taxRates.isEmpty {
+                                Picker("Usual sales tax", selection: $card.tax) {
+                                    Text("None").tag(Guid?.none)
+                                    ForEach(model.taxRates) { Text(model.name(of: $0)).tag(Guid?.some($0.id)) }
+                                }
+                                if card.tax != nil { Toggle("The price includes the tax", isOn: $card.includesTax) }
+                            }
+                        }
+                    } footer: {
+                        if model.kind == .invoice { Text("New invoices start with the usual discount and tax. The credit limit is for you to look up, and stops nothing.") }
+                    }
+                }
                 Section {
                     NavigationLink("Invoices and payments") { ReportView(app: app, overview: model.overview, model: model.report(on: id)) }
                 }
@@ -541,7 +563,7 @@ private struct PartnerView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { finish { await model.savePartner(id, card) } }
+                    Button("Save") { finish { await model.savePartner(id, card) } }.disabled(!card.isComplete)
                 }
             }
         }
