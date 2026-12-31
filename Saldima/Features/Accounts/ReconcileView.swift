@@ -7,11 +7,14 @@ import SaldimaPresentation
 /// Tick what is on the statement until the difference is zero.
 struct ReconcileView: View {
     let app: AppModel
+    let session: Session
     @Bindable var model: ReconcileModel
+    @State private var entry: EntryModel?
+    @State private var path: [Route] = []
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 Section {
                     DatePicker("Statement date", selection: $model.pickedDate, displayedComponents: .date)
@@ -21,6 +24,7 @@ struct ReconcileView: View {
                             .multilineTextAlignment(.trailing)
                     }
                     if let starting = model.starting { LabeledContent("Starting balance", value: starting) }
+                    if model.hasInside { Toggle("With the accounts inside", isOn: $model.isInside) }
                 } footer: {
                     if let last = model.lastReconciled { Text(last) }
                 }
@@ -40,6 +44,7 @@ struct ReconcileView: View {
             .navigationSubtitle(model.account.name)
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaBar(edge: .bottom) { if model.isKnown { bottom } }
+            .opensRoutes(app: app, session: session)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Menu("Close") {
@@ -60,7 +65,14 @@ struct ReconcileView: View {
         .announces(model.problem)
         .coveredWhenAway(app)
         .task(id: model.question) { await model.load() }
+        // An entry was changed or deleted from here.
+        .onChange(of: session.overview.changes) { if !model.isDone { Task { await model.load() } } }
+        .sheet(item: $entry, onDismiss: { Task { await model.endEntering() } }) { EntryView(app: app, model: $0) }
         .onChange(of: model.isDone) { _, isDone in if isDone { dismiss() } }
+    }
+
+    private func show(_ id: Guid) {
+        if let header = model.header(of: id) { path.append(.transaction(header)) }
     }
 
     private var entries: some View {
@@ -78,6 +90,15 @@ struct ReconcileView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(row.spoken)
                 .accessibilityAddTraits(row.isTicked ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAction(named: say("Show the entry")) { show(row.id) }
+                .contextMenu { Button("Show the entry", systemImage: "doc.text.magnifyingglass") { show(row.id) } }
+                .swipeActions { Button("Show the entry", systemImage: "doc.text.magnifyingglass") { show(row.id) }.tint(.saldimaAccent) }
+            }
+            if model.missing != nil {
+                Button("Enter what is missing", systemImage: "plus") {
+                    model.startEntering()
+                    entry = session.entry(missingIn: model)
+                }
             }
             if model.canSearch { Button("Find what adds up", systemImage: "wand.and.stars") { Task { await model.searchTicks() } } }
             if model.rows.isEmpty { Text("Nothing is left to reconcile up to this day.").foregroundStyle(.secondary) }

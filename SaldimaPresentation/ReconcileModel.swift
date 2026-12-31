@@ -35,6 +35,10 @@ public final class ReconcileModel: Identifiable {
     private var ticked: Set<Guid> = []
     /// Nothing was ticked or taken away by hand yet.
     private var isUntouched = true
+    /// What was there before something was entered from here.
+    private var before: Set<Guid>?
+    /// What was chosen about the accounts inside.
+    private var wantsInside: Bool?
     private var turn = 0
     private let tools: any ToolCaller
     private let clock: any Clock
@@ -63,7 +67,16 @@ public final class ReconcileModel: Identifiable {
     }
 
     /// When it changes, it is time to load again.
-    public var question: Day { day }
+    public var question: String { "\(day.rawValue) \(wantsInside.map { $0 ? "1" : "0" } ?? "")" }
+
+    /// Some banks send one statement for an account and all that belongs to it.
+    public var hasInside: Bool { known?.inside != nil }
+    public var isInside: Bool {
+        get { wantsInside ?? known?.inside ?? false }
+        set { wantsInside = newValue }
+    }
+
+    private var isShares: Bool { account.isShares == true }
 
     /// For a card, what is owed is a positive number, as on the statement.
     public var ending: String {
@@ -82,17 +95,19 @@ public final class ReconcileModel: Identifiable {
         let turn = turn
         do {
             let isFirst = known == nil
-            var reply = try await tools.call(GetReconciliation(accountId: account.id, through: day))
+            var reply = try await tools.call(GetReconciliation(accountId: account.id, through: day, inside: wantsInside))
             // The bank's own file knows the day and the balance.
             if isFirst, let on = reply.bankBalanceOn, let balance = reply.bankBalance, on > reply.lastReconciled ?? Day("1900-01-01")! {
-                reply = on == day ? reply : try await tools.call(GetReconciliation(accountId: account.id, through: on))
+                reply = on == day ? reply : try await tools.call(GetReconciliation(accountId: account.id, through: on, inside: wantsInside))
                 guard turn == self.turn else { return }
                 day = on
                 typed = AmountText.typed(Self.turned(balance, reply.creditNormal).rawValue)
             }
             guard turn == self.turn else { return }
             let ids = Set(reply.lines.map(\.splitId))
-            ticked = isUntouched ? Set(reply.lines.filter(\.cleared).map(\.splitId)) : ticked.intersection(ids)
+            // What was entered from here belongs to the statement.
+            let new = before.map(ids.subtracting) ?? []
+            ticked = isUntouched ? Set(reply.lines.filter(\.cleared).map(\.splitId)) : ticked.intersection(ids).union(new)
             (known, trouble) = (reply, nil)
             tickWhatFits()
         } catch {
@@ -106,6 +121,28 @@ public final class ReconcileModel: Identifiable {
 
     public var lastReconciled: String? {
         known?.lastReconciled.map { say("Reconciled through \(when.fullDay($0))") }
+    }
+
+    // MARK: Entries
+
+    /// For a fee or interest that only the statement knows: the amount that is missing, and whether it came in.
+    public var missing: (amount: String, comesIn: Bool, date: Date)? {
+        guard !isShares, !account.placeholder, !isBalanced, let wanted = wantedEnding, let have = sum(of: ticked) else { return nil }
+        return (Mils.typed(abs(wanted - have), in: currency), wanted > have, pickedDate)
+    }
+
+    /// Before the form for it opens, and once it is closed.
+    public func startEntering() { (isUntouched, before) = (false, Set((known?.lines ?? []).map(\.splitId))) }
+    public func endEntering() async {
+        await load()
+        before = nil
+    }
+
+    public func header(of id: Guid) -> TransactionHeader? {
+        guard let line = known?.lines.first(where: { $0.splitId == id }) else { return nil }
+        return TransactionHeader(
+            id: line.transactionId, title: line.description.isEmpty ? say("No description") : line.description, amount: text(line.amount), date: line.date,
+            currency: currency, isVoided: false, hasReceipt: false)
     }
 
     // MARK: Ticking
@@ -148,7 +185,7 @@ public final class ReconcileModel: Identifiable {
         guard canSearch, let known, let wanted = wantedEnding else { return }
         let sure = ticked, open = known.lines.filter { !sure.contains($0.splitId) }
         guard let have = sum(of: sure) else { return }
-        let amounts = open.map { Mils.of($0.amount) ?? 0 }, turn = turn
+        let amounts = open.map { count($0.amount) ?? 0 }, turn = turn
         (isWorking, problem) = (true, nil)
         let answer = await Task.detached { AutoClear.find(amounts, sum: wanted - have) }.value
         isWorking = false
@@ -164,19 +201,19 @@ public final class ReconcileModel: Identifiable {
     }
 
     private func sum(of chosen: Set<Guid>) -> Int64? {
-        guard let known, var total = Mils.of(known.starting) else { return nil }
-        for line in known.lines where chosen.contains(line.splitId) { total += Mils.of(line.amount) ?? 0 }
+        guard let known, var total = count(known.starting) else { return nil }
+        for line in known.lines where chosen.contains(line.splitId) { total += count(line.amount) ?? 0 }
         return total
     }
 
     /// As the book counts: a debt is negative.
-    private var wantedEnding: Int64? { Mils.read(typed, in: currency).map { isDebt ? -$0 : $0 } }
+    private var wantedEnding: Int64? { read(typed).map { isDebt ? -$0 : $0 } }
     public var currency: String { known?.currency ?? account.currency }
 
     /// What is still missing, or nil without a balance to compare with.
     public var difference: String? {
         guard let wanted = wantedEnding, let have = sum(of: ticked) else { return nil }
-        return Mils.amount(wanted - have).map { AmountText.text($0, currency: currency) }
+        return amount(wanted - have).map { AmountText.text($0, currency: currency) }
     }
 
     public var isBalanced: Bool { wantedEnding != nil && wantedEnding == sum(of: ticked) }
@@ -185,7 +222,7 @@ public final class ReconcileModel: Identifiable {
     // MARK: Saving
 
     public func finish() async {
-        guard canFinish, let ending = wantedEnding.flatMap(Mils.amount) else { return }
+        guard canFinish, let ending = wantedEnding.flatMap(amount) else { return }
         await send(ending, finish: true)
     }
 
@@ -201,7 +238,7 @@ public final class ReconcileModel: Identifiable {
         do {
             _ = try await tools.call(Reconcile(
                 accountId: account.id, through: day, ending: ending, splitIds: ticked.sorted { $0.rawValue < $1.rawValue },
-                finish: finish))
+                finish: finish, inside: known?.inside == nil ? nil : isInside))
         } catch {
             problem = if case .refused(let message) = LoadTrouble(error) { message } else {
                 say("That was not saved. Please try again.")
@@ -210,6 +247,25 @@ public final class ReconcileModel: Identifiable {
         }
         isDone = true
         await onDone()
+    }
+
+    // Shares are counted in ten thousandths.
+
+    private func count(_ amount: Amount) -> Int64? {
+        guard isShares else { return Mils.of(amount) }
+        guard let shares = try? Money.parseHalfUp(amount.rawValue, fraction: 10_000) else { return nil }
+        let (count, overflow) = shares.num.multipliedReportingOverflow(by: 10_000 / shares.denom)
+        return overflow ? nil : count
+    }
+
+    private func read(_ text: String) -> Int64? {
+        guard isShares else { return Mils.read(text, in: currency) }
+        return Amount(AmountText.plain(text.trimmingCharacters(in: .whitespaces))).flatMap(count)
+    }
+
+    private func amount(_ count: Int64) -> Amount? {
+        guard isShares else { return Mils.amount(count) }
+        return (try? Money(num: count, denom: 10_000).formatted(fraction: 10_000)).flatMap(Amount.init)
     }
 
     private func text(_ amount: Amount) -> String {

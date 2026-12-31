@@ -47,8 +47,8 @@ struct FeatureRow: View {
         case .budget: NavigationLink(value: Route.budget) { label }
         case .backup: NavigationLink(value: Route.backup) { label }
         case .invoices: NavigationLink(value: Route.invoices) { label }
-        case .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .reconcile, .checks, .banks, .prices, .securities, .bookOptions, .yearClosing,
-             .file, .exportLists, .importLists, .assistant, .help:
+        case .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .reconcile, .checks, .banks, .prices, .securities, .links, .bookOptions, .yearClosing,
+             .file, .exportLists, .importLists, .assistant, .help, .loan:
             NavigationLink(value: Route.feature(feature)) { label }
         }
     }
@@ -94,6 +94,7 @@ struct FeaturePage: View {
         case .banks: LinkedBanksView(app: app, bank: session.bank, talk: session.talk)
         case .prices: PricesView(app: app, model: session.prices, quotes: session.quotes)
         case .securities: SecuritiesView(app: app, model: session.securities)
+        case .links: LinksView(app: app, session: session, model: session.links())
         case .bookOptions: BookRulesView(model: session.bookRules())
         case .yearClosing: YearClosingView(app: app, session: session)
         case .file: FileLinkView(link: app.link)
@@ -101,6 +102,7 @@ struct FeaturePage: View {
         case .importLists: ListImportView(model: session.listImport())
         case .assistant: AssistantView(model: app.assistant)
         case .help: HelpView(help: session.help)
+        case .loan: LoanCalculatorView(currency: session.overview.overview?.book.currency ?? "USD")
         case .reconcile, .checks: AccountForFeature(app: app, session: session, feature: feature)
         default: InvoicesView(app: app, model: session.business, opening: feature)
         }
@@ -132,6 +134,6 @@ private struct AccountForFeature: View {
         .navigationSubtitle("Choose an account")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $checks) { ChecksView(app: app, model: $0) }
-        .sheet(item: $reconciling) { ReconcileView(app: app, model: $0) }
+        .sheet(item: $reconciling) { ReconcileView(app: app, session: session, model: $0) }
     }
 }

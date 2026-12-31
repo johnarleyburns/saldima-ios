@@ -69,6 +69,7 @@ To change an account, hold your finger on it in the list and tap {{Edit account}
 - Fewer accounts are easier to keep. Add one when you want to see its total in a report.
 - An account that only groups others takes no transactions itself.
 - Hide what you no longer use. Its history stays.
+{{Add starting accounts…}}, in the menu of {{All accounts}}, adds accounts for another part of your life, such as a business or a rented house. What you have stays as it is.
 @ kinds, limits, merge
 
 # Every day
@@ -112,18 +113,20 @@ Open the entry from its account or with {{Find}}.
 - {{Edit}} changes anything in it.
 - {{Copy}}, under the dots, starts a new one just like it.
 - {{Void…}} keeps the entry and its reason, but it counts for nothing. You can take that back.
+- {{Reverse…}} enters the same amounts the other way round on another day, and leaves this one alone. Use it for a month that is finished.
 - {{Delete…}} takes it out for good.
 > Void what others may ask about later, such as a check that was never cashed. Delete what was simply typed wrong.
 An entry that was written by an invoice is changed at the invoice, so that both stay the same.
 @ locked, reconcile
 
-## receipt | Keep receipts | -
+## receipt | Keep receipts | links
 ? photo, scan, picture, proof, camera, audit
 1. In {{Receipts}}, tap + and take a photo, or choose one that you have.
 2. Saldima reads the total, the day and the shop from it, on the phone. Check them.
 3. Choose the category and what it was paid from, and tap {{Save}}.
 If the purchase is in your book already, Saldima shows it, and you can attach the photo to it instead.
 You can also open any entry and tap {{Add photo}} there.
+{{Linked files and pages}} lists every entry, invoice and bill that is linked to a web page or to a file on your computer.
 > Photos are kept with your book. They are in your backups and in the zip file of {{Save a copy to Files}}.
 @ expense, backup
 
@@ -215,6 +218,9 @@ Reconciling proves that your book and the bank say the same. Do it once a month 
 3. Tick everything that is on the statement. What the bank confirmed is ticked already.
 4. When it says {{It adds up}}, tap {{Finish}}.
 Not enough time? Tap {{Close}} and keep the ticks for later.
+- {{Enter what is missing}} opens a new entry with the amount that is left, for a fee or interest that only the statement knows.
+- {{Show the entry}}, when you touch and hold a line, opens it so that you can correct it.
+- {{With the accounts inside}} is for one statement that covers several accounts. Shares can be reconciled too: type how many the broker says you have.
 > If only a few are left, {{Find what adds up}} tries every combination of them and ticks the one that fits.
 @ difference, import, limits
 
@@ -227,6 +233,7 @@ Look at the difference that is left. It often tells you what is wrong.
 - It is small and comes every month: a bank fee or interest that was not entered.
 Check the starting balance too. If it is not that of your last statement, something that was reconciled was changed or deleted since then.
 > Type the difference into {{Find}}. It looks for that amount in your whole book.
+{{Balances}}, at the top of a bank account or card, says what it is today, with all that is entered, cleared and reconciled.
 @ reconcile, match, change
 
 ## checks | Print checks | checks
@@ -281,6 +288,7 @@ You choose once, in {{Invoices and bills}} under the dots. It holds for invoices
 6. Open it, check it, and post it.
 7. Tap {{Print or send}} to share it as a PDF.
 Before the first one, look at the options of the page for your logo and a few words at the end, such as how to pay you.
+{{Move up}} and {{Move down}} change the order of the lines.
 > Something wrong after posting? {{Turn back into a draft}}, change it and post it again. Once a customer has it, a credit note is cleaner.
 @ customer-pays, terms, credit-note, sales-tax
 
@@ -321,7 +329,7 @@ If the work never happens, give the money back with a transfer from the bank to 
 ? write off, bad debts, uncollectible, loss
 On the cash basis, an invoice that is not paid never became income, so there is nothing to lose for your taxes. Write a credit note for it, so that it no longer shows as open.
 On the accrual basis, it did count as income. Take that back:
-1. Write a credit note for the customer over the open amount, with the same category of income as the invoice.
+1. Give the customer a credit note for the open amount, with the same category of income as the invoice.
 2. Post it, and use it for the invoice. Both are closed, and your profit is smaller by that amount.
 > Write down why you gave up on it, and keep what you sent. A tax office may ask.
 @ credit-note, cash-accrual, late
@@ -399,7 +407,7 @@ If the employee has a card of the business, choose that card on the employee. Li
 ? salary, wages, withholding, employee, tax, paycheck, gross, net
 Saldima does not work out payroll taxes. A payroll service does, or your accountant. Here is how its numbers go into your book.
 For a gross pay of $2,000 with $400 withheld, $1,600 reaches the employee:
-1. Start a new entry and choose {{Expense}}, paid from the bank, over $1,600.
+1. Start a new entry and choose {{Expense}}, paid from the bank, for $1,600.
 2. Tap {{Split…}}. Put $2,000 on Wages.
 3. Put -$400 on a liability account such as Payroll taxes.
 4. Enter your own share of the taxes as an expense that also goes to Payroll taxes.
@@ -438,7 +446,17 @@ A payment has two parts. What pays back the loan is no expense. The interest is.
 5. Choose the loan for the first part and an expense such as Interest for the second.
 {{Every payment}} shows what each one pays back, and what is still owed after it.
 > Check the balance of the loan against the bank's yearly statement, and correct the difference as interest.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | What will a loan cost? | loan
+? loan calculator, payment, interest rate, mortgage, how much can I borrow
+Four numbers of a loan give the fifth: what is owed, the interest, the number of payments, each payment, and what is left at the end.
+1. In {{More}}, tap {{Loan calculator}}.
+2. Under {{Work out}}, choose what you want to know.
+3. Type the other four. The answer appears at once.
+4. If the contract says so, change how often you pay and how often interest is added.
+> Nothing of this goes into your book. When you take the loan, set it up under {{Scheduled}}.
+@ loan, repeat
 
 ## card-fees | Money from card payments and online shops
 ? stripe, square, paypal, fees, payout, processor, etsy, shopify

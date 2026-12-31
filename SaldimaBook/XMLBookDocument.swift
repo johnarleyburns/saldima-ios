@@ -386,7 +386,7 @@ final class XMLBookDocument {
         } catch {
             throw BookFormatError.malformedXML
         }
-        guard let book = findDescendant(root, localName: "book") else {
+        guard let book = findDescendant(root, localName: "book") ?? wrapAccounts(in: root) else {
             throw BookFormatError.malformedXML
         }
         let document = XMLBookDocument(root: root, book: book)
@@ -395,6 +395,38 @@ final class XMLBookDocument {
         document.fillInDays()
         document.mendBudgetSigns()
         return document
+    }
+
+    /// What desktop GnuCash writes with "Export Accounts" has its accounts right at the top, and no book around them.
+    private static func wrapAccounts(in root: XNode) -> XNode? {
+        guard let top = root.children.first(where: { $0.local == "gnc-v2" }), top.children.contains(where: { $0.local == "account" }) else { return nil }
+        let book = XNode(name: "gnc:book", attributes: ["version": "2.0.0"])
+        book.addChild(leaf("book:id", SystemIDGenerator().guid().rawValue, attributes: ["type": "guid"]))
+        for child in top.children {
+            child.detach()
+            book.addChild(child)
+        }
+        top.addChild(leaf("gnc:count-data", "1", attributes: ["cd:type": "book"]))
+        top.addChild(book)
+        return book
+    }
+
+    /// A book of its own with the same accounts, shares and currencies, and nothing that ever happened in them.
+    func accountsOnly(id: Guid) -> Data {
+        let accounts = children(book, localName: "account").map { $0.copy() }
+        for account in accounts { firstChild(account, localName: "lots")?.detach() }
+        let units = children(book, localName: "commodity").filter { firstChild($0, localName: "space").map(decodedText) != "template" }.map { $0.copy() }
+        let new = XNode(name: "gnc:book", attributes: ["version": "2.0.0"])
+        new.addChild(leaf("book:id", id.rawValue, attributes: ["type": "guid"]))
+        for (kind, count) in [("commodity", units.count { firstChild($0, localName: "space").map(decodedText) != "CURRENCY" }), ("account", accounts.count)] {
+            new.addChild(leaf("gnc:count-data", String(count), attributes: ["cd:type": kind]))
+        }
+        for node in units + accounts { new.addChild(node) }
+        let top = XNode(name: "gnc-v2", attributes: Self.namespaceAttributes), root = XNode(name: "#document")
+        top.addChild(leaf("gnc:count-data", "1", attributes: ["cd:type": "book"]))
+        top.addChild(new)
+        root.addChild(top)
+        return XMLBookDocument(root: root, book: new).serialize()
     }
 
     /// Until December 2026 a book that the app made had a second, empty root called
@@ -1331,6 +1363,26 @@ final class XMLBookDocument {
         return (read(slots, rational), findSlot(slots, key: "notes").flatMap { firstChild($0, localName: "value") }.map { read($0) { $0 } } ?? [:])
     }
 
+    /// "Include subaccounts" in GnuCash's Reconcile.
+    func reconcilesInside(_ account: Guid) -> Bool? {
+        guard let node = accountIndex[account], let slots = firstChild(node, localName: "slots"),
+              let info = findSlot(slots, key: "reconcile-info").flatMap({ firstChild($0, localName: "value") }),
+              let value = findSlot(info, key: "include-children").flatMap({ firstChild($0, localName: "value") }) else { return nil }
+        return decodedText(value) != "0"
+    }
+
+    func setReconcilesInside(_ account: Guid, _ inside: Bool) {
+        guard let node = accountIndex[account], reconcilesInside(account) != inside else { return }
+        let slots = findOrCreateSlots(node, tag: "act")
+        let info = findSlot(slots, key: "reconcile-info").flatMap { firstChild($0, localName: "value") } ?? {
+            let made = XNode(name: "slot:value", attributes: ["type": "frame"])
+            slots.addChild(Self.kvpSlot("reconcile-info", made))
+            return made
+        }()
+        findSlot(info, key: "include-children")?.detach()
+        info.addChild(Self.kvpSlot("include-children", leaf("slot:value", inside ? "1" : "0", attributes: ["type": "integer"])))
+    }
+
     /// In "notes", then the account, then the period. Nothing empty stays.
     func setBudgetNote(_ budget: Guid, accountGuid: Guid, periodIndex: Int, note: String) {
         guard let node = budgetIndex[budget] else { return }
@@ -1970,7 +2022,7 @@ final class XMLBookDocument {
         children(book, localName: "commodity").compactMap { node in
             guard let ref = ref(node), !["CURRENCY", "ISO4217", "template"].contains(ref.space) else { return nil }
             func text(_ name: String) -> String { firstChild(node, localName: name).map(decodedText) ?? "" }
-            return ListedSecurity(ref: ref, name: text("name"), isin: text("xcode"), parts: Int64(text("fraction")) ?? 10_000)
+            return ListedSecurity(ref: ref, name: text("name"), isin: text("xcode"), parts: Int64(text("fraction")) ?? 10_000, symbol: readStringSlot(node, key: "user_symbol") ?? "")
         }.sorted { ($0.name.lowercased(), $0.ref.id, $0.ref.space) < ($1.name.lowercased(), $1.ref.id, $1.ref.space) }
     }
 
@@ -2038,6 +2090,11 @@ final class XMLBookDocument {
                 node.insertChild(leaf("cmdty:" + name, value), at: place)
                 place += 1
             }
+        }
+        if !new.symbol.isEmpty || firstChild(node, localName: "slots") != nil {
+            let slots = findOrCreateSlots(node, tag: "cmdty")
+            setStringSlot(slots, key: "user_symbol", value: new.symbol.isEmpty ? nil : new.symbol)
+            if children(slots, localName: "slot").isEmpty { slots.detach() }
         }
         invalidateTransactionsCache()
     }
@@ -2296,6 +2353,45 @@ final class XMLBookDocument {
             setChildText(splitNode, localName: "quantity", tag: "split:quantity", value: "0/\(quantity.denom)")
             setChildText(splitNode, localName: "reconciled-state", tag: "split:reconciled-state", value: "v")
         }
+    }
+
+    /// The entry that takes this one back, as desktop GnuCash 5.16 notes it.
+    func reversal(of guid: Guid) -> Guid? { transactionIndex[guid].flatMap { readStringSlot($0.peek, key: "reversed-by") }.flatMap(Guid.init) }
+
+    /// Another entry with everything the other way round. The number, notes and memos stay, and nothing of it is reconciled.
+    func reverse(_ guid: Guid, on day: String, as new: Guid, ids: any IDGenerator) {
+        guard let node = transactionIndex[guid] else { return }
+        invalidateTransactionsCache()
+        let copy = node.copy()
+        firstChild(copy, localName: "id")?.text = new.rawValue
+        for name in ["date-posted", "date-entered"] {
+            if let date = firstChild(copy, localName: name) { setChildText(date, localName: "date", tag: "ts:date", value: Self.timestamp(day)) }
+        }
+        let slots = findOrCreateSlots(copy, tag: "trn")
+        for key in ["date-posted", "reversed-by", "trans-txn-type", Self.simplefinIdSlotKey] { findSlot(slots, key: key)?.detach() }
+        if readStringSlot(copy, key: "assoc_uri")?.hasPrefix("receipts/") == true { findSlot(slots, key: "assoc_uri")?.detach() }
+        slots.insertChild(Self.postedDaySlot(day), at: 0)
+        for split in splitNodes(copy) {
+            firstChild(split, localName: "id")?.text = ids.guid().rawValue
+            for name in ["value", "quantity"] {
+                guard let part = firstChild(split, localName: name) else { continue }
+                let text = decodedText(part)
+                part.text = text.hasPrefix("-") ? String(text.dropFirst()) : text.hasPrefix("0/") ? text : "-" + text
+            }
+            setChildText(split, localName: "reconciled-state", tag: "split:reconciled-state", value: "n")
+            for name in ["reconcile-date", "lot"] { firstChild(split, localName: name)?.detach() }
+            if let own = firstChild(split, localName: "slots") {
+                findSlot(own, key: "online_id")?.detach()
+                if children(own, localName: "slot").isEmpty { own.detach() }
+            }
+        }
+        book.insertChild(copy, at: (node.indexInParent ?? book.children.count - 1) + 1)
+        transactionIndex[new] = copy
+        let old = findOrCreateSlots(node, tag: "trn"), slot = XNode(name: "slot")
+        slot.addChild(leaf("slot:key", "reversed-by"))
+        slot.addChild(leaf("slot:value", new.rawValue, attributes: ["type": "guid"]))
+        findSlot(old, key: "reversed-by")?.detach()
+        old.addChild(slot)
     }
 
     /// Reverses `voidTransaction`: restores every split's original
@@ -3454,6 +3550,8 @@ extension XMLBookDocument {
         let account: Guid?
         /// The customer, or the job, who is to pay for what is on a bill or voucher.
         let chargeTo: Guid?
+        /// A page on the web, or a file on a computer.
+        let link: String
     }
 
     private static let ownerOrder = [
@@ -3774,7 +3872,8 @@ extension XMLBookDocument {
             terms: guidValue(node, localName: "terms"), due: readStringSlot(node, key: Self.dueKey), isCreditNote: credit != nil && credit != "0",
             transaction: guidValue(node, localName: "posttxn"), lot: guidValue(node, localName: "postlot"),
             account: guidValue(node, localName: "postacc"),
-            chargeTo: kind == .invoice ? nil : firstChild(node, localName: "billto").flatMap { guidValue($0, localName: "id") })
+            chargeTo: kind == .invoice ? nil : firstChild(node, localName: "billto").flatMap { guidValue($0, localName: "id") },
+            link: readStringSlot(node, key: "assoc_uri") ?? "")
     }
 
     private func documentNode(_ guid: Guid) -> XNode? {
@@ -3788,6 +3887,14 @@ extension XMLBookDocument {
         node.addChild(leaf("invoice:active", "1"))
         node.addChild(Self.currencyNode("invoice:currency", currency))
         book.addChild(node)
+    }
+
+    /// Empty takes it off.
+    func setLink(_ link: String, ofDocument guid: Guid) {
+        guard let node = documentNode(guid), !link.isEmpty || firstChild(node, localName: "slots") != nil else { return }
+        let slots = findOrCreateSlots(node, tag: "invoice")
+        setStringSlot(slots, key: "assoc_uri", value: link.isEmpty ? nil : link)
+        if children(slots, localName: "slot").isEmpty { slots.detach() }
     }
 
     /// GnuCash keeps the quantities of a credit note negative, and shows them the other way round.

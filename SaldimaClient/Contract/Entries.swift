@@ -97,6 +97,18 @@ public struct DeleteEntry: ToolCall, Equatable {
     public typealias Reply = CreateEntry.Reply
 }
 
+/// Enters the same as another one, with everything the other way round.
+public struct ReverseEntry: ToolCall, Equatable {
+    public static let name = "reverse_entry"
+
+    public let transactionId: Guid
+    public let date: Day
+
+    public init(transactionId: Guid, date: Day) { (self.transactionId, self.date) = (transactionId, date) }
+
+    public typealias Reply = CreateEntry.Reply
+}
+
 /// Keeps a transaction in the book, but lets it count for nothing.
 public struct VoidEntry: ToolCall, Equatable {
     public static let name = "void_entry"

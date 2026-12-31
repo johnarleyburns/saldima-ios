@@ -67,6 +67,7 @@ Om een rekening te wijzigen houd je in de lijst je vinger erop en tik je op {{Ed
 - Weinig rekeningen zijn makkelijker bij te houden. Voeg er een toe als je het totaal in een rapport wilt zien.
 - Een rekening die alleen andere groepeert, krijgt zelf geen transacties.
 - Verberg wat je niet meer gebruikt. De geschiedenis blijft.
+{{Add starting accounts…}}, in het menu van {{All accounts}}, voegt rekeningen toe voor een ander deel van je leven, zoals een bedrijf of een verhuurd huis. Wat je hebt, blijft zoals het is.
 @ kinds, limits, merge
 
 # Elke dag
@@ -110,18 +111,20 @@ Open de boeking vanuit de rekening of met {{Find}}.
 - {{Edit}} wijzigt alles erin.
 - {{Copy}}, onder de puntjes, begint een nieuwe die hetzelfde is.
 - {{Void…}} houdt de boeking en de reden, maar ze telt nergens meer mee. Dat kun je terugdraaien.
+- {{Reverse…}} boekt dezelfde bedragen andersom op een andere dag en laat deze met rust. Gebruik het voor een maand die klaar is.
 - {{Delete…}} haalt haar voorgoed weg.
 > Maak ongeldig waar iemand later naar kan vragen, zoals een cheque die nooit is geïnd. Verwijder wat alleen verkeerd getypt was.
 Een boeking die van een factuur komt, wijzig je op de factuur, zodat beide gelijk blijven.
 @ locked, reconcile
 
-## receipt | Bonnen bewaren | -
+## receipt | Bonnen bewaren | links
 ? foto, scannen, afbeelding, bewijs, camera, controle, kassabon
 1. Tik bij {{Receipts}} op + en maak een foto, of kies er een die je al hebt.
 2. Saldima leest het totaal, de dag en de winkel ervan af, op de telefoon. Controleer ze.
 3. Kies de categorie en waarmee is betaald, en tik op {{Save}}.
 Staat de aankoop al in je boek, dan toont Saldima die, en kun je de foto daaraan hangen.
 Je kunt ook elke boeking openen en daar op {{Add photo}} tikken.
+{{Linked files and pages}} toont alle boekingen en facturen die aan een webpagina of een bestand op je computer zijn gekoppeld.
 > De foto's horen bij je boek. Ze zitten in je back-ups en in het zipbestand van {{Save a copy to Files}}.
 @ expense, backup
 
@@ -213,6 +216,9 @@ Afstemmen bewijst dat je boek en de bank hetzelfde zeggen. Doe het elke maand vo
 3. Vink alles aan wat op het afschrift staat. Wat de bank heeft bevestigd, is al aangevinkt.
 4. Staat er {{It adds up}}, tik dan op {{Finish}}.
 Geen tijd meer? Tik op {{Close}} en bewaar de vinkjes voor later.
+- {{Enter what is missing}} opent een nieuwe boeking met het bedrag dat over is, voor kosten of rente die alleen het afschrift kent.
+- {{Show the entry}}, als je een regel ingedrukt houdt, opent hem zodat je hem kunt verbeteren.
+- {{With the accounts inside}} is voor één afschrift dat meerdere rekeningen omvat. Aandelen kun je ook afstemmen: typ hoeveel je er volgens de broker hebt.
 > Zijn er nog maar een paar over, dan probeert {{Find what adds up}} elke combinatie en vinkt de juiste aan.
 @ difference, import, limits
 
@@ -225,6 +231,7 @@ Kijk naar het verschil dat overblijft. Vaak zegt het wat er mis is.
 - Het is klein en komt elke maand: bankkosten of rente die niet zijn ingevoerd.
 Controleer ook het beginsaldo. Is dat niet dat van je laatste afschrift, dan is er sindsdien iets gewijzigd of verwijderd dat al was afgestemd.
 > Typ het verschil bij {{Find}}. Dan wordt je hele boek op dat bedrag doorzocht.
+{{Balances}}, bovenaan een bankrekening of kaart, zegt wat er vandaag is, met alles wat is ingevoerd, bevestigd en afgestemd.
 @ reconcile, match, change
 
 ## checks | Cheques afdrukken | checks
@@ -279,6 +286,7 @@ Je kiest het één keer, bij {{Invoices and bills}} onder de puntjes. Het geldt 
 6. Open de factuur, controleer haar en boek haar.
 7. Tik op {{Print or send}} om haar als pdf te delen.
 Bekijk voor de eerste keer de opties van de pagina, voor je logo en een paar woorden onderaan, zoals hoe men je betaalt.
+{{Move up}} en {{Move down}} veranderen de volgorde van de regels.
 > Klopt er na het boeken iets niet? {{Turn back into a draft}}, wijzig en boek opnieuw. Heeft de klant de factuur al, dan is een creditnota netter.
 @ customer-pays, terms, credit-note, sales-tax
 
@@ -436,7 +444,17 @@ Een termijn heeft twee delen. De aflossing is geen uitgave. De rente wel.
 5. Kies de lening voor het eerste deel en een uitgave zoals Rente voor het tweede.
 {{Every payment}} toont wat elke termijn aflost en wat er daarna nog open staat.
 > Vergelijk het saldo van de lening met het jaaroverzicht van de bank, en boek het verschil als rente.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Wat gaat een lening kosten? | loan
+? leningcalculator, termijn, rentepercentage, hypotheek, hoeveel kan ik lenen
+Vier getallen van een lening geven het vijfde: wat je schuldig bent, de rente, het aantal betalingen, elke betaling en wat er aan het eind over is.
+1. Tik bij {{More}} op {{Loan calculator}}.
+2. Kies bij {{Work out}} wat je wilt weten.
+3. Typ de andere vier. Het antwoord verschijnt meteen.
+4. Staat het zo in het contract, wijzig dan hoe vaak je betaalt en hoe vaak er rente bij komt.
+> Niets hiervan komt in je boek. Sluit je de lening af, stel haar dan in bij {{Scheduled}}.
+@ loan, repeat
 
 ## card-fees | Geld van kaartbetalingen en webwinkels | -
 ? stripe, mollie, sumup, paypal, kosten, uitbetaling, etsy, shopify

@@ -98,6 +98,21 @@ struct ListFileTests {
         #expect(wanted.filter { $0[1] != "Assets" && $0[1] != "Assets:Bank" }.allSatisfy(mine.contains))
     }
 
+    @Test("a file with accounts only, from here and from GnuCash, is a book with the same accounts")
+    func accountsOnly() async throws {
+        let store = try book("everything"), whole = try await store.csv(.accounts), file = try await store.accountsOnly(ids: SystemIDGenerator())
+        let place = FileManager.default.temporaryDirectory.appendingPathComponent("accounts-\(UUID().uuidString).gnucash")
+        defer { try? FileManager.default.removeItem(at: place) }
+        try file.write(to: place)
+        for made in [try BookStore(url: place), try book("accounts-only")] {
+            #expect(try await made.csv(.accounts).text == whole.text)
+            #expect(try await made.transactions().isEmpty)
+            #expect(try await made.documents().isEmpty)
+            await made.close()
+        }
+        #expect(!String(decoding: file, as: UTF8.self).contains("GncInvoice"))
+    }
+
     @Test("prices, with and without headings")
     func prices() async throws {
         let store = try book("currency"), ids = SeededIDGenerator(start: 70), count = try await store.prices().count

@@ -21,7 +21,7 @@ struct HelpTests {
             ## pay | Pay a bill | invoices
             ? payable, owe
             First, some words.
-            1. Tap {{Bills}}, then +.
+            1. Tap {{Bills}}, then {{Split\u{2026}}}.
             2. Pay.
             - One
             - Two
@@ -34,8 +34,8 @@ struct HelpTests {
         let page = try #require(book.page("pay"))
         #expect(page.title == "Pay a bill" && page.feature == .invoices)
         #expect(page.blocks.count == 4)
-        #expect(page.blocks.map { $0.lines.map(\.text) } == [["First, some words."], ["Tap Bills, then +.", "Pay."], ["One", "Two"], ["Take care."]])
-        #expect(page.blocks[1].lines[0].parts.map(\.isButton) == [false, true, false])
+        #expect(page.blocks.map { $0.lines.map(\.text) } == [["First, some words."], ["Tap Bills, then Split.", "Pay."], ["One", "Two"], ["Take care."]])
+        #expect(page.blocks[1].lines[0].parts.map(\.isButton) == [false, true, false, true, false])
         #expect(book.related(to: page).map(\.id) == ["other"])
         #expect(book.page("other")?.feature == nil)
         #expect(book.page("other")?.blocks.map { $0.lines.map(\.text) } == [["Costs 1.50. Really."]])

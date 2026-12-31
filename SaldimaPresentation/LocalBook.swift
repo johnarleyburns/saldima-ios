@@ -65,6 +65,7 @@ public actor LocalBook: ToolCaller {
         case let call as ChangeEntry: return (try await changeEntry(call), [])
         case let call as DeleteEntry: return (try await deleteEntry(call.transactionId), [])
         case let call as VoidEntry: return (try await voidEntry(call), [])
+        case let call as ReverseEntry: return (try await reverseEntry(call), [])
         case let call as UnvoidEntry: return (try await unvoidEntry(call.transactionId), [])
         case is ListBudgets: return (try await budgets(), [])
         case let call as GetBudget: return (try await budget(call), [])
@@ -87,6 +88,7 @@ public actor LocalBook: ToolCaller {
         case let call as PassOnToAccounts: return (try await passOn(call), [])
         case let call as RemoveAccount: return (try await removeAccount(call), [])
         case let call as ExportList: return (try await exportList(call), [])
+        case is ExportAccounts: return (try await exportAccounts(), [])
         case let call as TakeList: return (try await takeList(call), [])
         case let call as SetLink: return (try await setLink(call), [])
         case is GetBookRules: return (try await bookRules(), [])
@@ -132,6 +134,7 @@ public actor LocalBook: ToolCaller {
         case let call as GetReconciliation: return (try await reconciliation(call), [])
         case let call as ListBusiness: return (try await business(call.kind), [])
         case let call as SaveDocument: return (try await saveDocument(call), [])
+        case let call as LinkDocument: return (try await linkDocument(call), [])
         case let call as MoveDocument: return (try await moveDocument(call), [])
         case let call as PayDocument: return (try await pay(call), [])
         case let call as TakeBackPayment: return (try await takeBack(call.paymentId), [])
@@ -445,7 +448,29 @@ public actor LocalBook: ToolCaller {
         return AccountActivity(
             accountId: account.guid, currency: foreign?.code ?? currency, balance: try Self.text(balance, in: foreign),
             creditNormal: Kind(account.accountType).isCreditNormal, entries: rows,
-            nextCursor: start + page.count < entries.count ? page.last?.cursor : nil)
+            nextCursor: start + page.count < entries.count ? page.last?.cursor : nil,
+            // Only with the first page.
+            balances: call.cursor == nil ? try balances(entries.map { ($0.transaction.date, $0.split.reconcileState, $0.amount) }, in: foreign) : nil)
+    }
+
+    /// The newest first.
+    private func balances(_ entries: [(day: String, state: String, amount: Money)], in foreign: ForeignAccount?) throws -> AccountActivity.Balances {
+        let today = when.dayOf(clock.now()).rawValue
+        func sum(_ wanted: (String, String) -> Bool) throws -> Money {
+            try entries.reduce(.zero) { wanted($1.day, $1.state) ? try Self.sum($0, $1.amount) : $0 }
+        }
+        let later = try sum { _, _ in true }
+        var running = later, lowest = later
+        for entry in entries {
+            // What it is on each day from now on, and today.
+            guard entry.day.prefix(10) > today else { break }
+            running = try Self.sum(running, entry.amount.negated())
+            if try Self.sum(running, lowest.negated()).num < 0 { lowest = running }
+        }
+        func text(_ money: Money) throws -> Amount { try Self.text(money, in: foreign) }
+        return .init(
+            today: try text(running), later: try text(later), cleared: try text(sum { $1 == "c" || $1 == "y" }),
+            reconciled: try text(sum { $1 == "y" }), lowest: try text(lowest))
     }
 
     // MARK: Transactions
@@ -469,7 +494,18 @@ public actor LocalBook: ToolCaller {
                     accountPath: paths[split.accountGuid] ?? "", memo: split.memo,
                     amount: try Self.cents(split.value), quantity: isSame ? nil : try Self.text(split.quantity ?? split.value, in: there),
                     unit: isSame ? nil : unit, reconcileState: Self.state(split))
-            }))
+            }, reversal: try await store.reversal(of: id).flatMap { other in Day(String(other.date.prefix(10))).map { .init(id: other.guid, date: $0) } },
+            paper: try await paper(of: found, in: store)))
+    }
+
+    /// Only what is in a lot can belong to an invoice.
+    private func paper(of found: StoredTransaction, in store: BookStore) async throws -> BookTransaction.Paper? {
+        guard !found.lots.isEmpty else { return nil }
+        let all = try await store.documents()
+        guard let one = all.first(where: { $0.transaction == found.guid || $0.payments.contains { $0.id == found.guid } }) else { return nil }
+        // A part that was paid stands for the whole.
+        let whole = all.first { BookStore.isPart(one, of: $0) } ?? one
+        return .init(id: whole.id, kind: whole.kind, number: whole.number, isCreditNote: whole.isCreditNote)
     }
 
     private func search(_ call: SearchTransactions) async throws -> SearchTransactions.Reply {
@@ -646,7 +682,7 @@ public actor LocalBook: ToolCaller {
     }
 
     /// Shares need more places than money does.
-    private static func text(_ value: Money, in foreign: ForeignAccount?) throws -> Amount {
+    static func text(_ value: Money, in foreign: ForeignAccount?) throws -> Amount {
         try foreign?.isCurrency == false ? decimal(value, 10_000) : cents(value)
     }
 

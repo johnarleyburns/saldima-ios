@@ -66,7 +66,7 @@ extension BookStore {
 
     /// Marks many sides with one save. `day` goes with "y" only.
     public func setReconcileStates(
-        _ sides: [(transaction: Guid, split: Guid, state: String)], on day: String
+        _ sides: [(transaction: Guid, split: Guid, state: String)], on day: String, of account: Guid? = nil, inside: Bool? = nil
     ) throws {
         guard let document else { throw BookStoreError.cannotOpen }
         for side in sides {
@@ -78,6 +78,8 @@ extension BookStore {
                 transactionGuid: side.transaction, splitGuid: side.split, state: side.state,
                 reconcileDate: side.state == "y" ? "\(day) 10:59:00 +0000" : nil)
         }
-        if !sides.isEmpty { try save() }
+        let isNew = account.map { inside != nil && document.reconcilesInside($0) != inside } ?? false
+        if isNew, let account, let inside { document.setReconcilesInside(account, inside) }
+        if !sides.isEmpty || isNew { try save() }
     }
 }

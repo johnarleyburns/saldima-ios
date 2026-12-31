@@ -127,9 +127,7 @@ public final class TransactionModel {
     public var page: URL? { transaction?.docLink.flatMap(BookTransaction.page) }
     /// A file that desktop GnuCash knows, by its name. The phone cannot open it.
     public var linkedFile: String? {
-        guard let link = transaction?.docLink, !link.isEmpty, page == nil, !PhoneBooks.isReceiptPath(link) else { return nil }
-        let name = link.split(separator: "/").last.map(String.init) ?? link
-        return name.removingPercentEncoding ?? name
+        transaction?.docLink.flatMap(BookTransaction.linkedFile)
     }
     public var canLink: Bool { canChange && !hasReceipt }
 
@@ -169,6 +167,31 @@ public final class TransactionModel {
         if await change(VoidEntry(transactionId: header.id, reason: reason), or: say("It was not voided. Please try again.")) {
             await reload()
         }
+    }
+
+    /// One that is too old to be changed can still be reversed.
+    public var canReverse: Bool { transaction.map { !$0.voided && $0.reversal == nil && $0.paper == nil } ?? false }
+
+    public func reverse(on day: Date) async {
+        guard canReverse else { return }
+        if await change(ReverseEntry(transactionId: header.id, date: when.dayOf(day)), or: say("That was not saved. Please try again.")) { await reload() }
+    }
+
+    /// The entry that takes this one back.
+    public var reversal: TransactionHeader? {
+        guard let transaction, let other = transaction.reversal else { return nil }
+        let bought = transaction.splits.first { AmountText.direction($0.amount) == .positive }
+        return TransactionHeader(
+            id: other.id, title: title, amount: bought.map { Self.amount(of: $0, in: transaction.currency ?? header.currency) } ?? "", date: other.date,
+            currency: header.currency, isVoided: false, hasReceipt: false)
+    }
+    public var reversalText: String? { transaction?.reversal.map { when.fullDay($0.date) } }
+
+    /// "Invoice 1001", when this posts or pays one.
+    public var paper: (id: Guid, title: String)? {
+        guard let paper = transaction?.paper else { return nil }
+        return (paper.id, paper.isCreditNote ? say("Credit note \(paper.number)")
+            : paper.kind.pick(say("Invoice \(paper.number)"), say("Bill \(paper.number)"), say("Expense voucher \(paper.number)")))
     }
 
     public func unvoid() async {
@@ -271,5 +294,12 @@ extension BookTransaction {
     static func page(_ link: String) -> URL? {
         guard let url = URL(string: link), ["https", "http"].contains(url.scheme?.lowercased()), url.host()?.contains(".") == true else { return nil }
         return url
+    }
+
+    /// The name of a file that only desktop GnuCash can open.
+    static func linkedFile(_ link: String) -> String? {
+        guard !link.isEmpty, page(link) == nil, !PhoneBooks.isReceiptPath(link) else { return nil }
+        let name = link.split(separator: "/").last.map(String.init) ?? link
+        return name.removingPercentEncoding ?? name
     }
 }

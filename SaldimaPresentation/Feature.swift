@@ -5,9 +5,9 @@ import SaldimaCore
 public enum Feature: String, CaseIterable, Identifiable, Sendable {
     case reports, taxReport, severalReports
     case invoices, customers, vendors, employees, jobs, salesTaxes, terms, business, importInvoices
-    case scheduled, budget
+    case scheduled, budget, loan
     case importStatements, reconcile, checks, banks
-    case accounts, prices, securities, yearClosing, check, bookOptions
+    case accounts, prices, securities, links, yearClosing, check, bookOptions
     case copy, backup, file, exportLists, importLists
     case assistant
     case help
@@ -26,9 +26,9 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
             Group(title: say("Help"), features: [.help]),
             Group(title: say("Reports"), features: [.reports, .taxReport, .severalReports]),
             Group(title: say("Business"), features: [.invoices, .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices]),
-            Group(title: say("Planning"), features: [.scheduled, .budget]),
+            Group(title: say("Planning"), features: [.scheduled, .budget, .loan]),
             Group(title: say("Bank and cash"), features: [.importStatements, .reconcile, .checks, .banks]),
-            Group(title: say("Book"), features: [.accounts, .prices, .securities, .yearClosing, .check, .bookOptions]),
+            Group(title: say("Book"), features: [.accounts, .prices, .securities, .links, .yearClosing, .check, .bookOptions]),
             Group(title: say("Files"), features: [.copy, .backup, .file, .exportLists, .importLists]),
             Group(title: say("Help from outside"), features: [.assistant]),
         ]
@@ -50,6 +50,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .importInvoices: say("Import invoices and bills")
         case .scheduled: say("Scheduled")
         case .budget: say("Budget")
+        case .loan: say("Loan calculator")
         case .importStatements: say("Import statements")
         case .reconcile: say("Reconcile")
         case .checks: say("Print checks")
@@ -57,6 +58,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .accounts: say("All accounts")
         case .prices: say("Prices")
         case .securities: say("Shares and funds")
+        case .links: say("Linked files and pages")
         case .yearClosing: say("Close a year")
         case .check: say("Check and repair")
         case .bookOptions: say("Book options")
@@ -86,12 +88,14 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .importInvoices, .importStatements: "square.and.arrow.down"
         case .scheduled: "repeat"
         case .budget: "target"
+        case .loan: "function"
         case .reconcile: "checkmark.circle"
         case .checks: "banknote"
         case .banks: "link"
         case .accounts: "list.bullet"
         case .prices: "chart.line.uptrend.xyaxis"
         case .securities: "building.columns.circle"
+        case .links: "paperclip"
         case .yearClosing: "calendar.badge.checkmark"
         case .check: "stethoscope"
         case .bookOptions: "slider.horizontal.3"
@@ -121,12 +125,14 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .importInvoices, .importStatements: say("CSV, OFX, QFX, QIF, PDF, MT940, CAMT, download")
         case .scheduled: say("recurring, repeat, loan, mortgage, since last run")
         case .budget: say("plan, forecast")
+        case .loan: say("mortgage, interest, payment, repayment, present value, future value")
         case .reconcile: say("statement, tick off")
         case .checks: say("cheque")
         case .banks: say("SimpleFIN, link a bank, refresh")
         case .accounts: say("chart of accounts, new account, category")
         case .prices: say("price database, exchange rate, currency, stock, share, online quotes")
         case .securities: say("security editor, stock, symbol, ISIN, CUSIP, market, ticker")
+        case .links: say("document link, association, attachment, URL, file")
         case .yearClosing: say("close book, retained earnings")
         case .check: say("errors, imbalance, orphan")
         case .bookOptions: say("read-only, lock, days, red line, split action, number, properties")

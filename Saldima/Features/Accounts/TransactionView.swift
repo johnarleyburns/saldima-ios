@@ -17,6 +17,8 @@ struct TransactionView: View {
     @State private var checks: CheckModel?
     @State private var asksForLink = false
     @State private var link = ""
+    @State private var asksToReverse = false
+    @State private var showsPaper = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -42,6 +44,12 @@ struct TransactionView: View {
                 Section {
                     ForEach(model.extras) { LabeledContent($0.label, value: $0.value) }
                 }
+            }
+            if let paper = model.paper {
+                Section { Button(paper.title, systemImage: "doc.text") { showsPaper = true } }
+            }
+            if let other = model.reversal, let day = model.reversalText {
+                Section { NavigationLink(value: Route.transaction(other)) { LabeledContent("Reversed", value: day) } }
             }
             if let page = model.page {
                 Section("Linked document") { Link(page.host() ?? page.absoluteString, destination: page) }
@@ -102,6 +110,12 @@ struct TransactionView: View {
             Text("An invoice or a contract that you keep online, for example.")
         }
         .sheet(item: $entry) { EntryView(app: app, model: $0) }
+        .sheet(isPresented: $asksToReverse) { ReverseView(app: app, model: model) }
+        .sheet(isPresented: $showsPaper) {
+            if let paper = model.paper {
+                DocumentView(app: app, model: session.business, id: paper.id).task { if session.business.document(paper.id) == nil { await session.business.load() } }
+            }
+        }
         .sheet(item: $checks) { ChecksView(app: app, model: $0) }
         .takesReceiptPhoto(from: $source) { photo, _ in
             Task { await model.attach(photo) }
@@ -122,6 +136,7 @@ struct TransactionView: View {
                 Button("Repeat\u{2026}", systemImage: "repeat") { entry = session.plan(like: model) }
                 Button("Print check", systemImage: "printer") { checks = session.checks(for: model.id) }
             }
+            if model.canReverse { Button("Reverse\u{2026}", systemImage: "arrow.left.arrow.right") { asksToReverse = true } }
             if model.canLink {
                 Button("Link to a web page", systemImage: "link") { (link, asksForLink) = (model.page?.absoluteString ?? "", true) }
                 if model.page != nil || model.linkedFile != nil { Button("Remove the link", systemImage: "xmark") { Task { await model.link(to: "") } } }
@@ -156,5 +171,45 @@ struct TransactionView: View {
             Text(reason).foregroundStyle(.secondary)
             Button("Try again") { Task { await model.loadReceipt() } }
         }
+    }
+}
+
+/// On which day the other way round counts.
+private struct ReverseView: View {
+    let app: AppModel
+    let model: TransactionModel
+    @State private var day = Date()
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let problem = model.changeProblem {
+                    Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
+                }
+                Section {
+                    DatePicker("Date", selection: $day, displayedComponents: .date)
+                } footer: {
+                    Text("A new entry with the same amounts the other way round. This one stays as it is.")
+                }
+            }
+            .disabled(model.isChanging)
+            .navigationTitle("Reverse")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        Task {
+                            await model.reverse(on: day)
+                            if model.changeProblem == nil { dismiss() }
+                        }
+                    }
+                }
+            }
+        }
+        .announces(model.changeProblem)
+        .coveredWhenAway(app)
+        .presentationDetents([.medium])
     }
 }

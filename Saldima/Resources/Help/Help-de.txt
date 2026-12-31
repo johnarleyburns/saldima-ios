@@ -67,6 +67,7 @@ Um ein Konto zu ändern, halte in der Liste den Finger darauf und tippe auf {{Ed
 - Wenige Konten sind leichter zu pflegen. Lege eins an, wenn du seine Summe in einem Bericht sehen willst.
 - Ein Konto, das nur andere zusammenfasst, nimmt selbst keine Buchungen auf.
 - Verstecke, was du nicht mehr brauchst. Seine Geschichte bleibt erhalten.
+{{Add starting accounts…}} im Menü von {{All accounts}} fügt Konten für einen weiteren Teil deines Lebens hinzu, etwa ein Geschäft oder ein vermietetes Haus. Was du hast, bleibt, wie es ist.
 @ kinds, limits, merge
 
 # Jeden Tag
@@ -110,18 +111,20 @@ Nimm das, wenn du:
 - {{Edit}} ändert alles darin.
 - {{Copy}}, unter den Punkten, beginnt eine neue, die genauso aussieht.
 - {{Void…}} behält die Buchung mit ihrem Grund, aber sie zählt nicht mehr. Das kannst du zurücknehmen.
+- {{Reverse…}} bucht dieselben Beträge an einem anderen Tag andersherum und lässt diese Buchung in Ruhe. Gut für einen Monat, der abgeschlossen ist.
 - {{Delete…}} entfernt sie für immer.
 > Storniere, wonach später jemand fragen könnte, etwa einen Scheck, der nie eingelöst wurde. Lösche, was nur vertippt war.
 Eine Buchung, die von einer Rechnung stammt, änderst du an der Rechnung, damit beide gleich bleiben.
 @ locked, reconcile
 
-## receipt | Belege aufbewahren | -
+## receipt | Belege aufbewahren | links
 ? Quittung, Foto, scannen, Bild, Nachweis, Kamera, Prüfung, Bon
 1. Tippe unter {{Receipts}} auf + und mach ein Foto, oder wähle eins, das du schon hast.
 2. Saldima liest Summe, Tag und Geschäft davon ab, auf dem Telefon. Prüfe sie.
 3. Wähle die Kategorie und womit bezahlt wurde, und tippe auf {{Save}}.
 Steht der Einkauf schon in deinem Buch, zeigt Saldima ihn, und du kannst das Foto dort anhängen.
 Du kannst auch jede Buchung öffnen und dort auf {{Add photo}} tippen.
+{{Linked files and pages}} zeigt alle Buchungen und Rechnungen, die mit einer Webseite oder einer Datei auf deinem Computer verknüpft sind.
 > Die Fotos liegen bei deinem Buch. Sie sind in deinen Backups und in der ZIP-Datei von {{Save a copy to Files}}.
 @ expense, backup
 
@@ -213,6 +216,9 @@ Der Abgleich beweist, dass dein Buch und die Bank dasselbe sagen. Mach ihn einma
 3. Hake alles ab, was auf dem Auszug steht. Was die Bank bestätigt hat, ist schon abgehakt.
 4. Steht dort {{It adds up}}, tippe auf {{Finish}}.
 Keine Zeit mehr? Tippe auf {{Close}} und behalte die Haken für später.
+- {{Enter what is missing}} öffnet eine neue Buchung mit dem Betrag, der übrig ist, für eine Gebühr oder Zinsen, die nur der Auszug kennt.
+- {{Show the entry}}, wenn du eine Zeile gedrückt hältst, öffnet sie, damit du sie berichtigen kannst.
+- {{With the accounts inside}} ist für einen Auszug, der mehrere Konten umfasst. Auch Aktien lassen sich abstimmen: Gib ein, wie viele du laut Bank hast.
 > Fehlen nur noch wenige, probiert {{Find what adds up}} jede Kombination davon durch und hakt die passende ab.
 @ difference, import, limits
 
@@ -225,6 +231,7 @@ Sieh dir die Differenz an, die übrig ist. Oft sagt sie, was nicht stimmt.
 - Sie ist klein und kommt jeden Monat: eine Bankgebühr oder Zinsen, die fehlen.
 Prüfe auch den Anfangssaldo. Ist es nicht der vom letzten Auszug, wurde seitdem etwas Abgeglichenes geändert oder gelöscht.
 > Gib die Differenz unter {{Find}} ein. Dort wird das ganze Buch nach diesem Betrag durchsucht.
+{{Balances}}, oben in einem Bankkonto oder einer Karte, sagt den Stand von heute, mit allem Gebuchten, bestätigt und abgestimmt.
 @ reconcile, match, change
 
 ## checks | Schecks drucken | checks
@@ -279,6 +286,7 @@ Du wählst es einmal, unter {{Invoices and bills}} hinter den Punkten. Es gilt f
 6. Öffne sie, prüfe sie und buche sie.
 7. Tippe auf {{Print or send}}, um sie als PDF zu teilen.
 Sieh dir vor der ersten die Optionen der Druckseite an, für dein Logo und ein paar Worte am Ende, etwa wie man dich bezahlt.
+{{Move up}} und {{Move down}} ändern die Reihenfolge der Zeilen.
 > Nach dem Buchen stimmt etwas nicht? {{Turn back into a draft}}, ändern und neu buchen. Hat der Kunde sie schon, ist eine Gutschrift sauberer.
 @ customer-pays, terms, credit-note, sales-tax
 
@@ -436,7 +444,17 @@ Eine Rate hat zwei Teile. Die Tilgung ist keine Ausgabe. Die Zinsen sind eine.
 5. Wähle für den ersten Teil den Kredit und für den zweiten eine Ausgabe wie Zinsen.
 {{Every payment}} zeigt, was jede Rate tilgt und was danach noch offen ist.
 > Vergleiche den Saldo des Kredits mit der Jahresabrechnung der Bank, und buche eine Abweichung als Zinsen.
-@ repeat, transfer, equipment
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Was kostet ein Kredit? | loan
+? Kreditrechner, Rate, Zinssatz, Hypothek, wie viel kann ich leihen
+Aus vier Zahlen eines Kredits ergibt sich die fünfte: was geschuldet wird, der Zins, die Zahl der Raten, die Höhe jeder Rate und was am Ende übrig bleibt.
+1. Tippe unter {{More}} auf {{Loan calculator}}.
+2. Wähle bei {{Work out}}, was du wissen willst.
+3. Gib die anderen vier ein. Die Antwort erscheint sofort.
+4. Steht es so im Vertrag, ändere, wie oft du zahlst und wie oft Zinsen dazukommen.
+> Nichts davon kommt in dein Buch. Nimmst du den Kredit auf, richte ihn unter {{Scheduled}} ein.
+@ loan, repeat
 
 ## card-fees | Geld aus Kartenzahlungen und Onlineshops | -
 ? Stripe, SumUp, PayPal, Gebühren, Auszahlung, Zahlungsanbieter, Etsy, Shopify
