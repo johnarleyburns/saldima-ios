@@ -1,0 +1,746 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% Hjälpen till Saldima på svenska. Help-en.txt säger hur den skrivs.
+
+# Första stegen
+
+## saldima | Vad Saldima gör
+? om, integritet, konto, kostnad, offline
+Saldima sköter bokföringen för ett hushåll eller ett litet företag på din iPhone. En bok har dina konton, allt som gått in på dem och ut från dem, dina fakturor och leverantörsfakturor, och de rapporter som följer av allt det.
+Det finns ingen inloggning och ingen server. Boken är en fil på den här iPhonen, krypterad bakom din kod. Det är samma sorts fil som GnuCash på datorn använder, så du kan ta den med dig när som helst.
+- {{Accounts}} visar vad du äger, är skyldig, tjänar och gör av med.
+- I {{Review}} väntar transaktioner från din bank på en kategori.
+- {{Receipts}} sparar foton av dina kvitton.
+- {{More}} visar allt som Saldima kan göra.
+- {{Find}} söker i din bok, bland alla funktioner och i den här hjälpen.
+> Din bok finns bara på den här iPhonen. Ställ in en säkerhetskopia redan första veckan.
+@ start, double, backup
+
+## start | Börja en ny bok | -
+? ny, börja, ställa in, kontoplan, mall, demo
+1. Tryck på böckerna uppe till vänster i {{Accounts}}, och sedan på {{Start a new book}}.
+2. Ge den ett namn, till exempel ditt företags, och välj valutan du lever i.
+3. Välj {{Starting accounts}} som liknar det du gör. Du kan ändra vart och ett senare.
+4. Tryck på {{Start}}.
+Ange sedan vad du har i dag: öppna varje bankkonto, kort och lån från {{Show all accounts}}, eller lägg till det med + och skriv dess saldo under {{In it so far}} eller {{Owed so far}}.
+> Välj en dag att börja från, till exempel den första i en månad eller ett år. Allt före den ligger samlat i de första saldona.
+Öppna demoboken om du vill titta dig omkring först. Inget i den är på riktigt, och du kan ta bort den under {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Öppna en bok från GnuCash | -
+? importera, gnucash-fil, dator, xml, sqlite, flytta
+1. Lägg GnuCash-filen där appen Filer kan se den, till exempel i iCloud Drive.
+2. Tryck på böckerna uppe till vänster i {{Accounts}}, och sedan på {{Open a GnuCash file or backup}}.
+3. Välj filen.
+Saldima arbetar med en kopia. Din ursprungliga fil ändras inte, om du inte ber Saldima att hålla i fas med den.
+> Filer som är sparade som XML eller SQLite går båda att öppna. Ligger din bok i en databas med MySQL eller PostgreSQL, spara den som XML i GnuCash på datorn först.
+@ step, backup
+
+## double | Så fungerar dubbel bokföring
+? debet, kredit, bokföring, grunder, balans, ekvation, lära
+Pengar uppstår aldrig och försvinner aldrig. De flyttas från ett konto till ett annat. Därför har varje post minst två sidor, och de blir alltid noll tillsammans.
+- Du köper papper för 20 med ditt kort: 20 mer på Kontorsmaterial, 20 mer i skuld på kortet.
+- En kund betalar dig 500: 500 mer på banken, och 500 i intäkt.
+- Du flyttar 300 till sparkontot: 300 mindre på ett konto, 300 mer på det andra. Inget har tjänats eller gjorts av med.
+Det du äger minus det du är skyldig är ditt. Det kallas eget kapital. Intäkter gör det större och kostnader gör det mindre.
+Du behöver inte orden debet och kredit i Saldima. För den som vill ha dem: debet ökar det du äger och kostnaderna, kredit ökar det du är skyldig, det egna kapitalet och intäkterna.
+> Om de två sidorna inte blev noll skulle något ha glömts. Saldima sparar inte en sådan post.
+@ accounts, expense, kinds
+
+## kinds | De fem slagen av konton
+? tillgång, skuld, eget kapital, intäkt, kostnad, typ, kategori
+- Tillgångar är det du äger: bankkonton, kontanter, utrustning och det som kunder fortfarande är skyldiga dig.
+- Skulder är det du är skyldig: kreditkort, lån, moms du har tagit in och leverantörsfakturor du inte har betalat.
+- Eget kapital är det som är kvar till dig: det du satt in, det du tagit ut och vinsten från tidigare år.
+- Intäkter är var pengar kommer ifrån: försäljning, arvoden, ränta.
+- Kostnader är vad pengar går till: hyra, material, resor.
+Tillgångar, skulder och eget kapital har ett saldo varje dag. Det är din balansräkning. Intäkter och kostnader räknas över en tid, till exempel en månad. Det är din resultaträkning.
+> En kategori är också ett konto. När Saldima frågar efter en kategori visas dina konton för intäkter och kostnader.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Lägg till och ordna konton | accounts
+? nytt konto, kontoplan, kategori, byta namn, flytta, radera, dölja, grupp, nummer
+1. Tryck på {{Show all accounts}} i {{Accounts}}, och sedan på knappen för ett nytt konto överst.
+2. Skriv ett namn och välj vilken typ det är.
+3. Under {{Inside}} väljer du kontot som det hör till, till exempel Kostnader.
+4. Tryck på {{Save}}.
+Håll fingret på ett konto i listan och tryck på {{Edit account}} för att ändra det. Där kan du också numrera kontona inuti det, ge det en färg, dölja det eller radera det. Har det transaktioner får du frågan vart de ska flyttas.
+- Få konton är lättare att sköta. Lägg till ett när du vill se dess summa i en rapport.
+- Ett konto som bara samlar andra har inga egna transaktioner.
+- Dölj det du inte längre använder. Dess historia finns kvar.
+{{Add starting accounts…}} i menyn för {{All accounts}} lägger till konton för en annan del av ditt liv, till exempel ett företag eller ett hus du hyr ut. Det du har förblir som det är.
+@ kinds, limits, merge
+
+# Varje dag
+
+## expense | Bokför en kostnad eller intäkt | -
+? lägga till, ny post, bokföra, göra av med, köp, försäljning, för hand, transaktion
+1. Tryck på + överst i {{Accounts}}.
+2. Välj {{Expense}}, {{Income}} eller {{Transfer}}.
+3. Skriv beloppet och vad det gällde.
+4. Välj kontot det betalades från eller till, och kategorin.
+5. Kontrollera datumet och tryck på {{Save}}.
+Under {{More}} kan du lägga till ett nummer, till exempel en checks, och anteckningar.
+> Är din bank länkad behöver du det här bara för kontanter och det som banken inte ser. Allt annat kommer till {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Dela en betalning på flera kategorier | -
+? flera, dela, delar, mataffär, flera kategorier
+Ett kvitto har ofta mer än en sak på sig: papper till kontoret, och lunch.
+1. Börja en ny post, eller öppna en och tryck på {{Edit}}.
+2. Tryck på {{Split…}}.
+3. Ge varje rad dess kategori och dess belopp. Den sista raden tar resten tills du skriver något där.
+4. Tryck på {{Add a line}} för fler, och på {{Save}} när delarna blir det hela.
+@ expense, sales-tax
+
+## transfer | Flytta pengar mellan dina egna konton | -
+? överföring, sparande, betala kreditkort, kortbetalning, bankomat, ta ut kontanter
+Att flytta pengar är varken en intäkt eller en kostnad, så det har ingen kategori.
+1. Börja en ny post och välj {{Transfer}}.
+2. Välj var pengarna kommer ifrån och vart de går.
+3. Skriv beloppet och tryck på {{Save}}.
+Använd det här för att:
+- betala ditt kreditkort från bankkontot. Det du köpte var en kostnad redan den dag du köpte det.
+- ta ut kontanter i en bankomat: från banken till Kontanter.
+- sätta in pengar på sparkontot.
+> Är båda kontona länkade rapporterar varje bank sin egen sida. Bokför den ena som överföring och matcha den andra med den i {{Review}}.
+@ review, match, owner
+
+## change | Ändra, kopiera, makulera eller radera en post | -
+? redigera, rätta, misstag, ångra, ta bort, fel
+Öppna posten från dess konto eller med {{Find}}.
+- {{Edit}} ändrar vad som helst i den.
+- {{Copy}}, under punkterna, börjar en ny likadan.
+- {{Void…}} behåller posten och orsaken, men den räknas inte. Du kan ångra det.
+- {{Reverse…}} bokför samma belopp åt andra hållet en annan dag, och lämnar den här i fred. Använd det för en månad som är avslutad.
+- {{Delete…}} tar bort den för gott.
+> Makulera det som andra kan fråga om senare, till exempel en check som aldrig löstes in. Radera det som bara skrevs fel.
+En post som skrevs av en faktura ändras på fakturan, så att båda förblir lika.
+@ locked, reconcile
+
+## receipt | Spara kvitton | links
+? foto, skanna, bild, underlag, kamera, revision
+1. Tryck på + i {{Receipts}} och ta ett foto, eller välj ett du har.
+2. Saldima läser av summan, dagen och butiken, på telefonen. Kontrollera dem.
+3. Välj kategorin och vad det betalades från, och tryck på {{Save}}.
+Finns köpet redan i din bok visar Saldima det, och du kan bifoga fotot till det i stället.
+Du kan också öppna vilken post som helst och trycka på {{Add photo}} där.
+{{Linked files and pages}} visar varje post, faktura och leverantörsfaktura som är länkad till en webbsida eller en fil på din dator.
+> Foton sparas med din bok. De finns i dina säkerhetskopior och i zip-filen från {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Hitta vad som helst
+? söka, slå upp, var, belopp, filter
+Öppna {{Find}} och skriv.
+- Ett namn, en notering, en anteckning eller ett nummer hittar poster: ”järnhandel”, ”1042”.
+- Ett belopp hittar varje post med det: ”31,98”.
+- Ord som ”moms” hittar sidan som gör det, rapporten och den här hjälpen.
+Filtret överst begränsar posterna till ett konto, en tid, ett belopp från och till, och om de är avstämda. Du kan använda det utan att skriva något.
+@ change
+
+## repeat | Poster som återkommer | scheduled
+? planerat, återkommande, hyra, abonnemang, varje månad, automatiskt, påminnelse
+Hyra, en lön eller ett abonnemang behöver bara skrivas in en gång.
+1. Tryck på {{Scheduled}} i {{More}}, och sedan på +.
+2. Fyll i posten som vanligt.
+3. Välj hur ofta den kommer och när den slutar.
+4. Bestäm om Saldima ska bokföra den av sig själv på dess dag eller visa den för dig först.
+Du kan också öppna en befintlig post och trycka på {{Repeat…}} under punkterna.
+Det som är klart står överst i {{Scheduled}}. Tryck på {{Enter}}, eller på {{Skip}} för bara den här gången.
+> Rapporterar din bank också betalningen, matcha de två i {{Review}} så att den inte räknas två gånger.
+@ loan, budget, match
+
+# Bank och kort
+
+## link | Länka din bank | banks
+? ansluta, simplefin, automatiskt, ladda ner, flöde, synka
+En länkad bank för in nya transaktioner i {{Review}}. Saldima kan läsa dem. Appen kan aldrig flytta pengar.
+1. Tryck på {{Linked banks}} i {{More}}, och sedan på {{Link a bank}}.
+2. Välj landet som din bank finns i. Sidan visar vad som fungerar där.
+3. I USA och Kanada skaffar du ett konto hos SimpleFIN på dess webbplats, ansluter din bank där och kopierar setup-token.
+4. Klistra in den i Saldima.
+5. För varje konto hos banken väljer du det i din bok, eller låter ett nytt skapas.
+SimpleFIN är en separat tjänst som kostar en liten avgift. Saldima har inget avtal med den och tjänar inget på den.
+Saldima frågar bara din bank när du trycker på {{Check bank now}} eller länkar en bank.
+> Ingen tjänst för din bank? Ladda ner kontoutdrag från dess webbplats och importera dem. Resten fungerar likadant.
+@ german-bank, import, review
+
+## german-bank | Länka en tysk bank | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, tyskland
+Saldima talar direkt med tyska banker över FinTS, utan något emellan, och läser bara.
+1. Tryck på {{Linked banks}} i {{More}}, sedan på {{Link a bank}}, och välj Tyskland.
+2. Skriv banknumret, som har åtta siffror, och ditt användarnamn och din PIN-kod för internetbanken.
+3. Finns din bank inte i listan skriver du dess FinTS-adress också. Den står på bankens hjälpsidor.
+4. Tryck på {{Connect}} och bekräfta med en TAN-kod eller i bankens app.
+5. Välj kontona och tryck på {{Link}}.
+De flesta banker ber dig bekräfta igen efter några månader. Det är deras regel.
+> Spara PIN-koden i nyckelringen bara om du vill. Utan det skriver du den varje gång.
+@ link, review
+
+## import | Importera ett kontoutdrag | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, ladda ner, ladda upp, kontoutdrag
+1. Ladda ner transaktionerna för ett konto på bankens webbplats. QFX eller OFX är bäst, sedan QIF eller CSV.
+2. Tryck på {{Import statements}} i {{Review}} eller {{More}} och välj filerna. Du kan välja flera på en gång.
+3. Välj kontot de hör till och titta på de första raderna. Är pengar in och pengar ut omkastade, tryck på {{Turn around}}.
+4. Tryck på {{Add}}. Transaktionerna väntar i {{Review}}.
+Du kan importera filer som överlappar. Det som kom tidigare utelämnas.
+> Har du bara en PDF kan en assistent läsa den, med din egen nyckel. Saldima kontrollerar att allt går ihop med utgående saldo på öret. Gör det inte det tas inget in.
+@ review, reconcile, assistant, year
+
+## review | Sortera nya transaktioner | -
+? kategorisera, inkorg, bekräfta, kategori, väntande, förslag
+Allt från din bank och från importerade filer väntar i {{Review}} och räknas först när du bekräftar det.
+1. Titta på den föreslagna kategorin. Saldima lär sig av vad du valt för samma butik tidigare.
+2. Tryck på den för att välja en annan.
+3. Tryck på {{Confirm}}, eller bekräfta alla som har en kategori på en gång.
+- {{Match}} kopplar den till något som redan finns i din bok, så att den inte räknas två gånger.
+- {{Record payment}} betalar en obetald faktura eller leverantörsfaktura med den.
+- {{Skip}} utelämnar den. Du kan ta tillbaka den under {{Skipped}}.
+> Tio minuter i veckan är lättare än en hel dag i mars.
+@ match, customer-pays, transfer
+
+## match | När något finns två gånger i din bok | -
+? dubblett, dubbel, två gånger, matcha, samma
+Det händer när du bokför ett köp för hand och banken rapporterar det senare.
+I {{Review}} markerar Saldima det som verkar finnas i din bok redan: samma konto och belopp, med högst tre dagars skillnad.
+- Tryck på {{Match}} för att koppla ihop de två. Inget läggs till, och din kategori och ditt kvitto är kvar.
+- Tryck på {{Not the same}} om du verkligen köpte samma sak två gånger.
+- När många stämmer kan du göra alla med ett tryck.
+Finns båda redan i din bok, öppna den utan kvitto och radera den.
+@ review, change
+
+## reconcile | Stäm av din bok mot ett kontoutdrag | reconcile
+? stämma av, saldo, bocka av, kontoutdrag, månadsslut, bokslut
+Avstämning visar att din bok och banken säger samma sak. Gör det en gång i månaden för varje bankkonto och kort.
+1. Tryck på {{Reconcile}} i {{More}} och välj kontot.
+2. Skriv kontoutdragets datum och utgående saldo.
+3. Bocka av allt som står på kontoutdraget. Det som banken har bekräftat är redan avbockat.
+4. När det står {{It adds up}} trycker du på {{Finish}}.
+Inte tid nog? Tryck på {{Close}} och spara bockarna till senare.
+- {{Enter what is missing}} öppnar en ny post med beloppet som är kvar, för en avgift eller ränta som bara kontoutdraget känner till.
+- {{Show the entry}}, när du håller fingret på en rad, öppnar den så att du kan rätta den.
+- {{With the accounts inside}} är för ett kontoutdrag som täcker flera konton. Aktier kan också stämmas av: skriv hur många mäklaren säger att du har.
+> Är bara några få kvar prövar {{Find what adds up}} varje kombination av dem och bockar av den som passar.
+@ difference, import, limits
+
+## difference | När det inte går ihop
+? skillnad, fel, differens, stämmer inte, obalans
+Titta på skillnaden som är kvar. Den säger ofta vad som är fel.
+- Den är beloppet av en transaktion: den saknas, eller finns två gånger i boken.
+- Den är dubbla beloppet av en: den bokfördes åt fel håll, som pengar in och inte ut.
+- Den går att dela med 9: två siffror är omkastade, till exempel 54 för 45.
+- Den är liten och kommer varje månad: en bankavgift eller ränta som inte bokfördes.
+Kontrollera ingående saldo också. Är det inte det från ditt senaste kontoutdrag har något avstämt ändrats eller raderats sedan dess.
+> Skriv skillnaden i {{Find}}. Då söks beloppet i hela din bok.
+{{Balances}}, överst på ett bankkonto eller kort, säger vad det är i dag, med allt som är bokfört, bekräftat och avstämt.
+@ reconcile, match, change
+
+## checks | Skriv ut checkar | checks
+? check, skriva ut, betala med check
+1. Tryck på {{Print checks}} i {{More}} och välj bankkontot.
+2. Välj betalningarna. För en enda betalning öppnar du den och trycker på {{Print check}} under punkterna.
+3. Välj dina checkars layout och vilken som är först på arket.
+4. Skriv ut på vanligt papper och håll det mot en check. Under {{Options}} kan du flytta allt lite grann.
+> Ställ in skrivaren på 100 %, inte på att anpassa till sidan.
+@ bill, change
+
+## cash | Sköt en handkassa
+? kassaskrin, kassa, bankomat, dricks, småbelopp
+1. Lägg till ett konto av typen {{Cash}}, om det inte finns något.
+2. När du tar ut pengar från banken bokför du en överföring från banken till det.
+3. Bokför det du betalar ur den som vilken kostnad som helst.
+Räkna kontanterna då och då. Är det mindre än boken säger, bokför skillnaden som en kostnad, till exempel under Övrigt.
+> Ett kvitto för varje belopp är värt mer än en perfekt räkning.
+@ transfer, receipt
+
+# Guider för ditt företag
+
+## business-start | Lägg upp bokföringen för ett företag
+? börja, litet företag, frilans, egenföretagare, enskild firma, separat
+En eftermiddag nu sparar en vecka vid årets slut.
+1. Börja en egen bok för företaget, med startkonton för ett företag. Ha dina privata pengar i en annan bok.
+2. Använd ett bankkonto och ett kort bara för företaget. Det gör mer för en ren bokföring än något program.
+3. Länka banken, eller importera dess kontoutdrag sedan årets början.
+4. Tryck på {{Your business}} i {{More}} och skriv namnet, adressen och skattenumret som ska stå på dina fakturor.
+5. I {{Invoices and bills}} väljer du när en faktura räknas som intäkt: när den är betald, eller på sitt eget datum. Använd det som din deklaration använder.
+6. Tar du ut moms lägger du till den under {{Sales taxes}}.
+7. Bokför det du har satt in i företaget som {{Equity}}.
+Gör det sedan till en vana: sortera {{Review}} en gång i veckan, stäm av en gång i månaden, och titta på resultaträkningen då.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Kontantprincipen eller bokföringsmässigt?
+? skillnad mellan kontantmetoden och faktureringsmetoden, metod, när räknas intäkt
+De två sätten skiljer sig i när något räknas.
+- När den är betald (kontantprincipen): en faktura räknas som intäkt den dag pengarna kommer, och en leverantörsfaktura som kostnad den dag du betalar den. Det är enklare, och många små företag använder det.
+- På sitt eget datum (bokföringsmässiga grunder): en faktura räknas den dag du skriver den, vare sig den är betald eller inte. Det visar bättre hur en månad verkligen gick, och större företag måste ofta använda det.
+Du väljer en gång, i {{Invoices and bills}} under punkterna. Det gäller både fakturor och leverantörsfakturor.
+> Använd det sätt som din deklaration använder. Är du osäker, fråga den som gör den innan du börjar. Att ändra senare kan kräva tillstånd från skattemyndigheten.
+@ invoice, bill, taxes
+
+## invoice | Skriv och skicka en faktura | invoices
+? fakturera en kund, sälja, ta betalt, offert, skicka, pdf
+1. Tryck på {{Invoices and bills}} i {{More}}, och sedan på +.
+2. Välj en kund, eller skriv ett nytt namn.
+3. För varje rad skriver du vad det gäller, hur många, priset och intäktens kategori.
+4. Ange datumet och när den förfaller. Betalningsvillkor kan göra det åt dig.
+5. Tryck på {{Save}}. Nu är den ett utkast, och finns inte på något konto än.
+6. Öppna den, kontrollera den och bokför den.
+7. Tryck på {{Print or send}} för att dela den som PDF.
+Titta före den första på sidans inställningar för din logotyp och några ord i slutet, till exempel hur man betalar dig.
+{{Move up}} och {{Move down}} ändrar radernas ordning.
+> Något fel efter att den bokförts? {{Turn back into a draft}}, ändra den och bokför den igen. När en kund har fått den är en kreditfaktura renare.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | När en kund betalar | invoices
+? betalning, mottaget, betald faktura, insättning, check från kund
+Är din bank länkad, vänta tills pengarna dyker upp i {{Review}}. Saldima ser att de passar en obetald faktura. Tryck på {{Record payment}}.
+Annars:
+1. Öppna fakturan och tryck på {{Record a payment}}.
+2. Skriv hur mycket som kom, när och på vilket konto.
+3. Tryck på {{Save}}.
+- En del av den: ange det som kom. Resten är fortfarande obetalt.
+- För mycket: resten sparas som betalt i förskott, och du kan använda det för nästa faktura.
+- En insättning för flera fakturor: välj dem tillsammans när du sorterar insättningen i {{Review}}.
+> Bokför aldrig pengarna som intäkt själv när det finns en faktura för dem. Då räknas de två gånger.
+@ invoice, late, prepaid
+
+## prepaid | Förskott och pengar betalda i förväg | invoices
+? förskott, handpenning, delbetalning, betalt för mycket
+Betalade en kund mer än fakturan gällde? Bokför allt som betalningen. Resten visas i {{Invoices and bills}} under {{Paid ahead}}. Öppna kundens nästa faktura och använd det där.
+Ett förskott innan det finns någon faktura är ingen intäkt än. Du är skyldig arbetet, eller pengarna tillbaka.
+1. Lägg till ett konto av typen {{Something you owe}}, till exempel Förskott från kunder.
+2. När förskottet kommer väljer du det kontot som dess kategori.
+3. På fakturan för arbetet lägger du till en rad ”Avgår förskott” med ett pris under noll, till exempel -200, och samma konto som kategori.
+4. Bokför den. Kunden är skyldig resten, och Förskott från kunder är tillbaka på noll.
+Blir arbetet aldrig av, ge tillbaka pengarna med en överföring från banken till Förskott från kunder.
+> Enligt kontantprincipen vill många skattemyndigheter att ett förskott räknas som intäkt den dag det kommer. Fråga den som gör din deklaration.
+@ customer-pays, credit-note
+
+## late | Vem som fortfarande är skyldig dig | customers
+? förfallet, åldersanalys, kundfordran, obetalt, påminnelse, inkasso
+{{Invoices and bills}} visar överst vad som är obetalt och vad som är förfallet, även på första sidan i {{Accounts}}. Tryck på det för att se det efter ålder: inte förfallet än, 1 till 30 dagar sent, och så vidare.
+- För en kund öppnar du {{Customers}}, väljer namnet och trycker på {{Invoices and payments}}. Du kan skicka den listan som påminnelse.
+- Ring innan du skriver. De flesta sena betalningar är en faktura som kommit bort.
+- Kortare villkor och en liten rabatt för tidig betalning hjälper mer än en tredje påminnelse.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | När en kund aldrig betalar
+? skriva av, kundförlust, osäker fordran, förlust
+Enligt kontantprincipen blev en obetald faktura aldrig en intäkt, så det finns inget att dra av i deklarationen. Skriv en kreditfaktura för den, så att den inte längre visas som obetald.
+Enligt bokföringsmässiga grunder räknades den som intäkt. Ta tillbaka det:
+1. Ge kunden en kreditfaktura på det obetalda beloppet, med samma intäktskategori som fakturan.
+2. Bokför den och använd den för fakturan. Båda är avslutade, och din vinst är så mycket mindre.
+> Skriv ner varför du gav upp den, och spara det du skickade. En skattemyndighet kan fråga.
+@ credit-note, cash-accrual, late
+
+## credit-note | Ge en återbetalning eller en kreditfaktura | invoices
+? återbetalning, retur, annullera faktura, rättelse, pengar tillbaka
+En kreditfaktura tar tillbaka hela eller en del av en faktura som kunden redan har.
+1. Tryck på punkterna i {{Invoices and bills}}, och sedan på {{New credit note}}.
+2. Välj kunden och ange det du tar tillbaka, som positiva belopp.
+3. Spara den och bokför den.
+4. Använd den för en faktura som fortfarande är obetald, eller bokför pengarna som du ger tillbaka.
+@ invoice, prepaid
+
+## bill | Bokför och betala en leverantörsfaktura | vendors
+? leverantör, leverantörsskuld, skyldig, förfaller
+Bokför en leverantörsfaktura när den kommer och betalas senare. Betalar du genast räcker det med en enkel kostnad.
+1. Välj {{Bills}} i {{Invoices and bills}} och tryck på +.
+2. Välj leverantören och skriv numret som står på fakturan.
+3. Ange raderna med sina kostnadskategorier, och när den förfaller. Spara och bokför den.
+4. När du betalar öppnar du den och trycker på {{Record a payment}}, eller bokför det från {{Review}} när banken rapporterar det.
+Första sidan i {{Accounts}} säger till när något förfaller inom en vecka.
+> Du kan debitera en kund en kostnad: välj namnet på leverantörsfakturan, så erbjuds den när du skriver kundens nästa faktura.
+@ customer-pays, terms, rebill
+
+## rebill | För kostnader vidare till en kund
+? vidarefakturera, ersättning, utlägg, debitera kund, påslag
+1. Välj kunden under {{Charge to a customer}} på leverantörsfakturan eller utlägget.
+2. Bokför och betala den som vanligt.
+3. När du skriver kundens nästa faktura trycker du på raden som lägger till kostnaderna för den kunden.
+4. Ändra priset om du lägger på något för ditt besvär.
+Varje kostnad erbjuds en gång, så inget glöms och inget debiteras två gånger.
+@ bill, invoice, jobs
+
+## jobs | Håll ihop ett projekt | jobs
+? projekt, uppdrag, avtal, ordernummer
+Ett projekt samlar alla fakturor, eller alla leverantörsfakturor, för ett arbete.
+1. Tryck på {{Jobs}} i {{More}}, och sedan på {{New job}}.
+2. Välj kunden, ge det ett namn och skriv kundens eget ordernummer under {{Reference}} om det finns ett.
+3. Välj projektet när du skriver en faktura.
+Öppna projektet och tryck på {{Invoices and payments}} för att se allt om det.
+@ invoice, rebill
+
+## terms | Betalningsvillkor och rabatter | terms
+? 30 dagar netto, förfallodag, tidig betalning, rabatt
+Villkor säger när en faktura förfaller, och vad som dras av för tidig betalning.
+1. Tryck på {{Payment terms}} i {{More}} och lägg till ett, till exempel ”30 dagar”.
+2. Ange efter hur många dagar den förfaller, eller vilken dag i månaden.
+3. Om du vill, lägg till en rabatt i procent och hur länge den gäller.
+Välj villkoren på en faktura, eller på kunden, vars nya fakturor då alla börjar med dem.
+En vanlig rabatt för en kund anges också på kunden, under {{More}}.
+@ invoice, late
+
+## sales-tax | Ta in och betala moms | salesTaxes
+? moms, vat, gst, skatt, redovisa, momsdeklaration
+Momsen som kunder betalar dig är inte din intäkt. Du håller den åt skattemyndigheten.
+1. Tryck på {{Sales taxes}} i {{More}} och lägg till en: dess namn, dess sats och ett konto bland dina skulder där den väntar.
+2. Välj den på raderna i dina fakturor. Ange om priset innehåller momsen.
+3. I slutet av perioden öppnar du rapporten {{Sales tax statement}}. Den visar vad du sålde och vilken moms som hör till.
+4. När du betalar skattemyndigheten bokför du en överföring från banken till kontot där momsen väntade. Det är ingen kostnad.
+- Får du tillbaka momsen på dina egna inköp väljer du en moms på leverantörsfakturor också, med ett eget konto.
+- Får du inte det är den en del av vad saken kostade.
+> Flytta momsen till ett sparkonto när den kommer in. Då finns den där när den ska betalas.
+@ invoice, bill, taxes
+
+## employee | Betala tillbaka vad en medarbetare lagt ut | employees
+? reseräkning, ersättning, utlägg, resa, milersättning, företagskort
+1. Tryck på punkterna i {{Invoices and bills}}, och sedan på {{New expense voucher}}.
+2. Välj medarbetaren eller skriv ett nytt namn, och ange varje sak som köptes.
+3. Bokför det.
+4. När du betalar tillbaka det öppnar du det och bokför betalningen.
+Har medarbetaren ett av företagets kort väljer du det kortet på medarbetaren. Rader som betalats med det betalas inte tillbaka.
+@ bill, rebill, payroll
+
+## payroll | Bokför löner
+? lön, löner, avdrag, medarbetare, skatt, lönebesked, brutto, netto
+Saldima räknar inte ut skatt och avgifter på löner. Det gör ett löneprogram eller din redovisningskonsult. Så här hamnar deras siffror i din bok.
+Av en bruttolön på 2 000 med 400 i avdragen skatt når 1 600 medarbetaren:
+1. Börja en ny post och välj {{Expense}}, betald från banken, på 1 600.
+2. Tryck på {{Split…}}. Sätt 2 000 på Löner.
+3. Sätt -400 på ett skuldkonto som Löneskatter.
+4. Bokför din egen del av avgifterna som en kostnad som också går till Löneskatter.
+5. När du betalar skattemyndigheten bokför du en överföring från banken till Löneskatter.
+Efter det ska Löneskatter vara tillbaka på noll. Är det inte det har något inte betalats eller inte bokförts.
+> Spara den med {{Repeat…}} och ändra beloppen varje gång.
+@ split, repeat, owner
+
+## owner | Betala dig själv, och sätt in pengar
+? betala mig själv, uttag, insättning, lön, ägare, eget kapital, privat
+Det som en ensam ägare tar ut är ingen kostnad och ingen lön. Det är dina egna pengar som lämnar företaget.
+1. Lägg till två konton av typen {{Equity}}: Egna insättningar och Egna uttag.
+2. När du tar ut pengar bokför du en överföring från banken till Egna uttag.
+3. När du sätter in pengar bokför du en överföring från Egna insättningar till banken.
+Köpte du något privat med företagets kort? Välj Egna uttag som dess kategori i {{Review}}. Betalade du något för företaget med egna pengar? Bokför kostnaden, betald från Egna insättningar.
+> I ett aktiebolag får ägare som arbetar där oftast en lön. Fråga din redovisningskonsult vad som gäller för dig.
+@ kinds, payroll, transfer
+
+## equipment | Köp utrustning och skriv av den
+? avskrivning, anläggningstillgång, dator, maskin, fordon, inventarier
+Något som du använder i flera år är först en tillgång. Dess kostnad blir en kostnad lite i taget.
+1. Lägg till ett konto av typen {{Something you own}}, till exempel Utrustning, och ett inuti det för det som skrivits av.
+2. När du köper den bokför du en överföring från banken till Utrustning.
+3. En gång om året, eller en gång i månaden, bokför du en kostnad under Avskrivning, betald från kontot för det som skrivits av.
+Exempel: en maskin för 5 000 som håller i fem år ger 1 000 i avskrivning varje år.
+> Skatteregler låter dig ibland dra av allt första året, eller har fasta tider för varje slags sak. Fråga din redovisningskonsult om beloppen, och låt boken följa dem.
+@ repeat, year-close, taxes
+
+## loan | Ta ett lån och betala av det | scheduled
+? bolån, billån, ränta, amortering, låna
+En betalning har två delar. Det som betalar av lånet är ingen kostnad. Räntan är det.
+1. Lägg till ett konto av typen {{Something you owe}} för lånet.
+2. När pengarna kommer bokför du en överföring från lånet till banken. För ett köp som lånet betalar, överför från lånet till det du köpte.
+3. Tryck på + i {{Scheduled}} och ställ in betalningen så som den upprepas.
+4. Tryck på {{Pay back a loan…}} och skriv vad som är kvar att betala, räntan per år och hur många betalningar som är kvar.
+5. Välj lånet för den första delen och en kostnad som Ränta för den andra.
+{{Every payment}} visar vad varje betalning betalar av, och vad som är kvar efter den.
+> Jämför lånets saldo med bankens årsbesked, och rätta skillnaden som ränta.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Vad kommer ett lån att kosta? | loan
+? lånekalkylator, betalning, räntesats, bolån, hur mycket kan jag låna
+Fyra tal om ett lån ger det femte: skulden, räntan, antalet betalningar, varje betalning och det som är kvar i slutet.
+1. Tryck på {{Loan calculator}} i {{More}}.
+2. Under {{Work out}} väljer du vad du vill veta.
+3. Skriv de andra fyra. Svaret visas genast.
+4. Om avtalet säger det, ändra hur ofta du betalar och hur ofta ränta läggs till.
+> Inget av det här hamnar i din bok. När du tar lånet ställer du in det under {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Pengar från kortbetalningar och nätbutiker
+? stripe, square, paypal, klarna, avgifter, utbetalning, etsy, shopify
+En betaltjänst behåller sin avgift och betalar dig resten. 100 i försäljning kommer som 97.
+1. När utbetalningen dyker upp i {{Review}} väljer du din försäljning som dess kategori och bekräftar den.
+2. Öppna posten, tryck på {{Edit}}, sedan på {{Split…}}: 100 i försäljning, och -3 under Betalavgifter.
+3. Har du många försäljningar använder du tjänstens månadsöversikt: all försäljning, alla återbetalningar, alla avgifter. Tillsammans ska de bli det som betalades ut.
+Håller tjänsten kvar pengar i flera dagar ger du den ett eget konto, som ett bankkonto. Försäljning går in, avgifter och utbetalningar går ut, och dess saldo är vad den fortfarande är skyldig dig.
+> Uppgifterna som betaltjänster skickar till skattemyndigheten visar försäljning före avgifter. Dina intäkter bör visa samma sak.
+@ split, reconcile, taxes
+
+## month-end | Avsluta en månad på en halvtimme
+? checklista, rutin, varje månad, vana, månadsbokslut
+1. Sortera allt i {{Review}}.
+2. Stäm av varje bankkonto och kort mot dess kontoutdrag.
+3. Bokför det som ingen bank ser: kontanter, körda mil, avskrivningar.
+4. Titta på {{Invoices and bills}}: skriv det som saknas, och fråga efter det som är sent.
+5. Öppna resultaträkningen och jämför den med månaden före. Tryck på en rad som förvånar dig.
+6. Flytta pengarna till skatten till sparkontot.
+7. Tryck på {{Check and repair}} i {{More}}. Det hittar poster som tappat en sida.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Gör dig klar för deklarationen | taxReport
+? schedule c, deklaration, skatteverket, avdrag, redovisningskonsult, årsslut
+1. Avsluta och stäm av årets sista månad.
+2. Gå igenom resultaträkningen för hela året. Finns något under Övrigt som hör hemma någon annanstans?
+3. I USA öppnar du rapporten {{US tax return}}. Välj vilken rad varje konto hör till. Det gör du en gång.
+4. Dela rapporten som PDF, eller som fil för skatteprogram.
+5. Ge din redovisningskonsult resultaträkningen, balansräkningen och huvudboken, eller hela boken.
+Överallt annars har årets resultaträkning siffrorna som din blankett frågar efter.
+> Den här hjälpen förklarar hur man för bok. Den är ingen skatterådgivning, och regler skiljer sig från plats till plats.
+@ income-statement, year-close, card-fees
+
+## year-close | Stäng ett år | yearClosing
+? bokslutsposter, balanserad vinst, nytt år, årsslut, bokslut
+Du måste inte. Rapporter visar varje år för sig, och intäkter och kostnader börjar på noll i vart och ett.
+Stäng ett år om din redovisningskonsult vill det, eller om du vill ha intäkter och kostnader på noll i listan med konton:
+1. Gör en säkerhetskopia.
+2. Tryck på {{Close a year}} i {{More}} och välj årets sista dag.
+3. Välj kontot för eget kapital som får vinsten, till exempel Balanserad vinst.
+4. Tryck på {{Close the year}}.
+Det lägger till poster den dagen och raderar inget. Du kan ångra det på samma ställe.
+> Lås gamla poster under {{Book options}}, så att de inte ändras av misstag.
+@ locked, taxes, backup
+
+# Rapporter och planering
+
+## reports | Hitta bland rapporterna | reports
+? skriva ut, exportera, pdf, kalkylblad, jämföra, inställningar
+Tryck på {{All reports}} i {{More}}. De här tre svarar på de flesta frågor:
+- {{Balance sheet}}: vad har jag och är jag skyldig den här dagen?
+- {{Income statement}}: vad tjänade och gjorde jag av med under den här tiden?
+- {{Cash flow}}: varför är det mer eller mindre pengar på banken?
+I varje rapport:
+1. Tryck på perioden överst för att välja en annan.
+2. Tryck på en rad för att se vad som ligger bakom den.
+3. Tryck på {{Options}} för fler eller färre detaljer, eller för att ställa månader eller år bredvid varandra.
+4. Tryck på {{Share}} för en PDF eller ett kalkylblad.
+{{Save this report}} behåller dess inställningar, så att du hittar den överst nästa gång.
+Dra nedåt i en rapport för att söka efter ett ord i den.
+För papper öppnar du PDF:en och väljer {{Look}} i dess meny: färg, typsnitt, ditt namn och din logotyp överst, och en rad nederst.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Läs en balansräkning | reports
+? tillgångar, skulder, eget kapital, nettoförmögenhet, ekonomisk ställning
+Den visar en dag. Det du äger står på ena sidan. Det du är skyldig, och det som är ditt, står på den andra. Båda är alltid lika.
+- Kan du betala det som snart förfaller? Jämför kontanter och det kunder är skyldiga dig med kort, leverantörsfakturor och skatter.
+- Växer det egna kapitalet från år till år? Då tjänar företaget mer än du tar ut.
+- Finns det ett saldo där du inte väntar dig något, till exempel på Löneskatter? Något har inte betalats eller inte bokförts.
+> En bank vill se den här innan den lånar ut pengar till dig, tillsammans med resultaträkningen.
+@ kinds, income-statement, imbalance
+
+## income-statement | Läs en resultaträkning | reports
+? vinst och förlust, resultat, marginal, intäkter
+Den visar en tid: vad som kom in, vad som gick ut och vad som är kvar. Den sista raden är din vinst.
+- Ställ tolv månader bredvid varandra under {{Options}}. Månader som sticker ut är värda en titt.
+- Jämför varje kostnad med dina intäkter. En hyra som var 10 % och nu är 20 % säger att försäljningen har sjunkit.
+- Vinst är inte kontanter. Att betala av ett lån eller köpa en maskin tar pengar från banken och finns inte här. Titta på kassaflödet för det.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Vart pengarna tog vägen | reports
+? kassaflöde, vinst men inga pengar, banksaldo
+Du gick med vinst, och kontot är tomt? Den här rapporten visar varför. Den visar allt som kom in på dina bankkonton och allt som lämnade dem, vad det än var.
+Ofta är det något av det här:
+- kunder har inte betalat än
+- ett lån betalades av
+- utrustning eller varor köptes
+- du tog ut mer än du tjänade
+- förra årets skatt betalades
+{{Balance forecast}} ser framåt: den visar hur ditt saldo utvecklas med allt som är planerat.
+@ income-statement, repeat, owner
+
+## own-reports | Använd en rapport skriven för GnuCash | reports
+? scheme, scm, egen rapport, guile, anpassad
+Har någon skrivit en rapport för GnuCash, i en fil som slutar på .scm? Den kan fungera här också.
+1. Lägg filen i appen Filer.
+2. Öppna menyn överst i {{All reports}} och tryck på {{Add a report file}}.
+3. Rapporten står nu under {{From files}}. {{Options}} visar vad som kan väljas i den.
+4. {{Text of the file}} i menyn {{Share}} visar vad filen gör.
+En sådan fil kan läsa den öppna boken och rita en sida. Den kan inte ändra boken, öppna andra filer eller nå internet.
+- Diagram ritas enklare än på en dator.
+- Svep filens rapport åt vänster för att radera den.
+@ reports
+
+## budget | Planera med en budget | budget
+? budget, plan, mål, begränsa utgifter, prognos
+1. Tryck på {{Budget}} i {{More}}, och sedan på {{Make a budget}}.
+2. Välj när den börjar och hur lång varje period är.
+3. Börja med förra årets belopp, eller med ingenting.
+4. Tryck på ett konto för att ändra dess belopp, för en period eller för alla.
+Titta sedan en gång i veckan. Varje rad säger hur mycket som är kvar.
+- {{Fill in from the past…}}, i menyn eller på ett konto, planerar det som verkligen hände från en viss dag. Det kan ge varje period samma belopp, och avrunda det.
+- På ett konto gör {{Add this amount}} och {{Change by percent}} många perioder större eller mindre på en gång.
+- {{Left to plan}} är det som kommer in och inte har något ändamål än. Vid noll har varje slant ett.
+> Planera det stora först: hyra, löner, skatter. Det lilla avgör sällan något.
+@ limits, income-statement
+
+## limits | Få veta när ett saldo är för högt eller för lågt | accounts
+? varning, avisering, lägsta saldo, övertrassering, kreditgräns
+1. Håll fingret på kontot i {{Show all accounts}} och tryck på {{Edit account}}.
+2. Skriv ett högsta saldo, ett lägsta, eller båda. Ett minustecken tillåter övertrassering.
+3. Tryck på {{Save}}.
+När dagens saldo ligger utanför säger listan med konton det.
+Använd det för ett bankkonto som kräver ett lägsta saldo, eller för ett kort som du vill hålla under ett belopp.
+@ accounts, budget
+
+# Aktier och andra valutor
+
+## shares | Köp och sälj aktier | securities
+? aktie, fond, etf, investera, mäklare, värdepapper, utdelning, split
+1. Lägg till ett konto av typen {{Shares}} eller {{Fund}} inuti ditt konto hos mäklaren, med dess symbol.
+2. Öppna det, tryck på + och välj {{Buy}}, {{Sell}}, {{Dividend}} eller {{Split (shares)}}.
+3. Skriv hur många, priset och avgiften.
+När du säljer räknar Saldima ut vinsten som om de äldsta aktierna gick först. Du kan skriva en annan.
+- En utdelning är en intäkt, betald till dina kontanter.
+- Används den till att köpa fler aktier bokför du utdelningen och sedan köpet.
+- En split ändrar hur många du har, inte vad de kostade.
+> Rapporten {{Investment gains}} visar vad var och en har tjänat hittills.
+@ prices, currencies
+
+## prices | Håll priser aktuella | prices
+? kurser, aktiekurs, växelkurs, alpha vantage, på nätet
+Rapporter behöver ett pris för aktier och andra valutor på sin dag.
+- Tryck på {{Prices}} i {{More}}, och sedan på + för att skriva ett.
+- Eller slå på {{Online prices}} med din egen gratis nyckel från Alpha Vantage. Priser hämtas då när du ber om det, och aldrig av sig själva.
+- Många priser på en gång kan komma från en CSV-fil, under {{Import lists from CSV}}.
+Varje köp och varje växling lämnar också ett pris för sin dag.
+@ shares, currencies, csv
+
+## currencies | Konton i andra valutor
+? utländsk, växla, euro, resa, flera valutor
+Varje konto har en valuta. Din bok har också en, och rapporter är i den.
+1. Lägg till kontot och välj dess valuta.
+2. När pengar flyttas mellan två valutor skriver du båda beloppen: det som gick och det som kom fram. Saldima räknar ut kursen.
+3. Håll växelkursen aktuell under {{Prices}}, så att balansräkningen stämmer.
+När en kurs ändras blir det du har värt mer eller mindre i din egen valuta. Balansräkningen visar det som orealiserad vinst.
+@ prices, transfer
+
+# Din bok och dina filer
+
+## backup | Säkerhetskopiera din bok | backup
+? icloud, återställa, borttappad telefon, ny telefon, kopia, lösenord
+Din bok finns bara på den här iPhonen. Försvinner telefonen så försvinner boken, om det inte finns en säkerhetskopia.
+1. Tryck på {{Backup}} i {{More}}.
+2. Välj en mapp i iCloud Drive, eller en annan plats som inte bara finns på den här telefonen.
+3. Lås den med ett lösenord om andra kommer åt mappen. Skriv upp lösenordet. Ingen kan återskapa det.
+Saldima sparar sedan en säkerhetskopia när du öppnar eller lämnar appen och något har ändrats. En sparas för varje dag med ändringar.
+För att gå tillbaka, eller flytta till en ny telefon, trycker du på böckerna i {{Accounts}}, sedan på {{Open a GnuCash file or backup}}, och väljer en säkerhetskopia från den mappen.
+> Prova det en gång, innan du behöver det.
+@ copy, step
+
+## step | Arbeta på telefonen och i GnuCash på datorn | file
+? synka, dator, båda, dela, icloud, dropbox
+Saldima kan hålla en bok i fas med en GnuCash-fil.
+1. Lägg filen i iCloud Drive, eller någon annanstans som båda enheterna når.
+2. Tryck på {{GnuCash file}} i {{More}} och välj den.
+Ändringar på endera sidan förs över till den andra när du öppnar eller lämnar Saldima.
+- Stäng boken i GnuCash på datorn innan du bokför något på telefonen, och öppna den igen där efteråt.
+- Har båda ändrats kastas inget. Du får frågan vilken som ska användas, och den andra sparas som en egen bok.
+@ open, backup
+
+## copy | Ta med dig allt | copy
+? exportera, dela, redovisningskonsult, lämna, zip, egna data
+Tryck på {{Save a copy to Files}} i {{More}}. Du får en zip-fil med GnuCash-filen, dina kvitton, dina kontoutdrag och listan med banktransaktioner.
+GnuCash på datorn, som är gratis, öppnar filen i Windows, macOS och Linux. Det gör också din redovisningskonsults, om de använder det.
+> Zip-filen är inte låst. Skicka den inte med vanlig e-post.
+@ csv, backup
+
+## csv | Kalkylblad: exportera och importera listor | exportLists
+? excel, numbers, csv, tabell, kunder, prislista, kontolista
+{{Export to CSV}} skriver alla dina konton, eller alla poster under en tid, som en tabell för Excel eller Numbers.
+{{Import lists from CSV}} tar in konton, priser, kunder eller leverantörer:
+1. Välj vad som finns i filen, och sedan filen.
+2. Titta på vad varje rad skulle göra. Inget har ändrats än.
+3. Tryck på {{Add}}.
+Filens första rad bör namnge kolumnerna, till exempel company, name, email. Exportera dina konton och öppna filen för att se hur den ska se ut.
+> För transaktioner från en bank använder du {{Import statements}} och inte det här.
+@ import, copy
+
+## lock | Vem som kan se din bok
+? säkerhet, face id, kod, integritet, kryptering
+- Saldima öppnas bara med Face ID, Touch ID eller din kod. Under {{Settings}} väljer du hur snart appen låses.
+- Filerna är krypterade av iOS och kan inte läsas medan telefonen är låst.
+- Det finns ingen server. Inget om dig eller din bok samlas in.
+- Saldima ansluter bara dit du säger: din banks tjänst, priser med din egen nyckel och en assistent med din egen nyckel. Före första gången ser du vad en assistent får.
+- Banklänkar, nycklar och lösenord finns i den här telefonens nyckelring, och inte i säkerhetskopior. På en ny telefon länkar du din bank igen.
+@ backup, assistant
+
+## assistant | Låt en assistent hjälpa till | assistant
+? ai, claude, openai, chatgpt, api-nyckel, automatiskt
+Saldima fungerar utan en. Med din egen nyckel till Claude, OpenAI eller OpenCode kan en assistent göra två saker:
+- läsa kontoutdrag som du bara har som PDF
+- föreslå kategorier för butiker som är nya för din bok
+1. Tryck på {{Assistant}} i {{More}} och välj en tjänst.
+2. Skaffa en nyckel på dess webbplats. Du behöver kredit där. Ett abonnemang på dess chattapp är något annat.
+3. Klistra in nyckeln och tryck på {{Connect}}.
+Du ser vad som skickas före första gången. Konto- och kortnummer tas bort innan dess.
+> Assistenter gör misstag. Saldima kontrollerar summor på öret, och markerar det som en assistent inte var säker på.
+@ import, year, lock
+
+## year | Kom ikapp ett helt år | importStatements
+? efter, komma ikapp, skokartong, ett års kontoutdrag, sent
+Det är januari, och inget är bokfört? Det tar en kväll.
+1. Ladda ner hela årets kontoutdrag för varje konto och kort, som QFX, OFX eller CSV om du kan.
+2. Tryck på {{Import statements}} och välj alla filer för det första kontot tillsammans.
+3. Gå igenom månaderna i ordning. När du har valt en kategori för en butik får de senare månaderna den av sig själva.
+4. När en månad är komplett trycker du på {{Save and reconcile}}.
+5. Gör de andra kontona. Kortets betalningar matchas med banken och räknas en gång.
+6. Titta på årets resultaträkning, månad för månad. En månad utan hyra är en månad där något saknas.
+> Börja med kontot som har mest. Det andra går mycket fortare.
+@ import, review, taxes
+
+## locked | Lås det som är avslutat | bookOptions
+? skrivskyddad, skydda, frysa, stängd period
+1. Tryck på {{Book options}} i {{More}}.
+2. Slå på {{Lock old entries}} och ange efter hur många dagar.
+Äldre poster kan då läsas och stämmas av, men inte ändras, raderas eller få något tillagt. GnuCash på datorn följer samma inställning.
+Måste du rätta något, slå av det, rätta det och slå på det igen.
+En del poster är låsta av en annan orsak: de skrevs av en faktura, eller de är makulerade. Ändra fakturan, eller ångra makuleringen.
+@ change, year-close
+
+# När något är fel
+
+## imbalance | Imbalance och Orphan | check
+? imbalance, orphan, obalans, saknad kategori, oplacerat
+De här kontona samlar pengar som inte har någon riktig plats än: en post som tappat en sida, eller en från ett annat program som aldrig haft den.
+De ska vara tomma. Är de inte det visar första sidan i {{Accounts}} det.
+1. Tryck på raden för att se vad som finns där.
+2. Öppna varje post, tryck på {{Edit}} och välj rätt kategori.
+{{Check and repair}}, under {{More}}, går igenom hela boken efter sådana poster. Det säger vad det hittade innan det ändrar något.
+@ change, month-end
+
+## merge | Två konton för samma sak | accounts
+? slå ihop, sammanfoga, dubbelt konto, flytta transaktioner
+1. Håll fingret på det du inte vill behålla i {{Show all accounts}} och tryck på {{Edit account}}.
+2. Tryck på {{Delete account}}, och sedan på {{Move its transactions…}}.
+3. Välj det du behåller.
+Alla dess transaktioner flyttas dit, och inget går förlorat. Båda kontona måste ha samma valuta.
+@ accounts
+
+## missing | Något finns inte där
+? borta, försvunnet, hittar inte, tomt, dolt
+- Ett konto saknas i listan: det kan vara dolt, eller så hade det inga transaktioner än. Tryck på punkterna och slå på {{Show hidden and unused}}.
+- En transaktion saknas: titta i {{Review}}, även under {{Skipped}}. Den räknas först när den har bekräftats.
+- Banken kommer inte med något nytt: tryck på {{Check bank now}}. En kortbetalning kan ta några dagar innan banken rapporterar den.
+- Hela boken ser annorlunda ut: är en annan bok öppen? Tryck på böckerna uppe till vänster i {{Accounts}}.
+- Något raderades: öppna gårdagens säkerhetskopia som en egen bok, och bokför det igen.
+@ find, backup, link
+
+## words | Ord som redovisare använder
+? ordlista, ordbok, definition, betydelse, begrepp
+- Leverantörsskulder: fakturor från leverantörer som du inte har betalat än.
+- Kundfordringar: fakturor som kunder inte har betalat än.
+- Bokföringsmässiga grunder: att räkna något när det händer, inte när det betalas.
+- Tillgång: något som du äger.
+- Kontoplan: listan med alla konton.
+- Kredit och debet: de två sidorna av en post. Ingen av dem är bra eller dålig.
+- Avskrivning: kostnaden för något stort, fördelad över åren du använder det.
+- Eget kapital: det du äger minus det du är skyldig.
+- Räkenskapsår: de tolv månader som du deklarerar för.
+- Huvudbok: varje post, konto för konto.
+- Brutto och netto: före och efter att något dragits av.
+- Skuld: något som du är skyldig.
+- Bokföra: att skriva in något på kontona.
+- Stämma av: att jämföra din bok med ett kontoutdrag.
+- Balanserad vinst: vinst från tidigare år som stannat i företaget.
+- Råbalans: alla saldon i en lista, för att se att båda sidorna är lika.
+- Avskriva en fordran: att ge upp något och räkna det som kostnad.
+@ kinds, double
