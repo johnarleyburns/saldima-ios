@@ -1,0 +1,36 @@
+Date,Transaction ID,Number,Description,Notes,Commodity/Currency,Void Reason,Action,Memo,Full Account Name,Account Name,Amount With Sym,Amount Num.,Value With Sym,Value Num.,Reconcile,Reconcile Date,Rate/Price
+01/01/26,914e332999ba4858986e9f60b2e2b968,,Start,,CURRENCY::USD,,,,Assets:Bank,Bank,"$20,000.00",20000.00,"$20,000.00",20000.00,n,,1.00
+01/01/26,914e332999ba4858986e9f60b2e2b968,,Start,,CURRENCY::USD,,,,Equity,Equity,"-$20,000.00",-20000.00,"-$20,000.00",-20000.00,n,,1.00
+01/10/26,b390312224ab45feaeb86b3ac8d8cb9c,,Euros bought,,CURRENCY::USD,,,,Assets:Bank,Bank,"-$2,200.00",-2200.00,"-$2,200.00",-2200.00,n,,1.00
+01/10/26,b390312224ab45feaeb86b3ac8d8cb9c,,Euros bought,,CURRENCY::USD,,,,Assets:Euro bank,Euro bank,"€2,000.00",2000.00,"$2,200.00",2200.00,n,,1.10
+01/20/26,40d5c95f1b5a47dab527253a5357eafe,,Yen bought,,CURRENCY::USD,,,,Assets:Bank,Bank,-$340.00,-340.00,-$340.00,-340.00,n,,1.00
+01/20/26,40d5c95f1b5a47dab527253a5357eafe,,Yen bought,,CURRENCY::USD,,,,Assets:Yen,Yen,"JP¥50,000.",50000.,$340.00,340.00,n,,0.0068
+02/01/26,38a9c6e62ca140128f0e13f2e9574711,,Dinars bought,,CURRENCY::USD,,,,Assets:Bank,Bank,-$326.00,-326.00,-$326.00,-326.00,n,,1.00
+02/01/26,38a9c6e62ca140128f0e13f2e9574711,,Dinars bought,,CURRENCY::USD,,,,Assets:Dinars,Dinars,د.ك100.125,100.125,$326.00,326.00,n,,3 + 205/801
+02/10/26,13aa2c0766984a81b6b036f9facda2ea,,Acme bought,,CURRENCY::USD,,,,Assets:Bank,Bank,"-$1,007.00",-1007.00,"-$1,007.00",-1007.00,n,,1.00
+02/10/26,13aa2c0766984a81b6b036f9facda2ea,,Acme bought,,CURRENCY::USD,,,,Assets:Broker:Acme,Acme,10. ACME,10.,"$1,000.00",1000.00,n,,100.0000
+02/10/26,13aa2c0766984a81b6b036f9facda2ea,,Acme bought,,CURRENCY::USD,,,,Expenses:Fees,Fees,$7.00,7.00,$7.00,7.00,n,,1.00
+03/01/26,10ead2d0329d4e4d84daa06f6ec32a31,,Salary,,CURRENCY::USD,,,,Assets:Bank,Bank,"$4,000.00",4000.00,"$4,000.00",4000.00,n,,1.00
+03/01/26,10ead2d0329d4e4d84daa06f6ec32a31,,Salary,,CURRENCY::USD,,,,Income:Salary,Salary,"-$4,000.00",-4000.00,"-$4,000.00",-4000.00,n,,1.00
+05/05/26,c91b3f0dddaa4d47ae8a0ee38876a1da,,More Acme,,CURRENCY::USD,,,,Assets:Bank,Bank,"-$1,320.00",-1320.00,"-$1,320.00",-1320.00,n,,1.00
+05/05/26,c91b3f0dddaa4d47ae8a0ee38876a1da,,More Acme,,CURRENCY::USD,,,,Assets:Broker:Acme,Acme,12. ACME,12.,"$1,320.00",1320.00,n,,110.0000
+05/20/26,0707d5e59cdb4954a181e4fbf338123c,,Fund bought,,CURRENCY::USD,,,,Assets:Bank,Bank,-$500.00,-500.00,-$500.00,-500.00,n,,1.00
+05/20/26,0707d5e59cdb4954a181e4fbf338123c,,Fund bought,,CURRENCY::USD,,,,Assets:Broker:Fund,Fund,33.333 FUND,33.333,$500.00,500.00,n,,15 + 5/33333
+06/01/26,6f963f08aef94c69bd71a1988e00832c,,Food,,CURRENCY::USD,,,,Assets:Bank,Bank,-$88.10,-88.10,-$88.10,-88.10,n,,1.00
+06/01/26,6f963f08aef94c69bd71a1988e00832c,,Food,,CURRENCY::USD,,,,Expenses:Food,Food,$88.10,88.10,$88.10,88.10,n,,1.00
+07/01/26,b2457bd0002049f9b8645692ce300d96,,Lunch in Paris,,CURRENCY::USD,,,,Assets:Bank,Bank,-$23.00,-23.00,-$23.00,-23.00,n,,1.00
+07/01/26,b2457bd0002049f9b8645692ce300d96,,Lunch in Paris,,CURRENCY::USD,,,,Expenses:Paris,Paris,€20.00,20.00,$23.00,23.00,n,,1.15
+08/01/26,39fcfe0abdd54099adcf2e3bcac3c6c0,,Acme sold,,CURRENCY::USD,,,,Assets:Bank,Bank,$650.00,650.00,$650.00,650.00,n,,1.00
+08/01/26,39fcfe0abdd54099adcf2e3bcac3c6c0,,Acme sold,,CURRENCY::USD,,,,Assets:Broker:Acme,Acme,-5. ACME,-5.,-$650.00,-650.00,n,,130.0000
+09/01/26,dc227e8af4504a8cbc1ae0fa690b3378,,Euros sold,,CURRENCY::USD,,,,Assets:Bank,Bank,$590.00,590.00,$590.00,590.00,n,,1.00
+09/01/26,dc227e8af4504a8cbc1ae0fa690b3378,,Euros sold,,CURRENCY::USD,,,,Assets:Euro bank,Euro bank,-€500.00,-500.00,-$590.00,-590.00,n,,1.18
+10/01/26,14548618e93a4ed4b2becd87f354e495,,Pounds bought,,CURRENCY::USD,,,,Assets:Bank,Bank,-$130.00,-130.00,-$130.00,-130.00,n,,1.00
+10/01/26,14548618e93a4ed4b2becd87f354e495,,Pounds bought,,CURRENCY::USD,,,,Assets:Pounds,Pounds,£100.00,100.00,$130.00,130.00,n,,1.30
+04/01/26,3e03a3c5166848aebb264f7a7c58eb1a,,Euro invoice,,CURRENCY::EUR,,,,Assets:Euro bank,Euro bank,€850.50,850.50,€850.50,850.50,n,,1.00
+04/01/26,3e03a3c5166848aebb264f7a7c58eb1a,,Euro invoice,,CURRENCY::EUR,,,,Income:Euro sales,Euro sales,-€850.50,-850.50,-€850.50,-850.50,n,,1.00
+04/10/26,c2e9383d0fab40ed919dacbdec3be8d1,,Card paid,,CURRENCY::EUR,,,,Assets:Euro bank,Euro bank,-€300.00,-300.00,-€300.00,-300.00,n,,1.00
+04/10/26,c2e9383d0fab40ed919dacbdec3be8d1,,Card paid,,CURRENCY::EUR,,,,Euro card,Euro card,€300.00,300.00,€300.00,300.00,n,,1.00
+03/15/26,7b8c6c3c4b934038800230a44266ebdb,,Hotel,,CURRENCY::EUR,,,,Euro card,Euro card,-€300.00,-300.00,-€300.00,-300.00,n,,1.00
+03/15/26,7b8c6c3c4b934038800230a44266ebdb,,Hotel,,CURRENCY::EUR,,,,Expenses:Paris,Paris,€300.00,300.00,€300.00,300.00,n,,1.00
+12/15/26,a4050c8db1db4d8fb0f1e3ce57ba8d5a,,Euro dinner,,CURRENCY::EUR,,,,Euro card,Euro card,-€45.67,-45.67,-€45.67,-45.67,n,,1.00
+12/15/26,a4050c8db1db4d8fb0f1e3ce57ba8d5a,,Euro dinner,,CURRENCY::EUR,,,,Expenses:Paris,Paris,€45.67,45.67,€45.67,45.67,n,,1.00

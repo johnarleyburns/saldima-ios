@@ -1,0 +1,196 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import Foundation
+import Observation
+
+import SaldimaClient
+import SaldimaCore
+
+/// Writes the accounts or the entries of the book as a table.
+@MainActor
+@Observable
+public final class ListExportModel {
+    public static func title(of list: ExportList.List) -> String {
+        switch list {
+        case .accounts: say("All accounts")
+        case .entries: say("Entries, one line for each account")
+        case .shortEntries: say("Entries, one line for each")
+        }
+    }
+
+    public var list = ExportList.List.accounts
+    public var hasDays = false
+    public var from: Date
+    public var to: Date
+    public private(set) var isWorking = false
+    public var problem: String?
+    /// Ready to be saved.
+    public private(set) var file: (name: String, data: Data)?
+
+    private let tools: any ToolCaller
+    private let bookName: String
+    private let when: WhenText
+
+    init(tools: any ToolCaller, bookName: String, clock: any Clock, when: WhenText) {
+        (self.tools, self.bookName, self.when) = (tools, bookName, when)
+        let today = when.dayOf(clock.now())
+        to = clock.now()
+        from = Day(today.rawValue.prefix(4) + "-01-01").flatMap(when.date) ?? clock.now()
+    }
+
+    public var takesDays: Bool { list != .accounts }
+
+    public func make() async {
+        guard !isWorking else { return }
+        (isWorking, problem) = (true, nil)
+        defer { isWorking = false }
+        let limits = takesDays && hasDays ? (when.dayOf(from), when.dayOf(to)) : nil
+        do {
+            let made = try await tools.call(ExportList(list, from: limits?.0, to: limits?.1))
+            guard made.count > 0 else { return problem = say("There is nothing to export on these days.") }
+            let what = list == .accounts ? say("Accounts") : say("Entries")
+            // The mark at the start tells Excel that it is UTF-8.
+            file = ([bookName, what].filter { !$0.isEmpty }.joined(separator: " "), Data(("\u{FEFF}" + made.csv).utf8))
+        } catch {
+            problem = say("The book could not be read. Please try again.")
+        }
+    }
+
+    public func forget() { file = nil }
+}
+
+/// Takes in a list of accounts, prices, customers or vendors, and shows first what it would do.
+@MainActor
+@Observable
+public final class ListImportModel {
+    public static func title(of list: TakeList.List) -> String {
+        switch list {
+        case .accounts: say("Accounts")
+        case .prices: say("Prices")
+        case .customers: say("Customers")
+        case .vendors: say("Vendors")
+        }
+    }
+
+    /// What the file has to have in it.
+    public static func columns(of list: TakeList.List) -> String {
+        switch list {
+        case .accounts: say("A CSV file as GnuCash and Export to CSV write it, with the columns Type, Full Account Name, Account Code, Description, Notes, Symbol and Namespace.")
+        case .prices: say("A CSV file with the columns date and price, and if you like symbol, namespace and currency.")
+        case .customers, .vendors: say("A CSV file with GnuCash's columns, or with headings such as id, company, name, addr1, phone, email and notes.")
+        }
+    }
+
+    public struct Row: Equatable, Identifiable, Sendable {
+        public let id: Int
+        public let title: String
+        public let summary: String
+        public let isUsable: Bool
+    }
+
+    public private(set) var list = TakeList.List.accounts
+    public private(set) var dayFirst: Bool
+    public private(set) var unit: UnitCard?
+    public private(set) var replacesPrices = false
+    public private(set) var reply: TakeList.Reply?
+    public private(set) var isWorking = false
+    public private(set) var problem: String?
+    public private(set) var outcome: String?
+    private var file: Data?
+    private let tools: any ToolCaller
+    private let when: WhenText
+    private let changed: @MainActor () async -> Void
+
+    init(tools: any ToolCaller, when: WhenText, changed: @escaping @MainActor () async -> Void) {
+        (self.tools, self.when, self.changed, dayFirst) = (tools, when, changed, !when.monthFirst)
+    }
+
+    public var isRead: Bool { file != nil }
+    public var asksForDates: Bool { reply?.asksForDates == true }
+    public var units: [UnitCard] { reply?.units ?? [] }
+
+    public func name(of unit: UnitCard) -> String {
+        let name = unit.isCurrency ? when.locale.localizedString(forCurrencyCode: unit.code) ?? "" : unit.name
+        return name.isEmpty || name == unit.code ? unit.code : "\(name) (\(unit.code))"
+    }
+
+    public var rows: [Row] {
+        (reply?.rows ?? []).enumerated().map { index, row in
+            let said = switch row.fate {
+            case .new: say("New")
+            case .changed: say("Changes what is in your book")
+            case .same: say("Is in your book already")
+            case .unusable: ""
+            }
+            return Row(
+                id: index, title: row.title.isEmpty ? say("Row \(count: index + 1)") : row.title, summary: [row.note, said].filter { !$0.isEmpty }.joined(separator: ", "),
+                isUsable: row.fate == .new || row.fate == .changed)
+        }
+    }
+
+    public var usable: Int { reply?.rows.count { $0.fate == .new || $0.fate == .changed } ?? 0 }
+    public var canAdd: Bool { !isWorking && outcome == nil && usable > 0 }
+
+    // MARK: What can be chosen
+
+    public func choose(_ list: TakeList.List) async {
+        guard list != self.list else { return }
+        (self.list, file, reply, problem, outcome, unit) = (list, nil, nil, nil, nil, nil)
+    }
+
+    public func read(_ data: Data?) async {
+        guard let data else { return problem = say("This file could not be read.") }
+        (file, outcome, unit) = (data, nil, nil)
+        await look()
+        // With only one to choose from, there is nothing to ask.
+        if units.count == 1 { await setUnit(units[0]) }
+    }
+
+    public func setDayFirst(_ isFirst: Bool) async {
+        dayFirst = isFirst
+        await look()
+    }
+
+    public func setUnit(_ unit: UnitCard?) async {
+        self.unit = unit
+        await look()
+    }
+
+    public func setReplaces(_ replaces: Bool) async {
+        replacesPrices = replaces
+        await look()
+    }
+
+    private func call(_ file: Data, isTrial: Bool) -> TakeList {
+        TakeList(list, file: file, dayFirst: dayFirst, unit: unit, replacesPrices: replacesPrices, isTrial: isTrial)
+    }
+
+    private func look() async {
+        guard let file else { return }
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            (reply, problem) = (try await tools.call(call(file, isTrial: true)), nil)
+        } catch {
+            (reply, problem) = (nil, Self.words(error))
+            self.file = nil
+        }
+    }
+
+    public func add() async {
+        guard canAdd, let file else { return }
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            let done = try await tools.call(call(file, isTrial: false)), new = done.rows.count { $0.fate == .new }, changes = done.rows.count { $0.fate == .changed }
+            outcome = [new > 0 ? say("Added: \(count: new)") : nil, changes > 0 ? say("Changed: \(count: changes)") : nil].compactMap(\.self).joined(separator: ", ")
+            problem = nil
+            await changed()
+        } catch {
+            problem = Self.words(error)
+        }
+    }
+
+    private static func words(_ error: any Error) -> String {
+        if case .refused(let message) = LoadTrouble(error) { message } else { say("This file could not be read.") }
+    }
+}

@@ -1,0 +1,11 @@
+Type,Full Account Name,Account Name,Account Code,Description,Account Color,Notes,Symbol,Namespace,Hidden,Tax Info,Placeholder
+ASSET,Assets,Assets,,,,,USD,CURRENCY,F,F,T
+RECEIVABLE,Assets:Receivable,Receivable,,,,,USD,CURRENCY,F,F,F
+BANK,Assets:Old bank,Old bank,,,,"Closed.
+Long ago",EUR,CURRENCY,T,F,F
+BANK,Assets:Bank,Bank,1100,"On the corner ""here""","rgb(1,2,3)",,USD,CURRENCY,F,F,F
+CREDIT,Card,Card,,,,,USD,CURRENCY,F,F,F
+LIABILITY,Tax,Tax,,,,,USD,CURRENCY,F,F,F
+PAYABLE,Payable,Payable,,,,,USD,CURRENCY,F,F,F
+INCOME,Sales <b> & more,Sales <b> & more,,,,,USD,CURRENCY,F,F,F
+EXPENSE,Paper,Paper,,,,,USD,CURRENCY,F,F,F

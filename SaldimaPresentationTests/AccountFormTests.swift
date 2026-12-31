@@ -130,6 +130,47 @@ struct AccountFormTests {
         #expect(!isThere("Snacks"))
     }
 
+    @Test("a balance outside its limits is told, and a debt is read the other way round")
+    func limits() async throws {
+        let bank = try await form("Bank")
+        let has = try #require(Double(try account("Bank").balance.rawValue))
+        bank.highest = "\(Int(has) - 1)"
+        #expect(bank.hasChanges && bank.canSave)
+        bank.lowest = "x"
+        #expect(!bank.canSave)
+        bank.lowest = "-500"
+        await bank.save()
+        #expect(try bank.isDone && account("Bank").limit == .above)
+        let again = try await form("Bank")
+        #expect(!again.hasChanges && again.lowest == "-500.00" && again.card.limits?.highest?.rawValue == "\(Int(has) - 1).00")
+        again.highest = "-600"
+        await again.save()
+        #expect(again.problem == "The highest balance has to be more than the lowest.")
+        (again.highest, again.lowest) = ("", "\(Int(has) + 1)")
+        await again.save()
+        #expect(try account("Bank").limit == .below)
+
+        let card = try await form("Euro card"), owed = try #require(Double(try account("Euro card").balance.rawValue))
+        #expect(owed < 0)
+        card.highest = "1"
+        await card.save()
+        #expect(try account("Euro card").limit == .above)
+        let off = try await form("Euro card")
+        (off.highest, off.lowest) = ("", "")
+        await off.save()
+        #expect(try account("Euro card").limit == nil)
+
+        // With what is inside it, shares at their price.
+        let broker = try await form("Broker")
+        broker.lowest = "0.01"
+        await broker.save()
+        #expect(try account("Broker").limit == .below)
+        let inside = try await form("Broker")
+        inside.limitsInside = true
+        await inside.save()
+        #expect(try account("Broker").limit == nil)
+    }
+
     @Test("the ones inside get numbers and settings, and the form shows its own")
     func inside() async throws {
         let model = try await form("Broker"), numbers = try #require(model.inside())

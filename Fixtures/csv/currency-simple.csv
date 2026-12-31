@@ -1,0 +1,18 @@
+Date,Account Name,Number,Description,Full Category Path,Reconcile,Amount With Sym,Amount Num.,Value With Sym,Value Num.,Rate/Price
+01/01/26,Assets:Bank,,Start,Equity,n,"$20,000.00",20000.00,"$20,000.00",20000.00,1.00
+01/10/26,Assets:Bank,,Euros bought,Assets:Euro bank,n,"-$2,200.00",-2200.00,"-$2,200.00",-2200.00,1.00
+01/20/26,Assets:Bank,,Yen bought,Assets:Yen,n,-$340.00,-340.00,-$340.00,-340.00,1.00
+02/01/26,Assets:Bank,,Dinars bought,Assets:Dinars,n,-$326.00,-326.00,-$326.00,-326.00,1.00
+02/10/26,Assets:Bank,,Acme bought,-- Split Transaction --,n,"-$1,007.00",-1007.00,"-$1,007.00",-1007.00,1.00
+03/01/26,Assets:Bank,,Salary,Income:Salary,n,"$4,000.00",4000.00,"$4,000.00",4000.00,1.00
+05/05/26,Assets:Bank,,More Acme,Assets:Broker:Acme,n,"-$1,320.00",-1320.00,"-$1,320.00",-1320.00,1.00
+05/20/26,Assets:Bank,,Fund bought,Assets:Broker:Fund,n,-$500.00,-500.00,-$500.00,-500.00,1.00
+06/01/26,Assets:Bank,,Food,Expenses:Food,n,-$88.10,-88.10,-$88.10,-88.10,1.00
+07/01/26,Assets:Bank,,Lunch in Paris,Expenses:Paris,n,-$23.00,-23.00,-$23.00,-23.00,1.00
+08/01/26,Assets:Bank,,Acme sold,Assets:Broker:Acme,n,$650.00,650.00,$650.00,650.00,1.00
+09/01/26,Assets:Bank,,Euros sold,Assets:Euro bank,n,$590.00,590.00,$590.00,590.00,1.00
+10/01/26,Assets:Bank,,Pounds bought,Assets:Pounds,n,-$130.00,-130.00,-$130.00,-130.00,1.00
+04/01/26,Assets:Euro bank,,Euro invoice,Income:Euro sales,n,€850.50,850.50,€850.50,850.50,1.00
+04/10/26,Assets:Euro bank,,Card paid,Euro card,n,-€300.00,-300.00,-€300.00,-300.00,1.00
+03/15/26,Euro card,,Hotel,Expenses:Paris,n,-€300.00,-300.00,-€300.00,-300.00,1.00
+12/15/26,Euro card,,Euro dinner,Expenses:Paris,n,-€45.67,-45.67,-€45.67,-45.67,1.00

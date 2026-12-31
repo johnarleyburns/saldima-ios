@@ -13,7 +13,7 @@ extension LocalBook {
         return .init(
             card: .init(
                 name: account.name, type: account.accountType, parentId: isTop ? nil : account.parentGuid, unit: found.unit, code: account.code,
-                about: account.description, notes: found.notes, isGroup: account.placeholder, isHidden: account.hidden, color: found.color,
+                about: account.description, notes: found.notes, isGroup: account.placeholder, isHidden: account.hidden, color: found.color, limits: found.limits.flatMap { Self.shown($0, account.accountType) },
                 security: security.map { .init(market: $0.market, code: $0.code, name: $0.name) }),
             isUsed: found.isUsed, isShares: found.isShares, children: found.children.count)
     }
@@ -40,10 +40,26 @@ extension LocalBook {
             let isDebt = Kind(card.type).isCreditNormal
             opening = OpeningBalance(date: day.rawValue, value: isDebt ? value.negated() : value, description: say("Opening Balances"))
         }
+        let limits = try card.limits.map { try Self.kept($0, card.type, card.unit) }
         let draft = AccountDraft(
             name: tidy(card.name), type: type, parentGuid: card.parentId, code: tidy(card.code), description: tidy(card.about), hidden: card.isHidden, placeholder: card.isGroup)
         let (ids, start) = (ids, opening)
-        return .init(id: try await naming { try await store.saveAccount(call.id, as: draft, unit: security == nil ? card.unit : nil, security: security, notes: tidy(card.notes), color: card.color, opening: start, ids: ids) })
+        return .init(id: try await naming { try await store.saveAccount(call.id, as: draft, unit: security == nil ? card.unit : nil, security: security, notes: tidy(card.notes), color: card.color, limits: limits, opening: start, ids: ids) })
+    }
+
+    /// A debt has the other sign in the book, so its highest is the lower one there.
+    private static func shown(_ limits: BalanceLimits, _ type: String) -> AccountLimits? {
+        let isDebt = Kind(type).isCreditNormal
+        func amount(_ money: Money?) -> Amount? { money.flatMap { try? Self.cents(isDebt ? $0.negated() : $0) } }
+        return AccountLimits(highest: amount(isDebt ? limits.lower : limits.higher), lowest: amount(isDebt ? limits.higher : limits.lower), includesInside: limits.includesInside)
+    }
+
+    private static func kept(_ limits: AccountLimits, _ type: String, _ unit: String) throws -> BalanceLimits {
+        let isDebt = Kind(type).isCreditNormal, coins = Money.coins(of: unit)
+        let highest = try limits.highest.map { try Money.parseHalfUp($0.rawValue, fraction: coins) }, lowest = try limits.lowest.map { try Money.parseHalfUp($0.rawValue, fraction: coins) }
+        if let highest, let lowest, try Money.subtract(highest, lowest).num <= 0 { throw invalid(say("The highest balance has to be more than the lowest.")) }
+        return isDebt ? BalanceLimits(higher: lowest?.negated(), lower: highest?.negated(), includesInside: limits.includesInside)
+            : BalanceLimits(higher: highest, lower: lowest, includesInside: limits.includesInside)
     }
 
     /// Nil for one that is kept in money. One that the book has keeps its market and its name.

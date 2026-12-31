@@ -963,7 +963,7 @@ public actor BookStore {
         note(prices, ids, in: document)
         document.setDetails(
             txGuid, number: number, notes: notes,
-            memos: Dictionary(uniqueKeysWithValues: placed.filter { !$0.split.memo.isEmpty }.map { ($0.guid, $0.split.memo) }))
+            memos: Dictionary(uniqueKeysWithValues: placed.filter { !$0.split.memo.isEmpty }.map { ($0.guid, $0.split.memo) }), isTyped: true)
         if let receiptPath {
             document.setTransactionDocLink(txGuid, uri: receiptPath)
         }
@@ -1063,7 +1063,7 @@ public actor BookStore {
         let memos = splits.compactMap { split in split.memo.map { (split.guid, $0) } }
             + adding.compactMap { split in split.guid.map { ($0, split.memo) } }
         document.setDetails(
-            guid, number: number, notes: notes, memos: Dictionary(memos, uniquingKeysWith: { first, _ in first }))
+            guid, number: number, notes: notes, memos: Dictionary(memos, uniquingKeysWith: { first, _ in first }), isTyped: true)
         try save()
     }
 

@@ -1982,6 +1982,25 @@ final class XMLBookDocument {
         }
     }
 
+    func units() -> [Guid: CommodityRef] {
+        accountIndex.compactMapValues { firstChild($0, localName: "commodity").flatMap(ref) }
+    }
+
+    /// The ones that the tax return is asked to show.
+    func taxedAccounts() -> Set<Guid> { Set(accountIndex.filter { ["true", "1"].contains(readStringSlot($0.value, key: "tax-related") ?? "") }.keys) }
+
+    /// What a list of entries says besides what is always read. Leaves an entry folded.
+    func extras(of transaction: Guid) -> (number: String, notes: String, currency: String?, actions: [Guid: String]) {
+        guard let node = transactionIndex[transaction]?.peek else { return ("", "", nil, [:]) }
+        var actions: [Guid: String] = [:]
+        for split in splitNodes(node) {
+            let action = text(split, "action")
+            if !action.isEmpty, let guid = guidValue(split, localName: "id") { actions[guid] = action }
+        }
+        let currency = firstChild(node, localName: "currency").flatMap { firstChild($0, localName: "id") }.map(decodedText)
+        return (number(of: node), slotText(node, key: "notes") ?? "", currency, actions)
+    }
+
     private func entries(in unit: CommodityRef) -> [XNode] {
         children(book, localName: "transaction").filter { firstChild($0.peek, localName: "currency").flatMap(ref) == unit }
     }
@@ -2374,11 +2393,21 @@ final class XMLBookDocument {
     }
 
     /// The check number, the notes and the memos of splits. Nil keeps what is there,
-    /// and nothing written takes it away.
-    func setDetails(_ guid: Guid, number: String?, notes: String?, memos: [Guid: String]) {
+    /// and nothing written takes it away. A number that a person typed goes where the book wants numbers.
+    func setDetails(_ guid: Guid, number: String?, notes: String?, memos: [Guid: String], isTyped: Bool = false) {
         guard let node = transactionIndex[guid] else { return }
         invalidateTransactionsCache()
-        if let number { setText(number, in: node, localName: "num", tag: "trn:num", after: "currency") }
+        if let number {
+            if isTyped, accountOption(Self.numberKey) == "t", let side = numberedSide(node) {
+                if number != self.number(of: node) {
+                    // What was shown was that of the whole entry.
+                    if text(side, "action").isEmpty { firstChild(node, localName: "num")?.detach() }
+                    setText(number, in: side, localName: "action", tag: "split:action", after: firstChild(side, localName: "memo") == nil ? "id" : "memo")
+                }
+            } else {
+                setText(number, in: node, localName: "num", tag: "trn:num", after: "currency")
+            }
+        }
         if let notes {
             let slots = firstChild(node, localName: "slots") ?? {
                 let created = XNode(name: "trn:slots")
@@ -3338,14 +3367,14 @@ extension XMLBookDocument {
     /// The check number and the notes.
     func numberAndNotes(of transaction: Guid) -> (number: String, notes: String) {
         guard let node = transactionIndex[transaction]?.peek else { return ("", "") }
-        return (firstChild(node, localName: "num").map(decodedText) ?? "", slotText(node, key: "notes") ?? "")
+        return (number(of: node), slotText(node, key: "notes") ?? "")
     }
 
     func details(of transaction: Guid) -> TransactionDetails {
         guard let node = transactionIndex[transaction]?.peek else { return TransactionDetails() }
         let entered = firstChild(node, localName: "date-entered").flatMap { firstChild($0, localName: "date") }.map(decodedText) ?? ""
         return TransactionDetails(
-            number: firstChild(node, localName: "num").map(decodedText) ?? "", notes: slotText(node, key: "notes") ?? "", entered: ReportBook.localDay(entered))
+            number: number(of: node), notes: slotText(node, key: "notes") ?? "", entered: ReportBook.localDay(entered))
     }
 
     /// Tells GnuCash and the reports that an entry closes the books.
@@ -3595,6 +3624,25 @@ extension XMLBookDocument {
         }
         set(address, "addr", "phone", fields.phone, in: Self.addressOrder)
         set(address, "addr", "email", fields.email, in: Self.addressOrder)
+    }
+
+    /// The fax, and where a customer's goods go to. Nil, or a name that is not there, stays as it is.
+    func setContacts(fax: String?, shipping: [String: String], ofOwner guid: Guid) {
+        guard let node = ownerNode(guid) else { return }
+        if let fax, let address = firstChild(node, localName: "addr") { set(address, "addr", "fax", fax, in: Self.addressOrder) }
+        guard node.local == "GncCustomer", !shipping.isEmpty else { return }
+        let address = firstChild(node, localName: "shipaddr") ?? {
+            let new = XNode(name: "cust:shipaddr", attributes: ["version": "2.0.0"])
+            put(new, into: node, Self.ownerOrder)
+            return new
+        }()
+        for (name, value) in shipping { set(address, "addr", name, value, in: Self.addressOrder) }
+    }
+
+    func hasContacts(fax: String?, shipping: [String: String], ofOwner guid: Guid) -> Bool {
+        guard let node = ownerNode(guid) else { return false }
+        func value(_ part: String, _ name: String) -> String { firstChild(node, localName: part).map { text($0, name) } ?? "" }
+        return fax.map { $0 == value("addr", "fax") } ?? true && shipping.allSatisfy { value("shipaddr", $0.key) == $0.value }
     }
 
     func deleteOwner(_ guid: Guid) { counting { ownerNode(guid)?.detach() } }
@@ -4322,6 +4370,73 @@ extension XMLBookDocument {
 
     private struct Unit: Hashable {
         let space: String, code: String
+    }
+
+    private func accountOption(_ key: String) -> String {
+        firstChild(book, localName: "slots").flatMap { frame("options", in: $0) }.flatMap { frame("Accounts", in: $0) }.flatMap { findSlot($0, key: key) }.map { text($0, "value") } ?? ""
+    }
+
+    private func setAccountOption(_ key: String, _ value: String?, type: String = "string") {
+        let slots = bookSlots(), options = madeFrame("options", in: slots), accounts = madeFrame("Accounts", in: options)
+        findSlot(accounts, key: key)?.detach()
+        if let value { accounts.addChild(Self.kvpSlot(key, leaf("slot:value", value, attributes: ["type": type]))) }
+        if children(accounts, localName: "slot").isEmpty { findSlot(options, key: "Accounts")?.detach() }
+        if children(options, localName: "slot").isEmpty { findSlot(slots, key: "options")?.detach() }
+        if children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
+
+    private static let lockKey = "Day Threshold for Read-Only Transactions (red line)", numberKey = "Use Split Action Field for Number"
+
+    var rules: BookRules {
+        get { BookRules(lockDays: Int(accountOption(Self.lockKey).prefix { $0 != "." }) ?? 0, numbersSides: accountOption(Self.numberKey) == "t") }
+        set {
+            setAccountOption(Self.lockKey, newValue.lockDays > 0 ? String(newValue.lockDays) : nil, type: "double")
+            setAccountOption(Self.numberKey, newValue.numbersSides ? "t" : nil)
+        }
+    }
+
+    /// The side that carries the number: the one in the bank account, or the first.
+    private func numberedSide(_ transaction: XNode) -> XNode? {
+        let all = splitNodes(transaction)
+        return all.first { side in
+            guidValue(side, localName: "account").flatMap { accountIndex[$0] }.map { ["BANK", "CASH", "CREDIT"].contains(text($0, "type")) } ?? false
+        } ?? all.first
+    }
+
+    private func number(of transaction: XNode) -> String {
+        if accountOption(Self.numberKey) == "t" {
+            let action = numberedSide(transaction).map { text($0, "action") } ?? ""
+            if !action.isEmpty { return action }
+        }
+        return text(transaction, "num")
+    }
+
+    // GnuCash spells the third one like this.
+    private static let limitKeys = (higher: "higher-value", lower: "lower-value", inside: "inlude-sub-accts")
+
+    func balanceLimits() -> [Guid: BalanceLimits] {
+        accountIndex.compactMapValues { node in
+            guard let own = firstChild(node, localName: "slots").flatMap({ frame("balance-limit", in: $0) }) else { return nil }
+            func money(_ key: String) -> Money? { findSlot(own, key: key).flatMap { rational(text($0, "value")) } }
+            let limits = BalanceLimits(
+                higher: money(Self.limitKeys.higher), lower: money(Self.limitKeys.lower),
+                includesInside: findSlot(own, key: Self.limitKeys.inside).map { ["true", "1"].contains(text($0, "value")) } ?? false)
+            return limits.isEmpty ? nil : limits
+        }
+    }
+
+    func setBalanceLimits(_ limits: BalanceLimits?, ofAccount guid: Guid) {
+        changeSlots(ofAccount: guid) { slots in
+            findSlot(slots, key: "balance-limit")?.detach()
+            guard let limits, !limits.isEmpty else { return }
+            let own = madeFrame("balance-limit", in: slots)
+            func add(_ key: String, _ money: Money?) {
+                if let money { own.addChild(Self.kvpSlot(key, leaf("slot:value", "\(money.num)/\(money.denom)", attributes: ["type": "numeric"]))) }
+            }
+            add(Self.limitKeys.higher, limits.higher)
+            if limits.includesInside { setStringSlot(own, key: Self.limitKeys.inside, value: "true") }
+            add(Self.limitKeys.lower, limits.lower)
+        }
     }
 
     /// Set by "Use Trading Accounts" in the settings of the book.

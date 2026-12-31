@@ -86,6 +86,10 @@ public actor LocalBook: ToolCaller {
         case let call as NumberAccounts: return (try await numberAccounts(call), [])
         case let call as PassOnToAccounts: return (try await passOn(call), [])
         case let call as RemoveAccount: return (try await removeAccount(call), [])
+        case let call as ExportList: return (try await exportList(call), [])
+        case let call as TakeList: return (try await takeList(call), [])
+        case is GetBookRules: return (try await bookRules(), [])
+        case let call as SetBookRules: return (try await setBookRules(call), [])
         case is ListSecurities: return (try await listSecurities(), [])
         case let call as SaveSecurity: return (try await saveSecurity(call), [])
         case let call as RemoveSecurity: return (try await removeSecurity(call), [])
@@ -271,6 +275,23 @@ public actor LocalBook: ToolCaller {
             try groups.add(now, (isForeign ? worthYear : year)[account.guid] ?? .zero, kind: kind, name: account.name)
         }
 
+        let limits = try await store.balanceLimits()
+        var places: [Guid: Overview.Account.LimitPlace] = [:]
+        for (account, _) in accounts {
+            guard let limit = limits[account.guid] else { continue }
+            var now = due[account.guid] ?? .zero
+            if limit.includesInside {
+                for (inside, _) in Self.flat(account.children) {
+                    // What is in something else counts at its price.
+                    let worth = unit(inside.guid) == unit(account.guid) ? due[inside.guid] : foreign[account.guid] == nil ? worthDue[inside.guid] : nil
+                    now = try Self.sum(now, worth ?? .zero)
+                }
+            }
+            guard let place = limit.place(of: now) else { continue }
+            // More of a debt is less in the book.
+            places[account.guid] = (place == .above) != Kind(account.accountType).isCreditNormal ? .above : .below
+        }
+
         return Overview(
             contractVersion: Contract.version,
             book: .init(id: id, name: books.open?.name ?? "", currency: currency),
@@ -301,7 +322,7 @@ public actor LocalBook: ToolCaller {
                     reconciledOn: reconciled[account.guid].flatMap(Day.init),
                     latestTransactionOn: latest[account.guid].flatMap(Day.init),
                     waitingSince: links[account.guid].flatMap { bank.waitingSince($0.id) }.flatMap(Day.init),
-                    isShares: unit?.isCurrency == false ? true : nil, color: colors[account.guid])
+                    isShares: unit?.isCurrency == false ? true : nil, color: colors[account.guid], limit: places[account.guid])
             },
             bank: .init(
                 links: bank.links.count, pending: bank.pending(),
@@ -434,11 +455,12 @@ public actor LocalBook: ToolCaller {
         let paths = try await paths(in: store)
         let (number, notes) = try await store.numberAndNotes(of: id)
         guard let day = Day(String(found.date.prefix(10))) else { throw ClientError.badReply }
+        let isLocked = if try await store.readOnlyReason(of: id) != nil { true } else { try await isLong(ago: found.date, in: store) }
         let own = try await currency(of: store), code = try await store.currency(of: id) ?? own, foreign = try await store.foreignAccounts()
         return .init(transaction: BookTransaction(
             guid: id, date: day, description: found.description, num: number, notes: notes,
             currency: code, docLink: found.docLink, simplefinId: found.simplefinId,
-            voided: found.voided, isLocked: try await store.readOnlyReason(of: id) != nil,
+            voided: found.voided, isLocked: isLocked,
             splits: try found.splits.map { split in
                 let there = foreign[split.accountGuid], unit = there?.code ?? own, isSame = unit == code && there?.isCurrency != false
                 return .init(
@@ -516,6 +538,7 @@ public actor LocalBook: ToolCaller {
                 throw Self.invalid(say("\"\(account.name)\" only groups other accounts. Choose one inside it."))
             }
         }
+        try await checkIsOpen(call.date.rawValue, in: store)
         let transactions = try await store.transactions()
         if call.dryRun == true {
             let paid = amount.negated().normalized()

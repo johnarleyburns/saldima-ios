@@ -37,6 +37,10 @@ public final class AccountFormModel: Identifiable {
     /// What is in it already, as typed.
     public var opening = ""
     public var openedOn: Date
+    /// The most and the least that should be in it, as typed.
+    public var highest = "" { didSet { setLimits() } }
+    public var lowest = "" { didSet { setLimits() } }
+    public var limitsInside = false { didSet { setLimits() } }
     public private(set) var known: GetAccount.Reply?
     public private(set) var trouble: LoadTrouble?
     public private(set) var problem: String?
@@ -78,11 +82,24 @@ public final class AccountFormModel: Identifiable {
         get { card.security ?? .init() }
         set { card.security = newValue }
     }
+    private func setLimits() {
+        let most = limit(highest), least = limit(lowest)
+        card.limits = most == nil && least == nil ? nil : AccountLimits(highest: most, lowest: least, includesInside: limitsInside)
+    }
+
+    /// One below zero is an overdraft.
+    private func limit(_ text: String) -> Amount? {
+        let text = text.trimmingCharacters(in: .whitespaces), isBelow = text.hasPrefix("-") || text.hasPrefix("\u{2212}")
+        return NewReceiptModel.amount(from: isBelow ? String(text.dropFirst()) : text, in: card.unit).flatMap { Amount((isBelow && $0.rawValue.contains { "123456789".contains($0) } ? "-" : "") + $0.rawValue) }
+    }
+
+    private var hasOddLimit: Bool { [highest, lowest].contains { !$0.allSatisfy(\.isWhitespace) && limit($0) == nil } }
+
     /// Not once there are some.
     public var canChangeSecurity: Bool { known?.isUsed != true }
     public var hasChanges: Bool { card != start || !opening.isEmpty }
     public var canSave: Bool {
-        !isWorking && isKnown && (isNew || hasChanges) && !card.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (opening.isEmpty || amount != nil)
+        !isWorking && isKnown && (isNew || hasChanges) && !card.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (opening.isEmpty || amount != nil) && !hasOddLimit
             && (!isShares || !security.code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
@@ -95,7 +112,10 @@ public final class AccountFormModel: Identifiable {
         guard let account else { return }
         do {
             let reply = try await tools.call(GetAccount(account))
-            (known, card, start, trouble) = (reply, reply.card, reply.card, nil)
+            known = reply
+            let limits = reply.card.limits
+            (highest, lowest, limitsInside) = (limits?.highest.map { AmountText.typed($0.rawValue) } ?? "", limits?.lowest.map { AmountText.typed($0.rawValue) } ?? "", limits?.includesInside ?? false)
+            (card, start, trouble) = (reply.card, reply.card, nil)
         } catch {
             if let found = LoadTrouble(error) { trouble = found }
         }
