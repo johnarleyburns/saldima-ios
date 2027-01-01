@@ -741,6 +741,16 @@ Bazı kayıtlar başka bir nedenle kilitlidir: onları bir fatura yazmıştır y
 
 # Bir şey ters gittiğinde
 
+## audit | Defterinizdeki hataları bulun | check
+? denetim, yinelenen, eksik, hatalar, yanlış kategori
+{{More}} altındaki {{Check and repair}}, defterinizdeki her işlemi inceler.
+- En üstte tutmayanlar vardır. {{Repair}} bunları onarır.
+- Altında yalnızca yanlış görünenler vardır: iki kez girilmiş, eksik ya da yanlış kategoride.
+1. Açıp düzeltmek için bir işleme dokunun.
+2. Bir şey olduğu gibi doğruysa satırı kaydırın ve {{It is fine}} seçeneğine dokunun.
+Asistanınız da orada defteri inceleyebilir. Değişiklik önerir, kararı siz verirsiniz.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance ve Orphan | check
 ? dengesizlik, sahipsiz, eksik kategori, yerleşmemiş, kategorisiz
 Bu hesaplar henüz uygun yeri olmayan parayı toplar: bir tarafını yitirmiş bir kayıt ya da başka bir programdan gelip o tarafı hiç olmamış bir kayıt.

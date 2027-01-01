@@ -741,6 +741,16 @@ Alguns lançamentos estão bloqueados por outro motivo: foram feitos por uma fat
 
 # Quando algo está errado
 
+## audit | Encontrar erros no seu livro | check
+? auditoria, duplicado, em falta, erros, categoria errada
+{{Check and repair}}, em {{More}}, percorre todas as transações do seu livro.
+- Em cima está o que não bate certo. {{Repair}} corrige-o.
+- Em baixo está o que só parece errado: introduzido duas vezes, em falta ou na categoria errada.
+1. Toque numa transação para a abrir e corrigir.
+2. Se algo está certo como está, deslize a linha e toque em {{It is fine}}.
+O seu assistente também pode percorrer o livro ali. Sugere alterações, e é você que decide.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance e Orphan | check
 ? imbalance, orphan, desequilíbrio, categoria em falta, por classificar
 Estas contas juntam dinheiro que ainda não tem lugar certo: um lançamento que perdeu um lado, ou um de outro programa que nunca o teve.

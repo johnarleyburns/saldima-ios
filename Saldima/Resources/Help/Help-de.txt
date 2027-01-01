@@ -741,6 +741,16 @@ Manche Buchungen sind aus einem anderen Grund gesperrt: Sie stammen von einer Re
 
 # Wenn etwas nicht stimmt
 
+## audit | Fehler im Buch finden | check
+? Prüfung, doppelt, fehlt, Fehler, falsche Kategorie
+{{Check and repair}}, unter {{More}}, geht jede Buchung in deinem Buch durch.
+- Oben steht, was nicht aufgeht. {{Repair}} behebt es.
+- Darunter steht, was nur falsch aussieht: doppelt, fehlend oder in der falschen Kategorie.
+1. Tippe auf eine Buchung, um sie zu öffnen und zu berichtigen.
+2. Wenn etwas so richtig ist, wische darüber und tippe auf {{It is fine}}.
+Auch dein Assistent kann das Buch dort durchsehen. Er schlägt Änderungen vor, und du entscheidest.
+@ imbalance, month-end, assistant
+
 ## imbalance | Ausgleichskonto und Ausbuchungskonto | check
 ? Imbalance, Orphan, Kategorie fehlt, nicht zugeordnet, ohne Kategorie
 Diese Konten sammeln Geld, das noch keinen richtigen Platz hat: eine Buchung, die eine Seite verloren hat, oder eine aus einem anderen Programm, die nie eine hatte. In manchen Büchern heißen sie Imbalance und Orphan.

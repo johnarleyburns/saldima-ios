@@ -743,6 +743,16 @@ Daži ieraksti ir bloķēti cita iemesla dēļ: tos izveidojis rēķins, vai tie
 
 # Kad kaut kas nav kārtībā
 
+## audit | Atrodiet kļūdas savā grāmatā | check
+? revīzija, dublikāts, trūkst, kļūdas, nepareiza kategorija
+{{Check and repair}}, sadaļā {{More}}, pārskata katru darījumu jūsu grāmatā.
+- Augšā ir tas, kas nesakrīt. {{Repair}} to izlabo.
+- Zemāk ir tas, kas tikai izskatās nepareizi: ievadīts divreiz, trūkst vai ir nepareizā kategorijā.
+1. Pieskarieties darījumam, lai to atvērtu un izlabotu.
+2. Ja kaut kas ir pareizi, kā ir, pavelciet pa rindu un pieskarieties {{It is fine}}.
+Arī jūsu asistents tur var pārskatīt grāmatu. Tas iesaka izmaiņas, un jūs izlemjat.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance un Orphan | check
 ? nelīdzsvarotība, imbalance, orphan, trūkst kategorijas, neizvietots, bez kategorijas
 Šie konti savāc naudu, kam vēl nav īstās vietas: ierakstu, kas zaudējis vienu pusi, vai ierakstu no citas programmas, kam tās nekad nav bijis.

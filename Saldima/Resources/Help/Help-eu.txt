@@ -743,6 +743,16 @@ Idazpen batzuk beste arrazoi batengatik daude blokeatuta: faktura batek idatzi z
 
 # Zerbait gaizki dagoenean
 
+## audit | Aurkitu akatsak zure liburuan | check
+? auditoria, bikoiztua, falta, akatsak, kategoria okerra
+{{Check and repair}}, {{More}} atalean, zure liburuko transakzio guztiak aztertzen ditu.
+- Goian bat ez datorrena dago. {{Repair}} aukerak konpontzen du.
+- Behean oker dirudiena besterik ez dago: bi aldiz sartua, falta dena edo kategoria okerrean dagoena.
+1. Sakatu transakzio bat ireki eta zuzentzeko.
+2. Zerbait dagoen bezala zuzen badago, pasatu hatza errenkadan eta sakatu {{It is fine}}.
+Zure laguntzaileak ere azter dezake liburua hor. Aldaketak proposatzen ditu, eta zuk erabakitzen duzu.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance eta Orphan | check
 ? desoreka, imbalance, orphan, kategoria falta, kokatu gabe, kategoriarik gabe
 Kontu hauek oraindik leku egokirik ez duen dirua biltzen dute: alde bat galdu duen idazpen bat, edo beste programa batetik etorri eta inoiz izan ez zuena.

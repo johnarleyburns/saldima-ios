@@ -64,7 +64,7 @@ struct SettingsView: View {
                 }
                 Section {
                     CopyBookButton(session: session)
-                    CheckBookButton(session: session)
+                    NavigationLink(Feature.check.title) { CheckBookView(app: app, session: session) }
                     Button("Remove this book\u{2026}", role: .destructive) { asksToRemove = true }
                         .confirmationDialog(
                             say("Remove \(bookName) from this iPhone?"), isPresented: $asksToRemove, titleVisibility: .visible

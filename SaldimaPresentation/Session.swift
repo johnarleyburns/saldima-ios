@@ -166,7 +166,7 @@ public final class Session {
     public func checks(for transaction: Guid) -> CheckModel { CheckModel(transaction: transaction, tools: tools, ids: ids, when: when) }
     public func checks(of account: Guid) -> CheckModel { CheckModel(account: account, tools: tools, ids: ids, when: when) }
 
-    public func bookCheck() -> BookCheckModel { BookCheckModel(tools: tools) { [weak self] in await self?.bookChanged() } }
+    public func bookCheck() -> BookCheckModel { BookCheckModel(tools: tools, overview: overview, when: when) { [weak self] in await self?.bookChanged() } }
 
     public func yearClosing() -> YearClosingModel {
         YearClosingModel(tools: tools, overview: overview, clock: clock, when: when) { [weak self] in await self?.bookChanged() }
@@ -198,6 +198,9 @@ public final class Session {
             in: account, tools: tools, overview: overview, cache: cache, clock: clock, ids: ids, when: when
         ) { [weak self] in await self?.bookChanged() }
     }
+
+    /// Makes changes that an assistant proposed and somebody agreed to.
+    public func make(_ moves: [ProposedMove]) async { await ask.make(moves) { [weak self] in await self?.bookChanged() } }
 
     /// What an assistant proposed, to look at and to save.
     public func entry(proposed: ProposedEntry) -> EntryModel {

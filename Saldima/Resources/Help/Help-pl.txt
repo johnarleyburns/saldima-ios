@@ -741,6 +741,16 @@ Niektóre zapisy są zablokowane z innego powodu: utworzyła je faktura albo są
 
 # Gdy coś jest nie tak
 
+## audit | Znajdź błędy w swojej księdze | check
+? audyt, duplikat, brakuje, błędy, zła kategoria
+{{Check and repair}}, w {{More}}, przegląda każdą transakcję w księdze.
+- Na górze jest to, co się nie zgadza. {{Repair}} to naprawia.
+- Niżej jest to, co tylko wygląda źle: wpisane dwa razy, brakujące albo w złej kategorii.
+1. Stuknij transakcję, aby ją otworzyć i poprawić.
+2. Jeśli coś jest dobrze tak, jak jest, przesuń wiersz i stuknij {{It is fine}}.
+Twój asystent też może tam przejrzeć księgę. Proponuje zmiany, a decyzja należy do ciebie.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance i Orphan | check
 ? imbalance, orphan, nierównowaga, brak kategorii, nieprzypisane
 Te konta zbierają pieniądze, które nie mają jeszcze właściwego miejsca: zapis, który stracił jedną stronę, albo zapis z innego programu, który nigdy jej nie miał.

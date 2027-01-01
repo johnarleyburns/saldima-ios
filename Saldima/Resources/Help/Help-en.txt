@@ -743,6 +743,16 @@ Some entries are locked for another reason: they were written by an invoice, or 
 
 # When something is wrong
 
+## audit | Find mistakes in your book | check
+? audit, duplicate, missing, mistakes, errors, wrong category
+{{Check and repair}}, under {{More}}, goes through every entry of your book.
+- At the top is what does not add up. {{Repair}} mends it.
+- Below is what only looks wrong: entered twice, missing, or in the wrong category.
+1. Tap an entry to open it and correct it.
+2. If something is right as it is, swipe it and tap {{It is fine}}.
+Your assistant can look through the book there, too. It suggests changes, and you decide.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance and Orphan | check
 ? imbalance, orphan, missing category, unplaced, uncategorized
 These accounts collect money that has no proper place yet: an entry that lost a side, or one from another program that never had it.

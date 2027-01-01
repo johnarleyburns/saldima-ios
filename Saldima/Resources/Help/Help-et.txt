@@ -743,6 +743,16 @@ Mõni kanne on lukus muul põhjusel: selle lõi arve või on see tühistatud. Mu
 
 # Kui midagi on valesti
 
+## audit | Leia oma raamatust vead | check
+? audit, duplikaat, puudub, vead, vale kategooria
+{{Check and repair}}, jaotises {{More}}, vaatab läbi iga tehingu sinu raamatus.
+- Üleval on see, mis ei klapi. {{Repair}} parandab selle.
+- All on see, mis ainult paistab vale: kaks korda sisestatud, puuduv või vales kategoorias.
+1. Puuduta tehingut, et see avada ja parandada.
+2. Kui miski on õige nii, nagu on, pühi üle rea ja puuduta {{It is fine}}.
+Ka su assistent saab seal raamatu läbi vaadata. Ta soovitab muudatusi ja sina otsustad.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance ja Orphan | check
 ? tasakaalutus, imbalance, orphan, kategooria puudub, paigutamata, kategooriata
 Need kontod koguvad raha, millel pole veel õiget kohta: kanne, mis on ühe poole kaotanud, või teisest programmist pärit kanne, millel seda kunagi polnud.

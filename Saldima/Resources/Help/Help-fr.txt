@@ -741,6 +741,16 @@ Certaines écritures sont verrouillées pour une autre raison : elles viennent d
 
 # Quand quelque chose ne va pas
 
+## audit | Trouver les erreurs dans votre livre | check
+? audit, doublon, manquant, erreurs, mauvaise catégorie
+{{Check and repair}}, sous {{More}}, parcourt chaque opération de votre livre.
+- En haut se trouve ce qui n’est pas équilibré. {{Repair}} le corrige.
+- En dessous se trouve ce qui a seulement l’air faux : saisi deux fois, manquant ou dans la mauvaise catégorie.
+1. Touchez une opération pour l’ouvrir et la corriger.
+2. Si quelque chose est juste tel quel, balayez la ligne et touchez {{It is fine}}.
+Votre assistant peut aussi y parcourir le livre. Il propose des modifications, et vous décidez.
+@ imbalance, month-end, assistant
+
 ## imbalance | Déséquilibre et Orphelin | check
 ? imbalance, orphan, catégorie manquante, non classé, sans catégorie
 Ces comptes recueillent l’argent qui n’a pas encore sa place : une écriture qui a perdu un côté, ou une venue d’un autre programme qui n’en a jamais eu. Dans certains livres, ils s’appellent Imbalance et Orphan.

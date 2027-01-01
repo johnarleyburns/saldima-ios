@@ -741,6 +741,16 @@ Některé zápisy jsou zamčené z jiného důvodu: vytvořila je faktura, nebo 
 
 # Když je něco špatně
 
+## audit | Najděte chyby ve své knize | check
+? audit, duplicita, chybí, chyby, špatná kategorie
+{{Check and repair}}, pod {{More}}, projde každou transakci ve vaší knize.
+- Nahoře je to, co nesouhlasí. {{Repair}} to spraví.
+- Pod tím je to, co jen vypadá špatně: zadané dvakrát, chybějící nebo ve špatné kategorii.
+1. Klepnutím transakci otevřete a opravíte.
+2. Pokud je něco správně tak, jak to je, přejeďte po řádku a klepněte na {{It is fine}}.
+Knihu tam může projít i váš asistent. Navrhuje změny a vy rozhodujete.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance a Orphan | check
 ? imbalance, orphan, nerovnováha, chybějící kategorie, nezařazené
 Na těchto účtech se sbírají peníze, které ještě nemají správné místo: zápis, který ztratil jednu stranu, nebo zápis z jiného programu, který ji nikdy neměl.

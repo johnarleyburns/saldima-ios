@@ -6,11 +6,19 @@ import SaldimaPresentation
 
 /// What was typed in Find, as a question for the assistant. Only for who has connected one.
 struct AskSection: View {
+    private struct Moving: Identifiable {
+        let moves: [ProposedMove]
+        var id: Int { moves.count }
+    }
+
     let app: AppModel
     let session: Session
     let words: String
+    /// Above it, where nobody typed the question.
+    var title: String?
     @State private var asksToSend = false
     @State private var entry: EntryModel?
+    @State private var moving: Moving?
 
     var body: some View {
         let model = session.ask
@@ -20,6 +28,8 @@ struct AskSection: View {
                     LabeledContent(asking) { ProgressView() }
                 } else if let answer = model.answer(to: words) {
                     Text(answer.text).textSelection(.enabled)
+                        // Of two sheets on one section only the first opens. This row stays when the changes are made.
+                        .sheet(item: $moving) { moving in MovesView(moves: moving.moves) { await session.make($0) } }
                     if !answer.unknown.isEmpty {
                         Label(say("Not found in your book: \(answer.unknown.joined(separator: "; "))"), systemImage: "exclamationmark.triangle").foregroundStyle(Color.saldimaProblem)
                     }
@@ -27,6 +37,9 @@ struct AskSection: View {
                         Button { entry = session.entry(proposed: proposed) } label: {
                             Label(say("Look at it and save: \(proposed.text)"), systemImage: "square.and.pencil")
                         }
+                    }
+                    if !answer.moves.isEmpty {
+                        Button { moving = Moving(moves: answer.moves) } label: { Label(say("Suggested changes: \(count: answer.moves.count)"), systemImage: "arrow.triangle.swap") }
                     }
                 } else {
                     Button(say("Ask \(service.name)"), systemImage: "sparkles") {
@@ -44,6 +57,8 @@ struct AskSection: View {
                     }
                 }
                 if let problem = model.problem { Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem) }
+            } header: {
+                if let title { Text(title) }
             } footer: {
                 if let answer = model.answer(to: words) { Text(answer.basis) }
             }

@@ -233,7 +233,7 @@ extension LocalBook {
         String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500))
     }
 
-    private func checkIsFree(_ found: StoredTransaction, in store: BookStore) async throws {
+    func checkIsFree(_ found: StoredTransaction, in store: BookStore) async throws {
         guard !found.voided, try await store.readOnlyReason(of: found.guid) == nil else {
             throw ToolFailure(
                 code: .conflict, message: say("GnuCash has locked this transaction, so it cannot be changed."), retryable: false)

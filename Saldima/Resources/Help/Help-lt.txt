@@ -743,6 +743,16 @@ Kai kurie įrašai užrakinti dėl kitos priežasties: juos sukūrė sąskaita a
 
 # Kai kas nors negerai
 
+## audit | Raskite klaidas savo knygoje | check
+? auditas, dublikatas, trūksta, klaidos, neteisinga kategorija
+{{Check and repair}}, skiltyje {{More}}, peržiūri kiekvieną jūsų knygos operaciją.
+- Viršuje yra tai, kas nesutampa. {{Repair}} tai pataiso.
+- Žemiau yra tai, kas tik atrodo neteisinga: įvesta du kartus, trūksta arba ne toje kategorijoje.
+1. Bakstelėkite operaciją, kad ją atidarytumėte ir pataisytumėte.
+2. Jei kas nors teisinga taip, kaip yra, perbraukite eilutę ir bakstelėkite {{It is fine}}.
+Jūsų asistentas taip pat gali ten peržiūrėti knygą. Jis siūlo pakeitimus, o sprendžiate jūs.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance ir Orphan | check
 ? disbalansas, imbalance, orphan, trūksta kategorijos, nepriskirta, be kategorijos
 Šiose sąskaitose kaupiasi pinigai, dar neturintys tinkamos vietos: įrašas, praradęs vieną pusę, arba įrašas iš kitos programos, kuris jos niekada neturėjo.

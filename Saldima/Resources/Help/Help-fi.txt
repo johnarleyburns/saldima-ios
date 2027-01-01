@@ -741,6 +741,16 @@ Jotkin viennit on lukittu muusta syystä: ne on kirjoittanut lasku tai ne on mit
 
 # Kun jokin on vialla
 
+## audit | Löydä virheet kirjastasi | check
+? tarkastus, kaksoiskappale, puuttuu, virheet, väärä luokka
+{{Check and repair}}, kohdassa {{More}}, käy läpi kirjasi jokaisen tapahtuman.
+- Ylimpänä on se, mikä ei täsmää. {{Repair}} korjaa sen.
+- Sen alla on se, mikä vain näyttää väärältä: kahdesti kirjattu, puuttuva tai väärässä luokassa.
+1. Avaa ja korjaa tapahtuma napauttamalla sitä.
+2. Jos jokin on oikein sellaisenaan, pyyhkäise riviä ja napauta {{It is fine}}.
+Myös avustajasi voi käydä kirjan läpi siellä. Se ehdottaa muutoksia, ja sinä päätät.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance ja Orphan | check
 ? imbalance, orphan, epätasapaino, puuttuva luokka, sijoittamaton
 Näille tileille kertyy raha, jolla ei ole vielä oikeaa paikkaa: vienti, jolta puuttuu puoli, tai toisesta ohjelmasta tullut, jolla sitä ei koskaan ollut.
