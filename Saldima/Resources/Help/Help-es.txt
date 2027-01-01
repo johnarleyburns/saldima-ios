@@ -424,12 +424,16 @@ Lo que retira quien es dueño único no es un gasto ni un sueldo. Es tu propio d
 > En una sociedad, los dueños que trabajan en ella suelen cobrar un sueldo. Pregunta a tu asesor cuál es tu caso.
 @ kinds, payroll, transfer
 
-## equipment | Comprar equipos y amortizarlos | -
-? amortización, depreciación, inmovilizado, ordenador, máquina, vehículo
+## equipment | Comprar equipos y amortizarlos | depreciation
+? amortización, depreciación, inmovilizado, ordenador, máquina, vehículo, MACRS, 4562
 Lo que usas durante años es primero un activo. Su coste se convierte en gasto poco a poco.
 1. Añade una cuenta del tipo {{Something you own}}, como Equipos, y dentro otra para lo amortizado.
 2. Al comprar, anota una transferencia del banco a Equipos.
-3. Una vez al año o al mes, anota un gasto en Amortización, pagado desde la cuenta de lo amortizado.
+3. En {{More}}, toca {{Depreciation}} y después +. Escribe cuánto costó y desde cuándo lo usas, y elige las dos cuentas.
+4. Al final del año, toca {{Enter in the book}}. Así se hace un solo asiento para todo lo de la lista.
+- En EE. UU., una casa en alquiler se amortiza en 27,5 años. Escribe su coste sin el terreno y añade aparte los muebles y electrodomésticos.
+- La section 179 y la deducción especial las añades tú. Saldima no conoce los límites para los coches.
+- En otros países, elige {{The same each month, over years of your own}}.
 Ejemplo: una máquina de 5000 € que dura cinco años son 1000 € de amortización al año.
 > Las normas fiscales a veces permiten deducirlo todo el primer año, o fijan plazos para cada cosa. Pide los importes a tu asesor y que tu libro los siga.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Para EE. UU. Lleva un libro para cada negocio y otro para tu dinero personal.
 5. Compártelo como PDF o como archivo para programas de impuestos. Para un matrimonio, ese archivo lleva dos formularios.
 - La depreciación y la oficina en casa están en el informe, pero no en el archivo. Introdúcelas en el programa de impuestos.
 - Una transferencia a una cuenta de jubilación o de ahorro para la salud no es un gasto, así que aquí no está en la declaración.
-- Un matrimonio que tiene el negocio a través de una LLC normalmente no puede declarar así. Algunos estados con bienes gananciales son una excepción. Pregunta a tu asesor fiscal.
+- Una LLC que pertenece solo a un matrimonio cuenta como negocio de una sola persona únicamente en los estados con bienes gananciales (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Suele ir en un único Schedule C, así que elige aquí un negocio de una sola persona. Pregunta a tu asesor fiscal.
+- Las casas y los pisos en alquiler suelen ir en el Schedule E. Elige {{Rental property (Schedule E)}} y abre el informe {{Schedule E (US)}}.
 > Esta ayuda explica cómo llevar libros. No es asesoramiento fiscal, y las normas cambian de un lugar a otro.
 @ taxes, equipment, owner
 

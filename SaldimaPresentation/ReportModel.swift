@@ -152,6 +152,7 @@ public final class ReportModel {
         case .priceChart: say("Prices over time")
         case .taxReturn: say("US tax return")
         case .scheduleC: say("Schedule C (US)")
+        case .scheduleE: say("Schedule E (US)")
         case .register: say("Account report")
         case .party: say("Invoices and payments")
         case .several: say("Several reports")
@@ -164,7 +165,7 @@ public final class ReportModel {
             (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance, .equityStatement]),
             (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow, .customerSummary]),
             (say("Shares and funds"), [.investments, .investmentGains, .shareLots, .averageCost, .securities, .priceChart]),
-            (say("Transactions"), [.transactionReport, .transactionBreakdown, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .taxReturn, .scheduleC, .plannedSummary]),
+            (say("Transactions"), [.transactionReport, .transactionBreakdown, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .taxReturn, .scheduleC, .scheduleE, .plannedSummary]),
             (say("Charts"), [.netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .balanceForecast, .assetChart, .liabilityChart, .incomeChart, .expenseChart]),
             (say("Budget"), [.budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart]),
         ]
@@ -452,7 +453,7 @@ public final class ReportModel {
 
     public var rows: [Row] {
         if let planned, hasDetails { return budgetRows(planned) }
-        if let filed { return report == .scheduleC ? businessRows(filed) : taxRows(filed) }
+        if let filed { return report.isTaxForm ? businessRows(filed) : taxRows(filed) }
         guard let (lines, currency) = statement else { return listed.map(ledgerRows) ?? drawn.map(chartRows) ?? told.map(partyRows) ?? ranked.map(customerRows) ?? held.map(portfolioRows) ?? kept.map(lotRows) ?? averaged.map(averageRows) ?? [] }
         let units = reply?.units ?? []
         let rows = lines.enumerated().map { index, row in
@@ -543,7 +544,7 @@ public final class ReportModel {
         if let drawn { return chartCsv(drawn) }
         if let told { return partyCsv(told) }
         if let ranked { return customerCsv(ranked) }
-        if let filed { return report == .scheduleC ? businessCsv(filed) : taxCsv(filed) }
+        if let filed { return report.isTaxForm ? businessCsv(filed) : taxCsv(filed) }
         if let held { return portfolioCsv(held) }
         if let kept { return lotCsv(kept) }
         if let averaged { return averageCsv(averaged) }

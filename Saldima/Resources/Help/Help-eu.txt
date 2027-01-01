@@ -1,0 +1,767 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% The help of Saldima, written for it and taken from nowhere else.
+% "# " begins a group, "## id | title | feature" a page, "? " words that also find it, "1. " a step, "- " a point,
+% "> " something good to know, "@ " pages that go with it. {{Words}} are the words of a button, in the language of the app.
+
+# Lehen urratsak
+
+## saldima | Zer egiten duen Saldimak
+? honi buruz, pribatutasuna, kontua, prezioa, konexiorik gabe
+Saldimak etxe baten edo negozio txiki baten liburuak eramaten ditu zure iPhonean. Liburu batean zure kontuak daude, haietara sartu eta haietatik irten den guztia, zure fakturak eta erosketa-fakturak, eta horretatik ateratzen diren txostenak.
+Ez dago saio-hasierarik ez zerbitzaririk. Liburua iPhone honetako fitxategi bat da, zure kodearen atzean enkriptatuta. Ordenagailuko GnuCashek erabiltzen duen fitxategi mota bera da, beraz edozein unetan eraman dezakezu.
+- {{Accounts}} atalak zer duzun, zer zor duzun, zer irabazten duzun eta zer gastatzen duzun erakusten du.
+- {{Review}} atalean bankuko transakzioak kategoria baten zain daude.
+- {{Receipts}} atalak zure ordainagirien argazkiak gordetzen ditu.
+- {{More}} atalak Saldimak egin dezakeen guztia zerrendatzen du.
+- {{Find}} atalak zure liburuan, funtzio guztietan eta laguntza honetan bilatzen du.
+> Zure liburua iPhone honetan bakarrik dago. Konfiguratu babeskopia bat lehen astean.
+@ start, double, backup
+
+## start | Hasi liburu berri bat | -
+? berria, hasi, konfiguratu, kontu-plana, txantiloia, adibidea
+1. {{Accounts}} atalean, ukitu liburuak goian ezkerrean, eta gero {{Start a new book}}.
+2. Eman izen bat, adibidez zure negozioarena, eta aukeratu zure eguneroko dibisa.
+3. Aukeratu zuk egiten duzunaren antzeko {{Starting accounts}}. Geroago horietako bakoitza alda dezakezu.
+4. Ukitu {{Start}}.
+Gero sartu gaur duzuna: ireki banku-kontu, txartel eta mailegu bakoitza {{Show all accounts}} zerrendatik, edo gehitu + ikurrarekin, eta idatzi haren saldoa {{In it so far}} edo {{Owed so far}} aukeran.
+> Aukeratu hasteko egun bat, adibidez hil baten edo urte baten lehena. Aurreko guztia lehen saldo horietan bilduta dago.
+Lehenbizi begiratu nahi baduzu, ireki adibide-liburua. Bertan ez dago benetako ezer, eta {{Settings}} atalean ken dezakezu.
+@ double, accounts, link, backup
+
+## open | Ireki GnuCasheko liburu bat | -
+? inportatu, gnucash fitxategia, ordenagailua, xml, sqlite, eraman
+1. Jarri GnuCash fitxategia “Fitxategiak” aplikazioak ikus dezakeen lekuan, adibidez iCloud Driven.
+2. {{Accounts}} atalean, ukitu liburuak goian ezkerrean, eta gero {{Open a GnuCash file or backup}}.
+3. Aukeratu fitxategia.
+Saldimak kopia batekin lan egiten du. Zure jatorrizko fitxategia ez da aldatzen, Saldimari harekin berdin mantentzeko eskatzen ez badiozu behintzat.
+> XML edo SQLite gisa gordetako fitxategiak irekitzen dira. Zure liburua MySQL edo PostgreSQL datu-base batean badago, gorde lehenbizi XML gisa ordenagailuko GnuCashen.
+@ step, backup
+
+## double | Nola funtzionatzen duen partida bikoitzak
+? zorra, hartzekoa, kontabilitatea, oinarriak, saldoa, ekuazioa, ikasi
+Dirua ez da inoiz agertzen ez desagertzen. Kontu batetik bestera mugitzen da. Horregatik, idazpen bakoitzak gutxienez bi alde ditu, eta beti zero ematen dute.
+- $20ko papera erosten duzu txartelarekin: $20 gehiago bulegoko materialean, $20 gehiago zor txartelean.
+- Bezero batek $500 ordaintzen dizu: $500 gehiago bankuan, eta $500 sarrera.
+- $300 aurrezkietara eramaten dituzu: $300 gutxiago kontu batean, $300 gehiago bestean. Ez da ezer irabazi ez gastatu.
+Zurea dena ken zor duzuna benetan zurea da. Kontulariek baliabide propioak deitzen diote. Sarrerek handitu egiten dute eta gastuek txikitu.
+Saldiman ez dituzu zorra eta hartzekoa hitzak behar. Nahi dituztenentzat: zorrak zurea dena eta gastuak handitzen ditu; hartzekoak zor duzuna, baliabide propioak eta sarrerak.
+> Bi aldeek zero ematen ez badute, zerbait ahaztu da. Saldimak ez du horrelako idazpenik gordetzen.
+@ accounts, expense, kinds
+
+## kinds | Bost kontu motak
+? aktiboa, pasiboa, baliabide propioak, sarrera, gastua, mota, kategoria
+- Aktiboa zurea dena da: banku-kontuak, eskudirua, ekipamendua eta bezeroek oraindik zor dizutena.
+- Pasiboa zor duzuna da: kreditu-txartelak, maileguak, bildu dituzun zergak eta ordaindu ez dituzun erosketa-fakturak.
+- Baliabide propioak zuretzat geratzen dena da: jarri duzuna, atera duzuna eta aurreko urteetako mozkina.
+- Sarrera dirua nondik datorren da: salmentak, ordainsariak, interesak.
+- Gastuak dirua zertara doan dira: alokairua, hornigaiak, bidaiak.
+Aktiboak, pasiboak eta baliabide propioek saldo bat dute edozein egunetan. Hori zure balantzea da. Sarrerak eta gastuak denbora baterako zenbatzen dira, adibidez hil baterako. Hori zure emaitzen kontua da.
+> Kategoria bat ere kontu bat da. Saldimak kategoria bat eskatzen duenean, zure sarrera- eta gastu-kontuak erakusten ditu.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Gehitu eta antolatu kontuak | accounts
+? kontu berria, kontu-plana, kategoria, izena aldatu, mugitu, ezabatu, ezkutatu, taldea, kodea
+1. {{Accounts}} atalean, ukitu {{Show all accounts}}, eta gero goiko kontu berriaren botoia.
+2. Idatzi izen bat eta aukeratu zer motatakoa den.
+3. {{Inside}} aukeran, hautatu zein kontutakoa den, adibidez Gastuak.
+4. Ukitu {{Save}}.
+Kontu bat aldatzeko, eduki hatza haren gainean zerrendan eta ukitu {{Edit account}}. Han barruko kontuak zenbakitu, kolore bat eman, ezkutatu edo ezabatu ere egin dezakezu. Transakzioak baditu, nora joan behar duten galdetuko zaizu.
+- Kontu gutxiago errazago eramaten dira. Gehitu bat haren guztizkoa txosten batean ikusi nahi duzunean.
+- Besteak bakarrik taldekatzen dituen kontu batek ez du berak transakziorik hartzen.
+- Ezkutatu gehiago erabiltzen ez duzuna. Historia geratzen da.
+{{All accounts}} menuko {{Add starting accounts…}} aukerak zure bizitzako beste atal baterako kontuak gehitzen ditu, adibidez negozio baterako edo alokatutako etxe baterako. Duzuna dagoen bezala geratzen da.
+@ kinds, limits, merge
+
+# Egunero
+
+## expense | Sartu gastu edo sarrera bat | -
+? gehitu, idazpen berria, erregistratu, gastatu, erosketa, salmenta, eskuz, transakzioa
+1. {{Accounts}} atalean, ukitu + goian.
+2. Aukeratu {{Expense}}, {{Income}} edo {{Transfer}}.
+3. Idatzi zenbatekoa eta zertarako izan zen.
+4. Aukeratu zein kontutatik edo zein kontutara ordaindu zen, eta kategoria.
+5. Egiaztatu data eta ukitu {{Save}}.
+{{More}} aukeran zenbaki bat, adibidez txeke batena, eta oharrak gehi ditzakezu.
+> Zure bankua lotuta badago, hau eskudirurako eta bankuak ikusten ez duenerako bakarrik behar duzu. Gainerako guztia {{Review}} atalera dator.
+@ split, transfer, receipt, review
+
+## split | Banatu ordainketa bat hainbat kategoriatan | -
+? hainbat, zatitu, zatiak, supermerkatua, kategoria anitz
+Ordainagiri batean askotan gauza bat baino gehiago dago: bulegorako papera eta bazkaria.
+1. Hasi idazpen berri bat, edo ireki bat eta ukitu {{Edit}}.
+2. Ukitu {{Split…}}.
+3. Eman lerro bakoitzari bere kategoria eta zenbatekoa. Azken lerroak gainerakoa hartzen du han zerbait idatzi arte.
+4. Ukitu {{Add a line}} gehiago behar badituzu, eta {{Save}} zatiek osoa ematen dutenean.
+@ expense, sales-tax
+
+## transfer | Mugitu dirua zure kontuen artean | -
+? transferentzia, aurrezkiak, kreditu-txartela ordaindu, kutxazaina, eskudirua atera
+Dirua mugitzea ez da ez sarrera ez gastua, beraz ez du kategoriarik.
+1. Hasi idazpen berri bat eta aukeratu {{Transfer}}.
+2. Aukeratu dirua nondik datorren eta nora doan.
+3. Idatzi zenbatekoa eta ukitu {{Save}}.
+Erabili hau honetarako:
+- kreditu-txartela zure banku-kontutik ordaintzeko. Erosi zenuena gastua izan zen jada, erosi zenuen egunean.
+- kutxazainetik eskudirua ateratzeko: bankutik eskudirura.
+- dirua aurrezkietan jartzeko.
+> Bi kontuak lotuta badaude, banku bakoitzak bere aldea jakinarazten du. Erregistratu bat transferentzia gisa, eta parekatu bestea harekin {{Review}} atalean.
+@ review, match, owner
+
+## change | Aldatu, kopiatu, baliogabetu edo ezabatu idazpen bat | -
+? editatu, zuzendu, akatsa, desegin, kendu, okerra
+Ireki idazpena bere kontutik edo {{Find}} atalarekin.
+- {{Edit}} aukerak bertako edozer aldatzen du.
+- {{Copy}} aukerak, puntuen azpian, berdin-berdina den berri bat hasten du.
+- {{Void…}} aukerak idazpena eta arrazoia gordetzen ditu, baina ez da zenbatzen. Atzera bota dezakezu.
+- {{Reverse…}} aukerak zenbateko berak alderantziz sartzen ditu beste egun batean, eta hau ez du ukitzen. Erabili amaitutako hil baterako.
+- {{Delete…}} aukerak betiko kentzen du.
+> Baliogabetu beste batzuek geroago galde dezaketena, adibidez inoiz kobratu ez zen txeke bat. Ezabatu gaizki idatzita zegoena besterik gabe.
+Faktura batek idatzitako idazpena fakturan aldatzen da, biak berdin gera daitezen.
+@ locked, reconcile
+
+## receipt | Gorde ordainagiriak | links
+? argazkia, eskaneatu, irudia, froga, kamera, ikuskaritza, tiketa
+1. {{Receipts}} atalean, ukitu + eta atera argazki bat, edo aukeratu duzun bat.
+2. Saldimak guztizkoa, eguna eta denda irakurtzen ditu bertatik, telefonoan bertan. Egiaztatu.
+3. Aukeratu kategoria eta zerekin ordaindu zen, eta ukitu {{Save}}.
+Erosketa zure liburuan badago jada, Saldimak erakutsi egiten du, eta argazkia hari erants diezaiokezu.
+Edozein idazpen ireki eta han {{Add photo}} ere uki dezakezu.
+{{Linked files and pages}} aukerak web-orri bati edo zure ordenagailuko fitxategi bati lotutako idazpen eta faktura guztiak zerrendatzen ditu.
+> Argazkiak zure liburuarekin gordetzen dira. Zure babeskopietan eta {{Save a copy to Files}} aukeraren zip fitxategian daude.
+@ expense, backup
+
+## find | Bilatu edozer
+? bilatu, aurkitu, non, zenbatekoa, iragazkia
+Ireki {{Find}} eta idatzi.
+- Izen batek, ohar batek edo zenbaki batek idazpenak aurkitzen ditu: "burdindegia", "1042".
+- Zenbateko batek hori duten idazpen guztiak aurkitzen ditu: "31.98".
+- "salmenta-zerga" bezalako hitzek hori egiten duen orria, txostena eta laguntza hau aurkitzen dituzte.
+Goiko iragazkiak kontu batera, denbora batera, zenbateko-tarte batera eta berdinkatuta dauden ala ez mugatzen ditu idazpenak. Ezer idatzi gabe ere erabil dezakezu.
+@ change
+
+## repeat | Behin eta berriz datozen idazpenak | scheduled
+? planifikatua, errepikakorra, alokairua, harpidetza, hilero, automatikoa, abisua
+Alokairua, soldata edo harpidetza bat behin bakarrik idatzi behar da.
+1. {{More}} atalean, ukitu {{Scheduled}}, eta gero +.
+2. Bete idazpena beti bezala.
+3. Aukeratu zenbatero datorren eta noiz amaitzen den.
+4. Erabaki Saldimak bere egunean bere kabuz sartzen duen ala lehenbizi zuri erakusten dizun.
+Dagoen idazpen bat ireki eta puntuen azpian {{Repeat…}} ere uki dezakezu.
+Prest dagoena {{Scheduled}} atalaren goian dago. Ukitu {{Enter}}, edo {{Skip}} oraingoan bakarrik.
+> Zure bankuak ere ordainketa jakinarazten badu, parekatu biak {{Review}} atalean, bi aldiz zenbatu ez dadin.
+@ loan, budget, match
+
+# Bankua eta txartelak
+
+## link | Lotu zure bankua | banks
+? konektatu, simplefin, automatikoa, deskargatu, sinkronizatu
+Lotutako banku batek transakzio berriak {{Review}} atalera ekartzen ditu. Saldimak irakur ditzake. Inoiz ezin du dirurik mugitu.
+1. {{More}} atalean, ukitu {{Linked banks}}, eta gero {{Link a bank}}.
+2. Aukeratu zure bankuaren herrialdea. Orriak han zerk funtzionatzen duen erakusten du.
+3. AEBetan eta Kanadan, eman izena SimpleFINen webgunean, konektatu han zure bankua eta kopiatu konfigurazio-kodea.
+4. Itsatsi kodea Saldiman.
+5. Bankuko kontu bakoitzerako, aukeratu zure liburukoa, edo eskatu berri bat egiteko.
+SimpleFIN kuota txiki bat kostatzen den zerbitzu berezia da. Saldimak ez du harekin hitzarmenik eta ez du ezer irabazten.
+Saldimak {{Check bank now}} ukitzean edo banku bat lotzean bakarrik galdetzen dio zure bankuari.
+> Ez dago zerbitzurik zure bankurako? Deskargatu laburpenak haren webgunetik eta inportatu. Gainerakoak berdin funtzionatzen du.
+@ german-bank, import, review
+
+## german-bank | Lotu Alemaniako banku bat | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, alemania
+Saldimak zuzenean hitz egiten du Alemaniako bankuekin FinTS bidez, tartean ezer gabe, eta irakurri bakarrik egiten du.
+1. {{More}} atalean, ukitu {{Linked banks}}, eta gero {{Link a bank}}, eta aukeratu Alemania.
+2. Idatzi banku-zenbakia, zortzi digitukoa, eta sareko bankurako zure erabiltzaile-izena eta PINa.
+3. Zure bankua zerrendan ez badago, idatzi haren FinTS helbidea ere. Bankuaren laguntza-orrietan dago.
+4. Ukitu {{Connect}} eta berretsi TAN batekin edo zure bankuaren aplikazioan.
+5. Aukeratu kontuak eta ukitu {{Link}}.
+Banku gehienek hilabete batzuen ondoren berriro berresteko eskatzen dute. Hori da haien araua.
+> Gorde PINa Keychainen nahi baduzu bakarrik. Gorde gabe, aldiro idazten duzu.
+@ link, review
+
+## import | Inportatu laburpen bat | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, deskargatu, kargatu, laburpena
+1. Zure bankuaren webgunean, deskargatu kontu baten transakzioak. QFX edo OFX da onena, gero QIF edo CSV.
+2. {{Review}} edo {{More}} atalean, ukitu {{Import statements}} eta aukeratu fitxategiak. Hainbat batera aukera ditzakezu.
+3. Aukeratu zein kontutakoak diren, eta begiratu lehen lerroak. Sarrerak eta irteerak alderantziz badaude, ukitu {{Turn around}}.
+4. Ukitu {{Add}}. Transakzioak {{Review}} atalean daude zain.
+Gainjartzen diren fitxategiak inporta ditzakezu. Lehendik etorritakoa kanpoan uzten da.
+> PDF bat bakarrik baduzu, laguntzaile batek irakur dezake, zure gakoarekin. Saldimak dena azken saldoarekin zentimoraino bat datorrela egiaztatzen du. Bat ez badator, ez da ezer hartzen.
+@ review, reconcile, assistant, year
+
+## review | Sailkatu transakzio berriak | -
+? kategorizatu, sarrera-ontzia, berretsi, kategoria, zain, proposamena
+Zure bankutik eta inportatutako fitxategietatik datorren guztia {{Review}} atalean dago zain, eta zuk berresten duzunean bakarrik zenbatzen da.
+1. Begiratu proposatutako kategoria. Saldimak denda bererako lehen aukeratu zenuenetik ikasten du.
+2. Ukitu beste bat aukeratzeko.
+3. Ukitu {{Confirm}}, edo berretsi batera kategoria duten guztiak.
+- {{Match}} aukerak zure liburuan jada dagoen zerbaiti lotzen dio, bi aldiz zenbatu ez dadin.
+- {{Record payment}} aukerak ordaintzeke dagoen faktura bat ordaintzen du harekin.
+- {{Skip}} aukerak kanpoan uzten du. {{Skipped}} atalean berreskura dezakezu.
+> Astean hamar minutu errazagoak dira martxoan egun oso bat baino.
+@ match, customer-pays, transfer
+
+## match | Zerbait zure liburuan bi aldiz dagoenean | -
+? bikoiztua, bikoitza, bi aldiz, parekatu, bera
+Hau erosketa bat eskuz sartzen duzunean eta bankuak geroago jakinarazten duenean gertatzen da.
+{{Review}} atalean, Saldimak zure liburuan jada dagoela dirudiena markatzen du: kontu eta zenbateko bera, gehienez hiru eguneko aldearekin.
+- Ukitu {{Match}} biak elkarri lotzeko. Ez da ezer gehitzen, eta zure kategoria eta ordainagiria geratzen dira.
+- Ukitu {{Not the same}} gauza bera benetan bi aldiz erosi bazenuen.
+- Asko datozenean bat, guztiak egin ditzakezu ukitu bakarrarekin.
+Biak zure liburuan badaude jada, ireki ordainagiririk ez duena eta ezabatu.
+@ review, change
+
+## reconcile | Egiaztatu liburua laburpen batekin | reconcile
+? berdinkatu, saldoa, marka, laburpena, hil amaiera, itxiera
+Berdinkatzeak zure liburuak eta bankuak gauza bera diotela frogatzen du. Egin hilean behin banku-kontu eta txartel bakoitzerako.
+1. {{More}} atalean, ukitu {{Reconcile}} eta aukeratu kontua.
+2. Idatzi laburpeneko data eta amaierako saldoa.
+3. Markatu laburpenean dagoen guztia. Bankuak berretsitakoa markatuta dago jada.
+4. {{It adds up}} agertzen denean, ukitu {{Finish}}.
+Denborarik ez? Ukitu {{Close}} eta gorde markak gerorako.
+- {{Enter what is missing}} aukerak idazpen berri bat irekitzen du geratzen den zenbatekoarekin, laburpenak bakarrik ezagutzen duen komisio edo interes baterako.
+- {{Show the entry}} aukerak, lerro bat ukitu eta eutsitakoan, idazpena irekitzen du zuzendu ahal izateko.
+- {{With the accounts inside}} aukera hainbat kontu hartzen dituen laburpen baterako da. Akzioak ere berdinka daitezke: idatzi artekariak zenbat dituzula dioen.
+> Gutxi batzuk bakarrik geratzen badira, {{Find what adds up}} aukerak haien konbinazio guztiak probatzen ditu eta egokia markatzen du.
+@ difference, import, limits
+
+## difference | Bat ez datorrenean
+? aldea, okerra, errorea, desadostasuna, desoreka
+Begiratu geratzen den aldea. Askotan esaten du zer dagoen gaizki.
+- Transakzio baten zenbatekoa da: hori falta da, edo liburuan bi aldiz dago.
+- Baten zenbatekoaren bikoitza da: alderantziz sartu da, sarrera gisa eta ez irteera gisa.
+- 9rekin zatitu daiteke: bi digitu trukatuta daude, adibidez 54 45en ordez.
+- Txikia da eta hilero dator: sartu ez den bankuko komisio edo interes bat.
+Egiaztatu hasierako saldoa ere. Zure azken laburpenekoa ez bada, berdinkatutako zerbait aldatu edo ezabatu da ordutik.
+> Idatzi aldea {{Find}} atalean. Zenbateko hori zure liburu osoan bilatzen da.
+Banku-kontu edo txartel baten goian dagoen {{Balances}} aukerak gaur zenbat den dio: sartutako guztiarekin, bankuak berretsitakoarekin eta berdinkatutakoarekin.
+@ reconcile, match, change
+
+## checks | Inprimatu txekeak | checks
+? txekea, inprimatu, txekez ordaindu
+1. {{More}} atalean, ukitu {{Print checks}} eta aukeratu banku-kontua.
+2. Aukeratu ordainketak. Ordainketa bakar baterako, ireki eta ukitu {{Print check}} puntuen azpian.
+3. Aukeratu zure txekeen diseinua eta orriko lehena zein den.
+4. Inprimatu paper arruntean eta jarri txeke baten gainean. {{Options}} atalean dena pixka bat mugi dezakezu.
+> Ezarri inprimagailua % 100ean, ez orrira doitzeko.
+@ bill, change
+
+## cash | Eraman kutxa txiki bat
+? kutxa, eskudirua, kutxazaina, eskupekoak, zenbateko txikiak
+1. Gehitu {{Cash}} motako kontu bat, ez badago.
+2. Bankutik dirua ateratzen duzunean, sartu transferentzia bat bankutik hartara.
+3. Sartu handik ordaintzen duzuna beste edozein gastu bezala.
+Zenbatu eskudirua noizean behin. Liburuak dioena baino gutxiago badago, sartu aldea gastu gisa, adibidez Besteak kategorian.
+> Zenbateko bakoitzeko ordainagiri batek zenbaketa perfektu batek baino gehiago balio du.
+@ transfer, receipt
+
+# Zure negoziorako tutorialak
+
+## business-start | Konfiguratu negozio baten liburuak
+? hasi, negozio txikia, autonomoa, banakako enpresaburua, bereizita
+Orain arratsalde batek aste bat aurrezten du urte amaieran.
+1. Hasi liburu propio bat negoziorako, negozio baterako hasierako kontuekin. Gorde diru pertsonala beste liburu batean.
+2. Erabili banku-kontu bat eta txartel bat negoziorako bakarrik. Horrek edozein programak baino gehiago laguntzen du liburuak garbi edukitzen.
+3. Lotu bankua, edo inportatu haren laburpenak urtearen lehen egunetik.
+4. {{More}} atalean, ukitu {{Your business}} eta idatzi zure fakturetan doazen izena, helbidea eta zerga-zenbakia.
+5. {{Invoices and bills}} atalean, aukeratu faktura bat noiz zenbatzen den sarrera gisa: ordaintzen denean, edo bere datan. Erabili zure zerga-aitorpenak erabiltzen duena.
+6. Salmenta-zerga biltzen baduzu, gehitu {{Sales taxes}} atalean.
+7. Sartu negoziora ekarri zenuena {{Equity}} gisa.
+Gero egin ohitura: sailkatu {{Review}} astean behin, berdinkatu hilean behin, eta orduan begiratu emaitzen kontua.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Kutxa- ala sortzapen-irizpidea?
+? kutxa-irizpidearen eta sortzapen-irizpidearen aldea, metodoa, noiz zenbatzen den sarrera
+Bi moduak zerbait noiz zenbatzen den bereizten dira.
+- Ordaintzen denean (kutxa-irizpidea): faktura bat sarrera gisa zenbatzen da dirua iristen den egunean, eta erosketa-faktura bat gastu gisa ordaintzen duzun egunean. Hau errazagoa da, eta negozio txiki gehienek erabiltzen dute.
+- Bere datan (sortzapen-irizpidea): faktura bat idazten duzun egunean zenbatzen da, ordainduta egon ala ez. Honek hobeto erakusten du hil bat benetan nola joan den, eta negozio handiagoek askotan erabili behar izaten dute.
+Behin aukeratzen duzu, {{Invoices and bills}} atalean puntuen azpian. Faktura eta erosketa-fakturetarako batera balio du.
+> Erabili zure zerga-aitorpenak erabiltzen duen modua. Ziur ez bazaude, galdetu prestatzen duenari hasi aurretik. Geroago aldatzeko zerga-bulegoaren baimena behar izan daiteke.
+@ invoice, bill, taxes
+
+## invoice | Idatzi eta bidali faktura bat | invoices
+? bezero bati fakturatu, saldu, kobratu, aurrekontua, bidali, pdf
+1. {{More}} atalean, ukitu {{Invoices and bills}}, eta gero +.
+2. Aukeratu bezero bat, edo idatzi izen berri bat.
+3. Lerro bakoitzerako, idatzi zer den, zenbat, prezioa eta sarrera-kategoria.
+4. Ezarri data eta mugaeguna. Ordainketa-baldintzek egin dezakete hori zure ordez.
+5. Ukitu {{Save}}. Orain zirriborro bat da, eta ez dago oraindik inongo kontutan.
+6. Ireki, egiaztatu eta kontabilizatu.
+7. Ukitu {{Print or send}} PDF gisa partekatzeko.
+Lehenengoaren aurretik, begiratu orriaren aukerak zure logotiporako eta amaierako hitz batzuetarako, adibidez nola ordaindu.
+{{Move up}} eta {{Move down}} aukerek lerroen ordena aldatzen dute.
+> Zerbait gaizki kontabilizatu ondoren? {{Turn back into a draft}}, aldatu eta kontabilizatu berriro. Bezero batek jada badu, abonu-faktura bat garbiagoa da.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Bezero batek ordaintzen duenean | invoices
+? ordainketa, jasota, ordaindutako faktura, diru-sarrera, bezeroaren txekea
+Zure bankua lotuta badago, itxaron dirua {{Review}} atalean agertu arte. Saldimak ordaintzeke dagoen faktura batekin bat datorrela ikusten du. Ukitu {{Record payment}}.
+Bestela:
+1. Ireki faktura eta ukitu {{Record a payment}}.
+2. Idatzi zenbat etorri zen, noiz eta zein kontutara.
+3. Ukitu {{Save}}.
+- Zati bat: sartu etorritakoa. Gainerakoa ordaintzeke geratzen da.
+- Gehiegi: gainerakoa aurretik ordaindutako gisa gordetzen da, eta hurrengo fakturarako erabil dezakezu.
+- Diru-sarrera bat hainbat fakturatarako: aukeratu batera diru-sarrera {{Review}} atalean sailkatzean.
+> Ez sartu inoiz dirua zuk zeuk sarrera gisa harentzako faktura bat dagoenean. Bi aldiz zenbatuko litzateke.
+@ invoice, late, prepaid
+
+## prepaid | Aurrerakinak eta aurretik ordaindutako dirua | invoices
+? aurrerakina, seinalea, aurretiko ordainketa, gehiegi ordaindua
+Bezero batek faktura batek zioena baino gehiago ordaindu du? Erregistratu dena ordainketa gisa. Gainerakoa {{Invoices and bills}} atalean agertzen da, {{Paid ahead}} aukeran. Ireki bezero horren hurrengo faktura eta erabili han.
+Fakturarik egon aurretiko aurrerakin bat ez da oraindik sarrera. Lana zor duzu, edo dirua itzultzea.
+1. Gehitu {{Something you owe}} motako kontu bat, adibidez Bezeroen aurrerakinak.
+2. Aurrerakina iristen denean, aukeratu kontu hori kategoria gisa.
+3. Lanaren fakturan, gehitu "Aurrerakina kenduta" lerroa zerotik beherako prezio batekin, adibidez -200, eta kontu bera kategoria gisa.
+4. Kontabilizatu. Bezeroak gainerakoa zor du, eta Bezeroen aurrerakinak zeroan dago berriro.
+Lana inoiz egiten ez bada, itzuli dirua bankutik Bezeroen aurrerakinak kontura transferentzia batekin.
+> Kutxa-irizpidean, zerga-bulego askok aurrerakina iristen den egunean sarrera gisa zenbatzea nahi dute. Galdetu zure aitorpena prestatzen duenari.
+@ customer-pays, credit-note
+
+## late | Nork zor dizun oraindik | customers
+? epez kanpo, zorraren adina, kobratzekoa, ordaindu gabe, gogorarazpena
+{{Invoices and bills}} atalak goian erakusten du zer dagoen ordaintzeke eta zer epez kanpo, baita {{Accounts}} atalaren lehen orrian ere. Ukitu adinaren arabera ikusteko: mugaeguna iritsi gabe, 1–30 egun berandu, eta abar.
+- Bezero bakar baterako, ireki {{Customers}}, aukeratu izena eta ukitu {{Invoices and payments}}. Zerrenda hori gogorarazpen gisa bidal dezakezu.
+- Deitu idatzi aurretik. Berandutako ordainketa gehienak galdutako faktura bat izaten dira.
+- Epe laburragoek eta aurretiaz ordaintzeagatiko deskontu txiki batek hirugarren gogorarazpen batek baino gehiago laguntzen dute.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Bezero batek inoiz ordaintzen ez duenean
+? kitatu, zor txarrak, kobraezina, galera
+Kutxa-irizpidean, ordaindu gabeko faktura bat ez zen inoiz sarrera bihurtu, beraz ez dago ezer galtzeko zergetarako. Idatzi abonu-faktura bat harentzat, ordaintzeke gisa gehiago ager ez dadin.
+Sortzapen-irizpidean, sarrera gisa zenbatu zen. Bota hori atzera:
+1. Eman bezeroari abonu-faktura bat ordaintzeke dagoen zenbatekoagatik, fakturaren sarrera-kategoria berarekin.
+2. Kontabilizatu, eta erabili fakturarako. Biak itxita daude, eta zure mozkina zenbateko horretan txikiagoa da.
+> Idatzi zergatik eman zenuen galdutzat, eta gorde bidali zenuena. Zerga-bulego batek galde dezake.
+@ credit-note, cash-accrual, late
+
+## credit-note | Eman itzulketa bat edo abonu-faktura bat | invoices
+? itzulketa, faktura bertan behera utzi, zuzenketa, dirua itzuli
+Abonu-faktura batek bezeroak jada duen faktura bat osorik edo zati batean atzera botatzen du.
+1. {{Invoices and bills}} atalean, ukitu puntuak, eta gero {{New credit note}}.
+2. Aukeratu bezeroa eta sartu atzera botatzen duzuna, zenbateko positiboetan.
+3. Gorde eta kontabilizatu.
+4. Erabili oraindik ordaintzeke dagoen faktura baterako, edo erregistratu itzultzen duzun dirua.
+@ invoice, prepaid
+
+## bill | Sartu eta ordaindu erosketa-faktura bat | vendors
+? hornitzailea, ordaintzekoa, zorra, mugaeguna
+Sartu erosketa-faktura iristen denean, geroago ordaintzen bada. Berehala ordaintzen baduzu, gastu soil bat nahikoa da.
+1. {{Invoices and bills}} atalean, aukeratu {{Bills}} eta ukitu +.
+2. Aukeratu hornitzailea, eta idatzi fakturan dagoen zenbakia.
+3. Sartu lerroak beren gastu-kategoriekin, eta mugaeguna. Gorde eta kontabilizatu.
+4. Ordaintzen duzunean, ireki eta ukitu {{Record a payment}}, edo erregistratu {{Review}} ataletik bankuak jakinarazten duenean.
+{{Accounts}} atalaren lehen orriak zerbaiten mugaeguna astebete barru denean esaten dizu.
+> Gastu bat bezero bati kobra diezaiokezu: aukeratu izena erosketa-fakturan, eta bezero horren hurrengo faktura idaztean eskainiko zaizu.
+@ customer-pays, terms, rebill
+
+## rebill | Pasatu gastuak bezero bati
+? fakturagarria, itzuli, gastuak, bezeroari kobratu, gainkostua
+1. Erosketa-fakturan edo gastu-orrian, aukeratu bezeroa {{Charge to a customer}} aukeran.
+2. Kontabilizatu eta ordaindu beti bezala.
+3. Bezeroaren hurrengo faktura idaztean, ukitu bezero honen gastuak gehitzen dituen lerroa.
+4. Aldatu prezioa zure lanagatik zerbait gehitzen baduzu.
+Gastu bakoitza behin eskaintzen da, beraz ez da ezer ahazten ez bi aldiz kobratzen.
+@ bill, invoice, jobs
+
+## jobs | Eduki proiektu bat batera | jobs
+? proiektua, lana, kontratua, eskaera-zenbakia
+Lan batek enkargu baten faktura guztiak, edo erosketa-faktura guztiak, biltzen ditu.
+1. {{More}} atalean, ukitu {{Jobs}}, eta gero {{New job}}.
+2. Aukeratu bezeroa, eman izen bat, eta idatzi bezeroaren eskaera-zenbakia {{Reference}} aukeran, baldin badago.
+3. Aukeratu lana faktura bat idaztean.
+Ireki lana eta ukitu {{Invoices and payments}} hari buruzko guztia ikusteko.
+@ invoice, rebill
+
+## terms | Ordainketa-baldintzak eta deskontuak | terms
+? 30 egun, mugaeguna, aurretiazko ordainketa, deskontua
+Baldintzek faktura baten mugaeguna noiz den eta aurretiaz ordaintzeagatik zer kentzen den esaten dute.
+1. {{More}} atalean, ukitu {{Payment terms}} eta gehitu bat, adibidez "30 egun".
+2. Esan zenbat egunen ondoren den mugaeguna, edo hileko zein egunetan.
+3. Nahi baduzu, gehitu deskontu bat ehunekotan eta noiz arte balio duen.
+Aukeratu baldintzak faktura batean, edo bezeroan; orduan haren faktura berri guztiak haiekin hasten dira.
+Bezero baten ohiko deskontua ere bezeroan doa, {{More}} aukeran.
+@ invoice, late
+
+## sales-tax | Bildu eta ordaindu salmenta-zerga edo BEZa | salesTaxes
+? gst, vat, bez, zerga, bildu, ordaindu, zerga-aitorpena
+Bezeroek ordaintzen dizuten zerga ez da zure sarrera. Zerga-bulegoarentzat gordetzen duzu.
+1. {{More}} atalean, ukitu {{Sales taxes}} eta gehitu bat: izena, tasa, eta zain egongo den kontu bat zure pasiboaren artean.
+2. Aukeratu zure fakturen lerroetan. Esan prezioak zerga barne duen.
+3. Aldiaren amaieran, ireki {{Sales tax statement}} txostena. Zer saldu duzun eta zer zerga dagokion erakusten du.
+4. Zerga-bulegoari ordaintzean, sartu transferentzia bat bankutik zerga zain zegoen kontura. Hori ez da gastua.
+- Zure erosketen zerga itzultzen badizute, aukeratu zerga bat erosketa-fakturetan ere, kontu propio batekin.
+- Itzultzen ez badizute, gauzak kostatu zuenaren zati bat da.
+> Eraman zerga aurrezki-kontu batera sartu ahala. Horrela han egongo da ordaindu behar denean.
+@ invoice, bill, taxes
+
+## employee | Itzuli langile batek gastatutakoa | employees
+? gastu-txostena, itzulketa, orria, bidaia, kilometroak, enpresako txartela
+1. {{Invoices and bills}} atalean, ukitu puntuak, eta gero {{New expense voucher}}.
+2. Aukeratu langilea edo idatzi izen berri bat, eta sartu erositako gauza bakoitza.
+3. Kontabilizatu.
+4. Itzultzen duzunean, ireki eta erregistratu ordainketa.
+Langileak negozioaren txartel bat badu, aukeratu txartel hori langilean. Harekin ordaindutako lerroak ez dira itzultzen.
+@ bill, rebill, payroll
+
+## payroll | Erregistratu soldatak
+? soldata, atxikipena, langilea, zerga, nomina, gordina, garbia
+Saldimak ez ditu soldaten zergak kalkulatzen. Nomina-zerbitzu batek edo zure kontulariak egiten du. Hona nola doazen haren zenbakiak zure liburura.
+$2,000ko soldata gordin baterako, $400 atxikita, $1,600 iristen zaizkio langileari:
+1. Hasi idazpen berri bat eta aukeratu {{Expense}}, bankutik ordainduta, $1,600.
+2. Ukitu {{Split…}}. Jarri $2,000 Soldatak kontuan.
+3. Jarri -$400 pasiboko kontu batean, adibidez Soldaten zergak.
+4. Sartu zergen zure zatia gastu gisa, hura ere Soldaten zergak kontura doana.
+5. Zerga-bulegoari ordaintzean, sartu transferentzia bat bankutik Soldaten zergak kontura.
+Horren ondoren, Soldaten zergak zeroan egon beharko litzateke berriro. Ez badago, zerbait ez da ordaindu edo sartu.
+> Gorde {{Repeat…}} aukerarekin eta aldatu zenbatekoak aldiro.
+@ split, repeat, owner
+
+## owner | Ordaindu zeure buruari, eta jarri dirua
+? nire buruari ordaindu, atera, jarri, ekarpena, soldata, jabea, baliabide propioak, pertsonala
+Jabe bakar batek ateratzen duena ez da gastua ez soldata. Negoziotik irteten den zure dirua da.
+1. Gehitu {{Equity}} motako bi kontu: Jabearen ekarpenak eta Jabeak ateratakoa.
+2. Dirua ateratzen duzunean, sartu transferentzia bat bankutik Jabeak ateratakoa kontura.
+3. Dirua jartzen duzunean, sartu transferentzia bat Jabearen ekarpenak kontutik bankura.
+Zerbait pertsonala erosi duzu negozioaren txartelarekin? {{Review}} atalean, aukeratu Jabeak ateratakoa kategoria gisa. Negoziorako zerbait ordaindu duzu zure diruarekin? Sartu gastua, Jabearen ekarpenak kontutik ordainduta.
+> Korporazio batean, han lan egiten duten jabeek soldata jasotzen dute normalean. Galdetu zure kontulariari zein den zurea.
+@ kinds, payroll, transfer
+
+## equipment | Erosi ekipamendua eta amortizatu | depreciation
+? amortizazioa, ibilgetua, ordenagailua, makina, ibilgailua, section 179, MACRS, 4562
+Urteetan erabiltzen duzun zerbait aktiboa da lehenbizi. Haren kostua pixkanaka bihurtzen da gastu.
+1. Gehitu {{Something you own}} motako kontu bat, adibidez Ekipamendua, eta haren barruan beste bat amortizatutakorako.
+2. Erosten duzunean, sartu transferentzia bat bankutik Ekipamendua kontura.
+3. {{More}} atalean, ukitu {{Depreciation}}, eta gero +. Idatzi zenbat kostatu zen eta noiztik erabiltzen duzun, eta aukeratu bi kontuak.
+4. Urte amaieran, ukitu {{Enter in the book}}. Horrek idazpen bakarra egiten du zerrendako guztiarentzat.
+- AEBn, alokatzen den etxe bat 27,5 urtean amortizatzen da. Idatzi haren kostua lurra kenduta, eta gehitu altzariak eta etxetresnak bereiz.
+- Section 179 eta kenkari berezia zuk zeuk gehitzen dituzu. Saldimak ez ditu autoen mugak ezagutzen.
+- Beste herrialdeetan, aukeratu {{The same each month, over years of your own}}.
+Adibidea: bost urte irauten dituen $5,000ko makina batek $1,000ko amortizazioa du urtero.
+> Zerga-arauek askotan lehen urtean dena kentzen uzten dute, edo iraupen finkoak dituzte mota bakoitzerako. Galdetu zenbatekoak zure kontulariari, eta utzi liburuari jarraitzen.
+@ repeat, year-close, taxes
+
+## loan | Hartu mailegu bat eta itzuli | scheduled
+? hipoteka, auto-mailegua, interesa, printzipala, amortizazio-taula, maileguan hartu
+Ordainketa batek bi zati ditu. Mailegua itzultzen duena ez da gastua. Interesa bai.
+1. Gehitu {{Something you owe}} motako kontu bat mailegurako.
+2. Dirua iristen denean, sartu transferentzia bat mailegutik bankura. Maileguak ordaindutako erosketa baterako, transferitu mailegutik erosi zenuenera.
+3. {{Scheduled}} atalean, ukitu + eta konfiguratu ordainketa errepikatzen den bezala.
+4. Ukitu {{Pay back a loan…}} eta idatzi zer zor den oraindik, urteko interesa eta zenbat ordainketa geratzen diren.
+5. Aukeratu mailegua lehen zatirako eta Interesa bezalako gastu bat bigarrenerako.
+{{Every payment}} aukerak bakoitzak zer itzultzen duen eta ondoren oraindik zer zor den erakusten du.
+> Egiaztatu maileguaren saldoa bankuaren urteko laburpenarekin, eta zuzendu aldea interes gisa.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Zenbat kostatuko da mailegu bat? | loan
+? mailegu-kalkulagailua, ordainketa, interes-tasa, hipoteka, zenbat har dezaket
+Mailegu baten lau zenbakik bosgarrena ematen dute: zor dena, interesa, ordainketa kopurua, ordainketa bakoitza eta amaieran geratzen dena.
+1. {{More}} atalean, ukitu {{Loan calculator}}.
+2. {{Work out}} aukeran, hautatu zer jakin nahi duzun.
+3. Idatzi beste laurak. Erantzuna berehala agertzen da.
+4. Kontratuak hala badio, aldatu zenbatero ordaintzen duzun eta interesa zenbatero gehitzen den.
+> Honetatik ezer ez doa zure liburura. Mailegua hartzen duzunean, konfiguratu {{Scheduled}} atalean.
+@ loan, repeat
+
+## card-fees | Txartel-ordainketen eta sareko denden dirua
+? stripe, square, paypal, komisioak, ordainketa, prozesadorea, etsy, shopify
+Prozesadore batek bere komisioa gordetzen du eta gainerakoa ordaintzen dizu. $100ko salmentak $97 gisa iristen dira.
+1. Ordainketa {{Review}} atalean agertzen denean, aukeratu zure salmentak kategoria gisa eta berretsi.
+2. Ireki idazpena, ukitu {{Edit}}, eta gero {{Split…}}: $100 salmentetan, eta -$3 Ordainketa-komisioak kategorian.
+3. Salmenta askotarako, erabili prozesadorearen hileko laburpena: salmenta guztiak, itzulketa guztiak, komisio guztiak. Ordaindutakoa eman behar dute.
+Prozesadoreak dirua egunetan gordetzen badu, eman kontu propio bat, banku-kontu bat bezala. Salmentak sartzen dira, komisioak eta ordainketak irteten dira, eta saldoa oraindik zor dizutena da.
+> Prozesadoreek zerga-bulegora bidaltzen dituzten inprimakiek salmentak komisioen aurretik erakusten dituzte. Zure sarrerek gauza bera erakutsi beharko lukete.
+@ split, reconcile, taxes
+
+## month-end | Itxi hil bat ordu erdian
+? egiaztapen-zerrenda, errutina, hilero, ohitura, itxiera
+1. Sailkatu {{Review}} atalean dagoen guztia.
+2. Berdinkatu banku-kontu eta txartel bakoitza bere laburpenarekin.
+3. Sartu inongo bankuk ikusten ez duena: eskudirua, kilometroak, amortizazioa.
+4. Begiratu {{Invoices and bills}}: idatzi falta dena, eta galdetu berandu dagoenagatik.
+5. Ireki emaitzen kontua eta alderatu aurreko hilarekin. Ukitu harritzen zaituen lerroa.
+6. Eraman zergetarako dirua aurrezkietara.
+7. {{More}} atalean, ukitu {{Check and repair}}. Alde bat galdu duten idazpenak aurkitzen ditu.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Prestatu zergetarako | taxReport
+? schedule c, zerga-aitorpena, irs, kenkaria, kontularia, urte amaiera
+1. Amaitu eta berdinkatu urteko azken hila.
+2. Begiratu urte osoko emaitzen kontua. Ba al dago Besteak kategorian beste leku batekoa den zerbait?
+3. AEBetan, ireki {{US tax return}} txostena. Aukeratu kontu bakoitza zein lerrotakoa den. Behin egiten duzu.
+4. Partekatu txostena PDF gisa, edo zerga-programarako fitxategi gisa.
+5. Eman zure kontulariari emaitzen kontua, balantzea eta liburu nagusia, edo liburu osoa.
+Beste leku guztietan, urteko emaitzen kontuak zure inprimakiak eskatzen dituen zenbakiak ditu.
+> Laguntza honek liburuak nola eraman azaltzen du. Ez da zerga-aholkularitza, eta arauak desberdinak dira leku batetik bestera.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C zure negoziorako | taxReport
+? banakako enpresaburua, qualified joint venture, ezkontidea, bikotea, w-2, autonomoa, kenkaria, 1040
+AEBetarako. Eduki liburu bat negozio bakoitzerako, eta bat zure diru pertsonalerako.
+1. {{More}} atalean, ukitu {{US tax return}}, eta gero {{Accounts on the return}}.
+2. {{This book is for}} aukeran, hautatu banakako enpresaburua, ezkontideen negozioa edo diru pertsonala. Bikote batek bi izenak eta lehenaren zatia ere idazten ditu.
+3. Ukitu {{Suggest lines for all accounts}}. Begiratu lehenbizi {{Please check these}} azpikoak, eta ukitu kontu bat haren lerroa aldatzeko. Gero ukitu {{Use these}}.
+4. Ireki {{Schedule C (US)}} txostena. Inprimakia lerroz lerro jarraitzen du mozkin garbiraino, bikote baten ezkontide bakoitzeko zutabe batekin.
+5. Partekatu PDF gisa, edo zerga-programarako fitxategi gisa. Bikote baterako, fitxategi horrek bi inprimaki ditu.
+- Amortizazioa eta etxeko bulegoa txostenean daude, baina ez fitxategian. Sartu zerga-programan.
+- Erretiro- edo osasun-aurrezkirako kontu batera egindako transferentzia ez da gastua, beraz ez dago hemengo aitorpenean.
+- Bikote batena bakarrik den LLC bat banakako enpresaburutzat hartzen da ezkontza-ondasunen erkidegoa duten estatuetan soilik (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Normalean Schedule C bakar batean joaten da; beraz, aukeratu hemen banakako enpresaburua. Galdetu zure zerga-aholkulariari.
+- Alokatzen diren etxeak eta pisuak Schedule E-n joaten dira gehienetan. Aukeratu {{Rental property (Schedule E)}} eta ireki {{Schedule E (US)}} txostena.
+> Laguntza honek liburuak nola eraman azaltzen du. Ez da zerga-aholkularitza, eta arauak desberdinak dira leku batetik bestera.
+@ taxes, equipment, owner
+
+## year-close | Itxi urte bat | yearClosing
+? itxiera-idazpenak, banatu gabeko mozkina, urte berria, urte amaiera
+Ez duzu zertan egin. Txostenek urte bakoitza bere aldetik erakusten dute, eta sarrerak eta gastuak zerotik hasten dira bakoitzean.
+Itxi urte bat zure kontulariak nahi badu, edo kontuen zerrendan sarrerak eta gastuak zeroan nahi badituzu:
+1. Egin babeskopia bat.
+2. {{More}} atalean, ukitu {{Close a year}} eta aukeratu azken eguna.
+3. Aukeratu mozkina jasotzen duen baliabide propioen kontua, adibidez Banatu gabeko mozkina.
+4. Ukitu {{Close the year}}.
+Egun horretan idazpenak gehitzen ditu eta ez du ezer ezabatzen. Leku berean atzera bota dezakezu.
+> Idazpen zaharrak ustekabean alda ez daitezen, blokeatu {{Book options}} atalean.
+@ locked, taxes, backup
+
+# Txostenak eta plangintza
+
+## reports | Aurkitu bidea txostenetan | reports
+? inprimatu, esportatu, pdf, kalkulu-orria, alderatu, aukerak
+{{More}} atalean, ukitu {{All reports}}. Hiru hauek galdera gehienei erantzuten diete:
+- {{Balance sheet}}: zer dut eta zer zor dut egun honetan?
+- {{Income statement}}: zer irabazi eta gastatu nuen denbora honetan?
+- {{Cash flow}}: zergatik dago diru gehiago edo gutxiago bankuan?
+Txosten guztietan:
+1. Ukitu goiko aldia beste bat aukeratzeko.
+2. Ukitu lerro bat atzean zer dagoen ikusteko.
+3. Ukitu {{Options}} xehetasun gehiago edo gutxiagorako, edo hilak edo urteak elkarren ondoan jartzeko.
+4. Ukitu {{Share}} PDF bat edo kalkulu-orri bat lortzeko.
+{{Save this report}} aukerak bere aukerak gordetzen ditu, hurrengoan goian aurki dezazun.
+Tiratu behera txosten batean bertan hitz bat bilatzeko.
+Paperean nahi baduzu, ireki PDFa eta aukeratu {{Look}} haren menuan: kolorea, letrak, zure izena eta logotipoa goian, eta lerro bat behean.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Irakurri balantze bat | reports
+? aktiboa, pasiboa, baliabide propioak, ondare garbia, finantza-egoera
+Egun bat erakusten du. Zurea dena alde batean dago. Zor duzuna, eta benetan zurea dena, bestean. Biak beti dira berdinak.
+- Ordain al dezakezu laster ordaindu beharrekoa? Alderatu eskudirua eta bezeroek zor dizutena txartelekin, erosketa-fakturekin eta zergekin.
+- Hazten al dira baliabide propioak urtetik urtera? Orduan negozioak zuk ateratzen duzuna baino gehiago irabazten du.
+- Ba al dago saldorik espero ez duzun lekuan, adibidez Soldaten zergak kontuan? Zerbait ez da ordaindu edo sartu.
+> Banku batek hau ikusi nahi du dirua utzi aurretik, emaitzen kontuarekin batera.
+@ kinds, income-statement, imbalance
+
+## income-statement | Irakurri emaitzen kontu bat | reports
+? mozkinak eta galerak, irabaziak, marjina, fakturazioa
+Denbora bat erakusten du: zer sartu zen, zer irten zen eta zer geratzen den. Azken lerro hori zure mozkina da.
+- Jarri hamabi hil elkarren ondoan {{Options}} atalean. Nabarmentzen diren hilek begirada bat merezi dute.
+- Alderatu gastu bakoitza zure sarrerekin. % 10 zen eta orain % 20 den alokairu batek salmentak jaitsi direla dio.
+- Mozkina ez da eskudirua. Mailegu bat itzultzeak edo makina bat erosteak dirua ateratzen du bankutik eta ez dago hemen. Horretarako begiratu kutxa-fluxua.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Dirua nora joan zen | reports
+? kutxa-fluxua, mozkina baina dirurik ez, banku-saldoa
+Mozkina izan duzu, eta kontua hutsik dago? Txosten honek zergatik erakusten du. Zure banku-kontuetara sartu den guztia eta haietatik irten den guztia zerrendatzen du, edozer izan zela ere.
+Askotan hauetako bat da:
+- bezeroek ez dute oraindik ordaindu
+- mailegu bat itzuli da
+- ekipamendua edo izakinak erosi dira
+- irabazi duzuna baino gehiago atera duzu
+- joan den urteko zerga ordaindu da
+{{Balance forecast}} aukerak aurrera begiratzen du: zure saldoa planifikatutako guztiarekin nola garatuko den erakusten du.
+@ income-statement, repeat, owner
+
+## own-reports | Erabili GnuCasherako idatzitako txosten bat | reports
+? scheme, scm, txosten pertsonalizatua, guile, txosten propioa
+Norbaitek GnuCasherako txosten bat idatzi du, .scm amaiera duen fitxategi batean? Hemen ere funtziona dezake.
+1. Jarri fitxategia “Fitxategiak” aplikazioan.
+2. {{All reports}} atalean, ireki goiko menua eta ukitu {{Add a report file}}.
+3. Txostena {{From files}} azpian dago orain. {{Options}} aukerak hartan zer hauta daitekeen erakusten du.
+4. {{Share}} menuko {{Text of the file}} aukerak fitxategiak zer egiten duen erakusten du.
+Horrelako fitxategi batek irekitako liburua irakur dezake eta orri bat marraztu. Ezin du liburua aldatu, beste fitxategirik ireki ez Internetera iritsi.
+- Grafikoak ordenagailuan baino xumeago marrazten dira.
+- Fitxategi bat ezabatzeko, irristatu haren txostena ezkerrera.
+@ reports
+
+## budget | Planifikatu aurrekontu batekin | budget
+? aurrekontua, plana, helburua, gastua mugatu, aurreikuspena
+1. {{More}} atalean, ukitu {{Budget}}, eta gero {{Make a budget}}.
+2. Aukeratu noiz hasten den eta aldi bakoitza zenbat luzatzen den.
+3. Hasi joan den urteko zenbatekoekin, edo ezerekin.
+4. Ukitu kontu bat haren zenbatekoa aldatzeko, aldi baterako edo guztietarako.
+Gero begiratu astean behin. Lerro bakoitzak zenbat geratzen den dio.
+- {{Fill in from the past…}} aukerak, menuan edo kontu batean, egun batetik aurrera benetan gertatutakoa aurreikusten du. Aldi bakoitzari gauza bera eman diezaioke, eta biribildu.
+- Kontu batean, {{Add this amount}} eta {{Change by percent}} aukerek aldi asko batera handitzen edo txikitzen dituzte.
+- {{Left to plan}} sartzen dena eta oraindik helbururik ez duena da. Zeroan, diru guztiak du helburu bat.
+> Aurreikusi handiak lehenbizi: alokairua, soldatak, zergak. Txikiek gutxitan erabakitzen dute ezer.
+@ limits, income-statement
+
+## limits | Jakin saldo bat altuegia edo baxuegia denean | accounts
+? abisua, alerta, gutxieneko saldoa, zorpekoa, kreditu-txartelaren muga
+1. {{Show all accounts}} zerrendan, eduki hatza kontuaren gainean eta ukitu {{Edit account}}.
+2. Idatzi saldorik altuena, baxuena edo biak. Minus zeinuak zorpekoa baimentzen du.
+3. Ukitu {{Save}}.
+Gaurko saldoa hortik kanpo dagoenean, kontuen zerrendak hala dio.
+Erabili gutxieneko bat behar duen banku-kontu baterako, edo zenbateko baten azpitik eduki nahi duzun txartel baterako.
+@ accounts, budget
+
+# Akzioak eta beste dibisak
+
+## shares | Erosi eta saldu akzioak | securities
+? akzioa, funtsa, etf, inbertitu, artekaria, balorea, dibidendua, zatitzea
+1. Gehitu {{Shares}} edo {{Fund}} motako kontu bat zure artekariaren kontuaren barruan, bere ikurrarekin.
+2. Ireki, ukitu + eta aukeratu {{Buy}}, {{Sell}}, {{Dividend}} edo {{Split (shares)}}.
+3. Idatzi zenbat, prezioa eta komisioa.
+Saltzen duzunean, Saldimak mozkina akziorik zaharrenak lehenbizi joango balira bezala kalkulatzen du. Beste bat idatz dezakezu.
+- Dibidendu bat sarrera da, zure eskudirura ordaindua.
+- Akzio gehiago erosteko erabiltzen bada, sartu dibidendua eta gero erosketa.
+- Zatitze batek zenbat dituzun aldatzen du, ez zenbat kostatu ziren.
+> {{Investment gains}} txostenak bakoitzak orain arte zer irabazi duen erakusten du.
+@ prices, currencies
+
+## prices | Eduki prezioak eguneratuta | prices
+? kotizazioak, akzioaren prezioa, kanbio-tasa, alpha vantage, sarean
+Txostenek akzio eta beste dibisen prezio bat behar dute beren egunean.
+- {{More}} atalean, ukitu {{Prices}}, eta gero + bat idazteko.
+- Edo aktibatu {{Online prices}} Alpha Vantageren zure doako gakoarekin. Orduan prezioak zuk eskatzean begiratzen dira, eta inoiz ez bere kabuz.
+- Prezio asko batera CSV fitxategi batetik etor daitezke, {{Import lists from CSV}} aukeran.
+Erosketa bakoitzak eta truke bakoitzak ere bere eguneko prezioa uzten du.
+@ shares, currencies, csv
+
+## currencies | Beste dibisetako kontuak
+? atzerritarra, trukea, euroa, bidaia, dibisa anitz
+Kontu bakoitzak dibisa bat du. Zure liburuak ere bat du, eta txostenak horretan daude.
+1. Gehitu kontua eta aukeratu haren dibisa.
+2. Dirua bi dibisaren artean mugitzen denean, idatzi bi zenbatekoak: zer irten zen eta zer iritsi zen. Saldimak tasa kalkulatzen du.
+3. Eduki kanbio-tasa eguneratuta {{Prices}} atalean, balantzea zuzena izan dadin.
+Tasa bat aldatzen denean, duzunak gehiago edo gutxiago balio du zure dibisan. Balantzeak hori gauzatu gabeko irabazi gisa erakusten du.
+@ prices, transfer
+
+# Zure liburua eta zure fitxategiak
+
+## backup | Egin zure liburuaren babeskopia | backup
+? icloud, berreskuratu, galdutako telefonoa, telefono berria, kopia, pasahitza
+Zure liburua iPhone honetan bakarrik dago. Telefonoa galtzen bada, liburua ere bai, babeskopiarik ez badago.
+1. {{More}} atalean, ukitu {{Backup}}.
+2. Aukeratu karpeta bat iCloud Driven, edo telefono honetan bakarrik ez dagoen beste leku batean.
+3. Blokeatu pasahitz batekin beste batzuk karpeta horretara irits badaitezke. Idatzi pasahitza eta gorde. Inork ezin du berreskuratu.
+Gero Saldimak babeskopia bat gordetzen du ireki edo uzten duzunean, zerbait aldatu bada. Aldaketak dituen egun bakoitzeko bat gordetzen du.
+Atzera egiteko, edo telefono berri batera pasatzeko, ukitu liburuak {{Accounts}} atalean, gero {{Open a GnuCash file or backup}}, eta aukeratu karpeta horretako babeskopia bat.
+> Probatu behin, behar izan aurretik.
+@ copy, step
+
+## step | Lan egin telefonoan eta ordenagailuko GnuCashen | file
+? sinkronizatu, ordenagailua, biak, partekatu, icloud, dropbox
+Saldimak liburu bat GnuCash fitxategi batekin berdin mantendu dezake.
+1. Jarri fitxategia iCloud Driven, edo bi gailuak iristen diren beste leku batean.
+2. {{More}} atalean, ukitu {{GnuCash file}} eta aukeratu.
+Alde bateko aldaketak bestera eramaten dira Saldima ireki edo uzten duzunean.
+- Itxi liburua ordenagailuko GnuCashen telefonoan zerbait sartu aurretik, eta ireki han berriro ondoren.
+- Biak aldatu badira, ez da ezer botatzen. Zein erabili galdetzen zaizu, eta bestea liburu propio gisa gordetzen da.
+@ open, backup
+
+## copy | Eraman dena zurekin | copy
+? esportatu, partekatu, kontularia, utzi, zip, datu propioak
+{{More}} atalean, ukitu {{Save a copy to Files}}. Zip fitxategi bat lortzen duzu, GnuCash fitxategiarekin, zure ordainagiriekin, laburpenekin eta bankuko transakzioen zerrendarekin.
+Ordenagailuko GnuCashek, doakoak, fitxategia Windows, macOS eta Linuxen irekitzen du. Zure kontulariarenak ere bai, erabiltzen badu.
+> Zip fitxategia ez dago blokeatuta. Ez bidali posta elektroniko arruntez.
+@ csv, backup
+
+## csv | Kalkulu-orriak: esportatu eta inportatu zerrendak | exportLists
+? excel, numbers, csv, taula, bezeroak, prezio-zerrenda, kontuen zerrenda
+{{Export to CSV}} aukerak zure kontu guztiak, edo denbora bateko idazpen guztiak, taula gisa idazten ditu Excel edo Numberserako.
+{{Import lists from CSV}} aukerak kontuak, prezioak, bezeroak edo hornitzaileak hartzen ditu:
+1. Aukeratu zer dagoen fitxategian, eta gero fitxategia.
+2. Begiratu lerro bakoitzak zer egingo lukeen. Oraindik ez da ezer aldatu.
+3. Ukitu {{Add}}.
+Fitxategiaren lehen lerroak zutabeak izendatu behar ditu, adibidez company, name, email. Nolakoa izan behar duen ikusteko, esportatu zure kontuak eta ireki fitxategia.
+> Bankuko transakzioetarako, erabili {{Import statements}} eta ez hau.
+@ import, copy
+
+## lock | Nork ikus dezake zure liburua
+? segurtasuna, face id, kodea, pribatutasuna, enkriptatzea
+- Saldima Face ID, Touch ID edo zure kodearekin bakarrik irekitzen da. {{Settings}} atalean zein azkar blokeatzen den aukeratzen duzu.
+- Fitxategiak iOSek enkriptatzen ditu eta ezin dira irakurri telefonoa blokeatuta dagoen bitartean.
+- Ez dago zerbitzaririk. Ez da ezer biltzen zuri edo zure liburuari buruz.
+- Saldima zuk esaten diozun lekura bakarrik konektatzen da: zure bankuaren zerbitzura, prezioetara zure gakoarekin eta laguntzaile batera zure gakoarekin. Lehen aldiaren aurretik laguntzaile batek zer jasotzen duen erakusten dizu.
+- Banku-loturak, gakoak eta pasahitzak telefono honen Keychainen daude, eta ez babeskopietan. Telefono berri batean, zure bankua berriro lotzen duzu.
+@ backup, assistant
+
+## assistant | Utzi laguntzaile bati laguntzen | assistant
+? ai, adimen artifiziala, claude, openai, chatgpt, api gakoa, automatikoa
+Saldimak laguntzailerik gabe funtzionatzen du. Claude, OpenAI edo OpenCode zerbitzurako zure gakoarekin, laguntzaile batek bi gauza egin ditzake:
+- PDF gisa bakarrik dituzun laburpenak irakurri
+- zure liburuarentzat berriak diren dendetarako kategoriak proposatu
+1. {{More}} atalean, ukitu {{Assistant}} eta aukeratu zerbitzu bat.
+2. Lortu gako bat haren webgunean. Han kreditua behar duzu. Haren txat-aplikaziorako harpidetza beste gauza bat da.
+3. Itsatsi gakoa eta ukitu {{Connect}}.
+Lehen aldiaren aurretik zer bidaltzen den ikusten duzu. Kontuen eta txartelen zenbakiak aurretik kentzen dira.
+> Laguntzaileek akatsak egiten dituzte. Saldimak baturak zentimoraino egiaztatzen ditu, eta laguntzailea ziur ez zegoena markatzen du.
+@ import, year, lock
+
+## year | Eguneratu urte oso bat | importStatements
+? atzeratuta, eguneratu, metatua, ordainagirien kutxa, urteko laburpenak, berandu
+Urtarrila da, eta ez dago ezer sartuta? Arratsalde bat behar da.
+1. Deskargatu urte osoko laburpenak kontu eta txartel bakoitzerako, QFX, OFX edo CSV gisa ahal baduzu.
+2. Ukitu {{Import statements}} eta aukeratu lehen kontuaren fitxategi guztiak batera.
+3. Joan hilez hil ordenan. Denda baterako kategoria bat aukeratuta, hurrengo hilek bere kabuz hartzen dute.
+4. Hil bat osatuta dagoenean, ukitu {{Save and reconcile}}.
+5. Egin beste kontuak. Txartelaren ordainketak bankuarekin parekatzen dira, eta behin zenbatzen dira.
+6. Begiratu urteko emaitzen kontua, hilez hil. Alokairurik gabeko hila zerbait falta den hila da.
+> Hasi gehien duen kontutik. Bigarrena askoz azkarragoa da.
+@ import, review, taxes
+
+## locked | Blokeatu amaitutakoa | bookOptions
+? irakurtzeko soilik, babestu, izoztu, itxitako aldia
+1. {{More}} atalean, ukitu {{Book options}}.
+2. Aktibatu {{Lock old entries}} eta esan zenbat egunen ondoren.
+Orduan idazpen zaharragoak irakur eta berdinka daitezke, baina ez aldatu, ezabatu ez gehitu. Ordenagailuko GnuCashek ezarpen berari jarraitzen dio.
+Zerbait zuzendu behar baduzu, desaktibatu, zuzendu eta aktibatu berriro.
+Idazpen batzuk beste arrazoi batengatik daude blokeatuta: faktura batek idatzi zituen, edo baliogabetu egin ziren. Aldatu faktura, edo bota atzera baliogabetzea.
+@ change, year-close
+
+# Zerbait gaizki dagoenean
+
+## imbalance | Imbalance eta Orphan | check
+? desoreka, imbalance, orphan, kategoria falta, kokatu gabe, kategoriarik gabe
+Kontu hauek oraindik leku egokirik ez duen dirua biltzen dute: alde bat galdu duen idazpen bat, edo beste programa batetik etorri eta inoiz izan ez zuena.
+Hutsik egon beharko lukete. Ez badaude, {{Accounts}} atalaren lehen orriak erakusten du.
+1. Ukitu lerroa han zer dagoen ikusteko.
+2. Ireki idazpen bakoitza, ukitu {{Edit}} eta aukeratu kategoria zuzena.
+{{Check and repair}} aukerak, {{More}} atalean, horrelako idazpenak bilatzen ditu liburu osoan. Zer aurkitu duen esaten dizu ezer aldatu aurretik.
+@ change, month-end
+
+## merge | Bi kontu gauza bererako | accounts
+? batu, elkartu, kontu bikoiztua, transakzioak mugitu
+1. {{Show all accounts}} zerrendan, eduki hatza gorde nahi ez duzunaren gainean, eta ukitu {{Edit account}}.
+2. Ukitu {{Delete account}}, eta gero {{Move its transactions…}}.
+3. Aukeratu gordetzen duzuna.
+Haren transakzio guztiak hara doaz, eta ez da ezer galtzen. Bi kontuek dibisa bera izan behar dute.
+@ accounts
+
+## missing | Zerbait ez dago han
+? galduta, desagertuta, ezin aurkitu, hutsik, ezkutuan
+- Kontu bat falta da zerrendan: ezkutuan egon daiteke, edo oraindik transakziorik ez zuen. Ukitu puntuak eta aktibatu {{Show hidden and unused}}.
+- Transakzio bat falta da: begiratu {{Review}} atalean, baita {{Skipped}} azpian ere. Berretsi denean bakarrik zenbatzen da.
+- Bankuak ez du ezer berririk ekartzen: ukitu {{Check bank now}}. Txartel-ordainketa batek egun batzuk behar izan ditzake bankuak jakinarazi arte.
+- Liburu osoak itxura desberdina du: beste liburu bat al dago irekita? Ukitu liburuak {{Accounts}} atalaren goian ezkerrean.
+- Zerbait ezabatu da: ireki aurreko eguneko babeskopia liburu propio gisa, eta sartu berriro.
+@ find, backup, link
+
+## words | Kontulariek erabiltzen dituzten hitzak
+? glosarioa, hiztegia, definizioa, esanahia, terminoak
+- Ordaintzeko kontuak: oraindik ordaindu ez dituzun erosketa-fakturak.
+- Kobratzeko kontuak: bezeroek oraindik ordaindu ez dituzten fakturak.
+- Sortzapena: zerbait gertatzen denean zenbatzea, ez ordaintzen denean.
+- Aktiboa: zurea den zerbait.
+- Kontu-plana: kontu guztien zerrenda.
+- Hartzekoa eta zorra: idazpen baten bi aldeak. Bat ere ez da ona ez txarra.
+- Amortizazioa: zerbait handiren kostua, erabiltzen duzun urteetan banatuta.
+- Baliabide propioak: zurea dena ken zor duzuna.
+- Ekitaldia: zure zergak egiten dituzun hamabi hilak.
+- Liburu nagusia: idazpen guztiak, kontuz kontu.
+- Gordina eta garbia: zerbait kendu aurretik eta ondoren.
+- Pasiboa: zor duzun zerbait.
+- Kontabilizatzea: zerbait kontuetan idaztea.
+- Berdinkatzea: zure liburua laburpen batekin egiaztatzea.
+- Banatu gabeko mozkina: negozioan geratu zen aurreko urteetako mozkina.
+- Egiaztapen-balantzea: saldo guztiak zerrenda batean, bi aldeak berdinak direla ikusteko.
+- Galdutzat ematea: uko egiten diozun eta gastu gisa zenbatzen duzun zerbait.
+@ kinds, double

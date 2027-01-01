@@ -14,6 +14,10 @@ public struct TaxGuess: Equatable, Sendable {
     public static func guess(_ path: [String], isIncome: Bool, for use: TaxUse) -> TaxGuess {
         let names = path.map(words), own = names.last ?? " ", around = names.dropLast().joined()
         let isBusiness = use.isBusiness || use == .everything && has(around, ["business", "schedule c", "self employ", "freelance", "consulting"])
+        if use == .rental || use == .everything && has(around, ["rental", "airbnb", "vrbo", "schedule e"]) {
+            if let found = first(in: isIncome ? rents : upkeep, own) ?? first(in: isIncome ? rents : upkeep, around, isSure: false) { return found }
+            return .init(code: isIncome ? "326" : "341", isSure: false)
+        }
         let table = isBusiness ? (isIncome ? sales : costs) : (isIncome ? earnings : spending)
         if !isIncome {
             // "Repairs" in "Car" is about the car, and "Gas" in "Utilities" about heat.
@@ -123,6 +127,36 @@ public struct TaxGuess: Equatable, Sendable {
         302! bank, service charge, merchant, processing, credit card fee, software, subscription, dues, membership, education, training
         302! professional development, book, continuing, website, hosting, domain, web$, platform, uniform, laundry, security, hoa$
         302! management fee, amortiz, conference, research
+        """)
+
+    // MARK: Houses that are rented out
+
+    private static let rents = rules("""
+        287 interest
+        286 dividend
+        - gift, transfer, reimburs, capital gain, deposit
+        327! royalt
+        326! rent, guest, airbnb, vrbo, booking, clean, fee, income, late
+        """)
+
+    private static let upkeep = rules("""
+        521 federal income tax, federal tax, income tax, estimated tax, irs$
+        - principal, personal, owner, draw, penalt, fine$, fines$, improvement
+        E18! depreciation, section 179
+        328! advertis, marketing, listing
+        331! commission, platform fee, host fee, airbnb, vrbo, booking, referral
+        329! mileage, car$, auto$, automobile, truck, vehicle, fuel, gasoline, gas$, parking, toll, travel, airfare, hotel
+        330! clean, laundry, maintenance, landscap, lawn, garden, pool, pest, snow
+        332! insurance
+        333! legal, attorney, lawyer, account, bookkeep, tax prep, professional, cpa$
+        502! management, manager
+        334! mortgage
+        335! interest, finance charge
+        336! repair
+        337! suppl, linen, amenit, small tool
+        338! tax, licens, permit, registration
+        339! utilit, electric, water, phone, telephone, internet, cable, trash, sewer, heat
+        341! hoa$, association, condo, bank, software, subscription, dues
         """)
 
     // MARK: A household

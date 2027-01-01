@@ -424,12 +424,16 @@ Heu comprat una cosa privada amb la targeta del negoci? A {{Review}}, trieu Reti
 > En una societat, els propietaris que hi treballen normalment sí que cobren un sou. Pregunteu al comptable quin és el vostre cas.
 @ kinds, payroll, transfer
 
-## equipment | Comprar equipament i amortitzar-lo
-? amortització, immobilitzat, ordinador, màquina, vehicle, secció 179, amortitzar
+## equipment | Comprar equipament i amortitzar-lo | depreciation
+? amortització, immobilitzat, ordinador, màquina, vehicle, secció 179, amortitzar, MACRS, 4562
 Una cosa que feu servir durant anys és primer un actiu. El seu cost es converteix en despesa a poc a poc.
 1. Afegiu un compte del tipus {{Something you own}}, com ara Equipament, i un a dins per al que ja s’ha amortitzat.
 2. Quan el compreu, introduïu una transferència del banc a Equipament.
-3. Un cop l’any, o un cop al mes, introduïu una despesa a Amortització, pagada des del compte del que s’ha amortitzat.
+3. A {{More}}, toqueu {{Depreciation}} i després +. Escriviu què va costar i des de quan el feu servir, i trieu els dos comptes.
+4. A final d’any, toqueu {{Enter in the book}}. Això fa un sol assentament per a tot el que hi ha a la llista.
+- Als EUA, una casa que es lloga s’amortitza en 27,5 anys. Escriviu-ne el cost sense el terreny i afegiu els mobles i els electrodomèstics a part.
+- La section 179 i la deducció especial les afegiu vosaltres. Saldima no coneix els límits per als cotxes.
+- En altres països, trieu {{The same each month, over years of your own}}.
 Exemple: una màquina de 5.000 $ que dura cinc anys són 1.000 $ d’amortització cada any.
 > Les normes fiscals sovint us deixen deduir-ho tot el primer any, o fixen els anys per a cada tipus de cosa. Demaneu els imports al comptable, i feu que el llibre els segueixi.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Per als EUA. Porteu un llibre per a cada negoci, i un altre per als diners priva
 5. Compartiu-lo com a PDF, o com a fitxer per a programes d’impostos. Per a un matrimoni, aquest fitxer conté dos formularis.
 - L’amortització i l’oficina a casa són a l’informe, però no al fitxer. Introduïu-les al programa d’impostos.
 - Una transferència a un compte de jubilació o d’estalvi per a la salut no és una despesa, així que aquí no és a la declaració.
-- Un matrimoni que té el negoci mitjançant una LLC normalment no pot declarar així. Alguns estats amb comunitat de béns en són una excepció. Pregunteu-ho al vostre assessor fiscal.
+- Una LLC que és només d’un matrimoni compta com a empresa individual només als estats amb comunitat de béns (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Normalment va en un sol Schedule C, així que aquí trieu una empresa individual. Pregunteu-ho al vostre assessor fiscal.
+- Les cases i els pisos que es lloguen solen anar a l’Schedule E. Trieu {{Rental property (Schedule E)}} i obriu l’informe {{Schedule E (US)}}.
 > Aquesta ajuda explica com es porten els llibres. No és assessorament fiscal, i les normes canvien d’un lloc a un altre.
 @ taxes, equipment, owner
 

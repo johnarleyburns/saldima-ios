@@ -130,6 +130,7 @@ Later versions of GnuCash can add some. The list is compared again before the re
 ## Taxes
 
 - [x] Schedule C (GnuCash has none): the form for 2025 line by line with its sums, for one person or for a couple. Its lines take what the tax report found.
+- [x] Schedule E (GnuCash has none): part I of the form for 2025, for the rentals of one book together.
 - [x] Tax Schedule Report/TXF Export, for a person's return (18 pages and their TXF files the same: `scripts/schedule-answers.py`, `SaldimaBook/TaxSchedule.swift`).
       The names and numbers of the 331 lines come from the public description of the Tax Exchange Format (version 042), not from GnuCash.
       Different on purpose: entries that close a year are left out, March 1 counts for the year that begins there, and sales of securities are left

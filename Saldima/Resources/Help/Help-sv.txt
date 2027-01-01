@@ -424,12 +424,16 @@ Köpte du något privat med företagets kort? Välj Egna uttag som dess kategori
 > I ett aktiebolag får ägare som arbetar där oftast en lön. Fråga din redovisningskonsult vad som gäller för dig.
 @ kinds, payroll, transfer
 
-## equipment | Köp utrustning och skriv av den
-? avskrivning, anläggningstillgång, dator, maskin, fordon, inventarier
+## equipment | Köp utrustning och skriv av den | depreciation
+? avskrivning, anläggningstillgång, dator, maskin, fordon, inventarier, MACRS, 4562
 Något som du använder i flera år är först en tillgång. Priset blir en utgift lite i taget.
 1. Lägg till ett konto av typen {{Something you own}}, till exempel Utrustning, och ett inuti det för det som skrivits av.
 2. När du köper den bokför du en överföring från banken till Utrustning.
-3. En gång om året, eller en gång i månaden, bokför du en utgift under Avskrivning, betald från kontot för det som skrivits av.
+3. I {{More}} trycker du på {{Depreciation}} och sedan på +. Skriv vad det kostade och sedan när du använder det, och välj de två kontona.
+4. I slutet av året trycker du på {{Enter in the book}}. Det blir en enda bokföringspost för allt i listan.
+- I USA skrivs ett hus som hyrs ut av på 27,5 år. Skriv priset utan marken, och lägg till möbler och vitvaror för sig.
+- Section 179 och det särskilda avdraget lägger du till själv. Saldima känner inte till gränserna för bilar.
+- I andra länder väljer du {{The same each month, over years of your own}}.
 Exempel: en maskin för 5 000 som håller i fem år ger 1 000 i avskrivning varje år.
 > Skatteregler låter dig ibland dra av allt första året, eller har fasta tider för varje slags sak. Fråga din redovisningskonsult om beloppen, och låt boken följa dem.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ För USA. Ha en bok för varje företag och en för dina privata pengar.
 5. Dela den som PDF eller som en fil för skatteprogram. För ett par innehåller filen två blanketter.
 - Avskrivningar och hemmakontoret finns i rapporten men inte i filen. Ange dem i skatteprogrammet.
 - En överföring till ett pensions- eller hälsosparkonto är ingen kostnad, så den finns inte i deklarationen här.
-- Ett par som äger företaget genom ett LLC kan oftast inte deklarera så här. Vissa delstater med gemensam egendom är ett undantag. Fråga din skatterådgivare.
+- Ett LLC som ägs av ett par ensamt räknas som enskild firma bara i delstater med gemensam egendom (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Det hamnar oftast på ett enda Schedule C, så välj en enskild firma här. Fråga din skatterådgivare.
+- Hus och lägenheter som hyrs ut hör oftast hemma på Schedule E. Välj {{Rental property (Schedule E)}} och öppna rapporten {{Schedule E (US)}}.
 > Den här hjälpen förklarar hur man för bok. Den är ingen skatterådgivning, och regler skiljer sig från plats till plats.
 @ taxes, equipment, owner
 

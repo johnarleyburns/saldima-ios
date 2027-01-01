@@ -139,6 +139,10 @@ public final class Session {
         TaxReturnModel(tools: tools) { [weak self] in await self?.bookChanged() }
     }
 
+    public func depreciation() -> DepreciationModel {
+        DepreciationModel(tools: tools, overview: overview, clock: clock, ids: ids, when: when) { [weak self] in await self?.bookChanged() }
+    }
+
     public func statement(_ kind: StatementModel.Kind) -> StatementModel {
         StatementModel(kind, tools: tools, clock: clock, when: when)
     }

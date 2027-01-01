@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import SaldimaCore
+
+/// What is written off over the years, and how much of it in one year.
+public struct ListAssets: ToolCall, Equatable {
+    public static let name = "list_assets"
+
+    public let year: Int
+
+    public init(_ year: Int) { self.year = year }
+
+    public struct Card: Codable, Equatable, Identifiable, Sendable {
+        public let asset: DepreciatedAsset
+        /// In all the years before.
+        public let before: Amount
+        public let now: Amount
+        /// With this year.
+        public let sum: Amount
+
+        public var id: Guid { asset.id }
+
+        public init(asset: DepreciatedAsset, before: Amount, now: Amount, sum: Amount) { (self.asset, self.before, self.now, self.sum) = (asset, before, now, sum) }
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let currency: String
+        public let assets: [Card]
+        public let total: Amount
+        /// What the book has for the year already. Nil without an entry.
+        public let entered: Amount?
+        /// The tables for a year in which most came late count.
+        public let isMidQuarter: Bool
+
+        public init(currency: String, assets: [Card], total: Amount, entered: Amount?, isMidQuarter: Bool) {
+            (self.currency, self.assets, self.total, self.entered, self.isMidQuarter) = (currency, assets, total, entered, isMidQuarter)
+        }
+    }
+}
+
+public struct SaveAsset: ToolCall, Equatable {
+    public static let name = "save_asset"
+
+    public let asset: DepreciatedAsset
+
+    public init(_ asset: DepreciatedAsset) { self.asset = asset }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}
+
+/// What the book has of it stays.
+public struct DeleteAsset: ToolCall, Equatable {
+    public static let name = "delete_asset"
+
+    public let id: Guid
+
+    public init(_ id: Guid) { self.id = id }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}
+
+/// One entry on the last day of the year. One that is there already is replaced.
+public struct EnterDepreciation: ToolCall, Equatable {
+    public static let name = "enter_depreciation"
+
+    public let year: Int
+
+    public init(_ year: Int) { self.year = year }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}

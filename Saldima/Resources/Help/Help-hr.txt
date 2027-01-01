@@ -424,12 +424,16 @@ Kupili ste nešto privatno karticom tvrtke? U {{Review}} kao kategoriju odaberit
 > U dioničkom društvu vlasnici koji ondje rade obično primaju plaću. Pitajte računovođu što vrijedi za vas.
 @ kinds, payroll, transfer
 
-## equipment | Kupite opremu i otpisujte je
-? amortizacija, dugotrajna imovina, računalo, stroj, vozilo, section 179, otpis
+## equipment | Kupite opremu i otpisujte je | depreciation
+? amortizacija, dugotrajna imovina, računalo, stroj, vozilo, section 179, otpis, MACRS, 4562
 Ono što koristite godinama najprije je imovina. Njezina cijena malo-pomalo postaje rashod.
 1. Dodajte konto vrste {{Something you own}}, na primjer Oprema, i jedan unutar njega za ono što je otpisano.
 2. Kad je kupite, unesite prijenos iz banke na Opremu.
-3. Jednom na godinu ili mjesec unesite rashod pod Amortizacija, plaćen s konta za otpisano.
+3. Na kartici {{More}} dodirnite {{Depreciation}}, zatim +. Upišite koliko je stajalo i otkad ga koristite te odaberite oba konta.
+4. Na kraju godine dodirnite {{Enter in the book}}. Tako nastaje jedan unos za sve na popisu.
+- U SAD-u se kuća u najmu otpisuje 27,5 godina. Upišite njezinu cijenu bez zemljišta, a namještaj i kućanske uređaje dodajte zasebno.
+- Section 179 i posebni odbitak dodajete sami. Saldima ne zna ograničenja za automobile.
+- U drugim zemljama odaberite {{The same each month, over years of your own}}.
 Primjer: stroj od 5.000 € koji traje pet godina znači 1.000 € amortizacije na godinu.
 > Porezna pravila često dopuštaju da sve odbijete u prvoj godini ili za svaku vrstu stvari propisuju trajanje. Iznose zatražite od računovođe i neka ih vaša knjiga slijedi.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Za SAD. Vodite jednu knjigu za svaki posao i jednu za svoj privatni novac.
 5. Podijelite ga kao PDF ili kao datoteku za porezni program. Za par su u toj datoteci dva obrasca.
 - Amortizacija i kućni ured su u izvještaju, ali ne i u datoteci. Unesite ih u porezni program.
 - Prijenos na mirovinski ili zdravstveni štedni račun nije rashod, pa ovdje ne ulazi u prijavu.
-- Par koji posao posjeduje putem LLC-a obično ne može prijaviti ovako. Iznimka je nekoliko saveznih država sa zajedničkom bračnom imovinom. Pitajte poreznog savjetnika.
+- LLC koji pripada samo paru računa se kao obrt jednog vlasnika samo u saveznim državama sa zajedničkom bračnom imovinom (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Obično ide na jedan Schedule C, pa ovdje odaberite obrt jednog vlasnika. Pitajte poreznog savjetnika.
+- Kuće i stanovi u najmu najčešće idu na Schedule E. Odaberite {{Rental property (Schedule E)}} i otvorite izvještaj {{Schedule E (US)}}.
 > Ova pomoć objašnjava kako voditi knjigu. Nije porezni savjet, a pravila se od mjesta do mjesta razlikuju.
 @ taxes, equipment, owner
 

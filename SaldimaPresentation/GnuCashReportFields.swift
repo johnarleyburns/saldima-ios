@@ -248,7 +248,7 @@ extension GnuCashReports {
                 return true
             })]
         // GnuCash has no such report.
-        case .scheduleC: return []
+        case .scheduleC, .scheduleE: return []
         case .taxReturn:
             return [
                 accounts(\.tax.accounts, "Accounts/Select Accounts (none = all)"), flag("Display/Do not print transaction detail", \.tax.showsTransactions, false),

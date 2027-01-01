@@ -424,12 +424,16 @@ Ostitko yrityksen kortilla jotain yksityistä? Valitse kohdassa {{Review}} luoka
 > Osakeyhtiössä siellä työskentelevät omistajat saavat yleensä palkkaa. Kysy kirjanpitäjältäsi, kumpi koskee sinua.
 @ kinds, payroll, transfer
 
-## equipment | Osta laitteita ja tee poistot
-? poisto, käyttöomaisuus, tietokone, kone, ajoneuvo, kalusto
+## equipment | Osta laitteita ja tee poistot | depreciation
+? poisto, käyttöomaisuus, tietokone, kone, ajoneuvo, kalusto, MACRS, 4562
 Se, mitä käytät vuosia, on ensin omaisuutta. Sen hinta muuttuu kuluksi vähitellen.
 1. Lisää tili, jonka tyyppi on {{Something you own}}, esimerkiksi Laitteet, ja sen sisään toinen poistoja varten.
 2. Kun ostat laitteen, kirjaa siirto pankista tilille Laitteet.
-3. Kirjaa kerran vuodessa tai kuussa kulu luokkaan Poistot, maksettu poistojen tililtä.
+3. Napauta kohdassa {{More}} {{Depreciation}} ja sitten +. Kirjoita, mitä se maksoi ja mistä lähtien olet käyttänyt sitä, ja valitse kaksi tiliä.
+4. Napauta vuoden lopussa {{Enter in the book}}. Siitä syntyy yksi kirjaus kaikesta, mitä luettelossa on.
+- Yhdysvalloissa vuokratalo poistetaan 27,5 vuodessa. Kirjoita sen hinta ilman tonttia ja lisää kalusteet ja kodinkoneet erikseen.
+- Lisäät section 179:n ja erityispoiston itse. Saldima ei tunne autojen ylärajoja.
+- Valitse muissa maissa {{The same each month, over years of your own}}.
 Esimerkki: 5 000 maksanut kone, joka kestää viisi vuotta, tuo 1 000 poistoa joka vuosi.
 > Verosäännöt antavat joskus vähentää kaiken ensimmäisenä vuonna, tai niissä on kiinteät ajat eri asioille. Kysy summat kirjanpitäjältäsi ja anna kirjanpitosi seurata niitä.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Yhdysvaltoja varten. Pidä yhtä kirjaa kutakin yritystä varten ja yhtä yksity
 5. Jaa se PDF:nä tai tiedostona vero-ohjelmaa varten. Avioparin tiedostossa on kaksi lomaketta.
 - Poistot ja kotitoimisto ovat raportissa mutta eivät tiedostossa. Kirjoita ne vero-ohjelmaan.
 - Siirto eläke- tai terveyssäästötilille ei ole meno, joten se ei näy täällä veroilmoituksella.
-- Aviopari, joka omistaa yrityksen LLC:n kautta, ei yleensä voi ilmoittaa näin. Jotkin osavaltiot, joissa omaisuus on yhteistä, ovat poikkeus. Kysy veroneuvojaltasi.
+- Yksin pariskunnalle kuuluva LLC lasketaan yhden henkilön yritykseksi vain osavaltioissa, joissa omaisuus on yhteistä (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Se menee yleensä yhdelle Schedule C:lle, joten valitse tässä yhden henkilön yritys. Kysy veroneuvojaltasi.
+- Vuokralle annetut talot ja asunnot menevät useimmiten Schedule E:lle. Valitse {{Rental property (Schedule E)}} ja avaa raportti {{Schedule E (US)}}.
 > Tämä ohje selittää, miten kirjanpitoa pidetään. Se ei ole veroneuvontaa, ja säännöt vaihtelevat paikasta toiseen.
 @ taxes, equipment, owner
 

@@ -170,6 +170,30 @@ final class TapTests: XCTestCase {
         picture("54e schedule c")
     }
 
+    func testAHouseIsWrittenOff() {
+        let app = start()
+        app.tabBars.buttons["More"].tap()
+        expect("More", in: app)
+        tap("Depreciation", in: app)
+        expect("Depreciation", in: app)
+        picture("109a nothing to depreciate")
+        app.navigationBars["Depreciation"].buttons["Add"].tap()
+        expect("New", in: app)
+        fill("Name", with: "Lake house", in: app)
+        app.textFields["0"].firstMatch.tap()
+        app.typeText("160000")
+        for (row, name) in [("Expense", "Supplies"), ("Accumulated Depreciation", "Assets")] {
+            tap(row, in: app)
+            expect(row, in: app)
+            tap(name, in: app)
+            XCTAssertTrue(app.navigationBars[row].waitForNonExistence(timeout: 10))
+        }
+        picture("109b a house")
+        app.navigationBars["New"].buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Enter in the book"].waitForExistence(timeout: 10), app.debugDescription)
+        picture("109c what is written off")
+    }
+
     func testStatementsOpenAndSoDoTheirAccounts() {
         let app = start()
         picture("1 front page")

@@ -424,12 +424,16 @@ Un achat privé avec la carte de l’entreprise ? Dans {{Review}}, choisissez Re
 > Dans une société, les propriétaires qui y travaillent touchent souvent un salaire. Demandez à votre comptable ce qui vaut pour vous.
 @ kinds, payroll, transfer
 
-## equipment | Acheter du matériel et l’amortir | -
-? amortissement, immobilisation, ordinateur, machine, véhicule
+## equipment | Acheter du matériel et l’amortir | depreciation
+? amortissement, immobilisation, ordinateur, machine, véhicule, MACRS, 4562
 Ce qui sert pendant des années est d’abord un actif. Son coût devient une dépense peu à peu.
 1. Ajoutez un compte de la sorte {{Something you own}}, comme Matériel, et un autre à l’intérieur pour ce qui est amorti.
 2. À l’achat, saisissez un virement de la banque vers Matériel.
-3. Une fois par an ou par mois, saisissez une dépense sous Amortissement, payée par le compte de ce qui est amorti.
+3. Dans {{More}}, touchez {{Depreciation}}, puis +. Indiquez ce que cela a coûté et depuis quand vous l’utilisez, et choisissez les deux comptes.
+4. À la fin de l’année, touchez {{Enter in the book}}. Cela fait une seule écriture pour toute la liste.
+- Aux États-Unis, une maison en location s’amortit sur 27,5 ans. Indiquez son coût sans le terrain, et ajoutez à part les meubles et l’électroménager.
+- Vous ajoutez vous-même la section 179 et la déduction spéciale. Saldima ne connaît pas les plafonds pour les voitures.
+- Dans les autres pays, choisissez {{The same each month, over years of your own}}.
 Exemple : une machine de 5 000 € qui dure cinq ans fait 1 000 € d’amortissement par an.
 > Les règles fiscales permettent parfois de tout déduire la première année, ou fixent des durées. Demandez les montants à votre comptable et suivez-les dans votre livre.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Pour les États-Unis. Tenez un livre par entreprise, et un autre pour votre arge
 5. Partagez-le en PDF ou comme fichier pour les logiciels d’impôts. Pour un couple, ce fichier contient deux formulaires.
 - L’amortissement et le bureau à domicile sont dans le rapport, mais pas dans le fichier. Saisissez-les dans le logiciel d’impôts.
 - Un virement vers un compte de retraite ou d’épargne santé n’est pas une dépense : il n’est donc pas dans la déclaration ici.
-- Un couple qui détient l’entreprise par une LLC ne peut généralement pas déclarer ainsi. Certains États à biens communs font exception. Demandez à votre conseiller fiscal.
+- Une LLC qui appartient à un couple seul ne compte comme entreprise individuelle que dans les États à biens communs (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Elle figure en général sur un seul Schedule C : choisissez donc ici une entreprise individuelle. Demandez à votre conseiller fiscal.
+- Les maisons et appartements en location vont le plus souvent sur le Schedule E. Choisissez {{Rental property (Schedule E)}} et ouvrez le rapport {{Schedule E (US)}}.
 > Cette aide explique comment tenir des livres. Ce n’est pas un conseil fiscal, et les règles varient d’un lieu à l’autre.
 @ taxes, equipment, owner
 

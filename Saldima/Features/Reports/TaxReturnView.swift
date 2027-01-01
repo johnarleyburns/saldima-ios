@@ -86,13 +86,18 @@ struct TaxReturnView: View {
                 }
                 LabeledContent(TaxReturnModel.names(of: settings)[1]) { Text(Double(100 - settings.share) / 100, format: .percent) }
             }
-            if settings.use != .household {
+            if settings.use != .household, settings.use != .rental {
                 Picker("Meals that count", selection: $settings.meals) {
                     ForEach([50, 80, 100], id: \.self) { Text(Double($0) / 100, format: .percent).tag($0) }
                 }
             }
         } footer: {
-            if settings.use == .jointVenture { Text("Each spouse files a Schedule C with a share of all income and expenses. Both have to work in the business, own it alone together and file one return.") }
+            if settings.use == .jointVenture {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    Text("Each spouse files a Schedule C with a share of all income and expenses. Both have to work in the business, own it alone together and file one return.")
+                    Text("An LLC counts only in a state with community property, such as Texas, when it belongs to the couple alone. The IRS then treats it as a sole proprietorship.")
+                }
+            }
         }
     }
 
@@ -217,13 +222,16 @@ private struct TaxPlaceView: View {
                     }
                 }
                 let extras = model.extras(for: account, matching: search)
-                if !extras.isEmpty {
-                    Section {
-                        ForEach(extras) { extra in choice(extra.name, isChosen: now?.code == extra.rawValue) { TaxPlace(code: extra.rawValue) } }
-                    } header: {
-                        Text("More lines of Schedule C")
-                    } footer: {
-                        Text("Tax programs have no number for these, so they are in the report but not in the TXF file.")
+                ForEach(["Schedule C", "Schedule E"], id: \.self) { form in
+                    let own = extras.filter { $0.form == form }
+                    if !own.isEmpty {
+                        Section {
+                            ForEach(own) { extra in choice(extra.name, isChosen: now?.code == extra.rawValue) { TaxPlace(code: extra.rawValue) } }
+                        } header: {
+                            if form == "Schedule C" { Text("More lines of Schedule C") } else { Text(form) }
+                        } footer: {
+                            Text("Tax programs have no number for these, so they are in the report but not in the TXF file.")
+                        }
                     }
                 }
             }

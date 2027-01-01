@@ -424,12 +424,16 @@ Comprou algo pessoal com o cartão da empresa? Em {{Review}}, escolha Retiradas 
 > Em uma sociedade, os sócios que trabalham nela costumam receber um pagamento mensal. Pergunte ao seu contador qual é o seu caso.
 @ kinds, payroll, transfer
 
-## equipment | Comprar equipamentos e depreciá-los | -
-? depreciação, imobilizado, computador, máquina, veículo
+## equipment | Comprar equipamentos e depreciá-los | depreciation
+? depreciação, imobilizado, computador, máquina, veículo, MACRS, 4562
 O que você usa por anos é primeiro um ativo. O custo vira despesa aos poucos.
 1. Adicione uma conta do tipo {{Something you own}}, como Equipamentos, e dentro dela uma para o que já foi depreciado.
 2. Na compra, lance uma transferência do banco para Equipamentos.
-3. Uma vez por ano ou por mês, lance uma despesa em Depreciação, paga pela conta do que foi depreciado.
+3. Em {{More}}, toque em {{Depreciation}} e depois em +. Digite quanto custou e desde quando você usa, e escolha as duas contas.
+4. No fim do ano, toque em {{Enter in the book}}. Isso faz um só lançamento para tudo o que está na lista.
+- Nos EUA, uma casa alugada é depreciada em 27,5 anos. Digite o custo sem o terreno e adicione móveis e eletrodomésticos à parte.
+- A section 179 e a dedução especial você mesmo adiciona. O Saldima não conhece os limites para carros.
+- Em outros países, escolha {{The same each month, over years of your own}}.
 Exemplo: uma máquina de R$ 5.000 que dura cinco anos dá R$ 1.000 de depreciação por ano.
 > As regras fiscais às vezes permitem deduzir tudo no primeiro ano, ou fixam prazos. Peça os valores ao seu contador e siga-os no livro.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Para os EUA. Mantenha um livro para cada negócio e outro para o seu dinheiro pe
 5. Compartilhe em PDF ou como arquivo para programas de impostos. Para um casal, esse arquivo tem dois formulários.
 - A depreciação e o escritório em casa estão no relatório, mas não no arquivo. Informe-os no programa de impostos.
 - Uma transferência para uma conta de aposentadoria ou de poupança para a saúde não é uma despesa, por isso não está na declaração aqui.
-- Um casal que tem o negócio por meio de uma LLC geralmente não pode declarar assim. Alguns estados com comunhão de bens são uma exceção. Pergunte ao seu contador.
+- Uma LLC que pertence apenas a um casal conta como empresa individual só nos estados com comunhão de bens (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Ela costuma ir em um único Schedule C, então escolha aqui uma empresa individual. Pergunte ao seu contador.
+- Casas e apartamentos alugados geralmente vão no Schedule E. Escolha {{Rental property (Schedule E)}} e abra o relatório {{Schedule E (US)}}.
 > Esta ajuda explica como manter livros. Não é consultoria fiscal, e as regras mudam de um lugar para outro.
 @ taxes, equipment, owner
 

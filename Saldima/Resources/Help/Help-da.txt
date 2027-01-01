@@ -424,12 +424,16 @@ Købte du noget privat med virksomhedens kort? Vælg Privat hævet som dets kate
 > I et selskab får ejere, der arbejder der, som regel løn. Spørg din revisor, hvad der gælder for dig.
 @ kinds, payroll, transfer
 
-## equipment | Køb udstyr, og afskriv det
-? afskrivning, anlægsaktiv, computer, maskine, bil, driftsmidler
+## equipment | Køb udstyr, og afskriv det | depreciation
+? afskrivning, anlægsaktiv, computer, maskine, bil, driftsmidler, MACRS, 4562
 Noget, du bruger i årevis, er først et aktiv. Prisen bliver til en udgift lidt efter lidt.
 1. Tilføj en konto af typen {{Something you own}}, for eksempel Udstyr, og en i den til det, der er afskrevet.
 2. Når du køber det, bogfører du en overførsel fra banken til Udstyr.
-3. En gang om året eller en gang om måneden bogfører du en udgift under Afskrivninger, betalt fra kontoen til det afskrevne.
+3. I {{More}} trykker du på {{Depreciation}} og så på +. Skriv, hvad det kostede, og siden hvornår du har brugt det, og vælg de to konti.
+4. Ved årets slutning trykker du på {{Enter in the book}}. Det giver én postering for alt på listen.
+- I USA afskrives et udlejet hus over 27,5 år. Skriv prisen uden grunden, og tilføj møbler og hvidevarer for sig.
+- Section 179 og det særlige fradrag tilføjer du selv. Saldima kender ikke grænserne for biler.
+- I andre lande vælger du {{The same each month, over years of your own}}.
 Eksempel: en maskine til 5.000, der holder i fem år, giver 1.000 i afskrivning hvert år.
 > Skatteregler lader dig nogle gange trække det hele fra det første år eller har faste levetider for hver slags ting. Spørg din revisor om beløbene, og lad regnskabet følge dem.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Til USA. Hav én bog til hver virksomhed og én til dine private penge.
 5. Del den som PDF eller som en fil til skatteprogrammer. For et ægtepar er der to blanketter i filen.
 - Afskrivninger og hjemmekontoret er med i rapporten, men ikke i filen. Skriv dem ind i skatteprogrammet.
 - En overførsel til en pensions- eller sundhedsopsparing er ikke en udgift, så den er ikke med på selvangivelsen her.
-- Et ægtepar, der ejer virksomheden gennem en LLC, kan normalt ikke gøre det på denne måde. Nogle stater med formuefællesskab er en undtagelse. Spørg din skatterådgiver.
+- En LLC, der ejes af et ægtepar alene, regnes kun som en enkeltmandsvirksomhed i stater med formuefællesskab (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Den hører som regel til på ét Schedule C, så vælg en enkeltmandsvirksomhed her. Spørg din skatterådgiver.
+- Huse og lejligheder, der lejes ud, hører som regel til på Schedule E. Vælg {{Rental property (Schedule E)}}, og åbn rapporten {{Schedule E (US)}}.
 > Denne hjælp forklarer, hvordan man fører regnskab. Den er ikke skatterådgivning, og reglerne er forskellige fra sted til sted.
 @ taxes, equipment, owner
 

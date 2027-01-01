@@ -424,12 +424,16 @@ Kupiono coś prywatnego kartą firmy? W zakładce {{Review}} wybierz kategorię 
 > W spółce pracujący w niej właściciele zwykle dostają pensję. Zapytaj księgowego, co dotyczy Ciebie.
 @ kinds, payroll, transfer
 
-## equipment | Kup sprzęt i amortyzuj go
-? amortyzacja, środek trwały, komputer, maszyna, pojazd, umorzenie
+## equipment | Kup sprzęt i amortyzuj go | depreciation
+? amortyzacja, środek trwały, komputer, maszyna, pojazd, umorzenie, MACRS, 4562
 To, czego używasz latami, jest najpierw aktywem. Jego koszt staje się wydatkiem stopniowo.
 1. Dodaj konto rodzaju {{Something you own}}, na przykład Sprzęt, a w nim drugie na umorzenie.
 2. Gdy kupujesz, wpisz przelew z banku na konto Sprzęt.
-3. Raz w roku lub raz w miesiącu wpisz wydatek w kategorii Amortyzacja, zapłacony z konta umorzenia.
+3. W {{More}} stuknij {{Depreciation}}, a potem +. Wpisz, ile to kosztowało i od kiedy tego używasz, i wybierz oba konta.
+4. Pod koniec roku stuknij {{Enter in the book}}. Powstanie jeden zapis dla wszystkiego na liście.
+- W USA wynajmowany dom amortyzuje się przez 27,5 roku. Wpisz jego koszt bez gruntu, a meble i sprzęt AGD dodaj osobno.
+- Section 179 i odpis specjalny dodajesz samodzielnie. Saldima nie zna limitów dla samochodów.
+- W innych krajach wybierz {{The same each month, over years of your own}}.
 Przykład: maszyna za 5000, która służy pięć lat, to 1000 amortyzacji rocznie.
 > Przepisy podatkowe czasem pozwalają odliczyć całość w pierwszym roku albo mają stałe okresy dla każdego rodzaju rzeczy. Zapytaj księgowego o kwoty i niech księga za nimi podąża.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Dla USA. Prowadź jedną księgę dla każdej firmy i jedną dla prywatnych pien
 5. Udostępnij go jako PDF albo jako plik dla programów podatkowych. Dla małżeństwa są w nim dwa formularze.
 - Amortyzacja i biuro w domu są w raporcie, ale nie w pliku. Wpisz je w programie podatkowym.
 - Przelew na konto emerytalne lub zdrowotne konto oszczędnościowe nie jest wydatkiem, więc nie ma go tu w zeznaniu.
-- Małżeństwo, które ma firmę przez LLC, zwykle nie może rozliczać się w ten sposób. Wyjątkiem są niektóre stany ze wspólnością majątkową. Zapytaj doradcę podatkowego.
+- LLC należąca wyłącznie do małżonków liczy się jako jednoosobowa działalność tylko w stanach ze wspólnością majątkową (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Zwykle trafia na jeden Schedule C, więc wybierz tu jednoosobową działalność. Zapytaj doradcę podatkowego.
+- Domy i mieszkania na wynajem trafiają zwykle na Schedule E. Wybierz {{Rental property (Schedule E)}} i otwórz raport {{Schedule E (US)}}.
 > Ta pomoc wyjaśnia, jak prowadzić księgi. Nie jest poradą podatkową, a przepisy różnią się w zależności od miejsca.
 @ taxes, equipment, owner
 

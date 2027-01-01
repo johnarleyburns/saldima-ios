@@ -424,12 +424,16 @@ Tek sahibin aldığı para ne giderdir ne maaş. İşletmeden çıkan kendi para
 > Bir anonim şirkette çalışan sahipler genellikle maaş alır. Sizinkinin hangisi olduğunu muhasebecinize sorun.
 @ kinds, payroll, transfer
 
-## equipment | Ekipman alın ve amortismanını ayırın
-? amortisman, sabit kıymet, bilgisayar, makine, araç, section 179, itfa
+## equipment | Ekipman alın ve amortismanını ayırın | depreciation
+? amortisman, sabit kıymet, bilgisayar, makine, araç, section 179, itfa, MACRS, 4562
 Yıllarca kullandığınız bir şey önce bir varlıktır. Maliyeti azar azar gidere dönüşür.
 1. {{Something you own}} türünde, örneğin Ekipman adlı bir hesap ve içine ayrılan amortisman için bir hesap ekleyin.
 2. Aldığınızda bankadan Ekipman hesabına bir aktarma girin.
-3. Yılda ya da ayda bir, Amortisman altında, ayrılan amortisman hesabından ödenmiş bir gider girin.
+3. {{More}} sayfasında {{Depreciation}}, sonra + seçeneğine dokunun. Kaça mal olduğunu ve ne zamandan beri kullandığınızı yazın, iki hesabı seçin.
+4. Yıl sonunda {{Enter in the book}} seçeneğine dokunun. Listedeki her şey için tek bir kayıt oluşur.
+- ABD’de kiraya verilen bir ev 27,5 yılda amorti edilir. Maliyetini arsa hariç yazın, mobilya ve ev aletlerini ayrıca ekleyin.
+- Section 179 ve özel indirimi kendiniz eklersiniz. Saldima otomobil sınırlarını bilmez.
+- Diğer ülkelerde {{The same each month, over years of your own}} seçeneğini seçin.
 Örnek: beş yıl dayanan 5.000 $’lık bir makine, her yıl 1.000 $ amortismandır.
 > Vergi kuralları çoğu zaman tamamını ilk yıl düşmenize izin verir ya da her tür için sabit ömürler belirler. Tutarları muhasebecinize sorun ve defteriniz onlara uysun.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ ABD içindir. Her işletme için bir defter, kişisel paranız için ayrı bir d
 5. Onu PDF ya da vergi yazılımı dosyası olarak paylaşın. Çiftlerde bu dosyada iki form bulunur.
 - Amortisman ve ev ofisi raporda vardır, ama dosyada yoktur. Onları vergi programına girin.
 - Emeklilik ya da sağlık birikim hesabına yapılan aktarma gider değildir, bu yüzden burada beyannamede yer almaz.
-- İşletmesine bir LLC aracılığıyla sahip olan bir çift genellikle böyle beyan edemez. Eşler arasında mal ortaklığı olan bazı eyaletler istisnadır. Vergi danışmanınıza sorun.
+- Yalnızca bir çifte ait olan LLC, sadece mal ortaklığı olan eyaletlerde (AZ, CA, ID, LA, NV, NM, TX, WA, WI) tek kişilik işletme sayılır. Genellikle tek bir Schedule C’ye yazılır, bu yüzden burada tek kişilik işletmeyi seçin. Vergi danışmanınıza sorun.
+- Kiraya verilen ev ve daireler çoğunlukla Schedule E’ye yazılır. {{Rental property (Schedule E)}} seçeneğini seçin ve {{Schedule E (US)}} raporunu açın.
 > Bu yardım defterin nasıl tutulduğunu anlatır. Vergi danışmanlığı değildir ve kurallar yerden yere değişir.
 @ taxes, equipment, owner
 

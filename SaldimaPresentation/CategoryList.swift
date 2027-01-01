@@ -71,6 +71,15 @@ public struct CategoryList: Equatable, Sendable {
         CategoryList(book.accounts, groups: [(say("Equity"), ["EQUITY"])], currency: book.book.currency, except: nil, search: search, anyCurrency: true)
     }
 
+    /// What somebody owns, such as what was written off of it.
+    static func owned(_ book: Overview, search: String) -> CategoryList {
+        CategoryList(book.accounts, groups: [(say("Something you own"), ["ASSET"])], currency: book.book.currency, except: nil, search: search)
+    }
+
+    static func costs(_ book: Overview, search: String) -> CategoryList {
+        CategoryList(book.accounts, groups: [expenses], currency: book.book.currency, except: nil, search: search)
+    }
+
     /// Every account there is, the ones with money in them first.
     static func everything(_ book: Overview, except: Guid?, search: String, anyCurrency: Bool = false) -> CategoryList {
         CategoryList(

@@ -175,6 +175,22 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   for each spouse (`SaldimaBook/ScheduleC.swift`), and the TXF file then holds a form for each. Depreciation, energy efficient buildings and the home
   office have no number in TXF: the GnuCash file has them as "only in the report", and which line it is stands in `tax.json`.
   Open: contributions that are transfers (IRA, HSA), and stock at the beginning and end of the year (lines 35 and 41).
+- [x] 5.1n Depreciation and rentals (owner's word of December 31, 2026). Buildings, furniture and machines
+  are on a list of their own, kept beside the book. What goes off in a year follows the tables in Appendix A of
+  IRS Publication 946 (5, 7, 15, 27.5 and 39 years, with the mid-quarter tables), after section 179 and the special
+  allowance; the same each month for other countries. One tap makes the entry of the year. A book can be for rental
+  property, and then goes on Schedule E. The page for couples says when an LLC counts: only in the nine states with
+  community property (Rev. Proc. 2002-69). Not in it: the limits for cars and for section 179, the recapture on a
+  sale, passive losses, several houses in columns of their own.
+- [ ] 5.1o What is left of the American taxes (owner's word of December 31, 2026: "lets not forget about the remaining
+  irs tasks"). Next after the last two languages of 8.3b, each by the IRS's own forms and instructions for 2025:
+  - [ ] each rental house by itself: Schedule E with a column for each property (A, B, C), its address, its kind, the
+    days rented and the days of personal use;
+  - [ ] the yearly limits: section 179 (the most, and where it begins to shrink) and passenger cars (section 280F);
+  - [ ] a thing sold or given up: its gain or loss, and the recapture of depreciation (Form 4797, sections 1245 and 1250);
+  - [ ] rental losses: the passive loss limit and its special allowance (Form 8582);
+  - [ ] Schedule C part III, lines 35 to 42: what was in stock at the beginning and the end of the year;
+  - [ ] payments to an IRA or an HSA that are transfers, not expenses, for a person's return.
 - [x] 5.2a The language itself, in `SaldimaBook/Scheme`: what Guile 3 answers to 259 lines (`scripts/scheme-answers.py`), with exact fractions, macros,
   exceptions and continuations. A file has no way to files, the network or the book; one that never ends or calls itself too often is stopped.
 - [x] 5.2b What report files call, in `SaldimaBook/Scheme`: the book to read, questions about it, options, days, amounts, rates and pages of tables, text
@@ -379,9 +395,9 @@ The other banks outside the US (6b.2, 6b.3, 6b.5 and 6b.6) come after the releas
   - [x] 8.3a Every text can be translated, amounts and typed numbers follow the region, and days are the book's
     own (Gregorian) on a phone with another calendar. `scripts/words.py check` fails for a text without a
     translation in any language that the app has.
-  - [ ] 8.3b The languages. Done: Arabic, Chinese (simplified and traditional), Dutch, French, German, Italian,
+  - [x] 8.3b The languages, all 47 beside English: Arabic, Chinese (simplified and traditional), Dutch, French, German, Italian,
     Japanese, Korean, Portuguese (Brazil and Portugal), Russian, Spanish, Swedish, Danish, Norwegian,
-    Finnish, Polish, Czech, Catalan, Ukrainian, Greek, Turkish, Hungarian, Romanian, Slovak, Croatian, Hebrew, Hindi, Indonesian, Vietnamese, Bulgarian. To do: the other store languages.
+    Finnish, Polish, Czech, Catalan, Ukrainian, Greek, Turkish, Hungarian, Romanian, Slovak, Croatian, Hebrew, Hindi, Indonesian, Vietnamese, Bulgarian, Serbian, Lithuanian, Latvian, Estonian, Macedonian, Azerbaijani, Basque, Persian, Gujarati, Kannada, Marathi, Nepali, Tamil, Telugu, Urdu.
     Words that GnuCash users know (owner, December 31, 2026): a bookkeeping term is the one that GnuCash shows in that
     language, unless that one is wrong or misleading there. Single terms only: its sentences are not copied.
   - [ ] 8.3c Store pictures in each language: the `screenshots` workflow takes a list of languages.
