@@ -14,7 +14,13 @@ struct RealReportFilesTests {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let locale = Locale(identifier: "en_US"), fileManager = FileManager.default
         let paths = (fileManager.enumerator(atPath: folder.path)?.allObjects as? [String] ?? []).filter { $0.hasSuffix(".scm") }.sorted()
-        for name in ["reports-desktop", "party-desktop"] {
+        /// All files of one collection, by their names.
+        var collections: [String: [String: String]] = [:]
+        for path in paths {
+            let parts = path.split(separator: "/").map(String.init)
+            if let data = fileManager.contents(atPath: folder.appendingPathComponent(path).path) { collections[parts[0], default: [:]][parts.last ?? ""] = String(decoding: data, as: UTF8.self) }
+        }
+        for name in ["reports-desktop", "party-desktop", "budget-desktop", "portfolio-desktop"] {
             let store = try BookStore(url: root.appendingPathComponent("Fixtures/books/\(name).gnucash"))
             let book = try await store.schemeBook(now: SchemeDates.neutral(SchemeDates.time("2026-12-31") ?? 0))
             for path in paths {
@@ -24,9 +30,9 @@ struct RealReportFilesTests {
                 /// Goes on with something in place of what is missing, to learn of the next thing.
                 func trying<Value>(_ work: (ReportFile) throws -> Value) -> Value? {
                     while true {
-                        do { return try work(ReportFile(text: text)) } catch let error as ReportFile.Trouble {
+                        do { return try work(ReportFile(text: text, others: collections[String(path.prefix { $0 != "/" })] ?? [:])) } catch let error as ReportFile.Trouble {
                             let words = error.message.split(separator: " ").map(String.init)
-                            if missing.count < 60, error.message.hasPrefix("Unbound variable"), let last = words.last, !missing.contains(last) {
+                            if missing.count < 60, error.message.hasPrefix("Unbound variable"), let last = words.dropFirst(2).first, !missing.contains(last) {
                                 missing.append(last)
                                 text = "(define (\(last) . ignored) #f)\n" + text
                                 continue
