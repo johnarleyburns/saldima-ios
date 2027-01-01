@@ -35,7 +35,9 @@ final class StoreScreens: XCTestCase {
 
     private func tap(_ english: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let words = t(english)
-        let found = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+        // The very words first: in Japanese "Net worth" is a part of "Equity statement".
+        let same = app.buttons.matching(NSPredicate(format: "label == %@", words)).firstMatch
+        let found = same.waitForExistence(timeout: 3) ? same : app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
         // The tab bar covers the end of the screen.
         func isInSight() -> Bool { found.exists && found.frame.midY > 0 && found.frame.midY < app.frame.height * 0.88 }
         if !found.waitForExistence(timeout: 15) || !isInSight() {

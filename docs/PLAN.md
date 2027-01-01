@@ -103,7 +103,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
     never a wrong total when the pretend model leaves out, doubles or misreads rows. Then the owner's
     own year, on his phone, gives the result he got before.
 - [ ] 3.5 Questions about the book, and entries proposed by an assistant.
-- [ ] 3.6 Siri, when Apple opens it to App Store apps. 3.7 Support purchases.
+- [ ] 3.6 Siri, when Apple opens it to App Store apps.
+- [x] 3.7 Support purchases: More, Support Saldima. One gift that can be given again, and unlocks nothing. The product itself is made by the owner in App Store
+  Connect (`docs/testflight.md`).
 
 ## 4. Business
 
@@ -150,7 +152,7 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 5.1c The Transaction Report, the General Ledger and the Reconciliation Report: 317 pages the same as GnuCash's.
 - [x] 5.1d The General Journal, the Register (from an account's page) and the Income and GST Statement with the forms of
   Australia and the UK: 110 pages the same as GnuCash's.
-- [ ] 5.1 All of GnuCash's standard reports, written anew, none of its files copied (owner, 2026-12-26). The 62 are
+- [x] 5.1 All of GnuCash's standard reports, written anew, none of its files copied (owner, 2026-12-26). The 62 are
   listed in `docs/REPORTS.md`, with how each is compared with the program. No release before all are ticked.
 - [x] 5.1e Scheduled transactions, which the plan had forgotten. The engine reads and writes them as GnuCash does, with several rules in one
   plan, weekends and a limited number (`scripts/forecast-answers.py`, 206 answers the same), and desktop GnuCash carries out what the app wrote.
@@ -158,7 +160,7 @@ rest, the same way for every provider, so no total depends on a model's arithmet
 - [x] 5.1f Formulas in them: worked out as GnuCash does, with the payments of a loan (`scripts/formula-answers.py`, 946 formulas and 19 plans), and
   letters are asked for where the plan waits. The ones that were postponed on the desktop come by themselves.
 - [x] 5.1k Formulas typed in the form for a scheduled entry, and a loan from three numbers: what is owed, the interest, and how many payments are left.
-- [ ] Schedules in other currencies come with 6.
+- [x] Schedules in other currencies (6.2e).
 - [x] 5.1g Budgets: the six reports in the engine as GnuCash draws them, and a page with one period at a time, what was planned, what happened and
   what is left. Amounts and notes for one period or several, and a budget that begins with last year.
 - [x] 5.1h The budget reports under Reports: the budget report with each period in the spreadsheet, the planned income statement and balance sheet, one
@@ -182,7 +184,7 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   property, and then goes on Schedule E. The page for couples says when an LLC counts: only in the nine states with
   community property (Rev. Proc. 2002-69). Not in it: the limits for cars and for section 179, the recapture on a
   sale, passive losses, several houses in columns of their own.
-- [ ] 5.1o What is left of the American taxes (owner's word of December 31, 2026: "lets not forget about the remaining
+- [x] 5.1o What is left of the American taxes (owner's word of December 31, 2026: "lets not forget about the remaining
   irs tasks"). Next after the languages of 8.3b, each by the IRS's own forms and instructions, for 2025 and for 2026:
   - [x] the forms of 2026 where they differ: interest on a loan for a vehicle has its own line (Schedule C 16b, with the
     other interest on 16c; Schedule E 13a, with the other interest on 13b). A report goes by the form of its year;
@@ -396,7 +398,7 @@ Part of the release, in every language of the app.
   through them with everything else. Each page opens the part of the app it is about. The words of buttons are looked up
   in the app's own texts, and a test fails when a button is renamed or a step is missing in a translation.
 - [x] 7b.2 The help in the 12 other languages that the app has. A new language brings its `Help-<language>.txt` with it; English is shown until then.
-- [ ] 7b.3 A new feature brings its page with it. `HelpTests` lists the features without one.
+- [x] 7b.3 A new feature brings its page with it. `HelpTests` lists the features without one.
 
 ## 8. Release
 

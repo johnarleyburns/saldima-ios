@@ -589,6 +589,7 @@ Adakah yang menulis laporan untuk GnuCash, dalam file yang berakhiran .scm? Lapo
 4. {{Text of the file}} di menu {{Share}} menunjukkan apa yang dilakukan file itu.
 File seperti itu dapat membaca buku yang terbuka dan menggambar halaman. File itu tidak dapat mengubah buku, membuka file lain atau menjangkau internet.
 - Grafik digambar lebih sederhana daripada di komputer.
+- Sebuah laporan bisa memerlukan beberapa file. Pilih semuanya sekaligus.
 - Untuk menghapus file, geser laporannya ke kiri.
 @ reports
 

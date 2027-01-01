@@ -21,6 +21,7 @@ struct SaldimaApp: App {
         var assistantSecret: any AssistantSecret = AssistantKeychain()
         var quoteSecret: any AssistantSecret = QuoteKeychain()
         var germanBanks = FinTSRegistration.number(from: Bundle.main.object(forInfoDictionaryKey: "SaldimaGermanBanks") as? String ?? "")
+        var tips: any TipStore = AppStoreTips()
         var clock = SystemClock()
         #if DEBUG
         if TapTestBook.isWanted {
@@ -28,6 +29,7 @@ struct SaldimaApp: App {
             (books, vault) = (TapTestBook.folder(), TapTestVault())
             (germanBanks, bankKeys) = (TapTestGermanBank.registration, TapTestGermanBank.Keys())
             (transport, assistantSecret, quoteSecret) = (TapTestAssistant(), TapTestAssistant.Secret(), TapTestAssistant.Secret())
+            tips = TapTestTips()
         }
         #endif
         // The Keychain outlives a deleted app. Without a folder this is a new
@@ -39,6 +41,7 @@ struct SaldimaApp: App {
             QuoteKeychain.texts.forgetAll()
         }
         Task { await keychain.eraseOldApp() }
+        AppStoreTips.listen()
         let stored = UserDefaults.standard.object(forKey: SettingsKeys.lockDelay) as? Int
         model = AppModel(
             parts: AppParts(
@@ -60,7 +63,8 @@ struct SaldimaApp: App {
                 apple: AppleCloudAssistant.ifOffered,
                 help: .ofThisApp,
                 cryptography: cryptography,
-                clock: clock
+                clock: clock,
+                tips: tips
             ),
             sourceCommit: Bundle.main.object(forInfoDictionaryKey: "SaldimaSourceCommit") as? String ?? "",
             lockDelay: stored.flatMap(LockDelay.init) ?? .standard

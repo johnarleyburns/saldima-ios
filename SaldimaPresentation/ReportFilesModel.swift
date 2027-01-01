@@ -18,10 +18,16 @@ public final class ReportFilesModel {
     public func load() async { await run { try await $0.call(ListReportFiles()).files } }
 
     /// `name` is that of the file.
-    public func add(_ data: Data, named name: String) async {
+    public func add(_ data: Data, named name: String) async { await add([(name, data)]) }
+
+    /// Files that may need each other.
+    public func add(_ files: [(name: String, data: Data)]) async {
         // Old files are often in Latin-1.
-        guard !data.isEmpty, let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else { return problem = say("This file cannot be read.") }
-        await run { try await $0.call(AddReportFile(fileName: name, text: text)).files }
+        let read = files.compactMap { file in
+            file.data.isEmpty ? nil : (String(data: file.data, encoding: .utf8) ?? String(data: file.data, encoding: .isoLatin1)).map { AddReportFiles.File(name: file.name, text: $0) }
+        }
+        guard !read.isEmpty, read.count == files.count else { return problem = say("This file cannot be read.") }
+        await run { try await $0.call(AddReportFiles(files: read)).files }
     }
 
     public func delete(_ file: ReportFileCard) async { await run { try await $0.call(DeleteReportFile(id: file.id)).files } }

@@ -587,6 +587,7 @@ Czy ktoś napisał raport dla GnuCash, w pliku z rozszerzeniem .scm? Może dzia�
 4. {{Text of the file}} w menu {{Share}} pokazuje, co robi plik.
 Taki plik może czytać otwartą księgę i narysować stronę. Nie może zmieniać księgi, otwierać innych plików ani łączyć się z internetem.
 - Wykresy są rysowane prościej niż na komputerze.
+- Raport może potrzebować kilku plików. Wybierz je wszystkie naraz.
 - Aby usunąć plik, przesuń jego raport w lewo.
 @ reports
 

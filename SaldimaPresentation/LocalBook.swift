@@ -131,7 +131,7 @@ public actor LocalBook: ToolCaller {
         case is ListSavedReports: return (try listSavedReports(), [])
         case let call as SaveReport: return (try await saveReport(call), [])
         case is ListReportFiles: return (try listReportFiles(), [])
-        case let call as AddReportFile: return (try await addReportFile(call), [])
+        case let call as AddReportFiles: return (try await addReportFiles(call), [])
         case let call as DeleteReportFile: return (try await deleteReportFile(call.id), [])
         case let call as GetFileReport: return (try await fileReport(call.file, call.report), [])
         case let call as ChooseFileReport: return (try await chooseFileReport(call), [])

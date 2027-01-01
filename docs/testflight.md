@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-> **The Supporter product below is not used yet.** Support purchases come with step 3.7 of `docs/PLAN.md`.
-> The signing steps apply.
+> The Supporter product below is what stands under More, Support Saldima. Without it, that page says that tips are not available.
 # TestFlight setup (owner)
 
 The iPhone app is standalone and free. The only product is the optional
@@ -89,7 +88,7 @@ check the certificate/profile pair and the bundle ID.
 
 - Install from TestFlight.
 - Create/open a standalone book and confirm it works with the network off.
-- Open Settings → Supporter; cancel once, then buy with the sandbox tester.
+- Open More → Support Saldima; cancel once, then buy with the sandbox tester.
   Confirm the thanks/badge appears and every feature still works without it.
 - Optional link mode: sign in, download/upload, and confirm the local file is
   unaffected when the link is removed.

@@ -587,6 +587,7 @@ Napsal někdo pro GnuCash sestavu, v souboru s příponou .scm? Může fungovat 
 4. {{Text of the file}} v nabídce {{Share}} ukazuje, co soubor dělá.
 Takový soubor může číst otevřenou knihu a nakreslit stránku. Nemůže knihu změnit, otevřít jiné soubory ani se dostat na internet.
 - Grafy se kreslí jednodušeji než na počítači.
+- Sestava může potřebovat více souborů. Vyberte je všechny najednou.
 - Chcete-li soubor smazat, přejeďte po jeho sestavě doleva.
 @ reports
 
