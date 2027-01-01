@@ -44,6 +44,8 @@ struct StatementView: View {
             }
         }
         .navigationTitle(model.title)
+        // In some languages the large one would be cut off.
+        .navigationBarTitleDisplayMode(model.title.count > 21 ? .inline : .automatic)
         .navigationSubtitle(model.covers)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

@@ -435596,6 +435596,293 @@
     }
    }
   },
+  "Saldima is free, with everything in it, without ads and without an account. A tip helps to keep it going. It unlocks nothing.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima مجاني بكل ما فيه، بلا إعلانات وبلا حساب. الإكرامية تساعد على استمراره، ولا تفتح أي ميزة."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima bütün imkanları ilə pulsuzdur, reklamsız və hesabsızdır. Bəxşiş onun davam etməsinə kömək edir. Heç nəyin kilidini açmır."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima е безплатна с всичко в нея, без реклами и без регистрация. Бакшишът ѝ помага да продължи. Не отключва нищо."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima és gratuïta, amb tot inclòs, sense anuncis i sense compte d’usuari. Una propina ajuda a mantenir-la. No desbloqueja res."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima je zdarma se vším všudy, bez reklam a bez registrace. Spropitné jí pomáhá pokračovat. Nic neodemyká."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima er gratis med det hele, uden reklamer og uden konto. Drikkepenge hjælper med at holde den i gang. De låser ikke noget op."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima ist kostenlos, mit allem darin, ohne Werbung und ohne Benutzerkonto. Ein Trinkgeld hilft, dass es weitergeht. Es schaltet nichts frei."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Το Saldima είναι δωρεάν με όλα όσα έχει, χωρίς διαφημίσεις και χωρίς εγγραφή. Ένα φιλοδώρημα το βοηθά να συνεχίσει. Δεν ξεκλειδώνει τίποτα."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima es gratis, con todo incluido, sin anuncios y sin registro. Una propina ayuda a mantenerla. No desbloquea nada."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima on tasuta koos kõigega, ilma reklaami ja kasutajakontota. Jootraha aitab tal jätkata. See ei ava midagi."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima doakoa da, dena barne, iragarkirik eta erabiltzaile-konturik gabe. Eskupeko batek aurrera jarraitzen laguntzen dio. Ez du ezer desblokeatzen."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima با همهٔ امکاناتش رایگان است، بدون تبلیغ و بدون حساب کاربری. انعام به ادامهٔ آن کمک می‌کند و قفل چیزی را باز نمی‌کند."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima on ilmainen kaikkine toimintoineen, ilman mainoksia ja käyttäjätiliä. Juomaraha auttaa pitämään sen käynnissä. Se ei avaa mitään."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima est gratuite, avec tout ce qu’elle contient, sans publicité et sans compte utilisateur. Un pourboire l’aide à continuer. Il ne débloque rien."
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima બધું જ સાથે મફત છે, જાહેરાત વિના અને એકાઉન્ટ વિના. ટિપ તેને ચાલુ રાખવામાં મદદ કરે છે. તે કંઈ અનલૉક કરતી નથી."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima בחינם, עם כל מה שיש בה, בלי פרסומות ובלי חשבון משתמש. טיפ עוזר לה להמשיך. הוא לא פותח שום דבר."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima सब कुछ के साथ मुफ़्त है, बिना विज्ञापन और बिना अकाउंट के। टिप इसे चलाते रहने में मदद करती है। इससे कुछ अनलॉक नहीं होता।"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima je besplatna sa svime što ima, bez oglasa i bez korisničkog računa. Napojnica joj pomaže da se nastavi. Ne otključava ništa."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A Saldima mindenestül ingyenes, reklám és felhasználói fiók nélkül. A borravaló segít, hogy folytatódjon. Semmit sem old fel."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima gratis dengan semua isinya, tanpa iklan dan tanpa akun. Tip membantunya terus berjalan. Tip tidak membuka fitur apa pun."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima è gratis, con tutto quello che contiene, senza pubblicità e senza registrazione. Una mancia la aiuta ad andare avanti. Non sblocca nulla."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldimaは、広告もアカウント登録もなく、すべての機能を無料で使えます。チップは開発を続ける助けになります。何かの機能が使えるようになるわけではありません。"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima ಎಲ್ಲವನ್ನೂ ಒಳಗೊಂಡು ಉಚಿತ, ಜಾಹೀರಾತು ಇಲ್ಲ, ಖಾತೆ ಬೇಡ. ಟಿಪ್ ಅದನ್ನು ಮುಂದುವರಿಸಲು ನೆರವಾಗುತ್ತದೆ. ಅದು ಏನನ್ನೂ ಅನ್‌ಲಾಕ್ ಮಾಡುವುದಿಲ್ಲ."
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima는 광고도 계정도 없이 모든 기능이 무료입니다. 팁은 앱을 계속 이어 가는 데 도움이 됩니다. 팁을 준다고 열리는 기능은 없습니다."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "„Saldima“ nemokama su viskuo, be reklamų ir be paskyros. Arbatpinigiai padeda jai gyvuoti toliau. Jie nieko neatrakina."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima ir bez maksas ar visu, kas tajā ir, bez reklāmām un bez konta. Dzeramnauda palīdz tai turpināties. Tā neko neatbloķē."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima е бесплатна со сè што има, без реклами и без корисничка сметка. Бакшишот ѝ помага да продолжи. Не отклучува ништо."
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima सर्व काही धरून मोफत आहे, जाहिरातींशिवाय आणि खात्याशिवाय. टिप तिला चालू ठेवायला मदत करते. त्याने काहीही अनलॉक होत नाही."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima er gratis med alt den har, uten reklame og uten brukerkonto. Tips hjelper den videre. De låser ikke opp noe."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima सबै कुरासहित निःशुल्क छ, विज्ञापन र खाता बिना। टिपले यसलाई अघि बढाउन मद्दत गर्छ। यसले केही पनि अनलक गर्दैन।"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima is gratis, met alles erin, zonder reclame en zonder gebruikersaccount. Een fooi helpt om ermee door te gaan. Die ontgrendelt niets."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima jest darmowa ze wszystkim, co ma, bez reklam i bez konta użytkownika. Napiwek pomaga jej działać dalej. Niczego nie odblokowuje."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O Saldima é gratuito, com tudo o que tem, sem anúncios e sem cadastro. Uma gorjeta ajuda a mantê-lo. Ela não desbloqueia nada."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O Saldima é gratuito, com tudo o que tem, sem anúncios e sem registo. Uma gorjeta ajuda a mantê-lo. Não desbloqueia nada."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima este gratuită, cu tot ce conține, fără reclame și fără cont de utilizator. Un bacșiș o ajută să meargă mai departe. Nu deblochează nimic."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima бесплатна со всем, что в ней есть, без рекламы и без регистрации. Чаевые помогают ей жить дальше. Они ничего не открывают."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima je zadarmo so všetkým, čo má, bez reklám a bez registrácie. Sprepitné jej pomáha pokračovať. Nič neodomyká."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima је бесплатна са свиме што има, без реклама и без корисничког налога. Бакшиш јој помаже да настави. Не откључава ништа."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima är gratis med allt som finns i den, utan reklam och utan användarkonto. Dricks hjälper den att leva vidare. Den låser inte upp något."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima எல்லாவற்றுடனும் இலவசம்; விளம்பரமும் கணக்கும் இல்லை. டிப் அதைத் தொடர உதவுகிறது. அது எதையும் திறக்காது."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima అన్నిటితో ఉచితం, ప్రకటనలు లేవు, ఖాతా అవసరం లేదు. టిప్ అది కొనసాగడానికి సహాయపడుతుంది. అది దేనినీ అన్‌లాక్ చేయదు."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima içindeki her şeyle ücretsizdir, reklamsız ve hesapsızdır. Bahşiş devam etmesine yardımcı olur. Hiçbir şeyin kilidini açmaz."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima безкоштовна з усім, що в ній є, без реклами й без реєстрації. Чайові допомагають їй жити далі. Вони нічого не відкривають."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima ہر چیز کے ساتھ مفت ہے، بغیر اشتہارات اور بغیر اکاؤنٹ کے۔ ٹپ اسے جاری رکھنے میں مدد کرتی ہے۔ اس سے کچھ ان لاک نہیں ہوتا۔"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima miễn phí với mọi tính năng, không quảng cáo và không cần tài khoản. Tiền tip giúp ứng dụng tiếp tục. Nó không mở khóa thứ gì."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima 的全部功能都免费，没有广告，也不需要账户。小费有助于它继续下去，但不会解锁任何功能。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima 的全部功能都免費，沒有廣告，也不需要帳戶。小費有助於它繼續下去，但不會解鎖任何功能。"
+     }
+    }
+   }
+  },
   "Saldima is not answering": {
    "extractionState": "manual",
    "localizations": {
@@ -487274,6 +487561,293 @@
     }
    }
   },
+  "Support Saldima": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ادعم Saldima"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima-ya dəstək olun"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Подкрепете Saldima"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dona suport a Saldima"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Podpořit Saldimu"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Støt Saldima"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima unterstützen"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Υποστηρίξτε το Saldima"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apoyar a Saldima"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toeta Saldimat"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lagundu Saldimari"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "حمایت از Saldima"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tue Saldimaa"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Soutenir Saldima"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima ને ટેકો આપો"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "תמיכה ב-Saldima"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima को सहयोग दें"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Podržite Saldimu"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A Saldima támogatása"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dukung Saldima"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sostieni Saldima"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldimaを応援"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima ಗೆ ಬೆಂಬಲ ನೀಡಿ"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima 후원"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paremti „Saldima“"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Atbalstīt Saldima"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Поддржете ја Saldima"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima ला पाठिंबा द्या"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Støtt Saldima"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima लाई सहयोग गर्नुहोस्"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Steun Saldima"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wesprzyj Saldimę"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apoiar o Saldima"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apoiar o Saldima"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Susțineți Saldima"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Поддержать Saldima"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Podporiť Saldimu"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Подржите Saldima"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stöd Saldima"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima க்கு ஆதரவளிக்கவும்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima కు మద్దతు ఇవ్వండి"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima’yı destekle"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Підтримати Saldima"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima کی مدد کریں"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ủng hộ Saldima"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "支持 Saldima"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "支持 Saldima"
+     }
+    }
+   }
+  },
   "Symbol": {
    "extractionState": "manual",
    "localizations": {
@@ -496458,6 +497032,293 @@
     }
    }
   },
+  "Thank you for your support!": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "شكرًا لدعمك!"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dəstəyiniz üçün təşəkkür edirik!"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Благодарим за подкрепата!"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gràcies pel vostre suport!"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Děkujeme za podporu!"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tak for din støtte!"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Danke für deine Unterstützung!"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ευχαριστούμε για την υποστήριξή σας!"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Gracias por tu apoyo!"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aitäh toetuse eest!"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eskerrik asko zure laguntzagatik!"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "از حمایت شما سپاسگزاریم!"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kiitos tuestasi!"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Merci pour votre soutien !"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "તમારા ટેકા બદલ આભાર!"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "תודה על התמיכה!"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "आपके सहयोग के लिए धन्यवाद!"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hvala na podršci!"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Köszönjük a támogatását!"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terima kasih atas dukungan Anda!"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grazie per il tuo sostegno!"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ご支援ありがとうございます！"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ನಿಮ್ಮ ಬೆಂಬಲಕ್ಕೆ ಧನ್ಯವಾದಗಳು!"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "후원해 주셔서 감사합니다!"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ačiū už paramą!"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paldies par atbalstu!"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ви благодариме за поддршката!"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तुमच्या पाठिंब्याबद्दल धन्यवाद!"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Takk for støtten!"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तपाईंको सहयोगका लागि धन्यवाद!"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bedankt voor je steun!"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dziękujemy za wsparcie!"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Obrigado pelo seu apoio!"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Obrigado pelo seu apoio!"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vă mulțumim pentru sprijin!"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Спасибо за поддержку!"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ďakujeme za podporu!"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Хвала на подршци!"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tack för ditt stöd!"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "உங்கள் ஆதரவுக்கு நன்றி!"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "మీ మద్దతుకు ధన్యవాదాలు!"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desteğiniz için teşekkürler!"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Дякуємо за підтримку!"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آپ کی مدد کا شکریہ!"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cảm ơn bạn đã ủng hộ!"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "感谢您的支持！"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "感謝您的支持！"
+     }
+    }
+   }
+  },
   "That account is no longer in your book.": {
    "extractionState": "manual",
    "localizations": {
@@ -499611,6 +500472,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "وہ نہیں ہو سکا۔ کیا اس iPhone پر کافی جگہ ہے؟"
+     }
+    }
+   }
+  },
+  "That did not work. Please try again later.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم ينجح ذلك. حاول مرة أخرى لاحقًا."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alınmadı. Sonra yenidən cəhd edin."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Не се получи. Опитайте отново по-късно."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No ha funcionat. Torneu-ho a provar més tard."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nepovedlo se to. Zkuste to později znovu."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det virkede ikke. Prøv igen senere."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das hat nicht geklappt. Bitte versuch es später noch einmal."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Δεν πέτυχε. Δοκιμάστε ξανά αργότερα."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No ha funcionado. Inténtalo de nuevo más tarde."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "See ei õnnestunud. Proovi hiljem uuesti."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ez du funtzionatu. Saiatu berriro geroago."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "انجام نشد. بعداً دوباره امتحان کنید."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se ei onnistunut. Yritä myöhemmin uudelleen."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cela n’a pas fonctionné. Réessayez plus tard."
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "તે થયું નહીં. પછીથી ફરી પ્રયાસ કરો."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "זה לא הצליח. נסו שוב מאוחר יותר."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यह नहीं हो पाया। बाद में फिर कोशिश करें।"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nije uspjelo. Pokušajte ponovno poslije."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ez nem sikerült. Próbálja újra később."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Itu tidak berhasil. Coba lagi nanti."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non ha funzionato. Riprova più tardi."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "うまくいきませんでした。後でもう一度お試しください。"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಅದು ಆಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "잘되지 않았습니다. 나중에 다시 시도하세요."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nepavyko. Bandykite vėliau."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tas neizdevās. Mēģiniet vēlreiz vēlāk."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Не успеа. Обидете се повторно подоцна."
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ते जमले नाही. नंतर पुन्हा प्रयत्न करा."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det gikk ikke. Prøv igjen senere."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "त्यो भएन। पछि फेरि प्रयास गर्नुहोस्।"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dat is niet gelukt. Probeer het later opnieuw."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nie udało się. Spróbuj ponownie później."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não deu certo. Tente de novo mais tarde."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não resultou. Tente novamente mais tarde."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nu a reușit. Încercați din nou mai târziu."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Не получилось. Попробуйте позже."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nepodarilo sa to. Skúste to neskôr znova."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Није успело. Покушајте поново касније."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det gick inte. Försök igen senare."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "அது நடக்கவில்லை. பிறகு மீண்டும் முயலவும்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "అది కుదరలేదు. తర్వాత మళ్లీ ప్రయత్నించండి."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Olmadı. Lütfen daha sonra yeniden deneyin."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Не вдалося. Спробуйте пізніше."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "یہ نہیں ہو سکا۔ بعد میں دوبارہ کوشش کریں۔"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Không thành công. Vui lòng thử lại sau."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "没有成功。请稍后再试。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "沒有成功。請稍後再試。"
      }
     }
    }
@@ -580836,6 +581984,293 @@
     }
    }
   },
+  "Tips are not available right now.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الإكراميات غير متاحة الآن."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bəxşişlər hazırda əlçatan deyil."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В момента не може да се оставя бакшиш."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ara mateix no es poden deixar propines."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spropitné teď nelze dát."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det er ikke muligt at give drikkepenge lige nu."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trinkgeld ist gerade nicht möglich."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Τα φιλοδωρήματα δεν είναι διαθέσιμα αυτή τη στιγμή."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ahora mismo no se pueden dejar propinas."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jootraha ei saa praegu anda."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Une honetan ezin da eskupekorik eman."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اکنون نمی‌توان انعام داد."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Juomarahaa ei voi antaa juuri nyt."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les pourboires ne sont pas disponibles pour le moment."
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "અત્યારે ટિપ આપી શકાતી નથી."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "אי אפשר לתת טיפ כרגע."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "अभी टिप नहीं दी जा सकती।"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Napojnice trenutačno nisu dostupne."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Most nem lehet borravalót adni."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tip sedang tidak tersedia."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Al momento non si possono lasciare mance."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "現在、チップは利用できません。"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಈಗ ಟಿಪ್ ನೀಡಲು ಆಗುವುದಿಲ್ಲ."
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "지금은 팁을 줄 수 없습니다."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Šiuo metu arbatpinigių palikti negalima."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dzeramnaudu pašlaik nevar dot."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Моментално не може да се остави бакшиш."
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सध्या टिप देता येत नाही."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det går ikke an å gi tips akkurat nå."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "अहिले टिप दिन मिल्दैन।"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fooien zijn nu niet mogelijk."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Napiwki są teraz niedostępne."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gorjetas não estão disponíveis agora."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De momento não é possível dar gorjetas."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bacșișurile nu sunt disponibile acum."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сейчас оставить чаевые нельзя."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sprepitné teraz nie je možné dať."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Бакшиш тренутно није могуће дати."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det går inte att ge dricks just nu."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இப்போது டிப் வழங்க முடியாது."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ప్రస్తుతం టిప్ ఇవ్వడం సాధ్యం కాదు."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Şu anda bahşiş verilemiyor."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Зараз лишити чайові не можна."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اس وقت ٹپ نہیں دی جا سکتی۔"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hiện chưa thể gửi tiền tip."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "目前无法给小费。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "目前無法給小費。"
+     }
+    }
+   }
+  },
   "Title: %@": {
    "extractionState": "manual",
    "localizations": {
@@ -639396,6 +640831,293 @@
     }
    }
   },
+  "Your tip waits until it is approved.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إكراميتك بانتظار الموافقة."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bəxşişiniz təsdiq gözləyir."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Бакшишът ви чака одобрение."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La vostra propina espera l’aprovació."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vaše spropitné čeká na schválení."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dine drikkepenge venter på godkendelse."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dein Trinkgeld wartet auf die Genehmigung."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Το φιλοδώρημά σας περιμένει έγκριση."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu propina está pendiente de aprobación."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sinu jootraha ootab kinnitust."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zure eskupekoa onespenaren zain dago."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "انعام شما در انتظار تأیید است."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Juomarahasi odottaa hyväksyntää."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Votre pourboire attend une approbation."
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "તમારી ટિપ મંજૂરીની રાહ જુએ છે."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הטיפ שלך ממתין לאישור."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "आपकी टिप मंज़ूरी का इंतज़ार कर रही है।"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vaša napojnica čeka odobrenje."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A borravalója jóváhagyásra vár."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tip Anda menunggu persetujuan."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La tua mancia attende l’approvazione."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "チップは承認待ちです。"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ನಿಮ್ಮ ಟಿಪ್ ಅನುಮೋದನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ."
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "팁이 승인을 기다리고 있습니다."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jūsų arbatpinigiai laukia patvirtinimo."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jūsu dzeramnauda gaida apstiprinājumu."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Вашиот бакшиш чека одобрување."
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तुमची टिप मंजुरीची वाट पाहत आहे."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tipset ditt venter på godkjenning."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तपाईंको टिप स्वीकृतिको पर्खाइमा छ।"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je fooi wacht op goedkeuring."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Twój napiwek czeka na zatwierdzenie."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sua gorjeta aguarda aprovação."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A sua gorjeta aguarda aprovação."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bacșișul dumneavoastră așteaptă aprobarea."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ваши чаевые ждут одобрения."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vaše sprepitné čaká na schválenie."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ваш бакшиш чека одобрење."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Din dricks väntar på godkännande."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "உங்கள் டிப் ஒப்புதலுக்குக் காத்திருக்கிறது."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "మీ టిప్ ఆమోదం కోసం వేచి ఉంది."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bahşişiniz onay bekliyor."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ваші чайові чекають на схвалення."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آپ کی ٹپ منظوری کی منتظر ہے۔"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tiền tip của bạn đang chờ phê duyệt."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的小费正在等待批准。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的小費正在等待核准。"
+     }
+    }
+   }
+  },
   "Your transactions stay as they are.": {
    "extractionState": "manual",
    "localizations": {
@@ -655177,6 +656899,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "یہ سطر"
+     }
+    }
+   }
+  },
+  "tip, donate, donation, thanks, purchase": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إكرامية، تبرع، شكر، شراء"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "bəxşiş, ianə, təşəkkür, alış"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "бакшиш, дарение, благодарност, покупка"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "propina, donatiu, donació, gràcies, compra"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "spropitné, dar, příspěvek, poděkování, nákup"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "drikkepenge, donation, gave, tak, køb"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trinkgeld, Spende, spenden, Dank, Kauf"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "φιλοδώρημα, δωρεά, ευχαριστώ, αγορά"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "propina, donar, donación, gracias, compra"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "jootraha, annetus, tänu, ost"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "eskupekoa, dohaintza, eskerrak, erosketa"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "انعام، کمک مالی، سپاس، خرید"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "juomaraha, lahjoitus, kiitos, osto"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "pourboire, don, merci, achat"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ટિપ, દાન, આભાર, ખરીદી"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "טיפ, תרומה, תודה, קנייה"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "टिप, दान, धन्यवाद, ख़रीद"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "napojnica, donacija, hvala, kupnja"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "borravaló, adomány, köszönet, vásárlás"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "tip, donasi, terima kasih, pembelian"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "mancia, donazione, grazie, acquisto"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "チップ、寄付、お礼、購入"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಟಿಪ್, ದೇಣಿಗೆ, ಧನ್ಯವಾದ, ಖರೀದಿ"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "팁, 후원, 기부, 감사, 구매"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "arbatpinigiai, auka, parama, ačiū, pirkimas"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "dzeramnauda, ziedojums, paldies, pirkums"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "бакшиш, донација, благодарност, купување"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "टिप, देणगी, धन्यवाद, खरेदी"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "tips, driks, donasjon, gave, takk, kjøp"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "टिप, दान, धन्यवाद, खरिद"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "fooi, donatie, gift, dank, aankoop"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "napiwek, darowizna, podziękowanie, zakup"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "gorjeta, doação, doar, obrigado, compra"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "gorjeta, donativo, doar, obrigado, compra"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "bacșiș, donație, mulțumire, cumpărare"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "чаевые, пожертвование, спасибо, покупка"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "sprepitné, dar, príspevok, vďaka, nákup"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "бакшиш, донација, хвала, куповина"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "dricks, donation, gåva, tack, köp"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "டிப், நன்கொடை, நன்றி, வாங்கல்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "టిప్, విరాళం, ధన్యవాదాలు, కొనుగోలు"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "bahşiş, bağış, teşekkür, satın alma"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "чайові, пожертва, подяка, купівля"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ٹپ، عطیہ، شکریہ، خریداری"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "tiền tip, quyên góp, cảm ơn, mua"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "小费，捐赠，感谢，购买"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "小費，捐贈，感謝，購買"
      }
     }
    }

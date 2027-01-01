@@ -48,6 +48,7 @@ public final class AppModel {
     public let link: FileLinkModel
     public let bankOffer: BankOfferModel
     public let assistant: AssistantModel
+    public let tips: TipModel
     /// The name of a file that is locked with a password, while it waits for that.
     public private(set) var lockedFile: String?
     /// The last password was not the right one.
@@ -64,6 +65,7 @@ public final class AppModel {
         link = FileLinkModel(parts: parts)
         bankOffer = BankOfferModel(books: parts.books)
         assistant = AssistantModel(transport: parts.transport, secret: parts.assistantSecret, apple: parts.apple)
+        tips = TipModel(parts.tips)
         sourceURL = SourceOffer.url(commit: sourceCommit)
         lock = LockController(vault: parts.vault, clock: parts.clock, delay: lockDelay)
         link.takeIn = { [weak self] file in
