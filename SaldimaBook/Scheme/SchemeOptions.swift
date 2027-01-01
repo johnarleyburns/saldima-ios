@@ -237,7 +237,13 @@ struct SchemeOptions {
         }
         kind("gnc-register-budget-option", 0) { _, _ in pick(desk.trade.budgets.map { ($0, $0.row.name) }) }
         kind("gnc-register-taxtable-option", 0) { _, _ in pick(desk.trade.tables.filter { !$0.row.invisible }.map { ($0, $0.row.name) }) }
-        for name in ["pixmap", "internal", "query", "report-placement", "counter", "invoice-print-report"] {
+        machine.define("gnc-register-internal-option", 4, 4) { values, _ in
+            let option = SchemeOption(text(values[1]), text(values[2]), "", "", .hidden, values[3])
+            (option.value, option.usual) = (values[3], values[3])
+            try SchemeLibrary.thing(values[0], SchemeOptionBase.self, "gnc-register-internal-option").put(option)
+            return .unspecified
+        }
+        for name in ["pixmap", "query", "report-placement", "counter", "invoice-print-report"] {
             kind("gnc-register-\(name)-option", 2) { _, _ in (.hidden, [:], nil) }
         }
 

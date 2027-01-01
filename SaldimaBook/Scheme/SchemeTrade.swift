@@ -396,14 +396,15 @@ extension SchemeLibrary {
         }
         ask("gnc-budget-get-name", Plan.self, or: .text("")) { .text($0.row.name) }
         ask("gnc-budget-get-description", Plan.self, or: .text("")) { .text($0.row.description) }
-        ask("gnc-budget-get-guid", Plan.self) { .text($0.row.guid.description) }
-        ask("gnc-budget-get-num-periods", Plan.self) { .int($0.row.periods.count) }
+        ask("gnc-budget-get-guid", Plan.self, or: .text("")) { .text($0.row.guid.description) }
+        ask("gnc-budget-get-num-periods", Plan.self, or: .int(0)) { .int($0.row.periods.count) }
         func period(_ values: [SchemeValue], _ place: Int, _ name: String) throws -> (plan: SchemeBook.Budget, number: Int) {
             let plan = try Self.thing(values[0], Plan.self, name), number = try SchemeBuiltins.int(values[place], name)
             return (plan.row, number)
         }
         for (name, isEnd) in [("gnc-budget-get-period-start-date", false), ("gnc-budget-get-period-end-date", true)] {
             machine.define(name, 2, 2) { values, _ in
+                if case .null = values[0] { return .int(0) }
                 let (plan, number) = try period(values, 1, name)
                 guard plan.periods.indices.contains(number) else { throw SchemeError.range(name, values[1]) }
                 // Each ends a second before the next one begins.
@@ -411,18 +412,22 @@ extension SchemeLibrary {
             }
         }
         machine.define("gnc-budget-is-account-period-value-set", 3, 3) { values, _ in
+            if case .null = values[0] { return .bool(false) }
             let (plan, number) = try period(values, 2, "budget"), account = try Self.thing(values[1], SchemeAccount.self, "budget")
             return .bool(plan.amounts[account.row.guid]?[number] != nil)
         }
         machine.define("gnc-budget-get-account-period-value", 3, 3) { values, _ in
+            if case .null = values[0] { return .int(0) }
             let (plan, number) = try period(values, 2, "budget"), account = try Self.thing(values[1], SchemeAccount.self, "budget")
             return Self.value(plan.amounts[account.row.guid]?[number] ?? .zero)
         }
         machine.define("gnc-budget-get-account-period-note", 3, 3) { values, _ in
+            if case .null = values[0] { return .text("") }
             let (plan, number) = try period(values, 2, "budget"), account = try Self.thing(values[1], SchemeAccount.self, "budget")
             return .text(plan.notes[account.row.guid]?[number] ?? "")
         }
         machine.define("gnc-budget-get-account-period-actual-value", 3, 3) { values, _ in
+            if case .null = values[0] { return .int(0) }
             let (plan, number) = try period(values, 2, "budget"), account = try Self.thing(values[1], SchemeAccount.self, "budget")
             guard plan.periods.indices.contains(number), let from = SchemeDates.time(plan.periods[number].from), let to = SchemeDates.time(plan.periods[number].to) else { return .int(0) }
             return try ([account] + account.descendants).filter { $0.row.commodity == account.row.commodity }.reduce(.int(0)) { sum, one in

@@ -589,6 +589,7 @@ Ar kas nors parašė „GnuCash“ ataskaitą faile, kuris baigiasi .scm? Ji gal
 4. {{Text of the file}} meniu {{Share}} rodo, ką failas daro.
 Toks failas gali skaityti atvertą knygą ir piešti puslapį. Jis negali keisti knygos, atverti kitų failų ar pasiekti interneto.
 - Diagramos piešiamos paprasčiau nei kompiuteryje.
+- Ataskaitai gali reikėti kelių failų. Pasirinkite juos visus iš karto.
 - Norėdami failą ištrinti, perbraukite jo ataskaitą kairėn.
 @ reports
 

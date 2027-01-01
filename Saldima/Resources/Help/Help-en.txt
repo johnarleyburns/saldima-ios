@@ -589,6 +589,7 @@ Has somebody written a report for GnuCash, in a file that ends in .scm? It can w
 4. {{Text of the file}} in the menu {{Share}} shows what the file does.
 Such a file can read the open book and draw a page. It cannot change the book, open other files or reach the internet.
 - Charts are drawn more simply than on a computer.
+- A report can need more than one file. Choose all of them at once.
 - To delete a file, swipe its report to the left.
 @ reports
 

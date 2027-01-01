@@ -71,6 +71,23 @@ struct ReportFilesTests {
         #expect(model.files.isEmpty)
     }
 
+    @Test("files that need each other are added together")
+    func parts() async throws {
+        let main = Self.text.replacing("\"Mine\"", with: "title") + "\n", use = "(load (gnc-build-userdata-path \"words.scm\"))\n", words = "(define title \"Mine\")"
+        await model.add(Data((use + main).utf8), named: "mine.scm")
+        #expect(model.problem == "This report also needs the file “words.scm”. Choose all its files at once." && model.files.isEmpty)
+        await model.add(Data(words.utf8), named: "words.scm")
+        #expect(model.problem == "There is no report in this file.")
+        await model.add([("mine.scm", Data((use + main).utf8)), ("words.scm", Data(words.utf8)), ("look.css", Data("b { }".utf8))])
+        #expect(model.problem == nil && model.files.map(\.name) == ["look.css", "mine.scm", "words.scm"] && model.files.map(\.reports.count) == [0, 1, 0])
+        let page = FileReportModel(model.files[1], model.files[1].reports[0], tools: phone.tools, clock: phone.clock, when: phone.when)
+        await page.load()
+        #expect(page.trouble == nil && page.html?.contains("<h3>Hello</h3>") == true)
+        await model.delete(model.files[2])
+        await page.load()
+        #expect(page.html == nil)
+    }
+
     @Test("a file that does not work says why")
     func trouble() async throws {
         await model.add(Data("(display 5)".utf8), named: "a.scm")

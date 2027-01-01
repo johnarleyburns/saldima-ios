@@ -589,6 +589,7 @@ Kas keegi on kirjutanud GnuCashi jaoks aruande failis, mille lõpp on .scm? See 
 4. {{Text of the file}} menüüs {{Share}} näitab, mida fail teeb.
 Selline fail saab lugeda avatud raamatut ja joonistada lehe. See ei saa raamatut muuta, teisi faile avada ega internetti pääseda.
 - Diagrammid joonistatakse lihtsamalt kui arvutis.
+- Aruanne võib vajada mitut faili. Vali need kõik korraga.
 - Faili kustutamiseks nipsa selle aruannet vasakule.
 @ reports
 

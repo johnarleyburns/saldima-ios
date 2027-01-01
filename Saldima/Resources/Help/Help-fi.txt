@@ -587,6 +587,7 @@ Onko joku kirjoittanut GnuCashille raportin, tiedostona, jonka pääte on .scm? 
 4. {{Text of the file}} valikossa {{Share}} näyttää, mitä tiedosto tekee.
 Tällainen tiedosto voi lukea avointa kirjanpitoa ja piirtää sivun. Se ei voi muuttaa kirjanpitoa, avata muita tiedostoja eikä päästä internetiin.
 - Kaaviot piirretään yksinkertaisemmin kuin tietokoneella.
+- Raportti voi tarvita useita tiedostoja. Valitse ne kaikki kerralla.
 - Poista tiedosto pyyhkäisemällä sen raporttia vasemmalle.
 @ reports
 

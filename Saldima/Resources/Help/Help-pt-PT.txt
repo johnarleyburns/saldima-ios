@@ -587,6 +587,7 @@ Alguém escreveu um relatório para o GnuCash, num ficheiro que termina em .scm?
 4. {{Text of the file}}, no menu {{Share}}, mostra o que o ficheiro faz.
 Um ficheiro destes pode ler o livro aberto e desenhar uma página. Não pode alterar o livro, abrir outros ficheiros nem chegar à Internet.
 - Os gráficos são desenhados de forma mais simples do que num computador.
+- Um relatório pode precisar de vários ficheiros. Escolha-os todos de uma só vez.
 - Para apagar um ficheiro, deslize o seu relatório para a esquerda.
 @ reports
 

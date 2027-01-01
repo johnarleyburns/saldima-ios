@@ -203,20 +203,23 @@ rest, the same way for every provider, so no total depends on a model's arithmet
     nothing when living together); what is not allowed is divided by the overall losses, makes line 22 and goes to the next year;
   - [x] Schedule C part III, lines 35 to 42: what was in stock at the beginning and the end of the year;
   - [x] payments to an IRA or an HSA that are transfers, not expenses, for a person's return.
-- [x] 5.2a The language itself, in `SaldimaBook/Scheme`: what Guile 3 answers to 259 lines (`scripts/scheme-answers.py`), with exact fractions, macros,
+- [x] 5.2a The language itself, in `SaldimaBook/Scheme`: what Guile 3 answers to 303 lines (`scripts/scheme-answers.py`), with exact fractions, macros,
   exceptions and continuations. A file has no way to files, the network or the book; one that never ends or calls itself too often is stopped.
 - [x] 5.2b What report files call, in `SaldimaBook/Scheme`: the book to read, questions about it, options, days, amounts, rates and pages of tables, text
   and charts. 316 lines and two pages with every kind of part are worth what GnuCash 5.16 says (`scripts/report-file-answers.py`).
 - [x] 5.2c The page in the app: a file is added under Reports, its options and its text can be seen, and the page is drawn without any program, picture or
   link that leads outside. It is read only, and one file, `FileReportView.swift`, with two places in `ReportsView.swift` to leave out if Apple objects.
 - [x] 5.2d Customers, vendors, jobs, invoices with their lines and taxes, lots and budgets: 120 more lines the same as GnuCash.
-- [ ] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
+- [x] 5.2e Reports that other people published for GnuCash: 34 in 17 collections on GitHub were tried on 2027-01-01, with four books. 24 draw, one draws when
+  its style sheet is added with it, and nine call functions that GnuCash 5.16 no longer has either. They were only read by our own interpreter on a
+  test machine, and nothing of them is in this repository. What they lacked is there now: `match`, `cond-expand`, srfi-19, records, accounts as a tree
+  (`SchemeMore.swift`), about 60 more lines the same as GnuCash, and reports in several files, which are chosen at once.
+- [x] 5.2 Reports in Scheme (`.scm`) that a person loads: their own, or those of their own GnuCash (owner,
   2026-12-26). And saved report settings. This needs an interpreter of
   our own for the part of Guile and of the report functions that such files use, behaviour only, no code from
   GnuCash. It reads the book and draws a page; it gets no network, no files and no writing. The person picks the
   file and can see its text: Apple's guideline 2.5.2 forbids code that is downloaded to change the app, and has
   been applied to script runners too, so this can be refused at review and must be easy to leave out.
-  Try it on real files first, to learn how much of Guile they need.
 
 ## 6. Investments and currencies: currencies without cents or with three decimals, securities, lots, gains, splits, trading accounts, quotes
 - [x] 6.1 The balance sheet, the income statement and the account summary count accounts in other currencies and shares, by any of GnuCash's five

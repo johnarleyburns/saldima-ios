@@ -587,6 +587,7 @@ Je li netko napisao izvještaj za GnuCash, u datoteci koja završava na .scm? Mo
 4. {{Text of the file}} u izborniku {{Share}} pokazuje što datoteka radi.
 Takva datoteka može čitati otvorenu knjigu i nacrtati stranicu. Ne može promijeniti knjigu, otvoriti druge datoteke ni doći na internet.
 - Grafikoni su nacrtani jednostavnije nego na računalu.
+- Izvještaj može trebati više datoteka. Odaberite ih sve odjednom.
 - Da izbrišete datoteku, povucite njezin izvještaj ulijevo.
 @ reports
 

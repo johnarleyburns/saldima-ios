@@ -589,6 +589,7 @@ Kimsə GnuCash üçün .scm ilə bitən faylda hesabat yazıb? O, burada da işl
 4. {{Share}} menyusundakı {{Text of the file}} faylın nə etdiyini göstərir.
 Belə fayl açıq kitabı oxuya və səhifə çəkə bilər. Kitabı dəyişə, başqa faylları aça və internetə çıxa bilməz.
 - Diaqramlar kompüterdəkindən sadə çəkilir.
+- Hesabata bir neçə fayl lazım ola bilər. Hamısını birdən seçin.
 - Faylı silmək üçün hesabatını sola sürüşdürün.
 @ reports
 
