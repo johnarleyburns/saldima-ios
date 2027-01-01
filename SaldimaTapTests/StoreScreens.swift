@@ -33,10 +33,11 @@ final class StoreScreens: XCTestCase {
         add(picture)
     }
 
-    private func tap(_ english: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    /// With `exactly` the list is looked through for the very words: in Japanese "Net worth" is a part of "Equity statement".
+    private func tap(_ english: String, exactly: Bool = false, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let words = t(english)
-        // The very words first: in Japanese "Net worth" is a part of "Equity statement".
         let same = app.buttons.matching(NSPredicate(format: "label == %@", words)).firstMatch
+        if exactly { for _ in 0..<6 where !same.waitForExistence(timeout: 2) { app.swipeUp(velocity: .slow) } }
         let found = same.waitForExistence(timeout: 3) ? same : app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
         // The tab bar covers the end of the screen.
         func isInSight() -> Bool { found.exists && found.frame.midY > 0 && found.frame.midY < app.frame.height * 0.88 }
@@ -102,7 +103,7 @@ final class StoreScreens: XCTestCase {
         back(app)
         tap("Reports", in: app)
         expect("Reports", in: app)
-        tap("Net worth", in: app)
+        tap("Net worth", exactly: true, in: app)
         expect("Net worth", in: app)
         picture("09-net-worth")
         back(app)

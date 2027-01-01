@@ -13,23 +13,36 @@ struct SchemeTests {
     func answers() throws {
         let answers = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/scheme.json")))
         #expect(answers.count > 250)
-        let machine = try SchemeMachine()
-        for (line, wanted) in answers.sorted(by: { $0.key < $1.key }) {
-            var found: String
-            do { found = try machine.run(line).written } catch let error as SchemeError { found = "error: \(error.key)" }
-            #expect(found == wanted, "\(line)")
+        let lines = answers.keys.sorted()
+        let found = try DeepStack.run {
+            let machine = try SchemeMachine()
+            return try lines.map { line in
+                do { return try machine.run(line).written } catch let error as SchemeError { return "error: \(error.key)" }
+            }
+        }
+        for (line, found) in zip(lines, found) { #expect(found == answers[line], "\(line)") }
+    }
+
+    private func trouble(_ text: String, limit: Int? = nil) throws -> Trouble? {
+        try DeepStack.run {
+            let machine = try SchemeMachine()
+            if let limit { machine.limit = machine.steps + limit }
+            do { _ = try machine.run(text) } catch let error as SchemeError { return Trouble(key: error.key, message: error.message) }
+            return nil
         }
     }
 
-    private func trouble(_ text: String, limit: Int? = nil) throws -> SchemeError? {
-        let machine = try SchemeMachine()
-        if let limit { machine.limit = machine.steps + limit }
-        do {
-            _ = try machine.run(text)
-        } catch let error as SchemeError {
-            return error
-        }
-        return nil
+    private struct Trouble: Sendable {
+        let key: String
+        let message: String
+    }
+
+    @Test("what is deeply nested does not end the app")
+    func deep() throws {
+        // As many as the compiler takes, on a thread that any report runs on.
+        let text = String(repeating: "(+ 1 ", count: 500) + "1" + String(repeating: ")", count: 500)
+        #expect(try trouble(text)?.key == nil)
+        #expect(try trouble(String(repeating: "(+ 1 ", count: 900) + "1" + String(repeating: ")", count: 900))?.key == "syntax-error")
     }
 
     @Test("one that never ends is stopped, whatever it catches")
@@ -52,16 +65,17 @@ struct SchemeTests {
 
     @Test("what was made is let go of")
     func memory() throws {
-        weak var kept: SchemePlace?
-        do {
-            let machine = try SchemeMachine()
-            guard case .closure(let closure) = try machine.run("(let () (define (a) (b)) (define (b) a) a)") else {
-                Issue.record("no procedure")
-                return
+        let (was, isGone) = try DeepStack.run {
+            weak var kept: SchemePlace?
+            var was = false
+            do {
+                let machine = try SchemeMachine()
+                if case .closure(let closure) = try machine.run("(let () (define (a) (b)) (define (b) a) a)") { kept = closure.place }
+                was = kept != nil
             }
-            kept = closure.place
-            #expect(kept != nil)
+            return (was, kept == nil)
         }
-        #expect(kept == nil)
+        #expect(was)
+        #expect(isGone)
     }
 }

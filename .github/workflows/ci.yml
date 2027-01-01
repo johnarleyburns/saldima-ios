@@ -45,7 +45,9 @@ jobs:
         env:
           GOLD: "1"
         run: |
-          swift test -c release -Xswiftc -enable-testing --filter GoldTests
+          # The whole book by itself: what the other tests hold at the same moment would count as its memory.
+          swift test -c release -Xswiftc -enable-testing --filter GoldTests/everything
+          swift test -c release -Xswiftc -enable-testing --filter GoldTests --skip GoldTests/everything
           swift test -c release -Xswiftc -enable-testing --filter BigReportTests
       - name: Books as the app writes them
         env:

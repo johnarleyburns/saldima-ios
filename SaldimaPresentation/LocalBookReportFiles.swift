@@ -8,17 +8,26 @@ import SaldimaCore
 extension LocalBook {
     func listReportFiles() throws -> ListReportFiles.Reply { .init(files: try reportFiles()) }
 
-    func addReportFile(_ call: AddReportFile) async throws -> ListReportFiles.Reply {
-        guard call.text.utf8.count <= 2_000_000 else { throw Self.invalid(say("This file is too large.")) }
-        let found = try await telling { try await opened().store.reports(in: ReportFile(text: call.text), today: today, locale: when.locale) }
-        guard !found.isEmpty else { throw Self.invalid(say("There is no report in this file.")) }
-        let reports = found.map { ReportFileCard.Report(id: $0.id, name: $0.name, tip: $0.tip) }
+    func addReportFiles(_ call: AddReportFiles) async throws -> ListReportFiles.Reply {
+        guard call.files.allSatisfy({ $0.text.utf8.count <= 2_000_000 }) else { throw Self.invalid(say("This file is too large.")) }
         var all = try reportFiles()
-        if let place = all.firstIndex(where: { $0.name == call.fileName }) {
-            (all[place].text, all[place].reports) = (call.text, reports)
-        } else {
-            guard all.count < 100 else { throw Self.invalid(say("There are too many files with reports.")) }
-            all.append(ReportFileCard(id: ids.guid(), name: call.fileName, text: call.text, reports: reports))
+        let texts = Dictionary(all.map { ($0.name, $0.text) } + call.files.map { ($0.name, $0.text) }) { _, new in new }
+        var found: [(file: AddReportFiles.File, reports: [ReportFileCard.Report])] = []
+        for file in call.files {
+            // What goes with a report, such as its colors, is no program.
+            let isProgram = file.name.lowercased().hasSuffix(".scm") || file.text.contains("define-report")
+            let code = ReportFile(text: file.text, others: texts.filter { $0.key != file.name }), store = try opened().store, today = today
+            let reports = try await telling { try await isProgram ? store.reports(in: code, today: today, locale: when.locale) : [] }
+            found.append((file, reports.map { .init(id: $0.id, name: $0.name, tip: $0.tip) }))
+        }
+        guard found.contains(where: { !$0.reports.isEmpty }) else { throw Self.invalid(say("There is no report in this file.")) }
+        for (file, reports) in found {
+            if let place = all.firstIndex(where: { $0.name == file.name }) {
+                (all[place].text, all[place].reports) = (file.text, reports)
+            } else {
+                guard all.count < 100 else { throw Self.invalid(say("There are too many files with reports.")) }
+                all.append(ReportFileCard(id: ids.guid(), name: file.name, text: file.text, reports: reports))
+            }
         }
         return try await keep(all)
     }
@@ -26,8 +35,10 @@ extension LocalBook {
     func deleteReportFile(_ id: Guid) async throws -> ListReportFiles.Reply { try await keep(reportFiles().filter { $0.id != id }) }
 
     func fileReport(_ file: Guid, _ report: String) async throws -> GetFileReport.Reply {
-        guard let card = try reportFiles().first(where: { $0.id == file }) else { throw Self.invalid(say("This file is no longer there.")) }
-        let chosen = card.chosen[report] ?? [:], code = ReportFile(text: card.text), store = try opened().store, today = today
+        let all = try reportFiles()
+        guard let card = all.first(where: { $0.id == file }) else { throw Self.invalid(say("This file is no longer there.")) }
+        let others = Dictionary(all.filter { $0.id != file }.map { ($0.name, $0.text) }) { one, _ in one }
+        let chosen = card.chosen[report] ?? [:], code = ReportFile(text: card.text, others: others), store = try opened().store, today = today
         return try await telling {
             let page = try await store.page(of: report, in: code, chosen, today: today, locale: when.locale)
             return .init(choices: page.choices, html: page.html)
@@ -47,6 +58,7 @@ extension LocalBook {
     /// What the file's writer has to know is in the words of the language.
     private func telling<Value: Sendable>(_ work: () async throws -> Value) async throws -> Value {
         do { return try await work() } catch let trouble as ReportFile.Trouble {
+            if let other = trouble.lacks { throw Self.invalid(say("This report also needs the file “\(other)”. Choose all its files at once.")) }
             throw Self.invalid(trouble.isEndless ? say("The report took too long and was stopped.") : say("The file has a mistake, or needs something that Saldima does not have: \(trouble.message)"))
         }
     }

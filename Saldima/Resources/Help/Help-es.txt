@@ -587,6 +587,7 @@ La {{Balance forecast}} mira hacia delante: muestra cómo evoluciona tu saldo co
 4. {{Text of the file}}, en el menú {{Share}}, muestra lo que hace el archivo.
 Un archivo así puede leer el libro abierto y dibujar una página. No puede cambiar el libro, abrir otros archivos ni usar internet.
 - Los gráficos son más sencillos que en un ordenador.
+- Un informe puede necesitar varios archivos. Elígelos todos a la vez.
 - Para borrar un archivo, desliza su informe hacia la izquierda.
 @ reports
 

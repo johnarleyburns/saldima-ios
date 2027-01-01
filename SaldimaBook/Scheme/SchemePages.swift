@@ -45,7 +45,7 @@ final class SchemeStyle: SchemeThing {
 }
 
 final class SchemeDocument: SchemeThing {
-    var title = "", headline: String?, styleText = ""
+    var title = "", headline: String?, styleText = "", exportString = SchemeValue.bool(false)
     var objects: [SchemeValue] = []
     let style = SchemeStyle()
     override var name: String { "html-document" }
@@ -256,7 +256,7 @@ struct SchemePages {
         machine.define("gnc:html-document?", 1, 1) { values, _ in .bool(SchemeLibrary.maybe(values[0], SchemeDocument.self) != nil) }
         let setters: [(String, (SchemeDocument, SchemeValue) -> Void)] = [
             ("title!", { $0.title = $1.isTrue ? $1.displayed : "" }), ("headline!", { $0.headline = $1.isTrue ? $1.displayed : nil }), ("style-text!", { $0.styleText = $1.isTrue ? $1.displayed : "" }),
-            ("objects!", { $0.objects = $1.array ?? [] }), ("style-sheet!", { _, _ in }), ("export-string", { _, _ in }), ("export-error", { _, _ in }),
+            ("objects!", { $0.objects = $1.array ?? [] }), ("style-sheet!", { _, _ in }), ("export-string", { $0.exportString = $1 }), ("export-error", { _, _ in }),
         ]
         for (name, set) in setters {
             machine.define("gnc:html-document-set-" + name, 2, 2) { values, _ in
@@ -265,7 +265,7 @@ struct SchemePages {
             }
         }
         let getters: [(String, (SchemeDocument) -> SchemeValue)] = [
-            ("title", { .text($0.title) }), ("headline", { $0.headline.map(SchemeValue.text) ?? .bool(false) }), ("objects", { .list($0.objects) }), ("style-text", { .text($0.styleText) }),
+            ("title", { .text($0.title) }), ("headline", { $0.headline.map(SchemeValue.text) ?? .bool(false) }), ("objects", { .list($0.objects) }), ("style-text", { .text($0.styleText) }), ("export-string", { $0.exportString }),
         ]
         for (name, part) in getters { machine.define("gnc:html-document-" + name, 1, 1) { values, _ in part(try document(values[0], "gnc:html-document-" + name)) } }
         machine.define("gnc:html-document-add-object!", 2, 2) { values, _ in

@@ -587,6 +587,7 @@ A scris cineva un raport pentru GnuCash, într-un fișier care se termină în .
 4. {{Text of the file}} din meniul {{Share}} arată ce face fișierul.
 Un astfel de fișier poate citi registrul deschis și poate desena o pagină. Nu poate modifica registrul, nu poate deschide alte fișiere și nu are acces la internet.
 - Graficele sunt desenate mai simplu decât pe computer.
+- Un raport poate avea nevoie de mai multe fișiere. Alegeți-le pe toate deodată.
 - Ca să ștergeți un fișier, glisați raportul lui spre stânga.
 @ reports
 

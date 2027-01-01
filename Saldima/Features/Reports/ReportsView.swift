@@ -37,6 +37,14 @@ struct ReportsView: View {
             if !session.reportFiles.files.isEmpty {
                 Section("From files") {
                     ForEach(session.reportFiles.files) { file in
+                        if file.reports.isEmpty {
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
+                                Text(file.name)
+                                Text("Part of other reports").font(.saldimaCaption).foregroundStyle(.secondary)
+                            }
+                            .accessibilityElement(children: .combine)
+                            .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { Task { await session.reportFiles.delete(file) } } }
+                        }
                         ForEach(file.reports) { report in
                             NavigationLink(value: Route.fileReport(file.id, report.id)) {
                                 VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -82,11 +90,16 @@ struct ReportsView: View {
             }
         }
         .sheet(item: $page) { SeveralReportsForm(app: app, model: $0) }
-        .fileImporter(isPresented: $isPicking, allowedContentTypes: [.item]) { result in
-            guard case .success(let url) = result else { return }
+        .fileImporter(isPresented: $isPicking, allowedContentTypes: [.item], allowsMultipleSelection: picking == .own) { result in
+            guard case .success(let urls) = result, let first = urls.first else { return }
             Task {
-                let data = await BookFile.contents(of: url)
-                if picking == .own { await session.reportFiles.add(data, named: url.lastPathComponent) } else { await model.takeIn(data) }
+                if picking == .own {
+                    var files: [(name: String, data: Data)] = []
+                    for url in urls { files.append((url.lastPathComponent, await BookFile.contents(of: url))) }
+                    await session.reportFiles.add(files)
+                } else {
+                    await model.takeIn(BookFile.contents(of: first))
+                }
             }
         }
         .alert("Saved reports", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
