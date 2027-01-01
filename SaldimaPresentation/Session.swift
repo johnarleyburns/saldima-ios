@@ -298,6 +298,7 @@ public struct AppParts: Sendable {
     let backupPassword: any BackupPassword
     let assistantSecret: any AssistantSecret
     let quoteSecret: any AssistantSecret
+    let tips: any TipStore
     /// Between two questions to a service that wants to be asked slowly.
     let pause: @Sendable () async -> Void
     let pages: any StatementPages
@@ -315,8 +316,9 @@ public struct AppParts: Sendable {
         files: any CacheFiles, outsideFile: any OutsideFile, backupFolder: any BackupFolder, backupPassword: any BackupPassword,
         assistantSecret: any AssistantSecret, quoteSecret: any AssistantSecret, pause: @escaping @Sendable () async -> Void, pages: any StatementPages, germanBanks: String = "", germanBankList: GermanBankList = GermanBankList(), wait: @escaping @Sendable (Int) async throws -> Void = { _ in }, apple: (any Assistant)? = nil, help: HelpBook = HelpBook(),
         cryptography: any Cryptography, clock: any Clock, ids: any IDGenerator = SystemIDGenerator(),
-        when: WhenText = WhenText(), passwordWork: Int = 16
+        when: WhenText = WhenText(), passwordWork: Int = 16, tips: any TipStore = NoTips()
     ) {
+        self.tips = tips
         self.backupFolder = backupFolder
         self.outsideFile = outsideFile
         self.backupPassword = backupPassword
