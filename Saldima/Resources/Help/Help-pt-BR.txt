@@ -707,9 +707,10 @@ A primeira linha do arquivo deve dar nome às colunas, como company, name, email
 
 ## assistant | Deixar um assistente ajudar | assistant
 ? ia, claude, openai, chatgpt, chave de api, automático
-O Saldima funciona sem nenhum. Com a sua própria chave do Claude, da OpenAI ou do OpenCode, um assistente pode fazer duas coisas:
+O Saldima funciona sem nenhum. Com a sua própria chave do Claude, da OpenAI ou do OpenCode, um assistente pode fazer três coisas:
 - ler extratos que você só tem em PDF
 - sugerir categorias para lojas novas no seu livro
+- responder perguntas sobre o seu livro: escreva a pergunta em {{Find}}
 1. Em {{More}}, toque em {{Assistant}} e escolha um serviço.
 2. Pegue uma chave no site dele. Você precisa de créditos lá. Uma assinatura do app de conversa é outra coisa.
 3. Cole a chave e toque em {{Connect}}.

@@ -709,9 +709,10 @@ The first line of the file should name the columns, such as company, name, email
 
 ## assistant | Let an assistant help | assistant
 ? ai, claude, openai, chatgpt, api key, automatic
-Saldima works without one. With your own key for Claude, OpenAI or OpenCode, an assistant can do two things:
+Saldima works without one. With your own key for Claude, OpenAI or OpenCode, an assistant can do three things:
 - read statements that you have only as PDF
 - suggest categories for shops that are new to your book
+- answer questions about your book: type one in {{Find}}
 1. In {{More}}, tap {{Assistant}} and choose a service.
 2. Get a key on its website. You need credit there. A subscription to its chat app is something else.
 3. Paste the key and tap {{Connect}}.

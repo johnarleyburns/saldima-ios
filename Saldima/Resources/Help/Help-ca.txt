@@ -707,9 +707,10 @@ La primera línia del fitxer hauria de donar nom a les columnes, com ara company
 
 ## assistant | Deixar que ajudi un assistent | assistant
 ? ia, claude, openai, chatgpt, clau api, automàtic
-Saldima funciona sense cap. Amb la vostra clau de Claude, OpenAI o OpenCode, un assistent pot fer dues coses:
+Saldima funciona sense cap. Amb la vostra clau de Claude, OpenAI o OpenCode, un assistent pot fer tres coses:
 - llegir extractes que només teniu com a PDF
 - suggerir categories per a botigues que són noves al llibre
+- respondre preguntes sobre el vostre llibre: escriviu-les a {{Find}}
 1. A {{More}}, toqueu {{Assistant}} i trieu un servei.
 2. Obteniu una clau al seu web. Hi necessiteu crèdit. Una subscripció a la seva app de xat és una altra cosa.
 3. Enganxeu la clau i toqueu {{Connect}}.

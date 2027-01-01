@@ -20,6 +20,7 @@ public final class Session {
     public let securities: SecuritiesModel
     public let quotes: QuotesModel
     public let find: FindModel
+    public let ask: AskModel
     public let help: HelpBook
     /// What a bank wants to know while it is asked.
     public let talk = BankTalkModel()
@@ -77,6 +78,7 @@ public final class Session {
             if prices.isKnown { await prices.load() }
         }
         find = FindModel(tools: tools, overview: overview, saved: savedReports, help: parts.help, clock: parts.clock, when: parts.when)
+        ask = AskModel(tools: tools, overview: overview, clock: parts.clock, when: parts.when)
         help = parts.help
         review.openDocuments = { [business] in business.open($0) }
         review.onPaid = { [business] in await business.load() }
@@ -98,6 +100,7 @@ public final class Session {
     /// Another book was opened, added or removed.
     func showOpenBook() async {
         find.startOver()
+        ask.startOver()
         await overview.startOver()
         await books.load()
         await business.load()
@@ -194,6 +197,13 @@ public final class Session {
         EntryModel(
             in: account, tools: tools, overview: overview, cache: cache, clock: clock, ids: ids, when: when
         ) { [weak self] in await self?.bookChanged() }
+    }
+
+    /// What an assistant proposed, to look at and to save.
+    public func entry(proposed: ProposedEntry) -> EntryModel {
+        let entry = newEntry()
+        entry.start(proposed)
+        return entry
     }
 
     /// What a statement has and the book does not, such as a fee or interest.

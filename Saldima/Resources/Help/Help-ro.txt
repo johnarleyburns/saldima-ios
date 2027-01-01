@@ -707,9 +707,10 @@ Primul rând al fișierului trebuie să numească coloanele, de exemplu company,
 
 ## assistant | Lăsați un asistent să ajute | assistant
 ? inteligență artificială, claude, openai, chatgpt, cheie api, automat
-Saldima funcționează și fără. Cu cheia dvs. pentru Claude, OpenAI sau OpenCode, un asistent poate face două lucruri:
+Saldima funcționează și fără. Cu cheia dvs. pentru Claude, OpenAI sau OpenCode, un asistent poate face trei lucruri:
 - să citească extrase pe care le aveți doar ca PDF
 - să sugereze categorii pentru magazine noi în registru
+- să răspundă la întrebări despre registrul dvs.: scrieți întrebarea în {{Find}}
 1. În {{More}}, atingeți {{Assistant}} și alegeți un serviciu.
 2. Obțineți o cheie de pe site-ul lui. Aveți nevoie acolo de credit. Abonamentul la aplicația de chat este altceva.
 3. Lipiți cheia și atingeți {{Connect}}.

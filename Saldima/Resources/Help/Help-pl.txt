@@ -707,9 +707,10 @@ Pierwszy wiersz pliku powinien zawierać nazwy kolumn, na przykład company, nam
 
 ## assistant | Pozwól pomagać asystentowi | assistant
 ? ai, sztuczna inteligencja, claude, openai, chatgpt, klucz api, automatycznie
-Saldima działa bez asystenta. Z Twoim własnym kluczem do Claude, OpenAI lub OpenCode asystent może robić dwie rzeczy:
+Saldima działa bez asystenta. Z Twoim własnym kluczem do Claude, OpenAI lub OpenCode asystent może robić trzy rzeczy:
 - czytać wyciągi, które masz tylko jako PDF
 - proponować kategorie dla sklepów nowych w Twojej księdze
+- odpowiadać na pytania o Twoją księgę: wpisz pytanie w {{Find}}
 1. W zakładce {{More}} stuknij {{Assistant}} i wybierz usługę.
 2. Zdobądź klucz na jej stronie. Potrzebujesz tam środków. Subskrypcja aplikacji do czatu to coś innego.
 3. Wklej klucz i stuknij {{Connect}}.

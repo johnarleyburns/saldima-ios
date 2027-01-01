@@ -707,9 +707,10 @@ A fájl első sorában az oszlopok nevének kell állnia, például company, nam
 
 ## assistant | Segítő igénybevétele | assistant
 ? mesterséges intelligencia, claude, openai, chatgpt, api-kulcs, automatikus
-A Saldima nélküle is működik. A saját Claude-, OpenAI- vagy OpenCode-kulcsával egy segítő két dolgot tehet:
+A Saldima nélküle is működik. A saját Claude-, OpenAI- vagy OpenCode-kulcsával egy segítő három dolgot tehet:
 - elolvassa azokat a kivonatokat, amelyek csak PDF-ben vannak meg
 - kategóriát javasol a könyvében új üzletekhez
+- kérdésekre válaszolhat a könyvéről: írja be a kérdést itt: {{Find}}
 1. A {{More}} lapon koppintson erre: {{Assistant}}, és válasszon szolgáltatást.
 2. Kérjen kulcsot a webhelyén. Ott egyenlegre is szüksége van. A csevegőalkalmazás előfizetése más.
 3. Illessze be a kulcsot, és koppintson erre: {{Connect}}.

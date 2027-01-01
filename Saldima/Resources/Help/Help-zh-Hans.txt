@@ -707,9 +707,10 @@ Saldima 可以让账簿与 GnuCash 文件保持同步。
 
 ## assistant | 让助手帮忙 | assistant
 ? 人工智能, ai, claude, openai, chatgpt, api 密钥, 自动
-没有助手，Saldima 也能使用。用您自己的 Claude、OpenAI 或 OpenCode 密钥，助手可以做两件事：
+没有助手，Saldima 也能使用。用您自己的 Claude、OpenAI 或 OpenCode 密钥，助手可以做三件事：
 - 读取只有 PDF 格式的对账单
 - 为账簿中没有出现过的商店建议类别
+- 回答有关您账簿的问题：在{{Find}}中输入问题
 1. 在{{More}}中，轻点{{Assistant}}并选择一项服务。
 2. 在其网站上获取密钥。您需要在那里有余额。其聊天 App 的订阅是另一回事。
 3. 粘贴密钥，然后轻点{{Connect}}。

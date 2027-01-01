@@ -21,6 +21,7 @@ struct FindView: View {
                         Button("Reset the filter") { model.filter = .init() }
                     }
                 }
+                AskSection(app: app, session: session, words: model.question.isEmpty || model.isFiltered ? "" : model.words)
                 if !model.features.isEmpty {
                     Section("In Saldima") {
                         ForEach(model.features) { FeatureRow(session: session, feature: $0, opened: $opened) }
@@ -65,7 +66,7 @@ struct FindView: View {
                 if let trouble = model.trouble { TroubleView(trouble: trouble) { await model.find() } }
             }
             .overlay {
-                if model.foundNothing {
+                if model.foundNothing, app.assistant.assistant == nil {
                     ContentUnavailableView.search(text: model.words)
                 } else if model.question.isEmpty {
                     ContentUnavailableView {

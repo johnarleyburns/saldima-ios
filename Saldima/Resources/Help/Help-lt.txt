@@ -709,9 +709,10 @@ Pirmoji failo eilutė turi įvardyti stulpelius, pavyzdžiui, company, name, ema
 
 ## assistant | Asistento pagalba | assistant
 ? ai, claude, openai, chatgpt, api raktas, automatiškai
-„Saldima“ veikia ir be jo. Su jūsų „Claude“, „OpenAI“ arba „OpenCode“ raktu asistentas gali du dalykus:
+„Saldima“ veikia ir be jo. Su jūsų „Claude“, „OpenAI“ arba „OpenCode“ raktu asistentas gali tris dalykus:
 - skaityti išrašus, kuriuos turite tik kaip PDF
 - siūlyti kategorijas parduotuvėms, kurios jūsų knygai naujos
+- atsakyti į klausimus apie jūsų knygą: klausimą parašykite skiltyje {{Find}}
 1. Skiltyje {{More}} bakstelėkite {{Assistant}} ir pasirinkite paslaugą.
 2. Gaukite raktą jos svetainėje. Ten reikia kredito. Pokalbių programėlės prenumerata yra kas kita.
 3. Įklijuokite raktą ir bakstelėkite {{Connect}}.

@@ -7463,6 +7463,293 @@
     }
    }
   },
+  "%@ can be wrong. Look for yourself before you rely on it.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قد يخطئ %@. تحقق بنفسك قبل أن تعتمد على ذلك."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ səhv edə bilər. Ona güvənməzdən əvvəl özünüz yoxlayın."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ може да греши. Проверете сами, преди да разчитате на това."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ es pot equivocar. Comproveu-ho abans de fiar-vos-en."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ se může mýlit. Než se na to spolehnete, ověřte si to."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ kan tage fejl. Se selv efter, før du stoler på det."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ kann sich irren. Sieh selbst nach, bevor du dich darauf verlässt."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Το %@ μπορεί να κάνει λάθος. Ελέγξτε το πριν βασιστείτε σε αυτό."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ puede equivocarse. Compruébalo antes de fiarte."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ võib eksida. Vaata enne ise üle, kui sellele toetud."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ oker egon daiteke. Begiratu zuk zeuk horretaz fidatu aurretik."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ممکن است اشتباه کند. پیش از آن‌که به آن تکیه کنید خودتان نگاه کنید."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ voi erehtyä. Tarkista itse ennen kuin luotat siihen."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ peut se tromper. Vérifiez vous-même avant de vous y fier."
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ભૂલ કરી શકે છે. ભરોસો કરતાં પહેલાં જાતે જોઈ લો."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ עלול לטעות. בדקו בעצמכם לפני שאתם מסתמכים על כך."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ से ग़लती हो सकती है। भरोसा करने से पहले ख़ुद देख लें।"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ može pogriješiti. Provjerite sami prije nego što se na to oslonite."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ tévedhet. Nézzen utána, mielőtt számítana rá."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ bisa keliru. Periksa sendiri sebelum mengandalkannya."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ può sbagliare. Controlla di persona prima di farci affidamento."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@は間違えることがあります。頼る前にご自分で確かめてください。"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ತಪ್ಪು ಮಾಡಬಹುದು. ಅವಲಂಬಿಸುವ ಮೊದಲು ನೀವೇ ನೋಡಿ."
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@도 틀릴 수 있습니다. 믿기 전에 직접 확인하세요."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ gali klysti. Prieš pasikliaudami pasitikrinkite patys."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ var kļūdīties. Pārbaudiet pats, pirms uz to paļaujaties."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ може да згреши. Проверете сами пред да се потпрете на тоа."
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ चूक करू शकतो. विसंबण्याआधी स्वतः पाहा."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ kan ta feil. Se etter selv før du stoler på det."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ले गल्ती गर्न सक्छ। भर पर्नुअघि आफैँ हेर्नुहोस्।"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ kan zich vergissen. Kijk zelf voordat je erop vertrouwt."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ może się mylić. Sprawdź, zanim na tym polegasz."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ pode errar. Confira antes de confiar nisso."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ pode enganar-se. Confirme antes de confiar nisso."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ poate greși. Verificați înainte să vă bazați pe asta."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ может ошибаться. Проверьте сами, прежде чем полагаться на это."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ sa môže mýliť. Overte si to, skôr než sa na to spoľahnete."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ може да погреши. Проверите сами пре него што се на то ослоните."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ kan ha fel. Titta själv innan du litar på det."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ தவறு செய்யலாம். நம்புவதற்கு முன் நீங்களே பாருங்கள்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ పొరపాటు పడవచ్చు. ఆధారపడే ముందు మీరే చూడండి."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ yanılabilir. Güvenmeden önce kendiniz bakın."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ може помилятися. Перевірте самі, перш ніж на це покладатися."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ سے غلطی ہو سکتی ہے۔ بھروسا کرنے سے پہلے خود دیکھ لیں۔"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ có thể sai. Hãy tự kiểm tra trước khi dựa vào đó."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 可能出错。依赖之前请自行核对。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 可能出錯。依賴之前請自行核對。"
+     }
+    }
+   }
+  },
   "%@ can read PDF statements and suggest categories that your book does not know. You see what is sent before the first time, and nothing is saved until you confirm it.": {
    "extractionState": "manual",
    "localizations": {
@@ -10903,6 +11190,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "%@ مصروف ہے، یا آپ وہاں کی حد تک پہنچ گئے ہیں۔ چند منٹ میں دوبارہ کوشش کریں۔"
+     }
+    }
+   }
+  },
+  "%@ is looking through the book": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يبحث %@ في الدفتر"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ kitaba baxır"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ преглежда книгата"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ està mirant el llibre"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ prohledává knihu"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ kigger i bogen"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ sieht im Buch nach"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Το %@ ψάχνει στο βιβλίο"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ está mirando en el libro"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ vaatab raamatut"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ liburuan begiratzen ari da"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ در دفتر جستجو می‌کند"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ tutkii kirjanpitoa"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ regarde dans le livre"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ચોપડામાં જોઈ રહ્યું છે"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ מחפש בספר"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ बही में देख रहा है"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ pregledava knjigu"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ átnézi a könyvet"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ sedang melihat buku"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ sta guardando nel libro"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@が帳簿を調べています"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ಪುಸ್ತಕದಲ್ಲಿ ನೋಡುತ್ತಿದೆ"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@가 장부를 살펴보는 중"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ žiūri į knygą"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ skatās grāmatā"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ја прегледува книгата"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ वहीत पाहत आहे"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ser i boken"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ले बहीमा हेर्दै छ"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ kijkt in het boek"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ przegląda księgę"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ está olhando o livro"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ está a ver o livro"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ se uită în registru"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ смотрит книгу"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ prezerá knihu"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ прегледа књигу"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ tittar i boken"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ புத்தகத்தைப் பார்க்கிறது"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ పుస్తకంలో చూస్తోంది"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ deftere bakıyor"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ переглядає книгу"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ کتاب میں دیکھ رہا ہے"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ đang xem sổ"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 正在查看账簿"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 正在查看帳簿"
      }
     }
    }
@@ -77356,6 +77930,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "جیسی کتاب ہے"
+     }
+    }
+   }
+  },
+  "Ask %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اسأل %@"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ xidmətindən soruş"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Попитай %@"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pregunta a %@"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zeptat se: %@"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spørg %@"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ fragen"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ρωτήστε το %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Preguntar a %@"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Küsi: %@"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Galdetu: %@"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "پرسیدن از %@"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kysy: %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Demander à %@"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ને પૂછો"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "שאלו את %@"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ से पूछें"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pitaj: %@"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ megkérdezése"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tanya %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chiedi a %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@にきく"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ಅನ್ನು ಕೇಳಿ"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@에게 묻기"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paklausti: %@"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jautāt: %@"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прашај: %@"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ला विचारा"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spør %@"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ लाई सोध्नुहोस्"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vraag het %@"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zapytaj: %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Perguntar: %@"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Perguntar: %@"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Întreabă: %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Спросить: %@"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Opýtať sa: %@"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Питај: %@"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fråga %@"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ இடம் கேள்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ని అడగండి"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ hizmetine sor"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Запитати: %@"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ سے پوچھیں"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hỏi %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "询问 %@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "詢問 %@"
      }
     }
    }
@@ -257626,6 +258487,293 @@
     }
    }
   },
+  "It gets your question and the names of your accounts, and then whatever it asks for to answer: days, names, amounts and balances from this book. Long numbers are taken out. It can change nothing. You are not asked again.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يحصل على سؤالك وأسماء حساباتك، ثم على ما يطلبه للإجابة: أيام وأسماء ومبالغ وأرصدة من هذا الدفتر. تُزال الأرقام الطويلة. لا يستطيع تغيير أي شيء. لن تُسأل مجددًا."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O, sualınızı və hesablarınızın adlarını, sonra isə cavab üçün istədiklərini alır: bu kitabdan günlər, adlar, məbləğlər və qalıqlar. Uzun nömrələr çıxarılır. Heç nəyi dəyişə bilməz. Bir daha soruşulmayacaq."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Получава въпроса ви и имената на сметките ви, а после каквото поиска, за да отговори: дни, имена, суми и салда от тази книга. Дългите номера се премахват. Не може да променя нищо. Няма да бъдете питани отново."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rep la vostra pregunta i els noms dels vostres comptes, i després el que demani per respondre: dies, noms, imports i saldos d’aquest llibre. Els números llargs s’eliminen. No pot canviar res. No se us tornarà a preguntar."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dostane vaši otázku a názvy vašich účtů a pak to, o co si pro odpověď řekne: dny, jména, částky a zůstatky z této knihy. Dlouhá čísla se odstraní. Nemůže nic změnit. Už se nebudeme ptát."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den får dit spørgsmål og navnene på dine konti og derefter det, den beder om for at svare: dage, navne, beløb og saldi fra denne bog. Lange numre fjernes. Den kan ikke ændre noget. Du bliver ikke spurgt igen."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gesendet werden deine Frage und die Namen deiner Konten, und danach, was für die Antwort gebraucht wird: Tage, Namen, Beträge und Salden aus diesem Buch. Lange Nummern werden entfernt. Ändern lässt sich so nichts. Du wirst nicht noch einmal gefragt."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Λαμβάνει την ερώτησή σας και τα ονόματα των λογαριασμών σας, και μετά ό,τι ζητήσει για να απαντήσει: ημέρες, ονόματα, ποσά και υπόλοιπα από αυτό το βιβλίο. Οι μεγάλοι αριθμοί αφαιρούνται. Δεν μπορεί να αλλάξει τίποτα. Δεν θα ερωτηθείτε ξανά."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Recibe tu pregunta y los nombres de tus cuentas, y después lo que pida para responder: días, nombres, importes y saldos de este libro. Los números largos se quitan. No puede cambiar nada. No se te volverá a preguntar."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "See saab sinu küsimuse ja kontode nimed ning seejärel selle, mida ta vastamiseks küsib: päevad, nimed, summad ja saldod sellest raamatust. Pikad numbrid eemaldatakse. Muuta ei saa ta midagi. Sinult rohkem ei küsita."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zure galdera eta kontuen izenak jasotzen ditu, eta gero erantzuteko eskatzen duena: liburu honetako egunak, izenak, zenbatekoak eta saldoak. Zenbaki luzeak kentzen dira. Ezin du ezer aldatu. Ez zaizu berriro galdetuko."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "پرسش شما و نام حساب‌هایتان را می‌گیرد، و سپس هر چه برای پاسخ بخواهد: روزها، نام‌ها، مبلغ‌ها و مانده‌های این دفتر. شماره‌های بلند برداشته می‌شود. چیزی را نمی‌تواند تغییر دهد. دوباره پرسیده نمی‌شود."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se saa kysymyksesi ja tiliesi nimet ja sen jälkeen sen, mitä se pyytää vastatakseen: päiviä, nimiä, summia ja saldoja tästä kirjanpidosta. Pitkät numerot poistetaan. Se ei voi muuttaa mitään. Sinulta ei kysytä uudelleen."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il reçoit votre question et les noms de vos comptes, puis ce qu’il demande pour répondre : des dates, des noms, des montants et des soldes de ce livre. Les longs numéros sont retirés. Il ne peut rien modifier. La question ne sera plus posée."
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "તેને તમારો પ્રશ્ન અને તમારાં ખાતાંનાં નામ મળે છે, અને પછી જવાબ માટે તે જે માગે તે: આ ચોપડાના દિવસ, નામ, રકમ અને બેલેન્સ. લાંબા નંબર કાઢી નખાય છે. તે કંઈ બદલી શકતું નથી. તમને ફરી પૂછવામાં નહીં આવે."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הוא מקבל את השאלה שלכם ואת שמות החשבונות, ואחר כך את מה שיבקש כדי לענות: ימים, שמות, סכומים ויתרות מהספר הזה. מספרים ארוכים מוסרים. הוא לא יכול לשנות דבר. לא תישאלו שוב."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "उसे आपका सवाल और आपके खातों के नाम मिलते हैं, और फिर जवाब के लिए जो वह माँगे: इस बही के दिन, नाम, रकमें और बैलेंस। लंबे नंबर हटा दिए जाते हैं। वह कुछ बदल नहीं सकता। आपसे फिर नहीं पूछा जाएगा।"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dobiva vaše pitanje i nazive vaših konta, a zatim ono što zatraži za odgovor: dane, imena, iznose i salda iz ove knjige. Dugi se brojevi uklanjaju. Ne može ništa promijeniti. Nećemo vas ponovno pitati."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Megkapja a kérdését és a számlái nevét, majd azt, amit a válaszhoz kér: napokat, neveket, összegeket és egyenlegeket ebből a könyvből. A hosszú számokat kivesszük. Semmit sem módosíthat. Többször nem kérdezzük meg."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ia menerima pertanyaan Anda dan nama akun Anda, lalu apa pun yang dimintanya untuk menjawab: hari, nama, jumlah, dan saldo dari buku ini. Nomor panjang dihapus. Ia tidak dapat mengubah apa pun. Anda tidak akan ditanya lagi."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Riceve la tua domanda e i nomi dei tuoi conti, e poi ciò che chiede per rispondere: giorni, nomi, importi e saldi di questo libro. I numeri lunghi vengono tolti. Non può cambiare nulla. Non ti verrà chiesto di nuovo."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "送信されるのは、質問と勘定科目の名前、そして答えるために求められたもの（この帳簿の日付、名前、金額、残高）です。長い番号は取り除かれます。何も変更できません。次回以降は確認されません。"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಅದಕ್ಕೆ ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಮತ್ತು ನಿಮ್ಮ ಖಾತೆಗಳ ಹೆಸರುಗಳು ಸಿಗುತ್ತವೆ, ನಂತರ ಉತ್ತರಿಸಲು ಅದು ಕೇಳುವುದು: ಈ ಪುಸ್ತಕದ ದಿನಗಳು, ಹೆಸರುಗಳು, ಮೊತ್ತಗಳು ಮತ್ತು ಬ್ಯಾಲೆನ್ಸ್‌ಗಳು. ಉದ್ದದ ಸಂಖ್ಯೆಗಳನ್ನು ತೆಗೆಯಲಾಗುತ್ತದೆ. ಅದು ಏನನ್ನೂ ಬದಲಿಸಲಾರದು. ನಿಮ್ಮನ್ನು ಮತ್ತೆ ಕೇಳುವುದಿಲ್ಲ."
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "질문과 계정 이름을 받고, 그다음 답하는 데 필요하다고 요청한 것을 받습니다. 이 장부의 날짜, 이름, 금액, 잔액입니다. 긴 번호는 지워집니다. 아무것도 바꿀 수 없습니다. 다시 묻지 않습니다."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gauna jūsų klausimą ir sąskaitų pavadinimus, o paskui tai, ko paprašo atsakymui: šios knygos dienas, pavadinimus, sumas ir likučius. Ilgi numeriai pašalinami. Nieko pakeisti negali. Daugiau jūsų neklausime."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tas saņem jūsu jautājumu un kontu nosaukumus, un pēc tam to, ko lūdz atbildei: dienas, nosaukumus, summas un atlikumus no šīs grāmatas. Gari numuri tiek izņemti. Neko mainīt tas nevar. Jums vairs nejautās."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Го добива вашето прашање и имињата на сметките, а потоа она што ќе го побара за одговорот: денови, имиња, износи и салда од оваа книга. Долгите броеви се отстрануваат. Не може ништо да смени. Нема повторно да ве прашаме."
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "त्याला तुमचा प्रश्न आणि तुमच्या खात्यांची नावे मिळतात, आणि मग उत्तरासाठी तो मागेल ते: या वहीतील दिवस, नावे, रकमा आणि शिल्लक. लांब क्रमांक काढून टाकले जातात. तो काहीही बदलू शकत नाही. तुम्हाला पुन्हा विचारले जाणार नाही."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den får spørsmålet ditt og navnene på kontoene dine, og deretter det den ber om for å svare: dager, navn, beløp og saldoer fra denne boken. Lange numre fjernes. Den kan ikke endre noe. Du blir ikke spurt igjen."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यसले तपाईंको प्रश्न र तपाईंका खाताका नाम पाउँछ, अनि जवाफका लागि मागेको कुरा: यो बहीका दिन, नाम, रकम र मौज्दात। लामा नम्बर हटाइन्छन्। यसले केही बदल्न सक्दैन। तपाईंलाई फेरि सोधिने छैन।"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het krijgt je vraag en de namen van je rekeningen, en daarna wat het vraagt om te antwoorden: dagen, namen, bedragen en saldi uit dit boek. Lange nummers worden weggehaald. Het kan niets veranderen. Je wordt niet nog eens gevraagd."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dostaje Twoje pytanie i nazwy kont, a potem to, o co poprosi, żeby odpowiedzieć: dni, nazwy, kwoty i salda z tej księgi. Długie numery są usuwane. Nie może nic zmienić. Nie zapytamy ponownie."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ele recebe a sua pergunta e os nomes das suas contas, e depois o que pedir para responder: dias, nomes, valores e saldos deste livro. Números longos são retirados. Ele não pode mudar nada. Você não será perguntado de novo."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Recebe a sua pergunta e os nomes das suas contas, e depois o que pedir para responder: dias, nomes, montantes e saldos deste livro. Os números longos são retirados. Não pode alterar nada. Não lhe será perguntado outra vez."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Primește întrebarea și numele conturilor dvs., apoi ce cere ca să răspundă: zile, nume, sume și solduri din acest registru. Numerele lungi sunt scoase. Nu poate schimba nimic. Nu veți mai fi întrebat."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Отправляются ваш вопрос и названия ваших счетов, а затем то, что понадобится для ответа: дни, названия, суммы и остатки из этой книги. Длинные номера удаляются. Изменить ничего нельзя. Вопрос не повторится."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dostane vašu otázku a názvy vašich účtov a potom to, o čo si na odpoveď povie: dni, mená, sumy a zostatky z tejto knihy. Dlhé čísla sa odstránia. Nemôže nič zmeniť. Už sa nebudeme pýtať."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Добија ваше питање и називе рачуна, а затим оно што затражи за одговор: дане, имена, износе и салда из ове књиге. Дуги бројеви се уклањају. Не може ништа да промени. Нећемо вас поново питати."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den får din fråga och namnen på dina konton, och sedan det den ber om för att svara: dagar, namn, belopp och saldon från den här boken. Långa nummer tas bort. Den kan inte ändra något. Du får inte frågan igen."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "உங்கள் கேள்வியும் கணக்குகளின் பெயர்களும் அதற்குக் கிடைக்கும்; பின்னர் பதிலளிக்க அது கேட்பவை: இந்தப் புத்தகத்தின் நாட்கள், பெயர்கள், தொகைகள், இருப்புகள். நீண்ட எண்கள் நீக்கப்படும். அதனால் எதையும் மாற்ற முடியாது. மீண்டும் கேட்கப்படாது."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "దానికి మీ ప్రశ్న, మీ ఖాతాల పేర్లు అందుతాయి; తర్వాత జవాబు కోసం అది అడిగేవి: ఈ పుస్తకంలోని రోజులు, పేర్లు, మొత్తాలు, నిల్వలు. పొడవైన నంబర్లు తీసేయబడతాయి. అది ఏదీ మార్చలేదు. మిమ్మల్ని మళ్ళీ అడగము."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sorunuzu ve hesaplarınızın adlarını, ardından yanıt için istediklerini alır: bu defterdeki günler, adlar, tutarlar ve bakiyeler. Uzun numaralar çıkarılır. Hiçbir şeyi değiştiremez. Size bir daha sorulmaz."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Надсилаються ваше запитання й назви ваших рахунків, а потім те, що знадобиться для відповіді: дні, назви, суми й залишки з цієї книги. Довгі номери вилучаються. Змінити нічого не можна. Більше ми не питатимемо."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اسے آپ کا سوال اور آپ کے اکاؤنٹس کے نام ملتے ہیں، اور پھر جواب کے لیے جو وہ مانگے: اس کتاب کے دن، نام، رقمیں اور بیلنس۔ لمبے نمبر نکال دیے جاتے ہیں۔ وہ کچھ بدل نہیں سکتا۔ آپ سے دوبارہ نہیں پوچھا جائے گا۔"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trợ lý nhận câu hỏi và tên các tài khoản của bạn, rồi những gì cần để trả lời: ngày, tên, số tiền và số dư trong sổ này. Các số dài bị bỏ đi. Trợ lý không thể thay đổi gì. Bạn sẽ không bị hỏi lại."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它会收到您的问题和科目名称，然后是为回答而要求的内容：此账簿中的日期、名称、金额和余额。长号码会被去掉。它不能更改任何内容。以后不再询问。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它會收到您的問題和科目名稱，然後是為回答而要求的內容：此帳簿中的日期、名稱、金額和餘額。長號碼會被去掉。它不能更改任何內容。以後不再詢問。"
+     }
+    }
+   }
+  },
   "It goes only to your bank and is not kept.": {
    "extractionState": "manual",
    "localizations": {
@@ -288911,6 +290059,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "نمونے کی کتاب دیکھیں"
+     }
+    }
+   }
+  },
+  "Look at it and save: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "راجعه واحفظه: %@"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Baxın və yadda saxlayın: %@"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прегледайте и запишете: %@"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reviseu-ho i deseu-ho: %@"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zkontrolovat a uložit: %@"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se på den, og gem: %@"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ansehen und sichern: %@"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Δείτε το και αποθηκεύστε: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Revísalo y guárdalo: %@"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vaata üle ja salvesta: %@"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Begiratu eta gorde: %@"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "نگاه کنید و ذخیره کنید: %@"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Katso ja tallenna: %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Regarder et enregistrer : %@"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "જુઓ અને સાચવો: %@"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "בדקו ושמרו: %@"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "देखें और सहेजें: %@"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pogledajte i spremite: %@"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nézze meg és mentse: %@"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lihat dan simpan: %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Guarda e salva: %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "確認して保存: %@"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ನೋಡಿ ಉಳಿಸಿ: %@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "확인하고 저장: %@"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Peržiūrėkite ir įrašykite: %@"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apskatiet un saglabājiet: %@"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Погледнете и зачувајте: %@"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पाहा आणि जतन करा: %@"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se på den og lagre: %@"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "हेर्नुहोस् र सुरक्षित गर्नुहोस्: %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bekijk en bewaar: %@"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Obejrzyj i zapisz: %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver e salvar: %@"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver e guardar: %@"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verificați și salvați: %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Посмотреть и сохранить: %@"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Skontrolovať a uložiť: %@"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Погледајте и сачувајте: %@"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Titta och spara: %@"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "பார்த்துச் சேமிக்கவும்: %@"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "చూసి భద్రపరచండి: %@"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bakın ve kaydedin: %@"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Переглянути й зберегти: %@"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "دیکھیں اور محفوظ کریں: %@"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Xem và lưu: %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "查看并保存：%@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "查看並儲存：%@"
      }
     }
    }
@@ -337133,6 +338568,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "مکمل نہیں"
+     }
+    }
+   }
+  },
+  "Not found in your book: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "غير موجود في دفترك: %@"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kitabınızda tapılmadı: %@"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Няма го в книгата ви: %@"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No es troba al vostre llibre: %@"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Není ve vaší knize: %@"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Findes ikke i din bog: %@"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nicht in deinem Buch gefunden: %@"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Δεν βρέθηκε στο βιβλίο σας: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No está en tu libro: %@"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sinu raamatust ei leitud: %@"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ez dago zure liburuan: %@"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "در دفتر شما پیدا نشد: %@"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ei löytynyt kirjanpidostasi: %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Introuvable dans votre livre : %@"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "તમારા ચોપડામાં મળ્યું નહીં: %@"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "לא נמצא בספר שלכם: %@"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "आपकी बही में नहीं मिला: %@"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nije u vašoj knjizi: %@"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nincs a könyvében: %@"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tidak ada di buku Anda: %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non trovato nel tuo libro: %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿に見つかりません: %@"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ನಿಮ್ಮ ಪುಸ್ತಕದಲ್ಲಿ ಸಿಗಲಿಲ್ಲ: %@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부에 없음: %@"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jūsų knygoje nerasta: %@"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nav jūsu grāmatā: %@"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Го нема во вашата книга: %@"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तुमच्या वहीत सापडले नाही: %@"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Finnes ikke i boken din: %@"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तपाईंको बहीमा भेटिएन: %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Niet in je boek gevonden: %@"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nie ma w Twojej księdze: %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não encontrado no seu livro: %@"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não encontrado no seu livro: %@"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nu este în registrul dvs.: %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Нет в вашей книге: %@"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nie je vo vašej knihe: %@"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Нема у вашој књизи: %@"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Finns inte i din bok: %@"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "உங்கள் புத்தகத்தில் இல்லை: %@"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "మీ పుస్తకంలో దొరకలేదు: %@"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Defterinizde bulunamadı: %@"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Немає у вашій книзі: %@"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آپ کی کتاب میں نہیں ملا: %@"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Không có trong sổ của bạn: %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的账簿中没有：%@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "您的帳簿中沒有：%@"
      }
     }
    }

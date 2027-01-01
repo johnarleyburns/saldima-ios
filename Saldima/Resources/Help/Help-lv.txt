@@ -709,9 +709,10 @@ Faila pirmajai rindai jānosauc kolonnas, piemēram, company, name, email. Lai r
 
 ## assistant | Ļaut palīdzēt asistentam | assistant
 ? ai, claude, openai, chatgpt, api atslēga, automātiski
-Saldima darbojas arī bez tā. Ar jūsu Claude, OpenAI vai OpenCode atslēgu asistents var divas lietas:
+Saldima darbojas arī bez tā. Ar jūsu Claude, OpenAI vai OpenCode atslēgu asistents var trīs lietas:
 - lasīt izrakstus, kas jums ir tikai kā PDF
 - ieteikt kategorijas veikaliem, kas jūsu grāmatai ir jauni
+- atbildēt uz jautājumiem par jūsu grāmatu: rakstiet jautājumu sadaļā {{Find}}
 1. Sadaļā {{More}} pieskarieties {{Assistant}} un izvēlieties pakalpojumu.
 2. Iegūstiet atslēgu tā vietnē. Tur vajag kredītu. Tā tērzēšanas lietotnes abonements ir kas cits.
 3. Ielīmējiet atslēgu un pieskarieties {{Connect}}.

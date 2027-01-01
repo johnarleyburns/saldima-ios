@@ -709,9 +709,10 @@ Dòng đầu của tệp nên nêu tên các cột, như company, name, email. �
 
 ## assistant | Nhờ trợ lý giúp | assistant
 ? ai, claude, openai, chatgpt, khóa api, tự động
-Saldima chạy được mà không cần trợ lý. Với khóa của chính bạn cho Claude, OpenAI hoặc OpenCode, trợ lý có thể làm hai việc:
+Saldima chạy được mà không cần trợ lý. Với khóa của chính bạn cho Claude, OpenAI hoặc OpenCode, trợ lý có thể làm ba việc:
 - đọc sao kê mà bạn chỉ có dạng PDF
 - gợi ý hạng mục cho những cửa hàng mới với sổ của bạn
+- trả lời câu hỏi về sổ của bạn: gõ câu hỏi trong {{Find}}
 1. Trong {{More}}, chạm {{Assistant}} rồi chọn một dịch vụ.
 2. Lấy khóa trên trang web của họ. Bạn cần có tín dụng ở đó. Gói thuê bao ứng dụng trò chuyện của họ là chuyện khác.
 3. Dán khóa rồi chạm {{Connect}}.

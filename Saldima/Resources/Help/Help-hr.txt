@@ -707,9 +707,10 @@ Prvi redak datoteke treba imenovati stupce, na primjer company, name, email. Kak
 
 ## assistant | Neka vam pomogne pomoćnik | assistant
 ? umjetna inteligencija, claude, openai, chatgpt, api ključ, automatski
-Saldima radi i bez njega. S vašim ključem za Claude, OpenAI ili OpenCode pomoćnik može dvije stvari:
+Saldima radi i bez njega. S vašim ključem za Claude, OpenAI ili OpenCode pomoćnik može tri stvari:
 - čitati izvode koje imate samo kao PDF
 - predlagati kategorije za trgovine koje su nove u vašoj knjizi
+- odgovarati na pitanja o vašoj knjizi: napišite pitanje u {{Find}}
 1. Na kartici {{More}} dodirnite {{Assistant}} i odaberite uslugu.
 2. Nabavite ključ na njezinoj stranici. Ondje trebate sredstva. Pretplata na njezinu aplikaciju za razgovor nešto je drugo.
 3. Zalijepite ključ i dodirnite {{Connect}}.

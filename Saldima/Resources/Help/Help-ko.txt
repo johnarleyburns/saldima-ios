@@ -707,9 +707,10 @@ Saldima를 열거나 떠날 때 한쪽의 변경이 다른 쪽에 반영됩니�
 
 ## assistant | 보조자의 도움 받기 | assistant
 ? ai, 인공지능, claude, openai, chatgpt, api 키, 자동
-Saldima는 보조자 없이도 작동합니다. Claude, OpenAI, OpenCode의 내 키가 있으면 보조자가 두 가지를 할 수 있습니다.
+Saldima는 보조자 없이도 작동합니다. Claude, OpenAI, OpenCode의 내 키가 있으면 보조자가 세 가지를 할 수 있습니다.
 - PDF로만 있는 명세서 읽기
 - 장부에 처음 나오는 상점의 분류 제안하기
+- 장부에 대한 질문에 답하기: 질문을 {{Find}}에 입력하세요
 1. {{More}}에서 {{Assistant}}를 탭하고 서비스를 고르세요.
 2. 그 웹사이트에서 키를 받으세요. 거기에 크레딧이 있어야 합니다. 채팅 앱 구독과는 다릅니다.
 3. 키를 붙여넣고 {{Connect}}을 탭하세요.

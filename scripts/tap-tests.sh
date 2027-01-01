@@ -5,19 +5,22 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-# With 1, the long ones, with 3 those for other money, shares and Apple's checks, and with 2 every other one, so that a new
+# With 1, the long ones, with 3 those for other money, shares and Apple's checks, with 4 more long ones, and with 2 every other one, so that a new
 # test is never left out. Without any, all.
 first=(testInvoicesAreImportedPostedAndPaid testStatementsOpenAndSoDoTheirAccounts testAPurchaseIsSplitCopiedAndVoided testStatementsStandSideBySide)
 third=(testScreensPassApplesAccessibilityCheck testDarkScreensPassApplesAccessibilityCheck testLargestTextPassesApplesAccessibilityCheck
     testSharesAreBoughtAndSold testSharePricesComeFromTheInternet testAEuroAccountPaysInDollars testAnInvoiceInAnotherCurrency testAPriceMakesEurosCount)
+fourth=(testEverythingIsUnderMoreAndCanBeFound testAnAmountIsAFormula testChecksArePrinted testABudgetIsMadeAndChanged
+    testAnAccountIsAddedAndDeleted testADepositPaysAnInvoiceOnTheCashBasis testAReceiptStartsWithAPhoto testTheRentIsPlannedAndEntered)
 part=(-skip-testing:SaldimaTapTests/StoreScreens)
-for name in "${first[@]}" "${third[@]}"; do
+for name in "${first[@]}" "${third[@]}" "${fourth[@]}"; do
     grep -q "func $name()" SaldimaTapTests/TapTests.swift || { echo "there is no $name any more"; exit 1; }
 done
 case "${1:-}" in
     1) for name in "${first[@]}"; do part+=("-only-testing:SaldimaTapTests/TapTests/$name"); done ;;
-    2) for name in "${first[@]}" "${third[@]}"; do part+=("-skip-testing:SaldimaTapTests/TapTests/$name"); done ;;
+    2) for name in "${first[@]}" "${third[@]}" "${fourth[@]}"; do part+=("-skip-testing:SaldimaTapTests/TapTests/$name"); done ;;
     3) for name in "${third[@]}"; do part+=("-only-testing:SaldimaTapTests/TapTests/$name"); done ;;
+    4) for name in "${fourth[@]}"; do part+=("-only-testing:SaldimaTapTests/TapTests/$name"); done ;;
 esac
 
 phone="$(xcrun simctl list devices available -j | python3 -c '

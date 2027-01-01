@@ -114,6 +114,16 @@ public final class EntryModel: Identifiable {
         (fields.kind, fields.amount, fields.date) = (comesIn ? .income : .expense, amount, day)
     }
 
+    /// As an assistant proposed it. A refund of an expense is a transfer.
+    func start(_ proposed: ProposedEntry) {
+        (fields.amount, fields.what, fields.date) = (proposed.amount.rawValue, proposed.text, proposed.day)
+        switch (proposed.from.type, proposed.to.type) {
+        case ("INCOME", _): (fields.kind, fields.money, fields.lines[0].account) = (.income, proposed.to.id, proposed.from.id)
+        case (_, "EXPENSE"): (fields.kind, fields.money, fields.lines[0].account) = (.expense, proposed.from.id, proposed.to.id)
+        default: (fields.kind, fields.money, fields.lines[0].account) = (.transfer, proposed.from.id, proposed.to.id)
+        }
+    }
+
     /// A new one of today, like one that is in the book.
     public init(
         copying transaction: BookTransaction, repeats: RepeatModel? = nil, tools: any ToolCaller, overview: OverviewModel, cache: SecureCache,

@@ -707,9 +707,10 @@ Prvý riadok súboru by mal pomenovať stĺpce, napríklad company, name, email.
 
 ## assistant | Nechajte si pomôcť od asistenta | assistant
 ? ai, umelá inteligencia, claude, openai, chatgpt, kľúč api, automaticky
-Saldima funguje aj bez neho. S vaším vlastným kľúčom pre Claude, OpenAI alebo OpenCode vie asistent dve veci:
+Saldima funguje aj bez neho. S vaším vlastným kľúčom pre Claude, OpenAI alebo OpenCode vie asistent tri veci:
 - čítať výpisy, ktoré máte iba ako PDF
 - navrhovať kategórie pre obchody, ktoré sú vo vašej knihe nové
+- odpovedať na otázky o vašej knihe: napíšte otázku do {{Find}}
 1. Na karte {{More}} klepnite na {{Assistant}} a vyberte službu.
 2. Na jej webe si zaobstarajte kľúč. Potrebujete tam kredit. Predplatné jej četovacej aplikácie je niečo iné.
 3. Vložte kľúč a klepnite na {{Connect}}.

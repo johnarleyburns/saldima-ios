@@ -707,9 +707,10 @@ La première ligne du fichier doit nommer les colonnes, comme company, name, ema
 
 ## assistant | Se faire aider par un assistant | assistant
 ? ia, claude, openai, chatgpt, clé api, automatique
-Saldima marche sans. Avec votre propre clé pour Claude, OpenAI ou OpenCode, un assistant peut faire deux choses :
+Saldima marche sans. Avec votre propre clé pour Claude, OpenAI ou OpenCode, un assistant peut faire trois choses :
 - lire les relevés que vous n’avez qu’en PDF
 - proposer des catégories pour des magasins nouveaux dans votre livre
+- répondre à des questions sur votre livre : écrivez-les dans {{Find}}
 1. Dans {{More}}, touchez {{Assistant}} et choisissez un service.
 2. Prenez une clé sur son site. Il vous y faut du crédit. Un abonnement à son app de discussion est autre chose.
 3. Collez la clé et touchez {{Connect}}.
