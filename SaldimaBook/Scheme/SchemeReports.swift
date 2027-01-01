@@ -385,6 +385,7 @@ enum SchemeReports {
         (define (gnc:options-for-each f base) (for-each f (%options base)))
         (define (gnc-optiondb-foreach base f) (for-each f (%options base)))
         (define (gnc:options-set-default-section base section) #f)
+        (define GncOptionDBPtr-set-default-section gnc:options-set-default-section)
         (define (gnc:options-copy-values from to)
           (gnc:options-for-each (lambda (x) (gnc-set-option to (gnc:option-section x) (gnc:option-name x) (gnc:option-value x))) from))
         (define (gnc:color-option->html x) (%color x #t))

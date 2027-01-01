@@ -422,10 +422,12 @@ extension SchemeLibrary {
             return Self.value(plan.amounts[account.row.guid]?[number] ?? .zero)
         }
         machine.define("gnc-budget-get-account-period-note", 3, 3) { values, _ in
+            if case .null = values[0] { return .text("") }
             let (plan, number) = try period(values, 2, "budget"), account = try Self.thing(values[1], SchemeAccount.self, "budget")
             return .text(plan.notes[account.row.guid]?[number] ?? "")
         }
         machine.define("gnc-budget-get-account-period-actual-value", 3, 3) { values, _ in
+            if case .null = values[0] { return .int(0) }
             let (plan, number) = try period(values, 2, "budget"), account = try Self.thing(values[1], SchemeAccount.self, "budget")
             guard plan.periods.indices.contains(number), let from = SchemeDates.time(plan.periods[number].from), let to = SchemeDates.time(plan.periods[number].to) else { return .int(0) }
             return try ([account] + account.descendants).filter { $0.row.commodity == account.row.commodity }.reduce(.int(0)) { sum, one in
