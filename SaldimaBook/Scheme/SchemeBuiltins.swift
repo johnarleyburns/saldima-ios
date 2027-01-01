@@ -673,9 +673,11 @@ enum SchemeBuiltins {
                 try table(values[0], prefix + "-remove!").remove(values[1], kind)
                 return .unspecified
             }
-            // Only to look at.
-            machine.define(prefix + "-get-handle", 2, 2) { values, _ in
-                try table(values[0], prefix + "-get-handle").find(values[1], kind).map { .pair(SchemePair(values[1], $0)) } ?? .bool(false)
+            machine.define(prefix + "-get-handle", 2, 2) { values, _ in try table(values[0], prefix + "-get-handle").handle(values[1], kind).map(SchemeValue.pair) ?? .bool(false) }
+            machine.define(prefix + "-create-handle!", 3, 3) { values, _ in
+                let table = try table(values[0], prefix + "-create-handle!")
+                if table.handle(values[1], kind) == nil { table.set(values[1], values[2], kind) }
+                return table.handle(values[1], kind).map(SchemeValue.pair) ?? .bool(false)
             }
         }
         machine.define("hash-table-ref/default", 3, 3) { values, _ in try table(values[0], "hash-table-ref/default").find(values[1], .equal) ?? values[2] }

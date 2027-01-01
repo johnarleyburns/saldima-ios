@@ -21,7 +21,9 @@ struct SchemeLibrary {
         plans()
         SchemeOptions(desk: desk, machine: machine).add()
         SchemePages(desk: desk, machine: machine).add()
+        SchemeMore(desk: desk, machine: machine).add()
         _ = try machine.run(SchemeReports.text)
+        _ = try machine.run(SchemeMore.text)
     }
 
     // MARK: What a value has to be

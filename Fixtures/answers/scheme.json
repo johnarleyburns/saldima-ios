@@ -286,5 +286,18 @@
  "(cond-expand ((and guile (not nothing-such)) 1) (else 2))": "1",
  "(lognot 5)": "-6",
  "(let* ((k (make-record-type 'point '(x y))) (p ((record-constructor k) 1 2))) ((record-modifier k 'y) p 7) (list ((record-accessor k 'x) p) ((record-accessor k 'y) p) ((record-predicate k) p) ((record-predicate k) 5)))": "(1 7 #t #f)",
- "(null? '#nil)": "#t"
+ "(null? '#nil)": "#t",
+ "(list (finite? 5) (finite? (/ 1. 0.)) (finite? 1/2))": "(#t #f #t)",
+ "(string-fold cons '() \"abc\")": "(#\\c #\\b #\\a)",
+ "(string-fold-right cons '() \"abc\")": "(#\\a #\\b #\\c)",
+ "(let ((t (make-hash-table))) (let ((h (hash-create-handle! t 'a 5))) (set-cdr! h 7) (list h (hash-ref t 'a) (hash-create-handle! t 'a 9) (hash-get-handle t 'b) (hash-get-handle t 'a))))": "((a . 7) 7 (a . 7) #f (a . 7))",
+ "(call-with-values (lambda () (split-at '(1 2 3) 1)) list)": "((1) (2 3))",
+ "(list (xcons 1 2) (list-tabulate 4 (lambda (n) (* n n))) (alist-cons 'a 1 '((b . 2))) (copy-tree '(1 (2 3) 4)))": "((2 . 1) (0 1 4 9) ((a . 1) (b . 2)) (1 (2 3) 4))",
+ "(list (lset<= eq? '(a b) '(b a c)) (lset<= eq? '(a d) '(b a c)) (lset= eq? '(a b) '(b a)) (lset= eq? '(a b) '(b a c)))": "(#t #f #t #f)",
+ "(pair-fold cons '() '(1 2 3))": "((3) (2 3) (1 2 3))",
+ "(pair-fold-right cons '() '(1 2 3))": "((1 2 3) (2 3) (3))",
+ "(call-with-values (lambda () (unzip3 '((1 2 3) (4 5 6)))) list)": "((1 4) (2 5) (3 6))",
+ "(list (proper-list? '(1 2)) (proper-list? '(1 . 2)) (dotted-list? '(1 . 2)) (dotted-list? '(1 2)) (not-pair? 5) (null-list? '()))": "(#t #f #t #f #t #t)",
+ "(map (cute + <> 1) '(1 2 3))": "(2 3 4)",
+ "((cute list 1 <> <...>) 2 3 4)": "(1 2 3 4)"
 }
