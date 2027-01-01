@@ -102,7 +102,9 @@ rest, the same way for every provider, so no total depends on a model's arithmet
     entries taken out of the book, comes back with every amount, date and reconciled balance right, and
     never a wrong total when the pretend model leaves out, doubles or misreads rows. Then the owner's
     own year, on his phone, gives the result he got before.
-- [ ] 3.5 Questions about the book, and entries proposed by an assistant.
+- [x] 3.5 Questions about the book, and entries proposed by an assistant. A question is typed in Find. The assistant says what it wants to see (statements, entries),
+  the app looks it up and adds it up, six times at most, and nothing can be written. An amount in the answer that was not looked up is asked about once, and
+  then marked. A proposed entry opens the usual form, and only a person saves it. Done when the owner has tried it with his own key.
 - [ ] 3.6 Siri, when Apple opens it to App Store apps.
 - [x] 3.7 Support purchases: More, Support Saldima. One gift that can be given again, and unlocks nothing. The product itself is made by the owner in App Store
   Connect (`docs/testflight.md`).

@@ -707,9 +707,10 @@ De eerste regel van het bestand hoort de kolommen te noemen, zoals company, name
 
 ## assistant | Een assistent laten helpen | assistant
 ? ai, claude, openai, chatgpt, api-sleutel, automatisch
-Saldima werkt ook zonder. Met je eigen sleutel voor Claude, OpenAI of OpenCode kan een assistent twee dingen:
+Saldima werkt ook zonder. Met je eigen sleutel voor Claude, OpenAI of OpenCode kan een assistent drie dingen:
 - afschriften lezen die je alleen als pdf hebt
 - categorieën voorstellen voor winkels die nieuw zijn in je boek
+- vragen over je boek beantwoorden: typ de vraag in {{Find}}
 1. Tik bij {{More}} op {{Assistant}} en kies een dienst.
 2. Haal een sleutel op de website ervan. Je hebt daar tegoed nodig. Een abonnement op de chatapp is iets anders.
 3. Plak de sleutel en tik op {{Connect}}.

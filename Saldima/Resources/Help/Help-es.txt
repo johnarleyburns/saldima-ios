@@ -707,9 +707,10 @@ La primera línea del archivo debe nombrar las columnas, como company, name, ema
 
 ## assistant | Dejar que ayude un asistente | assistant
 ? ia, claude, openai, chatgpt, clave api, automático
-Saldima funciona sin ninguno. Con tu propia clave de Claude, OpenAI u OpenCode, un asistente puede hacer dos cosas:
+Saldima funciona sin ninguno. Con tu propia clave de Claude, OpenAI u OpenCode, un asistente puede hacer tres cosas:
 - leer extractos que solo tienes en PDF
 - sugerir categorías para tiendas nuevas en tu libro
+- responder preguntas sobre tu libro: escribe la pregunta en {{Find}}
 1. En {{More}}, toca {{Assistant}} y elige un servicio.
 2. Consigue una clave en su web. Necesitas saldo allí. Una suscripción a su app de chat es otra cosa.
 3. Pega la clave y toca {{Connect}}.

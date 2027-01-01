@@ -709,9 +709,10 @@ Faili esimene rida peaks nimetama veerud, näiteks company, name, email. Et näh
 
 ## assistant | Lase assistendil aidata | assistant
 ? ai, tehisintellekt, claude, openai, chatgpt, api-võti, automaatne
-Saldima töötab ka ilma selleta. Sinu enda Claude’i, OpenAI või OpenCode’i võtmega oskab assistent kaht asja:
+Saldima töötab ka ilma selleta. Sinu enda Claude’i, OpenAI või OpenCode’i võtmega oskab assistent kolme asja:
 - lugeda väljavõtteid, mis sul on ainult PDF-ina
 - soovitada kategooriaid poodidele, mis on sinu raamatule uued
+- vastata küsimustele sinu raamatu kohta: kirjuta küsimus lehele {{Find}}
 1. Puuduta jaotises {{More}} valikut {{Assistant}} ja vali teenus.
 2. Hangi võti selle veebisaidilt. Seal vajad krediiti. Vestlusrakenduse tellimus on midagi muud.
 3. Kleebi võti ja puuduta {{Connect}}.

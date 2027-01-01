@@ -707,9 +707,10 @@ Dosyanın ilk satırı sütunları adlandırmalıdır, örneğin company, name, 
 
 ## assistant | Bir yardımcıdan destek alın | assistant
 ? yapay zekâ, claude, openai, chatgpt, api anahtarı, otomatik
-Saldima onsuz da çalışır. Claude, OpenAI ya da OpenCode için kendi anahtarınızla bir yardımcı iki şey yapabilir:
+Saldima onsuz da çalışır. Claude, OpenAI ya da OpenCode için kendi anahtarınızla bir yardımcı üç şey yapabilir:
 - yalnızca PDF olarak elinizde olan ekstreleri okumak
 - defterinizde yeni olan mağazalar için kategori önermek
+- defterinizle ilgili soruları yanıtlamak: soruyu {{Find}} bölümüne yazın
 1. {{More}} sayfasında {{Assistant}} seçeneğine dokunun ve bir hizmet seçin.
 2. Sitesinden bir anahtar alın. Orada kredinizin olması gerekir. Sohbet uygulamasının aboneliği başka bir şeydir.
 3. Anahtarı yapıştırın ve {{Connect}} düğmesine dokunun.

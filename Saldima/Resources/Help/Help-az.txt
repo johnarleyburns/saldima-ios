@@ -709,9 +709,10 @@ Faylın ilk sətri sütunların adını göstərməlidir, məsələn, company, n
 
 ## assistant | Köməkçi sizə kömək etsin | assistant
 ? ai, süni intellekt, claude, openai, chatgpt, api açarı, avtomatik
-Saldima onsuz da işləyir. Claude, OpenAI və ya OpenCode üçün öz açarınızla köməkçi iki iş görə bilər:
+Saldima onsuz da işləyir. Claude, OpenAI və ya OpenCode üçün öz açarınızla köməkçi üç iş görə bilər:
 - yalnız PDF kimi olan çıxarışları oxumaq
 - kitabınız üçün yeni olan mağazalara kateqoriya təklif etmək
+- kitabınız haqqında suallara cavab vermək: sualı {{Find}} bölməsində yazın
 1. {{More}} bölməsində {{Assistant}} düyməsinə toxunub xidmət seçin.
 2. Onun saytında açar alın. Orada balans lazımdır. Söhbət tətbiqinin abunəsi başqa şeydir.
 3. Açarı yerləşdirib {{Connect}} düyməsinə toxunun.

@@ -707,9 +707,10 @@ Tiedoston ensimmäisen rivin pitäisi nimetä sarakkeet, esimerkiksi company, na
 
 ## assistant | Anna avustajan auttaa | assistant
 ? tekoäly, ai, claude, openai, chatgpt, api-avain, automaattinen
-Saldima toimii ilman avustajaa. Omalla Claude-, OpenAI- tai OpenCode-avaimellasi avustaja voi tehdä kaksi asiaa:
+Saldima toimii ilman avustajaa. Omalla Claude-, OpenAI- tai OpenCode-avaimellasi avustaja voi tehdä kolme asiaa:
 - lukea tiliotteita, jotka sinulla on vain PDF-tiedostoina
 - ehdottaa luokkia kaupoille, jotka ovat uusia kirjanpidossasi
+- vastata kysymyksiin kirjanpidostasi: kirjoita kysymys kohtaan {{Find}}
 1. Napauta kohdassa {{More}} {{Assistant}} ja valitse palvelu.
 2. Hanki avain sen verkkosivustolta. Tarvitset sieltä saldoa. Palvelun keskustelusovelluksen tilaus on eri asia.
 3. Liitä avain ja napauta {{Connect}}.

@@ -631,6 +631,25 @@ final class TapTests: XCTestCase {
         picture("31 one statement")
         back(app)
         expect("Statements", in: app)
+
+        // The same assistant answers questions.
+        app.tabBars.buttons["Find"].tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("How much rent did I pay?")
+        tap("Ask Claude", in: app)
+        XCTAssertTrue(app.buttons["Send and ask"].waitForExistence(timeout: 10))
+        picture("114 before a question")
+        app.buttons["Send and ask"].tap()
+        let answer = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'of rent. I prepared one more.'")).firstMatch
+        let isThere = answer.waitForExistence(timeout: 20)
+        picture("114a an answer")
+        XCTAssertTrue(isThere && !answer.label.contains("nothing") && !app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Not found in your book'")).firstMatch.exists)
+        tap("Look at it and save", in: app)
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 10))
+        picture("114b a proposed entry")
+        XCTAssertTrue(app.buttons["Save"].isEnabled)
     }
 
     func testInvoicesAreImportedPostedAndPaid() {

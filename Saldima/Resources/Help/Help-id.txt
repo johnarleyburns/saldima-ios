@@ -709,9 +709,10 @@ Baris pertama file sebaiknya menyebut nama kolom, seperti company, name, email. 
 
 ## assistant | Meminta bantuan asisten | assistant
 ? ai, claude, openai, chatgpt, kunci api, otomatis
-Saldima berfungsi tanpa asisten. Dengan kunci Anda sendiri untuk Claude, OpenAI atau OpenCode, asisten dapat melakukan dua hal:
+Saldima berfungsi tanpa asisten. Dengan kunci Anda sendiri untuk Claude, OpenAI atau OpenCode, asisten dapat melakukan tiga hal:
 - membaca rekening koran yang hanya Anda miliki sebagai PDF
 - menyarankan kategori untuk toko yang baru bagi buku Anda
+- menjawab pertanyaan tentang buku Anda: tulis pertanyaannya di {{Find}}
 1. Di {{More}}, ketuk {{Assistant}} dan pilih layanan.
 2. Dapatkan kunci di situs webnya. Anda memerlukan kredit di sana. Langganan aplikasi obrolannya adalah hal lain.
 3. Tempelkan kuncinya dan ketuk {{Connect}}.

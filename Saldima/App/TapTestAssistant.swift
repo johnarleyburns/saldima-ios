@@ -20,8 +20,24 @@ struct TapTestAssistant: HTTPTransport {
         let body = try JSONSerialization.jsonObject(with: request.body) as? [String: Any]
         let content = (body?["messages"] as? [[String: Any]])?.first?["content"] as? String ?? ""
         let material = try JSONSerialization.jsonObject(with: Data(content.utf8)) as? [String: Any]
-        let reply = ["content": [["type": "text", "text": try Self.read(material?["statement"] as? String ?? "")]], "stop_reason": "end_turn"] as [String: Any]
+        let text = try material?["question"] == nil ? Self.read(material?["statement"] as? String ?? "") : Self.answer(material ?? [:])
+        let reply = ["content": [["type": "text", "text": text]], "stop_reason": "end_turn"] as [String: Any]
         return HTTPResponse(status: 200, body: try JSONSerialization.data(withJSONObject: reply))
+    }
+
+    /// Looks at the entries of one account, says what the app added up, and proposes one more.
+    private static func answer(_ material: [String: Any]) throws -> String {
+        let accounts = (material["accounts"] as? [[String: Any]] ?? []).map { (number: $0["number"] as? Int ?? 0, name: $0["name"] as? String ?? "") }
+        func number(_ name: String) -> Int { accounts.first { $0.name.hasSuffix(name) }?.number ?? 0 }
+        var reply: [String: Any] = ["looks": [Any](), "answer": "", "entries": [Any]()]
+        if let found = (material["looked_up"] as? [[String: Any]])?.first {
+            let lines = found["lines"] as? [[String: Any]] ?? [], sum = lines.first { ($0["name"] as? String)?.hasSuffix("Rent") == true }?["amount"] as? String ?? "nothing"
+            reply["answer"] = "You paid $\(sum) of rent. I prepared one more."
+            reply["entries"] = [["day": WhenText().dayOf(TapTestBook.clock.now()).rawValue, "text": "Studio rent", "amount": "1450.00", "from": number("Business Checking"), "to": number("Rent")] as [String: Any]]
+        } else {
+            reply["looks"] = [["what": "entries", "from": NSNull(), "to": NSNull(), "words": NSNull(), "account": number("Rent")] as [String: Any]]
+        }
+        return String(decoding: try JSONSerialization.data(withJSONObject: reply), as: UTF8.self)
     }
 
     /// Every share costs 131.25 today, and every currency 1.1825.

@@ -707,9 +707,10 @@ Filens første linje bør navngive kolonnerne, for eksempel company, name, email
 
 ## assistant | Lad en assistent hjælpe | assistant
 ? ai, claude, openai, chatgpt, api-nøgle, automatisk
-Saldima virker uden. Med din egen nøgle til Claude, OpenAI eller OpenCode kan en assistent to ting:
+Saldima virker uden. Med din egen nøgle til Claude, OpenAI eller OpenCode kan en assistent tre ting:
 - læse kontoudtog, som du kun har som PDF
 - foreslå kategorier til butikker, der er nye i dit regnskab
+- svare på spørgsmål om din bog: skriv spørgsmålet i {{Find}}
 1. Tryk på {{Assistant}} i {{More}}, og vælg en tjeneste.
 2. Hent en nøgle på dens websted. Du skal have kredit der. Et abonnement på dens chatapp er noget andet.
 3. Indsæt nøglen, og tryk på {{Connect}}.

@@ -709,9 +709,10 @@ Fitxategiaren lehen lerroak zutabeak izendatu behar ditu, adibidez company, name
 
 ## assistant | Utzi laguntzaile bati laguntzen | assistant
 ? ai, adimen artifiziala, claude, openai, chatgpt, api gakoa, automatikoa
-Saldimak laguntzailerik gabe funtzionatzen du. Claude, OpenAI edo OpenCode zerbitzurako zure gakoarekin, laguntzaile batek bi gauza egin ditzake:
+Saldimak laguntzailerik gabe funtzionatzen du. Claude, OpenAI edo OpenCode zerbitzurako zure gakoarekin, laguntzaile batek hiru gauza egin ditzake:
 - PDF gisa bakarrik dituzun laburpenak irakurri
 - zure liburuarentzat berriak diren dendetarako kategoriak proposatu
+- zure liburuari buruzko galderei erantzun: idatzi galdera {{Find}} atalean
 1. {{More}} atalean, ukitu {{Assistant}} eta aukeratu zerbitzu bat.
 2. Lortu gako bat haren webgunean. Han kreditua behar duzu. Haren txat-aplikaziorako harpidetza beste gauza bat da.
 3. Itsatsi gakoa eta ukitu {{Connect}}.

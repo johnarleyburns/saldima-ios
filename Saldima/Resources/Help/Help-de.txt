@@ -707,9 +707,10 @@ Die erste Zeile der Datei sollte die Spalten benennen, etwa company, name, email
 
 ## assistant | Einen Assistenten helfen lassen | assistant
 ? KI, Claude, OpenAI, ChatGPT, API-Schlüssel, automatisch
-Saldima geht auch ohne. Mit deinem eigenen Schlüssel für Claude, OpenAI oder OpenCode kann ein Assistent zwei Dinge:
+Saldima geht auch ohne. Mit deinem eigenen Schlüssel für Claude, OpenAI oder OpenCode kann ein Assistent drei Dinge:
 - Auszüge lesen, die du nur als PDF hast
 - Kategorien für Geschäfte vorschlagen, die dein Buch noch nicht kennt
+- Fragen zu deinem Buch beantworten: Schreibe die Frage in {{Find}}
 1. Tippe unter {{More}} auf {{Assistant}} und wähle einen Dienst.
 2. Hol dir auf seiner Website einen Schlüssel. Du brauchst dort Guthaben. Ein Abo für seine Chat-App ist etwas anderes.
 3. Füge den Schlüssel ein und tippe auf {{Connect}}.
