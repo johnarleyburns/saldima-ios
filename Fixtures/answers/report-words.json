@@ -1149,6 +1149,306 @@
   {
    "line": "(map (lambda (x) (gnc:get-start-this-month x)) '())",
    "answer": "()"
+  },
+  {
+   "line": "(font-name-to-style-info \"Sans Bold 12\")",
+   "answer": "\"font-family: \\\"Sans\\\", sans-serif; font-size: 12pt; font-weight: bold; \""
+  },
+  {
+   "line": "(font-name-to-style-info \"DejaVu Serif Condensed Bold Italic 10.5\")",
+   "answer": "\"font-family: \\\"DejaVu Serif\\\", sans-serif; font-size: 10.5pt; font-style: italic; font-weight: bold; font-stretch: condensed; \""
+  },
+  {
+   "line": "(font-name-to-style-info \"Times 11\")",
+   "answer": "\"font-family: \\\"Times\\\", sans-serif; font-size: 11pt; \""
+  },
+  {
+   "line": "(map xaccAccountTypeGetFundamental (list ACCT-TYPE-BANK ACCT-TYPE-CREDIT ACCT-TYPE-PAYABLE ACCT-TYPE-INCOME ACCT-TYPE-EXPENSE ACCT-TYPE-EQUITY ACCT-TYPE-TRADING ACCT-TYPE-STOCK ACCT-TYPE-CASH ACCT-TYPE-RECEIVABLE ACCT-TYPE-MUTUAL ACCT-TYPE-LIABILITY ACCT-TYPE-ASSET))",
+   "answer": "(2 4 4 8 9 10 -1 2 2 2 2 4 2)"
+  },
+  {
+   "line": "(map (lambda (k) ((gnc:date-get-fraction-func k) (gnc-dmy2time64 1 1 2026))) '(YearDelta QuarterDelta MonthDelta TwoWeekDelta WeekDelta))",
+   "answer": "(56 224 672 10226/7 20452/7)"
+  },
+  {
+   "line": "(map (lambda (k) ((gnc:date-get-fraction-func k) (gnc-dmy2time64 15 3 2024))) '(YearDelta QuarterDelta MonthDelta TwoWeekDelta WeekDelta))",
+   "answer": "(9919/183 20164/93 20164/31 19795/14 19795/7)"
+  },
+  {
+   "line": "(gnc:date-get-fraction-func 'Foo)",
+   "answer": "#f"
+  },
+  {
+   "line": "(let ((d (gnc:make-html-document))) (gnc:html-document-set-export-string d \"abc\") (gnc:html-document-export-string d))",
+   "answer": "\"abc\""
+  },
+  {
+   "line": "(gnc:html-document-export-string (gnc:make-html-document))",
+   "answer": "#f"
+  },
+  {
+   "line": "(list gnc:optname-invoice-number category-barchart-income-uuid category-barchart-expense-uuid category-barchart-asset-uuid category-barchart-liability-uuid)",
+   "answer": "(\"Invoice Number\" \"44f81bee049b4b3ea908f8dac9a9474e\" \"b1f15b2052c149df93e698fe85a81ea6\" \"e9cf815f79db44bcb637d0295093ae3d\" \"faf410e8f8da481fbc09e4763da40bcc\")"
+  },
+  {
+   "line": "(define family (gnc-account-get-descendants-sorted (gnc-get-current-root-account)))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map (lambda (f) (f bank)) (list xaccAccountGetNonStdSCU xaccAccountGetReconcileChildrenStatus xaccAccountGetIncludeSubAccountBalances xaccAccountGetSortReversed xaccAccountGetSortOrder xaccAccountGetFilter xaccAccountGetProjectedMinimumBalance xaccAccountGetAppendText xaccAccountGetAutoInterest xaccAccountGetIsOpeningBalance xaccAccountGetLastNum xaccAccountGetOnlineID xaccAccountGetDescendantPlaceholder xaccAccountGetCommoditySCUi))",
+   "answer": "(#f #f #f #f \"\" \"\" 40659/50 #f #f #f \"\" \"\" 0 100)"
+  },
+  {
+   "line": "(map xaccAccountGetProjectedMinimumBalance family)",
+   "answer": "(0 0 599/10 40659/50 799/100 -900 -2195 0 -2261/2 -117/100 0 15/2 881/10 3240)"
+  },
+  {
+   "line": "(define feb (gnc-dmy2time64 1 2 2026))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define mar (gnc-dmy2time64-end 31 3 2026))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define usd (xaccAccountGetCommodity bank))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map (lambda (a) (xaccAccountGetBalanceChangeForPeriod a feb mar #f)) family)",
+   "answer": "(0 -241/2 199/10 -32549/100 1699/50 -1000 0 0 -250 0 0 10 1211/100 1620)"
+  },
+  {
+   "line": "(map (lambda (a) (xaccAccountGetBalanceChangeForPeriod a feb mar #t)) family)",
+   "answer": "(-42609/100 -241/2 199/10 -32549/100 1699/50 -1000 0 -250 -250 0 164211/100 2211/100 1211/100 1620)"
+  },
+  {
+   "line": "(map (lambda (a) (xaccAccountGetNoclosingBalanceChangeForPeriod a feb mar #t)) family)",
+   "answer": "(-42609/100 -241/2 199/10 -32549/100 1699/50 -1000 0 -250 -250 0 164211/100 2211/100 1211/100 1620)"
+  },
+  {
+   "line": "(map (lambda (a) (xaccAccountGetReconciledBalanceAsOfDate a mar)) family)",
+   "answer": "(0 0 0 185117/100 2599/100 0 0 0 0 0 0 0 0 0)"
+  },
+  {
+   "line": "(map (lambda (a) (xaccAccountGetBalanceInCurrency a usd #t)) family)",
+   "answer": "(22077/25 0 699/10 40659/50 799/100 -900 -2195 -113167/100 -2261/2 -117/100 16678/5 478/5 881/10 3240)"
+  },
+  {
+   "line": "(map (lambda (a) (xaccAccountGetBalanceAsOfDateInCurrency a mar usd #t)) family)",
+   "answer": "(77279/50 0 199/10 38142/25 799/100 -1000 -2195 -82167/100 -1641/2 -117/100 24631/10 431/10 381/10 2420)"
+  },
+  {
+   "line": "(map (lambda (a) (xaccAccountGetPresentBalanceInCurrency a usd #f)) family)",
+   "answer": "(0 0 599/10 40659/50 799/100 -900 -2195 0 -2241/2 -117/100 0 15/2 881/10 3240)"
+  },
+  {
+   "line": "(list (xaccAccountHasAncestor (list-ref family 12) (list-ref family 10)) (xaccAccountHasAncestor (list-ref family 10) (list-ref family 12)) (xaccAccountHasAncestor bank bank) (xaccAccountHasAncestor bank root))",
+   "answer": "(#t #f #t #t)"
+  },
+  {
+   "line": "(map xaccAccountIsEquityType (list ACCT-TYPE-EQUITY ACCT-TYPE-BANK ACCT-TYPE-INCOME))",
+   "answer": "(#t #f #f)"
+  },
+  {
+   "line": "(list (xaccAccountEqual bank bank #f) (xaccAccountEqual bank (list-ref family 5) #f))",
+   "answer": "(#t #f)"
+  },
+  {
+   "line": "(list (xaccAccountStringToEnum \"BANK\") (xaccAccountStringToEnum \"EXPENSE\"))",
+   "answer": "(0 9)"
+  },
+  {
+   "line": "(define first-one (xaccSplitGetParent (car (xaccAccountGetSplitList bank))))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map (lambda (f) (f first-one)) (list xaccTransGetImbalanceValue xaccTransIsBalanced xaccTransIsOpen xaccTransRetDateDue xaccTransHasReconciledSplits))",
+   "answer": "(0 #t #f 1764327540 #t)"
+  },
+  {
+   "line": "(list (xaccTransGetAccountAmount first-one bank) (xaccTransGetAccountValue first-one bank) (xaccTransGetAccountValue first-one root) (xaccTransGetAccountBalance first-one bank))",
+   "answer": "(3000 3000 0 3000)"
+  },
+  {
+   "line": "(list (null? (xaccTransFindSplitByAccount first-one bank)) (xaccTransFindSplitByAccount first-one (list-ref family 12)) (xaccTransGetSplitIndex first-one (xaccTransGetSplit first-one 1)))",
+   "answer": "(#f () 1)"
+  },
+  {
+   "line": "(list (gnc-account-and-descendants-empty bank) (gnc-account-get-earliest-date bank) (gnc-account-child-index root (car (gnc-account-get-children root))))",
+   "answer": "(#f 1764327540 0)"
+  },
+  {
+   "line": "(map (lambda (t) (list (gnc-account-get-debit-string t) (gnc-account-get-credit-string t))) (iota 13))",
+   "answer": "((\"Deposit\" \"Withdrawal\") (\"Receive\" \"Spend\") (\"Increase\" \"Decrease\") (\"Payment\" \"Charge\") (\"Decrease\" \"Increase\") (\"Buy\" \"Sell\") (\"Buy\" \"Sell\") (\"Buy\" \"Sell\") (\"Charge\" \"Income\") (\"Expense\" \"Rebate\") (\"Decrease\" \"Increase\") (\"Invoice\" \"Payment\") (\"Payment\" \"Bill\"))"
+  },
+  {
+   "line": "(list GNC-DENOM-AUTO GNC-DENOM-LCD GNC-DENOM-REDUCE GNC-DENOM-FIXED GNC-DENOM-SIGFIG QOF-DATE-FORMAT-ISO)",
+   "answer": "(0 48 32 64 80 3)"
+  },
+  {
+   "line": "(list (gnc-numeric-to-string 5/2) (gnc-numeric-check 1/2) (gnc-numeric-invert 2/3) (gnc-numeric-reduce 2/4) (gnc-numeric-same 1/2 1/2 100 GNC-RND-ROUND))",
+   "answer": "(\"5/2\" 0 3/2 1/2 1)"
+  },
+  {
+   "line": "(list (gnc-date-get-last-mday 1 2024) (gnc-date-get-last-mday 1 2026) (gnc-date-get-last-mday 3 2026))",
+   "answer": "(29 28 30)"
+  },
+  {
+   "line": "(list (qof-book-use-trading-accounts (gnc-get-current-book)) (gnc-pricedb-get-num-prices (gnc-pricedb-get-db (gnc-get-current-book))) (gnc-pricedb-lookup-latest-any-currency (gnc-pricedb-get-db (gnc-get-current-book)) usd))",
+   "answer": "(#f 0 ())"
+  },
+  {
+   "line": "(gnc:default-html-gnc-numeric-renderer 5/2 #f)",
+   "answer": "\"2.50\""
+  },
+  {
+   "line": "(list (gnc:list-flatten '(1 (2 (3 4)) () 5)) (gnc:substring-replace \"a-b-c\" \"-\" \"+\") (sort-and-delete-duplicates '(3 1 2 3 1) <))",
+   "answer": "((1 2 3 4 5) \"a+b+c\" (1 2 3))"
+  },
+  {
+   "line": "(let ((l '(1 2))) (addto! l 3) l)",
+   "answer": "(3 1 2)"
+  },
+  {
+   "line": "(gnc:lists->csv '((\"a\" 1 #f) (\"b,c\" \"d\\\"e\" 5/2)))",
+   "answer": "\"\\\"a\\\",1.0,\\n\\\"b,c\\\",\\\"d\\\"\\\"e\\\",2.5\""
+  },
+  {
+   "line": "(define (cell-of c) (cond ((not c) '-) ((gnc:html-table-cell? c) (let ((d (gnc:html-table-cell-data c))) (cond ((gnc:gnc-monetary? (car d)) (cons (gnc:html-table-cell-tag c) (gnc:monetary->string (car d)))) ((and (gnc:html-text? (car d)) (null? (cdr d))) 'rule) ((pair? (cdr d)) (list (gnc:html-table-cell-tag c) (/ (string-length (car (gnc:html-text-body (car d)))) 6))) (else (cons (gnc:html-table-cell-tag c) d))))) (else c)))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define (cells-of table) (map (lambda (r) (map (lambda (c) (cell-of (gnc:html-table-get-cell table r c))) (iota (gnc:html-table-num-columns table)))) (iota (gnc:html-table-num-rows table))))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define (line-of width rule depth) (let ((table (gnc:make-html-table))) (gnc:html-table-add-labeled-amount-line! table width \"m\" rule \"L\" 2 1 \"t\" \"5\" depth 1 \"n\") (car (cells-of table))))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(map (lambda (width) (map (lambda (depth) (line-of width #f depth)) (iota 9))) '(1 4 5 6 7 8))",
+   "answer": "((((\"t\" 12) (\"n\" \"5\")) ((\"t\" 12) - (\"n\" \"5\")) ((\"t\" 12) - - (\"n\" \"5\")) ((\"t\" 12) - - - (\"n\" \"5\")) ((\"t\" 12) - - - - (\"n\" \"5\")) ((\"t\" 12) - - - - - (\"n\" \"5\")) ((\"t\" 12) - - - - - - (\"n\" \"5\")) ((\"t\" 12) - - - - - - - (\"n\" \"5\")) ((\"t\" 12) - - - - - - - - (\"n\" \"5\"))) (((\"t\" 12) (\"n\" \"5\") - - -) ((\"t\" 12) (\"n\" \"5\") - -) ((\"t\" 12) (\"n\" \"5\") -) ((\"t\" 12) - (\"n\" \"5\")) ((\"t\" 12) - - (\"n\" \"5\")) ((\"t\" 12) - - - (\"n\" \"5\")) ((\"t\" 12) - - - - (\"n\" \"5\")) ((\"t\" 12) - - - - - (\"n\" \"5\")) ((\"t\" 12) - - - - - - (\"n\" \"5\"))) (((\"t\" 12) (\"n\" \"5\") - - - -) ((\"t\" 12) (\"n\" \"5\") - - -) ((\"t\" 12) (\"n\" \"5\") - -) ((\"t\" 12) - (\"n\" \"5\") -) ((\"t\" 12) - - (\"n\" \"5\")) ((\"t\" 12) - - - (\"n\" \"5\")) ((\"t\" 12) - - - - (\"n\" \"5\")) ((\"t\" 12) - - - - - (\"n\" \"5\")) ((\"t\" 12) - - - - - - (\"n\" \"5\"))) (((\"t\" 12) (\"n\" \"5\") - - - - -) ((\"t\" 12) (\"n\" \"5\") - - - -) ((\"t\" 12) (\"n\" \"5\") - - -) ((\"t\" 12) (\"n\" \"5\") - -) ((\"t\" 12) - (\"n\" \"5\") -) ((\"t\" 12) - - (\"n\" \"5\")) ((\"t\" 12) - - - (\"n\" \"5\")) ((\"t\" 12) - - - - (\"n\" \"5\")) ((\"t\" 12) - - - - - (\"n\" \"5\"))) (((\"t\" 12) (\"n\" \"5\") - - - - - -) ((\"t\" 12) (\"n\" \"5\") - - - - -) ((\"t\" 12) (\"n\" \"5\") - - - -) ((\"t\" 12) (\"n\" \"5\") - - -) ((\"t\" 12) - (\"n\" \"5\") - -) ((\"t\" 12) - - (\"n\" \"5\") -) ((\"t\" 12) - - - (\"n\" \"5\")) ((\"t\" 12) - - - - (\"n\" \"5\")) ((\"t\" 12) - - - - - (\"n\" \"5\"))) (((\"t\" 12) (\"n\" \"5\") - - - - - - -) ((\"t\" 12) (\"n\" \"5\") - - - - - -) ((\"t\" 12) (\"n\" \"5\") - - - - -) ((\"t\" 12) (\"n\" \"5\") - - - -) ((\"t\" 12) (\"n\" \"5\") - - -) ((\"t\" 12) - (\"n\" \"5\") - -) ((\"t\" 12) - - (\"n\" \"5\") -) ((\"t\" 12) - - - (\"n\" \"5\")) ((\"t\" 12) - - - - (\"n\" \"5\"))))"
+  },
+  {
+   "line": "(map (lambda (depth) (line-of 8 #t depth)) (iota 9))",
+   "answer": "(((\"t\" 12) rule (\"n\" \"5\") - - - - - - -) ((\"t\" 12) rule (\"n\" \"5\") - - - - - -) ((\"t\" 12) rule (\"n\" \"5\") - - - - -) ((\"t\" 12) rule (\"n\" \"5\") - - - -) ((\"t\" 12) rule (\"n\" \"5\") - - -) ((\"t\" 12) rule (\"n\" \"5\") - -) ((\"t\" 12) - rule (\"n\" \"5\") -) ((\"t\" 12) - - rule (\"n\" \"5\")) ((\"t\" 12) - - - rule (\"n\" \"5\")))"
+  },
+  {
+   "line": "(define averages (gnc:case-exchange-fn 'weighted-average usd mar))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define (tree levels . more) (gnc:make-html-acct-table/env/accts (append (list (list 'display-tree-depth levels) (list 'report-commodity usd) (list 'exchange-fn averages)) more) family))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define (of-row t r key) (let ((v (cadr (assq key (gnc:html-acct-table-get-row-env t r))))) (cond ((gnc:gnc-monetary? v) (gnc:monetary->string v)) ((procedure? v) (map gnc:monetary->string (v 'format gnc:make-gnc-monetary #f))) (else v))))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(define (rows-of t . keys) (map (lambda (r) (map (lambda (k) (of-row t r k)) keys)) (iota (gnc:html-acct-table-num-rows t))))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(rows-of (tree 3) 'account-name 'row-type 'account-code 'account-type-string 'account-depth 'logical-depth 'display-depth 'indented-depth 'initial-indent 'account-colspan 'label-cols 'account-cols 'logical-cols)",
+   "answer": "((\"Assets\" account-row \"1000\" \"Asset\" 0 0 0 0 0 3 3 3 2) (\"Owed to us\" account-row \"\" \"Asset\" 1 1 1 1 0 2 3 3 2) (\"Cash\" account-row \"1100\" \"Cash\" 1 1 1 1 0 2 3 3 2) (\"Bank\" account-row \"1200\" \"Bank\" 1 1 1 1 0 2 3 3 2) (\"Card\" account-row \"2100\" \"Credit Card\" 0 0 0 0 0 3 3 3 2) (\"Loan\" account-row \"2200\" \"Liability\" 0 0 0 0 0 3 3 3 2) (\"Capital\" account-row \"3000\" \"Equity\" 0 0 0 0 0 3 3 3 2) (\"Income\" account-row \"4000\" \"Income\" 0 0 0 0 0 3 3 3 2) (\"Sales\" account-row \"4100\" \"Income\" 1 1 1 1 0 2 3 3 2) (\"Interest\" account-row \"4200\" \"Income\" 1 1 1 1 0 2 3 3 2) (\"Expenses\" account-row \"5000\" \"Expense\" 0 0 0 0 0 3 3 3 2) (\"Office\" account-row \"5100\" \"Expense\" 1 1 1 1 0 2 3 3 2) (\"Paper\" account-row \"5110\" \"Expense\" 2 2 2 2 0 1 3 3 2) (\"Rent\" account-row \"5200\" \"Expense\" 1 1 1 1 0 2 3 3 2))"
+  },
+  {
+   "line": "(rows-of (tree 3) 'account-name 'account-bal 'recursive-bal 'report-comm-account-bal 'report-comm-recursive-bal)",
+   "answer": "((\"Assets\" () (\"$873.08\") \"$0.00\" \"$873.08\") (\"Owed to us\" (\"$0.00\") (\"$0.00\") \"$0.00\" \"$0.00\") (\"Cash\" (\"$59.90\") (\"$59.90\") \"$59.90\" \"$59.90\") (\"Bank\" (\"$813.18\") (\"$813.18\") \"$813.18\" \"$813.18\") (\"Card\" (\"$7.99\") (\"$7.99\") \"$7.99\" \"$7.99\") (\"Loan\" (\"-$900.00\") (\"-$900.00\") \"-$900.00\" \"-$900.00\") (\"Capital\" (\"-$2,195.00\") (\"-$2,195.00\") \"-$2,195.00\" \"-$2,195.00\") (\"Income\" () (\"-$1,121.67\") \"$0.00\" \"-$1,121.67\") (\"Sales\" (\"-$1,120.50\") (\"-$1,120.50\") \"-$1,120.50\" \"-$1,120.50\") (\"Interest\" (\"-$1.17\") (\"-$1.17\") \"-$1.17\" \"-$1.17\") (\"Expenses\" () (\"$3,335.60\") \"$0.00\" \"$3,335.60\") (\"Office\" (\"$7.50\") (\"$95.60\") \"$7.50\" \"$95.60\") (\"Paper\" (\"$88.10\") (\"$88.10\") \"$88.10\" \"$88.10\") (\"Rent\" (\"$3,240.00\") (\"$3,240.00\") \"$3,240.00\" \"$3,240.00\"))"
+  },
+  {
+   "line": "(rows-of (tree 1) 'account-name 'account-colspan 'label-cols 'account-cols 'logical-cols)",
+   "answer": "((\"Assets\" 1 1 1 1) (\"Card\" 1 1 1 1) (\"Loan\" 1 1 1 1) (\"Capital\" 1 1 1 1) (\"Income\" 1 1 1 1) (\"Expenses\" 1 1 1 1))"
+  },
+  {
+   "line": "(rows-of (tree 5) 'account-name 'account-colspan 'label-cols 'account-cols 'logical-cols)",
+   "answer": "((\"Assets\" 3 3 5 4) (\"Owed to us\" 2 3 5 4) (\"Cash\" 2 3 5 4) (\"Bank\" 2 3 5 4) (\"Card\" 3 3 5 4) (\"Loan\" 3 3 5 4) (\"Capital\" 3 3 5 4) (\"Income\" 3 3 5 4) (\"Sales\" 2 3 5 4) (\"Interest\" 2 3 5 4) (\"Expenses\" 3 3 5 4) (\"Office\" 2 3 5 4) (\"Paper\" 1 3 5 4) (\"Rent\" 2 3 5 4))"
+  },
+  {
+   "line": "(rows-of (tree 3 '(initial-indent 2)) 'account-name 'display-depth 'indented-depth 'logical-depth 'account-colspan 'label-cols 'account-cols 'logical-cols)",
+   "answer": "((\"Assets\" 0 2 0 3 3 5 2) (\"Owed to us\" 1 3 1 2 3 5 2) (\"Cash\" 1 3 1 2 3 5 2) (\"Bank\" 1 3 1 2 3 5 2) (\"Card\" 0 2 0 3 3 5 2) (\"Loan\" 0 2 0 3 3 5 2) (\"Capital\" 0 2 0 3 3 5 2) (\"Income\" 0 2 0 3 3 5 2) (\"Sales\" 1 3 1 2 3 5 2) (\"Interest\" 1 3 1 2 3 5 2) (\"Expenses\" 0 2 0 3 3 5 2) (\"Office\" 1 3 1 2 3 5 2) (\"Paper\" 2 4 2 1 3 5 2) (\"Rent\" 1 3 1 2 3 5 2))"
+  },
+  {
+   "line": "(rows-of (tree 2 '(depth-limit-behavior flatten) '(parent-account-subtotal-mode #t)) 'account-name 'row-type 'display-depth 'recursive-bal)",
+   "answer": "((\"Assets\" account-row 0 (\"$873.08\")) (\"Owed to us\" account-row 1 (\"$0.00\")) (\"Cash\" account-row 1 (\"$59.90\")) (\"Bank\" account-row 1 (\"$813.18\")) (\"Assets\" subtotal-row 0 (\"$873.08\")) (\"Card\" account-row 0 (\"$7.99\")) (\"Loan\" account-row 0 (\"-$900.00\")) (\"Capital\" account-row 0 (\"-$2,195.00\")) (\"Income\" account-row 0 (\"-$1,121.67\")) (\"Sales\" account-row 1 (\"-$1,120.50\")) (\"Interest\" account-row 1 (\"-$1.17\")) (\"Income\" subtotal-row 0 (\"-$1,121.67\")) (\"Expenses\" account-row 0 (\"$3,335.60\")) (\"Office\" account-row 1 (\"$95.60\")) (\"Paper\" account-row 1 (\"$88.10\")) (\"Office\" subtotal-row 1 (\"$95.60\")) (\"Rent\" account-row 1 (\"$3,240.00\")) (\"Expenses\" subtotal-row 0 (\"$3,335.60\")))"
+  },
+  {
+   "line": "(rows-of (tree 2 '(depth-limit-behavior truncate)) 'account-name 'row-type 'display-depth 'recursive-bal)",
+   "answer": "((\"Assets\" account-row 0 (\"$873.08\")) (\"Owed to us\" account-row 1 (\"$0.00\")) (\"Cash\" account-row 1 (\"$59.90\")) (\"Bank\" account-row 1 (\"$813.18\")) (\"Card\" account-row 0 (\"$7.99\")) (\"Loan\" account-row 0 (\"-$900.00\")) (\"Capital\" account-row 0 (\"-$2,195.00\")) (\"Income\" account-row 0 (\"-$1,121.67\")) (\"Sales\" account-row 1 (\"-$1,120.50\")) (\"Interest\" account-row 1 (\"-$1.17\")) (\"Expenses\" account-row 0 (\"$3,335.60\")) (\"Office\" account-row 1 (\"$95.60\")) (\"Rent\" account-row 1 (\"$3,240.00\")))"
+  },
+  {
+   "line": "(rows-of (tree 3 '(zero-balance-mode omit-leaf-acct) (list 'start-date feb) (list 'end-date mar)) 'account-name 'account-bal 'recursive-bal)",
+   "answer": "((\"Assets\" () (\"-$426.09\")) (\"Owed to us\" (\"-$120.50\") (\"-$120.50\")) (\"Cash\" (\"$19.90\") (\"$19.90\")) (\"Bank\" (\"-$325.49\") (\"-$325.49\")) (\"Card\" (\"$33.98\") (\"$33.98\")) (\"Loan\" (\"-$1,000.00\") (\"-$1,000.00\")) (\"Income\" () (\"-$250.00\")) (\"Sales\" (\"-$250.00\") (\"-$250.00\")) (\"Expenses\" () (\"$1,642.11\")) (\"Office\" (\"$10.00\") (\"$22.11\")) (\"Paper\" (\"$12.11\") (\"$12.11\")) (\"Rent\" (\"$1,620.00\") (\"$1,620.00\")))"
+  },
+  {
+   "line": "(rows-of (tree 3 (list 'account-less-p (lambda (a b) (string>? (xaccAccountGetName a) (xaccAccountGetName b))))) 'account-name 'display-depth)",
+   "answer": "((\"Loan\" 0) (\"Income\" 0) (\"Sales\" 1) (\"Interest\" 1) (\"Expenses\" 0) (\"Rent\" 1) (\"Office\" 1) (\"Paper\" 2) (\"Card\" 0) (\"Capital\" 0) (\"Assets\" 0) (\"Owed to us\" 1) (\"Cash\" 1) (\"Bank\" 1))"
+  },
+  {
+   "line": "(rows-of (tree 3 (list 'get-balance-fn (lambda (a from to) (let ((c (gnc:make-commodity-collector))) (c 'add (xaccAccountGetCommodity a) 5) c)))) 'account-name 'account-bal 'recursive-bal)",
+   "answer": "((\"Assets\" (\"$5.00\") (\"$20.00\")) (\"Owed to us\" (\"$5.00\") (\"$5.00\")) (\"Cash\" (\"$5.00\") (\"$5.00\")) (\"Bank\" (\"$5.00\") (\"$5.00\")) (\"Card\" (\"$5.00\") (\"$5.00\")) (\"Loan\" (\"$5.00\") (\"$5.00\")) (\"Capital\" (\"$5.00\") (\"$5.00\")) (\"Income\" (\"$5.00\") (\"$15.00\")) (\"Sales\" (\"$5.00\") (\"$5.00\")) (\"Interest\" (\"$5.00\") (\"$5.00\")) (\"Expenses\" (\"$5.00\") (\"$20.00\")) (\"Office\" (\"$5.00\") (\"$10.00\")) (\"Paper\" (\"$5.00\") (\"$5.00\")) (\"Rent\" (\"$5.00\") (\"$5.00\")))"
+  },
+  {
+   "line": "(rows-of (gnc:make-html-acct-table/env/accts '((display-tree-depth 3)) (list (list-ref family 10) (list-ref family 12))) 'account-name 'logical-depth 'display-depth 'recursive-bal)",
+   "answer": "((\"Expenses\" 0 0 (\"$88.10\")) (\"Paper\" 1 1 (\"$88.10\")))"
+  },
+  {
+   "line": "(define (table-of t . params) (cells-of (gnc:html-table-add-account-balances #f t params)))",
+   "answer": "#<unspecified>"
+  },
+  {
+   "line": "(table-of (tree 3))",
+   "answer": "(((\"anchor-cell\" 0) - - (\"number-cell\" #f)) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$0.00\") -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$59.90\") -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$813.18\") -) ((\"anchor-cell\" 0) - - (\"number-cell\" . \"-$7.99\")) ((\"anchor-cell\" 0) - - (\"number-cell\" . \"$900.00\")) ((\"anchor-cell\" 0) - - (\"number-cell\" . \"$2,195.00\")) ((\"anchor-cell\" 0) - - (\"number-cell\" #f)) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$1,120.50\") -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$1.17\") -) ((\"anchor-cell\" 0) - - (\"number-cell\" #f)) ((\"anchor-cell\" 6) - (\"number-cell\" #f) -) ((\"anchor-cell\" 12) (\"number-cell\" . \"$88.10\") - -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$3,240.00\") -))"
+  },
+  {
+   "line": "(table-of (tree 3 '(parent-account-balance-mode omit-bal) '(parent-account-subtotal-mode #t) '(rule-mode #t)))",
+   "answer": "(((\"anchor-cell\" 0) - - (\"number-cell\" #f)) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$0.00\") -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$59.90\") -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$813.18\") -) ((\"anchor-cell\" 0) - rule (\"number-cell\" . \"$873.08\")) ((\"anchor-cell\" 0) - - (\"number-cell\" . \"-$7.99\")) ((\"anchor-cell\" 0) - - (\"number-cell\" . \"$900.00\")) ((\"anchor-cell\" 0) - - (\"number-cell\" . \"$2,195.00\")) ((\"anchor-cell\" 0) - - (\"number-cell\" #f)) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$1,120.50\") -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$1.17\") -) ((\"anchor-cell\" 0) - rule (\"number-cell\" . \"$1,121.67\")) ((\"anchor-cell\" 0) - - (\"number-cell\" #f)) ((\"anchor-cell\" 6) - (\"number-cell\" #f) -) ((\"anchor-cell\" 12) (\"number-cell\" . \"$88.10\") - -) ((\"anchor-cell\" 6) rule (\"number-cell\" . \"$95.60\") -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$3,240.00\") -) ((\"anchor-cell\" 0) - rule (\"number-cell\" . \"$3,335.60\")))"
+  },
+  {
+   "line": "(table-of (tree 3 '(parent-account-balance-mode immediate-bal)) '(zero-balance-display-mode omit-balance))",
+   "answer": "(((\"anchor-cell\" 0) - - (\"number-cell\" #f)) ((\"anchor-cell\" 6) - (\"number-cell\" #f) -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$59.90\") -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$813.18\") -) ((\"anchor-cell\" 0) - - (\"number-cell\" . \"-$7.99\")) ((\"anchor-cell\" 0) - - (\"number-cell\" . \"$900.00\")) ((\"anchor-cell\" 0) - - (\"number-cell\" . \"$2,195.00\")) ((\"anchor-cell\" 0) - - (\"number-cell\" #f)) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$1,120.50\") -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$1.17\") -) ((\"anchor-cell\" 0) - - (\"number-cell\" #f)) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$7.50\") -) ((\"anchor-cell\" 12) (\"number-cell\" . \"$88.10\") - -) ((\"anchor-cell\" 6) - (\"number-cell\" . \"$3,240.00\") -))"
+  },
+  {
+   "line": "(table-of (tree 2 '(parent-account-balance-mode recursive-bal)))",
+   "answer": "(((\"anchor-cell\" 0) - (\"number-cell\" . \"$873.08\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$0.00\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$59.90\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$813.18\") -) ((\"anchor-cell\" 0) - (\"number-cell\" . \"-$7.99\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$900.00\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$2,195.00\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$1,121.67\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$1,120.50\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$1.17\") -) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$3,335.60\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$95.60\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$3,240.00\") -))"
+  },
+  {
+   "line": "(table-of (tree 2 '(parent-account-balance-mode immediate-bal)))",
+   "answer": "(((\"anchor-cell\" 0) - (\"number-cell\" . \"$0.00\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$0.00\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$59.90\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$813.18\") -) ((\"anchor-cell\" 0) - (\"number-cell\" . \"-$7.99\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$900.00\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$2,195.00\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$0.00\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$1,120.50\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$1.17\") -) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$0.00\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$95.60\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$3,240.00\") -))"
+  },
+  {
+   "line": "(table-of (tree 2 '(depth-limit-behavior truncate)))",
+   "answer": "(((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 6) (\"number-cell\" . \"$0.00\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$59.90\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$813.18\") -) ((\"anchor-cell\" 0) - (\"number-cell\" . \"-$7.99\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$900.00\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$2,195.00\")) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 6) (\"number-cell\" . \"$1,120.50\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$1.17\") -) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$3,240.00\") -))"
+  },
+  {
+   "line": "(table-of (tree 2 '(depth-limit-behavior truncate) '(parent-account-balance-mode immediate-bal)))",
+   "answer": "(((\"anchor-cell\" 0) - (\"number-cell\" . \"$0.00\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$0.00\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$59.90\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$813.18\") -) ((\"anchor-cell\" 0) - (\"number-cell\" . \"-$7.99\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$900.00\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$2,195.00\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$0.00\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$1,120.50\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$1.17\") -) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$0.00\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$7.50\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$3,240.00\") -))"
+  },
+  {
+   "line": "(table-of (tree 2 '(depth-limit-behavior flatten) '(parent-account-balance-mode immediate-bal)))",
+   "answer": "(((\"anchor-cell\" 0) - (\"number-cell\" . \"$0.00\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$0.00\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$59.90\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$813.18\") -) ((\"anchor-cell\" 0) - (\"number-cell\" . \"-$7.99\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$900.00\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$2,195.00\")) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$0.00\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$1,120.50\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$1.17\") -) ((\"anchor-cell\" 0) - (\"number-cell\" . \"$0.00\")) ((\"anchor-cell\" 6) (\"number-cell\" . \"$7.50\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$88.10\") -) ((\"anchor-cell\" 6) (\"number-cell\" . \"$3,240.00\") -))"
+  },
+  {
+   "line": "(table-of (tree 2 '(initial-indent 2)))",
+   "answer": "(((\"anchor-cell\" 12) - - (\"number-cell\" #f)) ((\"anchor-cell\" 18) - (\"number-cell\" . \"$0.00\") -) ((\"anchor-cell\" 18) - (\"number-cell\" . \"$59.90\") -) ((\"anchor-cell\" 18) - (\"number-cell\" . \"$813.18\") -) ((\"anchor-cell\" 12) - - (\"number-cell\" . \"-$7.99\")) ((\"anchor-cell\" 12) - - (\"number-cell\" . \"$900.00\")) ((\"anchor-cell\" 12) - - (\"number-cell\" . \"$2,195.00\")) ((\"anchor-cell\" 12) - - (\"number-cell\" #f)) ((\"anchor-cell\" 18) - (\"number-cell\" . \"$1,120.50\") -) ((\"anchor-cell\" 18) - (\"number-cell\" . \"$1.17\") -) ((\"anchor-cell\" 12) - - (\"number-cell\" #f)) ((\"anchor-cell\" 18) - (\"number-cell\" . \"$95.60\") -) ((\"anchor-cell\" 18) - (\"number-cell\" . \"$3,240.00\") -))"
+  },
+  {
+   "line": "(table-of (gnc:make-html-acct-table/env/accts '((display-tree-depth 2)) family))",
+   "answer": "(((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 6) (\"number-cell\" #f) -))"
+  },
+  {
+   "line": "(list (gnc-budget-get-num-periods '()) (gnc-budget-get-name '()) (gnc-budget-get-period-start-date '() 0) (gnc:budget-get-start-date '()))",
+   "answer": "(0 \"\" 0 0)"
+  },
+  {
+   "line": "(let ((o (gnc-new-optiondb))) (gnc-register-internal-option o \"S\" \"n\" #f) (gnc-optiondb-lookup-value o \"S\" \"n\"))",
+   "answer": "#f"
+  },
+  {
+   "line": "(let ((o (gnc-new-optiondb)) (seen '())) (gnc:register-multichoice-callback-option o \"S\" \"n\" \"a\" \"tip\" \"x\" (list (vector 'x \"X\") (vector 'y \"Y\")) (lambda (v) #t)) (gnc-optiondb-lookup-value o \"S\" \"n\"))",
+   "answer": "x"
   }
  ]
 }

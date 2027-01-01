@@ -116,20 +116,24 @@ final class SchemeVector {
 final class SchemeTable {
     enum Kind { case eq, eqv, equal }
 
-    private(set) var entries: [Int: [(key: SchemeValue, value: SchemeValue, order: Int)]] = [:]
+    private(set) var entries: [Int: [(pair: SchemePair, order: Int)]] = [:]
     private var next = 0
     private(set) var count = 0
 
     func find(_ key: SchemeValue, _ kind: Kind) -> SchemeValue? {
-        entries[key.hash(kind)]?.first { $0.key.isSame(key, kind) }?.value
+        handle(key, kind)?.cdr
+    }
+
+    /// The pair itself: who changes it changes the table.
+    func handle(_ key: SchemeValue, _ kind: Kind) -> SchemePair? {
+        entries[key.hash(kind)]?.first { $0.pair.car.isSame(key, kind) }?.pair
     }
 
     func set(_ key: SchemeValue, _ value: SchemeValue, _ kind: Kind) {
-        let hash = key.hash(kind)
-        if let place = entries[hash]?.firstIndex(where: { $0.key.isSame(key, kind) }) {
-            entries[hash]?[place].value = value
+        if let pair = handle(key, kind) {
+            pair.cdr = value
         } else {
-            entries[hash, default: []].append((key, value, next))
+            entries[key.hash(kind), default: []].append((SchemePair(key, value), next))
             next += 1
             count += 1
         }
@@ -137,7 +141,7 @@ final class SchemeTable {
 
     func remove(_ key: SchemeValue, _ kind: Kind) {
         let hash = key.hash(kind)
-        guard let place = entries[hash]?.firstIndex(where: { $0.key.isSame(key, kind) }) else { return }
+        guard let place = entries[hash]?.firstIndex(where: { $0.pair.car.isSame(key, kind) }) else { return }
         entries[hash]?.remove(at: place)
         count -= 1
     }
@@ -145,7 +149,7 @@ final class SchemeTable {
     func clear() { (entries, count) = ([:], 0) }
 
     var all: [(key: SchemeValue, value: SchemeValue)] {
-        entries.values.flatMap(\.self).sorted { $0.order < $1.order }.map { ($0.key, $0.value) }
+        entries.values.flatMap(\.self).sorted { $0.order < $1.order }.map { ($0.pair.car, $0.pair.cdr) }
     }
 }
 

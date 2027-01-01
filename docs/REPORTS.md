@@ -187,7 +187,7 @@ Nothing is missing any more. "Levels" of the trial balance and the depth of a ca
 
 ## Reports in Scheme
 
-- [ ] Your own `.scm` report opens and draws what GnuCash draws.
+- [x] Your own `.scm` report opens and draws what GnuCash draws, also one in several files. A file that uses what GnuCash 5.16 itself no longer has says what it is.
 - [x] A report keeps its settings under a name of its own, with the book and in every copy of it.
 - [x] Saved report settings are read from GnuCash's own file (`saved-reports-2.8`), and written for it: 46 kinds of reports, each option in both directions
       (`SaldimaPresentation/GnuCashReportFields.swift`). `scripts/make-saved-reports.py` lets GnuCash 5.16 write the file for the tests, and GnuCash opened

@@ -15,6 +15,7 @@ public struct ReportFileCard: Codable, Equatable, Identifiable, Sendable {
     /// "sales.scm"
     public let name: String
     public var text: String
+    /// None when other files only take something from it.
     public var reports: [Report]
     /// Of each report, only what is not as the file has it.
     public var chosen: [String: [String: ReportChoice.Value]]
@@ -36,14 +37,20 @@ public struct ListReportFiles: ToolCall, Equatable {
     }
 }
 
-/// One with the same name takes the place of the other.
-public struct AddReportFile: ToolCall, Equatable {
-    public static let name = "add_report_file"
+/// One with the same name takes the place of the other. Several at once can need each other.
+public struct AddReportFiles: ToolCall, Equatable {
+    public static let name = "add_report_files"
 
-    public let fileName: String
-    public let text: String
+    public struct File: Codable, Equatable, Sendable {
+        public let name: String
+        public let text: String
 
-    public init(fileName: String, text: String) { (self.fileName, self.text) = (fileName, text) }
+        public init(name: String, text: String) { (self.name, self.text) = (name, text) }
+    }
+
+    public let files: [File]
+
+    public init(files: [File]) { self.files = files }
 
     public typealias Reply = ListReportFiles.Reply
 }

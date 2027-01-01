@@ -587,6 +587,7 @@ Algú ha escrit un informe per a GnuCash, en un fitxer que acaba en .scm? També
 4. {{Text of the file}}, al menú {{Share}}, mostra què fa el fitxer.
 Un fitxer així pot llegir el llibre obert i dibuixar una pàgina. No pot canviar el llibre, obrir altres fitxers ni arribar a internet.
 - Els gràfics es dibuixen de manera més senzilla que en un ordinador.
+- Un informe pot necessitar més d’un fitxer. Trieu-los tots alhora.
 - Per eliminar un fitxer, feu lliscar l’informe cap a l’esquerra.
 @ reports
 

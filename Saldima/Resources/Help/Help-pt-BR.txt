@@ -587,6 +587,7 @@ Alguém escreveu um relatório para o GnuCash, em um arquivo que termina em .scm
 4. {{Text of the file}}, no menu {{Share}}, mostra o que o arquivo faz.
 Um arquivo assim pode ler o livro aberto e desenhar uma página. Ele não pode mudar o livro, abrir outros arquivos nem usar a internet.
 - Os gráficos são mais simples do que em um computador.
+- Um relatório pode precisar de vários arquivos. Escolha todos de uma vez.
 - Para apagar um arquivo, deslize o relatório para a esquerda.
 @ reports
 

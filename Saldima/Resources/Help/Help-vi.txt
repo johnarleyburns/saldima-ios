@@ -589,6 +589,7 @@ Có ai đã viết báo cáo cho GnuCash, trong tệp có đuôi .scm? Nó cũng
 4. {{Text of the file}} trong menu {{Share}} cho thấy tệp làm gì.
 Tệp như vậy có thể đọc sổ đang mở và vẽ một trang. Nó không thể thay đổi sổ, mở tệp khác hay truy cập internet.
 - Biểu đồ được vẽ đơn giản hơn trên máy tính.
+- Một báo cáo có thể cần nhiều tệp. Hãy chọn tất cả cùng lúc.
 - Để xóa một tệp, vuốt báo cáo của nó sang trái.
 @ reports
 

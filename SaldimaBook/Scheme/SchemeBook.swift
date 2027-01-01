@@ -86,6 +86,8 @@ struct SchemeBook: Sendable {
     let lots: [Lot]
     let budgets: [Budget]
     var trade = Business()
+    /// What the plans will enter. Only there when a file asks for it.
+    var planned: [PlannedEntry] = []
     /// In seconds, as if the phone stood in Greenwich: a report counts days, and its days are those of the person.
     let now: Int
 }
@@ -145,11 +147,13 @@ extension SchemeBook.More {
 }
 
 extension BookStore {
-    func schemeBook(now: Int) throws -> SchemeBook {
+    /// With `showsPlans` also what is planned for the next twenty years, and what should have been entered already.
+    func schemeBook(now: Int, showsPlans: Bool = false) throws -> SchemeBook {
         guard let document else { throw BookStoreError.cannotOpen }
         guard var book = document.schemeBook(now: now) else { throw BookStoreError.cannotOpen }
         book.trade = try .init(
             documents: documents(), partners: BusinessKind.allCases.flatMap { try partners($0) }, jobs: jobs(), taxes: document.taxTables(), terms: document.billTerms())
+        if showsPlans { book.planned = try plannedEntries(from: "0001-01-01", to: "\(SchemeDates.parts(now).year + 20)-12-31") }
         return book
     }
 }

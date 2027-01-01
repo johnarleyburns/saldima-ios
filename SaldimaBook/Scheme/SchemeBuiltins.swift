@@ -195,6 +195,7 @@ enum SchemeBuiltins {
             guard (2...36).contains(base) else { throw SchemeError.range("string->number", values[1]) }
             return Numbers.parse(try string(values[0], "string->number").text, base: base) ?? .bool(false)
         }
+        machine.define("lognot", 1, 1) { values, _ in .int(~(try int(values[0], "lognot"))) }
         for (name, work) in [("logand", { $0 & $1 }), ("logior", { $0 | $1 }), ("logxor", { $0 ^ $1 })] as [(String, (Int, Int) -> Int)] {
             machine.define(name, 0, nil) { values, _ in
                 guard let first = values.first else { return .int(name == "logand" ? -1 : 0) }
@@ -548,6 +549,7 @@ enum SchemeBuiltins {
             return .unspecified
         }
         machine.define("force-output", 0, 1) { _, _ in .unspecified }
+        machine.define("%eof", 0, 0) { _, _ in .eof }
         machine.define("open-output-string", 0, 0) { _, _ in .port(SchemePort()) }
         machine.define("get-output-string", 1, 1) { values, _ in
             guard case .port(let port) = values[0] else { throw SchemeError.wrongType("get-output-string", values[0]) }
@@ -672,9 +674,11 @@ enum SchemeBuiltins {
                 try table(values[0], prefix + "-remove!").remove(values[1], kind)
                 return .unspecified
             }
-            // Only to look at.
-            machine.define(prefix + "-get-handle", 2, 2) { values, _ in
-                try table(values[0], prefix + "-get-handle").find(values[1], kind).map { .pair(SchemePair(values[1], $0)) } ?? .bool(false)
+            machine.define(prefix + "-get-handle", 2, 2) { values, _ in try table(values[0], prefix + "-get-handle").handle(values[1], kind).map(SchemeValue.pair) ?? .bool(false) }
+            machine.define(prefix + "-create-handle!", 3, 3) { values, _ in
+                let table = try table(values[0], prefix + "-create-handle!")
+                if table.handle(values[1], kind) == nil { table.set(values[1], values[2], kind) }
+                return table.handle(values[1], kind).map(SchemeValue.pair) ?? .bool(false)
             }
         }
         machine.define("hash-table-ref/default", 3, 3) { values, _ in try table(values[0], "hash-table-ref/default").find(values[1], .equal) ?? values[2] }
