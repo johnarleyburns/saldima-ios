@@ -417,7 +417,8 @@ Part of the release, in every language of the app.
 
 The other banks outside the US (6b.2, 6b.3, 6b.5 and 6b.6) come after the release. Files from banks (6b.4) are parity and stay in.
 
-- [ ] 8.1 Every in-scope parity line ticked.
+- [x] 8.1 Every in-scope parity line ticked. The 79 lines were held against the code on December 31, 2026, and the last ones found (7.13a to 7.13h) are
+  built. German banks are built, too, and wait for a person with an account there (6b.1d).
 - [x] 8.2 Demo book, screenshots, website and store texts, each word in one place for all languages
   (`marketing/README.md`). The texts name only what the app does today, so read them again before the release. Two exceptions (owner, December 30, 2026):
   English for the US and Canada names SimpleFIN, and German names FinTS, which is still to be built. The website says that it comes with the first version.
@@ -430,7 +431,8 @@ The other banks outside the US (6b.2, 6b.3, 6b.5 and 6b.6) come after the releas
     Finnish, Polish, Czech, Catalan, Ukrainian, Greek, Turkish, Hungarian, Romanian, Slovak, Croatian, Hebrew, Hindi, Indonesian, Vietnamese, Bulgarian, Serbian, Lithuanian, Latvian, Estonian, Macedonian, Azerbaijani, Basque, Persian, Gujarati, Kannada, Marathi, Nepali, Tamil, Telugu, Urdu.
     Words that GnuCash users know (owner, December 31, 2026): a bookkeeping term is the one that GnuCash shows in that
     language, unless that one is wrong or misleading there. Single terms only: its sentences are not copied.
-  - [ ] 8.3c Store pictures in each language: the `screenshots` workflow takes a list of languages.
+  - [x] 8.3c Store pictures in each language: the `screenshots` workflow takes a list of languages. All 48 were taken and looked at on iPhone. English is in the
+    repository, the others are artifacts of their runs, which GitHub deletes after a while: take them again right before the release.
 - [ ] 8.4 Somebody who speaks them reads the translations. 8.5 Submit.
 
 ## Open questions
