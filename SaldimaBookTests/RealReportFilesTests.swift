@@ -24,7 +24,7 @@ struct RealReportFilesTests {
             let store = try BookStore(url: root.appendingPathComponent("Fixtures/books/\(name).gnucash"))
             let book = try await store.schemeBook(now: SchemeDates.neutral(SchemeDates.time("2026-12-31") ?? 0))
             if name == "budget-desktop", let names = try? String(contentsOf: root.appendingPathComponent("names.txt"), encoding: .utf8) {
-                let machine = try ReportFile(text: "").machine(book, locale, limit: 60_000_000).0
+                let machine = try ReportFile(text: "").machine(book, locale, 60_000_000).0
                 for name in names.split(separator: "\n").map(String.init) where machine.value(of: name) == nil && (try? machine.run(name)) == nil { print("SCM|LACKS|\(name)") }
             }
             for path in paths {
