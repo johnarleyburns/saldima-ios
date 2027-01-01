@@ -195,6 +195,7 @@ enum SchemeBuiltins {
             guard (2...36).contains(base) else { throw SchemeError.range("string->number", values[1]) }
             return Numbers.parse(try string(values[0], "string->number").text, base: base) ?? .bool(false)
         }
+        machine.define("lognot", 1, 1) { values, _ in .int(~(try int(values[0], "lognot"))) }
         for (name, work) in [("logand", { $0 & $1 }), ("logior", { $0 | $1 }), ("logxor", { $0 ^ $1 })] as [(String, (Int, Int) -> Int)] {
             machine.define(name, 0, nil) { values, _ in
                 guard let first = values.first else { return .int(name == "logand" ? -1 : 0) }

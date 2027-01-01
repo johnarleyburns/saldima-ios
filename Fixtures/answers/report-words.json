@@ -1149,6 +1149,46 @@
   {
    "line": "(map (lambda (x) (gnc:get-start-this-month x)) '())",
    "answer": "()"
+  },
+  {
+   "line": "(font-name-to-style-info \"Sans Bold 12\")",
+   "answer": "\"font-family: \\\"Sans\\\", sans-serif; font-size: 12pt; font-weight: bold; \""
+  },
+  {
+   "line": "(font-name-to-style-info \"DejaVu Serif Condensed Bold Italic 10.5\")",
+   "answer": "\"font-family: \\\"DejaVu Serif\\\", sans-serif; font-size: 10.5pt; font-style: italic; font-weight: bold; font-stretch: condensed; \""
+  },
+  {
+   "line": "(font-name-to-style-info \"Times 11\")",
+   "answer": "\"font-family: \\\"Times\\\", sans-serif; font-size: 11pt; \""
+  },
+  {
+   "line": "(map xaccAccountTypeGetFundamental (list ACCT-TYPE-BANK ACCT-TYPE-CREDIT ACCT-TYPE-PAYABLE ACCT-TYPE-INCOME ACCT-TYPE-EXPENSE ACCT-TYPE-EQUITY ACCT-TYPE-TRADING ACCT-TYPE-STOCK ACCT-TYPE-CASH ACCT-TYPE-RECEIVABLE ACCT-TYPE-MUTUAL ACCT-TYPE-LIABILITY ACCT-TYPE-ASSET))",
+   "answer": "(2 4 4 8 9 10 -1 2 2 2 2 4 2)"
+  },
+  {
+   "line": "(map (lambda (k) ((gnc:date-get-fraction-func k) (gnc-dmy2time64 1 1 2026))) '(YearDelta QuarterDelta MonthDelta TwoWeekDelta WeekDelta))",
+   "answer": "(56 224 672 10226/7 20452/7)"
+  },
+  {
+   "line": "(map (lambda (k) ((gnc:date-get-fraction-func k) (gnc-dmy2time64 15 3 2024))) '(YearDelta QuarterDelta MonthDelta TwoWeekDelta WeekDelta))",
+   "answer": "(9919/183 20164/93 20164/31 19795/14 19795/7)"
+  },
+  {
+   "line": "(gnc:date-get-fraction-func 'Foo)",
+   "answer": "#f"
+  },
+  {
+   "line": "(let ((d (gnc:make-html-document))) (gnc:html-document-set-export-string d \"abc\") (gnc:html-document-export-string d))",
+   "answer": "\"abc\""
+  },
+  {
+   "line": "(gnc:html-document-export-string (gnc:make-html-document))",
+   "answer": "#f"
+  },
+  {
+   "line": "(list gnc:optname-invoice-number category-barchart-income-uuid category-barchart-expense-uuid category-barchart-asset-uuid category-barchart-liability-uuid)",
+   "answer": "(\"Invoice Number\" \"44f81bee049b4b3ea908f8dac9a9474e\" \"b1f15b2052c149df93e698fe85a81ea6\" \"e9cf815f79db44bcb637d0295093ae3d\" \"faf410e8f8da481fbc09e4763da40bcc\")"
   }
  ]
 }

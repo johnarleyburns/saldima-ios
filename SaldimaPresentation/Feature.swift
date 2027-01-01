@@ -10,7 +10,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
     case accounts, prices, securities, links, yearClosing, check, bookOptions
     case copy, backup, file, exportLists, importLists
     case assistant
-    case help
+    case help, tips
 
     public var id: String { rawValue }
 
@@ -23,7 +23,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
 
     public static var groups: [Group] {
         [
-            Group(title: say("Help"), features: [.help]),
+            Group(title: say("Help"), features: [.help, .tips]),
             Group(title: say("Reports"), features: [.reports, .taxReport, .severalReports]),
             Group(title: say("Business"), features: [.invoices, .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .depreciation]),
             Group(title: say("Planning"), features: [.scheduled, .budget, .loan]),
@@ -70,6 +70,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .importLists: say("Import lists from CSV")
         case .assistant: say("Assistant")
         case .help: say("Help and tutorials")
+        case .tips: say("Support Saldima")
         }
     }
 
@@ -108,6 +109,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .importLists: "tablecells.badge.ellipsis"
         case .assistant: "sparkles"
         case .help: "questionmark.circle"
+        case .tips: "heart"
         }
     }
 
@@ -146,6 +148,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .importLists: say("spreadsheet, Excel, account tree, prices, customers, vendors, table")
         case .assistant: say("Claude, OpenAI, ChatGPT, OpenCode, key")
         case .help: say("manual, guide, how to, learn, support, question")
+        case .tips: say("tip, donate, donation, thanks, purchase")
         }
     }
 }

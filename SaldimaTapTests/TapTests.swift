@@ -200,6 +200,18 @@ final class TapTests: XCTestCase {
         picture("109c what is written off")
     }
 
+    func testATipIsThankedFor() {
+        let app = start()
+        app.tabBars.buttons["More"].tap()
+        expect("More", in: app)
+        tap("Support Saldima", in: app)
+        expect("Support Saldima", in: app)
+        picture("113 a tip")
+        tap("Supporter", in: app)
+        XCTAssertTrue(app.staticTexts["Thank you for your support!"].firstMatch.waitForExistence(timeout: 10))
+        picture("113a thanks")
+    }
+
     func testNumbersGoOnAsTheBookSays() {
         let app = start()
         app.tabBars.buttons["More"].tap()
