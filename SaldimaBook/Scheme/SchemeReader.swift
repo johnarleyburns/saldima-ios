@@ -173,6 +173,8 @@ struct SchemeReader {
             switch word {
             case "#t", "#true": return .bool(true)
             case "#f", "#false": return .bool(false)
+            // Written by old programs for an empty list.
+            case "#nil": return .null
             default:
                 if let number = SchemeNumbers.parse(word) { return number }
                 throw trouble("not known: \(word)")

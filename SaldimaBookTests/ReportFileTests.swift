@@ -179,4 +179,26 @@ struct ReportFileTests {
         #expect(page.contains("A &lt;b&gt;"))
         #expect(!page.contains("onload") && !page.contains("<script"))
     }
+
+    @Test("a file finds what it needs in the others, and says which one is not there")
+    func parts() async throws {
+        let main = """
+            (define-module (gnucash reports mine sales))
+            (use-modules (gnucash engine) (srfi srfi-1))
+            (use-modules (gnucash reports mine util))
+            (load (gnc-build-userdata-path "reports/words.scm"))
+            (gnc:define-report 'version 1 'name greeting 'report-guid "1" 'renderer (lambda (r) (let ((d (gnc:make-html-document))) (gnc:html-document-add-object! d (shout greeting)) d)))
+            """
+        let util = "(define-module (gnucash reports mine util) #:export (shout))\n(define-syntax-rule (twice x) (string-append x x))\n(define (shout x) (twice x))\n(gnc:define-report 'version 1 'name \"Inner\" 'report-guid \"2\" 'renderer shout)"
+        let words = "(define greeting \"Hello\")"
+        let book = try await book().book
+        let whole = ReportFile(text: main, others: ["helpers.scm": util, "words.scm": words, "other.scm": "(this is broken"])
+        #expect(try whole.reports(book, Self.english).map(\.name) == ["Hello"])
+        #expect(try whole.page("1", [:], book, Self.english).html.contains("HelloHello"))
+        #expect(throws: ReportFile.Trouble(message: "words.scm", isEndless: false)) { try ReportFile(text: main, others: ["helpers.scm": util]).reports(book, Self.english) }
+        let lonely = "(use-modules (gnucash reports mine util))\n(shout \"x\")"
+        #expect(throws: ReportFile.Trouble(message: "Unbound variable: shout ((gnucash reports mine util))", isEndless: false)) { try ReportFile(text: lonely).reports(book, Self.english) }
+        // Files that need each other end, too.
+        #expect(try ReportFile(text: "(load \"a.scm\")", others: ["a.scm": "(load \"b.scm\")", "b.scm": "(load \"a.scm\")"]).reports(book, Self.english).isEmpty)
+    }
 }
