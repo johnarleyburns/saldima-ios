@@ -587,6 +587,7 @@ Heeft iemand een rapport voor GnuCash geschreven, in een bestand dat eindigt op 
 4. {{Text of the file}} in het menu {{Share}} laat zien wat het bestand doet.
 Zo’n bestand kan het geopende boek lezen en een pagina tekenen. Het kan het boek niet veranderen, geen andere bestanden openen en niet op internet komen.
 - Grafieken zijn eenvoudiger dan op een computer.
+- Een rapport kan meer dan één bestand nodig hebben. Kies ze allemaal in één keer.
 - Veeg het rapport naar links om het bestand te verwijderen.
 @ reports
 

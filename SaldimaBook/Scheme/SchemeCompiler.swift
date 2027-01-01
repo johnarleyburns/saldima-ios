@@ -200,7 +200,8 @@ final class SchemeCompiler {
             }
             let parts = try items(value)
             return .call(try compile(parts[0], scope, depth + 1), try parts.dropFirst().map { try compile($0, scope, depth + 1) })
-        case .null: throw trouble("nothing to call", value)
+        // Also what #nil is read as, which stands for itself.
+        case .null: return .constant(.null)
         default: return .constant(value)
         }
     }

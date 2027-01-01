@@ -303,3 +303,6 @@
 (list (proper-list? '(1 2)) (proper-list? '(1 . 2)) (dotted-list? '(1 . 2)) (dotted-list? '(1 2)) (not-pair? 5) (null-list? '()))
 (map (cute + <> 1) '(1 2 3))
 ((cute list 1 <> <...>) 2 3 4)
+;; Text to read from
+(call-with-input-string "ab\ncd" (lambda (p) (let* ((a (peek-char p)) (b (read-char p)) (c (read-char p)) (d (read-char p))) (list a b c d))))
+(call-with-input-string "" (lambda (p) (eof-object? (read-char p))))

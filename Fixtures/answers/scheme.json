@@ -299,5 +299,7 @@
  "(call-with-values (lambda () (unzip3 '((1 2 3) (4 5 6)))) list)": "((1 4) (2 5) (3 6))",
  "(list (proper-list? '(1 2)) (proper-list? '(1 . 2)) (dotted-list? '(1 . 2)) (dotted-list? '(1 2)) (not-pair? 5) (null-list? '()))": "(#t #f #t #f #t #t)",
  "(map (cute + <> 1) '(1 2 3))": "(2 3 4)",
- "((cute list 1 <> <...>) 2 3 4)": "(1 2 3 4)"
+ "((cute list 1 <> <...>) 2 3 4)": "(1 2 3 4)",
+ "(call-with-input-string \"ab\\ncd\" (lambda (p) (let* ((a (peek-char p)) (b (read-char p)) (c (read-char p)) (d (read-char p))) (list a b c d))))": "(#\\a #\\a #\\b #\\newline)",
+ "(call-with-input-string \"\" (lambda (p) (eof-object? (read-char p))))": "#t"
 }

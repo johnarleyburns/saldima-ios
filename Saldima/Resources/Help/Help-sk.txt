@@ -587,6 +587,7 @@ Napísal niekto pre GnuCash zostavu, v súbore s príponou .scm? Môže fungova�
 4. {{Text of the file}} v ponuke {{Share}} ukazuje, čo súbor robí.
 Taký súbor môže čítať otvorenú knihu a nakresliť stránku. Nemôže knihu zmeniť, otvoriť iné súbory ani sa dostať na internet.
 - Grafy sa kreslia jednoduchšie než na počítači.
+- Zostava môže potrebovať viac súborov. Vyberte ich všetky naraz.
 - Ak chcete súbor vymazať, potiahnite po jeho zostave doľava.
 @ reports
 

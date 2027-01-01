@@ -377622,6 +377622,293 @@
     }
    }
   },
+  "Part of other reports": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "جزء من تقارير أخرى"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Başqa hesabatların bir hissəsi"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Част от други отчети"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Part d’altres informes"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Součást jiných sestav"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Del af andre rapporter"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Teil anderer Berichte"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Μέρος άλλων αναφορών"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parte de otros informes"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Osa teistest aruannetest"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Beste txosten batzuen zatia"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بخشی از گزارش‌های دیگر"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Osa muita raportteja"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fait partie d’autres rapports"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "બીજા અહેવાલોનો ભાગ"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "חלק מדוחות אחרים"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "दूसरी रिपोर्टों का हिस्सा"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dio drugih izvještaja"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Más jelentések része"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bagian dari laporan lain"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parte di altri resoconti"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ほかのレポートの一部"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಇತರ ವರದಿಗಳ ಭಾಗ"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "다른 보고서의 일부"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kitų ataskaitų dalis"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Daļa no citiem pārskatiem"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Дел од други извештаи"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "इतर अहवालांचा भाग"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Del av andre rapporter"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "अन्य प्रतिवेदनको भाग"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deel van andere rapporten"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Część innych raportów"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parte de outros relatórios"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parte de outros relatórios"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parte din alte rapoarte"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Часть других отчётов"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Súčasť iných zostáv"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Део других извештаја"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Del av andra rapporter"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "பிற அறிக்கைகளின் பகுதி"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఇతర నివేదికలలో భాగం"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Başka raporların parçası"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Частина інших звітів"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "دوسری رپورٹوں کا حصہ"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Một phần của báo cáo khác"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其他报表的一部分"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其他報表的一部分"
+     }
+    }
+   }
+  },
   "Part of the cost": {
    "extractionState": "manual",
    "localizations": {
@@ -576240,6 +576527,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "یہ رسید تصویر نہیں ہے۔"
+     }
+    }
+   }
+  },
+  "This report also needs the file “%@”. Choose all its files at once.": {
+   "extractionState": "manual",
+   "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يحتاج هذا التقرير أيضًا إلى الملف «%@». اختر كل ملفاته معًا."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bu hesabata “%@” faylı da lazımdır. Onun bütün fayllarını birdən seçin."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Този отчет се нуждае и от файла „%@“. Изберете всичките му файлове наведнъж."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aquest informe també necessita el fitxer «%@». Trieu tots els seus fitxers alhora."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tato sestava potřebuje i soubor „%@“. Vyberte všechny její soubory najednou."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Denne rapport skal også bruge filen “%@”. Vælg alle dens filer på én gang."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dieser Bericht braucht auch die Datei „%@“. Wähle alle seine Dateien auf einmal."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Αυτή η αναφορά χρειάζεται και το αρχείο «%@». Επιλέξτε όλα τα αρχεία της μαζί."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este informe también necesita el archivo «%@». Elige todos sus archivos a la vez."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "See aruanne vajab ka faili „%@“. Vali kõik selle failid korraga."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Txosten honek “%@” fitxategia ere behar du. Aukeratu bere fitxategi guztiak batera."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "این گزارش به فایل «%@» هم نیاز دارد. همهٔ فایل‌های آن را با هم انتخاب کنید."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tämä raportti tarvitsee myös tiedoston ”%@”. Valitse kaikki sen tiedostot kerralla."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce rapport a aussi besoin du fichier « %@ ». Choisissez tous ses fichiers en une fois."
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "આ અહેવાલને “%@” ફાઇલ પણ જોઈએ છે. તેની બધી ફાઇલો એકસાથે પસંદ કરો."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הדוח הזה צריך גם את הקובץ „%@”. יש לבחור את כל הקבצים שלו יחד."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "इस रिपोर्ट को फ़ाइल “%@” भी चाहिए। इसकी सभी फ़ाइलें एक साथ चुनें।"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ovaj izvještaj treba i datoteku „%@”. Odaberite sve njegove datoteke odjednom."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ehhez a jelentéshez a(z) „%@” fájl is kell. Válassza ki egyszerre az összes fájlját."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Laporan ini juga memerlukan file “%@”. Pilih semua filenya sekaligus."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo resoconto ha bisogno anche del file “%@”. Scegli tutti i suoi file insieme."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "このレポートにはファイル「%@」も必要です。必要なファイルをまとめて選んでください。"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಈ ವರದಿಗೆ “%@” ಫೈಲ್ ಕೂಡ ಬೇಕು. ಅದರ ಎಲ್ಲಾ ಫೈಲ್‌ಗಳನ್ನು ಒಟ್ಟಿಗೆ ಆರಿಸಿ."
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 보고서에는 ‘%@’ 파일도 필요합니다. 필요한 파일을 한꺼번에 선택하세요."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Šiai ataskaitai reikia ir failo „%@“. Pasirinkite visus jos failus iš karto."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Šim pārskatam vajadzīgs arī fails “%@”. Izvēlieties visus tā failus uzreiz."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "На овој извештај му треба и датотеката „%@“. Изберете ги сите негови датотеки одеднаш."
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "या अहवालाला “%@” फाइलही हवी आहे. त्याच्या सर्व फाइल एकाच वेळी निवडा."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Denne rapporten trenger også filen «%@». Velg alle filene dens samtidig."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यो प्रतिवेदनलाई “%@” फाइल पनि चाहिन्छ। यसका सबै फाइल एकैपटक छान्नुहोस्।"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dit rapport heeft ook het bestand ‘%@’ nodig. Kies al zijn bestanden in één keer."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ten raport potrzebuje też pliku „%@”. Wybierz wszystkie jego pliki naraz."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este relatório também precisa do arquivo “%@”. Escolha todos os arquivos dele de uma vez."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este relatório também precisa do ficheiro “%@”. Escolha todos os ficheiros dele de uma só vez."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Acest raport are nevoie și de fișierul „%@”. Alegeți toate fișierele lui deodată."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Этому отчёту нужен ещё файл «%@». Выберите все его файлы сразу."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Táto zostava potrebuje aj súbor „%@“. Vyberte všetky jej súbory naraz."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Овом извештају треба и датотека „%@“. Изаберите све његове датотеке одједном."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den här rapporten behöver också filen ”%@”. Välj alla dess filer på en gång."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இந்த அறிக்கைக்கு “%@” கோப்பும் தேவை. அதன் எல்லாக் கோப்புகளையும் ஒன்றாகத் தேர்ந்தெடுக்கவும்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఈ నివేదికకు “%@” ఫైలు కూడా కావాలి. దాని ఫైళ్ళన్నిటినీ ఒకేసారి ఎంచుకోండి."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bu rapor için “%@” dosyası da gerekli. Tüm dosyalarını birlikte seçin."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Цьому звіту потрібен ще файл «%@». Виберіть усі його файли одразу."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اس رپورٹ کو فائل “%@” بھی چاہیے۔ اس کی سب فائلیں ایک ساتھ چنیں۔"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Báo cáo này còn cần tệp “%@”. Hãy chọn tất cả các tệp của nó cùng lúc."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此报表还需要文件“%@”。请一次选中它的所有文件。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此報表還需要檔案「%@」。請一次選取它的所有檔案。"
      }
     }
    }

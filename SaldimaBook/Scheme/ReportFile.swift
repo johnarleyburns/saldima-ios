@@ -24,6 +24,8 @@ public struct ReportFile: Sendable, Equatable {
         public let message: String
         /// It was stopped because it did not come to an end.
         public let isEndless: Bool
+        /// Another file that it needs, or a module that is in one.
+        public var lacks: String?
     }
 
     public let text: String
@@ -69,7 +71,7 @@ public struct ReportFile: Sendable, Equatable {
     }
 
     private func telling<Value>(_ work: () throws -> Value) throws -> Value {
-        do { return try work() } catch let error as SchemeError { throw Trouble(message: error.message, isEndless: error.isFinal) }
+        do { return try work() } catch let error as SchemeError { throw Trouble(message: error.message, isEndless: error.isFinal, lacks: error.key == Self.lacking ? error.message : nil) }
     }
 
     func machine(_ book: SchemeBook, _ locale: Locale, _ limit: Int) throws -> (SchemeMachine, SchemeDesk) {
@@ -79,11 +81,12 @@ public struct ReportFile: Sendable, Equatable {
         let missing = addOthers(to: machine)
         do { _ = try machine.run(text) } catch let error as SchemeError where error.key == "unbound-variable" && !missing.names.isEmpty {
             // It may well be in the file that is not there.
-            throw SchemeError(key: error.key, message: "\(error.message) (\(missing.names.joined(separator: ", ")))", isFinal: error.isFinal)
+            throw SchemeError(key: Self.lacking, message: missing.names.joined(separator: ", "))
         }
         return (machine, desk)
     }
 
+    private static let lacking = "%lacking"
     private final class Missing { var names: [String] = [] }
 
     /// `load` and `use-modules` find what is in another file that was added, each one once.
@@ -99,9 +102,14 @@ public struct ReportFile: Sendable, Equatable {
         }
         machine.define("%load-file", 1, 1) { values, machine in
             let name = values[0].displayed
-            guard let text = others[name] else { throw SchemeError(key: "misc-error", message: name) }
+            guard let text = others[name] else { throw SchemeError(key: Self.lacking, message: name) }
             try take(name, text, machine)
             return .unspecified
+        }
+        machine.define("%file-text", 1, 1) { values, _ in
+            let name = values[0].displayed
+            guard let text = others[name] else { throw SchemeError(key: Self.lacking, message: name) }
+            return .text(text)
         }
         machine.define("%need-module", 1, 1) { values, machine in
             // "(gnucash reports util)", or that with a choice of its names.
@@ -172,12 +180,15 @@ public struct ReportFile: Sendable, Equatable {
 extension BookStore {
     /// What a file has in it, for this book. `today` is "2026-01-31".
     public nonisolated func reports(in file: ReportFile, today: String, locale: Locale) async throws -> [ReportFile.Report] {
-        try await file.reports(schemeBook(today: today), locale)
+        try await file.reports(schemeBook(today: today, for: file), locale)
     }
 
     public nonisolated func page(of id: String, in file: ReportFile, _ choices: [String: ReportChoice.Value], today: String, locale: Locale) async throws -> ReportFile.Page {
-        try await file.page(id, choices, schemeBook(today: today), locale)
+        try await file.page(id, choices, schemeBook(today: today, for: file), locale)
     }
 
-    private func schemeBook(today: String) throws -> SchemeBook { try schemeBook(now: SchemeDates.neutral(SchemeDates.time(today) ?? 0)) }
+    private func schemeBook(today: String, for file: ReportFile) throws -> SchemeBook {
+        // Plans are only worked out for a file that asks for them.
+        try schemeBook(now: SchemeDates.neutral(SchemeDates.time(today) ?? 0), showsPlans: ([file.text] + file.others.values).contains { $0.contains("instantiate-cashflow") })
+    }
 }

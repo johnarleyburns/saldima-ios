@@ -274,6 +274,26 @@ enum SchemePrelude {
         (define (hash-table-update!/default t k f default) (hash-set! t k (f (hash-ref t k default))))
         (define (hash-table-fold t f init) (hash-fold f init t))
 
+        ;; Text to read from
+        (define-record-type %input (%make-input text place) input-port? (text %input-text) (place %input-place %input-place!))
+        (define the-eof-object (%eof))
+        (define (eof-object) the-eof-object)
+        (define (open-input-string s) (%make-input s 0))
+        (define (call-with-input-string s f) (f (open-input-string s)))
+        (define (peek-char p) (if (< (%input-place p) (string-length (%input-text p))) (string-ref (%input-text p) (%input-place p)) the-eof-object))
+        (define (read-char p) (let ((c (peek-char p))) (if (not (eof-object? c)) (%input-place! p (+ 1 (%input-place p)))) c))
+        (define (get-string-all p) (let ((s (substring (%input-text p) (%input-place p)))) (%input-place! p (string-length (%input-text p))) s))
+        (define (read-string p) (get-string-all p))
+        (define (read-line p . more)
+          (if (eof-object? (peek-char p)) the-eof-object
+              (let* ((s (%input-text p)) (from (%input-place p)) (to (or (string-index s #\newline from) (string-length s))))
+                (%input-place! p (min (string-length s) (+ to 1)))
+                (substring s from to))))
+        (define get-line read-line)
+        (define (close-port p) #t)
+        (define close-input-port close-port)
+        (define close-output-port close-port)
+
         (define (with-output-to-string thunk)
           (let ((p (open-output-string))) (%with-port p thunk) (get-output-string p)))
         (define (call-with-output-string f)

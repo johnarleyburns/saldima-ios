@@ -589,6 +589,7 @@ Norbaitek GnuCasherako txosten bat idatzi du, .scm amaiera duen fitxategi batean
 4. {{Share}} menuko {{Text of the file}} aukerak fitxategiak zer egiten duen erakusten du.
 Horrelako fitxategi batek irekitako liburua irakur dezake eta orri bat marraztu. Ezin du liburua aldatu, beste fitxategirik ireki ez Internetera iritsi.
 - Grafikoak ordenagailuan baino xumeago marrazten dira.
+- Txosten batek fitxategi bat baino gehiago behar ditzake. Aukeratu denak batera.
 - Fitxategi bat ezabatzeko, irristatu haren txostena ezkerrera.
 @ reports
 

@@ -140,6 +140,17 @@ struct SchemeMore {
             guard (0...11).contains(month) else { return .int(0) }
             return .int(month == 1 ? ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0 ? 29 : 28) : [31, 0, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month])
         }
+        machine.define("gnc-sx-all-instantiate-cashflow-all", 2, 2) { values, _ in
+            let name = "gnc-sx-all-instantiate-cashflow-all", from = try SchemeBuiltins.int(values[0], name), to = try SchemeBuiltins.int(values[1], name), table = SchemeTable()
+            for entry in desk.book.planned {
+                guard let day = SchemeDates.time(entry.day), SchemeDates.end(day) >= from, day <= to else { continue }
+                for side in entry.sides {
+                    let key = SchemeValue.text(side.accountGuid.description)
+                    table.set(key, try SchemeNumbers.work(.add, table.find(key, .equal) ?? .int(0), SchemeLibrary.value(side.quantity ?? side.value), name), .equal)
+                }
+            }
+            return .table(table)
+        }
         for (name, value) in [("GNC-DENOM-AUTO", 0), ("GNC-DENOM-LCD", 48), ("GNC-DENOM-REDUCE", 32), ("GNC-DENOM-FIXED", 64), ("GNC-DENOM-SIGFIG", 80), ("QOF-DATE-FORMAT-ISO", 3)] { machine.define(name, .int(value)) }
     }
 

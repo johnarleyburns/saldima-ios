@@ -587,6 +587,7 @@ Har noen skrevet en rapport for GnuCash, i en fil som slutter på .scm? Den kan 
 4. {{Text of the file}} i menyen {{Share}} viser hva filen gjør.
 En slik fil kan lese det åpne regnskapet og tegne en side. Den kan ikke endre regnskapet, åpne andre filer eller nå internett.
 - Diagrammer tegnes enklere enn på en datamaskin.
+- En rapport kan trenge flere filer. Velg alle samtidig.
 - Sveip rapporten fra filen til venstre for å slette den.
 @ reports
 

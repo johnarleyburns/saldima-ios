@@ -359,3 +359,6 @@
 (table-of (tree 2 '(depth-limit-behavior flatten) '(parent-account-balance-mode immediate-bal)))
 (table-of (tree 2 '(initial-indent 2)))
 (table-of (gnc:make-html-acct-table/env/accts '((display-tree-depth 2)) family))
+(list (gnc-budget-get-num-periods '()) (gnc-budget-get-name '()) (gnc-budget-get-period-start-date '() 0) (gnc:budget-get-start-date '()))
+(let ((o (gnc-new-optiondb))) (gnc-register-internal-option o "S" "n" #f) (gnc-optiondb-lookup-value o "S" "n"))
+(let ((o (gnc-new-optiondb)) (seen '())) (gnc:register-multichoice-callback-option o "S" "n" "a" "tip" "x" (list (vector 'x "X") (vector 'y "Y")) (lambda (v) #t)) (gnc-optiondb-lookup-value o "S" "n"))

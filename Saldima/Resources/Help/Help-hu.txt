@@ -587,6 +587,7 @@ Valaki írt egy jelentést a GnuCashhez, .scm végű fájlban? Itt is működhet
 4. A {{Share}} menü {{Text of the file}} pontja megmutatja, mit csinál a fájl.
 Az ilyen fájl el tudja olvasni a nyitott könyvet, és oldalt tud rajzolni. A könyvet nem módosíthatja, más fájlt nem nyithat meg, és az internetet nem éri el.
 - A grafikonok egyszerűbbek, mint számítógépen.
+- Egy jelentéshez több fájl is kellhet. Válassza ki mindet egyszerre.
 - Fájl törléséhez húzza balra a jelentését.
 @ reports
 

@@ -589,6 +589,7 @@ Vai kāds ir uzrakstījis pārskatu programmai GnuCash failā, kas beidzas ar .s
 4. {{Text of the file}} izvēlnē {{Share}} rāda, ko fails dara.
 Šāds fails var lasīt atvērto grāmatu un zīmēt lapu. Tas nevar mainīt grāmatu, atvērt citus failus vai sasniegt internetu.
 - Diagrammas tiek zīmētas vienkāršāk nekā datorā.
+- Pārskatam var būt vajadzīgi vairāki faili. Izvēlieties tos visus uzreiz.
 - Lai failu izdzēstu, velciet tā pārskatu pa kreisi.
 @ reports
 

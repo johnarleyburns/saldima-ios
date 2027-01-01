@@ -1437,6 +1437,18 @@
   {
    "line": "(table-of (gnc:make-html-acct-table/env/accts '((display-tree-depth 2)) family))",
    "answer": "(((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 0) - (\"number-cell\" #f)) ((\"anchor-cell\" 6) (\"number-cell\" #f) -) ((\"anchor-cell\" 6) (\"number-cell\" #f) -))"
+  },
+  {
+   "line": "(list (gnc-budget-get-num-periods '()) (gnc-budget-get-name '()) (gnc-budget-get-period-start-date '() 0) (gnc:budget-get-start-date '()))",
+   "answer": "(0 \"\" 0 0)"
+  },
+  {
+   "line": "(let ((o (gnc-new-optiondb))) (gnc-register-internal-option o \"S\" \"n\" #f) (gnc-optiondb-lookup-value o \"S\" \"n\"))",
+   "answer": "#f"
+  },
+  {
+   "line": "(let ((o (gnc-new-optiondb)) (seen '())) (gnc:register-multichoice-callback-option o \"S\" \"n\" \"a\" \"tip\" \"x\" (list (vector 'x \"X\") (vector 'y \"Y\")) (lambda (v) #t)) (gnc-optiondb-lookup-value o \"S\" \"n\"))",
+   "answer": "x"
   }
  ]
 }

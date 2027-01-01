@@ -39,7 +39,7 @@ struct BigReportTests {
                   d)))
             """
         let clock = ContinuousClock(), start = clock.now
-        let files = try await tools.call(AddReportFile(fileName: "sum.scm", text: text)).files
+        let files = try await tools.call(AddReportFiles(files: [.init(name: "sum.scm", text: text)])).files
         let file = try #require(files.first)
         let added = clock.now, page = try await tools.call(GetFileReport(file: file.id, report: "Sum")).html
         let made = clock.now

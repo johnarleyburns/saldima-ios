@@ -549,6 +549,7 @@ enum SchemeBuiltins {
             return .unspecified
         }
         machine.define("force-output", 0, 1) { _, _ in .unspecified }
+        machine.define("%eof", 0, 0) { _, _ in .eof }
         machine.define("open-output-string", 0, 0) { _, _ in .port(SchemePort()) }
         machine.define("get-output-string", 1, 1) { values, _ in
             guard case .port(let port) = values[0] else { throw SchemeError.wrongType("get-output-string", values[0]) }

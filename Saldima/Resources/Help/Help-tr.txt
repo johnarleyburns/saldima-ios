@@ -587,6 +587,7 @@ Biri GnuCash için .scm ile biten bir dosyada rapor mu yazdı? Burada da çalı�
 4. {{Share}} menüsündeki {{Text of the file}}, dosyanın ne yaptığını gösterir.
 Böyle bir dosya açık defteri okuyup bir sayfa çizebilir. Defteri değiştiremez, başka dosyaları açamaz ve internete ulaşamaz.
 - Grafikler bilgisayardakinden daha yalın çizilir.
+- Bir rapor birden çok dosya gerektirebilir. Hepsini birlikte seçin.
 - Bir dosyayı silmek için raporunu sola kaydırın.
 @ reports
 
