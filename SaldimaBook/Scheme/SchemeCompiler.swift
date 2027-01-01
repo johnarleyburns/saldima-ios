@@ -95,7 +95,7 @@ final class SchemeCompiler {
         case if_ = "if", set = "set!", letStar = "let*", letrecStar = "letrec*", lambdaStar = "lambda*", defineStar = "define*", caseLambda = "case-lambda"
         case defineSyntax = "define-syntax", defineSyntaxRule = "define-syntax-rule", letSyntax = "let-syntax", letrecSyntax = "letrec-syntax", syntaxRules = "syntax-rules"
         case defineMacro = "define-macro", defineRecord = "define-record-type", defineValues = "define-values", letValues = "let-values", letStarValues = "let*-values", andLet = "and-let*"
-        case defineModule = "define-module", useModules = "use-modules", export, evalWhen = "eval-when", definePublic = "define-public", else_ = "else", arrow = "=>", unquote
+        case defineModule = "define-module", useModules = "use-modules", condExpand = "cond-expand", export, evalWhen = "eval-when", definePublic = "define-public", else_ = "else", arrow = "=>", unquote
         case unquoteSplicing = "unquote-splicing", dots = "...", underscore = "_"
     }
 
@@ -355,9 +355,35 @@ final class SchemeCompiler {
             block.size = inner.size
             return .block([], block)
         // All of it is there from the start, and everything can be seen.
-        case .defineModule, .useModules, .export: return .constant(.unspecified)
+        // A module can be in another file that somebody added.
+        case .defineModule, .useModules:
+            var names = form == .useModules ? Array(parts.dropFirst()) : []
+            if form == .defineModule {
+                for (place, part) in parts.enumerated() where place + 1 < parts.count { if case .keyword("use-module") = part { names.append(parts[place + 1]) } }
+            }
+            return .sequence(try names.map { try compile(.list(.symbol(symbols["%need-module"]), .list(core(.quote), $0))) } + [.constant(.unspecified)])
+        case .export: return .constant(.unspecified)
+        case .condExpand:
+            for clause in parts.dropFirst() {
+                let clause = try items(clause, 1)
+                if fits(clause[0]) { return try compile(.list([core(.begin)] + clause.dropFirst())) }
+            }
+            return .constant(.unspecified)
         case .evalWhen: return .sequence(try parts.dropFirst(2).map { try compile($0) })
         case .else_, .arrow, .unquote, .unquoteSplicing, .dots, .underscore, .syntaxRules: throw trouble("this word cannot be here", whole)
+        }
+    }
+
+    /// What a file can ask about the language.
+    private func fits(_ wish: SchemeValue) -> Bool {
+        if case .symbol(let name) = wish { return ["else", "guile", "guile-2", "guile-2.2", "guile-3", "r5rs", "r7rs", "full-unicode", "ratios"].contains(name.name) || name.name.hasPrefix("srfi-") }
+        guard let parts = wish.array, case .symbol(let name)? = parts.first else { return false }
+        switch name.name {
+        case "and": return parts.dropFirst().allSatisfy(fits)
+        case "or": return parts.dropFirst().contains(where: fits)
+        case "not": return parts.count == 2 && !fits(parts[1])
+        case "library": return true
+        default: return false
         }
     }
 

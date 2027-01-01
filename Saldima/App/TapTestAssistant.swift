@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #if DEBUG
 import Foundation
+import Synchronization
 import UIKit
 
 import SaldimaClient
@@ -75,5 +76,17 @@ struct TapTestAssistant: HTTPTransport {
         func text() -> String? { kept }
         func forget() { kept = nil }
     }
+}
+
+/// Gives without money.
+final class TapTestTips: TipStore {
+    private let given = Mutex(false)
+
+    func tips() async throws -> [Tip] { [Tip(id: Tip.products[0], name: "Supporter", price: "$9.99")] }
+    func give(_ id: String) async throws -> TipResult {
+        given.withLock { $0 = true }
+        return .given
+    }
+    var hasGiven: Bool { given.withLock { $0 } }
 }
 #endif

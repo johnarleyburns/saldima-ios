@@ -246,7 +246,8 @@ struct DocumentView: View {
                 if let one = model.document(id) { ToolbarItem(placement: .topBarTrailing) { more(one) } }
                 if let one = model.document(id), one.canEdit {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Edit") {
+                        // A pencil, so that the number of the invoice is not cut off.
+                        Button("Edit", systemImage: "pencil") {
                             model.problem = nil
                             form = DocumentFormModel(model, editing: one)
                         }

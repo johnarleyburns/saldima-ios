@@ -27,7 +27,9 @@ public struct ReportFile: Sendable, Equatable {
     }
 
     public let text: String
-    public init(text: String) { self.text = text }
+    /// Other files that it may need, by their names.
+    public let others: [String: String]
+    public init(text: String, others: [String: String] = [:]) { (self.text, self.others) = (text, others) }
 
     /// All reports of the file, with what can be chosen about each.
     func reports(_ book: SchemeBook, _ locale: Locale, limit: Int = 200_000_000) throws -> [Report] {
@@ -74,8 +76,50 @@ public struct ReportFile: Sendable, Equatable {
         let machine = try SchemeMachine(), desk = try SchemeDesk(book, locale)
         try SchemeLibrary(desk: desk, machine: machine).add()
         machine.limit = machine.steps + limit
-        _ = try machine.run(text)
+        let missing = addOthers(to: machine)
+        do { _ = try machine.run(text) } catch let error as SchemeError where error.key == "unbound-variable" && !missing.names.isEmpty {
+            // It may well be in the file that is not there.
+            throw SchemeError(key: error.key, message: "\(error.message) (\(missing.names.joined(separator: ", ")))", isFinal: error.isFinal)
+        }
         return (machine, desk)
+    }
+
+    private final class Missing { var names: [String] = [] }
+
+    /// `load` and `use-modules` find what is in another file that was added, each one once.
+    private func addOthers(to machine: SchemeMachine) -> Missing {
+        let others = others, missing = Missing()
+        var done: Set<String> = []
+        func take(_ name: String, _ text: String, _ machine: SchemeMachine) throws {
+            guard done.insert(name).inserted else { return }
+            let depth = machine.value(of: "%elsewhere") ?? .int(0)
+            machine.define("%elsewhere", .int(1))
+            defer { machine.define("%elsewhere", depth) }
+            _ = try machine.run(text)
+        }
+        machine.define("%load-file", 1, 1) { values, machine in
+            let name = values[0].displayed
+            guard let text = others[name] else { throw SchemeError(key: "misc-error", message: name) }
+            try take(name, text, machine)
+            return .unspecified
+        }
+        machine.define("%need-module", 1, 1) { values, machine in
+            // "(gnucash reports util)", or that with a choice of its names.
+            let words = (values[0].array?.first?.array ?? values[0].array ?? []).map(\.displayed), whole = "(" + words.joined(separator: " ") + ")"
+            guard let last = words.last, !["srfi", "ice-9", "rnrs", "scheme", "oop"].contains(words[0]) else { return .bool(true) }
+            let found = others.keys.sorted().first { Self.module(of: others[$0] ?? "") == whole } ?? (others[last + ".scm"] == nil ? nil : last + ".scm")
+            if let found, let text = others[found] { try take(found, text, machine) } else if !Self.known.contains(words.dropFirst().first ?? "") || words.count > 3 { missing.names.append(whole) }
+            return .bool(true)
+        }
+        return missing
+    }
+
+    /// What GnuCash itself has, of which the library knows all that it can.
+    private static let known: Set<String> = ["engine", "app-utils", "core-utils", "gnc-module", "main", "utilities", "gettext", "html", "printf", "gnome-utils", "report", "options", "json", "string", "locale"]
+
+    private static func module(of text: String) -> String? {
+        guard let start = text.range(of: "(define-module"), let open = text[start.upperBound...].firstIndex(of: "("), let close = text[open...].firstIndex(of: ")") else { return nil }
+        return "(" + text[text.index(after: open)..<close].split(whereSeparator: \.isWhitespace).joined(separator: " ") + ")"
     }
 
     private func found(_ machine: SchemeMachine) throws -> [Found] {
