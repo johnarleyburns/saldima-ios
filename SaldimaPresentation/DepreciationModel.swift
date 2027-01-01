@@ -2,6 +2,7 @@
 import Foundation
 import Observation
 
+import SaldimaBook
 import SaldimaClient
 import SaldimaCore
 
@@ -24,6 +25,11 @@ public final class DepreciationModel {
         public var until: Date
         public var expense: Guid?
         public var writtenOff: Guid?
+        /// Of a vehicle, in percent.
+        public var use = 100
+        public var isHeavy = false
+        /// As typed, once it is gone. Nothing typed is not zero.
+        public var soldFor = "", saleCosts = ""
     }
 
     public enum Side: Identifiable, Sendable {
@@ -81,11 +87,15 @@ public final class DepreciationModel {
         case .home: say("House or apartment that is rented out (27.5 years)")
         case .building: say("Shop, office or other building (39 years)")
         case .five: say("Computers, and furniture or appliances of a rental (5 years)")
+        case .vehicle: say("Car, van or truck (5 years)")
         case .seven: say("Office furniture and machines (7 years)")
         case .fifteen: say("Fences, driveways and gardens (15 years)")
         case .straight: say("The same each month, over years of your own")
         }
     }
+
+    /// With the part that is for the business, if not all of it is.
+    private static func name(of asset: DepreciatedAsset) -> String { name(of: asset.kind) + (asset.share < 100 ? ", \(asset.share)%" : "") }
 
     public func text(_ amount: Amount) -> String { AmountText.text(amount, currency: reply?.currency ?? "USD") }
     public var total: String { reply.map { text($0.total) } ?? "" }
@@ -95,7 +105,46 @@ public final class DepreciationModel {
 
     public func detail(_ card: ListAssets.Card) -> String {
         let day = Day(card.asset.since).map(when.fullDay) ?? ""
-        return [Self.name(of: card.asset.kind), day, say("Depreciated so far") + ": " + text(card.sum)].joined(separator: " \u{B7} ")
+        return [Self.name(of: card.asset), day, say("Depreciated so far") + ": " + text(card.sum)].joined(separator: " \u{B7} ")
+    }
+
+    /// Of Form 4797, whose numbers and words are English.
+    public struct SaleLine: Equatable, Identifiable, Sendable {
+        public let line: String, name: String, amount: String
+        public var id: String { name }
+    }
+
+    public func lines(_ sale: ListAssets.Sale) -> [SaleLine] {
+        var lines = [
+            SaleLine(line: "20", name: "Gross sales price", amount: text(sale.price)), SaleLine(line: "21", name: "Cost plus expense of sale", amount: text(sale.cost)),
+            SaleLine(line: "22", name: "Depreciation allowed or allowable", amount: text(sale.writtenOff)), SaleLine(line: "23", name: "Adjusted basis", amount: text(sale.basis)),
+            SaleLine(line: "24", name: "Total gain or loss", amount: text(sale.gain)),
+        ]
+        func add(_ line: String, _ name: String, _ amount: Amount) {
+            if AmountText.direction(amount) != .zero { lines.append(SaleLine(line: line, name: name, amount: text(amount))) }
+        }
+        add(sale.isShort ? "10" : "25b", sale.isShort ? "Ordinary gain or loss, held 1 year or less" : "Ordinary income from depreciation (section 1245)", sale.usual)
+        add("", "Unrecaptured section 1250 gain, taxed at 25% or less", sale.building)
+        add("2", "Section 1231 gain or loss", sale.rest)
+        return lines
+    }
+
+    public var sold: [(name: String, lines: [SaleLine])] { cards.compactMap { card in card.sale.map { (card.asset.name, lines($0)) } } }
+
+    /// What to know about a vehicle that is being typed.
+    public func advice(_ draft: Draft) -> [String] {
+        guard draft.kind == .vehicle else { return [] }
+        var advice: [String] = []
+        if draft.use <= 50 { advice.append(say("Used for the business half of the time or less, it has neither section 179 nor the special allowance.")) }
+        if !draft.isHeavy {
+            advice.append(say("Up to 6,000 pounds, the IRS limits what counts each year."))
+            if draft.allowance == 100, draft.use > 50, when.dayOf(draft.since).rawValue >= "2023" {
+                advice.append(say("With an allowance of 100%, what is over the limit of the first year counts only after the sixth."))
+            }
+        } else if draft.use > 50, let year = Int(when.dayOf(draft.since).rawValue.prefix(4)), let limit = DepreciationLimits.atOnce(in: year), let most = Amount("\(limit.heavy).00") {
+            advice.append(say("For most SUVs, section 179 takes no more than \(AmountText.text(most, currency: "USD"))."))
+        }
+        return advice
     }
 
     /// For a tax program or whoever prepares the return.
@@ -104,7 +153,12 @@ public final class DepreciationModel {
         for card in cards {
             let asset = card.asset
             let amounts = [asset.cost, asset.atOnce].map { (try? $0.written()) ?? "" }
-            lines.append([ReportModel.field(asset.name), ReportModel.field(Self.name(of: asset.kind)), amounts[0], asset.since, amounts[1], "\(asset.allowance)%", card.now.rawValue, card.sum.rawValue])
+            lines.append([ReportModel.field(asset.name), ReportModel.field(Self.name(of: asset)), amounts[0], asset.since, amounts[1], "\(asset.allowance)%", card.now.rawValue, card.sum.rawValue])
+        }
+        if !sold.isEmpty { lines += [[""], [ReportModel.field(say("Name")), "Form 4797", "", ReportModel.field(say("Amount"))]] }
+        for card in cards {
+            guard let sale = card.sale else { continue }
+            for line in self.lines(sale) { lines.append([card.asset.name, line.line, line.name, line.amount].map(ReportModel.field)) }
         }
         return lines.map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
     }
@@ -145,7 +199,7 @@ public final class DepreciationModel {
         func date(_ day: String?) -> Date? { day.flatMap(Day.init).flatMap(when.date) }
         return Draft(
             id: asset.id, isNew: false, name: asset.name, cost: typed(asset.cost), atOnce: typed(asset.atOnce), since: date(asset.since) ?? clock.now(), kind: asset.kind, years: asset.years,
-            allowance: asset.allowance, isGone: asset.until != nil, until: date(asset.until) ?? clock.now(), expense: asset.expense, writtenOff: asset.writtenOff)
+            allowance: asset.allowance, isGone: asset.until != nil, until: date(asset.until) ?? clock.now(), expense: asset.expense, writtenOff: asset.writtenOff, use: asset.share, isHeavy: asset.isHeavy == true, soldFor: asset.soldFor.map { AmountText.typed((try? $0.written()) ?? "") } ?? "", saleCosts: asset.saleCosts.map(typed) ?? "")
     }
 
     public func save(_ draft: Draft) async -> Bool {
@@ -154,7 +208,7 @@ public final class DepreciationModel {
             if text.trimmingCharacters(in: .whitespaces).isEmpty { return .zero }
             return AmountText.read(text, in: currency).flatMap { try? Money.parseExact($0.rawValue) }
         }
-        guard let cost = money(draft.cost), let atOnce = money(draft.atOnce) else {
+        guard let cost = money(draft.cost), let atOnce = money(draft.atOnce), let soldFor = money(draft.soldFor), let saleCosts = money(draft.saleCosts) else {
             problem = say("That is not an amount.")
             return false
         }
@@ -163,11 +217,12 @@ public final class DepreciationModel {
             return false
         }
         // What does not belong to its kind is not kept.
-        let isQuick = draft.kind.isAmerican && !draft.kind.isBuilding
-        let asset = DepreciatedAsset(
+        let isVehicle = draft.kind == .vehicle, isQuick = draft.kind.isAmerican && !draft.kind.isBuilding && !(isVehicle && draft.use <= 50)
+        var asset = DepreciatedAsset(
             id: draft.id, name: draft.name, cost: cost, since: when.dayOf(draft.since).rawValue, kind: draft.kind, years: draft.years, atOnce: isQuick ? atOnce : .zero,
-            allowance: isQuick ? draft.allowance : 0, until: draft.isGone ? when.dayOf(draft.until).rawValue : nil, expense: expense, writtenOff: writtenOff)
-        return await run { _ = try await $0.call(SaveAsset(asset)) }
+            allowance: isQuick ? draft.allowance : 0, until: draft.isGone ? when.dayOf(draft.until).rawValue : nil, expense: expense, writtenOff: writtenOff, use: isVehicle ? draft.use : nil, isHeavy: isVehicle ? draft.isHeavy : nil)
+        if draft.isGone, !draft.soldFor.trimmingCharacters(in: .whitespaces).isEmpty { (asset.soldFor, asset.saleCosts) = (soldFor, saleCosts) }
+        return await run { [asset] in _ = try await $0.call(SaveAsset(asset)) }
     }
 
     public func delete(_ id: Guid) async -> Bool { await run { _ = try await $0.call(DeleteAsset(id)) } }

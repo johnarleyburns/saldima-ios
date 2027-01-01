@@ -88,3 +88,18 @@ ReportModelTax.swift|Schedule E
 DepreciationView.swift|Section 179
 TaxReturnView.swift|Schedule C
 TaxReturnView.swift|Schedule E
+ReportModelTax.swift|All properties
+TaxReturnModel.swift|Schedule E
+DepreciationModel.swift|Gross sales price
+DepreciationModel.swift|Cost plus expense of sale
+DepreciationModel.swift|Adjusted basis
+DepreciationModel.swift|Total gain or loss
+DepreciationModel.swift|Ordinary gain or loss
+DepreciationModel.swift|Ordinary income from
+DepreciationModel.swift|Unrecaptured
+DepreciationModel.swift|Section 1231
+DepreciationModel.swift|Form 4797
+DepreciationView.swift|Form 4797
+ReportModelTax.swift|Schedule 1
+ReportModelTax.swift|20  IRA deduction
+ReportModelTax.swift|13  Health savings

@@ -292,6 +292,15 @@ Lehenengoaren aurretik, begiratu orriaren aukerak zure logotiporako eta amaierak
 > Zerbait gaizki kontabilizatu ondoren? {{Turn back into a draft}}, aldatu eta kontabilizatu berriro. Bezero batek jada badu, abonu-faktura bat garbiagoa da.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Zenbakiak, datak eta ohiko salmenta-zerga | business
+? kontagailua, faktura-zenbakia, aurrizkia, data-formatua, zerga lehenetsia
+1. {{More}} atalean, ukitu {{Your business}} eta gero {{Numbers, dates and sales tax}}.
+2. Aukeratu faktura berriek hasieran duten salmenta-zerga.
+3. Aukeratu datek fakturetan duten itxura.
+4. Ukitu zenbaki mota bat hurrengoa eta inguruan duena ezartzeko.
+Bere zerga duen bezeroak gorde egiten du.
+@ invoice, sales-tax
+
 ## customer-pays | Bezero batek ordaintzen duenean | invoices
 ? ordainketa, jasota, ordaindutako faktura, diru-sarrera, bezeroaren txekea
 Zure bankua lotuta badago, itxaron dirua {{Review}} atalean agertu arte. Saldimak ordaintzeke dagoen faktura batekin bat datorrela ikusten du. Ukitu {{Record payment}}.
@@ -434,7 +443,8 @@ Urteetan erabiltzen duzun zerbait aktiboa da lehenbizi. Haren kostua pixkanaka b
 3. {{More}} atalean, ukitu {{Depreciation}}, eta gero +. Idatzi zenbat kostatu zen eta noiztik erabiltzen duzun, eta aukeratu bi kontuak.
 4. Urte amaieran, ukitu {{Enter in the book}}. Horrek idazpen bakarra egiten du zerrendako guztiarentzat.
 - AEBn, alokatzen den etxe bat 27,5 urtean amortizatzen da. Idatzi haren kostua lurra kenduta, eta gehitu altzariak eta etxetresnak bereiz.
-- Section 179 eta kenkari berezia zuk zeuk gehitzen dituzu. Saldimak ez ditu autoen mugak ezagutzen.
+- Section 179 eta kenkari berezia zuk gehitzen dituzu. 6.000 libra arteko auto baterako, IRSk urtero zenbatzen dena mugatzen du. Hautatu {{Car, van or truck (5 years)}} mota eta idatzi zein zati den negoziorako.
+- Zerbait saldu duzu? Aktibatu {{Sold or given up}} eta idatzi prezioa. Zerrendak orduan irabazia edo galera erakusten du, lerroz lerro Form 4797-n bezala.
 - Beste herrialdeetan, aukeratu {{The same each month, over years of your own}}.
 Adibidea: bost urte irauten dituen $5,000ko makina batek $1,000ko amortizazioa du urtero.
 > Zerga-arauek askotan lehen urtean dena kentzen uzten dute, edo iraupen finkoak dituzte mota bakoitzerako. Galdetu zenbatekoak zure kontulariari, eta utzi liburuari jarraitzen.
@@ -503,9 +513,11 @@ AEBetarako. Eduki liburu bat negozio bakoitzerako, eta bat zure diru pertsonaler
 4. Ireki {{Schedule C (US)}} txostena. Inprimakia lerroz lerro jarraitzen du mozkin garbiraino, bikote baten ezkontide bakoitzeko zutabe batekin.
 5. Partekatu PDF gisa, edo zerga-programarako fitxategi gisa. Bikote baterako, fitxategi horrek bi inprimaki ditu.
 - Amortizazioa eta etxeko bulegoa txostenean daude, baina ez fitxategian. Sartu zerga-programan.
-- Erretiro- edo osasun-aurrezkirako kontu batera egindako transferentzia ez da gastua, beraz ez dago hemengo aitorpenean.
+- Diru pribatuaren liburu batean, hautatu zure kontuak {{IRA and HSA accounts}} atalean. Zure bankutik sartzen duzuna {{US tax return}} txostenean dago gero.
 - Bikote batena bakarrik den LLC bat banakako enpresaburutzat hartzen da ezkontza-ondasunen erkidegoa duten estatuetan soilik (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Normalean Schedule C bakar batean joaten da; beraz, aukeratu hemen banakako enpresaburua. Galdetu zure zerga-aholkulariari.
 - Alokatzen diren etxeak eta pisuak Schedule E-n joaten dira gehienetan. Aukeratu {{Rental property (Schedule E)}} eta ireki {{Schedule E (US)}} txostena.
+- Hainbat etxe? Gehitu bakoitza {{Add a property}} erabiliz. Bere zutabea du. {{Limit for losses}} atalean, idatzi zure diru-sarrerak, haiek erabakitzen baitute alokairuko galera baten zein zati zenbatzen den.
+- Salgaiak saltzen badituzu, idatzi {{Goods in stock}} atalean urte amaieran zenuena.
 > Laguntza honek liburuak nola eraman azaltzen du. Ez da zerga-aholkularitza, eta arauak desberdinak dira leku batetik bestera.
 @ taxes, equipment, owner
 
@@ -616,12 +628,22 @@ Saltzen duzunean, Saldimak mozkina akziorik zaharrenak lehenbizi joango balira b
 > {{Investment gains}} txostenak bakoitzak orain arte zer irabazi duen erakusten du.
 @ prices, currencies
 
+## lots | Bereizi erosketak sortatan | securities
+? sorta, zein akzio saldu diren, ikusi sortak, erosketa
+Sorta batek elkarrekin doana biltzen du, hala nola akzioen erosketa eta salmenta.
+1. Ireki kontua, ukitu {{More}} eta gero {{Lots}}.
+2. Ukitu + sorta berri baterako eta eman izena.
+3. Ukitu idazpen bat eta aukeratu sorta bat harentzat.
+> Fakturen eta ordainketen sortak berez sortzen dira. Ikusteko baino ez dira.
+@ shares
+
 ## prices | Eduki prezioak eguneratuta | prices
 ? kotizazioak, akzioaren prezioa, kanbio-tasa, alpha vantage, sarean
 Txostenek akzio eta beste dibisen prezio bat behar dute beren egunean.
 - {{More}} atalean, ukitu {{Prices}}, eta gero + bat idazteko.
 - Edo aktibatu {{Online prices}} Alpha Vantageren zure doako gakoarekin. Orduan prezioak zuk eskatzean begiratzen dira, eta inoiz ez bere kabuz.
 - Prezio asko batera CSV fitxategi batetik etor daitezke, {{Import lists from CSV}} aukeran.
+- {{Remove old prices}} aukerak asko kentzen ditu batera, egun bateraino.
 Erosketa bakoitzak eta truke bakoitzak ere bere eguneko prezioa uzten du.
 @ shares, currencies, csv
 

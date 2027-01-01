@@ -292,6 +292,15 @@ Birincidən əvvəl səhifənin seçimlərində loqonuza və sonda bir neçə s�
 > Uçota keçirəndən sonra səhv var? {{Turn back into a draft}}, dəyişin və yenidən uçota keçirin. Artıq müştəridədirsə, kredit-nota daha düzgündür.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Nömrələr, tarixlər və adi satış vergisi | business
+? sayğac, faktura nömrəsi, ön şəkilçi, tarix formatı, susmaya görə vergi
+1. {{More}} bölməsində {{Your business}}, sonra {{Numbers, dates and sales tax}} üzərinə toxunun.
+2. Yeni fakturaların başladığı satış vergisini seçin.
+3. Fakturalarda tarixlərin necə göründüyünü seçin.
+4. Növbəti nömrəni və ətrafındakıları təyin etmək üçün nömrə növünə toxunun.
+Öz vergisi olan müştəri onu saxlayır.
+@ invoice, sales-tax
+
 ## customer-pays | Müştəri ödəyəndə | invoices
 ? ödəniş, alındı, ödənilmiş faktura, mədaxil, müştəridən çek
 Bankınız əlaqəlidirsə, pulun {{Review}} bölməsində görünməsini gözləyin. Saldima onun ödənilməmiş fakturaya uyğun gəldiyini görür. {{Record payment}} düyməsinə toxunun.
@@ -434,7 +443,8 @@ Biznes kartı ilə şəxsi bir şey almısınız? {{Review}} bölməsində kateq
 3. {{More}} bölməsində {{Depreciation}}, sonra + düyməsinə toxunun. Neçəyə başa gəldiyini və nə vaxtdan istifadə etdiyinizi yazın, iki hesabı seçin.
 4. İlin sonunda {{Enter in the book}} düyməsinə toxunun. Siyahıdakı hər şey üçün bir qeyd yaranır.
 - ABŞ-da kirayə verilən ev 27,5 ilə silinir. Qiymətini torpaqsız yazın, mebeli və məişət texnikasını ayrıca əlavə edin.
-- Section 179 və xüsusi güzəşti özünüz əlavə edirsiniz. Saldima avtomobillər üçün hədləri bilmir.
+- Section 179 və xüsusi güzəşti özünüz əlavə edirsiniz. 6.000 funtadək avtomobil üçün IRS hər il sayılanı məhdudlaşdırır. {{Car, van or truck (5 years)}} növünü seçin və nə qədərinin biznes üçün olduğunu yazın.
+- Nəsə satmısınız? {{Sold or given up}} seçimini yandırın və qiyməti yazın. Onda siyahı mənfəəti və ya zərəri Form 4797-dəki kimi sətir-sətir göstərir.
 - Başqa ölkələrdə {{The same each month, over years of your own}} seçin.
 Nümunə: beş il işləyən $5,000-lıq maşın hər il $1,000 amortizasiyadır.
 > Vergi qaydaları çox vaxt hamısını ilk ildə çıxmağa icazə verir və ya hər növ üçün müddət təyin edir. Məbləğləri mühasibinizdən soruşun və kitabınız onları izləsin.
@@ -503,9 +513,11 @@ ABŞ üçün. Hər biznes üçün bir kitab, şəxsi pulunuz üçün bir kitab s
 4. {{Schedule C (US)}} hesabatını açın. O, formanı xalis mənfəətədək sətir-sətir izləyir, ər-arvad üçün hər birinə bir sütunla.
 5. PDF və ya vergi proqramı üçün fayl kimi paylaşın. Ər-arvad üçün həmin faylda iki forma olur.
 - Amortizasiya və ev ofisi hesabatda var, faylda yoxdur. Onları vergi proqramına daxil edin.
-- Pensiya və ya sağlamlıq əmanəti hesabına köçürmə xərc deyil, ona görə buradakı bəyannamədə yoxdur.
+- Şəxsi pul kitabında hesablarınızı {{IRA and HSA accounts}} bölməsində seçin. Bankınızdan ödədiyiniz onda {{US tax return}} hesabatında olur.
 - Yalnız ər-arvada məxsus LLC ancaq ümumi mülkiyyəti olan ştatlarda (AZ, CA, ID, LA, NV, NM, TX, WA, WI) fərdi sahibkar sayılır. Adətən bir Schedule C-də göstərilir, ona görə burada fərdi sahibkar seçin. Vergi məsləhətçinizdən soruşun.
 - Kirayə verilən ev və mənzillər çox vaxt Schedule E-də göstərilir. {{Rental property (Schedule E)}} seçin və {{Schedule E (US)}} hesabatını açın.
+- Bir neçə ev? Hər birini {{Add a property}} ilə əlavə edin. Onun öz sütunu olur. {{Limit for losses}} bölməsində gəlirinizi yazın, çünki kirayə zərərinin nə qədərinin sayılacağını o müəyyən edir.
+- Mal satırsınızsa, ilin sonunda nəyiniz olduğunu {{Goods in stock}} bölməsində yazın.
 > Bu yardım kitabların necə aparıldığını izah edir. Vergi məsləhəti deyil və qaydalar yerdən yerə fərqlənir.
 @ taxes, equipment, owner
 
@@ -616,12 +628,22 @@ Satanda Saldima mənfəəti əvvəlcə ən köhnə səhmlər getmiş kimi hesabl
 > {{Investment gains}} hesabatı hər birinin indiyədək nə qazandığını göstərir.
 @ prices, currencies
 
+## lots | Alışları lotlarda ayrı saxlayın | securities
+? lot, hansı səhmlər satılıb, lotlara bax, alış
+Lot bir-birinə aid olanları saxlayır, məsələn, səhmlərin alışı və satışı.
+1. Hesabı açın, {{More}}, sonra {{Lots}} üzərinə toxunun.
+2. Yeni lot üçün + işarəsinə toxunun və ona ad verin.
+3. Yazılışa toxunun və onun üçün lot seçin.
+> Faktura və ödəniş lotları özləri yaranır. Onlara yalnız baxmaq olar.
+@ shares
+
 ## prices | Qiymətləri aktual saxlayın | prices
 ? kotirovka, səhm qiyməti, valyuta məzənnəsi, alpha vantage, internetdə
 Hesabatlara səhmlərin və digər valyutaların öz günündəki qiyməti lazımdır.
 - {{More}} bölməsində {{Prices}}, sonra qiymət yazmaq üçün + işarəsinə toxunun.
 - Və ya Alpha Vantage-dən öz pulsuz açarınızla {{Online prices}} yandırın. Onda qiymətlər siz istəyəndə yoxlanır, heç vaxt öz-özünə yox.
 - Bir çox qiymət birdən {{Import lists from CSV}} altında CSV faylından gələ bilər.
+- {{Remove old prices}} müəyyən günədək çoxlu qiyməti birdən silir.
 Hər alış və hər mübadilə də öz gününün qiymətini qoyur.
 @ shares, currencies, csv
 

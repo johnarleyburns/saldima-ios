@@ -292,6 +292,15 @@ Enne esimest vaata lehe valikutest oma logo ja paar sõna lõppu, näiteks kuida
 > Midagi on pärast raamatusse kandmist valesti? {{Turn back into a draft}}, muuda ja kanna uuesti. Kui see on juba kliendi käes, on kreeditarve korrektsem.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Numbrid, kuupäevad ja tavaline müügimaks | business
+? loendur, arve number, eesliide, kuupäeva vorming, vaikimisi maks
+1. Jaotises {{More}} puuduta {{Your business}} ja siis {{Numbers, dates and sales tax}}.
+2. Vali müügimaks, millega uued arved algavad.
+3. Vali, kuidas kuupäevad arvetel välja näevad.
+4. Puuduta numbri liiki, et määrata järgmine number ja mis selle ümber on.
+Oma maksuga klient säilitab selle.
+@ invoice, sales-tax
+
 ## customer-pays | Kui klient maksab | invoices
 ? makse, laekumine, makstud arve, sissemakse, tšekk kliendilt
 Kui sinu pank on seotud, oota, kuni raha ilmub jaotisse {{Review}}. Saldima näeb, et see sobib maksmata arvega. Puuduta {{Record payment}}.
@@ -434,7 +443,8 @@ See, mida kasutad aastaid, on kõigepealt vara. Selle hind muutub kuluks väheha
 3. Puuduta jaotises {{More}} valikut {{Depreciation}}, siis +. Kirjuta, mis see maksis ja mis ajast seda kasutad, ning vali kaks kontot.
 4. Aasta lõpus puuduta {{Enter in the book}}. Nii tekib üks kanne kõige kohta, mis loendis on.
 - USA-s amortiseeritakse üürimaja 27,5 aastaga. Kirjuta selle hind ilma maata ning lisa mööbel ja kodumasinad eraldi.
-- Section 179 ja erimahaarvamise lisad ise. Saldima ei tunne autode piirmäärasid.
+- Section 179 ja erimahaarvamise lisad ise. Kuni 6000-naelase auto puhul piirab IRS, kui palju igal aastal loeb. Vali liik {{Car, van or truck (5 years)}} ja sisesta, kui suur osa on ettevõtte jaoks.
+- Müüsid midagi? Lülita sisse {{Sold or given up}} ja sisesta hind. Loend näitab siis kasumit või kahjumit rida-realt nagu Form 4797.
 - Teistes riikides vali {{The same each month, over years of your own}}.
 Näide: viis aastat kestev masin hinnaga $5,000 annab igal aastal $1,000 amortisatsiooni.
 > Maksureeglid lubavad sageli kõik maha arvata esimesel aastal või määravad iga liigi eluea. Küsi summasid raamatupidajalt ja las sinu raamat järgib neid.
@@ -503,9 +513,11 @@ USA jaoks. Pea iga ettevõtte jaoks üht raamatut ja üht oma isikliku raha jaok
 4. Ava aruanne {{Schedule C (US)}}. See järgib vormi rida-realt kuni puhaskasumini, paari korral veeruga kummagi abikaasa jaoks.
 5. Jaga seda PDF-ina või maksuprogrammi failina. Paari puhul on failis kaks vormi.
 - Amortisatsioon ja kodukontor on aruandes, aga mitte failis. Sisesta need maksuprogrammi.
-- Ülekanne pensioni- või tervisesäästukontole pole kulu, seega pole seda siinsel deklaratsioonil.
+- Isikliku raha raamatus vali oma kontod jaotises {{IRA and HSA accounts}}. Mida sa neile pangast maksad, on siis aruandes {{US tax return}}.
 - Ainult abielupaarile kuuluv LLC loetakse füüsilisest isikust ettevõtjaks üksnes ühisvaraga osariikides (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Tavaliselt läheb see ühele Schedule C-le, seega vali siin füüsilisest isikust ettevõtja. Küsi oma maksunõustajalt.
 - Välja üüritud majad ja korterid lähevad enamasti Schedule E-le. Vali {{Rental property (Schedule E)}} ja ava aruanne {{Schedule E (US)}}.
+- Mitu maja? Lisa igaüks nupuga {{Add a property}}. Sel on oma veerg. Jaotises {{Limit for losses}} sisesta oma sissetulek, sest see otsustab, kui suur osa üürikahjumist loeb.
+- Kui müüd kaupa, sisesta jaotises {{Goods in stock}}, mis sul aasta lõpus oli.
 > See abi selgitab, kuidas raamatuid pidada. See pole maksunõuanne ja reeglid on kohati erinevad.
 @ taxes, equipment, owner
 
@@ -616,12 +628,22 @@ Kui müüd, arvutab Saldima kasumi nii, nagu läheksid vanimad aktsiad enne. Võ
 > Aruanne {{Investment gains}} näitab, mida igaüks on seni teeninud.
 @ prices, currencies
 
+## lots | Hoia ostud partiides lahus | securities
+? partii, millised aktsiad müüdi, vaata partiisid, ost
+Partii hoiab koos kokkukuuluva, näiteks aktsiate ostu ja nende müügi.
+1. Ava konto, puuduta {{More}} ja siis {{Lots}}.
+2. Puuduta +, et luua uus partii, ja anna sellele nimi.
+3. Puuduta kannet ja vali sellele partii.
+> Arvete ja maksete partiid tekivad ise. Neid saab ainult vaadata.
+@ shares
+
 ## prices | Hoia hinnad ajakohased | prices
 ? noteeringud, aktsia hind, vahetuskurss, alpha vantage, veebis
 Aruanded vajavad aktsiate ja muude valuutade hinda nende päeval.
 - Puuduta jaotises {{More}} valikut {{Prices}}, siis +, et hind kirjutada.
 - Või lülita sisse {{Online prices}} oma tasuta Alpha Vantage’i võtmega. Hindu kontrollitakse siis, kui sa seda palud, ja mitte kunagi iseenesest.
 - Palju hindu korraga võib tulla CSV-failist, kohas {{Import lists from CSV}}.
+- {{Remove old prices}} eemaldab korraga palju hindu kuni valitud päevani.
 Ka iga ost ja iga vahetus jätab oma päeva hinna.
 @ shares, currencies, csv
 

@@ -551,7 +551,7 @@ struct BusinessTests {
         let pat = try await desk.store.addPartner(.voucher, .init(name: "Pat Example", address: ["1 Main St"], card: card), ids: ids)
         let bare = try await desk.store.addPartner(.voucher, .init(name: "No Card"), ids: ids)
         #expect(try await desk.store.partners(.voucher).map(\.number) == ["000002", "000001"])
-        #expect(try await desk.store.partners(.voucher).last?.fields == .init(name: "Pat Example", address: ["1 Main St", "", "", ""], card: card))
+        #expect(try await desk.store.partners(.voucher).last?.fields == .init(name: "Pat Example", address: ["1 Main St", "", "", ""], card: card, rate: .zero, hours: .zero))
 
         func posted(_ partner: Guid, _ lines: [DocumentLine]) async throws -> (BusinessDocument, [Posted]) {
             let id = ids.guid()

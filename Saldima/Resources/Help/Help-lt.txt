@@ -292,6 +292,15 @@ Prieš pirmąją pažiūrėkite puslapio parinktis: logotipą ir kelis žodžius
 > Po įtraukimo į apskaitą radote klaidą? {{Turn back into a draft}}, pakeiskite ir įtraukite iš naujo. Jei klientas ją jau turi, tvarkingiau išrašyti kreditinę sąskaitą.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Numeriai, datos ir įprastas pardavimo mokestis | business
+? skaitiklis, sąskaitos numeris, priešdėlis, datos formatas, numatytasis mokestis
+1. Skiltyje {{More}} bakstelėkite {{Your business}}, tada {{Numbers, dates and sales tax}}.
+2. Pasirinkite pardavimo mokestį, su kuriuo prasideda naujos sąskaitos.
+3. Pasirinkite, kaip sąskaitose atrodo datos.
+4. Bakstelėkite numerio rūšį, kad nustatytumėte kitą numerį ir kas yra aplink jį.
+Klientas, turintis savo mokestį, jį išlaiko.
+@ invoice, sales-tax
+
 ## customer-pays | Kai klientas sumoka | invoices
 ? mokėjimas, gauta, apmokėta sąskaita, įmoka, kliento čekis
 Jei bankas susietas, palaukite, kol pinigai pasirodys skiltyje {{Review}}. „Saldima“ mato, kad jie atitinka neapmokėtą sąskaitą. Bakstelėkite {{Record payment}}.
@@ -434,7 +443,8 @@ Tai, ką naudojate metų metus, pirmiausia yra turtas. Jo kaina sąnaudomis tamp
 3. Skiltyje {{More}} bakstelėkite {{Depreciation}}, tada +. Įrašykite, kiek tai kainavo ir nuo kada naudojate, ir pasirinkite abi sąskaitas.
 4. Metų pabaigoje bakstelėkite {{Enter in the book}}. Taip atsiranda vienas įrašas už viską, kas yra sąraše.
 - JAV nuomojamas namas nurašomas per 27,5 metų. Įrašykite jo kainą be žemės, o baldus ir buitinę techniką pridėkite atskirai.
-- Section 179 ir specialųjį atskaitymą pridedate patys. Saldima nežino automobiliams taikomų ribų.
+- Section 179 ir specialųjį atskaitymą pridedate patys. Automobiliui iki 6 000 svarų IRS riboja, kiek įskaitoma kasmet. Pasirinkite rūšį {{Car, van or truck (5 years)}} ir įveskite, kokia dalis skirta verslui.
+- Ką nors pardavėte? Įjunkite {{Sold or given up}} ir įveskite kainą. Sąrašas tada parodo pelną ar nuostolį eilutė po eilutės, kaip Form 4797.
 - Kitose šalyse pasirinkite {{The same each month, over years of your own}}.
 Pavyzdys: penkerius metus tarnaujanti $5,000 mašina kasmet duoda $1,000 nusidėvėjimo.
 > Mokesčių taisyklės dažnai leidžia viską atskaityti pirmaisiais metais arba nustato kiekvienos rūšies tarnavimo laiką. Dėl sumų paklauskite buhalterio, o knyga tegul jų laikosi.
@@ -503,9 +513,11 @@ Skirta JAV. Kiekvienam verslui turėkite po knygą ir dar vieną asmeniniams pin
 4. Atverkite ataskaitą {{Schedule C (US)}}. Ji eina formos eilutėmis iki grynojo pelno, o porai skirta po stulpelį kiekvienam sutuoktiniui.
 5. Pasidalykite kaip PDF arba kaip failu mokesčių programai. Poros faile yra dvi formos.
 - Nusidėvėjimas ir namų biuras yra ataskaitoje, bet ne faile. Įveskite juos mokesčių programoje.
-- Pervedimas į pensijų arba sveikatos taupymo sąskaitą nėra sąnaudos, todėl šioje deklaracijoje jo nėra.
+- Asmeninių pinigų knygoje pasirinkite savo sąskaitas skiltyje {{IRA and HSA accounts}}. Ką į jas įmokate iš savo banko, paskui bus ataskaitoje {{US tax return}}.
 - LLC, priklausanti vien porai, laikoma individualia veikla tik valstijose, kuriose turtas bendras (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Paprastai ji rašoma į vieną Schedule C, todėl čia pasirinkite individualią veiklą. Paklauskite mokesčių konsultanto.
 - Nuomojami namai ir butai dažniausiai rašomi į Schedule E. Pasirinkite {{Rental property (Schedule E)}} ir atverkite ataskaitą {{Schedule E (US)}}.
+- Keli namai? Kiekvieną pridėkite su {{Add a property}}. Jis turi savo stulpelį. Skiltyje {{Limit for losses}} įveskite savo pajamas, nes nuo jų priklauso, kiek nuomos nuostolio įskaitoma.
+- Jei parduodate prekes, skiltyje {{Goods in stock}} įveskite, ką turėjote metų pabaigoje.
 > Ši pagalba paaiškina, kaip tvarkyti knygas. Tai nėra mokesčių konsultacija, o taisyklės įvairiose vietose skiriasi.
 @ taxes, equipment, owner
 
@@ -616,12 +628,22 @@ Kai parduodate, „Saldima“ pelną skaičiuoja taip, lyg pirmiausia iškeliaut
 > Ataskaita {{Investment gains}} rodo, kiek kiekviena iki šiol uždirbo.
 @ prices, currencies
 
+## lots | Atskirkite pirkimus partijomis | securities
+? partija, kurios akcijos parduotos, peržiūrėti partijas, pirkimas
+Partija laiko kartu tai, kas susiję, pavyzdžiui, akcijų pirkimą ir jų pardavimą.
+1. Atidarykite sąskaitą, bakstelėkite {{More}}, tada {{Lots}}.
+2. Bakstelėkite +, kad sukurtumėte naują partiją, ir pavadinkite ją.
+3. Bakstelėkite įrašą ir parinkite jam partiją.
+> Sąskaitų ir mokėjimų partijos atsiranda pačios. Jas galima tik peržiūrėti.
+@ shares
+
 ## prices | Atnaujinti kainas | prices
 ? kursai, akcijos kaina, valiutos kursas, alpha vantage, internete
 Ataskaitoms reikia akcijų ir kitų valiutų kainų jų dieną.
 - Skiltyje {{More}} bakstelėkite {{Prices}}, tada +, kad įrašytumėte kainą.
 - Arba įjunkite {{Online prices}} su savo nemokamu „Alpha Vantage“ raktu. Tada kainos tikrinamos, kai paprašote, ir niekada pačios.
 - Daug kainų iš karto galima gauti iš CSV failo, ties {{Import lists from CSV}}.
+- {{Remove old prices}} iš karto pašalina daug kainų iki pasirinktos dienos.
 Kiekvienas pirkimas ir kiekvienas keitimas taip pat palieka tos dienos kainą.
 @ shares, currencies, csv
 

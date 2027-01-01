@@ -290,6 +290,15 @@ Prima della prima, guarda le opzioni della pagina per il logo e qualche parola i
 > Qualcosa di sbagliato dopo la registrazione? {{Turn back into a draft}}, cambiala e registrala di nuovo. Se il cliente l’ha già, è più pulita una nota di credito.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Numeri, date e la solita imposta sulle vendite | business
+? contatore, numero fattura, prefisso, formato data, imposta predefinita
+1. In {{More}}, tocca {{Your business}} e poi {{Numbers, dates and sales tax}}.
+2. Scegli l’imposta sulle vendite con cui iniziano le nuove fatture.
+3. Scegli che aspetto hanno le date sulle fatture.
+4. Tocca un tipo di numero per impostare il prossimo e che cosa gli sta intorno.
+Un cliente con un’imposta propria la conserva.
+@ invoice, sales-tax
+
 ## customer-pays | Quando un cliente paga | invoices
 ? pagamento, incasso, fattura pagata, versamento, assegno del cliente
 Se la tua banca è collegata, aspetta che il denaro compaia in {{Review}}. Saldima vede che corrisponde a una fattura aperta. Tocca {{Record payment}}.
@@ -432,7 +441,8 @@ Ciò che usi per anni è prima di tutto un’attività. Il suo costo diventa spe
 3. In {{More}} tocca {{Depreciation}}, poi +. Scrivi quanto è costato e da quando lo usi, e scegli i due conti.
 4. A fine anno, tocca {{Enter in the book}}. Ne nasce una sola registrazione per tutto l’elenco.
 - Negli USA una casa affittata si ammortizza in 27,5 anni. Scrivi il costo senza il terreno e aggiungi a parte mobili ed elettrodomestici.
-- La section 179 e la deduzione speciale le aggiungi tu. Saldima non conosce i limiti per le auto.
+- La section 179 e la deduzione speciale le aggiungi tu. Per un’auto fino a 6.000 libbre, l’IRS limita quanto conta ogni anno. Scegli il tipo {{Car, van or truck (5 years)}} e indica quanto è per l’attività.
+- Hai venduto qualcosa? Attiva {{Sold or given up}} e inserisci il prezzo. L’elenco mostra allora il guadagno o la perdita, riga per riga come nel Form 4797.
 - Negli altri paesi, scegli {{The same each month, over years of your own}}.
 Esempio: una macchina da 5.000 € che dura cinque anni fa 1.000 € di ammortamento all’anno.
 > Le regole fiscali a volte permettono di dedurre tutto il primo anno, o fissano durate. Chiedi gli importi al commercialista e segui quelli nel libro.
@@ -501,9 +511,11 @@ Per gli USA. Tieni un libro per ogni attività e uno per il tuo denaro privato.
 4. Apri il resoconto {{Schedule C (US)}}. Segue il modulo riga per riga fino all’utile netto, con una colonna per ogni coniuge.
 5. Condividilo come PDF o come file per i programmi fiscali. Per una coppia quel file contiene due moduli.
 - L’ammortamento e l’ufficio in casa sono nel resoconto ma non nel file. Inseriscili nel programma fiscale.
-- Un trasferimento su un conto pensione o di risparmio sanitario non è un’uscita, quindi qui non è nella dichiarazione.
+- In un libro per il denaro privato, scegli i tuoi conti in {{IRA and HSA accounts}}. Ciò che versi dalla tua banca è poi nel rapporto {{US tax return}}.
 - Una LLC che appartiene solo a una coppia conta come ditta individuale soltanto negli stati con comunione dei beni (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Di solito va su un solo Schedule C, quindi scegli qui una ditta individuale. Chiedi al tuo consulente fiscale.
 - Case e appartamenti in affitto vanno quasi sempre sullo Schedule E. Scegli {{Rental property (Schedule E)}} e apri il resoconto {{Schedule E (US)}}.
+- Più case? Aggiungi ognuna con {{Add a property}}. Ha la sua colonna. In {{Limit for losses}}, inserisci il tuo reddito, perché decide quanto di una perdita da affitto conta.
+- Se vendi merci, inserisci in {{Goods in stock}} ciò che avevi alla fine dell’anno.
 > Questo aiuto spiega come tenere i libri. Non è una consulenza fiscale, e le regole cambiano da un posto all’altro.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Quando vendi, Saldima calcola il guadagno come se uscissero prima le più vecchi
 > Il resoconto {{Investment gains}} mostra quanto ha reso ognuna finora.
 @ prices, currencies
 
+## lots | Tieni separati gli acquisti in lotti | securities
+? lotto, quali azioni sono state vendute, visualizza lotti, acquisto
+Un lotto tiene insieme ciò che va insieme, come un acquisto di azioni e la loro vendita.
+1. Apri il conto, tocca {{More}} e poi {{Lots}}.
+2. Tocca + per un nuovo lotto e dagli un nome.
+3. Tocca una registrazione e scegli un lotto per essa.
+> I lotti di fatture e pagamenti si creano da soli. Sono solo da guardare.
+@ shares
+
 ## prices | Tenere aggiornati i prezzi | prices
 ? quotazioni, prezzo delle azioni, tasso di cambio, alpha vantage, online
 Per azioni e altre valute, i resoconti hanno bisogno di un prezzo del loro giorno.
 - In {{More}}, tocca {{Prices}}, poi + per scriverne uno.
 - Oppure attiva {{Online prices}} con la tua chiave gratuita di Alpha Vantage. I prezzi si controllano quando lo chiedi, mai da soli.
 - Molti prezzi insieme possono venire da un file CSV, in {{Import lists from CSV}}.
+- {{Remove old prices}} ne toglie molti in una volta, fino a un giorno.
 Anche ogni acquisto e ogni cambio lascia un prezzo del suo giorno.
 @ shares, currencies, csv
 

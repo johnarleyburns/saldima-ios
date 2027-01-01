@@ -14,9 +14,9 @@ extension LocalBook {
         let all = try await store.documents(), documents = all.filter { $0.kind == kind }
         let isCash = try await store.isCashBasis()
         let taxes = try await store.taxTables().map(Self.shown), terms = try await store.billTerms().map(Self.shown)
-        let own = Self.card(try await store.ownBusiness()), page = try pageChoices()
+        let own = Self.card(try await store.ownBusiness()), page = try pageChoices(), rules = Self.card(try await store.businessRules())
         guard !partners.isEmpty || !documents.isEmpty else {
-            return .init(currency: currency, documents: [], partners: [], isCash: isCash, taxRates: taxes, terms: terms, own: own, page: page)
+            return .init(currency: currency, documents: [], partners: [], isCash: isCash, taxRates: taxes, terms: terms, own: own, page: page, rules: rules)
         }
         let names = Dictionary(uniqueKeysWithValues: partners.map { ($0.id, $0.fields.name) })
         let accounts = Dictionary(uniqueKeysWithValues: Self.flat(try await store.accounts()).map { ($0.account.guid, $0.account.name) })
@@ -32,8 +32,8 @@ extension LocalBook {
             isCash: isCash, taxRates: taxes, terms: terms,
             ahead: try await store.ahead().filter { $0.kind == kind }.map { .init(partnerId: $0.partner, amount: try Self.cents($0.amount), currency: $0.currency) }, own: own,
             jobs: try await store.jobs().filter { $0.kind == kind }.map {
-                .init(id: $0.id, partnerId: $0.partner, name: $0.name, reference: $0.reference, number: $0.number, isActive: $0.isActive)
-            }, costs: kind == .invoice ? try await store.costs().compactMap(Self.shown) : [], page: page)
+                .init(id: $0.id, partnerId: $0.partner, name: $0.name, reference: $0.reference, number: $0.number, isActive: $0.isActive, rate: $0.rate.num == 0 ? "" : Self.plain($0.rate) ?? "")
+            }, costs: kind == .invoice ? try await store.costs().compactMap(Self.shown) : [], page: page, rules: rules)
     }
 
     func saveJob(_ call: SaveJob) async throws -> BusinessDone {
@@ -43,11 +43,12 @@ extension LocalBook {
         guard number.isEmpty || !all.contains(where: { $0.number == number && $0.id != call.id }) else {
             throw Self.invalid(say("There is another job with the number \(number)."))
         }
+        if let rate = call.job?.rate, !rate.allSatisfy(\.isWhitespace), InvoiceNumber.money(rate).map({ $0.num >= 0 }) != true { throw Self.invalid(say("Enter a number above zero.")) }
         try await checked {
             guard let job = call.job else { return try await store.deleteJob(call.id) }
             try await store.saveJob(.init(
                 id: call.id, kind: call.kind, partner: job.partnerId, number: number, name: Self.short(job.name), reference: Self.short(job.reference),
-                isActive: job.isActive))
+                isActive: job.isActive, rate: InvoiceNumber.money(job.rate)?.normalized() ?? .zero))
         }
         return .init(id: call.id)
     }
@@ -59,6 +60,54 @@ extension LocalBook {
         card.address = card.address.split(separator: "\n").map { Self.short(String($0)) }.filter { !$0.isEmpty }.joined(separator: "\n")
         let parts = Self.parts(card)
         try await saving { try await store.setOwnBusiness(parts) }
+        return .init()
+    }
+
+    private static let datePatterns: [(style: CheckChoices.DateStyle, name: String, pattern: String)] = [
+        (.american, "us", "%m/%d/%Y"), (.british, "uk", "%d/%m/%Y"), (.european, "ce", "%d.%m.%Y"), (.iso, "iso", "%Y-%m-%d"),
+    ]
+
+    private static func card(_ rules: BusinessRules) -> BusinessRulesCard {
+        var card = BusinessRulesCard(customerTaxId: rules.customerTax, vendorTaxId: rules.vendorTax)
+        if let dates = rules.dates {
+            card.dates = dates.pattern == "%x" ? .local : datePatterns.first { $0.pattern == dates.pattern }?.style ?? .pattern
+            if card.dates == .pattern { card.pattern = dates.pattern }
+        }
+        card.counters = BusinessRulesCard.Count.allCases.compactMap { count in
+            rules.counters[counter(count)].map { .init(id: count, next: $0.next, before: $0.format.before, digits: $0.format.digits, after: $0.format.after) }
+        }
+        return card
+    }
+
+    private static func counter(_ count: BusinessRulesCard.Count) -> BookCounter {
+        switch count {
+        case .invoice: .invoice
+        case .bill: .bill
+        case .voucher: .voucher
+        case .customer: .customer
+        case .vendor: .vendor
+        case .employee: .employee
+        case .job: .job
+        }
+    }
+
+    func saveBusinessRules(_ card: BusinessRulesCard) async throws -> SaveBusinessRules.Reply {
+        let store = try opened().store
+        var rules = try await store.businessRules()
+        let old = Self.card(rules)
+        (rules.customerTax, rules.vendorTax) = (card.customerTaxId, card.vendorTaxId)
+        // What nobody touched stays as it is written.
+        if card.dates != old.dates || card.dates == .pattern && card.pattern != old.pattern {
+            let pattern = String(card.pattern.prefix(60))
+            rules.dates = card.dates == .pattern ? ("custom", pattern) : Self.datePatterns.first { $0.style == card.dates }.map { ($0.name, $0.pattern) }
+            guard card.dates != .pattern || pattern.contains("%") else { throw Self.invalid(say("Write how the date looks, such as %d %B %Y.")) }
+        }
+        for new in card.counters where !old.counters.contains(new) {
+            guard (1...999_999_999_999).contains(new.next), (0...12).contains(new.digits) else { throw Self.invalid(say("Enter a number above zero.")) }
+            rules.counters[Self.counter(new.id)] = .init(next: new.next, format: .init(before: String(new.before.prefix(40)), digits: new.digits, after: String(new.after.prefix(40))))
+        }
+        let all = rules
+        try await checked { try await store.setBusinessRules(all) }
         return .init()
     }
 
@@ -645,7 +694,8 @@ extension LocalBook {
     private static func fields(_ card: PartnerCard) -> PartnerFields {
         PartnerFields(
             name: short(card.name), contact: short(card.contact), address: card.address.prefix(4).map(short), phone: short(card.phone),
-            email: short(card.email), notes: short(card.notes), card: card.cardAccountId, extras: card.extras.map(extras))
+            email: short(card.email), notes: short(card.notes), card: card.cardAccountId, extras: card.extras.map(extras),
+            rate: card.rate.map { InvoiceNumber.money($0)?.normalized() ?? .zero }, hours: card.hours.map { InvoiceNumber.money($0)?.normalized() ?? .zero })
     }
 
     private static func extras(_ card: PartnerExtrasCard) -> PartnerExtras {
@@ -654,7 +704,7 @@ extension LocalBook {
         while extras.shipAddress.last?.isEmpty == true { extras.shipAddress.removeLast() }
         extras.discount = InvoiceNumber.money(card.discount)?.normalized() ?? .zero
         extras.credit = InvoiceNumber.money(card.creditLimit)?.normalized() ?? .zero
-        (extras.tax, extras.includesTax) = (card.taxId, card.includesTax)
+        (extras.tax, extras.includesTax, extras.isUntaxed) = (card.taxId, card.includesTax, card.taxId == nil && card.isUntaxed)
         return extras
     }
 
@@ -662,7 +712,7 @@ extension LocalBook {
         func text(_ money: Money) -> String { money.num == 0 ? "" : plain(money) ?? "" }
         return PartnerExtrasCard(
             fax: extras.fax, shipName: extras.shipName, shipAddress: extras.shipAddress, discount: text(extras.discount), creditLimit: text(extras.credit), taxId: extras.tax,
-            includesTax: extras.includesTax)
+            includesTax: extras.includesTax, isUntaxed: extras.isUntaxed)
     }
 
     private static func card(_ fields: PartnerFields, _ currency: String) -> PartnerCard {
@@ -670,7 +720,8 @@ extension LocalBook {
         while address.last?.isEmpty == true { address.removeLast() }
         return PartnerCard(
             name: fields.name, contact: fields.contact, address: address, phone: fields.phone, email: fields.email, notes: fields.notes,
-            cardAccountId: fields.card, currency: currency, extras: fields.extras.map(card))
+            cardAccountId: fields.card, currency: currency, extras: fields.extras.map(card),
+            rate: fields.rate.map { $0.num == 0 ? "" : plain($0) ?? "" }, hours: fields.hours.map { $0.num == 0 ? "" : plain($0) ?? "" })
     }
 
     /// "1.5". Nil for a third, say, which no decimal can write.

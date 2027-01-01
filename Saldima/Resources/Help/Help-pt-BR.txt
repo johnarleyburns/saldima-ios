@@ -290,6 +290,15 @@ Antes da primeira, veja as opções da página para o seu logotipo e algumas pal
 > Algo errado depois de contabilizar? {{Turn back into a draft}}, mude e contabilize de novo. Se o cliente já a tem, uma nota de crédito é mais limpa.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Números, datas e o imposto sobre vendas habitual | business
+? contador, número da fatura, prefixo, formato de data, imposto padrão
+1. Em {{More}}, toque em {{Your business}} e depois em {{Numbers, dates and sales tax}}.
+2. Escolha o imposto sobre vendas com que as novas faturas começam.
+3. Escolha como as datas aparecem nas faturas.
+4. Toque em um tipo de número para definir o próximo e o que fica em volta dele.
+Um cliente com imposto próprio continua com ele.
+@ invoice, sales-tax
+
 ## customer-pays | Quando um cliente paga | invoices
 ? pagamento, recebido, fatura paga, depósito, cheque do cliente
 Se o seu banco está vinculado, espere o dinheiro aparecer em {{Review}}. O Saldima percebe que ele combina com uma fatura em aberto. Toque em {{Record payment}}.
@@ -432,7 +441,8 @@ O que você usa por anos é primeiro um ativo. O custo vira despesa aos poucos.
 3. Em {{More}}, toque em {{Depreciation}} e depois em +. Digite quanto custou e desde quando você usa, e escolha as duas contas.
 4. No fim do ano, toque em {{Enter in the book}}. Isso faz um só lançamento para tudo o que está na lista.
 - Nos EUA, uma casa alugada é depreciada em 27,5 anos. Digite o custo sem o terreno e adicione móveis e eletrodomésticos à parte.
-- A section 179 e a dedução especial você mesmo adiciona. O Saldima não conhece os limites para carros.
+- A section 179 e a dedução especial você mesmo adiciona. Para um carro de até 6.000 libras, a IRS limita o que conta a cada ano. Escolha o tipo {{Car, van or truck (5 years)}} e digite quanto dele é para o negócio.
+- Vendeu algo? Ative {{Sold or given up}} e digite o preço. A lista mostra então o ganho ou a perda, linha por linha como no Form 4797.
 - Em outros países, escolha {{The same each month, over years of your own}}.
 Exemplo: uma máquina de R$ 5.000 que dura cinco anos dá R$ 1.000 de depreciação por ano.
 > As regras fiscais às vezes permitem deduzir tudo no primeiro ano, ou fixam prazos. Peça os valores ao seu contador e siga-os no livro.
@@ -501,9 +511,11 @@ Para os EUA. Mantenha um livro para cada negócio e outro para o seu dinheiro pe
 4. Abra o relatório {{Schedule C (US)}}. Ele segue o formulário linha por linha até o lucro líquido, com uma coluna para cada cônjuge.
 5. Compartilhe em PDF ou como arquivo para programas de impostos. Para um casal, esse arquivo tem dois formulários.
 - A depreciação e o escritório em casa estão no relatório, mas não no arquivo. Informe-os no programa de impostos.
-- Uma transferência para uma conta de aposentadoria ou de poupança para a saúde não é uma despesa, por isso não está na declaração aqui.
+- Em um livro para dinheiro pessoal, escolha suas contas em {{IRA and HSA accounts}}. O que você deposita nelas a partir do seu banco aparece então no relatório {{US tax return}}.
 - Uma LLC que pertence apenas a um casal conta como empresa individual só nos estados com comunhão de bens (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Ela costuma ir em um único Schedule C, então escolha aqui uma empresa individual. Pergunte ao seu contador.
 - Casas e apartamentos alugados geralmente vão no Schedule E. Escolha {{Rental property (Schedule E)}} e abra o relatório {{Schedule E (US)}}.
+- Várias casas? Adicione cada uma com {{Add a property}}. Ela tem sua própria coluna. Em {{Limit for losses}}, digite sua renda, porque ela decide quanto de um prejuízo de aluguel conta.
+- Se você vende mercadorias, digite em {{Goods in stock}} o que tinha no fim do ano.
 > Esta ajuda explica como manter livros. Não é consultoria fiscal, e as regras mudam de um lugar para outro.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Na venda, o Saldima calcula o ganho como se as mais antigas saíssem primeiro. V
 > O relatório {{Investment gains}} mostra quanto cada uma rendeu até agora.
 @ prices, currencies
 
+## lots | Separe as compras em lotes | securities
+? lote, quais ações foram vendidas, ver lotes, compra
+Um lote reúne o que anda junto, como uma compra de ações e a venda delas.
+1. Abra a conta, toque em {{More}} e depois em {{Lots}}.
+2. Toque em + para um novo lote e dê um nome a ele.
+3. Toque em um lançamento e escolha um lote para ele.
+> Os lotes de faturas e pagamentos se formam sozinhos. São só para olhar.
+@ shares
+
 ## prices | Manter os preços em dia | prices
 ? cotações, preço da ação, câmbio, alpha vantage, on-line
 Para ações e outras moedas, os relatórios precisam de um preço do dia deles.
 - Em {{More}}, toque em {{Prices}} e depois em + para digitar um.
 - Ou ative {{Online prices}} com a sua própria chave gratuita da Alpha Vantage. Os preços são consultados quando você pede, nunca sozinhos.
 - Muitos preços de uma vez podem vir de um arquivo CSV, em {{Import lists from CSV}}.
+- {{Remove old prices}} tira muitos de uma vez, até um dia.
 Cada compra e cada câmbio também deixa um preço do seu dia.
 @ shares, currencies, csv
 

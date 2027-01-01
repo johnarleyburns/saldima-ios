@@ -62,6 +62,26 @@ struct PartyReportTests {
         return rows
     }
 
+    /// From scripts/paid-answers.py, where GnuCash says it in detail.
+    @Test("how much of a payment each invoice got")
+    func parts() async throws {
+        let store = try await open().store
+        let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/paid.json")))
+        var found: [String: Guid] = [:]
+        for kind in BusinessKind.allCases { for one in try await store.partners(kind) { found[one.number] = one.id } }
+        for one in try await store.jobs() { found[one.number] = one.id }
+        var count = 0
+        for one in cases {
+            let party = try #require(found[one.party])
+            let report = try await store.partyReport(on: party, isJob: one.report == "Job Report", from: "2025-01-01", to: "2026-12-31", isAgedByPosting: false)
+            let mine = try report.lines.filter { $0.kind == .payment }.flatMap { line in try line.parts.map { [short(line.day), $0.number, try dollars($0.amount)] } }
+            let theirs = one.rows.filter { $0.count == 17 && $0[3] == "Payment" }.map { [$0[0], $0[12], $0[15]] }
+            #expect(mine == theirs, "\(one.report) \(one.party)")
+            count += theirs.count
+        }
+        #expect(count == 12)
+    }
+
     @Test("each cell is what GnuCash draws", arguments: ["Customer", "Vendor", "Employee", "Job"])
     func parties(kind: String) async throws {
         let (store, all) = try await open(), cases = all.filter { $0.report == kind + " Report" }

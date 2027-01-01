@@ -48,7 +48,7 @@ extension LocalBook {
             case .taxReturn, .scheduleC, .scheduleE: throw Self.invalid(say("This report is about a tax return."))
             case .several: throw Self.invalid(say("This is a page with several reports."))
             case .investments, .investmentGains, .shareLots, .averageCost: throw Self.invalid(say("This report is about shares."))
-            case .party, .customerSummary: throw Self.invalid(say("This report is about customers."))
+            case .party, .customerSummary, .receivableAging, .payableAging: throw Self.invalid(say("This report is about customers."))
             case .trialBalance:
                 var options = TrialBalanceOptions()
                 options.variation = switch choices.trial {

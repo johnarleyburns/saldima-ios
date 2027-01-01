@@ -8,6 +8,11 @@ public struct PartyReport: Equatable, Sendable {
     public struct Line: Equatable, Sendable {
         public enum Kind: Equatable, Sendable { case document, creditNote, payment }
 
+        public struct Part: Equatable, Sendable {
+            public let number: String
+            public let amount: Money
+        }
+
         public let kind: Kind
         public let day: String
         public let due: String?
@@ -23,7 +28,9 @@ public struct PartyReport: Equatable, Sendable {
         public let transaction: Guid
         public let document: Guid?
         /// The numbers of what a payment was for.
-        public let paid: [String]
+        public var paid: [String] { parts.map(\.number) }
+        /// And how much of it each of them got.
+        public let parts: [Part]
         /// Nothing of the document is open any more, today.
         public let isSettled: Bool
     }
@@ -86,11 +93,11 @@ extension BookStore {
         for one in try transactions() { all[one.guid] = one }
 
         // What each payment took off, and from which documents.
-        var paid: [Guid: (amount: Money, numbers: [String])] = [:]
+        var paid: [Guid: (amount: Money, parts: [PartyReport.Line.Part])] = [:]
         for one in documents {
             for payment in one.payments {
                 let old = paid[payment.id] ?? (.zero, [])
-                paid[payment.id] = (try Money.add(old.amount, payment.amount), old.numbers + [one.number])
+                paid[payment.id] = (try Money.add(old.amount, payment.amount), old.parts + [.init(number: one.number, amount: payment.amount.normalized())])
             }
         }
         var ahead: [(day: String, amount: Money)] = [], holders = Set(documents.compactMap(\.account))
@@ -99,11 +106,11 @@ extension BookStore {
                 ahead.append((part.day, part.amount))
                 holders.insert(part.account)
                 let old = paid[part.transaction] ?? (.zero, [])
-                paid[part.transaction] = (try Money.add(old.amount, part.amount), old.numbers)
+                paid[part.transaction] = (try Money.add(old.amount, part.amount), old.parts)
             }
         }
 
-        typealias Draft = (transaction: StoredTransaction, document: BusinessDocument?, amount: Money, numbers: [String])
+        typealias Draft = (transaction: StoredTransaction, document: BusinessDocument?, amount: Money, parts: [PartyReport.Line.Part])
         var drafts: [Guid: Draft] = [:]
         for one in documents {
             guard let id = one.transaction, let transaction = all[id] else { continue }
@@ -112,7 +119,7 @@ extension BookStore {
         // A credit note that was set against an invoice moves nothing.
         for (id, payment) in paid where drafts[id] == nil && payment.amount.num != 0 {
             guard let transaction = all[id] else { continue }
-            drafts[id] = (transaction, nil, payment.amount.negated(), payment.numbers)
+            drafts[id] = (transaction, nil, payment.amount.negated(), payment.parts)
         }
         let details = try transactionDetails(in: Set(drafts.values.flatMap { $0.transaction.splits.map(\.accountGuid) }))
         let ordered = drafts.values.sorted { one, other in
@@ -146,14 +153,14 @@ extension BookStore {
                 kind: one.document.map { $0.isCreditNote ? .creditNote : .document } ?? .payment, day: day, due: one.document?.due.map { String($0.prefix(10)) },
                 number: one.document?.number ?? details[one.transaction.guid]?.number ?? "", text: memos.joined(separator: ", "), net: nets, tax: taxes,
                 amount: one.amount.normalized(), balance: balance.normalized(), transaction: one.transaction.guid, document: one.document?.id,
-                paid: one.numbers.sorted(), isSettled: one.document?.open.num == 0))
+                parts: one.parts.sorted { $0.number < $1.number }, isSettled: one.document?.open.num == 0))
         }
         return PartyReport(
             before: before.normalized(), lines: lines, net: net.normalized(), tax: tax.normalized(), raised: raised.normalized(), lowered: lowered.normalized(),
             balance: balance.normalized(), ages: try Self.ages(documents, ahead, until: to, byPosting: isAgedByPosting, hasEdgesOfGnuCash))
     }
 
-    private static func ages(
+    static func ages(
         _ documents: [BusinessDocument], _ ahead: [(day: String, amount: Money)], until last: String, byPosting: Bool, _ hasEdgesOfGnuCash: Bool
     ) throws -> PartyReport.Ages {
         var early = try ahead.filter { $0.day.prefix(10) <= last }.map(\.amount).reduce(.zero, Money.add).negated()

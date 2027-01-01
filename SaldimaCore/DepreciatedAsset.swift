@@ -4,6 +4,8 @@
 public enum DepreciationKind: String, Codable, CaseIterable, Identifiable, Sendable {
     /// The classes of the American tax rules (MACRS), by their years.
     case five = "5", seven = "7", fifteen = "15", home = "27.5", building = "39"
+    /// A car, a van or a truck. It is in the class of five years, with limits of its own.
+    case vehicle
     /// The same each month, over years of one's own. It works in every country.
     case straight
 
@@ -33,12 +35,24 @@ public struct DepreciatedAsset: Codable, Equatable, Hashable, Identifiable, Send
     public var expense: Guid
     /// Where what was written off adds up.
     public var writtenOff: Guid
+    /// Only for a vehicle: how much of its use is for the business, in percent. Nil is all of it.
+    public var use: Int?
+    /// Only for a vehicle: it weighs more than 6,000 pounds, so that there is no limit for each year.
+    public var isHeavy: Bool?
+
+    /// What came in for it, and what the sale cost. Nil as long as nobody said it.
+    public var soldFor: Money?
+    public var saleCosts: Money?
+
+    /// What the business uses of it, from 0 to 100.
+    public var share: Int { kind == .vehicle ? min(max(use ?? 100, 0), 100) : 100 }
 
     public init(
         id: Guid, name: String, cost: Money, since: String, kind: DepreciationKind, years: Int = 10, atOnce: Money = .zero, allowance: Int = 0, until: String? = nil,
-        expense: Guid, writtenOff: Guid
+        expense: Guid, writtenOff: Guid, use: Int? = nil, isHeavy: Bool? = nil
     ) {
         (self.id, self.name, self.cost, self.since, self.kind, self.years) = (id, name, cost, since, kind, years)
         (self.atOnce, self.allowance, self.until, self.expense, self.writtenOff) = (atOnce, allowance, until, expense, writtenOff)
+        (self.use, self.isHeavy) = (use, isHeavy)
     }
 }

@@ -292,6 +292,15 @@ Sebelum faktur pertama, lihat opsi halamannya untuk logo Anda dan beberapa kata 
 > Ada yang salah setelah diposting? {{Turn back into a draft}}, ubah, lalu posting lagi. Jika pelanggan sudah menerimanya, nota kredit lebih rapi.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Nomor, tanggal, dan pajak penjualan biasa | business
+? penghitung, nomor faktur, awalan, format tanggal, pajak bawaan
+1. Di {{More}}, ketuk {{Your business}} lalu {{Numbers, dates and sales tax}}.
+2. Pilih pajak penjualan yang dipakai faktur baru sejak awal.
+3. Pilih tampilan tanggal pada faktur.
+4. Ketuk jenis nomor untuk menetapkan nomor berikutnya dan apa yang ada di sekitarnya.
+Pelanggan dengan pajak sendiri tetap memakainya.
+@ invoice, sales-tax
+
 ## customer-pays | Saat pelanggan membayar | invoices
 ? pembayaran, diterima, faktur dibayar, setoran, cek dari pelanggan
 Jika bank Anda tertaut, tunggu uangnya muncul di {{Review}}. Saldima melihat bahwa itu sesuai dengan faktur terbuka. Ketuk {{Record payment}}.
@@ -434,7 +443,8 @@ Sesuatu yang Anda pakai bertahun-tahun mula-mula adalah aset. Biayanya menjadi p
 3. Di {{More}}, ketuk {{Depreciation}}, lalu +. Ketik berapa biayanya dan sejak kapan Anda memakainya, lalu pilih kedua akun.
 4. Di akhir tahun, ketuk {{Enter in the book}}. Itu membuat satu entri untuk semua yang ada di daftar.
 - Di AS, rumah yang disewakan disusutkan selama 27,5 tahun. Ketik biayanya tanpa tanah, dan tambahkan perabot serta peralatan rumah tangga secara terpisah.
-- Section 179 dan potongan khusus Anda tambahkan sendiri. Saldima tidak mengetahui batas untuk mobil.
+- Section 179 dan potongan khusus Anda tambahkan sendiri. Untuk mobil hingga 6.000 pon, IRS membatasi yang dihitung setiap tahun. Pilih jenis {{Car, van or truck (5 years)}} dan ketik berapa bagiannya untuk usaha.
+- Menjual sesuatu? Nyalakan {{Sold or given up}} dan ketik harganya. Daftar lalu menampilkan laba atau rugi, baris demi baris seperti di Form 4797.
 - Di negara lain, pilih {{The same each month, over years of your own}}.
 Contoh: mesin seharga $5,000 yang bertahan lima tahun menghasilkan penyusutan $1,000 setiap tahun.
 > Aturan pajak sering membolehkan Anda mengurangkan semuanya pada tahun pertama, atau menetapkan umur untuk setiap jenis barang. Tanyakan jumlahnya kepada akuntan Anda, dan biarkan buku Anda mengikuti.
@@ -503,9 +513,11 @@ Untuk AS. Buat satu buku untuk setiap usaha, dan satu untuk uang pribadi Anda.
 4. Buka laporan {{Schedule C (US)}}. Laporan ini mengikuti formulir baris demi baris sampai laba bersih, dengan satu kolom untuk masing-masing suami dan istri.
 5. Bagikan sebagai PDF, atau sebagai file untuk perangkat lunak pajak. Untuk pasangan, file itu memuat dua formulir.
 - Penyusutan dan kantor di rumah ada di laporan, tetapi tidak di file. Masukkan di program pajak.
-- Transfer ke rekening pensiun atau tabungan kesehatan bukan pengeluaran, jadi tidak ada di SPT di sini.
+- Di buku untuk uang pribadi, pilih akun Anda di {{IRA and HSA accounts}}. Yang Anda setorkan dari bank lalu muncul di laporan {{US tax return}}.
 - LLC yang hanya dimiliki oleh pasangan suami istri dihitung sebagai usaha perorangan hanya di negara bagian dengan harta bersama (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Biasanya masuk ke satu Schedule C, jadi pilih usaha perorangan di sini. Tanyakan kepada konsultan pajak Anda.
 - Rumah dan apartemen yang disewakan umumnya masuk ke Schedule E. Pilih {{Rental property (Schedule E)}}, lalu buka laporan {{Schedule E (US)}}.
+- Beberapa rumah? Tambahkan masing-masing dengan {{Add a property}}. Rumah itu punya kolom sendiri. Di {{Limit for losses}}, ketik penghasilan Anda, karena itulah yang menentukan berapa bagian kerugian sewa yang dihitung.
+- Jika Anda menjual barang, ketik di {{Goods in stock}} apa yang Anda miliki pada akhir tahun.
 > Bantuan ini menjelaskan cara mengurus pembukuan. Ini bukan nasihat pajak, dan aturannya berbeda di setiap tempat.
 @ taxes, equipment, owner
 
@@ -616,12 +628,22 @@ Saat Anda menjual, Saldima menghitung laba seolah-olah saham terlama keluar lebi
 > Laporan {{Investment gains}} menunjukkan hasil masing-masing sejauh ini.
 @ prices, currencies
 
+## lots | Pisahkan pembelian dalam lot | securities
+? lot, saham mana yang dijual, lihat lot, pembelian
+Lot menyatukan yang saling terkait, seperti pembelian saham dan penjualannya.
+1. Buka akun, ketuk {{More}} lalu {{Lots}}.
+2. Ketuk + untuk lot baru dan beri nama.
+3. Ketuk sebuah entri dan pilih lot untuknya.
+> Lot faktur dan pembayaran dibuat dengan sendirinya. Lot itu hanya untuk dilihat.
+@ shares
+
 ## prices | Menjaga harga tetap mutakhir | prices
 ? kutipan, harga saham, nilai tukar, alpha vantage, online
 Laporan memerlukan harga untuk saham dan mata uang lain pada harinya.
 - Di {{More}}, ketuk {{Prices}}, lalu + untuk mengetik harga.
 - Atau nyalakan {{Online prices}} dengan kunci gratis Anda sendiri dari Alpha Vantage. Harga lalu diperiksa saat Anda memintanya, dan tidak pernah dengan sendirinya.
 - Banyak harga sekaligus dapat berasal dari file CSV, di {{Import lists from CSV}}.
+- {{Remove old prices}} menghapus banyak harga sekaligus, sampai suatu hari.
 Setiap pembelian dan setiap penukaran juga meninggalkan harga pada harinya.
 @ shares, currencies, csv
 

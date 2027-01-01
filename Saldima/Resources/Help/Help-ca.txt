@@ -290,6 +290,15 @@ Abans de la primera, mireu les opcions de la pàgina per posar-hi el logotip i u
 > Alguna cosa malament després de comptabilitzar? {{Turn back into a draft}}, canvieu-la i torneu-la a comptabilitzar. Quan el client ja la té, és més net fer una nota de crèdit.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Números, dates i l’impost sobre vendes habitual | business
+? comptador, número de factura, prefix, format de data, impost per defecte
+1. A {{More}}, toqueu {{Your business}} i després {{Numbers, dates and sales tax}}.
+2. Trieu l’impost sobre vendes amb què comencen les factures noves.
+3. Trieu com es veuen les dates a les factures.
+4. Toqueu un tipus de número per fixar el següent i què té al voltant.
+Un client amb un impost propi el conserva.
+@ invoice, sales-tax
+
 ## customer-pays | Quan paga un client | invoices
 ? pagament, rebut, factura pagada, ingrés, xec d’un client
 Si teniu el banc enllaçat, espereu que els diners surtin a {{Review}}. Saldima veu que encaixen amb una factura oberta. Toqueu {{Record payment}}.
@@ -432,7 +441,8 @@ Una cosa que feu servir durant anys és primer un actiu. El seu cost es converte
 3. A {{More}}, toqueu {{Depreciation}} i després +. Escriviu què va costar i des de quan el feu servir, i trieu els dos comptes.
 4. A final d’any, toqueu {{Enter in the book}}. Això fa un sol assentament per a tot el que hi ha a la llista.
 - Als EUA, una casa que es lloga s’amortitza en 27,5 anys. Escriviu-ne el cost sense el terreny i afegiu els mobles i els electrodomèstics a part.
-- La section 179 i la deducció especial les afegiu vosaltres. Saldima no coneix els límits per als cotxes.
+- La section 179 i la deducció especial les afegeixes tu. Per a un cotxe de fins a 6.000 lliures, la IRS limita el que compta cada any. Tria el tipus {{Car, van or truck (5 years)}} i escriu quina part és per al negoci.
+- Has venut alguna cosa? Activa {{Sold or given up}} i escriu el preu. La llista mostra llavors el guany o la pèrdua, línia per línia com al Form 4797.
 - En altres països, trieu {{The same each month, over years of your own}}.
 Exemple: una màquina de 5.000 $ que dura cinc anys són 1.000 $ d’amortització cada any.
 > Les normes fiscals sovint us deixen deduir-ho tot el primer any, o fixen els anys per a cada tipus de cosa. Demaneu els imports al comptable, i feu que el llibre els segueixi.
@@ -501,9 +511,11 @@ Per als EUA. Porteu un llibre per a cada negoci, i un altre per als diners priva
 4. Obriu l’informe {{Schedule C (US)}}. Segueix el formulari línia per línia fins al guany net, amb una columna per a cada cònjuge.
 5. Compartiu-lo com a PDF, o com a fitxer per a programes d’impostos. Per a un matrimoni, aquest fitxer conté dos formularis.
 - L’amortització i l’oficina a casa són a l’informe, però no al fitxer. Introduïu-les al programa d’impostos.
-- Una transferència a un compte de jubilació o d’estalvi per a la salut no és una despesa, així que aquí no és a la declaració.
+- En un llibre per a diners personals, tria els teus comptes a {{IRA and HSA accounts}}. El que hi ingresses des del teu banc surt llavors a l’informe {{US tax return}}.
 - Una LLC que és només d’un matrimoni compta com a empresa individual només als estats amb comunitat de béns (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Normalment va en un sol Schedule C, així que aquí trieu una empresa individual. Pregunteu-ho al vostre assessor fiscal.
 - Les cases i els pisos que es lloguen solen anar a l’Schedule E. Trieu {{Rental property (Schedule E)}} i obriu l’informe {{Schedule E (US)}}.
+- Diverses cases? Afegeix cadascuna amb {{Add a property}}. Té la seva columna. A {{Limit for losses}}, escriu els teus ingressos, perquè decideixen quina part d’una pèrdua de lloguer compta.
+- Si vens mercaderies, escriu a {{Goods in stock}} el que tenies al final de l’any.
 > Aquesta ajuda explica com es porten els llibres. No és assessorament fiscal, i les normes canvien d’un lloc a un altre.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Quan veneu, Saldima calcula el guany com si primer sortissin les accions més an
 > L’informe {{Investment gains}} mostra què ha guanyat cada una fins ara.
 @ prices, currencies
 
+## lots | Separeu les compres en lots | securities
+? lot, quines accions s’han venut, veure lots, compra
+Un lot reuneix el que va junt, com ara una compra d’accions i la seva venda.
+1. Obriu el compte, toqueu {{More}} i després {{Lots}}.
+2. Toqueu + per a un lot nou i poseu-li un nom.
+3. Toqueu un assentament i trieu-li un lot.
+> Els lots de factures i pagaments es fan sols. Només són per mirar.
+@ shares
+
 ## prices | Mantenir els preus al dia | prices
 ? cotitzacions, preu de les accions, tipus de canvi, alpha vantage, en línia
 Els informes necessiten un preu per a les accions i les altres divises en el seu dia.
 - A {{More}}, toqueu {{Prices}} i després + per escriure’n un.
 - O activeu {{Online prices}} amb la vostra clau gratuïta d’Alpha Vantage. Els preus es consulten llavors quan ho demaneu, i mai sols.
 - Molts preus alhora poden venir d’un fitxer CSV, a {{Import lists from CSV}}.
+- {{Remove old prices}} en treu molts de cop, fins a un dia.
 Cada compra i cada canvi de divisa també deixa un preu d’aquell dia.
 @ shares, currencies, csv
 

@@ -15,8 +15,11 @@ public struct Job: Equatable, Identifiable, Sendable {
     public var reference: String
     /// Only those can be chosen for something new.
     public var isActive: Bool
+    /// What an hour costs, for new lines. Zero for none.
+    public var rate: Money
 
-    public init(id: Guid, kind: BusinessKind, partner: Guid, number: String = "", name: String, reference: String = "", isActive: Bool = true) {
+    public init(id: Guid, kind: BusinessKind, partner: Guid, number: String = "", name: String, reference: String = "", isActive: Bool = true, rate: Money = .zero) {
+        self.rate = rate
         self.id = id
         self.kind = kind
         self.partner = partner

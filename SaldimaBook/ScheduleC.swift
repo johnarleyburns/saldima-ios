@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SaldimaCore
 
-/// Schedule C of Form 1040 in the order of the form, with the lines that it adds up. The numbers are those of the form for 2025.
+/// Schedule C of Form 1040 in the order of the form, with the lines that it adds up. The numbers are those of the form of its year, from 2025 on.
 public struct ScheduleC: Equatable, Sendable {
     public struct Part: Equatable, Sendable {
         public let account: Guid
@@ -57,7 +57,7 @@ extension TaxSchedule {
             if Int(line.code) == TaxLine.reportOnly {
                 for sheet in sheets {
                     guard let extra = extras[sheet.account], extra.line.form == Self.businessForm else { continue }
-                    found[extra.copy, default: [:]][extra.line.line, default: []].append(try part(sheet))
+                    found[extra.copy, default: [:]][extra.line.line(in: year), default: []].append(try part(sheet))
                 }
                 continue
             }
@@ -65,55 +65,31 @@ extension TaxSchedule {
             if known.code == 302 || known.code == 305 {
                 others[line.copy, default: []] += try line.payers.map { ($0.name ?? "Bad debts", try $0.sheets.map { try part($0) }) }
                 if found[line.copy] == nil { found[line.copy] = [:] }
-            } else if let place = Self.places[known.code] {
+            } else if let place = known.code == 312 && isOf2026 ? "16c" : Self.places[known.code] {
                 found[line.copy, default: [:]][place, default: []] += try sheets.map { try part($0, percent: known.code == 294 ? settings.meals : 100) }
             }
         }
         return try found.keys.sorted().map { copy in
-            try Self.form(copy, found[copy] ?? [:], others[copy] ?? [], columns: isCouple ? 3 : 1, showsUnused: showsUnused)
+            try Self.form(copy, found[copy] ?? [:], others[copy] ?? [], columns: isCouple ? 3 : 1, showsUnused: showsUnused, isOf2026: isOf2026, stock: stock(copy, settings))
         }
     }
 
-    static let rentalForm = "Schedule E"
+    /// The year whose forms count: the one in which the time begins.
+    public var year: Int { Int(from.prefix(4)) ?? 0 }
+    /// Since then the interest on a loan for a vehicle has a line of its own.
+    var isOf2026: Bool { year >= 2026 }
 
-    /// One for each house or apartment: the first part of Schedule E, without the names and the limits for losses.
-    public func scheduleE(extras: [Guid: TaxExtraMark] = [:], showsUnused: Bool = false) throws -> [ScheduleC] {
-        var found: [Int: [String: [ScheduleC.Part]]] = [:]
-        for line in lines {
-            let sheets = line.payers.flatMap(\.sheets)
-            if Int(line.code) == TaxLine.reportOnly {
-                for sheet in sheets {
-                    guard let extra = extras[sheet.account], extra.line.form == Self.rentalForm else { continue }
-                    found[extra.copy, default: [:]][extra.line.line, default: []].append(.init(account: sheet.account, amounts: [sheet.total.normalized()]))
-                }
-            } else if let known = line.known, known.form == Self.rentalForm, let place = Self.rentalPlaces[known.code] {
-                found[line.copy, default: [:]][place, default: []] += sheets.map { .init(account: $0.account, amounts: [$0.total.normalized()]) }
-            }
-        }
-        return try found.keys.sorted().map { copy in
-            var rows: [ScheduleC.Row] = []
-            func add(_ line: String, _ name: String) throws -> Money {
-                let parts = found[copy]?[line] ?? [], total = try Self.sum(parts.flatMap(\.amounts))
-                if !parts.isEmpty || showsUnused { rows.append(.init(line: line, name: name, amounts: [total], parts: parts, isSum: false)) }
-                return total
-            }
-            let income = try Money.add(add("3", "Rents received"), add("4", "Royalties received"))
-            var costs = Money.zero
-            for (line, name) in Self.rentalCosts { costs = try Money.add(costs, add(line, name)) }
-            rows.append(.init(line: "20", name: "Total expenses", amounts: [costs.normalized()], parts: [], isSum: true))
-            rows.append(.init(line: "21", name: "Income or loss", amounts: [try Money.subtract(income, costs).normalized()], parts: [], isSum: true))
-            return .init(copy: copy, sections: [.init(part: "E", rows: rows)])
+    /// What was in stock, for the first business, as a whole or with the shares of both.
+    private func stock(_ copy: Int, _ settings: TaxSettings) throws -> [[Money]]? {
+        let now = settings.stock(in: year)
+        guard copy == 1, now.start != nil || now.end != nil else { return nil }
+        return try [now.start, now.end].map { amount in
+            let whole = (amount ?? .zero).normalized()
+            guard settings.use == .jointVenture else { return [whole] }
+            let first = try Self.share(whole, settings.share)
+            return [whole, first, try Money.subtract(whole, first).normalized()]
         }
     }
-
-    private static let rentalPlaces: [Int: String] = [
-        326: "3", 327: "4", 328: "5", 329: "6", 330: "7", 331: "8", 332: "9", 333: "10", 502: "11", 334: "12", 335: "13", 336: "14", 337: "15", 338: "16", 339: "17", 341: "19",
-    ]
-    private static let rentalCosts = [
-        ("5", "Advertising"), ("6", "Auto and travel"), ("7", "Cleaning and maintenance"), ("8", "Commissions"), ("9", "Insurance"), ("10", "Legal and other professional fees"),
-        ("11", "Management fees"), ("12", "Mortgage interest paid to banks"), ("13", "Other interest"), ("14", "Repairs"), ("15", "Supplies"), ("16", "Taxes"), ("17", "Utilities"),
-        ("18", TaxExtra.rental.name), ("19", "Other"),
-    ]
 
     /// For a couple the file has a form for each of the two: 1 and 2 for the first business, 3 and 4 for the second.
     public func dividedForCouple(_ settings: TaxSettings) throws -> TaxSchedule {
@@ -154,7 +130,7 @@ extension TaxSchedule {
     ]
 
     private static func form(
-        _ copy: Int, _ found: [String: [ScheduleC.Part]], _ others: [(name: String, parts: [ScheduleC.Part])], columns: Int, showsUnused: Bool
+        _ copy: Int, _ found: [String: [ScheduleC.Part]], _ others: [(name: String, parts: [ScheduleC.Part])], columns: Int, showsUnused: Bool, isOf2026: Bool, stock: [[Money]]?
     ) throws -> ScheduleC {
         let nothing = [Money](repeating: .zero, count: columns)
         func add(_ left: [Money], _ right: [Money]) throws -> [Money] { try zip(left, right).map { try Money.add($0, $1).normalized() } }
@@ -167,21 +143,27 @@ extension TaxSchedule {
         func sum(_ line: String, _ name: String, _ amounts: [Money]) -> ScheduleC.Row { .init(line: line, name: name, amounts: amounts, parts: [], isSum: true) }
 
         let goods = try [("36", "Purchases"), ("37", "Cost of labor"), ("38", "Materials and supplies"), ("39", "Other costs")].compactMap { try row($0.0, $0.1) }
-        let sold = try goods.reduce(nothing) { try add($0, $1.amounts) }
+        let begin = stock?[0] ?? nothing, left = stock?[1] ?? nothing, available = try goods.reduce(begin) { try add($0, $1.amounts) }
+        let sold = try less(available, left)
         let named = try others.map { other in ScheduleC.Row(line: "", name: other.name, amounts: try total(other.parts), parts: other.parts, isSum: false) }
         let other = try named.reduce(nothing) { try add($0, $1.amounts) }
 
         let receipts = try total(found["1"] ?? []), returns = try total(found["2"] ?? [])
         let net = try less(receipts, returns), gross = try less(net, sold), income = try add(gross, try total(found["6"] ?? []))
-        let isMade = !goods.isEmpty || showsUnused
+        let isMade = !goods.isEmpty || showsUnused || stock != nil
         let first = [
             try row("1", "Gross receipts or sales"), try row("2", "Returns and allowances"), sum("3", "Line 1 less line 2", net), isMade ? sum("4", "Cost of goods sold (line 42)", sold) : nil,
             sum("5", "Gross profit", gross), try row("6", "Other income"), sum("7", "Gross income", income),
         ].compactMap(\.self)
 
-        let costs: [(String, String)] = [
+        let interest = isOf2026 ? [("16b", "Interest: vehicle loan"), ("16c", "Interest: other")] : [("16b", "Interest: other")]
+        var costs: [(String, String)] = [
             ("8", "Advertising"), ("9", "Car and truck expenses"), ("10", "Commissions and fees"), ("11", "Contract labor"), ("12", "Depletion"), ("13", TaxExtra.depreciation.name),
-            ("14", "Employee benefit programs"), ("15", "Insurance (other than health)"), ("16a", "Interest: mortgage"), ("16b", "Interest: other"), ("17", "Legal and professional services"),
+            ("14", "Employee benefit programs"), ("15", "Insurance (other than health)"), ("16a", "Interest: mortgage"),
+        ]
+        costs += interest
+        costs += [
+            ("17", "Legal and professional services"),
             ("18", "Office expense"), ("19", "Pension and profit-sharing plans"), ("20a", "Rent: vehicles, machinery, equipment"), ("20b", "Rent: other business property"),
             ("21", "Repairs and maintenance"), ("22", "Supplies"), ("23", "Taxes and licenses"), ("24a", "Travel"), ("24b", "Deductible meals"), ("25", "Utilities"), ("26", "Wages"),
             ("27a", TaxExtra.energy.name),
@@ -194,7 +176,12 @@ extension TaxSchedule {
         second.append(sum("31", "Net profit or loss", try less(tentative, home?.amounts ?? nothing)))
 
         var sections: [ScheduleC.Section] = [.init(part: "I", rows: first), .init(part: "II", rows: second)]
-        if isMade { sections.append(.init(part: "III", rows: goods + [sum("42", "Cost of goods sold", sold)])) }
+        var stocked = goods
+        if stock != nil {
+            stocked.insert(sum("35", "Inventory at beginning of year", begin), at: 0)
+            stocked += [sum("40", "Lines 35 to 39", available), sum("41", "Inventory at end of year", left)]
+        }
+        if isMade { sections.append(.init(part: "III", rows: stocked + [sum("42", "Cost of goods sold", sold)])) }
         if !named.isEmpty || showsUnused { sections.append(.init(part: "V", rows: named + [sum("48", "Total other expenses", other)])) }
         return .init(copy: copy, sections: sections)
     }

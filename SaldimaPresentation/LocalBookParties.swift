@@ -21,10 +21,32 @@ extension LocalBook {
                 return .init(
                     kind: kind, day: day, due: line.due.flatMap(Day.init), number: line.number, text: line.text, net: try line.net.map(Self.cents),
                     tax: try line.tax.map(Self.cents), amount: try Self.cents(line.amount), balance: try Self.cents(line.balance), paid: line.paid,
-                    isSettled: line.isSettled)
+                    paidAmounts: try line.parts.map { try Self.cents($0.amount) }, isSettled: line.isSettled)
             },
             net: try Self.cents(report.net), tax: try Self.cents(report.tax), raised: try Self.cents(report.raised), lowered: try Self.cents(report.lowered),
             balance: try Self.cents(report.balance), ages: try ([report.ages.ahead, report.ages.notDue] + report.ages.late).map(Self.cents))
+    }
+
+    func aging(_ call: RunAging) async throws -> RunAging.Reply {
+        let store = try opened().store, choices = call.choices, own = try await currency(of: store)
+        let rows = try await store.aging(
+            ofReceivables: call.isReceivable, on: call.day.rawValue, isAgedByPosting: choices.isAgedByPosting, order: AgingOrder(rawValue: choices.order.rawValue) ?? .name,
+            isDescending: choices.isDescending, showsSettled: choices.showsSettled)
+        func amounts(_ row: AgingRow) -> [Money] { [row.ages.ahead, row.ages.notDue] + row.ages.late + [row.total] }
+        let codes = Set(rows.map(\.partner.currency)).sorted { ($0 == own ? "" : $0) < ($1 == own ? "" : $1) }
+        return .init(groups: try codes.map { code in
+            let these = rows.filter { $0.partner.currency == code }
+            let total = try these.reduce([Money](repeating: .zero, count: 7)) { sum, row in try zip(sum, amounts(row)).map { try Money.add($0, $1) } }
+            return .init(
+                currency: code,
+                rows: try these.map { row in
+                    let fields = row.partner.fields
+                    return .init(
+                        partner: row.partner.id, name: fields.name, address: ([fields.contact] + fields.address + [fields.phone, fields.email]).filter { !$0.isEmpty },
+                        amounts: try amounts(row).map(Self.cents))
+                },
+                total: try total.map(Self.cents))
+        })
     }
 
     func customers(_ call: RunCustomers) async throws -> RunCustomers.Reply {

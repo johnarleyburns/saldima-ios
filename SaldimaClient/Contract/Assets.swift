@@ -9,6 +9,22 @@ public struct ListAssets: ToolCall, Equatable {
 
     public init(_ year: Int) { self.year = year }
 
+    /// The lines of Form 4797.
+    public struct Sale: Codable, Equatable, Sendable {
+        public let price: Amount, cost: Amount, writtenOff: Amount, basis: Amount, gain: Amount
+        /// Comes back as usual income.
+        public let usual: Amount
+        /// Of a building, taxed at no more than 25 percent.
+        public let building: Amount
+        public let rest: Amount
+        public let isShort: Bool
+
+        public init(price: Amount, cost: Amount, writtenOff: Amount, basis: Amount, gain: Amount, usual: Amount, building: Amount, rest: Amount, isShort: Bool) {
+            (self.price, self.cost, self.writtenOff, self.basis, self.gain) = (price, cost, writtenOff, basis, gain)
+            (self.usual, self.building, self.rest, self.isShort) = (usual, building, rest, isShort)
+        }
+    }
+
     public struct Card: Codable, Equatable, Identifiable, Sendable {
         public let asset: DepreciatedAsset
         /// In all the years before.
@@ -17,9 +33,14 @@ public struct ListAssets: ToolCall, Equatable {
         /// With this year.
         public let sum: Amount
 
+        /// Only in the year in which it was sold.
+        public let sale: Sale?
+
         public var id: Guid { asset.id }
 
-        public init(asset: DepreciatedAsset, before: Amount, now: Amount, sum: Amount) { (self.asset, self.before, self.now, self.sum) = (asset, before, now, sum) }
+        public init(asset: DepreciatedAsset, before: Amount, now: Amount, sum: Amount, sale: Sale? = nil) {
+            (self.asset, self.before, self.now, self.sum, self.sale) = (asset, before, now, sum, sale)
+        }
     }
 
     public struct Reply: Codable, Equatable, Sendable {

@@ -78,6 +78,34 @@ public struct DeletePrice: ToolCall, Equatable {
     public struct Reply: Codable, Equatable, Sendable { public init() {} }
 }
 
+/// Many at once, up to a day.
+public struct DeleteOldPrices: ToolCall, Equatable {
+    public static let name = "delete_old_prices"
+
+    public enum Keep: String, Codable, CaseIterable, Identifiable, Sendable {
+        case none, lastOfWeek, lastOfMonth, lastOfQuarter, lastOfYear
+        public var id: Self { self }
+    }
+
+    public let to: Day
+    /// Nil for all.
+    public let unit: UnitCard?
+    public let keep: Keep
+    public let alsoTyped: Bool
+    /// Only says how many there are.
+    public let isTrial: Bool
+
+    public init(to: Day, unit: UnitCard?, keep: Keep, alsoTyped: Bool, isTrial: Bool) {
+        (self.to, self.unit, self.keep, self.alsoTyped, self.isTrial) = (to, unit, keep, alsoTyped, isTrial)
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let count: Int
+
+        public init(count: Int) { self.count = count }
+    }
+}
+
 /// What one unit of a currency was worth in another on a day, as a fraction.
 public struct GetRate: ToolCall, Equatable {
     public static let name = "get_rate"

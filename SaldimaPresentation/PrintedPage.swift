@@ -221,8 +221,8 @@ extension BusinessModel {
         let isDraft = one.posted == nil && !isCash
         var facts: [PrintedPage.Fact] = []
         if !isDraft {
-            facts.append(.init(name: say("Date"), value: dayText(isCash ? one.opened : one.posted ?? one.opened)))
-            if has(.due), let due = one.due, !one.isCreditNote { facts.append(.init(name: say("Due"), value: dayText(due))) }
+            facts.append(.init(name: say("Date"), value: printedDay(isCash ? one.opened : one.posted ?? one.opened)))
+            if has(.due), let due = one.due, !one.isCreditNote { facts.append(.init(name: say("Due"), value: printedDay(due))) }
         }
         if has(.reference), !one.reference.isEmpty { facts.append(.init(name: word(.reference), value: one.reference)) }
         if has(.terms), let terms = terms(one.termsId) { facts.append(.init(name: say("Terms"), value: terms.name)) }
@@ -239,7 +239,7 @@ extension BusinessModel {
         sums.append(.init(name: word(.total), value: money(total)))
         for paid in one.payments where has(.payments) {
             guard let amount = Self.sum([paid.amount]) else { continue }
-            sums.append(.init(name: say("Payment on \(dayText(paid.date))"), value: text(amount.negated())))
+            sums.append(.init(name: say("Payment on \(printedDay(paid.date))"), value: text(amount.negated())))
         }
         var due = total
         if let card = one.card, let paid = Self.sum([card]), let whole = Self.sum([total]), let rest = try? Money.subtract(whole, paid) {
@@ -258,7 +258,7 @@ extension BusinessModel {
             own: [own.name, own.address, own.phone, own.fax, own.email, own.website, own.taxNumber].filter { !$0.isEmpty },
             rows: one.lines.map { line in
                 PrintedPage.Row(
-                    date: dayText(line.date), text: line.text, quantity: AmountText.typed(line.quantity), price: price(line.price),
+                    date: printedDay(line.date), text: line.text, quantity: AmountText.typed(line.quantity), price: price(line.price),
                     discount: line.discount.map { discount in
                         discount.isPercent ? AmountText.typed(discount.amount) + "%" : price(discount.amount)
                     } ?? "", isTaxed: line.tax != nil, amount: money(line.amount), unit: line.action,
@@ -272,7 +272,7 @@ extension BusinessModel {
             if !look.contact.isEmpty { page.closing.append([look.contact, own.contact, own.phone, own.email].filter { !$0.isEmpty }.joined(separator: " ")) }
             if one.posted != nil, Self.sum([one.open])?.num == 0, !page.more.received.isEmpty { page.closing.append(page.more.received) }
             page.closing.append(look.closing)
-            if page.more.saysDay { page.closing.append(say("Printed on \(when.fullDay(when.dayOf(clock.now())))")) }
+            if page.more.saysDay { page.closing.append(say("Printed on \(printedDay(when.dayOf(clock.now())))")) }
             (page.logo, page.logoHeight) = (look.logo, look.logoHeight ?? page.logoHeight)
         }
         return page
@@ -283,5 +283,6 @@ extension BusinessModel {
 
     public func savePage(_ page: PageChoices) async -> Bool { await run { _ = try await $0.call(SavePageChoices(page: page)) } }
 
+    public func saveRules(_ rules: BusinessRulesCard) async -> Bool { await run { _ = try await $0.call(SaveBusinessRules(rules)) } }
     public func saveOwn(_ card: BusinessCard) async -> Bool { await run { _ = try await $0.call(SaveBusinessCard(card: card)) } }
 }

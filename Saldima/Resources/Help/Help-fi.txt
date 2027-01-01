@@ -290,6 +290,15 @@ Katso ennen ensimmäistä sivun valintoja: logosi ja muutama sana loppuun, esime
 > Huomasitko virheen kirjaamisen jälkeen? {{Turn back into a draft}}, muuta se ja kirjaa uudelleen. Kun asiakas on saanut sen, hyvityslasku on siistimpi.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Numerot, päivämäärät ja tavallinen arvonlisävero | business
+? laskuri, laskun numero, etuliite, päivämäärän muoto, oletusvero
+1. Napauta kohdassa {{More}} ensin {{Your business}} ja sitten {{Numbers, dates and sales tax}}.
+2. Valitse arvonlisävero, jolla uudet laskut alkavat.
+3. Valitse, miltä päivämäärät näyttävät laskuissa.
+4. Napauta numeron lajia, niin voit asettaa seuraavan ja sen ympärillä olevan tekstin.
+Asiakas, jolla on oma vero, pitää sen.
+@ invoice, sales-tax
+
 ## customer-pays | Kun asiakas maksaa | invoices
 ? maksu, saatu, maksettu lasku, talletus, asiakkaan sekki
 Jos pankkisi on yhdistetty, odota, että rahat näkyvät kohdassa {{Review}}. Saldima näkee, että ne sopivat avoimeen laskuun. Napauta {{Record payment}}.
@@ -432,7 +441,8 @@ Se, mitä käytät vuosia, on ensin omaisuutta. Sen hinta muuttuu kuluksi vähit
 3. Napauta kohdassa {{More}} {{Depreciation}} ja sitten +. Kirjoita, mitä se maksoi ja mistä lähtien olet käyttänyt sitä, ja valitse kaksi tiliä.
 4. Napauta vuoden lopussa {{Enter in the book}}. Siitä syntyy yksi kirjaus kaikesta, mitä luettelossa on.
 - Yhdysvalloissa vuokratalo poistetaan 27,5 vuodessa. Kirjoita sen hinta ilman tonttia ja lisää kalusteet ja kodinkoneet erikseen.
-- Lisäät section 179:n ja erityispoiston itse. Saldima ei tunne autojen ylärajoja.
+- Section 179:n ja erityispoiston lisäät itse. Enintään 6 000 paunan autolle IRS rajoittaa sitä, mitä lasketaan kunakin vuonna. Valitse laji {{Car, van or truck (5 years)}} ja kirjoita, kuinka suuri osa on yritykselle.
+- Myitkö jotain? Kytke {{Sold or given up}} päälle ja kirjoita hinta. Luettelo näyttää silloin voiton tai tappion rivi riviltä kuten Form 4797.
 - Valitse muissa maissa {{The same each month, over years of your own}}.
 Esimerkki: 5 000 maksanut kone, joka kestää viisi vuotta, tuo 1 000 poistoa joka vuosi.
 > Verosäännöt antavat joskus vähentää kaiken ensimmäisenä vuonna, tai niissä on kiinteät ajat eri asioille. Kysy summat kirjanpitäjältäsi ja anna kirjanpitosi seurata niitä.
@@ -501,9 +511,11 @@ Yhdysvaltoja varten. Pidä yhtä kirjaa kutakin yritystä varten ja yhtä yksity
 4. Avaa raportti {{Schedule C (US)}}. Se seuraa lomaketta rivi riviltä nettotulokseen asti, ja avioparilla kummallakin on oma sarake.
 5. Jaa se PDF:nä tai tiedostona vero-ohjelmaa varten. Avioparin tiedostossa on kaksi lomaketta.
 - Poistot ja kotitoimisto ovat raportissa mutta eivät tiedostossa. Kirjoita ne vero-ohjelmaan.
-- Siirto eläke- tai terveyssäästötilille ei ole meno, joten se ei näy täällä veroilmoituksella.
+- Yksityisten rahojen kirjassa valitse tilisi kohdassa {{IRA and HSA accounts}}. Mitä maksat niihin pankistasi, on sitten raportissa {{US tax return}}.
 - Yksin pariskunnalle kuuluva LLC lasketaan yhden henkilön yritykseksi vain osavaltioissa, joissa omaisuus on yhteistä (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Se menee yleensä yhdelle Schedule C:lle, joten valitse tässä yhden henkilön yritys. Kysy veroneuvojaltasi.
 - Vuokralle annetut talot ja asunnot menevät useimmiten Schedule E:lle. Valitse {{Rental property (Schedule E)}} ja avaa raportti {{Schedule E (US)}}.
+- Useita taloja? Lisää jokainen kohdassa {{Add a property}}. Se saa oman sarakkeen. Kirjoita tulosi kohtaan {{Limit for losses}}, sillä ne ratkaisevat, kuinka paljon vuokraustappiosta lasketaan.
+- Jos myyt tavaroita, kirjoita kohtaan {{Goods in stock}}, mitä sinulla oli vuoden lopussa.
 > Tämä ohje selittää, miten kirjanpitoa pidetään. Se ei ole veroneuvontaa, ja säännöt vaihtelevat paikasta toiseen.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Kun myyt, Saldima laskee voiton kuin vanhimmat osakkeet menisivät ensin. Voit k
 > Raportti {{Investment gains}} näyttää, mitä kukin on tähän mennessä tuottanut.
 @ prices, currencies
 
+## lots | Pidä ostot erillään erissä | securities
+? erä, mitkä osakkeet myytiin, näytä erät, osto
+Erä pitää yhdessä sen, mikä kuuluu yhteen, kuten osakkeiden oston ja niiden myynnin.
+1. Avaa tili, napauta {{More}} ja sitten {{Lots}}.
+2. Luo uusi erä napauttamalla + ja anna sille nimi.
+3. Napauta kirjausta ja valitse sille erä.
+> Laskujen ja maksujen erät syntyvät itsestään. Niitä voi vain katsoa.
+@ shares
+
 ## prices | Pidä hinnat ajan tasalla | prices
 ? kurssit, osakekurssi, valuuttakurssi, alpha vantage, verkosta
 Raportit tarvitsevat osakkeille ja muille valuutoille hinnan omalta päivältään.
 - Napauta kohdassa {{More}} {{Prices}} ja kirjoita hinta painikkeella +.
 - Tai kytke päälle {{Online prices}} omalla ilmaisella Alpha Vantage -avaimellasi. Hinnat haetaan silloin, kun pyydät, eikä koskaan itsestään.
 - Monta hintaa kerralla voi tulla CSV-tiedostosta, kohdassa {{Import lists from CSV}}.
+- {{Remove old prices}} poistaa monta kerralla valittuun päivään asti.
 Jokainen osto ja valuutanvaihto jättää myös oman päivänsä hinnan.
 @ shares, currencies, csv
 

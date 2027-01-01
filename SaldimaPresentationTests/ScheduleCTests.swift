@@ -87,7 +87,13 @@ struct ScheduleCTests {
             "Part III: Cost of Goods Sold", "36  Purchases | $200.00", "-Purchases | $200.00", "42  Cost of goods sold | $200.00",
             "Part V: Other Expenses", "Software | $40.00", "48  Total other expenses | $40.00",
         ])
-        #expect(form.caveat?.hasPrefix("Only the part of the meals that can be deducted is counted. Lines 35 and 41") == true)
+        #expect(form.caveat?.hasPrefix("Only the part of the meals that can be deducted is counted. If you keep goods in stock") == true)
+        var stocked = model.settings
+        stocked.stock = ["2025": Stock(end: try Money(num: 300, denom: 1)), "2026": Stock(end: try Money(num: 120, denom: 1))]
+        await model.save(stocked)
+        let lines = text(await report())
+        #expect(lines.contains("35  Inventory at beginning of year | $300.00") && lines.contains("40  Lines 35 to 39 | $500.00") && lines.contains("41  Inventory at end of year | $120.00"))
+        #expect(lines.contains("4  Cost of goods sold (line 42) | $380.00") && lines.contains("42  Cost of goods sold | $380.00") && lines.contains("5  Gross profit | $570.01"))
         #expect(form.txf?.contains("N294\r\nC1\r\nL1\r\n$-33.33") == true && form.txf?.contains("C2") == false)
         #expect(form.csv.contains("\nSchedule C,31,Net profit or loss,,558.34\n") && form.html().contains("31  Net profit or loss"))
     }

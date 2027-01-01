@@ -17,6 +17,8 @@ public struct ReportSettings: Codable, Equatable, Sendable {
     public var budgeting = BudgetChoices()
     public var capitalizes = true
     public var feeWord = "Fee"
+    /// Nil as long as nobody chose anything.
+    public var aging: AgingChoices?
     /// The reports on a page with several. One without a name is called what it is.
     public var parts: [SavedReport]?
 

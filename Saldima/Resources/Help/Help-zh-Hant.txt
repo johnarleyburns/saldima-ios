@@ -290,6 +290,15 @@ Saldima 通過 FinTS 直接與德國銀行通訊，中間沒有任何第三方�
 > 過帳後發現錯誤？使用{{Turn back into a draft}}，更改後重新過帳。如果客戶已經收到，開貸項通知單更規範。
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | 編號、日期和常用銷售稅 | business
+? 計數器，發票編號，前綴，日期格式，預設稅
+1. 在{{More}}中點一下{{Your business}}，再點一下{{Numbers, dates and sales tax}}。
+2. 選擇新發票一開始使用的銷售稅。
+3. 選擇發票上日期的樣子。
+4. 點一下一種編號，設定下一個編號及其前後的文字。
+有自己稅率的客戶會保留它。
+@ invoice, sales-tax
+
 ## customer-pays | 客戶付款時 | invoices
 ? 付款, 收到, 已付發票, 存款, 客戶支票
 如果已關聯銀行，請等款項出現在{{Review}}中。Saldima 會發現它與一張未結髮票相符。點一下{{Record payment}}。
@@ -432,7 +441,8 @@ Saldima 不計算工資稅。這由工資服務機構或您的會計完成。以
 3. 在 {{More}} 中點一下 {{Depreciation}}，再點一下 +。輸入成本和開始使用的日期，並選擇兩個科目。
 4. 年底點一下 {{Enter in the book}}。列表中的所有項目會合成一筆分錄。
 - 在美國，出租的房屋按 27.5 年折舊。請輸入不含土地的成本，並另外新增家具和家電。
-- section 179 和特別扣除額由您自行新增。Saldima 不掌握汽車的限額。
+- section 179 和特別扣除額由您自己新增。6,000 磅以下的車輛，IRS 限制每年可算的金額。請選擇類型 {{Car, van or truck (5 years)}}，並輸入業務使用的比例。
+- 賣了東西？開啟 {{Sold or given up}} 並輸入價格。清單會像 Form 4797 那樣逐行顯示獲利或虧損。
 - 在其他國家，請選擇 {{The same each month, over years of your own}}。
 例如：一台 5,000 元的機器使用五年，每年折舊 1,000 元。
 > 稅法有時允許第一年全部扣除，或規定了各類物品的年限。請向會計詢問金額，並照此記帳。
@@ -501,9 +511,11 @@ Saldima 不計算工資稅。這由工資服務機構或您的會計完成。以
 4. 打開報表 {{Schedule C (US)}}。它按表格逐行列到淨利，夫妻各有一欄。
 5. 以 PDF 或報稅軟體檔案的形式分享。夫妻的檔案中有兩份表格。
 - 折舊和家庭辦公室在報表中，但不在檔案中。請在報稅軟體中輸入。
-- 轉入退休帳戶或健康儲蓄帳戶的錢不是支出，所以這裡的申報表中沒有。
+- 在個人帳本中，請在 {{IRA and HSA accounts}} 中選擇您的帳戶。您從銀行存入的金額就會出現在報表 {{US tax return}} 中。
 - 僅歸夫妻二人所有的 LLC，只有在實行夫妻共同財產制的州(AZ, CA, ID, LA, NV, NM, TX, WA, WI)才算個人獨資經營。它通常填在一份 Schedule C 上，因此這裡請選擇個人獨資經營。請諮詢稅務顧問。
 - 出租的房屋和公寓大多填在 Schedule E 上。選擇 {{Rental property (Schedule E)}}，並打開報表 {{Schedule E (US)}}。
+- 有幾處房子？用 {{Add a property}} 逐一新增，每處都有自己的一欄。在 {{Limit for losses}} 中輸入您的收入，因為出租虧損能算多少由它決定。
+- 如果您銷售商品，請在 {{Goods in stock}} 中輸入年末的庫存。
 > 本說明講解如何記帳，不是稅務建議，各地規定也不相同。
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Saldima 不計算工資稅。這由工資服務機構或您的會計完成。以
 > 報表{{Investment gains}}顯示每隻證券到目前為止的收益。
 @ prices, currencies
 
+## lots | 用批次區分每次買入 | securities
+? 批次，賣出了哪些股票，檢視批次，買入
+批次把屬於一起的內容放在一起，例如一次股票買入和它的賣出。
+1. 打開科目，點一下{{More}}，再點一下{{Lots}}。
+2. 點一下 + 新增批次並命名。
+3. 點一下一筆分錄，為它選擇批次。
+> 發票和付款的批次會自動產生，只供檢視。
+@ shares
+
 ## prices | 保持價格最新 | prices
 ? 報價, 股價, 匯率, alpha vantage, 線上
 報表需要股票和其他貨幣在相應日期的價格。
 - 在{{More}}中，點一下{{Prices}}，再點一下 + 輸入一個價格。
 - 或者用您自己的免費 Alpha Vantage 金鑰開啟{{Online prices}}。只有在您要求時才會查詢，不會自動進行。
 - 大量價格可以通過{{Import lists from CSV}}從 CSV 檔案匯入。
+- {{Remove old prices}}可以一次移除截至某天的許多價格。
 每次買入和每次換匯也會留下當天的價格。
 @ shares, currencies, csv
 

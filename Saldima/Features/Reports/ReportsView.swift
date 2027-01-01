@@ -234,7 +234,7 @@ struct ReportView: View {
         .opens($opened, app: app, session: session)
         .sheet(isPresented: $showsOptions) { ReportOptionsView(app: app, accounts: overview.overview?.accounts ?? [], model: model, saved: session?.savedReports) }
         .searchable(text: $words, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text("In this report"))
-        .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, business: business, name: model.title) { model.html(isRightToLeft: $0, paper: $1) } }
+        .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, business: business, name: model.title, html: { model.html(isRightToLeft: $0, paper: $1) }, drawn: [model]) }
     }
 
     /// Which budget, and which of its periods.
@@ -280,7 +280,7 @@ private struct ReportOptionsView: View {
     @State private var name = ""
     @Environment(\.dismiss) private var dismiss
 
-    private var hasTable: Bool { !model.hasDetails && !model.report.isPortfolio && ![.shareLots, .averageCost, .trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
+    private var hasTable: Bool { !model.hasDetails && !model.report.isAging && !model.report.isPortfolio && ![.shareLots, .averageCost, .trialBalance, .equityStatement, .cashFlow, .transactionBreakdown].contains(model.report) }
     private var isIncome: Bool { model.report == .incomeStatement || model.report == .profitAndLoss || model.report == .budgetIncome }
     private var parts: [StatementPart] {
         model.report == .balanceSheet ? [.assets, .liabilities, .equity] : isIncome ? [.income, .expenses] : []
@@ -298,6 +298,7 @@ private struct ReportOptionsView: View {
                     }
                 }
                 if model.report == .customerSummary { customers }
+                if model.report.isAging { aging }
                 if model.report.isPortfolio { portfolio }
                 if model.report == .shareLots { lots }
                 if model.report == .averageCost {
@@ -542,6 +543,18 @@ private struct ReportOptionsView: View {
         }
     }
 
+    private var aging: some View {
+        Section {
+            Picker("In order of", selection: $model.aging.order) {
+                ForEach(AgingChoices.Order.allCases) { Text(ReportModel.name(of: $0)).tag($0) }
+            }
+            Toggle("Last ones first", isOn: $model.aging.isDescending)
+            Toggle("Also who owes nothing", isOn: $model.aging.showsSettled)
+            Toggle("Count from the day of the invoice", isOn: $model.aging.isAgedByPosting)
+            Toggle("Addresses", isOn: $model.aging.showsAddress)
+        }
+    }
+
     private var customers: some View {
         Section {
             Picker("In order of", selection: $model.customers.order) {
@@ -693,6 +706,10 @@ struct ReportPrintView: View {
     let name: String
     /// From right to left or not, and what stands around it.
     let html: (Bool, ReportPaper) -> String
+    /// The reports that are drawn. Their pictures come before the numbers.
+    var drawn: [ReportModel] = []
+    /// It has its pictures in it.
+    var isPage = false
     @State private var pdf: Data?
     @State private var showsLook = false
     @Environment(\.dismiss) private var dismiss
@@ -708,23 +725,36 @@ struct ReportPrintView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
-                ToolbarItem(placement: .secondaryAction) { Button("Look", systemImage: "paintpalette") { showsLook = true } }
+                if !isPage { ToolbarItem(placement: .secondaryAction) { Button("Look", systemImage: "paintpalette") { showsLook = true } } }
                 ToolbarItem(placement: .primaryAction) { if let pdf { PdfFile(data: pdf, name: name).link } }
             }
         }
         .coveredWhenAway(app)
         .task {
             if !business.isKnown { await business.load() }
-            draw(business.reportPaper)
+            if isPage {
+                pdf = await PagePrinter.pdf(ofPage: html(direction == .rightToLeft, business.reportPaper), isLetter: locale.measurementSystem == .us)
+            } else {
+                draw(business.reportPaper)
+            }
         }
-        .onChange(of: business.reportPaper) { _, paper in if pdf != nil { draw(paper) } }
+        .onChange(of: business.reportPaper) { _, paper in if pdf != nil, !isPage { draw(paper) } }
         .sheet(isPresented: $showsLook) { ReportLookView(app: app, business: business) }
+    }
+
+    private var charts: [PagePrinter.Chart] {
+        drawn.compactMap { report in
+            report.picture.map { picture in
+                .init(title: report.title, covers: report.covers, view: AnyView(
+                    ReportChart(picture: picture, title: report.title).environment(\.locale, locale).environment(\.layoutDirection, direction)))
+            }
+        }
     }
 
     private func draw(_ paper: ReportPaper) {
         let isRightToLeft = direction == .rightToLeft
         let logo = paper.logo.flatMap(UIImage.init).map { PagePrinter.Logo(image: $0, height: CGFloat(paper.logoHeight), place: isRightToLeft ? 1 : 0) }
-        pdf = PagePrinter.pdf(html(isRightToLeft, paper), isLetter: locale.measurementSystem == .us, logo: logo)
+        pdf = PagePrinter.pdf(html(isRightToLeft, paper), isLetter: locale.measurementSystem == .us, logo: logo, charts: charts)
     }
 }
 

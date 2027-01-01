@@ -290,6 +290,15 @@ Sonra bunu alışkanlık edinin: haftada bir {{Review}} sayfasını temizleyin, 
 > Muhasebeleştirdikten sonra bir yanlış mı var? {{Turn back into a draft}}, değiştirin ve yeniden muhasebeleştirin. Müşterinin eline geçtiyse kredi notu daha temizdir.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Numaralar, tarihler ve olağan satış vergisi | business
+? sayaç, fatura numarası, ön ek, tarih biçimi, varsayılan vergi
+1. {{More}} içinde {{Your business}}, sonra {{Numbers, dates and sales tax}} öğesine dokunun.
+2. Yeni faturaların başladığı satış vergisini seçin.
+3. Tarihlerin faturalarda nasıl göründüğünü seçin.
+4. Sonraki numarayı ve çevresinde ne olduğunu ayarlamak için bir numara türüne dokunun.
+Kendi vergisi olan müşteri onu korur.
+@ invoice, sales-tax
+
 ## customer-pays | Bir müşteri ödediğinde | invoices
 ? ödeme, alındı, ödenmiş fatura, yatırma, müşteri çeki
 Bankanız bağlıysa paranın {{Review}} sayfasında görünmesini bekleyin. Saldima onun açık bir faturaya uyduğunu görür. {{Record payment}} düğmesine dokunun.
@@ -432,7 +441,8 @@ Yıllarca kullandığınız bir şey önce bir varlıktır. Maliyeti azar azar g
 3. {{More}} sayfasında {{Depreciation}}, sonra + seçeneğine dokunun. Kaça mal olduğunu ve ne zamandan beri kullandığınızı yazın, iki hesabı seçin.
 4. Yıl sonunda {{Enter in the book}} seçeneğine dokunun. Listedeki her şey için tek bir kayıt oluşur.
 - ABD’de kiraya verilen bir ev 27,5 yılda amorti edilir. Maliyetini arsa hariç yazın, mobilya ve ev aletlerini ayrıca ekleyin.
-- Section 179 ve özel indirimi kendiniz eklersiniz. Saldima otomobil sınırlarını bilmez.
+- Section 179 ve özel indirimi siz eklersiniz. 6.000 pounda kadar bir otomobil için IRS her yıl sayılacak tutarı sınırlar. {{Car, van or truck (5 years)}} türünü seçin ve ne kadarının işletme için olduğunu yazın.
+- Bir şey mi sattınız? {{Sold or given up}} ayarını açın ve fiyatı yazın. Liste o zaman kazancı veya zararı Form 4797'deki gibi satır satır gösterir.
 - Diğer ülkelerde {{The same each month, over years of your own}} seçeneğini seçin.
 Örnek: beş yıl dayanan 5.000 $’lık bir makine, her yıl 1.000 $ amortismandır.
 > Vergi kuralları çoğu zaman tamamını ilk yıl düşmenize izin verir ya da her tür için sabit ömürler belirler. Tutarları muhasebecinize sorun ve defteriniz onlara uysun.
@@ -501,9 +511,11 @@ ABD içindir. Her işletme için bir defter, kişisel paranız için ayrı bir d
 4. {{Schedule C (US)}} raporunu açın. Net kâra kadar formu satır satır izler; çiftlerde her eş için bir sütun vardır.
 5. Onu PDF ya da vergi yazılımı dosyası olarak paylaşın. Çiftlerde bu dosyada iki form bulunur.
 - Amortisman ve ev ofisi raporda vardır, ama dosyada yoktur. Onları vergi programına girin.
-- Emeklilik ya da sağlık birikim hesabına yapılan aktarma gider değildir, bu yüzden burada beyannamede yer almaz.
+- Kişisel paranızın defterinde hesaplarınızı {{IRA and HSA accounts}} altında seçin. Bankanızdan yatırdıklarınız o zaman {{US tax return}} raporunda yer alır.
 - Yalnızca bir çifte ait olan LLC, sadece mal ortaklığı olan eyaletlerde (AZ, CA, ID, LA, NV, NM, TX, WA, WI) tek kişilik işletme sayılır. Genellikle tek bir Schedule C’ye yazılır, bu yüzden burada tek kişilik işletmeyi seçin. Vergi danışmanınıza sorun.
 - Kiraya verilen ev ve daireler çoğunlukla Schedule E’ye yazılır. {{Rental property (Schedule E)}} seçeneğini seçin ve {{Schedule E (US)}} raporunu açın.
+- Birkaç eviniz mi var? Her birini {{Add a property}} ile ekleyin. Kendi sütunu olur. {{Limit for losses}} altına gelirinizi yazın, çünkü kira zararının ne kadarının sayılacağını o belirler.
+- Mal satıyorsanız yıl sonunda elinizde ne olduğunu {{Goods in stock}} altına yazın.
 > Bu yardım defterin nasıl tutulduğunu anlatır. Vergi danışmanlığı değildir ve kurallar yerden yere değişir.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Sattığınızda Saldima kârı önce en eski hisseler gitmiş gibi hesaplar. Ba
 > {{Investment gains}} raporu her birinin şimdiye kadar ne kazandırdığını gösterir.
 @ prices, currencies
 
+## lots | Alımları lotlarda ayrı tutun | securities
+? lot, hangi hisseler satıldı, lotları görüntüle, alım
+Lot, hisse alımı ve satışı gibi birbirine ait olanları bir arada tutar.
+1. Hesabı açın, {{More}} ve sonra {{Lots}} öğesine dokunun.
+2. Yeni lot için + işaretine dokunun ve ona bir ad verin.
+3. Bir kayda dokunun ve onun için bir lot seçin.
+> Fatura ve ödeme lotları kendiliğinden oluşur. Yalnızca bakmak içindir.
+@ shares
+
 ## prices | Fiyatları güncel tutun | prices
 ? kotasyon, hisse fiyatı, döviz kuru, alpha vantage, çevrimiçi
 Raporların, hisseler ve diğer para birimleri için o günkü bir fiyata ihtiyacı vardır.
 - {{More}} sayfasında {{Prices}}, sonra fiyat yazmak için + işaretine dokunun.
 - Ya da {{Online prices}} seçeneğini Alpha Vantage’dan aldığınız ücretsiz anahtarla açın. Fiyatlar o zaman siz istediğinizde denetlenir, asla kendiliğinden değil.
 - Bir kerede birçok fiyat, {{Import lists from CSV}} altında bir CSV dosyasından gelebilir.
+- {{Remove old prices}} bir güne kadarki birçok fiyatı tek seferde kaldırır.
 Her alım ve her döviz değişimi de o günün fiyatını bırakır.
 @ shares, currencies, csv
 

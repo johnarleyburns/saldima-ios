@@ -14,6 +14,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case budgetReport, budgetIncome, budgetBalance, budgetFlow, budgetChart
     /// What each customer brought in, asked for with `RunCustomers`.
     case customerSummary
+    /// Who owes, and whom is owed, by how late it is. Asked for with `RunAging`.
+    case receivableAging, payableAging
     /// What shares are worth, and what they brought, asked for with `RunPortfolio`.
     case investments, investmentGains
     /// By when they were bought, asked for with `RunShareLots`.
@@ -59,6 +61,7 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     }
     /// About the American tax return.
     public var isTaxReturn: Bool { self == .taxReturn || isTaxForm }
+    public var isAging: Bool { self == .receivableAging || self == .payableAging }
     /// It follows a form line by line.
     public var isTaxForm: Bool { self == .scheduleC || self == .scheduleE }
     /// Its days are still to come.
