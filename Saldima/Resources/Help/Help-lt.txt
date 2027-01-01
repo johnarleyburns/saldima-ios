@@ -1,0 +1,762 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% The help of Saldima, written for it and taken from nowhere else.
+% "# " begins a group, "## id | title | feature" a page, "? " words that also find it, "1. " a step, "- " a point,
+% "> " something good to know, "@ " pages that go with it. {{Words}} are the words of a button, in the language of the app.
+
+# Pirmieji žingsniai
+
+## saldima | Ką daro „Saldima“
+? apie, privatumas, paskyra, kaina, neprisijungus
+„Saldima“ tvarko namų ūkio arba mažo verslo knygas jūsų „iPhone“. Knygoje yra jūsų sąskaitos, viskas, kas į jas atėjo ir iš jų išėjo, jūsų išrašytos ir gautos sąskaitos bei iš viso to sudaromos ataskaitos.
+Nėra prisijungimo ir nėra serverio. Knyga yra failas šiame „iPhone“, užšifruotas jūsų prieigos kodu. Tai tokios pat rūšies failas, kokį naudoja „GnuCash“ kompiuteryje, todėl bet kada galite jį pasiimti.
+- {{Accounts}} rodo, ką turite, esate skolingi, uždirbate ir išleidžiate.
+- {{Review}} – čia jūsų banko operacijos laukia kategorijos.
+- {{Receipts}} saugo jūsų kvitų nuotraukas.
+- {{More}} išvardija viską, ką gali „Saldima“.
+- {{Find}} ieško jūsų knygoje, visose funkcijose ir šioje pagalboje.
+> Jūsų knyga yra tik šiame „iPhone“. Atsarginę kopiją nustatykite pirmąją savaitę.
+@ start, double, backup
+
+## start | Pradėti naują knygą | -
+? nauja, pradžia, sąranka, sąskaitų planas, šablonas, pavyzdys
+1. Skiltyje {{Accounts}} bakstelėkite knygas viršuje kairėje, tada {{Start a new book}}.
+2. Suteikite pavadinimą, pavyzdžiui, savo verslo, ir pasirinkite valiutą, kuria gyvenate.
+3. Pasirinkite {{Starting accounts}}, artimas jūsų veiklai. Vėliau galite pakeisti kiekvieną iš jų.
+4. Bakstelėkite {{Start}}.
+Tada įveskite, ką turite šiandien: atverkite kiekvieną banko sąskaitą, kortelę ir paskolą per {{Show all accounts}} arba pridėkite jas su + ir įrašykite likutį ties {{In it so far}} arba {{Owed so far}}.
+> Pasirinkite pradžios dieną, pavyzdžiui, pirmąją mėnesio arba metų. Viskas, kas buvo iki jos, sudėta į tuos pirmuosius likučius.
+Jei pirmiausia norite apsižiūrėti, atverkite pavyzdinę knygą. Joje nieko tikro nėra, ją galite pašalinti skiltyje {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Atverti „GnuCash“ knygą | -
+? importuoti, gnucash failas, kompiuteris, xml, sqlite, perkelti
+1. Padėkite „GnuCash“ failą ten, kur jį mato programėlė „Failai“, pavyzdžiui, „iCloud Drive“.
+2. Skiltyje {{Accounts}} bakstelėkite knygas viršuje kairėje, tada {{Open a GnuCash file or backup}}.
+3. Pasirinkite failą.
+„Saldima“ dirba su kopija. Jūsų pradinis failas nekeičiamas, nebent paprašote „Saldima“ jį sinchronizuoti.
+> Atveriami ir kaip XML, ir kaip SQLite įrašyti failai. Jei jūsų knyga yra MySQL arba PostgreSQL duomenų bazėje, pirmiausia įrašykite ją kaip XML „GnuCash“ kompiuteryje.
+@ step, backup
+
+## double | Kaip veikia dvejybinis įrašas
+? debetas, kreditas, buhalterija, pagrindai, likutis, lygtis, mokytis
+Pinigai niekada neatsiranda ir nedingsta. Jie keliauja iš vienos sąskaitos į kitą. Todėl kiekvienas įrašas turi bent dvi puses, ir jų suma visada lygi nuliui.
+- Kortele perkate popieriaus už $20: biuro reikmenyse $20 daugiau, kortelės skola $20 didesnė.
+- Klientas sumoka jums $500: banke $500 daugiau ir $500 pajamų.
+- Perkeliate $300 į santaupas: vienoje sąskaitoje $300 mažiau, kitoje $300 daugiau. Nieko neuždirbta ir neišleista.
+Tai, ką turite, atėmus tai, ką esate skolingi, yra jūsų. Buhalteriai tai vadina nuosavu kapitalu. Pajamos jį didina, o sąnaudos mažina.
+„Saldima“ programėlėje žodžių debetas ir kreditas jums nereikia. Kas jų nori: debetas didina tai, ką turite, ir sąnaudas, kreditas didina tai, ką esate skolingi, kapitalą ir pajamas.
+> Jei abi pusės neduoda nulio, kažkas pamiršta. „Saldima“ tokio įrašo neįrašo.
+@ accounts, expense, kinds
+
+## kinds | Penkios sąskaitų rūšys
+? turtas, įsipareigojimai, kapitalas, pajamos, sąnaudos, tipas, kategorija
+- Turtas – tai, ką turite: banko sąskaitos, grynieji, įranga ir tai, ką jums dar skolingi klientai.
+- Įsipareigojimai – tai, ką esate skolingi: kreditinės kortelės, paskolos, surinkti mokesčiai ir neapmokėtos gautos sąskaitos.
+- Nuosavas kapitalas – tai, kas lieka jums: ką įnešėte, ką išėmėte, ir ankstesnių metų pelnas.
+- Pajamos – iš kur ateina pinigai: pardavimai, atlygis, palūkanos.
+- Sąnaudos – kam pinigai išleidžiami: nuoma, reikmenys, kelionės.
+Turtas, įsipareigojimai ir kapitalas turi likutį bet kurią dieną. Tai jūsų balansas. Pajamos ir sąnaudos skaičiuojamos per laiką, pavyzdžiui, mėnesį. Tai jūsų pelno (nuostolių) ataskaita.
+> Kategorija taip pat yra sąskaita. Kai „Saldima“ prašo kategorijos, ji rodo jūsų pajamų ir sąnaudų sąskaitas.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Pridėti ir tvarkyti sąskaitas | accounts
+? nauja sąskaita, sąskaitų planas, kategorija, pervadinti, perkelti, trinti, slėpti, grupė, kodas
+1. Skiltyje {{Accounts}} bakstelėkite {{Show all accounts}}, tada naujos sąskaitos mygtuką viršuje.
+2. Įrašykite pavadinimą ir pasirinkite rūšį.
+3. Ties {{Inside}} pasirinkite sąskaitą, kuriai ji priklauso, pavyzdžiui, Sąnaudos.
+4. Bakstelėkite {{Save}}.
+Norėdami pakeisti sąskaitą, sąraše palaikykite ant jos pirštą ir bakstelėkite {{Edit account}}. Ten taip pat galite sunumeruoti vidines sąskaitas, suteikti spalvą, paslėpti arba ištrinti. Jei joje yra operacijų, būsite paklausti, kur jas perkelti.
+- Mažiau sąskaitų lengviau tvarkyti. Pridėkite, kai norite matyti jos sumą ataskaitoje.
+- Sąskaita, kuri tik grupuoja kitas, pati operacijų nepriima.
+- Paslėpkite tai, ko nebenaudojate. Istorija lieka.
+{{Add starting accounts…}}, esantis {{All accounts}} meniu, prideda sąskaitų kitai jūsų gyvenimo daliai, pavyzdžiui, verslui arba nuomojamam namui. Tai, ką turite, lieka kaip yra.
+@ kinds, limits, merge
+
+# Kiekvieną dieną
+
+## expense | Įvesti sąnaudas arba pajamas | -
+? pridėti, naujas įrašas, užrašyti, išleisti, pirkimas, pardavimas, ranka, operacija, išlaidos
+1. Skiltyje {{Accounts}} bakstelėkite + viršuje.
+2. Pasirinkite {{Expense}}, {{Income}} arba {{Transfer}}.
+3. Įrašykite sumą ir kam ji buvo skirta.
+4. Pasirinkite sąskaitą, iš kurios arba į kurią mokėta, ir kategoriją.
+5. Patikrinkite datą ir bakstelėkite {{Save}}.
+Ties {{More}} galite pridėti numerį, pavyzdžiui, čekio, ir pastabas.
+> Jei bankas susietas, to reikia tik gryniesiems ir tam, ko bankas nemato. Visa kita ateina į {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Padalyti vieną mokėjimą į kelias kategorijas | -
+? kelios, dalyti, dalys, prekybos centras, daug kategorijų
+Viename kvite dažnai būna ne vienas dalykas: popierius biurui ir pietūs.
+1. Pradėkite naują įrašą arba atverkite esamą ir bakstelėkite {{Edit}}.
+2. Bakstelėkite {{Split…}}.
+3. Kiekvienai eilutei nurodykite kategoriją ir sumą. Paskutinė eilutė gauna likutį, kol ten ko nors neįrašote.
+4. Jei reikia daugiau, bakstelėkite {{Add a line}}, o kai dalys sudaro visumą – {{Save}}.
+@ expense, sales-tax
+
+## transfer | Pervesti pinigus tarp savo sąskaitų | -
+? pervedimas, santaupos, mokėti už kreditinę kortelę, bankomatas, išsigryninti
+Pinigų perkėlimas nėra nei pajamos, nei sąnaudos, todėl neturi kategorijos.
+1. Pradėkite naują įrašą ir pasirinkite {{Transfer}}.
+2. Pasirinkite, iš kur ateina pinigai ir kur jie keliauja.
+3. Įrašykite sumą ir bakstelėkite {{Save}}.
+Naudokite tai, kai:
+- mokate už kreditinę kortelę iš banko sąskaitos. Tai, ką pirkote, jau tapo sąnaudomis pirkimo dieną.
+- imate grynuosius iš bankomato: iš banko į Grynuosius.
+- dedate pinigus į santaupas.
+> Jei susietos abi sąskaitos, kiekvienas bankas praneša savo pusę. Vieną užregistruokite kaip pervedimą, o kitą su ja sugretinkite skiltyje {{Review}}.
+@ review, match, owner
+
+## change | Keisti, kopijuoti, anuliuoti arba ištrinti įrašą | -
+? redaguoti, taisyti, klaida, atšaukti, pašalinti, neteisingai
+Atverkite įrašą iš jo sąskaitos arba per {{Find}}.
+- {{Edit}} pakeičia bet ką jame.
+- {{Copy}}, po taškais, pradeda naują tokį patį.
+- {{Void…}} palieka įrašą ir priežastį, bet jis neskaičiuojamas. Tai galite atšaukti.
+- {{Reverse…}} įveda tas pačias sumas priešinga kryptimi kitą dieną, o šio neliečia. Naudokite užbaigtam mėnesiui.
+- {{Delete…}} pašalina visam laikui.
+> Anuliuokite tai, ko vėliau kas nors gali paklausti, pavyzdžiui, niekada neišgrynintą čekį. Ištrinkite tai, kas tiesiog klaidingai įvesta.
+Įrašas, sukurtas sąskaitos faktūros, keičiamas pačioje sąskaitoje, kad abu liktų vienodi.
+@ locked, reconcile
+
+## receipt | Saugoti kvitus | links
+? nuotrauka, nuskaityti, paveikslėlis, įrodymas, kamera, auditas, čekis
+1. Skiltyje {{Receipts}} bakstelėkite + ir nufotografuokite arba pasirinkite turimą nuotrauką.
+2. „Saldima“ iš jos perskaito sumą, dieną ir parduotuvę, pačiame telefone. Patikrinkite.
+3. Pasirinkite kategoriją ir iš kur mokėta, tada bakstelėkite {{Save}}.
+Jei pirkimas jau yra jūsų knygoje, „Saldima“ jį parodo, ir nuotrauką galite pridėti prie jo.
+Taip pat galite atverti bet kurį įrašą ir ten bakstelėti {{Add photo}}.
+{{Linked files and pages}} išvardija visus įrašus ir sąskaitas, susietus su tinklalapiu arba failu kompiuteryje.
+> Nuotraukos laikomos su knyga. Jos yra atsarginėse kopijose ir zip faile iš {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Rasti bet ką
+? ieškoti, paieška, kur, suma, filtras
+Atverkite {{Find}} ir rašykite.
+- Pavadinimas, užrašas, pastaba arba numeris randa įrašus: "ūkinės prekės", "1042".
+- Suma randa kiekvieną įrašą su ja: "31.98".
+- Žodžiai, pavyzdžiui, "pardavimo mokestis", randa tai atliekantį puslapį, ataskaitą ir šią pagalbą.
+Filtras viršuje susiaurina įrašus pagal sąskaitą, laiką, sumą nuo ir iki bei ar jie suderinti. Jį galima naudoti nieko nerašant.
+@ change
+
+## repeat | Vėl ir vėl pasikartojantys įrašai | scheduled
+? planiniai, periodiniai, nuoma, prenumerata, kas mėnesį, automatiškai, priminimas
+Nuomą, atlyginimą arba prenumeratą užtenka įvesti vieną kartą.
+1. Skiltyje {{More}} bakstelėkite {{Scheduled}}, tada +.
+2. Užpildykite įrašą kaip įprastai.
+3. Pasirinkite, kaip dažnai jis kartojasi ir kada baigiasi.
+4. Nuspręskite, ar „Saldima“ savo dieną įveda jį pati, ar pirmiausia parodo jums.
+Taip pat galite atverti esamą įrašą ir po taškais bakstelėti {{Repeat…}}.
+Kas paruošta, rodoma {{Scheduled}} viršuje. Bakstelėkite {{Enter}} arba {{Skip}} tik šiam kartui.
+> Jei mokėjimą praneša ir bankas, sugretinkite abu skiltyje {{Review}}, kad nebūtų įskaityta du kartus.
+@ loan, budget, match
+
+# Bankas ir kortelės
+
+## link | Susieti savo banką | banks
+? prijungti, simplefin, automatiškai, atsisiųsti, srautas, sinchronizuoti
+Susietas bankas atneša naujas operacijas į {{Review}}. „Saldima“ gali jas skaityti. Pervesti pinigų ji niekada negali.
+1. Skiltyje {{More}} bakstelėkite {{Linked banks}}, tada {{Link a bank}}.
+2. Pasirinkite šalį, kurioje yra jūsų bankas. Puslapis rodo, kas ten veikia.
+3. JAV ir Kanadoje užsiregistruokite „SimpleFIN“ svetainėje, prijunkite ten savo banką ir nukopijuokite sąrankos kodą.
+4. Įklijuokite kodą programėlėje „Saldima“.
+5. Kiekvienai banko sąskaitai pasirinkite atitinkamą savo knygoje arba leiskite sukurti naują.
+„SimpleFIN“ yra atskira paslauga, kainuojanti nedidelį mokestį. „Saldima“ neturi su ja susitarimo ir nieko iš to neuždirba.
+„Saldima“ klausia jūsų banko tik tada, kai bakstelite {{Check bank now}} arba susiejate banką.
+> Jūsų bankui paslaugos nėra? Atsisiųskite išrašus iš jo svetainės ir importuokite. Visa kita veikia taip pat.
+@ german-bank, import, review
+
+## german-bank | Susieti Vokietijos banką | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, vokietija
+Su Vokietijos bankais „Saldima“ bendrauja tiesiogiai per FinTS, be tarpininkų, ir tik skaito.
+1. Skiltyje {{More}} bakstelėkite {{Linked banks}}, tada {{Link a bank}}, ir pasirinkite Vokietiją.
+2. Įrašykite banko numerį, kurį sudaro aštuoni skaitmenys, ir savo internetinės bankininkystės naudotojo vardą bei PIN.
+3. Jei jūsų banko sąraše nėra, įrašykite ir jo FinTS adresą. Jis nurodytas banko pagalbos puslapiuose.
+4. Bakstelėkite {{Connect}} ir patvirtinkite TAN kodu arba banko programėlėje.
+5. Pasirinkite sąskaitas ir bakstelėkite {{Link}}.
+Dauguma bankų po kelių mėnesių prašo patvirtinti iš naujo. Tokia jų taisyklė.
+> PIN laikykite „Keychain“ saugykloje tik jei norite. Kitaip įvesite jį kaskart.
+@ link, review
+
+## import | Importuoti išrašą | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, atsisiųsti, įkelti, išrašas
+1. Banko svetainėje atsisiųskite vienos sąskaitos operacijas. Geriausia QFX arba OFX, tada QIF arba CSV.
+2. Skiltyje {{Review}} arba {{More}} bakstelėkite {{Import statements}} ir pasirinkite failus. Galima pasirinkti kelis iš karto.
+3. Pasirinkite sąskaitą, kuriai jie priklauso, ir pažiūrėkite pirmąsias eilutes. Jei gauti ir išleisti pinigai sukeisti, bakstelėkite {{Turn around}}.
+4. Bakstelėkite {{Add}}. Operacijos laukia skiltyje {{Review}}.
+Galite importuoti ir persidengiančius failus. Kas jau buvo anksčiau, praleidžiama.
+> Jei turite tik PDF, jį su jūsų raktu gali perskaityti asistentas. „Saldima“ patikrina, ar viskas cento tikslumu sutampa su pabaigos likučiu. Jei ne, nieko nepaimama.
+@ review, reconcile, assistant, year
+
+## review | Rūšiuoti naujas operacijas | -
+? kategorizuoti, gauta, patvirtinti, kategorija, laukia, pasiūlymas
+Viskas iš jūsų banko ir importuotų failų laukia skiltyje {{Review}} ir skaičiuojama tik jums patvirtinus.
+1. Pažiūrėkite pasiūlytą kategoriją. „Saldima“ mokosi iš to, ką tai pačiai parduotuvei pasirinkote anksčiau.
+2. Bakstelėkite ją, jei norite pasirinkti kitą.
+3. Bakstelėkite {{Confirm}} arba iš karto patvirtinkite visas, turinčias kategoriją.
+- {{Match}} susieja ją su tuo, kas jau yra jūsų knygoje, kad nebūtų įskaityta du kartus.
+- {{Record payment}} ja apmoka neapmokėtą sąskaitą.
+- {{Skip}} ją praleidžia. Grąžinti galite ties {{Skipped}}.
+> Dešimt minučių per savaitę lengviau nei visa diena kovo mėnesį.
+@ match, customer-pays, transfer
+
+## match | Kai kas nors knygoje yra du kartus | -
+? dublikatas, dvigubai, du kartus, sugretinti, tas pats
+Taip nutinka, kai pirkimą įvedate ranka, o bankas jį praneša vėliau.
+Skiltyje {{Review}} „Saldima“ pažymi, kas, atrodo, jau yra jūsų knygoje: ta pati sąskaita ir suma, skirtumas – ne daugiau kaip trys dienos.
+- Bakstelėkite {{Match}}, kad abi susietumėte. Niekas nepridedama, o kategorija ir kvitas lieka.
+- Bakstelėkite {{Not the same}}, jei tikrai tą patį pirkote du kartus.
+- Kai sutampa daug, visas galite sugretinti vienu bakstelėjimu.
+Jei knygoje jau yra abi, atverkite tą, kuri be kvito, ir ištrinkite.
+@ review, change
+
+## reconcile | Patikrinti knygą pagal išrašą | reconcile
+? suderinti, likutis, varnelė, išrašas, mėnesio pabaiga, uždarymas
+Suderinimas įrodo, kad jūsų knyga ir bankas sako tą patį. Kiekvieną banko sąskaitą ir kortelę derinkite kartą per mėnesį.
+1. Skiltyje {{More}} bakstelėkite {{Reconcile}} ir pasirinkite sąskaitą.
+2. Įrašykite išrašo datą ir pabaigos likutį.
+3. Pažymėkite viską, kas yra išraše. Ką patvirtino bankas, jau pažymėta.
+4. Kai rodoma {{It adds up}}, bakstelėkite {{Finish}}.
+Trūksta laiko? Bakstelėkite {{Close}} ir palikite varneles vėlesniam laikui.
+- {{Enter what is missing}} atveria naują įrašą su likusia suma, mokesčiui arba palūkanoms, kurias žino tik išrašas.
+- {{Show the entry}}, kai paliečiate ir palaikote eilutę, atveria įrašą, kad galėtumėte pataisyti.
+- {{With the accounts inside}} skirta vienam išrašui, apimančiam kelias sąskaitas. Suderinti galima ir akcijas: įrašykite, kiek jų turite pasak maklerio.
+> Jei liko tik kelios, {{Find what adds up}} išbando visus jų derinius ir pažymi tinkamą.
+@ difference, import, limits
+
+## difference | Kai nesutampa
+? skirtumas, neteisinga, neatitinka, klaida, disbalansas
+Pažiūrėkite į likusį skirtumą. Jis dažnai pasako, kas negerai.
+- Jis lygus vienos operacijos sumai: jos trūksta arba ji knygoje yra du kartus.
+- Jis dvigubai didesnis už vieną sumą: ji įvesta neteisinga kryptimi, kaip gauti, o ne išleisti pinigai.
+- Jis dalijasi iš 9: sukeisti du skaitmenys, pavyzdžiui, 54 vietoj 45.
+- Jis mažas ir kartojasi kas mėnesį: neįvestas banko mokestis arba palūkanos.
+Patikrinkite ir pradžios likutį. Jei jis ne toks kaip paskutiniame išraše, nuo tada kažkas suderinta buvo pakeista arba ištrinta.
+> Įrašykite skirtumą į {{Find}}. Tos sumos ieškoma visoje knygoje.
+{{Balances}}, banko sąskaitos arba kortelės viršuje, rodo, kiek yra šiandien: su viskuo, kas įvesta, kas patvirtinta banko ir kas suderinta.
+@ reconcile, match, change
+
+## checks | Spausdinti čekius | checks
+? čekis, spausdinti, mokėti čekiu
+1. Skiltyje {{More}} bakstelėkite {{Print checks}} ir pasirinkite banko sąskaitą.
+2. Pasirinkite mokėjimus. Vienam mokėjimui atverkite jį ir po taškais bakstelėkite {{Print check}}.
+3. Pasirinkite savo čekių maketą ir kuris lape yra pirmas.
+4. Spausdinkite ant paprasto popieriaus ir priglauskite prie čekio. Ties {{Options}} viską galite šiek tiek pastumti.
+> Spausdintuve nustatykite 100 %, o ne pritaikymą prie lapo.
+@ bill, change
+
+## cash | Tvarkyti smulkius grynuosius
+? kasa, stalčius, bankomatas, arbatpinigiai, mažos sumos
+1. Pridėkite {{Cash}} rūšies sąskaitą, jei jos nėra.
+2. Kai imate pinigus iš banko, įveskite pervedimą iš banko į ją.
+3. Ką iš jos mokate, įveskite kaip bet kurias kitas sąnaudas.
+Retkarčiais suskaičiuokite grynuosius. Jei jų mažiau, nei sako knyga, skirtumą įveskite kaip sąnaudas, pavyzdžiui, ties Kita.
+> Kvitas kiekvienai sumai vertesnis už tobulą skaičiavimą.
+@ transfer, receipt
+
+# Mokomoji medžiaga jūsų verslui
+
+## business-start | Sutvarkyti verslo knygas
+? pradėti, mažas verslas, laisvai samdomas, savarankiškas darbas, individuali veikla, atskirai
+Viena popietė dabar sutaupo savaitę metų pabaigoje.
+1. Pradėkite verslui atskirą knygą su verslui skirtomis pradinėmis sąskaitomis. Asmeninius pinigus laikykite kitoje knygoje.
+2. Banko sąskaitą ir kortelę naudokite tik verslui. Tai tvarkingoms knygoms padeda labiau nei bet kuri programa.
+3. Susiekite banką arba importuokite jo išrašus nuo metų pradžios.
+4. Skiltyje {{More}} bakstelėkite {{Your business}} ir įrašykite pavadinimą, adresą ir mokesčių mokėtojo kodą, rodomus jūsų sąskaitose faktūrose.
+5. Skiltyje {{Invoices and bills}} pasirinkite, kada sąskaita faktūra įskaitoma į pajamas: kai apmokama ar savo data. Naudokite tai, ką naudoja jūsų mokesčių deklaracija.
+6. Jei renkate pardavimo mokestį, pridėkite jį ties {{Sales taxes}}.
+7. Ką įnešėte į verslą, įveskite kaip {{Equity}}.
+Tada tai paverskite įpročiu: kartą per savaitę surūšiuokite {{Review}}, kartą per mėnesį suderinkite ir tada pažiūrėkite pelno (nuostolių) ataskaitą.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Pinigų ar kaupimo principas?
+? skirtumas tarp pinigų ir kaupimo principo, metodas, kada įskaitomos pajamos
+Šie du būdai skiriasi tuo, kada kas nors įskaitoma.
+- Kai apmokama (pinigų principas): sąskaita faktūra tampa pajamomis tą dieną, kai ateina pinigai, o gauta sąskaita – sąnaudomis tą dieną, kai ją apmokate. Tai paprasčiau, ir dauguma mažų verslų taip daro.
+- Savo data (kaupimo principas): sąskaita faktūra įskaitoma tą dieną, kai ją išrašote, apmokėta ar ne. Taip geriau matyti, koks iš tikrųjų buvo mėnuo, ir didesnės įmonės dažnai privalo taip daryti.
+Renkatės vieną kartą, skiltyje {{Invoices and bills}} po taškais. Tai galioja ir išrašytoms, ir gautoms sąskaitoms.
+> Naudokite tą būdą, kurį naudoja jūsų mokesčių deklaracija. Jei nesate tikri, prieš pradėdami paklauskite ją rengiančio asmens. Vėliau keičiant gali reikėti mokesčių inspekcijos leidimo.
+@ invoice, bill, taxes
+
+## invoice | Išrašyti ir išsiųsti sąskaitą faktūrą | invoices
+? pateikti klientui sąskaitą, parduoti, apmokestinti, pasiūlymas, siųsti, pdf
+1. Skiltyje {{More}} bakstelėkite {{Invoices and bills}}, tada +.
+2. Pasirinkite klientą arba įrašykite naują.
+3. Kiekvienai eilutei įrašykite, kam ji skirta, kiek, kainą ir pajamų kategoriją.
+4. Nustatykite datą ir terminą. Už jus tai gali padaryti mokėjimo sąlygos.
+5. Bakstelėkite {{Save}}. Dabar tai juodraštis, ir jo dar nėra jokioje sąskaitoje.
+6. Atverkite, patikrinkite ir įtraukite į apskaitą.
+7. Bakstelėkite {{Print or send}}, kad pasidalytumėte PDF.
+Prieš pirmąją pažiūrėkite puslapio parinktis: logotipą ir kelis žodžius pabaigoje, pavyzdžiui, kaip jums sumokėti.
+{{Move up}} ir {{Move down}} keičia eilučių tvarką.
+> Po įtraukimo į apskaitą radote klaidą? {{Turn back into a draft}}, pakeiskite ir įtraukite iš naujo. Jei klientas ją jau turi, tvarkingiau išrašyti kreditinę sąskaitą.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Kai klientas sumoka | invoices
+? mokėjimas, gauta, apmokėta sąskaita, įmoka, kliento čekis
+Jei bankas susietas, palaukite, kol pinigai pasirodys skiltyje {{Review}}. „Saldima“ mato, kad jie atitinka neapmokėtą sąskaitą. Bakstelėkite {{Record payment}}.
+Kitu atveju:
+1. Atverkite sąskaitą faktūrą ir bakstelėkite {{Record a payment}}.
+2. Įrašykite, kiek gauta, kada ir į kurią sąskaitą.
+3. Bakstelėkite {{Save}}.
+- Dalis: įveskite, kiek gauta. Likutis lieka neapmokėtas.
+- Per daug: likutis laikomas sumokėtu iš anksto, ir jį galite panaudoti kitai sąskaitai.
+- Viena įmoka už kelias sąskaitas: pasirinkite jas kartu, kai rūšiuojate įmoką skiltyje {{Review}}.
+> Niekada patys neįveskite pinigų kaip pajamų, jei jiems yra sąskaita faktūra. Jie būtų įskaityti du kartus.
+@ invoice, late, prepaid
+
+## prepaid | Užstatai ir iš anksto sumokėti pinigai | invoices
+? avansas, rankpinigiai, išankstinis mokėjimas, permoka
+Klientas sumokėjo daugiau, nei nurodyta sąskaitoje? Visą sumą užregistruokite kaip mokėjimą. Likutis rodomas skiltyje {{Invoices and bills}} ties {{Paid ahead}}. Atverkite kitą to kliento sąskaitą ir panaudokite jį ten.
+Užstatas, gautas dar neišrašius sąskaitos, nėra pajamos. Esate skolingi darbą arba pinigus.
+1. Pridėkite {{Something you owe}} rūšies sąskaitą, pavyzdžiui, Klientų avansai.
+2. Kai užstatas ateina, kaip kategoriją pasirinkite tą sąskaitą.
+3. Darbo sąskaitoje faktūroje pridėkite eilutę "Atėmus avansą" su kaina žemiau nulio, pavyzdžiui, -200, ir ta pačia sąskaita kaip kategorija.
+4. Įtraukite ją į apskaitą. Klientas skolingas likutį, o Klientų avansai vėl lygūs nuliui.
+Jei darbas neįvyksta, grąžinkite pinigus pervedimu iš banko į Klientų avansus.
+> Pagal pinigų principą daugelis mokesčių inspekcijų nori, kad avansas būtų įskaitytas į pajamas gavimo dieną. Paklauskite savo deklaraciją rengiančio asmens.
+@ customer-pays, credit-note
+
+## late | Kas jums dar skolingas | customers
+? pradelsta, skolos amžius, gautina, neapmokėta, priminimas, raginimas
+{{Invoices and bills}} viršuje rodo, kas neapmokėta ir kas pradelsta, tai matyti ir pirmajame {{Accounts}} puslapyje. Bakstelėkite, kad pamatytumėte pagal laiką: dar ne laikas mokėti, vėluoja 1–30 dienų ir taip toliau.
+- Vienam klientui atverkite {{Customers}}, pasirinkite vardą ir bakstelėkite {{Invoices and payments}}. Tą sąrašą galite išsiųsti kaip priminimą.
+- Prieš rašydami paskambinkite. Dažniausiai vėluojama dėl pasimetusios sąskaitos.
+- Trumpesni terminai ir nedidelė nuolaida už ankstyvą mokėjimą padeda labiau nei trečias priminimas.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Kai klientas niekada nesumoka
+? nurašyti, blogos skolos, neatgautina, nuostolis
+Pagal pinigų principą neapmokėta sąskaita niekada netapo pajamomis, todėl mokesčių požiūriu nėra ko prarasti. Išrašykite jai kreditinę sąskaitą, kad ji neberodytų neapmokėtos.
+Pagal kaupimo principą ji buvo įskaityta į pajamas. Tai atšaukite:
+1. Išrašykite klientui kreditinę sąskaitą neapmokėtai sumai, su ta pačia pajamų kategorija kaip sąskaitoje faktūroje.
+2. Įtraukite ją į apskaitą ir panaudokite tai sąskaitai. Abi uždarytos, o jūsų pelnas ta suma mažesnis.
+> Užsirašykite, kodėl atsisakėte, ir saugokite, ką siuntėte. Mokesčių inspekcija gali paklausti.
+@ credit-note, cash-accrual, late
+
+## credit-note | Grąžinti pinigus arba išrašyti kreditinę sąskaitą | invoices
+? kompensacija, grąžinimas, atšaukti sąskaitą, pataisa, pinigai atgal
+Kreditinė sąskaita atšaukia visą arba dalį sąskaitos faktūros, kurią klientas jau turi.
+1. Skiltyje {{Invoices and bills}} bakstelėkite taškus, tada {{New credit note}}.
+2. Pasirinkite klientą ir teigiamomis sumomis įveskite, ką atšaukiate.
+3. Įrašykite ir įtraukite į apskaitą.
+4. Panaudokite ją dar neapmokėtai sąskaitai arba užregistruokite grąžinamus pinigus.
+@ invoice, prepaid
+
+## bill | Įvesti ir apmokėti gautą sąskaitą | vendors
+? tiekėjas, pardavėjas, mokėtina, skola, terminas
+Gautą sąskaitą įveskite, kai ji ateina ir bus apmokėta vėliau. Jei mokate iš karto, užtenka paprastų sąnaudų.
+1. Skiltyje {{Invoices and bills}} pasirinkite {{Bills}} ir bakstelėkite +.
+2. Pasirinkite tiekėją ir įrašykite sąskaitoje nurodytą numerį.
+3. Įveskite eilutes su sąnaudų kategorijomis ir terminą. Įrašykite ir įtraukite į apskaitą.
+4. Kai sumokate, atverkite ją ir bakstelėkite {{Record a payment}} arba užregistruokite iš {{Review}}, kai bankas praneša.
+Pirmasis {{Accounts}} puslapis praneša, kai ko nors terminas ateina per savaitę.
+> Išlaidas galite priskirti klientui: gautoje sąskaitoje pasirinkite jo vardą, ir jos bus pasiūlytos rašant kitą to kliento sąskaitą faktūrą.
+@ customer-pays, terms, rebill
+
+## rebill | Perkelti išlaidas klientui
+? apmokestinama, kompensuoti, išlaidos, priskirti klientui, antkainis
+1. Gautoje sąskaitoje arba avansinėje apyskaitoje pasirinkite klientą ties {{Charge to a customer}}.
+2. Įtraukite į apskaitą ir apmokėkite kaip įprastai.
+3. Rašydami kitą kliento sąskaitą faktūrą, bakstelėkite eilutę, kuri prideda šio kliento išlaidas.
+4. Pakeiskite kainą, jei ką nors pridedate už savo darbą.
+Kiekvienos išlaidos pasiūlomos vieną kartą, todėl niekas nepamirštama ir niekas neapmokestinama du kartus.
+@ bill, invoice, jobs
+
+## jobs | Laikyti projektą vienoje vietoje | jobs
+? projektas, užduotis, sutartis, užsakymo numeris
+Užduotis surenka visas vieno darbo išrašytas arba visas gautas sąskaitas.
+1. Skiltyje {{More}} bakstelėkite {{Jobs}}, tada {{New job}}.
+2. Pasirinkite klientą, suteikite pavadinimą ir ties {{Reference}} įrašykite kliento užsakymo numerį, jei jis yra.
+3. Rašydami sąskaitą faktūrą pasirinkite užduotį.
+Atverkite užduotį ir bakstelėkite {{Invoices and payments}}, kad pamatytumėte viską apie ją.
+@ invoice, rebill
+
+## terms | Mokėjimo sąlygos ir nuolaidos | terms
+? net 30, terminas, ankstyvas mokėjimas, nuolaida
+Sąlygos nurodo, kada sąskaitą reikia apmokėti ir kiek atimama už ankstyvą mokėjimą.
+1. Skiltyje {{More}} bakstelėkite {{Payment terms}} ir pridėkite sąlygas, pavyzdžiui, "30 dienų".
+2. Nurodykite, po kiek dienų arba kurią mėnesio dieną reikia mokėti.
+3. Jei norite, pridėkite nuolaidą procentais ir iki kada ji galioja.
+Sąlygas pasirinkite sąskaitoje faktūroje arba ties klientu, tada visos naujos jo sąskaitos prasidės su jomis.
+Įprasta vieno kliento nuolaida taip pat nustatoma ties klientu, dalyje {{More}}.
+@ invoice, late
+
+## sales-tax | Rinkti ir mokėti pardavimo mokestį arba PVM | salesTaxes
+? gst, vat, pvm, mokestis, rinkti, sumokėti, mokesčių deklaracija
+Mokestis, kurį jums sumoka klientai, nėra jūsų pajamos. Jį laikote mokesčių inspekcijai.
+1. Skiltyje {{More}} bakstelėkite {{Sales taxes}} ir pridėkite mokestį: pavadinimą, tarifą ir įsipareigojimų sąskaitą, kurioje jis laukia.
+2. Pasirinkite jį savo sąskaitų faktūrų eilutėse. Nurodykite, ar kaina apima mokestį.
+3. Laikotarpio pabaigoje atverkite ataskaitą {{Sales tax statement}}. Ji rodo, ką pardavėte ir koks mokestis tam priklauso.
+4. Kai mokate mokesčių inspekcijai, įveskite pervedimą iš banko į sąskaitą, kurioje mokestis laukė. Tai ne sąnaudos.
+- Jei jums grąžinamas jūsų pirkimų mokestis, pasirinkite mokestį ir gautose sąskaitose, su atskira sąskaita.
+- Jei ne, jis yra daikto kainos dalis.
+> Gavę mokestį, perkelkite jį į taupomąją sąskaitą. Tada jis bus, kai ateis laikas mokėti.
+@ invoice, bill, taxes
+
+## employee | Grąžinti darbuotojo išleistus pinigus | employees
+? išlaidų ataskaita, kompensavimas, komandiruotė, rida, įmonės kortelė
+1. Skiltyje {{Invoices and bills}} bakstelėkite taškus, tada {{New expense voucher}}.
+2. Pasirinkite darbuotoją arba įrašykite naują vardą ir įveskite kiekvieną pirkinį.
+3. Įtraukite į apskaitą.
+4. Kai grąžinate, atverkite ją ir užregistruokite mokėjimą.
+Jei darbuotojas turi verslo kortelę, pasirinkite ją ties darbuotoju. Ja apmokėtos eilutės negrąžinamos.
+@ bill, rebill, payroll
+
+## payroll | Registruoti darbo užmokestį
+? atlyginimas, alga, išskaitos, darbuotojas, mokestis, algalapis, bruto, neto
+Darbo užmokesčio mokesčių „Saldima“ neskaičiuoja. Tai daro atlyginimų paslauga arba jūsų buhalteris. Štai kaip jų skaičiai patenka į jūsų knygą.
+Kai bruto atlyginimas $2,000, o išskaityta $400, darbuotoją pasiekia $1,600:
+1. Pradėkite naują įrašą ir pasirinkite {{Expense}}, mokėta iš banko, $1,600.
+2. Bakstelėkite {{Split…}}. Ties Darbo užmokesčiu įrašykite $2,000.
+3. Įsipareigojimų sąskaitoje, pavyzdžiui, Darbo užmokesčio mokesčiai, įrašykite -$400.
+4. Savo mokesčių dalį įveskite kaip sąnaudas, kurios taip pat keliauja į Darbo užmokesčio mokesčius.
+5. Kai mokate mokesčių inspekcijai, įveskite pervedimą iš banko į Darbo užmokesčio mokesčius.
+Po to Darbo užmokesčio mokesčiai vėl turėtų būti lygūs nuliui. Jei ne, kažkas nesumokėta arba neįvesta.
+> Įrašykite su {{Repeat…}} ir kaskart pakeiskite sumas.
+@ split, repeat, owner
+
+## owner | Išmokėti sau ir įnešti pinigų
+? mokėti sau, išėmimas, įnašas, atlyginimas, savininkas, kapitalas, asmeniška
+Tai, ką pasiima vienintelis savininkas, nėra sąnaudos ir nėra atlyginimas. Tai jūsų pačių pinigai, išeinantys iš verslo.
+1. Pridėkite dvi {{Equity}} rūšies sąskaitas: Savininko įnašai ir Savininko išėmimai.
+2. Kai išimate pinigų, įveskite pervedimą iš banko į Savininko išėmimus.
+3. Kai įnešate pinigų, įveskite pervedimą iš Savininko įnašų į banką.
+Verslo kortele nupirkote ką nors asmeniško? Skiltyje {{Review}} kaip kategoriją pasirinkite Savininko išėmimus. Savo pinigais sumokėjote už ką nors verslui? Įveskite sąnaudas, apmokėtas iš Savininko įnašų.
+> Korporacijoje dirbantys savininkai paprastai gauna atlyginimą. Paklauskite buhalterio, kuris atvejis jūsų.
+@ kinds, payroll, transfer
+
+## equipment | Pirkti įrangą ir ją nurašyti
+? nusidėvėjimas, ilgalaikis turtas, kompiuteris, mašina, automobilis, section 179, amortizacija
+Tai, ką naudojate metų metus, pirmiausia yra turtas. Jo kaina sąnaudomis tampa po truputį.
+1. Pridėkite {{Something you own}} rūšies sąskaitą, pavyzdžiui, Įranga, o jos viduje – dar vieną tam, kas nurašyta.
+2. Kai perkate, įveskite pervedimą iš banko į Įrangą.
+3. Kartą per metus arba per mėnesį įveskite nusidėvėjimo sąnaudas, apmokėtas iš nurašytos sumos sąskaitos.
+Pavyzdys: penkerius metus tarnaujanti $5,000 mašina kasmet duoda $1,000 nusidėvėjimo.
+> Mokesčių taisyklės dažnai leidžia viską atskaityti pirmaisiais metais arba nustato kiekvienos rūšies tarnavimo laiką. Dėl sumų paklauskite buhalterio, o knyga tegul jų laikosi.
+@ repeat, year-close, taxes
+
+## loan | Imti paskolą ir ją grąžinti | scheduled
+? būsto paskola, automobilio paskola, palūkanos, pagrindinė suma, grafikas, skolintis
+Mokėjimas turi dvi dalis. Paskolos grąžinimas nėra sąnaudos. Palūkanos yra.
+1. Paskolai pridėkite {{Something you owe}} rūšies sąskaitą.
+2. Kai pinigai ateina, įveskite pervedimą iš paskolos į banką. Jei paskola apmokėjo pirkinį, perveskite iš paskolos į tai, ką pirkote.
+3. Skiltyje {{Scheduled}} bakstelėkite + ir nustatykite mokėjimą taip, kaip jis kartojasi.
+4. Bakstelėkite {{Pay back a loan…}} ir įrašykite, kiek dar skolinga, metines palūkanas ir kiek liko mokėjimų.
+5. Pirmajai daliai pasirinkite paskolą, o antrajai – sąnaudas, pavyzdžiui, Palūkanas.
+{{Every payment}} rodo, kiek kiekvienas mokėjimas grąžina ir kiek po jo dar skolinga.
+> Paskolos likutį palyginkite su metiniu banko išrašu, o skirtumą pataisykite kaip palūkanas.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Kiek kainuos paskola? | loan
+? paskolos skaičiuotuvas, mokėjimas, palūkanų norma, būsto paskola, kiek galiu skolintis
+Keturi paskolos skaičiai duoda penktąjį: skola, palūkanos, mokėjimų skaičius, kiekvienas mokėjimas ir kas lieka pabaigoje.
+1. Skiltyje {{More}} bakstelėkite {{Loan calculator}}.
+2. Ties {{Work out}} pasirinkite, ką norite sužinoti.
+3. Įrašykite kitus keturis. Atsakymas pasirodo iš karto.
+4. Jei taip numato sutartis, pakeiskite, kaip dažnai mokate ir kaip dažnai pridedamos palūkanos.
+> Niekas iš to nepatenka į jūsų knygą. Kai imsite paskolą, nustatykite ją skiltyje {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Pinigai iš kortelių mokėjimų ir internetinių parduotuvių
+? stripe, square, paypal, mokesčiai, išmoka, tvarkytojas, etsy, shopify
+Mokėjimų tvarkytojas pasilieka savo mokestį ir sumoka likutį. Iš $100 pardavimų ateina $97.
+1. Kai išmoka pasirodo skiltyje {{Review}}, kaip kategoriją pasirinkite savo pardavimus ir patvirtinkite.
+2. Atverkite įrašą, bakstelėkite {{Edit}}, tada {{Split…}}: $100 pardavimų ir -$3 ties Mokėjimų mokesčiais.
+3. Kai pardavimų daug, naudokite tvarkytojo mėnesio santrauką: visi pardavimai, visi grąžinimai, visi mokesčiai. Jie turi sudaryti tai, kas išmokėta.
+Jei tvarkytojas pinigus laiko kelias dienas, skirkite jam atskirą sąskaitą, kaip banko. Pardavimai įeina, mokesčiai ir išmokos išeina, o jos likutis yra tai, ką jums dar skolingi.
+> Formose, kurias tvarkytojai siunčia mokesčių inspekcijai, pardavimai nurodyti prieš mokesčius už paslaugas. Jūsų pajamos turėtų rodyti tą patį.
+@ split, reconcile, taxes
+
+## month-end | Užbaigti mėnesį per pusvalandį
+? kontrolinis sąrašas, rutina, kas mėnesį, įprotis, uždarymas
+1. Surūšiuokite viską skiltyje {{Review}}.
+2. Kiekvieną banko sąskaitą ir kortelę suderinkite su išrašu.
+3. Įveskite tai, ko bankas nemato: grynuosius, ridą, nusidėvėjimą.
+4. Pažiūrėkite {{Invoices and bills}}: išrašykite, ko trūksta, ir pasiteiraukite dėl vėluojančių.
+5. Atverkite pelno (nuostolių) ataskaitą ir palyginkite su ankstesniu mėnesiu. Bakstelėkite eilutę, kuri jus nustebino.
+6. Mokesčiams skirtus pinigus perkelkite į santaupas.
+7. Skiltyje {{More}} bakstelėkite {{Check and repair}}. Ji randa įrašus, praradusius vieną pusę.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Pasiruošti mokesčiams | taxReport
+? schedule c, mokesčių deklaracija, irs, atskaitymas, buhalteris, metų pabaiga
+1. Užbaikite ir suderinkite paskutinį metų mėnesį.
+2. Peržiūrėkite visų metų pelno (nuostolių) ataskaitą. Ar ties Kita yra kas nors, kas priklauso kitur?
+3. JAV atverkite ataskaitą {{US tax return}}. Pasirinkite, kuriai eilutei priklauso kiekviena sąskaita. Tai daroma vieną kartą.
+4. Pasidalykite ataskaita kaip PDF arba kaip failu mokesčių programai.
+5. Buhalteriui duokite pelno (nuostolių) ataskaitą, balansą ir didžiąją knygą arba visą knygą.
+Kitur metų pelno (nuostolių) ataskaitoje yra skaičiai, kurių prašo jūsų forma.
+> Ši pagalba paaiškina, kaip tvarkyti knygas. Tai nėra mokesčių konsultacija, o taisyklės įvairiose vietose skiriasi.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C jūsų verslui | taxReport
+? individuali veikla, qualified joint venture, sutuoktinis, pora, w-2, savarankiškas darbas, atskaitymas, 1040
+Skirta JAV. Kiekvienam verslui turėkite po knygą ir dar vieną asmeniniams pinigams.
+1. Skiltyje {{More}} bakstelėkite {{US tax return}}, tada {{Accounts on the return}}.
+2. Ties {{This book is for}} pasirinkite individualią veiklą, sutuoktinių verslą arba asmeninius pinigus. Pora dar įrašo abu vardus ir pirmojo dalį.
+3. Bakstelėkite {{Suggest lines for all accounts}}. Pirmiausia pažiūrėkite esančias ties {{Please check these}} ir bakstelėkite sąskaitą, jei norite pakeisti jos eilutę. Tada bakstelėkite {{Use these}}.
+4. Atverkite ataskaitą {{Schedule C (US)}}. Ji eina formos eilutėmis iki grynojo pelno, o porai skirta po stulpelį kiekvienam sutuoktiniui.
+5. Pasidalykite kaip PDF arba kaip failu mokesčių programai. Poros faile yra dvi formos.
+- Nusidėvėjimas ir namų biuras yra ataskaitoje, bet ne faile. Įveskite juos mokesčių programoje.
+- Pervedimas į pensijų arba sveikatos taupymo sąskaitą nėra sąnaudos, todėl šioje deklaracijoje jo nėra.
+- Pora, valdanti verslą per LLC, paprastai taip deklaruoti negali. Kai kurios valstijos, kuriose turtas bendras, yra išimtis. Paklauskite mokesčių konsultanto.
+> Ši pagalba paaiškina, kaip tvarkyti knygas. Tai nėra mokesčių konsultacija, o taisyklės įvairiose vietose skiriasi.
+@ taxes, equipment, owner
+
+## year-close | Uždaryti metus | yearClosing
+? uždarantys įrašai, nepaskirstytasis pelnas, nauji metai, metų pabaiga
+To daryti neprivalote. Ataskaitos kiekvienus metus rodo atskirai, ir kiekvienais pajamos bei sąnaudos prasideda nuo nulio.
+Uždarykite metus, jei to nori buhalteris arba jei norite, kad pajamos ir sąnaudos sąskaitų sąraše būtų lygios nuliui:
+1. Sukurkite atsarginę kopiją.
+2. Skiltyje {{More}} bakstelėkite {{Close a year}} ir pasirinkite paskutinę metų dieną.
+3. Pasirinkite kapitalo sąskaitą, į kurią pereina pelnas, pavyzdžiui, Nepaskirstytasis pelnas.
+4. Bakstelėkite {{Close the year}}.
+Tą dieną pridedami įrašai ir nieko netrinama. Atšaukti galite toje pačioje vietoje.
+> Kad seni įrašai nebūtų netyčia pakeisti, užrakinkite juos ties {{Book options}}.
+@ locked, taxes, backup
+
+# Ataskaitos ir planavimas
+
+## reports | Susigaudyti ataskaitose | reports
+? spausdinti, eksportuoti, pdf, skaičiuoklė, palyginti, parinktys
+Skiltyje {{More}} bakstelėkite {{All reports}}. Šios trys atsako į daugumą klausimų:
+- {{Balance sheet}}: ką šią dieną turiu ir esu skolingas?
+- {{Income statement}}: ką per šį laiką uždirbau ir išleidau?
+- {{Cash flow}}: kodėl banke pinigų daugiau arba mažiau?
+Kiekvienoje ataskaitoje:
+1. Bakstelėkite laikotarpį viršuje, kad pasirinktumėte kitą.
+2. Bakstelėkite eilutę, kad pamatytumėte, kas už jos.
+3. Bakstelėkite {{Options}}, jei norite daugiau ar mažiau detalių arba sudėti mėnesius ar metus greta.
+4. Bakstelėkite {{Share}}, kad gautumėte PDF arba skaičiuoklę.
+{{Save this report}} išsaugo parinktis, todėl kitą kartą ją rasite viršuje.
+Ataskaitoje patraukite žemyn, kad joje ieškotumėte žodžio.
+Popieriui atverkite PDF ir jo meniu pasirinkite {{Look}}: spalva, raidės, jūsų pavadinimas ir logotipas viršuje bei eilutė apačioje.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Skaityti balansą | reports
+? turtas, įsipareigojimai, kapitalas, grynoji vertė, finansinė būklė
+Jis rodo vieną dieną. Ką turite, yra vienoje pusėje. Ką esate skolingi ir kas yra jūsų, – kitoje. Abi visada lygios.
+- Ar galite sumokėti tai, ko terminas netrukus? Palyginkite grynuosius ir klientų skolas su kortelėmis, gautomis sąskaitomis ir mokesčiais.
+- Ar kapitalas kasmet auga? Tada verslas uždirba daugiau, nei išimate.
+- Ar yra likutis ten, kur jo nesitikite, pavyzdžiui, ties Darbo užmokesčio mokesčiais? Kažkas nesumokėta arba neįvesta.
+> Prieš skolindamas pinigus, bankas nori matyti būtent šią ataskaitą kartu su pelno (nuostolių) ataskaita.
+@ kinds, income-statement, imbalance
+
+## income-statement | Skaityti pelno (nuostolių) ataskaitą | reports
+? pelnas ir nuostoliai, p&l, uždarbis, marža, pajamos
+Ji rodo laiką: kas atėjo, kas išėjo ir kas liko. Paskutinė eilutė yra jūsų pelnas.
+- Ties {{Options}} sudėkite dvylika mėnesių greta. Į išsiskiriančius mėnesius verta pažiūrėti.
+- Kiekvienas sąnaudas palyginkite su pajamomis. Jei nuoma buvo 10 %, o dabar 20 %, vadinasi, pardavimai krito.
+- Pelnas nėra grynieji. Grąžinant paskolą ar perkant mašiną pinigai palieka banką, bet čia to nėra. Tam žiūrėkite pinigų srautus.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Kur nukeliavo pinigai | reports
+? pinigų srautas, pelnas be pinigų, banko likutis
+Turite pelno, o sąskaita tuščia? Ši ataskaita parodo kodėl. Ji išvardija viską, kas atėjo į jūsų banko sąskaitas, ir viską, kas iš jų išėjo, kad ir kas tai būtų.
+Dažnai tai vienas iš šių dalykų:
+- klientai dar nesumokėjo
+- grąžinta paskola
+- nupirkta įrangos ar prekių
+- išėmėte daugiau, nei uždirbote
+- sumokėtas praėjusių metų mokestis
+{{Balance forecast}} žvelgia į priekį: rodo, kaip kinta jūsų likutis su viskuo, kas suplanuota.
+@ income-statement, repeat, owner
+
+## own-reports | Naudoti „GnuCash“ skirtą ataskaitą | reports
+? scheme, scm, sava ataskaita, guile, pritaikyta ataskaita
+Ar kas nors parašė „GnuCash“ ataskaitą faile, kuris baigiasi .scm? Ji gali veikti ir čia.
+1. Padėkite failą į programėlę „Failai“.
+2. Skiltyje {{All reports}} atverkite meniu viršuje ir bakstelėkite {{Add a report file}}.
+3. Dabar ataskaita yra ties {{From files}}. {{Options}} rodo, ką joje galima pasirinkti.
+4. {{Text of the file}} meniu {{Share}} rodo, ką failas daro.
+Toks failas gali skaityti atvertą knygą ir piešti puslapį. Jis negali keisti knygos, atverti kitų failų ar pasiekti interneto.
+- Diagramos piešiamos paprasčiau nei kompiuteryje.
+- Norėdami failą ištrinti, perbraukite jo ataskaitą kairėn.
+@ reports
+
+## budget | Planuoti su biudžetu | budget
+? biudžetas, planas, tikslas, riboti išlaidas, prognozė
+1. Skiltyje {{More}} bakstelėkite {{Budget}}, tada {{Make a budget}}.
+2. Pasirinkite, kada jis prasideda ir kiek trunka kiekvienas laikotarpis.
+3. Pradėkite nuo praėjusių metų sumų arba nuo nieko.
+4. Bakstelėkite sąskaitą, kad pakeistumėte jos sumą vienam laikotarpiui arba visiems.
+Tada pažiūrėkite kartą per savaitę. Kiekviena eilutė sako, kiek liko.
+- {{Fill in from the past…}}, meniu arba sąskaitoje, suplanuoja tai, kas iš tikrųjų įvyko nuo pasirinktos dienos. Galima kiekvienam laikotarpiui skirti vienodai ir suapvalinti.
+- Sąskaitoje {{Add this amount}} ir {{Change by percent}} iš karto padidina arba sumažina daug laikotarpių.
+- {{Left to plan}} yra tai, kas ateina ir dar neturi paskirties. Kai nulis, visi pinigai ją turi.
+> Pirmiausia planuokite dideles sumas: nuomą, atlyginimus, mokesčius. Mažos retai ką nulemia.
+@ limits, income-statement
+
+## limits | Sužinoti, kai likutis per didelis arba per mažas | accounts
+? įspėjimas, perspėjimas, mažiausias likutis, overdraftas, kortelės limitas
+1. Skiltyje {{Show all accounts}} palaikykite pirštą ant sąskaitos ir bakstelėkite {{Edit account}}.
+2. Įrašykite didžiausią likutį, mažiausią arba abu. Minuso ženklas leidžia neigiamą likutį.
+3. Bakstelėkite {{Save}}.
+Kai šios dienos likutis yra už ribų, sąskaitų sąrašas tai praneša.
+Naudokite banko sąskaitai, kuriai reikia minimumo, arba kortelei, kurią norite laikyti žemiau tam tikros sumos.
+@ accounts, budget
+
+# Akcijos ir kitos valiutos
+
+## shares | Pirkti ir parduoti akcijas | securities
+? akcija, fondas, etf, investuoti, makleris, vertybinis popierius, dividendai, skaidymas
+1. Savo maklerio sąskaitos viduje pridėkite {{Shares}} arba {{Fund}} rūšies sąskaitą su simboliu.
+2. Atverkite ją, bakstelėkite + ir pasirinkite {{Buy}}, {{Sell}}, {{Dividend}} arba {{Split (shares)}}.
+3. Įrašykite kiekį, kainą ir mokestį.
+Kai parduodate, „Saldima“ pelną skaičiuoja taip, lyg pirmiausia iškeliautų seniausios akcijos. Galite įrašyti kitą.
+- Dividendai yra pajamos, įmokamos į jūsų pinigus.
+- Jei už juos perkama daugiau akcijų, įveskite dividendus, o tada pirkimą.
+- Skaidymas pakeičia, kiek jų turite, o ne kiek jos kainavo.
+> Ataskaita {{Investment gains}} rodo, kiek kiekviena iki šiol uždirbo.
+@ prices, currencies
+
+## prices | Atnaujinti kainas | prices
+? kursai, akcijos kaina, valiutos kursas, alpha vantage, internete
+Ataskaitoms reikia akcijų ir kitų valiutų kainų jų dieną.
+- Skiltyje {{More}} bakstelėkite {{Prices}}, tada +, kad įrašytumėte kainą.
+- Arba įjunkite {{Online prices}} su savo nemokamu „Alpha Vantage“ raktu. Tada kainos tikrinamos, kai paprašote, ir niekada pačios.
+- Daug kainų iš karto galima gauti iš CSV failo, ties {{Import lists from CSV}}.
+Kiekvienas pirkimas ir kiekvienas keitimas taip pat palieka tos dienos kainą.
+@ shares, currencies, csv
+
+## currencies | Sąskaitos kitomis valiutomis
+? užsienio, keitimas, euras, kelionė, kelios valiutos
+Kiekviena sąskaita turi vieną valiutą. Jūsų knyga taip pat turi vieną, ir ataskaitos yra ta valiuta.
+1. Pridėkite sąskaitą ir pasirinkite jos valiutą.
+2. Kai pinigai juda tarp dviejų valiutų, įrašykite abi sumas: kiek išėjo ir kiek atėjo. „Saldima“ apskaičiuoja kursą.
+3. Kursą atnaujinkite ties {{Prices}}, kad balansas būtų teisingas.
+Kursui pasikeitus, tai, ką turite, jūsų valiuta verta daugiau arba mažiau. Balansas tai rodo kaip nerealizuotą prieaugį.
+@ prices, transfer
+
+# Jūsų knyga ir failai
+
+## backup | Pasidaryti atsarginę knygos kopiją | backup
+? icloud, atkurti, pamestas telefonas, naujas telefonas, kopija, slaptažodis
+Jūsų knyga yra tik šiame „iPhone“. Pametus telefoną dingsta ir knyga, nebent yra atsarginė kopija.
+1. Skiltyje {{More}} bakstelėkite {{Backup}}.
+2. Pasirinkite aplanką „iCloud Drive“ arba kitą vietą, kuri yra ne tik šiame telefone.
+3. Jei tą aplanką gali pasiekti kiti, užrakinkite slaptažodžiu. Slaptažodį užsirašykite. Jo atkurti niekas negali.
+Tada „Saldima“ įrašo atsarginę kopiją, kai ją atveriate arba išeinate ir kas nors pasikeitė. Laikoma po vieną kiekvienai dienai su pakeitimais.
+Norėdami grįžti atgal arba persikelti į naują telefoną, skiltyje {{Accounts}} bakstelėkite knygas, tada {{Open a GnuCash file or backup}}, ir pasirinkite atsarginę kopiją iš to aplanko.
+> Išbandykite kartą, kol dar neprireikė.
+@ copy, step
+
+## step | Dirbti telefone ir „GnuCash“ kompiuteryje | file
+? sinchronizuoti, kompiuteris, abu, dalytis, icloud, dropbox
+„Saldima“ gali sinchronizuoti knygą su „GnuCash“ failu.
+1. Padėkite failą į „iCloud Drive“ arba kitą abiem įrenginiams pasiekiamą vietą.
+2. Skiltyje {{More}} bakstelėkite {{GnuCash file}} ir pasirinkite jį.
+Kai atveriate „Saldima“ arba išeinate, vienos pusės pakeitimai perkeliami į kitą.
+- Prieš ką nors įvesdami telefone uždarykite knygą „GnuCash“ kompiuteryje, o vėliau vėl ją ten atverkite.
+- Jei pasikeitė abi, niekas neišmetama. Būsite paklausti, kurią naudoti, o kita liks kaip atskira knyga.
+@ open, backup
+
+## copy | Pasiimti viską su savimi | copy
+? eksportuoti, dalytis, buhalteris, išeiti, zip, savi duomenys
+Skiltyje {{More}} bakstelėkite {{Save a copy to Files}}. Gausite zip failą su „GnuCash“ failu, kvitais, išrašais ir banko operacijų sąrašu.
+Nemokama „GnuCash“ kompiuteriams atveria failą sistemose „Windows“, „macOS“ ir „Linux“. Atvers ir jūsų buhalteris, jei ją naudoja.
+> Zip failas neužrakintas. Nesiųskite jo paprastu el. paštu.
+@ csv, backup
+
+## csv | Skaičiuoklės: sąrašų eksportas ir importas | exportLists
+? excel, numbers, csv, lentelė, klientai, kainoraštis, sąskaitų sąrašas
+{{Export to CSV}} įrašo visas jūsų sąskaitas arba visus tam tikro laiko įrašus kaip lentelę, skirtą „Excel“ arba „Numbers“.
+{{Import lists from CSV}} paima sąskaitas, kainas, klientus arba tiekėjus:
+1. Pasirinkite, kas yra faile, o tada patį failą.
+2. Pažiūrėkite, ką padarytų kiekviena eilutė. Dar niekas nepakeista.
+3. Bakstelėkite {{Add}}.
+Pirmoji failo eilutė turi įvardyti stulpelius, pavyzdžiui, company, name, email. Norėdami pamatyti, kaip jis turi atrodyti, eksportuokite savo sąskaitas ir atverkite failą.
+> Banko operacijoms naudokite {{Import statements}}, o ne tai.
+@ import, copy
+
+## lock | Kas gali matyti jūsų knygą
+? saugumas, face id, prieigos kodas, privatumas, šifravimas
+- „Saldima“ atveriama tik su „Face ID“, „Touch ID“ arba prieigos kodu. Skiltyje {{Settings}} pasirenkate, kaip greitai ji užsirakina.
+- Failus šifruoja „iOS“, ir jų negalima perskaityti, kol telefonas užrakintas.
+- Serverio nėra. Nieko apie jus ar jūsų knygą nerenkama.
+- „Saldima“ jungiasi tik ten, kur nurodote: prie jūsų banko paslaugos, kainų su jūsų raktu ir asistento su jūsų raktu. Prieš pirmą kartą ji parodo, ką gauna asistentas.
+- Bankų sąsajos, raktai ir slaptažodžiai yra šio telefono „Keychain“ saugykloje, o ne atsarginėse kopijose. Naujame telefone banką susiejate iš naujo.
+@ backup, assistant
+
+## assistant | Asistento pagalba | assistant
+? ai, claude, openai, chatgpt, api raktas, automatiškai
+„Saldima“ veikia ir be jo. Su jūsų „Claude“, „OpenAI“ arba „OpenCode“ raktu asistentas gali du dalykus:
+- skaityti išrašus, kuriuos turite tik kaip PDF
+- siūlyti kategorijas parduotuvėms, kurios jūsų knygai naujos
+1. Skiltyje {{More}} bakstelėkite {{Assistant}} ir pasirinkite paslaugą.
+2. Gaukite raktą jos svetainėje. Ten reikia kredito. Pokalbių programėlės prenumerata yra kas kita.
+3. Įklijuokite raktą ir bakstelėkite {{Connect}}.
+Prieš pirmą kartą matote, kas siunčiama. Sąskaitų ir kortelių numeriai prieš tai išimami.
+> Asistentai klysta. „Saldima“ sumas tikrina cento tikslumu ir pažymi tai, dėl ko asistentas nebuvo tikras.
+@ import, year, lock
+
+## year | Pasivyti visus metus | importStatements
+? atsilikimas, pasivyti, susikaupę, kvitų dėžutė, metų išrašai, vėlai
+Sausis, o nieko neįvesta? Užteks vieno vakaro.
+1. Atsisiųskite kiekvienos sąskaitos ir kortelės visų metų išrašus, jei įmanoma, kaip QFX, OFX arba CSV.
+2. Bakstelėkite {{Import statements}} ir kartu pasirinkite visus pirmosios sąskaitos failus.
+3. Eikite per mėnesius iš eilės. Kai parduotuvei pasirenkate kategoriją, vėlesni mėnesiai ją gauna patys.
+4. Kai mėnuo pilnas, bakstelėkite {{Save and reconcile}}.
+5. Padarykite kitas sąskaitas. Kortelės mokėjimai sugretinami su banku ir įskaitomi vieną kartą.
+6. Pažiūrėkite metų pelno (nuostolių) ataskaitą, mėnuo po mėnesio. Mėnuo be nuomos yra mėnuo, kuriame kažko trūksta.
+> Pradėkite nuo sąskaitos, kurioje daugiausia įrašų. Antroji eis daug greičiau.
+@ import, review, taxes
+
+## locked | Užrakinti tai, kas baigta | bookOptions
+? tik skaityti, apsaugoti, įšaldyti, uždarytas laikotarpis
+1. Skiltyje {{More}} bakstelėkite {{Book options}}.
+2. Įjunkite {{Lock old entries}} ir nurodykite, po kiek dienų.
+Tada senesnius įrašus galima skaityti ir derinti, bet ne keisti, trinti ar pildyti. „GnuCash“ kompiuteryje laikosi to paties nustatymo.
+Jei turite ką nors pataisyti, išjunkite, pataisykite ir vėl įjunkite.
+Kai kurie įrašai užrakinti dėl kitos priežasties: juos sukūrė sąskaita arba jie anuliuoti. Pakeiskite sąskaitą arba atšaukite anuliavimą.
+@ change, year-close
+
+# Kai kas nors negerai
+
+## imbalance | Imbalance ir Orphan | check
+? disbalansas, imbalance, orphan, trūksta kategorijos, nepriskirta, be kategorijos
+Šiose sąskaitose kaupiasi pinigai, dar neturintys tinkamos vietos: įrašas, praradęs vieną pusę, arba įrašas iš kitos programos, kuris jos niekada neturėjo.
+Jos turėtų būti tuščios. Jei ne, tai rodo pirmasis {{Accounts}} puslapis.
+1. Bakstelėkite eilutę, kad pamatytumėte, kas ten yra.
+2. Atverkite kiekvieną įrašą, bakstelėkite {{Edit}} ir pasirinkite tinkamą kategoriją.
+{{Check and repair}}, skiltyje {{More}}, tokių įrašų ieško visoje knygoje. Prieš ką nors keisdama ji pasako, ką rado.
+@ change, month-end
+
+## merge | Dvi sąskaitos tam pačiam dalykui | accounts
+? sujungti, suvienyti, pasikartojanti sąskaita, perkelti operacijas
+1. Skiltyje {{Show all accounts}} palaikykite pirštą ant tos, kurios nenorite palikti, ir bakstelėkite {{Edit account}}.
+2. Bakstelėkite {{Delete account}}, tada {{Move its transactions…}}.
+3. Pasirinkite tą, kurią paliekate.
+Visos jos operacijos perkeliamos ten, ir niekas neprarandama. Abiejų sąskaitų valiuta turi būti ta pati.
+@ accounts
+
+## missing | Kažko nėra
+? prarasta, dingo, nerandu, tuščia, paslėpta
+- Sąraše trūksta sąskaitos: ji gali būti paslėpta arba dar neturėti operacijų. Bakstelėkite taškus ir įjunkite {{Show hidden and unused}}.
+- Trūksta operacijos: pažiūrėkite {{Review}}, taip pat {{Skipped}}. Ji skaičiuojama tik patvirtinta.
+- Bankas neatneša nieko naujo: bakstelėkite {{Check bank now}}. Kol bankas praneša apie mokėjimą kortele, gali praeiti kelios dienos.
+- Visa knyga atrodo kitaip: gal atverta kita knyga? Bakstelėkite knygas viršuje kairėje, skiltyje {{Accounts}}.
+- Kažkas ištrinta: atverkite ankstesnės dienos atsarginę kopiją kaip atskirą knygą ir įveskite iš naujo.
+@ find, backup, link
+
+## words | Buhalterių vartojami žodžiai
+? žodynėlis, žodynas, apibrėžimas, reikšmė, terminai
+- Mokėtinos sumos: gautos sąskaitos, kurių dar neapmokėjote.
+- Gautinos sumos: sąskaitos faktūros, kurių klientai dar neapmokėjo.
+- Kaupimo principas: kas nors įskaitoma, kai įvyksta, o ne kai apmokama.
+- Turtas: tai, ką turite.
+- Sąskaitų planas: visų sąskaitų sąrašas.
+- Kreditas ir debetas: dvi įrašo pusės. Nė viena nėra gera ar bloga.
+- Nusidėvėjimas: didelio pirkinio kaina, paskirstyta per jo naudojimo metus.
+- Nuosavas kapitalas: ką turite, atėmus tai, ką esate skolingi.
+- Finansiniai metai: dvylika mėnesių, už kuriuos deklaruojate mokesčius.
+- Didžioji knyga: kiekvienas įrašas, sąskaita po sąskaitos.
+- Bruto ir neto: prieš ką nors atimant ir atėmus.
+- Įsipareigojimas: tai, ką esate skolingi.
+- Įtraukimas į apskaitą: ko nors įrašymas į sąskaitas.
+- Suderinimas: knygos patikrinimas pagal išrašą.
+- Nepaskirstytasis pelnas: ankstesnių metų pelnas, likęs versle.
+- Bandomasis balansas: visi likučiai viename sąraše, kad matytųsi, jog abi pusės lygios.
+- Nurašymas: tai, ko atsisakote ir įskaitote į sąnaudas.
+@ kinds, double

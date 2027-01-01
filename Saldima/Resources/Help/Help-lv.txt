@@ -1,0 +1,762 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% The help of Saldima, written for it and taken from nowhere else.
+% "# " begins a group, "## id | title | feature" a page, "? " words that also find it, "1. " a step, "- " a point,
+% "> " something good to know, "@ " pages that go with it. {{Words}} are the words of a button, in the language of the app.
+
+# Pirmie soļi
+
+## saldima | Ko dara Saldima
+? par, privātums, konts, cena, bezsaistē
+Saldima kārto mājsaimniecības vai maza uzņēmuma grāmatas jūsu iPhone. Grāmatā ir jūsu konti, viss, kas tajos ienācis un no tiem izgājis, jūsu izrakstītie un saņemtie rēķini un pārskati, kas no tā visa izriet.
+Nav pieteikšanās un nav servera. Grāmata ir fails šajā iPhone, šifrēts ar jūsu piekļuves kodu. Tas ir tāda paša veida fails, kādu izmanto GnuCash datorā, tāpēc jebkurā laikā varat to paņemt līdzi.
+- {{Accounts}} rāda, kas jums pieder, ko esat parādā, nopelnāt un tērējat.
+- {{Review}} ir vieta, kur jūsu bankas darījumi gaida kategoriju.
+- {{Receipts}} glabā jūsu kvīšu fotoattēlus.
+- {{More}} uzskaita visu, ko Saldima prot.
+- {{Find}} meklē jūsu grāmatā, visās funkcijās un šajā palīdzībā.
+> Jūsu grāmata ir tikai šajā iPhone. Iestatiet dublējumu jau pirmajā nedēļā.
+@ start, double, backup
+
+## start | Sākt jaunu grāmatu | -
+? jauna, sākums, iestatīšana, kontu plāns, veidne, paraugs
+1. Sadaļā {{Accounts}} pieskarieties grāmatām augšā pa kreisi, tad {{Start a new book}}.
+2. Dodiet tai nosaukumu, piemēram, sava uzņēmuma nosaukumu, un izvēlieties valūtu, kurā dzīvojat.
+3. Izvēlieties {{Starting accounts}}, kas ir tuvi jūsu darbībai. Vēlāk varat mainīt katru no tiem.
+4. Pieskarieties {{Start}}.
+Tad ievadiet, kas jums ir šodien: atveriet katru bankas kontu, karti un aizdevumu no {{Show all accounts}} vai pievienojiet ar + un ierakstiet atlikumu pie {{In it so far}} vai {{Owed so far}}.
+> Izvēlieties dienu, no kuras sākt, piemēram, mēneša vai gada pirmo. Viss, kas bija pirms tās, ir apkopots šajos pirmajos atlikumos.
+Lai vispirms apskatītos, atveriet parauga grāmatu. Nekas tajā nav īsts, un to var noņemt sadaļā {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Atvērt GnuCash grāmatu | -
+? importēt, gnucash fails, dators, xml, sqlite, pārcelt
+1. Novietojiet GnuCash failu tur, kur to redz lietotne „Faili“, piemēram, iCloud Drive.
+2. Sadaļā {{Accounts}} pieskarieties grāmatām augšā pa kreisi, tad {{Open a GnuCash file or backup}}.
+3. Izvēlieties failu.
+Saldima strādā ar kopiju. Jūsu sākotnējais fails netiek mainīts, ja vien nelūdzat Saldima ar to sinhronizēties.
+> Atveras gan kā XML, gan kā SQLite saglabāti faili. Ja jūsu grāmata ir MySQL vai PostgreSQL datubāzē, vispirms saglabājiet to kā XML GnuCash datorā.
+@ step, backup
+
+## double | Kā darbojas divkāršais ieraksts
+? debets, kredīts, grāmatvedība, pamati, atlikums, vienādojums, mācīties
+Nauda nekad nerodas un nepazūd. Tā pāriet no viena konta uz citu. Tāpēc katram ierakstam ir vismaz divas puses, un to summa vienmēr ir nulle.
+- Ar karti pērkat papīru par $20: biroja piederumos par $20 vairāk, kartes parāds par $20 lielāks.
+- Klients jums samaksā $500: bankā par $500 vairāk un $500 ieņēmumu.
+- Pārceļat $300 uz uzkrājumiem: vienā kontā par $300 mazāk, otrā par $300 vairāk. Nekas nav nopelnīts vai iztērēts.
+Tas, kas jums pieder, mīnus tas, ko esat parādā, ir jūsu. Grāmatveži to sauc par pašu kapitālu. Ieņēmumi to palielina, izdevumi samazina.
+Saldima vārdi debets un kredīts jums nav vajadzīgi. Tiem, kas tos vēlas: debets palielina to, kas jums pieder, un izdevumus, kredīts palielina to, ko esat parādā, kapitālu un ieņēmumus.
+> Ja abas puses nedod nulli, kaut kas ir aizmirsts. Saldima tādu ierakstu nesaglabā.
+@ accounts, expense, kinds
+
+## kinds | Pieci kontu veidi
+? aktīvi, saistības, kapitāls, ieņēmumi, izdevumi, veids, kategorija
+- Aktīvi ir tas, kas jums pieder: bankas konti, skaidra nauda, iekārtas un tas, ko klienti jums vēl ir parādā.
+- Saistības ir tas, ko esat parādā: kredītkartes, aizdevumi, iekasētie nodokļi un neapmaksātie saņemtie rēķini.
+- Pašu kapitāls ir tas, kas paliek jums: ko ieguldījāt, ko izņēmāt, un iepriekšējo gadu peļņa.
+- Ieņēmumi ir, no kurienes nauda nāk: pārdošana, honorāri, procenti.
+- Izdevumi ir, kam nauda aiziet: īre, piederumi, ceļojumi.
+Aktīviem, saistībām un kapitālam ir atlikums jebkurā dienā. Tā ir jūsu bilance. Ieņēmumus un izdevumus skaita par laiku, piemēram, mēnesi. Tas ir jūsu peļņas un zaudējumu aprēķins.
+> Arī kategorija ir konts. Kad Saldima prasa kategoriju, tā rāda jūsu ieņēmumu un izdevumu kontus.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Pievienot un sakārtot kontus | accounts
+? jauns konts, kontu plāns, kategorija, pārdēvēt, pārvietot, dzēst, slēpt, grupa, kods
+1. Sadaļā {{Accounts}} pieskarieties {{Show all accounts}}, tad jauna konta pogai augšā.
+2. Ierakstiet nosaukumu un izvēlieties veidu.
+3. Pie {{Inside}} izvēlieties kontu, kuram tas pieder, piemēram, Izdevumi.
+4. Pieskarieties {{Save}}.
+Lai mainītu kontu, sarakstā turiet uz tā pirkstu un pieskarieties {{Edit account}}. Tur varat arī numurēt tajā esošos kontus, dot krāsu, paslēpt vai dzēst to. Ja tajā ir darījumi, jums jautās, kur tos pārvietot.
+- Mazāk kontu ir vieglāk uzturēt. Pievienojiet kontu, kad vēlaties redzēt tā kopsummu pārskatā.
+- Konts, kas tikai grupē citus, pats darījumus nepieņem.
+- Paslēpiet to, ko vairs nelietojat. Tā vēsture paliek.
+{{Add starting accounts…}}, izvēlnē {{All accounts}}, pievieno kontus citai jūsu dzīves daļai, piemēram, uzņēmumam vai izīrētai mājai. Tas, kas jums ir, paliek, kā ir.
+@ kinds, limits, merge
+
+# Katru dienu
+
+## expense | Ievadīt izdevumus vai ieņēmumus | -
+? pievienot, jauns ieraksts, pierakstīt, tērēt, pirkums, pārdevums, ar roku, darījums
+1. Sadaļā {{Accounts}} pieskarieties + augšā.
+2. Izvēlieties {{Expense}}, {{Income}} vai {{Transfer}}.
+3. Ierakstiet summu un par ko tā bija.
+4. Izvēlieties kontu, no kura vai kurā maksāts, un kategoriju.
+5. Pārbaudiet datumu un pieskarieties {{Save}}.
+Pie {{More}} varat pievienot numuru, piemēram, čeka numuru, un piezīmes.
+> Ja jūsu banka ir saistīta, tas vajadzīgs tikai skaidrai naudai un tam, ko banka neredz. Viss pārējais nonāk sadaļā {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Sadalīt vienu maksājumu vairākās kategorijās | -
+? vairākas, dalīt, daļas, lielveikals, daudz kategoriju
+Vienā kvītī bieži ir vairāk nekā viena lieta: papīrs birojam un pusdienas.
+1. Sāciet jaunu ierakstu vai atveriet esošu un pieskarieties {{Edit}}.
+2. Pieskarieties {{Split…}}.
+3. Katrai rindai dodiet kategoriju un summu. Pēdējā rinda ņem atlikumu, līdz tur kaut ko ierakstāt.
+4. Ja vajag vairāk, pieskarieties {{Add a line}}, un, kad daļas veido kopumu, – {{Save}}.
+@ expense, sales-tax
+
+## transfer | Pārvietot naudu starp saviem kontiem | -
+? pārskaitījums, uzkrājumi, maksāt kredītkarti, bankomāts, izņemt skaidru naudu
+Naudas pārvietošana nav ne ieņēmumi, ne izdevumi, tāpēc tai nav kategorijas.
+1. Sāciet jaunu ierakstu un izvēlieties {{Transfer}}.
+2. Izvēlieties, no kurienes nauda nāk un kurp tā iet.
+3. Ierakstiet summu un pieskarieties {{Save}}.
+Izmantojiet to, kad:
+- maksājat kredītkarti no bankas konta. Tas, ko nopirkāt, jau kļuva par izdevumiem pirkuma dienā.
+- izņemat skaidru naudu bankomātā: no bankas uz Skaidru naudu.
+- liekat naudu uzkrājumos.
+> Ja abi konti ir saistīti, katra banka ziņo savu pusi. Vienu reģistrējiet kā pārskaitījumu un otru sapārojiet ar to sadaļā {{Review}}.
+@ review, match, owner
+
+## change | Mainīt, kopēt, anulēt vai dzēst ierakstu | -
+? rediģēt, labot, kļūda, atsaukt, noņemt, nepareizi
+Atveriet ierakstu no tā konta vai ar {{Find}}.
+- {{Edit}} maina jebko tajā.
+- {{Copy}}, zem punktiem, sāk jaunu tieši tādu pašu.
+- {{Void…}} saglabā ierakstu un iemeslu, bet to neskaita. To var atsaukt.
+- {{Reverse…}} citā dienā ievada tās pašas summas pretējā virzienā un šo neaiztiek. Izmantojiet to pabeigtam mēnesim.
+- {{Delete…}} to izņem pavisam.
+> Anulējiet to, par ko citi vēlāk var jautāt, piemēram, čeku, kas nekad netika iekasēts. Dzēsiet to, kas vienkārši nepareizi ierakstīts.
+Ierakstu, ko izveidojis rēķins, maina rēķinā, lai abi paliktu vienādi.
+@ locked, reconcile
+
+## receipt | Glabāt kvītis | links
+? fotoattēls, skenēt, attēls, pierādījums, kamera, revīzija, čeks
+1. Sadaļā {{Receipts}} pieskarieties + un nofotografējiet vai izvēlieties esošu fotoattēlu.
+2. Saldima no tā nolasa kopsummu, dienu un veikalu, pašā tālrunī. Pārbaudiet tos.
+3. Izvēlieties kategoriju un no kā maksāts, un pieskarieties {{Save}}.
+Ja pirkums jau ir jūsu grāmatā, Saldima to parāda, un fotoattēlu varat pievienot tam.
+Varat arī atvērt jebkuru ierakstu un tur pieskarties {{Add photo}}.
+{{Linked files and pages}} uzskaita visus ierakstus un rēķinus, kas saistīti ar tīmekļa lapu vai failu datorā.
+> Fotoattēli tiek glabāti kopā ar grāmatu. Tie ir dublējumos un zip failā no {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Atrast jebko
+? meklēt, uzmeklēt, kur, summa, filtrs
+Atveriet {{Find}} un rakstiet.
+- Nosaukums, piezīme vai numurs atrod ierakstus: "saimniecības preces", "1042".
+- Summa atrod katru ierakstu ar to: "31.98".
+- Tādi vārdi kā "pārdošanas nodoklis" atrod lapu, kas to dara, pārskatu un šo palīdzību.
+Filtrs augšā sašaurina ierakstus līdz kontam, laikam, summai no un līdz un tam, vai tie ir saskaņoti. To var izmantot, neko nerakstot.
+@ change
+
+## repeat | Ieraksti, kas nāk atkal un atkal | scheduled
+? plānots, periodisks, īre, abonements, ik mēnesi, automātiski, atgādinājums
+Īri, algu vai abonementu vajag ierakstīt tikai vienreiz.
+1. Sadaļā {{More}} pieskarieties {{Scheduled}}, tad +.
+2. Aizpildiet ierakstu kā parasti.
+3. Izvēlieties, cik bieži tas nāk un kad beidzas.
+4. Izlemiet, vai Saldima to savā dienā ievada pati vai vispirms parāda jums.
+Varat arī atvērt esošu ierakstu un zem punktiem pieskarties {{Repeat…}}.
+Gatavais ir {{Scheduled}} augšpusē. Pieskarieties {{Enter}} vai {{Skip}} tikai šai reizei.
+> Ja maksājumu ziņo arī jūsu banka, sapārojiet abus sadaļā {{Review}}, lai tas netiktu ieskaitīts divreiz.
+@ loan, budget, match
+
+# Banka un kartes
+
+## link | Saistīt savu banku | banks
+? savienot, simplefin, automātiski, lejupielādēt, plūsma, sinhronizēt
+Saistīta banka atnes jaunus darījumus sadaļā {{Review}}. Saldima var tos lasīt. Pārskaitīt naudu tā nekad nevar.
+1. Sadaļā {{More}} pieskarieties {{Linked banks}}, tad {{Link a bank}}.
+2. Izvēlieties valsti, kurā ir jūsu banka. Lapa rāda, kas tur darbojas.
+3. ASV un Kanādā reģistrējieties SimpleFIN vietnē, savienojiet tur savu banku un nokopējiet iestatīšanas kodu.
+4. Ielīmējiet kodu lietotnē Saldima.
+5. Katram bankas kontam izvēlieties atbilstošo savā grāmatā vai ļaujiet izveidot jaunu.
+SimpleFIN ir atsevišķs pakalpojums, kas maksā nelielu maksu. Saldima ar to nav vienošanās, un tā no tā neko nepelna.
+Saldima jautā jūsu bankai tikai tad, kad pieskaraties {{Check bank now}} vai saistāt banku.
+> Jūsu bankai pakalpojuma nav? Lejupielādējiet izrakstus no tās vietnes un importējiet tos. Pārējais darbojas tāpat.
+@ german-bank, import, review
+
+## german-bank | Saistīt Vācijas banku | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, vācija
+Ar Vācijas bankām Saldima sazinās tieši caur FinTS, bez starpniekiem, un tikai lasa.
+1. Sadaļā {{More}} pieskarieties {{Linked banks}}, tad {{Link a bank}}, un izvēlieties Vāciju.
+2. Ierakstiet bankas numuru, kam ir astoņi cipari, un savu internetbankas lietotājvārdu un PIN.
+3. Ja jūsu bankas sarakstā nav, ierakstiet arī tās FinTS adresi. Tā ir bankas palīdzības lapās.
+4. Pieskarieties {{Connect}} un apstipriniet ar TAN vai bankas lietotnē.
+5. Izvēlieties kontus un pieskarieties {{Link}}.
+Lielākā daļa banku pēc dažiem mēnešiem prasa apstiprināt vēlreiz. Tāds ir to noteikums.
+> Glabājiet PIN krātuvē Keychain tikai tad, ja vēlaties. Citādi to rakstāt katru reizi.
+@ link, review
+
+## import | Importēt izrakstu | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, lejupielādēt, augšupielādēt, izraksts
+1. Savas bankas vietnē lejupielādējiet viena konta darījumus. Vislabāk ir QFX vai OFX, tad QIF vai CSV.
+2. Sadaļā {{Review}} vai {{More}} pieskarieties {{Import statements}} un izvēlieties failus. Var izvēlēties vairākus uzreiz.
+3. Izvēlieties kontu, kuram tie pieder, un apskatiet pirmās rindas. Ja ienākusī un izgājusī nauda ir samainīta, pieskarieties {{Turn around}}.
+4. Pieskarieties {{Add}}. Darījumi gaida sadaļā {{Review}}.
+Varat importēt failus, kas pārklājas. Tas, kas jau bija iepriekš, tiek izlaists.
+> Ja jums ir tikai PDF, to ar jūsu atslēgu var nolasīt asistents. Saldima pārbauda, vai viss līdz centam sakrīt ar beigu atlikumu. Ja ne, nekas netiek paņemts.
+@ review, reconcile, assistant, year
+
+## review | Sakārtot jaunos darījumus | -
+? kategorizēt, iesūtne, apstiprināt, kategorija, gaida, ieteikt
+Viss no jūsu bankas un importētajiem failiem gaida sadaļā {{Review}} un tiek skaitīts tikai tad, kad to apstiprināt.
+1. Apskatiet ieteikto kategoriju. Saldima mācās no tā, ko tam pašam veikalam izvēlējāties iepriekš.
+2. Pieskarieties tai, lai izvēlētos citu.
+3. Pieskarieties {{Confirm}} vai uzreiz apstipriniet visus, kam ir kategorija.
+- {{Match}} to sasaista ar kaut ko, kas jau ir jūsu grāmatā, lai tas netiktu ieskaitīts divreiz.
+- {{Record payment}} ar to apmaksā neapmaksātu rēķinu.
+- {{Skip}} to izlaiž. Atgūt to varat pie {{Skipped}}.
+> Desmit minūtes nedēļā ir vieglāk nekā visa diena martā.
+@ match, customer-pays, transfer
+
+## match | Kad kaut kas grāmatā ir divreiz | -
+? dublikāts, dubults, divreiz, sapārot, tas pats
+Tā notiek, kad pirkumu ievadāt ar roku un banka to paziņo vēlāk.
+Sadaļā {{Review}} Saldima atzīmē to, kas, šķiet, jau ir jūsu grāmatā: tas pats konts un summa, ne vairāk kā trīs dienu starpība.
+- Pieskarieties {{Match}}, lai abus sasaistītu. Nekas netiek pievienots, un kategorija un kvīts paliek.
+- Pieskarieties {{Not the same}}, ja tiešām to pašu nopirkāt divreiz.
+- Ja sakrīt daudz, visus varat sapārot ar vienu pieskārienu.
+Ja abi jau ir jūsu grāmatā, atveriet to, kuram nav kvīts, un izdzēsiet.
+@ review, change
+
+## reconcile | Pārbaudīt grāmatu pēc izraksta | reconcile
+? saskaņot, atlikums, atzīme, izraksts, mēneša beigas, slēgšana
+Saskaņošana pierāda, ka jūsu grāmata un banka saka vienu un to pašu. Dariet to reizi mēnesī katram bankas kontam un kartei.
+1. Sadaļā {{More}} pieskarieties {{Reconcile}} un izvēlieties kontu.
+2. Ierakstiet izraksta datumu un beigu atlikumu.
+3. Atzīmējiet visu, kas ir izrakstā. Bankas apstiprinātais jau ir atzīmēts.
+4. Kad redzams {{It adds up}}, pieskarieties {{Finish}}.
+Nepietiek laika? Pieskarieties {{Close}} un paturiet atzīmes vēlākam laikam.
+- {{Enter what is missing}} atver jaunu ierakstu ar atlikušo summu, komisijai vai procentiem, ko zina tikai izraksts.
+- {{Show the entry}}, kad pieskaraties rindai un turat, atver to, lai varētu izlabot.
+- {{With the accounts inside}} ir vienam izrakstam, kas aptver vairākus kontus. Var saskaņot arī akcijas: ierakstiet, cik to jums ir pēc brokera datiem.
+> Ja atlikuši tikai daži, {{Find what adds up}} izmēģina visas to kombinācijas un atzīmē to, kas der.
+@ difference, import, limits
+
+## difference | Kad nesakrīt
+? starpība, nepareizi, neatbilst, kļūda, nelīdzsvarotība
+Apskatiet atlikušo starpību. Tā bieži pasaka, kas ir nepareizi.
+- Tā ir vienāda ar viena darījuma summu: tā trūkst, vai arī tas grāmatā ir divreiz.
+- Tā ir divreiz lielāka par vienu summu: tā ievadīta nepareizā virzienā, kā ienākusi, nevis izgājusi nauda.
+- Tā dalās ar 9: samainīti divi cipari, piemēram, 54 nevis 45.
+- Tā ir maza un atkārtojas katru mēnesi: nav ievadīta bankas komisija vai procenti.
+Pārbaudiet arī sākuma atlikumu. Ja tas nav no jūsu pēdējā izraksta, kopš tā laika kaut kas saskaņots ir mainīts vai izdzēsts.
+> Ierakstiet starpību {{Find}}. Šo summu meklē visā jūsu grāmatā.
+{{Balances}}, bankas konta vai kartes augšpusē, pasaka, cik ir šodien: ar visu ievadīto, bankā apstiprināto un saskaņoto.
+@ reconcile, match, change
+
+## checks | Drukāt bankas čekus | checks
+? čeks, drukāt, maksāt ar čeku
+1. Sadaļā {{More}} pieskarieties {{Print checks}} un izvēlieties bankas kontu.
+2. Izvēlieties maksājumus. Vienam maksājumam atveriet to un zem punktiem pieskarieties {{Print check}}.
+3. Izvēlieties savu čeku izkārtojumu un to, kurš lapā ir pirmais.
+4. Izdrukājiet uz parasta papīra un pielieciet to pie čeka. Pie {{Options}} visu var nedaudz pabīdīt.
+> Printerī iestatiet 100 %, nevis pielāgošanu lapai.
+@ bill, change
+
+## cash | Uzturēt sīko skaidro naudu
+? kase, atvilktne, bankomāts, dzeramnauda, mazas summas
+1. Pievienojiet {{Cash}} veida kontu, ja tāda nav.
+2. Kad izņemat naudu no bankas, ievadiet pārskaitījumu no bankas uz to.
+3. To, ko no tā maksājat, ievadiet kā jebkurus citus izdevumus.
+Laiku pa laikam saskaitiet naudu. Ja tās ir mazāk, nekā saka grāmata, starpību ievadiet kā izdevumus, piemēram, pie Pārējie.
+> Kvīts par katru summu ir vērtīgāka nekā nevainojama skaitīšana.
+@ transfer, receipt
+
+# Pamācības jūsu uzņēmumam
+
+## business-start | Iekārtot uzņēmuma grāmatas
+? sākt, mazais uzņēmums, ārštata, pašnodarbināts, individuālais uzņēmējs, atsevišķi
+Viena pēcpusdiena tagad ietaupa nedēļu gada beigās.
+1. Uzņēmumam sāciet savu grāmatu ar uzņēmuma sākuma kontiem. Personīgo naudu turiet citā grāmatā.
+2. Bankas kontu un karti lietojiet tikai uzņēmumam. Tas kārtīgām grāmatām dod vairāk nekā jebkura programma.
+3. Saistiet banku vai importējiet tās izrakstus kopš gada sākuma.
+4. Sadaļā {{More}} pieskarieties {{Your business}} un ierakstiet nosaukumu, adresi un nodokļu maksātāja numuru saviem rēķiniem.
+5. Sadaļā {{Invoices and bills}} izvēlieties, kad rēķinu ieskaita ieņēmumos: kad tas ir samaksāts vai savā datumā. Izmantojiet to, ko izmanto jūsu nodokļu deklarācija.
+6. Ja iekasējat pārdošanas nodokli, pievienojiet to pie {{Sales taxes}}.
+7. To, ko ieguldījāt uzņēmumā, ievadiet kā {{Equity}}.
+Tad padariet to par paradumu: reizi nedēļā sakārtojiet {{Review}}, reizi mēnesī saskaņojiet un tad apskatiet peļņas un zaudējumu aprēķinu.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Kases vai uzkrāšanas princips?
+? atšķirība starp kases un uzkrāšanas principu, metode, kad ieskaita ieņēmumus
+Abi veidi atšķiras ar to, kad kaut ko ieskaita.
+- Kad tas ir samaksāts (kases princips): rēķins kļūst par ieņēmumiem dienā, kad ienāk nauda, un saņemtais rēķins par izdevumiem dienā, kad to apmaksājat. Tas ir vienkāršāk, un to izmanto lielākā daļa mazo uzņēmumu.
+- Savā datumā (uzkrāšanas princips): rēķinu ieskaita dienā, kad to izrakstāt, vai tas samaksāts vai ne. Tas labāk rāda, kāds mēnesis patiešām bija, un lielākiem uzņēmumiem tas bieži ir obligāti.
+Izvēlaties vienreiz, sadaļā {{Invoices and bills}} zem punktiem. Tas attiecas gan uz izrakstītajiem, gan saņemtajiem rēķiniem.
+> Izmantojiet to veidu, ko izmanto jūsu nodokļu deklarācija. Ja neesat pārliecināts, pirms sākšanas pajautājiet tam, kas to sagatavo. Vēlākai maiņai var būt vajadzīga nodokļu iestādes atļauja.
+@ invoice, bill, taxes
+
+## invoice | Izrakstīt un nosūtīt rēķinu | invoices
+? izrakstīt klientam rēķinu, pārdot, iekasēt, piedāvājums, sūtīt, pdf
+1. Sadaļā {{More}} pieskarieties {{Invoices and bills}}, tad +.
+2. Izvēlieties klientu vai ierakstiet jaunu nosaukumu.
+3. Katrai rindai ierakstiet, par ko tā ir, cik, cenu un ieņēmumu kategoriju.
+4. Iestatiet datumu un termiņu. Maksājuma nosacījumi to var izdarīt jūsu vietā.
+5. Pieskarieties {{Save}}. Tagad tas ir melnraksts un vēl nav nevienā kontā.
+6. Atveriet to, pārbaudiet un iegrāmatojiet.
+7. Pieskarieties {{Print or send}}, lai to kopīgotu kā PDF.
+Pirms pirmā apskatiet lapas opcijas: logotipu un dažus vārdus beigās, piemēram, kā jums samaksāt.
+{{Move up}} un {{Move down}} maina rindu secību.
+> Pēc iegrāmatošanas kaut kas ir nepareizi? {{Turn back into a draft}}, izmainiet un iegrāmatojiet vēlreiz. Ja klientam tas jau ir, kārtīgāk ir izrakstīt kredītrēķinu.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Kad klients samaksā | invoices
+? maksājums, saņemts, apmaksāts rēķins, iemaksa, klienta čeks
+Ja jūsu banka ir saistīta, pagaidiet, līdz nauda parādās sadaļā {{Review}}. Saldima redz, ka tā atbilst neapmaksātam rēķinam. Pieskarieties {{Record payment}}.
+Citādi:
+1. Atveriet rēķinu un pieskarieties {{Record a payment}}.
+2. Ierakstiet, cik ienāca, kad un kurā kontā.
+3. Pieskarieties {{Save}}.
+- Daļa no tā: ievadiet, cik ienāca. Pārējais paliek neapmaksāts.
+- Par daudz: atlikums tiek glabāts kā samaksāts iepriekš, un to varat izmantot nākamajam rēķinam.
+- Viena iemaksa par vairākiem rēķiniem: izvēlieties tos kopā, kad kārtojat iemaksu sadaļā {{Review}}.
+> Nekad neievadiet naudu paši kā ieņēmumus, ja par to ir rēķins. Tā tiktu ieskaitīta divreiz.
+@ invoice, late, prepaid
+
+## prepaid | Drošības nauda un iepriekš samaksāts | invoices
+? avanss, rokasnauda, priekšapmaksa, pārmaksāts
+Vai klients samaksāja vairāk nekā rēķinā? Visu reģistrējiet kā maksājumu. Atlikums redzams sadaļā {{Invoices and bills}} pie {{Paid ahead}}. Atveriet šī klienta nākamo rēķinu un izmantojiet to tur.
+Avanss, pirms ir kāds rēķins, vēl nav ieņēmumi. Esat parādā darbu vai naudu.
+1. Pievienojiet {{Something you owe}} veida kontu, piemēram, Klientu avansi.
+2. Kad avanss ienāk, kā kategoriju izvēlieties šo kontu.
+3. Darba rēķinā pievienojiet rindu "Mīnus avanss" ar cenu zem nulles, piemēram, -200, un to pašu kontu kā kategoriju.
+4. Iegrāmatojiet to. Klients ir parādā pārējo, un Klientu avansi atkal ir nulle.
+Ja darbs nenotiek, atdodiet naudu ar pārskaitījumu no bankas uz Klientu avansiem.
+> Pēc kases principa daudzas nodokļu iestādes vēlas, lai avansu ieskaita ieņēmumos saņemšanas dienā. Pajautājiet tam, kas sagatavo jūsu deklarāciju.
+@ customer-pays, credit-note
+
+## late | Kas jums vēl ir parādā | customers
+? kavēts, parāda vecums, parāds, neapmaksāts, atgādinājums
+{{Invoices and bills}} augšpusē rāda, kas ir neapmaksāts un kas kavēts, un tas redzams arī {{Accounts}} pirmajā lapā. Pieskarieties, lai redzētu pēc vecuma: termiņš vēl nav pienācis, kavēts 1 līdz 30 dienas un tā tālāk.
+- Vienam klientam atveriet {{Customers}}, izvēlieties nosaukumu un pieskarieties {{Invoices and payments}}. Šo sarakstu varat nosūtīt kā atgādinājumu.
+- Pirms rakstāt, piezvaniet. Vairums kavējumu ir pazudis rēķins.
+- Īsāki termiņi un neliela atlaide par agru apmaksu palīdz vairāk nekā trešais atgādinājums.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Kad klients nekad nesamaksā
+? norakstīt, bezcerīgi parādi, neatgūstams, zaudējumi
+Pēc kases principa neapmaksāts rēķins nekad nav kļuvis par ieņēmumiem, tāpēc nodokļiem nav ko zaudēt. Izrakstiet tam kredītrēķinu, lai tas vairs nerādītos kā neapmaksāts.
+Pēc uzkrāšanas principa tas tika ieskaitīts ieņēmumos. Atsauciet to:
+1. Izrakstiet klientam kredītrēķinu par neapmaksāto summu ar to pašu ieņēmumu kategoriju kā rēķinā.
+2. Iegrāmatojiet to un izmantojiet rēķinam. Abi ir slēgti, un jūsu peļņa ir par šo summu mazāka.
+> Pierakstiet, kāpēc atteicāties, un glabājiet to, ko sūtījāt. Nodokļu iestāde var jautāt.
+@ credit-note, cash-accrual, late
+
+## credit-note | Atdot naudu vai izrakstīt kredītrēķinu | invoices
+? atmaksa, atgriešana, atcelt rēķinu, labojums, nauda atpakaļ
+Kredītrēķins atsauc visu vai daļu no rēķina, kas klientam jau ir.
+1. Sadaļā {{Invoices and bills}} pieskarieties punktiem, tad {{New credit note}}.
+2. Izvēlieties klientu un kā pozitīvas summas ievadiet, ko atsaucat.
+3. Saglabājiet un iegrāmatojiet.
+4. Izmantojiet to vēl neapmaksātam rēķinam vai reģistrējiet naudu, ko atdodat.
+@ invoice, prepaid
+
+## bill | Ievadīt un apmaksāt saņemto rēķinu | vendors
+? piegādātājs, pārdevējs, parāds, maksājams, termiņš
+Saņemto rēķinu ievadiet, kad tas pienāk un tiek maksāts vēlāk. Ja maksājat uzreiz, pietiek ar vienkāršiem izdevumiem.
+1. Sadaļā {{Invoices and bills}} izvēlieties {{Bills}} un pieskarieties +.
+2. Izvēlieties piegādātāju un ierakstiet numuru, kas ir rēķinā.
+3. Ievadiet rindas ar izdevumu kategorijām un termiņu. Saglabājiet un iegrāmatojiet.
+4. Kad samaksājat, atveriet to un pieskarieties {{Record a payment}} vai reģistrējiet no {{Review}}, kad banka to paziņo.
+{{Accounts}} pirmā lapa jums pasaka, kad kaut kam nedēļas laikā pienāk termiņš.
+> Izmaksas var iekļaut klienta rēķinā: saņemtajā rēķinā izvēlieties nosaukumu, un tās tiks piedāvātas, kad rakstīsiet šī klienta nākamo rēķinu.
+@ customer-pays, terms, rebill
+
+## rebill | Nodot izmaksas klientam
+? iekļaujams rēķinā, atlīdzināt, izdevumi, iekļaut klienta rēķinā, uzcenojums
+1. Saņemtajā rēķinā vai avansa norēķinā izvēlieties klientu pie {{Charge to a customer}}.
+2. Iegrāmatojiet un samaksājiet kā parasti.
+3. Rakstot klienta nākamo rēķinu, pieskarieties rindai, kas pievieno šī klienta izmaksas.
+4. Mainiet cenu, ja kaut ko pieskaitāt par savām pūlēm.
+Katras izmaksas tiek piedāvātas vienreiz, tāpēc nekas netiek aizmirsts un nekas netiek iekasēts divreiz.
+@ bill, invoice, jobs
+
+## jobs | Turēt projektu kopā | jobs
+? projekts, darbs, līgums, pasūtījuma numurs
+Darbs savāc visus viena uzdevuma izrakstītos vai visus saņemtos rēķinus.
+1. Sadaļā {{More}} pieskarieties {{Jobs}}, tad {{New job}}.
+2. Izvēlieties klientu, dodiet nosaukumu un pie {{Reference}} ierakstiet klienta pasūtījuma numuru, ja tāds ir.
+3. Rakstot rēķinu, izvēlieties darbu.
+Atveriet darbu un pieskarieties {{Invoices and payments}}, lai redzētu visu par to.
+@ invoice, rebill
+
+## terms | Maksājuma nosacījumi un atlaides | terms
+? net 30, apmaksas termiņš, agra apmaksa, atlaide
+Nosacījumi pasaka, kad rēķins jāapmaksā un cik atskaita par agru apmaksu.
+1. Sadaļā {{More}} pieskarieties {{Payment terms}} un pievienojiet tos, piemēram, "30 dienas".
+2. Norādiet, pēc cik dienām vai kurā mēneša dienā ir termiņš.
+3. Ja vēlaties, pievienojiet atlaidi procentos un līdz kuram laikam tā ir spēkā.
+Izvēlieties nosacījumus rēķinā vai pie klienta, kura jaunie rēķini tad visi sākas ar tiem.
+Arī viena klienta parastā atlaide ir pie klienta, sadaļā {{More}}.
+@ invoice, late
+
+## sales-tax | Iekasēt un maksāt pārdošanas nodokli vai PVN | salesTaxes
+? gst, vat, pvn, nodoklis, iekasēt, samaksāt, nodokļu deklarācija
+Nodoklis, ko jums maksā klienti, nav jūsu ieņēmumi. To glabājat nodokļu iestādei.
+1. Sadaļā {{More}} pieskarieties {{Sales taxes}} un pievienojiet nodokli: nosaukumu, likmi un saistību kontu, kurā tas gaida.
+2. Izvēlieties to savu rēķinu rindās. Norādiet, vai cenā ir iekļauts nodoklis.
+3. Perioda beigās atveriet pārskatu {{Sales tax statement}}. Tas rāda, ko pārdevāt un kāds nodoklis tam atbilst.
+4. Kad maksājat nodokļu iestādei, ievadiet pārskaitījumu no bankas uz kontu, kurā nodoklis gaidīja. Tie nav izdevumi.
+- Ja jums atmaksā nodokli par jūsu iepirkumiem, izvēlieties nodokli arī saņemtajos rēķinos, ar atsevišķu kontu.
+- Ja ne, tas ir daļa no preces cenas.
+> Pārvietojiet nodokli uz krājkontu, kad tas ienāk. Tad tas būs, kad pienāks termiņš.
+@ invoice, bill, taxes
+
+## employee | Atmaksāt darbinieka iztērēto | employees
+? izdevumu pārskats, atlīdzināšana, komandējums, nobraukums, uzņēmuma karte
+1. Sadaļā {{Invoices and bills}} pieskarieties punktiem, tad {{New expense voucher}}.
+2. Izvēlieties darbinieku vai ierakstiet jaunu vārdu un ievadiet katru pirkumu.
+3. Iegrāmatojiet to.
+4. Kad atmaksājat, atveriet to un reģistrējiet maksājumu.
+Ja darbiniekam ir uzņēmuma karte, izvēlieties to pie darbinieka. Ar to apmaksātās rindas netiek atmaksātas.
+@ bill, rebill, payroll
+
+## payroll | Reģistrēt algas
+? alga, atalgojums, ieturējumi, darbinieks, nodoklis, algas lapiņa, bruto, neto
+Algas nodokļus Saldima neaprēķina. To dara algu pakalpojums vai jūsu grāmatvedis. Lūk, kā tā skaitļi nonāk jūsu grāmatā.
+Ja bruto alga ir $2,000 un ieturēti $400, darbinieks saņem $1,600:
+1. Sāciet jaunu ierakstu un izvēlieties {{Expense}}, maksāts no bankas, $1,600.
+2. Pieskarieties {{Split…}}. Pie Algām ierakstiet $2,000.
+3. Saistību kontā, piemēram, Algas nodokļi, ierakstiet -$400.
+4. Savu nodokļu daļu ievadiet kā izdevumus, kas arī nonāk kontā Algas nodokļi.
+5. Kad maksājat nodokļu iestādei, ievadiet pārskaitījumu no bankas uz Algas nodokļiem.
+Pēc tam Algas nodokļiem atkal jābūt nullei. Ja nav, kaut kas nav samaksāts vai ievadīts.
+> Saglabājiet to ar {{Repeat…}} un katru reizi mainiet summas.
+@ split, repeat, owner
+
+## owner | Izmaksāt sev un ieguldīt naudu
+? maksāt sev, izņemšana, ieguldījums, alga, īpašnieks, kapitāls, personīgi
+Tas, ko izņem vienīgais īpašnieks, nav izdevumi un nav alga. Tā ir jūsu paša nauda, kas iziet no uzņēmuma.
+1. Pievienojiet divus {{Equity}} veida kontus: Īpašnieka ieguldījumi un Īpašnieka izņemtais.
+2. Kad izņemat naudu, ievadiet pārskaitījumu no bankas uz Īpašnieka izņemto.
+3. Kad ieguldāt naudu, ievadiet pārskaitījumu no Īpašnieka ieguldījumiem uz banku.
+Ar uzņēmuma karti nopirkāt ko personīgu? Sadaļā {{Review}} kā kategoriju izvēlieties Īpašnieka izņemto. Par kaut ko uzņēmumam samaksājāt ar savu naudu? Ievadiet izdevumus, maksātus no Īpašnieka ieguldījumiem.
+> Korporācijā īpašnieki, kas tajā strādā, parasti saņem algu. Jautājiet grāmatvedim, kurš gadījums ir jūsējais.
+@ kinds, payroll, transfer
+
+## equipment | Pirkt iekārtas un tās norakstīt
+? nolietojums, pamatlīdzeklis, dators, mašīna, auto, section 179, amortizācija
+Tas, ko lietojat gadiem, vispirms ir aktīvs. Tā cena pamazām kļūst par izdevumiem.
+1. Pievienojiet {{Something you own}} veida kontu, piemēram, Iekārtas, un tajā vēl vienu norakstītajam.
+2. Kad pērkat, ievadiet pārskaitījumu no bankas uz Iekārtām.
+3. Reizi gadā vai mēnesī ievadiet izdevumus pie Nolietojuma, maksātus no norakstītā konta.
+Piemērs: iekārta par $5,000, kas kalpo piecus gadus, katru gadu dod $1,000 nolietojuma.
+> Nodokļu noteikumi bieži ļauj visu atskaitīt pirmajā gadā vai nosaka kalpošanas laiku katram veidam. Summas jautājiet grāmatvedim, un lai jūsu grāmata tām seko.
+@ repeat, year-close, taxes
+
+## loan | Ņemt aizdevumu un to atmaksāt | scheduled
+? hipotēka, auto aizdevums, procenti, pamatsumma, grafiks, aizņemties
+Maksājumam ir divas daļas. Aizdevuma atmaksa nav izdevumi. Procenti ir.
+1. Aizdevumam pievienojiet {{Something you owe}} veida kontu.
+2. Kad nauda ienāk, ievadiet pārskaitījumu no aizdevuma uz banku. Ja pirkumu apmaksāja aizdevums, pārskaitiet no aizdevuma uz to, ko nopirkāt.
+3. Sadaļā {{Scheduled}} pieskarieties + un iestatiet maksājumu, kā tas atkārtojas.
+4. Pieskarieties {{Pay back a loan…}} un ierakstiet, cik vēl parādā, gada procentus un cik maksājumu atlicis.
+5. Pirmajai daļai izvēlieties aizdevumu, otrajai – izdevumus, piemēram, Procentus.
+{{Every payment}} rāda, cik katrs atmaksā un cik pēc tā vēl parādā.
+> Salīdziniet aizdevuma atlikumu ar bankas gada izrakstu un starpību izlabojiet kā procentus.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Cik maksās aizdevums? | loan
+? aizdevuma kalkulators, maksājums, procentu likme, hipotēka, cik varu aizņemties
+Četri aizdevuma skaitļi dod piekto: parāds, procenti, maksājumu skaits, katrs maksājums un kas paliek beigās.
+1. Sadaļā {{More}} pieskarieties {{Loan calculator}}.
+2. Pie {{Work out}} izvēlieties, ko vēlaties uzzināt.
+3. Ierakstiet pārējos četrus. Atbilde parādās uzreiz.
+4. Ja tā teikts līgumā, mainiet, cik bieži maksājat un cik bieži pievieno procentus.
+> Nekas no tā nenonāk jūsu grāmatā. Kad ņemat aizdevumu, iestatiet to sadaļā {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Nauda no karšu maksājumiem un interneta veikaliem
+? stripe, square, paypal, komisijas, izmaksa, apstrādātājs, etsy, shopify
+Maksājumu apstrādātājs patur savu maksu un izmaksā jums pārējo. No $100 pārdošanas atnāk $97.
+1. Kad izmaksa parādās sadaļā {{Review}}, kā kategoriju izvēlieties savu pārdošanu un apstipriniet.
+2. Atveriet ierakstu, pieskarieties {{Edit}}, tad {{Split…}}: $100 pārdošanas un -$3 pie Maksājumu komisijām.
+3. Ja pārdošanas ir daudz, izmantojiet apstrādātāja mēneša kopsavilkumu: visa pārdošana, visas atmaksas, visas komisijas. Tām kopā jādod izmaksātais.
+Ja apstrādātājs naudu tur vairākas dienas, dodiet tam savu kontu, kā bankai. Pārdošana ienāk, komisijas un izmaksas iziet, un tā atlikums ir tas, ko jums vēl ir parādā.
+> Veidlapās, ko apstrādātāji sūta nodokļu iestādei, pārdošana ir pirms komisijām. Jūsu ieņēmumiem jārāda tas pats.
+@ split, reconcile, taxes
+
+## month-end | Pabeigt mēnesi pusstundā
+? kontrolsaraksts, rutīna, ik mēnesi, paradums, slēgšana
+1. Sakārtojiet visu sadaļā {{Review}}.
+2. Saskaņojiet katru bankas kontu un karti ar izrakstu.
+3. Ievadiet to, ko banka neredz: skaidru naudu, nobraukumu, nolietojumu.
+4. Apskatiet {{Invoices and bills}}: izrakstiet trūkstošos un pajautājiet par kavētajiem.
+5. Atveriet peļņas un zaudējumu aprēķinu un salīdziniet ar iepriekšējo mēnesi. Pieskarieties rindai, kas jūs pārsteidz.
+6. Naudu nodokļiem pārvietojiet uz uzkrājumiem.
+7. Sadaļā {{More}} pieskarieties {{Check and repair}}. Tā atrod ierakstus, kas zaudējuši vienu pusi.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Sagatavoties nodokļiem | taxReport
+? schedule c, nodokļu deklarācija, irs, atskaitījums, grāmatvedis, gada beigas
+1. Pabeidziet un saskaņojiet gada pēdējo mēnesi.
+2. Pārskatiet visa gada peļņas un zaudējumu aprēķinu. Vai pie Pārējie ir kaut kas, kas pieder citur?
+3. ASV atveriet pārskatu {{US tax return}}. Izvēlieties, kurai rindai pieder katrs konts. To darāt vienreiz.
+4. Kopīgojiet pārskatu kā PDF vai kā failu nodokļu programmai.
+5. Grāmatvedim dodiet peļņas un zaudējumu aprēķinu, bilanci un virsgrāmatu vai visu grāmatu.
+Citur gada peļņas un zaudējumu aprēķinā ir skaitļi, ko prasa jūsu veidlapa.
+> Šī palīdzība skaidro, kā kārtot grāmatas. Tā nav nodokļu konsultācija, un noteikumi dažādās vietās atšķiras.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C jūsu uzņēmumam | taxReport
+? individuālais uzņēmējs, qualified joint venture, laulātais, pāris, w-2, pašnodarbināts, atskaitījums, 1040
+Paredzēts ASV. Katram uzņēmumam turiet savu grāmatu un vēl vienu personīgajai naudai.
+1. Sadaļā {{More}} pieskarieties {{US tax return}}, tad {{Accounts on the return}}.
+2. Pie {{This book is for}} izvēlieties individuālo uzņēmēju, laulāta pāra uzņēmumu vai personīgo naudu. Pāris ieraksta arī abus vārdus un pirmā daļu.
+3. Pieskarieties {{Suggest lines for all accounts}}. Vispirms apskatiet tos, kas ir pie {{Please check these}}, un pieskarieties kontam, lai mainītu tā rindu. Tad pieskarieties {{Use these}}.
+4. Atveriet pārskatu {{Schedule C (US)}}. Tas seko veidlapai rindu pa rindai līdz neto peļņai, ar kolonnu katram laulātajam.
+5. Kopīgojiet to kā PDF vai kā failu nodokļu programmai. Pāra failā ir divas veidlapas.
+- Nolietojums un mājas birojs ir pārskatā, bet ne failā. Ievadiet tos nodokļu programmā.
+- Pārskaitījums uz pensijas vai veselības krājkontu nav izdevumi, tāpēc šajā deklarācijā tā nav.
+- Pāris, kam uzņēmums pieder caur LLC, parasti tā deklarēt nevar. Izņēmums ir daži štati ar laulāto kopīgu mantu. Jautājiet savam nodokļu konsultantam.
+> Šī palīdzība skaidro, kā kārtot grāmatas. Tā nav nodokļu konsultācija, un noteikumi dažādās vietās atšķiras.
+@ taxes, equipment, owner
+
+## year-close | Slēgt gadu | yearClosing
+? slēgšanas ieraksti, nesadalītā peļņa, jauns gads, gada beigas
+Tas nav obligāti. Pārskati rāda katru gadu atsevišķi, un katrā ieņēmumi un izdevumi sākas no nulles.
+Slēdziet gadu, ja to vēlas jūsu grāmatvedis vai ja kontu sarakstā vēlaties ieņēmumus un izdevumus uz nulles:
+1. Izveidojiet dublējumu.
+2. Sadaļā {{More}} pieskarieties {{Close a year}} un izvēlieties tā pēdējo dienu.
+3. Izvēlieties kapitāla kontu, kas saņem peļņu, piemēram, Nesadalītā peļņa.
+4. Pieskarieties {{Close the year}}.
+Tajā dienā tiek pievienoti ieraksti un nekas netiek dzēsts. Atsaukt to var tajā pašā vietā.
+> Lai vecos ierakstus nejauši nemainītu, bloķējiet tos pie {{Book options}}.
+@ locked, taxes, backup
+
+# Pārskati un plānošana
+
+## reports | Orientēties pārskatos | reports
+? drukāt, eksportēt, pdf, izklājlapa, salīdzināt, opcijas
+Sadaļā {{More}} pieskarieties {{All reports}}. Šie trīs atbild uz vairumu jautājumu:
+- {{Balance sheet}}: kas man šajā dienā pieder un ko esmu parādā?
+- {{Income statement}}: ko šajā laikā nopelnīju un iztērēju?
+- {{Cash flow}}: kāpēc bankā naudas ir vairāk vai mazāk?
+Katrā pārskatā:
+1. Pieskarieties periodam augšā, lai izvēlētos citu.
+2. Pieskarieties rindai, lai redzētu, kas aiz tās ir.
+3. Pieskarieties {{Options}}, lai redzētu vairāk vai mazāk detaļu vai noliktu mēnešus vai gadus blakus.
+4. Pieskarieties {{Share}}, lai iegūtu PDF vai izklājlapu.
+{{Save this report}} saglabā tā opcijas, lai nākamreiz to atrastu augšā.
+Pārskatā pavelciet uz leju, lai tajā meklētu vārdu.
+Papīram atveriet PDF un tā izvēlnē izvēlieties {{Look}}: krāsa, burti, jūsu nosaukums un logotips augšā un rinda apakšā.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Lasīt bilanci | reports
+? aktīvi, saistības, kapitāls, neto vērtība, finanšu stāvoklis
+Tā rāda vienu dienu. Kas jums pieder, ir vienā pusē. Ko esat parādā un kas ir jūsu, – otrā. Abas vienmēr ir vienādas.
+- Vai varat samaksāt to, kam drīz termiņš? Salīdziniet skaidru naudu un klientu parādus ar kartēm, saņemtajiem rēķiniem un nodokļiem.
+- Vai kapitāls gadu no gada aug? Tad uzņēmums nopelna vairāk, nekā izņemat.
+- Vai ir atlikums tur, kur to negaidāt, piemēram, Algas nodokļos? Kaut kas nav samaksāts vai ievadīts.
+> Pirms aizdod naudu, banka vēlas redzēt tieši šo kopā ar peļņas un zaudējumu aprēķinu.
+@ kinds, income-statement, imbalance
+
+## income-statement | Lasīt peļņas un zaudējumu aprēķinu | reports
+? peļņa un zaudējumi, p&l, nopelnītais, marža, ieņēmumi
+Tas rāda laiku: kas ienāca, kas izgāja un kas palika. Pēdējā rinda ir jūsu peļņa.
+- Pie {{Options}} nolieciet divpadsmit mēnešus blakus. Mēnešus, kas izceļas, ir vērts apskatīt.
+- Katrus izdevumus salīdziniet ar ieņēmumiem. Ja īre bija 10 % un tagad ir 20 %, pārdošana ir kritusies.
+- Peļņa nav skaidra nauda. Aizdevuma atmaksa vai iekārtas pirkums izņem naudu no bankas, bet šeit tā nav. Tam skatiet naudas plūsmu.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Kur palika nauda | reports
+? naudas plūsma, peļņa bez naudas, bankas atlikums
+Guvāt peļņu, bet konts ir tukšs? Šis pārskats rāda, kāpēc. Tas uzskaita visu, kas ienāca jūsu bankas kontos, un visu, kas no tiem izgāja, lai kas tas būtu.
+Bieži tas ir kaut kas no šī:
+- klienti vēl nav samaksājuši
+- atmaksāts aizdevums
+- nopirktas iekārtas vai preces
+- izņēmāt vairāk, nekā nopelnījāt
+- samaksāts pagājušā gada nodoklis
+{{Balance forecast}} skatās uz priekšu: tā rāda, kā mainās jūsu atlikums ar visu ieplānoto.
+@ income-statement, repeat, owner
+
+## own-reports | Izmantot GnuCash rakstītu pārskatu | reports
+? scheme, scm, pielāgots pārskats, guile, savs pārskats
+Vai kāds ir uzrakstījis pārskatu programmai GnuCash failā, kas beidzas ar .scm? Tas var darboties arī šeit.
+1. Novietojiet failu lietotnē „Faili“.
+2. Sadaļā {{All reports}} atveriet izvēlni augšā un pieskarieties {{Add a report file}}.
+3. Pārskats tagad ir pie {{From files}}. {{Options}} rāda, ko tajā var izvēlēties.
+4. {{Text of the file}} izvēlnē {{Share}} rāda, ko fails dara.
+Šāds fails var lasīt atvērto grāmatu un zīmēt lapu. Tas nevar mainīt grāmatu, atvērt citus failus vai sasniegt internetu.
+- Diagrammas tiek zīmētas vienkāršāk nekā datorā.
+- Lai failu izdzēstu, velciet tā pārskatu pa kreisi.
+@ reports
+
+## budget | Plānot ar budžetu | budget
+? budžets, plāns, mērķis, ierobežot tērēšanu, prognoze
+1. Sadaļā {{More}} pieskarieties {{Budget}}, tad {{Make a budget}}.
+2. Izvēlieties, kad tas sākas un cik garš ir katrs periods.
+3. Sāciet ar pagājušā gada summām vai ar neko.
+4. Pieskarieties kontam, lai mainītu tā summu vienam periodam vai visiem.
+Tad ieskatieties reizi nedēļā. Katra rinda pasaka, cik atlicis.
+- {{Fill in from the past…}}, izvēlnē vai kontā, ieplāno to, kas patiešām noticis kopš kādas dienas. Katram periodam var dot vienādi un noapaļot.
+- Kontā {{Add this amount}} un {{Change by percent}} uzreiz palielina vai samazina daudzus periodus.
+- {{Left to plan}} ir tas, kas ienāk un vēl nav nekam paredzēts. Pie nulles visa nauda ir sadalīta.
+> Vispirms plānojiet lielās summas: īri, algas, nodokļus. Mazās reti ko izšķir.
+@ limits, income-statement
+
+## limits | Uzzināt, kad atlikums ir par lielu vai par mazu | accounts
+? brīdinājums, trauksme, minimālais atlikums, overdrafts, kartes limits
+1. Sadaļā {{Show all accounts}} turiet pirkstu uz konta un pieskarieties {{Edit account}}.
+2. Ierakstiet augstāko atlikumu, zemāko vai abus. Mīnusa zīme atļauj overdraftu.
+3. Pieskarieties {{Save}}.
+Kad šodienas atlikums ir ārpus tā, kontu saraksts to pasaka.
+Izmantojiet to bankas kontam, kam vajag minimumu, vai kartei, ko vēlaties turēt zem kādas summas.
+@ accounts, budget
+
+# Akcijas un citas valūtas
+
+## shares | Pirkt un pārdot akcijas | securities
+? akcija, fonds, etf, ieguldīt, brokeris, vērtspapīrs, dividendes, sadalīšana
+1. Sava brokera kontā pievienojiet {{Shares}} vai {{Fund}} veida kontu ar simbolu.
+2. Atveriet to, pieskarieties + un izvēlieties {{Buy}}, {{Sell}}, {{Dividend}} vai {{Split (shares)}}.
+3. Ierakstiet, cik, cenu un komisiju.
+Kad pārdodat, Saldima peļņu aprēķina tā, it kā vispirms aizietu vecākās akcijas. Varat ierakstīt citu.
+- Dividendes ir ieņēmumi, kas iemaksāti jūsu naudā.
+- Ja par tām pērk vēl akcijas, ievadiet dividendes un tad pirkumu.
+- Sadalīšana maina, cik to jums ir, nevis cik tās maksāja.
+> Pārskats {{Investment gains}} rāda, cik katra līdz šim nopelnījusi.
+@ prices, currencies
+
+## prices | Uzturēt cenas aktuālas | prices
+? kotācijas, akcijas cena, valūtas kurss, alpha vantage, tiešsaistē
+Pārskatiem vajag akciju un citu valūtu cenu to dienā.
+- Sadaļā {{More}} pieskarieties {{Prices}}, tad +, lai ierakstītu cenu.
+- Vai ieslēdziet {{Online prices}} ar savu bezmaksas Alpha Vantage atslēgu. Tad cenas tiek pārbaudītas, kad to lūdzat, un nekad pašas.
+- Daudz cenu uzreiz var nākt no CSV faila, pie {{Import lists from CSV}}.
+Katrs pirkums un katra maiņa arī atstāj savas dienas cenu.
+@ shares, currencies, csv
+
+## currencies | Konti citās valūtās
+? ārvalstu, maiņa, eiro, ceļojums, vairākas valūtas
+Katram kontam ir viena valūta. Arī jūsu grāmatai ir viena, un pārskati ir tajā.
+1. Pievienojiet kontu un izvēlieties tā valūtu.
+2. Kad nauda pāriet starp divām valūtām, ierakstiet abas summas: cik izgāja un cik ienāca. Saldima aprēķina kursu.
+3. Uzturiet kursu aktuālu pie {{Prices}}, lai bilance būtu pareiza.
+Kad kurss mainās, tas, kas jums ir, jūsu valūtā ir vērts vairāk vai mazāk. Bilance to rāda kā nerealizēto pieaugumu.
+@ prices, transfer
+
+# Jūsu grāmata un faili
+
+## backup | Dublēt savu grāmatu | backup
+? icloud, atjaunot, pazudis tālrunis, jauns tālrunis, kopija, parole
+Jūsu grāmata ir tikai šajā iPhone. Ja tālrunis pazūd, pazūd arī grāmata, ja vien nav dublējuma.
+1. Sadaļā {{More}} pieskarieties {{Backup}}.
+2. Izvēlieties mapi iCloud Drive vai citur, kas nav tikai šajā tālrunī.
+3. Bloķējiet to ar paroli, ja mapei var piekļūt citi. Paroli pierakstiet. Neviens to nevar atgūt.
+Tad Saldima saglabā dublējumu, kad to atverat vai pametat un kaut kas ir mainījies. Tā glabā pa vienam katrai dienai ar izmaiņām.
+Lai atgrieztos vai pārietu uz jaunu tālruni, sadaļā {{Accounts}} pieskarieties grāmatām, tad {{Open a GnuCash file or backup}}, un izvēlieties dublējumu no šīs mapes.
+> Izmēģiniet to vienreiz, pirms tas ir vajadzīgs.
+@ copy, step
+
+## step | Strādāt tālrunī un GnuCash datorā | file
+? sinhronizēt, dators, abi, kopīgot, icloud, dropbox
+Saldima var sinhronizēt grāmatu ar GnuCash failu.
+1. Novietojiet failu iCloud Drive vai citur, kur to sasniedz abas ierīces.
+2. Sadaļā {{More}} pieskarieties {{GnuCash file}} un izvēlieties to.
+Kad atverat vai pametat Saldima, izmaiņas vienā pusē tiek pārnestas uz otru.
+- Pirms kaut ko ievadāt tālrunī, aizveriet grāmatu GnuCash datorā un pēc tam to tur atkal atveriet.
+- Ja mainījušās abas, nekas netiek izmests. Jums jautās, kuru izmantot, un otra tiks glabāta kā atsevišķa grāmata.
+@ open, backup
+
+## copy | Paņemt visu līdzi | copy
+? eksportēt, kopīgot, grāmatvedis, aiziet, zip, savi dati
+Sadaļā {{More}} pieskarieties {{Save a copy to Files}}. Saņemat zip failu ar GnuCash failu, kvītīm, izrakstiem un bankas darījumu sarakstu.
+GnuCash datoram, kas ir bez maksas, atver failu sistēmās Windows, macOS un Linux. Atvērs arī jūsu grāmatvedis, ja to lieto.
+> Zip fails nav bloķēts. Nesūtiet to pa parastu e-pastu.
+@ csv, backup
+
+## csv | Izklājlapas: eksportēt un importēt sarakstus | exportLists
+? excel, numbers, csv, tabula, klienti, cenrādis, kontu saraksts
+{{Export to CSV}} uzraksta visus jūsu kontus vai visus kāda laika ierakstus kā tabulu programmai Excel vai Numbers.
+{{Import lists from CSV}} pārņem kontus, cenas, klientus vai piegādātājus:
+1. Izvēlieties, kas ir failā, un tad failu.
+2. Apskatiet, ko darītu katra rinda. Vēl nekas nav mainīts.
+3. Pieskarieties {{Add}}.
+Faila pirmajai rindai jānosauc kolonnas, piemēram, company, name, email. Lai redzētu, kā tam jāizskatās, eksportējiet savus kontus un atveriet failu.
+> Bankas darījumiem izmantojiet {{Import statements}}, nevis šo.
+@ import, copy
+
+## lock | Kas var redzēt jūsu grāmatu
+? drošība, face id, piekļuves kods, privātums, šifrēšana
+- Saldima atveras tikai ar Face ID, Touch ID vai piekļuves kodu. Sadaļā {{Settings}} izvēlaties, cik drīz tā bloķējas.
+- Failus šifrē iOS, un tos nevar lasīt, kamēr tālrunis ir bloķēts.
+- Servera nav. Nekas par jums vai jūsu grāmatu netiek vākts.
+- Saldima savienojas tikai tur, kur jūs norādāt: ar jūsu bankas pakalpojumu, cenām ar jūsu atslēgu un asistentu ar jūsu atslēgu. Pirms pirmās reizes tā parāda, ko saņem asistents.
+- Banku saites, atslēgas un paroles ir šī tālruņa krātuvē Keychain, nevis dublējumos. Jaunā tālrunī banku saistāt vēlreiz.
+@ backup, assistant
+
+## assistant | Ļaut palīdzēt asistentam | assistant
+? ai, claude, openai, chatgpt, api atslēga, automātiski
+Saldima darbojas arī bez tā. Ar jūsu Claude, OpenAI vai OpenCode atslēgu asistents var divas lietas:
+- lasīt izrakstus, kas jums ir tikai kā PDF
+- ieteikt kategorijas veikaliem, kas jūsu grāmatai ir jauni
+1. Sadaļā {{More}} pieskarieties {{Assistant}} un izvēlieties pakalpojumu.
+2. Iegūstiet atslēgu tā vietnē. Tur vajag kredītu. Tā tērzēšanas lietotnes abonements ir kas cits.
+3. Ielīmējiet atslēgu un pieskarieties {{Connect}}.
+Pirms pirmās reizes redzat, kas tiek sūtīts. Kontu un karšu numuri pirms tam tiek izņemti.
+> Asistenti kļūdās. Saldima summas pārbauda līdz centam un atzīmē to, par ko asistents nebija pārliecināts.
+@ import, year, lock
+
+## year | Panākt visu gadu | importStatements
+? iekavēts, panākt, sakrājies, kvīšu kaste, gada izraksti, vēlu
+Ir janvāris, un nekas nav ievadīts? Tas prasa vienu vakaru.
+1. Lejupielādējiet visa gada izrakstus katram kontam un kartei, ja var, kā QFX, OFX vai CSV.
+2. Pieskarieties {{Import statements}} un kopā izvēlieties visus pirmā konta failus.
+3. Ejiet cauri mēnešiem pēc kārtas. Kad veikalam izvēlaties kategoriju, vēlākie mēneši to saņem paši.
+4. Kad mēnesis ir pilns, pieskarieties {{Save and reconcile}}.
+5. Izdariet pārējos kontus. Kartes maksājumi tiek sapāroti ar banku un ieskaitīti vienreiz.
+6. Apskatiet gada peļņas un zaudējumu aprēķinu pa mēnešiem. Mēnesis bez īres ir mēnesis, kurā kaut kā trūkst.
+> Sāciet ar kontu, kurā ir visvairāk. Otrais iet daudz ātrāk.
+@ import, review, taxes
+
+## locked | Bloķēt pabeigto | bookOptions
+? tikai lasāms, aizsargāt, iesaldēt, slēgts periods
+1. Sadaļā {{More}} pieskarieties {{Book options}}.
+2. Ieslēdziet {{Lock old entries}} un norādiet, pēc cik dienām.
+Vecākos ierakstus tad var lasīt un saskaņot, bet ne mainīt, dzēst vai papildināt. GnuCash datorā ievēro to pašu iestatījumu.
+Ja kaut kas jāizlabo, izslēdziet to, izlabojiet un ieslēdziet atkal.
+Daži ieraksti ir bloķēti cita iemesla dēļ: tos izveidojis rēķins, vai tie ir anulēti. Mainiet rēķinu vai atsauciet anulēšanu.
+@ change, year-close
+
+# Kad kaut kas nav kārtībā
+
+## imbalance | Imbalance un Orphan | check
+? nelīdzsvarotība, imbalance, orphan, trūkst kategorijas, neizvietots, bez kategorijas
+Šie konti savāc naudu, kam vēl nav īstās vietas: ierakstu, kas zaudējis vienu pusi, vai ierakstu no citas programmas, kam tās nekad nav bijis.
+Tiem jābūt tukšiem. Ja nav, to rāda {{Accounts}} pirmā lapa.
+1. Pieskarieties rindai, lai redzētu, kas tur ir.
+2. Atveriet katru ierakstu, pieskarieties {{Edit}} un izvēlieties pareizo kategoriju.
+{{Check and repair}}, sadaļā {{More}}, šādus ierakstus meklē visā grāmatā. Pirms kaut ko maina, tā pasaka, ko atrada.
+@ change, month-end
+
+## merge | Divi konti vienai un tai pašai lietai | accounts
+? apvienot, sapludināt, dubults konts, pārvietot darījumus
+1. Sadaļā {{Show all accounts}} turiet pirkstu uz tā, ko nevēlaties paturēt, un pieskarieties {{Edit account}}.
+2. Pieskarieties {{Delete account}}, tad {{Move its transactions…}}.
+3. Izvēlieties to, ko paturat.
+Visi tā darījumi pāriet turp, un nekas nepazūd. Abiem kontiem jābūt vienā valūtā.
+@ accounts
+
+## missing | Kaut kā nav
+? pazudis, nevar atrast, tukšs, slēpts
+- Sarakstā trūkst konta: tas var būt slēpts vai tam vēl nav darījumu. Pieskarieties punktiem un ieslēdziet {{Show hidden and unused}}.
+- Trūkst darījuma: skatieties {{Review}}, arī pie {{Skipped}}. To skaita tikai tad, kad tas ir apstiprināts.
+- Banka neatnes neko jaunu: pieskarieties {{Check bank now}}. Var paiet dažas dienas, līdz banka paziņo maksājumu ar karti.
+- Visa grāmata izskatās citādi: vai nav atvērta cita grāmata? Pieskarieties grāmatām augšā pa kreisi sadaļā {{Accounts}}.
+- Kaut kas ir izdzēsts: atveriet iepriekšējās dienas dublējumu kā atsevišķu grāmatu un ievadiet vēlreiz.
+@ find, backup, link
+
+## words | Grāmatvežu vārdi
+? glosārijs, vārdnīca, definīcija, nozīme, termini
+- Parādi piegādātājiem: saņemtie rēķini, ko vēl neesat apmaksājis.
+- Pircēju parādi: rēķini, ko klienti vēl nav apmaksājuši.
+- Uzkrāšanas princips: kaut ko ieskaita, kad tas notiek, nevis kad to samaksā.
+- Aktīvs: kaut kas, kas jums pieder.
+- Kontu plāns: visu kontu saraksts.
+- Kredīts un debets: ieraksta divas puses. Neviena no tām nav laba vai slikta.
+- Nolietojums: kaut kā liela cena, sadalīta pa gadiem, kuros to lietojat.
+- Pašu kapitāls: kas jums pieder, mīnus ko esat parādā.
+- Finanšu gads: divpadsmit mēneši, par kuriem deklarējat nodokļus.
+- Virsgrāmata: katrs ieraksts, konts pēc konta.
+- Bruto un neto: pirms un pēc kaut kā atskaitīšanas.
+- Saistības: kaut kas, ko esat parādā.
+- Iegrāmatošana: kaut kā ierakstīšana kontos.
+- Saskaņošana: grāmatas pārbaude pēc izraksta.
+- Nesadalītā peļņa: iepriekšējo gadu peļņa, kas palikusi uzņēmumā.
+- Pārbaudes bilance: visi atlikumi vienā sarakstā, lai redzētu, ka abas puses ir vienādas.
+- Norakstīšana: kaut kas, no kā atsakāties un ko ieskaitāt izdevumos.
+@ kinds, double

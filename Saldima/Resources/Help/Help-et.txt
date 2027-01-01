@@ -1,0 +1,762 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% The help of Saldima, written for it and taken from nowhere else.
+% "# " begins a group, "## id | title | feature" a page, "? " words that also find it, "1. " a step, "- " a point,
+% "> " something good to know, "@ " pages that go with it. {{Words}} are the words of a button, in the language of the app.
+
+# Esimesed sammud
+
+## saldima | Mida Saldima teeb
+? teave, privaatsus, konto, hind, võrguühenduseta
+Saldima peab sinu iPhone’is majapidamise või väikeettevõtte raamatuid. Raamatus on sinu kontod, kõik, mis neile tuli ja neilt läks, sinu müügi- ja ostuarved ning aruanded, mis sellest kõigest järelduvad.
+Pole sisselogimist ega serverit. Raamat on fail selles iPhone’is, krüpteeritud sinu pääsukoodi taha. See on sama liiki fail, mida kasutab arvuti GnuCash, nii et saad selle igal ajal kaasa võtta.
+- {{Accounts}} näitab, mis sulle kuulub, mida võlgned, teenid ja kulutad.
+- {{Review}} on koht, kus sinu panga tehingud ootavad kategooriat.
+- {{Receipts}} hoiab fotosid sinu kviitungitest.
+- {{More}} loetleb kõik, mida Saldima oskab.
+- {{Find}} otsib sinu raamatust, kõigist funktsioonidest ja sellest abist.
+> Sinu raamat on ainult selles iPhone’is. Seadista varundus juba esimesel nädalal.
+@ start, double, backup
+
+## start | Alusta uut raamatut | -
+? uus, algus, seadistamine, kontoplaan, mall, näidis
+1. Puuduta jaotises {{Accounts}} üleval vasakul raamatuid, siis {{Start a new book}}.
+2. Pane sellele nimi, näiteks oma ettevõtte nimi, ja vali valuuta, milles elad.
+3. Vali {{Starting accounts}}, mis on su tegevusele lähedal. Hiljem saad neid kõiki muuta.
+4. Puuduta {{Start}}.
+Seejärel sisesta, mis sul täna on: ava iga pangakonto, kaart ja laen loendist {{Show all accounts}} või lisa see märgiga + ja kirjuta selle saldo kohta {{In it so far}} või {{Owed so far}}.
+> Vali alguspäev, näiteks kuu või aasta esimene. Kõik varasem on kokku võetud neis esimestes saldodes.
+Kui tahad enne ringi vaadata, ava näidisraamat. Selles pole midagi päris ja saad selle eemaldada jaotises {{Settings}}.
+@ double, accounts, link, backup
+
+## open | Ava GnuCashi raamat | -
+? import, gnucashi fail, arvuti, xml, sqlite, ületoomine
+1. Pane GnuCashi fail sinna, kus rakendus Failid seda näeb, näiteks iCloud Drive’i.
+2. Puuduta jaotises {{Accounts}} üleval vasakul raamatuid, siis {{Open a GnuCash file or backup}}.
+3. Vali fail.
+Saldima töötab koopiaga. Sinu algset faili ei muudeta, kui sa just ei palu Saldimal seda sünkroonis hoida.
+> Avanevad nii XML-ina kui ka SQLite’ina salvestatud failid. Kui sinu raamat on MySQL-i või PostgreSQL-i andmebaasis, salvesta see enne arvuti GnuCashis XML-ina.
+@ step, backup
+
+## double | Kuidas kahekordne kirjendamine töötab
+? deebet, kreedit, raamatupidamine, alused, saldo, võrrand, õppimine
+Raha ei teki ega kao kunagi. See liigub ühelt kontolt teisele. Seepärast on igal kandel vähemalt kaks poolt ja need annavad alati kokku nulli.
+- Ostad kaardiga paberit $20 eest: kontoritarvetes on $20 rohkem, kaardivõlg on $20 suurem.
+- Klient maksab sulle $500: pangas on $500 rohkem ja tulu on $500.
+- Viid $300 säästudesse: ühel kontol on $300 vähem, teisel $300 rohkem. Midagi ei teenitud ega kulutatud.
+See, mis sulle kuulub, miinus see, mida võlgned, on sinu oma. Raamatupidajad nimetavad seda omakapitaliks. Tulu suurendab seda ja kulu vähendab.
+Saldimas pole sõnu deebet ja kreedit vaja. Neile, kes neid soovivad: deebet suurendab seda, mis sulle kuulub, ja kulusid, kreedit suurendab seda, mida võlgned, kapitali ja tulu.
+> Kui kaks poolt ei anna nulli, on midagi ununenud. Saldima sellist kannet ei salvesta.
+@ accounts, expense, kinds
+
+## kinds | Viis liiki kontosid
+? varad, kohustused, omakapital, tulu, kulu, tüüp, kategooria
+- Varad on see, mis sulle kuulub: pangakontod, sularaha, seadmed ja see, mida kliendid sulle veel võlgnevad.
+- Kohustused on see, mida võlgned: krediitkaardid, laenud, kogutud maksud ja maksmata ostuarved.
+- Omakapital on see, mis jääb sulle: mida sisse panid, mida välja võtsid ja varasemate aastate kasum.
+- Tulu on see, kust raha tuleb: müük, tasud, intress.
+- Kulu on see, milleks raha läheb: üür, tarvikud, reisid.
+Varadel, kohustustel ja kapitalil on saldo igal päeval. See on sinu bilanss. Tulusid ja kulusid loetakse mingi aja kohta, näiteks kuu. See on sinu kasumiaruanne.
+> Ka kategooria on konto. Kui Saldima küsib kategooriat, näitab ta sinu tulu- ja kulukontosid.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Lisa ja korrasta kontosid | accounts
+? uus konto, kontoplaan, kategooria, ümbernimetamine, teisaldamine, kustutamine, peitmine, rühm, kood
+1. Puuduta jaotises {{Accounts}} valikut {{Show all accounts}}, siis üleval uue konto nuppu.
+2. Kirjuta nimi ja vali, mis liiki see on.
+3. Vali kohas {{Inside}} konto, kuhu see kuulub, näiteks Kulud.
+4. Puuduta {{Save}}.
+Konto muutmiseks hoia loendis sõrme selle peal ja puuduta {{Edit account}}. Seal saad ka selle sees olevad kontod nummerdada, anda sellele värvi, selle peita või kustutada. Kui sellel on tehinguid, küsitakse, kuhu need minema peaksid.
+- Vähem kontosid on lihtsam pidada. Lisa konto siis, kui tahad selle kogusummat aruandes näha.
+- Konto, mis ainult rühmitab teisi, ise tehinguid ei võta.
+- Peida see, mida enam ei kasuta. Selle ajalugu jääb alles.
+{{Add starting accounts…}}, menüüs {{All accounts}}, lisab kontosid sinu elu mõne muu osa jaoks, näiteks ettevõttele või üürimajale. See, mis sul on, jääb, nagu on.
+@ kinds, limits, merge
+
+# Iga päev
+
+## expense | Sisesta kulu või tulu | -
+? lisa, uus kanne, kirja panemine, kulutamine, ost, müük, käsitsi, tehing
+1. Puuduta jaotises {{Accounts}} üleval märki +.
+2. Vali {{Expense}}, {{Income}} või {{Transfer}}.
+3. Kirjuta summa ja mille eest see oli.
+4. Vali konto, millelt või millele maksti, ja kategooria.
+5. Kontrolli kuupäeva ja puuduta {{Save}}.
+Kohas {{More}} saad lisada numbri, näiteks tšeki oma, ja märkmeid.
+> Kui sinu pank on seotud, on seda vaja ainult sularaha jaoks ja selle jaoks, mida pank ei näe. Kõik muu tuleb jaotisse {{Review}}.
+@ split, transfer, receipt, review
+
+## split | Jaota üks makse mitmesse kategooriasse | -
+? mitu, jagamine, osad, supermarket, mitu kategooriat
+Ühel kviitungil on sageli rohkem kui üks asi: paber kontorile ja lõuna.
+1. Alusta uut kannet või ava olemasolev ja puuduta {{Edit}}.
+2. Puuduta {{Split…}}.
+3. Anna igale reale kategooria ja summa. Viimane rida võtab ülejäänu, kuni sa sinna midagi kirjutad.
+4. Lisaridadeks puuduta {{Add a line}} ja kui osad annavad terviku, siis {{Save}}.
+@ expense, sales-tax
+
+## transfer | Liiguta raha oma kontode vahel | -
+? ülekanne, säästud, krediitkaardi maksmine, pangaautomaat, sularaha väljavõtmine
+Raha liigutamine pole tulu ega kulu, seega pole sellel kategooriat.
+1. Alusta uut kannet ja vali {{Transfer}}.
+2. Vali, kust raha tuleb ja kuhu läheb.
+3. Kirjuta summa ja puuduta {{Save}}.
+Kasuta seda, kui:
+- maksad krediitkaarti pangakontolt. See, mida ostsid, oli kulu juba ostupäeval.
+- võtad automaadist sularaha: pangast sularahasse.
+- paned raha säästudesse.
+> Kui mõlemad kontod on seotud, teatab kumbki pank oma poole. Registreeri üks neist ülekandena ja sobita teine sellega jaotises {{Review}}.
+@ review, match, owner
+
+## change | Muuda, kopeeri, tühista või kustuta kannet | -
+? toimetamine, parandamine, viga, tagasivõtmine, eemaldamine, vale
+Ava kanne selle kontolt või otsinguga {{Find}}.
+- {{Edit}} muudab selles ükskõik mida.
+- {{Copy}}, punktide all, alustab uut täpselt samasugust.
+- {{Void…}} hoiab kande ja põhjuse alles, aga seda ei arvestata. Selle saad tagasi võtta.
+- {{Reverse…}} sisestab samad summad vastupidises suunas teisele päevale ega puutu seda kannet. Kasuta seda lõpetatud kuu puhul.
+- {{Delete…}} võtab selle lõplikult välja.
+> Tühista see, mille kohta teised võivad hiljem küsida, näiteks tšekk, mida kunagi ei lunastatud. Kustuta see, mis on lihtsalt valesti kirjutatud.
+Arve loodud kannet muudetakse arvel, et mõlemad jääksid samaks.
+@ locked, reconcile
+
+## receipt | Hoia kviitungeid | links
+? foto, skaneerimine, pilt, tõend, kaamera, audit, tšekk
+1. Puuduta jaotises {{Receipts}} märki + ja tee foto või vali olemasolev.
+2. Saldima loeb sellelt kogusumma, päeva ja poe, telefonis endas. Kontrolli neid.
+3. Vali kategooria ja see, millelt maksti, ning puuduta {{Save}}.
+Kui ost on juba sinu raamatus, näitab Saldima seda ja saad foto sellele lisada.
+Võid ka avada ükskõik millise kande ja puudutada seal {{Add photo}}.
+{{Linked files and pages}} loetleb kõik kanded ja arved, mis on seotud veebilehe või arvutis oleva failiga.
+> Fotosid hoitakse koos raamatuga. Need on varukoopiates ja zip-failis, mille annab {{Save a copy to Files}}.
+@ expense, backup
+
+## find | Leia ükskõik mida
+? otsing, kust leida, summa, filter
+Ava {{Find}} ja kirjuta.
+- Nimi, märge, märkus või number leiab kandeid: "ehituspood", "1042".
+- Summa leiab iga kande, milles see on: "31.98".
+- Sõnad nagu "müügimaks" leiavad lehe, mis seda teeb, aruande ja selle abi.
+Ülaosas olev filter kitsendab kandeid konto, aja, summa alates ja kuni ning selle järgi, kas need on kooskõlastatud. Seda saab kasutada ka midagi kirjutamata.
+@ change
+
+## repeat | Kanded, mis tulevad ikka ja jälle | scheduled
+? plaaniline, korduv, üür, tellimus, iga kuu, automaatne, meeldetuletus
+Üüri, palka või tellimust on vaja kirjutada ainult üks kord.
+1. Puuduta jaotises {{More}} valikut {{Scheduled}}, siis +.
+2. Täida kanne nagu tavaliselt.
+3. Vali, kui sageli see tuleb ja millal lõpeb.
+4. Otsusta, kas Saldima sisestab selle oma päeval ise või näitab seda enne sulle.
+Võid ka avada olemasoleva kande ja puudutada punktide all {{Repeat…}}.
+Valmis olev on {{Scheduled}} ülaosas. Puuduta {{Enter}} või {{Skip}} ainult selle korra jaoks.
+> Kui ka pank makse teatab, sobita need kaks jaotises {{Review}}, et seda ei arvestataks kaks korda.
+@ loan, budget, match
+
+# Pank ja kaardid
+
+## link | Seo oma pank | banks
+? ühendamine, simplefin, automaatne, allalaadimine, voog, sünkroonimine
+Seotud pank toob uued tehingud jaotisse {{Review}}. Saldima saab neid lugeda. Raha liigutada ei saa ta kunagi.
+1. Puuduta jaotises {{More}} valikut {{Linked banks}}, siis {{Link a bank}}.
+2. Vali riik, kus sinu pank on. Leht näitab, mis seal töötab.
+3. USA-s ja Kanadas registreeru SimpleFINi veebisaidil, ühenda seal oma pank ja kopeeri seadistuskood.
+4. Kleebi kood Saldimasse.
+5. Vali iga pangakonto jaoks vastav konto oma raamatus või lase teha uus.
+SimpleFIN on eraldi teenus, mis maksab väikese tasu. Saldimal pole sellega kokkulepet ja ta ei teeni sellest midagi.
+Saldima küsib sinu pangalt ainult siis, kui puudutad {{Check bank now}} või seod panga.
+> Sinu panga jaoks teenust pole? Laadi väljavõtted alla selle veebisaidilt ja impordi need. Ülejäänu töötab samamoodi.
+@ german-bank, import, review
+
+## german-bank | Seo Saksa pank | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, saksamaa
+Saksa pankadega suhtleb Saldima otse FinTS-i kaudu, ilma vahendajata, ja ainult loeb.
+1. Puuduta jaotises {{More}} valikut {{Linked banks}}, siis {{Link a bank}}, ja vali Saksamaa.
+2. Kirjuta pangakood, milles on kaheksa numbrit, ning oma internetipanga kasutajanimi ja PIN.
+3. Kui sinu panka loendis pole, kirjuta ka selle FinTS-aadress. See on panga abilehtedel.
+4. Puuduta {{Connect}} ja kinnita TAN-iga või panga rakenduses.
+5. Vali kontod ja puuduta {{Link}}.
+Enamik panku palub mõne kuu pärast uuesti kinnitada. Selline on nende reegel.
+> Hoia PIN-i Keychainis ainult siis, kui soovid. Muidu kirjutad selle iga kord.
+@ link, review
+
+## import | Impordi väljavõte | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, allalaadimine, üleslaadimine, väljavõte
+1. Laadi oma panga veebisaidilt alla ühe konto tehingud. Parim on QFX või OFX, siis QIF või CSV.
+2. Puuduta jaotises {{Review}} või {{More}} valikut {{Import statements}} ja vali failid. Võid valida korraga mitu.
+3. Vali konto, kuhu need kuuluvad, ja vaata esimesi ridu. Kui sisse ja välja läinud raha on vahetuses, puuduta {{Turn around}}.
+4. Puuduta {{Add}}. Tehingud ootavad jaotises {{Review}}.
+Võid importida kattuvaid faile. Varem tulnu jäetakse välja.
+> Kui sul on ainult PDF, saab assistent selle sinu enda võtmega lugeda. Saldima kontrollib, et kõik klapiks lõppsaldoga sendi täpsusega. Kui ei klapi, ei võeta midagi.
+@ review, reconcile, assistant, year
+
+## review | Korrasta uued tehingud | -
+? kategoriseerimine, postkast, kinnitamine, kategooria, ootel, soovitus
+Kõik sinu pangast ja imporditud failidest ootab jaotises {{Review}} ja läheb arvesse alles siis, kui selle kinnitad.
+1. Vaata soovitatud kategooriat. Saldima õpib sellest, mida samale poele varem valisid.
+2. Teise valimiseks puuduta seda.
+3. Puuduta {{Confirm}} või kinnita korraga kõik, millel on kategooria.
+- {{Match}} seob selle millegagi, mis on juba sinu raamatus, et seda ei arvestataks kaks korda.
+- {{Record payment}} maksab sellega maksmata arve.
+- {{Skip}} jätab selle välja. Tagasi saad selle tuua kohast {{Skipped}}.
+> Kümme minutit nädalas on kergem kui terve päev märtsis.
+@ match, customer-pays, transfer
+
+## match | Kui midagi on raamatus kaks korda | -
+? duplikaat, topelt, kaks korda, sobitamine, sama
+Nii juhtub, kui sisestad ostu käsitsi ja pank teatab sellest hiljem.
+Jaotises {{Review}} märgib Saldima ära selle, mis paistab juba sinu raamatus olevat: sama konto ja summa, vahega kõige rohkem kolm päeva.
+- Puuduta {{Match}}, et need kaks kokku siduda. Midagi ei lisata ning sinu kategooria ja kviitung jäävad alles.
+- Puuduta {{Not the same}}, kui ostsid tõesti sama asja kaks korda.
+- Kui sobivaid on palju, saad need kõik ühe puudutusega korda.
+Kui mõlemad on juba sinu raamatus, ava see, millel pole kviitungit, ja kustuta.
+@ review, change
+
+## reconcile | Kontrolli raamatut väljavõtte järgi | reconcile
+? kooskõlastamine, saldo, linnuke, väljavõte, kuu lõpp, sulgemine
+Kooskõlastamine tõendab, et sinu raamat ja pank ütlevad sama. Tee seda kord kuus iga pangakonto ja kaardiga.
+1. Puuduta jaotises {{More}} valikut {{Reconcile}} ja vali konto.
+2. Kirjuta väljavõtte kuupäev ja lõppsaldo.
+3. Märgi kõik, mis on väljavõttel. Panga kinnitatu on juba märgitud.
+4. Kui kuvatakse {{It adds up}}, puuduta {{Finish}}.
+Pole aega? Puuduta {{Close}} ja jäta linnukesed hilisemaks alles.
+- {{Enter what is missing}} avab uue kande järelejäänud summaga, teenustasu või intressi jaoks, mida teab ainult väljavõte.
+- {{Show the entry}}, kui rida puudutad ja hoiad, avab selle, et saaksid parandada.
+- {{With the accounts inside}} on ühe väljavõtte jaoks, mis hõlmab mitut kontot. Kooskõlastada saab ka aktsiaid: kirjuta, mitu neid sul maakleri andmetel on.
+> Kui alles on ainult mõni, proovib {{Find what adds up}} nende kõiki kombinatsioone ja märgib sobiva.
+@ difference, import, limits
+
+## difference | Kui see ei klapi
+? vahe, vale, viga, lahknevus, tasakaalust väljas
+Vaata allesjäänud vahet. Sageli ütleb see, mis on valesti.
+- See on ühe tehingu summa: see tehing puudub või on raamatus kaks korda.
+- See on kaks korda suurem kui üks summa: see sisestati vales suunas, sisse tulnud, mitte välja läinud rahana.
+- See jagub üheksaga: kaks numbrit on vahetuses, näiteks 54 asemel 45.
+- See on väike ja tuleb iga kuu: sisestamata panga teenustasu või intress.
+Kontrolli ka algsaldot. Kui see pole sinu eelmise väljavõtte oma, on midagi kooskõlastatut pärast seda muudetud või kustutatud.
+> Kirjuta vahe otsingusse {{Find}}. Seda summat otsitakse kogu sinu raamatust.
+{{Balances}}, pangakonto või kaardi ülaosas, ütleb, mis seis on täna: kõige sisestatuga, panga kinnitatuga ja kooskõlastatuga.
+@ reconcile, match, change
+
+## checks | Prindi tšekke | checks
+? tšekk, printimine, tšekiga maksmine
+1. Puuduta jaotises {{More}} valikut {{Print checks}} ja vali pangakonto.
+2. Vali maksed. Ühe makse jaoks ava see ja puuduta punktide all {{Print check}}.
+3. Vali oma tšekkide paigutus ja see, milline on lehel esimene.
+4. Prindi tavalisele paberile ja hoia seda tšeki vastas. Kohas {{Options}} saad kõike veidi nihutada.
+> Pane printeri mõõtkavaks 100%, mitte leheküljele mahutamine.
+@ bill, change
+
+## cash | Pea väikest sularahakassat
+? kassa, sahtel, pangaautomaat, jootraha, väikesed summad
+1. Lisa konto liigiga {{Cash}}, kui seda pole.
+2. Kui võtad pangast raha välja, sisesta ülekanne pangast sellele.
+3. Sisesta see, mida sellest maksad, nagu iga teine kulu.
+Loe sularaha aeg-ajalt üle. Kui seda on vähem, kui raamat ütleb, sisesta vahe kuluna, näiteks kohta Muud.
+> Kviitung iga summa kohta on väärt rohkem kui täiuslik ülelugemine.
+@ transfer, receipt
+
+# Õpetused sinu ettevõttele
+
+## business-start | Sea ettevõtte raamatud korda
+? algus, väikeettevõte, vabakutseline, fie, eraldi
+Üks pärastlõuna praegu säästab nädala aasta lõpus.
+1. Alusta ettevõttele oma raamatut, koos ettevõtte algkontodega. Isiklikku raha hoia teises raamatus.
+2. Kasuta pangakontot ja kaarti ainult ettevõtte jaoks. See aitab raamatuid korras hoida rohkem kui ükski programm.
+3. Seo pank või impordi selle väljavõtted aasta algusest.
+4. Puuduta jaotises {{More}} valikut {{Your business}} ja kirjuta nimi, aadress ja maksukohustuslase number, mis lähevad sinu arvetele.
+5. Vali jaotises {{Invoices and bills}}, millal arvestatakse müügiarve tuluks: kui see on makstud või oma kuupäeval. Kasuta seda, mida kasutab sinu maksudeklaratsioon.
+6. Kui kogud müügimaksu, lisa see kohas {{Sales taxes}}.
+7. Sisesta ettevõttesse toodu kui {{Equity}}.
+Tee sellest siis harjumus: korrasta kord nädalas {{Review}}, kooskõlasta kord kuus ja vaata siis ka kasumiaruannet.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Kassapõhine või tekkepõhine?
+? kassapõhise ja tekkepõhise erinevus, meetod, millal tulu arvestatakse
+Need kaks viisi erinevad selle poolest, millal midagi arvestatakse.
+- Kui see on makstud (kassapõhine): müügiarve on tulu päeval, mil raha saabub, ja ostuarve on kulu päeval, mil selle maksad. See on lihtsam ja enamik väikeettevõtteid kasutab seda.
+- Oma kuupäeval (tekkepõhine): müügiarve läheb arvesse päeval, mil selle kirjutad, olgu see makstud või mitte. See näitab paremini, kuidas kuu tegelikult läks, ja suuremad ettevõtted peavad seda sageli kasutama.
+Valid üks kord, jaotises {{Invoices and bills}} punktide all. See kehtib müügi- ja ostuarvete kohta koos.
+> Kasuta viisi, mida kasutab sinu maksudeklaratsioon. Kui sa pole kindel, küsi enne alustamist selle koostajalt. Hilisemaks muutmiseks võib vaja olla maksuameti luba.
+@ invoice, bill, taxes
+
+## invoice | Kirjuta ja saada müügiarve | invoices
+? kliendile arve esitamine, müümine, tasu võtmine, pakkumine, saatmine, pdf
+1. Puuduta jaotises {{More}} valikut {{Invoices and bills}}, siis +.
+2. Vali klient või kirjuta uus nimi.
+3. Kirjuta iga rea kohta, mille eest see on, kui palju, hind ja tulu kategooria.
+4. Sea kuupäev ja tähtpäev. Maksetingimused võivad seda sinu eest teha.
+5. Puuduta {{Save}}. Nüüd on see mustand ega ole veel ühelgi kontol.
+6. Ava see, kontrolli ja kanna raamatusse.
+7. Puuduta {{Print or send}}, et jagada seda PDF-ina.
+Enne esimest vaata lehe valikutest oma logo ja paar sõna lõppu, näiteks kuidas sulle maksta.
+{{Move up}} ja {{Move down}} muudavad ridade järjekorda.
+> Midagi on pärast raamatusse kandmist valesti? {{Turn back into a draft}}, muuda ja kanna uuesti. Kui see on juba kliendi käes, on kreeditarve korrektsem.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Kui klient maksab | invoices
+? makse, laekumine, makstud arve, sissemakse, tšekk kliendilt
+Kui sinu pank on seotud, oota, kuni raha ilmub jaotisse {{Review}}. Saldima näeb, et see sobib maksmata arvega. Puuduta {{Record payment}}.
+Muidu:
+1. Ava arve ja puuduta {{Record a payment}}.
+2. Kirjuta, kui palju tuli, millal ja millisele kontole.
+3. Puuduta {{Save}}.
+- Osa sellest: sisesta, mis tuli. Ülejäänu jääb maksmata.
+- Liiga palju: ülejäänut hoitakse ette makstuna ja saad seda kasutada järgmise arve jaoks.
+- Üks laekumine mitme arve eest: vali need koos, kui laekumist jaotises {{Review}} korrastad.
+> Ära kunagi sisesta raha ise tuluna, kui selle kohta on arve. Seda arvestataks kaks korda.
+@ invoice, late, prepaid
+
+## prepaid | Ettemaksed ja ette makstud raha | invoices
+? avanss, käsiraha, ettemaks, enammakse
+Kas klient maksis rohkem, kui arvel oli? Registreeri kõik maksena. Ülejäänu on näha jaotises {{Invoices and bills}} kohas {{Paid ahead}}. Ava selle kliendi järgmine arve ja kasuta seda seal.
+Ettemaks enne ühtegi arvet pole veel tulu. Sa võlgned töö või raha tagasi.
+1. Lisa konto liigiga {{Something you owe}}, näiteks Klientide ettemaksed.
+2. Kui ettemaks saabub, vali see konto kategooriaks.
+3. Lisa töö arvele rida "Miinus ettemaks" nullist väiksema hinnaga, näiteks -200, ja kategooriaks sama konto.
+4. Kanna see raamatusse. Klient võlgneb ülejäänu ja Klientide ettemaksed on jälle nullis.
+Kui tööd ei tehta, anna raha tagasi ülekandega pangast kontole Klientide ettemaksed.
+> Kassapõhise arvestuse korral soovib mõni maksuamet, et ettemaks arvestataks tuluks saabumise päeval. Küsi oma deklaratsiooni koostajalt.
+@ customer-pays, credit-note
+
+## late | Kes sulle veel võlgneb | customers
+? üle tähtaja, võla vanus, nõue, maksmata, meeldetuletus
+{{Invoices and bills}} näitab üleval, mis on maksmata ja mis üle tähtaja, ja sama on ka {{Accounts}} esimesel lehel. Puuduta seda, et näha vanuse järgi: tähtpäev pole käes, 1 kuni 30 päeva hilinenud ja nii edasi.
+- Ühe kliendi jaoks ava {{Customers}}, vali nimi ja puuduta {{Invoices and payments}}. Selle loendi saad saata meeldetuletusena.
+- Helista enne, kui kirjutad. Enamik hilinenud makseid on kadunud arved.
+- Lühemad tähtajad ja väike allahindlus varase maksmise eest aitavad rohkem kui kolmas meeldetuletus.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Kui klient ei maksa kunagi
+? mahakandmine, halvad võlad, lootusetu, kahju
+Kassapõhise arvestuse korral pole maksmata arve kunagi tuluks saanud, seega pole maksude jaoks midagi kaotada. Kirjuta selle kohta kreeditarve, et see enam maksmatana ei paistaks.
+Tekkepõhise arvestuse korral läks see tuluks. Võta see tagasi:
+1. Kirjuta kliendile maksmata summa kohta kreeditarve, sama tulu kategooriaga nagu arvel.
+2. Kanna see raamatusse ja kasuta arve jaoks. Mõlemad on suletud ja sinu kasum on selle summa võrra väiksem.
+> Kirjuta üles, miks sa sellest loobusid, ja hoia alles, mida saatsid. Maksuamet võib küsida.
+@ credit-note, cash-accrual, late
+
+## credit-note | Anna raha tagasi või kirjuta kreeditarve | invoices
+? hüvitis, tagastus, arve tühistamine, parandus, raha tagasi
+Kreeditarve võtab tagasi kogu arve, mis on juba kliendi käes, või osa sellest.
+1. Puuduta jaotises {{Invoices and bills}} punkte, siis {{New credit note}}.
+2. Vali klient ja sisesta positiivsete summadena, mida tagasi võtad.
+3. Salvesta see ja kanna raamatusse.
+4. Kasuta seda veel maksmata arve jaoks või registreeri raha, mille tagasi annad.
+@ invoice, prepaid
+
+## bill | Sisesta ja maksa ostuarve | vendors
+? tarnija, hankija, võlg, maksmine, tähtpäev
+Sisesta ostuarve siis, kui see saabub ja makstakse hiljem. Kui maksad kohe, piisab lihtsast kulust.
+1. Vali jaotises {{Invoices and bills}} {{Bills}} ja puuduta +.
+2. Vali hankija ja kirjuta arvel olev number.
+3. Sisesta read koos kulukategooriatega ja tähtpäev. Salvesta ja kanna raamatusse.
+4. Kui maksad, ava see ja puuduta {{Record a payment}} või registreeri see jaotises {{Review}}, kui pank teatab.
+Jaotise {{Accounts}} esimene leht ütleb, kui millegi tähtpäev on nädala jooksul.
+> Kulu saad panna kliendi arvele: vali ostuarvel nimi ja seda pakutakse, kui kirjutad selle kliendi järgmist arvet.
+@ customer-pays, terms, rebill
+
+## rebill | Anna kulud edasi kliendile
+? edasi arveldatav, hüvitamine, kulud, kliendi arvele, juurdehindlus
+1. Vali ostuarvel või kuluaruandel klient kohas {{Charge to a customer}}.
+2. Kanna see raamatusse ja maksa nagu tavaliselt.
+3. Kui kirjutad kliendi järgmist arvet, puuduta rida, mis lisab selle kliendi kulud.
+4. Muuda hinda, kui lisad midagi oma vaeva eest.
+Iga kulu pakutakse üks kord, nii et midagi ei unune ega lähe kaks korda arvele.
+@ bill, invoice, jobs
+
+## jobs | Hoia projekt koos | jobs
+? projekt, töö, leping, tellimuse number
+Töö kogub kokku ühe ettevõtmise kõik müügiarved või kõik ostuarved.
+1. Puuduta jaotises {{More}} valikut {{Jobs}}, siis {{New job}}.
+2. Vali klient, pane tööle nimi ja kirjuta kohta {{Reference}} kliendi enda tellimuse number, kui see on olemas.
+3. Vali töö, kui kirjutad müügiarvet.
+Ava töö ja puuduta {{Invoices and payments}}, et näha kõike selle kohta.
+@ invoice, rebill
+
+## terms | Maksetingimused ja allahindlused | terms
+? net 30, maksetähtpäev, varane makse, allahindlus
+Tingimused ütlevad, millal on arve tähtpäev ja kui palju varase maksmise eest maha arvatakse.
+1. Puuduta jaotises {{More}} valikut {{Payment terms}} ja lisa tingimused, näiteks "30 päeva".
+2. Ütle, mitme päeva pärast või mis kuupäeval on tähtpäev.
+3. Soovi korral lisa allahindlus protsentides ja see, mis ajani see kehtib.
+Vali tingimused arvel või kliendi juures, kelle uued arved algavad siis kõik nendega.
+Ka ühe kliendi tavaline allahindlus on kliendi juures, kohas {{More}}.
+@ invoice, late
+
+## sales-tax | Kogu ja maksa müügimaksu või käibemaksu | salesTaxes
+? gst, vat, käibemaks, maks, kogumine, tasumine, maksudeklaratsioon
+Maks, mille kliendid sulle maksavad, pole sinu tulu. Hoiad seda maksuameti jaoks.
+1. Puuduta jaotises {{More}} valikut {{Sales taxes}} ja lisa maks: selle nimi, määr ja konto sinu kohustuste seas, kus see ootab.
+2. Vali see oma arvete ridadel. Ütle, kas hind sisaldab maksu.
+3. Perioodi lõpus ava aruanne {{Sales tax statement}}. See näitab, mida müüsid ja milline maks selle juurde kuulub.
+4. Kui maksad maksuametile, sisesta ülekanne pangast kontole, kus maks ootas. See pole kulu.
+- Kui saad oma ostude maksu tagasi, vali maks ka ostuarvetel, eraldi kontoga.
+- Kui ei saa, on see osa asja hinnast.
+> Vii maks säästukontole, kui see laekub. Siis on see tähtpäeval olemas.
+@ invoice, bill, taxes
+
+## employee | Maksa tagasi, mida töötaja kulutas | employees
+? kuluaruanne, hüvitamine, reis, läbisõit, firmakaart
+1. Puuduta jaotises {{Invoices and bills}} punkte, siis {{New expense voucher}}.
+2. Vali töötaja või kirjuta uus nimi ja sisesta iga ostetud asi.
+3. Kanna see raamatusse.
+4. Kui maksad tagasi, ava see ja registreeri makse.
+Kui töötajal on ettevõtte kaart, vali see kaart töötaja juures. Sellega makstud ridu tagasi ei maksta.
+@ bill, rebill, payroll
+
+## payroll | Registreeri palgad
+? palk, töötasu, kinnipidamised, töötaja, maks, palgaleht, bruto, neto
+Palgamakse Saldima ei arvuta. Seda teeb palgateenus või sinu raamatupidaja. Nii lähevad selle arvud sinu raamatusse.
+Kui brutopalk on $2,000 ja kinni peetakse $400, jõuab töötajani $1,600:
+1. Alusta uut kannet ja vali {{Expense}}, makstud pangast, $1,600.
+2. Puuduta {{Split…}}. Pane kohta Palgad $2,000.
+3. Pane kohustuste kontole, näiteks Palgamaksud, -$400.
+4. Sisesta oma osa maksudest kuluna, mis läheb samuti kontole Palgamaksud.
+5. Kui maksad maksuametile, sisesta ülekanne pangast kontole Palgamaksud.
+Pärast seda peaks konto Palgamaksud olema jälle nullis. Kui ei ole, on midagi maksmata või sisestamata.
+> Salvesta see valikuga {{Repeat…}} ja muuda iga kord summasid.
+@ split, repeat, owner
+
+## owner | Maksa endale ja pane raha sisse
+? endale maksmine, väljavõtmine, sissemakse, palk, omanik, kapital, isiklik
+See, mille ainuomanik välja võtab, pole kulu ega palk. See on sinu enda raha, mis läheb ettevõttest välja.
+1. Lisa kaks kontot liigiga {{Equity}}: Omaniku sissemaksed ja Omaniku väljamaksed.
+2. Kui võtad raha välja, sisesta ülekanne pangast kontole Omaniku väljamaksed.
+3. Kui paned raha sisse, sisesta ülekanne kontolt Omaniku sissemaksed panka.
+Ostsid ettevõtte kaardiga midagi isiklikku? Vali jaotises {{Review}} selle kategooriaks Omaniku väljamaksed. Maksid ettevõtte eest oma rahaga? Sisesta kulu, makstud kontolt Omaniku sissemaksed.
+> Korporatsioonis saavad seal töötavad omanikud tavaliselt siiski palka. Küsi raamatupidajalt, kumb sinu kohta käib.
+@ kinds, payroll, transfer
+
+## equipment | Osta seadmeid ja kanna need kuluks
+? amortisatsioon, põhivara, arvuti, masin, sõiduk, section 179, kulum
+See, mida kasutad aastaid, on kõigepealt vara. Selle hind muutub kuluks vähehaaval.
+1. Lisa konto liigiga {{Something you own}}, näiteks Seadmed, ja selle sisse üks kuluks kantu jaoks.
+2. Kui ostad, sisesta ülekanne pangast kontole Seadmed.
+3. Kord aastas või kuus sisesta kulu kohta Amortisatsioon, makstud kuluks kantu kontolt.
+Näide: viis aastat kestev masin hinnaga $5,000 annab igal aastal $1,000 amortisatsiooni.
+> Maksureeglid lubavad sageli kõik maha arvata esimesel aastal või määravad iga liigi eluea. Küsi summasid raamatupidajalt ja las sinu raamat järgib neid.
+@ repeat, year-close, taxes
+
+## loan | Võta laen ja maksa see tagasi | scheduled
+? hüpoteek, autolaen, intress, põhiosa, maksegraafik, laenamine
+Maksel on kaks osa. Laenu tagasimakse pole kulu. Intress on.
+1. Lisa laenule konto liigiga {{Something you owe}}.
+2. Kui raha saabub, sisesta ülekanne laenult panka. Laenuga makstud ostu puhul kanna laenult sellele, mida ostsid.
+3. Puuduta jaotises {{Scheduled}} märki + ja sea makse, nagu see kordub.
+4. Puuduta {{Pay back a loan…}} ja kirjuta, kui palju on veel võlgu, aastaintress ja mitu makset on jäänud.
+5. Vali esimesele osale laen ja teisele kulu, näiteks Intress.
+{{Every payment}} näitab, mida iga makse tagasi maksab ja mis on pärast seda veel võlgu.
+> Võrdle laenu saldot panga aastaväljavõttega ja paranda vahe intressina.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Mis laen maksma läheb? | loan
+? laenukalkulaator, makse, intressimäär, hüpoteek, kui palju saan laenata
+Laenu neli arvu annavad viienda: võlg, intress, maksete arv, iga makse ja see, mis lõppu jääb.
+1. Puuduta jaotises {{More}} valikut {{Loan calculator}}.
+2. Vali kohas {{Work out}}, mida tahad teada.
+3. Kirjuta ülejäänud neli. Vastus ilmub kohe.
+4. Kui leping nii ütleb, muuda, kui sageli maksad ja kui sageli intressi lisatakse.
+> Midagi sellest ei lähe sinu raamatusse. Kui laenu võtad, sea see jaotises {{Scheduled}}.
+@ loan, repeat
+
+## card-fees | Raha kaardimaksetest ja veebipoodidest
+? stripe, square, paypal, tasud, väljamakse, töötleja, etsy, shopify
+Maksetöötleja jätab oma tasu endale ja maksab sulle ülejäänu. $100 müügist saabub $97.
+1. Kui väljamakse ilmub jaotisse {{Review}}, vali kategooriaks oma müük ja kinnita.
+2. Ava kanne, puuduta {{Edit}}, siis {{Split…}}: $100 müüki ja -$3 kohta Maksetasud.
+3. Kui müüke on palju, kasuta töötleja kuukokkuvõtet: kõik müügid, kõik tagasimaksed, kõik tasud. Need peavad andma selle, mis välja maksti.
+Kui töötleja hoiab raha päevi enda käes, anna talle oma konto, nagu pangale. Müük läheb sisse, tasud ja väljamaksed välja ning selle saldo on see, mis ta sulle veel võlgneb.
+> Vormidel, mida töötlejad maksuametile saadavad, on müük enne tasusid. Sinu tulu peaks näitama sama.
+@ split, reconcile, taxes
+
+## month-end | Lõpeta kuu poole tunniga
+? kontroll-loend, rutiin, iga kuu, harjumus, sulgemine
+1. Korrasta kõik jaotises {{Review}}.
+2. Kooskõlasta iga pangakonto ja kaart selle väljavõttega.
+3. Sisesta see, mida pank ei näe: sularaha, läbisõit, amortisatsioon.
+4. Vaata {{Invoices and bills}}: kirjuta puuduvad ja küsi hilinenute kohta.
+5. Ava kasumiaruanne ja võrdle seda eelmise kuuga. Puuduta rida, mis sind üllatab.
+6. Vii maksude raha säästudesse.
+7. Puuduta jaotises {{More}} valikut {{Check and repair}}. See leiab kanded, mis on ühe poole kaotanud.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Valmistu maksudeks | taxReport
+? schedule c, maksudeklaratsioon, irs, mahaarvamine, raamatupidaja, aasta lõpp
+1. Lõpeta ja kooskõlasta aasta viimane kuu.
+2. Vaata üle kogu aasta kasumiaruanne. Kas kohas Muud on midagi, mis kuulub mujale?
+3. USA-s ava aruanne {{US tax return}}. Vali, millisele reale iga konto kuulub. Seda teed üks kord.
+4. Jaga aruannet PDF-ina või maksuprogrammi failina.
+5. Anna raamatupidajale kasumiaruanne, bilanss ja pearaamat või kogu raamat.
+Mujal on aasta kasumiaruandes arvud, mida sinu vorm küsib.
+> See abi selgitab, kuidas raamatuid pidada. See pole maksunõuanne ja reeglid on kohati erinevad.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Schedule C sinu ettevõttele | taxReport
+? fie, qualified joint venture, abikaasa, abielupaar, w-2, mahaarvamine, 1040
+USA jaoks. Pea iga ettevõtte jaoks üht raamatut ja üht oma isikliku raha jaoks.
+1. Puuduta jaotises {{More}} valikut {{US tax return}}, siis {{Accounts on the return}}.
+2. Vali kohas {{This book is for}} füüsilisest isikust ettevõtja, abielupaari ettevõte või isiklik raha. Paar kirjutab ka mõlemad nimed ja esimese osa.
+3. Puuduta {{Suggest lines for all accounts}}. Vaata enne neid, mis on kohas {{Please check these}}, ja puuduta kontot, et selle rida muuta. Siis puuduta {{Use these}}.
+4. Ava aruanne {{Schedule C (US)}}. See järgib vormi rida-realt kuni puhaskasumini, paari korral veeruga kummagi abikaasa jaoks.
+5. Jaga seda PDF-ina või maksuprogrammi failina. Paari puhul on failis kaks vormi.
+- Amortisatsioon ja kodukontor on aruandes, aga mitte failis. Sisesta need maksuprogrammi.
+- Ülekanne pensioni- või tervisesäästukontole pole kulu, seega pole seda siinsel deklaratsioonil.
+- Paar, kes omab ettevõtet LLC kaudu, ei saa tavaliselt nii deklareerida. Erand on mõni ühisvaraga osariik. Küsi oma maksunõustajalt.
+> See abi selgitab, kuidas raamatuid pidada. See pole maksunõuanne ja reeglid on kohati erinevad.
+@ taxes, equipment, owner
+
+## year-close | Sule aasta | yearClosing
+? sulgemiskanded, jaotamata kasum, uus aasta, aasta lõpp
+Sa ei pea seda tegema. Aruanded näitavad iga aastat eraldi ning tulud ja kulud algavad igas neist nullist.
+Sule aasta, kui sinu raamatupidaja seda soovib või kui tahad, et tulud ja kulud oleksid kontode loendis nullis:
+1. Tee varukoopia.
+2. Puuduta jaotises {{More}} valikut {{Close a year}} ja vali aasta viimane päev.
+3. Vali kapitalikonto, mis saab kasumi, näiteks Jaotamata kasum.
+4. Puuduta {{Close the year}}.
+Sellele päevale lisatakse kanded ja midagi ei kustutata. Samas kohas saad selle tagasi võtta.
+> Et vanu kandeid kogemata ei muudetaks, lukusta need kohas {{Book options}}.
+@ locked, taxes, backup
+
+# Aruanded ja kavandamine
+
+## reports | Leia aruannetes tee | reports
+? printimine, eksport, pdf, arvutustabel, võrdlemine, valikud
+Puuduta jaotises {{More}} valikut {{All reports}}. Need kolm vastavad enamikule küsimustest:
+- {{Balance sheet}}: mis mul sel päeval on ja mida võlgnen?
+- {{Income statement}}: mida ma sel ajal teenisin ja kulutasin?
+- {{Cash flow}}: miks on pangas rohkem või vähem raha?
+Igas aruandes:
+1. Puuduta üleval perioodi, et valida teine.
+2. Puuduta rida, et näha, mis on selle taga.
+3. Puuduta {{Options}}, et näha rohkem või vähem üksikasju või panna kuud või aastad kõrvuti.
+4. Puuduta {{Share}}, et saada PDF või arvutustabel.
+{{Save this report}} hoiab valikud alles, nii et leiad selle järgmisel korral ülevalt.
+Tõmba aruandes alla, et sealt sõna otsida.
+Paberi jaoks ava PDF ja vali selle menüüst {{Look}}: värv, tähed, sinu nimi ja logo üleval ning rida all.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Loe bilanssi | reports
+? varad, kohustused, omakapital, netoväärtus, finantsseis
+See näitab üht päeva. Ühel pool on see, mis sulle kuulub. Teisel pool on see, mida võlgned, ja see, mis on sinu oma. Mõlemad on alati võrdsed.
+- Kas suudad maksta selle, mille tähtpäev on varsti? Võrdle sularaha ja klientide võlgu kaartide, ostuarvete ja maksudega.
+- Kas kapital kasvab aastast aastasse? Siis teenib ettevõte rohkem, kui välja võtad.
+- Kas on saldo seal, kus seda ei oota, näiteks Palgamaksudes? Midagi on maksmata või sisestamata.
+> Pank tahab just seda enne laenu andmist näha, koos kasumiaruandega.
+@ kinds, income-statement, imbalance
+
+## income-statement | Loe kasumiaruannet | reports
+? kasum ja kahjum, p&l, teenistus, marginaal, käive
+See näitab ajavahemikku: mis tuli, mis läks ja mis jäi alles. See viimane rida on sinu kasum.
+- Pane kohas {{Options}} kaksteist kuud kõrvuti. Silma torkavaid kuid tasub vaadata.
+- Võrdle iga kulu oma tuluga. Kui üür oli 10% ja on nüüd 20%, on müük langenud.
+- Kasum pole sularaha. Laenu tagasimaksmine või masina ostmine viib raha pangast, aga siin seda pole. Selleks vaata rahavoogusid.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Kuhu raha läks | reports
+? rahavoog, kasum, aga raha pole, pangasaldo
+Teenisid kasumit, aga konto on tühi? See aruanne näitab, miks. See loetleb kõik, mis sinu pangakontodele tuli, ja kõik, mis neilt läks, mis iganes see oli.
+Sageli on see üks neist:
+- kliendid pole veel maksnud
+- maksti tagasi laenu
+- osteti seadmeid või laokaupa
+- võtsid välja rohkem, kui teenisid
+- maksti eelmise aasta maks
+{{Balance forecast}} vaatab ette: see näitab, kuidas sinu saldo muutub koos kõige plaanilisega.
+@ income-statement, repeat, owner
+
+## own-reports | Kasuta GnuCashi jaoks kirjutatud aruannet | reports
+? scheme, scm, kohandatud aruanne, guile, oma aruanne
+Kas keegi on kirjutanud GnuCashi jaoks aruande failis, mille lõpp on .scm? See võib töötada ka siin.
+1. Pane fail rakendusse Failid.
+2. Ava jaotises {{All reports}} üleval menüü ja puuduta {{Add a report file}}.
+3. Aruanne on nüüd kohas {{From files}}. {{Options}} näitab, mida selles valida saab.
+4. {{Text of the file}} menüüs {{Share}} näitab, mida fail teeb.
+Selline fail saab lugeda avatud raamatut ja joonistada lehe. See ei saa raamatut muuta, teisi faile avada ega internetti pääseda.
+- Diagrammid joonistatakse lihtsamalt kui arvutis.
+- Faili kustutamiseks nipsa selle aruannet vasakule.
+@ reports
+
+## budget | Kavanda eelarvega | budget
+? eelarve, plaan, eesmärk, kulutuste piiramine, prognoos
+1. Puuduta jaotises {{More}} valikut {{Budget}}, siis {{Make a budget}}.
+2. Vali, millal see algab ja kui pikk on iga periood.
+3. Alusta eelmise aasta summadega või mitte millestki.
+4. Puuduta kontot, et muuta selle summat, ühe perioodi või kõigi jaoks.
+Vaata siis kord nädalas. Iga rida ütleb, kui palju on järel.
+- {{Fill in from the past…}}, menüüs või kontol, kavandab selle, mis alates mingist päevast tegelikult toimus. See võib anda igale perioodile sama ja ümardada.
+- Kontol teevad {{Add this amount}} ja {{Change by percent}} korraga mitu perioodi suuremaks või väiksemaks.
+- {{Left to plan}} on see, mis tuleb ja millel pole veel otstarvet. Nulli korral on kogu rahal otstarve.
+> Kavanda enne suured: üür, palgad, maksud. Väikesed otsustavad harva midagi.
+@ limits, income-statement
+
+## limits | Saa teada, kui saldo on liiga suur või väike | accounts
+? hoiatus, häire, miinimumsaldo, arvelduskrediit, krediitkaardi limiit
+1. Hoia loendis {{Show all accounts}} sõrme konto peal ja puuduta {{Edit account}}.
+2. Kirjuta kõrgeim saldo, madalaim või mõlemad. Miinusmärk lubab miinusesse minna.
+3. Puuduta {{Save}}.
+Kui tänane saldo on sellest väljas, ütleb kontode loend seda.
+Kasuta seda pangakonto jaoks, mis vajab miinimumi, või kaardi jaoks, mida tahad hoida alla mingi summa.
+@ accounts, budget
+
+# Aktsiad ja muud valuutad
+
+## shares | Osta ja müü aktsiaid | securities
+? aktsia, fond, etf, investeerimine, maakler, väärtpaber, dividend, tükeldamine
+1. Lisa oma maakleri konto sisse konto liigiga {{Shares}} või {{Fund}}, koos sümboliga.
+2. Ava see, puuduta + ja vali {{Buy}}, {{Sell}}, {{Dividend}} või {{Split (shares)}}.
+3. Kirjuta, kui palju, hind ja teenustasu.
+Kui müüd, arvutab Saldima kasumi nii, nagu läheksid vanimad aktsiad enne. Võid kirjutada teise.
+- Dividend on tulu, makstud sinu raha hulka.
+- Kui selle eest ostetakse aktsiaid juurde, sisesta dividend ja siis ost.
+- Tükeldamine muudab seda, mitu neid sul on, mitte seda, mis need maksid.
+> Aruanne {{Investment gains}} näitab, mida igaüks on seni teeninud.
+@ prices, currencies
+
+## prices | Hoia hinnad ajakohased | prices
+? noteeringud, aktsia hind, vahetuskurss, alpha vantage, veebis
+Aruanded vajavad aktsiate ja muude valuutade hinda nende päeval.
+- Puuduta jaotises {{More}} valikut {{Prices}}, siis +, et hind kirjutada.
+- Või lülita sisse {{Online prices}} oma tasuta Alpha Vantage’i võtmega. Hindu kontrollitakse siis, kui sa seda palud, ja mitte kunagi iseenesest.
+- Palju hindu korraga võib tulla CSV-failist, kohas {{Import lists from CSV}}.
+Ka iga ost ja iga vahetus jätab oma päeva hinna.
+@ shares, currencies, csv
+
+## currencies | Kontod muudes valuutades
+? välisvaluuta, vahetus, euro, reis, mitu valuutat
+Igal kontol on üks valuuta. Ka sinu raamatul on üks ja aruanded on selles.
+1. Lisa konto ja vali selle valuuta.
+2. Kui raha liigub kahe valuuta vahel, kirjuta mõlemad summad: mis läks ja mis saabus. Saldima arvutab kursi.
+3. Hoia kurss ajakohane kohas {{Prices}}, et bilanss oleks õige.
+Kui kurss muutub, on see, mis sul on, sinu enda valuutas rohkem või vähem väärt. Bilanss näitab seda realiseerimata kasuna.
+@ prices, transfer
+
+# Sinu raamat ja failid
+
+## backup | Varunda oma raamat | backup
+? icloud, taastamine, kadunud telefon, uus telefon, koopia, parool
+Sinu raamat on ainult selles iPhone’is. Kui telefon kaob, kaob ka raamat, kui varukoopiat pole.
+1. Puuduta jaotises {{More}} valikut {{Backup}}.
+2. Vali kaust iCloud Drive’is või mujal, mis pole ainult selles telefonis.
+3. Lukusta see parooliga, kui teised pääsevad sinna kausta. Kirjuta parool üles. Keegi ei saa seda taastada.
+Edaspidi salvestab Saldima varukoopia, kui selle avad või sellest lahkud ja midagi on muutunud. Iga muudatustega päeva kohta hoitakse üht.
+Tagasi minemiseks või uude telefoni kolimiseks puuduta jaotises {{Accounts}} raamatuid, siis {{Open a GnuCash file or backup}}, ja vali varukoopia sellest kaustast.
+> Proovi seda üks kord, enne kui seda vaja läheb.
+@ copy, step
+
+## step | Tööta telefonis ja arvuti GnuCashis | file
+? sünkroonimine, arvuti, mõlemad, jagamine, icloud, dropbox
+Saldima võib hoida raamatut GnuCashi failiga sünkroonis.
+1. Pane fail iCloud Drive’i või mujale, kuhu mõlemad seadmed pääsevad.
+2. Puuduta jaotises {{More}} valikut {{GnuCash file}} ja vali see.
+Kui Saldima avad või sellest lahkud, viiakse kummagi poole muudatused teisele.
+- Enne kui telefonis midagi sisestad, sule raamat arvuti GnuCashis ja ava see seal pärast uuesti.
+- Kui mõlemad on muutunud, ei visata midagi ära. Sinult küsitakse, kumba kasutada, ja teine jääb eraldi raamatuna alles.
+@ open, backup
+
+## copy | Võta kõik kaasa | copy
+? eksport, jagamine, raamatupidaja, lahkumine, zip, oma andmed
+Puuduta jaotises {{More}} valikut {{Save a copy to Files}}. Saad zip-faili, milles on GnuCashi fail, kviitungid, väljavõtted ja pangatehingute loend.
+Arvuti GnuCash, mis on tasuta, avab faili Windowsis, macOS-is ja Linuxis. Avab ka sinu raamatupidaja, kui ta seda kasutab.
+> Zip-fail pole lukus. Ära saada seda tavalise e-kirjaga.
+@ csv, backup
+
+## csv | Arvutustabelid: loendite eksport ja import | exportLists
+? excel, numbers, csv, tabel, kliendid, hinnakiri, kontode loend
+{{Export to CSV}} kirjutab kõik sinu kontod või mingi aja kõik kanded tabelina Exceli või Numbersi jaoks.
+{{Import lists from CSV}} võtab vastu kontosid, hindu, kliente või hankijaid:
+1. Vali, mis failis on, ja siis fail.
+2. Vaata, mida iga rida teeks. Midagi pole veel muutunud.
+3. Puuduta {{Add}}.
+Faili esimene rida peaks nimetama veerud, näiteks company, name, email. Et näha, milline see olema peaks, ekspordi oma kontod ja ava fail.
+> Pangatehingute jaoks kasuta {{Import statements}}, mitte seda.
+@ import, copy
+
+## lock | Kes saab sinu raamatut näha
+? turvalisus, face id, pääsukood, privaatsus, krüpteerimine
+- Saldima avaneb ainult Face ID, Touch ID või pääsukoodiga. Jaotises {{Settings}} valid, kui kiiresti see lukustub.
+- Failid krüpteerib iOS ja neid ei saa lugeda, kui telefon on lukus.
+- Serverit pole. Sinu ega sinu raamatu kohta ei koguta midagi.
+- Saldima ühendub ainult sinna, kuhu sa ütled: sinu panga teenusega, hindadega sinu enda võtmega ja assistendiga sinu enda võtmega. Enne esimest korda näitab ta, mida assistent saab.
+- Pangaseosed, võtmed ja paroolid on selle telefoni Keychainis, mitte varukoopiates. Uues telefonis seod panga uuesti.
+@ backup, assistant
+
+## assistant | Lase assistendil aidata | assistant
+? ai, tehisintellekt, claude, openai, chatgpt, api-võti, automaatne
+Saldima töötab ka ilma selleta. Sinu enda Claude’i, OpenAI või OpenCode’i võtmega oskab assistent kaht asja:
+- lugeda väljavõtteid, mis sul on ainult PDF-ina
+- soovitada kategooriaid poodidele, mis on sinu raamatule uued
+1. Puuduta jaotises {{More}} valikut {{Assistant}} ja vali teenus.
+2. Hangi võti selle veebisaidilt. Seal vajad krediiti. Vestlusrakenduse tellimus on midagi muud.
+3. Kleebi võti ja puuduta {{Connect}}.
+Enne esimest korda näed, mida saadetakse. Konto- ja kaardinumbrid võetakse enne seda välja.
+> Assistendid eksivad. Saldima kontrollib summasid sendi täpsusega ja märgib ära selle, milles assistent polnud kindel.
+@ import, year, lock
+
+## year | Jõua terve aastaga järele | importStatements
+? maha jäänud, järelejõudmine, kuhjunud, kviitungikarp, aasta väljavõtted, hilja
+On jaanuar ja midagi pole sisestatud? See võtab ühe õhtu.
+1. Laadi alla iga konto ja kaardi kogu aasta väljavõtted, võimaluse korral QFX, OFX või CSV kujul.
+2. Puuduta {{Import statements}} ja vali korraga kõik esimese konto failid.
+3. Käi kuud järjest läbi. Kui oled poele kategooria valinud, saavad hilisemad kuud selle ise.
+4. Kui kuu on täis, puuduta {{Save and reconcile}}.
+5. Tee teised kontod. Kaardi maksed sobitatakse pangaga ja lähevad arvesse üks kord.
+6. Vaata aasta kasumiaruannet kuude kaupa. Kuu ilma üürita on kuu, kust on midagi puudu.
+> Alusta kontost, kus on kõige rohkem. Teine läheb palju kiiremini.
+@ import, review, taxes
+
+## locked | Lukusta lõpetatu | bookOptions
+? kirjutuskaitse, kaitsmine, külmutamine, suletud periood
+1. Puuduta jaotises {{More}} valikut {{Book options}}.
+2. Lülita sisse {{Lock old entries}} ja ütle, mitme päeva pärast.
+Vanemaid kandeid saab siis lugeda ja kooskõlastada, aga mitte muuta, kustutada ega täiendada. Arvuti GnuCash järgib sama seadet.
+Kui pead midagi parandama, lülita see välja, paranda ja lülita uuesti sisse.
+Mõni kanne on lukus muul põhjusel: selle lõi arve või on see tühistatud. Muuda arvet või võta tühistamine tagasi.
+@ change, year-close
+
+# Kui midagi on valesti
+
+## imbalance | Imbalance ja Orphan | check
+? tasakaalutus, imbalance, orphan, kategooria puudub, paigutamata, kategooriata
+Need kontod koguvad raha, millel pole veel õiget kohta: kanne, mis on ühe poole kaotanud, või teisest programmist pärit kanne, millel seda kunagi polnud.
+Need peaksid olema tühjad. Kui ei ole, näitab seda jaotise {{Accounts}} esimene leht.
+1. Puuduta rida, et näha, mis seal on.
+2. Ava iga kanne, puuduta {{Edit}} ja vali õige kategooria.
+{{Check and repair}}, jaotises {{More}}, otsib selliseid kandeid kogu raamatust. Enne kui see midagi muudab, ütleb see, mida leidis.
+@ change, month-end
+
+## merge | Kaks kontot sama asja jaoks | accounts
+? ühendamine, liitmine, topeltkonto, tehingute üleviimine
+1. Hoia loendis {{Show all accounts}} sõrme selle peal, mida sa ei taha alles jätta, ja puuduta {{Edit account}}.
+2. Puuduta {{Delete account}}, siis {{Move its transactions…}}.
+3. Vali see, mille alles jätad.
+Kõik selle tehingud lähevad sinna ja midagi ei kao. Mõlemal kontol peab olema sama valuuta.
+@ accounts
+
+## missing | Midagi pole seal
+? kadunud, ei leia, tühi, peidetud, läinud
+- Loendist puudub konto: see võib olla peidetud või pole sellel veel tehinguid. Puuduta punkte ja lülita sisse {{Show hidden and unused}}.
+- Puudub tehing: vaata jaotisse {{Review}}, ka kohta {{Skipped}}. See läheb arvesse alles siis, kui see on kinnitatud.
+- Pank ei too midagi uut: puuduta {{Check bank now}}. Võib kuluda mõni päev, enne kui pank kaardimaksest teatab.
+- Kogu raamat näeb välja teistsugune: kas avatud on mõni teine? Puuduta raamatuid jaotise {{Accounts}} ülaosas vasakul.
+- Midagi on kustutatud: ava eelmise päeva varukoopia eraldi raamatuna ja sisesta see uuesti.
+@ find, backup, link
+
+## words | Sõnad, mida raamatupidajad kasutavad
+? sõnastik, sõnaraamat, määratlus, tähendus, terminid
+- Võlad hankijatele: ostuarved, mida sa pole veel maksnud.
+- Nõuded klientide vastu: müügiarved, mida kliendid pole veel maksnud.
+- Tekkepõhine: midagi arvestatakse siis, kui see toimub, mitte siis, kui see makstakse.
+- Vara: midagi, mis sulle kuulub.
+- Kontoplaan: kõigi kontode loend.
+- Kreedit ja deebet: kande kaks poolt. Kumbki pole hea ega halb.
+- Amortisatsioon: millegi suure hind, jaotatud aastatele, mil seda kasutad.
+- Omakapital: see, mis sulle kuulub, miinus see, mida võlgned.
+- Majandusaasta: kaksteist kuud, mille kohta makse deklareerid.
+- Pearaamat: iga kanne, konto konto järel.
+- Bruto ja neto: enne ja pärast seda, kui midagi maha arvatakse.
+- Kohustus: midagi, mida võlgned.
+- Raamatusse kandmine: millegi kirjutamine kontodele.
+- Kooskõlastamine: raamatu kontrollimine väljavõtte järgi.
+- Jaotamata kasum: varasemate aastate kasum, mis jäi ettevõttesse.
+- Proovibilanss: kõik saldod ühes loendis, et näha, kas mõlemad pooled on võrdsed.
+- Mahakandmine: midagi, millest loobud ja mille arvestad kuluks.
+@ kinds, double
