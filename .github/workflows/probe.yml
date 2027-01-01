@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: probe
+on:
+  push:
+    branches: [probe-scm]
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev zlib1g-dev git
+      - name: Fetch what others published, outside of this repository
+        run: |
+          mkdir /tmp/scm
+          for one in BenBergman/gnucash-custom-reports Nockiro/gnucash-scm abhijithcd/gnucash_custom_reports apowell656/gnucash-financial-radar cnuahs/gnucash-reports cshtarkov/gnucash-reports dawansv/gnucash-custom-reports drhoet/gnucash-custom-reports dschwen/gnucash-reports g2010a/gnucash-reports ritsu/gnucash-reports sveneusewig/gnucash-german-taxinvoice trailbound/gnucash-reports wlcasper/GnuCashReports yawaramin/gc-decl-reports yorkevanc/gnucash-reports zuut/gnucash-reports; do
+            git clone -q --depth 1 "https://github.com/$one" "/tmp/scm/$(echo "$one" | tr / _)" || echo "SCM|no $one"
+          done
+      - run: SCM_DIR=/tmp/scm swift test --filter RealReportFilesTests 2>&1 | grep -a "SCM|\|error\|Test run"
