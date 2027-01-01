@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only
-# Takes the App Store pictures on a simulated iPhone or iPad, in light and dark.
+# Takes the App Store pictures on a simulated iPhone or iPad, in light, and in English in dark, too.
 #   screenshots.sh iphone|ipad FOLDER [LANGUAGE LOCALE]      such as: de de_DE
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -26,8 +26,11 @@ xcrun simctl boot "$device" || true
 xcrun simctl bootstatus "$device" -b >/dev/null
 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 
+# The website shows both in English. The store gets one for each language.
+looks=light
+[ "$TEST_RUNNER_STORE_LANGUAGE" = en ] && looks="light dark"
 result=0
-for look in light dark; do
+for look in $looks; do
     xcrun simctl ui "$device" appearance "$look"
     rm -rf shots.xcresult shots
     xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$device" \
