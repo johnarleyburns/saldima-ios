@@ -233,6 +233,9 @@ def check(catalog, keys, wrong):
             if texts and "" not in texts and sorted(texts) != sorted(forms):
                 wrong.append(f"{language}: needs the forms {', '.join(forms)}: {one!r}")
             for form, text in texts.items():
+                # The number of a list that somebody filled in.
+                if re.match(r"\d+\|", text):
+                    wrong.append(f"{language}: begins with the number of a list: {text!r}")
                 # "one" may do without its number: "a page".
                 if marks(text) != marks(one) and not (form in ("zero", "one", "two") and set(marks(text)) < set(marks(one)) and len(marks(one)) == 1):
                     wrong.append(f"{language}: other values than in English: {text!r}")
