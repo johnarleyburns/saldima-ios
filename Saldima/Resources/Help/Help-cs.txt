@@ -290,6 +290,15 @@ Před první fakturou se podívejte na volby stránky: logo a pár slov na konec
 > Je po zaúčtování něco špatně? {{Turn back into a draft}}, opravte a zaúčtujte znovu. Jakmile ji zákazník má, je čistší dobropis.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Čísla, data a obvyklá DPH | business
+? počítadlo, číslo faktury, předpona, formát data, výchozí daň
+1. V {{More}} klepněte na {{Your business}} a pak na {{Numbers, dates and sales tax}}.
+2. Vyberte DPH, se kterou začínají nové faktury.
+3. Vyberte, jak vypadají data na fakturách.
+4. Klepnutím na druh čísla nastavíte další číslo a co je kolem něj.
+Zákazník s vlastní daní si ji ponechá.
+@ invoice, sales-tax
+
 ## customer-pays | Když zákazník platí | invoices
 ? platba, přijato, zaplacená faktura, vklad, šek od zákazníka
 Je-li vaše banka propojená, počkejte, až se peníze objeví na kartě {{Review}}. Saldima pozná, že odpovídají nezaplacené faktuře. Klepněte na {{Record payment}}.
@@ -432,7 +441,8 @@ Co používáte roky, je nejdřív aktivum. Jeho cena se stává výdajem postup
 3. V {{More}} klepněte na {{Depreciation}} a pak na +. Napište, kolik stálo a odkdy ho používáte, a vyberte oba účty.
 4. Na konci roku klepněte na {{Enter in the book}}. Vznikne jeden zápis za všechno v seznamu.
 - V USA se pronajímaný dům odepisuje 27,5 roku. Napište jeho cenu bez pozemku a nábytek a spotřebiče přidejte zvlášť.
-- Section 179 a zvláštní odpis přidáváte sami. Saldima nezná limity pro auta.
+- Section 179 a zvláštní odpis přidáváte sami. U auta do 6 000 liber IRS omezuje, co se počítá každý rok. Vyberte druh {{Car, van or truck (5 years)}} a zadejte, jaká část je pro firmu.
+- Něco jste prodali? Zapněte {{Sold or given up}} a zadejte cenu. Seznam pak ukáže zisk nebo ztrátu řádek po řádku jako na Form 4797.
 - V jiných zemích zvolte {{The same each month, over years of your own}}.
 Příklad: stroj za 50 000, který vydrží pět let, znamená 10 000 odpisů ročně.
 > Daňová pravidla někdy dovolují odečíst všechno v prvním roce, nebo mají pro každý druh věci pevnou dobu. Na částky se zeptejte účetního a nechte knihu, ať se jimi řídí.
@@ -501,9 +511,11 @@ Pro USA. Veďte jednu knihu pro každé podnikání a jednu pro soukromé peníz
 4. Otevřete sestavu {{Schedule C (US)}}. Jde řádek po řádku podle formuláře až k čistému zisku a pro manžele má sloupec pro každého.
 5. Sdílejte ji jako PDF nebo jako soubor pro daňové programy. Pro manžele jsou v něm dva formuláře.
 - Odpisy a domácí kancelář jsou v sestavě, ale ne v souboru. Zadejte je v daňovém programu.
-- Převod na penzijní nebo zdravotní spořicí účet není náklad, proto tu v přiznání není.
+- V knize pro soukromé peníze vyberte své účty v {{IRA and HSA accounts}}. Co na ně vložíte ze své banky, je pak v sestavě {{US tax return}}.
 - LLC, která patří jen manželům, se počítá jako živnost jednotlivce pouze ve státech se společným jměním (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Obvykle patří na jeden Schedule C, proto tu zvolte živnost jednotlivce. Zeptejte se daňového poradce.
 - Pronajímané domy a byty patří většinou na Schedule E. Zvolte {{Rental property (Schedule E)}} a otevřete sestavu {{Schedule E (US)}}.
+- Více domů? Přidejte každý přes {{Add a property}}. Má vlastní sloupec. V {{Limit for losses}} zadejte svůj příjem, protože ten rozhoduje, jaká část ztráty z pronájmu se počítá.
+- Pokud prodáváte zboží, zadejte v {{Goods in stock}}, co jste měli na konci roku.
 > Tato nápověda vysvětluje, jak vést knihy. Není to daňové poradenství a pravidla se místo od místa liší.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Při prodeji Saldima počítá zisk, jako by nejdřív odešly nejstarší akcie
 > Sestava {{Investment gains}} ukazuje, co zatím každá vydělala.
 @ prices, currencies
 
+## lots | Oddělte nákupy do balíků | securities
+? balík, které akcie se prodaly, zobrazit balíky, nákup
+Balík drží pohromadě, co k sobě patří, třeba nákup akcií a jejich prodej.
+1. Otevřete účet, klepněte na {{More}} a pak na {{Lots}}.
+2. Klepněte na + pro nový balík a pojmenujte ho.
+3. Klepněte na zápis a vyberte pro něj balík.
+> Balíky faktur a plateb vznikají samy. Jsou jen k prohlížení.
+@ shares
+
 ## prices | Udržujte ceny aktuální | prices
 ? kurzy, cena akcie, směnný kurz, alpha vantage, internet
 Sestavy potřebují cenu akcií a jiných měn k danému dni.
 - Na kartě {{More}} klepněte na {{Prices}} a potom na + a cenu zadejte.
 - Nebo zapněte {{Online prices}} s vlastním bezplatným klíčem Alpha Vantage. Ceny se pak zjišťují, když si o to řeknete, a nikdy samy.
 - Mnoho cen najednou může přijít ze souboru CSV, v části {{Import lists from CSV}}.
+- {{Remove old prices}} odstraní najednou mnoho cen až do zvoleného dne.
 Každý nákup a každá směna také zanechají cenu svého dne.
 @ shares, currencies, csv
 

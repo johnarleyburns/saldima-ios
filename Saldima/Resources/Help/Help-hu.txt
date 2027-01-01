@@ -290,6 +290,15 @@ A {{Move up}} és a {{Move down}} a sorok sorrendjét módosítja.
 > Könyvelés után derül ki, hogy valami rossz? {{Turn back into a draft}}, módosítsa, és könyvelje le újra. Ha már az ügyfélnél van, tisztább egy jóváírás.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Számok, dátumok és a szokásos forgalmi adó | business
+? számláló, számlaszám, előtag, dátumformátum, alapértelmezett adó
+1. A {{More}} alatt koppintson ide: {{Your business}}, majd ide: {{Numbers, dates and sales tax}}.
+2. Válassza ki a forgalmi adót, amellyel az új számlák kezdődnek.
+3. Válassza ki, hogyan néznek ki a dátumok a számlákon.
+4. Koppintson egy számfajtára a következő szám és a körülötte álló szöveg beállításához.
+Akinek saját adója van, megtartja azt.
+@ invoice, sales-tax
+
 ## customer-pays | Amikor egy ügyfél fizet | invoices
 ? fizetés, beérkezett, kifizetett számla, befizetés, csekk az ügyféltől
 Ha a bankja össze van kapcsolva, várja meg, amíg a pénz megjelenik itt: {{Review}}. A Saldima látja, hogy egy nyitott számlához illik. Koppintson erre: {{Record payment}}.
@@ -432,7 +441,8 @@ Amit évekig használ, először eszköz. A bekerülési értéke apránként le
 3. A {{More}} lapon koppintson erre: {{Depreciation}}, majd erre: +. Írja be, mennyibe került és mióta használja, és válassza ki a két számlát.
 4. Az év végén koppintson erre: {{Enter in the book}}. Ez egyetlen tételt készít mindenről, ami a listán van.
 - Az USA-ban a bérbe adott házat 27,5 év alatt írják le. Az értékét a telek nélkül írja be, a bútorokat és háztartási gépeket pedig vegye fel külön.
-- A section 179-et és a különleges levonást Ön adja meg. A Saldima nem ismeri az autókra vonatkozó korlátokat.
+- A section 179-et és a különleges levonást te adod hozzá. Legfeljebb 6000 fontos autónál az IRS korlátozza, mennyi számít évente. Válaszd a {{Car, van or truck (5 years)}} fajtát, és add meg, mekkora része szolgálja a vállalkozást.
+- Eladtál valamit? Kapcsold be a {{Sold or given up}} beállítást, és írd be az árat. A lista ekkor megmutatja a nyereséget vagy veszteséget, sorról sorra, mint a Form 4797.
 - Más országokban válassza ezt: {{The same each month, over years of your own}}.
 Példa: egy öt évig tartó, 5000 $-os gép évente 1000 $ értékcsökkenés.
 > Az adószabályok gyakran megengedik, hogy az egészet az első évben levonja, vagy típusonként megszabják az időtartamot. Az összegeket kérdezze meg a könyvelőjétől, és a könyve kövesse azokat.
@@ -501,9 +511,11 @@ Az USA-hoz. Vezessen külön könyvet minden vállalkozáshoz, és egyet a magá
 4. Nyissa meg ezt a jelentést: {{Schedule C (US)}}. Sorról sorra követi a nyomtatványt a nettó nyereségig, házaspárnál mindkét félnek külön oszloppal.
 5. Ossza meg PDF-ként vagy adóprogramhoz való fájlként. Házaspárnál ebben a fájlban két nyomtatvány van.
 - Az értékcsökkenés és az otthoni iroda a jelentésben benne van, a fájlban nincs. Írja be őket az adóprogramba.
-- A nyugdíj- vagy egészségügyi megtakarítási számlára tett átvezetés nem költség, ezért itt nem kerül a bevallásba.
+- Magánpénz könyvében válaszd ki a számláidat az {{IRA and HSA accounts}} alatt. Amit a bankodból rájuk fizetsz, utána a {{US tax return}} jelentésben van.
 - A kizárólag egy házaspáré LLC csak a vagyonközösségi államokban számít egyéni vállalkozásnak (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Általában egyetlen Schedule C-re kerül, ezért itt egyéni vállalkozást válasszon. Kérdezze meg az adótanácsadóját.
 - A bérbe adott házak és lakások többnyire a Schedule E-re kerülnek. Válassza ezt: {{Rental property (Schedule E)}}, és nyissa meg ezt a jelentést: {{Schedule E (US)}}.
+- Több ház? Add hozzá mindegyiket az {{Add a property}} gombbal. Saját oszlopa lesz. A {{Limit for losses}} alatt add meg a jövedelmedet, mert az dönti el, mennyi számít a bérbeadás veszteségéből.
+- Ha árut adsz el, add meg a {{Goods in stock}} alatt, mennyid volt az év végén.
 > Ez a súgó azt magyarázza el, hogyan vezessen könyvet. Nem adótanácsadás, és a szabályok helyenként eltérnek.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Eladáskor a Saldima úgy számolja ki a nyereséget, mintha előbb a legrégebb
 > Az {{Investment gains}} jelentés megmutatja, melyik mennyit hozott eddig.
 @ prices, currencies
 
+## lots | Vásárlások szétválasztása lotokba | securities
+? lot, mely részvényeket adták el, lotok megtekintése, vásárlás
+A lot összetartja, ami összetartozik, például egy részvényvásárlást és az eladását.
+1. Nyissa meg a számlát, koppintson ide: {{More}}, majd ide: {{Lots}}.
+2. Új lothoz koppintson a + jelre, és adjon neki nevet.
+3. Koppintson egy tételre, és válasszon hozzá lotot.
+> A számlák és fizetések lotjai maguktól keletkeznek. Csak megnézni lehet őket.
+@ shares
+
 ## prices | Az árak naprakészen tartása | prices
 ? árjegyzés, részvényár, árfolyam, alpha vantage, online
 A jelentésekhez kell a részvények és más pénznemek adott napi ára.
 - A {{More}} lapon koppintson erre: {{Prices}}, majd a + jelre, és írjon be egyet.
 - Vagy kapcsolja be ezt: {{Online prices}}, a saját ingyenes Alpha Vantage-kulcsával. Az árakat akkor kérdezzük le, amikor kéri, magától soha.
 - Sok ár egyszerre CSV-fájlból jöhet, itt: {{Import lists from CSV}}.
+- A {{Remove old prices}} egyszerre sok árat töröl egy adott napig.
 Minden vétel és minden átváltás is hagy maga után egy aznapi árat.
 @ shares, currencies, csv
 

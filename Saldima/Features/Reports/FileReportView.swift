@@ -42,7 +42,7 @@ struct FileReportView: View {
         .opens($opened, app: app, session: session)
         .sheet(isPresented: $showsOptions) { FileReportOptionsView(app: app, accounts: session.overview.overview?.accounts ?? [], model: model) }
         .sheet(isPresented: $showsText) { FileTextView(app: app, file: model.file) }
-        .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, business: session.business, name: model.report.name) { _, _ in model.html ?? "" } }
+        .sheet(isPresented: $isPrinting) { ReportPrintView(app: app, business: session.business, name: model.report.name, html: { _, _ in model.html ?? "" }, isPage: true) }
     }
 }
 

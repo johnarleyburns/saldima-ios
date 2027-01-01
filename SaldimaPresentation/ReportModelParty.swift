@@ -43,6 +43,13 @@ extension ReportModel {
 
     private func isZero(_ amount: Amount) -> Bool { AmountText.direction(amount) == .zero }
 
+    /// "000123", or "000123 ($50.00), 000124 ($20.00)" when one payment was for several.
+    private func paidFor(_ line: RunParty.Line, _ currency: String) -> String {
+        // One that was all for one invoice says enough.
+        guard line.paid.count == line.paidAmounts.count, line.paid.count > 1 || line.paidAmounts.first != Self.turned(line.amount) else { return line.paid.joined(separator: ", ") }
+        return zip(line.paid, line.paidAmounts).map { "\($0) (\(AmountText.text($1, currency: currency)))" }.joined(separator: ", ")
+    }
+
     func partyRows(_ reply: RunParty.Reply) -> [Row] {
         func text(_ amount: Amount) -> String { AmountText.text(amount, currency: reply.currency) }
         var rows: [Row] = []
@@ -55,7 +62,7 @@ extension ReportModel {
         for line in reply.lines {
             var detail = [when.fullDay(line.day)]
             if line.kind == .document, line.isSettled { detail.append(say("Paid")) } else if line.kind == .document, let due = line.due { detail.append(say("due \(when.fullDay(due))")) }
-            if !line.paid.isEmpty { detail.append(say("for \(line.paid.joined(separator: ", "))")) }
+            if !line.paid.isEmpty { detail.append(say("for \(paidFor(line, reply.currency))")) }
             if !line.text.isEmpty { detail.append(line.text) }
             let parts = showsTax ? [line.net.map { Part(title: say("Without tax"), amount: text($0)) }, line.tax.map { Part(title: say("Tax"), amount: text($0)) }] : []
             add([word(line), line.number].filter { !$0.isEmpty }.joined(separator: " "), text(line.amount), detail: detail.joined(separator: " \u{B7} "), balance: text(line.balance), parts.compactMap(\.self))
@@ -75,6 +82,42 @@ extension ReportModel {
     }
 
     private static func turned(_ amount: Amount) -> Amount { Amount(amount.rawValue.hasPrefix("-") ? String(amount.rawValue.dropFirst()) : "-" + amount.rawValue) ?? amount }
+
+    // MARK: By age
+
+    public static func name(of order: AgingChoices.Order) -> String {
+        switch order {
+        case .name: say("Name")
+        case .total: say("Total")
+        case .oldest: say("What is late the longest")
+        }
+    }
+
+    static var agingColumns: [String] { ages() + [say("Total")] }
+
+    func agingRows(_ reply: RunAging.Reply) -> [Row] {
+        var rows: [Row] = []
+        for group in reply.groups {
+            func texts(_ amounts: [Amount]) -> [String] { amounts.map { AmountText.text($0, currency: group.currency) } }
+            if reply.groups.count > 1 { rows.append(Row(id: rows.count, title: group.currency, depth: 0, amounts: [], account: nil, isHeading: true, isTotal: false)) }
+            for one in group.rows {
+                var row = Row(id: rows.count, title: one.name.isEmpty ? say("No name") : one.name, depth: 0, amounts: texts(one.amounts), account: nil, isHeading: false, isTotal: false)
+                if aging.showsAddress { row.detail = one.address.joined(separator: ", ") }
+                rows.append(row)
+            }
+            rows.append(Row(id: rows.count, title: say("Total"), depth: 0, amounts: texts(group.total), account: nil, isHeading: false, isTotal: true))
+        }
+        return rows
+    }
+
+    func agingCsv(_ reply: RunAging.Reply) -> String {
+        var lines = [([say("Name"), say("Address"), say("Currency")] + Self.agingColumns).map(Self.field)]
+        for group in reply.groups {
+            for one in group.rows { lines.append([one.name, one.address.joined(separator: ", "), group.currency].map(Self.field) + one.amounts.map(\.rawValue)) }
+            lines.append([say("Total"), "", group.currency].map(Self.field) + group.total.map(\.rawValue))
+        }
+        return lines.map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
+    }
 
     func customerRows(_ reply: RunCustomers.Reply) -> [Row] {
         func text(_ amount: Amount) -> String { AmountText.text(amount, currency: reply.currency) }
@@ -104,7 +147,7 @@ extension ReportModel {
         if !isZero(reply.before) { lines.append([say("Open before"), "", "", "", "", "", "", "", "", amount(reply.before)]) }
         for line in reply.lines {
             let isUp = AmountText.direction(line.amount) != .negative
-            let text = line.text.isEmpty ? line.paid.isEmpty ? "" : say("for \(line.paid.joined(separator: ", "))") : line.text
+            let text = line.text.isEmpty ? line.paid.isEmpty ? "" : say("for \(paidFor(line, reply.currency))") : line.text
             lines.append([
                 day(line.day), line.due.map(day) ?? "", word(line), line.number, text, line.net.map(amount) ?? "", line.tax.map(amount) ?? "",
                 isUp ? amount(line.amount) : "", isUp ? "" : amount(Self.turned(line.amount)), amount(line.balance),

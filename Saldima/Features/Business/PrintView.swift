@@ -3,6 +3,7 @@ import PDFKit
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
+import WebKit
 
 import SaldimaClient
 import SaldimaCore
@@ -119,10 +120,60 @@ enum PagePrinter {
         let place: CGFloat
     }
 
-    static func pdf(_ html: String, isLetter: Bool, isNarrow: Bool = false, logo: Logo? = nil) -> Data {
+    /// The picture of a report, with a title. It stands on a page of its own, before the numbers.
+    struct Chart {
+        let title: String
+        let covers: String
+        let view: AnyView
+    }
+
+    private static let chartHeight: CGFloat = 300
+
+    private static func draw(_ charts: [Chart], in context: UIGraphicsPDFRendererContext, _ room: CGRect) {
+        let onePage = max(1, Int(room.height / chartHeight))
+        for (index, chart) in charts.enumerated() {
+            if index.isMultiple(of: onePage) { context.beginPage() }
+            let content = VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(chart.title).font(.saldimaTitle)
+                Text(chart.covers).font(.saldimaCaption).foregroundStyle(.secondary)
+                chart.view
+            }
+            .frame(width: room.width, height: chartHeight - Spacing.m, alignment: .top)
+            .environment(\.colorScheme, .light)
+            .dynamicTypeSize(.medium)
+            // As lines and letters, and not as dots.
+            ImageRenderer(content: content).render { size, drawChart in
+                let page = context.cgContext
+                page.saveGState()
+                page.translateBy(x: room.minX, y: room.minY + CGFloat(index % onePage) * chartHeight + size.height)
+                page.scaleBy(x: 1, y: -1)
+                drawChart(page)
+                page.restoreGState()
+            }
+        }
+    }
+
+    static func pdf(_ html: String, isLetter: Bool, isNarrow: Bool = false, logo: Logo? = nil, charts: [Chart] = []) -> Data {
         let sheets = Sheets(isLetter: isLetter, isNarrow: isNarrow)
         sheets.addPrintFormatter(UIMarkupTextPrintFormatter(markupText: html), startingAtPageAt: 0)
-        return UIGraphicsPDFRenderer(bounds: sheets.paperRect).pdfData { context in
+        return pdf(sheets, logo, charts)
+    }
+
+    /// As a page of the web, because the pictures in it are only printed from there. Nothing in it runs, loads or leads anywhere.
+    static func pdf(ofPage html: String, isLetter: Bool) async -> Data {
+        let sheets = Sheets(isLetter: isLetter, isNarrow: false), loading = PageLoading(), configuration = WKWebViewConfiguration()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = false
+        configuration.websiteDataStore = .nonPersistent()
+        let page = WKWebView(frame: CGRect(origin: .zero, size: sheets.printableRect.size), configuration: configuration)
+        (page.navigationDelegate, page.overrideUserInterfaceStyle) = (loading, .light)
+        await loading.load(html, into: page)
+        sheets.addPrintFormatter(page.viewPrintFormatter(), startingAtPageAt: 0)
+        return pdf(sheets, nil, [])
+    }
+
+    private static func pdf(_ sheets: Sheets, _ logo: Logo?, _ charts: [Chart]) -> Data {
+        UIGraphicsPDFRenderer(bounds: sheets.paperRect).pdfData { context in
+            draw(charts, in: context, sheets.printableRect)
             sheets.prepare(forDrawingPages: NSRange(location: 0, length: sheets.numberOfPages))
             for page in 0..<sheets.numberOfPages {
                 context.beginPage()
@@ -135,6 +186,33 @@ enum PagePrinter {
             }
         }
     }
+}
+
+/// Waits until a page is there.
+@MainActor
+private final class PageLoading: NSObject, WKNavigationDelegate {
+    private var waiting: CheckedContinuation<Void, Never>?
+
+    func load(_ html: String, into page: WKWebView) async {
+        await withCheckedContinuation { waiting in
+            self.waiting = waiting
+            page.loadHTMLString(html, baseURL: nil)
+        }
+    }
+
+    private func done() {
+        waiting?.resume()
+        waiting = nil
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+        action.navigationType == .other && action.request.url?.absoluteString == "about:blank" ? .allow : .cancel
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { done() }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) { done() }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) { done() }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { done() }
 }
 
 /// How invoices look on paper. It is kept with the book.
@@ -281,6 +359,9 @@ struct OwnBusinessView: View {
                     TextField("Tax number", text: $card.taxNumber)
                 } footer: {
                     Text("This appears on the invoices you print or send, and is kept in your book.")
+                }
+                Section {
+                    NavigationLink("Numbers, dates and sales tax") { BusinessRulesView(model: model, rules: model.rules) }
                 }
                 Section {
                     DisclosureGroup("More") {

@@ -16,6 +16,7 @@ extension LocalBook {
         var assets: [DepreciatedAsset]?
         /// The entry for each year.
         var depreciated: [String: Guid]?
+        var houses: [RentalHouse]?
     }
 
     func taxNotes() throws -> TaxNotes {
@@ -38,7 +39,37 @@ extension LocalBook {
             if account.placeholder, place == nil { continue }
             accounts.append(.init(id: account.guid, name: account.name, path: path, isIncome: account.accountType == "INCOME", place: place))
         }
-        return .init(filer: filer.name, kind: TaxFilerKind(rawValue: filer.kind), accounts: accounts, settings: notes.settings)
+        let assets = Self.flat(try await store.accounts()).filter { ["ASSET", "BANK"].contains($0.account.accountType) }
+            .map { GetTaxReturn.Account(id: $0.account.guid, name: $0.account.name, path: $0.1, isIncome: false, place: nil) }
+        return .init(filer: filer.name, kind: TaxFilerKind(rawValue: filer.kind), accounts: accounts, settings: notes.settings, houses: notes.houses ?? [], assets: assets, year: taxYear)
+    }
+
+    /// In spring it is mostly about the year that ended.
+    private var taxYear: Int {
+        let today = when.dayOf(clock.now()).rawValue
+        return (Int(today.prefix(4)) ?? 2_000) - (today.dropFirst(5) < "05" ? 1 : 0)
+    }
+
+    func saveRentalHouse(_ house: RentalHouse) async throws -> SaveRentalHouse.Reply {
+        var house = house, notes = try taxNotes()
+        house.address = Self.short(house.address)
+        guard !house.address.isEmpty else { throw Self.invalid(say("Enter an address.")) }
+        for (year, days) in house.days {
+            guard days.rented >= 0, days.own >= 0, days.rented + days.own <= 366 else { throw Self.invalid(say("A year does not have that many days.")) }
+            if Int(year) == nil { house.days[year] = nil }
+        }
+        guard house.carried?.values.allSatisfy({ $0.num >= 0 }) ?? true else { throw Self.invalid(say("The amount must be more than zero.")) }
+        house.number = min(max(house.number, 1), 255)
+        notes.houses = ((notes.houses ?? []).filter { $0.number != house.number } + [house]).sorted { $0.number < $1.number }
+        try await save(notes)
+        return .init()
+    }
+
+    func deleteRentalHouse(_ number: Int) async throws -> DeleteRentalHouse.Reply {
+        var notes = try taxNotes()
+        notes.houses?.removeAll { $0.number == number }
+        try await save(notes)
+        return .init()
     }
 
     func saveTaxFiler(_ call: SaveTaxFiler) async throws -> SaveTaxFiler.Reply {
@@ -133,7 +164,11 @@ extension LocalBook {
         var extras: [Guid: TaxExtraMark] = [:]
         for id in marks.keys { extras[id] = notes.extras[id.rawValue] }
         let forms = filer.isBusiness ? [] : try found.scheduleC(notes.settings, extras: extras, showsUnused: call.choices.showsUnused)
-        let rentals = filer.isBusiness ? [] : try found.scheduleE(extras: extras, showsUnused: call.choices.showsUnused)
+        let houses = notes.houses ?? [], year = String(found.year)
+        var limits = RentalLimits(year: notes.settings.rentalYears?[year] ?? .init(), free: Set(houses.filter { $0.isFree == true }.map(\.number)))
+        for house in houses { limits.carried[house.number] = house.carried?[year] }
+        let rentals = filer.isBusiness ? ScheduleE(houses: [], forms: []) : try found.scheduleE(extras: extras, known: houses.map(\.number), limits: limits, showsUnused: call.choices.showsUnused)
+        let columns = rentals.houses.map { number in houses.first { $0.number == number } ?? RentalHouse(number: number, address: "") }
         func card(_ form: ScheduleC) throws -> RunTaxReturn.Business {
             RunTaxReturn.Business(
                 copy: form.copy,
@@ -145,6 +180,14 @@ extension LocalBook {
                             return .init(line: row.line, name: row.name, amounts: try row.amounts.map(Self.cents), accounts: parts, isSum: row.isSum)
                         })
                 })
+        }
+        let marked = notes.settings.savings ?? [:]
+        let paid = filer.isBusiness || marked.isEmpty ? [:] : try book.paidIn(to: Set(marked.keys.compactMap(Guid.init)), from: call.from.rawValue, to: call.to.rawValue)
+        let savings = try SavingsKind.allCases.compactMap { kind -> RunTaxReturn.Savings? in
+            let own = paid.filter { marked[$0.key.rawValue] == kind }.sorted { (names[$0.key] ?? "") < (names[$1.key] ?? "") }
+            guard !own.isEmpty else { return nil }
+            let total = try own.reduce(Money.zero) { try Money.add($0, $1.value) }
+            return .init(kind: kind, accounts: try own.map { .init(id: $0.key, name: names[$0.key] ?? "", amounts: [try Self.cents($0.value)]) }, total: try Self.cents(total))
         }
         let lines = try found.lines.map { line in
             RunTaxReturn.Line(
@@ -158,7 +201,7 @@ extension LocalBook {
                 }, total: try Self.cents(line.total), isKnown: line.known != nil)
         }
         return .init(
-            currency: try await currency(of: store), filer: filer.name, settings: notes.settings, businesses: try forms.map(card), rentals: try rentals.map(card), lines: lines, unplaced: found.troubles.compactMap { names[$0.account] },
+            currency: try await currency(of: store), filer: filer.name, settings: notes.settings, businesses: try forms.map(card), rentals: try rentals.forms.map(card), houses: columns, needsIncome: rentals.needsIncome, savings: savings, year: found.year, lines: lines, unplaced: found.troubles.compactMap { names[$0.account] },
             txf: filer.isBusiness ? nil : try found.dividedForCouple(notes.settings).txf(program: "Saldima", on: when.dayOf(clock.now()).rawValue), untold: found.untold.map(\.code),
             complete: try !book.lacksPrices(on: call.to.rawValue, .nearest))
     }

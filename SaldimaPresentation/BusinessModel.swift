@@ -198,9 +198,11 @@ public final class BusinessModel {
     public func partnerName(_ id: Guid) -> String { partner(id)?.name ?? "" }
 
     @discardableResult
-    public func saveJob(_ job: JobCard) async -> Bool {
+    public func saveJob(_ typed: JobCard) async -> Bool {
         let kind = kind
-        return await run { _ = try await $0.call(SaveJob(id: job.id, kind: kind, job: job)) }
+        var job = typed
+        job.rate = AmountText.plain(typed.rate)
+        return await run { [job] in _ = try await $0.call(SaveJob(id: job.id, kind: kind, job: job)) }
     }
 
     @discardableResult
@@ -356,6 +358,19 @@ public final class BusinessModel {
     func money(_ amount: Amount) -> String { AmountText.text(amount, currency: known[kind]?.currency ?? "USD") }
 
     public func dayText(_ day: Day) -> String { when.fullDay(day) }
+    public var rules: BusinessRulesCard { known[kind]?.rules ?? .init() }
+    /// On an invoice, as the book says it.
+    func printedDay(_ day: Day) -> String { rules.dates == .local ? when.fullDay(day) : when.text(day, rules.dates, rules.pattern) }
+    /// What the last day of this year looks like.
+    public func sample(_ rules: BusinessRulesCard, _ style: CheckChoices.DateStyle) -> String {
+        let day = Day("2026-12-31") ?? when.dayOf(clock.now())
+        return style == .local ? when.fullDay(day) : when.text(day, style, rules.pattern)
+    }
+
+    public func sample(_ counter: BusinessRulesCard.Counter) -> String { NumberFormat(before: counter.before, digits: counter.digits, after: counter.after).text(counter.next) }
+    /// The one for customers and vendors without their own.
+    public var usualTax: TaxRate? { usualTax(kind) }
+    func usualTax(_ kind: BusinessKind) -> TaxRate? { (kind == .invoice ? rules.customerTaxId : kind == .bill ? rules.vendorTaxId : nil).flatMap { id in taxRates.first { $0.id == id } } }
     public func accountName(_ id: Guid?) -> String? { id.flatMap(overview.account)?.name }
 
     private func text(_ money: Money, _ currency: String) -> String {
@@ -497,6 +512,9 @@ public struct PartnerText: Equatable, Sendable {
     public var discount = "", creditLimit = ""
     public var tax: Guid?
     public var includesTax = false
+    public var isUntaxed = false
+    /// Of an employee.
+    public var rate = "", hours = ""
     private let hasExtras: Bool
 
     public init(_ partner: ListBusiness.Partner) {
@@ -506,14 +524,16 @@ public struct PartnerText: Equatable, Sendable {
         terms = partner.termsId
         (cardAccount, currency) = (card.cardAccountId, card.currency)
         hasExtras = card.extras != nil
+        (rate, hours) = (AmountText.typed(card.rate ?? ""), AmountText.typed(card.hours ?? ""))
         if let extras = card.extras {
             (fax, shipName, shipAddress) = (extras.fax, extras.shipName, extras.shipAddress.joined(separator: "\n"))
             (discount, creditLimit, tax, includesTax) = (AmountText.typed(extras.discount), AmountText.typed(extras.creditLimit), extras.taxId, extras.includesTax)
+            isUntaxed = extras.isUntaxed
         }
     }
 
     /// Numbers that are none would be lost without a word.
-    public var isComplete: Bool { [discount, creditLimit].allSatisfy { $0.allSatisfy(\.isWhitespace) || InvoiceNumber.money(AmountText.plain($0)).map { $0.num >= 0 } == true } }
+    public var isComplete: Bool { [discount, creditLimit, rate, hours].allSatisfy { $0.allSatisfy(\.isWhitespace) || InvoiceNumber.money(AmountText.plain($0)).map { $0.num >= 0 } == true } }
 
     private static func lines(_ address: String) -> [String] { address.split(separator: "\n", maxSplits: 3).map { String($0).replacing("\n", with: ", ") } }
 
@@ -523,7 +543,8 @@ public struct PartnerText: Equatable, Sendable {
             phone: phone, email: email, notes: notes, cardAccountId: cardAccount, currency: currency,
             extras: hasExtras ? PartnerExtrasCard(
                 fax: fax, shipName: shipName, shipAddress: Self.lines(shipAddress), discount: AmountText.plain(discount), creditLimit: AmountText.plain(creditLimit),
-                taxId: tax, includesTax: tax != nil && includesTax) : nil)
+                taxId: tax, includesTax: tax != nil && includesTax, isUntaxed: tax == nil && isUntaxed) : nil,
+            rate: hasExtras ? nil : AmountText.plain(rate), hours: hasExtras ? nil : AmountText.plain(hours))
     }
 }
 
@@ -602,6 +623,10 @@ public final class DocumentFormModel: Identifiable {
         didSet {
             // The customer's own order number, say, unless something else stands there.
             if job != oldValue, reference.isEmpty || reference == business.job(oldValue)?.reference { reference = business.job(job)?.reference ?? "" }
+            // What an hour costs, in the line that nobody has touched.
+            if job != oldValue, isNew, lines.count == 1, lines[0].text.isEmpty, lines[0].price == AmountText.typed(business.job(oldValue)?.rate ?? "") {
+                lines[0].price = AmountText.typed(business.job(job)?.rate ?? "")
+            }
         }
     }
     /// Those to choose from. One that is done stays with what it has.
@@ -710,11 +735,12 @@ public final class DocumentFormModel: Identifiable {
         let habit = lines.last?.account ?? business.documents.sorted { $0.opened > $1.opened }.lazy.flatMap(\.lines).compactMap(\.accountId).first
         let last = lines.last, usual = isNew && last == nil ? business.partners.first { $0.id == partner }?.card.extras : nil
         // A tax that is gone or hidden is none.
-        let tax = usual?.taxId.flatMap { id in taxRates.first { $0.id == id }?.id }
+        let own = usual?.taxId.flatMap { id in taxRates.first { $0.id == id }?.id }
+        let tax = own ?? (isNew && last == nil && usual?.isUntaxed != true ? business.usualTax(kind)?.id : nil)
         let discount = business.partners.first { $0.id == partner }?.card.extras?.discount ?? ""
         lines.append(DocumentFormLine(
-            id: business.ids.guid(), known: nil, date: nil, account: habit, discount: kind == .invoice ? AmountText.typed(discount) : "", tax: last?.tax ?? tax,
-            isTaxIncluded: last?.isTaxIncluded ?? (tax != nil && usual?.includesTax == true)))
+            id: business.ids.guid(), known: nil, date: nil, price: AmountText.typed(business.job(job)?.rate ?? ""), account: habit, discount: kind == .invoice ? AmountText.typed(discount) : "", tax: last?.tax ?? tax,
+            isTaxIncluded: last?.isTaxIncluded ?? (own != nil && usual?.includesTax == true)))
     }
 
     /// Income for an invoice, expenses for a bill.
@@ -726,7 +752,9 @@ public final class DocumentFormModel: Identifiable {
 
     public func accountName(_ id: Guid?) -> String? { id.flatMap(business.overview.account)?.name }
 
-    private func isEmpty(_ line: DocumentFormLine) -> Bool { line.text.isEmpty && line.price.isEmpty }
+    private func isEmpty(_ line: DocumentFormLine) -> Bool {
+        line.text.isEmpty && (line.price.isEmpty || line.quantity == "1" && line.price == AmountText.typed(business.job(job)?.rate ?? ""))
+    }
 
     private func call(_ line: DocumentFormLine) -> SaveDocument.Line {
         let off = line.discount.trimmingCharacters(in: .whitespaces)

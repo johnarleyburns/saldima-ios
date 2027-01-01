@@ -47,6 +47,7 @@ struct JobsView: View {
     private func open(_ job: JobCard) {
         model.problem = nil
         edited = job
+        edited?.rate = AmountText.typed(job.rate)
     }
 }
 
@@ -71,6 +72,7 @@ private struct JobFormView: View {
                         ForEach(model.partners.filter { $0.isActive || $0.id == job.partnerId }) { Text($0.card.name).tag($0.id) }
                     }
                     TextField("Reference", text: $job.reference)
+                    LabeledContent("Rate") { TextField("None", text: $job.rate).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
                     if !isNew { Toggle("Can be chosen for new ones", isOn: $job.isActive) }
                 }
                 if !isNew {

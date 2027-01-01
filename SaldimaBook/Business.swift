@@ -21,6 +21,8 @@ public struct PartnerExtras: Equatable, Sendable {
     /// For new lines.
     public var tax: Guid?
     public var includesTax = false
+    /// None at all, whatever the book says for the others.
+    public var isUntaxed = false
 
     public init() {}
 }
@@ -39,12 +41,15 @@ public struct PartnerFields: Equatable, Sendable {
     public var card: Guid?
     /// Nil leaves all of it as it is.
     public var extras: PartnerExtras?
+    /// What an hour of an employee costs, and how many hours a day has. Nil leaves them as they are.
+    public var rate: Money?
+    public var hours: Money?
 
     public init(
         name: String, contact: String = "", address: [String] = [], phone: String = "", email: String = "", notes: String = "",
-        isActive: Bool = true, card: Guid? = nil, extras: PartnerExtras? = nil
+        isActive: Bool = true, card: Guid? = nil, extras: PartnerExtras? = nil, rate: Money? = nil, hours: Money? = nil
     ) {
-        (self.card, self.extras) = (card, extras)
+        (self.card, self.extras, self.rate, self.hours) = (card, extras, rate, hours)
         self.name = name
         self.contact = contact
         self.address = address
@@ -254,14 +259,13 @@ extension BookStore {
         try save()
     }
 
-    /// GnuCash's own way to count, six digits long, past any that were given by hand.
+    /// GnuCash's own way to count, six digits long unless the book says something else, past any that were given by hand.
     func next(_ counter: String, taken: [String], in document: XMLBookDocument) -> String { Self.next(counter, taken: taken, in: document) }
 
     static func next(_ counter: String, taken: [String], in document: XMLBookDocument) -> String {
-        let highest = taken.compactMap { $0.count <= 12 ? Int64($0) : nil }.max() ?? 0
-        let next = max(document.counter(counter), highest) + 1
+        let format = NumberFormat(document.counterFormat(counter)) ?? .usual, next = last(counter, format, taken: taken, in: document) + 1
         document.setCounter(counter, next)
-        return String(repeating: "0", count: max(0, 6 - String(next).count)) + String(next)
+        return format.text(next)
     }
 
     // MARK: Invoices and bills

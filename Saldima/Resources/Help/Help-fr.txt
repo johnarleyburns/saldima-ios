@@ -290,6 +290,15 @@ Avant la première, voyez les options de la page pour votre logo et quelques mot
 > Une erreur après la comptabilisation ? {{Turn back into a draft}}, corrigez et comptabilisez de nouveau. Si le client l’a déjà, un avoir est plus propre.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Numéros, dates et taxe de vente habituelle | business
+? compteur, numéro de facture, préfixe, format de date, taxe par défaut
+1. Dans {{More}}, touchez {{Your business}} puis {{Numbers, dates and sales tax}}.
+2. Choisissez la taxe de vente avec laquelle commencent les nouvelles factures.
+3. Choisissez l’aspect des dates sur les factures.
+4. Touchez une sorte de numéro pour fixer le suivant et ce qui l’entoure.
+Un client qui a sa propre taxe la garde.
+@ invoice, sales-tax
+
 ## customer-pays | Quand un client paie | invoices
 ? paiement, reçu, facture payée, dépôt, chèque d’un client
 Si votre banque est associée, attendez que l’argent apparaisse dans {{Review}}. Saldima voit qu’il correspond à une facture ouverte. Touchez {{Record payment}}.
@@ -432,7 +441,8 @@ Ce qui sert pendant des années est d’abord un actif. Son coût devient une d�
 3. Dans {{More}}, touchez {{Depreciation}}, puis +. Indiquez ce que cela a coûté et depuis quand vous l’utilisez, et choisissez les deux comptes.
 4. À la fin de l’année, touchez {{Enter in the book}}. Cela fait une seule écriture pour toute la liste.
 - Aux États-Unis, une maison en location s’amortit sur 27,5 ans. Indiquez son coût sans le terrain, et ajoutez à part les meubles et l’électroménager.
-- Vous ajoutez vous-même la section 179 et la déduction spéciale. Saldima ne connaît pas les plafonds pour les voitures.
+- Vous ajoutez vous-même la section 179 et la déduction spéciale. Pour une voiture jusqu’à 6 000 livres, l’IRS limite ce qui compte chaque année. Choisissez le type {{Car, van or truck (5 years)}} et indiquez la part professionnelle.
+- Vous avez vendu quelque chose ? Activez {{Sold or given up}} et saisissez le prix. La liste montre alors le gain ou la perte, ligne par ligne comme sur le Form 4797.
 - Dans les autres pays, choisissez {{The same each month, over years of your own}}.
 Exemple : une machine de 5 000 € qui dure cinq ans fait 1 000 € d’amortissement par an.
 > Les règles fiscales permettent parfois de tout déduire la première année, ou fixent des durées. Demandez les montants à votre comptable et suivez-les dans votre livre.
@@ -501,9 +511,11 @@ Pour les États-Unis. Tenez un livre par entreprise, et un autre pour votre arge
 4. Ouvrez le rapport {{Schedule C (US)}}. Il suit le formulaire ligne par ligne jusqu’au bénéfice net, avec une colonne pour chaque époux.
 5. Partagez-le en PDF ou comme fichier pour les logiciels d’impôts. Pour un couple, ce fichier contient deux formulaires.
 - L’amortissement et le bureau à domicile sont dans le rapport, mais pas dans le fichier. Saisissez-les dans le logiciel d’impôts.
-- Un virement vers un compte de retraite ou d’épargne santé n’est pas une dépense : il n’est donc pas dans la déclaration ici.
+- Dans un livre pour votre argent personnel, choisissez vos comptes sous {{IRA and HSA accounts}}. Ce que vous y versez depuis votre banque figure alors dans le rapport {{US tax return}}.
 - Une LLC qui appartient à un couple seul ne compte comme entreprise individuelle que dans les États à biens communs (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Elle figure en général sur un seul Schedule C : choisissez donc ici une entreprise individuelle. Demandez à votre conseiller fiscal.
 - Les maisons et appartements en location vont le plus souvent sur le Schedule E. Choisissez {{Rental property (Schedule E)}} et ouvrez le rapport {{Schedule E (US)}}.
+- Plusieurs maisons ? Ajoutez chacune avec {{Add a property}}. Elle a sa propre colonne. Sous {{Limit for losses}}, saisissez vos revenus, car ils décident de la part d’une perte de location qui compte.
+- Si vous vendez des marchandises, saisissez sous {{Goods in stock}} ce que vous aviez à la fin de l’année.
 > Cette aide explique comment tenir des livres. Ce n’est pas un conseil fiscal, et les règles varient d’un lieu à l’autre.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Servez-vous-en pour un compte qui demande un minimum, ou pour une carte à garde
 > Le rapport {{Investment gains}} montre ce que chacune a rapporté jusqu’ici.
 @ prices, currencies
 
+## lots | Séparer les achats par lots | securities
+? lot, quelles actions ont été vendues, afficher les lots, achat
+Un lot réunit ce qui va ensemble, comme un achat d’actions et leur vente.
+1. Ouvrez le compte, touchez {{More}} puis {{Lots}}.
+2. Touchez + pour un nouveau lot et donnez-lui un nom.
+3. Touchez une écriture et choisissez un lot pour elle.
+> Les lots des factures et des paiements se font tout seuls. Ils sont seulement à regarder.
+@ shares
+
 ## prices | Garder les cours à jour | prices
 ? cotations, cours de bourse, taux de change, alpha vantage, en ligne
 Les rapports ont besoin, pour les actions et les autres monnaies, d’un cours de leur jour.
 - Dans {{More}}, touchez {{Prices}}, puis + pour en taper un.
 - Ou activez {{Online prices}} avec votre propre clé gratuite d’Alpha Vantage. Les cours sont consultés quand vous le demandez, jamais tout seuls.
 - Beaucoup de cours à la fois peuvent venir d’un fichier CSV, sous {{Import lists from CSV}}.
+- {{Remove old prices}} en enlève beaucoup d’un coup, jusqu’à un jour donné.
 Chaque achat et chaque change laisse aussi un cours de son jour.
 @ shares, currencies, csv
 

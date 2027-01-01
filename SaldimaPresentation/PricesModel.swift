@@ -94,6 +94,31 @@ public final class PricesModel {
 
     public func setTrading(_ isOn: Bool) async { _ = await run { _ = try await $0.call(SetTrading(isOn)) } }
 
+    /// Which old ones are to go.
+    public struct Old: Equatable, Sendable {
+        public var to: Date
+        public var unit: UnitCard?
+        public var keep = DeleteOldPrices.Keep.none
+        public var alsoTyped = false
+    }
+
+    /// Up to the end of last year.
+    public func newOld() -> Old {
+        let year = Int(when.dayOf(clock.now()).rawValue.prefix(4)) ?? 2027
+        return Old(to: Day("\(year - 1)-12-31").flatMap(when.date) ?? clock.now())
+    }
+
+    /// How many would go. Nil when nobody knows.
+    public func count(_ old: Old) async -> Int? { try? await tools.call(call(old, isTrial: true)).count }
+    public func delete(_ old: Old) async -> Bool {
+        let call = call(old, isTrial: false)
+        return await run { _ = try await $0.call(call) }
+    }
+
+    private func call(_ old: Old, isTrial: Bool) -> DeleteOldPrices {
+        DeleteOldPrices(to: when.dayOf(old.to), unit: old.unit, keep: old.keep, alsoTyped: old.alsoTyped, isTrial: isTrial)
+    }
+
     public func delete(_ id: Guid) async -> Bool { await run { _ = try await $0.call(DeletePrice(id)) } }
 
     private func run(_ work: (any ToolCaller) async throws -> Void) async -> Bool {

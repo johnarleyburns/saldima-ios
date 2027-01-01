@@ -290,6 +290,15 @@ Alegeți o singură dată, în {{Invoices and bills}}, sub puncte. Este valabil 
 > Ceva greșit după contabilizare? {{Turn back into a draft}}, modificați și contabilizați din nou. Dacă a ajuns deja la client, o notă de credit este mai curată.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Numere, date și taxa pe vânzări obișnuită | business
+? contor, număr factură, prefix, formatul datei, taxă implicită
+1. În {{More}}, atingeți {{Your business}} și apoi {{Numbers, dates and sales tax}}.
+2. Alegeți taxa pe vânzări cu care încep facturile noi.
+3. Alegeți cum arată datele pe facturi.
+4. Atingeți un fel de număr pentru a stabili următorul și ce stă în jurul lui.
+Un client cu taxă proprie o păstrează.
+@ invoice, sales-tax
+
 ## customer-pays | Când plătește un client | invoices
 ? plată, încasat, factură plătită, depunere, cec de la client
 Dacă banca este asociată, așteptați ca banii să apară la {{Review}}. Saldima vede că se potrivesc unei facturi deschise. Atingeți {{Record payment}}.
@@ -432,7 +441,8 @@ Ceva ce folosiți ani de zile este mai întâi un activ. Costul lui devine chelt
 3. În {{More}}, atingeți {{Depreciation}}, apoi +. Scrieți cât a costat și de când îl folosiți și alegeți cele două conturi.
 4. La sfârșitul anului, atingeți {{Enter in the book}}. Se face o singură înregistrare pentru tot ce este în listă.
 - În SUA, o casă dată în chirie se amortizează în 27,5 ani. Scrieți costul ei fără teren și adăugați separat mobilierul și electrocasnicele.
-- Section 179 și deducerea specială le adăugați dumneavoastră. Saldima nu cunoaște limitele pentru mașini.
+- Section 179 și deducerea specială le adaugi tu. Pentru o mașină de până la 6.000 de livre, IRS limitează ce contează în fiecare an. Alege tipul {{Car, van or truck (5 years)}} și introdu cât din ea este pentru afacere.
+- Ai vândut ceva? Activează {{Sold or given up}} și introdu prețul. Lista arată atunci câștigul sau pierderea, rând cu rând ca pe Form 4797.
 - În alte țări, alegeți {{The same each month, over years of your own}}.
 Exemplu: o mașină de 5.000 $ care ține cinci ani înseamnă 1.000 $ amortizare pe an.
 > Regulile fiscale permit adesea deducerea întregii sume în primul an sau fixează durate pentru fiecare tip. Cereți sumele contabilului și țineți registrul după ele.
@@ -501,9 +511,11 @@ Pentru SUA. Țineți câte un registru pentru fiecare firmă și unul pentru ban
 4. Deschideți raportul {{Schedule C (US)}}. Urmează formularul rând cu rând până la profitul net, iar pentru un cuplu are câte o coloană pentru fiecare.
 5. Partajați-l ca PDF sau ca fișier pentru programul fiscal. Pentru un cuplu, acel fișier conține două formulare.
 - Amortizarea și biroul de acasă sunt în raport, dar nu și în fișier. Introduceți-le în programul fiscal.
-- Un transfer către un cont de pensie sau de economii pentru sănătate nu este cheltuială, deci nu apare aici în declarație.
+- Într-un registru pentru bani personali, alege-ți conturile la {{IRA and HSA accounts}}. Ce depui în ele din banca ta apare apoi în raportul {{US tax return}}.
 - Un LLC care aparține numai unui cuplu contează ca întreprindere individuală doar în statele cu comunitate de bunuri (AZ, CA, ID, LA, NV, NM, TX, WA, WI). De obicei merge pe un singur Schedule C, așa că alegeți aici o întreprindere individuală. Întrebați consultantul fiscal.
 - Casele și apartamentele date în chirie merg de cele mai multe ori pe Schedule E. Alegeți {{Rental property (Schedule E)}} și deschideți raportul {{Schedule E (US)}}.
+- Mai multe case? Adaugă fiecare cu {{Add a property}}. Are propria coloană. La {{Limit for losses}}, introdu venitul tău, pentru că el decide cât dintr-o pierdere din închiriere contează.
+- Dacă vinzi marfă, introdu la {{Goods in stock}} ce aveai la sfârșitul anului.
 > Acest ajutor explică cum să țineți un registru. Nu este consultanță fiscală, iar regulile diferă de la un loc la altul.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Când vindeți, Saldima calculează profitul ca și cum ar pleca întâi cele ma
 > Raportul {{Investment gains}} arată cât a adus fiecare până acum.
 @ prices, currencies
 
+## lots | Țineți achizițiile separat, în loturi | securities
+? lot, ce acțiuni s-au vândut, vezi loturi, achiziție
+Un lot ține împreună ce merge împreună, cum ar fi o cumpărare de acțiuni și vânzarea lor.
+1. Deschideți contul, atingeți {{More}} și apoi {{Lots}}.
+2. Atingeți + pentru un lot nou și dați-i un nume.
+3. Atingeți o înregistrare și alegeți un lot pentru ea.
+> Loturile facturilor și plăților se fac singure. Sunt doar de privit.
+@ shares
+
 ## prices | Țineți prețurile la zi | prices
 ? cotații, prețul acțiunilor, curs de schimb, alpha vantage, online
 Rapoartele au nevoie de un preț al acțiunilor și al altor valute în ziua lor.
 - În {{More}}, atingeți {{Prices}}, apoi + ca să scrieți unul.
 - Sau activați {{Online prices}} cu cheia dvs. gratuită de la Alpha Vantage. Prețurile se verifică atunci când cereți, niciodată singure.
 - Multe prețuri odată pot veni dintr-un fișier CSV, la {{Import lists from CSV}}.
+- {{Remove old prices}} elimină multe deodată, până într-o anumită zi.
 Fiecare cumpărare și fiecare schimb lasă și ele un preț al zilei.
 @ shares, currencies, csv
 

@@ -2856,6 +2856,7 @@ final class XMLBookDocument {
 
     func deleteTaxTable(_ guid: Guid) {
         guard let node = taxTableIndex[guid] else { return }
+        for isVendors in [false, true] where usualTax(ofVendors: isVendors) == guid { setUsualTax(nil, ofVendors: isVendors) }
         node.detach()
         taxTableIndex.removeValue(forKey: guid)
     }
@@ -3697,7 +3698,8 @@ extension XMLBookDocument {
             fields: PartnerFields(
                 name: isEmployee && name.isEmpty ? text(node, "username") : name, contact: isEmployee ? "" : part("name"), address: (1...4).map { part("addr\($0)") },
                 phone: part("phone"), email: part("email"), notes: text(node, "notes"), isActive: text(node, "active") != "0",
-                card: guidValue(node, localName: "ccard"), extras: isEmployee ? nil : extras(of: node)),
+                card: guidValue(node, localName: "ccard"), extras: isEmployee ? nil : extras(of: node),
+                rate: isEmployee ? rational(text(node, "rate"))?.normalized() ?? .zero : nil, hours: isEmployee ? rational(text(node, "workday"))?.normalized() ?? .zero : nil),
             number: text(node, "id"), terms: guidValue(node, localName: "terms"),
             currency: firstChild(node, localName: "currency").flatMap { firstChild($0, localName: "id") }.map(decodedText))
     }
@@ -3712,7 +3714,10 @@ extension XMLBookDocument {
         }
         extras.discount = rational(text(owner, "discount"))?.normalized() ?? .zero
         extras.credit = rational(text(owner, "credit"))?.normalized() ?? .zero
-        if ["1", "true"].contains(text(owner, "use-tt")) { extras.tax = guidValue(owner, localName: "taxtable") }
+        if ["1", "true"].contains(text(owner, "use-tt")) {
+            extras.tax = guidValue(owner, localName: "taxtable")
+            extras.isUntaxed = extras.tax == nil
+        }
         extras.includesTax = text(owner, "taxincluded") == "YES"
         return extras
     }
@@ -3721,8 +3726,8 @@ extension XMLBookDocument {
         let old = extras(of: owner)
         guard new != old else { return }
         if new.fax != old.fax, let address = firstChild(owner, localName: "addr") { set(address, "addr", "fax", new.fax, in: Self.addressOrder) }
-        if new.tax != old.tax {
-            set(owner, prefix, "use-tt", new.tax == nil ? "0" : "1", in: Self.ownerOrder)
+        if new.tax != old.tax || new.isUntaxed != old.isUntaxed {
+            set(owner, prefix, "use-tt", new.tax == nil && !new.isUntaxed ? "0" : "1", in: Self.ownerOrder)
             set(owner, prefix, "taxtable", new.tax?.rawValue ?? "", in: Self.ownerOrder, type: "guid")
         }
         if new.includesTax != old.includesTax { set(owner, prefix, "taxincluded", new.includesTax ? "YES" : "NO", in: Self.ownerOrder) }
@@ -3789,6 +3794,9 @@ extension XMLBookDocument {
         if text(node, "username").isEmpty || text(node, "username") == old { set(node, "employee", "username", fields.name, in: Self.employeeOrder) }
         set(node, "employee", "id", number, in: Self.employeeOrder)
         set(node, "employee", "active", fields.isActive ? "1" : "0", in: Self.employeeOrder)
+        for (name, new) in [("workday", fields.hours), ("rate", fields.rate)] {
+            if let new, new != rational(text(node, name))?.normalized() { set(node, "employee", name, "\(new.num)/\(new.denom)", in: Self.employeeOrder) }
+        }
         set(node, "employee", "ccard", fields.card?.rawValue ?? "", in: Self.employeeOrder, type: "guid")
         setAddress(of: node, "employee", name: fields.name, fields, in: Self.employeeOrder)
     }
@@ -3873,7 +3881,8 @@ extension XMLBookDocument {
                   let kind = BusinessKind.allCases.first(where: { Self.ownerType($0) == text(owner, "type") }) else { return nil }
             return Job(
                 id: guid, kind: kind, partner: partner, number: text(node, "id"), name: text(node, "name"), reference: text(node, "reference"),
-                isActive: text(node, "active") != "0")
+                isActive: text(node, "active") != "0",
+                rate: firstChild(node, localName: "slots").flatMap { findSlot($0, key: "job-rate") }.flatMap { rational(text($0, "value")) }?.normalized() ?? .zero)
         }
     }
 
@@ -3892,6 +3901,12 @@ extension XMLBookDocument {
             put(Self.ownerNode("job", Self.ownerType(job.kind), job.partner), into: node, Self.jobOrder)
         }
         set(node, "job", "active", job.isActive ? "1" : "0", in: Self.jobOrder)
+        let slots = findOrCreateSlots(node, tag: "job"), old = findSlot(slots, key: "job-rate")
+        if old.flatMap({ rational(text($0, "value")) })?.normalized() ?? .zero != job.rate {
+            old?.detach()
+            if job.rate.num != 0 { slots.addChild(Self.kvpSlot("job-rate", leaf("slot:value", "\(job.rate.num)/\(job.rate.denom)", attributes: ["type": "numeric"]))) }
+        }
+        if children(slots, localName: "slot").isEmpty { slots.detach() }
     }
 
     func deleteJob(_ guid: Guid) { jobNode(guid)?.detach() }
@@ -4184,10 +4199,41 @@ extension XMLBookDocument {
         lots.addChild(entry)
     }
 
-    private func dropLot(_ lot: Guid?, of account: Guid) {
+    func dropLot(_ lot: Guid?, of account: Guid) {
         guard let lot, let holder = accountIndex[account], let lots = firstChild(holder, localName: "lots") else { return }
         children(lots, localName: "lot").first { guidValue($0, localName: "id") == lot }?.detach()
         if children(lots, localName: "lot").isEmpty { lots.detach() }
+    }
+
+    func lotNodes(of account: Guid) -> [(id: Guid, node: XNode)] {
+        guard let node = accountIndex[account], let lots = firstChild(node, localName: "lots") else { return [] }
+        return children(lots, localName: "lot").compactMap { lot in guidValue(lot, localName: "id").map { ($0, lot) } }
+    }
+
+    /// What is written about a lot, by its keys. A frame has no text of its own.
+    func lotWords(_ lot: XNode) -> [String: String] {
+        guard let slots = firstChild(lot, localName: "slots") else { return [:] }
+        var words: [String: String] = [:]
+        for slot in children(slots, localName: "slot") { words[text(slot, "key")] = firstChild(slot, localName: "value").map(decodedText) ?? "" }
+        return words
+    }
+
+    func setLot(_ lot: Guid, of account: Guid, title: String, notes: String) {
+        guard let node = lotNodes(of: account).first(where: { $0.id == lot })?.node else { return }
+        let slots = firstChild(node, localName: "slots") ?? {
+            let new = XNode(name: "lot:slots")
+            node.addChild(new)
+            return new
+        }()
+        setStringSlot(slots, key: "title", value: title)
+        setStringSlot(slots, key: "notes", value: notes.isEmpty ? nil : notes)
+    }
+
+    func put(_ side: Guid, of transaction: Guid, intoLot lot: Guid?) {
+        guard let node = transactionIndex[transaction] else { return }
+        invalidateTransactionsCache()
+        if let lot { return join(side, of: node, to: lot) }
+        firstChild(splitNodes(node).first { guidValue($0, localName: "id") == side } ?? XNode(name: ""), localName: "lot")?.detach()
     }
 
     /// The smallest part of a share is one of so many.
@@ -4777,6 +4823,56 @@ extension XMLBookDocument {
             return new
         }()
         frame.addChild(Self.kvpSlot(key, leaf("slot:value", String(value), attributes: ["type": "integer"])))
+    }
+
+    private func businessFrame() -> XNode? {
+        firstChild(book, localName: "slots").flatMap { frame("options", in: $0) }.flatMap { frame("Business", in: $0) }
+    }
+
+    /// Puts something into the settings of the business, or takes it out.
+    private func setBusinessSlot(_ key: String, _ value: XNode?) {
+        guard value != nil || businessFrame() != nil else { return }
+        let slots = bookSlots(), options = madeFrame("options", in: slots), business = madeFrame("Business", in: options)
+        findSlot(business, key: key)?.detach()
+        if let value { business.addChild(Self.kvpSlot(key, value)) }
+        if children(business, localName: "slot").isEmpty { findSlot(options, key: "Business")?.detach() }
+        if children(options, localName: "slot").isEmpty { findSlot(slots, key: "options")?.detach() }
+        if children(slots, localName: "slot").isEmpty { slots.detach() }
+    }
+
+    private static func usualTaxKey(_ ofVendors: Bool) -> String { ofVendors ? "Default Vendor Tax Table" : "Default Customer Tax Table" }
+
+    func usualTax(ofVendors: Bool) -> Guid? { businessFrame().flatMap { findSlot($0, key: Self.usualTaxKey(ofVendors)) }.flatMap { guidValue($0, localName: "value") } }
+
+    func setUsualTax(_ tax: Guid?, ofVendors: Bool) {
+        setBusinessSlot(Self.usualTaxKey(ofVendors), tax.map { leaf("slot:value", $0.rawValue, attributes: ["type": "guid"]) })
+    }
+
+    func fancyDates() -> (name: String, pattern: String)? {
+        guard let dates = businessFrame().flatMap({ frame("Fancy Date Format", in: $0) }) else { return nil }
+        func part(_ key: String) -> String { findSlot(dates, key: key).map { text($0, "value") } ?? "" }
+        let pattern = part("custom")
+        return pattern.isEmpty || part("fmt") == "unset" ? nil : (part("fmt"), pattern)
+    }
+
+    func setFancyDates(_ dates: (name: String, pattern: String)?) {
+        setBusinessSlot("Fancy Date Format", dates.map { dates in
+            let frame = XNode(name: "slot:value", attributes: ["type": "frame"])
+            for (key, value, type) in [("custom", dates.pattern, "string"), ("fmt", dates.name, "string"), ("month", "number", "string"), ("years", "1", "integer")] {
+                frame.addChild(Self.kvpSlot(key, leaf("slot:value", value, attributes: ["type": type])))
+            }
+            return frame
+        })
+    }
+
+    func counterFormat(_ key: String) -> String {
+        firstChild(book, localName: "slots").flatMap { frame("counter_formats", in: $0) }.flatMap { findSlot($0, key: key) }.map { text($0, "value") } ?? ""
+    }
+
+    func setCounterFormat(_ key: String, _ format: String) {
+        let formats = madeFrame("counter_formats", in: bookSlots())
+        findSlot(formats, key: key)?.detach()
+        formats.addChild(Self.kvpSlot(key, leaf("slot:value", format, attributes: ["type": "string"])))
     }
 
     private func counters() -> XNode? {

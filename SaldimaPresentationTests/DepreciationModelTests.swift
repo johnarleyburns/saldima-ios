@@ -93,6 +93,39 @@ struct DepreciationModelTests {
         #expect(model.cards.isEmpty && model.entered == "$3,636.00")
     }
 
+    @Test("a car has its limit, and only the part for the business counts")
+    func car() async throws {
+        let overview = try await open()
+        let model = DepreciationModel(tools: tools, overview: overview, clock: phone.clock, ids: phone.ids, when: phone.when) {}
+        model.year = 2026
+        await model.load()
+        var draft = model.newDraft()
+        #expect(model.advice(draft).isEmpty)
+        (draft.name, draft.kind, draft.cost, draft.since, draft.use, draft.allowance) = ("Van", .vehicle, "80,000", try date("2026-03-01"), 60, 100)
+        #expect(model.advice(draft).count == 2)
+        #expect(await model.save(draft))
+        let card = try #require(model.cards.first)
+        #expect(model.text(card.now) == "$12,180.00" && model.detail(card).hasPrefix("Car, van or truck (5 years), 60%") && model.draft(of: card.asset).use == 60)
+        draft.isHeavy = true
+        #expect(model.advice(draft) == ["For most SUVs, section 179 takes no more than $32,000.00."])
+        draft.use = 50
+        #expect(model.advice(draft).count == 1)
+        #expect(await model.save(draft))
+        #expect(model.cards.first?.asset.allowance == 0 && model.cards.first.map { model.text($0.now) } == "$4,000.00")
+        (draft.isGone, draft.until, draft.soldFor, draft.saleCosts) = (true, try date("2027-04-01"), "50,000", "")
+        #expect(await model.save(draft) && model.sold.isEmpty)
+        model.year = 2027
+        await model.load()
+        // 50 percent of 80,000 less 4,000 and half of 8,000.
+        #expect(model.sold.first?.name == "Van" && model.sold.first?.lines.map { [$0.line, $0.amount] } == [
+            ["20", "$25,000.00"], ["21", "$40,000.00"], ["22", "$8,000.00"], ["23", "$32,000.00"], ["24", "\u{2212}$7,000.00"], ["2", "\u{2212}$7,000.00"],
+        ])
+        #expect(model.csv.contains("Van,24,Total gain or loss,") && model.cards.first.map { model.draft(of: $0.asset).soldFor } == "50000.00")
+        draft.isGone = false
+        (draft.kind, draft.cost, draft.atOnce) = (.seven, "3,000,000", "2,600,000")
+        #expect(await !model.save(draft) && model.problem == "Section 179 takes no more than $2,560,000.00 in this year.")
+    }
+
     @Test("what is missing or cannot be is said")
     func refusals() async throws {
         let overview = try await open()

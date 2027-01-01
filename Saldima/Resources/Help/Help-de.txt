@@ -290,6 +290,15 @@ Sieh dir vor der ersten die Optionen der Druckseite an, für dein Logo und ein p
 > Nach dem Buchen stimmt etwas nicht? {{Turn back into a draft}}, ändern und neu buchen. Hat der Kunde sie schon, ist eine Gutschrift sauberer.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Nummern, Datum und die übliche Umsatzsteuer | business
+? Zähler, Rechnungsnummer, Nummernkreis, Datumsformat, Standardsteuer
+1. Tippe unter {{More}} auf {{Your business}} und dann auf {{Numbers, dates and sales tax}}.
+2. Wähle die Umsatzsteuer, mit der neue Rechnungen beginnen.
+3. Wähle, wie das Datum auf Rechnungen aussieht.
+4. Tippe auf eine Art von Nummer, um die nächste festzulegen und was um sie herum steht.
+Ein Kunde mit eigener Steuer behält sie.
+@ invoice, sales-tax
+
 ## customer-pays | Wenn ein Kunde bezahlt | invoices
 ? Zahlungseingang, erhalten, bezahlte Rechnung, Einzahlung, Scheck vom Kunden
 Ist deine Bank verknüpft, warte, bis das Geld unter {{Review}} erscheint. Saldima erkennt, dass es zu einer offenen Rechnung passt. Tippe auf {{Record payment}}.
@@ -432,7 +441,8 @@ Was du jahrelang benutzt, ist zuerst Vermögen. Seine Kosten werden nach und nac
 3. Tippe in {{More}} auf {{Depreciation}} und dann auf +. Gib ein, was es gekostet hat und seit wann du es nutzt, und wähle die beiden Konten.
 4. Tippe am Jahresende auf {{Enter in the book}}. Daraus wird eine Buchung für alles auf der Liste.
 - In den USA wird ein vermietetes Haus über 27,5 Jahre abgeschrieben. Gib die Kosten ohne das Grundstück ein und füge Möbel und Hausgeräte einzeln hinzu.
-- Section 179 und die Sonderabschreibung trägst du selbst ein. Die Grenzen für Autos kennt Saldima nicht.
+- Section 179 und die Sonderabschreibung trägst du selbst ein. Bei einem Auto bis 6.000 Pfund begrenzt die IRS, was jedes Jahr zählt. Wähle die Art {{Car, van or truck (5 years)}} und gib an, wie viel davon geschäftlich ist.
+- Etwas verkauft? Schalte {{Sold or given up}} ein und gib den Preis ein. Die Liste zeigt dann Gewinn oder Verlust, Zeile für Zeile wie auf Form 4797.
 - Wähle in anderen Ländern {{The same each month, over years of your own}}.
 Beispiel: Eine Maschine für 5.000 €, die fünf Jahre hält, macht 1.000 € Abschreibung im Jahr.
 > Steuerregeln erlauben manchmal, alles im ersten Jahr abzusetzen, oder schreiben feste Zeiten vor. Lass dir die Beträge von deiner Steuerberatung geben und richte dein Buch danach.
@@ -501,9 +511,11 @@ Für die USA. Führe ein Buch für jeden Betrieb und eins für dein privates Gel
 4. Öffne den Bericht {{Schedule C (US)}}. Er folgt dem Formular Zeile für Zeile bis zum Reingewinn, bei einem Ehepaar mit einer Spalte für jeden.
 5. Teile ihn als PDF oder als Datei für Steuerprogramme. Bei einem Ehepaar enthält sie zwei Formulare.
 - Abschreibungen und das Arbeitszimmer stehen im Bericht, aber nicht in der Datei. Gib sie im Steuerprogramm ein.
-- Eine Umbuchung auf ein Konto für Altersvorsorge oder Gesundheit ist kein Aufwand. Deshalb steht sie hier nicht in der Erklärung.
+- In einem Buch für privates Geld wählst du deine Konten unter {{IRA and HSA accounts}}. Was du von deiner Bank dort einzahlst, steht dann im Bericht {{US tax return}}.
 - Eine LLC, die einem Ehepaar allein gehört, zählt nur in Staaten mit Gütergemeinschaft (AZ, CA, ID, LA, NV, NM, TX, WA, WI) als Einzelunternehmen. Sie kommt meist auf ein einziges Schedule C, wähle hier also ein Einzelunternehmen. Frag deine Steuerberatung.
 - Vermietete Häuser und Wohnungen gehören meist auf Schedule E. Wähle {{Rental property (Schedule E)}} und öffne den Bericht {{Schedule E (US)}}.
+- Mehrere Häuser? Füge jedes mit {{Add a property}} hinzu. Es bekommt seine eigene Spalte. Gib unter {{Limit for losses}} dein Einkommen ein, denn davon hängt ab, wie viel eines Mietverlusts zählt.
+- Wenn du Waren verkaufst, gib unter {{Goods in stock}} ein, was du am Jahresende hattest.
 > Diese Hilfe erklärt, wie man Bücher führt. Sie ist keine Steuerberatung, und die Regeln sind überall anders.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Beim Verkauf rechnet Saldima den Gewinn so aus, als gingen die ältesten Aktien 
 > Der Bericht {{Investment gains}} zeigt, was jede bisher gebracht hat.
 @ prices, currencies
 
+## lots | Käufe in Posten auseinanderhalten | securities
+? Posten, Lot, welche Aktien verkauft, Kauf, Zuordnung
+Ein Posten hält zusammen, was zusammengehört, etwa einen Kauf von Aktien und ihren Verkauf.
+1. Öffne das Konto, tippe auf {{More}} und dann auf {{Lots}}.
+2. Tippe auf + für einen neuen Posten und gib ihm einen Namen.
+3. Tippe auf eine Buchung und wähle einen Posten für sie.
+> Posten von Rechnungen und Zahlungen entstehen von selbst. Sie sind nur zum Ansehen.
+@ shares
+
 ## prices | Kurse aktuell halten | prices
 ? Aktienkurs, Wechselkurs, Alpha Vantage, online, Kursabruf
 Berichte brauchen für Aktien und andere Währungen einen Kurs von ihrem Tag.
 - Tippe unter {{More}} auf {{Prices}} und dann auf +, um einen einzugeben.
 - Oder schalte {{Online prices}} mit deinem eigenen kostenlosen Schlüssel von Alpha Vantage ein. Kurse werden dann abgefragt, wenn du es willst, und nie von selbst.
 - Viele Kurse auf einmal kommen aus einer CSV-Datei, unter {{Import lists from CSV}}.
+- {{Remove old prices}} nimmt viele auf einmal weg, bis zu einem Tag.
 Auch jeder Kauf und jeder Umtausch hinterlässt einen Kurs von seinem Tag.
 @ shares, currencies, csv
 

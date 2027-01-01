@@ -183,14 +183,24 @@ rest, the same way for every provider, so no total depends on a model's arithmet
   community property (Rev. Proc. 2002-69). Not in it: the limits for cars and for section 179, the recapture on a
   sale, passive losses, several houses in columns of their own.
 - [ ] 5.1o What is left of the American taxes (owner's word of December 31, 2026: "lets not forget about the remaining
-  irs tasks"). Next after the last two languages of 8.3b, each by the IRS's own forms and instructions for 2025:
-  - [ ] each rental house by itself: Schedule E with a column for each property (A, B, C), its address, its kind, the
+  irs tasks"). Next after the languages of 8.3b, each by the IRS's own forms and instructions, for 2025 and for 2026:
+  - [x] the forms of 2026 where they differ: interest on a loan for a vehicle has its own line (Schedule C 16b, with the
+    other interest on 16c; Schedule E 13a, with the other interest on 13b). A report goes by the form of its year;
+  - [x] each rental house by itself: Schedule E with a column for each property (A, B, C), its address, its kind, the
     days rented and the days of personal use;
-  - [ ] the yearly limits: section 179 (the most, and where it begins to shrink) and passenger cars (section 280F);
-  - [ ] a thing sold or given up: its gain or loss, and the recapture of depreciation (Form 4797, sections 1245 and 1250);
-  - [ ] rental losses: the passive loss limit and its special allowance (Form 8582);
-  - [ ] Schedule C part III, lines 35 to 42: what was in stock at the beginning and the end of the year;
-  - [ ] payments to an IRA or an HSA that are transfers, not expenses, for a person's return.
+  - [x] the yearly limits: section 179 (the most, and where it begins to shrink) and passenger cars (section 280F).
+    2026 (Rev. Proc. 2025-32 and 2026-15): section 179 $2,560,000, shrinking above $4,090,000, $32,000 for a heavy SUV; a car
+    of up to 6,000 pounds $12,300 in the first year ($8,000 more with the special allowance), then $19,800, $11,900 and
+    $7,160 a year. 2025: $2,500,000, $4,000,000, $31,300; $12,200, $19,600, $11,800, $7,060. Both times the share of business
+    use; with half or less of it only the straight line over five years;
+  - [x] a thing sold or given up: its gain or loss, and the recapture of depreciation (Form 4797, sections 1245 and 1250);
+  - [x] rental losses: the passive loss limit and its special allowance (Form 8582);
+    Each house: its loss carried from the year before, and whether the owner works in it with stays of 7 days or less (then it is
+    no rental for this limit). For the year: modified income and how the return is filed. Overall per house = line 21 less what was
+    carried; the allowance is half of 150,000 less the income, at most 25,000 (half of all that for a separate return, living apart;
+    nothing when living together); what is not allowed is divided by the overall losses, makes line 22 and goes to the next year;
+  - [x] Schedule C part III, lines 35 to 42: what was in stock at the beginning and the end of the year;
+  - [x] payments to an IRA or an HSA that are transfers, not expenses, for a person's return.
 - [x] 5.2a The language itself, in `SaldimaBook/Scheme`: what Guile 3 answers to 259 lines (`scripts/scheme-answers.py`), with exact fractions, macros,
   exceptions and continuations. A file has no way to files, the network or the book; one that never ends or calls itself too often is stopped.
 - [x] 5.2b What report files call, in `SaldimaBook/Scheme`: the book to read, questions about it, options, days, amounts, rates and pages of tables, text
@@ -358,6 +368,19 @@ Found on December 30, 2026, when every screen was held against the menus of GnuC
   windows, tabs and toolbars.
 - [x] 7.12g How reports look on paper, instead of GnuCash's style sheets: letters, color, shaded lines, the business and its logo at the top, prepared by
   and for, a text and the day below. It is kept beside the book with the look of invoices. And looking for a word within a report.
+
+Found on December 31, 2026, when the 79 lines of the parity list were held against the code. These are the last ones:
+
+- [x] 7.13a Receivable Aging and Payable Aging as reports: as of any day, by the due day or the own day, sorted by name, total or age, with what was
+  paid ahead, and the addresses. Until now only today's sums stand beside the invoices.
+- [x] 7.13b The lots of an account ("View Lots"): what is in each, its title and notes, entries put into a lot or taken out, empty ones made and deleted.
+- [x] 7.13c Charts are drawn in the PDF of a report, on a page of their own before the numbers.
+- [x] 7.13d The book's own default sales tax for customers and vendors (one customer's own is there); the rate of a job; rate and hours of an employee.
+- [x] 7.13e The next number of invoices, bills, vouchers, customers and so on, and how it is written ("Counters").
+- [x] 7.13f "Import Map Editor": not needed. Saldima learns from the entries of the book itself and keeps no list beside them, so a changed entry
+  is a changed habit. The lists that desktop GnuCash keeps in a book stay in it as they are.
+- [x] 7.13g Old prices removed all at once, up to a day ("Remove Old").
+- [x] 7.13h How the date is written on invoices and checks ("Fancy Date Format").
 
 **How all of it is reached** (owner, December 30, 2026): the tab More lists every feature by name (`Feature.swift`), and the tab Find looks through features,
 accounts, reports and entries. A new page is not done before it is in `Feature`. What stood under Settings and on the front page still does.

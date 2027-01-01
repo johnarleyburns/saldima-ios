@@ -290,6 +290,15 @@ Titta före den första på sidans inställningar för din logotyp och några or
 > Något fel efter att den bokförts? {{Turn back into a draft}}, ändra den och bokför den igen. När en kund har fått den är en kreditfaktura renare.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Nummer, datum och den vanliga momsen | business
+? räknare, fakturanummer, prefix, datumformat, standardmoms
+1. Under {{More}} trycker du på {{Your business}} och sedan på {{Numbers, dates and sales tax}}.
+2. Välj momsen som nya fakturor börjar med.
+3. Välj hur datum ser ut på fakturor.
+4. Tryck på ett slags nummer för att ange nästa och vad som står runt det.
+En kund med egen moms behåller den.
+@ invoice, sales-tax
+
 ## customer-pays | När en kund betalar | invoices
 ? betalning, mottaget, betald faktura, insättning, check från kund
 Är din bank länkad, vänta tills pengarna dyker upp i {{Review}}. Saldima ser att de passar en obetald faktura. Tryck på {{Record payment}}.
@@ -432,7 +441,8 @@ Något som du använder i flera år är först en tillgång. Priset blir en utgi
 3. I {{More}} trycker du på {{Depreciation}} och sedan på +. Skriv vad det kostade och sedan när du använder det, och välj de två kontona.
 4. I slutet av året trycker du på {{Enter in the book}}. Det blir en enda bokföringspost för allt i listan.
 - I USA skrivs ett hus som hyrs ut av på 27,5 år. Skriv priset utan marken, och lägg till möbler och vitvaror för sig.
-- Section 179 och det särskilda avdraget lägger du till själv. Saldima känner inte till gränserna för bilar.
+- Section 179 och det särskilda avdraget lägger du till själv. För en bil på upp till 6 000 pund begränsar IRS vad som räknas varje år. Välj typen {{Car, van or truck (5 years)}} och ange hur stor del som är för företaget.
+- Sålt något? Slå på {{Sold or given up}} och ange priset. Listan visar då vinsten eller förlusten, rad för rad som på Form 4797.
 - I andra länder väljer du {{The same each month, over years of your own}}.
 Exempel: en maskin för 5 000 som håller i fem år ger 1 000 i avskrivning varje år.
 > Skatteregler låter dig ibland dra av allt första året, eller har fasta tider för varje slags sak. Fråga din redovisningskonsult om beloppen, och låt boken följa dem.
@@ -501,9 +511,11 @@ För USA. Ha en bok för varje företag och en för dina privata pengar.
 4. Öppna rapporten {{Schedule C (US)}}. Den följer blanketten rad för rad ner till nettoresultatet, med en kolumn för var och en i ett par.
 5. Dela den som PDF eller som en fil för skatteprogram. För ett par innehåller filen två blanketter.
 - Avskrivningar och hemmakontoret finns i rapporten men inte i filen. Ange dem i skatteprogrammet.
-- En överföring till ett pensions- eller hälsosparkonto är ingen kostnad, så den finns inte i deklarationen här.
+- I en bok för privata pengar väljer du dina konton under {{IRA and HSA accounts}}. Det du sätter in från din bank finns sedan i rapporten {{US tax return}}.
 - Ett LLC som ägs av ett par ensamt räknas som enskild firma bara i delstater med gemensam egendom (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Det hamnar oftast på ett enda Schedule C, så välj en enskild firma här. Fråga din skatterådgivare.
 - Hus och lägenheter som hyrs ut hör oftast hemma på Schedule E. Välj {{Rental property (Schedule E)}} och öppna rapporten {{Schedule E (US)}}.
+- Flera hus? Lägg till vart och ett med {{Add a property}}. Det får sin egen kolumn. Ange din inkomst under {{Limit for losses}}, för den avgör hur mycket av en hyresförlust som räknas.
+- Om du säljer varor, ange under {{Goods in stock}} vad du hade i slutet av året.
 > Den här hjälpen förklarar hur man för bok. Den är ingen skatterådgivning, och regler skiljer sig från plats till plats.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ När du säljer räknar Saldima ut vinsten som om de äldsta aktierna gick förs
 > Rapporten {{Investment gains}} visar vad var och en har tjänat hittills.
 @ prices, currencies
 
+## lots | Håll isär köp i poster | securities
+? post, vilka aktier såldes, visa poster, köp
+En post håller ihop det som hör ihop, som ett köp av aktier och försäljningen av dem.
+1. Öppna kontot, tryck på {{More}} och sedan på {{Lots}}.
+2. Tryck på + för en ny post och ge den ett namn.
+3. Tryck på en bokning och välj en post för den.
+> Poster för fakturor och betalningar skapas av sig själva. De är bara till för att titta på.
+@ shares
+
 ## prices | Håll priser aktuella | prices
 ? kurser, aktiekurs, växelkurs, alpha vantage, på nätet
 Rapporter behöver ett pris för aktier och andra valutor på sin dag.
 - Tryck på {{Prices}} i {{More}}, och sedan på + för att skriva ett.
 - Eller slå på {{Online prices}} med din egen gratis nyckel från Alpha Vantage. Priser hämtas då när du ber om det, och aldrig av sig själva.
 - Många priser på en gång kan komma från en CSV-fil, under {{Import lists from CSV}}.
+- {{Remove old prices}} tar bort många på en gång, till och med en dag.
 Varje köp och varje växling lämnar också ett pris för sin dag.
 @ shares, currencies, csv
 

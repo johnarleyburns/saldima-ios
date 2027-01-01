@@ -76,6 +76,12 @@ extension LocalBook {
         return .init(count: try await saving { try await store.saveQuotes(quotes, ids: ids) })
     }
 
+    func deleteOldPrices(_ call: DeleteOldPrices) async throws -> DeleteOldPrices.Reply {
+        let store = try opened().store
+        let old = OldPrices(to: call.to.rawValue, unit: call.unit.map { .init(space: $0.space, id: $0.code) }, keep: .init(rawValue: call.keep.rawValue) ?? .none, alsoTyped: call.alsoTyped)
+        return .init(count: call.isTrial ? try await store.count(old) : try await saving { try await store.delete(old) })
+    }
+
     func deletePrice(_ call: DeletePrice) async throws -> DeletePrice.Reply {
         let store = try opened().store
         guard try await store.price(call.id) != nil else { throw Self.invalid(say("This price is no longer in your book.")) }

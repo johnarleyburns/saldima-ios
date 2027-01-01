@@ -255,6 +255,12 @@ extension GnuCashReports {
                 flag("Display/Do not use special date processing", \.tax.movesEstimates, false),
                 choice("Display/Currency conversion date", \.tax.countsAtEnd, [("conv-to-tran-date", false), ("conv-to-report-date", true)]),
             ]
+        case .receivableAging, .payableAging:
+            return [
+                choice("General/Sort By", \.agingOrUsual.order, [("name", .name), ("total", .total), ("oldest-bracket", .oldest)]),
+                choice("General/Sort Order", \.agingOrUsual.isDescending, [("increasing", false), ("decreasing", true)]), flag("General/Show zero balance items", \.agingOrUsual.showsSettled),
+                choice("General/Due or Post Date", \.agingOrUsual.isAgedByPosting, [("duedate", false), ("postdate", true)]), flag("Display/Address 1", \.agingOrUsual.showsAddress),
+            ]
         case .customerSummary:
             return [
                 choice("Display/Sort Column", \.customers.order, [("customername", .name), ("profit", .profit), ("markup", .markup), ("sales", .sales), ("expense", .costs)]),
@@ -375,5 +381,13 @@ extension GnuCashReports {
             }
         case .generalJournal, .register, .party, .several: return []
         }
+    }
+}
+
+extension ReportSettings {
+    /// Settings that were kept before there were any of these have none.
+    var agingOrUsual: AgingChoices {
+        get { aging ?? AgingChoices() }
+        set { aging = newValue == AgingChoices() ? nil : newValue }
     }
 }

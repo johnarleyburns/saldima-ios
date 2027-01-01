@@ -292,6 +292,15 @@ Trước hóa đơn đầu tiên, hãy xem tùy chọn của trang để đặt 
 > Có gì sai sau khi ghi sổ? {{Turn back into a draft}}, sửa rồi ghi sổ lại. Khi khách hàng đã nhận hóa đơn, dùng phiếu ghi có sẽ rõ ràng hơn.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Số, ngày và thuế bán hàng thường dùng | business
+? bộ đếm, số hóa đơn, tiền tố, định dạng ngày, thuế mặc định
+1. Trong {{More}}, chạm {{Your business}} rồi {{Numbers, dates and sales tax}}.
+2. Chọn thuế bán hàng mà hóa đơn mới bắt đầu với nó.
+3. Chọn cách ngày hiện trên hóa đơn.
+4. Chạm vào một loại số để đặt số tiếp theo và phần chữ quanh nó.
+Khách hàng có thuế riêng vẫn giữ thuế đó.
+@ invoice, sales-tax
+
 ## customer-pays | Khi khách hàng trả tiền | invoices
 ? thanh toán, đã nhận, hóa đơn đã trả, tiền gửi, séc của khách
 Nếu ngân hàng đã liên kết, hãy chờ tiền hiện ra trong {{Review}}. Saldima nhận ra nó hợp với một hóa đơn còn mở. Chạm {{Record payment}}.
@@ -434,7 +443,8 @@ Thứ bạn dùng nhiều năm trước hết là tài sản. Giá của nó tr�
 3. Trong {{More}}, chạm {{Depreciation}}, rồi +. Nhập giá và ngày bắt đầu dùng, rồi chọn hai tài khoản.
 4. Cuối năm, chạm {{Enter in the book}}. Việc này tạo một bút toán cho mọi thứ trong danh sách.
 - Ở Hoa Kỳ, nhà cho thuê được khấu hao trong 27,5 năm. Nhập giá không gồm đất, và thêm riêng đồ nội thất và đồ gia dụng.
-- Bạn tự thêm section 179 và khoản khấu trừ đặc biệt. Saldima không biết các giới hạn đối với ô tô.
+- Bạn tự thêm section 179 và khoản khấu trừ đặc biệt. Với ô tô đến 6.000 pound, IRS giới hạn số được tính mỗi năm. Chọn loại {{Car, van or truck (5 years)}} và nhập phần dùng cho kinh doanh.
+- Đã bán thứ gì đó? Bật {{Sold or given up}} và nhập giá. Danh sách khi đó hiện lãi hoặc lỗ, từng dòng như trên Form 4797.
 - Ở các nước khác, chọn {{The same each month, over years of your own}}.
 Ví dụ: một máy giá $5,000 dùng năm năm có khấu hao $1,000 mỗi năm.
 > Quy định thuế thường cho phép bạn khấu trừ toàn bộ trong năm đầu, hoặc ấn định thời hạn cho từng loại. Hãy hỏi kế toán về số tiền, và để sổ của bạn theo đó.
@@ -503,9 +513,11 @@ Dành cho Mỹ. Hãy giữ một sổ cho mỗi doanh nghiệp, và một sổ c
 4. Mở báo cáo {{Schedule C (US)}}. Báo cáo theo biểu mẫu từng dòng đến lợi nhuận ròng, với một cột cho mỗi người nếu là vợ chồng.
 5. Chia sẻ dạng PDF, hoặc dạng tệp cho phần mềm thuế. Với vợ chồng, tệp đó có hai biểu mẫu.
 - Khấu hao và văn phòng tại nhà có trong báo cáo, nhưng không có trong tệp. Hãy nhập vào chương trình thuế.
-- Chuyển khoản vào tài khoản hưu trí hoặc tiết kiệm y tế không phải là chi phí, nên không có trên tờ khai ở đây.
+- Trong sổ cho tiền cá nhân, chọn tài khoản của bạn trong {{IRA and HSA accounts}}. Số bạn nộp vào từ ngân hàng khi đó có trong báo cáo {{US tax return}}.
 - LLC chỉ thuộc về hai vợ chồng chỉ được coi là hộ kinh doanh cá thể ở các bang có chế độ tài sản chung (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Thường thì nó được khai trên một Schedule C, nên hãy chọn hộ kinh doanh cá thể ở đây. Hãy hỏi cố vấn thuế của bạn.
 - Nhà và căn hộ cho thuê thường được khai trên Schedule E. Chọn {{Rental property (Schedule E)}} và mở báo cáo {{Schedule E (US)}}.
+- Nhiều căn nhà? Thêm từng căn bằng {{Add a property}}. Mỗi căn có cột riêng. Trong {{Limit for losses}}, nhập thu nhập của bạn, vì nó quyết định bao nhiêu tiền lỗ cho thuê được tính.
+- Nếu bạn bán hàng hóa, nhập trong {{Goods in stock}} số bạn có vào cuối năm.
 > Phần trợ giúp này giải thích cách giữ sổ sách. Đây không phải là tư vấn thuế, và quy định mỗi nơi một khác.
 @ taxes, equipment, owner
 
@@ -616,12 +628,22 @@ Khi bạn bán, Saldima tính lợi nhuận như thể cổ phiếu cũ nhất �
 > Báo cáo {{Investment gains}} cho thấy mỗi loại đã sinh lời bao nhiêu đến nay.
 @ prices, currencies
 
+## lots | Tách các lần mua thành lô | securities
+? lô, cổ phiếu nào đã bán, xem các lô, mua
+Một lô giữ chung những gì đi cùng nhau, như một lần mua cổ phiếu và lần bán chúng.
+1. Mở tài khoản, chạm {{More}} rồi {{Lots}}.
+2. Chạm + để tạo lô mới và đặt tên cho nó.
+3. Chạm vào một bút toán và chọn lô cho nó.
+> Lô của hóa đơn và khoản thanh toán tự hình thành. Chúng chỉ để xem.
+@ shares
+
 ## prices | Giữ giá luôn cập nhật | prices
 ? báo giá, giá cổ phiếu, tỷ giá, alpha vantage, trực tuyến
 Báo cáo cần giá của cổ phiếu và tiền tệ khác vào ngày của chúng.
 - Trong {{More}}, chạm {{Prices}}, rồi + để gõ một giá.
 - Hoặc bật {{Online prices}} với khóa miễn phí của chính bạn từ Alpha Vantage. Khi đó giá được kiểm tra khi bạn yêu cầu, và không bao giờ tự động.
 - Nhiều giá cùng lúc có thể lấy từ tệp CSV, ở {{Import lists from CSV}}.
+- {{Remove old prices}} xóa nhiều giá cùng lúc, đến hết một ngày.
 Mỗi lần mua và mỗi lần đổi tiền cũng để lại giá của ngày đó.
 @ shares, currencies, csv
 

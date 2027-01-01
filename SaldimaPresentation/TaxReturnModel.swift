@@ -53,6 +53,39 @@ public final class TaxReturnModel {
         }
     }
 
+    public static func name(of kind: RentalKind) -> String {
+        switch kind {
+        case .family: say("House or apartment for one family")
+        case .severalFamilies: say("House for several families")
+        case .shortTerm: say("Vacation or short-term rental")
+        case .commercial: say("Commercial property")
+        case .land: say("Land")
+        case .ownBusiness: say("Rented to your own business")
+        case .other: say("Other", about: "kind of property")
+        }
+    }
+
+    public static func name(of filing: LossFiling) -> String {
+        switch filing {
+        case .whole: say("Single, or married on one return")
+        case .apart: say("Married, two returns, living apart all year")
+        case .separate: say("Married, two returns, living together")
+        }
+    }
+
+    public static func name(of kind: SavingsKind?) -> String {
+        switch kind {
+        case .ira: say("Traditional IRA")
+        case .spouse: say("Traditional IRA of the other spouse")
+        case .health: say("Health savings account (HSA)")
+        case nil: say("None of these")
+        }
+    }
+
+    /// As somebody types it.
+    public static func typed(_ amount: Money?) -> String { amount.map { AmountText.typed((try? $0.written()) ?? "") } ?? "" }
+    public static func money(_ text: String) -> Money? { AmountText.read(text, in: "USD").flatMap { try? Money.parseExact($0.rawValue) } }
+
     /// Of the two of a couple, also before somebody typed them.
     public static func names(of settings: TaxSettings) -> [String] {
         [settings.first.isEmpty ? say("First spouse") : settings.first, settings.second.isEmpty ? say("Second spouse") : settings.second]
@@ -122,6 +155,46 @@ public final class TaxReturnModel {
         // What the book is for says which lines are likely.
         if settings.use != self.settings.use { guesses = nil }
         await save { try await self.tools.call(SaveTaxSettings(settings)) }
+    }
+
+    public var assets: [GetTaxReturn.Account] { reply?.assets ?? [] }
+
+    // MARK: Houses
+
+    public var houses: [RentalHouse] { reply?.houses ?? [] }
+    /// The one that a return is mostly about now.
+    public var year: Int { reply?.year ?? 0 }
+    /// Somebody rents something out, or is about to say so.
+    public var hasHouses: Bool { settings.use == .rental || !houses.isEmpty || reply?.accounts.contains { $0.place.map(isRental) == true } == true }
+
+    public func isRental(_ place: TaxPlace) -> Bool { (TaxExtra(rawValue: place.code)?.form ?? Int(place.code).flatMap(TaxLine.of)?.form) == "Schedule E" }
+
+    /// With the first number that is free.
+    public func newHouse() -> RentalHouse {
+        let used = Set(houses.map(\.number))
+        return RentalHouse(number: (1...).first { !used.contains($0) } ?? 1, address: "", days: [String(year): RentalDays()])
+    }
+
+    public func detail(_ house: RentalHouse) -> String {
+        let days = house.days[String(year)].map { say("Days rented") + ": \($0.rented)" }
+        return [Self.name(of: house.kind), days].compactMap(\.self).joined(separator: " \u{B7} ")
+    }
+
+    public func save(_ house: RentalHouse) async -> Bool {
+        await save { try await self.tools.call(SaveRentalHouse(house)) }
+        return problem == nil
+    }
+
+    public func delete(_ house: RentalHouse) async -> Bool {
+        await save { try await self.tools.call(DeleteRentalHouse(house.number)) }
+        return problem == nil
+    }
+
+    /// Another line of the same form stays with the same house or business.
+    public func place(_ code: String, after now: TaxPlace?) -> TaxPlace {
+        func form(_ code: String) -> String? { TaxExtra(rawValue: code)?.form ?? Int(code).flatMap(TaxLine.of)?.form }
+        guard let now, now.copy > 1, let old = form(now.code), old == form(code) else { return TaxPlace(code: code) }
+        return TaxPlace(code: code, copy: now.copy)
     }
 
     // MARK: Lines for all accounts at once

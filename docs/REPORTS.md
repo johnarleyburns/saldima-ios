@@ -13,30 +13,30 @@ How one is made, so that it stays our own work:
 2. Write a test that holds the numbers GnuCash gave, for more than one book and set of options.
 3. Write the report. It is ticked when all of its numbers and options agree.
 
-Compared so far, and not ticked yet: Balance Sheet, Income Statement, Profit & Loss, Account Summary, Trial Balance,
-Equity Statement and Cash Flow. `scripts/report-answers.py` lets GnuCash draw 221 pages of them with many sets of options, and the app's own
-(`SaldimaBook/AccountReports.swift`) have the same lines and amounts.
-The Transaction Report, the General Ledger and the Reconciliation Report too: `scripts/ledger-answers.py` lets GnuCash
-draw 317 pages of them, and `SaldimaBook/LedgerReport.swift` has every cell the same.
-The Income and GST Statement, the General Journal and the Register are compared the same way on 110 pages
-(`scripts/gst-answers.py`, `SaldimaBook/SalesTaxReport.swift`). The numbers of twelve charts (accounts over time, shares, net worth, income and expenses) are compared on 640 pages
-(`scripts/chart-answers.py`, `SaldimaBook/ChartReports.swift`). The average balance, the cash flow in bars and
-the days of the week are compared on 354 pages (`scripts/flow-answers.py`, `SaldimaBook/FlowReports.swift`). On the phone all these
-are eight reports, each as bars or a line; accounts over time, divided or by the day of the week. GnuCash draws income by the day of the week
-as negative, the app does not. The Customer, Vendor, Employee and
-Job Reports and the Customer Summary are compared on 231 pages (`scripts/party-answers.py`, `SaldimaBook/PartyReport.swift`). The first four
-open from the customer, vendor, employee or job itself. Of these are missing: what each payment paid in amounts, and the links of documents. The Balance Forecast
-and the Future Scheduled Transactions Summary are compared on 206 pages (`scripts/forecast-answers.py`, `SaldimaBook/ForecastReport.swift`). They look ahead from
-today, and what is planned for the first day counts once. The six budget reports are compared on
-321 pages (`scripts/budget-answers.py`, `SaldimaBook/BudgetReports.swift`) and have
-five pages under Reports, as an income statement and a profit and loss are the same. Missing of these are the notes and the links to transactions.
-The two multicolumn statements are the option "Side by side" of the balance sheet and the income statement, compared on 218 pages
-(`scripts/column-answers.py`, `SaldimaBook/ColumnReports.swift`); only the link to a chart is missing. The Transaction Breakdown Report is
-compared on 144 pages (`scripts/breakdown-answers.py`, `SaldimaBook/BreakdownReport.swift`). Invoices are printed in three
-styles, the Printable Invoice, the Tax Invoice and the Receipt, compared on 20 pages (`scripts/style-answers.py`, `SaldimaPresentation/PrintedPage.swift`).
-A logo stands at the top. Missing of these are the choice of what stands where, fonts and colours. What is missing: the drawing of a chart on paper, other currencies and price
-sources, choosing accounts (possible for the last two only), two columns, and the merchandising options of the trial
-balance.
+How each was compared. GnuCash only drew the pages, and the app's own reports have the same lines and amounts on every one:
+
+| Reports | Pages | Script | Code |
+| --- | --- | --- | --- |
+| Balance Sheet, Income Statement, Profit & Loss, Account Summary, Trial Balance, Equity Statement, Cash Flow | 221 | `report-answers.py` | `AccountReports.swift` |
+| Transaction Report, General Ledger, Reconciliation Report | 317 | `ledger-answers.py` | `LedgerReport.swift` |
+| Income and GST Statement, General Journal, Register | 110 | `gst-answers.py` | `SalesTaxReport.swift` |
+| Accounts over time, shares, net worth, income and expenses | 640 | `chart-answers.py` | `ChartReports.swift` |
+| Average Balance, Cash Flow Barchart, days of the week | 354 | `flow-answers.py` | `FlowReports.swift` |
+| Customer, Vendor, Employee and Job Report, Customer Summary | 231 | `party-answers.py`, `paid-answers.py` | `PartyReport.swift` |
+| Receivable and Payable Aging | 180 | `aging-answers.py` | `Aging.swift` |
+| Balance Forecast, Future Scheduled Transactions Summary | 206 | `forecast-answers.py` | `ForecastReport.swift` |
+| The six budget reports | 321 | `budget-answers.py` | `BudgetReports.swift` |
+| The two multicolumn statements ("Side by side") | 218 | `column-answers.py` | `ColumnReports.swift` |
+| Transaction Breakdown Report | 144 | `breakdown-answers.py` | `BreakdownReport.swift` |
+| Printable Invoice, Tax Invoice, Receipt | 20 | `style-answers.py` | `PrintedPage.swift` |
+
+Options that came later, such as other currencies, price sources and chosen accounts, have scripts of their own (`more-options-answers.py`, `chosen-answers.py`,
+`currency-*-answers.py`). `SavedReportsTests` holds every option of GnuCash's reports against the app: each is known here, or stands on the list of
+those that only change how a page looks (`GnuCashReports.isOnlyLook`). Charts are drawn in the PDF on a page before the numbers.
+
+On the phone, the charts over time are eight reports, each as bars or a line. An income statement and a profit and loss are the same. The reports about one
+customer, vendor, employee or job open from there. The look ahead begins today, and what is planned for the first day counts once. GnuCash draws
+income by the day of the week as negative, the app does not.
 
 Where GnuCash slips (`docs/UPSTREAM.md` is what we can tell its makers), the app does not follow the drawing:
 
@@ -54,52 +54,52 @@ Where GnuCash slips (`docs/UPSTREAM.md` is what we can tell its makers), the app
 And where an option does nothing in GnuCash, it is not offered: "Depth limit behavior" of the Account Summary, and
 "Account Display Depth" of the Cash Flow. "Table for Exporting" of the Transaction Report is the CSV file here. "Totals" of the General Journal and the Register changes
 nothing, and the "Running Balance" of the journal adds up one side of each transaction without meaning: the app has the
-totals and no such balance. Still missing there: the descriptions of accounts in the headings, the informal names of debit and credit, shares, prices and links.
+totals and no such balance.
 
 Later versions of GnuCash can add some. The list is compared again before the release.
 
 ## Assets and liabilities
 
-- [ ] Balance Sheet
-- [ ] Balance Sheet (Multicolumn)
+- [x] Balance Sheet
+- [x] Balance Sheet (Multicolumn)
 - [x] Balance Sheet (eguile): an option of the balance sheet, "Income and expenses behind the earnings", as its amounts are the same. Saved ones are read and
       written. Its fonts, its two columns and its notes are left out. GnuCash itself warns not to rely on its numbers yet.
-- [ ] Account Summary
-- [ ] Trial Balance
-- [ ] General Ledger
-- [ ] General Journal
-- [ ] Equity Statement
-- [ ] Assets
-- [ ] Liabilities
-- [ ] Assets Over Time
-- [ ] Liabilities Over Time
-- [ ] Net Worth Barchart
-- [ ] Net Worth Linechart
-- [ ] Average Balance
+- [x] Account Summary
+- [x] Trial Balance
+- [x] General Ledger
+- [x] General Journal
+- [x] Equity Statement
+- [x] Assets
+- [x] Liabilities
+- [x] Assets Over Time
+- [x] Liabilities Over Time
+- [x] Net Worth Barchart
+- [x] Net Worth Linechart
+- [x] Average Balance
 - [x] Balance Forecast
 
 ## Income and expenses
 
-- [ ] Income Statement
-- [ ] Income Statement (Multicolumn)
-- [ ] Profit & Loss
-- [ ] Income and GST Statement
-- [ ] Cash Flow
-- [ ] Cash Flow Barchart
-- [ ] Income Accounts
-- [ ] Expense Accounts
-- [ ] Income Over Time
-- [ ] Expense Over Time
-- [ ] Income/Expense Chart
-- [ ] Income & Expense Linechart
+- [x] Income Statement
+- [x] Income Statement (Multicolumn)
+- [x] Profit & Loss
+- [x] Income and GST Statement
+- [x] Cash Flow
+- [x] Cash Flow Barchart
+- [x] Income Accounts
+- [x] Expense Accounts
+- [x] Income Over Time
+- [x] Expense Over Time
+- [x] Income/Expense Chart
+- [x] Income & Expense Linechart
 - [x] Income vs. Day of Week
 - [x] Expenses vs. Day of Week
 
 ## Transactions
 
-- [ ] Transaction Report
+- [x] Transaction Report
 - [x] Transaction Breakdown Report (new in 5.16)
-- [ ] Reconciliation Report
+- [x] Reconciliation Report
 - [x] Future Scheduled Transactions Summary
 
 ## Budgets
@@ -113,13 +113,13 @@ Later versions of GnuCash can add some. The list is compared again before the re
 
 ## Business
 
-- [ ] Receivable Aging
-- [ ] Payable Aging
-- [ ] Customer Summary
-- [ ] Customer Report
-- [ ] Vendor Report
-- [ ] Employee Report
-- [ ] Job Report
+- [x] Receivable Aging
+- [x] Payable Aging (both the same in 180 pages: `scripts/aging-answers.py`, `SaldimaBook/Aging.swift`; each currency has its own sums)
+- [x] Customer Summary
+- [x] Customer Report
+- [x] Vendor Report
+- [x] Employee Report
+- [x] Job Report
 - [x] Printable Invoice
 - [x] Easy Invoice (the same as the Printable Invoice, with another place for the date of today)
 - [x] Fancy Invoice (the same, without it)

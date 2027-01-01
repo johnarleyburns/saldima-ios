@@ -290,6 +290,15 @@ Se på valgene for siden før den første: logoen din og noen ord til slutt, for
 > Noe galt etter bokføringen? {{Turn back into a draft}}, endre den og bokfør den igjen. Når en kunde har fått den, er en kreditnota ryddigere.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Numre, datoer og vanlig merverdiavgift | business
+? teller, fakturanummer, prefiks, datoformat, standard avgift
+1. Under {{More}} trykker du på {{Your business}} og så på {{Numbers, dates and sales tax}}.
+2. Velg merverdiavgiften som nye fakturaer begynner med.
+3. Velg hvordan datoer ser ut på fakturaer.
+4. Trykk på en type nummer for å angi det neste og hva som står rundt det.
+En kunde med egen avgift beholder den.
+@ invoice, sales-tax
+
 ## customer-pays | Når en kunde betaler | invoices
 ? betaling, mottatt, betalt faktura, innbetaling, sjekk fra kunde
 Er banken din koblet til, venter du til pengene dukker opp i {{Review}}. Saldima ser at de passer til en ubetalt faktura. Trykk på {{Record payment}}.
@@ -432,7 +441,8 @@ Noe du bruker i årevis, er først en eiendel. Prisen blir til en kostnad litt e
 3. I {{More}} trykker du på {{Depreciation}} og så på +. Skriv hva det kostet og siden når du har brukt det, og velg de to kontoene.
 4. Ved årets slutt trykker du på {{Enter in the book}}. Det gir én postering for alt på listen.
 - I USA avskrives et hus som leies ut, over 27,5 år. Skriv prisen uten tomten, og legg til møbler og hvitevarer for seg.
-- Section 179 og det særskilte fradraget legger du til selv. Saldima kjenner ikke grensene for biler.
+- Section 179 og det særskilte fradraget legger du til selv. For en bil på opptil 6 000 pund begrenser IRS hva som teller hvert år. Velg typen {{Car, van or truck (5 years)}} og oppgi hvor mye av den som er til bedriften.
+- Solgt noe? Slå på {{Sold or given up}} og skriv inn prisen. Listen viser da gevinsten eller tapet, linje for linje som på Form 4797.
 - I andre land velger du {{The same each month, over years of your own}}.
 Eksempel: en maskin til 50 000 som varer i fem år, gir 10 000 i avskrivning hvert år.
 > Skatteregler lar deg av og til trekke fra alt det første året, eller har faste levetider for hvert slags ting. Spør regnskapsføreren din om beløpene, og la regnskapet følge dem.
@@ -501,9 +511,11 @@ For USA. Ha én bok for hver virksomhet og én for de private pengene dine.
 4. Åpne rapporten {{Schedule C (US)}}. Den følger skjemaet linje for linje ned til nettoresultatet, med en kolonne for hver ektefelle.
 5. Del den som PDF eller som en fil til skatteprogrammer. For et ektepar er det to skjemaer i filen.
 - Avskrivninger og hjemmekontoret er med i rapporten, men ikke i filen. Skriv dem inn i skatteprogrammet.
-- En overføring til pensjons- eller helsesparing er ikke en utgift, så den er ikke med i skattemeldingen her.
+- I en bok for private penger velger du kontoene dine under {{IRA and HSA accounts}}. Det du betaler inn fra banken din, er da i rapporten {{US tax return}}.
 - Et LLC som eies av et ektepar alene, regnes som enkeltpersonforetak bare i stater med formuesfellesskap (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Det føres vanligvis på ett Schedule C, så velg et enkeltpersonforetak her. Spør skatterådgiveren din.
 - Hus og leiligheter som leies ut, føres som regel på Schedule E. Velg {{Rental property (Schedule E)}}, og åpne rapporten {{Schedule E (US)}}.
+- Flere hus? Legg til hvert av dem med {{Add a property}}. Det får sin egen kolonne. Skriv inn inntekten din under {{Limit for losses}}, for den avgjør hvor mye av et utleietap som teller.
+- Hvis du selger varer, skriver du inn under {{Goods in stock}} hva du hadde ved årets slutt.
 > Denne hjelpen forklarer hvordan man fører regnskap. Den er ikke skatteråd, og reglene er forskjellige fra sted til sted.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Når du selger, regner Saldima ut gevinsten som om de eldste aksjene gikk først
 > Rapporten {{Investment gains}} viser hva hver av dem har tjent så langt.
 @ prices, currencies
 
+## lots | Hold kjøp fra hverandre i partier | securities
+? parti, hvilke aksjer ble solgt, vis partier, kjøp
+Et parti holder sammen det som hører sammen, som et kjøp av aksjer og salget av dem.
+1. Åpne kontoen, trykk på {{More}} og så på {{Lots}}.
+2. Trykk på + for et nytt parti og gi det et navn.
+3. Trykk på en postering og velg et parti for den.
+> Partier for fakturaer og betalinger lages av seg selv. De er bare til å se på.
+@ shares
+
 ## prices | Hold prisene oppdatert | prices
 ? kurser, aksjekurs, valutakurs, alpha vantage, på nettet
 Rapporter trenger en pris for aksjer og andre valutaer på dagen sin.
 - Trykk på {{Prices}} i {{More}}, og deretter på + for å skrive en.
 - Eller slå på {{Online prices}} med din egen gratis nøkkel fra Alpha Vantage. Da hentes priser når du ber om det, og aldri av seg selv.
 - Mange priser på én gang kan komme fra en CSV-fil, under {{Import lists from CSV}}.
+- {{Remove old prices}} fjerner mange på én gang, til og med en dag.
 Hvert kjøp og hver veksling etterlater også en pris for dagen sin.
 @ shares, currencies, csv
 

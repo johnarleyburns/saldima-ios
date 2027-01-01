@@ -72,7 +72,7 @@ struct HelpTests {
         for button in Self.buttons(text) { #expect(known[button] != nil, "\(button)") }
         // Nobody should have to ask how something works that has a page of its own.
         let explained = Set(book.pages.compactMap(\.feature)), left = Feature.allCases.filter { !explained.contains($0) }
-        #expect(left == [.severalReports, .business, .importInvoices, .importLists, .help])
+        #expect(left == [.severalReports, .importInvoices, .importLists, .help])
     }
 
     @Test("each translation has the same pages, steps and buttons as the English help")

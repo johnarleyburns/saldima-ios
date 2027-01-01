@@ -17,8 +17,11 @@ public struct PartnerExtrasCard: Codable, Equatable, Hashable, Sendable {
     /// For new lines.
     public var taxId: Guid?
     public var includesTax: Bool
+    /// None, whatever is usual in the book.
+    public var isUntaxed: Bool
 
-    public init(fax: String = "", shipName: String = "", shipAddress: [String] = [], discount: String = "", creditLimit: String = "", taxId: Guid? = nil, includesTax: Bool = false) {
+    public init(fax: String = "", shipName: String = "", shipAddress: [String] = [], discount: String = "", creditLimit: String = "", taxId: Guid? = nil, includesTax: Bool = false, isUntaxed: Bool = false) {
+        self.isUntaxed = isUntaxed
         (self.fax, self.shipName, self.shipAddress, self.discount) = (fax, shipName, shipAddress, discount)
         (self.creditLimit, self.taxId, self.includesTax) = (creditLimit, taxId, includesTax)
     }
@@ -39,11 +42,15 @@ public struct PartnerCard: Codable, Equatable, Hashable, Sendable {
     public var currency: String?
     /// Nil for an employee, or to leave all of it as it is.
     public var extras: PartnerExtrasCard?
+    /// Of an employee: "42.5" for an hour, "8" hours a day. Empty for none, nil to leave it as it is.
+    public var rate: String?
+    public var hours: String?
 
     public init(
         name: String = "", contact: String = "", address: [String] = [], phone: String = "", email: String = "", notes: String = "", cardAccountId: Guid? = nil,
-        currency: String? = nil, extras: PartnerExtrasCard? = nil
+        currency: String? = nil, extras: PartnerExtrasCard? = nil, rate: String? = nil, hours: String? = nil
     ) {
+        (self.rate, self.hours) = (rate, hours)
         (self.currency, self.extras) = (currency, extras)
         self.cardAccountId = cardAccountId
         self.name = name
@@ -315,8 +322,11 @@ public struct JobCard: Codable, Equatable, Identifiable, Sendable {
     /// Empty for the next one.
     public var number: String
     public var isActive: Bool
+    /// "85.5" for an hour, which new lines start with. Empty for none.
+    public var rate: String
 
-    public init(id: Guid, partnerId: Guid, name: String, reference: String = "", number: String = "", isActive: Bool = true) {
+    public init(id: Guid, partnerId: Guid, name: String, reference: String = "", number: String = "", isActive: Bool = true, rate: String = "") {
+        self.rate = rate
         self.id = id
         self.partnerId = partnerId
         self.name = name
@@ -603,11 +613,13 @@ public struct ListBusiness: ToolCall, Equatable {
         /// Only with invoices.
         public let costs: [Cost]
         public let page: PageChoices
+        public let rules: BusinessRulesCard
 
         public init(
             currency: String, documents: [Document], partners: [Partner], isCash: Bool? = nil, taxRates: [TaxRate] = [], terms: [PaymentTerms] = [],
-            ahead: [Ahead] = [], own: BusinessCard = .init(), jobs: [JobCard] = [], costs: [Cost] = [], page: PageChoices = .init()
+            ahead: [Ahead] = [], own: BusinessCard = .init(), jobs: [JobCard] = [], costs: [Cost] = [], page: PageChoices = .init(), rules: BusinessRulesCard = .init()
         ) {
+            self.rules = rules
             self.page = page
             self.costs = costs
             self.jobs = jobs

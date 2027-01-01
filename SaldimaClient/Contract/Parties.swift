@@ -31,12 +31,15 @@ public struct RunParty: ToolCall, Equatable {
         public let balance: Amount
         /// The numbers of what a payment was for.
         public let paid: [String]
+        /// How much each of them got, in the same order.
+        public let paidAmounts: [Amount]
         public let isSettled: Bool
 
         public init(
-            kind: Kind, day: Day, due: Day?, number: String, text: String, net: Amount?, tax: Amount?, amount: Amount, balance: Amount, paid: [String], isSettled: Bool
+            kind: Kind, day: Day, due: Day?, number: String, text: String, net: Amount?, tax: Amount?, amount: Amount, balance: Amount, paid: [String], paidAmounts: [Amount], isSettled: Bool
         ) {
             (self.kind, self.day, self.due, self.number, self.text, self.net, self.tax) = (kind, day, due, number, text, net, tax)
+            self.paidAmounts = paidAmounts
             (self.amount, self.balance, self.paid, self.isSettled) = (amount, balance, paid, isSettled)
         }
     }
@@ -74,6 +77,61 @@ public struct CustomerChoices: Codable, Equatable, Sendable {
     public var expenses: Set<Guid>?
 
     public init() {}
+}
+
+public struct AgingChoices: Codable, Equatable, Sendable {
+    public enum Order: String, Codable, CaseIterable, Identifiable, Sendable {
+        case name, total, oldest
+        public var id: Self { self }
+    }
+
+    public var order = Order.name
+    public var isDescending = false
+    /// Also those who owe nothing any more.
+    public var showsSettled = false
+    /// How old something is counts from its own day, instead of the day it is due.
+    public var isAgedByPosting = false
+    public var showsAddress = false
+
+    public init() {}
+}
+
+/// Who owes, or whom is owed, at the end of a day.
+public struct RunAging: ToolCall, Equatable {
+    public static let name = "run_aging"
+
+    public let isReceivable: Bool
+    public let day: Day
+    public let choices: AgingChoices
+
+    public init(isReceivable: Bool, day: Day, choices: AgingChoices = .init()) { (self.isReceivable, self.day, self.choices) = (isReceivable, day, choices) }
+
+    public struct Row: Codable, Equatable, Sendable {
+        public let partner: Guid
+        public let name: String
+        /// Address, phone and e-mail, in lines.
+        public let address: [String]
+        /// Paid ahead, not due, up to 30, 60 and 90 days late, more, and all of it.
+        public let amounts: [Amount]
+
+        public init(partner: Guid, name: String, address: [String], amounts: [Amount]) { (self.partner, self.name, self.address, self.amounts) = (partner, name, address, amounts) }
+    }
+
+    /// All who are billed in one currency.
+    public struct Group: Codable, Equatable, Sendable {
+        public let currency: String
+        public let rows: [Row]
+        public let total: [Amount]
+
+        public init(currency: String, rows: [Row], total: [Amount]) { (self.currency, self.rows, self.total) = (currency, rows, total) }
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        /// The book's own currency comes first.
+        public let groups: [Group]
+
+        public init(groups: [Group]) { self.groups = groups }
+    }
 }
 
 /// What each customer brought in.

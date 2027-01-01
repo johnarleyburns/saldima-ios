@@ -290,6 +290,15 @@ Prije prvoga pogledajte opcije stranice za logotip i nekoliko riječi na kraju, 
 > Nešto nije u redu nakon knjiženja? {{Turn back into a draft}}, promijenite i ponovno uknjižite. Kad ga kupac već ima, čišće je knjižno odobrenje.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Brojevi, datumi i uobičajeni porez na promet | business
+? brojač, broj računa, prefiks, oblik datuma, zadani porez
+1. U {{More}} dodirnite {{Your business}}, a zatim {{Numbers, dates and sales tax}}.
+2. Odaberite porez na promet s kojim počinju novi računi.
+3. Odaberite kako datumi izgledaju na računima.
+4. Dodirnite vrstu broja da odredite sljedeći i što stoji oko njega.
+Kupac s vlastitim porezom zadržava ga.
+@ invoice, sales-tax
+
 ## customer-pays | Kad kupac plati | invoices
 ? uplata, primljeno, plaćen račun, polog, ček od kupca
 Ako je vaša banka povezana, pričekajte da se novac pojavi u {{Review}}. Saldima vidi da odgovara otvorenom računu. Dodirnite {{Record payment}}.
@@ -432,7 +441,8 @@ Ono što koristite godinama najprije je imovina. Njezina cijena malo-pomalo post
 3. Na kartici {{More}} dodirnite {{Depreciation}}, zatim +. Upišite koliko je stajalo i otkad ga koristite te odaberite oba konta.
 4. Na kraju godine dodirnite {{Enter in the book}}. Tako nastaje jedan unos za sve na popisu.
 - U SAD-u se kuća u najmu otpisuje 27,5 godina. Upišite njezinu cijenu bez zemljišta, a namještaj i kućanske uređaje dodajte zasebno.
-- Section 179 i posebni odbitak dodajete sami. Saldima ne zna ograničenja za automobile.
+- Section 179 i poseban odbitak dodajete sami. Za automobil do 6.000 funti IRS ograničava što se računa svake godine. Odaberite vrstu {{Car, van or truck (5 years)}} i unesite koliki je dio za posao.
+- Prodali ste nešto? Uključite {{Sold or given up}} i unesite cijenu. Popis tada prikazuje dobitak ili gubitak, redak po redak kao na Form 4797.
 - U drugim zemljama odaberite {{The same each month, over years of your own}}.
 Primjer: stroj od 5.000 € koji traje pet godina znači 1.000 € amortizacije na godinu.
 > Porezna pravila često dopuštaju da sve odbijete u prvoj godini ili za svaku vrstu stvari propisuju trajanje. Iznose zatražite od računovođe i neka ih vaša knjiga slijedi.
@@ -501,9 +511,11 @@ Za SAD. Vodite jednu knjigu za svaki posao i jednu za svoj privatni novac.
 4. Otvorite izvještaj {{Schedule C (US)}}. Prati obrazac redak po redak do neto dobiti, a za par ima stupac za svakoga.
 5. Podijelite ga kao PDF ili kao datoteku za porezni program. Za par su u toj datoteci dva obrasca.
 - Amortizacija i kućni ured su u izvještaju, ali ne i u datoteci. Unesite ih u porezni program.
-- Prijenos na mirovinski ili zdravstveni štedni račun nije rashod, pa ovdje ne ulazi u prijavu.
+- U knjizi za privatni novac odaberite svoje račune pod {{IRA and HSA accounts}}. Što na njih uplatite iz svoje banke, tada je u izvješću {{US tax return}}.
 - LLC koji pripada samo paru računa se kao obrt jednog vlasnika samo u saveznim državama sa zajedničkom bračnom imovinom (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Obično ide na jedan Schedule C, pa ovdje odaberite obrt jednog vlasnika. Pitajte poreznog savjetnika.
 - Kuće i stanovi u najmu najčešće idu na Schedule E. Odaberite {{Rental property (Schedule E)}} i otvorite izvještaj {{Schedule E (US)}}.
+- Više kuća? Dodajte svaku s {{Add a property}}. Ima svoj stupac. Pod {{Limit for losses}} unesite svoj dohodak jer on odlučuje koliki se dio gubitka od najma računa.
+- Ako prodajete robu, pod {{Goods in stock}} unesite što ste imali na kraju godine.
 > Ova pomoć objašnjava kako voditi knjigu. Nije porezni savjet, a pravila se od mjesta do mjesta razlikuju.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Kad prodajete, Saldima računa dobit kao da najprije odlaze najstarije dionice. 
 > Izvještaj {{Investment gains}} pokazuje što je svaka dosad zaradila.
 @ prices, currencies
 
+## lots | Odvojite kupnje u pakete | securities
+? paket, koje su dionice prodane, pregled paketa, kupnja
+Paket drži zajedno ono što pripada zajedno, primjerice kupnju dionica i njihovu prodaju.
+1. Otvorite račun, dodirnite {{More}}, a zatim {{Lots}}.
+2. Dodirnite + za novi paket i dajte mu naziv.
+3. Dodirnite knjiženje i odaberite paket za njega.
+> Paketi računa i plaćanja nastaju sami. Služe samo za pregled.
+@ shares
+
 ## prices | Držite cijene ažurnima | prices
 ? kotacije, cijena dionice, tečaj, alpha vantage, internet
 Izvještaji trebaju cijenu dionica i drugih valuta na svoj dan.
 - Na kartici {{More}} dodirnite {{Prices}}, zatim + da je upišete.
 - Ili uključite {{Online prices}} vlastitim besplatnim ključem Alpha Vantagea. Cijene se tada provjeravaju kad to zatražite, a nikad same.
 - Mnogo cijena odjednom može doći iz CSV datoteke, pod {{Import lists from CSV}}.
+- {{Remove old prices}} uklanja mnogo cijena odjednom, do odabranog dana.
 Svaka kupnja i svaka zamjena također ostavljaju cijenu svojeg dana.
 @ shares, currencies, csv
 

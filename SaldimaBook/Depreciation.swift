@@ -26,7 +26,8 @@ public struct Depreciation: Equatable, Sendable {
                     now = try Self.amount(asset, in: one, after: before, isMidQuarter: crowded[start] == true)
                 }
             }
-            parts[asset.id] = .init(before: before.normalized(), now: now.normalized())
+            // A vehicle is counted whole, as the limits are, and then the part for the business.
+            parts[asset.id] = try .init(before: Self.part(before, 1_000 * asset.share), now: Self.part(now, 1_000 * asset.share))
         }
         (self.parts, isMidQuarter) = (parts, try crowded[year] ?? Self.isMidQuarter(assets, in: year))
     }
@@ -41,6 +42,10 @@ public struct Depreciation: Equatable, Sendable {
     /// What section 179 took is no longer in it, and what the special allowance takes still is.
     private static func basis(_ asset: DepreciatedAsset) throws -> Money {
         guard asset.kind.isAmerican, !asset.kind.isBuilding else { return asset.cost }
+        if asset.kind == .vehicle {
+            let own = try part(asset.cost, 1_000 * asset.share)
+            return asset.share > 50 ? try less(own, smaller(asset.atOnce, own)) : own
+        }
         return try less(asset.cost, smaller(asset.atOnce, asset.cost))
     }
 
@@ -74,16 +79,52 @@ public struct Depreciation: Equatable, Sendable {
         // What came and went in the same year is not written off at all.
         if let end, end.year == start.year { return .zero }
         let quarter = (start.month + 2) / 3
+        if asset.kind == .vehicle { return try vehicle(asset, number, left: left, quarter: isMidQuarter ? quarter : 0, lastMonth: end.flatMap { $0.year == year ? $0.month : nil }, from: start.year) }
         let table = rates(asset.kind, quarter: isMidQuarter ? quarter : 0)
         guard number < table.count else { return .zero }
         let base = try basis(asset), special = try part(base, 1_000 * min(max(asset.allowance, 0), 100)), rest = try less(base, special)
         if let end, end.year == year {
-            let share = isMidQuarter ? 25_000 * ((end.month + 2) / 3) - 12_500 : 50_000
-            return try smaller(part(part(rest, table[number] * 10), share), left)
+            return try smaller(part(part(rest, table[number] * 10), lastShare(end.month, isMidQuarter)), left)
         }
         if number == table.count - 1 { return left }
         let usual = try part(rest, table[number] * 10)
         return number > 0 ? try smaller(usual, left) : try Money.add(Money.add(less(asset.cost, base), special), usual)
+    }
+
+    /// What counts of the last year, in thousandths of a percent.
+    private static func lastShare(_ month: Int, _ isMidQuarter: Bool) -> Int { isMidQuarter ? 25_000 * ((month + 2) / 3) - 12_500 : 50_000 }
+
+    /// The `number`th year after the one in which it came, as if all of its use were for the business.
+    private static func vehicle(_ asset: DepreciatedAsset, _ number: Int, left: Money, quarter: Int, lastMonth: Int?, from start: Int) throws -> Money {
+        guard asset.share > 0 else { return .zero }
+        // For half of its use or less there is only the straight line.
+        let isMostly = asset.share > 50, allowance = isMostly ? min(max(asset.allowance, 0), 100) : 0
+        let limits = asset.isHeavy == true ? nil : DepreciationLimits.car(from: start)
+        func most(_ number: Int) throws -> Money? { try limits.map { try Money(num: $0[min(number, 3)] + (number == 0 && allowance > 0 ? 8_000 : 0), denom: 1) } }
+        // What section 179 takes was typed for the business alone.
+        let whole = try Money.multiply(asset.atOnce, Money(num: 100, denom: Int64(asset.share)).normalized()).roundedHalfUp(toFraction: 100)
+        let quick = isMostly ? try smaller(whole, asset.cost) : .zero
+        let base = try less(asset.cost, quick), special = try part(base, 1_000 * allowance)
+        var rest = try less(base, special)
+        // Revenue Procedure 2019-13: what was over the first limit goes by the table. It is for cars that came before 2023.
+        if number > 0, allowance == 100, quick.num == 0, (2018...2022).contains(start), let first = try most(0), try less(asset.cost, first).num > 0 { rest = try less(asset.cost, first) }
+        let table = isMostly ? rates(.five, quarter: quarter) : evenRates(quarter: quarter)
+        var amount = Money.zero
+        if number < table.count {
+            amount = try part(rest, table[number] * 10)
+            if number == 0 { amount = try Money.add(amount, Money.add(quick, special)) }
+            if let lastMonth {
+                amount = try part(amount, lastShare(lastMonth, quarter > 0))
+            } else if number == table.count - 1, try smaller(less(left, amount), Money(num: 1, denom: 1)) == less(left, amount) {
+                // Only cents are missing.
+                amount = left
+            }
+        } else if limits != nil, lastMonth == nil {
+            // What the limits held back follows after the last year of the table.
+            amount = left
+        }
+        if let most = try most(number) { amount = try smaller(amount, most) }
+        return try smaller(amount, left)
     }
 
     /// From the month in which it came up to the one before it went.
@@ -106,10 +147,16 @@ public struct Depreciation: Equatable, Sendable {
 
     // MARK: Tables
 
+    /// The straight line over five years, in the same way.
+    static func evenRates(quarter: Int) -> [Int] {
+        let first = [1_000, 1_750, 1_250, 750, 250][quarter]
+        return [first, 2_000, 2_000, 2_000, 2_000, 2_000 - first]
+    }
+
     /// In hundredths of a percent, for the half-year convention (0) or the quarter in which it came (1 to 4).
     static func rates(_ kind: DepreciationKind, quarter: Int) -> [Int] {
         switch kind {
-        case .five:
+        case .five, .vehicle:
             [
                 [2000, 3200, 1920, 1152, 1152, 576], [3500, 2600, 1560, 1101, 1101, 138], [2500, 3000, 1800, 1137, 1137, 426], [1500, 3400, 2040, 1224, 1130, 706],
                 [500, 3800, 2280, 1368, 1094, 958],

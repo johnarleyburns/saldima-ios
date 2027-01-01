@@ -292,6 +292,15 @@ Before the first one, look at the options of the page for your logo and a few wo
 > Something wrong after posting? {{Turn back into a draft}}, change it and post it again. Once a customer has it, a credit note is cleaner.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Numbers, dates and the usual sales tax | business
+? counter, invoice number, prefix, date format, default tax
+1. In {{More}}, tap {{Your business}} and then {{Numbers, dates and sales tax}}.
+2. Choose the sales tax that new invoices and bills start with.
+3. Choose how dates look on invoices.
+4. Tap a kind of number to set the next one, and what stands around it.
+A customer with a tax of its own keeps it.
+@ invoice, sales-tax
+
 ## customer-pays | When a customer pays | invoices
 ? payment, received, paid invoice, deposit, check from customer
 If your bank is linked, wait for the money to show up in {{Review}}. Saldima sees that it fits an open invoice. Tap {{Record payment}}.
@@ -434,7 +443,8 @@ Something that you use for years is an asset first. Its cost becomes an expense 
 3. In {{More}}, tap {{Depreciation}}, then +. Type what it cost and since when you use it, and choose the two accounts.
 4. At the end of the year, tap {{Enter in the book}}. That makes one entry for everything on the list.
 - In the US, a house that is rented out takes 27.5 years. Type its cost without the land, and list furniture and appliances by themselves.
-- You add section 179 and the special allowance yourself. Saldima does not know the limits for cars.
+- You add section 179 and the special allowance yourself. For a car of up to 6,000 pounds, the IRS limits what counts each year. Choose the kind {{Car, van or truck (5 years)}} and type how much of it is for the business.
+- Sold something? Turn on {{Sold or given up}} and type the price. The list then shows the gain or loss, line by line as on Form 4797.
 - In other countries, choose {{The same each month, over years of your own}}.
 Example: a machine for $5,000 that lasts five years is $1,000 of depreciation each year.
 > Tax rules often let you deduct all of it in the first year, or have fixed lives for each kind of thing. Ask your accountant for the amounts, and let your book follow.
@@ -503,9 +513,11 @@ For the US. Keep one book for each business, and one for your private money.
 4. Open the report {{Schedule C (US)}}. It follows the form line by line down to the net profit, with a column for each spouse of a couple.
 5. Share it as a PDF, or as a file for tax software. For a couple, that file holds two forms.
 - Depreciation and the home office are in the report, but not in the file. Enter them in the tax program.
-- A transfer to a retirement or health savings account is not an expense, so it is not on the return here.
+- In a book for private money, choose your accounts under {{IRA and HSA accounts}}. What you pay into them from your bank is then in the report {{US tax return}}.
 - An LLC that belongs to a couple alone counts as a sole proprietorship only in states with community property (AZ, CA, ID, LA, NV, NM, TX, WA, WI). It usually goes on one Schedule C, so choose a sole proprietorship here. Ask your tax adviser.
 - Houses and apartments that are rented out mostly go on Schedule E. Choose {{Rental property (Schedule E)}}, and open the report {{Schedule E (US)}}.
+- Several houses? Add each one with {{Add a property}}. It has its own column. Under {{Limit for losses}}, type your income, because it decides how much of a rental loss counts.
+- If you sell goods, type what you had at the end of the year under {{Goods in stock}}.
 > This help explains how to keep books. It is not tax advice, and rules differ from place to place.
 @ taxes, equipment, owner
 
@@ -616,12 +628,22 @@ When you sell, Saldima works out the profit as if the oldest shares went first. 
 > The report {{Investment gains}} shows what each one has earned so far.
 @ prices, currencies
 
+## lots | Keep purchases apart in lots | securities
+? lot, which shares were sold, view lots, purchase
+A lot holds what belongs together, such as a purchase of shares and its sale.
+1. Open the account, tap {{More}} and then {{Lots}}.
+2. Tap + for a new lot and give it a name.
+3. Tap an entry and choose a lot for it.
+> Lots of invoices and payments make themselves. They are only to look at.
+@ shares
+
 ## prices | Keep prices up to date | prices
 ? quotes, stock price, exchange rate, alpha vantage, online
 Reports need a price for shares and other currencies on their day.
 - In {{More}}, tap {{Prices}}, then + to type one.
 - Or turn on {{Online prices}} with your own free key from Alpha Vantage. Prices are then checked when you ask for it, and never by themselves.
 - Many prices at once can come from a CSV file, under {{Import lists from CSV}}.
+- {{Remove old prices}} takes away many at once, up to a day.
 Each purchase and each exchange also leaves a price of its day.
 @ shares, currencies, csv
 

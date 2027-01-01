@@ -534,6 +534,8 @@ private struct PartnerView: View {
                             Text("None").tag(Guid?.none)
                             ForEach(model.cards, id: \.id) { Text($0.name).tag(Guid?.some($0.id)) }
                         }
+                        LabeledContent("Rate") { TextField("None", text: $card.rate).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
+                        LabeledContent("Hours a day") { TextField("None", text: $card.hours).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
                     } else {
                         TextField("Notes", text: $card.notes, axis: .vertical)
                     }
@@ -563,9 +565,10 @@ private struct PartnerView: View {
                             }
                             if !model.taxRates.isEmpty {
                                 Picker("Usual sales tax", selection: $card.tax) {
-                                    Text("None").tag(Guid?.none)
-                                    ForEach(model.taxRates) { Text(model.name(of: $0)).tag(Guid?.some($0.id)) }
+                                    Text(model.usualTax.map(model.name) ?? say("None")).tag(Guid?.none)
+                                    ForEach(model.taxRates.filter { $0.id != model.usualTax?.id || $0.id == card.tax }) { Text(model.name(of: $0)).tag(Guid?.some($0.id)) }
                                 }
+                                if card.tax == nil, model.usualTax != nil { Toggle("No sales tax", isOn: $card.isUntaxed) }
                                 if card.tax != nil { Toggle("The price includes the tax", isOn: $card.includesTax) }
                             }
                         }

@@ -41,6 +41,7 @@ struct PricesView: View {
                         ContentUnavailableView("No prices yet", systemImage: "chart.line.uptrend.xyaxis", description: Text("With a price, other currencies and shares count in your reports."))
                     }
                 }
+                if !model.sections.isEmpty { Section { NavigationLink("Remove old prices") { OldPricesView(model: model, old: model.newOld()) } } }
                 Section {
                     Toggle("Trading accounts", isOn: Binding(get: { model.hasTrading }, set: { isOn in Task { await model.setTrading(isOn) } })).disabled(model.isWorking)
                 } footer: {
@@ -117,5 +118,50 @@ private struct PriceFormView: View {
         }
         .announces(model.problem)
         .coveredWhenAway(app)
+    }
+}
+
+/// Many at once, up to a day.
+private struct OldPricesView: View {
+    let model: PricesModel
+    @State var old: PricesModel.Old
+    @State private var count: Int?
+    @State private var asks = false
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Form {
+            if let problem = model.problem { Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem) }
+            Section {
+                DatePicker("Up to this day", selection: $old.to, displayedComponents: .date)
+                Picker("Prices of", selection: $old.unit) {
+                    Text("All").tag(UnitCard?.none)
+                    ForEach(model.units) { Text(model.name(of: $0)).tag(UnitCard?.some($0)) }
+                }
+                Picker("Keep", selection: $old.keep) { ForEach(DeleteOldPrices.Keep.allCases) { Text(name(of: $0)).tag($0) } }
+                Toggle("Also prices entered by hand", isOn: $old.alsoTyped)
+            }
+            Section {
+                Button(say("Remove these prices (\(count: count ?? 0))"), role: .destructive) { asks = true }
+                    .disabled((count ?? 0) == 0 || model.isWorking)
+                    .confirmationDialog("Remove these prices? This cannot be undone.", isPresented: $asks, titleVisibility: .visible) {
+                        Button("Remove", role: .destructive) { Task { if await model.delete(old) { dismiss() } } }
+                    }
+            }
+        }
+        .navigationTitle("Remove old prices")
+        .navigationBarTitleDisplayMode(.inline)
+        .announces(model.problem)
+        .task(id: old) { count = await model.count(old) }
+    }
+
+    private func name(of keep: DeleteOldPrices.Keep) -> String {
+        switch keep {
+        case .none: say("None")
+        case .lastOfWeek: say("The last one of each week")
+        case .lastOfMonth: say("The last one of each month")
+        case .lastOfQuarter: say("The last one of each quarter")
+        case .lastOfYear: say("The last one of each year")
+        }
     }
 }

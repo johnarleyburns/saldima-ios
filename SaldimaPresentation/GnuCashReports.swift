@@ -68,6 +68,8 @@ enum GnuCashReports {
         .init("03603f0443494a6fa790b417f35d90d4", "Transaction Breakdown Report", .transactionBreakdown),
         .init("f8921f4e5c284d7caca81e239f468a68", "Tax Schedule Report/TXF Export", .taxReturn),
         .init("4166a20981985fd2b07ff8cb3b7d384e", "Customer Summary", .customerSummary),
+        .init("9cf76bed17f14401b8e3e22d0079cb98", "Receivable Aging", .receivableAging),
+        .init("e57770f2dbca46619d6dac4ac5469b50", "Payable Aging", .payableAging),
         .init("cbba1696c8c24744848062c7f1cf4a72", "Net Worth Barchart", .netWorth),
         .init("d8b63264186b11e19038001558291366", "Net Worth Linechart", .netWorth),
         .init("80769921e87943adade887b9835a7685", "Income/Expense Chart", .incomeAndExpenses),
@@ -227,6 +229,8 @@ enum GnuCashReports {
             "Show date columns", "Show bought columns", "Show sold columns", "Show end columns", "Show realized gain columns", "Show unrealized gain columns", "Show CAGR columns",
             // Trading accounts are not seen here, and what they say stands with the gains.
             "Include Trading Accounts in report", "Include trading accounts total", "Label the trading accounts section",
+            // An address is shown as a whole, and who is no longer active is told where the customers are.
+            "Address Name", "Address 2", "Address 3", "Address 4", "Address Phone", "Address Fax", "Address Email", "Address Source", "Active",
             "Report format", "Negative amount format", "Font family", "Font size", "Template file", "CSS stylesheet file", "Extra Notes", "Show number of shares", "Show prices", "Share decimal places",
         ].contains(name)
     }
@@ -257,6 +261,7 @@ enum GnuCashReports {
         case .securities: (nil, "General/End Date")
         case .assetChart, .liabilityChart: (template.usual.chart.view == .divided ? nil : "General/Start Date", "General/End Date")
         case .trialBalance: ("General/Start of Adjusting/Closing", "General/Date of Report")
+        case .receivableAging, .payableAging: (nil, "General/To")
         case .customerSummary, .taxReturn: ("General/From", "General/To")
         case .shareLots: ("General/Start date", "General/End date")
         default: ("General/Start Date", "General/End Date")

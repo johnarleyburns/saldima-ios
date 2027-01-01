@@ -83,4 +83,21 @@ struct PricesTests {
         await model.load()
         #expect(model.isKnown && !model.isUsed && model.newPrice() == nil)
     }
+
+    @Test("old ones go all at once, and the last of each quarter can stay")
+    func old() async throws {
+        let model = try await open(), euro = try #require(model.units.first { $0.code == "EUR" })
+        var old = model.newOld()
+        #expect(phone.when.dayOf(old.to).rawValue == "2026-12-31")
+        (old.unit, old.alsoTyped) = (euro, true)
+        #expect(await model.count(old) == 4)
+        old.keep = .lastOfYear
+        #expect(await model.count(old) == 3)
+        old.keep = .lastOfQuarter
+        #expect(await model.count(old) == 1)
+        #expect(await model.delete(old))
+        #expect(texts(model, "EUR") == ["Dec 20, 2026: 1.18 USD", "Jun 30, 2026: 1.2025 USD", "Mar 31, 2026: 1.15 USD"])
+        old.keep = .none
+        #expect(await model.delete(old) && texts(model, "EUR").isEmpty && !texts(model, "ACME").isEmpty)
+    }
 }

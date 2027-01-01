@@ -292,6 +292,15 @@ Pirms pirmā apskatiet lapas opcijas: logotipu un dažus vārdus beigās, piemē
 > Pēc iegrāmatošanas kaut kas ir nepareizi? {{Turn back into a draft}}, izmainiet un iegrāmatojiet vēlreiz. Ja klientam tas jau ir, kārtīgāk ir izrakstīt kredītrēķinu.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Numuri, datumi un parastais pārdošanas nodoklis | business
+? skaitītājs, rēķina numurs, prefikss, datuma formāts, noklusējuma nodoklis
+1. Sadaļā {{More}} pieskarieties {{Your business}} un tad {{Numbers, dates and sales tax}}.
+2. Izvēlieties pārdošanas nodokli, ar kuru sākas jauni rēķini.
+3. Izvēlieties, kā datumi izskatās rēķinos.
+4. Pieskarieties numura veidam, lai iestatītu nākamo un to, kas ir ap to.
+Klients ar savu nodokli to saglabā.
+@ invoice, sales-tax
+
 ## customer-pays | Kad klients samaksā | invoices
 ? maksājums, saņemts, apmaksāts rēķins, iemaksa, klienta čeks
 Ja jūsu banka ir saistīta, pagaidiet, līdz nauda parādās sadaļā {{Review}}. Saldima redz, ka tā atbilst neapmaksātam rēķinam. Pieskarieties {{Record payment}}.
@@ -434,7 +443,8 @@ Tas, ko lietojat gadiem, vispirms ir aktīvs. Tā cena pamazām kļūst par izde
 3. Sadaļā {{More}} pieskarieties {{Depreciation}}, tad +. Ierakstiet, cik tas maksāja un kopš kura laika to lietojat, un izvēlieties abus kontus.
 4. Gada beigās pieskarieties {{Enter in the book}}. Tā rodas viens ieraksts par visu, kas ir sarakstā.
 - ASV izīrētu māju noraksta 27,5 gados. Ierakstiet tās cenu bez zemes, bet mēbeles un sadzīves tehniku pievienojiet atsevišķi.
-- Section 179 un īpašo atskaitījumu pievienojat paši. Saldima nezina ierobežojumus automašīnām.
+- Section 179 un īpašo atskaitījumu pievienojat paši. Automašīnai līdz 6000 mārciņām IRS ierobežo, cik skaitās katru gadu. Izvēlieties veidu {{Car, van or truck (5 years)}} un ievadiet, cik no tā ir uzņēmumam.
+- Kaut ko pārdevāt? Ieslēdziet {{Sold or given up}} un ievadiet cenu. Saraksts tad rāda peļņu vai zaudējumus rindu pa rindai kā Form 4797.
 - Citās valstīs izvēlieties {{The same each month, over years of your own}}.
 Piemērs: iekārta par $5,000, kas kalpo piecus gadus, katru gadu dod $1,000 nolietojuma.
 > Nodokļu noteikumi bieži ļauj visu atskaitīt pirmajā gadā vai nosaka kalpošanas laiku katram veidam. Summas jautājiet grāmatvedim, un lai jūsu grāmata tām seko.
@@ -503,9 +513,11 @@ Paredzēts ASV. Katram uzņēmumam turiet savu grāmatu un vēl vienu personīga
 4. Atveriet pārskatu {{Schedule C (US)}}. Tas seko veidlapai rindu pa rindai līdz neto peļņai, ar kolonnu katram laulātajam.
 5. Kopīgojiet to kā PDF vai kā failu nodokļu programmai. Pāra failā ir divas veidlapas.
 - Nolietojums un mājas birojs ir pārskatā, bet ne failā. Ievadiet tos nodokļu programmā.
-- Pārskaitījums uz pensijas vai veselības krājkontu nav izdevumi, tāpēc šajā deklarācijā tā nav.
+- Personīgās naudas grāmatā izvēlieties savus kontus sadaļā {{IRA and HSA accounts}}. Tas, ko tajos iemaksājat no bankas, pēc tam ir pārskatā {{US tax return}}.
 - LLC, kas pieder vienīgi pārim, par individuālo uzņēmēju uzskata tikai štatos ar laulāto kopīgu mantu (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Parasti to raksta vienā Schedule C, tāpēc šeit izvēlieties individuālo uzņēmēju. Jautājiet savam nodokļu konsultantam.
 - Izīrētas mājas un dzīvokļus parasti raksta Schedule E. Izvēlieties {{Rental property (Schedule E)}} un atveriet pārskatu {{Schedule E (US)}}.
+- Vairākas mājas? Pievienojiet katru ar {{Add a property}}. Tai ir sava kolonna. Sadaļā {{Limit for losses}} ievadiet savus ienākumus, jo tie nosaka, cik no īres zaudējumiem skaitās.
+- Ja pārdodat preces, sadaļā {{Goods in stock}} ievadiet, kas jums bija gada beigās.
 > Šī palīdzība skaidro, kā kārtot grāmatas. Tā nav nodokļu konsultācija, un noteikumi dažādās vietās atšķiras.
 @ taxes, equipment, owner
 
@@ -616,12 +628,22 @@ Kad pārdodat, Saldima peļņu aprēķina tā, it kā vispirms aizietu vecākās
 > Pārskats {{Investment gains}} rāda, cik katra līdz šim nopelnījusi.
 @ prices, currencies
 
+## lots | Nošķiriet pirkumus partijās | securities
+? partija, kuras akcijas pārdotas, skatīt partijas, pirkums
+Partija tur kopā to, kas saistīts, piemēram, akciju pirkumu un to pārdošanu.
+1. Atveriet kontu, pieskarieties {{More}} un tad {{Lots}}.
+2. Pieskarieties +, lai izveidotu jaunu partiju, un dodiet tai nosaukumu.
+3. Pieskarieties ierakstam un izvēlieties tam partiju.
+> Rēķinu un maksājumu partijas rodas pašas. Tās var tikai apskatīt.
+@ shares
+
 ## prices | Uzturēt cenas aktuālas | prices
 ? kotācijas, akcijas cena, valūtas kurss, alpha vantage, tiešsaistē
 Pārskatiem vajag akciju un citu valūtu cenu to dienā.
 - Sadaļā {{More}} pieskarieties {{Prices}}, tad +, lai ierakstītu cenu.
 - Vai ieslēdziet {{Online prices}} ar savu bezmaksas Alpha Vantage atslēgu. Tad cenas tiek pārbaudītas, kad to lūdzat, un nekad pašas.
 - Daudz cenu uzreiz var nākt no CSV faila, pie {{Import lists from CSV}}.
+- {{Remove old prices}} uzreiz noņem daudz cenu līdz izvēlētai dienai.
 Katrs pirkums un katra maiņa arī atstāj savas dienas cenu.
 @ shares, currencies, csv
 

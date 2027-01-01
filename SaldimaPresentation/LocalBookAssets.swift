@@ -18,12 +18,20 @@ extension LocalBook {
         let cards = try all.sorted { ($0.since, $0.name) < ($1.since, $1.name) }.map { asset in
             let part = found.parts[asset.id], before = part?.before ?? .zero, now = part?.now ?? .zero
             total = try Money.add(total, now)
-            return ListAssets.Card(asset: asset, before: try Self.cents(before), now: try Self.cents(now), sum: try Self.cents(Money.add(before, now)))
+            let sum = try Money.add(before, now)
+            let sale = asset.until?.hasPrefix("\(year)-") == true && asset.kind.isAmerican ? try DepreciationSale(of: asset, writtenOff: sum).map(Self.sale) : nil
+            return ListAssets.Card(asset: asset, before: try Self.cents(before), now: try Self.cents(now), sum: try Self.cents(sum), sale: sale)
         }
         let entered = try await entry(of: year, notes, in: store).map { entry in
             try Self.cents(entry.splits.filter { $0.value.num > 0 }.reduce(Money.zero) { try Money.add($0, $1.value) })
         }
         return .init(currency: try await currency(of: store), assets: cards, total: try Self.cents(total), entered: entered, isMidQuarter: found.isMidQuarter)
+    }
+
+    private static func sale(_ sale: DepreciationSale) throws -> ListAssets.Sale {
+        .init(
+            price: try cents(sale.price), cost: try cents(sale.cost), writtenOff: try cents(sale.writtenOff), basis: try cents(sale.basis), gain: try cents(sale.gain), usual: try cents(sale.usual),
+            building: try cents(sale.building), rest: try cents(sale.rest), isShort: sale.isShort)
     }
 
     func saveAsset(_ asset: DepreciatedAsset) async throws -> SaveAsset.Reply {
@@ -32,13 +40,17 @@ extension LocalBook {
         asset.name = Self.short(asset.name)
         guard !asset.name.isEmpty else { throw Self.invalid(say("Enter a name.")) }
         guard asset.cost.num > 0, asset.atOnce.num >= 0 else { throw Self.invalid(say("The amount must be more than zero.")) }
-        guard Day(asset.since) != nil, asset.until.map({ $0 >= asset.since && Day($0) != nil }) ?? true else { throw Self.invalid(say("The last day is before the first one.")) }
+        guard Day(asset.since) != nil, (asset.soldFor?.num ?? 0) >= 0, (asset.saleCosts?.num ?? 0) >= 0, asset.until.map({ $0 >= asset.since && Day($0) != nil }) ?? true else { throw Self.invalid(say("The last day is before the first one.")) }
         guard types[asset.expense] == "EXPENSE", types[asset.writtenOff] == "ASSET" else { throw Self.invalid(say("Choose an account.")) }
         (asset.years, asset.allowance) = (min(max(asset.years, 1), 100), min(max(asset.allowance, 0), 100))
         // One that is too large for the sums says so now, and not each time the page opens.
         guard (try? Depreciation(of: [asset], in: 9_999)) != nil else { throw Self.invalid(say("The amounts are too large.")) }
+        if asset.kind == .vehicle { asset.use = min(max(asset.use ?? 100, 1), 100) } else { (asset.use, asset.isHeavy) = (nil, nil) }
         var notes = try taxNotes()
         notes.assets = (notes.assets ?? []).filter { $0.id != asset.id } + [asset]
+        if asset.atOnce.num > 0, let most = try DepreciationLimits.exceeded(by: notes.assets ?? [], in: Int(asset.since.prefix(4)) ?? 0) {
+            throw Self.invalid(say("Section 179 takes no more than \(AmountText.text(try Self.cents(most), currency: "USD")) in this year."))
+        }
         try await save(notes)
         return .init()
     }

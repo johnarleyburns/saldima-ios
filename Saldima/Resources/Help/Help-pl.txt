@@ -290,6 +290,15 @@ Przed pierwszą zajrzyj do opcji strony: Twoje logo i kilka słów na końcu, na
 > Coś jest źle po zaksięgowaniu? {{Turn back into a draft}}, popraw i zaksięguj ponownie. Gdy klient już ją ma, czystsza jest nota kredytowa.
 @ customer-pays, terms, credit-note, sales-tax
 
+## numbers | Numery, daty i zwykły VAT | business
+? licznik, numer faktury, przedrostek, format daty, domyślny podatek
+1. W {{More}} stuknij {{Your business}}, a potem {{Numbers, dates and sales tax}}.
+2. Wybierz VAT, z którym zaczynają się nowe faktury.
+3. Wybierz, jak wyglądają daty na fakturach.
+4. Stuknij rodzaj numeru, aby ustawić następny i to, co stoi wokół niego.
+Klient z własnym podatkiem go zachowuje.
+@ invoice, sales-tax
+
 ## customer-pays | Gdy klient płaci | invoices
 ? płatność, otrzymano, zapłacona faktura, wpłata, czek od klienta
 Jeśli Twój bank jest połączony, poczekaj, aż pieniądze pojawią się w zakładce {{Review}}. Saldima widzi, że pasują do niezapłaconej faktury. Stuknij {{Record payment}}.
@@ -432,7 +441,8 @@ To, czego używasz latami, jest najpierw aktywem. Jego koszt staje się wydatkie
 3. W {{More}} stuknij {{Depreciation}}, a potem +. Wpisz, ile to kosztowało i od kiedy tego używasz, i wybierz oba konta.
 4. Pod koniec roku stuknij {{Enter in the book}}. Powstanie jeden zapis dla wszystkiego na liście.
 - W USA wynajmowany dom amortyzuje się przez 27,5 roku. Wpisz jego koszt bez gruntu, a meble i sprzęt AGD dodaj osobno.
-- Section 179 i odpis specjalny dodajesz samodzielnie. Saldima nie zna limitów dla samochodów.
+- Section 179 i odpis specjalny dodajesz samodzielnie. Dla samochodu do 6000 funtów IRS ogranicza to, co liczy się w każdym roku. Wybierz rodzaj {{Car, van or truck (5 years)}} i wpisz, jaka część służy firmie.
+- Coś zostało sprzedane? Włącz {{Sold or given up}} i wpisz cenę. Lista pokaże zysk lub stratę, wiersz po wierszu jak na Form 4797.
 - W innych krajach wybierz {{The same each month, over years of your own}}.
 Przykład: maszyna za 5000, która służy pięć lat, to 1000 amortyzacji rocznie.
 > Przepisy podatkowe czasem pozwalają odliczyć całość w pierwszym roku albo mają stałe okresy dla każdego rodzaju rzeczy. Zapytaj księgowego o kwoty i niech księga za nimi podąża.
@@ -501,9 +511,11 @@ Dla USA. Prowadź jedną księgę dla każdej firmy i jedną dla prywatnych pien
 4. Otwórz raport {{Schedule C (US)}}. Idzie wiersz po wierszu za formularzem aż do zysku netto, a małżeństwo ma w nim kolumnę dla każdej osoby.
 5. Udostępnij go jako PDF albo jako plik dla programów podatkowych. Dla małżeństwa są w nim dwa formularze.
 - Amortyzacja i biuro w domu są w raporcie, ale nie w pliku. Wpisz je w programie podatkowym.
-- Przelew na konto emerytalne lub zdrowotne konto oszczędnościowe nie jest wydatkiem, więc nie ma go tu w zeznaniu.
+- W księdze prywatnych pieniędzy wybierz konta w {{IRA and HSA accounts}}. To, co wpłacasz na nie z banku, jest potem w raporcie {{US tax return}}.
 - LLC należąca wyłącznie do małżonków liczy się jako jednoosobowa działalność tylko w stanach ze wspólnością majątkową (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Zwykle trafia na jeden Schedule C, więc wybierz tu jednoosobową działalność. Zapytaj doradcę podatkowego.
 - Domy i mieszkania na wynajem trafiają zwykle na Schedule E. Wybierz {{Rental property (Schedule E)}} i otwórz raport {{Schedule E (US)}}.
+- Kilka domów? Dodaj każdy przez {{Add a property}}. Ma własną kolumnę. W {{Limit for losses}} wpisz swój dochód, bo od niego zależy, jaka część straty z wynajmu się liczy.
+- Jeśli sprzedajesz towary, wpisz w {{Goods in stock}}, co było w magazynie na koniec roku.
 > Ta pomoc wyjaśnia, jak prowadzić księgi. Nie jest poradą podatkową, a przepisy różnią się w zależności od miejsca.
 @ taxes, equipment, owner
 
@@ -614,12 +626,22 @@ Przy sprzedaży Saldima oblicza zysk tak, jakby najpierw odchodziły najstarsze 
 > Raport {{Investment gains}} pokazuje, ile dotąd zarobiła każda z nich.
 @ prices, currencies
 
+## lots | Rozdziel zakupy na partie | securities
+? partia, które akcje sprzedano, przejrzyj partie, zakup
+Partia trzyma razem to, co do siebie należy, na przykład zakup akcji i ich sprzedaż.
+1. Otwórz konto, stuknij {{More}}, a potem {{Lots}}.
+2. Stuknij +, aby dodać nową partię, i nadaj jej nazwę.
+3. Stuknij zapis i wybierz dla niego partię.
+> Partie faktur i płatności powstają same. Można je tylko oglądać.
+@ shares
+
 ## prices | Dbaj o aktualne ceny | prices
 ? notowania, kurs akcji, kurs waluty, alpha vantage, internet
 Raporty potrzebują ceny akcji i innych walut na dany dzień.
 - W zakładce {{More}} stuknij {{Prices}}, a potem +, aby wpisać cenę.
 - Albo włącz {{Online prices}} z własnym bezpłatnym kluczem Alpha Vantage. Ceny są wtedy sprawdzane, gdy o to poprosisz, i nigdy same.
 - Wiele cen naraz może pochodzić z pliku CSV, w części {{Import lists from CSV}}.
+- {{Remove old prices}} usuwa wiele naraz, do wybranego dnia.
 Każdy zakup i każda wymiana też zostawiają cenę ze swojego dnia.
 @ shares, currencies, csv
 

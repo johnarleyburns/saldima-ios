@@ -47,11 +47,40 @@ public struct GetTaxReturn: ToolCall, Equatable {
         /// All of income and expenses.
         public let accounts: [Account]
         public let settings: TaxSettings
+        /// Houses and apartments that are rented out, by their numbers.
+        public let houses: [RentalHouse]
+        /// Accounts that can be an IRA or an HSA.
+        public let assets: [Account]
+        /// The one that a return is mostly about on this day.
+        public let year: Int
 
-        public init(filer: String, kind: TaxFilerKind?, accounts: [Account], settings: TaxSettings = .init()) {
-            (self.filer, self.kind, self.accounts, self.settings) = (filer, kind, accounts, settings)
+        public init(filer: String, kind: TaxFilerKind?, accounts: [Account], settings: TaxSettings = .init(), houses: [RentalHouse] = [], assets: [Account] = [], year: Int) {
+            self.assets = assets
+            (self.filer, self.kind, self.accounts, self.settings, self.houses, self.year) = (filer, kind, accounts, settings, houses, year)
         }
     }
+}
+
+/// One with a number that is there already is replaced.
+public struct SaveRentalHouse: ToolCall, Equatable {
+    public static let name = "save_rental_house"
+
+    public let house: RentalHouse
+
+    public init(_ house: RentalHouse) { self.house = house }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
+}
+
+/// Its accounts keep their number.
+public struct DeleteRentalHouse: ToolCall, Equatable {
+    public static let name = "delete_rental_house"
+
+    public let number: Int
+
+    public init(_ number: Int) { self.number = number }
+
+    public struct Reply: Codable, Equatable, Sendable { public init() {} }
 }
 
 /// What the book is for on the return, and how a couple divides its business.
@@ -191,6 +220,14 @@ public struct RunTaxReturn: ToolCall, Equatable {
         }
     }
 
+    public struct Savings: Codable, Equatable, Sendable {
+        public let kind: SavingsKind
+        public let accounts: [Business.Part]
+        public let total: Amount
+
+        public init(kind: SavingsKind, accounts: [Business.Part], total: Amount) { (self.kind, self.accounts, self.total) = (kind, accounts, total) }
+    }
+
     /// One Schedule C or E, with all that the form adds up.
     public struct Business: Codable, Equatable, Sendable {
         public struct Part: Codable, Equatable, Sendable {
@@ -233,8 +270,16 @@ public struct RunTaxReturn: ToolCall, Equatable {
         public let filer: String
         public let settings: TaxSettings
         public let businesses: [Business]
-        /// Houses and apartments, on Schedule E.
+        /// Schedule E, with up to three houses side by side on each, and the sums of all in the part "T" of the last one.
         public let rentals: [Business]
+        /// In the order of the columns. One that nobody entered has no address.
+        public let houses: [RentalHouse]
+        /// Whose forms count.
+        public let year: Int
+        /// The houses lost more than they earned, and nobody entered the income that decides how much of it counts.
+        public let needsIncome: Bool
+        /// What was paid into an IRA or an HSA.
+        public let savings: [Savings]
         public let lines: [Line]
         /// Accounts that are marked, but with no line that fits them.
         public let unplaced: [String]
@@ -245,10 +290,11 @@ public struct RunTaxReturn: ToolCall, Equatable {
         public let complete: Bool
 
         public init(
-            currency: String, filer: String, settings: TaxSettings, businesses: [Business], rentals: [Business] = [], lines: [Line], unplaced: [String], txf: String?, untold: [String], complete: Bool
+            currency: String, filer: String, settings: TaxSettings, businesses: [Business], rentals: [Business] = [], houses: [RentalHouse] = [], needsIncome: Bool = false, savings: [Savings] = [], year: Int, lines: [Line], unplaced: [String], txf: String?, untold: [String], complete: Bool
         ) {
+            self.savings = savings
             (self.currency, self.filer, self.lines, self.unplaced, self.settings, self.businesses) = (currency, filer, lines, unplaced, settings, businesses)
-            (self.txf, self.untold, self.complete, self.rentals) = (txf, untold, complete, rentals)
+            (self.txf, self.untold, self.complete, self.rentals, self.houses, self.year, self.needsIncome) = (txf, untold, complete, rentals, houses, year, needsIncome)
         }
     }
 }
