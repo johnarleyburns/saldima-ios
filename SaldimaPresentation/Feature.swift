@@ -4,7 +4,7 @@ import SaldimaCore
 /// Everything the app can do that has a page of its own, for the tab More and for Find. A new page belongs in here.
 public enum Feature: String, CaseIterable, Identifiable, Sendable {
     case reports, taxReport, severalReports
-    case invoices, customers, vendors, employees, jobs, salesTaxes, terms, business, importInvoices
+    case invoices, customers, vendors, employees, jobs, salesTaxes, terms, business, importInvoices, depreciation
     case scheduled, budget, loan
     case importStatements, reconcile, checks, banks
     case accounts, prices, securities, links, yearClosing, check, bookOptions
@@ -25,7 +25,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         [
             Group(title: say("Help"), features: [.help]),
             Group(title: say("Reports"), features: [.reports, .taxReport, .severalReports]),
-            Group(title: say("Business"), features: [.invoices, .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices]),
+            Group(title: say("Business"), features: [.invoices, .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .depreciation]),
             Group(title: say("Planning"), features: [.scheduled, .budget, .loan]),
             Group(title: say("Bank and cash"), features: [.importStatements, .reconcile, .checks, .banks]),
             Group(title: say("Book"), features: [.accounts, .prices, .securities, .links, .yearClosing, .check, .bookOptions]),
@@ -48,6 +48,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .terms: say("Payment terms")
         case .business: say("Your business")
         case .importInvoices: say("Import invoices and bills")
+        case .depreciation: say("Depreciation")
         case .scheduled: say("Scheduled")
         case .budget: say("Budget")
         case .loan: say("Loan calculator")
@@ -86,6 +87,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .terms: "calendar"
         case .business: "building.2"
         case .importInvoices, .importStatements: "square.and.arrow.down"
+        case .depreciation: "arrow.down.right"
         case .scheduled: "repeat"
         case .budget: "target"
         case .loan: "function"
@@ -123,6 +125,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .terms: say("billing terms, discount, due date")
         case .business: say("company, logo, address")
         case .importInvoices, .importStatements: say("CSV, OFX, QFX, QIF, PDF, MT940, CAMT, download")
+        case .depreciation: say("MACRS, section 179, bonus, equipment, building, Form 4562")
         case .scheduled: say("recurring, repeat, loan, mortgage, since last run")
         case .budget: say("plan, forecast")
         case .loan: say("mortgage, interest, payment, repayment, present value, future value")

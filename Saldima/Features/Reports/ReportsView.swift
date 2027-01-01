@@ -172,6 +172,8 @@ struct ReportView: View {
                     if model.report.isTaxReturn, let session {
                         NavigationLink("Accounts on the return") { TaxReturnView(app: app, model: session.taxReturn()) }
                         if model.report == .taxReturn, model.hasBusinesses { NavigationLink(ReportModel.title(of: .scheduleC), value: Route.report(.scheduleC)) }
+                        if model.report == .taxReturn, model.hasRentals { NavigationLink(ReportModel.title(of: .scheduleE), value: Route.report(.scheduleE)) }
+                        NavigationLink(Feature.depreciation.title, value: Route.feature(.depreciation))
                     }
                 }
             }
@@ -726,7 +728,7 @@ struct ReportPrintView: View {
     }
 }
 
-private struct CsvFile: Transferable {
+struct CsvFile: Transferable {
     let text: String
     let name: String
 

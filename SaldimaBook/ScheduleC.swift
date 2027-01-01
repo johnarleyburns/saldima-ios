@@ -56,7 +56,7 @@ extension TaxSchedule {
             let sheets = line.payers.flatMap(\.sheets)
             if Int(line.code) == TaxLine.reportOnly {
                 for sheet in sheets {
-                    guard let extra = extras[sheet.account] else { continue }
+                    guard let extra = extras[sheet.account], extra.line.form == Self.businessForm else { continue }
                     found[extra.copy, default: [:]][extra.line.line, default: []].append(try part(sheet))
                 }
                 continue
@@ -73,6 +73,47 @@ extension TaxSchedule {
             try Self.form(copy, found[copy] ?? [:], others[copy] ?? [], columns: isCouple ? 3 : 1, showsUnused: showsUnused)
         }
     }
+
+    static let rentalForm = "Schedule E"
+
+    /// One for each house or apartment: the first part of Schedule E, without the names and the limits for losses.
+    public func scheduleE(extras: [Guid: TaxExtraMark] = [:], showsUnused: Bool = false) throws -> [ScheduleC] {
+        var found: [Int: [String: [ScheduleC.Part]]] = [:]
+        for line in lines {
+            let sheets = line.payers.flatMap(\.sheets)
+            if Int(line.code) == TaxLine.reportOnly {
+                for sheet in sheets {
+                    guard let extra = extras[sheet.account], extra.line.form == Self.rentalForm else { continue }
+                    found[extra.copy, default: [:]][extra.line.line, default: []].append(.init(account: sheet.account, amounts: [sheet.total.normalized()]))
+                }
+            } else if let known = line.known, known.form == Self.rentalForm, let place = Self.rentalPlaces[known.code] {
+                found[line.copy, default: [:]][place, default: []] += sheets.map { .init(account: $0.account, amounts: [$0.total.normalized()]) }
+            }
+        }
+        return try found.keys.sorted().map { copy in
+            var rows: [ScheduleC.Row] = []
+            func add(_ line: String, _ name: String) throws -> Money {
+                let parts = found[copy]?[line] ?? [], total = try Self.sum(parts.flatMap(\.amounts))
+                if !parts.isEmpty || showsUnused { rows.append(.init(line: line, name: name, amounts: [total], parts: parts, isSum: false)) }
+                return total
+            }
+            let income = try Money.add(add("3", "Rents received"), add("4", "Royalties received"))
+            var costs = Money.zero
+            for (line, name) in Self.rentalCosts { costs = try Money.add(costs, add(line, name)) }
+            rows.append(.init(line: "20", name: "Total expenses", amounts: [costs.normalized()], parts: [], isSum: true))
+            rows.append(.init(line: "21", name: "Income or loss", amounts: [try Money.subtract(income, costs).normalized()], parts: [], isSum: true))
+            return .init(copy: copy, sections: [.init(part: "E", rows: rows)])
+        }
+    }
+
+    private static let rentalPlaces: [Int: String] = [
+        326: "3", 327: "4", 328: "5", 329: "6", 330: "7", 331: "8", 332: "9", 333: "10", 502: "11", 334: "12", 335: "13", 336: "14", 337: "15", 338: "16", 339: "17", 341: "19",
+    ]
+    private static let rentalCosts = [
+        ("5", "Advertising"), ("6", "Auto and travel"), ("7", "Cleaning and maintenance"), ("8", "Commissions"), ("9", "Insurance"), ("10", "Legal and other professional fees"),
+        ("11", "Management fees"), ("12", "Mortgage interest paid to banks"), ("13", "Other interest"), ("14", "Repairs"), ("15", "Supplies"), ("16", "Taxes"), ("17", "Utilities"),
+        ("18", TaxExtra.rental.name), ("19", "Other"),
+    ]
 
     /// For a couple the file has a form for each of the two: 1 and 2 for the first business, 3 and 4 for the second.
     public func dividedForCouple(_ settings: TaxSettings) throws -> TaxSchedule {

@@ -424,12 +424,16 @@ Magáncélra vásárolt a céges kártyával? A {{Review}} lapon kategóriának 
 > Részvénytársaságnál az ott dolgozó tulajdonosok általában fizetést kapnak. Kérdezze meg a könyvelőjét, az Öné melyik eset.
 @ kinds, payroll, transfer
 
-## equipment | Felszerelés vásárlása és leírása
-? értékcsökkenés, tárgyi eszköz, számítógép, gép, jármű, section 179, leírás
+## equipment | Felszerelés vásárlása és leírása | depreciation
+? értékcsökkenés, tárgyi eszköz, számítógép, gép, jármű, section 179, leírás, MACRS, 4562
 Amit évekig használ, először eszköz. A bekerülési értéke apránként lesz költség.
 1. Vegyen fel egy {{Something you own}} típusú számlát, például Felszerelés néven, és benne egyet a leírt értéknek.
 2. Amikor megveszi, írjon be átvezetést a bankból a Felszerelés számlára.
-3. Évente vagy havonta egyszer írjon be költséget az Értékcsökkenés alá, a leírt érték számlájáról fizetve.
+3. A {{More}} lapon koppintson erre: {{Depreciation}}, majd erre: +. Írja be, mennyibe került és mióta használja, és válassza ki a két számlát.
+4. Az év végén koppintson erre: {{Enter in the book}}. Ez egyetlen tételt készít mindenről, ami a listán van.
+- Az USA-ban a bérbe adott házat 27,5 év alatt írják le. Az értékét a telek nélkül írja be, a bútorokat és háztartási gépeket pedig vegye fel külön.
+- A section 179-et és a különleges levonást Ön adja meg. A Saldima nem ismeri az autókra vonatkozó korlátokat.
+- Más országokban válassza ezt: {{The same each month, over years of your own}}.
 Példa: egy öt évig tartó, 5000 $-os gép évente 1000 $ értékcsökkenés.
 > Az adószabályok gyakran megengedik, hogy az egészet az első évben levonja, vagy típusonként megszabják az időtartamot. Az összegeket kérdezze meg a könyvelőjétől, és a könyve kövesse azokat.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Az USA-hoz. Vezessen külön könyvet minden vállalkozáshoz, és egyet a magá
 5. Ossza meg PDF-ként vagy adóprogramhoz való fájlként. Házaspárnál ebben a fájlban két nyomtatvány van.
 - Az értékcsökkenés és az otthoni iroda a jelentésben benne van, a fájlban nincs. Írja be őket az adóprogramba.
 - A nyugdíj- vagy egészségügyi megtakarítási számlára tett átvezetés nem költség, ezért itt nem kerül a bevallásba.
-- Az a házaspár, amelyé egy LLC-n keresztül a vállalkozás, általában nem vallhat be így. Kivétel néhány vagyonközösségi állam. Kérdezze meg az adótanácsadóját.
+- A kizárólag egy házaspáré LLC csak a vagyonközösségi államokban számít egyéni vállalkozásnak (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Általában egyetlen Schedule C-re kerül, ezért itt egyéni vállalkozást válasszon. Kérdezze meg az adótanácsadóját.
+- A bérbe adott házak és lakások többnyire a Schedule E-re kerülnek. Válassza ezt: {{Rental property (Schedule E)}}, és nyissa meg ezt a jelentést: {{Schedule E (US)}}.
 > Ez a súgó azt magyarázza el, hogyan vezessen könyvet. Nem adótanácsadás, és a szabályok helyenként eltérnek.
 @ taxes, equipment, owner
 

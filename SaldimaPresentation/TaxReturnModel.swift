@@ -48,6 +48,7 @@ public final class TaxReturnModel {
         case .everything: say("Private and business together")
         case .business: say("A sole proprietorship (Schedule C)")
         case .jointVenture: say("A business of a married couple (qualified joint venture)")
+        case .rental: say("Rental property (Schedule E)")
         case .household: say("Private: wages, deductions and contributions")
         }
     }
@@ -73,17 +74,17 @@ public final class TaxReturnModel {
     }
 
     public func words(_ place: TaxPlace) -> String {
-        if let extra = TaxExtra(rawValue: place.code) { return "Schedule C" + (place.copy > 1 ? " (\(place.copy))" : "") + ": " + extra.name }
+        if let extra = TaxExtra(rawValue: place.code) { return extra.form + (place.copy > 1 ? " (\(place.copy))" : "") + ": " + extra.name }
         guard !place.code.isEmpty else { return say("On the return, but without a line") }
         guard !kind.isBusiness, let line = Int(place.code).flatMap(TaxLine.of) else { return ReportModel.title(ofTax: place.code, isKnown: false) }
         return line.form + (place.copy > 1 ? " (\(place.copy))" : "") + ": " + line.name
     }
 
-    /// Lines of Schedule C that have no number in a TXF file.
+    /// Lines of Schedule C and E that have no number in a TXF file.
     public func extras(for account: GetTaxReturn.Account, matching word: String = "") -> [TaxExtra] {
         guard !account.isIncome else { return [] }
         let word = word.trimmingCharacters(in: .whitespaces)
-        return TaxExtra.allCases.filter { word.isEmpty || "Schedule C \($0.name)".localizedStandardContains(word) }
+        return TaxExtra.allCases.filter { word.isEmpty || "\($0.form) \($0.name)".localizedStandardContains(word) }
     }
 
     /// The lines that an account can go on, form by form. A word finds a name, a form or a number.

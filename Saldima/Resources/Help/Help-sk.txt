@@ -424,12 +424,16 @@ Kúpili ste firemnou kartou niečo súkromné? Na karte {{Review}} vyberte ako k
 > V spoločnosti vlastníci, ktorí v nej pracujú, zvyčajne plat dostávajú. Opýtajte sa účtovníka, čo platí pre vás.
 @ kinds, payroll, transfer
 
-## equipment | Kúpte vybavenie a odpisujte ho
-? odpisy, dlhodobý majetok, počítač, stroj, vozidlo, oprávky
+## equipment | Kúpte vybavenie a odpisujte ho | depreciation
+? odpisy, dlhodobý majetok, počítač, stroj, vozidlo, oprávky, MACRS, 4562
 Čo používate roky, je najprv aktívum. Jeho cena sa stáva výdavkom postupne.
 1. Pridajte účet druhu {{Something you own}}, napríklad Vybavenie, a v ňom jeden pre to, čo je odpísané.
 2. Keď vybavenie kúpite, zapíšte prevod z banky na Vybavenie.
-3. Raz za rok alebo za mesiac zapíšte výdavok do Odpisov, zaplatený z účtu pre odpísané.
+3. Na karte {{More}} klepnite na {{Depreciation}} a potom na +. Napíšte, koľko to stálo a odkedy to používate, a vyberte oba účty.
+4. Na konci roka klepnite na {{Enter in the book}}. Vznikne jeden zápis za všetko v zozname.
+- V USA sa prenajímaný dom odpisuje 27,5 roka. Napíšte jeho cenu bez pozemku a nábytok a spotrebiče pridajte zvlášť.
+- Section 179 a osobitný odpis pridávate sami. Saldima nepozná limity pre autá.
+- V iných krajinách vyberte {{The same each month, over years of your own}}.
 Príklad: stroj za 5000, ktorý vydrží päť rokov, znamená 1000 odpisov ročne.
 > Daňové pravidlá niekedy dovoľujú odpočítať všetko v prvom roku alebo majú pre každý druh veci pevný čas. Na sumy sa opýtajte účtovníka a nechajte knihu, nech sa nimi riadi.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Pre USA. Pre každú firmu veďte jednu knihu a jednu pre svoje súkromné penia
 5. Zdieľajte ju ako PDF alebo ako súbor pre daňový program. Pre manželov sú v tomto súbore dva formuláre.
 - Odpisy a domáca kancelária sú v zostave, ale nie v súbore. Zadajte ich v daňovom programe.
 - Prevod na dôchodkový alebo zdravotný sporiaci účet nie je výdavok, takže sa tu do priznania nedostane.
-- Manželia, ktorí firmu vlastnia cez LLC, takto zvyčajne priznanie podať nemôžu. Výnimkou je niekoľko štátov so spoločným majetkom manželov. Opýtajte sa daňového poradcu.
+- LLC, ktorá patrí iba manželom, sa počíta ako živnosť jednotlivca len v štátoch so spoločným majetkom manželov (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Zvyčajne patrí na jeden Schedule C, preto tu vyberte živnosť jednotlivca. Opýtajte sa daňového poradcu.
+- Prenajímané domy a byty patria väčšinou na Schedule E. Vyberte {{Rental property (Schedule E)}} a otvorte zostavu {{Schedule E (US)}}.
 > Táto pomoc vysvetľuje, ako viesť knihy. Nie je to daňové poradenstvo a pravidlá sa miesto od miesta líšia.
 @ taxes, equipment, owner
 

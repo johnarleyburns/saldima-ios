@@ -191,7 +191,7 @@ public struct RunTaxReturn: ToolCall, Equatable {
         }
     }
 
-    /// One Schedule C, with all that the form adds up.
+    /// One Schedule C or E, with all that the form adds up.
     public struct Business: Codable, Equatable, Sendable {
         public struct Part: Codable, Equatable, Sendable {
             public let id: Guid
@@ -233,6 +233,8 @@ public struct RunTaxReturn: ToolCall, Equatable {
         public let filer: String
         public let settings: TaxSettings
         public let businesses: [Business]
+        /// Houses and apartments, on Schedule E.
+        public let rentals: [Business]
         public let lines: [Line]
         /// Accounts that are marked, but with no line that fits them.
         public let unplaced: [String]
@@ -243,10 +245,10 @@ public struct RunTaxReturn: ToolCall, Equatable {
         public let complete: Bool
 
         public init(
-            currency: String, filer: String, settings: TaxSettings, businesses: [Business], lines: [Line], unplaced: [String], txf: String?, untold: [String], complete: Bool
+            currency: String, filer: String, settings: TaxSettings, businesses: [Business], rentals: [Business] = [], lines: [Line], unplaced: [String], txf: String?, untold: [String], complete: Bool
         ) {
             (self.currency, self.filer, self.lines, self.unplaced, self.settings, self.businesses) = (currency, filer, lines, unplaced, settings, businesses)
-            (self.txf, self.untold, self.complete) = (txf, untold, complete)
+            (self.txf, self.untold, self.complete, self.rentals) = (txf, untold, complete, rentals)
         }
     }
 }

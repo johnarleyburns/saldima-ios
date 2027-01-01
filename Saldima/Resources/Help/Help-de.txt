@@ -424,12 +424,16 @@ Mit der Firmenkarte etwas Privates gekauft? Wähle unter {{Review}} Privatentnah
 > In einer Kapitalgesellschaft bekommen mitarbeitende Inhaber meist doch ein Gehalt. Frag deine Steuerberatung, was für dich gilt.
 @ kinds, payroll, transfer
 
-## equipment | Geräte kaufen und abschreiben | -
-? Abschreibung, AfA, Anlagevermögen, Computer, Maschine, Fahrzeug, GWG
+## equipment | Geräte kaufen und abschreiben | depreciation
+? Abschreibung, AfA, Anlagevermögen, Computer, Maschine, Fahrzeug, GWG, MACRS, 4562
 Was du jahrelang benutzt, ist zuerst Vermögen. Seine Kosten werden nach und nach zur Ausgabe.
 1. Lege ein Konto der Art {{Something you own}} an, etwa Geräte, und darin eins für das, was abgeschrieben ist.
 2. Beim Kauf trägst du eine Umbuchung von der Bank zu Geräte ein.
-3. Trage einmal im Jahr oder im Monat eine Ausgabe unter Abschreibung ein, bezahlt von dem Konto für das Abgeschriebene.
+3. Tippe in {{More}} auf {{Depreciation}} und dann auf +. Gib ein, was es gekostet hat und seit wann du es nutzt, und wähle die beiden Konten.
+4. Tippe am Jahresende auf {{Enter in the book}}. Daraus wird eine Buchung für alles auf der Liste.
+- In den USA wird ein vermietetes Haus über 27,5 Jahre abgeschrieben. Gib die Kosten ohne das Grundstück ein und füge Möbel und Hausgeräte einzeln hinzu.
+- Section 179 und die Sonderabschreibung trägst du selbst ein. Die Grenzen für Autos kennt Saldima nicht.
+- Wähle in anderen Ländern {{The same each month, over years of your own}}.
 Beispiel: Eine Maschine für 5.000 €, die fünf Jahre hält, macht 1.000 € Abschreibung im Jahr.
 > Steuerregeln erlauben manchmal, alles im ersten Jahr abzusetzen, oder schreiben feste Zeiten vor. Lass dir die Beträge von deiner Steuerberatung geben und richte dein Buch danach.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Für die USA. Führe ein Buch für jeden Betrieb und eins für dein privates Gel
 5. Teile ihn als PDF oder als Datei für Steuerprogramme. Bei einem Ehepaar enthält sie zwei Formulare.
 - Abschreibungen und das Arbeitszimmer stehen im Bericht, aber nicht in der Datei. Gib sie im Steuerprogramm ein.
 - Eine Umbuchung auf ein Konto für Altersvorsorge oder Gesundheit ist kein Aufwand. Deshalb steht sie hier nicht in der Erklärung.
-- Ein Ehepaar, dem der Betrieb über eine LLC gehört, kann das meist nicht so machen. Einige Staaten mit Gütergemeinschaft sind eine Ausnahme. Frag deine Steuerberatung.
+- Eine LLC, die einem Ehepaar allein gehört, zählt nur in Staaten mit Gütergemeinschaft (AZ, CA, ID, LA, NV, NM, TX, WA, WI) als Einzelunternehmen. Sie kommt meist auf ein einziges Schedule C, wähle hier also ein Einzelunternehmen. Frag deine Steuerberatung.
+- Vermietete Häuser und Wohnungen gehören meist auf Schedule E. Wähle {{Rental property (Schedule E)}} und öffne den Bericht {{Schedule E (US)}}.
 > Diese Hilfe erklärt, wie man Bücher führt. Sie ist keine Steuerberatung, und die Regeln sind überall anders.
 @ taxes, equipment, owner
 

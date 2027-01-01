@@ -21,8 +21,10 @@ struct SaldimaApp: App {
         var assistantSecret: any AssistantSecret = AssistantKeychain()
         var quoteSecret: any AssistantSecret = QuoteKeychain()
         var germanBanks = FinTSRegistration.number(from: Bundle.main.object(forInfoDictionaryKey: "SaldimaGermanBanks") as? String ?? "")
+        var clock = SystemClock()
         #if DEBUG
         if TapTestBook.isWanted {
+            clock = TapTestBook.clock
             (books, vault) = (TapTestBook.folder(), TapTestVault())
             (germanBanks, bankKeys) = (TapTestGermanBank.registration, TapTestGermanBank.Keys())
             (transport, assistantSecret, quoteSecret) = (TapTestAssistant(), TapTestAssistant.Secret(), TapTestAssistant.Secret())
@@ -58,7 +60,7 @@ struct SaldimaApp: App {
                 apple: AppleCloudAssistant.ifOffered,
                 help: .ofThisApp,
                 cryptography: cryptography,
-                clock: SystemClock()
+                clock: clock
             ),
             sourceCommit: Bundle.main.object(forInfoDictionaryKey: "SaldimaSourceCommit") as? String ?? "",
             lockDelay: stored.flatMap(LockDelay.init) ?? .standard

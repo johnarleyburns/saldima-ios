@@ -1,0 +1,767 @@
+% SPDX-License-Identifier: AGPL-3.0-only
+% The help of Saldima, written for it and taken from nowhere else.
+% "# " begins a group, "## id | title | feature" a page, "? " words that also find it, "1. " a step, "- " a point,
+% "> " something good to know, "@ " pages that go with it. {{Words}} are the words of a button, in the language of the app.
+
+# İlk addımlar
+
+## saldima | Saldima nə edir
+? haqqında, məxfilik, hesab, qiymət, internetsiz
+Saldima ailənin və ya kiçik biznesin kitablarını iPhone-unuzda aparır. Kitabda hesablarınız, onlara girən və çıxan hər şey, fakturalarınız və alış fakturalarınız, bütün bunlardan alınan hesabatlar olur.
+Nə giriş var, nə də server. Kitab bu iPhone-da, kodunuzla şifrələnmiş bir fayldır. Kompüterdəki GnuCash-in istifadə etdiyi fayl növüdür, ona görə istənilən vaxt özünüzlə apara bilərsiniz.
+- {{Accounts}} nəyə sahib və nə qədər borclu olduğunuzu, nə qazanıb nə xərclədiyinizi göstərir.
+- {{Review}} bölməsində bankınızdan gələn əməliyyatlar kateqoriya gözləyir.
+- {{Receipts}} qəbzlərinizin şəkillərini saxlayır.
+- {{More}} Saldima-nın bacardığı hər şeyi sadalayır.
+- {{Find}} kitabınızda, bütün funksiyalarda və bu yardımda axtarır.
+> Kitabınız yalnız bu iPhone-dadır. İlk həftədə ehtiyat nüsxəsi qurun.
+@ start, double, backup
+
+## start | Yeni kitaba başlayın | -
+? yeni, başlamaq, qurmaq, hesablar planı, şablon, nümunə
+1. {{Accounts}} bölməsində yuxarı solda kitablara, sonra {{Start a new book}} düyməsinə toxunun.
+2. Ona ad verin, məsələn, biznesinizin adını, və gündəlik istifadə etdiyiniz valyutanı seçin.
+3. İşinizə yaxın olan {{Starting accounts}} seçin. Sonra hər birini dəyişə bilərsiniz.
+4. {{Start}} düyməsinə toxunun.
+Sonra bu gün nəyiniz olduğunu daxil edin: hər bank hesabını, kartı və krediti {{Show all accounts}} siyahısından açın və ya + ilə əlavə edin, qalığını isə {{In it so far}} və ya {{Owed so far}} altında yazın.
+> Başlanğıc günü seçin, məsələn, ayın və ya ilin birini. Ondan əvvəlki hər şey həmin ilk qalıqlarda cəmlənir.
+Əvvəlcə baxmaq istəyirsinizsə, nümunə kitabı açın. İçində heç nə həqiqi deyil və onu {{Settings}} altında çıxara bilərsiniz.
+@ double, accounts, link, backup
+
+## open | GnuCash kitabını açın | -
+? idxal, gnucash faylı, kompüter, xml, sqlite, köçürmək
+1. GnuCash faylını “Fayllar” tətbiqinin gördüyü yerə qoyun, məsələn, iCloud Drive-a.
+2. {{Accounts}} bölməsində yuxarı solda kitablara, sonra {{Open a GnuCash file or backup}} düyməsinə toxunun.
+3. Faylı seçin.
+Saldima surət üzərində işləyir. Saldima-dan onunla uyğun saxlamağı istəməsəniz, ilkin faylınız dəyişmir.
+> XML və SQLite kimi saxlanmış fayllar açılır. Kitabınız MySQL və ya PostgreSQL bazasındadırsa, əvvəlcə onu kompüterdəki GnuCash-də XML kimi saxlayın.
+@ step, backup
+
+## double | İkili yazılış necə işləyir
+? debet, kredit, mühasibat, əsaslar, qalıq, tənlik, öyrənmək
+Pul heç vaxt yoxdan yaranmır və yox olmur. Bir hesabdan başqasına keçir. Ona görə hər yazılışın ən azı iki tərəfi var və onların cəmi həmişə sıfırdır.
+- Kartla $20-lıq kağız alırsınız: ofis ləvazimatında $20 artıq, kart borcunda $20 artıq.
+- Müştəri sizə $500 ödəyir: bankda $500 artıq və $500 gəlir.
+- Əmanətə $300 köçürürsünüz: bir hesabda $300 az, o birində $300 artıq. Heç nə qazanılmayıb və xərclənməyib.
+Sahib olduğunuzdan borcunuzu çıxsanız, qalan sizindir. Mühasiblər buna kapital deyir. Gəlir onu artırır, xərclər azaldır.
+Saldima-da debet və kredit sözləri sizə lazım deyil. İstəyənlər üçün: debet sahib olduğunuzu və xərcləri artırır, kredit borcunuzu, kapitalı və gəliri artırır.
+> İki tərəfin cəmi sıfır olmasa, nəsə unudulub. Saldima belə yazılışı saxlamır.
+@ accounts, expense, kinds
+
+## kinds | Hesabların beş növü
+? aktiv, öhdəlik, kapital, gəlir, xərc, növ, kateqoriya
+- Aktivlər sahib olduğunuz şeylərdir: bank hesabları, nağd pul, avadanlıq və müştərilərin sizə hələ olan borcu.
+- Öhdəliklər sizin borcunuzdur: kredit kartları, kreditlər, topladığınız vergilər və ödəmədiyiniz alış fakturaları.
+- Kapital sizə qalandır: qoyduğunuz, götürdüyünüz və əvvəlki illərin mənfəəti.
+- Gəlir pulun haradan gəldiyidir: satış, haqlar, faiz.
+- Xərclər pulun nəyə getdiyidir: icarə, ləvazimat, səyahət.
+Aktivlərin, öhdəliklərin və kapitalın istənilən gün qalığı olur. Bu, balans hesabatınızdır. Gəlir və xərclər bir müddət üçün, məsələn, bir ay üçün sayılır. Bu, mənfəət və zərər hesabatınızdır.
+> Kateqoriya da hesabdır. Saldima kateqoriya istəyəndə gəlir və xərc hesablarınızı göstərir.
+@ double, accounts, balance-sheet, income-statement
+
+## accounts | Hesabları əlavə edin və düzün | accounts
+? yeni hesab, hesablar planı, kateqoriya, ad dəyişmək, köçürmək, silmək, gizlətmək, qrup, kod
+1. {{Accounts}} bölməsində {{Show all accounts}}, sonra yuxarıda yeni hesab düyməsinə toxunun.
+2. Ad yazın və növünü seçin.
+3. {{Inside}} altında aid olduğu hesabı seçin, məsələn, Xərclər.
+4. {{Save}} düyməsinə toxunun.
+Hesabı dəyişmək üçün siyahıda barmağınızı onun üstündə saxlayın və {{Edit account}} seçin. Orada içindəki hesabları nömrələyə, ona rəng verə, gizlədə və ya silə də bilərsiniz. Əməliyyatları varsa, onların hara keçəcəyi sizdən soruşulur.
+- Az hesabı aparmaq asandır. Yekununu hesabatda görmək istəyəndə yenisini əlavə edin.
+- Yalnız başqalarını qruplaşdıran hesab özü əməliyyat qəbul etmir.
+- Daha istifadə etmədiyinizi gizlədin. Tarixçəsi qalır.
+{{All accounts}} menyusundakı {{Add starting accounts…}} həyatınızın başqa hissəsi üçün hesablar əlavə edir, məsələn, biznes və ya icarəyə verilən ev üçün. Mövcud olanlar olduğu kimi qalır.
+@ kinds, limits, merge
+
+# Hər gün
+
+## expense | Xərc və ya gəlir daxil edin | -
+? əlavə, yeni yazılış, qeyd, xərcləmək, alış, satış, əllə, əməliyyat
+1. {{Accounts}} bölməsində yuxarıda + işarəsinə toxunun.
+2. {{Expense}}, {{Income}} və ya {{Transfer}} seçin.
+3. Məbləği və nə üçün olduğunu yazın.
+4. Hansı hesabdan və ya hansı hesaba ödənildiyini və kateqoriyanı seçin.
+5. Tarixi yoxlayın və {{Save}} düyməsinə toxunun.
+{{More}} altında nömrə, məsələn, çek nömrəsi və qeydlər əlavə edə bilərsiniz.
+> Bankınız əlaqəlidirsə, bu yalnız nağd pul və bankın görmədiyi şeylər üçün lazımdır. Qalan hər şey {{Review}} bölməsinə gəlir.
+@ split, transfer, receipt, review
+
+## split | Bir ödənişi bir neçə kateqoriyaya bölün | -
+? bir neçə, bölmək, hissələr, supermarket, bir neçə kateqoriya
+Bir qəbzdə çox vaxt birdən artıq şey olur: ofis üçün kağız və nahar.
+1. Yeni yazılışa başlayın və ya mövcud olanı açıb {{Edit}} düyməsinə toxunun.
+2. {{Split…}} düyməsinə toxunun.
+3. Hər sətrə kateqoriya və məbləğ verin. Orada nəsə yazanadək son sətir qalanı götürür.
+4. Daha çox sətir üçün {{Add a line}}, hissələr bütövü verəndə {{Save}} düyməsinə toxunun.
+@ expense, sales-tax
+
+## transfer | Öz hesablarınız arasında pul köçürün | -
+? köçürmə, əmanət, kredit kartını ödəmək, bankomat, nağd pul çıxarmaq
+Pul köçürmək nə gəlirdir, nə xərc, ona görə kateqoriyası yoxdur.
+1. Yeni yazılışa başlayın və {{Transfer}} seçin.
+2. Pulun haradan gəlib hara getdiyini seçin.
+3. Məbləği yazın və {{Save}} düyməsinə toxunun.
+Bunu belə hallarda istifadə edin:
+- kredit kartını bank hesabından ödəyəndə. Aldığınız şey alındığı gün artıq xərc olmuşdu.
+- bankomatdan nağd pul çıxaranda: bankdan nağd pula.
+- əmanətə pul qoyanda.
+> Hər iki hesab əlaqəlidirsə, hər bank öz tərəfini bildirir. Birini köçürmə kimi qeyd edin, o birini {{Review}} bölməsində onunla uyğunlaşdırın.
+@ review, match, owner
+
+## change | Yazılışı dəyişin, kopyalayın, etibarsız edin və ya silin | -
+? düzəliş, səhv, geri qaytarmaq, silmək, yanlış
+Yazılışı hesabından və ya {{Find}} ilə açın.
+- {{Edit}} onda istənilən şeyi dəyişir.
+- Nöqtələrin altındakı {{Copy}} eynisindən yenisini başlayır.
+- {{Void…}} yazılışı və səbəbini saxlayır, amma o sayılmır. Bunu geri qaytara bilərsiniz.
+- {{Reverse…}} eyni məbləğləri başqa gündə əks istiqamətdə daxil edir, buna isə toxunmur. Bitmiş ay üçün istifadə edin.
+- {{Delete…}} onu həmişəlik çıxarır.
+> Başqalarının sonra soruşa biləcəyini etibarsız edin, məsələn, heç vaxt nağdlaşdırılmayan çeki. Sadəcə səhv yazılanı silin.
+Fakturanın yaratdığı yazılış fakturada dəyişdirilir ki, ikisi eyni qalsın.
+@ locked, reconcile
+
+## receipt | Qəbzləri saxlayın | links
+? şəkil, skan, sübut, kamera, yoxlama, çek
+1. {{Receipts}} bölməsində + işarəsinə toxunub şəkil çəkin və ya mövcud olanı seçin.
+2. Saldima ondan yekunu, günü və mağazanı telefonun özündə oxuyur. Yoxlayın.
+3. Kateqoriyanı və nədən ödənildiyini seçin, sonra {{Save}} düyməsinə toxunun.
+Alış artıq kitabınızdadırsa, Saldima onu göstərir və şəkli ona əlavə edə bilərsiniz.
+İstənilən yazılışı açıb orada {{Add photo}} düyməsinə də toxuna bilərsiniz.
+{{Linked files and pages}} veb-səhifə və ya kompüterinizdəki faylla əlaqəli bütün yazılış və fakturaları sadalayır.
+> Şəkillər kitabınızla birlikdə saxlanır. Onlar ehtiyat nüsxələrində və {{Save a copy to Files}} ilə alınan zip faylında var.
+@ expense, backup
+
+## find | İstənilən şeyi tapın
+? axtarış, harada, məbləğ, süzgəc
+{{Find}} bölməsini açıb yazın.
+- Ad, qısa qeyd və ya nömrə yazılışları tapır: "təsərrüfat mağazası", "1042".
+- Məbləğ onun olduğu hər yazılışı tapır: "31.98".
+- "satış vergisi" kimi sözlər bunu edən səhifəni, hesabatı və bu yardımı tapır.
+Yuxarıdakı süzgəc yazılışları hesaba, müddətə, məbləğ aralığına və üzləşdirilib-üzləşdirilmədiyinə görə daraldır. Heç nə yazmadan da istifadə edə bilərsiniz.
+@ change
+
+## repeat | Təkrar-təkrar gələn yazılışlar | scheduled
+? cədvəl, təkrarlanan, icarə, abunə, aylıq, avtomatik, xatırlatma
+İcarə haqqı, maaş və ya abunə yalnız bir dəfə yazılmalıdır.
+1. {{More}} bölməsində {{Scheduled}}, sonra + işarəsinə toxunun.
+2. Yazılışı həmişəki kimi doldurun.
+3. Nə qədər tez-tez gəldiyini və nə vaxt bitdiyini seçin.
+4. Saldima-nın onu günündə özü daxil edəcəyinə, yoxsa əvvəlcə sizə göstərəcəyinə qərar verin.
+Mövcud yazılışı açıb nöqtələrin altında {{Repeat…}} düyməsinə də toxuna bilərsiniz.
+Hazır olanlar {{Scheduled}} bölməsinin yuxarısındadır. {{Enter}} və ya yalnız bu dəfə üçün {{Skip}} düyməsinə toxunun.
+> Ödənişi bankınız da bildirirsə, iki dəfə sayılmasın deyə onları {{Review}} bölməsində uyğunlaşdırın.
+@ loan, budget, match
+
+# Bank və kartlar
+
+## link | Bankınızı əlaqələndirin | banks
+? qoşmaq, simplefin, avtomatik, endirmə, sinxronlaşdırma
+Əlaqəli bank yeni əməliyyatları {{Review}} bölməsinə gətirir. Saldima onları oxuya bilər. Heç vaxt pul köçürə bilməz.
+1. {{More}} bölməsində {{Linked banks}}, sonra {{Link a bank}} düyməsinə toxunun.
+2. Bankınızın ölkəsini seçin. Səhifə orada nəyin işlədiyini göstərir.
+3. ABŞ və Kanadada SimpleFIN-in saytında qeydiyyatdan keçin, bankınızı orada qoşun və quraşdırma kodunu kopyalayın.
+4. Kodu Saldima-ya yerləşdirin.
+5. Bankın hər hesabı üçün kitabınızdakını seçin və ya yenisini yaratdırın.
+SimpleFIN kiçik haqqı olan ayrıca xidmətdir. Saldima-nın onunla razılaşması yoxdur və bundan heç nə qazanmır.
+Saldima bankınızdan yalnız {{Check bank now}} düyməsinə toxunanda və ya bank əlaqələndirəndə soruşur.
+> Bankınız üçün xidmət yoxdur? Çıxarışları onun saytından endirib idxal edin. Qalanı eyni işləyir.
+@ german-bank, import, review
+
+## german-bank | Almaniya bankını əlaqələndirin | banks
+? fints, hbci, tan, pin, blz, sparkasse, volksbank, almaniya
+Saldima Almaniya bankları ilə FinTS vasitəsilə birbaşa, vasitəçisiz danışır və yalnız oxuyur.
+1. {{More}} bölməsində {{Linked banks}}, sonra {{Link a bank}} düyməsinə toxunun və Almaniyanı seçin.
+2. Səkkiz rəqəmli bank nömrəsini, internet bank üçün istifadəçi adınızı və PIN kodunuzu yazın.
+3. Bankınız siyahıda yoxdursa, FinTS ünvanını da yazın. O, bankın yardım səhifələrindədir.
+4. {{Connect}} düyməsinə toxunun və TAN ilə və ya bankınızın tətbiqində təsdiqləyin.
+5. Hesabları seçin və {{Link}} düyməsinə toxunun.
+Əksər banklar bir neçə aydan sonra yenidən təsdiq istəyir. Bu, onların qaydasıdır.
+> PIN kodu Keychain-də yalnız istəsəniz saxlayın. Saxlamasanız, onu hər dəfə yazırsınız.
+@ link, review
+
+## import | Çıxarış idxal edin | importStatements
+? csv, ofx, qfx, qif, pdf, mt940, camt, endirmə, yükləmə, çıxarış
+1. Bankınızın saytında bir hesabın əməliyyatlarını endirin. Ən yaxşısı QFX və ya OFX, sonra QIF və ya CSV-dir.
+2. {{Review}} və ya {{More}} bölməsində {{Import statements}} düyməsinə toxunub faylları seçin. Bir neçəsini birdən seçə bilərsiniz.
+3. Aid olduqları hesabı seçin və ilk sətirlərə baxın. Mədaxil və məxaric yerini dəyişibsə, {{Turn around}} düyməsinə toxunun.
+4. {{Add}} düyməsinə toxunun. Əməliyyatlar {{Review}} bölməsində gözləyir.
+Üst-üstə düşən faylları idxal edə bilərsiniz. Əvvəllər gələnlər kənarda qalır.
+> Yalnız PDF varsa, onu öz açarınızla köməkçi oxuya bilər. Saldima hər şeyin son qalıqla qəpiyinədək uyğun gəldiyini yoxlayır. Uyğun gəlmirsə, heç nə götürülmür.
+@ review, reconcile, assistant, year
+
+## review | Yeni əməliyyatları yerləşdirin | -
+? kateqoriyalamaq, gələnlər, təsdiqləmək, kateqoriya, gözləyən, təklif
+Bankınızdan və idxal edilən fayllardan gələn hər şey {{Review}} bölməsində gözləyir və yalnız siz təsdiqləyəndə sayılır.
+1. Təklif edilən kateqoriyaya baxın. Saldima eyni mağaza üçün əvvəl nə seçdiyinizdən öyrənir.
+2. Başqasını seçmək üçün ona toxunun.
+3. {{Confirm}} düyməsinə toxunun və ya kateqoriyası olanların hamısını birdən təsdiqləyin.
+- {{Match}} onu kitabınızda artıq olan bir şeyə bağlayır ki, iki dəfə sayılmasın.
+- {{Record payment}} onunla ödənilməmiş fakturanı ödəyir.
+- {{Skip}} onu kənarda saxlayır. {{Skipped}} altından geri qaytara bilərsiniz.
+> Həftədə on dəqiqə mart ayında bütöv bir gündən asandır.
+@ match, customer-pays, transfer
+
+## match | Nəsə kitabda iki dəfə olanda | -
+? təkrar, ikili, iki dəfə, uyğunlaşdırma, eyni
+Bu, alışı əllə daxil edəndə, bank isə sonradan bildirəndə olur.
+{{Review}} bölməsində Saldima kitabınızda artıq olana oxşayanı işarələyir: eyni hesab və məbləğ, arada ən çox üç gün.
+- İkisini bir-birinə bağlamaq üçün {{Match}} düyməsinə toxunun. Heç nə əlavə olunmur, kateqoriyanız və qəbziniz qalır.
+- Eyni şeyi həqiqətən iki dəfə almısınızsa, {{Not the same}} düyməsinə toxunun.
+- Uyğun gələnlər çoxdursa, hamısını bir toxunuşla edə bilərsiniz.
+Hər ikisi artıq kitabınızdadırsa, qəbzi olmayanı açıb silin.
+@ review, change
+
+## reconcile | Kitabınızı çıxarışla yoxlayın | reconcile
+? üzləşdirmə, qalıq, işarə, çıxarış, ay sonu, bağlanış
+Üzləşdirmə kitabınızla bankın eyni şeyi dediyini sübut edir. Bunu hər bank hesabı və kart üçün ayda bir dəfə edin.
+1. {{More}} bölməsində {{Reconcile}} düyməsinə toxunub hesabı seçin.
+2. Çıxarışdakı tarixi və son qalığı yazın.
+3. Çıxarışda olan hər şeyi işarələyin. Bankın təsdiqlədikləri artıq işarələnib.
+4. {{It adds up}} yazılanda {{Finish}} düyməsinə toxunun.
+Vaxt çatmır? {{Close}} düyməsinə toxunun və işarələri sonraya saxlayın.
+- {{Enter what is missing}} qalan məbləğlə yeni yazılış açır, yalnız çıxarışın bildiyi komissiya və ya faiz üçün.
+- Sətrə toxunub saxlayanda görünən {{Show the entry}} onu açır ki, düzəldə biləsiniz.
+- {{With the accounts inside}} bir neçə hesabı əhatə edən bir çıxarış üçündür. Səhmləri də üzləşdirmək olar: brokerin dediyi sayı yazın.
+> Yalnız bir neçəsi qalıbsa, {{Find what adds up}} onların bütün kombinasiyalarını yoxlayır və uyğun gələni işarələyir.
+@ difference, import, limits
+
+## difference | Uyğun gəlməyəndə
+? fərq, səhv, xəta, uyğunsuzluq, balanssız
+Qalan fərqə baxın. O, çox vaxt nəyin səhv olduğunu göstərir.
+- Bir əməliyyatın məbləğidir: o çatışmır və ya kitabda iki dəfədir.
+- Bir məbləğin iki mislidir: əks istiqamətdə daxil edilib, məxaric yox, mədaxil kimi.
+- 9-a bölünür: iki rəqəm yerini dəyişib, məsələn, 45 əvəzinə 54.
+- Kiçikdir və hər ay gəlir: daxil edilməmiş bank komissiyası və ya faiz.
+İlk qalığı da yoxlayın. Son çıxarışınızdakı deyilsə, üzləşdirilmiş bir şey sonradan dəyişdirilib və ya silinib.
+> Fərqi {{Find}} bölməsində yazın. Həmin məbləğ bütün kitabınızda axtarılır.
+Bank hesabının və ya kartın yuxarısındakı {{Balances}} bu gün nə qədər olduğunu göstərir: daxil edilən hər şeylə, bankın təsdiqlədiyi və üzləşdirilənlə.
+@ reconcile, match, change
+
+## checks | Çeklər çap edin | checks
+? çek, çap, çeklə ödəmək
+1. {{More}} bölməsində {{Print checks}} düyməsinə toxunub bank hesabını seçin.
+2. Ödənişləri seçin. Bir ödəniş üçün onu açıb nöqtələrin altında {{Print check}} düyməsinə toxunun.
+3. Çeklərinizin tərtibatını və vərəqdə hansının birinci olduğunu seçin.
+4. Adi kağıza çap edib çekin üstünə tutun. {{Options}} altında hər şeyi bir az sürüşdürə bilərsiniz.
+> Printeri səhifəyə sığdırmağa yox, 100%-ə qoyun.
+@ bill, change
+
+## cash | Kiçik kassa saxlayın
+? kassa, nağd pul, bankomat, bəxşiş, kiçik məbləğlər
+1. Yoxdursa, {{Cash}} növündə hesab əlavə edin.
+2. Bankdan pul çıxaranda bankdan ona köçürmə daxil edin.
+3. Ondan ödədiyinizi hər hansı başqa xərc kimi daxil edin.
+Nağd pulu arabir sayın. Kitabın dediyindən azdırsa, fərqi xərc kimi daxil edin, məsələn, Digər altında.
+> Hər məbləğ üçün qəbz mükəmməl saymadan qiymətlidir.
+@ transfer, receipt
+
+# Biznesiniz üçün dərsliklər
+
+## business-start | Biznesin kitablarını qurun
+? başlamaq, kiçik biznes, frilanser, özünüməşğul, fərdi sahibkar, ayrı
+İndi bir günorta ilin sonunda bir həftəyə qənaət edir.
+1. Biznes üçün ayrıca kitaba başlayın, biznes üçün başlanğıc hesablarla. Şəxsi pulunuzu başqa kitabda saxlayın.
+2. Bank hesabını və kartı yalnız biznes üçün istifadə edin. Təmiz kitablar üçün bu, istənilən proqramdan çox kömək edir.
+3. Bankı əlaqələndirin və ya ilin birindən bəri çıxarışlarını idxal edin.
+4. {{More}} bölməsində {{Your business}} düyməsinə toxunub fakturalarınızda yazılacaq adı, ünvanı və vergi nömrəsini yazın.
+5. {{Invoices and bills}} bölməsində fakturanın nə vaxt gəlir sayıldığını seçin: ödəniləndə və ya öz tarixində. Vergi bəyannamənizdə istifadə ediləni seçin.
+6. Satış vergisi toplayırsınızsa, onu {{Sales taxes}} altında əlavə edin.
+7. Biznesə gətirdiyinizi {{Equity}} kimi daxil edin.
+Sonra bunu vərdiş edin: həftədə bir dəfə {{Review}} bölməsini yerləşdirin, ayda bir dəfə üzləşdirin və onda mənfəət və zərər hesabatına baxın.
+@ cash-accrual, owner, invoice, sales-tax, month-end
+
+## cash-accrual | Kassa metodu, yoxsa hesablama metodu?
+? kassa metodu ilə hesablama metodunun fərqi, metod, gəlir nə vaxt sayılır
+Bu iki üsul bir şeyin nə vaxt sayılmasında fərqlənir.
+- Ödəniləndə (kassa metodu): faktura pul gələn gün gəlir, alış fakturası isə ödədiyiniz gün xərc sayılır. Bu, daha sadədir və əksər kiçik bizneslər bundan istifadə edir.
+- Öz tarixində (hesablama metodu): faktura ödənilib-ödənilməməsindən asılı olmayaraq yazdığınız gün sayılır. Bu, ayın həqiqətən necə keçdiyini daha yaxşı göstərir və böyük bizneslər çox vaxt bundan istifadə etməlidir.
+Bir dəfə, {{Invoices and bills}} bölməsində nöqtələrin altında seçirsiniz. Faktura və alış fakturaları üçün birlikdə keçərlidir.
+> Vergi bəyannamənizdəki üsuldan istifadə edin. Əmin deyilsinizsə, başlamazdan əvvəl onu hazırlayandan soruşun. Sonra dəyişmək üçün vergi orqanının icazəsi lazım ola bilər.
+@ invoice, bill, taxes
+
+## invoice | Faktura yazın və göndərin | invoices
+? müştəriyə hesab yazmaq, satmaq, haqq almaq, təklif, göndərmək, pdf
+1. {{More}} bölməsində {{Invoices and bills}}, sonra + işarəsinə toxunun.
+2. Müştəri seçin və ya yeni ad yazın.
+3. Hər sətir üçün nə olduğunu, neçə ədəd olduğunu, qiyməti və gəlir kateqoriyasını yazın.
+4. Tarixi və ödəniş vaxtını qoyun. Ödəniş şərtləri bunu sizin üçün edə bilər.
+5. {{Save}} düyməsinə toxunun. İndi qaralamadır və hələ heç bir hesabda deyil.
+6. Onu açın, yoxlayın və uçota keçirin.
+7. PDF kimi paylaşmaq üçün {{Print or send}} düyməsinə toxunun.
+Birincidən əvvəl səhifənin seçimlərində loqonuza və sonda bir neçə sözə baxın, məsələn, sizə necə ödəmək barədə.
+{{Move up}} və {{Move down}} sətirlərin sırasını dəyişir.
+> Uçota keçirəndən sonra səhv var? {{Turn back into a draft}}, dəyişin və yenidən uçota keçirin. Artıq müştəridədirsə, kredit-nota daha düzgündür.
+@ customer-pays, terms, credit-note, sales-tax
+
+## customer-pays | Müştəri ödəyəndə | invoices
+? ödəniş, alındı, ödənilmiş faktura, mədaxil, müştəridən çek
+Bankınız əlaqəlidirsə, pulun {{Review}} bölməsində görünməsini gözləyin. Saldima onun ödənilməmiş fakturaya uyğun gəldiyini görür. {{Record payment}} düyməsinə toxunun.
+Əks halda:
+1. Fakturanı açıb {{Record a payment}} düyməsinə toxunun.
+2. Nə qədər, nə vaxt və hansı hesaba gəldiyini yazın.
+3. {{Save}} düyməsinə toxunun.
+- Bir hissəsi: gələni daxil edin. Qalanı ödənilməmiş qalır.
+- Artıq: qalanı əvvəlcədən ödənilmiş kimi saxlanır və növbəti faktura üçün istifadə edə bilərsiniz.
+- Bir neçə faktura üçün bir mədaxil: mədaxili {{Review}} bölməsində yerləşdirəndə onları birlikdə seçin.
+> Fakturası olan pulu heç vaxt özünüz gəlir kimi daxil etməyin. İki dəfə sayılardı.
+@ invoice, late, prepaid
+
+## prepaid | Avanslar və əvvəlcədən ödənilən pul | invoices
+? avans, beh, qabaqcadan ödəniş, artıq ödəniş
+Müştəri fakturadakından çox ödəyib? Hamısını ödəniş kimi qeyd edin. Qalanı {{Invoices and bills}} bölməsində {{Paid ahead}} altında göstərilir. Həmin müştərinin növbəti fakturasını açıb orada istifadə edin.
+Hələ faktura olmadan verilən avans gəlir deyil. İşi və ya pulu geri borclusunuz.
+1. {{Something you owe}} növündə hesab əlavə edin, məsələn, Müştəri avansları.
+2. Avans gələndə kateqoriya kimi həmin hesabı seçin.
+3. İşin fakturasında sıfırdan aşağı qiymətlə, məsələn, -200, "Minus avans" sətri əlavə edin və kateqoriya kimi eyni hesabı seçin.
+4. Uçota keçirin. Müştəri qalanını borcludur, Müştəri avansları isə yenidən sıfırdır.
+İş heç vaxt görülməsə, pulu bankdan Müştəri avansları hesabına köçürmə ilə qaytarın.
+> Kassa metodunda bir çox vergi orqanı avansın gəldiyi gün gəlir sayılmasını istəyir. Bəyannamənizi hazırlayandan soruşun.
+@ customer-pays, credit-note
+
+## late | Sizə kim hələ borcludur | customers
+? vaxtı keçmiş, gecikmə müddəti, debitor, ödənilməmiş, xatırlatma
+{{Invoices and bills}} yuxarıda nəyin ödənilmədiyini və nəyin vaxtının keçdiyini göstərir, bu, {{Accounts}} bölməsinin ilk səhifəsində də var. Müddətə görə görmək üçün toxunun: hələ vaxtı çatmayıb, 1–30 gün gecikib və sair.
+- Bir müştəri üçün {{Customers}} bölməsini açın, adı seçin və {{Invoices and payments}} düyməsinə toxunun. Həmin siyahını xatırlatma kimi göndərə bilərsiniz.
+- Yazmazdan əvvəl zəng edin. Gecikən ödənişlərin çoxu itmiş fakturadır.
+- Qısa müddətlər və erkən ödənişə kiçik endirim üçüncü xatırlatmadan çox kömək edir.
+@ terms, bad-debt, customer-pays
+
+## bad-debt | Müştəri heç vaxt ödəməyəndə
+? silinmə, ümidsiz borc, yığılmayan, zərər
+Kassa metodunda ödənilməyən faktura heç vaxt gəlir olmayıb, ona görə vergi baxımından itiriləcək bir şey yoxdur. Daha ödənilməmiş kimi görünməsin deyə onun üçün kredit-nota yazın.
+Hesablama metodunda o, gəlir sayılmışdı. Bunu geri götürün:
+1. Müştəriyə ödənilməmiş məbləğ üçün, fakturadakı eyni gəlir kateqoriyası ilə kredit-nota yazın.
+2. Uçota keçirin və faktura üçün istifadə edin. Hər ikisi bağlanır, mənfəətiniz isə həmin məbləğ qədər azalır.
+> Niyə imtina etdiyinizi yazın və göndərdiklərinizi saxlayın. Vergi orqanı soruşa bilər.
+@ credit-note, cash-accrual, late
+
+## credit-note | Pulu qaytarın və ya kredit-nota yazın | invoices
+? geri ödəmə, qaytarma, fakturanı ləğv etmək, düzəliş, pul geri
+Kredit-nota müştəridə artıq olan fakturanın hamısını və ya bir hissəsini geri götürür.
+1. {{Invoices and bills}} bölməsində nöqtələrə, sonra {{New credit note}} düyməsinə toxunun.
+2. Müştərini seçin və geri götürdüyünüzü müsbət məbləğlərlə daxil edin.
+3. Saxlayın və uçota keçirin.
+4. Hələ ödənilməmiş faktura üçün istifadə edin və ya qaytardığınız pulu qeyd edin.
+@ invoice, prepaid
+
+## bill | Alış fakturasını daxil edin və ödəyin | vendors
+? təchizatçı, mal göndərən, kreditor, borc, vaxt
+Alış fakturası gəlib sonra ödəniləcəksə, onu gələndə daxil edin. Dərhal ödəyirsinizsə, sadə xərc kifayətdir.
+1. {{Invoices and bills}} bölməsində {{Bills}} seçib + işarəsinə toxunun.
+2. Təchizatçını seçin və fakturanın üzərindəki nömrəni yazın.
+3. Sətirləri xərc kateqoriyaları ilə və ödəniş vaxtını daxil edin. Saxlayın və uçota keçirin.
+4. Ödəyəndə onu açıb {{Record a payment}} düyməsinə toxunun və ya bank bildirəndə {{Review}} bölməsindən qeyd edin.
+{{Accounts}} bölməsinin ilk səhifəsi bir həftə ərzində nəyinsə vaxtı çatanda bunu göstərir.
+> Xərci müştərinin hesabına yaza bilərsiniz: alış fakturasında adı seçin, həmin müştərinin növbəti fakturasını yazanda o təklif olunacaq.
+@ customer-pays, terms, rebill
+
+## rebill | Xərcləri müştəriyə ötürün
+? ödəniləsi, kompensasiya, xərclər, müştərinin hesabına, əlavə qiymət
+1. Alış fakturasında və ya xərc hesabatında {{Charge to a customer}} altında müştərini seçin.
+2. Həmişəki kimi uçota keçirin və ödəyin.
+3. Müştərinin növbəti fakturasını yazanda bu müştərinin xərclərini əlavə edən sətrə toxunun.
+4. Zəhmətiniz üçün nəsə əlavə edirsinizsə, qiyməti dəyişin.
+Hər xərc bir dəfə təklif olunur, ona görə heç nə unudulmur və iki dəfə yazılmır.
+@ bill, invoice, jobs
+
+## jobs | Layihəni bir yerdə saxlayın | jobs
+? layihə, iş, müqavilə, sifariş nömrəsi
+İş bir sifarişin bütün fakturalarını və ya bütün alış fakturalarını toplayır.
+1. {{More}} bölməsində {{Jobs}}, sonra {{New job}} düyməsinə toxunun.
+2. Müştərini seçin, ona ad verin və varsa, müştərinin öz sifariş nömrəsini {{Reference}} altında yazın.
+3. Faktura yazanda işi seçin.
+Onun haqqında hər şeyi görmək üçün işi açıb {{Invoices and payments}} düyməsinə toxunun.
+@ invoice, rebill
+
+## terms | Ödəniş şərtləri və endirimlər | terms
+? 30 gün, son ödəniş tarixi, erkən ödəniş, endirim
+Şərtlər fakturanın ödəniş vaxtını və erkən ödənişə görə nə qədər çıxıldığını göstərir.
+1. {{More}} bölməsində {{Payment terms}} düyməsinə toxunub birini əlavə edin, məsələn, "30 gün".
+2. Neçə gündən sonra və ya ayın hansı günündə vaxtının çatdığını göstərin.
+3. İstəsəniz, faizlə endirim və onun nə vaxtadək keçərli olduğunu əlavə edin.
+Şərtləri fakturada və ya müştəridə seçin, onda müştərinin bütün yeni fakturaları onlarla başlayır.
+Bir müştəri üçün adi endirim də müştəridə, {{More}} altında olur.
+@ invoice, late
+
+## sales-tax | Satış vergisi və ya ƏDV toplayın və ödəyin | salesTaxes
+? gst, vat, ədv, vergi, toplamaq, köçürmək, vergi bəyannaməsi
+Müştərilərin sizə ödədiyi vergi sizin gəliriniz deyil. Onu vergi orqanı üçün saxlayırsınız.
+1. {{More}} bölməsində {{Sales taxes}} düyməsinə toxunub birini əlavə edin: adı, dərəcəsi və öhdəlikləriniz arasında gözləyəcəyi hesab.
+2. Onu fakturalarınızın sətirlərində seçin. Verginin qiymətə daxil olub-olmadığını göstərin.
+3. Dövrün sonunda {{Sales tax statement}} hesabatını açın. O, nə satdığınızı və ona hansı verginin aid olduğunu göstərir.
+4. Vergi orqanına ödəyəndə bankdan verginin gözlədiyi hesaba köçürmə daxil edin. Bu, xərc deyil.
+- Öz alışlarınızın vergisi sizə qaytarılırsa, alış fakturalarında da ayrıca hesabı olan vergi seçin.
+- Qaytarılmırsa, o, alınan şeyin qiymətinin bir hissəsidir.
+> Vergini gəldikcə əmanət hesabına köçürün. Onda vaxtı çatanda yerində olur.
+@ invoice, bill, taxes
+
+## employee | İşçinin xərclədiyini qaytarın | employees
+? xərc hesabatı, kompensasiya, səyahət, yol, şirkət kartı
+1. {{Invoices and bills}} bölməsində nöqtələrə, sonra {{New expense voucher}} düyməsinə toxunun.
+2. İşçini seçin və ya yeni ad yazın və alınan hər şeyi daxil edin.
+3. Uçota keçirin.
+4. Qaytaranda onu açıb ödənişi qeyd edin.
+İşçidə biznesin kartı varsa, həmin kartı işçidə seçin. Onunla ödənilən sətirlər qaytarılmır.
+@ bill, rebill, payroll
+
+## payroll | Əməkhaqqını qeyd edin
+? maaş, tutulma, işçi, vergi, ödəniş vərəqi, ümumi, xalis
+Saldima əməkhaqqı vergilərini hesablamır. Bunu əməkhaqqı xidməti və ya mühasibiniz edir. Onun rəqəmləri kitabınıza belə daxil olur.
+$400 tutulan $2,000 ümumi maaşdan işçiyə $1,600 çatır:
+1. Yeni yazılışa başlayın və bankdan ödənilən $1,600 üçün {{Expense}} seçin.
+2. {{Split…}} düyməsinə toxunun. Maaşlar hesabına $2,000 yazın.
+3. Əməkhaqqı vergiləri kimi bir öhdəlik hesabına -$400 yazın.
+4. Vergilərin öz payınızı yenə Əməkhaqqı vergiləri hesabına gedən xərc kimi daxil edin.
+5. Vergi orqanına ödəyəndə bankdan Əməkhaqqı vergiləri hesabına köçürmə daxil edin.
+Bundan sonra Əməkhaqqı vergiləri yenidən sıfır olmalıdır. Deyilsə, nəsə ödənilməyib və ya daxil edilməyib.
+> Onu {{Repeat…}} ilə saxlayın və hər dəfə məbləğləri dəyişin.
+@ split, repeat, owner
+
+## owner | Özünüzə ödəyin və pul qoyun
+? özümə ödəmək, pul götürmək, pul qoymaq, maaş, sahib, kapital, şəxsi
+Tək sahibin götürdüyü pul nə xərcdir, nə maaş. Bu, biznesdən çıxan öz pulunuzdur.
+1. {{Equity}} növündə iki hesab əlavə edin: Sahibin qoyduğu və Sahibin götürdüyü.
+2. Pul götürəndə bankdan Sahibin götürdüyü hesabına köçürmə daxil edin.
+3. Pul qoyanda Sahibin qoyduğu hesabından banka köçürmə daxil edin.
+Biznes kartı ilə şəxsi bir şey almısınız? {{Review}} bölməsində kateqoriya kimi Sahibin götürdüyü seçin. Biznes üçün öz pulunuzla ödəmisiniz? Xərci Sahibin qoyduğu hesabından ödənilmiş kimi daxil edin.
+> Korporasiyada orada işləyən sahiblər adətən maaş alır. Sizə hansının aid olduğunu mühasibinizdən soruşun.
+@ kinds, payroll, transfer
+
+## equipment | Avadanlıq alın və silin | depreciation
+? amortizasiya, əsas vəsait, kompüter, maşın, nəqliyyat, section 179, köhnəlmə, MACRS, 4562
+İllərlə istifadə etdiyiniz şey əvvəlcə aktivdir. Onun qiyməti tədricən xərcə çevrilir.
+1. {{Something you own}} növündə hesab, məsələn, Avadanlıq, və içində silinən hissə üçün bir hesab əlavə edin.
+2. Alanda bankdan Avadanlıq hesabına köçürmə daxil edin.
+3. {{More}} bölməsində {{Depreciation}}, sonra + düyməsinə toxunun. Neçəyə başa gəldiyini və nə vaxtdan istifadə etdiyinizi yazın, iki hesabı seçin.
+4. İlin sonunda {{Enter in the book}} düyməsinə toxunun. Siyahıdakı hər şey üçün bir qeyd yaranır.
+- ABŞ-da kirayə verilən ev 27,5 ilə silinir. Qiymətini torpaqsız yazın, mebeli və məişət texnikasını ayrıca əlavə edin.
+- Section 179 və xüsusi güzəşti özünüz əlavə edirsiniz. Saldima avtomobillər üçün hədləri bilmir.
+- Başqa ölkələrdə {{The same each month, over years of your own}} seçin.
+Nümunə: beş il işləyən $5,000-lıq maşın hər il $1,000 amortizasiyadır.
+> Vergi qaydaları çox vaxt hamısını ilk ildə çıxmağa icazə verir və ya hər növ üçün müddət təyin edir. Məbləğləri mühasibinizdən soruşun və kitabınız onları izləsin.
+@ repeat, year-close, taxes
+
+## loan | Kredit götürün və qaytarın | scheduled
+? ipoteka, avtomobil krediti, faiz, əsas borc, ödəniş qrafiki, borc almaq
+Ödənişin iki hissəsi var. Krediti qaytaran hissə xərc deyil. Faiz xərcdir.
+1. Kredit üçün {{Something you owe}} növündə hesab əlavə edin.
+2. Pul gələndə kreditdən banka köçürmə daxil edin. Kreditlə ödənilən alışda kreditdən aldığınız şeyə köçürün.
+3. {{Scheduled}} bölməsində + işarəsinə toxunub ödənişi təkrarlandığı kimi qurun.
+4. {{Pay back a loan…}} düyməsinə toxunub hələ nə qədər borc olduğunu, illik faizi və neçə ödəniş qaldığını yazın.
+5. Birinci hissə üçün krediti, ikinci üçün Faiz kimi bir xərci seçin.
+{{Every payment}} hər ödənişin nə qədər qaytardığını və ondan sonra nə qədər borc qaldığını göstərir.
+> Kreditin qalığını bankın illik çıxarışı ilə yoxlayın və fərqi faiz kimi düzəldin.
+@ loan-calculator, repeat, transfer
+
+## loan-calculator | Kredit neçəyə başa gələcək? | loan
+? kredit kalkulyatoru, ödəniş, faiz dərəcəsi, ipoteka, nə qədər borc ala bilərəm
+Kreditin dörd rəqəmi beşincini verir: borc, faiz, ödənişlərin sayı, hər ödəniş və sonda qalan.
+1. {{More}} bölməsində {{Loan calculator}} düyməsinə toxunun.
+2. {{Work out}} altında nəyi bilmək istədiyinizi seçin.
+3. Qalan dördünü yazın. Cavab dərhal görünür.
+4. Müqavilədə belədirsə, nə qədər tez-tez ödədiyinizi və faizin nə qədər tez-tez hesablandığını dəyişin.
+> Bunların heç biri kitabınıza keçmir. Krediti götürəndə onu {{Scheduled}} altında qurun.
+@ loan, repeat
+
+## card-fees | Kart ödənişlərindən və onlayn mağazalardan pul
+? stripe, square, paypal, komissiyalar, ödəmə, operator, etsy, shopify
+Ödəniş operatoru komissiyasını saxlayır və qalanını sizə ödəyir. $100-lıq satışdan $97 gəlir.
+1. Ödəmə {{Review}} bölməsində görünəndə kateqoriya kimi satışınızı seçib təsdiqləyin.
+2. Yazılışı açın, {{Edit}}, sonra {{Split…}} düyməsinə toxunun: $100 satış və Ödəniş komissiyaları altında -$3.
+3. Satış çoxdursa, operatorun aylıq xülasəsindən istifadə edin: bütün satışlar, bütün qaytarmalar, bütün komissiyalar. Cəmi ödənilən məbləğ olmalıdır.
+Operator pulu günlərlə saxlayırsa, ona bank hesabı kimi ayrıca hesab verin. Satışlar daxil olur, komissiyalar və ödəmələr çıxır, qalığı isə sizə hələ olan borcdur.
+> Operatorların vergi orqanına göndərdiyi formalar satışı komissiyalardan əvvəl göstərir. Gəliriniz də eynisini göstərməlidir.
+@ split, reconcile, taxes
+
+## month-end | Ayı yarım saata bağlayın
+? yoxlama siyahısı, qayda, aylıq, vərdiş, bağlanış
+1. {{Review}} bölməsində hər şeyi yerləşdirin.
+2. Hər bank hesabını və kartı öz çıxarışı ilə üzləşdirin.
+3. Heç bir bankın görmədiyini daxil edin: nağd pul, yol, amortizasiya.
+4. {{Invoices and bills}} bölməsinə baxın: çatışmayanı yazın və gecikənləri soruşun.
+5. Mənfəət və zərər hesabatını açıb əvvəlki ayla müqayisə edin. Sizi təəccübləndirən sətrə toxunun.
+6. Vergi üçün pulu əmanətə köçürün.
+7. {{More}} bölməsində {{Check and repair}} düyməsinə toxunun. O, bir tərəfi itmiş yazılışları tapır.
+@ review, reconcile, income-statement, imbalance
+
+## taxes | Vergiyə hazırlaşın | taxReport
+? schedule c, vergi bəyannaməsi, irs, çıxılma, mühasib, il sonu
+1. İlin son ayını bitirin və üzləşdirin.
+2. Bütün ilin mənfəət və zərər hesabatına baxın. Digər altında başqa yerə aid bir şey var?
+3. ABŞ-da {{US tax return}} hesabatını açın. Hər hesabın hansı sətrə aid olduğunu seçin. Bunu bir dəfə edirsiniz.
+4. Hesabatı PDF və ya vergi proqramı üçün fayl kimi paylaşın.
+5. Mühasibinizə mənfəət və zərər hesabatını, balans hesabatını və baş kitabı və ya bütün kitabı verin.
+Başqa yerlərdə formanızın istədiyi rəqəmlər ilin mənfəət və zərər hesabatındadır.
+> Bu yardım kitabların necə aparıldığını izah edir. Vergi məsləhəti deyil və qaydalar yerdən yerə fərqlənir.
+@ schedule-c, income-statement, year-close, card-fees
+
+## schedule-c | Biznesiniz üçün Schedule C | taxReport
+? fərdi sahibkar, qualified joint venture, həyat yoldaşı, ər-arvad, w-2, özünüməşğul, çıxılma, 1040
+ABŞ üçün. Hər biznes üçün bir kitab, şəxsi pulunuz üçün bir kitab saxlayın.
+1. {{More}} bölməsində {{US tax return}}, sonra {{Accounts on the return}} düyməsinə toxunun.
+2. {{This book is for}} altında fərdi sahibkar, ər-arvadın birgə biznesi və ya şəxsi pul seçin. Ər-arvad hər iki adı və birincinin payını da yazır.
+3. {{Suggest lines for all accounts}} düyməsinə toxunun. Əvvəlcə {{Please check these}} altındakılara baxın və sətrini dəyişmək üçün hesaba toxunun. Sonra {{Use these}} düyməsinə toxunun.
+4. {{Schedule C (US)}} hesabatını açın. O, formanı xalis mənfəətədək sətir-sətir izləyir, ər-arvad üçün hər birinə bir sütunla.
+5. PDF və ya vergi proqramı üçün fayl kimi paylaşın. Ər-arvad üçün həmin faylda iki forma olur.
+- Amortizasiya və ev ofisi hesabatda var, faylda yoxdur. Onları vergi proqramına daxil edin.
+- Pensiya və ya sağlamlıq əmanəti hesabına köçürmə xərc deyil, ona görə buradakı bəyannamədə yoxdur.
+- Yalnız ər-arvada məxsus LLC ancaq ümumi mülkiyyəti olan ştatlarda (AZ, CA, ID, LA, NV, NM, TX, WA, WI) fərdi sahibkar sayılır. Adətən bir Schedule C-də göstərilir, ona görə burada fərdi sahibkar seçin. Vergi məsləhətçinizdən soruşun.
+- Kirayə verilən ev və mənzillər çox vaxt Schedule E-də göstərilir. {{Rental property (Schedule E)}} seçin və {{Schedule E (US)}} hesabatını açın.
+> Bu yardım kitabların necə aparıldığını izah edir. Vergi məsləhəti deyil və qaydalar yerdən yerə fərqlənir.
+@ taxes, equipment, owner
+
+## year-close | İli bağlayın | yearClosing
+? bağlanış yazılışları, bölüşdürülməmiş mənfəət, yeni il, il sonu
+Bu məcburi deyil. Hesabatlar hər ili ayrıca göstərir, gəlir və xərclər hər birində sıfırdan başlayır.
+Mühasibiniz istəyirsə və ya hesablar siyahısında gəlir və xərclərin sıfır olmasını istəyirsinizsə, ili bağlayın:
+1. Ehtiyat nüsxəsi yaradın.
+2. {{More}} bölməsində {{Close a year}} düyməsinə toxunub son gününü seçin.
+3. Mənfəətin keçəcəyi kapital hesabını seçin, məsələn, Bölüşdürülməmiş mənfəət.
+4. {{Close the year}} düyməsinə toxunun.
+Həmin günə yazılışlar əlavə olunur və heç nə silinmir. Elə orada geri qaytara bilərsiniz.
+> Köhnə yazılışlar təsadüfən dəyişməsin deyə onları {{Book options}} altında kilidləyin.
+@ locked, taxes, backup
+
+# Hesabatlar və planlaşdırma
+
+## reports | Hesabatlarda yolunuzu tapın | reports
+? çap, ixrac, pdf, elektron cədvəl, müqayisə, seçimlər
+{{More}} bölməsində {{All reports}} düyməsinə toxunun. Bu üçü əksər suallara cavab verir:
+- {{Balance sheet}}: bu gün nəyim var və nə qədər borcum var?
+- {{Income statement}}: bu müddətdə nə qazandım və nə xərclədim?
+- {{Cash flow}}: bankda niyə çox və ya az pul var?
+Hər hesabatda:
+1. Başqasını seçmək üçün yuxarıda dövrə toxunun.
+2. Arxasında nə olduğunu görmək üçün sətrə toxunun.
+3. Daha çox və ya az təfərrüat üçün, yaxud ayları və ya illəri yan-yana qoymaq üçün {{Options}} düyməsinə toxunun.
+4. PDF və ya elektron cədvəl üçün {{Share}} düyməsinə toxunun.
+{{Save this report}} seçimlərini saxlayır, növbəti dəfə onu yuxarıda tapırsınız.
+İçində söz axtarmaq üçün hesabatı aşağı çəkin.
+Kağız üçün PDF-i açın və menyusunda {{Look}} seçin: rəng, hərflər, yuxarıda adınız və loqonuz, aşağıda sətir.
+@ balance-sheet, income-statement, cash-flow
+
+## balance-sheet | Balans hesabatını oxuyun | reports
+? aktivlər, öhdəliklər, kapital, xalis dəyər, maliyyə vəziyyəti
+O, bir günü göstərir. Bir tərəfdə sahib olduğunuz, o biri tərəfdə borcunuz və sizin olan durur. İkisi həmişə bərabərdir.
+- Tezliklə vaxtı çatanı ödəyə bilərsiniz? Nağd pulu və müştərilərin borcunu kartlar, alış fakturaları və vergilərlə müqayisə edin.
+- Kapital ildən-ilə artır? Onda biznes götürdüyünüzdən çox qazanır.
+- Gözləmədiyiniz yerdə qalıq var, məsələn, Əməkhaqqı vergilərində? Nəsə ödənilməyib və ya daxil edilməyib.
+> Bank sizə borc verməzdən əvvəl bunu mənfəət və zərər hesabatı ilə birlikdə görmək istəyir.
+@ kinds, income-statement, imbalance
+
+## income-statement | Mənfəət və zərər hesabatını oxuyun | reports
+? mənfəət və zərər, qazanc, marja, dövriyyə
+O, bir müddəti göstərir: nə gəlib, nə gedib və nə qalıb. Həmin son sətir mənfəətinizdir.
+- {{Options}} altında on iki ayı yan-yana qoyun. Fərqlənən aylara baxmağa dəyər.
+- Hər xərci gəlirinizlə müqayisə edin. 10% olub indi 20% olan icarə haqqı satışın düşdüyünü deyir.
+- Mənfəət nağd pul deyil. Krediti qaytarmaq və ya maşın almaq bankdan pul aparır, amma burada görünmür. Bunun üçün pul axınına baxın.
+@ balance-sheet, cash-flow, cash-accrual
+
+## cash-flow | Pul hara getdi | reports
+? pul axını, mənfəət var, pul yox, bank qalığı
+Mənfəət etmisiniz, hesab isə boşdur? Bu hesabat səbəbini göstərir. Bank hesablarınıza girən və onlardan çıxan hər şeyi, nə olursa olsun, sadalayır.
+Çox vaxt bunlardan biridir:
+- müştərilər hələ ödəməyib
+- kredit qaytarılıb
+- avadanlıq və ya mal alınıb
+- qazandığınızdan çox götürmüsünüz
+- keçən ilin vergisi ödənilib
+{{Balance forecast}} irəliyə baxır: cədvəl üzrə olan hər şeylə qalığınızın necə dəyişəcəyini göstərir.
+@ income-statement, repeat, owner
+
+## own-reports | GnuCash üçün yazılmış hesabatdan istifadə edin | reports
+? scheme, scm, xüsusi hesabat, guile, öz hesabatım
+Kimsə GnuCash üçün .scm ilə bitən faylda hesabat yazıb? O, burada da işləyə bilər.
+1. Faylı “Fayllar” tətbiqinə qoyun.
+2. {{All reports}} bölməsində yuxarıdakı menyunu açıb {{Add a report file}} düyməsinə toxunun.
+3. Hesabat indi {{From files}} altındadır. {{Options}} onda nəyin seçilə biləcəyini göstərir.
+4. {{Share}} menyusundakı {{Text of the file}} faylın nə etdiyini göstərir.
+Belə fayl açıq kitabı oxuya və səhifə çəkə bilər. Kitabı dəyişə, başqa faylları aça və internetə çıxa bilməz.
+- Diaqramlar kompüterdəkindən sadə çəkilir.
+- Faylı silmək üçün hesabatını sola sürüşdürün.
+@ reports
+
+## budget | Büdcə ilə planlaşdırın | budget
+? büdcə, plan, məqsəd, xərci məhdudlaşdırmaq, proqnoz
+1. {{More}} bölməsində {{Budget}}, sonra {{Make a budget}} düyməsinə toxunun.
+2. Nə vaxt başladığını və hər dövrün nə qədər olduğunu seçin.
+3. Keçən ilin məbləğləri ilə və ya sıfırdan başlayın.
+4. Bir dövr və ya hamısı üçün məbləği dəyişmək üçün hesaba toxunun.
+Sonra həftədə bir dəfə baxın. Hər sətir nə qədər qaldığını göstərir.
+- Menyuda və ya hesabda olan {{Fill in from the past…}} bir gündən etibarən həqiqətən baş verəni planlaşdırır. Hər dövrə eynisini verə və yuvarlaqlaşdıra bilər.
+- Hesabda {{Add this amount}} və {{Change by percent}} bir çox dövrü birdən artırır və ya azaldır.
+- {{Left to plan}} gələn, amma hələ təyinatı olmayan puldur. Sıfırda bütün pulun təyinatı var.
+> Əvvəlcə böyükləri planlaşdırın: icarə, maaşlar, vergilər. Kiçiklər nadir hallarda nəyisə həll edir.
+@ limits, income-statement
+
+## limits | Qalıq çox yüksək və ya aşağı olanda xəbər tutun | accounts
+? xəbərdarlıq, bildiriş, minimum qalıq, overdraft, kredit kartı həddi
+1. {{Show all accounts}} siyahısında barmağınızı hesabın üstündə saxlayıb {{Edit account}} seçin.
+2. Ən yüksək, ən aşağı qalığı və ya hər ikisini yazın. Mənfi işarə mənfi qalığa icazə verir.
+3. {{Save}} düyməsinə toxunun.
+Bu günkü qalıq ondan kənarda olanda hesablar siyahısı bunu göstərir.
+Minimum tələb edən bank hesabı və ya müəyyən məbləğdən aşağı saxlamaq istədiyiniz kart üçün istifadə edin.
+@ accounts, budget
+
+# Səhmlər və digər valyutalar
+
+## shares | Səhm alın və satın | securities
+? səhm, fond, etf, investisiya, broker, qiymətli kağız, dividend, bölünmə
+1. Brokerinizin hesabı içində {{Shares}} və ya {{Fund}} növündə hesabı simvolu ilə əlavə edin.
+2. Onu açın, + işarəsinə toxunub {{Buy}}, {{Sell}}, {{Dividend}} və ya {{Split (shares)}} seçin.
+3. Sayı, qiyməti və komissiyanı yazın.
+Satanda Saldima mənfəəti əvvəlcə ən köhnə səhmlər getmiş kimi hesablayır. Başqasını yaza bilərsiniz.
+- Dividend nağd pulunuza ödənilən gəlirdir.
+- Onunla daha səhm alınırsa, dividendi, sonra alışı daxil edin.
+- Bölünmə səhmlərin sayını dəyişir, neçəyə başa gəldiyini yox.
+> {{Investment gains}} hesabatı hər birinin indiyədək nə qazandığını göstərir.
+@ prices, currencies
+
+## prices | Qiymətləri aktual saxlayın | prices
+? kotirovka, səhm qiyməti, valyuta məzənnəsi, alpha vantage, internetdə
+Hesabatlara səhmlərin və digər valyutaların öz günündəki qiyməti lazımdır.
+- {{More}} bölməsində {{Prices}}, sonra qiymət yazmaq üçün + işarəsinə toxunun.
+- Və ya Alpha Vantage-dən öz pulsuz açarınızla {{Online prices}} yandırın. Onda qiymətlər siz istəyəndə yoxlanır, heç vaxt öz-özünə yox.
+- Bir çox qiymət birdən {{Import lists from CSV}} altında CSV faylından gələ bilər.
+Hər alış və hər mübadilə də öz gününün qiymətini qoyur.
+@ shares, currencies, csv
+
+## currencies | Digər valyutalarda hesablar
+? xarici valyuta, mübadilə, avro, səyahət, çoxvalyutalı
+Hər hesabın bir valyutası var. Kitabınızın da biri var və hesabatlar həmin valyutadadır.
+1. Hesabı əlavə edin və valyutasını seçin.
+2. Pul iki valyuta arasında keçəndə hər iki məbləği yazın: nə çıxıb və nə gəlib. Saldima məzənnəni hesablayır.
+3. Balans hesabatı düzgün olsun deyə məzənnəni {{Prices}} altında aktual saxlayın.
+Məzənnə dəyişəndə sizdə olanın dəyəri öz valyutanızda artır və ya azalır. Balans hesabatı bunu reallaşmamış qazanc kimi göstərir.
+@ prices, transfer
+
+# Kitabınız və fayllarınız
+
+## backup | Kitabınızın ehtiyat nüsxəsini yaradın | backup
+? icloud, bərpa, itmiş telefon, yeni telefon, surət, parol
+Kitabınız yalnız bu iPhone-dadır. Telefon itsə, ehtiyat nüsxəsi yoxdursa, kitab da itir.
+1. {{More}} bölməsində {{Backup}} düyməsinə toxunun.
+2. iCloud Drive-da və ya yalnız bu telefonda olmayan başqa yerdə qovluq seçin.
+3. Həmin qovluğa başqaları da çata bilirsə, onu parolla kilidləyin. Parolu yazıb saxlayın. Onu heç kim bərpa edə bilməz.
+Sonra Saldima onu açanda və ya ondan çıxanda nəsə dəyişibsə, ehtiyat nüsxəsi saxlayır. Dəyişiklik olan hər gün üçün birini saxlayır.
+Geri qayıtmaq və ya yeni telefona keçmək üçün {{Accounts}} bölməsində kitablara, sonra {{Open a GnuCash file or backup}} düyməsinə toxunun və həmin qovluqdan ehtiyat nüsxəsi seçin.
+> Lazım olmamış bir dəfə sınayın.
+@ copy, step
+
+## step | Telefonda və kompüterdəki GnuCash-də işləyin | file
+? sinxronlaşdırma, kompüter, hər ikisi, paylaşma, icloud, dropbox
+Saldima kitabı GnuCash faylı ilə uyğun saxlaya bilər.
+1. Faylı iCloud Drive-a və ya hər iki cihazın çatdığı başqa yerə qoyun.
+2. {{More}} bölməsində {{GnuCash file}} düyməsinə toxunub onu seçin.
+Saldima-nı açanda və ya ondan çıxanda bir tərəfdəki dəyişikliklər o birinə keçirilir.
+- Telefonda nəsə daxil etməzdən əvvəl kitabı kompüterdəki GnuCash-də bağlayın, sonra orada yenidən açın.
+- Hər ikisi dəyişibsə, heç nə atılmır. Hansından istifadə ediləcəyi sizdən soruşulur, o biri isə ayrıca kitab kimi saxlanır.
+@ open, backup
+
+## copy | Hər şeyi özünüzlə aparın | copy
+? ixrac, paylaşma, mühasib, ayrılmaq, zip, öz məlumatlarım
+{{More}} bölməsində {{Save a copy to Files}} düyməsinə toxunun. GnuCash faylı, qəbzləriniz, çıxarışlarınız və bank əməliyyatları siyahısı olan zip faylı alırsınız.
+Pulsuz olan kompüter GnuCash-i faylı Windows, macOS və Linux-da açır. İstifadə edirsə, mühasibinizinki də açır.
+> Zip faylı kilidli deyil. Onu adi e-poçtla göndərməyin.
+@ csv, backup
+
+## csv | Elektron cədvəllər: siyahıların ixracı və idxalı | exportLists
+? excel, numbers, csv, cədvəl, müştərilər, qiymət siyahısı, hesablar siyahısı
+{{Export to CSV}} bütün hesablarınızı və ya bir müddətin bütün yazılışlarını Excel və ya Numbers üçün cədvəl kimi yazır.
+{{Import lists from CSV}} hesabları, qiymətləri, müştəriləri və ya təchizatçıları götürür:
+1. Faylda nə olduğunu, sonra faylı seçin.
+2. Hər sətrin nə edəcəyinə baxın. Hələ heç nə dəyişməyib.
+3. {{Add}} düyməsinə toxunun.
+Faylın ilk sətri sütunların adını göstərməlidir, məsələn, company, name, email. Necə görünməli olduğunu bilmək üçün hesablarınızı ixrac edib faylı açın.
+> Bank əməliyyatları üçün bunu yox, {{Import statements}} istifadə edin.
+@ import, copy
+
+## lock | Kitabınızı kim görə bilər
+? təhlükəsizlik, face id, kod, məxfilik, şifrələmə
+- Saldima yalnız Face ID, Touch ID və ya kodunuzla açılır. Nə qədər tez kilidləndiyini {{Settings}} altında seçirsiniz.
+- Faylları iOS şifrələyir və telefon kilidli olanda oxumaq olmur.
+- Server yoxdur. Siz və kitabınız haqqında heç nə toplanmır.
+- Saldima yalnız sizin dediyiniz yerə qoşulur: bankınızın xidmətinə, öz açarınızla qiymətlərə və öz açarınızla köməkçiyə. İlk dəfədən əvvəl köməkçinin nə aldığını göstərir.
+- Bank əlaqələri, açarlar və parollar ehtiyat nüsxələrində yox, bu telefonun Keychain-indədir. Yeni telefonda bankınızı yenidən əlaqələndirirsiniz.
+@ backup, assistant
+
+## assistant | Köməkçi sizə kömək etsin | assistant
+? ai, süni intellekt, claude, openai, chatgpt, api açarı, avtomatik
+Saldima onsuz da işləyir. Claude, OpenAI və ya OpenCode üçün öz açarınızla köməkçi iki iş görə bilər:
+- yalnız PDF kimi olan çıxarışları oxumaq
+- kitabınız üçün yeni olan mağazalara kateqoriya təklif etmək
+1. {{More}} bölməsində {{Assistant}} düyməsinə toxunub xidmət seçin.
+2. Onun saytında açar alın. Orada balans lazımdır. Söhbət tətbiqinin abunəsi başqa şeydir.
+3. Açarı yerləşdirib {{Connect}} düyməsinə toxunun.
+İlk dəfədən əvvəl nəyin göndərildiyini görürsünüz. Hesab və kart nömrələri ondan əvvəl çıxarılır.
+> Köməkçilər səhv edir. Saldima cəmləri qəpiyinədək yoxlayır və köməkçinin əmin olmadığını işarələyir.
+@ import, year, lock
+
+## year | Bütöv ili çatdırın | importStatements
+? geridə qalmaq, çatdırmaq, yığılıb, qəbz qutusu, illik çıxarışlar, gec
+Yanvardır və heç nə daxil edilməyib? Bir axşam bəs edir.
+1. Hər hesab və kart üçün bütün ilin çıxarışlarını, mümkünsə, QFX, OFX və ya CSV kimi endirin.
+2. {{Import statements}} düyməsinə toxunub birinci hesabın bütün fayllarını birlikdə seçin.
+3. Aylar üzrə ardıcıl gedin. Mağaza üçün kateqoriya seçəndən sonra növbəti aylar onu özü alır.
+4. Ay tam olanda {{Save and reconcile}} düyməsinə toxunun.
+5. Digər hesabları edin. Kart ödənişləri bankla uyğunlaşdırılır və bir dəfə sayılır.
+6. İlin mənfəət və zərər hesabatına ay-ay baxın. İcarə haqqı olmayan ay nəyinsə çatışmadığı aydır.
+> Ən çox yazılışı olan hesabdan başlayın. İkincisi daha tez gedir.
+@ import, review, taxes
+
+## locked | Bitəni kilidləyin | bookOptions
+? yalnız oxumaq üçün, qorumaq, dondurmaq, bağlı dövr
+1. {{More}} bölməsində {{Book options}} düyməsinə toxunun.
+2. {{Lock old entries}} yandırın və neçə gündən sonra olduğunu göstərin.
+Onda köhnə yazılışları oxumaq və üzləşdirmək olar, amma dəyişmək, silmək və ya artırmaq olmaz. Kompüterdəki GnuCash də eyni ayara əməl edir.
+Nəyisə düzəltməlisinizsə, onu söndürün, düzəldin və yenidən yandırın.
+Bəzi yazılışlar başqa səbəbdən kilidlidir: onları faktura yaradıb və ya etibarsız edilib. Fakturanı dəyişin və ya onu yenidən etibarlı edin.
+@ change, year-close
+
+# Nəsə səhv olanda
+
+## imbalance | Imbalance və Orphan | check
+? balanssızlıq, imbalance, orphan, kateqoriya çatışmır, yerləşdirilməmiş, kateqoriyasız
+Bu hesablar hələ öz yeri olmayan pulu toplayır: bir tərəfini itirmiş yazılışı və ya başqa proqramdan gəlib heç vaxt o tərəfi olmayanı.
+Onlar boş olmalıdır. Boş deyilsə, {{Accounts}} bölməsinin ilk səhifəsi bunu göstərir.
+1. İçində nə olduğunu görmək üçün sətrə toxunun.
+2. Hər yazılışı açın, {{Edit}} düyməsinə toxunub düzgün kateqoriyanı seçin.
+{{More}} altındakı {{Check and repair}} bütün kitabda belə yazılışları axtarır. Nəyisə dəyişməzdən əvvəl nə tapdığını deyir.
+@ change, month-end
+
+## merge | Eyni şey üçün iki hesab | accounts
+? birləşdirmək, təkrar hesab, əməliyyatları köçürmək
+1. {{Show all accounts}} siyahısında barmağınızı saxlamaq istəmədiyinizin üstündə tutub {{Edit account}} seçin.
+2. {{Delete account}}, sonra {{Move its transactions…}} düyməsinə toxunun.
+3. Saxladığınız hesabı seçin.
+Bütün əməliyyatları ora keçir və heç nə itmir. Hər iki hesabın valyutası eyni olmalıdır.
+@ accounts
+
+## missing | Nəsə yerində yoxdur
+? itib, yoxa çıxıb, tapmıram, boş, gizli
+- Siyahıda hesab yoxdur: gizli ola bilər və ya hələ əməliyyatı olmayıb. Nöqtələrə toxunub {{Show hidden and unused}} yandırın.
+- Əməliyyat yoxdur: {{Review}} bölməsinə, {{Skipped}} altına da baxın. O, yalnız təsdiqlənəndə sayılır.
+- Bank yeni heç nə gətirmir: {{Check bank now}} düyməsinə toxunun. Kartla ödənişi bankın bildirməsi bir neçə gün çəkə bilər.
+- Bütün kitab başqa cür görünür: başqa kitab açıqdır? {{Accounts}} bölməsinin yuxarı solunda kitablara toxunun.
+- Nəsə silinib: əvvəlki günün ehtiyat nüsxəsini ayrıca kitab kimi açın və onu yenidən daxil edin.
+@ find, backup, link
+
+## words | Mühasiblərin istifadə etdiyi sözlər
+? lüğət, izah, məna, terminlər
+- Kreditor borcları: hələ ödəmədiyiniz alış fakturaları.
+- Debitor borcları: müştərilərin hələ ödəmədiyi fakturalar.
+- Hesablama metodu: bir şeyi ödəniləndə yox, baş verəndə saymaq.
+- Aktiv: sahib olduğunuz bir şey.
+- Hesablar planı: bütün hesabların siyahısı.
+- Kredit və debet: yazılışın iki tərəfi. Heç biri yaxşı və ya pis deyil.
+- Amortizasiya: böyük bir şeyin istifadə etdiyiniz illərə bölünmüş qiyməti.
+- Kapital: sahib olduğunuz minus borcunuz.
+- Maliyyə ili: vergisini hesabladığınız on iki ay.
+- Baş kitab: hər yazılış, hesab-hesab.
+- Ümumi və xalis: nəsə çıxılmazdan əvvəl və sonra.
+- Öhdəlik: borclu olduğunuz bir şey.
+- Uçota keçirmə: bir şeyi hesablara yazmaq.
+- Üzləşdirmə: kitabınızı çıxarışla yoxlamaq.
+- Bölüşdürülməmiş mənfəət: əvvəlki illərin biznesdə qalan mənfəəti.
+- Sınaq balansı: iki tərəfin bərabər olduğunu görmək üçün bütün qalıqlar bir siyahıda.
+- Silinmə: imtina edib xərc saydığınız bir şey.
+@ kinds, double

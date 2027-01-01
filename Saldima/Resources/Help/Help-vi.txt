@@ -426,12 +426,16 @@ Mua đồ cá nhân bằng thẻ doanh nghiệp? Trong {{Review}}, chọn Chủ 
 > Trong công ty cổ phần, chủ sở hữu làm việc ở đó thường có nhận lương. Hãy hỏi kế toán xem trường hợp của bạn là gì.
 @ kinds, payroll, transfer
 
-## equipment | Mua thiết bị và khấu hao
-? khấu hao, tài sản cố định, máy tính, máy móc, xe, section 179, phân bổ
+## equipment | Mua thiết bị và khấu hao | depreciation
+? khấu hao, tài sản cố định, máy tính, máy móc, xe, section 179, phân bổ, MACRS, 4562
 Thứ bạn dùng nhiều năm trước hết là tài sản. Giá của nó trở thành chi phí dần dần.
 1. Thêm một tài khoản loại {{Something you own}}, chẳng hạn Thiết bị, và một tài khoản bên trong cho phần đã khấu hao.
 2. Khi mua, nhập chuyển khoản từ ngân hàng sang Thiết bị.
-3. Mỗi năm một lần, hoặc mỗi tháng một lần, nhập một chi phí ở Khấu hao, trả từ tài khoản của phần đã khấu hao.
+3. Trong {{More}}, chạm {{Depreciation}}, rồi +. Nhập giá và ngày bắt đầu dùng, rồi chọn hai tài khoản.
+4. Cuối năm, chạm {{Enter in the book}}. Việc này tạo một bút toán cho mọi thứ trong danh sách.
+- Ở Hoa Kỳ, nhà cho thuê được khấu hao trong 27,5 năm. Nhập giá không gồm đất, và thêm riêng đồ nội thất và đồ gia dụng.
+- Bạn tự thêm section 179 và khoản khấu trừ đặc biệt. Saldima không biết các giới hạn đối với ô tô.
+- Ở các nước khác, chọn {{The same each month, over years of your own}}.
 Ví dụ: một máy giá $5,000 dùng năm năm có khấu hao $1,000 mỗi năm.
 > Quy định thuế thường cho phép bạn khấu trừ toàn bộ trong năm đầu, hoặc ấn định thời hạn cho từng loại. Hãy hỏi kế toán về số tiền, và để sổ của bạn theo đó.
 @ repeat, year-close, taxes
@@ -500,7 +504,8 @@ Dành cho Mỹ. Hãy giữ một sổ cho mỗi doanh nghiệp, và một sổ c
 5. Chia sẻ dạng PDF, hoặc dạng tệp cho phần mềm thuế. Với vợ chồng, tệp đó có hai biểu mẫu.
 - Khấu hao và văn phòng tại nhà có trong báo cáo, nhưng không có trong tệp. Hãy nhập vào chương trình thuế.
 - Chuyển khoản vào tài khoản hưu trí hoặc tiết kiệm y tế không phải là chi phí, nên không có trên tờ khai ở đây.
-- Vợ chồng sở hữu doanh nghiệp qua LLC thường không thể khai theo cách này. Một số bang có chế độ tài sản chung là ngoại lệ. Hãy hỏi cố vấn thuế của bạn.
+- LLC chỉ thuộc về hai vợ chồng chỉ được coi là hộ kinh doanh cá thể ở các bang có chế độ tài sản chung (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Thường thì nó được khai trên một Schedule C, nên hãy chọn hộ kinh doanh cá thể ở đây. Hãy hỏi cố vấn thuế của bạn.
+- Nhà và căn hộ cho thuê thường được khai trên Schedule E. Chọn {{Rental property (Schedule E)}} và mở báo cáo {{Schedule E (US)}}.
 > Phần trợ giúp này giải thích cách giữ sổ sách. Đây không phải là tư vấn thuế, và quy định mỗi nơi một khác.
 @ taxes, equipment, owner
 

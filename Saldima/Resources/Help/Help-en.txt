@@ -426,12 +426,16 @@ Bought something private with the business card? In {{Review}}, choose Owner dra
 > In a corporation, owners who work there usually do get a salary. Ask your accountant which one is yours.
 @ kinds, payroll, transfer
 
-## equipment | Buy equipment and write it off
-? depreciation, fixed asset, computer, machine, vehicle, section 179, amortize
+## equipment | Buy equipment and write it off | depreciation
+? depreciation, fixed asset, computer, machine, vehicle, rental, building, macrs, bonus, section 179, form 4562, amortize
 Something that you use for years is an asset first. Its cost becomes an expense little by little.
 1. Add an account of the kind {{Something you own}}, such as Equipment, and one inside it for what was written off.
 2. When you buy it, enter a transfer from the bank to Equipment.
-3. Once a year, or once a month, enter an expense under Depreciation, paid from the account for what was written off.
+3. In {{More}}, tap {{Depreciation}}, then +. Type what it cost and since when you use it, and choose the two accounts.
+4. At the end of the year, tap {{Enter in the book}}. That makes one entry for everything on the list.
+- In the US, a house that is rented out takes 27.5 years. Type its cost without the land, and list furniture and appliances by themselves.
+- You add section 179 and the special allowance yourself. Saldima does not know the limits for cars.
+- In other countries, choose {{The same each month, over years of your own}}.
 Example: a machine for $5,000 that lasts five years is $1,000 of depreciation each year.
 > Tax rules often let you deduct all of it in the first year, or have fixed lives for each kind of thing. Ask your accountant for the amounts, and let your book follow.
 @ repeat, year-close, taxes
@@ -500,7 +504,8 @@ For the US. Keep one book for each business, and one for your private money.
 5. Share it as a PDF, or as a file for tax software. For a couple, that file holds two forms.
 - Depreciation and the home office are in the report, but not in the file. Enter them in the tax program.
 - A transfer to a retirement or health savings account is not an expense, so it is not on the return here.
-- A couple that owns its business through an LLC usually cannot file this way. Some states with community property are an exception. Ask your tax adviser.
+- An LLC that belongs to a couple alone counts as a sole proprietorship only in states with community property (AZ, CA, ID, LA, NV, NM, TX, WA, WI). It usually goes on one Schedule C, so choose a sole proprietorship here. Ask your tax adviser.
+- Houses and apartments that are rented out mostly go on Schedule E. Choose {{Rental property (Schedule E)}}, and open the report {{Schedule E (US)}}.
 > This help explains how to keep books. It is not tax advice, and rules differ from place to place.
 @ taxes, equipment, owner
 

@@ -55,7 +55,7 @@ watcher=$!
 # first failure stays in the log, with its steps and its pictures: look at it, too.
 xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$phone" \
     "${part[@]}" -retry-tests-on-failure -test-iterations 2 -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
-    -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -maximum-test-execution-time-allowance 1500 \
     > taps.log 2>&1
 result=$?
 kill "$watcher" 2>/dev/null

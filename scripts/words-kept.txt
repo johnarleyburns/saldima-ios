@@ -81,3 +81,10 @@ ReportPaper.swift|tr:nth-child
 ReportModelTax.swift|Part 
 ReportModelTax.swift|Schedule C
 TaxReturnModel.swift|Schedule C
+DepreciationModel.swift|Section 179
+DepreciationModel.swift|Depreciation
+DepreciationModel.swift|Accumulated Depreciation
+ReportModelTax.swift|Schedule E
+DepreciationView.swift|Section 179
+TaxReturnView.swift|Schedule C
+TaxReturnView.swift|Schedule E

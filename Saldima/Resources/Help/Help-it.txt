@@ -424,12 +424,16 @@ Hai comprato qualcosa di privato con la carta dell’attività? In {{Review}}, s
 > In una società, i soci che ci lavorano di solito ricevono un compenso. Chiedi al commercialista qual è il tuo caso.
 @ kinds, payroll, transfer
 
-## equipment | Comprare attrezzature e ammortizzarle | -
-? ammortamento, cespite, computer, macchina, veicolo
+## equipment | Comprare attrezzature e ammortizzarle | depreciation
+? ammortamento, cespite, computer, macchina, veicolo, MACRS, 4562
 Ciò che usi per anni è prima di tutto un’attività. Il suo costo diventa spesa poco a poco.
 1. Aggiungi un conto del tipo {{Something you own}}, come Attrezzature, e dentro uno per ciò che è già ammortizzato.
 2. Quando compri, inserisci un trasferimento dalla banca ad Attrezzature.
-3. Una volta all’anno o al mese, inserisci una spesa in Ammortamento, pagata dal conto di ciò che è ammortizzato.
+3. In {{More}} tocca {{Depreciation}}, poi +. Scrivi quanto è costato e da quando lo usi, e scegli i due conti.
+4. A fine anno, tocca {{Enter in the book}}. Ne nasce una sola registrazione per tutto l’elenco.
+- Negli USA una casa affittata si ammortizza in 27,5 anni. Scrivi il costo senza il terreno e aggiungi a parte mobili ed elettrodomestici.
+- La section 179 e la deduzione speciale le aggiungi tu. Saldima non conosce i limiti per le auto.
+- Negli altri paesi, scegli {{The same each month, over years of your own}}.
 Esempio: una macchina da 5.000 € che dura cinque anni fa 1.000 € di ammortamento all’anno.
 > Le regole fiscali a volte permettono di dedurre tutto il primo anno, o fissano durate. Chiedi gli importi al commercialista e segui quelli nel libro.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Per gli USA. Tieni un libro per ogni attività e uno per il tuo denaro privato.
 5. Condividilo come PDF o come file per i programmi fiscali. Per una coppia quel file contiene due moduli.
 - L’ammortamento e l’ufficio in casa sono nel resoconto ma non nel file. Inseriscili nel programma fiscale.
 - Un trasferimento su un conto pensione o di risparmio sanitario non è un’uscita, quindi qui non è nella dichiarazione.
-- Una coppia che possiede l’attività tramite una LLC di solito non può dichiarare così. Alcuni stati con comunione dei beni sono un’eccezione. Chiedi al tuo consulente fiscale.
+- Una LLC che appartiene solo a una coppia conta come ditta individuale soltanto negli stati con comunione dei beni (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Di solito va su un solo Schedule C, quindi scegli qui una ditta individuale. Chiedi al tuo consulente fiscale.
+- Case e appartamenti in affitto vanno quasi sempre sullo Schedule E. Scegli {{Rental property (Schedule E)}} e apri il resoconto {{Schedule E (US)}}.
 > Questo aiuto spiega come tenere i libri. Non è una consulenza fiscale, e le regole cambiano da un posto all’altro.
 @ taxes, equipment, owner
 

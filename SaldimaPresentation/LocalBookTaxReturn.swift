@@ -8,17 +8,21 @@ import SaldimaCore
 /// The American tax return.
 extension LocalBook {
     /// Beside the book, as a GnuCash file has no place for it.
-    private struct TaxNotes: Codable {
+    struct TaxNotes: Codable {
         var settings = TaxSettings()
         /// By the number of the account. One counts as long as the book has the account for the report alone.
         var extras: [String: TaxExtraMark] = [:]
+        /// What is written off over the years. Nil in a file from before there were any.
+        var assets: [DepreciatedAsset]?
+        /// The entry for each year.
+        var depreciated: [String: Guid]?
     }
 
-    private func taxNotes() throws -> TaxNotes {
+    func taxNotes() throws -> TaxNotes {
         try books.tax(of: opened().id).flatMap { try? JSONDecoder().decode(TaxNotes.self, from: $0) } ?? TaxNotes()
     }
 
-    private func save(_ notes: TaxNotes) async throws {
+    func save(_ notes: TaxNotes) async throws {
         let id = try opened().id, data = try JSONEncoder().encode(notes)
         try await saving { try books.saveTax(data, of: id) }
     }
@@ -129,7 +133,8 @@ extension LocalBook {
         var extras: [Guid: TaxExtraMark] = [:]
         for id in marks.keys { extras[id] = notes.extras[id.rawValue] }
         let forms = filer.isBusiness ? [] : try found.scheduleC(notes.settings, extras: extras, showsUnused: call.choices.showsUnused)
-        let businesses = try forms.map { form in
+        let rentals = filer.isBusiness ? [] : try found.scheduleE(extras: extras, showsUnused: call.choices.showsUnused)
+        func card(_ form: ScheduleC) throws -> RunTaxReturn.Business {
             RunTaxReturn.Business(
                 copy: form.copy,
                 sections: try form.sections.map { section in
@@ -153,7 +158,7 @@ extension LocalBook {
                 }, total: try Self.cents(line.total), isKnown: line.known != nil)
         }
         return .init(
-            currency: try await currency(of: store), filer: filer.name, settings: notes.settings, businesses: businesses, lines: lines, unplaced: found.troubles.compactMap { names[$0.account] },
+            currency: try await currency(of: store), filer: filer.name, settings: notes.settings, businesses: try forms.map(card), rentals: try rentals.map(card), lines: lines, unplaced: found.troubles.compactMap { names[$0.account] },
             txf: filer.isBusiness ? nil : try found.dividedForCouple(notes.settings).txf(program: "Saldima", on: when.dayOf(clock.now()).rawValue), untold: found.untold.map(\.code),
             complete: try !book.lacksPrices(on: call.to.rawValue, .nearest))
     }

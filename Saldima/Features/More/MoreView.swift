@@ -48,7 +48,7 @@ struct FeatureRow: View {
         case .backup: NavigationLink(value: Route.backup) { label }
         case .invoices: NavigationLink(value: Route.invoices) { label }
         case .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .reconcile, .checks, .banks, .prices, .securities, .links, .bookOptions, .yearClosing,
-             .file, .exportLists, .importLists, .assistant, .help, .loan:
+             .file, .exportLists, .importLists, .assistant, .help, .loan, .depreciation:
             NavigationLink(value: Route.feature(feature)) { label }
         }
     }
@@ -103,6 +103,7 @@ struct FeaturePage: View {
         case .assistant: AssistantView(model: app.assistant)
         case .help: HelpView(help: session.help)
         case .loan: LoanCalculatorView(currency: session.overview.overview?.book.currency ?? "USD")
+        case .depreciation: DepreciationView(app: app, session: session)
         case .reconcile, .checks: AccountForFeature(app: app, session: session, feature: feature)
         default: InvoicesView(app: app, model: session.business, opening: feature)
         }

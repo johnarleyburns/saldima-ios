@@ -424,12 +424,16 @@ Kjøpte du noe privat med bedriftens kort? Velg Privatuttak som kategori i {{Rev
 > I et aksjeselskap får eiere som arbeider der, som regel lønn. Spør regnskapsføreren din hva som gjelder for deg.
 @ kinds, payroll, transfer
 
-## equipment | Kjøp utstyr og avskriv det
-? avskrivning, anleggsmiddel, datamaskin, maskin, bil, driftsmidler
+## equipment | Kjøp utstyr og avskriv det | depreciation
+? avskrivning, anleggsmiddel, datamaskin, maskin, bil, driftsmidler, MACRS, 4562
 Noe du bruker i årevis, er først en eiendel. Prisen blir til en kostnad litt etter litt.
 1. Legg til en konto av typen {{Something you own}}, for eksempel Utstyr, og en i den for det som er avskrevet.
 2. Når du kjøper det, bokfører du en overføring fra banken til Utstyr.
-3. Én gang i året, eller én gang i måneden, bokfører du en kostnad under Avskrivninger, betalt fra kontoen for det avskrevne.
+3. I {{More}} trykker du på {{Depreciation}} og så på +. Skriv hva det kostet og siden når du har brukt det, og velg de to kontoene.
+4. Ved årets slutt trykker du på {{Enter in the book}}. Det gir én postering for alt på listen.
+- I USA avskrives et hus som leies ut, over 27,5 år. Skriv prisen uten tomten, og legg til møbler og hvitevarer for seg.
+- Section 179 og det særskilte fradraget legger du til selv. Saldima kjenner ikke grensene for biler.
+- I andre land velger du {{The same each month, over years of your own}}.
 Eksempel: en maskin til 50 000 som varer i fem år, gir 10 000 i avskrivning hvert år.
 > Skatteregler lar deg av og til trekke fra alt det første året, eller har faste levetider for hvert slags ting. Spør regnskapsføreren din om beløpene, og la regnskapet følge dem.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ For USA. Ha én bok for hver virksomhet og én for de private pengene dine.
 5. Del den som PDF eller som en fil til skatteprogrammer. For et ektepar er det to skjemaer i filen.
 - Avskrivninger og hjemmekontoret er med i rapporten, men ikke i filen. Skriv dem inn i skatteprogrammet.
 - En overføring til pensjons- eller helsesparing er ikke en utgift, så den er ikke med i skattemeldingen her.
-- Et ektepar som eier virksomheten gjennom et LLC, kan vanligvis ikke gjøre det slik. Noen stater med formuesfellesskap er et unntak. Spør skatterådgiveren din.
+- Et LLC som eies av et ektepar alene, regnes som enkeltpersonforetak bare i stater med formuesfellesskap (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Det føres vanligvis på ett Schedule C, så velg et enkeltpersonforetak her. Spør skatterådgiveren din.
+- Hus og leiligheter som leies ut, føres som regel på Schedule E. Velg {{Rental property (Schedule E)}}, og åpne rapporten {{Schedule E (US)}}.
 > Denne hjelpen forklarer hvordan man fører regnskap. Den er ikke skatteråd, og reglene er forskjellige fra sted til sted.
 @ taxes, equipment, owner
 

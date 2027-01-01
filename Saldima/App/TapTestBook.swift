@@ -14,6 +14,10 @@ enum TapTestBook {
     /// For the App Store: a whole year of a made-up studio instead.
     static let isShowcase = ProcessInfo.processInfo.arguments.contains("-showcase")
 
+    /// The tests begin on December 30, 2026 whenever they run, or "this year" would be empty on the first of January.
+    private static let shift = Date().timeIntervalSince(Date(timeIntervalSince1970: 1_798_653_600))
+    static let clock = SystemClock(now: { Date(timeIntervalSinceNow: -shift) })
+
     /// Empty at every launch, and never the folder with real books.
     static func folder() -> URL {
         let url = URL.temporaryDirectory.appending(path: "TapTests", directoryHint: .isDirectory)
@@ -26,7 +30,7 @@ enum TapTestBook {
 
     /// What a bank would offer for download, instead of a file from the picker.
     @MainActor static var statement: (name: String, data: Data) {
-        let today = WhenText().dayOf(SystemClock().now()).rawValue
+        let today = WhenText().dayOf(clock.now()).rawValue
         if let bank { return ("Business Checking.csv", bank) }
         if ProcessInfo.processInfo.arguments.contains("-tap-deposit") {
             return ("Checking.csv", Data("Date,Description,Amount\n\(today),ZELLE FROM A CLIENT,300.99\n\(today),DEPOSIT,30.00\n".utf8))
@@ -90,7 +94,7 @@ enum TapTestBook {
         let ids = SystemIDGenerator()
         let work = URL.temporaryDirectory.appending(path: "TapTestsWork", directoryHint: .isDirectory)
         try? FileManager.default.removeItem(at: work)
-        let today = WhenText().dayOf(SystemClock().now()).rawValue
+        let today = WhenText().dayOf(clock.now()).rawValue
         if isShowcase {
             let made = try await PhoneBooks(root: work).makeShowcase(today: today, ids: ids)
             bank = made.bank

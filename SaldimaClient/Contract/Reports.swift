@@ -26,6 +26,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case taxReturn
     /// One form for each business of a person, with all its sums. It is asked for in the same way.
     case scheduleC
+    /// The same for each house or apartment that is rented out.
+    case scheduleE
     /// Of one account. It is opened from that account.
     case register
     /// About one customer, vendor, employee or job, asked for with `RunParty`. It is opened from there.
@@ -56,7 +58,9 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
     /// About the American tax return.
-    public var isTaxReturn: Bool { self == .taxReturn || self == .scheduleC }
+    public var isTaxReturn: Bool { self == .taxReturn || isTaxForm }
+    /// It follows a form line by line.
+    public var isTaxForm: Bool { self == .scheduleC || self == .scheduleE }
     /// Its days are still to come.
     public var looksAhead: Bool { self == .balanceForecast || self == .plannedSummary }
 }

@@ -426,12 +426,16 @@ Membeli sesuatu yang pribadi dengan kartu bisnis? Di {{Review}}, pilih Prive pem
 > Di korporasi, pemilik yang bekerja di sana biasanya memang menerima gaji. Tanyakan kepada akuntan Anda mana yang berlaku.
 @ kinds, payroll, transfer
 
-## equipment | Membeli peralatan dan menyusutkannya
-? penyusutan, aset tetap, komputer, mesin, kendaraan, section 179, amortisasi
+## equipment | Membeli peralatan dan menyusutkannya | depreciation
+? penyusutan, aset tetap, komputer, mesin, kendaraan, section 179, amortisasi, MACRS, 4562
 Sesuatu yang Anda pakai bertahun-tahun mula-mula adalah aset. Biayanya menjadi pengeluaran sedikit demi sedikit.
 1. Tambahkan akun berjenis {{Something you own}}, misalnya Peralatan, dan satu akun di dalamnya untuk yang sudah disusutkan.
 2. Saat membelinya, masukkan transfer dari bank ke Peralatan.
-3. Setahun sekali, atau sebulan sekali, masukkan pengeluaran di Penyusutan, dibayar dari akun untuk yang sudah disusutkan.
+3. Di {{More}}, ketuk {{Depreciation}}, lalu +. Ketik berapa biayanya dan sejak kapan Anda memakainya, lalu pilih kedua akun.
+4. Di akhir tahun, ketuk {{Enter in the book}}. Itu membuat satu entri untuk semua yang ada di daftar.
+- Di AS, rumah yang disewakan disusutkan selama 27,5 tahun. Ketik biayanya tanpa tanah, dan tambahkan perabot serta peralatan rumah tangga secara terpisah.
+- Section 179 dan potongan khusus Anda tambahkan sendiri. Saldima tidak mengetahui batas untuk mobil.
+- Di negara lain, pilih {{The same each month, over years of your own}}.
 Contoh: mesin seharga $5,000 yang bertahan lima tahun menghasilkan penyusutan $1,000 setiap tahun.
 > Aturan pajak sering membolehkan Anda mengurangkan semuanya pada tahun pertama, atau menetapkan umur untuk setiap jenis barang. Tanyakan jumlahnya kepada akuntan Anda, dan biarkan buku Anda mengikuti.
 @ repeat, year-close, taxes
@@ -500,7 +504,8 @@ Untuk AS. Buat satu buku untuk setiap usaha, dan satu untuk uang pribadi Anda.
 5. Bagikan sebagai PDF, atau sebagai file untuk perangkat lunak pajak. Untuk pasangan, file itu memuat dua formulir.
 - Penyusutan dan kantor di rumah ada di laporan, tetapi tidak di file. Masukkan di program pajak.
 - Transfer ke rekening pensiun atau tabungan kesehatan bukan pengeluaran, jadi tidak ada di SPT di sini.
-- Pasangan yang memiliki usahanya lewat LLC biasanya tidak dapat melapor dengan cara ini. Beberapa negara bagian dengan harta bersama merupakan pengecualian. Tanyakan kepada konsultan pajak Anda.
+- LLC yang hanya dimiliki oleh pasangan suami istri dihitung sebagai usaha perorangan hanya di negara bagian dengan harta bersama (AZ, CA, ID, LA, NV, NM, TX, WA, WI). Biasanya masuk ke satu Schedule C, jadi pilih usaha perorangan di sini. Tanyakan kepada konsultan pajak Anda.
+- Rumah dan apartemen yang disewakan umumnya masuk ke Schedule E. Pilih {{Rental property (Schedule E)}}, lalu buka laporan {{Schedule E (US)}}.
 > Bantuan ini menjelaskan cara mengurus pembukuan. Ini bukan nasihat pajak, dan aturannya berbeda di setiap tempat.
 @ taxes, equipment, owner
 

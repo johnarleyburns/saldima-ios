@@ -424,12 +424,16 @@ Iets privé gekocht met de bedrijfskaart? Kies bij {{Review}} Privéopnamen als 
 > In een bv krijgen eigenaren die er werken meestal wel salaris. Vraag je boekhouder wat voor jou geldt.
 @ kinds, payroll, transfer
 
-## equipment | Apparatuur kopen en afschrijven | -
-? afschrijving, vaste activa, computer, machine, voertuig
+## equipment | Apparatuur kopen en afschrijven | depreciation
+? afschrijving, vaste activa, computer, machine, voertuig, MACRS, 4562
 Wat je jaren gebruikt, is eerst een bezitting. De kosten worden beetje bij beetje een uitgave.
 1. Voeg een rekening toe van de soort {{Something you own}}, zoals Apparatuur, en daarin een voor wat is afgeschreven.
 2. Koop je iets, voer dan een overboeking in van de bank naar Apparatuur.
-3. Voer eens per jaar of maand een uitgave in bij Afschrijving, betaald van de rekening voor wat is afgeschreven.
+3. Tik in {{More}} op {{Depreciation}} en daarna op +. Typ wat het kostte en sinds wanneer je het gebruikt, en kies de twee rekeningen.
+4. Tik aan het eind van het jaar op {{Enter in the book}}. Dat wordt één boeking voor alles op de lijst.
+- In de VS wordt een verhuurd huis in 27,5 jaar afgeschreven. Typ de kosten zonder de grond, en voeg meubels en apparaten apart toe.
+- Section 179 en de speciale aftrek voeg je zelf toe. Saldima kent de grenzen voor auto’s niet.
+- Kies in andere landen {{The same each month, over years of your own}}.
 Voorbeeld: een machine van € 5.000 die vijf jaar meegaat, geeft € 1.000 afschrijving per jaar.
 > Soms mag je van de belasting alles in het eerste jaar aftrekken, of liggen termijnen vast. Vraag je boekhouder de bedragen en volg die in je boek.
 @ repeat, year-close, taxes
@@ -498,7 +502,8 @@ Voor de VS. Houd een boek bij voor elk bedrijf, en een voor je privégeld.
 5. Deel het als pdf of als bestand voor belastingprogramma’s. Voor een echtpaar staan daar twee formulieren in.
 - Afschrijvingen en het kantoor aan huis staan in het rapport, maar niet in het bestand. Voer ze in het belastingprogramma in.
 - Een overboeking naar een pensioen- of zorgspaarrekening is geen uitgave, dus die staat hier niet op de aangifte.
-- Een echtpaar dat het bedrijf via een LLC bezit, kan meestal niet zo aangifte doen. Sommige staten met gemeenschap van goederen zijn een uitzondering. Vraag het je belastingadviseur.
+- Een LLC die alleen van een echtpaar is, telt alleen in staten met gemeenschap van goederen (AZ, CA, ID, LA, NV, NM, TX, WA, WI) als eenmanszaak. Die komt meestal op één Schedule C, dus kies hier een eenmanszaak. Vraag het je belastingadviseur.
+- Huizen en appartementen die worden verhuurd, horen meestal op Schedule E. Kies {{Rental property (Schedule E)}} en open het rapport {{Schedule E (US)}}.
 > Deze hulp legt uit hoe je boeken bijhoudt. Het is geen belastingadvies, en regels verschillen per plaats.
 @ taxes, equipment, owner
 

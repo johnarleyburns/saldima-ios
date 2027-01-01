@@ -25,7 +25,7 @@ struct TapTestAssistant: HTTPTransport {
 
     /// Every share costs 131.25 today, and every currency 1.1825.
     private static func price(_ url: URL) throws -> HTTPResponse {
-        let today = WhenText().dayOf(Date()).rawValue
+        let today = WhenText().dayOf(TapTestBook.clock.now()).rawValue
         let reply = url.query()?.contains("GLOBAL_QUOTE") == true
             ? ["Global Quote": ["05. price": "131.2500", "07. latest trading day": today]]
             : ["Realtime Currency Exchange Rate": ["5. Exchange Rate": "1.18250000", "6. Last Refreshed": today + " 00:00:01"]]

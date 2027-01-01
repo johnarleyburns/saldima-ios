@@ -8,6 +8,8 @@ public enum TaxUse: String, Codable, CaseIterable, Identifiable, Sendable {
     case business
     /// A business of a married couple without a partnership. Each of the two has a Schedule C with a share of everything.
     case jointVenture
+    /// Houses and apartments that are rented out, on Schedule E.
+    case rental
     /// Wages, savings and what can be deducted, but no business.
     case household
 
@@ -28,11 +30,12 @@ public struct TaxSettings: Codable, Equatable, Hashable, Sendable {
     public init() {}
 }
 
-/// A line of Schedule C that programs have no number for, so that a GnuCash file cannot say it.
+/// A line of Schedule C or E that programs have no number for, so that a GnuCash file cannot say it.
 public enum TaxExtra: String, Codable, CaseIterable, Identifiable, Sendable {
-    case depreciation = "C13", energy = "C27a", home = "C30"
+    case depreciation = "C13", energy = "C27a", home = "C30", rental = "E18"
 
     public var id: Self { self }
+    public var form: String { "Schedule " + rawValue.prefix(1) }
     /// Its number on the form.
     public var line: String { String(rawValue.dropFirst()) }
     /// In English, as on the form.
@@ -41,6 +44,7 @@ public enum TaxExtra: String, Codable, CaseIterable, Identifiable, Sendable {
         case .depreciation: "Depreciation and section 179"
         case .energy: "Energy efficient commercial buildings"
         case .home: "Business use of your home"
+        case .rental: "Depreciation expense or depletion"
         }
     }
 }

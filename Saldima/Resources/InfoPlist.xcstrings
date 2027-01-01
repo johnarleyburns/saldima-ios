@@ -16,6 +16,12 @@
       "value": "يستخدم Saldima الكاميرا لتصوير الإيصالات."
      }
     },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima qəbzləri çəkmək üçün kameradan istifadə edir."
+     }
+    },
     "bg": {
      "stringUnit": {
       "state": "translated",
@@ -58,6 +64,24 @@
       "value": "Saldima usa la cámara para fotografiar recibos."
      }
     },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima kasutab kaamerat kviitungite pildistamiseks."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldimak kamera erabiltzen du ordainagiriei argazkiak ateratzeko."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima برای عکس گرفتن از رسیدها از دوربین استفاده می‌کند."
+     }
+    },
     "fi": {
      "stringUnit": {
       "state": "translated",
@@ -68,6 +92,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima utilise l’appareil photo pour photographier les reçus."
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima રસીદોના ફોટા લેવા કૅમેરા વાપરે છે."
      }
     },
     "he": {
@@ -112,16 +142,52 @@
       "value": "Saldimaはレシートの撮影にカメラを使用します。"
      }
     },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ರಸೀದಿಗಳ ಫೋಟೋ ತೆಗೆಯಲು Saldima ಕ್ಯಾಮೆರಾ ಬಳಸುತ್ತದೆ."
+     }
+    },
     "ko": {
      "stringUnit": {
       "state": "translated",
       "value": "Saldima는 영수증을 촬영하기 위해 카메라를 사용합니다."
      }
     },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "„Saldima“ naudoja kamerą kvitams fotografuoti."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima izmanto kameru, lai fotografētu kvītis."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima ја користи камерата за да слика сметкопотврди."
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पावत्यांचे फोटो घेण्यासाठी Saldima कॅमेरा वापरते."
+     }
+    },
     "nb": {
      "stringUnit": {
       "state": "translated",
       "value": "Saldima bruker kameraet til å ta bilde av kvitteringer."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "रसिदको फोटो खिच्न Saldima ले क्यामेरा प्रयोग गर्छ।"
      }
     },
     "nl": {
@@ -166,10 +232,28 @@
       "value": "Saldima používa fotoaparát na fotenie bločkov."
      }
     },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima користи камеру за фотографисање признаница."
+     }
+    },
     "sv": {
      "stringUnit": {
       "state": "translated",
       "value": "Saldima använder kameran för att fotografera kvitton."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ரசீதுகளைப் படம் எடுக்க Saldima கேமராவைப் பயன்படுத்துகிறது."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "రసీదులను ఫోటో తీయడానికి Saldima కెమెరాను ఉపయోగిస్తుంది."
      }
     },
     "tr": {
@@ -182,6 +266,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima використовує камеру, щоб фотографувати чеки."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima رسیدوں کی تصویر کھینچنے کے لیے کیمرہ استعمال کرتا ہے۔"
      }
     },
     "vi": {
@@ -217,6 +307,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "يطلب Saldima بصمة الوجه Face ID قبل عرض دفترك."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima kitabınızı göstərməzdən əvvəl Face ID istəyir."
      }
     },
     "bg": {
@@ -261,6 +357,24 @@
       "value": "Saldima pide Face ID antes de mostrar tu libro."
      }
     },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima küsib Face ID-d, enne kui sinu raamatut näitab."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldimak Face ID eskatzen du zure liburua erakutsi aurretik."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima پیش از نمایش دفتر شما Face ID می‌خواهد."
+     }
+    },
     "fi": {
      "stringUnit": {
       "state": "translated",
@@ -271,6 +385,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima demande Face ID avant d’afficher votre livre."
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "તમારો ચોપડો બતાવતાં પહેલાં Saldima Face ID માગે છે."
      }
     },
     "he": {
@@ -315,16 +435,52 @@
       "value": "Saldimaは帳簿を表示する前にFace IDで確認します。"
      }
     },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ನಿಮ್ಮ ಪುಸ್ತಕ ತೋರಿಸುವ ಮೊದಲು Saldima Face ID ಕೇಳುತ್ತದೆ."
+     }
+    },
     "ko": {
      "stringUnit": {
       "state": "translated",
       "value": "Saldima는 장부를 표시하기 전에 Face ID를 요청합니다."
      }
     },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "„Saldima“ prašo „Face ID“ prieš rodydama jūsų knygą."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima prasa Face ID, pirms parāda jūsu grāmatu."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima бара Face ID пред да ја покаже вашата книга."
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तुमची वही दाखवण्याआधी Saldima Face ID मागते."
+     }
+    },
     "nb": {
      "stringUnit": {
       "state": "translated",
       "value": "Saldima ber om Face ID før regnskapet ditt vises."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तपाईंको बही देखाउनुअघि Saldima ले Face ID माग्छ।"
      }
     },
     "nl": {
@@ -369,10 +525,28 @@
       "value": "Saldima pred zobrazením vašej knihy požiada o Face ID."
      }
     },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldima тражи Face ID пре него што покаже вашу књигу."
+     }
+    },
     "sv": {
      "stringUnit": {
       "state": "translated",
       "value": "Saldima ber om Face ID innan din bok visas."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "உங்கள் புத்தகத்தைக் காட்டும் முன் Saldima Face ID கேட்கும்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "మీ పుస్తకాన్ని చూపే ముందు Saldima Face ID అడుగుతుంది."
      }
     },
     "tr": {
@@ -385,6 +559,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Saldima запитує Face ID, перш ніж показати вашу книгу."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آپ کی کتاب دکھانے سے پہلے Saldima Face ID مانگتا ہے۔"
      }
     },
     "vi": {
