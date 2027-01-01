@@ -27,7 +27,7 @@ jobs:
   take:
     name: Pictures on a simulated ${{ matrix.device }}
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
@@ -45,7 +45,7 @@ jobs:
           xcodegen generate
       - name: Take the pictures
         env:
-          LANGUAGES: ${{ inputs.languages || 'en/en_US ar/ar_SA' }}
+          LANGUAGES: ${{ inputs.languages || 'en/en_US ar/ar_SA de/de_DE' }}
           DEVICE: ${{ matrix.device }}
         run: |
           result=0
