@@ -72,7 +72,7 @@ public struct ReportFile: Sendable, Equatable {
         do { return try work() } catch let error as SchemeError { throw Trouble(message: error.message, isEndless: error.isFinal) }
     }
 
-    private func machine(_ book: SchemeBook, _ locale: Locale, _ limit: Int) throws -> (SchemeMachine, SchemeDesk) {
+    func machine(_ book: SchemeBook, _ locale: Locale, _ limit: Int) throws -> (SchemeMachine, SchemeDesk) {
         let machine = try SchemeMachine(), desk = try SchemeDesk(book, locale)
         try SchemeLibrary(desk: desk, machine: machine).add()
         machine.limit = machine.steps + limit
