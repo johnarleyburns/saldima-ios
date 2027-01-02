@@ -109,3 +109,8 @@ AskModel.swift|There is no account with this number.
 AskModel.swift|This could not be looked up.
 AskModel.swift|total of 
 BookQuestion.swift
+AskModel.swift|last reconciled on 
+AskModel.swift|never reconciled
+AskModel.swift|a customer owes
+AskModel.swift|is to be paid to
+AskModel.swift|, due 

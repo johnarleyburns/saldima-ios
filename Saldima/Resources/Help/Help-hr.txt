@@ -741,6 +741,16 @@ Neki su unosi zaključani iz drugog razloga: napisao ih je račun ili su anulira
 
 # Kad nešto nije u redu
 
+## audit | Pronađite pogreške u svojoj knjizi | check
+? revizija, duplikat, nedostaje, pogreške, pogrešna kategorija
+{{Check and repair}}, pod {{More}}, prolazi kroz svaku transakciju u vašoj knjizi.
+- Na vrhu je ono što se ne slaže. {{Repair}} to popravlja.
+- Ispod je ono što samo izgleda pogrešno: uneseno dvaput, što nedostaje ili je u pogrešnoj kategoriji.
+1. Dodirnite transakciju da je otvorite i ispravite.
+2. Ako je nešto ispravno kakvo jest, prijeđite prstom preko retka i dodirnite {{It is fine}}.
+I vaš pomoćnik može ondje proći kroz knjigu. Predlaže promjene, a vi odlučujete.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance i Orphan | check
 ? neravnoteža, siroče, kategorija nedostaje, neraspoređeno, bez kategorije
 Ova konta skupljaju novac koji još nema pravo mjesto: unos koji je izgubio jednu stranu ili onaj iz drugog programa koji je nikad nije imao.

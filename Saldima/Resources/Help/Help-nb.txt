@@ -741,6 +741,16 @@ Noen posteringer er låst av en annen grunn: de er skrevet av en faktura, eller 
 
 # Når noe er galt
 
+## audit | Finn feil i boken din | check
+? revisjon, duplikat, mangler, feil, feil kategori
+{{Check and repair}}, under {{More}}, går gjennom hver transaksjon i boken din.
+- Øverst står det som ikke går opp. {{Repair}} retter det.
+- Under står det som bare ser feil ut: ført to ganger, manglende eller i feil kategori.
+1. Trykk på en transaksjon for å åpne og rette den.
+2. Hvis noe er riktig som det er, sveip over det og trykk på {{It is fine}}.
+Assistenten din kan også gå gjennom boken der. Den foreslår endringer, og du bestemmer.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance og Orphan | check
 ? imbalance, orphan, ubalanse, manglende kategori, ikke plassert
 Disse kontoene samler penger som ikke har noen riktig plass ennå: en postering som har mistet en side, eller en fra et annet program som aldri har hatt den.

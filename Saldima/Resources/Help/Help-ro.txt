@@ -741,6 +741,16 @@ Unele înregistrări sunt blocate din alt motiv: au fost scrise de o factură sa
 
 # Când ceva nu este în regulă
 
+## audit | Găsiți greșeli în registrul dvs. | check
+? audit, dublură, lipsește, greșeli, categorie greșită
+{{Check and repair}}, sub {{More}}, parcurge fiecare tranzacție din registru.
+- Sus este ce nu se potrivește. {{Repair}} repară.
+- Mai jos este ce doar pare greșit: introdus de două ori, lipsă sau în categoria greșită.
+1. Atingeți o tranzacție pentru a o deschide și corecta.
+2. Dacă ceva este corect așa cum este, glisați rândul și atingeți {{It is fine}}.
+Și asistentul dvs. poate parcurge registrul acolo. Propune modificări, iar dvs. decideți.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance și Orphan | check
 ? dezechilibru, orfan, categorie lipsă, nerepartizat, fără categorie
 Aceste conturi adună bani care nu au încă un loc potrivit: o înregistrare care și-a pierdut o parte sau una din alt program care nu a avut-o niciodată.

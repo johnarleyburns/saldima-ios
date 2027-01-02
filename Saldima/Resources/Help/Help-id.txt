@@ -743,6 +743,16 @@ Beberapa entri terkunci karena alasan lain: ditulis oleh faktur, atau dianulir. 
 
 # Jika ada yang salah
 
+## audit | Temukan kesalahan di buku Anda | check
+? audit, ganda, kurang, kesalahan, kategori salah
+{{Check and repair}}, di bawah {{More}}, memeriksa setiap transaksi di buku Anda.
+- Di atas ada yang tidak cocok. {{Repair}} memperbaikinya.
+- Di bawahnya ada yang hanya tampak salah: dimasukkan dua kali, kurang, atau di kategori yang salah.
+1. Ketuk transaksi untuk membuka dan memperbaikinya.
+2. Jika sesuatu memang benar, geser barisnya dan ketuk {{It is fine}}.
+Asisten Anda juga bisa memeriksa buku di sana. Ia mengusulkan perubahan, dan Anda yang memutuskan.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance dan Orphan | check
 ? ketidakseimbangan, imbalance, orphan, kategori kurang, tanpa tempat, tanpa kategori
 Akun ini mengumpulkan uang yang belum punya tempat yang tepat: entri yang kehilangan satu sisi, atau entri dari program lain yang memang tidak pernah memilikinya.

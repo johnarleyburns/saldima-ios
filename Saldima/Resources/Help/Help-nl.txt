@@ -741,6 +741,16 @@ Sommige boekingen zijn om een andere reden vergrendeld: ze komen van een factuur
 
 # Als er iets mis is
 
+## audit | Fouten in je boek vinden | check
+? controle, dubbel, ontbreekt, fouten, verkeerde categorie
+{{Check and repair}}, onder {{More}}, loopt elke transactie in je boek na.
+- Bovenaan staat wat niet klopt. {{Repair}} herstelt het.
+- Daaronder staat wat er alleen verkeerd uitziet: dubbel ingevoerd, ontbrekend of in de verkeerde categorie.
+1. Tik op een transactie om die te openen en te verbeteren.
+2. Als iets goed is zoals het is, veeg erover en tik op {{It is fine}}.
+Ook je assistent kan het boek daar nalopen. Die stelt wijzigingen voor, en jij beslist.
+@ imbalance, month-end, assistant
+
 ## imbalance | Onbalans en Wees | check
 ? imbalance, orphan, categorie ontbreekt, niet ingedeeld, zonder categorie
 Op deze rekeningen komt geld dat nog geen plek heeft: een boeking die een kant kwijt is, of een uit een ander programma die er nooit een had. In sommige boeken heten ze Imbalance en Orphan.

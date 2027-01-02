@@ -388,6 +388,10 @@ Found on December 31, 2026, when the 79 lines of the parity list were held again
   is a changed habit. The lists that desktop GnuCash keeps in a book stay in it as they are.
 - [x] 7.13g Old prices removed all at once, up to a day ("Remove Old").
 - [x] 7.13h How the date is written on invoices and checks ("Fancy Date Format").
+- [x] 7.14 An audit of the whole book in "Check and repair" (`Audit.swift`): what is without a category, there twice, missing in a month, in another
+  category than its like, far above the usual, below zero, or not on a statement. It works without an assistant. What somebody says is fine stays so
+  (`fine.json` beside the book, also in its copies). An assistant can look at the same findings, at names with their sums, open invoices and
+  reconciliations, and propose other categories. Only a person's tap moves anything (`move_sides`, all or none, never a reconciled side).
 
 **How all of it is reached** (owner, December 30, 2026): the tab More lists every feature by name (`Feature.swift`), and the tab Find looks through features,
 accounts, reports and entries. A new page is not done before it is in `Feature`. What stood under Settings and on the front page still does.

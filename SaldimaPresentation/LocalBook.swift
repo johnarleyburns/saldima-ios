@@ -125,6 +125,9 @@ public actor LocalBook: ToolCaller {
         case let call as GetChecks: return (try await checks(call), [])
         case let call as SaveCheckChoices: return (try await saveChecks(call), [])
         case let call as CheckBook: return (try await checkBook(call), [])
+        case is AuditBook: return (try await audit(), [])
+        case let call as SetFine: return (try await setFine(call), [])
+        case let call as MoveSides: return (try await moveSides(call), [])
         case let call as GetYearClosing: return (try await yearClosing(call.on), [])
         case let call as CloseYear: return (try await closeYear(call), [])
         case let call as ReopenYear: return (try await reopenYear(call.on), [])
@@ -551,7 +554,7 @@ public actor LocalBook: ToolCaller {
                 splits: try transaction.splits.map { split in
                     .init(
                         accountGuid: split.accountGuid, accountPath: paths[split.accountGuid] ?? "", memo: split.memo,
-                        amount: try Self.cents(split.value), reconcileState: Self.state(split))
+                        amount: try Self.cents(split.value), reconcileState: Self.state(split), splitId: split.guid)
                 })
         })
     }

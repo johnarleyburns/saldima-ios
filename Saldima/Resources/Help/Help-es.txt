@@ -741,6 +741,16 @@ Algunos asientos están bloqueados por otro motivo: vienen de una factura o se a
 
 # Cuando algo va mal
 
+## audit | Encontrar errores en tu libro | check
+? auditoría, duplicado, falta, errores, categoría equivocada
+{{Check and repair}}, en {{More}}, repasa todas las transacciones de tu libro.
+- Arriba está lo que no cuadra. {{Repair}} lo arregla.
+- Debajo está lo que solo parece mal: anotado dos veces, que falta o en la categoría equivocada.
+1. Toca una transacción para abrirla y corregirla.
+2. Si algo está bien como está, desliza la fila y toca {{It is fine}}.
+Tu asistente también puede repasar el libro ahí. Propone cambios y tú decides.
+@ imbalance, month-end, assistant
+
 ## imbalance | Descuadre y Huérfano | check
 ? imbalance, orphan, desbalance, falta categoría, sin colocar, sin categoría
 Estas cuentas recogen dinero que aún no tiene su sitio: un asiento que perdió un lado, o uno de otro programa que nunca lo tuvo. En algunos libros se llaman Imbalance y Orphan.

@@ -47,39 +47,6 @@ struct CopyBookButton: View {
     }
 }
 
-/// Says what is wrong with the book before it changes anything.
-struct CheckBookButton: View {
-    var symbol: String?
-    @State private var check: BookCheckModel
-
-    init(session: Session, symbol: String? = nil) {
-        self.symbol = symbol
-        _check = State(initialValue: session.bookCheck())
-    }
-
-    var body: some View {
-        Button { Task { await check.check() } } label: {
-            HStack {
-                NamedRow(title: Feature.check.title, symbol: symbol)
-                if check.isWorking {
-                    Spacer()
-                    ProgressView()
-                }
-            }
-        }
-        .disabled(check.isWorking)
-        .announces(check.notice)
-        .confirmationDialog(
-            "Repair these entries?", isPresented: Binding(get: { !check.found.isEmpty }, set: { if !$0 { check.leave() } }), titleVisibility: .visible
-        ) {
-            Button("Repair") { Task { await check.repair() } }
-        } message: {
-            Text((check.found + [say("What is missing goes to Imbalance or Orphan, as in GnuCash. You can move it from there.")]).joined(separator: "\n"))
-        }
-        if let notice = check.notice { Text(notice).font(.saldimaNote).foregroundStyle(.secondary) }
-    }
-}
-
 /// A name, and a symbol before it where the others have one.
 struct NamedRow: View {
     let title: String

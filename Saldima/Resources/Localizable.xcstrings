@@ -91142,6 +91142,293 @@
     }
    }
   },
+  "Below zero": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Unter null"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En dessous de zéro"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Por debajo de cero"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sotto zero"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abaixo de zero"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abaixo de zero"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Onder nul"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Under nul"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Under null"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Under noll"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alle nollan"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Poniżej zera"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pod nulou"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pod nulou"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nulla alatt"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sub zero"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Per sota de zero"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zero azpitik"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ispod nule"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Испод нуле"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Под нула"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Под нулата"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ниже нуля"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Нижче нуля"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Žemiau nulio"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zem nulles"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alla nulli"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Κάτω από το μηδέν"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sıfırın altında"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sıfırdan aşağı"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Di bawah nol"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dưới không"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أقل من الصفر"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "زیر صفر"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "מתחת לאפס"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "صفر سے کم"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शून्य से नीचे"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शून्याच्या खाली"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शून्यभन्दा तल"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "શૂન્યથી નીચે"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಸೊನ್ನೆಗಿಂತ ಕಡಿಮೆ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "பூஜ்யத்திற்குக் கீழ்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "సున్నా కంటే తక్కువ"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ゼロを下回っています"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "0보다 적음"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "低于零"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "低於零"
+     }
+    }
+   }
+  },
   "Between %@ and %@ something is missing: %@ does not open with what %@ closed with.": {
    "extractionState": "manual",
    "localizations": {
@@ -205099,6 +205386,293 @@
     }
    }
   },
+  "Far in the future": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Weit in der Zukunft"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Loin dans le futur"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muy en el futuro"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lontano nel futuro"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muito no futuro"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muito no futuro"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver in de toekomst"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Langt ude i fremtiden"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Langt frem i tid"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Långt in i framtiden"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kaukana tulevaisuudessa"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Daleko w przyszłości"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Daleko v budoucnosti"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ďaleko v budúcnosti"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Messze a jövőben"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Departe în viitor"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Molt en el futur"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Etorkizun urrunean"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Daleko u budućnosti"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Далеко у будућности"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Далеку во иднината"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Далеч в бъдещето"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Далеко в будущем"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Далеко в майбутньому"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toli ateityje"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tālu nākotnē"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kaugel tulevikus"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Πολύ μακριά στο μέλλον"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Çok ileri bir tarihte"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uzaq gələcəkdə"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jauh di masa depan"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rất xa trong tương lai"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بعيد في المستقبل"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "خیلی دور در آینده"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "רחוק בעתיד"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مستقبل میں بہت دور"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "भविष्य में बहुत दूर"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "भविष्यात खूप दूर"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "भविष्यमा धेरै टाढा"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ભવિષ્યમાં ઘણે દૂર"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಭವಿಷ್ಯದಲ್ಲಿ ಬಹಳ ದೂರ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "எதிர்காலத்தில் வெகு தொலைவில்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "భవిష్యత్తులో చాలా దూరం"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "かなり先の日付"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "너무 먼 미래"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "日期太远"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "日期太遠"
+     }
+    }
+   }
+  },
   "Fax": {
    "extractionState": "manual",
    "localizations": {
@@ -228926,6 +229500,293 @@
     }
    }
   },
+  "Go through my book like an auditor. What is wrong, what is missing, and what should I change?": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Geh mein Buch durch wie ein Prüfer. Was ist falsch, was fehlt, und was sollte ich ändern?"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parcourez mon livre comme un auditeur. Qu’est-ce qui est faux, que manque-t-il, et que devrais-je changer ?"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Revisa mi libro como un auditor. ¿Qué está mal, qué falta y qué debería cambiar?"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esamina il mio libro come un revisore. Che cosa è sbagliato, che cosa manca e che cosa dovrei cambiare?"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Examine meu livro como um auditor. O que está errado, o que falta e o que eu deveria mudar?"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Examine o meu livro como um auditor. O que está errado, o que falta e o que devo alterar?"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Loop mijn boek na als een accountant. Wat klopt er niet, wat ontbreekt en wat moet ik wijzigen?"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gå min bog igennem som en revisor. Hvad er forkert, hvad mangler, og hvad bør jeg ændre?"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gå gjennom boken min som en revisor. Hva er feil, hva mangler, og hva bør jeg endre?"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gå igenom min bok som en revisor. Vad är fel, vad saknas och vad borde jag ändra?"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Käy kirjani läpi kuin tilintarkastaja. Mikä on väärin, mitä puuttuu ja mitä minun pitäisi muuttaa?"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Przejrzyj moją księgę jak audytor. Co jest błędne, czego brakuje i co powinienem zmienić?"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Projděte mou knihu jako auditor. Co je špatně, co chybí a co bych měl změnit?"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prejdite moju knihu ako audítor. Čo je zle, čo chýba a čo by som mal zmeniť?"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nézze át a könyvemet, mint egy könyvvizsgáló. Mi a hibás, mi hiányzik, és mit kellene módosítanom?"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parcurgeți registrul meu ca un auditor. Ce este greșit, ce lipsește și ce ar trebui să schimb?"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Repasseu el meu llibre com un auditor. Què està malament, què hi falta i què hauria de canviar?"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aztertu nire liburua auditore baten moduan. Zer dago gaizki, zer falta da eta zer aldatu beharko nuke?"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prođite moju knjigu kao revizor. Što je pogrešno, što nedostaje i što bih trebao promijeniti?"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прођите моју књигу као ревизор. Шта је погрешно, шта недостаје и шта би требало да променим?"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прегледајте ја мојата книга како ревизор. Што е погрешно, што недостига и што треба да сменам?"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прегледайте книгата ми като одитор. Какво е грешно, какво липсва и какво трябва да променя?"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Просмотрите мою книгу как аудитор. Что неверно, чего не хватает и что мне следует изменить?"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Перегляньте мою книгу як аудитор. Що неправильно, чого бракує і що мені слід змінити?"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Peržiūrėkite mano knygą kaip auditorius. Kas neteisinga, ko trūksta ir ką turėčiau pakeisti?"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pārskatiet manu grāmatu kā revidents. Kas ir nepareizi, kā trūkst un kas man būtu jāmaina?"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vaata mu raamat läbi nagu audiitor. Mis on valesti, mis puudub ja mida peaksin muutma?"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Εξετάστε το βιβλίο μου σαν ελεγκτής. Τι είναι λάθος, τι λείπει και τι πρέπει να αλλάξω;"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Defterimi bir denetçi gibi incele. Ne yanlış, ne eksik ve neyi değiştirmeliyim?"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kitabımı auditor kimi nəzərdən keçir. Nə səhvdir, nə çatışmır və nəyi dəyişməliyəm?"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Periksa buku saya seperti auditor. Apa yang salah, apa yang kurang, dan apa yang sebaiknya saya ubah?"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hãy xem sổ của tôi như một kiểm toán viên. Điều gì sai, thiếu gì và tôi nên thay đổi gì?"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "راجع دفتري كما يفعل مدقق الحسابات. ما الخطأ، وما الناقص، وما الذي ينبغي أن أغيّره؟"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "دفتر من را مثل یک حسابرس بررسی کن. چه چیزی اشتباه است، چه چیزی کم است و چه چیزی را باید تغییر دهم؟"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "עברו על הספר שלי כמו מבקר חשבונות. מה שגוי, מה חסר ומה כדאי לי לשנות?"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "میری کتاب کو آڈیٹر کی طرح دیکھیں۔ کیا غلط ہے، کیا کم ہے اور مجھے کیا بدلنا چاہیے؟"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "मेरी बही को ऑडिटर की तरह देखें। क्या गलत है, क्या छूटा है और मुझे क्या बदलना चाहिए?"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "माझी वही लेखापरीक्षकासारखी तपासा. काय चुकले आहे, काय राहिले आहे आणि मी काय बदलावे?"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "मेरो खाताबही लेखापरीक्षकले जस्तै हेर्नुहोस्। के गलत छ, के छुटेको छ र मैले के बदल्नुपर्छ?"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "મારો ચોપડો ઑડિટરની જેમ તપાસો. શું ખોટું છે, શું ખૂટે છે અને મારે શું બદલવું જોઈએ?"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ನನ್ನ ಪುಸ್ತಕವನ್ನು ಲೆಕ್ಕಪರಿಶೋಧಕರಂತೆ ನೋಡಿ. ಏನು ತಪ್ಪಾಗಿದೆ, ಏನು ಕಾಣೆಯಾಗಿದೆ ಮತ್ತು ನಾನು ಏನು ಬದಲಿಸಬೇಕು?"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "என் புத்தகத்தைத் தணிக்கையாளர் போலப் பாருங்கள். எது தவறு, எது விடுபட்டுள்ளது, நான் எதை மாற்ற வேண்டும்?"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "నా పుస్తకాన్ని ఆడిటర్‌లా చూడండి. ఏది తప్పు, ఏది లేదు, నేను ఏమి మార్చాలి?"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "監査人のつもりで帳簿を調べてください。何が間違っていて、何が抜けていて、何を変えるべきですか？"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "감사인처럼 내 장부를 살펴봐 주세요. 무엇이 잘못되었고, 무엇이 빠졌으며, 무엇을 바꿔야 하나요?"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请像审计师一样检查我的账簿。哪里有错，缺少什么，我应该改什么？"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請像審計師一樣檢查我的帳簿。哪裡有錯，缺少什麼，我應該改什麼？"
+     }
+    }
+   }
+  },
   "Goal": {
    "extractionState": "manual",
    "localizations": {
@@ -235236,6 +236097,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "سب سے زیادہ بیلنس"
+     }
+    }
+   }
+  },
+  "Hold these accounts against their statements. That finds what nothing else does.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vergleiche diese Konten mit ihren Auszügen. Das findet, was sonst nichts findet."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comparez ces comptes à leurs relevés. Cela révèle ce que rien d’autre ne montre."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compara estas cuentas con sus extractos. Así se encuentra lo que nada más encuentra."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Confronta questi conti con i loro estratti. Così si trova ciò che nient’altro trova."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compare estas contas com os extratos. Isso encontra o que nada mais encontra."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compare estas contas com os extratos. Assim encontra-se o que nada mais encontra."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leg deze rekeningen naast hun afschriften. Dat vindt wat niets anders vindt."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hold disse konti op mod deres kontoudtog. Det finder, hvad intet andet finder."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hold disse kontoene opp mot kontoutskriftene. Det finner det ingenting annet finner."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jämför de här kontona med deras kontoutdrag. Det hittar vad inget annat hittar."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vertaa näitä tilejä niiden tiliotteisiin. Se löytää sen, mitä mikään muu ei löydä."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Porównaj te konta z ich wyciągami. To wykrywa to, czego nie wykryje nic innego."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Porovnejte tyto účty s jejich výpisy. To najde, co nenajde nic jiného."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Porovnajte tieto účty s ich výpismi. To nájde, čo nenájde nič iné."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vesse össze ezeket a számlákat a kivonataikkal. Ez megtalálja, amit semmi más."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comparați aceste conturi cu extrasele lor. Așa se găsește ce nu găsește nimic altceva."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Compareu aquests comptes amb els seus extractes. Això troba el que res més no troba."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alderatu kontu hauek beren laburpenekin. Horrek beste ezerk aurkitzen ez duena aurkitzen du."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usporedite ove račune s njihovim izvodima. To pronalazi ono što ništa drugo ne pronalazi."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Упоредите ове рачуне са њиховим изводима. То проналази оно што ништа друго не проналази."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Споредете ги овие сметки со нивните изводи. Тоа го наоѓа она што ништо друго не го наоѓа."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сравнете тези сметки с извлеченията им. Така се открива това, което нищо друго не открива."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сверьте эти счета с выписками. Так находится то, что не найти иначе."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Звірте ці рахунки з виписками. Так знаходять те, чого не знайти інакше."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Palyginkite šias sąskaitas su jų išrašais. Taip randama tai, ko nerastų niekas kitas."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Salīdziniet šos kontus ar to izrakstiem. Tā atrod to, ko neatrod nekas cits."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Võrdle neid kontosid nende väljavõtetega. See leiab, mida miski muu ei leia."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Συγκρίνετε αυτούς τους λογαριασμούς με τα αντίγραφα κίνησης. Έτσι βρίσκεται ό,τι δεν βρίσκει τίποτε άλλο."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bu hesapları ekstreleriyle karşılaştırın. Bu, başka hiçbir şeyin bulamadığını bulur."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bu hesabları çıxarışları ilə tutuşdurun. Bu, başqa heç nəyin tapmadığını tapır."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cocokkan akun ini dengan rekening korannya. Itu menemukan apa yang tidak ditemukan cara lain."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Đối chiếu các tài khoản này với sao kê. Cách đó tìm ra những gì không cách nào khác tìm ra."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قارن هذه الحسابات بكشوفها. فهذا يكشف ما لا يكشفه شيء آخر."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "این حساب‌ها را با صورتحساب‌هایشان مقایسه کنید. این کار چیزی را پیدا می‌کند که هیچ چیز دیگری پیدا نمی‌کند."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "השוו את החשבונות האלה לדפי החשבון שלהם. זה מוצא מה ששום דבר אחר לא מוצא."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ان اکاؤنٹس کو ان کے اسٹیٹمنٹس سے ملائیں۔ اس سے وہ ملتا ہے جو کسی اور طرح نہیں ملتا۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "इन खातों को उनके स्टेटमेंट से मिलाएँ। इससे वह मिलता है जो और किसी तरह नहीं मिलता।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ही खाती त्यांच्या स्टेटमेंटशी पडताळा. त्यातून इतर कशानेही न सापडणारे सापडते."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यी खाताहरूलाई तिनका स्टेटमेन्टसँग भिडाउनुहोस्। यसले अरू कुनै तरिकाले नभेटिने कुरा भेट्टाउँछ।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "આ ખાતાંને તેમના સ્ટેટમેન્ટ સાથે સરખાવો. તેનાથી એ મળે છે જે બીજા કશાથી મળતું નથી."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಈ ಖಾತೆಗಳನ್ನು ಅವುಗಳ ಸ್ಟೇಟ್‌ಮೆಂಟ್‌ಗಳೊಂದಿಗೆ ಹೋಲಿಸಿ. ಬೇರೆ ಯಾವುದರಿಂದಲೂ ಸಿಗದದ್ದು ಇದರಿಂದ ಸಿಗುತ್ತದೆ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இந்தக் கணக்குகளை அவற்றின் ஸ்டேட்மென்ட்களுடன் ஒப்பிடுங்கள். வேறு எதுவும் கண்டுபிடிக்காததை இது கண்டுபிடிக்கும்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఈ ఖాతాలను వాటి స్టేట్‌మెంట్‌లతో సరిపోల్చండి. మరేదీ కనుగొననిది ఇది కనుగొంటుంది."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "これらの口座を明細書と照らし合わせてください。ほかの方法では見つからないものが見つかります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 계정들을 명세서와 대조하세요. 다른 방법으로는 찾지 못하는 것을 찾아냅니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请将这些账户与对账单核对。这样能找出其他方法找不到的问题。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請將這些帳戶與對帳單核對。這樣能找出其他方法找不到的問題。"
      }
     }
    }
@@ -260783,6 +261931,293 @@
     }
    }
   },
+  "It is fine": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das stimmt so"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "C’est correct"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Está bien"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Va bene così"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Está certo"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Está certo"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dit klopt"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det er i orden"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det er i orden"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det stämmer"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tämä on oikein"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tak ma być"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je to v pořádku"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Je to v poriadku"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ez így jó"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este în regulă"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Està bé"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ondo dago"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "U redu je"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "У реду је"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Во ред е"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Така е правилно"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Всё верно"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Усе правильно"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Viskas gerai"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Viss ir pareizi"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "See on õige"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Είναι σωστό"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bu doğru"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bu düzgündür"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ini sudah benar"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Như vậy là đúng"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هذا صحيح"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "درست است"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "זה בסדר"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "یہ درست ہے"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यह ठीक है"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "हे बरोबर आहे"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यो ठीक छ"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "આ બરાબર છે"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಇದು ಸರಿಯಾಗಿದೆ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இது சரி"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఇది సరైనదే"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "これで正しい"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이대로 맞음"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "没有问题"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "沒有問題"
+     }
+    }
+   }
+  },
   "It is for two different customers.": {
    "extractionState": "manual",
    "localizations": {
@@ -273981,6 +275416,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "پچھلا مہینہ"
+     }
+    }
+   }
+  },
+  "Last on %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zuletzt am %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dernière fois le %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La última vez el %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "L’ultima volta il %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Última vez em %@"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Última vez em %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Laatst op %@"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Senest den %@"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sist den %@"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Senast den %@"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Viimeksi %@"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ostatnio %@"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Naposledy %@"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Naposledy %@"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Utoljára: %@"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ultima dată pe %@"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Per última vegada el %@"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Azkenekoz: %@"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zadnji put %@"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Последњи пут %@"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Последен пат на %@"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Последно на %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Последний раз %@"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Востаннє %@"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paskutinį kartą %@"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pēdējo reizi %@"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Viimati %@"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Τελευταία φορά στις %@"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En son %@"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sonuncu dəfə %@"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terakhir pada %@"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lần cuối vào %@"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آخر مرة في %@"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آخرین بار در %@"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "לאחרונה ב-%@"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آخری بار %@ کو"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पिछली बार %@ को"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शेवटचे %@ रोजी"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पछिल्लो पटक %@ मा"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "છેલ્લે %@ ના રોજ"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಕೊನೆಯದಾಗಿ %@ ರಂದು"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "கடைசியாக %@ அன்று"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "చివరిగా %@ న"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "前回は%@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "마지막: %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "上次于 %@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "上次於 %@"
      }
     }
    }
@@ -310153,6 +311875,293 @@
     }
    }
   },
+  "Much more than usual": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Viel mehr als sonst"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bien plus que d’habitude"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mucho más de lo habitual"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Molto più del solito"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muito mais que o normal"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muito mais do que o habitual"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Veel meer dan gewoonlijk"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Meget mere end normalt"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mye mer enn vanlig"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mycket mer än vanligt"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paljon tavallista enemmän"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Znacznie więcej niż zwykle"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mnohem víc než obvykle"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Oveľa viac než zvyčajne"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sokkal több a szokásosnál"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mult mai mult decât de obicei"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Molt més que de costum"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ohi baino askoz gehiago"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mnogo više nego inače"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Много више него обично"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Многу повеќе од вообичаеното"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Много повече от обичайното"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Намного больше обычного"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Набагато більше, ніж зазвичай"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Daug daugiau nei įprastai"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Daudz vairāk nekā parasti"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Palju rohkem kui tavaliselt"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Πολύ περισσότερο από το συνηθισμένο"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Her zamankinden çok daha fazla"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Həmişəkindən xeyli çox"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jauh lebih banyak dari biasanya"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nhiều hơn hẳn bình thường"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أكثر بكثير من المعتاد"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "خیلی بیشتر از معمول"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הרבה יותר מהרגיל"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "معمول سے بہت زیادہ"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सामान्य से बहुत ज़्यादा"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "नेहमीपेक्षा खूप जास्त"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सामान्यभन्दा धेरै बढी"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "સામાન્ય કરતાં ઘણું વધારે"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಸಾಮಾನ್ಯಕ್ಕಿಂತ ಬಹಳ ಹೆಚ್ಚು"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "வழக்கத்தை விட மிக அதிகம்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "సాధారణం కంటే చాలా ఎక్కువ"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "いつもよりかなり多い"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "평소보다 훨씬 많음"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "远高于平时"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "遠高於平時"
+     }
+    }
+   }
+  },
   "Much of it came in the last three months of the year, so the mid-quarter tables of the IRS count.": {
    "extractionState": "manual",
    "localizations": {
@@ -339433,6 +341442,293 @@
     }
    }
   },
+  "Not on any statement": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Auf keinem Auszug"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sur aucun relevé"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En ningún extracto"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In nessun estratto conto"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Em nenhum extrato"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Em nenhum extrato"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Op geen enkel afschrift"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ikke på noget kontoudtog"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ikke på noen kontoutskrift"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inte på något kontoutdrag"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ei millään tiliotteella"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Na żadnym wyciągu"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Na žádném výpisu"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Na žiadnom výpise"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Egyetlen kivonaton sincs rajta"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pe niciun extras"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En cap extracte"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ez dago inongo laburpenetan"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ni na jednom izvodu"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ни на једном изводу"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "На ниту еден извод"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В никое извлечение"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Нет ни в одной выписке"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Немає в жодній виписці"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nėra jokiame išraše"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nav nevienā izrakstā"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ei ole ühelgi väljavõttel"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Σε κανένα αντίγραφο κίνησης"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hiçbir ekstrede yok"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Heç bir çıxarışda yoxdur"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tidak ada di rekening koran mana pun"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Không có trên sao kê nào"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ليس في أي كشف"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "در هیچ صورتحسابی نیست"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "לא מופיע באף דף חשבון"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "کسی اسٹیٹمنٹ میں نہیں"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "किसी स्टेटमेंट में नहीं"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कोणत्याही स्टेटमेंटमध्ये नाही"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कुनै स्टेटमेन्टमा छैन"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "કોઈ સ્ટેટમેન્ટમાં નથી"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಯಾವ ಸ್ಟೇಟ್‌ಮೆಂಟ್‌ನಲ್ಲೂ ಇಲ್ಲ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "எந்த ஸ்டேட்மென்ட்டிலும் இல்லை"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఏ స్టేట్‌మెంట్‌లోనూ లేదు"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "どの明細書にもありません"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "어느 명세서에도 없음"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "不在任何对账单上"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "不在任何對帳單上"
+     }
+    }
+   }
+  },
   "Not on the return": {
    "extractionState": "manual",
    "localizations": {
@@ -341151,6 +343447,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "مطابقت نہیں ہوئی"
+     }
+    }
+   }
+  },
+  "Not reconciled for a while": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lange nicht abgeglichen"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pas rapproché depuis longtemps"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin conciliar desde hace tiempo"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non riconciliato da tempo"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sem conciliar há algum tempo"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Por reconciliar há algum tempo"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Al een tijd niet afgestemd"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ikke afstemt længe"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ikke avstemt på en stund"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inte avstämt på ett tag"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ei täsmäytetty vähään aikaan"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dawno nieuzgodnione"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Delší dobu neodsouhlaseno"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dlhšie neodsúhlasené"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Régóta nincs egyeztetve"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nereconciliat de ceva timp"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fa temps que no es concilia"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aspaldi berdinkatu gabe"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dugo nije usklađeno"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Дуго није усаглашено"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Одамна не е усогласено"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Отдавна несверена"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Давно не сверялось"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Давно не узгоджувалося"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seniai nesuderinta"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sen nav saskaņots"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ammu kooskõlastamata"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Χωρίς συμφωνία εδώ και καιρό"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bir süredir mutabakat yapılmadı"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Xeyli vaxtdır üzləşdirilməyib"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sudah lama belum direkonsiliasi"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lâu rồi chưa đối chiếu"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "غير مسوّى منذ مدة"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مدتی است مغایرت‌گیری نشده"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "לא הותאם זמן רב"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "کافی عرصے سے مطابقت نہیں ہوئی"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "काफ़ी समय से मिलान नहीं हुआ"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "बऱ्याच काळात जुळवणी नाही"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "धेरै समयदेखि मिलान नभएको"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ઘણા સમયથી મેળવણી થઈ નથી"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಬಹಳ ಕಾಲದಿಂದ ಹೊಂದಾಣಿಕೆಯಾಗಿಲ್ಲ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "நீண்ட காலமாகச் சரிக்கட்டப்படவில்லை"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "చాలా కాలంగా సమన్వయం కాలేదు"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "しばらく照合していません"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "한동안 조정 안 됨"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已有一段时间未对账"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已有一段時間未對帳"
      }
     }
    }
@@ -351774,6 +354357,293 @@
     }
    }
   },
+  "Older than your last reconciliation, and never confirmed by the bank.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Älter als dein letzter Abgleich und nie von der Bank bestätigt."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Antérieures à votre dernier rapprochement et jamais confirmées par la banque."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anteriores a tu última conciliación y nunca confirmadas por el banco."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Precedenti alla tua ultima riconciliazione e mai confermate dalla banca."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anteriores à sua última conciliação e nunca confirmadas pelo banco."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anteriores à sua última reconciliação e nunca confirmadas pelo banco."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ouder dan je laatste afstemming en nooit door de bank bevestigd."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ældre end din seneste afstemning og aldrig bekræftet af banken."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eldre enn den siste avstemmingen din og aldri bekreftet av banken."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Äldre än din senaste avstämning och aldrig bekräftade av banken."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vanhempia kuin viimeisin täsmäytyksesi, eikä pankki ole koskaan vahvistanut niitä."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Starsze niż ostatnie uzgodnienie i nigdy niepotwierdzone przez bank."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Starší než vaše poslední odsouhlasení a nikdy nepotvrzené bankou."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Staršie než vaše posledné odsúhlasenie a nikdy nepotvrdené bankou."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Régebbiek az utolsó egyeztetésnél, és a bank sosem erősítette meg őket."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mai vechi decât ultima reconciliere și niciodată confirmate de bancă."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anteriors a la vostra última conciliació i mai confirmats pel banc."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zure azken berdinkatzea baino zaharragoak, eta bankuak inoiz berretsi gabeak."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Starije od vašeg zadnjeg usklađivanja, a banka ih nikad nije potvrdila."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Старије од вашег последњег усаглашавања, а банка их никад није потврдила."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Постари од вашето последно усогласување, а банката никогаш не ги потврдила."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "По-стари от последното ви сверяване и никога непотвърдени от банката."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Старше вашей последней сверки и так и не подтверждены банком."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Старіші за ваше останнє узгодження й так і не підтверджені банком."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Senesnės už paskutinį jūsų suderinimą ir banko niekada nepatvirtintos."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vecāki par jūsu pēdējo saskaņošanu, un banka tos nekad nav apstiprinājusi."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vanemad kui su viimane kooskõlastamine ja pank pole neid kunagi kinnitanud."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Παλαιότερες από την τελευταία σας συμφωνία και ποτέ επιβεβαιωμένες από την τράπεζα."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Son mutabakatınızdan eski ve banka tarafından hiç onaylanmamış."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Son üzləşdirmənizdən köhnədir və bank heç vaxt təsdiqləməyib."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lebih lama dari rekonsiliasi terakhir Anda, dan tidak pernah dikonfirmasi bank."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cũ hơn lần đối chiếu gần nhất và chưa bao giờ được ngân hàng xác nhận."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أقدم من آخر تسوية لك، ولم يؤكدها البنك قط."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قدیمی‌تر از آخرین مغایرت‌گیری شما و هرگز تأییدنشده از سوی بانک."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ישנות מההתאמה האחרונה שלך, והבנק מעולם לא אישר אותן."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آپ کی آخری مطابقت سے پرانے، اور بینک نے کبھی ان کی تصدیق نہیں کی۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "आपके पिछले मिलान से पुराने, और बैंक ने कभी इनकी पुष्टि नहीं की।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तुमच्या शेवटच्या जुळवणीपेक्षा जुने, आणि बँकेने कधीच पुष्टी न केलेले."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तपाईंको पछिल्लो मिलानभन्दा पुराना, र बैंकले कहिल्यै पुष्टि नगरेका।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "તમારી છેલ્લી મેળવણી કરતાં જૂની, અને બેંકે ક્યારેય પુષ્ટિ કરી નથી."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ನಿಮ್ಮ ಕೊನೆಯ ಹೊಂದಾಣಿಕೆಗಿಂತ ಹಳೆಯವು, ಬ್ಯಾಂಕ್ ಎಂದೂ ದೃಢಪಡಿಸಿಲ್ಲ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "உங்கள் கடைசிச் சரிக்கட்டலை விடப் பழையவை, வங்கி ஒருபோதும் உறுதிசெய்யாதவை."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "మీ చివరి సమన్వయం కంటే పాతవి, బ్యాంకు ఎప్పుడూ నిర్ధారించనివి."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "前回の照合より古く、銀行が一度も確認していない取引です。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "마지막 조정보다 오래되었고 은행이 한 번도 확인하지 않은 거래입니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "早于您上次对账，且银行从未确认。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "早於您上次對帳，且銀行從未確認。"
+     }
+    }
+   }
+  },
   "Older transactions did not load. Try again.": {
    "extractionState": "manual",
    "localizations": {
@@ -361528,6 +364398,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "صرف کچھ لین دین"
+     }
+    }
+   }
+  },
+  "Only the category changes. Days and amounts stay as they are.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nur die Kategorie ändert sich. Tage und Beträge bleiben, wie sie sind."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seule la catégorie change. Les dates et les montants restent tels quels."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solo cambia la categoría. Los días y los importes quedan como están."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cambia solo la categoria. Giorni e importi restano come sono."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Só a categoria muda. Datas e valores ficam como estão."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Só a categoria muda. Os dias e os montantes ficam como estão."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alleen de categorie verandert. Dagen en bedragen blijven zoals ze zijn."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kun kategorien ændres. Dage og beløb bliver, som de er."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bare kategorien endres. Dager og beløp blir som de er."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bara kategorin ändras. Dagar och belopp förblir som de är."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vain luokka muuttuu. Päivät ja summat pysyvät ennallaan."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zmienia się tylko kategoria. Dni i kwoty pozostają bez zmian."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mění se jen kategorie. Dny a částky zůstávají, jak jsou."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mení sa len kategória. Dni a sumy zostávajú, ako sú."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Csak a kategória változik. A napok és az összegek maradnak."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se schimbă doar categoria. Zilele și sumele rămân cum sunt."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Només canvia la categoria. Els dies i els imports queden com estan."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kategoria bakarrik aldatzen da. Egunak eta zenbatekoak dauden bezala geratzen dira."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mijenja se samo kategorija. Dani i iznosi ostaju kakvi jesu."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Мења се само категорија. Дани и износи остају какви јесу."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Се менува само категоријата. Деновите и износите остануваат како што се."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Променя се само категорията. Дните и сумите остават същите."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Меняется только категория. Даты и суммы остаются прежними."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Змінюється лише категорія. Дні та суми залишаються такими самими."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Keičiasi tik kategorija. Dienos ir sumos lieka, kokios yra."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mainās tikai kategorija. Dienas un summas paliek, kā ir."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muutub ainult kategooria. Päevad ja summad jäävad samaks."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Αλλάζει μόνο η κατηγορία. Οι ημέρες και τα ποσά μένουν όπως είναι."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Yalnızca kategori değişir. Günler ve tutarlar olduğu gibi kalır."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Yalnız kateqoriya dəyişir. Günlər və məbləğlər olduğu kimi qalır."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hanya kategori yang berubah. Hari dan jumlah tetap seperti semula."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chỉ hạng mục thay đổi. Ngày và số tiền giữ nguyên."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الفئة وحدها تتغير. وتبقى الأيام والمبالغ كما هي."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "فقط دسته تغییر می‌کند. روزها و مبلغ‌ها همان‌طور می‌مانند."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "רק הקטגוריה משתנה. הימים והסכומים נשארים כפי שהם."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "صرف زمرہ بدلتا ہے۔ دن اور رقوم ویسی ہی رہتی ہیں۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सिर्फ़ श्रेणी बदलती है। दिन और रकम वैसे ही रहते हैं।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "फक्त श्रेणी बदलते. दिवस आणि रकमा तशाच राहतात."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "श्रेणी मात्र बदलिन्छ। दिन र रकम जस्ताको तस्तै रहन्छन्।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ફક્ત શ્રેણી બદલાય છે. દિવસો અને રકમો જેમની તેમ રહે છે."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ವರ್ಗ ಮಾತ್ರ ಬದಲಾಗುತ್ತದೆ. ದಿನಗಳು ಮತ್ತು ಮೊತ್ತಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "பிரிவு மட்டுமே மாறும். நாட்களும் தொகைகளும் அப்படியே இருக்கும்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "వర్గం మాత్రమే మారుతుంది. రోజులు, మొత్తాలు అలాగే ఉంటాయి."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "変わるのは分類だけです。日付と金額はそのままです。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "분류만 바뀝니다. 날짜와 금액은 그대로입니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "只有类别会改变。日期和金额保持不变。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "只有類別會改變。日期和金額保持不變。"
      }
     }
    }
@@ -373600,6 +376757,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "ورنہ وہ فوراً نفع سے گھٹا دیے جاتے ہیں۔"
+     }
+    }
+   }
+  },
+  "Overdue for more than a month": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seit über einem Monat überfällig"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En retard depuis plus d’un mois"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vencida desde hace más de un mes"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scaduta da più di un mese"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vencida há mais de um mês"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vencida há mais de um mês"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Meer dan een maand te laat"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Forfalden i over en måned"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Forfalt for over en måned siden"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Förfallen sedan mer än en månad"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Myöhässä yli kuukauden"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Po terminie od ponad miesiąca"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Po splatnosti déle než měsíc"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Po splatnosti dlhšie než mesiac"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Több mint egy hónapja lejárt"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Restantă de peste o lună"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vençuda des de fa més d’un mes"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hilabete baino gehiago iraungita"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dospjelo prije više od mjesec dana"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Доспело пре више од месец дана"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Доспеано пред повеќе од еден месец"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Просрочена от повече от месец"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Просрочено более месяца"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прострочено понад місяць"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vėluoja daugiau nei mėnesį"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kavējas vairāk nekā mēnesi"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Üle kuu aja tähtaja ületanud"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ληξιπρόθεσμο πάνω από έναν μήνα"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bir aydan uzun süredir gecikmiş"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bir aydan çoxdur gecikir"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terlambat lebih dari sebulan"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quá hạn hơn một tháng"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "متأخر منذ أكثر من شهر"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بیش از یک ماه سررسیدگذشته"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "באיחור של יותר מחודש"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ایک ماہ سے زیادہ واجب الادا"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "एक महीने से ज़्यादा बकाया"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "एक महिन्याहून अधिक थकीत"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "एक महिनाभन्दा बढी म्याद नाघेको"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "એક મહિનાથી વધુ મુદતવીતી"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಒಂದು ತಿಂಗಳಿಗಿಂತ ಹೆಚ್ಚು ಬಾಕಿ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ஒரு மாதத்திற்கும் மேல் நிலுவை"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "నెలకు పైగా గడువు దాటింది"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1か月以上の期限超過"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "한 달 넘게 연체됨"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "逾期超过一个月"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "逾期超過一個月"
      }
     }
    }
@@ -387663,6 +391107,867 @@
      "stringUnit": {
       "state": "translated",
       "value": "جلد ادائیگی پر فیصد چھوٹ"
+     }
+    }
+   }
+  },
+  "Perhaps entered twice": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vielleicht doppelt eingegeben"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Peut-être saisie deux fois"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quizá anotada dos veces"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Forse inserita due volte"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talvez lançada duas vezes"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talvez introduzida duas vezes"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Misschien dubbel ingevoerd"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Måske indtastet to gange"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kanskje ført to ganger"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kanske införd två gånger"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ehkä kirjattu kahdesti"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Może wpisane dwa razy"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možná zadáno dvakrát"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možno zadané dvakrát"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talán kétszer rögzítve"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Poate introdusă de două ori"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Potser introduït dues vegades"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Agian bi aldiz sartuta"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možda uneseno dvaput"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можда унето двапут"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можеби внесено двапати"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Може би въведена два пъти"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Возможно, введено дважды"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можливо, введено двічі"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Galbūt įvesta du kartus"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Varbūt ievadīts divreiz"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Võib-olla kaks korda sisestatud"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ίσως καταχωρίστηκε δύο φορές"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Belki iki kez girildi"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bəlkə iki dəfə daxil edilib"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mungkin dimasukkan dua kali"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Có thể đã nhập hai lần"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ربما أُدخل مرتين"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "شاید دو بار وارد شده"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "אולי הוזן פעמיים"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "شاید دو بار درج ہوا"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शायद दो बार दर्ज"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कदाचित दोनदा नोंदले"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सायद दुई पटक प्रविष्ट"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "કદાચ બે વાર નોંધાયું"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಬಹುಶಃ ಎರಡು ಬಾರಿ ನಮೂದಾಗಿದೆ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ஒருவேளை இருமுறை உள்ளிடப்பட்டது"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "బహుశా రెండుసార్లు నమోదైంది"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "二重に入力された可能性"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "두 번 입력했을 수 있음"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "可能重复输入"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "可能重複輸入"
+     }
+    }
+   }
+  },
+  "Perhaps in the wrong category": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vielleicht in der falschen Kategorie"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Peut-être dans la mauvaise catégorie"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quizá en la categoría equivocada"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Forse nella categoria sbagliata"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talvez na categoria errada"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talvez na categoria errada"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Misschien in de verkeerde categorie"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Måske i den forkerte kategori"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kanskje i feil kategori"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kanske i fel kategori"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ehkä väärässä luokassa"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Może w złej kategorii"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možná ve špatné kategorii"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možno v nesprávnej kategórii"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talán rossz kategóriában"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Poate în categoria greșită"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Potser en la categoria equivocada"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Agian kategoria okerrean"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možda u pogrešnoj kategoriji"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можда у погрешној категорији"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можеби во погрешна категорија"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Може би в грешна категория"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Возможно, не в той категории"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можливо, не в тій категорії"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Galbūt ne toje kategorijoje"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Varbūt nepareizā kategorijā"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Võib-olla vales kategoorias"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ίσως σε λάθος κατηγορία"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Belki yanlış kategoride"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bəlkə səhv kateqoriyadadır"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mungkin di kategori yang salah"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Có thể sai hạng mục"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ربما في الفئة الخطأ"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "شاید در دستهٔ اشتباه"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "אולי בקטגוריה הלא נכונה"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "شاید غلط زمرے میں"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शायद गलत श्रेणी में"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कदाचित चुकीच्या श्रेणीत"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सायद गलत श्रेणीमा"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "કદાચ ખોટી શ્રેણીમાં"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಬಹುಶಃ ತಪ್ಪು ವರ್ಗದಲ್ಲಿದೆ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ஒருவேளை தவறான பிரிவில்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "బహుశా తప్పు వర్గంలో ఉంది"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分類が違う可能性"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "분류가 틀렸을 수 있음"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "类别可能有误"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "類別可能有誤"
+     }
+    }
+   }
+  },
+  "Perhaps missing": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fehlt vielleicht"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manque peut-être"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quizá falta"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Forse manca"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talvez falte"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talvez em falta"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ontbreekt misschien"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mangler måske"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mangler kanskje"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saknas kanske"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ehkä puuttuu"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Może brakuje"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možná chybí"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možno chýba"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talán hiányzik"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Poate lipsește"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Potser hi falta"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Agian falta da"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možda nedostaje"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можда недостаје"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можеби недостига"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Може би липсва"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Возможно, пропущено"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можливо, бракує"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Galbūt trūksta"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Varbūt trūkst"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Võib-olla puudub"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ίσως λείπει"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Belki eksik"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bəlkə çatışmır"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mungkin kurang"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Có thể bị thiếu"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ربما ناقص"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "شاید کم است"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "אולי חסר"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "شاید کم ہے"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शायद छूटा है"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कदाचित राहिले आहे"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सायद छुटेको"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "કદાચ ખૂટે છે"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಬಹುಶಃ ಕಾಣೆಯಾಗಿದೆ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ஒருவேளை விடுபட்டுள்ளது"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "బహుశా లేదు"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "抜けている可能性"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "빠졌을 수 있음"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "可能缺少"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "可能缺少"
      }
     }
    }
@@ -464015,6 +468320,293 @@
     }
    }
   },
+  "Show all": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alle anzeigen"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tout afficher"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mostrar todo"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mostra tutto"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mostrar tudo"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mostrar tudo"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alles tonen"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vis alle"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vis alle"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Visa alla"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Näytä kaikki"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pokaż wszystko"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zobrazit vše"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zobraziť všetko"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Összes megjelenítése"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Afișați tot"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mostra-ho tot"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erakutsi dena"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prikaži sve"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прикажи све"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прикажи ги сите"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Показване на всички"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Показать все"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Показати все"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rodyti visas"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rādīt visu"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Näita kõiki"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Εμφάνιση όλων"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tümünü göster"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hamısını göstər"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tampilkan semua"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hiện tất cả"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إظهار الكل"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "نمایش همه"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "להציג הכול"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "سب دکھائیں"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सभी दिखाएँ"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सर्व दाखवा"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सबै देखाउनुहोस्"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "બધું બતાવો"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "அனைத்தையும் காட்டு"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "అన్నీ చూపించు"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "すべて表示"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "모두 보기"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "全部显示"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "全部顯示"
+     }
+    }
+   }
+  },
   "Show all accounts": {
    "extractionState": "manual",
    "localizations": {
@@ -464872,6 +469464,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "اندراج دکھائیں"
+     }
+    }
+   }
+  },
+  "Show what you said is fine": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zeigen, was für dich stimmt"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Afficher ce que vous avez jugé correct"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mostrar lo que diste por bueno"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mostra ciò che per te va bene"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mostrar o que você disse que está certo"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mostrar o que disse que está certo"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tonen wat volgens jou klopt"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vis det, du har sagt er i orden"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vis det du har sagt er i orden"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Visa det du har sagt stämmer"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Näytä oikeiksi merkitsemäsi"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pokaż to, co uznano za poprawne"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zobrazit, co je podle vás v pořádku"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zobraziť, čo je podľa vás v poriadku"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A jónak jelöltek megjelenítése"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Afișați ce ați spus că este în regulă"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mostra el que heu dit que està bé"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erakutsi ondo daudela esandakoak"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prikaži ono što ste označili kao u redu"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прикажи оно што сте означили да је у реду"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прикажи го она што рековте дека е во ред"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Показване на отбелязаното като правилно"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Показать то, что вы признали верным"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Показати те, що ви визнали правильним"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rodyti, ką pažymėjote kaip gerą"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rādīt, ko atzināt par pareizu"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Näita, mille kohta ütlesid, et on õige"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Εμφάνιση όσων είπατε ότι είναι σωστά"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Doğru dediklerinizi göster"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Düzgün dediklərinizi göstər"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tampilkan yang Anda anggap benar"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hiện những gì bạn cho là đúng"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إظهار ما قلت إنه صحيح"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "نمایش آنچه درست دانسته‌اید"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "להציג מה שסימנת כתקין"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "وہ دکھائیں جسے آپ نے درست کہا"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "जिन्हें आपने ठीक कहा, उन्हें दिखाएँ"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तुम्ही बरोबर म्हटलेले दाखवा"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तपाईंले ठीक भन्नुभएका देखाउनुहोस्"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "તમે બરાબર કહ્યું તે બતાવો"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ನೀವು ಸರಿ ಎಂದದ್ದನ್ನು ತೋರಿಸಿ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "நீங்கள் சரி என்றவற்றைக் காட்டு"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "మీరు సరైనవని చెప్పినవి చూపించు"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "正しいとしたものを表示"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "맞다고 표시한 항목 보기"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "显示您认为没问题的项目"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "顯示您認為沒問題的項目"
      }
     }
    }
@@ -488992,6 +493871,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "%@ نے تجویز کیا"
+     }
+    }
+   }
+  },
+  "Suggested changes: %lld": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vorgeschlagene Änderungen: %lld"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modifications proposées : %lld"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cambios propuestos: %lld"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modifiche proposte: %lld"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mudanças sugeridas: %lld"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alterações sugeridas: %lld"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voorgestelde wijzigingen: %lld"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Foreslåede ændringer: %lld"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Foreslåtte endringer: %lld"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Föreslagna ändringar: %lld"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ehdotetut muutokset: %lld"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Proponowane zmiany: %lld"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Navržené změny: %lld"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Navrhnuté zmeny: %lld"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Javasolt módosítások: %lld"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modificări propuse: %lld"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Canvis proposats: %lld"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Proposatutako aldaketak: %lld"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Predložene promjene: %lld"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Предложене измене: %lld"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Предложени промени: %lld"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Предложени промени: %lld"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Предложенные изменения: %lld"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Запропоновані зміни: %lld"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Siūlomi pakeitimai: %lld"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ieteiktās izmaiņas: %lld"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Soovitatud muudatused: %lld"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Προτεινόμενες αλλαγές: %lld"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Önerilen değişiklikler: %lld"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Təklif olunan dəyişikliklər: %lld"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usulan perubahan: %lld"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Thay đổi được đề xuất: %lld"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "التغييرات المقترحة: %lld"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تغییرهای پیشنهادی: %lld"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "שינויים מוצעים: %lld"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تجویز کردہ تبدیلیاں: %lld"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सुझाए गए बदलाव: %lld"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सुचवलेले बदल: %lld"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सुझाइएका परिवर्तन: %lld"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "સૂચવેલા ફેરફારો: %lld"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಸೂಚಿಸಿದ ಬದಲಾವಣೆಗಳು: %lld"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "பரிந்துரைக்கப்பட்ட மாற்றங்கள்: %lld"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "సూచించిన మార్పులు: %lld"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "提案された変更：%lld件"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "제안된 변경: %lld건"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "建议的更改：%lld 项"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "建議的變更：%lld 項"
      }
     }
    }
@@ -534055,6 +539221,293 @@
     }
    }
   },
+  "The others of the same name are nearly always somewhere else.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die anderen mit demselben Namen stehen fast immer woanders."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les autres du même nom sont presque toujours ailleurs."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Las demás con el mismo nombre están casi siempre en otro sitio."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le altre con lo stesso nome sono quasi sempre altrove."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "As outras com o mesmo nome estão quase sempre em outro lugar."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "As outras com o mesmo nome estão quase sempre noutro sítio."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De andere met dezelfde naam staan bijna altijd ergens anders."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De andre med samme navn er næsten altid et andet sted."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De andre med samme navn er nesten alltid et annet sted."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De andra med samma namn ligger nästan alltid någon annanstans."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muut samannimiset ovat lähes aina jossain muualla."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inne o tej samej nazwie są prawie zawsze gdzie indziej."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ostatní se stejným názvem jsou téměř vždy jinde."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ostatné s rovnakým názvom sú takmer vždy inde."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A többi azonos nevű szinte mindig máshol van."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Celelalte cu același nume sunt aproape mereu în altă parte."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Els altres amb el mateix nom són gairebé sempre en un altre lloc."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Izen bereko besteak ia beti beste leku batean daude."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ostale istog naziva gotovo su uvijek negdje drugdje."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Остале истог назива су готово увек негде другде."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Другите со истото име се речиси секогаш на друго место."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Другите със същото име почти винаги са другаде."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Остальные с тем же названием почти всегда в другом месте."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Інші з такою самою назвою майже завжди в іншому місці."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kitos tuo pačiu pavadinimu beveik visada yra kitur."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pārējie ar to pašu nosaukumu gandrīz vienmēr ir citur."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Teised sama nimega on peaaegu alati mujal."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Οι άλλες με το ίδιο όνομα είναι σχεδόν πάντα αλλού."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aynı addaki diğerleri neredeyse hep başka yerde."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eyni adlı digərləri demək olar həmişə başqa yerdədir."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Yang lain dengan nama sama hampir selalu ada di tempat lain."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Những giao dịch khác cùng tên hầu như luôn ở chỗ khác."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المعاملات الأخرى بالاسم نفسه تكون دائمًا تقريبًا في مكان آخر."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بقیه با همین نام تقریباً همیشه جای دیگری هستند."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "האחרות באותו שם נמצאות כמעט תמיד במקום אחר."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اسی نام کے باقی تقریباً ہمیشہ کہیں اور ہوتے ہیں۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "इसी नाम के बाकी लगभग हमेशा कहीं और होते हैं।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "त्याच नावाचे इतर जवळजवळ नेहमी दुसरीकडे असतात."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "उही नामका अरू प्रायः सधैं अन्यत्र हुन्छन्।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "એ જ નામની બીજી લગભગ હંમેશાં બીજે હોય છે."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಅದೇ ಹೆಸರಿನ ಇತರವು ಬಹುತೇಕ ಯಾವಾಗಲೂ ಬೇರೆಡೆ ಇರುತ್ತವೆ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "அதே பெயரில் உள்ள மற்றவை பெரும்பாலும் வேறு இடத்தில் உள்ளன."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "అదే పేరుతో ఉన్న మిగతావి దాదాపు ఎప్పుడూ వేరే చోట ఉంటాయి."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "同じ名前のほかの取引は、ほとんど別の分類にあります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이름이 같은 다른 거래는 거의 항상 다른 분류에 있습니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其他同名交易几乎总是在别的类别。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其他同名交易幾乎總是在別的類別。"
+     }
+    }
+   }
+  },
   "The part in shares can only be changed in desktop GnuCash for now.": {
    "extractionState": "manual",
    "localizations": {
@@ -539791,6 +545244,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "ہر مہینے برابر، آپ کے چنے ہوئے سالوں پر"
+     }
+    }
+   }
+  },
+  "The same name and amount within three days, and the bank has not confirmed both.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gleicher Name und Betrag innerhalb von drei Tagen, und die Bank hat nicht beide bestätigt."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Même nom et même montant à trois jours près, et la banque n’a pas confirmé les deux."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El mismo nombre e importe en tres días, y el banco no ha confirmado las dos."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stesso nome e importo entro tre giorni, e la banca non le ha confermate entrambe."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O mesmo nome e valor em três dias, e o banco não confirmou as duas."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O mesmo nome e montante em três dias, e o banco não confirmou ambas."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dezelfde naam en hetzelfde bedrag binnen drie dagen, en de bank heeft ze niet allebei bevestigd."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Samme navn og beløb inden for tre dage, og banken har ikke bekræftet begge."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Samme navn og beløp innen tre dager, og banken har ikke bekreftet begge."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Samma namn och belopp inom tre dagar, och banken har inte bekräftat båda."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sama nimi ja summa kolmen päivän sisällä, eikä pankki ole vahvistanut molempia."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ta sama nazwa i kwota w ciągu trzech dni, a bank nie potwierdził obu."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stejný název i částka během tří dnů a banka nepotvrdila obě."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rovnaký názov aj suma do troch dní a banka nepotvrdila obe."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Azonos név és összeg három napon belül, és a bank nem erősítette meg mindkettőt."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Același nume și aceeași sumă în trei zile, iar banca nu le-a confirmat pe amândouă."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El mateix nom i import en tres dies, i el banc no els ha confirmat tots dos."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Izen eta zenbateko bera hiru eguneko epean, eta bankuak ez ditu biak berretsi."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Isti naziv i iznos unutar tri dana, a banka nije potvrdila obje."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Исти назив и износ у року од три дана, а банка није потврдила обе."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Исто име и износ во рок од три дена, а банката не ги потврдила двете."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Същото име и сума в рамките на три дни, а банката не е потвърдила и двете."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "То же название и сумма в пределах трёх дней, и банк подтвердил не обе."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Та сама назва й сума протягом трьох днів, і банк підтвердив не обидві."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tas pats pavadinimas ir suma per tris dienas, o bankas patvirtino ne abi."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tas pats nosaukums un summa trīs dienu laikā, un banka nav apstiprinājusi abus."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sama nimi ja summa kolme päeva jooksul ning pank pole mõlemat kinnitanud."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Το ίδιο όνομα και ποσό μέσα σε τρεις ημέρες, και η τράπεζα δεν τις επιβεβαίωσε και τις δύο."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Üç gün içinde aynı ad ve tutar, ve banka ikisini birden onaylamadı."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Üç gün ərzində eyni ad və məbləğ, bank isə hər ikisini təsdiqləməyib."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nama dan jumlah yang sama dalam tiga hari, dan bank belum mengonfirmasi keduanya."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cùng tên và số tiền trong vòng ba ngày, và ngân hàng chưa xác nhận cả hai."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الاسم والمبلغ نفسهما خلال ثلاثة أيام، ولم يؤكد البنك كلتيهما."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "همان نام و مبلغ در سه روز، و بانک هر دو را تأیید نکرده است."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "אותו שם ואותו סכום בתוך שלושה ימים, והבנק לא אישר את שתיהן."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تین دن کے اندر وہی نام اور رقم، اور بینک نے دونوں کی تصدیق نہیں کی۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तीन दिनों के भीतर वही नाम और रकम, और बैंक ने दोनों की पुष्टि नहीं की।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तीन दिवसांत तेच नाव आणि रक्कम, आणि बँकेने दोन्हींची पुष्टी केलेली नाही."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "तीन दिनभित्र उही नाम र रकम, र बैंकले दुवै पुष्टि गरेको छैन।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ત્રણ દિવસમાં એ જ નામ અને રકમ, અને બેંકે બંનેની પુષ્ટિ કરી નથી."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಮೂರು ದಿನಗಳೊಳಗೆ ಅದೇ ಹೆಸರು ಮತ್ತು ಮೊತ್ತ, ಬ್ಯಾಂಕ್ ಎರಡನ್ನೂ ದೃಢಪಡಿಸಿಲ್ಲ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "மூன்று நாட்களுக்குள் அதே பெயரும் தொகையும், வங்கி இரண்டையும் உறுதிசெய்யவில்லை."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "మూడు రోజుల్లో అదే పేరు, అదే మొత్తం, బ్యాంకు రెండింటినీ నిర్ధారించలేదు."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "3日以内に同じ名前と金額があり、銀行は両方を確認していません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "사흘 안에 이름과 금액이 같고, 은행이 둘 다 확인하지는 않았습니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "三天内名称和金额相同，而银行并未确认两笔。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "三天內名稱和金額相同，而銀行並未確認兩筆。"
      }
     }
    }
@@ -549266,6 +555006,293 @@
     }
    }
   },
+  "There cannot be less than nothing in cash, and rarely at a bank. Something may be missing, or there twice.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In der Kasse kann nicht weniger als nichts sein, und auf der Bank selten. Vielleicht fehlt etwas, oder es ist doppelt da."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il ne peut pas y avoir moins que rien en espèces, et rarement à la banque. Il manque peut-être quelque chose, ou c’est là deux fois."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En efectivo no puede haber menos que nada, y en el banco casi nunca. Puede que falte algo o que esté dos veces."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In contanti non può esserci meno di niente, e in banca di rado. Forse manca qualcosa, o c’è due volte."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Em dinheiro não pode haver menos que nada, e no banco é raro. Talvez falte algo, ou esteja lá duas vezes."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Em numerário não pode haver menos do que nada, e no banco é raro. Talvez falte algo, ou esteja lá duas vezes."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In contanten kan er niet minder dan niets zijn, en bij de bank zelden. Misschien ontbreekt er iets of staat het er dubbel."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Der kan ikke være mindre end ingenting i kontanter, og sjældent i banken. Måske mangler noget, eller det er der to gange."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det kan ikke være mindre enn ingenting i kontanter, og sjelden i banken. Kanskje mangler noe, eller det er der to ganger."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det kan inte finnas mindre än ingenting i kontanter, och sällan på banken. Kanske saknas något, eller så finns det två gånger."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Käteistä ei voi olla alle nollaa, ja pankissa harvoin. Ehkä jotain puuttuu tai on kahteen kertaan."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "W gotówce nie może być mniej niż nic, a w banku rzadko. Może czegoś brakuje albo jest dwa razy."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "V hotovosti nemůže být méně než nic a v bance jen zřídka. Možná něco chybí, nebo je to tam dvakrát."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "V hotovosti nemôže byť menej než nič a v banke len zriedka. Možno niečo chýba alebo je tam dvakrát."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Készpénzből nem lehet kevesebb a semminél, és a bankban is ritkán. Talán hiányzik valami, vagy kétszer van benne."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "În numerar nu poate fi mai puțin decât nimic, iar la bancă rareori. Poate lipsește ceva sau apare de două ori."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En efectiu no hi pot haver menys que res, i al banc rarament. Potser hi falta alguna cosa, o hi és dues vegades."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eskudirutan ezin da ezer ez baino gutxiago egon, eta bankuan gutxitan. Agian zerbait falta da, edo bi aldiz dago."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "U gotovini ne može biti manje od ničega, a u banci rijetko. Možda nešto nedostaje ili je tu dvaput."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "У готовини не може бити мање од ничега, а у банци ретко. Можда нешто недостаје или је ту двапут."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Во готовина не може да има помалку од ништо, а во банка ретко. Можеби нешто недостига или е таму двапати."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В брой не може да има по-малко от нищо, а в банка рядко. Може би нещо липсва или е там два пъти."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Наличных не может быть меньше нуля, а в банке так бывает редко. Возможно, чего-то не хватает или что-то есть дважды."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Готівки не може бути менше нуля, а в банку таке буває рідко. Можливо, чогось бракує або щось є двічі."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grynųjų negali būti mažiau nei nieko, o banke taip būna retai. Galbūt ko nors trūksta arba tai yra du kartus."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Skaidrā naudā nevar būt mazāk par neko, un bankā tā ir reti. Varbūt kaut kā trūkst vai tas ir divreiz."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sularaha ei saa olla vähem kui mitte midagi ja pangas juhtub seda harva. Võib-olla on midagi puudu või kaks korda sees."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Στα μετρητά δεν μπορεί να υπάρχει λιγότερο από τίποτα, και στην τράπεζα σπάνια. Ίσως κάτι λείπει ή υπάρχει δύο φορές."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nakitte hiçten az olamaz, bankada da nadiren olur. Bir şey eksik ya da iki kez girilmiş olabilir."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nağd pul heçdən az ola bilməz, bankda isə nadir hallarda olur. Bəlkə nəsə çatışmır və ya iki dəfə var."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uang tunai tidak mungkin kurang dari nol, dan di bank jarang. Mungkin ada yang kurang, atau tercatat dua kali."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tiền mặt không thể ít hơn không, và ở ngân hàng thì hiếm. Có thể thiếu gì đó, hoặc bị ghi hai lần."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يمكن أن يكون في النقد أقل من لا شيء، ونادرًا ما يحدث ذلك في البنك. ربما ينقص شيء أو سُجّل مرتين."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "پول نقد نمی‌تواند کمتر از هیچ باشد و در بانک هم به‌ندرت پیش می‌آید. شاید چیزی کم است یا دو بار آمده است."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "במזומן לא יכול להיות פחות מכלום, ובבנק רק לעיתים נדירות. אולי משהו חסר או מופיע פעמיים."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "نقد میں کچھ نہیں سے کم نہیں ہو سکتا، اور بینک میں شاذ ہی ہوتا ہے۔ شاید کچھ کم ہے یا دو بار موجود ہے۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "नकद शून्य से कम नहीं हो सकता, और बैंक में ऐसा कम ही होता है। शायद कुछ छूटा है या दो बार दर्ज है।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "रोख शून्यापेक्षा कमी असू शकत नाही, आणि बँकेत क्वचितच. कदाचित काही राहिले आहे किंवा दोनदा आहे."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "नगद शून्यभन्दा कम हुन सक्दैन, र बैंकमा विरलै हुन्छ। सायद केही छुटेको छ वा दुई पटक छ।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "રોકડ શૂન્યથી ઓછી ન હોઈ શકે, અને બેંકમાં ભાગ્યે જ હોય. કદાચ કંઈક ખૂટે છે અથવા બે વાર છે."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ನಗದು ಸೊನ್ನೆಗಿಂತ ಕಡಿಮೆ ಇರಲಾರದು, ಬ್ಯಾಂಕ್‌ನಲ್ಲಿ ಅಪರೂಪ. ಬಹುಶಃ ಏನೋ ಕಾಣೆಯಾಗಿದೆ ಅಥವಾ ಎರಡು ಬಾರಿ ಇದೆ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ரொக்கம் பூஜ்யத்தை விடக் குறைவாக இருக்க முடியாது, வங்கியில் அரிது. ஏதாவது விடுபட்டிருக்கலாம் அல்லது இருமுறை இருக்கலாம்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "నగదు సున్నా కంటే తక్కువ ఉండలేదు, బ్యాంకులో అరుదు. బహుశా ఏదో లేదు లేదా రెండుసార్లు ఉంది."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "現金がゼロを下回ることはなく、銀行でもめったにありません。何かが抜けているか、二重になっているかもしれません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "현금은 0보다 적을 수 없고 은행에서도 드뭅니다. 무언가 빠졌거나 두 번 들어갔을 수 있습니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "现金不可能少于零，银行账户也很少如此。可能缺了什么，或重复了。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "現金不可能少於零，銀行帳戶也很少如此。可能缺了什麼，或重複了。"
+     }
+    }
+   }
+  },
   "There is a column for each account that the transactions touch.": {
    "extractionState": "manual",
    "localizations": {
@@ -557015,6 +563042,293 @@
     }
    }
   },
+  "These lie in Imbalance or Orphan. Each needs a category.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese liegen in Imbalance oder Orphan. Jede braucht eine Kategorie."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elles sont dans Imbalance ou Orphan. Chacune a besoin d’une catégorie."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Están en Imbalance u Orphan. Cada una necesita una categoría."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Si trovano in Imbalance o Orphan. Ognuna ha bisogno di una categoria."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Estão em Imbalance ou Orphan. Cada uma precisa de uma categoria."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Estão em Imbalance ou Orphan. Cada uma precisa de uma categoria."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze staan in Imbalance of Orphan. Elk heeft een categorie nodig."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Disse ligger i Imbalance eller Orphan. Hver skal have en kategori."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Disse ligger i Imbalance eller Orphan. Hver trenger en kategori."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De här ligger i Imbalance eller Orphan. Var och en behöver en kategori."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nämä ovat tilillä Imbalance tai Orphan. Jokainen tarvitsee luokan."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leżą na Imbalance lub Orphan. Każda potrzebuje kategorii."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leží na Imbalance nebo Orphan. Každá potřebuje kategorii."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ležia na Imbalance alebo Orphan. Každá potrebuje kategóriu."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ezek az Imbalance vagy az Orphan számlán vannak. Mindegyiknek kategória kell."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se află în Imbalance sau Orphan. Fiecare are nevoie de o categorie."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Són a Imbalance o Orphan. Cadascun necessita una categoria."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance edo Orphan kontuan daude. Bakoitzak kategoria bat behar du."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ove su na Imbalance ili Orphan. Svaka treba kategoriju."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ове су на Imbalance или Orphan. Свакој треба категорија."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Овие се во Imbalance или Orphan. На секоја ѝ треба категорија."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Те са в Imbalance или Orphan. Всяка има нужда от категория."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Они лежат в Imbalance или Orphan. Каждой нужна категория."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Вони лежать в Imbalance або Orphan. Кожній потрібна категорія."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jos yra Imbalance arba Orphan sąskaitoje. Kiekvienai reikia kategorijos."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tie ir kontā Imbalance vai Orphan. Katram vajag kategoriju."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Need on kontol Imbalance või Orphan. Igaüks vajab kategooriat."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Βρίσκονται στο Imbalance ή στο Orphan. Η καθεμία χρειάζεται κατηγορία."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bunlar Imbalance ya da Orphan içinde. Her birine bir kategori gerekir."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bunlar Imbalance və ya Orphan hesabındadır. Hər birinə kateqoriya lazımdır."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ini ada di Imbalance atau Orphan. Masing-masing perlu kategori."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chúng nằm trong Imbalance hoặc Orphan. Mỗi giao dịch cần một hạng mục."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هذه في Imbalance أو Orphan. وكل منها تحتاج إلى فئة."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "این‌ها در Imbalance یا Orphan هستند. هر کدام به یک دسته نیاز دارد."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "אלה נמצאות ב-Imbalance או ב-Orphan. כל אחת צריכה קטגוריה."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "یہ Imbalance یا Orphan میں ہیں۔ ہر ایک کو زمرہ چاہیے۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ये Imbalance या Orphan में हैं। हर एक को श्रेणी चाहिए।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "हे Imbalance किंवा Orphan मध्ये आहेत. प्रत्येकाला श्रेणी हवी."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यी Imbalance वा Orphan मा छन्। प्रत्येकलाई श्रेणी चाहिन्छ।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "આ Imbalance અથવા Orphan માં છે. દરેકને શ્રેણી જોઈએ."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಇವು Imbalance ಅಥವಾ Orphan ನಲ್ಲಿವೆ. ಪ್ರತಿಯೊಂದಕ್ಕೂ ವರ್ಗ ಬೇಕು."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இவை Imbalance அல்லது Orphan இல் உள்ளன. ஒவ்வொன்றுக்கும் ஒரு பிரிவு தேவை."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఇవి Imbalance లేదా Orphan లో ఉన్నాయి. ప్రతిదానికి ఒక వర్గం కావాలి."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ImbalanceまたはOrphanにあります。それぞれに分類が必要です。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance 또는 Orphan에 있습니다. 각각 분류가 필요합니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "这些在 Imbalance 或 Orphan 中。每笔都需要一个类别。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "這些在 Imbalance 或 Orphan 中。每筆都需要一個類別。"
+     }
+    }
+   }
+  },
   "These options do not exist here: %@.": {
    "extractionState": "manual",
    "localizations": {
@@ -559307,6 +565621,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "انہیں اب بھی پڑھا اور مطابقت کیا جا سکتا ہے، لیکن بدلا، حذف یا بڑھایا نہیں جا سکتا۔"
+     }
+    }
+   }
+  },
+  "They come every month, but not in this one.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sie kommen jeden Monat, aber in diesem nicht."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elles viennent chaque mois, mais pas ce mois-là."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vienen todos los meses, pero no en este."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Arrivano ogni mese, ma non in questo."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elas vêm todo mês, mas não neste."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aparecem todos os meses, mas não neste."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ze komen elke maand, maar in deze niet."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De kommer hver måned, men ikke i denne."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De kommer hver måned, men ikke i denne."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De kommer varje månad, men inte i den här."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ne tulevat joka kuukausi, mutta eivät tässä kuussa."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pojawiają się co miesiąc, ale w tym nie."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Přicházejí každý měsíc, ale v tomto ne."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prichádzajú každý mesiac, ale v tomto nie."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Minden hónapban jönnek, de ebben nem."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vin în fiecare lună, dar nu în aceasta."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vénen cada mes, però no en aquest."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hilero etortzen dira, baina ez honetan."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dolaze svaki mjesec, ali ne u ovom."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Долазе сваког месеца, али не у овом."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Доаѓаат секој месец, но не и во овој."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Идват всеки месец, но не и в този."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Они бывают каждый месяц, но не в этом."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Вони бувають щомісяця, але не в цьому."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jos būna kiekvieną mėnesį, bet ne šį."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tie ir katru mēnesi, bet šajā ne."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Need tulevad iga kuu, aga mitte sel kuul."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Έρχονται κάθε μήνα, αλλά όχι σε αυτόν."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Her ay gelirler, ama bu ay gelmediler."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hər ay gəlirlər, amma bu ay yox."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Datang setiap bulan, tetapi tidak di bulan ini."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tháng nào cũng có, nhưng tháng này thì không."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تأتي كل شهر، لكن ليس في هذا الشهر."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هر ماه می‌آیند، اما نه در این ماه."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הן מגיעות בכל חודש, אבל לא בחודש הזה."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "یہ ہر ماہ آتے ہیں، مگر اس ماہ نہیں۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ये हर महीने आते हैं, पर इस महीने नहीं।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "हे दर महिन्याला येतात, पण या महिन्यात नाही."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यी हरेक महिना आउँछन्, तर यो महिना आएनन्।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "આ દર મહિને આવે છે, પણ આ મહિને નહીં."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಇವು ಪ್ರತಿ ತಿಂಗಳು ಬರುತ್ತವೆ, ಆದರೆ ಈ ತಿಂಗಳು ಬಂದಿಲ್ಲ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இவை ஒவ்வொரு மாதமும் வரும், ஆனால் இந்த மாதம் வரவில்லை."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఇవి ప్రతి నెలా వస్తాయి, కానీ ఈ నెల రాలేదు."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "毎月あるのに、この月にはありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "매달 있지만 이 달에는 없습니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它们每月都有，但这个月没有。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "它們每月都有，但這個月沒有。"
      }
     }
    }
@@ -608687,6 +615288,293 @@
     }
    }
   },
+  "Usually %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sonst %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "D’habitude %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Normalmente %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Di solito %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Normalmente %@"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Normalmente %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gewoonlijk %@"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Normalt %@"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vanligvis %@"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vanligtvis %@"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Yleensä %@"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zwykle %@"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Obvykle %@"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zvyčajne %@"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Általában %@"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De obicei %@"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Normalment %@"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Normalean %@"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Obično %@"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Обично %@"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Вообичаено %@"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Обикновено %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Обычно %@"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Зазвичай %@"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paprastai %@"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parasti %@"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tavaliselt %@"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Συνήθως %@"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Genellikle %@"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Adətən %@"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Biasanya %@"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Thường là %@"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "عادةً %@"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "معمولاً %@"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "בדרך כלל %@"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "عام طور پر %@"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "आम तौर पर %@"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सहसा %@"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सामान्यतया %@"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "સામાન્ય રીતે %@"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಸಾಮಾನ್ಯವಾಗಿ %@"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "வழக்கமாக %@"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "సాధారణంగా %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ふだんは%@"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "보통 %@"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "通常为 %@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "通常為 %@"
+     }
+    }
+   }
+  },
   "Utilities": {
    "extractionState": "manual",
    "localizations": {
@@ -631356,6 +638244,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "آپ کے پاس ورڈ کے ساتھ"
+     }
+    }
+   }
+  },
+  "Without a category": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ohne Kategorie"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sans catégorie"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin categoría"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Senza categoria"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sem categoria"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sem categoria"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zonder categorie"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uden kategori"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uten kategori"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Utan kategori"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ilman luokkaa"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bez kategorii"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bez kategorie"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bez kategórie"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kategória nélkül"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fără categorie"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sense categoria"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kategoriarik gabe"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bez kategorije"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Без категорије"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Без категорија"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Без категория"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Без категории"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Без категорії"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Be kategorijos"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bez kategorijas"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ilma kategooriata"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Χωρίς κατηγορία"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kategorisiz"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kateqoriyasız"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tanpa kategori"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Không có hạng mục"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بلا فئة"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بدون دسته"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ללא קטגוריה"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بغیر زمرے کے"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "बिना श्रेणी"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "श्रेणीशिवाय"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "श्रेणीविना"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "શ્રેણી વગર"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ವರ್ಗವಿಲ್ಲದೆ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "பிரிவு இல்லாமல்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "వర్గం లేకుండా"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分類なし"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "분류 없음"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "没有类别"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "沒有類別"
      }
     }
    }

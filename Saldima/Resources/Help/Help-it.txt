@@ -741,6 +741,16 @@ Alcuni movimenti sono bloccati per un altro motivo: nascono da una fattura, o so
 
 # Quando qualcosa non va
 
+## audit | Trovare errori nel tuo libro | check
+? revisione, doppione, mancante, errori, categoria sbagliata
+{{Check and repair}}, in {{More}}, esamina ogni transazione del tuo libro.
+- In alto c’è ciò che non quadra. {{Repair}} lo sistema.
+- Sotto c’è ciò che sembra soltanto sbagliato: inserito due volte, mancante o nella categoria sbagliata.
+1. Tocca una transazione per aprirla e correggerla.
+2. Se qualcosa è giusto così, scorri la riga e tocca {{It is fine}}.
+Anche il tuo assistente può esaminare il libro lì. Propone modifiche, e decidi tu.
+@ imbalance, month-end, assistant
+
 ## imbalance | Sbilanciamento e Orfano | check
 ? imbalance, orphan, categoria mancante, non collocato, senza categoria
 Questi conti raccolgono denaro che non ha ancora un posto: un movimento che ha perso un lato, o uno di un altro programma che non l’ha mai avuto. In alcuni libri si chiamano Imbalance e Orphan.

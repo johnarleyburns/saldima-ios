@@ -741,6 +741,16 @@ En del poster är låsta av en annan orsak: de skrevs av en faktura, eller de ä
 
 # När något är fel
 
+## audit | Hitta fel i din bok | check
+? revision, dubblett, saknas, fel, fel kategori
+{{Check and repair}}, under {{More}}, går igenom varje transaktion i din bok.
+- Överst står det som inte går ihop. {{Repair}} rättar det.
+- Under står det som bara ser fel ut: infört två gånger, saknat eller i fel kategori.
+1. Tryck på en transaktion för att öppna och rätta den.
+2. Om något är rätt som det är, svep över det och tryck på {{It is fine}}.
+Din assistent kan också gå igenom boken där. Den föreslår ändringar, och du bestämmer.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance och Orphan | check
 ? imbalance, orphan, obalans, saknad kategori, oplacerat
 De här kontona samlar pengar som inte har någon riktig plats än: en post som tappat en sida, eller en från ett annat program som aldrig haft den.

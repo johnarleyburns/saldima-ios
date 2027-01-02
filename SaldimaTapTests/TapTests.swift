@@ -650,6 +650,28 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 10))
         picture("114b a proposed entry")
         XCTAssertTrue(app.buttons["Save"].isEnabled)
+        app.buttons["Cancel"].firstMatch.tap()
+        let discard = app.buttons["Discard"].firstMatch
+        if discard.waitForExistence(timeout: 5) { discard.tap() }
+
+        // The whole book, and a change that waits until somebody agrees.
+        XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 10))
+        app.tabBars.buttons["More"].firstMatch.tap()
+        expect("More", in: app)
+        tap("Check and repair", in: app)
+        expect("Check and repair", in: app)
+        let lost = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Unknown shop'")).firstMatch
+        XCTAssertTrue(lost.waitForExistence(timeout: 15))
+        picture("115 what looks wrong")
+        tap("Ask Claude", in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'It looks like rent'")).firstMatch.waitForExistence(timeout: 20))
+        picture("115a an opinion")
+        tap("Suggested changes: 1", in: app)
+        XCTAssertTrue(app.switches.matching(NSPredicate(format: "label CONTAINS 'Unknown shop'")).firstMatch.waitForExistence(timeout: 10))
+        picture("115b a change")
+        app.buttons["Save"].firstMatch.tap()
+        XCTAssertTrue(lost.waitForNonExistence(timeout: 15))
+        picture("115c changed")
     }
 
     func testInvoicesAreImportedPostedAndPaid() {
@@ -1306,6 +1328,18 @@ final class TapTests: XCTestCase {
         tap("Check and repair", in: app)
         XCTAssertTrue(app.staticTexts["Everything in this book adds up."].waitForExistence(timeout: 15))
         picture("79 checked")
+        let lost = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Unknown shop'")).firstMatch
+        XCTAssertTrue(lost.waitForExistence(timeout: 15))
+        lost.tap()
+        XCTAssertTrue(app.navigationBars.buttons["Edit"].firstMatch.waitForExistence(timeout: 10))
+        picture("79a one of them")
+        app.navigationBars.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars.buttons["Edit"].firstMatch.waitForNonExistence(timeout: 10))
+        lost.swipeLeft()
+        app.buttons["It is fine"].firstMatch.tap()
+        XCTAssertTrue(lost.waitForNonExistence(timeout: 10))
+        picture("79b it is fine")
+        back(app)
         app.buttons["Done"].tap()
         expect("Accounts", in: app)
     }

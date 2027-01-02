@@ -30,7 +30,15 @@ struct TapTestAssistant: HTTPTransport {
         let accounts = (material["accounts"] as? [[String: Any]] ?? []).map { (number: $0["number"] as? Int ?? 0, name: $0["name"] as? String ?? "") }
         func number(_ name: String) -> Int { accounts.first { $0.name.hasSuffix(name) }?.number ?? 0 }
         var reply: [String: Any] = ["looks": [Any](), "answer": "", "entries": [Any]()]
-        if let found = (material["looked_up"] as? [[String: Any]])?.first {
+        if (material["question"] as? String)?.contains("auditor") == true {
+            let found = (material["looked_up"] as? [[String: Any]])?.first?["findings"] as? [[String: Any]] ?? []
+            if let one = found.first(where: { $0["problem"] as? String == "unplaced" }), let entry = one["entry"] as? Int {
+                reply["answer"] = "\(one["text"] as? String ?? "") has no category. It looks like rent."
+                reply["changes"] = [["entry": entry, "from": number("Imbalance-USD"), "to": number("Rent")]]
+            } else {
+                reply["looks"] = [["what": "audit", "from": NSNull(), "to": NSNull(), "words": NSNull(), "account": NSNull()] as [String: Any]]
+            }
+        } else if let found = (material["looked_up"] as? [[String: Any]])?.first {
             let lines = found["lines"] as? [[String: Any]] ?? [], sum = lines.first { ($0["name"] as? String)?.hasSuffix("Rent") == true }?["amount"] as? String ?? "nothing"
             reply["answer"] = "You paid $\(sum) of rent. I prepared one more."
             reply["entries"] = [["day": WhenText().dayOf(TapTestBook.clock.now()).rawValue, "text": "Studio rent", "amount": "1450.00", "from": number("Business Checking"), "to": number("Rent")] as [String: Any]]

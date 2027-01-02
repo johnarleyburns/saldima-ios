@@ -741,6 +741,16 @@ Néhány tétel más okból zárolt: számla írta, vagy érvénytelenítették.
 
 # Ha valami nem stimmel
 
+## audit | Hibák keresése a könyvében | check
+? ellenőrzés, kétszer, hiányzik, hibák, rossz kategória
+A {{Check and repair}} a {{More}} alatt végignézi a könyv minden tranzakcióját.
+- Felül az van, ami nem jön ki. A {{Repair}} kijavítja.
+- Alatta az, ami csak hibásnak tűnik: kétszer rögzített, hiányzó vagy rossz kategóriában lévő.
+1. Koppintson egy tranzakcióra a megnyitáshoz és javításhoz.
+2. Ha valami így helyes, húzza el a sort, és koppintson erre: {{It is fine}}.
+Az asszisztense is átnézheti ott a könyvet. Módosításokat javasol, és Ön dönt.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance és Orphan | check
 ? egyensúlyhiány, árva, hiányzó kategória, elhelyezetlen, kategória nélküli
 Ezek a számlák azt a pénzt gyűjtik, amelynek még nincs megfelelő helye: egy tételt, amely elvesztette az egyik oldalát, vagy más programból jövőt, amelynek sosem volt.

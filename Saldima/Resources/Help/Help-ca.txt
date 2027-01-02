@@ -741,6 +741,16 @@ Alguns assentaments estan bloquejats per un altre motiu: els ha escrit una factu
 
 # Quan alguna cosa va malament
 
+## audit | Trobeu errors al vostre llibre | check
+? auditoria, duplicat, falta, errors, categoria equivocada
+{{Check and repair}}, a {{More}}, repassa tots els assentaments del llibre.
+- A dalt hi ha el que no quadra. {{Repair}} ho arregla.
+- A sota hi ha el que només sembla malament: introduït dues vegades, que falta o en la categoria equivocada.
+1. Toqueu un assentament per obrir-lo i corregir-lo.
+2. Si alguna cosa està bé com està, feu lliscar la fila i toqueu {{It is fine}}.
+El vostre assistent també pot repassar el llibre allà. Proposa canvis, i vós decidiu.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance i Orphan | check
 ? desequilibri, orfe, sense categoria, sense lloc, no categoritzat
 Aquests comptes recullen diners que encara no tenen un lloc adequat: un assentament que ha perdut un costat, o un d’un altre programa que no el va tenir mai.

@@ -743,6 +743,16 @@ Một số bút toán bị khóa vì lý do khác: chúng do hóa đơn tạo ra
 
 # Khi có gì đó không ổn
 
+## audit | Tìm lỗi trong sổ của bạn | check
+? kiểm toán, trùng lặp, thiếu, lỗi, sai hạng mục
+{{Check and repair}}, trong {{More}}, xem qua mọi giao dịch trong sổ của bạn.
+- Trên cùng là những gì không khớp. {{Repair}} sẽ sửa.
+- Bên dưới là những gì chỉ trông có vẻ sai: nhập hai lần, bị thiếu hoặc sai hạng mục.
+1. Chạm vào một giao dịch để mở và sửa.
+2. Nếu điều gì đó vốn đã đúng, hãy vuốt dòng đó và chạm {{It is fine}}.
+Trợ lý của bạn cũng có thể xem sổ ở đó. Trợ lý đề xuất thay đổi, còn bạn quyết định.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance và Orphan | check
 ? mất cân đối, imbalance, orphan, thiếu hạng mục, chưa xếp chỗ, chưa phân loại
 Các tài khoản này gom tiền chưa có chỗ phù hợp: bút toán bị mất một bên, hoặc bút toán từ phần mềm khác vốn chưa bao giờ có.

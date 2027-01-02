@@ -743,6 +743,16 @@ Bəzi yazılışlar başqa səbəbdən kilidlidir: onları faktura yaradıb və 
 
 # Nəsə səhv olanda
 
+## audit | Kitabınızdakı səhvləri tapın | check
+? audit, təkrar, çatışmır, səhvlər, səhv kateqoriya
+{{More}} altındakı {{Check and repair}} kitabınızdakı hər əməliyyatı nəzərdən keçirir.
+- Yuxarıda düz gəlməyənlər var. {{Repair}} onları düzəldir.
+- Aşağıda yalnız səhv görünənlər var: iki dəfə daxil edilən, çatışmayan və ya səhv kateqoriyada olan.
+1. Açıb düzəltmək üçün əməliyyata toxunun.
+2. Nəsə olduğu kimi düzgündürsə, sətri sürüşdürün və {{It is fine}} üzərinə toxunun.
+Köməkçiniz də orada kitabı nəzərdən keçirə bilər. O, dəyişiklik təklif edir, qərarı siz verirsiniz.
+@ imbalance, month-end, assistant
+
 ## imbalance | Imbalance və Orphan | check
 ? balanssızlıq, imbalance, orphan, kateqoriya çatışmır, yerləşdirilməmiş, kateqoriyasız
 Bu hesablar hələ öz yeri olmayan pulu toplayır: bir tərəfini itirmiş yazılışı və ya başqa proqramdan gəlib heç vaxt o tərəfi olmayanı.

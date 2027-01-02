@@ -37,7 +37,6 @@ struct FeatureRow: View {
     var body: some View {
         switch feature {
         case .copy: CopyBookButton(session: session, symbol: feature.symbol)
-        case .check: CheckBookButton(session: session, symbol: feature.symbol)
         case .importStatements, .severalReports:
             Button { opened = feature } label: { NamedRow(title: feature.title, symbol: feature.symbol) }
         case .reports: NavigationLink(value: Route.reports) { label }
@@ -48,7 +47,7 @@ struct FeatureRow: View {
         case .backup: NavigationLink(value: Route.backup) { label }
         case .invoices: NavigationLink(value: Route.invoices) { label }
         case .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .reconcile, .checks, .banks, .prices, .securities, .links, .bookOptions, .yearClosing,
-             .file, .exportLists, .importLists, .assistant, .help, .tips, .loan, .depreciation:
+             .file, .exportLists, .importLists, .assistant, .help, .tips, .loan, .depreciation, .check:
             NavigationLink(value: Route.feature(feature)) { label }
         }
     }
@@ -101,6 +100,7 @@ struct FeaturePage: View {
         case .exportLists: ListExportView(model: session.listExport())
         case .importLists: ListImportView(model: session.listImport())
         case .assistant: AssistantView(model: app.assistant)
+        case .check: CheckBookView(app: app, session: session)
         case .help: HelpView(help: session.help)
         case .tips: TipView(model: app.tips)
         case .loan: LoanCalculatorView(currency: session.overview.overview?.book.currency ?? "USD")
