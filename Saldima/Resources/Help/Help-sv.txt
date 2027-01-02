@@ -186,6 +186,13 @@ Du kan importera filer som överlappar. Det som kom tidigare utelämnas.
 > Har du bara en PDF kan en assistent läsa den, med din egen nyckel. Saldima kontrollerar att allt går ihop med utgående saldo på öret. Gör det inte det tas inget in.
 @ review, reconcile, assistant, year
 
+## quicken | Ta in en hel fil från Quicken eller en mäklare | importStatements
+? quicken, qif, mäklare, ofx, flytta, gnucash csv
+1. Tryck på {{Import statements}} under {{More}} och välj filen: QIF från Quicken, OFX från en mäklare eller CSV från GnuCash.
+2. Se vart varje konto och kategori går. Det som din bok saknar blir {{New account}}.
+3. Tryck på {{Add}}. Aktier och delade transaktioner förblir som de är, och det som redan fanns utelämnas.
+@ import, csv, shares
+
 ## review | Sortera nya transaktioner | -
 ? kategorisera, inkorg, bekräfta, kategori, väntande, förslag
 Allt från din bank och från importerade filer väntar i {{Review}} och räknas först när du bekräftar det.
@@ -398,6 +405,7 @@ Momsen som kunder betalar dig är inte din inkomst. Du håller den åt skattemyn
 4. När du betalar skattemyndigheten bokför du en överföring från banken till kontot där momsen väntade. Det är ingen utgift.
 - Får du tillbaka momsen på dina egna inköp väljer du en moms på leverantörsfakturor också, med ett eget konto.
 - Får du inte det är den en del av vad saken kostade.
+- För Tyskland finns rapporten Umsatzsteuer-Voranmeldung (DE). Under {{Accounts on the return}} säger du vilket konto som hör till vilket fält.
 > Flytta momsen till ett sparkonto när den kommer in. Då finns den där när den ska betalas.
 @ invoice, bill, taxes
 

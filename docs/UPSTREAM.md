@@ -230,3 +230,9 @@ a new one cost $13.33, and the sale at $16.25 has a gain of about $117. The merg
 `currency-budget-desktop.gnucash`, "Year 2026" by quarters, Budget Flow for period 1 with "Nearest in time" or "Last up through report date". The 400.00 euros planned for
 Paris count at $1.2025, the price of June 30, 2026. The period ends on March 31, whose price of $1.15 is in the book. Period 2 counts at the price nearest to September 30.
 The total of the expenses is $591.00 and should be $570.00.
+
+### 38. The German tax report leaves out input tax on asset accounts and writes a field more than once
+
+`germany-desktop.gnucash`, with the program in German. Input tax booked on an asset account that has a tax code is missing from the report, though the usual German charts keep
+it there. When two accounts have the same code, the field stands in the output once for each account in place of one total. Purchases come out below zero. For a quarter the
+period is 1, where the form wants 41 to 44.

@@ -10,11 +10,11 @@ import SaldimaTestKit
 @Suite("What looks wrong in a book")
 struct BookAuditTests {
     private static let ids = SeededIDGenerator(start: 9_000)
-    private static let bank = ids.guid(), card = ids.guid(), loose = ids.guid(), rent = ids.guid(), food = ids.guid(), office = ids.guid(), sales = ids.guid()
+    private static let bank = ids.guid(), card = ids.guid(), loose = ids.guid(), rent = ids.guid(), food = ids.guid(), office = ids.guid(), sales = ids.guid(), drawing = ids.guid()
     private static let accounts: [Guid: BookAudit.Account] = [
         bank: .init(type: "BANK", isUnplaced: false), card: .init(type: "CREDIT", isUnplaced: false), loose: .init(type: "BANK", isUnplaced: true),
         rent: .init(type: "EXPENSE", isUnplaced: false), food: .init(type: "EXPENSE", isUnplaced: false), office: .init(type: "EXPENSE", isUnplaced: false),
-        sales: .init(type: "INCOME", isUnplaced: false),
+        sales: .init(type: "INCOME", isUnplaced: false), drawing: .init(type: "EQUITY", isUnplaced: false),
     ]
 
     private func entry(_ day: String, _ words: String, _ cents: Int64, to: Guid, from: Guid = bank, state: String = "n", voided: Bool = false) throws -> StoredTransaction {
@@ -27,9 +27,9 @@ struct BookAuditTests {
     private static func money(_ cents: Int64) -> Money? { try? Money(num: cents, denom: 100) }
 
     /// With enough in the bank, unless a test wants to see that. The bank was never reconciled here, which only one test is about.
-    private func run(_ entries: [StoredTransaction], numbers: [Guid: String] = [:], opening: Bool = true) throws -> [AuditFinding] {
+    private func run(_ entries: [StoredTransaction], numbers: [Guid: String] = [:], opening: Bool = true, isBusiness: Bool = false) throws -> [AuditFinding] {
         let all = entries + (opening ? [try entry("2020-01-01", "Opening", -100_000_000, to: Self.sales)] : [])
-        return try BookAudit(transactions: all.sorted { $0.date > $1.date }, accounts: Self.accounts, numbers: { numbers[$0] ?? "" }, today: "2027-06-16").run().filter { $0.kind != .notReconciled || $0.account != Self.bank }
+        return try BookAudit(transactions: all.sorted { $0.date > $1.date }, accounts: Self.accounts, numbers: { numbers[$0] ?? "" }, today: "2027-06-16", isBusiness: isBusiness).run().filter { $0.kind != .notReconciled || $0.account != Self.bank }
     }
 
     private func monthly(_ words: String, _ cents: Int64, to: Guid, without gone: Set<Int> = [], months: ClosedRange<Int> = 1...12, day: String = "03") throws -> [StoredTransaction] {
@@ -87,6 +87,23 @@ struct BookAuditTests {
         #expect(found[0].better == Self.food && found[0].account == Self.office && found[1].usual == Self.money(1_500))
         // Money back is not money spent.
         #expect(try run(usual + [entry("2027-04-20", "Corner Bakery", -90_000, to: Self.office)]).isEmpty)
+    }
+
+    @Test("private things in the books of a business")
+    func personal() throws {
+        let films = try [entry("2027-03-02", "NETFLIX.COM 8812", 1_549, to: Self.office), entry("2027-04-02", "Netflix.com", 1_549, to: Self.office)]
+        let taken = try [entry("2027-02-01", "Oak School", 90_000, to: Self.drawing), entry("2027-03-01", "Oak School", 90_000, to: Self.drawing)], slip = try entry("2027-05-01", "Oak School", 90_000, to: Self.office)
+        let paper = try entry("2027-05-05", "Paper House", 2_000, to: Self.office)
+        #expect(try run(films + taken + [slip, paper]).isEmpty)
+        let found = try run(films + taken + [slip, paper], isBusiness: true)
+        #expect(found.map(\.kind) == [.personal, .personal])
+        #expect(found[0].transaction == slip.guid && found[0].split == slip.splits[1].guid && found[0].better == Self.drawing && found[0].count == 1)
+        #expect(found[1].count == 2 && found[1].split == nil && found[1].amount?.normalized() == Self.money(3_098)?.normalized())
+        // It keeps its name when the shop comes again.
+        #expect(try run(films + [entry("2027-05-02", "Netflix.com", 1_549, to: Self.office)], isBusiness: true).map(\.key) == [found[1].key])
+        // A name is more than some letters in a word.
+        #expect(try run([entry("2027-05-02", "Zarathustra Books", 1_549, to: Self.office), entry("2027-05-02", "Trader Joe's #552", 1_549, to: Self.drawing)], isBusiness: true).isEmpty)
+        #expect(PrivateShops.has("trader joe's"))
     }
 
     @Test("below zero, far ahead, and what no statement had")

@@ -188,6 +188,13 @@ Bạn có thể nhập các tệp chồng ngày lên nhau. Những gì đã có 
 > Nếu bạn chỉ có PDF, trợ lý có thể đọc bằng khóa của chính bạn. Saldima kiểm tra mọi thứ khớp với số dư cuối kỳ đến từng xu. Nếu không khớp, không lấy gì cả.
 @ review, reconcile, assistant, year
 
+## quicken | Đưa cả tệp từ Quicken hoặc công ty chứng khoán vào | importStatements
+? quicken, qif, chứng khoán, ofx, chuyển sang, csv gnucash
+1. Trong {{More}}, chạm {{Import statements}} và chọn tệp: QIF từ Quicken, OFX từ công ty chứng khoán hoặc CSV từ GnuCash.
+2. Xem mỗi tài khoản và hạng mục đi đâu. Những gì sổ của bạn chưa có sẽ thành {{New account}}.
+3. Chạm {{Add}}. Cổ phiếu và giao dịch được chia giữ nguyên, còn những gì đã có thì bỏ qua.
+@ import, csv, shares
+
 ## review | Sắp xếp giao dịch mới | -
 ? phân loại, hộp thư, xác nhận, hạng mục, đang chờ, gợi ý
 Mọi thứ từ ngân hàng và từ tệp đã nhập đều chờ trong {{Review}}, và chỉ được tính khi bạn xác nhận.
@@ -400,6 +407,7 @@ Thuế mà khách hàng trả cho bạn không phải là thu nhập của bạn
 4. Khi nộp cho cơ quan thuế, nhập chuyển khoản từ ngân hàng sang tài khoản mà thuế đang chờ. Đó không phải là chi phí.
 - Nếu bạn được hoàn thuế trên hàng mua, hãy chọn thuế cả trên hóa đơn mua, với một tài khoản riêng.
 - Nếu không, thuế là một phần giá của món hàng.
+- Với Đức có báo cáo Umsatzsteuer-Voranmeldung (DE). Trong {{Accounts on the return}}, bạn cho biết tài khoản nào thuộc ô nào.
 > Hãy chuyển tiền thuế vào tài khoản tiết kiệm ngay khi thu được. Như vậy đến hạn là có sẵn.
 @ invoice, bill, taxes
 

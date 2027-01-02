@@ -81,14 +81,12 @@ public struct CategoryList: Equatable, Sendable {
     }
 
     /// Every account there is, the ones with money in them first.
-    static func everything(_ book: Overview, except: Guid?, search: String, anyCurrency: Bool = false) -> CategoryList {
-        CategoryList(
-            book.accounts,
-            groups: [
-                (say("Bank and cash"), ["BANK", "CASH"]), (say("Cards"), ["CREDIT"]),
-                (say("Other"), ["ASSET", "LIABILITY", "EQUITY", "PAYABLE", "RECEIVABLE"]), expenses, income,
-            ],
-            currency: book.book.currency, except: except, search: search, anyCurrency: anyCurrency)
+    static func everything(_ book: Overview, except: Guid?, search: String, anyCurrency: Bool = false, shares: Bool = false) -> CategoryList {
+        let groups: [Group] = [
+            (say("Bank and cash"), ["BANK", "CASH"]), (say("Cards"), ["CREDIT"]), (say("Other"), ["ASSET", "LIABILITY", "EQUITY", "PAYABLE", "RECEIVABLE"]), expenses, income,
+        ]
+        return CategoryList(
+            book.accounts, groups: shares ? groups + [holdings] : groups, currency: book.book.currency, except: except, search: search, anyCurrency: anyCurrency, shares: shares)
     }
 
     init(_ sections: [Section]) { self.sections = sections }
@@ -98,17 +96,18 @@ public struct CategoryList: Equatable, Sendable {
     private typealias Group = (title: String, types: Set<String>)
     private static let expenses: Group = (say("Expenses"), ["EXPENSE"])
     private static let income: Group = (say("Income"), ["INCOME"])
+    private static let holdings: Group = (say("Shares and funds"), ["STOCK", "MUTUAL"])
     private static let transfer: Group = (
         say("Transfer to another account"),
         ["ASSET", "BANK", "CASH", "CREDIT", "EQUITY", "LIABILITY", "PAYABLE", "RECEIVABLE", "STOCK", "MUTUAL"])
 
     private init(
-        _ accounts: [Overview.Account], groups: [Group], currency: String?, except: Guid?, search: String, anyCurrency: Bool = false
+        _ accounts: [Overview.Account], groups: [Group], currency: String?, except: Guid?, search: String, anyCurrency: Bool = false, shares: Bool = false
     ) {
         let words = search.split(whereSeparator: \.isWhitespace)
         let usable = accounts.filter { account in
             !account.hidden && !account.placeholder && account.id != except
-                && (currency == nil || account.currency == currency || anyCurrency && account.isShares != true)
+                && (currency == nil || account.currency == currency || anyCurrency && account.isShares != true || shares && account.isShares == true)
                 && words.allSatisfy { account.path.localizedStandardContains($0) }
         }
         sections = groups.map { group in

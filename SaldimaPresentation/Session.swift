@@ -138,6 +138,8 @@ public final class Session {
         SeveralReportsModel(page, saves: savedReports, ids: ids) { [tools, clock, when] in ReportModel($0, tools: tools, clock: clock, when: when) }
     }
 
+    public func vatPlaces() -> VatPlacesModel { VatPlacesModel(tools: tools) { [weak self] in await self?.bookChanged() } }
+
     public func taxReturn() -> TaxReturnModel {
         TaxReturnModel(tools: tools) { [weak self] in await self?.bookChanged() }
     }

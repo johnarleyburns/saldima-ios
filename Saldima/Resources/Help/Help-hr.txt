@@ -186,6 +186,13 @@ Možete uvoziti datoteke koje se preklapaju. Što je već došlo, izostavlja se.
 > Ako imate samo PDF, pomoćnik ga može pročitati vašim ključem. Saldima provjerava daje li sve završni saldo u cent. Ako ne daje, ništa se ne preuzima.
 @ review, reconcile, assistant, year
 
+## quicken | Preuzmite cijelu datoteku iz Quickena ili od brokera | importStatements
+? quicken, qif, broker, ofx, prelazak, gnucash csv
+1. U {{More}} dodirnite {{Import statements}} i odaberite datoteku: QIF iz Quickena, OFX od brokera ili CSV iz GnuCasha.
+2. Pogledajte kamo ide svaki račun i svaka kategorija. Što vaša knjiga nema, postaje {{New account}}.
+3. Dodirnite {{Add}}. Dionice i podijeljene transakcije ostaju kakve jesu, a ono što je već bilo izostavlja se.
+@ import, csv, shares
+
 ## review | Razvrstajte nove transakcije | -
 ? kategorije, potvrda, na čekanju, prijedlog
 Sve iz vaše banke i iz uvezenih datoteka čeka u {{Review}} i računa se tek kad potvrdite.
@@ -398,6 +405,7 @@ Porez koji vam plaćaju kupci nije vaš prihod. Čuvate ga za poreznu upravu.
 4. Kad platite poreznoj upravi, unesite prijenos iz banke na konto na kojem je porez čekao. To nije rashod.
 - Ako vam se vraća porez na vlastitu nabavu, porez odaberite i na ulaznim računima, s vlastitim kontom.
 - Ako ne, dio je onoga što je stvar stajala.
+- Za Njemačku postoji izvješće Umsatzsteuer-Voranmeldung (DE). Pod {{Accounts on the return}} kažete koji račun pripada kojem polju.
 > Porez prebacujte na štednju kako stiže. Bit će ondje kad dospije.
 @ invoice, bill, taxes
 

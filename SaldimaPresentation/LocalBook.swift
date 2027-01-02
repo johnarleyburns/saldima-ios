@@ -82,6 +82,10 @@ public actor LocalBook: ToolCaller {
         case let call as GetRate: return (try await rate(call), [])
         case let call as SavePrice: return (try await savePrice(call), [])
         case let call as GetHolding: return (try await holding(call), [])
+        case let call as RunGermanVat: return (try await germanVat(call), [])
+        case is GetVatPlaces: return (try await vatPlaces(), [])
+        case let call as SaveVatPlaces: return (try await saveVatPlaces(call), [])
+        case let call as TakeLedger: return (try await takeLedger(call), [])
         case let call as RecordTrade: return (try await recordTrade(call), [])
         case let call as GetAccount: return (try await getAccount(call.id), [])
         case let call as SaveAccount: return (try await saveAccount(call), [])
@@ -545,6 +549,7 @@ public actor LocalBook: ToolCaller {
             words: call.query ?? "", accounts: accounts, from: call.from?.rawValue, to: call.to?.rawValue,
             least: try call.minAmount.map { try Money.parseExact($0.rawValue) }, most: try call.maxAmount.map { try Money.parseExact($0.rawValue) },
             states: call.reconcileState.map { [$0] }, isLinked: call.hasDocLink == true)
+        let foreign = try await store.foreignAccounts()
         return .init(transactions: try await store.find(finding, limit: max(1, call.limit ?? 50)).compactMap { found in
             let transaction = found.transaction
             guard let day = Day(String(transaction.date.prefix(10))) else { return nil }
@@ -554,7 +559,8 @@ public actor LocalBook: ToolCaller {
                 splits: try transaction.splits.map { split in
                     .init(
                         accountGuid: split.accountGuid, accountPath: paths[split.accountGuid] ?? "", memo: split.memo,
-                        amount: try Self.cents(split.value), reconcileState: Self.state(split), splitId: split.guid)
+                        amount: try Self.cents(split.value), reconcileState: Self.state(split), splitId: split.guid,
+                        quantity: try foreign[split.accountGuid].map { try Self.text(split.quantity ?? split.value, in: $0) })
                 })
         })
     }

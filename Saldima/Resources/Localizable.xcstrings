@@ -40044,6 +40044,293 @@
     }
    }
   },
+  "A business should not pay for private things. Move them to what you took out, or say that they are fine.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ein Unternehmen sollte nichts Privates bezahlen. Verschiebe es zu deinen Entnahmen, oder sag, dass es stimmt."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Une entreprise ne devrait pas payer de dépenses privées. Déplacez-les vers vos prélèvements, ou indiquez qu’elles sont correctes."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un negocio no debería pagar cosas privadas. Pásalas a tus retiros, o di que están bien."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un’azienda non dovrebbe pagare cose private. Spostale tra i tuoi prelievi, o di’ che vanno bene."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uma empresa não deveria pagar coisas pessoais. Mova-as para as suas retiradas, ou diga que estão certas."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uma empresa não deve pagar coisas pessoais. Mova-as para os seus levantamentos, ou diga que estão certas."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Een bedrijf hoort geen privé-uitgaven te betalen. Verplaats ze naar je privéopnamen, of zeg dat ze kloppen."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En virksomhed bør ikke betale private ting. Flyt dem til det, du selv har hævet, eller sig, at de er i orden."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En bedrift bør ikke betale for private ting. Flytt dem til det du selv har tatt ut, eller si at de er i orden."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ett företag bör inte betala privata saker. Flytta dem till dina egna uttag, eller säg att de stämmer."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Yrityksen ei pitäisi maksaa yksityisiä asioita. Siirrä ne omiin nostoihisi tai sano, että ne ovat oikein."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Firma nie powinna płacić za rzeczy prywatne. Przenieś je do swoich wypłat albo zaznacz, że tak ma być."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Firma by neměla platit soukromé věci. Přesuňte je do svých výběrů, nebo řekněte, že jsou v pořádku."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Firma by nemala platiť súkromné veci. Presuňte ich do svojich výberov alebo povedzte, že sú v poriadku."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Egy vállalkozás ne fizessen magáncélú dolgokat. Tegye át ezeket a saját kivétjei közé, vagy mondja, hogy így jó."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O afacere nu ar trebui să plătească lucruri personale. Mutați-le la retragerile dvs. sau spuneți că sunt în regulă."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un negoci no hauria de pagar coses privades. Moveu-les a les vostres retirades, o digueu que estan bé."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Negozio batek ez luke gauza pribaturik ordaindu behar. Eraman zure ateratzeetara, edo esan ondo daudela."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tvrtka ne bi trebala plaćati privatne stvari. Premjestite ih u svoja podizanja ili recite da je u redu."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Фирма не би требало да плаћа приватне ствари. Преместите их у своја подизања или реците да је у реду."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Фирма не треба да плаќа приватни работи. Преместете ги во вашите подигања или кажете дека се во ред."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Бизнесът не бива да плаща лични неща. Преместете ги при тегленията си или кажете, че са правилни."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Бизнес не должен оплачивать личные расходы. Перенесите их в изъятия владельца или отметьте, что всё верно."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Бізнес не повинен оплачувати особисті витрати. Перенесіть їх до власних вилучень або позначте, що все правильно."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Įmonė neturėtų mokėti už asmeninius dalykus. Perkelkite juos į savo išėmimus arba pasakykite, kad viskas gerai."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uzņēmumam nevajadzētu maksāt par privātām lietām. Pārvietojiet tās uz savām izņemtajām summām vai sakiet, ka viss ir pareizi."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ettevõte ei peaks maksma isiklike asjade eest. Vii need oma väljavõetud raha alla või ütle, et need on õiged."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Μια επιχείρηση δεν πρέπει να πληρώνει προσωπικά πράγματα. Μετακινήστε τα στις αναλήψεις σας ή πείτε ότι είναι σωστά."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bir işletme özel harcamaları ödememeli. Bunları kendi çektiklerinize taşıyın ya da doğru olduğunu söyleyin."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Biznes şəxsi xərcləri ödəməməlidir. Onları öz götürdüklərinizə köçürün və ya düzgün olduğunu bildirin."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bisnis sebaiknya tidak membayar keperluan pribadi. Pindahkan ke penarikan Anda, atau nyatakan bahwa itu benar."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Doanh nghiệp không nên trả các khoản cá nhân. Hãy chuyển chúng sang phần bạn đã rút, hoặc cho biết như vậy là đúng."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا ينبغي أن يدفع العمل التجاري ثمن أشياء خاصة. انقلها إلى مسحوباتك، أو قل إنها صحيحة."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "کسب‌وکار نباید هزینهٔ چیزهای شخصی را بپردازد. آن‌ها را به برداشت‌های خود منتقل کنید یا بگویید درست است."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "עסק לא אמור לשלם על דברים פרטיים. העבירו אותם למשיכות שלכם, או ציינו שהם בסדר."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "کاروبار کو ذاتی چیزوں کی ادائیگی نہیں کرنی چاہیے۔ انہیں اپنی نکالی ہوئی رقم میں منتقل کریں، یا کہیں کہ درست ہیں۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "व्यवसाय को निजी चीज़ों का भुगतान नहीं करना चाहिए। उन्हें अपनी निकासी में ले जाएँ, या कहें कि वे ठीक हैं।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "व्यवसायाने खाजगी गोष्टींचे पैसे देऊ नयेत. त्या तुमच्या काढलेल्या रकमेत हलवा, किंवा त्या बरोबर आहेत असे सांगा."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "व्यवसायले निजी कुराको भुक्तानी गर्नु हुँदैन। तिनलाई आफ्नो झिकेको रकममा सार्नुहोस्, वा ठीक छ भन्नुहोस्।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "વ્યવસાયે ખાનગી વસ્તુઓ માટે ચૂકવણી ન કરવી જોઈએ. તેને તમારા ઉપાડમાં ખસેડો, અથવા કહો કે તે બરાબર છે."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ವ್ಯವಹಾರವು ಖಾಸಗಿ ವಸ್ತುಗಳಿಗೆ ಪಾವತಿಸಬಾರದು. ಅವನ್ನು ನೀವು ತೆಗೆದುಕೊಂಡ ಹಣಕ್ಕೆ ಸರಿಸಿ, ಅಥವಾ ಸರಿಯಾಗಿವೆ ಎಂದು ಹೇಳಿ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "வணிகம் தனிப்பட்ட பொருட்களுக்குப் பணம் செலுத்தக் கூடாது. அவற்றை நீங்கள் எடுத்த பணத்திற்கு நகர்த்துங்கள், அல்லது சரி என்று சொல்லுங்கள்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "వ్యాపారం వ్యక్తిగత వస్తువులకు చెల్లించకూడదు. వాటిని మీరు తీసుకున్న డబ్బులోకి తరలించండి, లేదా అవి సరైనవని చెప్పండి."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "事業の帳簿で私的な支払いをするべきではありません。自分が引き出した分に移すか、正しいと示してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "사업체가 개인 비용을 내서는 안 됩니다. 직접 인출한 금액으로 옮기거나 맞다고 표시하세요."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "企业不应支付私人开销。请将其移到您提取的款项，或标记为没有问题。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "企業不應支付私人開銷。請將其移到您提取的款項，或標記為沒有問題。"
+     }
+    }
+   }
+  },
   "A change is for drafts and new invoices. What is posted stays as it is.": {
    "extractionState": "manual",
    "localizations": {
@@ -101480,6 +101767,293 @@
     }
    }
   },
+  "Capital gains": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kursgewinne"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plus-values"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plusvalías"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plusvalenze"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ganhos de capital"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mais-valias"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Koerswinst"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kursgevinster"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kursgevinster"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kursvinster"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Myyntivoitot"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zyski kapitałowe"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kapitálové zisky"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kapitálové zisky"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Árfolyamnyereség"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Câștiguri de capital"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plusvàlues"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kapital-irabaziak"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kapitalni dobici"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Капитални добици"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Капитални добивки"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Капиталови печалби"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прирост капитала"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Приріст капіталу"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kapitalo prieaugis"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kapitāla pieaugums"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kapitalikasum"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Κεφαλαιακά κέρδη"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sermaye kazançları"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kapital gəliri"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Keuntungan modal"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lãi vốn"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أرباح رأسمالية"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "سود سرمایه"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "רווחי הון"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "سرمائے کا منافع"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पूँजीगत लाभ"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "भांडवली नफा"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पुँजीगत लाभ"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "મૂડી લાભ"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಬಂಡವಾಳ ಲಾಭ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "மூலதன ஆதாயம்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "మూలధన లాభం"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "キャピタルゲイン"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "자본 이득"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "资本利得"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "資本利得"
+     }
+    }
+   }
+  },
   "Capital on %@": {
    "extractionState": "manual",
    "localizations": {
@@ -126738,6 +127312,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "رنگ"
+     }
+    }
+   }
+  },
+  "Columns": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spalten"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Colonnes"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Columnas"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Colonne"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Colunas"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Colunas"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kolommen"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kolonner"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kolonner"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kolumner"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sarakkeet"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kolumny"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sloupce"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stĺpce"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Oszlopok"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Coloane"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Columnes"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zutabeak"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stupci"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Колоне"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Колони"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Колони"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Столбцы"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Стовпці"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stulpeliai"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kolonnas"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Veerud"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Στήλες"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sütunlar"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sütunlar"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kolom"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cột"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الأعمدة"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ستون‌ها"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "עמודות"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "کالم"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कॉलम"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "स्तंभ"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "स्तम्भहरू"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "કૉલમ"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಕಾಲಮ್‌ಗಳು"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "நெடுவரிசைகள்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "నిలువు వరుసలు"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "列"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "열"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "列"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "欄"
      }
     }
    }
@@ -207682,6 +208543,293 @@
     }
    }
   },
+  "Files of Quicken, a broker or GnuCash can have several accounts.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dateien von Quicken, einem Broker oder GnuCash können mehrere Konten enthalten."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les fichiers de Quicken, d’un courtier ou de GnuCash peuvent contenir plusieurs comptes."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Los archivos de Quicken, de un bróker o de GnuCash pueden tener varias cuentas."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "I file di Quicken, di un broker o di GnuCash possono contenere più conti."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Arquivos do Quicken, de uma corretora ou do GnuCash podem ter várias contas."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Os ficheiros do Quicken, de uma corretora ou do GnuCash podem ter várias contas."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bestanden van Quicken, een broker of GnuCash kunnen meerdere rekeningen bevatten."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Filer fra Quicken, en børsmægler eller GnuCash kan have flere konti."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Filer fra Quicken, en megler eller GnuCash kan ha flere kontoer."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Filer från Quicken, en mäklare eller GnuCash kan ha flera konton."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quickenin, välittäjän tai GnuCashin tiedostoissa voi olla useita tilejä."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pliki z Quickena, od brokera lub z GnuCash mogą zawierać kilka kont."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Soubory z Quickenu, od makléře nebo z GnuCash mohou obsahovat více účtů."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Súbory z Quickenu, od makléra alebo z GnuCash môžu obsahovať viac účtov."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A Quicken, egy bróker vagy a GnuCash fájljai több számlát is tartalmazhatnak."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fișierele din Quicken, de la un broker sau din GnuCash pot avea mai multe conturi."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Els fitxers del Quicken, d’un bròquer o del GnuCash poden tenir diversos comptes."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, artekari baten edo GnuCash-en fitxategiek hainbat kontu izan ditzakete."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Datoteke iz Quickena, od brokera ili iz GnuCasha mogu imati više računa."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Датотеке из Quicken-а, од брокера или из GnuCash-а могу имати више рачуна."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Датотеките од Quicken, од брокер или од GnuCash може да имаат повеќе сметки."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Файловете от Quicken, от брокер или от GnuCash може да съдържат няколко сметки."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В файлах Quicken, брокера или GnuCash может быть несколько счетов."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "У файлах Quicken, брокера або GnuCash може бути кілька рахунків."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "„Quicken“, maklerio ar „GnuCash“ failuose gali būti kelios sąskaitos."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, brokera vai GnuCash failos var būt vairāki konti."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quickeni, maakleri või GnuCashi failides võib olla mitu kontot."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Τα αρχεία του Quicken, ενός χρηματιστή ή του GnuCash μπορεί να έχουν πολλούς λογαριασμούς."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, aracı kurum veya GnuCash dosyalarında birden çok hesap olabilir."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, broker və ya GnuCash fayllarında bir neçə hesab ola bilər."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "File dari Quicken, pialang, atau GnuCash bisa berisi beberapa akun."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tệp từ Quicken, công ty chứng khoán hoặc GnuCash có thể có nhiều tài khoản."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قد تحتوي ملفات Quicken أو الوسيط أو GnuCash على عدة حسابات."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "فایل‌های Quicken، کارگزار یا GnuCash می‌توانند چند حساب داشته باشند."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "קבצים של Quicken, של ברוקר או של GnuCash יכולים להכיל כמה חשבונות."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken، بروکر یا GnuCash کی فائلوں میں کئی اکاؤنٹس ہو سکتے ہیں۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, ब्रोकर या GnuCash की फ़ाइलों में कई खाते हो सकते हैं।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, ब्रोकर किंवा GnuCash च्या फाइलमध्ये अनेक खाती असू शकतात."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, ब्रोकर वा GnuCash का फाइलमा धेरै खाता हुन सक्छन्।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, બ્રોકર અથવા GnuCash ની ફાઇલોમાં ઘણાં ખાતાં હોઈ શકે છે."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, ಬ್ರೋಕರ್ ಅಥವಾ GnuCash ಫೈಲ್‌ಗಳಲ್ಲಿ ಹಲವು ಖಾತೆಗಳಿರಬಹುದು."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, தரகர் அல்லது GnuCash கோப்புகளில் பல கணக்குகள் இருக்கலாம்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, బ్రోకర్ లేదా GnuCash ఫైళ్లలో అనేక ఖాతాలు ఉండవచ్చు."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken、証券会社、GnuCashのファイルには、複数の口座が入っていることがあります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quicken, 증권사 또는 GnuCash 파일에는 여러 계정이 들어 있을 수 있습니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "来自 Quicken、券商或 GnuCash 的文件可以包含多个账户。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "來自 Quicken、券商或 GnuCash 的檔案可以包含多個帳戶。"
+     }
+    }
+   }
+  },
   "Fill in": {
    "extractionState": "manual",
    "localizations": {
@@ -273120,6 +274268,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "بڑا"
+     }
+    }
+   }
+  },
+  "Largest first": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Größte zuerst"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les plus grands d’abord"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mayores primero"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prima i più grandi"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Maiores primeiro"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Maiores primeiro"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grootste eerst"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Største først"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Største først"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Största först"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Suurimmat ensin"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Od największych"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Od největších"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Od najväčších"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Legnagyobb elöl"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cele mai mari întâi"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Els més grans primer"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Handienak lehenengo"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Najveće prvo"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Највеће прво"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прво најголемите"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Първо най-големите"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сначала крупные"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Спершу найбільші"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pirma didžiausios"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vispirms lielākie"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Suurimad enne"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Πρώτα τα μεγαλύτερα"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Önce en büyükler"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Əvvəl ən böyüklər"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terbesar dulu"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lớn nhất trước"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الأكبر أولًا"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اول بزرگ‌ترین‌ها"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הגדולות תחילה"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "سب سے بڑے پہلے"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सबसे बड़े पहले"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सर्वात मोठे आधी"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ठूला पहिले"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "સૌથી મોટા પહેલાં"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ದೊಡ್ಡವು ಮೊದಲು"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "பெரியவை முதலில்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "పెద్దవి ముందు"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "大きい順"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "큰 것부터"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "从大到小"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "從大到小"
      }
     }
    }
@@ -354931,6 +356366,293 @@
     }
    }
   },
+  "Oldest first": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Älteste zuerst"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les plus anciens d’abord"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Más antiguas primero"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prima i più vecchi"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mais antigas primeiro"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mais antigas primeiro"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Oudste eerst"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ældste først"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eldste først"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Äldsta först"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vanhimmat ensin"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Od najstarszych"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Od nejstarších"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Od najstarších"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Legrégebbi elöl"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cele mai vechi întâi"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Els més antics primer"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zaharrenak lehenengo"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Najstarije prvo"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Најстарије прво"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прво најстарите"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Първо най-старите"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сначала старые"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Спершу найдавніші"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pirma seniausios"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vispirms vecākie"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vanimad enne"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Πρώτα τα παλαιότερα"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Önce en eskiler"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Əvvəl ən köhnələr"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terlama dulu"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cũ nhất trước"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الأقدم أولًا"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اول قدیمی‌ترین‌ها"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הישנות תחילה"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "سب سے پرانے پہلے"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सबसे पुराने पहले"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सर्वात जुने आधी"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पुराना पहिले"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "સૌથી જૂના પહેલાં"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಹಳೆಯವು ಮೊದಲು"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "பழையவை முதலில்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "పాతవి ముందు"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "古い順"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "오래된 것부터"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "从旧到新"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "從舊到新"
+     }
+    }
+   }
+  },
   "On": {
    "extractionState": "manual",
    "localizations": {
@@ -391968,6 +393690,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "可能缺少"
+     }
+    }
+   }
+  },
+  "Perhaps private": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vielleicht privat"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Peut-être privé"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quizá privado"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Forse privato"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talvez pessoal"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talvez pessoal"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Misschien privé"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Måske privat"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kanskje privat"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kanske privat"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ehkä yksityinen"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Może prywatne"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možná soukromé"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možno súkromné"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Talán magáncélú"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Poate personal"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Potser privat"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Agian pribatua"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Možda privatno"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можда приватно"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можеби приватно"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Може би лично"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Возможно, личное"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Можливо, особисте"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Galbūt asmeniška"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Varbūt privāts"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Võib-olla isiklik"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ίσως προσωπικό"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Belki özel"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bəlkə şəxsidir"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mungkin pribadi"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Có thể là cá nhân"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ربما خاص"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "شاید شخصی"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "אולי פרטי"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "شاید ذاتی"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शायद निजी"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कदाचित खाजगी"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सायद निजी"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "કદાચ ખાનગી"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಬಹುಶಃ ಖಾಸಗಿ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ஒருவேளை தனிப்பட்டது"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "బహుశా వ్యక్తిగతం"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "私的な支払いの可能性"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "개인 비용일 수 있음"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "可能是私人开销"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "可能是私人開銷"
      }
     }
    }
@@ -452529,6 +454538,293 @@
     }
    }
   },
+  "Say which column is which. Either one amount, or money out and money in.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sag, welche Spalte was ist. Entweder ein Betrag, oder Ausgang und Eingang."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Indiquez à quoi correspond chaque colonne. Soit un seul montant, soit les sorties et les entrées."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Di qué es cada columna. Un solo importe, o salidas y entradas."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Di’ che cosa contiene ogni colonna. Un solo importo, oppure uscite ed entrate."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diga o que é cada coluna. Um só valor, ou saídas e entradas."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diga o que é cada coluna. Um só montante, ou saídas e entradas."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zeg welke kolom wat is. Eén bedrag, of uitgaand en inkomend."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sig, hvilken kolonne der er hvad. Enten ét beløb, eller penge ud og penge ind."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Si hvilken kolonne som er hva. Enten ett beløp, eller penger ut og penger inn."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Säg vilken kolumn som är vad. Antingen ett belopp, eller pengar ut och pengar in."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kerro, mikä sarake on mikin. Joko yksi summa tai rahat ulos ja rahat sisään."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Powiedz, co jest w której kolumnie. Albo jedna kwota, albo wydatki i wpływy."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Řekněte, který sloupec je který. Buď jedna částka, nebo peníze ven a peníze dovnitř."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Povedzte, ktorý stĺpec je ktorý. Buď jedna suma, alebo peniaze von a peniaze dnu."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mondja meg, melyik oszlop mi. Vagy egy összeg, vagy kiadás és bevétel."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Spuneți ce este fiecare coloană. Fie o singură sumă, fie bani ieșiți și bani intrați."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Digueu què és cada columna. O un sol import, o sortides i entrades."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esan zutabe bakoitza zer den. Zenbateko bakarra, edo irteerak eta sarrerak."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Recite koji je stupac koji. Ili jedan iznos, ili novac van i novac unutra."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Реците која је колона која. Или један износ, или новац ван и новац унутра."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Кажете која колона е која. Или еден износ, или пари надвор и пари внатре."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Кажете коя колона каква е. Или една сума, или изходящи и входящи пари."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Укажите, что в каком столбце. Либо одна сумма, либо расход и приход."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Укажіть, що в якому стовпці. Або одна сума, або видатки й надходження."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pasakykite, kuris stulpelis yra kas. Arba viena suma, arba išlaidos ir įplaukos."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pasakiet, kura kolonna ir kas. Vai nu viena summa, vai izejošā un ienākošā nauda."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ütle, milline veerg on mis. Kas üks summa või raha välja ja raha sisse."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Πείτε ποια στήλη είναι τι. Είτε ένα ποσό, είτε χρήματα έξω και χρήματα μέσα."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hangi sütunun ne olduğunu söyleyin. Ya tek bir tutar ya da çıkan ve giren para."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hansı sütunun nə olduğunu bildirin. Ya bir məbləğ, ya da çıxan və gələn pul."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sebutkan kolom mana berisi apa. Satu jumlah, atau uang keluar dan uang masuk."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cho biết cột nào là gì. Hoặc một số tiền, hoặc tiền ra và tiền vào."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "حدد ما في كل عمود. إما مبلغ واحد، أو المال الخارج والمال الداخل."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بگویید هر ستون چیست. یا یک مبلغ، یا پول خروجی و پول ورودی."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ציינו מה יש בכל עמודה. סכום אחד, או כסף יוצא וכסף נכנס."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بتائیں کون سا کالم کیا ہے۔ یا ایک رقم، یا جانے والی اور آنے والی رقم۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "बताएँ कौन-सा कॉलम क्या है। या तो एक रकम, या जाने वाला और आने वाला पैसा।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कोणता स्तंभ काय आहे ते सांगा. एकतर एक रक्कम, किंवा जाणारे आणि येणारे पैसे."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कुन स्तम्भ के हो भन्नुहोस्। कि एउटा रकम, कि जाने र आउने पैसा।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "કઈ કૉલમ શું છે તે કહો. કાં તો એક રકમ, અથવા જતા અને આવતા પૈસા."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಯಾವ ಕಾಲಮ್ ಏನೆಂದು ಹೇಳಿ. ಒಂದೇ ಮೊತ್ತ, ಅಥವಾ ಹೋಗುವ ಮತ್ತು ಬರುವ ಹಣ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "எந்த நெடுவரிசை எது என்று சொல்லுங்கள். ஒரே தொகை, அல்லது வெளியேறும் மற்றும் வரும் பணம்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఏ వరుస ఏమిటో చెప్పండి. ఒకే మొత్తం, లేదా వెళ్లే డబ్బు మరియు వచ్చే డబ్బు."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "どの列が何かを指定してください。金額が1列か、出金と入金の2列です。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "각 열이 무엇인지 알려 주세요. 금액 하나 또는 나간 돈과 들어온 돈입니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请说明每一列是什么。可以是一个金额，或支出和收入两列。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請說明每一欄是什麼。可以是一個金額，或支出和收入兩欄。"
+     }
+    }
+   }
+  },
   "Say why it is voided.": {
    "extractionState": "manual",
    "localizations": {
@@ -474056,6 +476352,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "چھوٹا کاروبار"
+     }
+    }
+   }
+  },
+  "Smallest first": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kleinste zuerst"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Les plus petits d’abord"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Menores primero"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prima i più piccoli"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Menores primeiro"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Menores primeiro"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kleinste eerst"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mindste først"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Minste først"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Minsta först"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pienimmät ensin"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Od najmniejszych"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Od nejmenších"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Od najmenších"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Legkisebb elöl"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cele mai mici întâi"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Els més petits primer"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Txikienak lehenengo"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Najmanje prvo"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Најмање прво"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Прво најмалите"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Първо най-малките"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сначала мелкие"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Спершу найменші"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pirma mažiausios"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vispirms mazākie"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Väikseimad enne"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Πρώτα τα μικρότερα"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Önce en küçükler"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Əvvəl ən kiçiklər"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terkecil dulu"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nhỏ nhất trước"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الأصغر أولًا"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اول کوچک‌ترین‌ها"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הקטנות תחילה"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "سب سے چھوٹے پہلے"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सबसे छोटे पहले"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सर्वात लहान आधी"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "साना पहिले"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "સૌથી નાના પહેલાં"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಚಿಕ್ಕವು ಮೊದಲು"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "சிறியவை முதலில்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "చిన్నవి ముందు"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "小さい順"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "작은 것부터"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "从小到大"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "從小到大"
      }
     }
    }
@@ -563042,6 +565625,293 @@
     }
    }
   },
+  "These go straight into your book, with their categories.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese kommen direkt in dein Buch, mit ihren Kategorien."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elles vont directement dans votre livre, avec leurs catégories."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Estas van directamente a tu libro, con sus categorías."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Queste vanno direttamente nel tuo libro, con le loro categorie."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Estas vão direto para o seu livro, com suas categorias."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Estas vão diretamente para o seu livro, com as suas categorias."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze gaan rechtstreeks naar je boek, met hun categorieën."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Disse går direkte ind i din bog med deres kategorier."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Disse går rett inn i boken din, med kategoriene sine."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De här går direkt in i din bok, med sina kategorier."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nämä menevät suoraan kirjaasi luokkineen."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trafiają prosto do twojej księgi, ze swoimi kategoriami."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tyto jdou přímo do vaší knihy, se svými kategoriemi."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tieto idú priamo do vašej knihy, so svojimi kategóriami."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ezek egyenesen a könyvébe kerülnek, a kategóriáikkal együtt."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Acestea merg direct în registrul dvs., cu categoriile lor."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aquests van directament al vostre llibre, amb les seves categories."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hauek zuzenean zure liburura doaz, beren kategoriekin."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ove idu izravno u vašu knjigu, sa svojim kategorijama."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ове иду право у вашу књигу, са својим категоријама."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Овие одат директно во вашата книга, со своите категории."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Те влизат направо в книгата ви, с категориите си."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Они сразу попадут в вашу книгу вместе с категориями."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Вони потраплять одразу до вашої книги разом із категоріями."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jos patenka tiesiai į jūsų knygą su savo kategorijomis."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tie nonāk tieši jūsu grāmatā ar savām kategorijām."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Need lähevad otse su raamatusse koos oma kategooriatega."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Αυτές πηγαίνουν κατευθείαν στο βιβλίο σας, με τις κατηγορίες τους."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bunlar kategorileriyle birlikte doğrudan defterinize girer."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bunlar kateqoriyaları ilə birlikdə birbaşa kitabınıza daxil olur."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ini langsung masuk ke buku Anda, beserta kategorinya."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chúng vào thẳng sổ của bạn, kèm hạng mục."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تدخل هذه مباشرة إلى دفترك مع فئاتها."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "این‌ها با دسته‌هایشان مستقیم به دفتر شما می‌روند."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "אלה נכנסות ישר לספר שלך, עם הקטגוריות שלהן."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "یہ اپنے زمروں کے ساتھ سیدھے آپ کی کتاب میں جاتے ہیں۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ये अपनी श्रेणियों के साथ सीधे आपकी बही में जाते हैं।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "हे त्यांच्या श्रेणींसह थेट तुमच्या वहीत जातात."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यी आफ्ना श्रेणीसहित सिधै तपाईंको खाताबहीमा जान्छन्।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "આ તેમની શ્રેણીઓ સાથે સીધા તમારા ચોપડામાં જાય છે."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಇವು ತಮ್ಮ ವರ್ಗಗಳೊಂದಿಗೆ ನೇರವಾಗಿ ನಿಮ್ಮ ಪುಸ್ತಕಕ್ಕೆ ಹೋಗುತ್ತವೆ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இவை தங்கள் பிரிவுகளுடன் நேரடியாக உங்கள் புத்தகத்திற்குச் செல்லும்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఇవి తమ వర్గాలతో నేరుగా మీ పుస్తకంలోకి వెళ్తాయి."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "分類と一緒に、そのまま帳簿に入ります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "분류와 함께 바로 장부에 들어갑니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "这些会连同类别直接进入您的账簿。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "這些會連同類別直接進入您的帳簿。"
+     }
+    }
+   }
+  },
   "These lie in Imbalance or Orphan. Each needs a category.": {
    "extractionState": "manual",
    "localizations": {
@@ -581980,6 +584850,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "یہ مہینہ"
+     }
+    }
+   }
+  },
+  "This one has a formula that the app cannot read. Enter it in desktop GnuCash.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese hat eine Formel, die die App nicht lesen kann. Gib sie in GnuCash am Computer ein."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Celle-ci a une formule que l’app ne peut pas lire. Saisissez-la dans GnuCash sur ordinateur."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta tiene una fórmula que la app no puede leer. Anótala en GnuCash en el ordenador."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questa ha una formula che l’app non sa leggere. Inseriscila in GnuCash sul computer."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta tem uma fórmula que o app não consegue ler. Lance-a no GnuCash do computador."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta tem uma fórmula que a app não consegue ler. Introduza-a no GnuCash do computador."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze heeft een formule die de app niet kan lezen. Voer die in GnuCash op de computer in."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Denne har en formel, som appen ikke kan læse. Indtast den i GnuCash på computeren."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Denne har en formel som appen ikke kan lese. Før den i GnuCash på datamaskinen."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den här har en formel som appen inte kan läsa. För in den i GnuCash på datorn."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tässä on kaava, jota sovellus ei osaa lukea. Kirjaa se tietokoneen GnuCashissa."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ta ma wzór, którego aplikacja nie potrafi odczytać. Wpisz ją w GnuCash na komputerze."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tato má vzorec, který aplikace neumí přečíst. Zadejte ji v GnuCash na počítači."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Táto má vzorec, ktorý aplikácia nevie prečítať. Zadajte ju v GnuCash na počítači."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ebben olyan képlet van, amelyet az app nem tud olvasni. Rögzítse a számítógépes GnuCashben."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aceasta are o formulă pe care aplicația nu o poate citi. Introduceți-o în GnuCash pe calculator."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aquest té una fórmula que l’app no pot llegir. Introduïu-lo al GnuCash de l’ordinador."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Honek aplikazioak irakurri ezin duen formula bat du. Sartu ordenagailuko GnuCash-en."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ova ima formulu koju aplikacija ne može pročitati. Unesite je u GnuCash na računalu."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ова има формулу коју апликација не може да прочита. Унесите је у GnuCash на рачунару."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Оваа има формула што апликацијата не може да ја прочита. Внесете ја во GnuCash на компјутер."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Тази има формула, която приложението не може да прочете. Въведете я в GnuCash на компютър."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Здесь есть формула, которую приложение не может прочитать. Введите операцию в GnuCash на компьютере."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Тут є формула, яку застосунок не може прочитати. Введіть її в GnuCash на комп’ютері."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Čia yra formulė, kurios programa negali perskaityti. Įveskite ją „GnuCash“ kompiuteryje."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Šeit ir formula, ko lietotne nevar nolasīt. Ievadiet to GnuCash datorā."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Selles on valem, mida rakendus lugeda ei oska. Sisesta see arvuti GnuCashis."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Αυτή έχει έναν τύπο που η εφαρμογή δεν μπορεί να διαβάσει. Καταχωρίστε την στο GnuCash του υπολογιστή."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bunda uygulamanın okuyamadığı bir formül var. Bilgisayardaki GnuCash’te girin."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bunda tətbiqin oxuya bilmədiyi düstur var. Onu kompüterdəki GnuCash-də daxil edin."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ini punya rumus yang tidak bisa dibaca aplikasi. Masukkan di GnuCash di komputer."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Giao dịch này có công thức mà ứng dụng không đọc được. Hãy nhập trong GnuCash trên máy tính."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "في هذه صيغة لا يستطيع التطبيق قراءتها. أدخلها في GnuCash على الكمبيوتر."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "این یکی فرمولی دارد که برنامه نمی‌تواند بخواند. آن را در GnuCash رایانه وارد کنید."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "יש כאן נוסחה שהיישום לא יכול לקרוא. הזינו אותה ב-GnuCash במחשב."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اس میں ایسا فارمولا ہے جو ایپ نہیں پڑھ سکتی۔ اسے کمپیوٹر کے GnuCash میں درج کریں۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "इसमें ऐसा सूत्र है जिसे ऐप नहीं पढ़ सकता। इसे कंप्यूटर के GnuCash में दर्ज करें।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यात ॲपला वाचता न येणारे सूत्र आहे. ते संगणकावरील GnuCash मध्ये नोंदवा."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यसमा एपले पढ्न नसक्ने सूत्र छ। कम्प्युटरको GnuCash मा प्रविष्ट गर्नुहोस्।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "આમાં એવું સૂત્ર છે જે ઍપ વાંચી શકતી નથી. તેને કમ્પ્યુટરના GnuCash માં દાખલ કરો."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಇದರಲ್ಲಿ ಆ್ಯಪ್ ಓದಲಾಗದ ಸೂತ್ರವಿದೆ. ಅದನ್ನು ಕಂಪ್ಯೂಟರ್‌ನ GnuCash ನಲ್ಲಿ ನಮೂದಿಸಿ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இதில் செயலி படிக்க முடியாத சூத்திரம் உள்ளது. கணினியில் உள்ள GnuCash இல் உள்ளிடுங்கள்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఇందులో యాప్ చదవలేని సూత్రం ఉంది. దాన్ని కంప్యూటర్‌లోని GnuCash లో నమోదు చేయండి."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "アプリが読めない数式があります。パソコンのGnuCashで入力してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "앱이 읽을 수 없는 수식이 있습니다. 컴퓨터의 GnuCash에서 입력하세요."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中有 App 无法读取的公式。请在电脑上的 GnuCash 中输入。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "其中有 App 無法讀取的公式。請在電腦上的 GnuCash 中輸入。"
      }
     }
    }

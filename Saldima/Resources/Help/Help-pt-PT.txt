@@ -186,6 +186,13 @@ Pode importar ficheiros que se sobreponham. O que já veio antes é omitido.
 > Se só tem um PDF, um assistente pode lê-lo com a sua própria chave. A Saldima verifica se tudo bate certo com o saldo final ao cêntimo. Se não bater, nada é importado.
 @ review, reconcile, assistant, year
 
+## quicken | Trazer um ficheiro inteiro do Quicken ou de uma corretora | importStatements
+? quicken, qif, corretora, ofx, migrar, csv do gnucash
+1. Em {{More}}, toque em {{Import statements}} e escolha o ficheiro: QIF do Quicken, OFX de uma corretora ou CSV do GnuCash.
+2. Veja para onde vai cada conta e cada categoria. O que o seu livro não tem passa a {{New account}}.
+3. Toque em {{Add}}. Ações e transações divididas ficam como estão, e o que já existia é deixado de fora.
+@ import, csv, shares
+
 ## review | Arrume as novas transações | -
 ? categorizar, caixa de entrada, confirmar, categoria, pendentes, sugerir
 Tudo o que vem do seu banco e de ficheiros importados aguarda em {{Review}}, e só conta quando o confirmar.
@@ -398,6 +405,7 @@ O IVA que os clientes lhe pagam não é receita sua. Guarda-o para as finanças.
 4. Quando pagar às finanças, introduza uma transferência do banco para a conta onde o imposto aguardava. Isso não é uma despesa.
 - Se recupera o IVA das suas compras, escolha também um imposto nas faturas de fornecedor, com uma conta própria.
 - Se não, faz parte do que a coisa custou.
+- Para a Alemanha há o relatório Umsatzsteuer-Voranmeldung (DE). Em {{Accounts on the return}}, diga que conta pertence a que campo.
 > Passe o imposto para a poupança à medida que entra. Assim estará lá quando vencer.
 @ invoice, bill, taxes
 

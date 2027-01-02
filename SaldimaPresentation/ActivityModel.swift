@@ -52,6 +52,112 @@ public final class ActivityModel {
     private let clock: any Clock
     private let when: WhenText
     private var isFresh = false
+
+    /// Another way to look at the account than all of it, newest first.
+    public struct Filter: Equatable, Sendable {
+        public enum Order: String, CaseIterable, Identifiable, Sendable {
+            case newest, oldest, largest, smallest, name
+
+            public var id: Self { self }
+            public var title: String {
+                switch self {
+                case .newest: say("Newest first")
+                case .oldest: say("Oldest first")
+                case .largest: say("Largest first")
+                case .smallest: say("Smallest first")
+                case .name: say("Description")
+                }
+            }
+        }
+
+        public var words = ""
+        public var state: FindModel.State?
+        public var from: Date?
+        public var to: Date?
+        /// Also what is in the accounts inside.
+        public var hasInside = false
+        public var order = Order.newest
+
+        public init() {}
+    }
+
+    public var filter = Filter()
+    /// What fits the filter. Nil while nothing is filtered.
+    public private(set) var found: [ActivityDay]?
+    public private(set) var isLooking = false
+    /// There is more than is shown.
+    public private(set) var hasMoreFound = false
+    private static let most = 500
+
+    /// Everything that the answer depends on.
+    public struct Question: Equatable, Sendable {
+        let filter: Filter
+        let changes: Int
+    }
+
+    public func question(after changes: Int) -> Question { Question(filter: filter, changes: changes) }
+    public var isFiltered: Bool { filter != Filter() }
+    public var today: Date { clock.now() }
+
+    public func look(_ accounts: [Overview.Account]) async {
+        guard isFiltered else { return (found, isLooking, hasMoreFound) = (nil, false, false) }
+        let asked = filter, words = asked.words.trimmingCharacters(in: .whitespacesAndNewlines)
+        isLooking = true
+        defer { if asked == filter { isLooking = false } }
+        var own: Set<Guid> = [account.id]
+        // Children come after their parents.
+        if asked.hasInside { for one in accounts { if let parent = one.parentId, own.contains(parent) { own.insert(one.id) } } }
+        do {
+            let reply = try await tools.call(SearchTransactions(
+                query: words.isEmpty ? nil : words, accountId: account.id, includeSubaccounts: asked.hasInside, from: asked.from.map(when.dayOf), to: asked.to.map(when.dayOf),
+                reconcileState: asked.state?.rawValue, limit: 20_000))
+            guard asked == filter else { return }
+            let currency = account.currency, now = clock.now(), isTurned = activity?.creditNormal ?? account.creditNormal
+            var rows: [(row: ActivityRow, size: Int64)] = []
+            for one in reply.transactions {
+                for side in one.splits where own.contains(side.accountGuid) {
+                    if let state = asked.state, state != .voided, side.reconcileState.rawValue != state.rawValue { continue }
+                    let others = Set(one.splits.filter { $0.splitId != side.splitId }.map { $0.accountPath.split(separator: ":").last.map(String.init) ?? $0.accountPath }).sorted().joined(separator: ", ")
+                    guard let split = side.splitId else { continue }
+                    let amount = side.quantity ?? side.amount
+                    let entry = AccountActivity.Entry(
+                        transactionId: one.guid, splitId: split, date: one.date, description: one.description, amount: amount, runningBalance: amount, reconcileState: side.reconcileState,
+                        hasReceipt: one.docLink?.isEmpty == false, voided: one.voided)
+                    // With the accounts inside, in which one it is.
+                    let place = asked.hasInside ? side.accountPath.split(separator: ":").last.map(String.init) : nil
+                    let unit = accounts.first { $0.id == side.accountGuid }?.currency ?? currency
+                    let detail = [asked.order == .newest || asked.order == .oldest ? nil : when.day(one.date, now: now), place, others].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+                    rows.append((.init(entry: entry, title: one.description.isEmpty ? say("No description") : one.description, detail: detail, amount: AmountText.text(amount, currency: unit, negated: isTurned, sign: .both)), Self.size(amount)))
+                }
+            }
+            switch asked.order {
+            case .newest: break
+            case .oldest: rows.reverse()
+            case .largest: rows = rows.enumerated().sorted { ($1.element.size, $0.offset) < ($0.element.size, $1.offset) }.map(\.element)
+            case .smallest: rows = rows.enumerated().sorted { ($0.element.size, $0.offset) < ($1.element.size, $1.offset) }.map(\.element)
+            case .name: rows = rows.enumerated().sorted { ($0.element.row.title.lowercased(), $0.offset) < ($1.element.row.title.lowercased(), $1.offset) }.map(\.element)
+            }
+            hasMoreFound = rows.count > Self.most
+            let shown = rows.prefix(Self.most).map(\.row)
+            var days: [ActivityDay] = []
+            if asked.order == .newest || asked.order == .oldest {
+                for row in shown {
+                    if let last = days.last, last.id == row.entry.date { days[days.count - 1] = .init(id: last.id, title: last.title, rows: last.rows + [row]) } else {
+                        days.append(.init(id: row.entry.date, title: when.day(row.entry.date, now: now), rows: [row]))
+                    }
+                }
+            } else if let first = shown.first {
+                days = [.init(id: first.entry.date, title: asked.order.title, rows: shown)]
+            }
+            found = days
+        } catch {
+            if asked == filter, let trouble = LoadTrouble(error) { (self.trouble, found) = (trouble, []) }
+        }
+    }
+
+    /// In hundredths of a cent, without its sign.
+    private static func size(_ amount: Amount) -> Int64 { Mils.read(amount.rawValue.replacing("-", with: ""), in: "KWD") ?? 0 }
+
     private var loading: Task<Void, Never>?
     /// Goes up when the list starts again. Older pages asked for before are dropped.
     private var turn = 0

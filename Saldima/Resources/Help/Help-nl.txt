@@ -186,6 +186,13 @@ Bestanden mogen elkaar overlappen. Wat er al was, wordt weggelaten.
 > Heb je alleen een pdf, dan kan een assistent die lezen, met je eigen sleutel. Saldima controleert tot op de cent of alles op het eindsaldo uitkomt. Zo niet, dan wordt er niets overgenomen.
 @ review, reconcile, assistant, year
 
+## quicken | Een heel bestand van Quicken of een broker overnemen | importStatements
+? quicken, qif, broker, ofx, overstappen, gnucash csv
+1. Tik in {{More}} op {{Import statements}} en kies het bestand: QIF van Quicken, OFX van een broker of CSV van GnuCash.
+2. Kijk waar elke rekening en categorie heen gaat. Wat je boek niet heeft, wordt {{New account}}.
+3. Tik op {{Add}}. Aandelen en gesplitste transacties blijven zoals ze zijn, en wat er al was, wordt overgeslagen.
+@ import, csv, shares
+
 ## review | Nieuwe transacties indelen | -
 ? categoriseren, postvak, bevestigen, categorie, open, voorstel
 Alles van je bank en uit geïmporteerde bestanden wacht bij {{Review}}, en telt pas als je het bevestigt.
@@ -398,6 +405,7 @@ De btw die klanten je betalen, is niet jouw opbrengst. Je bewaart haar voor de B
 4. Betaal je de Belastingdienst, voer dan een overboeking in van de bank naar de rekening waar de btw wachtte. Dat is geen uitgave.
 - Krijg je de btw op je eigen inkopen terug, kies dan ook op inkoopfacturen een btw, met een eigen rekening.
 - Zo niet, dan hoort ze bij wat het gekost heeft.
+- Voor Duitsland is er het rapport Umsatzsteuer-Voranmeldung (DE). Onder {{Accounts on the return}} zeg je welke rekening bij welk veld hoort.
 > Zet de btw op een spaarrekening zodra ze binnenkomt. Dan is ze er als je haar moet betalen.
 @ invoice, bill, taxes
 

@@ -186,6 +186,13 @@ Les fichiers peuvent se recouvrir. Ce qui est déjà venu est laissé de côté.
 > Si vous n’avez qu’un PDF, un assistant peut le lire, avec votre propre clé. Saldima vérifie au centime que tout donne le solde final. Sinon, rien n’est repris.
 @ review, reconcile, assistant, year
 
+## quicken | Reprendre un fichier entier de Quicken ou d’un courtier | importStatements
+? quicken, qif, courtier, ofx, migrer, csv gnucash
+1. Dans {{More}}, touchez {{Import statements}} et choisissez le fichier : QIF de Quicken, OFX d’un courtier ou CSV de GnuCash.
+2. Vérifiez où va chaque compte et chaque catégorie. Ce que votre livre n’a pas devient {{New account}}.
+3. Touchez {{Add}}. Les titres et les opérations réparties restent tels quels, et ce qui existait déjà est omis.
+@ import, csv, shares
+
 ## review | Classer les nouvelles opérations | -
 ? catégoriser, arrivée, confirmer, catégorie, en attente, suggestion
 Tout ce qui vient de votre banque et des fichiers importés attend dans {{Review}}, et ne compte que quand vous le confirmez.
@@ -398,6 +405,7 @@ La taxe que vos clients vous paient n’est pas votre produit. Vous la gardez po
 4. Quand vous payez le fisc, saisissez un virement de la banque vers le compte où la taxe attendait. Ce n’est pas une dépense.
 - Si vous récupérez la taxe sur vos achats, choisissez aussi une taxe sur les factures fournisseurs, avec son propre compte.
 - Sinon, elle fait partie de ce que la chose a coûté.
+- Pour l’Allemagne, il y a le rapport Umsatzsteuer-Voranmeldung (DE). Sous {{Accounts on the return}}, indiquez quel compte correspond à quelle case.
 > Mettez la taxe de côté dès qu’elle arrive. Elle sera là le jour venu.
 @ invoice, bill, taxes
 

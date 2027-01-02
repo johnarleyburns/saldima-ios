@@ -11,6 +11,7 @@ struct FindView: View {
     let session: Session
     @State private var opened: Feature?
     @State private var showsFilter = false
+    @State private var shown: FindModel.Found?
 
     var body: some View {
         @Bindable var model = session.find
@@ -38,6 +39,20 @@ struct FindView: View {
                             NavigationLink(value: Route.account(account.id)) {
                                 SaldimaRow(title: account.name, subtitle: account.path == account.name ? nil : account.path) { EmptyView() } trailing: { EmptyView() }
                             }
+                        }
+                    }
+                }
+                if !model.foundBusiness.isEmpty {
+                    Section(Feature.invoices.title) {
+                        ForEach(model.foundBusiness) { found in
+                            Button { shown = found } label: {
+                                SaldimaRow(title: found.title, subtitle: found.detail.isEmpty ? nil : found.detail) {
+                                    Image(systemName: found.isPartner ? "person" : "doc.text").foregroundStyle(.secondary).accessibilityHidden(true)
+                                } trailing: {
+                                    Text(found.amount).font(.saldimaAmount)
+                                }
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -102,6 +117,7 @@ struct FindView: View {
             await session.savedReports.load()
         }
         .sheet(isPresented: $showsFilter) { FilterView(app: app, model: model) }
+        .sheet(item: $shown) { FoundBusinessView(app: app, model: session.business, found: $0) }
     }
 }
 

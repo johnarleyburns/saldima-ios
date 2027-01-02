@@ -9,12 +9,15 @@ extension LocalBook {
     func audit() async throws -> AuditBook.Reply {
         let store = try opened().store, today = when.dayOf(clock.now()), own = try await currency(of: store), foreign = try await store.foreignAccounts()
         let fine = try Set(fineFindings())
-        var found = try await store.audit(today: today.rawValue, isUnplaced: { Self.isUnplaced($0) }).compactMap { one -> AuditBook.Finding? in
+        // Somebody said so for the tax return, or it writes invoices.
+        let use = try books.tax(of: opened().id) == nil ? nil : taxNotes().settings.use, writes = try await business(.invoice).documents.isEmpty == false
+        let isBusiness = use.map { $0.isBusiness || $0 == .rental } ?? writes
+        var found = try await store.audit(today: today.rawValue, isBusiness: isBusiness, isUnplaced: { Self.isUnplaced($0) }).compactMap { one -> AuditBook.Finding? in
             guard let kind = AuditBook.Kind(rawValue: one.kind.rawValue) else { return nil }
             return .init(
                 id: one.key, kind: kind, transactionId: one.transaction, splitId: one.split, accountId: one.account, betterId: one.better, otherId: one.other,
                 day: one.day.flatMap(Day.init), words: one.words, amount: try one.amount.map(Self.cents), usual: try one.usual.map(Self.cents),
-                currency: one.account.flatMap { foreign[$0]?.code } ?? own, isFine: fine.contains(one.key))
+                currency: one.account.flatMap { foreign[$0]?.code } ?? own, isFine: fine.contains(one.key), count: one.count)
         }
         for kind in [BusinessKind.invoice, .bill] {
             for one in try await business(kind).documents where !one.isCreditNote {

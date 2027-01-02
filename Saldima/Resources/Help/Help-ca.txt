@@ -186,6 +186,13 @@ Podeu importar fitxers que se superposen. El que ja havia arribat s’omet.
 > Si només teniu un PDF, un assistent el pot llegir amb la vostra clau. Saldima comprova que tot quadri al cèntim amb el saldo final. Si no quadra, no se’n pren res.
 @ review, reconcile, assistant, year
 
+## quicken | Porteu un fitxer sencer del Quicken o d’un bròquer | importStatements
+? quicken, qif, bròquer, ofx, migrar, csv del gnucash
+1. A {{More}}, toqueu {{Import statements}} i trieu el fitxer: QIF del Quicken, OFX d’un bròquer o CSV del GnuCash.
+2. Mireu on va cada compte i cada categoria. El que el vostre llibre no té esdevé {{New account}}.
+3. Toqueu {{Add}}. Les accions i els assentaments dividits queden com estan, i el que ja hi era s’omet.
+@ import, csv, shares
+
 ## review | Classificar els assentaments nous | -
 ? categoritzar, safata, confirmar, categoria, pendent, suggerir
 Tot el que ve del banc i dels fitxers importats espera a {{Review}}, i només compta quan ho confirmeu.
@@ -398,6 +405,7 @@ L’impost que us paguen els clients no és un ingrés vostre. El guardeu per a 
 4. Quan pagueu a hisenda, introduïu una transferència del banc al compte on esperava l’impost. Això no és una despesa.
 - Si us tornen l’impost de les vostres compres, trieu també un impost a les factures de proveïdor, amb un compte propi.
 - Si no, forma part del que ha costat la cosa.
+- Per a Alemanya hi ha l’informe Umsatzsteuer-Voranmeldung (DE). A {{Accounts on the return}} dieu quin compte pertany a quin camp.
 > Passeu l’impost a un compte d’estalvi a mesura que entra. Així hi és quan venç.
 @ invoice, bill, taxes
 

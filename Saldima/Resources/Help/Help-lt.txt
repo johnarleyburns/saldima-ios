@@ -188,6 +188,13 @@ Galite importuoti ir persidengiančius failus. Kas jau buvo anksčiau, praleidž
 > Jei turite tik PDF, jį su jūsų raktu gali perskaityti asistentas. „Saldima“ patikrina, ar viskas cento tikslumu sutampa su pabaigos likučiu. Jei ne, nieko nepaimama.
 @ review, reconcile, assistant, year
 
+## quicken | Perkelkite visą failą iš „Quicken“ arba iš maklerio | importStatements
+? quicken, qif, makleris, ofx, perėjimas, gnucash csv
+1. Skiltyje {{More}} bakstelėkite {{Import statements}} ir pasirinkite failą: QIF iš „Quicken“, OFX iš maklerio arba CSV iš „GnuCash“.
+2. Pažiūrėkite, kur patenka kiekviena sąskaita ir kategorija. Ko jūsų knygoje nėra, tampa {{New account}}.
+3. Bakstelėkite {{Add}}. Akcijos ir padalytos operacijos lieka, kokios yra, o tai, kas jau buvo, praleidžiama.
+@ import, csv, shares
+
 ## review | Rūšiuoti naujas operacijas | -
 ? kategorizuoti, gauta, patvirtinti, kategorija, laukia, pasiūlymas
 Viskas iš jūsų banko ir importuotų failų laukia skiltyje {{Review}} ir skaičiuojama tik jums patvirtinus.
@@ -400,6 +407,7 @@ Mokestis, kurį jums sumoka klientai, nėra jūsų pajamos. Jį laikote mokesči
 4. Kai mokate mokesčių inspekcijai, įveskite pervedimą iš banko į sąskaitą, kurioje mokestis laukė. Tai ne sąnaudos.
 - Jei jums grąžinamas jūsų pirkimų mokestis, pasirinkite mokestį ir gautose sąskaitose, su atskira sąskaita.
 - Jei ne, jis yra daikto kainos dalis.
+- Vokietijai yra ataskaita Umsatzsteuer-Voranmeldung (DE). Skiltyje {{Accounts on the return}} nurodote, kuri sąskaita priklauso kuriam laukui.
 > Gavę mokestį, perkelkite jį į taupomąją sąskaitą. Tada jis bus, kai ateis laikas mokėti.
 @ invoice, bill, taxes
 

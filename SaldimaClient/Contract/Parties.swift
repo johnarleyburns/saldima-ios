@@ -92,6 +92,8 @@ public struct AgingChoices: Codable, Equatable, Sendable {
     /// How old something is counts from its own day, instead of the day it is due.
     public var isAgedByPosting = false
     public var showsAddress = false
+    /// Without customers and vendors who are marked as no longer active. Nil in choices from before there was this.
+    public var hidesInactive: Bool?
 
     public init() {}
 }

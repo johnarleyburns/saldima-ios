@@ -186,6 +186,13 @@ Egymást átfedő fájlokat is importálhat. Ami már megvolt, kimarad.
 > Ha csak PDF-je van, azt a saját kulcsával egy segítő el tudja olvasni. A Saldima ellenőrzi, hogy minden fillérre kiadja-e a záró egyenleget. Ha nem, semmi sem kerül át.
 @ review, reconcile, assistant, year
 
+## quicken | Teljes fájl átvétele a Quickenből vagy egy brókertől | importStatements
+? quicken, qif, bróker, ofx, átköltözés, gnucash csv
+1. A {{More}} alatt koppintson erre: {{Import statements}}, és válassza ki a fájlt: QIF a Quickenből, OFX egy brókertől vagy CSV a GnuCashből.
+2. Nézze meg, hová kerül minden számla és kategória. Ami nincs a könyvében, abból {{New account}} lesz.
+3. Koppintson erre: {{Add}}. A részvények és a megosztott tranzakciók változatlanok maradnak, a már meglévők kimaradnak.
+@ import, csv, shares
+
 ## review | Új tranzakciók besorolása | -
 ? kategorizálás, beérkező, megerősítés, kategória, függő, javaslat
 Minden, ami a banktól és importált fájlokból jön, itt vár: {{Review}}, és csak a megerősítése után számít.
@@ -398,6 +405,7 @@ Az adó, amelyet az ügyfelek Önnek fizetnek, nem az Ön bevétele. Az adóhiva
 4. Amikor befizeti az adóhivatalnak, írjon be átvezetést a bankból arra a számlára, ahol az adó várt. Ez nem költség.
 - Ha a saját beszerzései adóját visszakapja, a bejövő számlákon is válasszon adót, saját számlával.
 - Ha nem, az adó a dolog bekerülési értékének része.
+- Németországhoz van az Umsatzsteuer-Voranmeldung (DE) kimutatás. Az {{Accounts on the return}} alatt megadja, melyik számla melyik mezőhöz tartozik.
 > Vezesse át az adót megtakarítási számlára, ahogy befolyik. Így ott lesz, amikor esedékes.
 @ invoice, bill, taxes
 

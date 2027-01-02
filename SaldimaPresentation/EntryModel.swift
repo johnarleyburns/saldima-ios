@@ -290,7 +290,7 @@ public final class EntryModel: Identifiable {
         if let plan, !plan.canEnter { return false }
         guard let currency = overview.overview?.book.currency, !fields.lines.isEmpty else { return false }
         let units = original.splits.map { overview.account($0.accountGuid) }
-        guard units.allSatisfy({ $0 != nil && $0?.isShares != true }) else { return false }
+        guard units.allSatisfy({ $0 != nil && ($0?.isShares != true || repeats != nil) }) else { return false }
         return wasIn == nil || currency == wasIn || units.contains { $0?.currency == wasIn }
     }
 
@@ -367,7 +367,11 @@ public final class EntryModel: Identifiable {
     public var date: Day { fields.date }
     private var home: String { overview.overview?.book.currency ?? "USD" }
 
-    private func unit(of account: Guid?) -> String? { account.flatMap(overview.account)?.currency }
+    /// A plan for shares is about money. How many that buys turns out on the day.
+    private func unit(of account: Guid?) -> String? {
+        guard let found = account.flatMap(overview.account) else { return nil }
+        return found.isShares == true && repeats != nil ? home : found.currency
+    }
 
     // MARK: Other currencies
 
@@ -560,10 +564,10 @@ public final class EntryModel: Identifiable {
         return switch (side, fields.kind) {
         case (.money, .expense): .paying(book, search: search, anyCurrency: true)
         case (.money, .income): .receiving(book, search: search, anyCurrency: true)
-        case (.money, .transfer): .everything(book, except: isSplit ? nil : account(on: .other), search: search, anyCurrency: true)
-        case (_, .transfer): .everything(book, except: fields.money, search: search, anyCurrency: true)
+        case (.money, .transfer): .everything(book, except: isSplit ? nil : account(on: .other), search: search, anyCurrency: true, shares: repeats != nil)
+        case (_, .transfer): .everything(book, except: fields.money, search: search, anyCurrency: true, shares: repeats != nil)
         // A pay slip has taxes among its income, and a loan payment has a debt.
-        case (_, _) where isSplit: .everything(book, except: fields.money, search: search, anyCurrency: true)
+        case (_, _) where isSplit: .everything(book, except: fields.money, search: search, anyCurrency: true, shares: repeats != nil)
         case (_, .expense): .spending(book, search: search, anyCurrency: true)
         case (_, .income): .earning(book, search: search, anyCurrency: true)
         }

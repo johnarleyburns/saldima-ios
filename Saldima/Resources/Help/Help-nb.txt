@@ -186,6 +186,13 @@ Du kan importere filer som overlapper. Det som kom før, utelates.
 > Har du bare en PDF, kan en assistent lese den, med din egen nøkkel. Saldima kontrollerer at alt stemmer med utgående saldo på øret. Gjør det ikke det, tas ingenting inn.
 @ review, reconcile, assistant, year
 
+## quicken | Hent en hel fil fra Quicken eller en megler | importStatements
+? quicken, qif, megler, ofx, flytte, gnucash csv
+1. Trykk på {{Import statements}} under {{More}}, og velg filen: QIF fra Quicken, OFX fra en megler eller CSV fra GnuCash.
+2. Se hvor hver konto og kategori går. Det boken din ikke har, blir {{New account}}.
+3. Trykk på {{Add}}. Aksjer og delte transaksjoner blir som de er, og det som var der fra før, utelates.
+@ import, csv, shares
+
 ## review | Sorter nye transaksjoner | -
 ? kategoriser, innboks, bekreft, kategori, venter, forslag
 Alt fra banken din og fra importerte filer venter i {{Review}}, og teller først når du bekrefter det.
@@ -398,6 +405,7 @@ Avgiften kundene betaler deg, er ikke din inntekt. Du oppbevarer den for skattem
 4. Når du betaler skattemyndigheten, bokfører du en overføring fra banken til kontoen der avgiften ventet. Det er ikke en kostnad.
 - Får du tilbake avgiften på dine egne kjøp, velger du en avgift på regninger også, med sin egen konto.
 - Gjør du ikke det, er den en del av hva tingen kostet.
+- For Tyskland finnes rapporten Umsatzsteuer-Voranmeldung (DE). Under {{Accounts on the return}} sier du hvilken konto som hører til hvilket felt.
 > Flytt avgiften til en sparekonto etter hvert som den kommer inn. Da er den der når den skal betales.
 @ invoice, bill, taxes
 

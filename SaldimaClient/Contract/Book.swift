@@ -546,11 +546,14 @@ public struct SearchTransactions: ToolCall, Equatable {
         public let amount: Amount
         public let reconcileState: AccountActivity.ReconcileState
         public let splitId: Guid?
+        /// In what the account is kept in, when that is not the money of the entry.
+        public let quantity: Amount?
 
         public init(
             accountGuid: Guid, accountPath: String, memo: String, amount: Amount,
-            reconcileState: AccountActivity.ReconcileState, splitId: Guid? = nil
+            reconcileState: AccountActivity.ReconcileState, splitId: Guid? = nil, quantity: Amount? = nil
         ) {
+            self.quantity = quantity
             self.splitId = splitId
             self.accountGuid = accountGuid
             self.accountPath = accountPath

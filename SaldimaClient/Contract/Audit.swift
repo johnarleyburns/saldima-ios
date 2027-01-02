@@ -10,7 +10,7 @@ public struct AuditBook: ToolCall, Equatable {
     public init() {}
 
     public enum Kind: String, Codable, CaseIterable, Sendable {
-        case unplaced, belowZero = "below_zero", twice, missing, misplaced, unusual, future, leftOver = "left_over", notReconciled = "not_reconciled"
+        case unplaced, belowZero = "below_zero", twice, missing, misplaced, personal, unusual, future, leftOver = "left_over", notReconciled = "not_reconciled"
         /// An invoice or a bill that should have been paid a month ago.
         case overdue
     }
@@ -33,13 +33,16 @@ public struct AuditBook: ToolCall, Equatable {
         public let currency: String
         /// Somebody looked at it and it is right.
         public var isFine: Bool
+        /// How many entries it is about.
+        public let count: Int
 
         public init(
             id: String, kind: Kind, transactionId: Guid? = nil, splitId: Guid? = nil, accountId: Guid? = nil, betterId: Guid? = nil, otherId: Guid? = nil,
-            day: Day? = nil, words: String, amount: Amount? = nil, usual: Amount? = nil, currency: String, isFine: Bool = false
+            day: Day? = nil, words: String, amount: Amount? = nil, usual: Amount? = nil, currency: String, isFine: Bool = false, count: Int = 1
         ) {
             (self.id, self.kind, self.transactionId, self.splitId, self.accountId) = (id, kind, transactionId, splitId, accountId)
             (self.betterId, self.otherId, self.day, self.words, self.amount) = (betterId, otherId, day, words, amount)
+            self.count = count
             (self.usual, self.currency, self.isFine) = (usual, currency, isFine)
         }
     }

@@ -469,6 +469,29 @@ private struct PostView: View {
 }
 
 /// Customers or vendors.
+/// What Find found: an invoice or a bill, or a customer, vendor or employee.
+struct FoundBusinessView: View {
+    let app: AppModel
+    let model: BusinessModel
+    let found: FindModel.Found
+
+    var body: some View {
+        Group {
+            if found.isPartner, model.kind == found.kind, let partner = model.partners.first(where: { $0.id == found.id }) {
+                PartnerView(app: app, model: model, id: partner.id, card: PartnerText(partner))
+            } else if !found.isPartner, model.document(found.id) != nil {
+                DocumentView(app: app, model: model, id: found.id)
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            model.kind = found.kind
+            await model.load()
+        }
+    }
+}
+
 private struct PartnersView: View {
     private struct Edited: Identifiable {
         let id: Guid

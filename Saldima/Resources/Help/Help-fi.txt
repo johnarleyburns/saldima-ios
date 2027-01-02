@@ -186,6 +186,13 @@ Voit tuoda päällekkäisiä tiedostoja. Jo aiemmin tullut jätetään pois.
 > Jos sinulla on vain PDF, avustaja voi lukea sen omalla avaimellasi. Saldima tarkistaa, että kaikki täsmää loppusaldoon sentilleen. Jos ei täsmää, mitään ei oteta.
 @ review, reconcile, assistant, year
 
+## quicken | Tuo koko tiedosto Quickenista tai välittäjältä | importStatements
+? quicken, qif, välittäjä, ofx, siirtyminen, gnucash csv
+1. Napauta kohdassa {{More}} {{Import statements}} ja valitse tiedosto: QIF Quickenista, OFX välittäjältä tai CSV GnuCashista.
+2. Katso, minne kukin tili ja luokka menee. Siitä, mitä kirjassasi ei ole, tulee {{New account}}.
+3. Napauta {{Add}}. Osakkeet ja jaetut tapahtumat pysyvät ennallaan, ja jo olemassa olleet jätetään pois.
+@ import, csv, shares
+
 ## review | Lajittele uudet tapahtumat | -
 ? luokittele, saapuneet, vahvista, luokka, odottaa, ehdotus
 Kaikki pankistasi ja tuoduista tiedostoista odottaa kohdassa {{Review}}, ja se lasketaan vasta, kun vahvistat sen.
@@ -398,6 +405,7 @@ Asiakkaiden sinulle maksama vero ei ole tuloasi. Pidät sitä verottajalle.
 4. Kun maksat verottajalle, kirjaa siirto pankista tilille, jolla vero odotti. Se ei ole kulu.
 - Jos saat omien ostojesi veron takaisin, valitse vero myös ostolaskuille, omalla tilillään.
 - Jos et saa, se on osa siitä, mitä asia maksoi.
+- Saksaa varten on raportti Umsatzsteuer-Voranmeldung (DE). Kohdassa {{Accounts on the return}} kerrot, mikä tili kuuluu mihinkin kenttään.
 > Siirrä vero säästötilille sitä mukaa kuin se tulee. Silloin se on siellä, kun se pitää maksaa.
 @ invoice, bill, taxes
 

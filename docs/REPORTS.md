@@ -29,6 +29,7 @@ How each was compared. GnuCash only drew the pages, and the app's own reports ha
 | The two multicolumn statements ("Side by side") | 218 | `column-answers.py` | `ColumnReports.swift` |
 | Transaction Breakdown Report | 144 | `breakdown-answers.py` | `BreakdownReport.swift` |
 | Printable Invoice, Tax Invoice, Receipt | 20 | `style-answers.py` | `PrintedPage.swift` |
+| German tax report (USt 1 A) | see 7.15 of the plan | `german-answers.py` | `GermanVat.swift` |
 
 Options that came later, such as other currencies, price sources and chosen accounts, have scripts of their own (`more-options-answers.py`, `chosen-answers.py`,
 `currency-*-answers.py`). `SavedReportsTests` holds every option of GnuCash's reports against the app: each is known here, or stands on the list of

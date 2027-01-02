@@ -188,6 +188,13 @@ Võid importida kattuvaid faile. Varem tulnu jäetakse välja.
 > Kui sul on ainult PDF, saab assistent selle sinu enda võtmega lugeda. Saldima kontrollib, et kõik klapiks lõppsaldoga sendi täpsusega. Kui ei klapi, ei võeta midagi.
 @ review, reconcile, assistant, year
 
+## quicken | Too kogu fail Quickenist või maaklerilt | importStatements
+? quicken, qif, maakler, ofx, üleminek, gnucash csv
+1. Puuduta jaotises {{More}} {{Import statements}} ja vali fail: QIF Quickenist, OFX maaklerilt või CSV GnuCashist.
+2. Vaata, kuhu iga konto ja kategooria läheb. Sellest, mida su raamatus pole, saab {{New account}}.
+3. Puuduta {{Add}}. Aktsiad ja jagatud tehingud jäävad samaks ning see, mis juba olemas oli, jäetakse välja.
+@ import, csv, shares
+
 ## review | Korrasta uued tehingud | -
 ? kategoriseerimine, postkast, kinnitamine, kategooria, ootel, soovitus
 Kõik sinu pangast ja imporditud failidest ootab jaotises {{Review}} ja läheb arvesse alles siis, kui selle kinnitad.
@@ -400,6 +407,7 @@ Maks, mille kliendid sulle maksavad, pole sinu tulu. Hoiad seda maksuameti jaoks
 4. Kui maksad maksuametile, sisesta ülekanne pangast kontole, kus maks ootas. See pole kulu.
 - Kui saad oma ostude maksu tagasi, vali maks ka ostuarvetel, eraldi kontoga.
 - Kui ei saa, on see osa asja hinnast.
+- Saksamaa jaoks on aruanne Umsatzsteuer-Voranmeldung (DE). Jaotises {{Accounts on the return}} ütled, milline konto millisele väljale kuulub.
 > Vii maks säästukontole, kui see laekub. Siis on see tähtpäeval olemas.
 @ invoice, bill, taxes
 

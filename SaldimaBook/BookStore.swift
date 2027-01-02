@@ -278,7 +278,7 @@ public struct ScheduledTransaction: Sendable, Hashable, Identifiable {
     public let isPlain: Bool
     /// What its amounts are in.
     public var currency = ""
-    /// It has fixed amounts or formulas that can be worked out, and no shares.
+    /// It has fixed amounts or formulas that can be worked out.
     public var canEnter = true
     /// The letters in its formulas, which mean something else each time.
     public var asks: [String] = []
@@ -408,7 +408,7 @@ public enum ScheduledTransactionError: Error, Equatable, Sendable {
     case unknownAccount(Guid)
     case invalidRecurrence
     case unknownScheduledTransaction(Guid)
-    /// It has a formula that cannot be read, or shares.
+    /// It has a formula that cannot be read.
     case notPlain
     /// Nothing says what one of these is worth in the other.
     case noPrice(of: String, in: String)
@@ -1208,9 +1208,9 @@ public actor BookStore {
         isFixed(row, foreign) && (row.template?.currency ?? own) == own && row.templateSplits.allSatisfy { foreign[$0.accountGuid] == nil }
     }
 
-    /// Fixed amounts, in any currency.
+    /// Fixed amounts, in any currency or for shares.
     private static func isFixed(_ row: ScheduledTransactionRow, _ foreign: [Guid: ForeignAccount]) -> Bool {
-        row.templateSplits.count >= 2 && row.templateSplits.allSatisfy { foreign[$0.accountGuid]?.isCurrency != false }
+        row.templateSplits.count >= 2
     }
 
     private static func toScheduledTransaction(_ row: ScheduledTransactionRow, _ foreign: [Guid: ForeignAccount], _ own: String) -> ScheduledTransaction {
@@ -1423,9 +1423,9 @@ public actor BookStore {
         return due
     }
 
-    /// Nil when one of them cannot be read, or there are shares.
+    /// Nil when one of them cannot be read.
     private static func formulas(of row: ScheduledTransactionRow, _ foreign: [Guid: ForeignAccount]) -> [Formula]? {
-        guard let worked = row.worked, worked.sides.allSatisfy({ foreign[$0.accountGuid]?.isCurrency != false }) else { return nil }
+        guard let worked = row.worked else { return nil }
         return try? worked.sides.flatMap { [$0.debit, $0.credit] }.filter { !$0.allSatisfy(\.isWhitespace) }.map { try Formula($0) }
     }
 
@@ -1462,7 +1462,17 @@ public actor BookStore {
         let table = try currencyTable()
         let splits = try template.splits.map { split in
             let unit = foreign[split.accountGuid]?.code ?? own
-            guard unit != code else { return split }
+            guard unit != code || foreign[split.accountGuid]?.isCurrency == false else { return split }
+            if let security = document?.security(of: split.accountGuid) {
+                // As many shares as the money buys at the price nearest to that day.
+                let price = try document?.nearestPrice(commodity: .init(space: security.market, id: security.code), currency: .init(space: "CURRENCY", id: code), asOf: day)
+                guard let value = price.map(Self.toPrice)?.value, value.num > 0 else { throw ScheduledTransactionError.noPrice(of: security.code, in: code) }
+                let parts = Int128(document?.parts(of: security) ?? 10_000), top = Int128(split.value.num.magnitude) * Int128(value.denom) * parts, bottom = Int128(split.value.denom) * Int128(value.num)
+                guard let count = Int64(exactly: (top + bottom / 2) / bottom) else { throw ScheduledTransactionError.noPrice(of: security.code, in: code) }
+                var split = split
+                split.quantity = try Money(num: split.value.num < 0 ? -count : count, denom: Int64(parts))
+                return split
+            }
             guard let worth = try table.worth(of: split.value, in: code, as: unit, on: day) else { throw ScheduledTransactionError.noPrice(of: code, in: unit) }
             var split = split
             split.quantity = worth

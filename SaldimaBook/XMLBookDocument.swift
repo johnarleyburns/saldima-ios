@@ -4585,7 +4585,7 @@ extension XMLBookDocument {
         findSlot(slots, key: "tax-related")?.detach()
         if let mark {
             let own = madeFrame("tax-US", in: slots)
-            setStringSlot(own, key: "code", value: mark.code.isEmpty ? nil : "N" + mark.code)
+            setStringSlot(own, key: "code", value: mark.code.isEmpty ? nil : mark.code.first?.isLetter == true ? mark.code : "N" + mark.code)
             setStringSlot(own, key: "payer-name-source", value: mark.isFromParent ? "parent" : nil)
             findSlot(own, key: "copy-number")?.detach()
             if mark.copy != 1 { own.addChild(Self.kvpSlot("copy-number", leaf("slot:value", String(mark.copy), attributes: ["type": "integer"]))) }

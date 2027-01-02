@@ -49,7 +49,8 @@ public struct StatementFile: Codable, Equatable, Sendable {
     }
 
     /// `dayFirst` is used only when the file itself does not tell, and `coins` is what the currency of the account has.
-    public init(_ data: Data, named name: String, dayFirst: Bool, coins: Int64 = 100) throws {
+    /// `columns` is what somebody said about a table.
+    public init(_ data: Data, named name: String, dayFirst: Bool, coins: Int64 = 100, columns: CsvColumnMap? = nil) throws {
         let text = Self.text(of: data)
         guard !text.contains("%PDF-") else {
             throw ImportFormatError(say("A PDF cannot be read here yet. Most banks also offer the same as CSV, OFX or QFX."))
@@ -78,7 +79,7 @@ public struct StatementFile: Codable, Equatable, Sendable {
             let isDayFirst = try order(dates)
             result = try parseQif(text, coins: coins) { Self.date($0, dayFirst: isDayFirst) }
         default:
-            let (table, map) = try Self.table(text)
+            let (table, map) = try columns.map { (Self.whole(text), $0) } ?? Self.table(text)
             let isDayFirst = try order(table.rows.map { $0.indices.contains(map.dateIndex) ? $0[map.dateIndex] : "" })
             result = try parseCsv(table, map: map, coins: coins) { Self.date($0, dayFirst: isDayFirst) }
             balance = Self.balance(in: table, map, coins) { Self.date($0, dayFirst: isDayFirst) }
@@ -147,6 +148,27 @@ public struct StatementFile: Codable, Equatable, Sendable {
     }
 
     // MARK: Tables
+
+    /// The columns of a table with something that stands in each, and what they seem to be. Nil for what is no table.
+    public static func columns(of data: Data, named name: String) -> (titles: [String], map: CsvColumnMap?)? {
+        let text = text(of: data)
+        guard !text.contains("%PDF-"), detectImportSource(fileName: name, text: text) == .csv else { return nil }
+        let all = whole(text).rows, found = try? table(text), width = all.prefix(50).map(\.count).max() ?? 0
+        guard width >= 2, all.count >= 2 else { return nil }
+        let heads = found.map(\.0.header) ?? all.first { $0.count == width } ?? []
+        let titles = (0..<width).map { column in
+            let head = heads.indices.contains(column) ? heads[column].trimmingCharacters(in: .whitespaces) : ""
+            let sample = all.dropFirst().reversed().lazy.compactMap { $0.indices.contains(column) ? $0[column].trimmingCharacters(in: .whitespaces) : nil }.first { !$0.isEmpty && $0 != head } ?? ""
+            return [head, String(sample.prefix(24))].filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+        }
+        return (titles.enumerated().map { $0.element.isEmpty ? String($0.offset + 1) : $0.element }, found?.1)
+    }
+
+    /// With its first line, which may be one like the others.
+    private static func whole(_ text: String) -> CsvTable {
+        let table = parseCsvTable(text)
+        return CsvTable(header: [], rows: [table.header] + table.rows, delimiter: table.delimiter)
+    }
 
     /// Many banks put a few lines about the account first, and some no headings at all.
     private static func table(_ text: String) throws -> (CsvTable, CsvColumnMap) {

@@ -80,6 +80,9 @@ public final class ReportModel {
     private var ranked: RunCustomers.Reply?
     private var aged: RunAging.Reply?
     private(set) var filed: RunTaxReturn.Reply?
+    private(set) var owed: RunGermanVat.Reply?
+    /// For the program Winston.
+    public var vatFile: String? { owed?.xml }
     private(set) var held: RunPortfolio.Reply?
     private(set) var kept: RunShareLots.Reply?
     private(set) var averaged: RunAverageCost.Reply?
@@ -103,7 +106,7 @@ public final class ReportModel {
         let today = when.dayOf(clock.now())
         // A sales tax is mostly paid for the quarter that is over, and a return is made in the first months of the next year.
         let isEarly = ["01", "02", "03", "04"].contains(today.rawValue.dropFirst(5).prefix(2))
-        period = report == .taxStatement ? .lastQuarter : report.looksAhead ? .nextQuarter : report.isTaxReturn && isEarly ? .lastYear : .thisYear
+        period = report == .taxStatement ? .lastQuarter : report == .germanVat ? .lastMonth : report.looksAhead ? .nextQuarter : report.isTaxReturn && isEarly ? .lastYear : .thisYear
         custom = StatementPeriod.thisYear.days(today: today) ?? (today, today)
     }
 
@@ -158,6 +161,7 @@ public final class ReportModel {
         case .taxReturn: say("US tax return")
         case .scheduleC: say("Schedule C (US)")
         case .scheduleE: say("Schedule E (US)")
+        case .germanVat: "Umsatzsteuer-Voranmeldung (DE)"
         case .register: say("Account report")
         case .party: say("Invoices and payments")
         case .several: say("Several reports")
@@ -170,7 +174,7 @@ public final class ReportModel {
             (say("Assets and liabilities"), [.balanceSheet, .accountSummary, .trialBalance, .equityStatement, .receivableAging, .payableAging]),
             (say("Income and expenses"), [.incomeStatement, .profitAndLoss, .cashFlow, .customerSummary]),
             (say("Shares and funds"), [.investments, .investmentGains, .shareLots, .averageCost, .securities, .priceChart]),
-            (say("Transactions"), [.transactionReport, .transactionBreakdown, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .taxReturn, .scheduleC, .scheduleE, .plannedSummary]),
+            (say("Transactions"), [.transactionReport, .transactionBreakdown, .generalLedger, .generalJournal, .reconciliationReport, .taxStatement, .taxReturn, .scheduleC, .scheduleE, .germanVat, .plannedSummary]),
             (say("Charts"), [.netWorth, .incomeAndExpenses, .cashFlowChart, .averageBalance, .balanceForecast, .assetChart, .liabilityChart, .incomeChart, .expenseChart]),
             (say("Budget"), [.budgetReport, .budgetIncome, .budgetBalance, .budgetFlow, .budgetChart]),
         ]
@@ -287,6 +291,7 @@ public final class ReportModel {
         let lots: RunShareLots?
         let average: RunAverageCost?
         let budget: RunBudget?
+        let vat: RunGermanVat?
     }
 
     public var question: Question {
@@ -301,7 +306,7 @@ public final class ReportModel {
             portfolio: report.isPortfolio ? RunPortfolio(day: days.to, choices: portfolio) : nil,
             lots: report == .shareLots ? RunShareLots(from: days.from, to: days.to, choices: lots) : nil,
             average: report == .averageCost ? RunAverageCost(account: choices.accounts?.first, from: days.from, to: days.to, capitalizes: capitalizes, feeWord: feeWord) : nil,
-            budget: report.isBudget ? RunBudget(report, choices: choices, budgeting: budgeting) : nil)
+            budget: report.isBudget ? RunBudget(report, choices: choices, budgeting: budgeting) : nil, vat: report == .germanVat ? RunGermanVat(from: days.from, to: days.to) : nil)
     }
 
     public func load() async {
@@ -349,6 +354,10 @@ public final class ReportModel {
                 let new = try await tools.call(tax)
                 guard turn == self.turn else { return }
                 (filed, trouble) = (new, nil)
+            } else if let vat = question.vat {
+                let new = try await tools.call(vat)
+                guard turn == self.turn else { return }
+                (owed, trouble) = (new, nil)
             } else {
                 let new = try await tools.call(question.report)
                 guard turn == self.turn else { return }
@@ -356,7 +365,7 @@ public final class ReportModel {
             }
         } catch {
             if turn == self.turn, let found = LoadTrouble(error) {
-                aged = nil
+                (aged, owed) = (nil, nil)
                 (reply, listed, drawn, told, ranked, filed, held, kept, averaged, planned, trouble) = (nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, found)
             }
         }
@@ -364,7 +373,7 @@ public final class ReportModel {
 
     /// Its rows have details and more than one amount.
     public var hasDetails: Bool { report.isLedger || report.isChart || report == .party || report == .customerSummary || report == .taxReturn || [.budgetReport, .budgetFlow, .budgetChart].contains(report) }
-    public var isKnown: Bool { aged != nil || reply != nil || listed != nil || drawn != nil || told != nil || ranked != nil || filed != nil || held != nil || kept != nil || averaged != nil || planned != nil }
+    public var isKnown: Bool { aged != nil || owed != nil || reply != nil || listed != nil || drawn != nil || told != nil || ranked != nil || filed != nil || held != nil || kept != nil || averaged != nil || planned != nil }
     public var isChanged: Bool {
         if report == .party { return isAgedByPosting || showsTax }
         if report.isAging { return aging != AgingChoices() }
@@ -414,7 +423,7 @@ public final class ReportModel {
     public var caveat: String? {
         let isWhole: [Bool?] = [reply?.complete, averaged?.complete, listed?.complete, drawn?.complete, ranked?.complete, filed?.complete, planned?.complete]
         let isShort = isWhole.contains(false)
-        let caveats = [chartCaveat, taxCaveat, lotCaveat, isShort ? say("Some foreign balances have no exchange rate and are not counted.") : nil, held?.complete == false || kept?.complete == false ? say("Some shares have no price and are not counted.") : nil].compactMap(\.self)
+        let caveats = [chartCaveat, taxCaveat, vatCaveat, lotCaveat, isShort ? say("Some foreign balances have no exchange rate and are not counted.") : nil, held?.complete == false || kept?.complete == false ? say("Some shares have no price and are not counted.") : nil].compactMap(\.self)
         return caveats.isEmpty ? nil : caveats.joined(separator: " ")
     }
 
@@ -423,6 +432,7 @@ public final class ReportModel {
         if let reply, !reply.accounts.isEmpty { return reply.accounts }
         if let reply, !reply.columns.isEmpty { return reply.columns.map { when.column($0.from, $0.to) } }
         if report == .scheduleC { return coupleColumns }
+        if report == .germanVat { return Self.vatColumns }
         if report.isAging { return Self.agingColumns }
         if report == .scheduleE { return houseColumns }
         if report == .investmentGains { return Self.gainColumns(portfolio) }
@@ -440,7 +450,7 @@ public final class ReportModel {
     /// It can have a column for each month, quarter and so on.
     public var canBeSideBySide: Bool { [.balanceSheet, .incomeStatement, .profitAndLoss].contains(report) }
     /// It has them.
-    public var isSideBySide: Bool { report == .scheduleC && !coupleColumns.isEmpty || !houseColumns.isEmpty || report.isAging || report == .investmentGains || report == .shareLots || report == .averageCost || reply.map { !$0.columns.isEmpty || !$0.accounts.isEmpty } ?? false }
+    public var isSideBySide: Bool { report == .germanVat || report == .scheduleC && !coupleColumns.isEmpty || !houseColumns.isEmpty || report.isAging || report == .investmentGains || report == .shareLots || report == .averageCost || reply.map { !$0.columns.isEmpty || !$0.accounts.isEmpty } ?? false }
 
     /// Something in it is not in the book's currency.
     public var hasOtherUnits: Bool { reply?.hasPrices == true && report != .cashFlow || listed?.hasPrices == true || drawn?.hasPrices == true || planned?.hasPrices == true }
@@ -475,6 +485,7 @@ public final class ReportModel {
         if let planned, hasDetails { return budgetRows(planned) }
         if let filed { return report.isTaxForm ? businessRows(filed) : taxRows(filed) }
         if let aged { return agingRows(aged) }
+        if let owed { return vatRows(owed) }
         guard let (lines, currency) = statement else { return listed.map(ledgerRows) ?? drawn.map(chartRows) ?? told.map(partyRows) ?? ranked.map(customerRows) ?? held.map(portfolioRows) ?? kept.map(lotRows) ?? averaged.map(averageRows) ?? [] }
         let units = reply?.units ?? []
         let rows = lines.enumerated().map { index, row in
@@ -566,6 +577,7 @@ public final class ReportModel {
         if let told { return partyCsv(told) }
         if let ranked { return customerCsv(ranked) }
         if let aged { return agingCsv(aged) }
+        if let owed { return vatCsv(owed) }
         if let filed { return report.isTaxForm ? businessCsv(filed) : taxCsv(filed) }
         if let held { return portfolioCsv(held) }
         if let kept { return lotCsv(kept) }

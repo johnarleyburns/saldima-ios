@@ -16,6 +16,8 @@ public struct AuditFinding: Sendable, Equatable {
         case missing
         /// The same shop is nearly always somewhere else.
         case misplaced
+        /// Paid by a business, and probably not for it.
+        case personal
         /// Much more than usual.
         case unusual
         case future
@@ -39,12 +41,16 @@ public struct AuditFinding: Sendable, Equatable {
     /// More than zero, but for an account that is below it.
     public var amount: Money?
     public var usual: Money?
+    /// How many entries it is about, when it is more than the one.
+    public var count = 1
 
     /// Stays the same as long as it is about the same thing.
     public var key: String {
         switch kind {
         case .missing: [kind.rawValue, account?.description ?? "", String(day?.prefix(7) ?? ""), words.lowercased()].joined(separator: "|")
         case .belowZero, .notReconciled: [kind.rawValue, account?.description ?? "", day ?? ""].joined(separator: "|")
+        // A shop is private or not, whenever it comes again.
+        case .personal where split == nil: [kind.rawValue, account?.description ?? "", words.lowercased()].joined(separator: "|")
         default: [kind.rawValue, transaction?.description ?? "", split?.description ?? ""].joined(separator: "|")
         }
     }
@@ -77,6 +83,8 @@ struct BookAudit {
     let numbers: (Guid) -> String
     /// `YYYY-MM-DD`
     let today: String
+    /// In the books of a business, what is private should not count as its expense.
+    var isBusiness = false
 
     func run() throws -> [AuditFinding] {
         let live = transactions.filter { !$0.voided }
@@ -102,6 +110,7 @@ struct BookAudit {
         let sorted = groups.filter { $0.value.count >= 6 }.sorted { ($0.key.words, $0.key.isIn ? 1 : 0) < ($1.key.words, $1.key.isIn ? 1 : 0) }.map(\.value)
         found += sorted.flatMap { missing($0, live) } + sorted.flatMap { misplaced($0, live) }
         found += try sorted.flatMap { try unusual($0, live) }
+        if isBusiness { found += try personal(live, words) }
         found += future(live) + reconciling(live)
         let order = Dictionary(uniqueKeysWithValues: AuditFinding.Kind.allCases.enumerated().map { ($1, $0) })
         return found.enumerated().sorted { one, two in
@@ -243,6 +252,44 @@ struct BookAudit {
         }
     }
 
+    /// What was once taken as the owner's own money is that again. And some shops sell hardly anything that a business needs.
+    private func personal(_ live: [StoredTransaction], _ words: (String) -> String) throws -> [AuditFinding] {
+        func type(_ id: Guid) -> String { accounts[id]?.type ?? "" }
+        struct Shop: Hashable {
+            let words: String
+            let account: Guid
+        }
+        var drawn: [String: [Guid]] = [:], spent: [Shop: [(one: StoredTransaction, split: StoredSplit)]] = [:], expenses: [String: Int] = [:]
+        for one in live {
+            let text = words(one.description)
+            guard !text.isEmpty else { continue }
+            for split in one.splits where split.value.num > 0 {
+                if type(split.accountGuid) == "EQUITY", one.splits.count == 2, accounts[split.accountGuid]?.isUnplaced == false { drawn[text, default: []].append(split.accountGuid) }
+                if type(split.accountGuid) == "EXPENSE" {
+                    spent[Shop(words: text, account: split.accountGuid), default: []].append((one, split))
+                    expenses[text, default: 0] += 1
+                }
+            }
+        }
+        var found: [AuditFinding] = []
+        for (shop, entries) in spent.sorted(by: { ($0.key.words, $0.key.account.description) < ($1.key.words, $1.key.account.description) }) {
+            if let own = drawn[shop.words], own.count >= expenses[shop.words] ?? 0 {
+                for (one, split) in entries {
+                    var finding = finding(.personal, one, split)
+                    // By name, so that the same book gives the same answer.
+                    finding.better = Dictionary(grouping: own, by: \.self).max { ($0.value.count, $0.key.description) < ($1.value.count, $1.key.description) }?.key
+                    found.append(finding)
+                }
+            } else if PrivateShops.has(shop.words), let newest = entries.first {
+                var finding = finding(.personal, newest.one, newest.split)
+                (finding.split, finding.count) = (nil, entries.count)
+                finding.amount = try entries.reduce(.zero) { try Money.add($0, $1.split.value) }
+                found.append(finding)
+            }
+        }
+        return found
+    }
+
     private func future(_ live: [StoredTransaction]) -> [AuditFinding] {
         guard let now = Self.number(today) else { return [] }
         return live.compactMap { one in
@@ -280,10 +327,10 @@ struct BookAudit {
 
 extension BookStore {
     /// What looks wrong in the book, the most important first. `isUnplaced` knows the accounts for what nobody placed.
-    public func audit(today: String, isUnplaced: @Sendable (String) -> Bool) throws -> [AuditFinding] {
+    public func audit(today: String, isBusiness: Bool = false, isUnplaced: @Sendable (String) -> Bool) throws -> [AuditFinding] {
         guard let document else { throw BookStoreError.cannotOpen }
         let accounts = Dictionary(document.accounts().map { ($0.guid, BookAudit.Account(type: $0.type, isUnplaced: isUnplaced($0.name))) }) { one, _ in one }
-        return try BookAudit(transactions: transactions(), accounts: accounts, numbers: { document.numberAndNotes(of: $0).number }, today: today).run()
+        return try BookAudit(transactions: transactions(), accounts: accounts, numbers: { document.numberAndNotes(of: $0).number }, today: today, isBusiness: isBusiness).run()
     }
 
     /// Puts sides of entries into other accounts, all with one save. Amounts stay as they are.

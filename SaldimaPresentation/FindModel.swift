@@ -47,6 +47,17 @@ public final class FindModel {
     public private(set) var trouble: LoadTrouble?
     /// What `rows` are for.
     private var answered: Question?
+    private var business: (changes: Int, book: String?, replies: [(kind: BusinessKind, reply: ListBusiness.Reply)])?
+
+    /// An invoice, a bill, or somebody who has some.
+    public struct Found: Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let kind: BusinessKind
+        public let title: String
+        public let detail: String
+        public let amount: String
+        public let isPartner: Bool
+    }
     private let tools: any ToolCaller
     private let overview: OverviewModel
     private let saved: SavedReportsModel
@@ -77,7 +88,7 @@ public final class FindModel {
     public var isFiltered: Bool { filter != Filter() }
     public var accounts: [Overview.Account] { (overview.overview?.accounts ?? []).sorted { $0.path < $1.path } }
     /// Nothing at all has these words.
-    public var foundNothing: Bool { !question.isEmpty && answered == question && rows.isEmpty && features.isEmpty && reports.isEmpty && savedReports.isEmpty && foundAccounts.isEmpty && helpPages.isEmpty }
+    public var foundNothing: Bool { !question.isEmpty && answered == question && rows.isEmpty && features.isEmpty && reports.isEmpty && savedReports.isEmpty && foundAccounts.isEmpty && foundBusiness.isEmpty && helpPages.isEmpty }
 
     // MARK: At once
 
@@ -96,6 +107,24 @@ public final class FindModel {
 
     public var foundAccounts: [Overview.Account] {
         isFiltered ? [] : accounts.filter { matches($0.name) }
+    }
+
+    /// The newest first. They are read once, when somebody begins to look.
+    public var foundBusiness: [Found] {
+        guard !isFiltered, !question.words.isEmpty, let business, business.book == overview.overview?.book.id else { return [] }
+        var people: [Found] = [], documents: [(day: Day, found: Found)] = []
+        for (kind, reply) in business.replies {
+            for one in reply.partners where matches(([one.number, one.card.name, one.card.contact, one.card.email, one.card.phone] + one.card.address).joined(separator: " ")) {
+                people.append(.init(id: one.id, kind: kind, title: one.card.name, detail: [one.number, one.card.contact].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "), amount: "", isPartner: true))
+            }
+            for one in reply.documents {
+                let total = one.total.map { AmountText.text($0, currency: one.currency) } ?? ""
+                guard matches(([one.number, one.partnerName, one.reference, one.notes, one.total?.rawValue ?? "", total] + one.lines.map(\.text)).joined(separator: " ")) else { continue }
+                documents.append((one.posted ?? one.opened, .init(
+                    id: one.id, kind: kind, title: one.partnerName, detail: [one.number, when.fullDay(one.posted ?? one.opened)].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "), amount: total, isPartner: false)))
+            }
+        }
+        return people.sorted { $0.title < $1.title } + documents.sorted { $0.day > $1.day }.prefix(50).map(\.found)
     }
 
     private func matches(_ text: String) -> Bool {
@@ -117,6 +146,11 @@ public final class FindModel {
             return
         }
         isLooking = true
+        if business?.changes != asked.changes || business?.book != asked.book {
+            var replies: [(kind: BusinessKind, reply: ListBusiness.Reply)] = []
+            for kind in BusinessKind.allCases { if let reply = try? await tools.call(ListBusiness(kind: kind)) { replies.append((kind, reply)) } }
+            business = (asked.changes, asked.book, replies)
+        }
         defer { if asked == question { isLooking = false } }
         func amount(_ typed: String) -> Amount? { InvoiceNumber.money(AmountText.plain(typed)).flatMap { try? $0.written() }.flatMap { Amount($0) } }
         do {

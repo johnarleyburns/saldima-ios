@@ -188,6 +188,13 @@ You can import files that overlap. What came before is left out.
 > If all you have is a PDF, an assistant can read it, with your own key. Saldima checks that everything adds up to the closing balance to the cent. If it does not, nothing is taken.
 @ review, reconcile, assistant, year
 
+## quicken | Bring in a whole file from Quicken or a broker | importStatements
+? quicken, qif, broker, ofx, switch, migrate, gnucash csv
+1. In {{More}}, tap {{Import statements}} and choose the file: QIF from Quicken, OFX from a broker, or CSV from GnuCash.
+2. Look where each account and category goes. What your book does not have becomes a {{New account}}.
+3. Tap {{Add}}. Shares and divided entries stay as they are, and what was there before is left out.
+@ import, csv, shares
+
 ## review | Sort new transactions | -
 ? categorize, inbox, confirm, category, pending, suggest
 Everything from your bank and from imported files waits in {{Review}}, and counts only when you confirm it.
@@ -400,6 +407,7 @@ The tax that customers pay you is not your income. You hold it for the tax offic
 4. When you pay the tax office, enter a transfer from the bank to the account where the tax waited. That is not an expense.
 - If you get back the tax on your own purchases, choose a tax on bills too, with an account of its own.
 - If you do not, it is a part of what the thing cost.
+- For Germany there is the report Umsatzsteuer-Voranmeldung (DE). Under {{Accounts on the return}}, say which account belongs to which field.
 > Move the tax to a savings account as it comes in. Then it is there when it is due.
 @ invoice, bill, taxes
 
