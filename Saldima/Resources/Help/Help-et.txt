@@ -69,6 +69,7 @@ Konto muutmiseks hoia loendis sõrme selle peal ja puuduta {{Edit account}}. Sea
 - Vähem kontosid on lihtsam pidada. Lisa konto siis, kui tahad selle kogusummat aruandes näha.
 - Konto, mis ainult rühmitab teisi, ise tehinguid ei võta.
 - Peida see, mida enam ei kasuta. Selle ajalugu jääb alles.
+- Oma riigi kontoplaani, näiteks GnuCashiga kaasas olevad, saab lugeda valikuga {{From a GnuCash file…}}.
 {{Add starting accounts…}}, menüüs {{All accounts}}, lisab kontosid sinu elu mõne muu osa jaoks, näiteks ettevõttele või üürimajale. See, mis sul on, jääb, nagu on.
 @ kinds, limits, merge
 
@@ -204,6 +205,7 @@ Kõik sinu pangast ja imporditud failidest ootab jaotises {{Review}} ja läheb a
 - {{Match}} seob selle millegagi, mis on juba sinu raamatus, et seda ei arvestataks kaks korda.
 - {{Record payment}} maksab sellega maksmata arve.
 - {{Skip}} jätab selle välja. Tagasi saad selle tuua kohast {{Skipped}}.
+- {{Find it in the book…}} ilmub, kui hoiad sõrme kaardil. See aitab, kui raamatus on teine päev, näiteks tšeki puhul.
 > Kümme minutit nädalas on kergem kui terve päev märtsis.
 @ match, customer-pays, transfer
 
@@ -228,6 +230,7 @@ Pole aega? Puuduta {{Close}} ja jäta linnukesed hilisemaks alles.
 - {{Enter what is missing}} avab uue kande järelejäänud summaga, teenustasu või intressi jaoks, mida teab ainult väljavõte.
 - {{Show the entry}}, kui rida puudutad ja hoiad, avab selle, et saaksid parandada.
 - {{With the accounts inside}} on ühe väljavõtte jaoks, mis hõlmab mitut kontot. Kooskõlastada saab ka aktsiaid: kirjuta, mitu neid sul maakleri andmetel on.
+- Pärast krediitkaarti küsitakse, kas soovid selle makse sisestada.
 > Kui alles on ainult mõni, proovib {{Find what adds up}} nende kõiki kombinatsioone ja märgib sobiva.
 @ difference, import, limits
 

@@ -69,6 +69,7 @@ Kontu bat aldatzeko, eduki hatza haren gainean zerrendan eta ukitu {{Edit accoun
 - Kontu gutxiago errazago eramaten dira. Gehitu bat haren guztizkoa txosten batean ikusi nahi duzunean.
 - Besteak bakarrik taldekatzen dituen kontu batek ez du berak transakziorik hartzen.
 - Ezkutatu gehiago erabiltzen ez duzuna. Historia geratzen da.
+- Zure herrialdeko kontu-plana, GnuCash-ekin datozenak adibidez, {{From a GnuCash file…}} aukerarekin irakurtzen da.
 {{All accounts}} menuko {{Add starting accounts…}} aukerak zure bizitzako beste atal baterako kontuak gehitzen ditu, adibidez negozio baterako edo alokatutako etxe baterako. Duzuna dagoen bezala geratzen da.
 @ kinds, limits, merge
 
@@ -204,6 +205,7 @@ Zure bankutik eta inportatutako fitxategietatik datorren guztia {{Review}} atale
 - {{Match}} aukerak zure liburuan jada dagoen zerbaiti lotzen dio, bi aldiz zenbatu ez dadin.
 - {{Record payment}} aukerak ordaintzeke dagoen faktura bat ordaintzen du harekin.
 - {{Skip}} aukerak kanpoan uzten du. {{Skipped}} atalean berreskura dezakezu.
+- {{Find it in the book…}} agertzen da hatza txartel batean edukitzean. Lagungarria da liburuan beste egun batean dagoenean, txeke bat adibidez.
 > Astean hamar minutu errazagoak dira martxoan egun oso bat baino.
 @ match, customer-pays, transfer
 
@@ -228,6 +230,7 @@ Denborarik ez? Ukitu {{Close}} eta gorde markak gerorako.
 - {{Enter what is missing}} aukerak idazpen berri bat irekitzen du geratzen den zenbatekoarekin, laburpenak bakarrik ezagutzen duen komisio edo interes baterako.
 - {{Show the entry}} aukerak, lerro bat ukitu eta eutsitakoan, idazpena irekitzen du zuzendu ahal izateko.
 - {{With the accounts inside}} aukera hainbat kontu hartzen dituen laburpen baterako da. Akzioak ere berdinka daitezke: idatzi artekariak zenbat dituzula dioen.
+- Kreditu-txartel baten ondoren, haren ordainketa sartu nahi duzun galdetzen zaizu.
 > Gutxi batzuk bakarrik geratzen badira, {{Find what adds up}} aukerak haien konbinazio guztiak probatzen ditu eta egokia markatzen du.
 @ difference, import, limits
 

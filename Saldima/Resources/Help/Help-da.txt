@@ -67,6 +67,7 @@ Hold fingeren på en konto på listen, og tryk på {{Edit account}} for at ændr
 - Færre konti er lettere at holde styr på. Tilføj en, når du vil se dens total i en rapport.
 - En konto, der kun samler andre, har ikke selv transaktioner.
 - Skjul det, du ikke bruger mere. Dets historie bliver.
+- En kontoplan for dit land, som dem der følger med GnuCash, kan læses med {{From a GnuCash file…}}.
 {{Add starting accounts…}} i menuen til {{All accounts}} tilføjer konti til en anden del af dit liv, for eksempel en virksomhed eller et hus, du lejer ud. Det, du har, bliver, som det er.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Alt fra din bank og fra importerede filer venter i {{Review}} og tæller først,
 - {{Match}} knytter den til noget, der allerede er i dit regnskab, så den ikke tæller to gange.
 - {{Record payment}} betaler en ubetalt faktura eller regning med den.
 - {{Skip}} udelader den. Du kan hente den tilbage under {{Skipped}}.
+- {{Find it in the book…}} vises, når du holder fingeren på et kort. Det hjælper, når noget står i bogen på en anden dag, som en check.
 > Ti minutter om ugen er lettere end en hel dag i marts.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Ikke tid nok? Tryk på {{Close}}, og gem fluebenene til senere.
 - {{Enter what is missing}} åbner en ny postering med det beløb, der er tilbage, til et gebyr eller en rente, som kun kontoudtoget kender.
 - {{Show the entry}}, når du holder fingeren på en linje, åbner den, så du kan rette den.
 - {{With the accounts inside}} er til ét kontoudtog, der dækker flere konti. Aktier kan også afstemmes: skriv, hvor mange mægleren siger, du har.
+- Efter et kreditkort bliver du spurgt, om du vil indtaste betalingen.
 > Er der kun få tilbage, prøver {{Find what adds up}} alle kombinationer af dem og sætter flueben ved den, der passer.
 @ difference, import, limits
 

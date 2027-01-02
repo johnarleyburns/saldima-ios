@@ -69,6 +69,7 @@ To change an account, hold your finger on it in the list and tap {{Edit account}
 - Fewer accounts are easier to keep. Add one when you want to see its total in a report.
 - An account that only groups others takes no transactions itself.
 - Hide what you no longer use. Its history stays.
+- A list of accounts for your country, such as those that come with GnuCash, can be read with {{From a GnuCash file…}}.
 {{Add starting accounts…}}, in the menu of {{All accounts}}, adds accounts for another part of your life, such as a business or a rented house. What you have stays as it is.
 @ kinds, limits, merge
 
@@ -204,6 +205,7 @@ Everything from your bank and from imported files waits in {{Review}}, and count
 - {{Match}} ties it to something that is in your book already, so that it does not count twice.
 - {{Record payment}} pays an open invoice or bill with it.
 - {{Skip}} leaves it out. You can bring it back under {{Skipped}}.
+- {{Find it in the book…}} is there when you touch and hold a card. It helps when something is in your book on another day, such as a check.
 > Ten minutes a week is easier than a day in March.
 @ match, customer-pays, transfer
 
@@ -228,6 +230,7 @@ Not enough time? Tap {{Close}} and keep the ticks for later.
 - {{Enter what is missing}} opens a new entry with the amount that is left, for a fee or interest that only the statement knows.
 - {{Show the entry}}, when you touch and hold a line, opens it so that you can correct it.
 - {{With the accounts inside}} is for one statement that covers several accounts. Shares can be reconciled too: type how many the broker says you have.
+- After a credit card, you are asked whether to enter its payment.
 > If only a few are left, {{Find what adds up}} tries every combination of them and ticks the one that fits.
 @ difference, import, limits
 

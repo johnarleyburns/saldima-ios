@@ -67,6 +67,7 @@ Pour changer un compte, gardez le doigt dessus dans la liste et touchez {{Edit a
 - Peu de comptes, c’est plus facile à tenir. Ajoutez-en un quand vous voulez voir son total dans un rapport.
 - Un compte qui ne fait que regrouper les autres ne reçoit pas d’opérations.
 - Masquez ce qui ne sert plus. Son histoire reste.
+- Un plan de comptes de votre pays, comme ceux fournis avec GnuCash, se lit avec {{From a GnuCash file…}}.
 {{Add starting accounts…}}, dans le menu de {{All accounts}}, ajoute des comptes pour une autre partie de votre vie, comme une entreprise ou une maison louée. Ce que vous avez reste tel quel.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Tout ce qui vient de votre banque et des fichiers importés attend dans {{Review
 - {{Match}} la relie à ce qui est déjà dans votre livre, pour qu’elle ne compte pas deux fois.
 - {{Record payment}} paie avec elle une facture ouverte.
 - {{Skip}} la laisse de côté. Vous la retrouvez sous {{Skipped}}.
+- {{Find it in the book…}} apparaît quand vous maintenez le doigt sur une carte. Utile si l’opération est à une autre date, comme un chèque.
 > Dix minutes par semaine valent mieux qu’une journée en mars.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Pas assez de temps ? Touchez {{Close}} et gardez les coches pour plus tard.
 - {{Enter what is missing}} ouvre une nouvelle écriture avec le montant qui reste, pour des frais ou des intérêts que seul le relevé connaît.
 - {{Show the entry}}, en touchant longuement une ligne, l’ouvre pour que vous puissiez la corriger.
 - {{With the accounts inside}} sert pour un relevé qui couvre plusieurs comptes. Les actions se rapprochent aussi : saisissez combien vous en avez selon le courtier.
+- Après une carte de crédit, on vous demande si vous voulez saisir son paiement.
 > S’il en reste peu, {{Find what adds up}} essaie toutes les combinaisons et coche celle qui convient.
 @ difference, import, limits
 

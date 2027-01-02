@@ -69,6 +69,7 @@ Tài sản, nợ phải trả và vốn có số dư vào bất kỳ ngày nào.
 - Càng ít tài khoản càng dễ giữ. Hãy thêm khi bạn muốn thấy tổng của nó trong báo cáo.
 - Tài khoản chỉ dùng để nhóm thì không nhận giao dịch.
 - Hãy ẩn những gì không còn dùng. Lịch sử của nó vẫn còn.
+- Hệ thống tài khoản cho nước bạn, như các tệp đi kèm GnuCash, được đọc bằng {{From a GnuCash file…}}.
 {{Add starting accounts…}}, trong menu của {{All accounts}}, thêm các tài khoản cho một phần khác trong cuộc sống của bạn, chẳng hạn một doanh nghiệp hay căn nhà cho thuê. Những gì bạn đang có giữ nguyên.
 @ kinds, limits, merge
 
@@ -204,6 +205,7 @@ Mọi thứ từ ngân hàng và từ tệp đã nhập đều chờ trong {{Rev
 - {{Match}} gắn mục này với thứ đã có trong sổ, để không bị tính hai lần.
 - {{Record payment}} dùng nó để trả một hóa đơn còn mở.
 - {{Skip}} bỏ nó ra. Bạn có thể đưa trở lại ở {{Skipped}}.
+- {{Find it in the book…}} hiện ra khi bạn giữ ngón tay trên một thẻ. Hữu ích khi trong sổ ghi ngày khác, như séc.
 > Mười phút mỗi tuần dễ hơn cả một ngày vào tháng 3.
 @ match, customer-pays, transfer
 
@@ -228,6 +230,7 @@ Chưa đủ thời gian? Chạm {{Close}} và giữ các dấu chọn để sau.
 - {{Enter what is missing}} mở bút toán mới với số tiền còn lại, cho phí hoặc tiền lãi mà chỉ sao kê biết.
 - {{Show the entry}}, khi bạn chạm giữ một dòng, mở bút toán để bạn sửa.
 - {{With the accounts inside}} dành cho một sao kê bao gồm nhiều tài khoản. Cổ phiếu cũng đối chiếu được: gõ số lượng mà nhà môi giới nói bạn có.
+- Sau thẻ tín dụng, bạn được hỏi có muốn nhập khoản thanh toán của thẻ không.
 > Nếu chỉ còn vài mục, {{Find what adds up}} thử mọi cách kết hợp và đánh dấu cách khớp.
 @ difference, import, limits
 

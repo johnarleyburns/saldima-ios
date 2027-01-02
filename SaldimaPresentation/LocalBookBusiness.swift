@@ -338,8 +338,11 @@ extension LocalBook {
         case .post(let day, let due):
             let found = try await find(call.id, in: store)
             try await checked {
-                let account = try await self.holder(found.kind, found.currency, in: store)
-                try await store.post(document: call.id, on: day.rawValue, due: due.rawValue, account: account, ids: self.ids)
+                let usual = call.accountId == nil ? try await self.holder(found.kind, found.currency, in: store) : nil
+                guard let account = call.accountId ?? usual else { return }
+                try await store.post(
+                    document: call.id, on: day.rawValue, due: due.rawValue, account: account, memo: Self.short(call.memo ?? ""),
+                    isSeparate: call.isSeparate ?? false, ids: self.ids)
             }
         case .unpost: try await checked { try await store.unpost(document: call.id) }
         case .delete:
@@ -601,7 +604,7 @@ extension LocalBook {
     // MARK: Helpers
 
     /// "Accounts Receivable" or "Accounts Payable": the one used last, any other, or a new one.
-    private func holder(_ kind: BusinessKind, _ currency: String, in store: BookStore) async throws -> Guid {
+    func holder(_ kind: BusinessKind, _ currency: String, in store: BookStore) async throws -> Guid {
         let foreign = try await store.foreignAccounts(), own = try await self.currency(of: store)
         let all = Self.flat(try await store.accounts()).map(\.account)
         let usable = Set(all.filter { $0.accountType == kind.accountType && !$0.placeholder && (foreign[$0.guid]?.code ?? own) == currency }.map(\.guid))

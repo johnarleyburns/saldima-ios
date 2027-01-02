@@ -67,6 +67,7 @@ Egy számla módosításához tartsa rajta az ujját a listában, és koppintson
 - Kevesebb számlát könnyebb vezetni. Akkor vegyen fel újat, ha az összegét jelentésben szeretné látni.
 - Az a számla, amely csak másokat fog össze, maga nem fogad tranzakciót.
 - Rejtse el, amit már nem használ. A múltja megmarad.
+- Az országának megfelelő számlatükör, például a GnuCash sajátjai, így olvasható be: {{From a GnuCash file…}}.
 Az {{All accounts}} menüjében az {{Add starting accounts…}} számlákat ad hozzá élete egy másik részéhez, például egy vállalkozáshoz vagy egy bérbe adott házhoz. Ami már megvan, az úgy marad.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Minden, ami a banktól és importált fájlokból jön, itt vár: {{Review}}, é
 - {{Match}}: összeköti valamivel, ami már a könyvben van, hogy ne számítson kétszer.
 - {{Record payment}}: nyitott számlát egyenlít ki vele.
 - {{Skip}}: kihagyja. Innen hozhatja vissza: {{Skipped}}.
+- A {{Find it in the book…}} akkor jelenik meg, ha egy kártyán tartja az ujját. Jól jön, ha valami más napon szerepel a könyvben, például egy csekk.
 > Heti tíz perc könnyebb, mint egy egész nap márciusban.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Nincs elég ideje? Koppintson erre: {{Close}}, és őrizze meg a jelöléseket k
 - {{Enter what is missing}}: új tételt nyit a hiányzó összeggel, olyan díjhoz vagy kamathoz, amelyről csak a kivonat tud.
 - {{Show the entry}}: ha egy sort nyomva tart, megnyitja, hogy kijavíthassa.
 - {{With the accounts inside}}: olyan kivonathoz való, amely több számlára szól. Részvényeket is lehet egyeztetni: írja be, hány darabot mutat a bróker.
+- Hitelkártya után az app megkérdezi, rögzíti-e a befizetését.
 > Ha már csak néhány maradt, a {{Find what adds up}} minden kombinációt kipróbál, és megjelöli az egyezőt.
 @ difference, import, limits
 

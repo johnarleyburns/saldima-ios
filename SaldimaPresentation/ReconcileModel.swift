@@ -29,6 +29,9 @@ public final class ReconcileModel: Identifiable {
     public private(set) var isWorking = false
     public private(set) var isDone = false
 
+    /// What a card that was just reconciled is owed.
+    private(set) var due: (amount: String, day: Day)?
+
     private var day: Day
     private var typed = ""
     private var known: GetReconciliation.Reply?
@@ -58,6 +61,9 @@ public final class ReconcileModel: Identifiable {
     }
 
     public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
+
+    /// What is owed on the card now, for a payment.
+    public var dueText: String? { due.map { AmountText.text(Amount($0.amount)!, currency: currency) } }
 
     // MARK: The statement
 
@@ -245,6 +251,7 @@ public final class ReconcileModel: Identifiable {
             }
             return
         }
+        if finish, account.type == "CREDIT", let owed = wantedEnding.map({ -$0 }), owed > 0 { due = amount(owed).map { ($0.rawValue, day) } }
         isDone = true
         await onDone()
     }

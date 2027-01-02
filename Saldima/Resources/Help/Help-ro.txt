@@ -67,6 +67,7 @@ Ca să modificați un cont, țineți degetul pe el în listă și atingeți {{Ed
 - Mai puține conturi sunt mai ușor de ținut. Adăugați unul când vreți să îi vedeți totalul într-un raport.
 - Un cont care doar grupează altele nu primește el însuși tranzacții.
 - Ascundeți ce nu mai folosiți. Istoricul rămâne.
+- Un plan de conturi pentru țara dvs., cum sunt cele din GnuCash, se citește cu {{From a GnuCash file…}}.
 În meniul {{All accounts}}, {{Add starting accounts…}} adaugă conturi pentru altă parte a vieții, de exemplu o firmă sau o casă închiriată. Ce aveți rămâne așa cum este.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Tot ce vine de la bancă și din fișiere importate așteaptă la {{Review}} și
 - {{Match}}: o leagă de ceva aflat deja în registru, ca să nu conteze de două ori.
 - {{Record payment}}: achită cu ea o factură deschisă.
 - {{Skip}}: o omite. O puteți aduce înapoi de la {{Skipped}}.
+- {{Find it in the book…}} apare când țineți degetul pe un card. Ajută când ceva este în registru în altă zi, cum ar fi un cec.
 > Zece minute pe săptămână sunt mai ușoare decât o zi întreagă în martie.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Nu aveți destul timp? Atingeți {{Close}} și păstrați bifele pentru mai târ
 - {{Enter what is missing}}: deschide o înregistrare nouă cu suma rămasă, pentru un comision sau o dobândă pe care le știe doar extrasul.
 - {{Show the entry}}: când țineți apăsat un rând, îl deschide ca să îl puteți corecta.
 - {{With the accounts inside}}: pentru un extras care cuprinde mai multe conturi. Se pot reconcilia și acțiuni: scrieți câte spune brokerul că aveți.
+- După un card de credit sunteți întrebat dacă doriți să introduceți plata lui.
 > Dacă au rămas doar câteva, {{Find what adds up}} încearcă toate combinațiile și o bifează pe cea care se potrivește.
 @ difference, import, limits
 

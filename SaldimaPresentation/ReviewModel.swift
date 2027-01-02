@@ -6,6 +6,13 @@ import SaldimaClient
 import SaldimaCore
 
 /// One bank transaction waiting for a decision.
+/// Something in the book that a person can tie a bank transaction to.
+public struct Twin: Equatable, Identifiable, Sendable {
+    public let id: Guid
+    public let title: String
+    public let day: String
+}
+
 public struct ReviewRow: Equatable, Identifiable, Sendable {
     public enum Choice: Equatable, Sendable {
         /// Something already in the book looks like the same purchase.
@@ -391,6 +398,23 @@ public final class ReviewModel {
         guard let match = rows.first(where: { $0.id == id })?.item.possibleMatch else { return }
         await commit([.match(id, with: match.transactionId)])
     }
+
+    /// What the book has in the same account for the same amount, the nearest day first. For a check, say, that was paid weeks later.
+    public func twins(of id: Guid) async -> [Twin] {
+        guard let item = rows.first(where: { $0.id == id })?.item else { return [] }
+        let size = Amount(item.amount.rawValue.hasPrefix("-") ? String(item.amount.rawValue.dropFirst()) : item.amount.rawValue)
+        guard let size, let found = try? await tools.call(SearchTransactions(accountId: item.accountId, minAmount: size, maxAmount: size)).transactions else { return [] }
+        let isIn = AmountText.direction(item.amount) == .positive
+        return found.filter { one in
+            !one.voided && one.splits.contains {
+                $0.accountGuid == item.accountId && $0.reconcileState != .reconciled && (AmountText.direction($0.quantity ?? $0.amount) == .positive) == isIn
+            }
+        }
+        .sorted { item.date.days(to: $0.date) < item.date.days(to: $1.date) }
+        .map { .init(id: $0.guid, title: $0.description.isEmpty ? say("No description") : $0.description, day: when.day($0.date, now: clock.now())) }
+    }
+
+    public func match(_ id: Guid, with twin: Guid) async { await commit([.match(id, with: twin)]) }
 
     /// Ties everything that looks like a copy to what is in the book, the whole
     /// queue long. It adds nothing to the book.

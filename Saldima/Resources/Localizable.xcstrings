@@ -12916,6 +12916,293 @@
     }
    }
   },
+  "%@ is owed on %@.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ sind auf %@ offen."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ restent dus sur %@."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se deben %@ en %@."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ da pagare su %@."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ em aberto em %@."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ em dívida em %@."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ staat open op %@."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ skyldes på %@."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ skyldes på %@."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ är obetalt på %@."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ on maksamatta tilillä %@."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ do zapłaty na %@."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ zbývá zaplatit na %@."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ zostáva zaplatiť na %@."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ a tartozás itt: %@."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ de plătit pe %@."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Es deuen %@ a %@."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ zor da hemen: %@."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ duguje se na %@."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ се дугује на %@."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ се должи на %@."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ се дължат по %@."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ — долг по %@."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ — борг за %@."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ skola sąskaitoje %@."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ir parāds kontā %@."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ on võlgu kontol %@."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ οφείλονται στο %@."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ borç var: %@."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ borc var: %@."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ terutang di %@."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ còn nợ ở %@."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ مستحقة على %@."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ بدهی در %@."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ לתשלום ב%@."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ واجب الادا ہے: %@۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ बकाया है: %@।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ बाकी आहे: %@."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ बाँकी छ: %@।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ બાકી છે: %@."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ಬಾಕಿ ಇದೆ: %@."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ நிலுவை: %@."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ బకాయి ఉంది: %@."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@が未払いです（%@）。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 미납: %@."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 未还：%@。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 未還：%@。"
+     }
+    }
+   }
+  },
   "%@ is something else": {
    "extractionState": "manual",
    "localizations": {
@@ -190462,6 +190749,293 @@
     }
    }
   },
+  "Enter the payment": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zahlung eingeben"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saisir le paiement"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anotar el pago"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inserisci il pagamento"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lançar o pagamento"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Introduzir o pagamento"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Betaling invoeren"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Indtast betalingen"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Før betalingen"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "För in betalningen"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kirjaa maksu"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wpisz płatność"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zadat platbu"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zadať platbu"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fizetés rögzítése"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Introduceți plata"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Introdueix el pagament"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sartu ordainketa"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Unesi plaćanje"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Унеси плаћање"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Внеси плаќање"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Въвеждане на плащането"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ввести платёж"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ввести платіж"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Įvesti mokėjimą"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ievadīt maksājumu"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sisesta makse"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Καταχώριση πληρωμής"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ödemeyi gir"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ödənişi daxil et"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Masukkan pembayaran"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nhập khoản thanh toán"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أدخل الدفعة"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ثبت پرداخت"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הזנת התשלום"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ادائیگی درج کریں"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "भुगतान दर्ज करें"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पेमेंट नोंदवा"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "भुक्तानी प्रविष्ट गर्नुहोस्"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ચુકવણી દાખલ કરો"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಪಾವತಿ ನಮೂದಿಸಿ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "கட்டணத்தை உள்ளிடுங்கள்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "చెల్లింపు నమోదు చేయండి"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "支払いを入力"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "결제 입력"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "输入还款"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "輸入還款"
+     }
+    }
+   }
+  },
   "Enter the symbol of the shares.": {
    "extractionState": "manual",
    "localizations": {
@@ -210839,6 +211413,293 @@
     }
    }
   },
+  "Find it in the book…": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Im Buch suchen …"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chercher dans le livre…"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscarla en el libro…"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cerca nel libro…"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Procurar no livro…"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Procurar no livro…"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zoek in het boek…"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Find den i bogen…"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Finn den i boken…"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hitta den i boken…"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Etsi kirjasta…"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Znajdź w księdze…"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Najít v knize…"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nájsť v knihe…"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Keresés a könyvben…"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Căutați în registru…"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cerca-ho al llibre…"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bilatu liburuan…"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nađi u knjizi…"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Нађи у књизи…"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Најди во книгата…"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Търсене в книгата…"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Найти в книге…"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Знайти в книзі…"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rasti knygoje…"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Atrast grāmatā…"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Otsi raamatust…"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Εύρεση στο βιβλίο…"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Defterde bul…"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kitabda tap…"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cari di buku…"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tìm trong sổ…"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ابحث عنها في الدفتر…"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "یافتن در دفتر…"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "חיפוש בספר…"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "کتاب میں تلاش کریں…"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "बही में खोजें…"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "वहीत शोधा…"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "खाताबहीमा खोज्नुहोस्…"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ચોપડામાં શોધો…"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಪುಸ್ತಕದಲ್ಲಿ ಹುಡುಕಿ…"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "புத்தகத்தில் தேடுங்கள்…"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "పుస్తకంలో వెతకండి…"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿から探す…"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부에서 찾기…"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "在账簿中查找…"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "在帳簿中尋找…"
+     }
+    }
+   }
+  },
   "Find what adds up": {
    "extractionState": "manual",
    "localizations": {
@@ -218303,6 +219164,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "اس اکاؤنٹ سے"
+     }
+    }
+   }
+  },
+  "From a GnuCash file…": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aus einer GnuCash-Datei …"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Depuis un fichier GnuCash…"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desde un archivo de GnuCash…"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Da un file di GnuCash…"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De um arquivo do GnuCash…"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De um ficheiro do GnuCash…"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uit een GnuCash-bestand…"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fra en GnuCash-fil…"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fra en GnuCash-fil…"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Från en GnuCash-fil…"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash-tiedostosta…"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Z pliku GnuCash…"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ze souboru GnuCash…"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zo súboru GnuCash…"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash-fájlból…"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dintr-un fișier GnuCash…"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "D’un fitxer del GnuCash…"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash fitxategi batetik…"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Iz datoteke GnuCash…"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Из GnuCash датотеке…"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Од датотека на GnuCash…"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "От файл на GnuCash…"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Из файла GnuCash…"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "З файлу GnuCash…"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Iš „GnuCash“ failo…"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No GnuCash faila…"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCashi failist…"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Από αρχείο GnuCash…"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bir GnuCash dosyasından…"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash faylından…"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dari file GnuCash…"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Từ tệp GnuCash…"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "من ملف GnuCash…"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "از فایل GnuCash…"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "מקובץ GnuCash…"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash فائل سے…"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash फ़ाइल से…"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash फाइलमधून…"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash फाइलबाट…"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash ફાઇલમાંથી…"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash ಫೈಲ್‌ನಿಂದ…"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash கோப்பிலிருந்து…"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash ఫైల్ నుండి…"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCashのファイルから…"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash 파일에서…"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "从 GnuCash 文件…"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "從 GnuCash 檔案…"
      }
     }
    }
@@ -271398,6 +272546,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "بیک اپ رکھیں"
+     }
+    }
+   }
+  },
+  "Keep each line separate": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jede Zeile einzeln buchen"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Garder chaque ligne séparée"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mantener cada línea aparte"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tieni separata ogni riga"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manter cada linha separada"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manter cada linha separada"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elke regel apart houden"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hold hver linje for sig"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hold hver linje for seg"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Håll varje rad för sig"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pidä jokainen rivi erillään"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zachowaj każdy wiersz osobno"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ponechat každý řádek zvlášť"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ponechať každý riadok zvlášť"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Minden sor maradjon külön"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Păstrați fiecare rând separat"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mantén cada línia a part"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mantendu lerro bakoitza bereizita"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zadrži svaki redak zasebno"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Задржи сваки ред засебно"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Задржи го секој ред посебно"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Всеки ред поотделно"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Оставить каждую строку отдельно"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Залишити кожен рядок окремо"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Palikti kiekvieną eilutę atskirai"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paturēt katru rindu atsevišķi"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hoia iga rida eraldi"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Κάθε γραμμή χωριστά"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Her satırı ayrı tut"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hər sətri ayrıca saxla"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pisahkan setiap baris"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Giữ riêng từng dòng"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "إبقاء كل سطر على حدة"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هر سطر جدا بماند"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "להשאיר כל שורה בנפרד"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ہر سطر الگ رکھیں"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "हर पंक्ति अलग रखें"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "प्रत्येक ओळ वेगळी ठेवा"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "हरेक पङ्क्ति अलग राख्नुहोस्"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "દરેક લીટી અલગ રાખો"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಪ್ರತಿ ಸಾಲನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿಡಿ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ஒவ்வொரு வரியையும் தனியாக வைக்கவும்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ప్రతి వరుసను విడిగా ఉంచండి"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "明細を1行ずつ分けて記帳"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "각 줄을 따로 유지"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "每行单独保留"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "每行單獨保留"
      }
     }
    }
@@ -378483,6 +379918,293 @@
     }
    }
   },
+  "Otherwise, lines with the same category are added up in your book.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sonst werden Zeilen mit derselben Kategorie in deinem Buch zusammengezählt."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sinon, les lignes de la même catégorie sont additionnées dans votre livre."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Si no, las líneas de la misma categoría se suman en tu libro."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Altrimenti le righe con la stessa categoria vengono sommate nel tuo libro."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Senão, as linhas com a mesma categoria são somadas no seu livro."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Caso contrário, as linhas com a mesma categoria são somadas no seu livro."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anders worden regels met dezelfde categorie in je boek opgeteld."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ellers lægges linjer med samme kategori sammen i din bog."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ellers legges linjer med samme kategori sammen i boken din."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Annars läggs rader med samma kategori ihop i din bok."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muuten saman luokan rivit lasketaan yhteen kirjassasi."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "W przeciwnym razie wiersze z tą samą kategorią są w księdze sumowane."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jinak se řádky se stejnou kategorií ve vaší knize sečtou."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inak sa riadky s rovnakou kategóriou vo vašej knihe spočítajú."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Különben az azonos kategóriájú sorok összeadódnak a könyvében."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Altfel, rândurile cu aceeași categorie sunt adunate în registrul dvs."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Si no, les línies amb la mateixa categoria se sumen al vostre llibre."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bestela, kategoria bereko lerroak batu egiten dira zure liburuan."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inače se retci s istom kategorijom zbrajaju u vašoj knjizi."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Иначе се редови са истом категоријом сабирају у вашој књизи."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Инаку редовите со иста категорија се собираат во вашата книга."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Иначе редовете с една и съща категория се събират в книгата ви."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Иначе строки с одной категорией складываются в вашей книге."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Інакше рядки з однаковою категорією додаються у вашій книзі."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kitaip tos pačios kategorijos eilutės jūsų knygoje sudedamos."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Citādi rindas ar vienu kategoriju jūsu grāmatā tiek saskaitītas."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muidu liidetakse sama kategooria read su raamatus kokku."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Διαφορετικά, οι γραμμές με την ίδια κατηγορία αθροίζονται στο βιβλίο σας."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Yoksa aynı kategorideki satırlar defterinizde toplanır."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Əks halda eyni kateqoriyalı sətirlər kitabınızda toplanır."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jika tidak, baris dengan kategori yang sama dijumlahkan di buku Anda."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nếu không, các dòng cùng hạng mục được cộng lại trong sổ của bạn."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "وإلا تُجمع الأسطر ذات الفئة نفسها في دفترك."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "وگرنه سطرهای با دستهٔ یکسان در دفتر شما جمع می‌شوند."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "אחרת, שורות עם אותה קטגוריה מסוכמות יחד בספר שלך."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ورنہ ایک ہی زمرے کی سطریں آپ کی کتاب میں جمع کر دی جاتی ہیں۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "नहीं तो एक ही श्रेणी की पंक्तियाँ आपकी बही में जोड़ दी जाती हैं।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "नाहीतर एकाच श्रेणीच्या ओळी तुमच्या वहीत एकत्र जोडल्या जातात."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "नत्र एउटै श्रेणीका पङ्क्तिहरू तपाईंको खाताबहीमा जोडिन्छन्।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "નહીંતર સમાન શ્રેણીની લીટીઓ તમારા ચોપડામાં સરવાળો થાય છે."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಇಲ್ಲದಿದ್ದರೆ ಒಂದೇ ವರ್ಗದ ಸಾಲುಗಳನ್ನು ನಿಮ್ಮ ಪುಸ್ತಕದಲ್ಲಿ ಕೂಡಿಸಲಾಗುತ್ತದೆ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இல்லையெனில் ஒரே பிரிவின் வரிகள் உங்கள் புத்தகத்தில் கூட்டப்படும்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "లేకపోతే ఒకే వర్గం వరుసలు మీ పుస్తకంలో కలిపి కూడబడతాయి."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "オフの場合、同じ分類の行は帳簿で合計されます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "그렇지 않으면 같은 분류의 줄은 장부에서 합쳐집니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "否则，类别相同的行会在账簿中合计。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "否則，類別相同的行會在帳簿中合計。"
+     }
+    }
+   }
+  },
   "Overdue for more than a month": {
    "extractionState": "manual",
    "localizations": {
@@ -386232,6 +387954,293 @@
     }
    }
   },
+  "Pay the card?": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Karte bezahlen?"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Payer la carte ?"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Pagar la tarjeta?"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pagare la carta?"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pagar o cartão?"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pagar o cartão?"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kaart betalen?"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Betal kortet?"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Betale kortet?"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Betala kortet?"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Maksetaanko kortti?"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zapłacić kartę?"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zaplatit kartu?"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zaplatiť kartu?"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kifizeti a kártyát?"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plătiți cardul?"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voleu pagar la targeta?"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Txartela ordaindu?"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Platiti karticu?"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Платити картицу?"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Да се плати картичката?"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Плащане на картата?"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Оплатить карту?"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сплатити картку?"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apmokėti kortelę?"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apmaksāt karti?"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kas maksta kaart?"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Πληρωμή της κάρτας;"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kart ödensin mi?"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kart ödənilsin?"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bayar kartunya?"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trả thẻ?"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هل تريد سداد البطاقة؟"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "کارت پرداخت شود؟"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "לשלם את הכרטיס?"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "کارڈ ادا کریں؟"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कार्ड का भुगतान करें?"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कार्डचे पैसे भरायचे?"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कार्डको भुक्तानी गर्ने?"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "કાર્ડની ચુકવણી કરવી છે?"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಕಾರ್ಡ್ ಪಾವತಿಸಬೇಕೆ?"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "அட்டைக்குச் செலுத்தவா?"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "కార్డు చెల్లించాలా?"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "カードの支払いを入力しますか？"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "카드 대금을 낼까요?"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "要还信用卡吗？"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "要還信用卡嗎？"
+     }
+    }
+   }
+  },
   "Payable aging": {
    "extractionState": "manual",
    "localizations": {
@@ -388524,6 +390533,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "ادائیگی کی شرائط"
+     }
+    }
+   }
+  },
+  "Payment to %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zahlung an %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paiement à %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pago a %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pagamento a %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pagamento de %@"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pagamento de %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Betaling aan %@"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Betaling til %@"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Betaling til %@"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Betalning till %@"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Maksu: %@"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Płatność na %@"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Platba na %@"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Platba na %@"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fizetés ide: %@"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plată către %@"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pagament a %@"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ordainketa: %@"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plaćanje na %@"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Плаћање на %@"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Плаќање на %@"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Плащане към %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Платёж: %@"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Платіж: %@"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mokėjimas: %@"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Maksājums: %@"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Makse: %@"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Πληρωμή σε %@"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ödeme: %@"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ödəniş: %@"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pembayaran ke %@"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Thanh toán cho %@"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "دفعة إلى %@"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "پرداخت به %@"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "תשלום אל %@"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ادائیگی: %@"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "भुगतान: %@"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पेमेंट: %@"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "भुक्तानी: %@"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ચુકવણી: %@"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಪಾವತಿ: %@"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "கட்டணம்: %@"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "చెల్లింపు: %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@への支払い"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 결제"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "还款至 %@"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "還款至 %@"
      }
     }
    }
@@ -421816,6 +424112,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "%@ مطابقت ہوئی"
+     }
+    }
+   }
+  },
+  "Reconciled on %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abgeglichen am %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rapproché le %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conciliada el %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Riconciliata il %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conciliada em %@"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reconciliada em %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Afgestemd op %@"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Afstemt den %@"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Avstemt %@"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Avstämd %@"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Täsmäytetty %@"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uzgodniono %@"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Odsouhlaseno %@"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Odsúhlasené %@"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Egyeztetve: %@"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reconciliat la %@"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conciliat el %@"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Berdinkatuta: %@"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usklađeno %@"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Усаглашено %@"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Усогласено на %@"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Равнено на %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сверено %@"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Звірено %@"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Suderinta %@"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saskaņots %@"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kooskõlastatud %@"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Συμφωνήθηκε στις %@"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mutabakat: %@"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uzlaşdırılıb: %@"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Direkonsiliasi pada %@"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Đã đối chiếu ngày %@"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تمت التسوية في %@"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تطبیق‌شده در %@"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הותאם ב-%@"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "مفاہمت: %@"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "मिलान: %@"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "जुळवले: %@"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "मिलान: %@"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "મેળવણી: %@"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಹೊಂದಾಣಿಕೆ: %@"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "சரிபார்க்கப்பட்டது: %@"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "సరిపోల్చినది: %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@に照合済み"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@에 조정됨"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已于 %@ 对账"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "已於 %@ 對帳"
      }
     }
    }
@@ -501911,6 +504494,293 @@
     }
    }
   },
+  "Tap the one that it is. Nothing is added to your book.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tippe auf die passende Buchung. Deinem Buch wird nichts hinzugefügt."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Touchez celle qui correspond. Rien n’est ajouté à votre livre."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toca la que corresponde. No se añade nada a tu libro."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tocca quella giusta. Al tuo libro non viene aggiunto nulla."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toque na que corresponde. Nada é adicionado ao seu livro."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toque na que corresponde. Nada é adicionado ao seu livro."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tik op de juiste. Er wordt niets aan je boek toegevoegd."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tryk på den rigtige. Intet føjes til din bog."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Trykk på den riktige. Ingenting legges til i boken din."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tryck på den rätta. Inget läggs till i din bok."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Napauta oikeaa. Kirjaasi ei lisätä mitään."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stuknij właściwą. Do księgi nic nie zostanie dodane."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Klepněte na tu správnou. Do vaší knihy se nic nepřidá."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Klepnite na tú správnu. Do vašej knihy sa nič nepridá."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Koppintson a megfelelőre. A könyvébe semmi sem kerül be."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Atingeți tranzacția potrivită. Nu se adaugă nimic în registrul dvs."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toqueu el que correspon. No s’afegeix res al vostre llibre."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sakatu dagokiona. Ez da ezer gehitzen zure liburura."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dodirnite pravu. U vašu se knjigu ništa ne dodaje."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Додирните праву. У вашу књигу се ништа не додаје."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Допрете ја вистинската. Ништо не се додава во вашата книга."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Докоснете правилната. Нищо не се добавя в книгата ви."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Коснитесь подходящей. В книгу ничего не добавится."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Торкніться потрібної. До вашої книги нічого не додасться."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bakstelėkite tinkamą. Į jūsų knygą nieko nepridedama."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pieskarieties īstajam. Jūsu grāmatai nekas netiek pievienots."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Puuduta õiget. Su raamatusse ei lisata midagi."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Αγγίξτε τη σωστή. Δεν προστίθεται τίποτα στο βιβλίο σας."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Doğru olana dokunun. Defterinize hiçbir şey eklenmez."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Uyğun olana toxunun. Kitabınıza heç nə əlavə olunmur."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ketuk yang sesuai. Tidak ada yang ditambahkan ke buku Anda."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Chạm vào giao dịch đúng. Không có gì được thêm vào sổ của bạn."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اضغط على المعاملة المناسبة. لا يُضاف شيء إلى دفترك."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "روی مورد درست ضربه بزنید. چیزی به دفتر شما افزوده نمی‌شود."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הקישו על התנועה הנכונה. דבר לא נוסף לספר שלך."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "درست والے پر ٹیپ کریں۔ آپ کی کتاب میں کچھ شامل نہیں ہوتا۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सही वाले पर टैप करें। आपकी बही में कुछ नहीं जोड़ा जाता।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "योग्य व्यवहारावर टॅप करा. तुमच्या वहीत काहीही जोडले जात नाही."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "सही कारोबारमा ट्याप गर्नुहोस्। तपाईंको खाताबहीमा केही थपिँदैन।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "સાચા પર ટેપ કરો. તમારા ચોપડામાં કંઈ ઉમેરાતું નથી."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಸರಿಯಾದುದನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ. ನಿಮ್ಮ ಪುಸ್ತಕಕ್ಕೆ ಏನೂ ಸೇರುವುದಿಲ್ಲ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "சரியானதைத் தட்டுங்கள். உங்கள் புத்தகத்தில் எதுவும் சேர்க்கப்படாது."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "సరైనదాన్ని నొక్కండి. మీ పుస్తకంలో ఏమీ చేర్చబడదు."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "該当するものをタップしてください。帳簿には何も追加されません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "맞는 것을 탭하세요. 장부에는 아무것도 추가되지 않습니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "轻点对应的一笔。不会向账簿添加任何内容。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "點一下對應的一筆。不會向帳簿加入任何內容。"
+     }
+    }
+   }
+  },
   "Tax": {
    "extractionState": "manual",
    "localizations": {
@@ -540656,6 +543526,293 @@
     }
    }
   },
+  "The one used last": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das zuletzt benutzte"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le dernier utilisé"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La última usada"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "L’ultimo usato"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A última usada"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A última usada"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De laatst gebruikte"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den senest brugte"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Den som ble brukt sist"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det som användes senast"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Viimeksi käytetty"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ostatnio używane"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Naposledy použitý"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Naposledy použitý"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A legutóbb használt"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ultimul folosit"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "L’últim que es va fer servir"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erabilitako azkena"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zadnji korišteni"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Последњи коришћен"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Последната користена"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Последно използваната"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Последний использованный"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Останній використаний"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Paskutinė naudota"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pēdējais izmantotais"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Viimati kasutatud"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ο τελευταίος που χρησιμοποιήθηκε"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Son kullanılan"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Son istifadə olunan"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Yang terakhir dipakai"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tài khoản dùng gần nhất"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آخر حساب مستخدم"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آخرین مورد استفاده‌شده"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "האחרון שהיה בשימוש"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "آخری استعمال شدہ"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पिछली बार इस्तेमाल किया गया"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शेवटचे वापरलेले"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पछिल्लो पटक प्रयोग भएको"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "છેલ્લે વપરાયેલું"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಕೊನೆಯದಾಗಿ ಬಳಸಿದ್ದು"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "கடைசியாகப் பயன்படுத்தியது"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "చివరిగా వాడినది"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "前回使ったもの"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "마지막으로 사용한 계정"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "上次使用的"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "上次使用的"
+     }
+    }
+   }
+  },
   "The opening or the closing balance is not on the statement as it was given.": {
    "extractionState": "manual",
    "localizations": {
@@ -554141,6 +557298,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "ان شرائط والی انوائسز، بل، گاہک یا فروخت کنندگان ہیں، اس لیے انہیں حذف نہیں کیا جا سکتا۔"
+     }
+    }
+   }
+  },
+  "There are no accounts in this file.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In dieser Datei sind keine Konten."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Il n’y a pas de comptes dans ce fichier."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No hay cuentas en este archivo."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In questo file non ci sono conti."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não há contas neste arquivo."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não há contas neste ficheiro."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Er staan geen rekeningen in dit bestand."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Der er ingen konti i denne fil."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det er ingen kontoer i denne filen."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det finns inga konton i den här filen."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tässä tiedostossa ei ole tilejä."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "W tym pliku nie ma kont."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "V tomto souboru nejsou žádné účty."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "V tomto súbore nie sú žiadne účty."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ebben a fájlban nincsenek számlák."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nu există conturi în acest fișier."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No hi ha comptes en aquest fitxer."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fitxategi honetan ez dago konturik."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "U ovoj datoteci nema računa."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "У овој датотеци нема рачуна."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Во оваа датотека нема сметки."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В този файл няма сметки."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В этом файле нет счетов."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "У цьому файлі немає рахунків."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Šiame faile nėra sąskaitų."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Šajā failā nav kontu."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Selles failis pole kontosid."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Δεν υπάρχουν λογαριασμοί σε αυτό το αρχείο."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bu dosyada hesap yok."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bu faylda hesab yoxdur."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tidak ada akun di file ini."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Không có tài khoản nào trong tệp này."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا توجد حسابات في هذا الملف."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "در این فایل حسابی نیست."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "אין חשבונות בקובץ הזה."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اس فائل میں کوئی اکاؤنٹ نہیں۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "इस फ़ाइल में कोई खाता नहीं है।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "या फाइलमध्ये खाती नाहीत."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यो फाइलमा कुनै खाता छैन।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "આ ફાઇલમાં કોઈ ખાતાં નથી."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಈ ಫೈಲ್‌ನಲ್ಲಿ ಖಾತೆಗಳಿಲ್ಲ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இந்தக் கோப்பில் கணக்குகள் இல்லை."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఈ ఫైల్‌లో ఖాతాలు లేవు."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "このファイルには勘定科目がありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 파일에는 계정이 없습니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此文件中没有账户。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此檔案中沒有帳戶。"
      }
     }
    }
@@ -570213,6 +573657,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "یہ PDF پاس ورڈ سے لاک ہے۔ اسے کھولیں، نئی PDF میں چھاپیں، اور وہ چنیں۔"
+     }
+    }
+   }
+  },
+  "This account has no entry for %@ that is not reconciled yet.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dieses Konto hat keine Buchung über %@, die noch nicht abgeglichen ist."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce compte n’a pas d’opération de %@ qui ne soit pas encore rapprochée."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta cuenta no tiene ninguna transacción de %@ que esté sin conciliar."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo conto non ha transazioni di %@ ancora da riconciliare."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta conta não tem transação de %@ que ainda não esteja conciliada."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta conta não tem nenhuma transação de %@ por reconciliar."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deze rekening heeft geen transactie van %@ die nog niet is afgestemd."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Denne konto har ingen transaktion på %@, der ikke er afstemt endnu."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Denne kontoen har ingen transaksjon på %@ som ikke er avstemt ennå."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Det här kontot har ingen transaktion på %@ som inte är avstämd än."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tällä tilillä ei ole täsmäyttämätöntä tapahtumaa, jonka summa on %@."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "To konto nie ma transakcji na %@, która nie jest jeszcze uzgodniona."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tento účet nemá žádnou transakci na %@, která ještě není odsouhlasená."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tento účet nemá žiadnu transakciu na %@, ktorá ešte nie je odsúhlasená."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ennek a számlának nincs %@ összegű, még nem egyeztetett tranzakciója."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Acest cont nu are nicio tranzacție de %@ care să nu fie încă reconciliată."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aquest compte no té cap assentament de %@ que encara no estigui conciliat."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kontu honek ez du oraindik berdinkatu gabeko %@ zenbatekoko transakziorik."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ovaj račun nema transakciju od %@ koja još nije usklađena."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Овај рачун нема трансакцију од %@ која још није усаглашена."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Оваа сметка нема трансакција од %@ што сè уште не е усогласена."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Тази сметка няма транзакция за %@, която още не е равнена."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "На этом счёте нет операции на %@, которая ещё не сверена."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "На цьому рахунку немає транзакції на %@, яку ще не звірено."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Šioje sąskaitoje nėra dar nesuderintos %@ operacijos."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Šajā kontā nav %@ darījuma, kas vēl nav saskaņots."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sellel kontol pole %@ tehingut, mis poleks veel kooskõlastatud."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Αυτός ο λογαριασμός δεν έχει συναλλαγή %@ που να μην έχει συμφωνηθεί ακόμη."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bu hesapta henüz mutabık olmayan %@ tutarında işlem yok."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bu hesabda hələ uzlaşdırılmamış %@ məbləğində əməliyyat yoxdur."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Akun ini tidak punya transaksi sebesar %@ yang belum direkonsiliasi."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tài khoản này không có giao dịch %@ nào chưa đối chiếu."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا توجد في هذا الحساب معاملة بمبلغ %@ لم تُسوَّ بعد."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "این حساب تراکنشی به مبلغ %@ ندارد که هنوز تطبیق نشده باشد."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "בחשבון הזה אין תנועה על סך %@ שעדיין לא הותאמה."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اس اکاؤنٹ میں %@ کا کوئی ایسا لین دین نہیں جس کی مفاہمت باقی ہو۔"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "इस खाते में %@ का ऐसा कोई लेनदेन नहीं जिसका मिलान बाकी हो।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "या खात्यात %@ चा अजून न जुळवलेला व्यवहार नाही."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यो खातामा %@ को मिलान हुन बाँकी कारोबार छैन।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "આ ખાતામાં %@ ની હજી મેળવણી બાકી હોય એવી લેવડદેવડ નથી."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಈ ಖಾತೆಯಲ್ಲಿ ಇನ್ನೂ ಹೊಂದಾಣಿಕೆಯಾಗದ %@ ವ್ಯವಹಾರವಿಲ್ಲ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இந்தக் கணக்கில் இன்னும் சரிபார்க்கப்படாத %@ பரிவர்த்தனை இல்லை."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఈ ఖాతాలో ఇంకా సరిపోల్చని %@ లావాదేవీ లేదు."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この口座には、まだ照合していない%@の取引がありません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 계정에는 아직 조정되지 않은 %@ 거래가 없습니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此账户没有金额为 %@ 且尚未对账的交易。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此帳戶沒有金額為 %@ 且尚未對帳的交易。"
      }
     }
    }

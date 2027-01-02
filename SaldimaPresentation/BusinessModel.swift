@@ -447,8 +447,15 @@ public final class BusinessModel {
         return (day, one.due.flatMap(when.date) ?? day.addingTimeInterval(30 * 86_400))
     }
 
-    public func post(_ id: Guid, on day: Date, due: Date) async {
-        await move(id, .post(on: when.dayOf(day), due: when.dayOf(max(day, due))))
+    /// Where what is owed can stand. Somebody is only asked when there are several.
+    public func holders(_ one: Document) -> [(id: Guid, name: String)] {
+        let type = kind(of: one.id) == .invoice ? "RECEIVABLE" : "PAYABLE"
+        return (overview.overview?.accounts ?? []).filter { $0.type == type && !$0.placeholder && $0.currency == one.currency }.map { ($0.id, $0.name) }
+    }
+
+    public func post(_ id: Guid, on day: Date, due: Date, account: Guid? = nil, memo: String = "", isSeparate: Bool = false) async {
+        let step = MoveDocument.Step.post(on: when.dayOf(day), due: when.dayOf(max(day, due)))
+        await run { _ = try await $0.call(MoveDocument(id: id, step: step, accountId: account, memo: memo, isSeparate: isSeparate)) }
     }
 
     /// Of every kind, the newest first. "Invoice 1001, Example Client"

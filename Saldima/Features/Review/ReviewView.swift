@@ -173,6 +173,7 @@ struct ReviewCard: View {
     let row: ReviewRow
     let model: ReviewModel
     let pick: () -> Void
+    @State private var seeks = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
@@ -207,8 +208,10 @@ struct ReviewCard: View {
             Button("Skip", systemImage: "tray.and.arrow.down") { Task { await model.skip(row.id) } }
         }
         .contextMenu {
+            Button("Find it in the book\u{2026}", systemImage: "magnifyingglass") { seeks = true }
             Button("Skip", systemImage: "tray.and.arrow.down") { Task { await model.skip(row.id) } }
         }
+        .sheet(isPresented: $seeks) { TwinsView(row: row, model: model) }
     }
 
     @ViewBuilder private var choice: some View {
@@ -246,6 +249,45 @@ struct ReviewCard: View {
             Button("Skip") { Task { await model.skip(row.id) } }.tint(.secondary)
                 .accessibilityLabel(say("Skip \(row.title)"))
         }
+    }
+}
+
+/// What is in the book already for the same amount, on any day.
+private struct TwinsView: View {
+    let row: ReviewRow
+    let model: ReviewModel
+    @State private var twins: [Twin]?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(twins ?? []) { twin in
+                        Button {
+                            dismiss()
+                            Task { await model.match(row.id, with: twin.id) }
+                        } label: {
+                            SaldimaRow(title: twin.title, subtitle: twin.day) { EmptyView() } trailing: { Text(row.amount).font(.saldimaRowAmount) }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .combine)
+                    }
+                } footer: {
+                    if twins?.isEmpty == false { Text("Tap the one that it is. Nothing is added to your book.") }
+                }
+            }
+            .overlay {
+                if twins == nil { ProgressView() } else if twins?.isEmpty == true {
+                    ContentUnavailableView("Nothing found", systemImage: "magnifyingglass", description: Text(say("This account has no entry for \(row.amount) that is not reconciled yet.")))
+                }
+            }
+            .navigationTitle(row.title)
+            .navigationSubtitle(row.detail)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+        }
+        .task { twins = await model.twins(of: row.id) }
     }
 }
 

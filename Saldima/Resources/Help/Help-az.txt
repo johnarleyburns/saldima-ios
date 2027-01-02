@@ -69,6 +69,7 @@ Hesabı dəyişmək üçün siyahıda barmağınızı onun üstündə saxlayın 
 - Az hesabı aparmaq asandır. Yekununu hesabatda görmək istəyəndə yenisini əlavə edin.
 - Yalnız başqalarını qruplaşdıran hesab özü əməliyyat qəbul etmir.
 - Daha istifadə etmədiyinizi gizlədin. Tarixçəsi qalır.
+- Ölkəniz üçün hesablar planı, məsələn GnuCash ilə gələnlər, {{From a GnuCash file…}} ilə oxunur.
 {{All accounts}} menyusundakı {{Add starting accounts…}} həyatınızın başqa hissəsi üçün hesablar əlavə edir, məsələn, biznes və ya icarəyə verilən ev üçün. Mövcud olanlar olduğu kimi qalır.
 @ kinds, limits, merge
 
@@ -204,6 +205,7 @@ Bankınızdan və idxal edilən fayllardan gələn hər şey {{Review}} bölməs
 - {{Match}} onu kitabınızda artıq olan bir şeyə bağlayır ki, iki dəfə sayılmasın.
 - {{Record payment}} onunla ödənilməmiş fakturanı ödəyir.
 - {{Skip}} onu kənarda saxlayır. {{Skipped}} altından geri qaytara bilərsiniz.
+- {{Find it in the book…}} kartı basıb saxlayanda görünür. Çek kimi kitabda başqa gündə olanlar üçün faydalıdır.
 > Həftədə on dəqiqə mart ayında bütöv bir gündən asandır.
 @ match, customer-pays, transfer
 
@@ -228,6 +230,7 @@ Vaxt çatmır? {{Close}} düyməsinə toxunun və işarələri sonraya saxlayın
 - {{Enter what is missing}} qalan məbləğlə yeni yazılış açır, yalnız çıxarışın bildiyi komissiya və ya faiz üçün.
 - Sətrə toxunub saxlayanda görünən {{Show the entry}} onu açır ki, düzəldə biləsiniz.
 - {{With the accounts inside}} bir neçə hesabı əhatə edən bir çıxarış üçündür. Səhmləri də üzləşdirmək olar: brokerin dediyi sayı yazın.
+- Kredit kartından sonra onun ödənişini daxil etmək istəyib-istəmədiyiniz soruşulur.
 > Yalnız bir neçəsi qalıbsa, {{Find what adds up}} onların bütün kombinasiyalarını yoxlayır və uyğun gələni işarələyir.
 @ difference, import, limits
 

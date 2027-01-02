@@ -67,6 +67,7 @@ Saldima 使用的是副本。您的原檔案不會改變，除非您讓 Saldima 
 - 科目少一些更容易維護。想在報表中看到某項合計時，再新增一個。
 - 只用來歸類其他科目的科目，本身不接受交易。
 - 不再使用的就隱藏起來，歷史記錄會保留。
+- 您所在國家的會計科目表（例如 GnuCash 附帶的）可用{{From a GnuCash file…}}讀取。
 {{All accounts}}選單中的{{Add starting accounts…}}可為生活的另一部分加入科目，例如一門生意或一間出租房。已有的保持不變。
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Saldima 通過 FinTS 直接與德國銀行通訊，中間沒有任何第三方�
 - {{Match}}把它與帳簿中已有的一筆聯絡起來，避免重複計算。
 - {{Record payment}}用它來支付一張未結的發票或帳單。
 - {{Skip}}會將它擱置。您可以在{{Skipped}}中找回。
+- 按住一張卡片會出現{{Find it in the book…}}。當帳簿中記在另一天時很有用，例如支票。
 > 每週花十分鐘，比三月份花一整天輕鬆。
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Saldima 通過 FinTS 直接與德國銀行通訊，中間沒有任何第三方�
 - {{Enter what is missing}}會打開一筆已填好剩餘金額的新分錄，用於只有對帳單上才有的手續費或利息。
 - 長按一行並選擇{{Show the entry}}，即可打開並更正它。
 - {{With the accounts inside}}用於一張對帳單包含多個帳戶的情況。股票也可以對帳：請輸入券商顯示的持股數量。
+- 信用卡對帳後，會詢問是否輸入還款。
 > 如果只剩幾筆，{{Find what adds up}}會嘗試所有組合，並勾選正確的那一組。
 @ difference, import, limits
 

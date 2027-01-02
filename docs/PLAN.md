@@ -405,6 +405,17 @@ Found on December 31, 2026, when the 79 lines of the parity list were held again
   - private expenses in the books of a business, in the audit (`PrivateShops.swift`, and what was once booked as the owner's own).
   - receivable aging without customers who are no longer active, as in GnuCash 5.18.
 
+- [x] 7.16 What the settings of GnuCash 5.16 showed when they were gone through one by one (January 2, 2027):
+  - starting accounts from a file (`AccountsFile.swift`): the lists that come with GnuCash for 40 countries (all 454 files of 5.16 were read), what it writes with
+    "Export Accounts", or the accounts of a whole book, with their numbers and their places on the German return. The lists themselves, such as SKR03 and SKR04, are not
+    in the app: DATEV does not allow reprints, not even of parts;
+  - after a credit card was reconciled, its payment is offered, as GnuCash does;
+  - a bank transaction can be tied to any entry of the same amount in its account, on any day ("Find it in the book");
+  - an entry says on which day each side was reconciled;
+  - posting asks for the account when there are several, a memo, and whether each line stays by itself.
+  Left out on purpose: which accounts show a turned sign, red for negative amounts, debit and credit as column names, points set by themselves while typing, colors and lines of
+  the register, tips of the day, the folder of linked files, how long backups are kept, and an allowance for the fee of a cash machine when entries are matched.
+
 **How all of it is reached** (owner, December 30, 2026): the tab More lists every feature by name (`Feature.swift`), and the tab Find looks through features,
 accounts, reports and entries. A new page is not done before it is in `Feature`. What stood under Settings and on the front page still does.
 

@@ -736,8 +736,13 @@ public struct MoveDocument: ToolCall, Equatable {
 
     public let id: Guid
     public let step: Step
+    /// For `post`: where it is owed, words beside it, and whether each line stays by itself. Nil: as always.
+    public let accountId: Guid?
+    public let memo: String?
+    public let isSeparate: Bool?
 
-    public init(id: Guid, step: Step) {
+    public init(id: Guid, step: Step, accountId: Guid? = nil, memo: String? = nil, isSeparate: Bool? = nil) {
+        (self.accountId, self.memo, self.isSeparate) = (accountId, memo, isSeparate)
         self.id = id
         self.step = step
     }

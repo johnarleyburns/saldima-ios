@@ -67,6 +67,7 @@ Per cambiare un conto, tieni il dito su di esso nell’elenco e tocca {{Edit acc
 - Pochi conti sono più facili da tenere. Aggiungine uno quando vuoi vederne il totale in un resoconto.
 - Un conto che serve solo a raggruppare gli altri non riceve movimenti.
 - Nascondi ciò che non usi più. La sua storia resta.
+- Un piano dei conti del tuo paese, come quelli di GnuCash, si legge con {{From a GnuCash file…}}.
 {{Add starting accounts…}}, nel menu di {{All accounts}}, aggiunge conti per un’altra parte della tua vita, come un’attività o una casa in affitto. Quello che hai resta com’è.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Tutto ciò che viene dalla banca e dai file importati aspetta in {{Review}}, e c
 - {{Match}} lo lega a qualcosa che è già nel tuo libro, così non conta due volte.
 - {{Record payment}} paga con esso una fattura aperta.
 - {{Skip}} lo lascia fuori. Puoi riprenderlo in {{Skipped}}.
+- {{Find it in the book…}} appare tenendo premuta una scheda. Serve quando nel libro c’è in un altro giorno, come un assegno.
 > Dieci minuti alla settimana sono più facili di una giornata intera a marzo.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Non hai tempo? Tocca {{Close}} e tieni le spunte per dopo.
 - {{Enter what is missing}} apre una nuova registrazione con l’importo che resta, per una commissione o interessi che solo l’estratto conto conosce.
 - {{Show the entry}}, tenendo premuta una riga, la apre così puoi correggerla.
 - {{With the accounts inside}} serve per un estratto conto che copre più conti. Anche le azioni si possono riconciliare: scrivi quante ne hai secondo il broker.
+- Dopo una carta di credito ti viene chiesto se vuoi inserire il suo pagamento.
 > Se ne restano pochi, {{Find what adds up}} prova ogni combinazione e spunta quella giusta.
 @ difference, import, limits
 

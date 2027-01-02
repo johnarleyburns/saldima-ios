@@ -69,6 +69,7 @@ Lai mainītu kontu, sarakstā turiet uz tā pirkstu un pieskarieties {{Edit acco
 - Mazāk kontu ir vieglāk uzturēt. Pievienojiet kontu, kad vēlaties redzēt tā kopsummu pārskatā.
 - Konts, kas tikai grupē citus, pats darījumus nepieņem.
 - Paslēpiet to, ko vairs nelietojat. Tā vēsture paliek.
+- Jūsu valsts kontu plānu, piemēram, no GnuCash, nolasa ar {{From a GnuCash file…}}.
 {{Add starting accounts…}}, izvēlnē {{All accounts}}, pievieno kontus citai jūsu dzīves daļai, piemēram, uzņēmumam vai izīrētai mājai. Tas, kas jums ir, paliek, kā ir.
 @ kinds, limits, merge
 
@@ -204,6 +205,7 @@ Viss no jūsu bankas un importētajiem failiem gaida sadaļā {{Review}} un tiek
 - {{Match}} to sasaista ar kaut ko, kas jau ir jūsu grāmatā, lai tas netiktu ieskaitīts divreiz.
 - {{Record payment}} ar to apmaksā neapmaksātu rēķinu.
 - {{Skip}} to izlaiž. Atgūt to varat pie {{Skipped}}.
+- {{Find it in the book…}} parādās, turot pirkstu uz kartītes. Tas palīdz, ja grāmatā ir cita diena, piemēram, čekam.
 > Desmit minūtes nedēļā ir vieglāk nekā visa diena martā.
 @ match, customer-pays, transfer
 
@@ -228,6 +230,7 @@ Nepietiek laika? Pieskarieties {{Close}} un paturiet atzīmes vēlākam laikam.
 - {{Enter what is missing}} atver jaunu ierakstu ar atlikušo summu, komisijai vai procentiem, ko zina tikai izraksts.
 - {{Show the entry}}, kad pieskaraties rindai un turat, atver to, lai varētu izlabot.
 - {{With the accounts inside}} ir vienam izrakstam, kas aptver vairākus kontus. Var saskaņot arī akcijas: ierakstiet, cik to jums ir pēc brokera datiem.
+- Pēc kredītkartes jums jautā, vai vēlaties ievadīt tās maksājumu.
 > Ja atlikuši tikai daži, {{Find what adds up}} izmēģina visas to kombinācijas un atzīmē to, kas der.
 @ difference, import, limits
 

@@ -12,7 +12,7 @@ third=(testScreensPassApplesAccessibilityCheck testDarkScreensPassApplesAccessib
     testSharesAreBoughtAndSold testSharePricesComeFromTheInternet testAEuroAccountPaysInDollars testAnInvoiceInAnotherCurrency testAPriceMakesEurosCount
     testAFileOfQuickenComesInWhole testSomebodySaysWhatTheColumnsAre testAGermanReturnAndAnAccountThatIsSorted)
 fourth=(testEverythingIsUnderMoreAndCanBeFound testAnAmountIsAFormula testChecksArePrinted testABudgetIsMadeAndChanged
-    testAnAccountIsAddedAndDeleted testADepositPaysAnInvoiceOnTheCashBasis testAReceiptStartsWithAPhoto testTheRentIsPlannedAndEntered)
+    testAnAccountIsAddedAndDeleted testADepositPaysAnInvoiceOnTheCashBasis testAReceiptStartsWithAPhoto testTheRentIsPlannedAndEntered testACardIsReconciledAndPaid)
 part=(-skip-testing:SaldimaTapTests/StoreScreens)
 for name in "${first[@]}" "${third[@]}" "${fourth[@]}"; do
     grep -q "func $name()" SaldimaTapTests/TapTests.swift || { echo "there is no $name any more"; exit 1; }
@@ -57,11 +57,19 @@ watch_app > quiet.log 2>&1 &
 watcher=$!
 # The simulator sometimes stalls for minutes, so a test that fails gets a second go. The
 # first failure stays in the log, with its steps and its pictures: look at it, too.
-xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$phone" \
-    "${part[@]}" -retry-tests-on-failure -test-iterations 2 -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
-    -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -maximum-test-execution-time-allowance 1500 \
-    > taps.log 2>&1
-result=$?
+for try in 1 2; do
+    rm -rf taps.xcresult
+    xcodebuild test -project Saldima.xcodeproj -scheme TapTests -destination "id=$phone" \
+        "${part[@]}" -retry-tests-on-failure -test-iterations 2 -resultBundlePath taps.xcresult CODE_SIGNING_ALLOWED=NO \
+        -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -maximum-test-execution-time-allowance 1500 \
+        > taps.log 2>&1
+    result=$?
+    # Sometimes the simulator gives up before the first test. That says nothing about the app.
+    if [ "$result" -eq 0 ] || grep -q "^Test Case .*started" taps.log || ! grep -q "preparing to run tests" taps.log; then break; fi
+    echo "The simulator gave up before the first test, try $try"
+    xcrun simctl shutdown "$phone" || true
+    xcrun simctl bootstatus "$phone" -b >/dev/null || true
+done
 kill "$watcher" 2>/dev/null
 head -c 30000 quiet.log
 # The last steps of a test that failed.

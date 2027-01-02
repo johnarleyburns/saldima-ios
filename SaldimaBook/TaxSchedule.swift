@@ -20,7 +20,7 @@ public struct TaxFiler: Equatable, Sendable {
 }
 
 /// Where an account goes on the return.
-public struct TaxMark: Equatable, Sendable {
+public struct TaxMark: Hashable, Sendable {
     /// Three or four digits, or empty when none was chosen.
     public var code: String
     /// Which one of several forms.

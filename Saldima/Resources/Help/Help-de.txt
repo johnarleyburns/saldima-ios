@@ -67,6 +67,7 @@ Um ein Konto zu ändern, halte in der Liste den Finger darauf und tippe auf {{Ed
 - Wenige Konten sind leichter zu pflegen. Lege eins an, wenn du seine Summe in einem Bericht sehen willst.
 - Ein Konto, das nur andere zusammenfasst, nimmt selbst keine Buchungen auf.
 - Verstecke, was du nicht mehr brauchst. Seine Geschichte bleibt erhalten.
+- Kontenrahmen für dein Land, etwa die von GnuCash, liest {{From a GnuCash file…}} ein.
 {{Add starting accounts…}} im Menü von {{All accounts}} fügt Konten für einen weiteren Teil deines Lebens hinzu, etwa ein Geschäft oder ein vermietetes Haus. Was du hast, bleibt, wie es ist.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Alles von deiner Bank und aus importierten Dateien wartet unter {{Review}} und z
 - {{Match}} verbindet den Umsatz mit einer Buchung, die schon da ist, damit er nicht doppelt zählt.
 - {{Record payment}} bezahlt damit eine offene Rechnung.
 - {{Skip}} lässt ihn weg. Unter {{Skipped}} holst du ihn zurück.
+- {{Find it in the book…}} erscheint, wenn du eine Karte gedrückt hältst. Das hilft, wenn etwas an einem anderen Tag im Buch steht, etwa ein Scheck.
 > Zehn Minuten in der Woche sind leichter als ein ganzer Tag im März.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Keine Zeit mehr? Tippe auf {{Close}} und behalte die Haken für später.
 - {{Enter what is missing}} öffnet eine neue Buchung mit dem Betrag, der übrig ist, für eine Gebühr oder Zinsen, die nur der Auszug kennt.
 - {{Show the entry}}, wenn du eine Zeile gedrückt hältst, öffnet sie, damit du sie berichtigen kannst.
 - {{With the accounts inside}} ist für einen Auszug, der mehrere Konten umfasst. Auch Aktien lassen sich abstimmen: Gib ein, wie viele du laut Bank hast.
+- Nach einer Kreditkarte wirst du gefragt, ob du ihre Zahlung eingeben willst.
 > Fehlen nur noch wenige, probiert {{Find what adds up}} jede Kombination davon durch und hakt die passende ab.
 @ difference, import, limits
 
