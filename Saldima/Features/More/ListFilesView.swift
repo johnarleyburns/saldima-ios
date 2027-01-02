@@ -72,17 +72,19 @@ private struct TableFile: FileDocument {
     func fileWrapper(configuration _: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
 
-/// Accounts, prices, customers or vendors from a table.
+/// Accounts, prices, customers or vendors from a table, or whole entries from another program.
 struct ListImportView: View {
+    let app: AppModel
     @State var model: ListImportModel
     @State private var isPicking = false
+    @State private var placing: ListImportModel.Place?
 
     var body: some View {
         Form {
             Section {
-                Picker("What", selection: Binding(get: { model.list }, set: { list in Task { await model.choose(list) } })) {
-                    ForEach(TakeList.List.allCases, id: \.self) { Text(ListImportModel.title(of: $0)).tag($0) }
-                }
+                if !model.isForEntries { Picker("What", selection: Binding(get: { model.list }, set: { list in Task { await model.choose(list) } })) {
+                    ForEach(TakeList.List.allCases.filter { $0 != .entries }, id: \.self) { Text(ListImportModel.title(of: $0)).tag($0) }
+                } }
                 Button(model.isRead ? say("Choose another file") : say("Choose a file")) { isPicking = true }
             } footer: {
                 if !model.isRead { Text(ListImportModel.columns(of: model.list)) }
@@ -92,17 +94,19 @@ struct ListImportView: View {
                 Section { Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem) }
             }
             if model.isRead, model.outcome == nil {
-                if model.list == .prices { choices }
+                if model.list == .prices || model.asksForDates { choices }
+                if !model.places.isEmpty { places }
                 Section(say("\(count: model.usable) of \(count: model.rows.count) to add")) {
-                    ForEach(model.rows) { row in
+                    ForEach(model.rows.prefix(Self.most)) { row in
                         SaldimaRow(title: row.title, subtitle: row.summary) { EmptyView() } trailing: { EmptyView() }
                             .foregroundStyle(row.isUsable ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                             .accessibilityElement(children: .combine)
                     }
+                    if model.rows.count > Self.most { Text(verbatim: "\u{2026}").foregroundStyle(.secondary).accessibilityHidden(true) }
                 }
             }
         }
-        .navigationTitle("Import lists from CSV")
+        .navigationTitle(model.isForEntries ? say("Import entries") : say("Import lists from CSV"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -113,12 +117,36 @@ struct ListImportView: View {
         .announces(model.problem)
         .fileImporter(isPresented: $isPicking, allowedContentTypes: [.item]) { result in
             guard case .success(let url) = result else { return }
-            Task { await model.read(await BookFile.contents(of: url)) }
+            Task { await model.read(await BookFile.contents(of: url), named: url.lastPathComponent) }
+        }
+        .sheet(item: $placing) { place in
+            CategoryPicker(app: app, title: place.title) { model.choices(search: $0) } choose: { account in Task { await model.put(place.id, in: account) } }
         }
         .task {
             #if DEBUG
-            if TapTestBook.isWanted { await model.read(TapTestBook.accountList) }
+            if TapTestBook.isWanted, !model.isRead { await model.read(model.isForEntries ? TapTestBook.quicken : TapTestBook.accountList, named: "Home.qif") }
             #endif
+        }
+    }
+
+    /// A book of many years has thousands of them, and the count above says it all.
+    private static let most = 200
+
+    private var places: some View {
+        Section {
+            ForEach(model.places) { place in
+                Button { placing = place } label: {
+                    SaldimaRow(title: place.title, subtitle: place.goes) { EmptyView() } trailing: {
+                        if !place.isKnown { Image(systemName: "exclamationmark.triangle").foregroundStyle(Color.saldimaWarning).accessibilityHidden(true) }
+                    }
+                }
+                .buttonStyle(.plain)
+                .disabled(model.isWorking)
+            }
+        } header: {
+            Text("Accounts in the file")
+        } footer: {
+            Text("Tap one to put it into another account of your book.")
         }
     }
 
@@ -136,7 +164,7 @@ struct ListImportView: View {
                     ForEach(model.units) { Text(model.name(of: $0)).tag(UnitCard?.some($0)) }
                 }
             }
-            Toggle("Replace prices in the book", isOn: Binding(get: { model.replacesPrices }, set: { replaces in Task { await model.setReplaces(replaces) } }))
+            if model.list == .prices { Toggle("Replace prices in the book", isOn: Binding(get: { model.replacesPrices }, set: { replaces in Task { await model.setReplaces(replaces) } })) }
         }
     }
 }

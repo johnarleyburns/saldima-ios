@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Foundation
+import Synchronization
 import Testing
 
 import SaldimaBook
@@ -173,6 +174,46 @@ struct PlansTests {
         #expect(plans.all.first?.plan.isPlain == true && plans.all.first?.amount == "$40.00")
     }
 
+    @Test("shares bought each month: the price is asked for, and says how many there are")
+    func shares() async throws {
+        let made = Mutex<Guid?>(nil)
+        try await phone.addBook { store, _ in
+            let list = Data("Type,Full Account Name,Account Name,Symbol,Namespace\nSTOCK,Assets:Acme,Acme,ACME,OTHER\n".utf8)
+            try await store.saveSecurity(nil, as: .init(ref: .init(space: "OTHER", id: "ACME"), name: "Acme Inc", isin: "", parts: 10_000, symbol: ""))
+            _ = try await store.take(.accounts, list, isTrial: false, ids: phone.ids)
+            let id = try await store.accounts().flatMap(\.children).first { $0.name == "Acme" }?.guid
+            made.withLock { $0 = id }
+        }
+        let acme = try #require(made.withLock { $0 }), tools = phone.tools
+        let cache = SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32))
+        let overview = OverviewModel(tools: tools, cache: cache, clock: phone.clock, when: phone.when)
+        await overview.refresh()
+        let bank = try #require(overview.overview?.accounts.first { $0.type == "BANK" }).id
+        let plans = PlansModel(tools: tools, overview: overview, clock: phone.clock, when: phone.when)
+        let form = EntryModel(in: nil, repeats: RepeatModel(when: phone.when), tools: tools, overview: overview, cache: cache, clock: phone.clock, ids: phone.ids, when: phone.when)
+        form.kind = .transfer
+        (form.what, form.amount) = ("Savings plan", "100")
+        #expect(form.choices(for: .other, search: "Acme").sections.flatMap(\.rows).map(\.id) == [acme])
+        form.choose(bank, for: .money)
+        form.choose(acme, for: .other)
+        form.pickedDate = try #require(phone.when.date(of: Day("2027-06-10")!))
+        #expect(form.canSave)
+        await form.save()
+        #expect(form.isSaved && form.problem == nil)
+        await plans.load()
+        let row = try #require(plans.due.first)
+        #expect(row.plan.canEnter && row.plan.asks == ["ACME (USD)"] && !row.isReady && !plans.canEnter(row))
+        plans["ACME (USD)", of: row] = "33.33"
+        await plans.enter(row)
+        #expect(plans.problem == nil && plans.due.isEmpty)
+        // 100 / 33.33, to a ten-thousandth.
+        #expect(try await tools.call(GetHolding(acme, day: Day("2027-06-16")!, count: nil, currency: "USD")).held == "3.0003")
+        // An entry of its own cannot have shares here.
+        let single = EntryModel(in: nil, tools: tools, overview: overview, cache: cache, clock: phone.clock, ids: phone.ids, when: phone.when)
+        single.kind = .transfer
+        #expect(single.choices(for: .other, search: "Acme").sections.isEmpty)
+    }
+
     @Test("a loan is three numbers, and each payment has its own interest")
     func loan() async throws {
         let desk = try await desk(), plans = desk.plans
@@ -215,7 +256,7 @@ struct PlansTests {
         await plans.load()
         let form = try change(desk, "Gym"), repeats = try #require(form.repeats)
         #expect(!form.isNew && !form.hasChanges && !form.canSave && form.amount == "30.00" && form.kind == .expense)
-        #expect(repeats.canChange && repeats.second == 20 && repeats.ending == .afterTimes && repeats.times == 5)
+        #expect(repeats.second == 20 && repeats.ending == .afterTimes && repeats.times == 5)
         (repeats.isOn, repeats.name, form.amount) = (false, "Sports", "35")
         #expect(form.canSave)
         await form.save()
@@ -250,13 +291,23 @@ struct PlansTests {
         ]
         for (first, rules) in all {
             let model = RepeatModel(plan(from: first, rules), when: phone.when)
-            #expect(model.canChange && !model.hasChanges, "\(first)")
+            #expect(model.often != .several && !model.hasChanges, "\(first)")
             #expect(model.rules(from: Day(first)!) == rules, "\(first)")
         }
-        // Three in a month is more than the form can say, and stays.
+        // Three in a month take a list of rules.
         let three = [rule(.month, "2027-01-01"), rule(.month, "2027-01-10"), rule(.month, "2027-01-20")]
         let model = RepeatModel(plan(from: "2027-01-01", three), when: phone.when)
-        #expect(!model.canChange && model.rules(from: Day("2027-01-01")!) == three)
+        #expect(model.often == .several && !model.hasChanges && model.rules(from: Day("2027-01-01")!) == three)
+        model.change(1, period: .nthWeekday, every: 2)
+        model.removeRule(at: 2)
+        #expect(model.hasChanges && model.rules(from: Day("2027-01-01")!) == [three[0], rule(.nthWeekday, "2027-01-10", 2)])
+        #expect(model.title(.nthWeekday, of: model.rules[1]) == "Monthly: Second Sunday")
+        // What was chosen so far begins the list, and a rule that the day cannot keep becomes a plain one.
+        let other = RepeatModel(plan(from: "2027-01-31", [rule(.endOfMonth, "2027-01-31")]), when: phone.when)
+        other.choose(.several, from: Day("2027-01-31")!)
+        #expect(other.rules == [rule(.endOfMonth, "2027-01-31")])
+        other.change(0, start: other.date(of: rule(.month, "2027-02-10")))
+        #expect(other.rules == [rule(.month, "2027-02-10")])
     }
 
     private func plan(from first: String, _ rules: [Plan.Rule]) -> Plan {

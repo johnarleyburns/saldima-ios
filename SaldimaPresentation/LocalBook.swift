@@ -438,36 +438,71 @@ public actor LocalBook: ToolCaller {
             guard parts.count == 3, let transaction = Guid(parts[1]), let split = Guid(parts[2]) else { return nil }
             return (parts[0], transaction, split)
         }
+        var members: Set<Guid> = [account.guid], names: [Guid: String] = [:]
+        if call.choices?.inside == true {
+            let units = try await store.foreignAccounts(), whole = Self.flat(try await store.accounts()).first { $0.account.guid == account.guid }?.account
+            let inside = Self.flat(whole?.children ?? []).map(\.account)
+            guard foreign?.isCurrency != false, inside.allSatisfy({ units[$0.guid]?.code == foreign?.code }) else {
+                throw Self.invalid(say("The accounts inside are not all in the same currency."))
+            }
+            members.formUnion(inside.map(\.guid))
+            names = Dictionary(uniqueKeysWithValues: inside.map { ($0.guid, $0.name) })
+        }
+        let units = members.count > 1 ? try await store.foreignAccounts() : [:]
         let entries = try await store.transactions().flatMap { transaction in
             transaction.splits.compactMap { split -> Entry? in
-                guard split.accountGuid == account.guid else { return nil }
+                guard members.contains(split.accountGuid) else { return nil }
                 let id = split.guid ?? transaction.guid
                 return Entry(
-                    transaction: transaction, split: split, id: id, amount: foreign.map { $0.amounts[id] ?? .zero } ?? split.value)
+                    transaction: transaction, split: split, id: id, amount: (units[split.accountGuid] ?? foreign).map { $0.amounts[id] ?? .zero } ?? split.value)
             }
         }
         .sorted { $0.key > $1.key }
         let balance = try entries.reduce(Money.zero) { try Self.sum($0, $1.amount) }
 
         let limit = max(1, call.limit ?? 50)
+        if let choices = call.choices, choices != .init() {
+            var left = balance, known: [(entry: Entry, after: Money)] = []
+            for entry in entries {
+                known.append((entry, left))
+                left = try Self.sum(left, entry.amount.negated())
+            }
+            let finding = Finding(
+                from: choices.from?.rawValue, to: choices.to?.rawValue, least: try choices.least.map { try Money.parseExact($0.rawValue) },
+                most: try choices.most.map { try Money.parseExact($0.rawValue) }, states: choices.state.map { [$0] })
+            let worded = choices.words.isEmpty ? nil : Set(try await store.find(Finding(words: choices.words, accounts: members), limit: .max).map(\.transaction.guid))
+            known = known.filter { one in
+                let day = one.entry.transaction.date.prefix(10)
+                return finding.fits(one.entry.split) && worded?.contains(one.entry.transaction.guid) != false && finding.from.map { day >= $0 } != false && finding.to.map { day <= $0 } != false
+            }
+            switch choices.order {
+            case .newest: break
+            case .oldest: known.reverse()
+            case .largest:
+                func size(_ money: Money) -> Money { money.num < 0 ? money.negated() : money }
+                known = known.enumerated().sorted { one, other in
+                    let difference = (try? Money.subtract(size(one.element.entry.amount), size(other.element.entry.amount)))?.num ?? 0
+                    return difference == 0 ? one.offset < other.offset : difference > 0
+                }.map(\.element)
+            case .description:
+                known = known.enumerated().sorted { one, other in
+                    let found = one.element.entry.transaction.description.localizedCaseInsensitiveCompare(other.element.entry.transaction.description)
+                    return found == .orderedSame ? one.offset < other.offset : found == .orderedAscending
+                }.map(\.element)
+            }
+            let start = min(call.cursor.flatMap { Int($0) } ?? 0, known.count), page = known[start...].prefix(limit)
+            var rows: [AccountActivity.Entry] = []
+            for one in page { if let row = try await row(one.entry.transaction, one.entry.split, one.entry.id, one.entry.amount, one.after, foreign, store, in: names[one.entry.split.accountGuid]) { rows.append(row) } }
+            return AccountActivity(
+                accountId: account.guid, currency: foreign?.code ?? currency, balance: try Self.text(balance, in: foreign), creditNormal: Kind(account.accountType).isCreditNormal,
+                entries: rows, nextCursor: start + page.count < known.count ? String(start + page.count) : nil)
+        }
         let start = after.map { after in entries.firstIndex { $0.key < after } ?? entries.count } ?? 0
         let page = entries[start...].prefix(limit)
         var running = try entries[start...].reduce(Money.zero) { try Self.sum($0, $1.amount) }
         var rows: [AccountActivity.Entry] = []
         for entry in page {
-            let others = entry.transaction.splits.filter { $0.guid != entry.split.guid }
-            var counter: AccountActivity.CounterAccount?
-            if entry.transaction.splits.count == 2, let other = others.first?.accountGuid,
-               let name = try await store.account(other)?.name {
-                counter = .init(id: other, name: name)
-            }
-            guard let day = Day(String(entry.transaction.date.prefix(10))) else { continue }
-            rows.append(.init(
-                transactionId: entry.transaction.guid, splitId: entry.id, date: day,
-                description: entry.transaction.description, amount: try Self.text(entry.amount, in: foreign),
-                runningBalance: try Self.text(running, in: foreign), reconcileState: Self.state(entry.split),
-                counterAccount: counter, hasReceipt: Self.hasReceipt(entry.transaction),
-                voided: entry.transaction.voided))
+            if let row = try await row(entry.transaction, entry.split, entry.id, entry.amount, running, foreign, store) { rows.append(row) } else { continue }
             running = try Self.sum(running, entry.amount.negated())
         }
         return AccountActivity(
@@ -476,6 +511,20 @@ public actor LocalBook: ToolCaller {
             nextCursor: start + page.count < entries.count ? page.last?.cursor : nil,
             // Only with the first page.
             balances: call.cursor == nil ? try balances(entries.map { ($0.transaction.date, $0.split.reconcileState, $0.amount) }, in: foreign) : nil)
+    }
+
+    private func row(
+        _ transaction: StoredTransaction, _ split: StoredSplit, _ id: Guid, _ amount: Money, _ after: Money, _ foreign: ForeignAccount?, _ store: BookStore, in place: String? = nil
+    ) async throws -> AccountActivity.Entry? {
+        let others = transaction.splits.filter { $0.guid != split.guid }
+        var counter: AccountActivity.CounterAccount?
+        if transaction.splits.count == 2, let other = others.first?.accountGuid, let name = try await store.account(other)?.name { counter = .init(id: other, name: name) }
+        guard let day = Day(String(transaction.date.prefix(10))) else { return nil }
+        var row = AccountActivity.Entry(
+            transactionId: transaction.guid, splitId: id, date: day, description: transaction.description, amount: try Self.text(amount, in: foreign),
+            runningBalance: try Self.text(after, in: foreign), reconcileState: Self.state(split), counterAccount: counter, hasReceipt: Self.hasReceipt(transaction), voided: transaction.voided)
+        row.inside = place
+        return row
     }
 
     /// The newest first.

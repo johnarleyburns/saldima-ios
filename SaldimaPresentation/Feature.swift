@@ -6,7 +6,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
     case reports, taxReport, severalReports
     case invoices, customers, vendors, employees, jobs, salesTaxes, terms, business, importInvoices, depreciation
     case scheduled, budget, loan
-    case importStatements, reconcile, checks, banks
+    case importStatements, importEntries, reconcile, checks, banks
     case accounts, prices, securities, links, yearClosing, check, bookOptions
     case copy, backup, file, exportLists, importLists
     case assistant
@@ -27,7 +27,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
             Group(title: say("Reports"), features: [.reports, .taxReport, .severalReports]),
             Group(title: say("Business"), features: [.invoices, .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .depreciation]),
             Group(title: say("Planning"), features: [.scheduled, .budget, .loan]),
-            Group(title: say("Bank and cash"), features: [.importStatements, .reconcile, .checks, .banks]),
+            Group(title: say("Bank and cash"), features: [.importStatements, .importEntries, .reconcile, .checks, .banks]),
             Group(title: say("Book"), features: [.accounts, .prices, .securities, .links, .yearClosing, .check, .bookOptions]),
             Group(title: say("Files"), features: [.copy, .backup, .file, .exportLists, .importLists]),
             Group(title: say("Help from outside"), features: [.assistant]),
@@ -53,6 +53,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .budget: say("Budget")
         case .loan: say("Loan calculator")
         case .importStatements: say("Import statements")
+        case .importEntries: say("Import entries")
         case .reconcile: say("Reconcile")
         case .checks: say("Print checks")
         case .banks: say("Linked banks")
@@ -88,6 +89,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .terms: "calendar"
         case .business: "building.2"
         case .importInvoices, .importStatements: "square.and.arrow.down"
+        case .importEntries: "square.and.arrow.down.on.square"
         case .depreciation: "arrow.down.right"
         case .scheduled: "repeat"
         case .budget: "target"
@@ -131,6 +133,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .scheduled: say("recurring, repeat, loan, mortgage, since last run")
         case .budget: say("plan, forecast")
         case .loan: say("mortgage, interest, payment, repayment, present value, future value")
+        case .importEntries: say("Quicken, QIF, broker, shares, move from another program, categories")
         case .reconcile: say("statement, tick off")
         case .checks: say("cheque")
         case .banks: say("SimpleFIN, link a bank, refresh")

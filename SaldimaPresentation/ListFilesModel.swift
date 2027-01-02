@@ -70,6 +70,7 @@ public final class ListImportModel {
     public static func title(of list: TakeList.List) -> String {
         switch list {
         case .accounts: say("Accounts")
+        case .entries: say("Entries")
         case .prices: say("Prices")
         case .customers: say("Customers")
         case .vendors: say("Vendors")
@@ -80,6 +81,7 @@ public final class ListImportModel {
     public static func columns(of list: TakeList.List) -> String {
         switch list {
         case .accounts: say("A CSV file as GnuCash and Export to CSV write it, with the columns Type, Full Account Name, Account Code, Description, Notes, Symbol and Namespace.")
+        case .entries: say("A QIF file, as Quicken writes it, a QFX or OFX file of a broker, or the list of entries that GnuCash and Export to CSV write. Categories, parts of an entry, several accounts and shares come along.")
         case .prices: say("A CSV file with the columns date and price, and if you like symbol, namespace and currency.")
         case .customers, .vendors: say("A CSV file with GnuCash's columns, or with headings such as id, company, name, addr1, phone, email and notes.")
         }
@@ -92,7 +94,15 @@ public final class ListImportModel {
         public let isUsable: Bool
     }
 
-    public private(set) var list = TakeList.List.accounts
+    /// What the file calls an account or a category, and where it goes.
+    public struct Place: Equatable, Identifiable, Sendable {
+        public let id: String
+        public let title: String
+        public let goes: String
+        public let isKnown: Bool
+    }
+
+    public private(set) var list: TakeList.List
     public private(set) var dayFirst: Bool
     public private(set) var unit: UnitCard?
     public private(set) var replacesPrices = false
@@ -104,8 +114,14 @@ public final class ListImportModel {
     private let tools: any ToolCaller
     private let when: WhenText
     private let changed: @MainActor () async -> Void
+    private let overview: OverviewModel?
+    /// Only for entries, which have a page of their own.
+    public let isForEntries: Bool
+    private var fileName = ""
+    private var accounts: [String: Guid] = [:]
 
-    init(tools: any ToolCaller, when: WhenText, changed: @escaping @MainActor () async -> Void) {
+    init(_ list: TakeList.List = .accounts, tools: any ToolCaller, overview: OverviewModel? = nil, when: WhenText, changed: @escaping @MainActor () async -> Void) {
+        (self.list, self.overview, isForEntries) = (list, overview, list == .entries)
         (self.tools, self.when, self.changed, dayFirst) = (tools, when, changed, !when.monthFirst)
     }
 
@@ -142,9 +158,9 @@ public final class ListImportModel {
         (self.list, file, reply, problem, outcome, unit) = (list, nil, nil, nil, nil, nil)
     }
 
-    public func read(_ data: Data?) async {
+    public func read(_ data: Data?, named name: String = "") async {
         guard let data else { return problem = say("This file could not be read.") }
-        (file, outcome, unit) = (data, nil, nil)
+        (file, outcome, unit, fileName, accounts) = (data, nil, nil, name, [:])
         await look()
         // With only one to choose from, there is nothing to ask.
         if units.count == 1 { await setUnit(units[0]) }
@@ -160,13 +176,35 @@ public final class ListImportModel {
         await look()
     }
 
+    // MARK: Accounts of the file
+
+    public var places: [Place] {
+        (reply?.places ?? []).map { place in
+            let goes = place.account.map { overview?.account($0)?.path ?? "" } ?? place.newPath.map { say("New account") + ": " + $0 }
+                ?? (place.name.isEmpty ? say("Without a category") : say("Choose an account"))
+            return Place(id: place.name, title: place.name.isEmpty ? say("Without a category") : place.name, goes: goes, isKnown: place.account != nil || place.newPath != nil || place.name.isEmpty)
+        }
+        .sorted { ($0.isKnown ? 1 : 0, $0.title.lowercased()) < ($1.isKnown ? 1 : 0, $1.title.lowercased()) }
+    }
+
+    public func choices(search: String) -> CategoryList {
+        overview?.overview.map { .everything($0, except: nil, search: search, anyCurrency: true) } ?? CategoryList(nothing: ())
+    }
+
+    public func put(_ place: String, in account: Guid) async {
+        accounts[place] = account
+        await look()
+    }
+
     public func setReplaces(_ replaces: Bool) async {
         replacesPrices = replaces
         await look()
     }
 
     private func call(_ file: Data, isTrial: Bool) -> TakeList {
-        TakeList(list, file: file, dayFirst: dayFirst, unit: unit, replacesPrices: replacesPrices, isTrial: isTrial)
+        var call = TakeList(list, file: file, dayFirst: dayFirst, unit: unit, replacesPrices: replacesPrices, isTrial: isTrial)
+        (call.fileName, call.accounts) = (fileName, accounts)
+        return call
     }
 
     private func look() async {

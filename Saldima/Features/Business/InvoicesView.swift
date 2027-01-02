@@ -510,6 +510,17 @@ private struct PartnersView: View {
     }
 }
 
+/// One that was found somewhere else.
+struct PartnerSheet: View {
+    let app: AppModel
+    let model: BusinessModel
+    let id: Guid
+
+    var body: some View {
+        if let partner = model.partners.first(where: { $0.id == id }) { PartnerView(app: app, model: model, id: id, card: PartnerText(partner)) }
+    }
+}
+
 private struct PartnerView: View {
     let app: AppModel
     let model: BusinessModel

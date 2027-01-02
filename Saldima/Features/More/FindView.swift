@@ -11,6 +11,8 @@ struct FindView: View {
     let session: Session
     @State private var opened: Feature?
     @State private var showsFilter = false
+    @State private var document: BusinessModel.Found?
+    @State private var partner: BusinessModel.Found?
 
     var body: some View {
         @Bindable var model = session.find
@@ -41,6 +43,8 @@ struct FindView: View {
                         }
                     }
                 }
+                if !model.foundPartners.isEmpty { Section("Customers and vendors") { ForEach(model.foundPartners) { found in row(found) { partner = found } } } }
+                if !model.foundDocuments.isEmpty { Section("Invoices and bills") { ForEach(model.foundDocuments) { found in row(found) { document = found } } } }
                 if !model.reports.isEmpty || !model.savedReports.isEmpty {
                     Section("Reports") {
                         ForEach(model.savedReports) { saved in NavigationLink(saved.name, value: Route.savedReport(saved)) }
@@ -100,8 +104,52 @@ struct FindView: View {
         .task(id: session.overview.overview?.book.id) {
             if session.overview.overview == nil { await session.overview.load() }
             await session.savedReports.load()
+            if !session.business.isKnown { await session.business.load() }
         }
+        .sheet(item: $document) { DocumentView(app: app, model: session.business, id: $0.id) }
+        .sheet(item: $partner) { PartnerSheet(app: app, model: session.business, id: $0.id) }
         .sheet(isPresented: $showsFilter) { FilterView(app: app, model: model) }
+    }
+
+    private func row(_ found: BusinessModel.Found, _ open: @escaping () -> Void) -> some View {
+        Button {
+            session.business.kind = found.kind
+            open()
+        } label: {
+            SaldimaRow(title: found.title, subtitle: found.subtitle) { EmptyView() } trailing: { Text(found.amount).font(.saldimaAmount) }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// From and to, how much, and whether it is reconciled. For Find, and for the page of an account.
+struct FilterFields: View {
+    @Binding var filter: FindModel.Filter
+    let today: Date
+
+    var body: some View {
+        Section {
+            Picker("Reconciled", selection: $filter.state) {
+                Text("All").tag(FindModel.State?.none)
+                ForEach(FindModel.State.allCases) { Text($0.title).tag(FindModel.State?.some($0)) }
+            }
+        }
+        Section {
+            day(say("From"), $filter.from)
+            day(say("To"), $filter.to)
+        }
+        Section("Amount") {
+            TextField("At least", text: $filter.least).keyboardType(.decimalPad)
+            TextField("At most", text: $filter.most).keyboardType(.decimalPad)
+        }
+    }
+
+    @ViewBuilder private func day(_ title: String, _ date: Binding<Date?>) -> some View {
+        Toggle(title, isOn: Binding(get: { date.wrappedValue != nil }, set: { date.wrappedValue = $0 ? today : nil }))
+        if let chosen = date.wrappedValue {
+            DatePicker(title, selection: Binding(get: { chosen }, set: { date.wrappedValue = $0 }), displayedComponents: .date).labelsHidden()
+        }
     }
 }
 
@@ -119,19 +167,8 @@ private struct FilterView: View {
                         ForEach(model.accounts) { Text($0.path).tag(Guid?.some($0.id)) }
                     }
                     .pickerStyle(.navigationLink)
-                    Picker("Reconciled", selection: $model.filter.state) {
-                        Text("All").tag(FindModel.State?.none)
-                        ForEach(FindModel.State.allCases) { Text($0.title).tag(FindModel.State?.some($0)) }
-                    }
                 }
-                Section {
-                    day(say("From"), $model.filter.from)
-                    day(say("To"), $model.filter.to)
-                }
-                Section("Amount") {
-                    TextField("At least", text: $model.filter.least).keyboardType(.decimalPad)
-                    TextField("At most", text: $model.filter.most).keyboardType(.decimalPad)
-                }
+                FilterFields(filter: $model.filter, today: model.today)
                 if model.isFiltered { Section { Button("Reset the filter") { model.filter = .init() } } }
             }
             .navigationTitle("Filter")
@@ -139,12 +176,5 @@ private struct FilterView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .coveredWhenAway(app)
-    }
-
-    @ViewBuilder private func day(_ title: String, _ date: Binding<Date?>) -> some View {
-        Toggle(title, isOn: Binding(get: { date.wrappedValue != nil }, set: { date.wrappedValue = $0 ? model.today : nil }))
-        if let chosen = date.wrappedValue {
-            DatePicker(title, selection: Binding(get: { chosen }, set: { date.wrappedValue = $0 }), displayedComponents: .date).labelsHidden()
-        }
     }
 }

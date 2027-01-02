@@ -12,6 +12,8 @@ import SaldimaCore
 public final class RepeatModel {
     public enum Often: Hashable, CaseIterable, Sendable {
         case once, daily, weekly, monthly, yearly
+        /// Any rules at all, one below the other.
+        case several
 
         public var title: String {
             switch self {
@@ -20,6 +22,7 @@ public final class RepeatModel {
             case .weekly: say("Weekly")
             case .monthly: say("Monthly")
             case .yearly: say("Yearly")
+            case .several: say("Several rules")
             }
         }
     }
@@ -60,12 +63,11 @@ public final class RepeatModel {
         var remindDays = 0
         var isOn = true
         var name = ""
+        var rules: [Plan.Rule] = []
     }
 
     var fields: Fields
     private var start: Fields
-    /// Rules that this form has no words for stay as they are.
-    private var special: [Plan.Rule]?
     let when: WhenText
 
     public init(when: WhenText) {
@@ -84,20 +86,70 @@ public final class RepeatModel {
         (fields.entersItself, fields.daysAhead, fields.remindDays) = (plan.entersItself, plan.daysAhead, plan.remindDays)
         (fields.isOn, fields.name) = (plan.isOn, plan.name == plan.description ? "" : plan.name)
         if fields.weekdays == [Self.weekday(first)] { fields.weekdays = [] }
+        if Self.rules(fields, from: first) != plan.rules { (fields.often, fields.rules) = (.several, plan.rules) }
         (self.fields, start, self.when) = (fields, fields, when)
-        if Self.rules(fields, from: first) != plan.rules { special = plan.rules }
     }
 
     var hasChanges: Bool { fields != start }
 
     // MARK: The form
 
-    /// False for something that only GnuCash can say.
-    public var canChange: Bool { special == nil }
-
     public var often: Often {
         get { fields.often }
         set { fields.often = newValue }
+    }
+
+    /// Begins with what was chosen so far.
+    public func choose(_ often: Often, from first: Day) {
+        if often == .several, fields.often != .several { fields.rules = Self.rules(fields, from: first) }
+        fields.often = often
+    }
+
+    public var rules: [Plan.Rule] { fields.rules }
+    public func addRule(from first: Day) { fields.rules.append(.init(.month, start: first)) }
+
+    /// The last one stays.
+    public func removeRule(at place: Int) { if fields.rules.count > 1, fields.rules.indices.contains(place) { fields.rules.remove(at: place) } }
+
+    public func change(_ place: Int, period: Plan.Rule.Period? = nil, every: Int? = nil, start: Date? = nil, weekend: Plan.Rule.Weekend? = nil) {
+        guard fields.rules.indices.contains(place) else { return }
+        let old = fields.rules[place], day = start.map(when.dayOf) ?? old.start
+        var period = period ?? old.period
+        let (number, length) = Self.place(day)
+        // What a month can keep depends on the day it begins with.
+        switch period {
+        case .endOfMonth where number != length, .nthWeekday where number > 28, .lastWeekday where number <= length - 7: period = .month
+        default: break
+        }
+        fields.rules[place] = .init(period, every: min(max(every ?? old.every, 1), 999), start: day, weekend: [.month, .endOfMonth, .year].contains(period) ? weekend ?? old.weekend : .none)
+    }
+
+    public func date(of rule: Plan.Rule) -> Date { when.date(of: rule.start) ?? .distantPast }
+    public func takesWeekend(_ rule: Plan.Rule) -> Bool { [.month, .endOfMonth, .year].contains(rule.period) }
+    public func everyText(_ rule: Plan.Rule) -> String { Self.text([rule]) }
+
+    public func periods(of rule: Plan.Rule) -> [Plan.Rule.Period] {
+        [.once, .day, .week] + monthlyChoices(from: rule.start).map { monthly -> Plan.Rule.Period in
+            switch monthly {
+            case .sameDay: .month
+            case .lastDay: .endOfMonth
+            case .sameWeekday: .nthWeekday
+            case .lastWeekday: .lastWeekday
+            }
+        } + [.year]
+    }
+
+    public func title(_ period: Plan.Rule.Period, of rule: Plan.Rule) -> String {
+        switch period {
+        case .once: Often.once.title
+        case .day: Often.daily.title
+        case .week: Often.weekly.title
+        case .year: Often.yearly.title
+        case .month: Often.monthly.title + ": " + title(.sameDay, from: rule.start)
+        case .endOfMonth: Often.monthly.title + ": " + title(.lastDay, from: rule.start)
+        case .nthWeekday: Often.monthly.title + ": " + title(.sameWeekday, from: rule.start)
+        case .lastWeekday: Often.monthly.title + ": " + title(.lastWeekday, from: rule.start)
+        }
     }
 
     public var every: Int {
@@ -110,7 +162,7 @@ public final class RepeatModel {
 
     static func text(_ often: Often, _ every: Int) -> String {
         switch (often, every) {
-        case (.once, _): say("Once")
+        case (.once, _), (.several, _): say("Once")
         case (.daily, 1): say("Every day")
         case (.daily, _): say("Every \(count: every) days")
         case (.weekly, 1): say("Every week")
@@ -233,7 +285,7 @@ public final class RepeatModel {
 
     // MARK: Rules
 
-    func rules(from first: Day) -> [Plan.Rule] { special ?? Self.rules(fields, from: first) }
+    func rules(from first: Day) -> [Plan.Rule] { Self.rules(fields, from: first) }
 
     func end(from first: Day) -> Plan.End {
         switch fields.ending {
@@ -246,7 +298,7 @@ public final class RepeatModel {
     /// So many a year. Nil when that is no whole number.
     var timesPerYear: Int? {
         let times = switch fields.often {
-        case .once: 0
+        case .once, .several: 0
         case .daily: 365
         case .weekly: 52 * max(1, fields.weekdays.count)
         case .monthly: 12 * (fields.second == nil ? 1 : 2)
@@ -259,6 +311,7 @@ public final class RepeatModel {
         let every = max(fields.every, 1)
         switch fields.often {
         case .once: return [.init(.once, start: first)]
+        case .several: return fields.rules.isEmpty ? [.init(.month, start: first)] : fields.rules
         case .daily: return [.init(.day, every: every, start: first)]
         case .yearly: return [.init(.year, every: every, start: first, weekend: fields.weekend)]
         case .weekly:
@@ -341,7 +394,7 @@ public final class RepeatModel {
         return Day(String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 1, parts.day ?? 1)) ?? day
     }
 
-    /// "Every month", for a list. Two rules are told by the first.
+    /// "Every month", for a list. Several rules are told by the first.
     static func text(_ rules: [Plan.Rule]) -> String {
         guard let rule = rules.first else { return "" }
         let often: Often = switch rule.period {

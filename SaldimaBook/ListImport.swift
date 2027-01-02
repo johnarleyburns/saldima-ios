@@ -6,7 +6,7 @@ import SaldimaCore
 /// Lists that come in as a table. The columns, and what becomes of each row, are those of GnuCash 5.16, found by using it.
 /// With headings, the columns can be in any order.
 public enum ImportedList: String, Codable, CaseIterable, Sendable {
-    case accounts, prices, customers, vendors
+    case accounts, entries, prices, customers, vendors
 }
 
 public struct ListChoices: Sendable {
@@ -15,6 +15,9 @@ public struct ListChoices: Sendable {
     /// What the prices are of, when the file does not say it.
     public var unit: CommodityRef?
     public var replacesPrices = false
+    /// For entries: the name of the file, and the accounts that somebody chose for what the file calls them.
+    public var fileName = ""
+    public var accounts: [String: Guid] = [:]
 
     public init(dayFirst: Bool = false, unit: CommodityRef? = nil, replacesPrices: Bool = false) { (self.dayFirst, self.unit, self.replacesPrices) = (dayFirst, unit, replacesPrices) }
 }
@@ -30,9 +33,20 @@ public struct ListOutcome: Equatable, Sendable {
         public let fate: Fate
     }
 
+    /// An account or a category of the file.
+    public struct Place: Equatable, Sendable {
+        /// Empty for entries without a category.
+        public let name: String
+        /// Where it goes in the book. Nil when it is new, or not known.
+        public let account: Guid?
+        /// What is made for it.
+        public let newPath: String?
+    }
+
     public let rows: [Row]
     public let asksForDates: Bool
     public let asksForUnit: Bool
+    public var places: [Place] = []
 }
 
 /// Rows and the places of the columns.
@@ -87,6 +101,7 @@ extension BookStore {
         guard let document else { throw BookStoreError.cannotOpen }
         let (outcome, changes) = switch list {
         case .accounts: try planAccounts(data, in: document, ids)
+        case .entries: try planEntries(data, choices, in: document, ids)
         case .prices: try planPrices(data, choices, in: document, ids)
         case .customers: try planPartners(data, .invoice, in: document, ids)
         case .vendors: try planPartners(data, .bill, in: document, ids)

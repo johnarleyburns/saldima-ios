@@ -87,6 +87,42 @@ public final class BusinessModel {
         return parts.isEmpty ? say("Nothing open") : parts.joined(separator: ", ")
     }
 
+    // MARK: Finding
+
+    /// One that was looked for, of any kind.
+    public struct Found: Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let kind: BusinessKind
+        public let title: String
+        public let subtitle: String
+        public let amount: String
+    }
+
+    func partnersFound(_ fits: (String) -> Bool) -> [Found] {
+        BusinessKind.allCases.flatMap { kind -> [Found] in
+            let word = kind.pick(say("Customer"), say("Vendor"), say("Employee")), all = known[kind]?.partners ?? []
+            let partners = all.filter { one in fits([one.number, one.card.name, one.card.contact, one.card.address.joined(separator: " "), one.card.phone, one.card.email, one.card.notes].joined(separator: " ")) }
+                .map { Found(id: $0.id, kind: kind, title: $0.card.name, subtitle: word + " " + $0.number, amount: "") }
+            let jobs = (known[kind]?.jobs ?? []).filter { fits([$0.number, $0.name, $0.reference].joined(separator: " ")) }.compactMap { job in
+                all.first { $0.id == job.partnerId }.map { Found(id: $0.id, kind: kind, title: $0.card.name, subtitle: say("Job") + " " + job.name, amount: "") }
+            }
+            return partners + jobs.filter { job in !partners.contains { $0.id == job.id } }
+        }
+    }
+
+    /// The newest first.
+    func documentsFound(_ fits: (String) -> Bool) -> [Found] {
+        BusinessKind.allCases.flatMap { kind in
+            (known[kind]?.documents ?? []).filter { one in
+                fits(([one.number, one.partnerName, one.notes, one.reference] + one.lines.map(\.text)).joined(separator: " "))
+            }.map { one in
+                (day: one.posted ?? one.opened, found: Found(
+                    id: one.id, kind: kind, title: kind.pick(say("Invoice \(one.number)"), say("Bill \(one.number)"), say("Expense voucher \(one.number)")),
+                    subtitle: [one.partnerName, when.fullDay(one.posted ?? one.opened)].filter { !$0.isEmpty }.joined(separator: ", "), amount: one.total.map { AmountText.text($0, currency: one.currency) } ?? ""))
+            }
+        }.sorted { $0.day > $1.day }.map(\.found)
+    }
+
     // MARK: Reports
 
     /// Everything between the business and this customer, vendor or employee.

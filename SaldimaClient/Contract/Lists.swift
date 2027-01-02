@@ -40,7 +40,7 @@ public struct ExportAccounts: ToolCall, Equatable {
 public struct TakeList: ToolCall, Equatable {
     public static let name = "take_list"
 
-    public enum List: String, Codable, CaseIterable, Sendable { case accounts, prices, customers, vendors }
+    public enum List: String, Codable, CaseIterable, Sendable { case accounts, entries, prices, customers, vendors }
 
     public let list: List
     public let file: Data
@@ -49,6 +49,10 @@ public struct TakeList: ToolCall, Equatable {
     public let unit: UnitCard?
     public let replacesPrices: Bool
     public let isTrial: Bool
+    /// For entries, which say by their name what they are, too.
+    public var fileName = ""
+    /// Where somebody wants what the file calls by these names.
+    public var accounts: [String: Guid] = [:]
 
     public init(_ list: List, file: Data, dayFirst: Bool, unit: UnitCard? = nil, replacesPrices: Bool = false, isTrial: Bool) {
         (self.list, self.file, self.dayFirst, self.unit, self.replacesPrices, self.isTrial) = (list, file, dayFirst, unit, replacesPrices, isTrial)
@@ -65,10 +69,21 @@ public struct TakeList: ToolCall, Equatable {
             public init(title: String, note: String, fate: Fate) { (self.title, self.note, self.fate) = (title, note, fate) }
         }
 
+        /// An account or a category of the file, and the one of the book that it goes to.
+        public struct Place: Codable, Equatable, Sendable {
+            public let name: String
+            public let account: Guid?
+            /// "Expenses:Auto:Fuel", when it is made.
+            public let newPath: String?
+
+            public init(name: String, account: Guid?, newPath: String?) { (self.name, self.account, self.newPath) = (name, account, newPath) }
+        }
+
         public let rows: [Row]
         public let asksForDates: Bool
         /// What there is to choose from. Empty when the file says it.
         public let units: [UnitCard]
+        public var places: [Place] = []
 
         public init(rows: [Row], asksForDates: Bool, units: [UnitCard]) { (self.rows, self.asksForDates, self.units) = (rows, asksForDates, units) }
     }

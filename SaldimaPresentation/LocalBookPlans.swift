@@ -75,7 +75,7 @@ extension LocalBook {
 
     private func fixed(_ sides: [Plan.Side], in store: BookStore, as code: String) async throws -> [ScheduledSplit] {
         guard sides.count >= 2, Set(sides.map(\.accountId)).count >= 2 else { throw Self.invalid(say("Choose two different accounts.")) }
-        _ = try await check(sides.map(\.accountId), in: store, anyCurrency: true)
+        _ = try await check(sides.map(\.accountId), in: store, anyCurrency: true, shares: true)
         let splits = try sides.map { ScheduledSplit(accountGuid: $0.accountId, value: try Money.parse($0.amount.rawValue, in: code), memo: Self.words($0.memo)) }
         guard splits.allSatisfy({ $0.value.num != 0 }) else { throw Self.invalid(say("The amount must be more than zero.")) }
         guard try splits.reduce(Money.zero, { try Money.add($0, $1.value) }).num == 0 else { throw Self.unequal }
@@ -84,7 +84,7 @@ extension LocalBook {
 
     private func formulas(_ sides: [Plan.Side], in store: BookStore) async throws -> [ScheduledSplit] {
         guard Set(sides.map(\.accountId)).count >= 2 else { throw Self.invalid(say("Choose two different accounts.")) }
-        _ = try await check(sides.map(\.accountId), in: store, anyCurrency: true)
+        _ = try await check(sides.map(\.accountId), in: store, anyCurrency: true, shares: true)
         return try sides.map { side in
             let debit = Self.words(side.debit ?? ""), credit = Self.words(side.credit ?? "")
             for text in [debit, credit] where !text.isEmpty && !Self.isFormula(text) { throw Self.invalid(say("The app cannot work out \u{201C}\(text)\u{201D}.")) }
@@ -117,7 +117,7 @@ extension LocalBook {
             return .init(id: plan.guid)
         }
         guard plan.canEnter else { throw Self.invalid(Self.onlyDesktop) }
-        _ = try await check((plan.templateSplits + plan.formulaSplits).map(\.accountGuid), in: store, anyCurrency: true)
+        _ = try await check((plan.templateSplits + plan.formulaSplits).map(\.accountGuid), in: store, anyCurrency: true, shares: true)
         let letters = call.letters.mapValues { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.value.isEmpty }
         do {
             try await store.check(first, letters: letters, hasDecimalComma: Self.hasDecimalComma)
@@ -148,7 +148,7 @@ extension LocalBook {
 
     // MARK: From one to the other
 
-    static var onlyDesktop: String { say("This one has shares, or a formula that the app cannot read. Enter it in desktop GnuCash.") }
+    static var onlyDesktop: String { say("This one has a formula that the app cannot read. Enter it in desktop GnuCash.") }
 
     private static var gonePlan: ToolFailure { ToolFailure(code: .notFound, message: say("This is no longer in your book."), retryable: false) }
 

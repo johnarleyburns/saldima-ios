@@ -1208,9 +1208,14 @@ public actor BookStore {
         isFixed(row, foreign) && (row.template?.currency ?? own) == own && row.templateSplits.allSatisfy { foreign[$0.accountGuid] == nil }
     }
 
-    /// Fixed amounts, in any currency.
+    /// What a share cost is asked for each time, as GnuCash does: "ACME (USD)". No formula can have a letter like that.
+    private static func prices(of accounts: [Guid], in code: String, _ foreign: [Guid: ForeignAccount]) -> [String] {
+        Set(accounts.compactMap { foreign[$0] }.filter { !$0.isCurrency }.map { "\($0.code) (\(code))" }).sorted()
+    }
+
+    /// Fixed amounts, in any currency or for shares.
     private static func isFixed(_ row: ScheduledTransactionRow, _ foreign: [Guid: ForeignAccount]) -> Bool {
-        row.templateSplits.count >= 2 && row.templateSplits.allSatisfy { foreign[$0.accountGuid]?.isCurrency != false }
+        row.templateSplits.count >= 2
     }
 
     private static func toScheduledTransaction(_ row: ScheduledTransactionRow, _ foreign: [Guid: ForeignAccount], _ own: String) -> ScheduledTransaction {
@@ -1241,7 +1246,8 @@ public actor BookStore {
             isPlain: isPlain,
             currency: row.template?.currency ?? row.worked?.currency ?? own,
             canEnter: formulas != nil,
-            asks: (formulas ?? []).reduce(into: Set<String>()) { $0.formUnion($1.letters) }.sorted(),
+            asks: (formulas ?? []).reduce(into: Set<String>()) { $0.formUnion($1.letters) }.sorted()
+                + prices(of: (row.template?.splits.map(\.accountGuid) ?? []) + (row.worked?.sides.map(\.accountGuid) ?? []), in: row.template?.currency ?? row.worked?.currency ?? own, foreign),
             formulaSplits: formulas == nil || isFixed ? [] : (row.worked?.sides ?? []).map {
                 .init(accountGuid: $0.accountGuid, value: .zero, memo: $0.memo, formula: .init(debit: $0.debit, credit: $0.credit))
             }
@@ -1423,9 +1429,9 @@ public actor BookStore {
         return due
     }
 
-    /// Nil when one of them cannot be read, or there are shares.
+    /// Nil when one of them cannot be read.
     private static func formulas(of row: ScheduledTransactionRow, _ foreign: [Guid: ForeignAccount]) -> [Formula]? {
-        guard let worked = row.worked, worked.sides.allSatisfy({ foreign[$0.accountGuid]?.isCurrency != false }) else { return nil }
+        guard let worked = row.worked else { return nil }
         return try? worked.sides.flatMap { [$0.debit, $0.credit] }.filter { !$0.allSatisfy(\.isWhitespace) }.map { try Formula($0) }
     }
 
@@ -1436,7 +1442,13 @@ public actor BookStore {
     ) throws -> (template: ScheduledTemplate, left: Money) {
         guard let document else { throw BookStoreError.cannotOpen }
         let foreign = document.foreignAccounts()
-        if let template = row.template, Self.isFixed(row, foreign) { return (try turned(template, on: day, foreign), .zero) }
+        // What a share cost is a number of its own, and not part of a formula.
+        let typed = try letters.filter { $0.key.contains("(") }.mapValues { text in
+            guard let price = InvoiceFile.number(text), price.num > 0 else { throw FormulaError.unknown(text) }
+            return price
+        }
+        let letters = letters.filter { !$0.key.contains("(") }
+        if let template = row.template, Self.isFixed(row, foreign) { return (try turned(template, on: day, foreign, typed), .zero) }
         guard let formulas = row.worked, Self.formulas(of: row, foreign) != nil else { throw ScheduledTransactionError.notPlain }
         var known = try letters.mapValues { try Formula($0, hasDecimalComma: hasDecimalComma).value([:]) }
         known[Formula.count] = .init(num: Int128(count), denom: 1)
@@ -1452,23 +1464,38 @@ public actor BookStore {
             return ScheduledSplitRow(accountGuid: side.accountGuid, value: amount, memo: side.memo, action: side.action)
         }
         let template = ScheduledTemplate(description: formulas.description, number: formulas.number, notes: formulas.notes, splits: splits, currency: formulas.currency)
-        return (try turned(template, on: day, foreign), left.normalized())
+        return (try turned(template, on: day, foreign, typed), left.normalized())
     }
 
     /// With what each account in another currency gets. GnuCash asks for a rate each time; the book's nearest price is that rate.
-    private func turned(_ template: ScheduledTemplate, on day: String, _ foreign: [Guid: ForeignAccount]) throws -> ScheduledTemplate {
+    private func turned(_ template: ScheduledTemplate, on day: String, _ foreign: [Guid: ForeignAccount], _ prices: [String: Money] = [:]) throws -> ScheduledTemplate {
         let own = document?.currency()?.code ?? "USD", code = template.currency ?? own
         guard template.splits.contains(where: { (foreign[$0.accountGuid]?.code ?? own) != code }) else { return template }
         let table = try currencyTable()
         let splits = try template.splits.map { split in
             let unit = foreign[split.accountGuid]?.code ?? own
             guard unit != code else { return split }
+            if foreign[split.accountGuid]?.isCurrency == false {
+                let letter = "\(unit) (\(code))", parts = document?.shareParts(of: split.accountGuid) ?? 10_000
+                guard let price = prices[letter] else { throw FormulaError.unknown(letter) }
+                guard let count = Self.count(of: split.value, for: price, parts: parts) else { throw ScheduledTransactionError.noPrice(of: unit, in: code) }
+                var split = split
+                split.quantity = count
+                return split
+            }
             guard let worth = try table.worth(of: split.value, in: code, as: unit, on: day) else { throw ScheduledTransactionError.noPrice(of: code, in: unit) }
             var split = split
             split.quantity = worth
             return split
         }
         return .init(description: template.description, number: template.number, notes: template.notes, splits: splits, currency: template.currency)
+    }
+
+    private static func count(of value: Money, for price: Money, parts: Int64) -> Money? {
+        let top = Int128(value.num) * Int128(price.denom) * Int128(parts), bottom = Int128(value.denom) * Int128(price.num)
+        guard bottom > 0 else { return nil }
+        let size = top.magnitude, by = bottom.magnitude, whole = size / by + (size % by * 2 >= by ? 1 : 0)
+        return Int64(exactly: whole).flatMap { try? Money(num: top < 0 ? -$0 : $0, denom: parts) }
     }
 
     /// The sides of the one that is due. Nil when a letter in it means nothing yet, or it cannot be entered at all.

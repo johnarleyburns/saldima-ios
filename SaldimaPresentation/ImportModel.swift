@@ -26,6 +26,8 @@ public final class ImportModel: Identifiable {
         /// The words of a PDF. Only an assistant can tell what they mean.
         var pages: [String]?
 
+        var columns: [String]?
+
         var needsReading: Bool { if case .failure = statement { pages != nil } else { false } }
     }
 
@@ -37,6 +39,24 @@ public final class ImportModel: Identifiable {
     /// For cards, where many banks write a purchase as a positive amount.
     public var isTurnedAround = false
     public private(set) var isDayFirst: Bool
+
+    /// Which column of a table holds what, when somebody has to say it.
+    public struct Columns: Equatable, Sendable {
+        public var date: Int?
+        public var text: Int?
+        public var amount: Int?
+        public var moneyOut: Int?
+        public var moneyIn: Int?
+
+        var map: CsvColumnMap? {
+            guard let date, let text, amount != nil || moneyOut != nil || moneyIn != nil else { return nil }
+            return CsvColumnMap(
+                dateIndex: date, descriptionIndex: text, valueIndex: amount, outflowIndex: amount == nil ? moneyOut : nil, inflowIndex: amount == nil ? moneyIn : nil, categoryIndex: nil,
+                referenceIndex: nil)
+        }
+    }
+
+    public private(set) var columns = Columns()
 
     /// What the assistant is reading.
     public private(set) var reading: String?
@@ -76,6 +96,7 @@ public final class ImportModel: Identifiable {
         isWorking = true
         defer { isWorking = false }
         (problem, outcome) = (nil, nil)
+        columns = Columns()
         sources = await Self.read(files.flatMap { StatementFile.files(in: $0.data, named: $0.name) }, isDayFirst, coins, pages)
         // What was read before, but not added because the phone was locked, say.
         for index in sources.indices where sources[index].needsReading {
@@ -88,12 +109,12 @@ public final class ImportModel: Identifiable {
     public func setDayFirst(_ isDayFirst: Bool) async {
         self.isDayFirst = isDayFirst
         let others = sources.indices.filter { sources[$0].pages == nil }
-        let again = await Self.read(others.map { (sources[$0].name, sources[$0].data) }, isDayFirst, coins, pages)
+        let again = await Self.read(others.map { (sources[$0].name, sources[$0].data) }, isDayFirst, coins, pages, columns.map)
         for (index, source) in zip(others, again) { sources[index] = source }
     }
 
     @concurrent private static func read(
-        _ files: [(name: String, data: Data)], _ isDayFirst: Bool, _ coins: Int64, _ reader: (any StatementPages)?
+        _ files: [(name: String, data: Data)], _ isDayFirst: Bool, _ coins: Int64, _ reader: (any StatementPages)?, _ columns: CsvColumnMap? = nil
     ) async -> [Source] {
         var sources: [Source] = []
         for file in files {
@@ -108,13 +129,41 @@ public final class ImportModel: Identifiable {
                     pages = found
                     throw ImportFormatError(found.count == 1 ? say("1 page") : say("\(count: found.count) pages"))
                 }
-                result = .success(try StatementFile(file.data, named: file.name, dayFirst: isDayFirst, coins: coins))
+                result = .success(try StatementFile(file.data, named: file.name, dayFirst: isDayFirst, coins: coins, columns: columns))
             } catch {
                 result = .failure(error as? ImportFormatError ?? ImportFormatError(say("This file could not be read.")))
             }
-            sources.append(Source(name: file.name, data: file.data, statement: result, pages: pages))
+            sources.append(Source(name: file.name, data: file.data, statement: result, pages: pages, columns: pages == nil ? StatementFile.columns(of: file.data, named: file.name) : nil))
         }
         return sources
+    }
+
+    // MARK: Columns
+
+    /// The columns to choose from. Empty when no file is a table.
+    public var columnNames: [String] { (sources.first { $0.columns != nil && (try? $0.statement.get()) == nil } ?? sources.first { $0.columns != nil })?.columns ?? [] }
+
+    /// The app could not tell them by itself.
+    public var needsColumns: Bool { sources.contains { $0.columns != nil && (try? $0.statement.get()) == nil && EntryFile.need($0.data, named: $0.name) == .no } }
+
+    public func setColumns(_ columns: Columns) async {
+        self.columns = columns
+        guard columns.map != nil else { return }
+        await setDayFirst(isDayFirst)
+        guessDirection()
+    }
+
+    // MARK: Whole entries
+
+    /// A file that holds more than lines of one account.
+    public var hasEntries: Bool { richest != nil }
+    private var richest: Source? { sources.first { $0.pages == nil && EntryFile.need($0.data, named: $0.name) != .no } }
+
+    public func entryImport() async -> ListImportModel? {
+        guard let richest else { return nil }
+        let model = ListImportModel(.entries, tools: tools, overview: overview, when: when) { [onAdded] in await onAdded() }
+        await model.read(richest.data, named: richest.name)
+        return model
     }
 
     // MARK: PDFs
@@ -228,7 +277,7 @@ public final class ImportModel: Identifiable {
         self.account = account
         // What was rounded to cents is read once more.
         for index in sources.indices where coins != before && sources[index].pages == nil {
-            guard let again = try? StatementFile(sources[index].data, named: sources[index].name, dayFirst: isDayFirst, coins: coins) else { continue }
+            guard let again = try? StatementFile(sources[index].data, named: sources[index].name, dayFirst: isDayFirst, coins: coins, columns: columns.map) else { continue }
             sources[index].statement = .success(again)
         }
         guessDirection()

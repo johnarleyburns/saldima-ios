@@ -100,7 +100,6 @@ struct EntryView: View {
                     .multilineTextAlignment(.trailing)
             }
             DatePicker(model.repeats == nil ? say("Date") : say("Starts"), selection: $model.pickedDate, displayedComponents: .date)
-                .disabled(!model.canChangeDate)
         }
     }
 

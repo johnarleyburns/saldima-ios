@@ -39,6 +39,34 @@ enum TapTestBook {
     }
 
     /// Two invoices, one of them with a category that the demo book does not have.
+    static let quicken = Data("""
+        !Account
+        NTravel Card
+        TCCard
+        ^
+        !Type:CCard
+        D12/20/2026
+        T-84.00
+        PNorthern Rail
+        STravel:Trains
+        $-60.00
+        SMeals
+        $-24.00
+        ^
+        !Account
+        NBroker
+        TInvst
+        ^
+        !Type:Invst
+        D12/21/2026
+        NShrsIn
+        YAcme
+        I25.00
+        Q10
+        ^
+
+        """.utf8)
+
     static let accountList = Data("""
         Type,Full Account Name,Account Name,Account Code,Description,Symbol,Namespace
         EXPENSE,Expenses:Rent,Rent,6200,The office,USD,CURRENCY

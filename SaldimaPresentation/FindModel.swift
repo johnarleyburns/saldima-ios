@@ -51,11 +51,13 @@ public final class FindModel {
     private let overview: OverviewModel
     private let saved: SavedReportsModel
     private let help: HelpBook
+    private let business: BusinessModel?
     private let clock: any Clock
     private let when: WhenText
     private static let limit = 100
 
-    init(tools: any ToolCaller, overview: OverviewModel, saved: SavedReportsModel, help: HelpBook = HelpBook(), clock: any Clock, when: WhenText) {
+    init(tools: any ToolCaller, overview: OverviewModel, saved: SavedReportsModel, help: HelpBook = HelpBook(), business: BusinessModel? = nil, clock: any Clock, when: WhenText) {
+        self.business = business
         (self.tools, self.overview, self.saved, self.help, self.clock, self.when) = (tools, overview, saved, help, clock, when)
     }
 
@@ -77,7 +79,7 @@ public final class FindModel {
     public var isFiltered: Bool { filter != Filter() }
     public var accounts: [Overview.Account] { (overview.overview?.accounts ?? []).sorted { $0.path < $1.path } }
     /// Nothing at all has these words.
-    public var foundNothing: Bool { !question.isEmpty && answered == question && rows.isEmpty && features.isEmpty && reports.isEmpty && savedReports.isEmpty && foundAccounts.isEmpty && helpPages.isEmpty }
+    public var foundNothing: Bool { !question.isEmpty && answered == question && rows.isEmpty && features.isEmpty && reports.isEmpty && savedReports.isEmpty && foundAccounts.isEmpty && helpPages.isEmpty && foundPartners.isEmpty && foundDocuments.isEmpty }
 
     // MARK: At once
 
@@ -97,6 +99,11 @@ public final class FindModel {
     public var foundAccounts: [Overview.Account] {
         isFiltered ? [] : accounts.filter { matches($0.name) }
     }
+
+    /// Customers, vendors, employees and jobs.
+    public var foundPartners: [BusinessModel.Found] { isFiltered ? [] : Array((business?.partnersFound(matches) ?? []).prefix(20)) }
+    /// Invoices, bills and vouchers, by number, name, notes or what is on them.
+    public var foundDocuments: [BusinessModel.Found] { isFiltered ? [] : Array((business?.documentsFound(matches) ?? []).prefix(50)) }
 
     private func matches(_ text: String) -> Bool {
         let wanted = Self.plain(question.words).split(whereSeparator: \.isWhitespace)
@@ -118,7 +125,7 @@ public final class FindModel {
         }
         isLooking = true
         defer { if asked == question { isLooking = false } }
-        func amount(_ typed: String) -> Amount? { InvoiceNumber.money(AmountText.plain(typed)).flatMap { try? $0.written() }.flatMap { Amount($0) } }
+        let amount = Self.amount
         do {
             // One more than is shown, to know whether there are more.
             let reply = try await tools.call(SearchTransactions(
@@ -133,6 +140,8 @@ public final class FindModel {
             if asked == question, let found = LoadTrouble(error) { trouble = found }
         }
     }
+
+    static func amount(_ typed: String) -> Amount? { InvoiceNumber.money(AmountText.plain(typed)).flatMap { try? $0.written() }.flatMap { Amount($0) } }
 
     /// "1.234,50" from Germany is an amount too.
     private static func query(_ words: String) -> String {

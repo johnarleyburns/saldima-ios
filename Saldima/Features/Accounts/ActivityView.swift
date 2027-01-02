@@ -16,6 +16,7 @@ struct ActivityView: View {
     @State private var reconciling: ReconcileModel?
     @State private var checks: CheckModel?
     @State private var showsLots = false
+    @State private var showsFilter = false
 
     init(app: AppModel, session: Session, account: Overview.Account) {
         self.app = app
@@ -39,6 +40,16 @@ struct ActivityView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("More", systemImage: "ellipsis") {
+                        Button("Filter", systemImage: model.isFiltered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease") { showsFilter = true }
+                        Picker(selection: Binding(get: { model.choices.order }, set: { order in choose { $0.order = order } })) {
+                            ForEach(GetAccountActivity.Choices.Order.allCases, id: \.self) { Text(ActivityModel.title(of: $0)).tag($0) }
+                        } label: {
+                            Label("In order of", systemImage: "arrow.up.arrow.down")
+                        }
+                        .pickerStyle(.menu)
+                        if model.isWithoutSubaccounts {
+                            Toggle("With the accounts inside", isOn: Binding(get: { model.choices.inside }, set: { inside in choose { $0.inside = inside } }))
+                        }
                         if model.hasStatements {
                             Button("Import statements", systemImage: "square.and.arrow.down") {
                                 importing = session.importing(to: model.account.id)
@@ -54,6 +65,7 @@ struct ActivityView: View {
                     }
                 }
             }
+            .sheet(isPresented: $showsFilter) { ActivityFilterView(app: app, model: model) }
             .sheet(isPresented: $showsLots) { LotsView(app: app, model: session.lots(of: model.account)) }
             .sheet(item: $checks) { ChecksView(app: app, model: $0) }
             .sheet(item: $trade) { TradeView(app: app, model: $0) }
@@ -61,6 +73,12 @@ struct ActivityView: View {
             .sheet(item: $entry) { EntryView(app: app, model: $0) }
             .sheet(item: $importing) { ImportView(app: app, model: $0) }
             .sheet(item: $reconciling) { ReconcileView(app: app, session: session, model: $0) }
+    }
+
+    private func choose(_ change: (inout GetAccountActivity.Choices) -> Void) {
+        var choices = model.choices
+        change(&choices)
+        Task { await model.choose(choices) }
     }
 
     /// As it is by now: it may have another name, or be gone.
@@ -75,7 +93,10 @@ struct ActivityView: View {
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }
-                if model.isWithoutSubaccounts {
+                if model.isFiltered {
+                    Section { Button("Reset the filter") { Task { await model.set(.init(), words: "") } } }
+                }
+                if model.isWithoutSubaccounts, !model.choices.inside {
                     Text("Only what is in this account itself. Its sub-accounts are listed under Accounts.")
                         .font(.saldimaCaption)
                         .foregroundStyle(.secondary)
@@ -100,7 +121,7 @@ struct ActivityView: View {
             .refreshable { await model.refresh() }
             .overlay {
                 if model.days.isEmpty {
-                    ContentUnavailableView("No transactions yet", systemImage: "tray")
+                    if model.isFiltered { ContentUnavailableView.search } else { ContentUnavailableView("No transactions yet", systemImage: "tray") }
                 }
             }
         } else if let trouble = model.trouble {
@@ -141,5 +162,40 @@ private struct ActivityRowView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.spoken)
+    }
+}
+
+private struct ActivityFilterView: View {
+    let app: AppModel
+    let model: ActivityModel
+    @State private var filter: FindModel.Filter
+    @State private var words: String
+    @Environment(\.dismiss) private var dismiss
+
+    init(app: AppModel, model: ActivityModel) {
+        (self.app, self.model) = (app, model)
+        _filter = State(initialValue: model.filter)
+        _words = State(initialValue: model.choices.words)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section { TextField("Words to look for", text: $words).autocorrectionDisabled() }
+                FilterFields(filter: $filter, today: model.today)
+            }
+            .navigationTitle("Filter")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        Task { await model.set(filter, words: words) }
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .coveredWhenAway(app)
     }
 }

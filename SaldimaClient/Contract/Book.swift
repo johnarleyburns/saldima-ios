@@ -239,8 +239,27 @@ public struct GetAccountActivity: ToolCall, Equatable {
     public let accountId: Guid
     public let limit: Int?
     public let cursor: String?
+    public var choices: Choices?
 
-    public init(accountId: Guid, limit: Int? = nil, cursor: String? = nil) {
+    /// Which entries, and in which order. Each keeps the balance that the account had after it.
+    public struct Choices: Codable, Hashable, Sendable {
+        public enum Order: String, Codable, CaseIterable, Sendable { case newest, oldest, largest, description }
+
+        public var order = Order.newest
+        /// With those of the accounts inside.
+        public var inside = false
+        public var words = ""
+        public var from: Day?
+        public var to: Day?
+        public var least: Amount?
+        public var most: Amount?
+        public var state: String?
+
+        public init() {}
+    }
+
+    public init(accountId: Guid, limit: Int? = nil, cursor: String? = nil, choices: Choices? = nil) {
+        self.choices = choices
         self.accountId = accountId
         self.limit = limit
         self.cursor = cursor
@@ -323,6 +342,8 @@ public struct AccountActivity: Codable, Equatable, Sendable {
         public let counterAccount: CounterAccount?
         public let hasReceipt: Bool
         public let voided: Bool
+        /// The account inside that it is in. Nil in the account itself.
+        public var inside: String?
 
         public init(
             transactionId: Guid,

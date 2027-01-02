@@ -21,21 +21,24 @@ extension LocalBook {
         let store = try opened().store, ids = ids
         let list: ImportedList = switch call.list {
         case .accounts: .accounts
+        case .entries: .entries
         case .prices: .prices
         case .customers: .customers
         case .vendors: .vendors
         }
-        let choices = ListChoices(dayFirst: call.dayFirst, unit: call.unit.map { .init(space: $0.space, id: $0.code) }, replacesPrices: call.replacesPrices)
+        var choices = ListChoices(dayFirst: call.dayFirst, unit: call.unit.map { .init(space: $0.space, id: $0.code) }, replacesPrices: call.replacesPrices)
+        (choices.fileName, choices.accounts) = (call.fileName, call.accounts)
+        let chosen = choices
         var wrong: ImportFormatError?
         let outcome: ListOutcome? = try await saving {
-            do { return try await store.take(list, call.file, choices, isTrial: call.isTrial, ids: ids) } catch let error as ImportFormatError {
+            do { return try await store.take(list, call.file, chosen, isTrial: call.isTrial, ids: ids) } catch let error as ImportFormatError {
                 wrong = error
                 return nil
             }
         }
         guard let outcome else { throw Self.invalid(wrong?.message ?? say("This file could not be read.")) }
         let units = outcome.asksForUnit ? try await priceable(store) : []
-        return .init(rows: outcome.rows.map { row in
+        var reply = TakeList.Reply(rows: outcome.rows.map { row in
             let fate: TakeList.Reply.Row.Fate = switch row.fate {
             case .new: .new
             case .changed: .changed
@@ -44,6 +47,8 @@ extension LocalBook {
             }
             return .init(title: row.title, note: row.note, fate: fate)
         }, asksForDates: outcome.asksForDates, units: units)
+        reply.places = outcome.places.map { .init(name: $0.name, account: $0.account, newPath: $0.newPath) }
+        return reply
     }
 
     /// Everything but the book's own money.

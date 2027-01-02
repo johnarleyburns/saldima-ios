@@ -12,6 +12,7 @@ struct ImportView: View {
     @State private var isPicking = false
     @State private var asksToSend = false
     @State private var isConnecting = false
+    @State private var entries: EntrySheet?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -19,6 +20,8 @@ struct ImportView: View {
             Form {
                 files
                 if model.unread > 0, model.outcome == nil { pdfs }
+                if model.hasEntries, model.outcome == nil { whole }
+                if !model.columnNames.isEmpty, model.outcome == nil { columns }
                 if model.files.contains(where: \.isUsable), model.outcome == nil {
                     choices
                     if let totals = model.totals { check(totals) }
@@ -72,6 +75,13 @@ struct ImportView: View {
             }
             .coveredWhenAway(app)
         }
+        .sheet(item: $entries) { sheet in
+            NavigationStack {
+                ListImportView(app: app, model: sheet.model)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { entries = nil } } }
+            }
+            .coveredWhenAway(app)
+        }
         .announces(model.reading)
         .announces(model.outcome)
         .announces(model.problem)
@@ -88,6 +98,52 @@ struct ImportView: View {
             #if DEBUG
             if TapTestBook.isWanted { await model.read([TapTestBook.statement] + (TapTestBook.isShowcase ? [] : [("November.pdf", TapTestAssistant.pdf())])) }
             #endif
+        }
+    }
+
+    private struct EntrySheet: Identifiable {
+        let id = UUID()
+        let model: ListImportModel
+    }
+
+    /// What a statement of one account cannot hold.
+    private var whole: some View {
+        Section {
+            Button("Import entries", systemImage: "square.and.arrow.down.on.square") {
+                Task { if let model = await model.entryImport() { entries = EntrySheet(model: model) } }
+            }
+            .disabled(model.isWorking)
+        } footer: {
+            Text("With the categories, the parts of an entry and the shares that are in the file.")
+        }
+    }
+
+    @ViewBuilder private var columns: some View {
+        if model.needsColumns {
+            Section { columnPickers } header: { Text("Columns") } footer: { Text("Say what stands in which column. Choose either one amount, or money out and money in.") }
+        } else {
+            Section { DisclosureGroup("Columns") { columnPickers } }
+        }
+    }
+
+    @ViewBuilder private var columnPickers: some View {
+        column(say("Date"), \.date)
+        column(say("Description"), \.text)
+        column(say("Amount"), \.amount)
+        if model.columns.amount == nil {
+            column(say("Money out"), \.moneyOut)
+            column(say("Money in"), \.moneyIn)
+        }
+    }
+
+    private func column(_ title: String, _ path: WritableKeyPath<ImportModel.Columns, Int?>) -> some View {
+        Picker(title, selection: Binding(get: { model.columns[keyPath: path] }, set: { new in
+            var columns = model.columns
+            columns[keyPath: path] = new
+            Task { await model.setColumns(columns) }
+        })) {
+            Text("None").tag(Int?.none)
+            ForEach(Array(model.columnNames.enumerated()), id: \.offset) { Text(verbatim: $0.element).tag(Int?.some($0.offset)) }
         }
     }
 

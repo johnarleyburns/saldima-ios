@@ -281,17 +281,14 @@ public final class EntryModel: Identifiable {
 
     public var isNew: Bool { original == nil }
     public var hasChanges: Bool { fields != start || repeats?.hasChanges == true }
-    /// The first day of a new plan moves with it. The rules of one that GnuCash alone can say do not.
-    public var canChangeDate: Bool { repeats?.canChange ?? true }
-
     /// Shares keep their accounts and amounts.
     public var canChangeSides: Bool {
         guard let original else { return true }
         if let plan, !plan.canEnter { return false }
         guard let currency = overview.overview?.book.currency, !fields.lines.isEmpty else { return false }
         let units = original.splits.map { overview.account($0.accountGuid) }
-        guard units.allSatisfy({ $0 != nil && $0?.isShares != true }) else { return false }
-        return wasIn == nil || currency == wasIn || units.contains { $0?.currency == wasIn }
+        guard units.allSatisfy({ $0 != nil && ($0?.isShares != true || repeats != nil) }) else { return false }
+        return wasIn == nil || currency == wasIn || units.contains { $0?.currency == wasIn && $0?.isShares != true }
     }
 
     public var isSplit: Bool { fields.lines.count > 1 }
@@ -367,7 +364,8 @@ public final class EntryModel: Identifiable {
     public var date: Day { fields.date }
     private var home: String { overview.overview?.book.currency ?? "USD" }
 
-    private func unit(of account: Guid?) -> String? { account.flatMap(overview.account)?.currency }
+    /// Nil for shares: how many they are is asked when the day has come.
+    private func unit(of account: Guid?) -> String? { account.flatMap(overview.account).flatMap { $0.isShares == true ? nil : $0.currency } }
 
     // MARK: Other currencies
 
@@ -557,13 +555,14 @@ public final class EntryModel: Identifiable {
 
     public func choices(for side: Side, search: String = "") -> CategoryList {
         guard let book = overview.overview else { return CategoryList(nothing: ()) }
+        let shares = repeats != nil
         return switch (side, fields.kind) {
         case (.money, .expense): .paying(book, search: search, anyCurrency: true)
         case (.money, .income): .receiving(book, search: search, anyCurrency: true)
-        case (.money, .transfer): .everything(book, except: isSplit ? nil : account(on: .other), search: search, anyCurrency: true)
-        case (_, .transfer): .everything(book, except: fields.money, search: search, anyCurrency: true)
+        case (.money, .transfer): .everything(book, except: isSplit ? nil : account(on: .other), search: search, anyCurrency: true, shares: shares)
+        case (_, .transfer): .everything(book, except: fields.money, search: search, anyCurrency: true, shares: shares)
         // A pay slip has taxes among its income, and a loan payment has a debt.
-        case (_, _) where isSplit: .everything(book, except: fields.money, search: search, anyCurrency: true)
+        case (_, _) where isSplit: .everything(book, except: fields.money, search: search, anyCurrency: true, shares: shares)
         case (_, .expense): .spending(book, search: search, anyCurrency: true)
         case (_, .income): .earning(book, search: search, anyCurrency: true)
         }

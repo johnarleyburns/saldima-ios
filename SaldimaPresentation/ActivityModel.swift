@@ -47,6 +47,15 @@ public final class ActivityModel {
     public private(set) var olderTrouble: LoadTrouble?
     public private(set) var isLoadingOlder = false
 
+    /// What somebody asked to see of it.
+    public private(set) var choices = GetAccountActivity.Choices()
+    /// Nothing that was chosen leaves entries out.
+    public var isFiltered: Bool {
+        var plain = choices
+        (plain.order, plain.inside) = (.newest, false)
+        return plain != .init()
+    }
+
     private let tools: any ToolCaller
     private let cache: SecureCache
     private let clock: any Clock
@@ -153,6 +162,39 @@ public final class ActivityModel {
     /// The Accounts screen shows a parent with everything below it. This does not.
     public var isWithoutSubaccounts: Bool { account.total != account.balance }
 
+    public static func title(of order: GetAccountActivity.Choices.Order) -> String {
+        switch order {
+        case .newest: say("Newest first")
+        case .oldest: say("Oldest first")
+        case .largest: say("Largest amount first")
+        case .description: say("By description")
+        }
+    }
+
+    public func choose(_ choices: GetAccountActivity.Choices) async {
+        guard choices != self.choices else { return }
+        self.choices = choices
+        await refreshAfterChange()
+    }
+
+    /// For a form, where amounts are typed.
+    public var filter: FindModel.Filter {
+        var filter = FindModel.Filter()
+        (filter.from, filter.to) = (choices.from.flatMap(when.date), choices.to.flatMap(when.date))
+        (filter.least, filter.most) = (choices.least.map { AmountText.typed($0.rawValue) } ?? "", choices.most.map { AmountText.typed($0.rawValue) } ?? "")
+        filter.state = choices.state.flatMap { FindModel.State(rawValue: $0) }
+        return filter
+    }
+
+    public func set(_ filter: FindModel.Filter, words: String) async {
+        var new = choices
+        (new.words, new.from, new.to) = (words.trimmingCharacters(in: .whitespacesAndNewlines), filter.from.map(when.dayOf), filter.to.map(when.dayOf))
+        (new.least, new.most, new.state) = (FindModel.amount(filter.least), FindModel.amount(filter.most), filter.state?.rawValue)
+        await choose(new)
+    }
+
+    public var today: Date { clock.now() }
+
     public var days: [ActivityDay] {
         guard let activity else { return [] }
         let now = clock.now()
@@ -170,6 +212,7 @@ public final class ActivityModel {
 
     public var staleness: String? {
         guard let trouble, let updatedAt else { return nil }
+        if case .refused(let message) = trouble { return message }
         return say("\(trouble.short) From \(when.moment(updatedAt, now: clock.now())).")
     }
 
@@ -180,7 +223,7 @@ public final class ActivityModel {
         return ActivityRow(
             entry: entry,
             title: entry.description.isEmpty ? say("No description") : entry.description,
-            detail: "\(other) \u{B7} \(after)",
+            detail: ([entry.inside, other, after] as [String?]).compactMap(\.self).joined(separator: " \u{B7} "),
             amount: AmountText.text(
                 entry.amount, currency: activity.currency, negated: activity.creditNormal, sign: .both)
         )
@@ -188,7 +231,7 @@ public final class ActivityModel {
 
     private func fetch() async {
         do {
-            let fresh = try await tools.call(GetAccountActivity(accountId: account.id))
+            let asked = choices, fresh = try await tools.call(GetAccountActivity(accountId: account.id, choices: asked == .init() ? nil : asked))
             turn += 1
             isLoadingOlder = false
             olderTrouble = nil
@@ -196,7 +239,7 @@ public final class ActivityModel {
             updatedAt = clock.now()
             trouble = nil
             isFresh = true
-            await cache.keep(fresh, as: .activity(account: account.id))
+            if asked == .init() { await cache.keep(fresh, as: .activity(account: account.id)) }
         } catch {
             if let found = LoadTrouble(error) { trouble = found }
         }
@@ -204,7 +247,7 @@ public final class ActivityModel {
 
     private func fetchOlder(_ cursor: String, _ turn: Int) async {
         do {
-            let page = try await tools.call(GetAccountActivity(accountId: account.id, cursor: cursor))
+            let page = try await tools.call(GetAccountActivity(accountId: account.id, cursor: cursor, choices: choices == .init() ? nil : choices))
             guard turn == self.turn, let shown = activity else { return }
             // Something may have been dated back since the last page.
             let known = Set(shown.entries.map(\.splitId))

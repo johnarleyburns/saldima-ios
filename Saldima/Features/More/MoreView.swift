@@ -46,7 +46,7 @@ struct FeatureRow: View {
         case .budget: NavigationLink(value: Route.budget) { label }
         case .backup: NavigationLink(value: Route.backup) { label }
         case .invoices: NavigationLink(value: Route.invoices) { label }
-        case .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .reconcile, .checks, .banks, .prices, .securities, .links, .bookOptions, .yearClosing,
+        case .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .importEntries, .reconcile, .checks, .banks, .prices, .securities, .links, .bookOptions, .yearClosing,
              .file, .exportLists, .importLists, .assistant, .help, .tips, .loan, .depreciation, .check:
             NavigationLink(value: Route.feature(feature)) { label }
         }
@@ -98,7 +98,8 @@ struct FeaturePage: View {
         case .yearClosing: YearClosingView(app: app, session: session)
         case .file: FileLinkView(link: app.link)
         case .exportLists: ListExportView(model: session.listExport())
-        case .importLists: ListImportView(model: session.listImport())
+        case .importLists: ListImportView(app: app, model: session.listImport())
+        case .importEntries: ListImportView(app: app, model: session.listImport(.entries))
         case .assistant: AssistantView(model: app.assistant)
         case .check: CheckBookView(app: app, session: session)
         case .help: HelpView(help: session.help)

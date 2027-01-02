@@ -117,7 +117,7 @@ struct PlansDue: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(row.spoken)
             if !row.plan.canEnter {
-                Text("This one has shares, or a formula that the app cannot read. Enter it in desktop GnuCash.").font(.saldimaNote).foregroundStyle(.secondary)
+                Text("This one has a formula that the app cannot read. Enter it in desktop GnuCash.").font(.saldimaNote).foregroundStyle(.secondary)
             }
             // Each has the name that it has in the formula.
             ForEach(row.plan.canEnter ? row.plan.asks : [], id: \.self) { letter in

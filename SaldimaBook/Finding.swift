@@ -31,7 +31,7 @@ public struct Finding: Equatable, Sendable {
     static func size(_ money: Money) -> Money { (money.num < 0 ? money.negated() : money).normalized() }
 
     /// The amount is that of the same side that is in the account and in that state.
-    func fits(_ split: StoredSplit) -> Bool {
+    public func fits(_ split: StoredSplit) -> Bool {
         if let accounts, !accounts.contains(split.accountGuid) { return false }
         if let states, !states.contains(split.reconcileState) { return false }
         guard least != nil || most != nil else { return true }

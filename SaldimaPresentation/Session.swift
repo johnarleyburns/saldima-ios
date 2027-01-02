@@ -77,7 +77,7 @@ public final class Session {
             await overview.refreshAfterChange()
             if prices.isKnown { await prices.load() }
         }
-        find = FindModel(tools: tools, overview: overview, saved: savedReports, help: parts.help, clock: parts.clock, when: parts.when)
+        find = FindModel(tools: tools, overview: overview, saved: savedReports, help: parts.help, business: business, clock: parts.clock, when: parts.when)
         ask = AskModel(tools: tools, overview: overview, clock: parts.clock, when: parts.when)
         help = parts.help
         review.openDocuments = { [business] in business.open($0) }
@@ -184,8 +184,8 @@ public final class Session {
 
     public func listExport() -> ListExportModel { ListExportModel(tools: tools, bookName: overview.bookName ?? "", clock: clock, when: when) }
 
-    public func listImport() -> ListImportModel {
-        ListImportModel(tools: tools, when: when) { [weak self] in
+    public func listImport(_ list: TakeList.List = .accounts) -> ListImportModel {
+        ListImportModel(list, tools: tools, overview: overview, when: when) { [weak self] in
             await self?.bookChanged()
             if self?.business.isKnown == true { await self?.business.load() }
             if self?.prices.isKnown == true { await self?.prices.load() }
