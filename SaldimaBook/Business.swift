@@ -459,13 +459,19 @@ extension BookStore {
 
     /// Puts it into the accounts: what is owed on one side, income or expenses on the
     /// other. With terms, they say when it is due.
-    public func post(document guid: Guid, on day: String, due: String, account: Guid, ids: any IDGenerator) throws {
+    /// `memo` stands beside what is owed and the taxes. `isSeparate` keeps one side for each line, with its text.
+    public func post(
+        document guid: Guid, on day: String, due: String, account: Guid, memo: String = "", isSeparate: Bool = false, ids: any IDGenerator
+    ) throws {
         guard let document else { throw BookStoreError.cannotOpen }
-        try enter(guid, on: day, due: due, account: account, in: document, ids: ids)
+        try enter(guid, on: day, due: due, account: account, memo: memo, isSeparate: isSeparate, in: document, ids: ids)
         try save()
     }
 
-    func enter(_ guid: Guid, on day: String, due: String, account: Guid, in document: XMLBookDocument, ids: any IDGenerator) throws {
+    func enter(
+        _ guid: Guid, on day: String, due: String, account: Guid, memo: String = "", isSeparate: Bool = false, in document: XMLBookDocument,
+        ids: any IDGenerator
+    ) throws {
         guard let row = document.documents().first(where: { $0.guid == guid }) else { throw BusinessError.unknownDocument }
         guard row.posted == nil else { throw BusinessError.posted }
         guard Self.isDate(day), Self.isDate(due) else { throw JournalError.invalidDate }
@@ -476,21 +482,21 @@ extension BookStore {
         let lines = document.documentLines()[guid] ?? []
         guard !lines.isEmpty else { throw BusinessError.noLines }
         // One side for each account, as GnuCash does it unless told otherwise.
-        var sides: [(account: Guid, value: Money)] = [], total = Money.zero
+        var sides: [(account: Guid, value: Money, memo: String)] = [], total = Money.zero
         let worked = try WorkedLines(lines, coins: Money.coins(of: row.currency), table: document.taxTable)
-        for share in try Self.shares(lines, worked) {
+        for (share, words) in isSeparate ? try Self.separate(lines, worked, memo) : try Self.shares(lines, worked).map({ (share: $0, memo: memo) }) {
             guard document.account(share.account) != nil else { throw JournalError.unknownAccount(share.account) }
             guard foreign[share.account]?.isCurrency != false else { throw BusinessError.wrongAccount }
             let value = row.kind == .invoice ? share.amount.negated() : share.amount
             total = try Money.add(total, value.negated())
-            sides.append((share.account, value))
+            sides.append((share.account, value, words))
         }
         // What the card paid is owed to nobody. Each is one line of the card's statement.
         if row.kind == .voucher, let card = document.owners(.voucher).first(where: { $0.guid == row.owner })?.fields.card {
             guard document.account(card) != nil, card != account else { throw BusinessError.wrongAccount }
             for (line, net) in zip(lines, worked.nets) where line.isByCard && net.num != 0 {
                 total = try Money.add(total, net)
-                sides.append((card, net.negated()))
+                sides.append((card, net.negated(), isSeparate ? line.text : memo))
             }
         }
         document.freezeTaxes(of: guid, ids: ids)
@@ -498,23 +504,41 @@ extension BookStore {
         let due = try row.terms.flatMap(document.billTerm).map { try billTermDueDate(postingDate: day, term: $0) } ?? due
         let owner = document.owners(row.kind).first { $0.guid == row.owner }?.fields.name ?? ""
         let transaction = ids.guid(), side = ids.guid(), table = try currencyTable()
-        var splits = [(accountGuid: account, value: total, splitGuid: side)], quantities: [Guid: Money] = [:]
-        for (account, value) in sides {
+        var splits = [(accountGuid: account, value: total, splitGuid: side)], quantities: [Guid: Money] = [:], memos = memo.isEmpty ? [:] : [side: memo]
+        for (account, value, words) in sides {
             // An account in another currency gets what it is worth that day.
             let id = ids.guid(), unit = foreign[account]?.code ?? own
             splits.append((accountGuid: account, value: value, splitGuid: id))
+            if !words.isEmpty { memos[id] = words }
             guard unit != row.currency else { continue }
             guard let worth = try table.worth(of: value, in: row.currency, as: unit, on: day) else { throw BusinessError.noPrice(of: row.currency, in: unit) }
             quantities[id] = worth
         }
         document.postTransaction(
             guid: transaction, date: day, description: owner, splits: splits, currency: row.currency == own ? nil : row.currency, quantities: quantities)
-        document.setDetails(transaction, number: row.number, notes: nil, memos: [:])
+        document.setDetails(transaction, number: row.number, notes: nil, memos: memos)
         let word = row.isCreditNote ? "Credit Note" : row.kind.pick("Invoice", "Bill", "Expense")
         document.setAction(word, of: transaction)
         document.markPosted(
             row, day: day, due: due, transaction: transaction, side: side, lot: ids.guid(), account: account,
             title: "\(word) \(row.number)")
+    }
+
+    /// The same with a side for each line, and one for each tax, as GnuCash does it when told to.
+    private static func separate(_ lines: [DocumentLine], _ worked: WorkedLines, _ memo: String) throws -> [(share: WorkedLines.Share, memo: String)] {
+        var all: [(share: WorkedLines.Share, memo: String)] = try zip(lines, worked.nets).map { line, net in
+            guard let account = line.account else { throw BusinessError.lineWithoutAccount }
+            return (.init(account: account, amount: net), line.text)
+        }
+        let first = all.count
+        for tax in worked.taxes where tax.amount.num != 0 {
+            if let index = all[first...].firstIndex(where: { $0.share.account == tax.account }) {
+                all[index].share = .init(account: tax.account, amount: try Money.add(all[index].share.amount, tax.amount))
+            } else {
+                all.append((tax, memo))
+            }
+        }
+        return all
     }
 
     /// What goes to which account: the lines first, then the taxes. One entry for each account.

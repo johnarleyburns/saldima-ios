@@ -67,6 +67,7 @@ Om een rekening te wijzigen houd je in de lijst je vinger erop en tik je op {{Ed
 - Weinig rekeningen zijn makkelijker bij te houden. Voeg er een toe als je het totaal in een rapport wilt zien.
 - Een rekening die alleen andere groepeert, krijgt zelf geen transacties.
 - Verberg wat je niet meer gebruikt. De geschiedenis blijft.
+- Een rekeningschema voor je land, zoals die van GnuCash, lees je in met {{From a GnuCash file…}}.
 {{Add starting accounts…}}, in het menu van {{All accounts}}, voegt rekeningen toe voor een ander deel van je leven, zoals een bedrijf of een verhuurd huis. Wat je hebt, blijft zoals het is.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Alles van je bank en uit geïmporteerde bestanden wacht bij {{Review}}, en telt 
 - {{Match}} verbindt de transactie met iets dat al in je boek staat, zodat ze niet dubbel telt.
 - {{Record payment}} betaalt er een open factuur mee.
 - {{Skip}} laat haar weg. Je vindt haar terug bij {{Skipped}}.
+- {{Find it in the book…}} verschijnt als je een kaart ingedrukt houdt. Handig als iets op een andere dag in het boek staat, zoals een cheque.
 > Tien minuten per week is makkelijker dan een hele dag in maart.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Geen tijd meer? Tik op {{Close}} en bewaar de vinkjes voor later.
 - {{Enter what is missing}} opent een nieuwe boeking met het bedrag dat over is, voor kosten of rente die alleen het afschrift kent.
 - {{Show the entry}}, als je een regel ingedrukt houdt, opent hem zodat je hem kunt verbeteren.
 - {{With the accounts inside}} is voor één afschrift dat meerdere rekeningen omvat. Aandelen kun je ook afstemmen: typ hoeveel je er volgens de broker hebt.
+- Na een creditcard wordt gevraagd of je de betaling ervan wilt invoeren.
 > Zijn er nog maar een paar over, dan probeert {{Find what adds up}} elke combinatie en vinkt de juiste aan.
 @ difference, import, limits
 

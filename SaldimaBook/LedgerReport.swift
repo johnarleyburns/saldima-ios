@@ -709,3 +709,8 @@ extension BookStore {
         return found
     }
 }
+
+extension StoredSplit {
+    /// "2027-01-31", for one that is on a statement.
+    public var reconciledDay: String? { reconcileState == "y" ? reconcileDate.map { ReportBook.localDay($0) } : nil }
+}

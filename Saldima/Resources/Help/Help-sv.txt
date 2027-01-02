@@ -67,6 +67,7 @@ Håll fingret på ett konto i listan och tryck på {{Edit account}} för att än
 - Få konton är lättare att sköta. Lägg till ett när du vill se dess summa i en rapport.
 - Ett konto som bara samlar andra har inga egna transaktioner.
 - Dölj det du inte längre använder. Dess historia finns kvar.
+- En kontoplan för ditt land, som de som följer med GnuCash, läses in med {{From a GnuCash file…}}.
 {{Add starting accounts…}} i menyn för {{All accounts}} lägger till konton för en annan del av ditt liv, till exempel ett företag eller ett hus du hyr ut. Det du har förblir som det är.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Allt från din bank och från importerade filer väntar i {{Review}} och räknas
 - {{Match}} kopplar den till något som redan finns i din bok, så att den inte räknas två gånger.
 - {{Record payment}} betalar en obetald faktura eller leverantörsfaktura med den.
 - {{Skip}} utelämnar den. Du kan ta tillbaka den under {{Skipped}}.
+- {{Find it in the book…}} visas när du håller fingret på ett kort. Det hjälper när något står i boken på en annan dag, som en check.
 > Tio minuter i veckan är lättare än en hel dag i mars.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Inte tid nog? Tryck på {{Close}} och spara bockarna till senare.
 - {{Enter what is missing}} öppnar en ny post med beloppet som är kvar, för en avgift eller ränta som bara kontoutdraget känner till.
 - {{Show the entry}}, när du håller fingret på en rad, öppnar den så att du kan rätta den.
 - {{With the accounts inside}} är för ett kontoutdrag som täcker flera konton. Aktier kan också stämmas av: skriv hur många mäklaren säger att du har.
+- Efter ett kreditkort får du frågan om du vill föra in betalningen.
 > Är bara några få kvar prövar {{Find what adds up}} varje kombination av dem och bockar av den som passar.
 @ difference, import, limits
 

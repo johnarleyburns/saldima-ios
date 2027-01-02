@@ -67,6 +67,7 @@ Ak chcete účet zmeniť, podržte na ňom v zozname prst a klepnite na {{Edit a
 - Menej účtov sa vedie ľahšie. Pridajte účet, keď chcete vidieť jeho súčet v zostave.
 - Účet, ktorý iba zoskupuje iné, nemá vlastné transakcie.
 - Skryte, čo už nepoužívate. História zostane.
+- Účtovú osnovu pre vašu krajinu, napríklad tie z GnuCash, načítate cez {{From a GnuCash file…}}.
 {{Add starting accounts…}} v ponuke {{All accounts}} pridá účty pre inú časť vášho života, napríklad pre firmu alebo prenajímaný dom. Čo máte, zostane, ako je.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Všetko z vašej banky a z importovaných súborov čaká na karte {{Review}} a 
 - {{Match}} ju spojí s niečím, čo už vo vašej knihe je, aby sa nepočítala dvakrát.
 - {{Record payment}} ňou zaplatí nezaplatenú faktúru.
 - {{Skip}} ju vynechá. Vrátite ju v časti {{Skipped}}.
+- {{Find it in the book…}} sa ukáže, keď na karte podržíte prst. Hodí sa, keď je niečo v knihe v iný deň, napríklad šek.
 > Desať minút týždenne je ľahších než celý deň v marci.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Nemáte dosť času? Klepnite na {{Close}} a zaškrtnutia si nechajte na neskôr
 - {{Enter what is missing}} otvorí nový zápis so zostávajúcou sumou, pre poplatok alebo úrok, o ktorom vie iba výpis.
 - {{Show the entry}}, keď na riadku podržíte prst, ho otvorí, aby ste ho mohli opraviť.
 - {{With the accounts inside}} je pre jeden výpis, ktorý pokrýva viac účtov. Odsúhlasiť sa dajú aj akcie: zadajte, koľko ich podľa makléra máte.
+- Po kreditnej karte sa vás aplikácia spýta, či chcete zadať jej platbu.
 > Ak zostáva iba pár zápisov, {{Find what adds up}} vyskúša všetky ich kombinácie a zaškrtne tú, ktorá sedí.
 @ difference, import, limits
 

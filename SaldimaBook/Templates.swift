@@ -7,13 +7,20 @@ public struct TemplateAccount: Sendable, Hashable {
     public let type: AccountType
     public let children: [TemplateAccount]
     public let placeholder: Bool
+    public let code: String
+    public let details: String
+    public let tax: TaxMark?
 
     public init(
         name: String,
         type: AccountType,
         children: [TemplateAccount] = [],
-        placeholder: Bool = false
+        placeholder: Bool = false,
+        code: String = "",
+        details: String = "",
+        tax: TaxMark? = nil
     ) {
+        (self.code, self.details, self.tax) = (code, details, tax)
         self.name = name
         self.type = type
         self.children = children
@@ -26,6 +33,12 @@ public struct BookTemplate: Sendable, Hashable, Identifiable {
     public let name: String
     public let description: String
     public let roots: [TemplateAccount]
+    /// Its names stay as they are. Those of the app's own are in its language.
+    public var isFromFile = false
+
+    public var title: String { shown(name) }
+    public var about: String { shown(description) }
+    func shown(_ name: String) -> String { isFromFile ? name : say(Phrase(stringLiteral: name)) }
 }
 
 public struct FlatTemplateAccount: Sendable, Hashable {

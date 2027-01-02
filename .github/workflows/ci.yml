@@ -110,7 +110,7 @@ jobs:
   taps:
     name: Taps on a simulated iPhone, part ${{ matrix.part }} of 4
     runs-on: xcode-27
-    timeout-minutes: 85
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       matrix:

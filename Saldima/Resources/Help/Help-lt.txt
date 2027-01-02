@@ -69,6 +69,7 @@ Norėdami pakeisti sąskaitą, sąraše palaikykite ant jos pirštą ir bakstel�
 - Mažiau sąskaitų lengviau tvarkyti. Pridėkite, kai norite matyti jos sumą ataskaitoje.
 - Sąskaita, kuri tik grupuoja kitas, pati operacijų nepriima.
 - Paslėpkite tai, ko nebenaudojate. Istorija lieka.
+- Jūsų šalies sąskaitų planas, pavyzdžiui, iš „GnuCash“, nuskaitomas per {{From a GnuCash file…}}.
 {{Add starting accounts…}}, esantis {{All accounts}} meniu, prideda sąskaitų kitai jūsų gyvenimo daliai, pavyzdžiui, verslui arba nuomojamam namui. Tai, ką turite, lieka kaip yra.
 @ kinds, limits, merge
 
@@ -204,6 +205,7 @@ Viskas iš jūsų banko ir importuotų failų laukia skiltyje {{Review}} ir skai
 - {{Match}} susieja ją su tuo, kas jau yra jūsų knygoje, kad nebūtų įskaityta du kartus.
 - {{Record payment}} ja apmoka neapmokėtą sąskaitą.
 - {{Skip}} ją praleidžia. Grąžinti galite ties {{Skipped}}.
+- {{Find it in the book…}} pasirodo palaikius pirštą ant kortelės. Tai padeda, kai knygoje įrašyta kita diena, pavyzdžiui, čekio.
 > Dešimt minučių per savaitę lengviau nei visa diena kovo mėnesį.
 @ match, customer-pays, transfer
 
@@ -228,6 +230,7 @@ Trūksta laiko? Bakstelėkite {{Close}} ir palikite varneles vėlesniam laikui.
 - {{Enter what is missing}} atveria naują įrašą su likusia suma, mokesčiui arba palūkanoms, kurias žino tik išrašas.
 - {{Show the entry}}, kai paliečiate ir palaikote eilutę, atveria įrašą, kad galėtumėte pataisyti.
 - {{With the accounts inside}} skirta vienam išrašui, apimančiam kelias sąskaitas. Suderinti galima ir akcijas: įrašykite, kiek jų turite pasak maklerio.
+- Po kredito kortelės jūsų paklausiama, ar norite įvesti jos mokėjimą.
 > Jei liko tik kelios, {{Find what adds up}} išbando visus jų derinius ir pažymi tinkamą.
 @ difference, import, limits
 

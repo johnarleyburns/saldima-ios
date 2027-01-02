@@ -67,6 +67,7 @@ Para cambiar una cuenta, mantén el dedo sobre ella en la lista y toca {{Edit ac
 - Pocas cuentas son más fáciles de llevar. Añade una cuando quieras ver su total en un informe.
 - Una cuenta que solo agrupa a otras no recibe movimientos.
 - Oculta lo que ya no uses. Su historia se conserva.
+- Un plan de cuentas de tu país, como los que trae GnuCash, se lee con {{From a GnuCash file…}}.
 {{Add starting accounts…}}, en el menú de {{All accounts}}, añade cuentas para otra parte de tu vida, como un negocio o una casa alquilada. Lo que tienes se queda como está.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Todo lo que viene de tu banco y de archivos importados espera en {{Review}}, y s
 - {{Match}} lo une a algo que ya está en tu libro, para que no cuente dos veces.
 - {{Record payment}} paga con él una factura abierta.
 - {{Skip}} lo deja fuera. Puedes recuperarlo en {{Skipped}}.
+- {{Find it in the book…}} aparece al mantener pulsada una tarjeta. Sirve cuando está en el libro otro día, como un cheque.
 > Diez minutos a la semana son más fáciles que un día entero en marzo.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Conciliar demuestra que tu libro y el banco dicen lo mismo. Hazlo una vez al mes
 - {{Enter what is missing}} abre un asiento nuevo con el importe que queda, para una comisión o unos intereses que solo conoce el extracto.
 - {{Show the entry}}, al mantener pulsada una línea, la abre para que puedas corregirla.
 - {{With the accounts inside}} es para un extracto que abarca varias cuentas. También se pueden conciliar acciones: escribe cuántas tienes según el bróker.
+- Después de una tarjeta de crédito, se te pregunta si quieres anotar su pago.
 > Si quedan pocos, {{Find what adds up}} prueba todas las combinaciones y marca la que encaja.
 @ difference, import, limits
 

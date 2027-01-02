@@ -674,6 +674,53 @@ final class TapTests: XCTestCase {
         expect("Business Checking", in: app)
     }
 
+    func testACardIsReconciledAndPaid() {
+        let app = start("-tap-card")
+        app.tabBars.buttons["More"].tap()
+        tap("Reconcile", in: app)
+        expect("Reconcile", in: app)
+        tap("Visa", in: app)
+        let box = app.textFields.matching(NSPredicate(format: "label CONTAINS 'Balance owed'")).firstMatch
+        XCTAssertTrue(box.waitForExistence(timeout: 10), app.debugDescription)
+        box.tap()
+        app.typeText("30")
+        let taxi = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Taxi'")).firstMatch
+        if !app.buttons["Finish"].wait(for: \.isEnabled, toEqual: true, timeout: 5) { taxi.tap() }
+        app.buttons["Finish"].tap()
+        XCTAssertTrue(app.alerts["Pay the card?"].waitForExistence(timeout: 10), app.debugDescription)
+        picture("120 a card to pay")
+        app.alerts.buttons["Enter the payment"].tap()
+        expect("New entry", in: app)
+        picture("120a its payment")
+        app.navigationBars["New entry"].buttons["Cancel"].tap()
+        let discard = app.buttons["Discard"].firstMatch
+        if discard.waitForExistence(timeout: 3) { discard.tap() }
+        expect("Reconcile", in: app)
+
+        // What came from the bank is looked for by hand.
+        app.tabBars.buttons["Review"].tap()
+        app.buttons["Import statements"].firstMatch.tap()
+        expect("Import statements", in: app)
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Account' AND label != 'Accounts'")).firstMatch.tap()
+        tap("Business Checking", in: app)
+        app.buttons["Add"].tap()
+        app.buttons["Done"].tap()
+        let ferry = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Ferry ticket'")).firstMatch
+        XCTAssertTrue(ferry.waitForExistence(timeout: 10), app.debugDescription)
+        ferry.press(forDuration: 1.2)
+        tap("Find it in the book", in: app)
+        XCTAssertTrue(app.staticTexts["Nothing found"].waitForExistence(timeout: 10), app.debugDescription)
+        picture("121 nothing like it")
+        app.buttons["Cancel"].firstMatch.tap()
+
+        app.tabBars.buttons["Accounts"].tap()
+        app.navigationBars.firstMatch.buttons["Books"].firstMatch.tap()
+        tap("Start a new book", in: app)
+        expect("New book", in: app)
+        XCTAssertTrue(app.buttons["From a GnuCash file\u{2026}"].waitForExistence(timeout: 10), app.debugDescription)
+        picture("122 starting accounts from a file")
+    }
+
     func testAPdfIsReadByAnAssistant() {
         let app = start()
         app.tabBars.buttons["Review"].tap()

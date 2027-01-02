@@ -67,6 +67,7 @@ Para alterar uma conta, mantenha o dedo sobre ela na lista e toque em {{Edit acc
 - Poucas contas são mais fáceis de manter. Adicione uma quando quiser ver o seu total num relatório.
 - Uma conta que só agrupa outras não tem transações próprias.
 - Oculte o que já não usa. A história fica.
+- Um plano de contas do seu país, como os que vêm com o GnuCash, lê-se com {{From a GnuCash file…}}.
 {{Add starting accounts…}}, no menu de {{All accounts}}, adiciona contas para outra parte da sua vida, como uma empresa ou uma casa arrendada. O que tem fica como está.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Tudo o que vem do seu banco e de ficheiros importados aguarda em {{Review}}, e s
 - {{Match}} junta-a a algo que já está no seu livro, para não contar duas vezes.
 - {{Record payment}} paga com ela uma fatura em aberto.
 - {{Skip}} deixa-a de fora. Pode recuperá-la em {{Skipped}}.
+- {{Find it in the book…}} aparece ao manter o dedo num cartão. Ajuda quando está no livro noutro dia, como um cheque.
 > Dez minutos por semana custam menos do que um dia inteiro em março.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Falta tempo? Toque em {{Close}} e guarde os vistos para depois.
 - {{Enter what is missing}} abre um lançamento novo com o montante que falta, para uma comissão ou juros que só o extrato conhece.
 - {{Show the entry}}, quando mantém o dedo sobre uma linha, abre-o para o poder corrigir.
 - {{With the accounts inside}} serve para um extrato que abrange várias contas. As ações também se podem reconciliar: escreva quantas o corretor diz que tem.
+- Depois de um cartão de crédito, é-lhe perguntado se quer introduzir o pagamento.
 > Se só faltam algumas, {{Find what adds up}} experimenta todas as combinações e marca a que serve.
 @ difference, import, limits
 

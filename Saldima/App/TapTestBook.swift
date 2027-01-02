@@ -163,6 +163,15 @@ enum TapTestBook {
         }
         // Something from the year before, to close.
         let kinds = Dictionary(flat(try await store.accounts()).filter { !$0.placeholder }.map { ($0.accountType, $0.guid) }, uniquingKeysWith: { first, _ in first })
+        if ProcessInfo.processInfo.arguments.contains("-tap-card"), let expense = kinds["EXPENSE"] {
+            let card = try await store.createAccount(.init(name: "Visa", type: .credit), ids: ids)
+            _ = try await store.post(
+                date: today, description: "Taxi",
+                splits: [
+                    StoredSplit(accountGuid: expense, value: try Money(num: 30_00, denom: 100)), StoredSplit(accountGuid: card, value: try Money(num: -30_00, denom: 100)),
+                ],
+                ids: ids)
+        }
         if ProcessInfo.processInfo.arguments.contains("-tap-year"), let bank, let income = kinds["INCOME"], let expense = kinds["EXPENSE"], let year = Int(today.prefix(4)) {
             for (words, account, cents) in [("Old invoice", income, Int64(-1_000_00)), ("Old paper", expense, Int64(200_00))] {
                 _ = try await store.post(

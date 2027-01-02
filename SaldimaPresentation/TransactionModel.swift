@@ -96,7 +96,7 @@ public final class TransactionModel {
         return transaction.splits.map { split in
             let state: String? = switch split.reconcileState {
             case .cleared: say("Cleared")
-            case .reconciled: say("Reconciled")
+            case .reconciled: split.reconciledOn.map { say("Reconciled on \(when.day($0, now: clock.now()))") } ?? say("Reconciled")
             default: nil
             }
             let parts: [String?] = [split.memo.isEmpty ? nil : split.memo, state]

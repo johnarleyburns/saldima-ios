@@ -67,6 +67,7 @@ Bir hesabı değiştirmek için listede parmağınızı üzerinde tutun ve {{Edi
 - Az hesap tutmak daha kolaydır. Toplamını bir raporda görmek istediğinizde ekleyin.
 - Yalnızca başkalarını gruplayan bir hesap kendisi işlem almaz.
 - Artık kullanmadıklarınızı gizleyin. Geçmişi kalır.
+- Ülkenize uygun bir hesap planı, örneğin GnuCash ile gelenler, {{From a GnuCash file…}} ile okunur.
 {{Add starting accounts…}}, {{All accounts}} menüsünde, hayatınızın başka bir kısmı için hesaplar ekler, örneğin bir işletme ya da kiraya verilen bir ev. Var olanlar olduğu gibi kalır.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Bankanızdan ve içe aktarılan dosyalardan gelen her şey {{Review}} sayfasınd
 - {{Match}}: onu zaten defterinizde olan bir şeye bağlar, böylece iki kez sayılmaz.
 - {{Record payment}}: onunla açık bir faturayı öder.
 - {{Skip}}: onu dışarıda bırakır. {{Skipped}} altından geri getirebilirsiniz.
+- {{Find it in the book…}}, bir kartı basılı tuttuğunuzda görünür. Çek gibi, defterde başka bir günde duran işlemlerde işe yarar.
 > Haftada on dakika, martta bütün bir günden kolaydır.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Zamanınız mı yok? {{Close}} düğmesine dokunun ve işaretleri sonrası için
 - {{Enter what is missing}}: yalnızca ekstrenin bildiği bir ücret ya da faiz için, kalan tutarla yeni bir kayıt açar.
 - {{Show the entry}}: bir satırı basılı tuttuğunuzda, düzeltebilmeniz için onu açar.
 - {{With the accounts inside}}: birkaç hesabı kapsayan tek ekstre içindir. Hisselerin de mutabakatı yapılabilir: aracı kurumun söylediği adedi yazın.
+- Kredi kartından sonra ödemesini girmek isteyip istemediğiniz sorulur.
 > Birkaç tane kaldıysa {{Find what adds up}} hepsinin birleşimlerini dener ve uyanı işaretler.
 @ difference, import, limits
 

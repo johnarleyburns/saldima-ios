@@ -445,6 +445,7 @@ public struct BookTransaction: Codable, Equatable, Sendable {
         public let quantity: Amount?
         public let unit: String?
         public let reconcileState: AccountActivity.ReconcileState
+        public let reconciledOn: Day?
 
         public init(
             splitId: Guid,
@@ -454,9 +455,10 @@ public struct BookTransaction: Codable, Equatable, Sendable {
             amount: Amount,
             quantity: Amount? = nil,
             unit: String? = nil,
-            reconcileState: AccountActivity.ReconcileState
+            reconcileState: AccountActivity.ReconcileState,
+            reconciledOn: Day? = nil
         ) {
-            (self.quantity, self.unit) = (quantity, unit)
+            (self.quantity, self.unit, self.reconciledOn) = (quantity, unit, reconciledOn)
             self.splitId = splitId
             self.accountGuid = accountGuid
             self.accountPath = accountPath

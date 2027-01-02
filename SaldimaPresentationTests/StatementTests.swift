@@ -165,6 +165,40 @@ struct StatementTests {
         #expect(card.balance.rawValue == "-100.00")
     }
 
+    @Test("somebody finds the entry that came to the bank weeks later")
+    func findsByHand() async throws {
+        let desk = try await desk()
+        await importing(desk, to: desk.bank, ("June.csv", "Date,Description,Amount\n2027-06-14,CHECK 101,-80.50\n2027-06-14,CHECK 102,-81.00\n2027-06-14,IN,80.50\n")).add()
+        func row(_ title: String) throws -> Guid { try #require(desk.review.rows.first { $0.title == title }).id }
+        #expect(desk.review.matchable == 0)
+        let twins = await desk.review.twins(of: try row("CHECK 101"))
+        #expect(twins.map(\.title) == ["Paper Mill"])
+        // Nothing for another amount, and nothing for money that came in.
+        #expect(await desk.review.twins(of: try row("CHECK 102")).isEmpty)
+        #expect(await desk.review.twins(of: try row("IN")).isEmpty)
+        await desk.review.match(try row("CHECK 101"), with: try #require(twins.first).id)
+        #expect(desk.review.problem == nil && desk.review.rows.map(\.title).sorted() == ["CHECK 102", "IN"])
+        #expect(try await desk.tools.call(GetAccountActivity(accountId: desk.bank)).balance.rawValue == "399.50")
+    }
+
+    @Test("a card that was reconciled can be paid right away")
+    func paysCard() async throws {
+        let desk = try await desk()
+        await importing(desk, to: desk.card, ("May.qif", "!Type:CCard\nD5/20'27\nT-30.00\nPTAXI\n^\n")).add()
+        desk.review.choose(desk.expense, for: try #require(desk.review.rows.first).id)
+        await desk.review.confirmReady()
+        let card = try await reconciling(desk, desk.card)
+        card.ending = "30.00"
+        #expect(card.canFinish && card.dueText == nil)
+        await card.finish()
+        #expect(card.isDone && card.dueText == "$30.00")
+        // A bank account owes nothing.
+        let bank = try await reconciling(desk, desk.bank)
+        bank.ending = "399.50"
+        await bank.finish()
+        #expect(bank.isDone && bank.dueText == nil)
+    }
+
     @Test("a file that cannot be read says why, and the others still go in")
     func unreadable() async throws {
         let desk = try await desk()
