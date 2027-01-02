@@ -105,4 +105,50 @@ struct EntryImportModelTests {
         await model.set(.init(), words: "")
         #expect(titles().count == 4 && !model.isFiltered)
     }
+
+    private func add(_ book: String) async throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/\(book).gnucash")
+        _ = try await phone.books.add(Data(contentsOf: url), named: "Shop.gnucash", clock: phone.clock, ids: phone.ids)
+    }
+
+    @Test("a customer, a vendor and an invoice are found by name, number and what is on them")
+    func business() async throws {
+        try await add("everything-desktop")
+        let overview = await overview(), business = BusinessModel(tools: tools, overview: overview, clock: phone.clock, ids: phone.ids, when: phone.when)
+        let model = FindModel(tools: tools, overview: overview, saved: SavedReportsModel(tools: tools, clock: phone.clock, ids: phone.ids, when: phone.when), business: business, clock: phone.clock, when: phone.when)
+        await business.load()
+        func find(_ words: String) async {
+            model.words = words
+            await model.find()
+        }
+        await find("client")
+        #expect(model.foundPartners.map(\.title) == ["Client & Co"] && model.foundPartners.first?.kind == .invoice && !model.foundNothing)
+        #expect(model.foundDocuments.map(\.title).contains { $0.contains("1001") })
+        await find("paper house")
+        #expect(model.foundPartners.map(\.kind) == [.bill])
+        // The job's own name finds the customer, and a line finds the invoice.
+        await find("new roof")
+        #expect(model.foundPartners.map(\.title) == ["Client & Co"])
+        await find("nobody at all")
+        #expect(model.foundPartners.isEmpty && model.foundDocuments.isEmpty && model.foundNothing)
+    }
+
+    @Test("the whole book goes out as an SQLite file, which is the same book when it comes back")
+    func database() async throws {
+        try await add("everything-desktop")
+        let model = ListExportModel(tools: tools, bookName: "Shop", clock: phone.clock, when: phone.when)
+        #expect(model.what == .accounts && ListExportModel.What.allCases.count == 5)
+        model.what = .database
+        #expect(model.what == .database && !model.takesDays)
+        await model.make()
+        let file = try #require(model.file)
+        #expect(file.name == "Shop.sqlite.gnucash" && file.isBook && file.data.starts(with: Data("SQLite format 3".utf8)))
+        let before = try await tools.call(ListBusiness(kind: .invoice)).documents.count
+        _ = try await phone.books.add(file.data, named: file.name, clock: phone.clock, ids: phone.ids)
+        #expect(try await phone.tools.call(ListBusiness(kind: .invoice)).documents.count == before && before > 0)
+        model.what = .bareAccounts
+        #expect(model.list == nil && !model.isDatabase && model.what == .bareAccounts)
+        model.what = .entries
+        #expect(model.list == .entries && model.what == .entries)
+    }
 }

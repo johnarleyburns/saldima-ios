@@ -157,6 +157,12 @@ public struct Holding: Sendable {
 }
 
 extension BookStore {
+    /// One of so many parts is the smallest that the account counts.
+    public func shareParts(of account: Guid) throws -> Int64 {
+        guard let document else { throw BookStoreError.cannotOpen }
+        return document.shareParts(of: account)
+    }
+
     public func security(of account: Guid) throws -> Security? {
         guard let document else { throw BookStoreError.cannotOpen }
         return document.security(of: account)
