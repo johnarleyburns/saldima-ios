@@ -31,7 +31,7 @@ extension LocalBook {
         let store = try opened().store, choices = call.choices, own = try await currency(of: store)
         let rows = try await store.aging(
             ofReceivables: call.isReceivable, on: call.day.rawValue, isAgedByPosting: choices.isAgedByPosting, order: AgingOrder(rawValue: choices.order.rawValue) ?? .name,
-            isDescending: choices.isDescending, showsSettled: choices.showsSettled)
+            isDescending: choices.isDescending, showsSettled: choices.showsSettled).filter { choices.hidesInactive != true || $0.partner.fields.isActive }
         func amounts(_ row: AgingRow) -> [Money] { [row.ages.ahead, row.ages.notDue] + row.ages.late + [row.total] }
         let codes = Set(rows.map(\.partner.currency)).sorted { ($0 == own ? "" : $0) < ($1 == own ? "" : $1) }
         return .init(groups: try codes.map { code in

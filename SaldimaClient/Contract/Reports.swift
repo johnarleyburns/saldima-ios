@@ -30,6 +30,8 @@ public enum ReportName: String, Codable, CaseIterable, Identifiable, Sendable {
     case scheduleC
     /// The same for each house or apartment that is rented out.
     case scheduleE
+    /// The German advance return for value added tax, asked for with `RunGermanVat`.
+    case germanVat
     /// Of one account. It is opened from that account.
     case register
     /// About one customer, vendor, employee or job, asked for with `RunParty`. It is opened from there.

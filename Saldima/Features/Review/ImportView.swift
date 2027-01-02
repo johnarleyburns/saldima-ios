@@ -19,8 +19,10 @@ struct ImportView: View {
             Form {
                 files
                 if model.unread > 0, model.outcome == nil { pdfs }
+                if model.outcome == nil, !model.columnTitles.isEmpty { ColumnsSection(model: model) }
+                if model.outcome == nil, model.hasLedger { LedgerSections(model: model) }
                 if model.files.contains(where: \.isUsable), model.outcome == nil {
-                    choices
+                    if model.hasStatement || model.asksForDates { choices }
                     if let totals = model.totals { check(totals) }
                 }
                 if !model.gaps.isEmpty {
@@ -33,7 +35,7 @@ struct ImportView: View {
                 if let outcome = model.outcome {
                     Section {
                         Label(outcome, systemImage: "checkmark.circle.fill")
-                        Text("They wait in Review. The files are kept with your book.").foregroundStyle(.secondary)
+                        if model.hasStatement { Text("They wait in Review. The files are kept with your book.").foregroundStyle(.secondary) }
                     }
                 }
                 if let problem = model.problem {
@@ -86,7 +88,7 @@ struct ImportView: View {
         }
         .task {
             #if DEBUG
-            if TapTestBook.isWanted { await model.read([TapTestBook.statement] + (TapTestBook.isShowcase ? [] : [("November.pdf", TapTestAssistant.pdf())])) }
+            if TapTestBook.isWanted { await model.read([TapTestBook.statement] + (TapTestBook.isShowcase || TapTestBook.hasOneFile ? [] : [("November.pdf", TapTestAssistant.pdf())])) }
             #endif
         }
     }
@@ -109,6 +111,7 @@ struct ImportView: View {
         } footer: {
             if model.files.isEmpty {
                 Text("On your bank's website, download the account's transactions as QFX, OFX, QIF or CSV. PDF statements can be read by an assistant. You can pick several files of one account at once.")
+                Text("Files of Quicken, a broker or GnuCash can have several accounts.")
             }
         }
     }
@@ -145,9 +148,11 @@ struct ImportView: View {
 
     private var choices: some View {
         Section {
-            Picker("Account", selection: Binding(get: { model.account }, set: { model.choose($0) })) {
-                Text("Choose").tag(Guid?.none)
-                ForEach(model.accounts) { Text($0.name).tag(Guid?.some($0.id)) }
+            if model.hasStatement {
+                Picker("Account", selection: Binding(get: { model.account }, set: { model.choose($0) })) {
+                    Text("Choose").tag(Guid?.none)
+                    ForEach(model.accounts) { Text($0.name).tag(Guid?.some($0.id)) }
+                }
             }
             if model.asksForDates {
                 Picker("Dates", selection: Binding(

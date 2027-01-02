@@ -186,6 +186,13 @@ Die Dateien dürfen sich überschneiden. Was schon da war, wird ausgelassen.
 > Hast du nur ein PDF, kann ein Assistent es lesen, mit deinem eigenen Schlüssel. Saldima prüft auf den Cent, ob alles den Endsaldo ergibt. Wenn nicht, wird nichts übernommen.
 @ review, reconcile, assistant, year
 
+## quicken | Eine ganze Datei von Quicken oder einem Broker übernehmen | importStatements
+? quicken, qif, broker, ofx, umziehen, gnucash csv
+1. Tippe in {{More}} auf {{Import statements}} und wähle die Datei: QIF von Quicken, OFX von einem Broker oder CSV von GnuCash.
+2. Sieh nach, wohin jedes Konto und jede Kategorie geht. Was dein Buch nicht hat, wird {{New account}}.
+3. Tippe auf {{Add}}. Aktien und geteilte Buchungen bleiben, wie sie sind, und was schon da war, wird ausgelassen.
+@ import, csv, shares
+
 ## review | Neue Umsätze einordnen | -
 ? kategorisieren, Eingang, bestätigen, Kategorie, offen, Vorschlag
 Alles von deiner Bank und aus importierten Dateien wartet unter {{Review}} und zählt erst, wenn du es bestätigst.
@@ -398,6 +405,7 @@ Die Steuer, die Kunden dir zahlen, ist nicht dein Ertrag. Du verwahrst sie für 
 4. Wenn du das Finanzamt bezahlst, trage eine Umbuchung von der Bank auf das Konto ein, auf dem die Steuer wartete. Das ist keine Ausgabe.
 - Bekommst du die Steuer auf eigene Einkäufe zurück, wähle auch auf Lieferantenrechnungen eine Steuer, mit einem eigenen Konto.
 - Wenn nicht, gehört sie zu dem, was die Sache gekostet hat.
+- Für Deutschland gibt es den Bericht Umsatzsteuer-Voranmeldung (DE). Unter {{Accounts on the return}} sagst du, welches Konto zu welcher Kennzahl gehört.
 > Leg die Steuer aufs Sparkonto, sobald sie eingeht. Dann ist sie da, wenn sie fällig ist.
 @ invoice, bill, taxes
 

@@ -249,7 +249,7 @@ extension LocalBook {
 
     /// Every one can hold a transaction in the book's currency, or at least in one that is money. Says what they are kept in.
     @discardableResult
-    func check(_ accounts: [Guid], in store: BookStore, anyCurrency: Bool = false) async throws -> [Guid: String] {
+    func check(_ accounts: [Guid], in store: BookStore, anyCurrency: Bool = false, shares: Bool = false) async throws -> [Guid: String] {
         let foreign = try await store.foreignAccounts()
         for id in accounts {
             guard let account = try await store.account(id), account.accountType != "ROOT" else {
@@ -258,7 +258,7 @@ extension LocalBook {
             guard !account.placeholder else {
                 throw Self.invalid(say("\"\(account.name)\" only groups other accounts. Choose one inside it."))
             }
-            guard foreign[id] == nil || anyCurrency && foreign[id]?.isCurrency == true else {
+            guard foreign[id] == nil || anyCurrency && (foreign[id]?.isCurrency == true || shares) else {
                 throw Self.invalid(say("\"\(account.name)\" is in another currency. That is not possible here yet."))
             }
         }

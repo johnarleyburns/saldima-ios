@@ -186,6 +186,13 @@ Saldima Alman bankalarıyla FinTS üzerinden doğrudan konuşur, arada hiçbir �
 > Elinizde yalnızca PDF varsa onu kendi anahtarınızla bir yardımcı okuyabilir. Saldima her şeyin kapanış bakiyesini kuruşu kuruşuna tuttuğunu denetler. Tutmuyorsa hiçbir şey alınmaz.
 @ review, reconcile, assistant, year
 
+## quicken | Quicken’dan veya bir aracı kurumdan bütün bir dosyayı alın | importStatements
+? quicken, qif, aracı kurum, ofx, geçiş, gnucash csv
+1. {{More}} altında {{Import statements}} seçeneğine dokunup dosyayı seçin: Quicken’dan QIF, aracı kurumdan OFX veya GnuCash’ten CSV.
+2. Her hesabın ve kategorinin nereye gittiğine bakın. Defterinizde olmayan {{New account}} olur.
+3. {{Add}} seçeneğine dokunun. Hisseler ve bölünmüş işlemler olduğu gibi kalır, zaten var olanlar atlanır.
+@ import, csv, shares
+
 ## review | Yeni işlemleri sınıflandırın | -
 ? kategorile, gelen kutusu, onayla, kategori, bekleyen, öner
 Bankanızdan ve içe aktarılan dosyalardan gelen her şey {{Review}} sayfasında bekler ve ancak siz onaylayınca sayılır.
@@ -398,6 +405,7 @@ Müşterilerin size ödediği vergi geliriniz değildir. Onu vergi dairesi için
 4. Vergi dairesine ödediğinizde, bankadan verginin beklediği hesaba bir aktarma girin. Bu bir gider değildir.
 - Kendi alışlarınızın vergisini geri alıyorsanız alış faturalarında da, kendi hesabı olan bir vergi seçin.
 - Almıyorsanız vergi, malın maliyetinin parçasıdır.
+- Almanya için Umsatzsteuer-Voranmeldung (DE) raporu vardır. {{Accounts on the return}} altında hangi hesabın hangi alana ait olduğunu söylersiniz.
 > Vergiyi geldikçe bir birikim hesabına aktarın. Böylece vadesi geldiğinde orada olur.
 @ invoice, bill, taxes
 

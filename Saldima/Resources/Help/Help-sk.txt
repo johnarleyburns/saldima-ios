@@ -186,6 +186,13 @@ Môžete importovať súbory, ktoré sa prekrývajú. Čo už prišlo skôr, sa 
 > Ak máte iba PDF, môže ho s vaším vlastným kľúčom prečítať asistent. Saldima skontroluje, či všetko súhlasí s konečným zostatkom na cent. Ak nie, nič neprevezme.
 @ review, reconcile, assistant, year
 
+## quicken | Prevezmite celý súbor z Quickenu alebo od makléra | importStatements
+? quicken, qif, maklér, ofx, prechod, csv z gnucash
+1. V {{More}} klepnite na {{Import statements}} a vyberte súbor: QIF z Quickenu, OFX od makléra alebo CSV z GnuCash.
+2. Pozrite sa, kam ide každý účet a každá kategória. Čo vaša kniha nemá, bude {{New account}}.
+3. Klepnite na {{Add}}. Akcie a rozdelené transakcie zostanú, ako sú, a čo tam už bolo, sa vynechá.
+@ import, csv, shares
+
 ## review | Trieďte nové transakcie | -
 ? kategorizovať, schránka, potvrdiť, kategória, čakajúce, návrh
 Všetko z vašej banky a z importovaných súborov čaká na karte {{Review}} a počíta sa, až keď to potvrdíte.
@@ -398,6 +405,7 @@ Daň, ktorú vám platia odberatelia, nie je váš príjem. Držíte ju pre daň
 4. Keď zaplatíte úradu, zapíšte prevod z banky na účet, kde daň čakala. Nie je to výdavok.
 - Ak dostávate späť daň z vlastných nákupov, vyberajte daň aj na prijatých faktúrach, s vlastným účtom.
 - Ak nie, je súčasťou toho, koľko vec stála.
+- Pre Nemecko je tu zostava Umsatzsteuer-Voranmeldung (DE). Pod {{Accounts on the return}} určíte, ktorý účet patrí do ktorého poľa.
 > Daň prevádzajte na sporenie, ako prichádza. Bude tam, keď ju budete musieť zaplatiť.
 @ invoice, bill, taxes
 

@@ -114,3 +114,6 @@ AskModel.swift|never reconciled
 AskModel.swift|a customer owes
 AskModel.swift|is to be paid to
 AskModel.swift|, due 
+GermanVatModel.swift
+ReportModel.swift|Umsatzsteuer-Voranmeldung (DE)
+ReportsView.swift|XML (Winston)

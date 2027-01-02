@@ -393,6 +393,18 @@ Found on December 31, 2026, when the 79 lines of the parity list were held again
   (`fine.json` beside the book, also in its copies). An assistant can look at the same findings, at names with their sums, open invoices and
   reconciliations, and propose other categories. Only a person's tap moves anything (`move_sides`, all or none, never a reconciled side).
 
+- [x] 7.15 What a second look at parity found (January 1, 2027):
+  - files that know more than a bank (`LedgerFile.swift`): QIF with several accounts, categories, divided entries and shares, OFX of a broker, and GnuCash's
+    table of entries with every side. Each name in the file goes to an account of the book or to a new one, as a trial first, and all with one save;
+  - the columns of a table that nobody knows can be named;
+  - the German tax report as the form USt 1 A (`GermanVat.swift`), with its fields from the official form for 2026 and 2027, and the XML for Winston. Checked
+    against the report of 5.16 (`scripts/german-answers.py`). Different on purpose: GnuCash leaves out input tax on asset accounts, writes a field once for each
+    account, and what was bought below zero;
+  - Find looks through customers, vendors, employees, invoices and bills; an account can be searched, filtered, sorted and shown with those inside;
+  - scheduled purchases of shares, with as many as the money buys at the nearest price, and the last weekday beside another day of the month;
+  - private expenses in the books of a business, in the audit (`PrivateShops.swift`, and what was once booked as the owner's own).
+  - receivable aging without customers who are no longer active, as in GnuCash 5.18.
+
 **How all of it is reached** (owner, December 30, 2026): the tab More lists every feature by name (`Feature.swift`), and the tab Find looks through features,
 accounts, reports and entries. A new page is not done before it is in `Feature`. What stood under Settings and on the front page still does.
 

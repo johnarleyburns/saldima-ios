@@ -186,6 +186,13 @@ Saldima는 FinTS로 독일 은행과 직접 통신하며, 중간에 아무것도
 > PDF뿐이라면 내 키로 보조자에게 읽게 할 수 있습니다. Saldima는 모든 금액이 마감 잔액과 끝자리까지 맞는지 확인하고, 맞지 않으면 아무것도 가져오지 않습니다.
 @ review, reconcile, assistant, year
 
+## quicken | Quicken이나 증권사의 파일을 통째로 가져오기 | importStatements
+? quicken, qif, 증권사, ofx, 이전, gnucash csv
+1. {{More}}에서 {{Import statements}}를 탭하고 파일을 고르세요. Quicken의 QIF, 증권사의 OFX 또는 GnuCash의 CSV입니다.
+2. 각 계정과 분류가 어디로 가는지 확인하세요. 장부에 없는 것은 {{New account}}이 됩니다.
+3. {{Add}}를 탭하세요. 주식과 나눈 거래는 그대로 들어오고, 이미 있던 것은 빠집니다.
+@ import, csv, shares
+
 ## review | 새 거래 정리하기 | -
 ? 분류, 받은 거래, 확인, 카테고리, 대기, 제안
 은행과 가져온 파일에서 온 것은 모두 {{Review}}에서 기다리며, 확인해야 계산에 들어갑니다.
@@ -398,6 +405,7 @@ Saldima는 FinTS로 독일 은행과 직접 통신하며, 중간에 아무것도
 4. 세금을 내면 은행에서 세금을 맡아 둔 계정으로 가는 이체를 입력하세요. 이것은 비용이 아닙니다.
 - 내가 산 것의 세금을 돌려받는다면 매입 청구서에서도 별도 계정이 있는 세금을 고르세요.
 - 돌려받지 못하면 그 세금은 물건값의 일부입니다.
+- 독일용으로 Umsatzsteuer-Voranmeldung (DE) 보고서가 있습니다. {{Accounts on the return}}에서 어느 계정이 어느 칸에 속하는지 정하세요.
 > 세금은 들어오는 대로 저축 계좌로 옮기세요. 낼 때 그대로 있습니다.
 @ invoice, bill, taxes
 

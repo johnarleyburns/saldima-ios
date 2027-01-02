@@ -186,6 +186,13 @@ Możesz importować pliki, które się nakładają. To, co już było, jest pomi
 > Jeśli masz tylko PDF, może go przeczytać asystent, z Twoim własnym kluczem. Saldima sprawdza, czy wszystko zgadza się z saldem końcowym co do grosza. Jeśli nie, niczego nie przejmuje.
 @ review, reconcile, assistant, year
 
+## quicken | Przenieś cały plik z Quickena lub od brokera | importStatements
+? quicken, qif, broker, ofx, przenosiny, csv z gnucash
+1. W {{More}} stuknij {{Import statements}} i wybierz plik: QIF z Quickena, OFX od brokera lub CSV z GnuCash.
+2. Zobacz, dokąd trafia każde konto i każda kategoria. Czego nie ma w księdze, to {{New account}}.
+3. Stuknij {{Add}}. Akcje i podzielone transakcje pozostają bez zmian, a to, co już było, zostaje pominięte.
+@ import, csv, shares
+
 ## review | Porządkuj nowe transakcje | -
 ? kategoryzuj, skrzynka, potwierdź, kategoria, oczekujące, propozycja
 Wszystko z Twojego banku i z zaimportowanych plików czeka w zakładce {{Review}} i liczy się dopiero po potwierdzeniu.
@@ -398,6 +405,7 @@ Podatek, który płacą Ci klienci, nie jest Twoim przychodem. Przechowujesz go 
 4. Gdy płacisz urzędowi, wpisz przelew z banku na konto, na którym czekał podatek. To nie jest wydatek.
 - Jeśli odzyskujesz podatek od własnych zakupów, wybieraj podatek także na rachunkach, z osobnym kontem.
 - Jeśli nie, jest on częścią tego, ile rzecz kosztowała.
+- Dla Niemiec jest raport Umsatzsteuer-Voranmeldung (DE). W {{Accounts on the return}} wskazujesz, które konto należy do którego pola.
 > Przelewaj podatek na oszczędności, gdy tylko wpłynie. Będzie tam, gdy nadejdzie termin.
 @ invoice, bill, taxes
 

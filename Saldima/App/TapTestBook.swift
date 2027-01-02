@@ -29,9 +29,47 @@ enum TapTestBook {
     @MainActor private static var bank: Data?
 
     /// What a bank would offer for download, instead of a file from the picker.
+    static var hasOneFile: Bool { ProcessInfo.processInfo.arguments.contains { $0 == "-tap-quicken" || $0 == "-tap-columns" } }
+
     @MainActor static var statement: (name: String, data: Data) {
         let today = WhenText().dayOf(clock.now()).rawValue
         if let bank { return ("Business Checking.csv", bank) }
+        if ProcessInfo.processInfo.arguments.contains("-tap-quicken") {
+            return ("Quicken.qif", Data("""
+                !Account
+                NOld Savings
+                TBank
+                ^
+                !Type:Bank
+                D\(today)
+                T-90.00
+                PCorner Market
+                SGroceries
+                $-60.00
+                SHousehold
+                $-30.00
+                ^
+                !Type:Security
+                NAcme Corp
+                SACME
+                ^
+                !Account
+                NBroker
+                TInvst
+                ^
+                !Type:Invst
+                D\(today)
+                NBuy
+                YAcme Corp
+                Q10
+                T1,005.00
+                O5.00
+                ^
+                """.utf8))
+        }
+        if ProcessInfo.processInfo.arguments.contains("-tap-columns") {
+            return ("Unknown.csv", Data("Wann,Wer,Raus,Rein\n\(today),Corner Market,90.00,\n\(today),Acme,,500.00\n".utf8))
+        }
         if ProcessInfo.processInfo.arguments.contains("-tap-deposit") {
             return ("Checking.csv", Data("Date,Description,Amount\n\(today),ZELLE FROM A CLIENT,300.99\n\(today),DEPOSIT,30.00\n".utf8))
         }

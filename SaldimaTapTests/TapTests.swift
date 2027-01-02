@@ -153,6 +153,83 @@ final class TapTests: XCTestCase {
         picture("54b tax return")
     }
 
+    func testAFileOfQuickenComesInWhole() {
+        let app = start("-tap-quicken")
+        app.tabBars.buttons["More"].tap()
+        expect("More", in: app)
+        tap("Import statements", in: app)
+        expect("Import statements", in: app)
+        let savings = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Old Savings'")).firstMatch
+        XCTAssertTrue(savings.waitForExistence(timeout: 20), app.debugDescription)
+        picture("116 a file of Quicken")
+        savings.tap()
+        tap("Business Checking", in: app)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Old Savings' AND value CONTAINS 'Business Checking'")).firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        picture("116a goes to another account")
+        app.navigationBars["Import statements"].buttons["Add"].tap()
+        XCTAssertTrue(app.staticTexts["Added: 2."].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        picture("116b it is in the book")
+        app.navigationBars["Import statements"].buttons["Done"].tap()
+        // Shares stand beside the money of the broker.
+        app.tabBars.buttons["Find"].tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Acme Corp")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Broker:Acme Corp' OR label CONTAINS 'Broker'")).firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        picture("116c shares are found")
+    }
+
+    func testSomebodySaysWhatTheColumnsAre() {
+        let app = start("-tap-columns")
+        app.tabBars.buttons["More"].tap()
+        expect("More", in: app)
+        tap("Import statements", in: app)
+        expect("Import statements", in: app)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Money out'")).firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        picture("117 what are the columns")
+        for (row, column) in [("Date", "Wann"), ("Description", "Wer"), ("Money out", "Raus"), ("Money in", "Rein")] {
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", row)).firstMatch.tap()
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", column)).firstMatch.tap()
+        }
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '2 transactions'")).firstMatch.waitForExistence(timeout: 10) || app.otherElements.matching(NSPredicate(format: "label CONTAINS '2 transactions'")).firstMatch.exists, app.debugDescription)
+        picture("117a they are read")
+    }
+
+    func testAGermanReturnAndAnAccountThatIsSorted() {
+        let app = start()
+        tap("Reports", in: app)
+        tap("Umsatzsteuer-Voranmeldung (DE)", in: app)
+        expect("Umsatzsteuer-Voranmeldung (DE)", in: app)
+        tap("Accounts on the return", in: app)
+        expect("Accounts on the return", in: app)
+        tap("Services", in: app)
+        expect("Services", in: app)
+        tap("81  Umsätze zu 19 %", in: app)
+        expect("Accounts on the return", in: app)
+        picture("118 accounts on the German return")
+        app.navigationBars["Accounts on the return"].buttons["Save"].tap()
+        expect("Umsatzsteuer-Voranmeldung (DE)", in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Steuerpflichtige'")).firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+        picture("118a the German return")
+
+        back(app)
+        expect("Reports", in: app)
+        back(app)
+        tap("Show all accounts", in: app)
+        tap("Business Checking", in: app)
+        expect("Business Checking", in: app)
+        app.navigationBars["Business Checking"].buttons["More"].tap()
+        app.buttons["Filter"].firstMatch.tap()
+        expect("Filter", in: app)
+        tap("In order of", in: app)
+        app.buttons["Largest first"].firstMatch.tap()
+        picture("119 a filter")
+        app.navigationBars["Filter"].buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["Largest first"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        picture("119a the largest first")
+    }
+
     func testScheduleCIsSetUpByItself() {
         let app = start()
         tap("Reports", in: app)

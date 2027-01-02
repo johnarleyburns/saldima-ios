@@ -2,6 +2,7 @@
 import SwiftUI
 
 import SaldimaClient
+import SaldimaCore
 import SaldimaPresentation
 
 /// One account, newest first.
@@ -16,6 +17,7 @@ struct ActivityView: View {
     @State private var reconciling: ReconcileModel?
     @State private var checks: CheckModel?
     @State private var showsLots = false
+    @State private var showsFilter = false
 
     init(app: AppModel, session: Session, account: Overview.Account) {
         self.app = app
@@ -39,6 +41,7 @@ struct ActivityView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("More", systemImage: "ellipsis") {
+                        Button("Filter", systemImage: "line.3.horizontal.decrease") { showsFilter = true }
                         if model.hasStatements {
                             Button("Import statements", systemImage: "square.and.arrow.down") {
                                 importing = session.importing(to: model.account.id)
@@ -54,6 +57,15 @@ struct ActivityView: View {
                     }
                 }
             }
+            .searchable(text: $model.filter.words, placement: .navigationBarDrawer(displayMode: .automatic))
+            .autocorrectionDisabled()
+            .task(id: model.question(after: session.overview.changes)) {
+                // Not for every letter.
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled else { return }
+                await model.look(session.overview.overview?.accounts ?? [])
+            }
+            .sheet(isPresented: $showsFilter) { ActivityFilterView(app: app, model: model) }
             .sheet(isPresented: $showsLots) { LotsView(app: app, model: session.lots(of: model.account)) }
             .sheet(item: $checks) { ChecksView(app: app, model: $0) }
             .sheet(item: $trade) { TradeView(app: app, model: $0) }
@@ -75,18 +87,19 @@ struct ActivityView: View {
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }
-                if model.isWithoutSubaccounts {
+                if model.isWithoutSubaccounts, !model.filter.hasInside {
                     Text("Only what is in this account itself. Its sub-accounts are listed under Accounts.")
                         .font(.saldimaCaption)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }
-                if !model.balances.isEmpty, !model.days.isEmpty {
+                if model.isFiltered { Button("Reset the filter") { model.filter = .init() } }
+                if !model.isFiltered, !model.balances.isEmpty, !model.days.isEmpty {
                     DisclosureGroup("Balances") {
                         ForEach(model.balances) { fact in LabeledContent(fact.label) { Text(fact.value).font(.saldimaRowAmount) } }
                     }
                 }
-                ForEach(model.days) { day in
+                ForEach(model.isFiltered ? model.found ?? [] : model.days) { day in
                     Section(day.title) {
                         ForEach(day.rows) { row in
                             NavigationLink(value: Route.transaction(row.header(currency: activity.currency))) {
@@ -95,11 +108,13 @@ struct ActivityView: View {
                         }
                     }
                 }
-                end
+                if !model.isFiltered { end } else if model.hasMoreFound { Text("These are the newest. Type more, or set a filter, to see others.").font(.saldimaNote).foregroundStyle(.secondary) }
             }
             .refreshable { await model.refresh() }
             .overlay {
-                if model.days.isEmpty {
+                if model.isFiltered {
+                    if model.found?.isEmpty == true { ContentUnavailableView("Nothing found", systemImage: "magnifyingglass") } else if model.found == nil { ProgressView() }
+                } else if model.days.isEmpty {
                     ContentUnavailableView("No transactions yet", systemImage: "tray")
                 }
             }
@@ -122,6 +137,43 @@ struct ActivityView: View {
                 .listRowBackground(Color.clear)
                 .id(page)
                 .task(id: page) { await model.loadOlder() }
+        }
+    }
+}
+
+private struct ActivityFilterView: View {
+    let app: AppModel
+    @Bindable var model: ActivityModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("In order of", selection: $model.filter.order) { ForEach(ActivityModel.Filter.Order.allCases) { Text($0.title).tag($0) } }
+                    Picker("Reconciled", selection: $model.filter.state) {
+                        Text("All").tag(FindModel.State?.none)
+                        ForEach(FindModel.State.allCases) { Text($0.title).tag(FindModel.State?.some($0)) }
+                    }
+                    if model.isWithoutSubaccounts { Toggle("Accounts inside", isOn: $model.filter.hasInside) }
+                }
+                Section {
+                    day(say("From"), $model.filter.from)
+                    day(say("To"), $model.filter.to)
+                }
+                if model.isFiltered { Section { Button("Reset the filter") { model.filter = .init() } } }
+            }
+            .navigationTitle("Filter")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+        .coveredWhenAway(app)
+    }
+
+    @ViewBuilder private func day(_ title: String, _ date: Binding<Date?>) -> some View {
+        Toggle(title, isOn: Binding(get: { date.wrappedValue != nil }, set: { date.wrappedValue = $0 ? model.today : nil }))
+        if let value = date.wrappedValue {
+            DatePicker(title, selection: Binding(get: { value }, set: { date.wrappedValue = $0 }), displayedComponents: .date).labelsHidden()
         }
     }
 }

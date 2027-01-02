@@ -61,7 +61,7 @@ struct RepeatSections: View {
         }
         if model.canHaveSecond(from: first) {
             Picker("And on", selection: $model.second) {
-                ForEach([nil] + (1...31).map { $0 } + [0] as [Int?], id: \.self) { Text(model.secondTitle($0)) }
+                ForEach([nil] + model.secondChoices.map(Int?.some), id: \.self) { Text(model.secondTitle($0)) }
             }
         }
     }

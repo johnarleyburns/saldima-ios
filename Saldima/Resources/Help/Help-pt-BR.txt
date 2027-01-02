@@ -186,6 +186,13 @@ Os arquivos podem se sobrepor. O que já tinha vindo fica de fora.
 > Se você só tem um PDF, um assistente pode lê-lo, com a sua própria chave. O Saldima confere ao centavo se tudo dá o saldo final. Se não der, nada é aproveitado.
 @ review, reconcile, assistant, year
 
+## quicken | Trazer um arquivo inteiro do Quicken ou de uma corretora | importStatements
+? quicken, qif, corretora, ofx, migrar, csv do gnucash
+1. Em {{More}}, toque em {{Import statements}} e escolha o arquivo: QIF do Quicken, OFX de uma corretora ou CSV do GnuCash.
+2. Veja para onde vai cada conta e cada categoria. O que seu livro não tem vira {{New account}}.
+3. Toque em {{Add}}. Ações e transações divididas ficam como estão, e o que já existia é deixado de fora.
+@ import, csv, shares
+
 ## review | Classificar novas transações | -
 ? categorizar, entrada, confirmar, categoria, pendente, sugestão
 Tudo o que vem do banco e de arquivos importados espera em {{Review}}, e só conta quando você confirma.
@@ -398,6 +405,7 @@ O imposto que os clientes pagam a você não é sua receita. Você o guarda para
 4. Quando pagar o fisco, lance uma transferência do banco para a conta onde o imposto esperava. Não é uma despesa.
 - Se você recupera o imposto das suas compras, escolha um também nas contas a pagar, com uma conta própria.
 - Se não, ele faz parte do que a coisa custou.
+- Para a Alemanha há o relatório Umsatzsteuer-Voranmeldung (DE). Em {{Accounts on the return}}, diga qual conta pertence a qual campo.
 > Passe o imposto para a poupança assim que entrar. Assim ele estará lá no vencimento.
 @ invoice, bill, taxes
 

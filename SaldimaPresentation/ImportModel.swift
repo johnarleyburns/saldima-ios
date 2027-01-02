@@ -25,6 +25,10 @@ public final class ImportModel: Identifiable {
         var statement: Result<StatementFile, ImportFormatError>
         /// The words of a PDF. Only an assistant can tell what they mean.
         var pages: [String]?
+        /// What a file with several accounts, categories or shares would do. Nil for all others.
+        var ledger: TakeLedger.Reply?
+        /// One could be read if somebody says what the columns are.
+        var table: (titles: [String], map: CsvColumnMap?)?
 
         var needsReading: Bool { if case .failure = statement { pages != nil } else { false } }
     }
@@ -42,6 +46,8 @@ public final class ImportModel: Identifiable {
     public private(set) var reading: String?
 
     private var sources: [Source] = []
+    private var targets: [String: TakeLedger.Target] = [:]
+    private var columns: CsvColumnMap?
     private var work: Task<Void, Never>?
     private let pages: (any StatementPages)?
     private let readings: Readings?
@@ -75,25 +81,27 @@ public final class ImportModel: Identifiable {
     public func read(_ files: [(name: String, data: Data)]) async {
         isWorking = true
         defer { isWorking = false }
-        (problem, outcome) = (nil, nil)
+        (problem, outcome, targets, columns) = (nil, nil, [:], nil)
         sources = await Self.read(files.flatMap { StatementFile.files(in: $0.data, named: $0.name) }, isDayFirst, coins, pages)
         // What was read before, but not added because the phone was locked, say.
         for index in sources.indices where sources[index].needsReading {
             guard let known = readings?.of(sources[index].data) else { continue }
             sources[index].statement = .success(known)
         }
+        await tryLedgers()
         guessDirection()
     }
 
     public func setDayFirst(_ isDayFirst: Bool) async {
         self.isDayFirst = isDayFirst
         let others = sources.indices.filter { sources[$0].pages == nil }
-        let again = await Self.read(others.map { (sources[$0].name, sources[$0].data) }, isDayFirst, coins, pages)
+        let again = await Self.read(others.map { (sources[$0].name, sources[$0].data) }, isDayFirst, coins, pages, columns)
         for (index, source) in zip(others, again) { sources[index] = source }
+        await tryLedgers()
     }
 
     @concurrent private static func read(
-        _ files: [(name: String, data: Data)], _ isDayFirst: Bool, _ coins: Int64, _ reader: (any StatementPages)?
+        _ files: [(name: String, data: Data)], _ isDayFirst: Bool, _ coins: Int64, _ reader: (any StatementPages)?, _ columns: CsvColumnMap? = nil
     ) async -> [Source] {
         var sources: [Source] = []
         for file in files {
@@ -108,13 +116,81 @@ public final class ImportModel: Identifiable {
                     pages = found
                     throw ImportFormatError(found.count == 1 ? say("1 page") : say("\(count: found.count) pages"))
                 }
-                result = .success(try StatementFile(file.data, named: file.name, dayFirst: isDayFirst, coins: coins))
+                result = .success(try StatementFile(file.data, named: file.name, dayFirst: isDayFirst, coins: coins, columns: columns))
             } catch {
                 result = .failure(error as? ImportFormatError ?? ImportFormatError(say("This file could not be read.")))
             }
-            sources.append(Source(name: file.name, data: file.data, statement: result, pages: pages))
+            var source = Source(name: file.name, data: file.data, statement: result, pages: pages)
+            if pages == nil { source.table = StatementFile.columns(of: file.data, named: file.name) }
+            sources.append(source)
         }
         return sources
+    }
+
+    // MARK: Several accounts at once
+
+    /// What they would do. Files of a bank are left as they are.
+    private func tryLedgers() async {
+        for index in sources.indices where sources[index].pages == nil {
+            let source = sources[index]
+            do {
+                guard try await Self.isLedger(source.data, source.name) else { continue }
+                sources[index].ledger = try await tools.call(TakeLedger(file: source.data, fileName: source.name, dayFirst: isDayFirst, targets: targets, isTrial: true))
+                sources[index].table = nil
+            } catch {
+                let words = if case .refused(let message) = LoadTrouble(error) { message } else { (error as? ImportFormatError)?.message ?? say("This file could not be read.") }
+                sources[index].statement = .failure(ImportFormatError(words))
+            }
+        }
+    }
+
+    @concurrent private static func isLedger(_ data: Data, _ name: String) async throws -> Bool { try LedgerFile(data, named: name, dayFirst: false) != nil }
+
+    /// The names in the files, each once, and where they go.
+    public var places: [TakeLedger.Place] {
+        var seen: Set<String> = []
+        return sources.compactMap(\.ledger).flatMap(\.places).filter { seen.insert($0.id).inserted }
+    }
+
+    public var hasLedger: Bool { sources.contains { $0.ledger != nil } }
+    public var hasStatement: Bool { !statements.isEmpty }
+    public var ledgerCounts: (new: Int, known: Int) { sources.compactMap(\.ledger).reduce((0, 0)) { ($0.0 + $1.new, $0.1 + $1.known) } }
+
+    public func title(of place: TakeLedger.Place) -> String { place.id.isEmpty ? say("Without a category") : place.id == LedgerFile.unnamed ? sources.first { $0.ledger?.places.contains(place) == true }?.name ?? "" : place.id }
+
+    /// What one can go to.
+    public func choices(for place: TakeLedger.Place) -> [CategoryList.Row] {
+        guard let book = overview.overview else { return [] }
+        let types: Set<String> = switch place.kind {
+        case .account: ["BANK", "CREDIT", "CASH", "ASSET", "LIABILITY"]
+        case .category: ["INCOME", "EXPENSE", "EQUITY"]
+        case .shares: ["STOCK", "MUTUAL"]
+        case .unplaced: ["BANK", "INCOME", "EXPENSE"]
+        }
+        return book.accounts.filter { ($0.id == place.target?.accountId) || types.contains($0.type) && !$0.placeholder && !$0.hidden }
+            .map { .init(id: $0.id, name: place.kind == .account ? $0.name : $0.path, place: nil) }
+    }
+
+    public func choose(_ target: TakeLedger.Target?, for place: TakeLedger.Place) async {
+        guard let target else { return }
+        targets[place.id] = target
+        await tryLedgers()
+    }
+
+    // MARK: Columns
+
+    public var columnTitles: [String] { sources.first { $0.table != nil }?.table?.titles ?? [] }
+    /// Nobody can tell what the columns are.
+    public var needsColumns: Bool { sources.contains { source in source.table != nil && (try? source.statement.get()) == nil } }
+    public var columnMap: CsvColumnMap? { columns ?? sources.first { $0.table != nil }?.table?.map }
+
+    public func choose(columns map: CsvColumnMap) async {
+        columns = map
+        for index in sources.indices where sources[index].table != nil {
+            let again = await Self.read([(sources[index].name, sources[index].data)], isDayFirst, coins, pages, map)
+            if let new = again.first { sources[index] = new }
+        }
+        guessDirection()
     }
 
     // MARK: PDFs
@@ -164,12 +240,17 @@ public final class ImportModel: Identifiable {
     private func isTurned(_ source: Source) -> Bool { isTurnedAround && source.pages == nil }
 
     /// Whether there is anything to turn round.
-    public var canTurnAround: Bool { sources.contains { $0.pages == nil && (try? $0.statement.get()) != nil } }
+    public var canTurnAround: Bool { sources.contains { $0.pages == nil && $0.ledger == nil && (try? $0.statement.get()) != nil } }
 
-    private var statements: [StatementFile] { sources.compactMap { try? $0.statement.get() } }
+    private var statements: [StatementFile] { sources.filter { $0.ledger == nil }.compactMap { try? $0.statement.get() } }
 
     public var files: [File] {
         sources.enumerated().map { index, source in
+            if let ledger = source.ledger {
+                let all = ledger.new + ledger.known, count = all == 1 ? say("1 transaction") : say("\(count: all) transactions")
+                let span = ledger.from.flatMap { first in ledger.to.map { say("\(when.fullDay(first)) to \(when.fullDay($0))") } }
+                return File(id: index, name: source.name, summary: [count, span].compactMap(\.self).joined(separator: ", "), isUsable: true)
+            }
             switch source.statement {
             case .success(let statement):
                 let days = statement.rows.compactMap { Day($0.date) }
@@ -190,15 +271,15 @@ public final class ImportModel: Identifiable {
     }
 
     /// The dates could be read either way, so it is asked.
-    public var asksForDates: Bool { statements.contains(where: \.hasUnclearDates) }
+    public var asksForDates: Bool { statements.contains(where: \.hasUnclearDates) || sources.contains { $0.ledger?.asksForDates == true } }
 
-    public var warnings: [String] { statements.flatMap(\.warnings) }
+    public var warnings: [String] { statements.flatMap(\.warnings) + sources.compactMap(\.ledger).flatMap(\.warnings) }
 
     /// To compare with the statement before anything is added.
     public var totals: (moneyIn: String, moneyOut: String)? {
         guard !statements.isEmpty else { return nil }
         var (moneyIn, moneyOut) = (Money.zero, Money.zero)
-        let rows = sources.flatMap { source in
+        let rows = sources.filter { $0.ledger == nil }.flatMap { source in
             ((try? source.statement.get())?.rows ?? []).map { (row: $0, isTurned: isTurned(source)) }
         }
         for (row, isTurned) in rows {
@@ -228,7 +309,7 @@ public final class ImportModel: Identifiable {
         self.account = account
         // What was rounded to cents is read once more.
         for index in sources.indices where coins != before && sources[index].pages == nil {
-            guard let again = try? StatementFile(sources[index].data, named: sources[index].name, dayFirst: isDayFirst, coins: coins) else { continue }
+            guard let again = try? StatementFile(sources[index].data, named: sources[index].name, dayFirst: isDayFirst, coins: coins, columns: columns) else { continue }
             sources[index].statement = .success(again)
         }
         guessDirection()
@@ -249,20 +330,27 @@ public final class ImportModel: Identifiable {
     /// positive amounts is written the other way round.
     private func guessDirection() {
         let isCard = account.flatMap(overview.account)?.type == "CREDIT"
-        let rows = sources.filter { $0.pages == nil }.compactMap { try? $0.statement.get() }.flatMap(\.rows)
+        let rows = sources.filter { $0.pages == nil && $0.ledger == nil }.compactMap { try? $0.statement.get() }.flatMap(\.rows)
         isTurnedAround = isCard && rows.count(where: { $0.amount.num > 0 }) * 2 > rows.count
     }
 
-    public var canAdd: Bool { !isWorking && outcome == nil && account != nil && !statements.isEmpty }
+    public var canAdd: Bool {
+        guard !isWorking, outcome == nil, !hasStatement || account != nil, !places.contains(where: { $0.target == nil }) else { return false }
+        return hasStatement || ledgerCounts.new > 0
+    }
 
     public func add() async {
-        guard canAdd, let account else { return }
+        guard canAdd else { return }
         (isWorking, problem) = (true, nil)
         defer { isWorking = false }
-        var (new, known) = (0, 0)
+        var (new, known, entered) = (0, 0, 0)
         do {
-            for source in sources {
-                guard let statement = try? source.statement.get(), !statement.rows.isEmpty || statement.opening != nil else { continue }
+            for source in sources where source.ledger != nil {
+                let reply = try await tools.call(TakeLedger(file: source.data, fileName: source.name, dayFirst: isDayFirst, targets: targets, isTrial: false))
+                (entered, known) = (entered + reply.new, known + reply.known)
+            }
+            for source in sources where source.ledger == nil {
+                guard let account, let statement = try? source.statement.get(), !statement.rows.isEmpty || statement.opening != nil else { continue }
                 let isTurned = isTurned(source)
                 func amount(_ money: Money) -> Amount? {
                     (try? (isTurned ? money.negated() : money).written()).flatMap(Amount.init)
@@ -287,7 +375,8 @@ public final class ImportModel: Identifiable {
             return
         }
         outcome = [
-            new == 0 ? say("Nothing new") : new == 1 ? say("1 transaction to review") : say("\(count: new) transactions to review"),
+            entered > 0 ? say("Added: \(count: entered)") : nil,
+            new == 0 ? (entered > 0 ? nil : say("Nothing new")) : new == 1 ? say("1 transaction to review") : say("\(count: new) transactions to review"),
             known == 0 ? nil : known == 1 ? say("1 came before") : say("\(count: known) came before"),
         ].compactMap(\.self).joined(separator: ". ") + "."
         await onAdded()

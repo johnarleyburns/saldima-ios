@@ -188,6 +188,13 @@ Varat importēt failus, kas pārklājas. Tas, kas jau bija iepriekš, tiek izlai
 > Ja jums ir tikai PDF, to ar jūsu atslēgu var nolasīt asistents. Saldima pārbauda, vai viss līdz centam sakrīt ar beigu atlikumu. Ja ne, nekas netiek paņemts.
 @ review, reconcile, assistant, year
 
+## quicken | Pārņemiet visu failu no Quicken vai no brokera | importStatements
+? quicken, qif, brokeris, ofx, pāreja, gnucash csv
+1. Sadaļā {{More}} pieskarieties {{Import statements}} un izvēlieties failu: QIF no Quicken, OFX no brokera vai CSV no GnuCash.
+2. Apskatiet, kurp dodas katrs konts un kategorija. Tas, kā jūsu grāmatā nav, kļūst par {{New account}}.
+3. Pieskarieties {{Add}}. Akcijas un sadalītie darījumi paliek, kā ir, un tas, kas jau bija, tiek izlaists.
+@ import, csv, shares
+
 ## review | Sakārtot jaunos darījumus | -
 ? kategorizēt, iesūtne, apstiprināt, kategorija, gaida, ieteikt
 Viss no jūsu bankas un importētajiem failiem gaida sadaļā {{Review}} un tiek skaitīts tikai tad, kad to apstiprināt.
@@ -400,6 +407,7 @@ Nodoklis, ko jums maksā klienti, nav jūsu ieņēmumi. To glabājat nodokļu ie
 4. Kad maksājat nodokļu iestādei, ievadiet pārskaitījumu no bankas uz kontu, kurā nodoklis gaidīja. Tie nav izdevumi.
 - Ja jums atmaksā nodokli par jūsu iepirkumiem, izvēlieties nodokli arī saņemtajos rēķinos, ar atsevišķu kontu.
 - Ja ne, tas ir daļa no preces cenas.
+- Vācijai ir pārskats Umsatzsteuer-Voranmeldung (DE). Sadaļā {{Accounts on the return}} norādāt, kurš konts pieder kuram laukam.
 > Pārvietojiet nodokli uz krājkontu, kad tas ienāk. Tad tas būs, kad pienāks termiņš.
 @ invoice, bill, taxes
 

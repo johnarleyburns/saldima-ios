@@ -160,7 +160,7 @@ public final class RepeatModel {
         }
     }
 
-    /// The 20th beside the 5th, for whoever is paid twice a month. Nil is none, and 0 the last day.
+    /// The 20th beside the 5th, for whoever is paid twice a month. Nil is none, 0 the last day, and -1 to -7 the last Sunday to Saturday.
     public var second: Int? {
         get { fields.second }
         set { fields.second = newValue }
@@ -170,11 +170,14 @@ public final class RepeatModel {
         switch day {
         case nil: say("None")
         case 0: say("Last day")
+        case let day? where day < 0: say("Last \(when.weekdays.first { $0.index == -day - 1 }?.name ?? "")")
         case let day?: say("Day \(count: day)")
         }
     }
 
-    public func canHaveSecond(from first: Day) -> Bool { fields.often == .monthly && [.sameDay, .lastDay].contains(monthly(from: first)) }
+    public var secondChoices: [Int] { Array(1...31) + [0] + when.weekdays.map { -$0.index - 1 } }
+
+    public func canHaveSecond(from first: Day) -> Bool { fields.often == .monthly && monthly(from: first) != .sameWeekday }
 
     public var weekend: Plan.Rule.Weekend {
         get { fields.weekend }
@@ -272,7 +275,12 @@ public final class RepeatModel {
             case .sameWeekday: .init(.nthWeekday, every: every, start: first)
             case .lastWeekday: .init(.lastWeekday, every: every, start: first)
             }
-            guard let second = fields.second, monthly == .sameDay || monthly == .lastDay else { return [rule] }
+            guard let second = fields.second, monthly != .sameWeekday else { return [rule] }
+            if second < 0 {
+                let own = -second - 1
+                guard let start = (0...62).lazy.map({ moved(first, days: $0) }).first(where: { weekday($0) == own && place($0).day > place($0).length - 7 }), start != first else { return [rule] }
+                return [rule, .init(.lastWeekday, every: every, start: start, weekend: fields.weekend)]
+            }
             if second == 0 {
                 guard monthly != .lastDay else { return [rule] }
                 return [rule, .init(.endOfMonth, every: every, start: moved(first, days: length - place(first).day), weekend: fields.weekend)]
@@ -298,7 +306,7 @@ public final class RepeatModel {
         case .nthWeekday: fields.monthly = .sameWeekday
         case .lastWeekday: fields.monthly = .lastWeekday
         }
-        if fields.often == .monthly, rules.count == 2 { fields.second = rules[1].period == .endOfMonth ? 0 : place(rules[1].start).day }
+        if fields.often == .monthly, rules.count == 2 { fields.second = rules[1].period == .endOfMonth ? 0 : rules[1].period == .lastWeekday ? -weekday(rules[1].start) - 1 : place(rules[1].start).day }
         return fields
     }
 

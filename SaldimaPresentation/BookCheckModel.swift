@@ -129,10 +129,12 @@ public final class BookCheckModel {
         let day = finding.day.map { finding.kind == .missing ? when.month(of: $0) : when.fullDay($0) }
         let account = finding.accountId.flatMap(name)
         switch finding.kind {
-        case .unplaced, .misplaced:
+        case .unplaced, .misplaced,
+             .personal where finding.count == 1:
             let to = finding.betterId.flatMap(name)
             return [day, to.flatMap { to in account.map { "\($0) \u{2192} \(to)" } } ?? account].compactMap(\.self).joined(separator: " \u{00B7} ")
         case .unusual: return [day, account, amount(finding.usual, finding.currency).map { say("Usually \($0)") }].compactMap(\.self).joined(separator: " \u{00B7} ")
+        case .personal: return [say("\(count: finding.count) transactions"), account].compactMap(\.self).joined(separator: " \u{00B7} ")
         case .notReconciled: return day.map { say("Last on \($0)") } ?? say("Never")
         case .belowZero: return ""
         default: return [day, account].compactMap(\.self).joined(separator: " \u{00B7} ")
@@ -152,6 +154,7 @@ public final class BookCheckModel {
         case .twice: say("Perhaps entered twice")
         case .missing: say("Perhaps missing")
         case .misplaced: say("Perhaps in the wrong category")
+        case .personal: say("Perhaps private")
         case .unusual: say("Much more than usual")
         case .future: say("Far in the future")
         case .leftOver: say("Not on any statement")
@@ -167,6 +170,7 @@ public final class BookCheckModel {
         case .twice: say("The same name and amount within three days, and the bank has not confirmed both.")
         case .missing: say("They come every month, but not in this one.")
         case .misplaced: say("The others of the same name are nearly always somewhere else.")
+        case .personal: say("A business should not pay for private things. Move them to what you took out, or say that they are fine.")
         case .leftOver: say("Older than your last reconciliation, and never confirmed by the bank.")
         case .notReconciled: say("Hold these accounts against their statements. That finds what nothing else does.")
         // The title says it all.

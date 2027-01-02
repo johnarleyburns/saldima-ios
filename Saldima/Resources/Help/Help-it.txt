@@ -186,6 +186,13 @@ I file possono sovrapporsi. Ciò che era già arrivato viene lasciato fuori.
 > Se hai solo un PDF, può leggerlo un assistente, con la tua chiave. Saldima controlla al centesimo che tutto dia il saldo finale. Se non è così, non prende nulla.
 @ review, reconcile, assistant, year
 
+## quicken | Importare un intero file da Quicken o da un broker | importStatements
+? quicken, qif, broker, ofx, passare, csv gnucash
+1. In {{More}}, tocca {{Import statements}} e scegli il file: QIF da Quicken, OFX da un broker o CSV da GnuCash.
+2. Guarda dove va ogni conto e ogni categoria. Ciò che il tuo libro non ha diventa {{New account}}.
+3. Tocca {{Add}}. Azioni e transazioni suddivise restano come sono, e ciò che c’era già viene tralasciato.
+@ import, csv, shares
+
 ## review | Sistemare i nuovi movimenti | -
 ? classificare, in arrivo, confermare, categoria, in sospeso, suggerimento
 Tutto ciò che viene dalla banca e dai file importati aspetta in {{Review}}, e conta solo quando lo confermi.
@@ -398,6 +405,7 @@ L’imposta che i clienti ti pagano non è un tuo ricavo. La tieni per il fisco.
 4. Quando paghi il fisco, inserisci un trasferimento dalla banca al conto dove aspettava l’imposta. Non è una spesa.
 - Se recuperi l’imposta sui tuoi acquisti, scegline una anche sulle fatture passive, con un conto suo.
 - Altrimenti fa parte di quanto è costata la cosa.
+- Per la Germania c’è il report Umsatzsteuer-Voranmeldung (DE). In {{Accounts on the return}} dici quale conto appartiene a quale campo.
 > Metti da parte l’imposta appena arriva. Così c’è quando scade.
 @ invoice, bill, taxes
 

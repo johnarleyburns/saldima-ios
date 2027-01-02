@@ -186,6 +186,13 @@ Puteți importa fișiere care se suprapun. Ce exista deja se omite.
 > Dacă aveți doar un PDF, un asistent îl poate citi cu cheia dvs. Saldima verifică dacă totul dă soldul final la ban. Dacă nu, nu se preia nimic.
 @ review, reconcile, assistant, year
 
+## quicken | Preluați un fișier întreg din Quicken sau de la un broker | importStatements
+? quicken, qif, broker, ofx, migrare, csv gnucash
+1. În {{More}}, atingeți {{Import statements}} și alegeți fișierul: QIF din Quicken, OFX de la un broker sau CSV din GnuCash.
+2. Vedeți unde merge fiecare cont și fiecare categorie. Ce nu are registrul dvs. devine {{New account}}.
+3. Atingeți {{Add}}. Acțiunile și tranzacțiile împărțite rămân cum sunt, iar ce exista deja este omis.
+@ import, csv, shares
+
 ## review | Clasați tranzacțiile noi | -
 ? categorii, confirmare, în așteptare, sugestie
 Tot ce vine de la bancă și din fișiere importate așteaptă la {{Review}} și contează doar după ce confirmați.
@@ -398,6 +405,7 @@ Taxa pe care v-o plătesc clienții nu este venitul dvs. O păstrați pentru fis
 4. Când plătiți fiscului, introduceți un transfer din bancă în contul în care a așteptat taxa. Nu este o cheltuială.
 - Dacă primiți înapoi taxa pentru achizițiile proprii, alegeți o taxă și pe facturile primite, cu un cont al ei.
 - Dacă nu, ea face parte din costul lucrului.
+- Pentru Germania există raportul Umsatzsteuer-Voranmeldung (DE). La {{Accounts on the return}} spuneți ce cont aparține cărui câmp.
 > Mutați taxa într-un cont de economii pe măsură ce intră. Astfel va fi acolo la scadență.
 @ invoice, bill, taxes
 

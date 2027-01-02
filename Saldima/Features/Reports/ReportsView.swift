@@ -182,6 +182,9 @@ struct ReportView: View {
                         }
                     }
                     period
+                    if model.report == .germanVat, let session {
+                        NavigationLink("Accounts on the return") { VatPlacesView(model: session.vatPlaces()) }
+                    }
                     if model.report.isTaxReturn, let session {
                         NavigationLink("Accounts on the return") { TaxReturnView(app: app, model: session.taxReturn()) }
                         if model.report == .taxReturn, model.hasBusinesses { NavigationLink(ReportModel.title(of: .scheduleC), value: Route.report(.scheduleC)) }
@@ -232,6 +235,11 @@ struct ReportView: View {
                     Button("PDF", systemImage: "doc.richtext") { isPrinting = true }
                     ShareLink(item: CsvFile(text: model.csv, name: model.title), preview: SharePreview(model.title, image: Image(systemName: "tablecells"))) {
                         Label("Spreadsheet (CSV)", systemImage: "tablecells")
+                    }
+                    if let file = model.vatFile {
+                        ShareLink(item: XmlFile(text: file, name: model.title), preview: SharePreview(model.title, image: Image(systemName: "doc.text"))) {
+                            Label { Text(verbatim: "XML (Winston)") } icon: { Image(systemName: "doc.text") }
+                        }
                     }
                     if let txf = model.txf {
                         ShareLink(item: TxfFile(text: txf, name: model.title), preview: SharePreview(model.title, image: Image(systemName: "doc.text"))) {
@@ -565,6 +573,9 @@ private struct ReportOptionsView: View {
             Toggle("Also who owes nothing", isOn: $model.aging.showsSettled)
             Toggle("Count from the day of the invoice", isOn: $model.aging.isAgedByPosting)
             Toggle("Addresses", isOn: $model.aging.showsAddress)
+            if model.report == .receivableAging {
+                Toggle("Customers no longer active", isOn: Binding(get: { model.aging.hidesInactive != true }, set: { model.aging.hidesInactive = $0 ? nil : true }))
+            }
         }
     }
 
@@ -788,6 +799,16 @@ private struct SavedReportsFile: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .data) { Data($0.text.utf8) }.suggestedFileName(SavedReportsModel.fileName)
+    }
+}
+
+/// What the program Winston reads.
+private struct XmlFile: Transferable {
+    let text: String
+    let name: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .xml) { Data($0.text.utf8) }.suggestedFileName { $0.name + ".xml" }
     }
 }
 

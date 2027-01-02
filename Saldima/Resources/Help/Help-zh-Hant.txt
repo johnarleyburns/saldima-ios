@@ -186,6 +186,13 @@ Saldima 通過 FinTS 直接與德國銀行通訊，中間沒有任何第三方�
 > 如果只有 PDF，可以用您自己的金鑰讓助手讀取。Saldima 會核對所有金額是否與期末餘額分毫不差。如果不符，就什麼也不採用。
 @ review, reconcile, assistant, year
 
+## quicken | 從 Quicken 或券商匯入整個檔案 | importStatements
+? quicken、qif、券商、ofx、遷移、gnucash csv
+1. 在{{More}}中點一下{{Import statements}}並選擇檔案：Quicken 的 QIF、券商的 OFX 或 GnuCash 的 CSV。
+2. 查看每個帳戶和類別的去向。帳簿中沒有的會成為{{New account}}。
+3. 點一下{{Add}}。股票和拆分的交易保持原樣，已有的會被略過。
+@ import, csv, shares
+
 ## review | 整理新交易 | -
 ? 分類, 收件箱, 確認, 類別, 待處理, 建議
 來自銀行和匯入檔案的一切都在{{Review}}中等待，只有在您確認後才計入。
@@ -398,6 +405,7 @@ Saldima 通過 FinTS 直接與德國銀行通訊，中間沒有任何第三方�
 4. 向稅務機關繳款時，輸入一筆從銀行到該稅款帳戶的轉帳。這不是費用。
 - 如果您可以退回採購時付的稅，請在帳單上也選擇稅，並使用單獨的科目。
 - 如果不能，它就是所購物品成本的一部分。
+- 德國有報表 Umsatzsteuer-Voranmeldung (DE)。在{{Accounts on the return}}中說明哪個帳戶屬於哪個欄位。
 > 收到稅款後立即轉入儲蓄帳戶，到期時錢就在那裡。
 @ invoice, bill, taxes
 

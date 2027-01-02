@@ -28,7 +28,7 @@ private func clean(_ value: String) -> String {
     return withoutTags.split(whereSeparator: \.isWhitespace).joined(separator: " ")
 }
 
-private func field(_ block: String, _ name: String) -> String {
+func ofxField(_ block: String, _ name: String) -> String {
     let escapedName = NSRegularExpression.escapedPattern(for: name)
     if let regex = try? Regex("<\(escapedName)\\b[^>]*>([\\s\\S]*?)</\(escapedName)>").ignoresCase(),
        let match = block.firstMatch(of: regex),
@@ -82,7 +82,7 @@ public func isOfx(_ text: String) -> Bool {
 func ofxBalance(_ text: String, coins: Int64 = 100) -> StatementFile.Balance? {
     guard let start = text.range(of: "<LEDGERBAL>", options: .caseInsensitive) else { return nil }
     let block = String(text[start.upperBound...].prefix(400))
-    guard let amount = parseImportAmount(field(block, "BALAMT"), coins: coins), let date = parseImportDate(field(block, "DTASOF"))
+    guard let amount = parseImportAmount(ofxField(block, "BALAMT"), coins: coins), let date = parseImportDate(ofxField(block, "DTASOF"))
     else { return nil }
     return .init(date: date, amount: amount)
 }
@@ -95,11 +95,11 @@ public func parseOfx(_ text: String, coins: Int64 = 100) throws -> ImportResult 
     var warnings: [String] = []
 
     for (index, block) in blocks.enumerated() {
-        guard let date = parseImportDate(field(block, "DTPOSTED")) else {
+        guard let date = parseImportDate(ofxField(block, "DTPOSTED")) else {
             warnings.append(say("transaction \(count: index + 1): skipped (invalid date)"))
             continue
         }
-        guard let amount = parseImportAmount(field(block, "TRNAMT"), coins: coins) else {
+        guard let amount = parseImportAmount(ofxField(block, "TRNAMT"), coins: coins) else {
             warnings.append(say("transaction \(count: index + 1): skipped (invalid amount)"))
             continue
         }
@@ -107,16 +107,16 @@ public func parseOfx(_ text: String, coins: Int64 = 100) throws -> ImportResult 
             warnings.append(say("transaction \(count: index + 1): skipped (zero amount)"))
             continue
         }
-        let name = field(block, "NAME")
-        let fitid = field(block, "FITID")
+        let name = ofxField(block, "NAME")
+        let fitid = ofxField(block, "FITID")
         rows.append(
             ImportRow(
                 date: date,
                 amount: amount,
-                payee: name.isEmpty ? field(block, "PAYEE") : name,
-                memo: field(block, "MEMO"),
-                reference: fitid.isEmpty ? field(block, "CHECKNUM") : fitid,
-                category: field(block, "CATEGORY")
+                payee: name.isEmpty ? ofxField(block, "PAYEE") : name,
+                memo: ofxField(block, "MEMO"),
+                reference: fitid.isEmpty ? ofxField(block, "CHECKNUM") : fitid,
+                category: ofxField(block, "CATEGORY")
             )
         )
     }

@@ -279,4 +279,50 @@ struct PlansTests {
         model.turn(weekday: 5, from: first)
         #expect(model.isOn(weekday: 5, from: first) && model.everyText == "Every week")
     }
+
+    @Test("shares are bought again and again for the same money, at the price of the day")
+    func shares() async throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/books/portfolio-desktop.gnucash")
+        _ = try await phone.books.add(Data(contentsOf: url), named: "Portfolio.gnucash", clock: phone.clock, ids: phone.ids)
+        let tools = phone.tools, cache = SecureCache(files: FakeCacheFiles(), cryptography: FakeCryptography(), clock: phone.clock, key: Data(repeating: 1, count: 32))
+        let overview = OverviewModel(tools: tools, cache: cache, clock: phone.clock, when: phone.when)
+        await overview.refresh()
+        let accounts = try #require(overview.overview).accounts, share = try #require(accounts.first { $0.isShares == true }), bank = try #require(accounts.first { $0.type == "BANK" })
+        let form = EntryModel(in: nil, repeats: RepeatModel(when: phone.when), tools: tools, overview: overview, cache: cache, clock: phone.clock, ids: phone.ids, when: phone.when)
+        form.kind = .transfer
+        (form.what, form.amount) = ("Savings plan", "250")
+        #expect(form.choices(for: .other).sections.flatMap(\.rows).contains { $0.id == share.id })
+        form.choose(bank.id, for: .money)
+        form.choose(share.id, for: .other)
+        form.pickedDate = try #require(phone.when.date(of: Day("2027-06-01")!))
+        #expect(form.canSave)
+        await form.save()
+        #expect(form.problem == nil && form.isSaved)
+        let plans = PlansModel(tools: tools, overview: overview, clock: phone.clock, when: phone.when)
+        await plans.load()
+        let row = try #require(plans.all.first { $0.title == "Savings plan" })
+        #expect(plans.canEnter(row) && row.amount == "$250.00", "\(row.amount)")
+        let before = try await tools.opened().store.holding(in: share.id, through: "2027-06-30").count
+        _ = try await tools.call(EnterPlanned(plan: row.plan.id, day: Day("2027-06-01")!))
+        let after = try await tools.opened().store.holding(in: share.id, through: "2027-06-30").count, more = try Money.subtract(after, before)
+        #expect(more.num > 0 && more.denom <= 1_000_000, "\(more)")
+        // An entry by itself still has to say how many.
+        let once = EntryModel(in: nil, tools: tools, overview: overview, cache: cache, clock: phone.clock, ids: phone.ids, when: phone.when)
+        once.kind = .transfer
+        #expect(!once.choices(for: .other).sections.flatMap(\.rows).contains { $0.id == share.id })
+    }
+
+    @Test("the last Friday beside the 15th, as GnuCash can say it")
+    func lastWeekday() throws {
+        let first = try #require(Day("2027-06-15")), model = RepeatModel(when: phone.when)
+        #expect(model.secondChoices.count == 39 && model.secondTitle(-6) == "Last Friday")
+        model.second = -6
+        let rules = model.rules(from: first)
+        #expect(rules.map(\.period) == [.month, .lastWeekday] && rules.map(\.start.rawValue) == ["2027-06-15", "2027-06-25"])
+        let plan = Plan(
+            id: phone.ids.guid(), name: "Pay", description: "Pay", number: "", notes: "", isOn: true, entersItself: false, daysAhead: 0, remindDays: 0, start: first, next: nil, end: .never, rules: rules,
+            sides: [], isPlain: true)
+        let again = RepeatModel(plan, when: phone.when)
+        #expect(again.canChange && again.second == -6)
+    }
 }

@@ -188,6 +188,13 @@ Gainjartzen diren fitxategiak inporta ditzakezu. Lehendik etorritakoa kanpoan uz
 > PDF bat bakarrik baduzu, laguntzaile batek irakur dezake, zure gakoarekin. Saldimak dena azken saldoarekin zentimoraino bat datorrela egiaztatzen du. Bat ez badator, ez da ezer hartzen.
 @ review, reconcile, assistant, year
 
+## quicken | Ekarri fitxategi oso bat Quicken-etik edo artekari batetik | importStatements
+? quicken, qif, artekaria, ofx, aldatu, gnucash csv
+1. {{More}} atalean, sakatu {{Import statements}} eta aukeratu fitxategia: QIF Quicken-etik, OFX artekari batetik edo CSV GnuCash-etik.
+2. Begiratu nora doan kontu eta kategoria bakoitza. Zure liburuak ez duena {{New account}} bihurtzen da.
+3. Sakatu {{Add}}. Akzioak eta zatitutako transakzioak dauden bezala geratzen dira, eta lehendik zegoena kanpoan uzten da.
+@ import, csv, shares
+
 ## review | Sailkatu transakzio berriak | -
 ? kategorizatu, sarrera-ontzia, berretsi, kategoria, zain, proposamena
 Zure bankutik eta inportatutako fitxategietatik datorren guztia {{Review}} atalean dago zain, eta zuk berresten duzunean bakarrik zenbatzen da.
@@ -400,6 +407,7 @@ Bezeroek ordaintzen dizuten zerga ez da zure sarrera. Zerga-bulegoarentzat gorde
 4. Zerga-bulegoari ordaintzean, sartu transferentzia bat bankutik zerga zain zegoen kontura. Hori ez da gastua.
 - Zure erosketen zerga itzultzen badizute, aukeratu zerga bat erosketa-fakturetan ere, kontu propio batekin.
 - Itzultzen ez badizute, gauzak kostatu zuenaren zati bat da.
+- Alemaniarako Umsatzsteuer-Voranmeldung (DE) txostena dago. {{Accounts on the return}} atalean esaten duzu zein kontu dagokion eremu bakoitzari.
 > Eraman zerga aurrezki-kontu batera sartu ahala. Horrela han egongo da ordaindu behar denean.
 @ invoice, bill, taxes
 

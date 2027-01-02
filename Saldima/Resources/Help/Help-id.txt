@@ -188,6 +188,13 @@ Anda dapat mengimpor file yang tumpang tindih. Yang sudah pernah masuk diabaikan
 > Jika Anda hanya punya PDF, asisten dapat membacanya, dengan kunci Anda sendiri. Saldima memeriksa bahwa semuanya cocok dengan saldo akhir sampai ke sen. Jika tidak, tidak ada yang diambil.
 @ review, reconcile, assistant, year
 
+## quicken | Bawa seluruh file dari Quicken atau pialang | importStatements
+? quicken, qif, pialang, ofx, pindah, csv gnucash
+1. Di {{More}}, ketuk {{Import statements}} dan pilih filenya: QIF dari Quicken, OFX dari pialang, atau CSV dari GnuCash.
+2. Lihat ke mana setiap akun dan kategori masuk. Yang tidak ada di buku Anda menjadi {{New account}}.
+3. Ketuk {{Add}}. Saham dan transaksi yang dibagi tetap seperti semula, dan yang sudah ada dilewati.
+@ import, csv, shares
+
 ## review | Memilah transaksi baru | -
 ? kategorikan, kotak masuk, konfirmasi, kategori, tertunda, saran
 Semua dari bank Anda dan dari file yang diimpor menunggu di {{Review}}, dan baru dihitung saat Anda mengonfirmasinya.
@@ -400,6 +407,7 @@ Pajak yang dibayar pelanggan kepada Anda bukan pendapatan Anda. Anda memegangnya
 4. Saat membayar kantor pajak, masukkan transfer dari bank ke akun tempat pajak itu menunggu. Itu bukan pengeluaran.
 - Jika pajak atas pembelian Anda dikembalikan, pilih pajak juga di tagihan, dengan akun tersendiri.
 - Jika tidak, pajak itu bagian dari harga barangnya.
+- Untuk Jerman ada laporan Umsatzsteuer-Voranmeldung (DE). Di {{Accounts on the return}}, tentukan akun mana masuk ke kolom mana.
 > Pindahkan pajaknya ke tabungan saat masuk. Dengan begitu uangnya ada ketika jatuh tempo.
 @ invoice, bill, taxes
 
