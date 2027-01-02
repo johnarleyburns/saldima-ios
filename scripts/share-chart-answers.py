@@ -12,7 +12,7 @@ import re
 import tempfile
 
 import gnucash_reports
-from gnucash_reports import ROOT, find_reports, run
+from gnucash_reports import REPORTS, ROOT, find_reports, run
 
 os.environ["TZ"] = "UTC"
 usual = gnucash_reports.scheme
@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory() as home:
             for other in ["USD", "EUR"]:
                 for source in ["weighted-average", "actual-transactions", "pricedb"]:
                     if unit != "CURRENCY:" + other:
-                        rows = run(home, book, "Price", {
+                        rows = run(home, book, "Price" if "Price" in REPORTS else "Price Scatterplot", {
                             "General/Start Date": f"{year}-01-01", "General/End Date": f"{year}-12-31", "General/Step Size": "YearDelta", "Price/Report's currency": "@CURRENCY:" + other,
                             "Price/Price of Commodity": "@" + unit, "Price/Price Source": source}, read)
                         cases.append({"book": name, "report": "Price", "unit": unit, "in": other, "source": source, "rows": rows})
