@@ -32,8 +32,6 @@ struct TaxReturnView: View {
                     Picker("Who files", selection: Binding(get: { model.kind }, set: { kind in Task { await model.saveFiler(kind: kind) } })) {
                         ForEach(TaxFilerKind.allCases) { Text(TaxReturnModel.name(of: $0)).tag($0) }
                     }
-                } footer: {
-                    if model.kind.isBusiness { Text("The lines of this form can only be chosen in GnuCash on a computer. The report shows what was chosen there.") }
                 }
                 if model.kind == .person {
                     use
@@ -45,8 +43,7 @@ struct TaxReturnView: View {
                     }
                 }
                 if model.kind != .nobody {
-                    accounts(say("Income"), model.accounts(ofIncome: true))
-                    accounts(say("Expenses"), model.accounts(ofIncome: false))
+                    ForEach(GetTaxReturn.Account.Side.allCases, id: \.self) { accounts(TaxReturnModel.name(of: $0), model.accounts(on: $0)) }
                 }
             } else if let trouble = model.trouble {
                 TroubleView(trouble: trouble) { await model.load() }
@@ -132,11 +129,7 @@ struct TaxReturnView: View {
         if !accounts.isEmpty {
             Section(title) {
                 ForEach(accounts) { account in
-                    if model.kind.isBusiness {
-                        label(account)
-                    } else {
-                        NavigationLink { TaxPlaceView(model: model, id: account.id) } label: { label(account) }
-                    }
+                    NavigationLink { TaxPlaceView(model: model, id: account.id) } label: { label(account) }
                 }
             }
         }

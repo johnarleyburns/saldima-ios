@@ -563,6 +563,7 @@ private struct ReportOptionsView: View {
             }
             Toggle("Last ones first", isOn: $model.aging.isDescending)
             Toggle("Also who owes nothing", isOn: $model.aging.showsSettled)
+            Toggle("Also who is no longer active", isOn: $model.aging.showsInactive)
             Toggle("Count from the day of the invoice", isOn: $model.aging.isAgedByPosting)
             Toggle("Addresses", isOn: $model.aging.showsAddress)
         }

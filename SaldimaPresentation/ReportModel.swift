@@ -414,7 +414,7 @@ public final class ReportModel {
     public var caveat: String? {
         let isWhole: [Bool?] = [reply?.complete, averaged?.complete, listed?.complete, drawn?.complete, ranked?.complete, filed?.complete, planned?.complete]
         let isShort = isWhole.contains(false)
-        let caveats = [chartCaveat, taxCaveat, lotCaveat, isShort ? say("Some foreign balances have no exchange rate and are not counted.") : nil, held?.complete == false || kept?.complete == false ? say("Some shares have no price and are not counted.") : nil].compactMap(\.self)
+        let caveats = [chartCaveat, taxCaveat, lotCaveat, isShort ? say("Some foreign balances have no exchange rate and are not counted.") : nil, aged.flatMap { $0.leftOut > 0 ? say("Left out because they are no longer active: \(count: $0.leftOut)") : nil }, held?.complete == false || kept?.complete == false ? say("Some shares have no price and are not counted.") : nil].compactMap(\.self)
         return caveats.isEmpty ? nil : caveats.joined(separator: " ")
     }
 

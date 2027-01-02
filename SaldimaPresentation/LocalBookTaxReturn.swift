@@ -32,16 +32,27 @@ extension LocalBook {
         let store = try opened().store, notes = try taxNotes()
         let filer = try await store.taxFiler(), marks = try await store.taxMarks()
         var accounts: [GetTaxReturn.Account] = []
-        for (account, path) in Self.flat(try await store.accounts()) where ["INCOME", "EXPENSE"].contains(account.accountType) {
+        for (account, path) in Self.flat(try await store.accounts()) {
+            guard let side = Self.side(account.accountType), filer.isBusiness || side == .income || side == .expenses else { continue }
             var place = marks[account.guid].map { TaxPlace(code: $0.code, copy: $0.copy, isFromParent: $0.isFromParent) }
             if place.flatMap({ Int($0.code) }) == TaxLine.reportOnly, let extra = notes.extras[account.guid.rawValue] { place = TaxPlace(code: extra.line.rawValue, copy: extra.copy) }
             // What only holds other accounts has nothing to tell.
             if account.placeholder, place == nil { continue }
-            accounts.append(.init(id: account.guid, name: account.name, path: path, isIncome: account.accountType == "INCOME", place: place))
+            accounts.append(.init(id: account.guid, name: account.name, path: path, side: side, place: place))
         }
         let assets = Self.flat(try await store.accounts()).filter { ["ASSET", "BANK"].contains($0.account.accountType) }
-            .map { GetTaxReturn.Account(id: $0.account.guid, name: $0.account.name, path: $0.1, isIncome: false, place: nil) }
+            .map { GetTaxReturn.Account(id: $0.account.guid, name: $0.account.name, path: $0.1, side: .assets, place: nil) }
         return .init(filer: filer.name, kind: TaxFilerKind(rawValue: filer.kind), accounts: accounts, settings: notes.settings, houses: notes.houses ?? [], assets: assets, year: taxYear)
+    }
+
+    private static func side(_ accountType: String) -> GetTaxReturn.Account.Side? {
+        switch ReportPart(accountType: accountType) {
+        case .income: .income
+        case .expenses: .expenses
+        case .assets: .assets
+        case .liabilities, .equity: .debts
+        case nil: nil
+        }
     }
 
     /// In spring it is mostly about the year that ended.
@@ -127,13 +138,14 @@ extension LocalBook {
         let store = try opened().store
         let accounts = Dictionary(Self.flat(try await store.accounts()).map { ($0.0.guid, $0.0.accountType) }) { first, _ in first }
         var marks: [Guid: TaxMark?] = [:], notes = try taxNotes(), isNoted = false
+        let filer = try await store.taxFiler()
         for (id, place) in places {
             guard let type = accounts[id] else { throw Self.invalid(say("This account is no longer in your book")) }
             var mark: TaxMark?, extra: TaxExtraMark?
             if let place {
-                let line = Int(place.code).flatMap(TaxLine.of)
-                extra = type == "EXPENSE" ? TaxExtra(rawValue: place.code).map { TaxExtraMark($0, copy: place.copy) } : nil
-                let fits = type == "INCOME" ? line?.takesIncome == true : type == "EXPENSE" && line?.takesExpenses == true
+                let line = Int(place.code).flatMap { TaxLine.of($0, for: filer.kind) }
+                extra = type == "EXPENSE" && !filer.isBusiness ? TaxExtra(rawValue: place.code).map { TaxExtraMark($0, copy: place.copy) } : nil
+                let fits = ReportPart(accountType: type).map { line?.takes($0) == true } ?? false
                 guard fits || Int(place.code) == TaxLine.reportOnly || extra != nil, (1...255).contains(place.copy) else { throw Self.invalid(say("This line does not fit the account.")) }
                 mark = extra != nil ? TaxMark(code: "000") : TaxMark(code: place.code, copy: line?.hasCopies == true ? place.copy : 1, isFromParent: line?.takesPayer == true && place.isFromParent)
             }
@@ -196,13 +208,13 @@ extension LocalBook {
                     .init(
                         name: payer.name,
                         accounts: try payer.sheets.map { sheet in
-                            .init(id: sheet.account, name: names[sheet.account] ?? "", entries: try sheet.rows.map { try Self.entry($0, names) }, total: try Self.cents(sheet.total))
+                            .init(id: sheet.account, name: names[sheet.account] ?? "", entries: try sheet.rows.map { try Self.entry($0, names) }, before: try sheet.before.map(Self.cents), total: try Self.cents(sheet.total))
                         }, total: try Self.cents(payer.total))
                 }, total: try Self.cents(line.total), isKnown: line.known != nil)
         }
         return .init(
             currency: try await currency(of: store), filer: filer.name, settings: notes.settings, businesses: try forms.map(card), rentals: try rentals.forms.map(card), houses: columns, needsIncome: rentals.needsIncome, savings: savings, year: found.year, lines: lines, unplaced: found.troubles.compactMap { names[$0.account] },
-            txf: filer.isBusiness ? nil : try found.dividedForCouple(notes.settings).txf(program: "Saldima", on: when.dayOf(clock.now()).rawValue), untold: found.untold.map(\.code),
+            txf: try (filer.isBusiness ? found : found.dividedForCouple(notes.settings)).txf(program: "Saldima", on: when.dayOf(clock.now()).rawValue), untold: found.untold.map(\.code),
             complete: try !book.lacksPrices(on: call.to.rawValue, .nearest))
     }
 

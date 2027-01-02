@@ -18,8 +18,9 @@ public struct CheckBook: ToolCall, Equatable {
         public let lost: Int
         /// With two amounts where there can be only one.
         public let uneven: Int
+        public let idle: Int
         public let empty: Int
 
-        public init(unbalanced: Int, lost: Int, uneven: Int, empty: Int) { (self.unbalanced, self.lost, self.uneven, self.empty) = (unbalanced, lost, uneven, empty) }
+        public init(unbalanced: Int, lost: Int, uneven: Int, empty: Int, idle: Int = 0) { (self.unbalanced, self.lost, self.uneven, self.empty, self.idle) = (unbalanced, lost, uneven, empty, idle) }
     }
 }

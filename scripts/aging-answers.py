@@ -4,7 +4,7 @@
 
     aging-answers.py > Fixtures/answers/aging.json
 
-The app's reports must say the same. Needs GnuCash 5.16 (see newer-gnucash.sh). The program is only run, none of its report code is read.
+The app's reports must say the same. Needs GnuCash 5.18 (see newer-gnucash.sh). The program is only run, none of its report code is read.
 """
 import json
 import os
@@ -26,7 +26,8 @@ with tempfile.TemporaryDirectory() as home:
     for name in ["Receivable Aging", "Payable Aging"]:
         for day in DAYS:
             for options in some({
-                "General/Sort By": ["total", "oldest-bracket"], "General/Sort Order": ["decreasing"], "General/Show zero balance items": [True], "General/Due or Post Date": ["postdate"]}, 3):
+                "General/Sort By": ["total", "oldest-bracket"], "General/Sort Order": ["decreasing"], "General/Show zero balance items": [True], "General/Due or Post Date": ["postdate"],
+                "General/Show all owners including inactive": [True]}, 3):
                 rows = run(home, BOOK, name, {"General/To": day, **options})
                 cases.append({"report": name, "day": day, "options": options, "rows": [[cell.replace("\u00a0", " ").strip() for cell in row] for row in rows]})
 print("[\n" + ",\n".join(json.dumps(case, ensure_ascii=False, separators=(",", ":")) for case in cases) + "\n]")

@@ -5,7 +5,7 @@ import Testing
 @testable import SaldimaBook
 import SaldimaCore
 
-/// What GnuCash 5.16 drew as Receivable Aging and Payable Aging of `party-desktop.gnucash`, from scripts/aging-answers.py.
+/// What GnuCash 5.18 drew as Receivable Aging and Payable Aging of `party-desktop.gnucash`, from scripts/aging-answers.py.
 @Suite("Who owes, and whom is owed, by age")
 struct AgingTests {
     private struct Case: Decodable {
@@ -14,7 +14,7 @@ struct AgingTests {
         let rows: [[String]]
 
         func text(_ key: String) -> String { if case .text(let text) = options[key] { text } else { "" } }
-        var showsSettled: Bool { if case .yes(let flag) = options["General/Show zero balance items"] { flag } else { false } }
+        func yes(_ key: String) -> Bool { if case .yes(let flag) = options[key] { flag } else { false } }
     }
 
     private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -23,7 +23,7 @@ struct AgingTests {
     func pages() async throws {
         let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/answers/aging.json")))
         let store = try BookStore(url: Self.root.appendingPathComponent("Fixtures/books/party-desktop.gnucash"))
-        #expect(cases.count == 180)
+        #expect(cases.count == 200)
         func dollars(_ money: Money) throws -> String { try money.formatted(fraction: 100) }
         var wrong = 0
         for one in cases {
@@ -34,7 +34,8 @@ struct AgingTests {
             }
             let rows = try await store.aging(
                 ofReceivables: one.report == "Receivable Aging", on: one.day, isAgedByPosting: one.text("General/Due or Post Date") == "postdate", order: order,
-                isDescending: one.text("General/Sort Order") == "decreasing", showsSettled: one.showsSettled, hasEdgesOfGnuCash: true)
+                isDescending: one.text("General/Sort Order") == "decreasing", showsSettled: one.yes("General/Show zero balance items"),
+                showsInactive: one.yes("General/Show all owners including inactive"), hasEdgesOfGnuCash: true)
             let mine = try rows.map { row in try [row.partner.fields.name] + ([row.ages.ahead, row.ages.notDue] + row.ages.late + [row.total]).map(dollars) }
             // Without the titles and the sums.
             let right = one.rows.dropFirst().dropLast().map { $0.map { $0.replacing("$", with: "").replacing(",", with: "") } }

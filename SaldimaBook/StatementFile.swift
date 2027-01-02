@@ -130,6 +130,8 @@ public struct StatementFile: Codable, Equatable, Sendable {
     static func numbers(_ text: String) -> (Int, Int, String)? {
         let parts = text.filter { !$0.isWhitespace && $0 != "\"" }
             .split(whereSeparator: { "/.-'".contains($0) }).map(String.init)
+        // The year first, and then mostly the month, but not in every program.
+        if parts.count == 3, parts[0].count == 4, let first = Int(parts[1]), let second = Int(parts[2]), Int(parts[0]) != nil { return (first, second, parts[0]) }
         guard parts.count == 3, parts[0].count <= 2, let first = Int(parts[0]), let second = Int(parts[1]), Int(parts[2]) != nil
         else { return nil }
         return (first, second, parts[2])
@@ -142,7 +144,9 @@ public struct StatementFile: Codable, Equatable, Sendable {
         guard !(isDay && isMonth) else {
             throw ImportFormatError(say("Some dates in this file begin with the day and others with the month, so none can be trusted."))
         }
-        return isDay ? true : isMonth ? false : nil
+        // Where the year comes first and nothing tells, the month is next.
+        let isYearFirst = dates.contains { $0.split(whereSeparator: { "/.-".contains($0) }).first.map { $0.filter { !$0.isWhitespace && $0 != "\"" }.count } == 4 }
+        return isDay ? true : isMonth || isYearFirst ? false : nil
     }
 
     static func date(_ text: String, dayFirst: Bool) -> String? {

@@ -82,6 +82,7 @@ extension ReportModel {
                     let depth = isPlain ? 1 : 2
                     add(account.name, account.total, depth: depth, account: account.id)
                     guard tax.showsTransactions else { continue }
+                    if let before = account.before { add(say("Balance before"), before, depth: depth + 1) }
                     for entry in account.entries {
                         let detail = [when.fullDay(entry.day), entry.number, entry.notes, entry.memo, entry.others.joined(separator: ", ")].filter { !$0.isEmpty }
                         add(entry.description, entry.amount, depth: depth + 1, detail: detail.joined(separator: " \u{B7} "))

@@ -92,6 +92,8 @@ public struct AgingChoices: Codable, Equatable, Sendable {
     /// How old something is counts from its own day, instead of the day it is due.
     public var isAgedByPosting = false
     public var showsAddress = false
+    /// Also those who are no longer active, as desktop GnuCash has it since 5.18.
+    public var showsInactive = false
 
     public init() {}
 }
@@ -129,8 +131,10 @@ public struct RunAging: ToolCall, Equatable {
     public struct Reply: Codable, Equatable, Sendable {
         /// The book's own currency comes first.
         public let groups: [Group]
+        /// How many with something open were left out, because they are no longer active.
+        public let leftOut: Int
 
-        public init(groups: [Group]) { self.groups = groups }
+        public init(groups: [Group], leftOut: Int = 0) { (self.groups, self.leftOut) = (groups, leftOut) }
     }
 }
 

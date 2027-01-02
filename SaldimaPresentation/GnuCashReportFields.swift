@@ -260,6 +260,7 @@ extension GnuCashReports {
                 choice("General/Sort By", \.agingOrUsual.order, [("name", .name), ("total", .total), ("oldest-bracket", .oldest)]),
                 choice("General/Sort Order", \.agingOrUsual.isDescending, [("increasing", false), ("decreasing", true)]), flag("General/Show zero balance items", \.agingOrUsual.showsSettled),
                 choice("General/Due or Post Date", \.agingOrUsual.isAgedByPosting, [("duedate", false), ("postdate", true)]), flag("Display/Address 1", \.agingOrUsual.showsAddress),
+                flag("General/Show all owners including inactive", \.agingOrUsual.showsInactive),
             ]
         case .customerSummary:
             return [

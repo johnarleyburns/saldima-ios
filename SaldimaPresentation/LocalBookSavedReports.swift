@@ -55,6 +55,7 @@ enum SavedReportFile {
             }
             var usual = ReportSettings()
             (usual.choices, usual.ledger, usual.chart) = (.usual(for: report), .usual(for: report), .usual(for: report))
+            if (part["settings"] as? [String: Any])?["aging"] != nil { usual.aging = AgingChoices() }
             guard let plain = try? JSONEncoder().encode(SavedReport(id: id, name: "", report: report, settings: usual)), let start = try? JSONSerialization.jsonObject(with: plain) as? [String: Any]
             else { return nil }
             return try? decode(merge(part, over: start))

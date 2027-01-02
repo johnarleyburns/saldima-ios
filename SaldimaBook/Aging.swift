@@ -19,14 +19,15 @@ public enum AgingOrder: String, Codable, CaseIterable, Identifiable, Sendable {
 }
 
 extension BookStore {
-    /// Who ever had an invoice or bill up to the day, each in the currency of its invoices. `showsSettled` keeps those who owe nothing.
+    /// Who ever had an invoice or bill up to the day, each in the currency of its invoices. `showsSettled` keeps those who owe nothing, and
+    /// without `showsInactive` nobody is there who was marked as no longer active, whatever is still open.
     public func aging(
-        ofReceivables: Bool, on day: String, isAgedByPosting: Bool = false, order: AgingOrder = .name, isDescending: Bool = false, showsSettled: Bool = false, hasEdgesOfGnuCash: Bool = false
+        ofReceivables: Bool, on day: String, isAgedByPosting: Bool = false, order: AgingOrder = .name, isDescending: Bool = false, showsSettled: Bool = false, showsInactive: Bool = true, hasEdgesOfGnuCash: Bool = false
     ) throws -> [AgingRow] {
         let kinds: [BusinessKind] = ofReceivables ? [.invoice] : [.bill, .voucher]
         let documents = Dictionary(grouping: try documents().filter { $0.posted != nil && $0.transaction != nil && kinds.contains($0.kind) }, by: \.partner)
         var rows: [AgingRow] = []
-        for partner in try kinds.flatMap({ try partners($0) }) {
+        for partner in try kinds.flatMap({ try partners($0) }) where showsInactive || partner.fields.isActive {
             let own = (documents[partner.id] ?? []).filter { $0.currency == partner.currency }
             let ahead = try paidAhead(by: partner.id).filter { $0.currency == partner.currency }.map { (day: $0.day, amount: $0.amount) }
             guard own.contains(where: { $0.posted.map { $0.prefix(10) <= day } == true }) || ahead.contains(where: { $0.day.prefix(10) <= day }) else { continue }

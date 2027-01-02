@@ -47,6 +47,7 @@ public final class BookCheckModel {
         guard let reply = await ask(repairs: false) else { return }
         found = [
             (reply.unbalanced, say("Do not add up")), (reply.lost, say("Without a known account")), (reply.uneven, say("Two amounts in one currency")), (reply.empty, say("Empty")),
+            (reply.idle, say("Nothing left in Imbalance")),
         ].filter { $0.0 > 0 }.map { "\($0.1): \($0.0)" }
         if found.isEmpty { notice = say("Everything in this book adds up.") }
     }

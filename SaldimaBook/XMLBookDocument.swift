@@ -4434,6 +4434,23 @@ extension XMLBookDocument {
         return splitNodes(node).map { (guidValue($0, localName: "account"), rational(text($0, "value")) ?? .zero) }
     }
 
+    /// Without an amount, a word or a mark of any kind. GnuCash takes these out since 5.18, and leaves one that says something.
+    func idleSides(of transaction: Guid, in accounts: Set<Guid>) -> [XNode] {
+        guard let node = transactionIndex[transaction] else { return [] }
+        let idle = splitNodes(node).filter { side in
+            guard let account = guidValue(side, localName: "account"), accounts.contains(account), rational(text(side, "value"))?.num == 0, rational(text(side, "quantity"))?.num ?? 0 == 0 else { return false }
+            return text(side, "memo").isEmpty && text(side, "action").isEmpty && text(side, "reconciled-state") != "y" && firstChild(side, localName: "lot") == nil
+                && firstChild(side, localName: "slots") == nil
+        }
+        return idle
+    }
+
+    func removeSides(_ sides: [XNode]) {
+        guard !sides.isEmpty else { return }
+        invalidateTransactionsCache()
+        sides.forEach { $0.detach() }
+    }
+
     func place(_ sides: [Int], of transaction: Guid, in account: Guid) {
         guard let node = transactionIndex[transaction] else { return }
         invalidateTransactionsCache()

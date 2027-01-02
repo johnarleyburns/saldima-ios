@@ -29,9 +29,10 @@ extension LocalBook {
 
     func aging(_ call: RunAging) async throws -> RunAging.Reply {
         let store = try opened().store, choices = call.choices, own = try await currency(of: store)
-        let rows = try await store.aging(
+        let found = try await store.aging(
             ofReceivables: call.isReceivable, on: call.day.rawValue, isAgedByPosting: choices.isAgedByPosting, order: AgingOrder(rawValue: choices.order.rawValue) ?? .name,
             isDescending: choices.isDescending, showsSettled: choices.showsSettled)
+        let rows = found.filter { choices.showsInactive || $0.partner.fields.isActive }
         func amounts(_ row: AgingRow) -> [Money] { [row.ages.ahead, row.ages.notDue] + row.ages.late + [row.total] }
         let codes = Set(rows.map(\.partner.currency)).sorted { ($0 == own ? "" : $0) < ($1 == own ? "" : $1) }
         return .init(groups: try codes.map { code in
@@ -46,7 +47,7 @@ extension LocalBook {
                         amounts: try amounts(row).map(Self.cents))
                 },
                 total: try total.map(Self.cents))
-        })
+        }, leftOut: found.filter { row in !choices.showsInactive && !row.partner.fields.isActive && amounts(row).contains { $0.num != 0 } }.count)
     }
 
     func customers(_ call: RunCustomers) async throws -> RunCustomers.Reply {
