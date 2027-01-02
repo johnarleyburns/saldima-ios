@@ -32,9 +32,10 @@ struct EntryView: View {
                 if model.canChangeSides {
                     sides
                     if !model.others.isEmpty { otherCurrencies }
+                    if !model.shareSides.isEmpty { shares }
                     if model.isTurnedEachTime { Section {} footer: { Text("Each time, the other currency is worked out at the nearest price in your book.") } }
                 } else {
-                    Section {} footer: { Text("The accounts and amounts of this one can only be changed in desktop GnuCash for now.") }
+                    Section {} footer: { Text("Its accounts and amounts cannot be changed here. If something is wrong, delete it and enter it again.") }
                 }
                 if let repeats = model.repeats { RepeatSections(model: repeats, first: model.date) }
                 if model.repeats != nil, model.canChangeSides { formulas }
@@ -100,7 +101,6 @@ struct EntryView: View {
                     .multilineTextAlignment(.trailing)
             }
             DatePicker(model.repeats == nil ? say("Date") : say("Starts"), selection: $model.pickedDate, displayedComponents: .date)
-                .disabled(!model.canChangeDate)
         }
     }
 
@@ -134,6 +134,22 @@ struct EntryView: View {
             } footer: {
                 if model.difference != nil, let warning = model.warning { Text(warning) }
             }
+        }
+    }
+
+    /// How many shares the money stands for.
+    private var shares: some View {
+        Section {
+            ForEach(model.shareSides) { side in
+                LabeledContent(side.name) {
+                    TextField("0", text: $model[count: side.id])
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .accessibilityLabel(say("Number of shares in \(side.name)"))
+                }
+            }
+        } header: {
+            Text("Number of shares")
         }
     }
 

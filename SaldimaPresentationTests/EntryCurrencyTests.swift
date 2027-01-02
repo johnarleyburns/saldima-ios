@@ -141,8 +141,21 @@ struct EntryCurrencyTests {
         let kept = try await transaction("Lunch in Paris")
         #expect(kept.currency == "EUR")
         #expect(sides(kept) == ["Euro card -40.00", "Paris 40.00"])
-        // Shares are still for later.
-        #expect(try await change("Acme bought").canChangeSides == false)
+        // Shares can be put right, with how many they are.
+        let bought = try await change("Acme bought"), side = try #require(bought.shareSides.first)
+        let before = try await transaction("Acme bought"), held = try #require(before.splits.first { $0.quantity != nil && $0.unit == side.name || $0.quantity != nil }?.quantity?.rawValue)
+        #expect(bought.canChangeSides && bought.shareSides.count == 1 && held.hasPrefix(bought[count: side.id]) && !bought.canSave)
+        bought[count: side.id] = ""
+        #expect(!bought.canSave)
+        bought[count: side.id] = "12.345678"
+        #expect(bought.canSave)
+        await bought.save()
+        #expect(bought.problem == "Enter how many shares it is.")
+        bought[count: side.id] = "12.5"
+        await bought.save()
+        #expect(bought.problem == nil && bought.isSaved)
+        let after = try await transaction("Acme bought")
+        #expect(after.splits.compactMap(\.quantity?.rawValue).contains("12.5000") && after.splits.map(\.amount) == before.splits.map(\.amount))
     }
 
     @Test("the parts of a split come to the whole in the other currency too")

@@ -28,7 +28,17 @@ public final class TaxReturnModel {
 
     public var isKnown: Bool { reply != nil }
     public var kind: TaxFilerKind { reply?.kind ?? .person }
-    public func accounts(ofIncome isIncome: Bool) -> [GetTaxReturn.Account] { reply?.accounts.filter { $0.isIncome == isIncome } ?? [] }
+    public func accounts(ofIncome isIncome: Bool) -> [GetTaxReturn.Account] { accounts(on: isIncome ? .income : .expenses) }
+    public func accounts(on side: GetTaxReturn.Account.Side) -> [GetTaxReturn.Account] { reply?.accounts.filter { $0.side == side } ?? [] }
+
+    public static func name(of side: GetTaxReturn.Account.Side) -> String {
+        switch side {
+        case .income: say("Income")
+        case .expenses: say("Expenses")
+        case .assets: say("Assets")
+        case .debts: say("Liabilities and equity")
+        }
+    }
     public func account(_ id: Guid) -> GetTaxReturn.Account? { reply?.accounts.first { $0.id == id } }
 
     public func load() async {
@@ -109,13 +119,13 @@ public final class TaxReturnModel {
     public func words(_ place: TaxPlace) -> String {
         if let extra = TaxExtra(rawValue: place.code) { return extra.form + (place.copy > 1 ? " (\(place.copy))" : "") + ": " + extra.name }
         guard !place.code.isEmpty else { return say("On the return, but without a line") }
-        guard !kind.isBusiness, let line = Int(place.code).flatMap(TaxLine.of) else { return ReportModel.title(ofTax: place.code, isKnown: false) }
+        guard let line = Int(place.code).flatMap({ TaxLine.of($0, for: kind.rawValue) }) else { return ReportModel.title(ofTax: place.code, isKnown: false) }
         return line.form + (place.copy > 1 ? " (\(place.copy))" : "") + ": " + line.name
     }
 
     /// Lines of Schedule C and E that have no number in a TXF file.
     public func extras(for account: GetTaxReturn.Account, matching word: String = "") -> [TaxExtra] {
-        guard !account.isIncome else { return [] }
+        guard account.side == .expenses, !kind.isBusiness else { return [] }
         let word = word.trimmingCharacters(in: .whitespaces)
         return TaxExtra.allCases.filter { word.isEmpty || "\($0.form) \($0.name)".localizedStandardContains(word) }
     }
@@ -124,7 +134,7 @@ public final class TaxReturnModel {
     public func forms(for account: GetTaxReturn.Account, matching word: String = "") -> [Form] {
         let word = word.trimmingCharacters(in: .whitespaces)
         var forms: [Form] = []
-        for line in TaxLine.all where account.isIncome ? line.takesIncome : line.takesExpenses {
+        for line in TaxLine.lines(for: kind.rawValue) where Self.takes(line, account.side) {
             guard word.isEmpty || "\(line.form) \(line.name) \(line.code)".localizedStandardContains(word) else { continue }
             if let last = forms.last, last.title == line.form {
                 forms[forms.count - 1] = Form(title: last.title, lines: last.lines + [line])
@@ -133,6 +143,15 @@ public final class TaxReturnModel {
             }
         }
         return forms
+    }
+
+    private static func takes(_ line: TaxLine, _ side: GetTaxReturn.Account.Side) -> Bool {
+        switch side {
+        case .income: line.takesIncome
+        case .expenses: line.takesExpenses
+        case .assets: line.holds == .assets
+        case .debts: line.holds == .debts
+        }
     }
 
     // MARK: Changes

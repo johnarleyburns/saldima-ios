@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Asks GnuCash 5.16 for the options of each of its reports, and what they are at first.
+"""Asks GnuCash 5.18 for the options of each of its reports, and what they are at first.
 
     report-options.py > Fixtures/reports/options.json
 

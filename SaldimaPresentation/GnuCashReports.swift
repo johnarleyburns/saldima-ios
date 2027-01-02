@@ -223,6 +223,8 @@ enum GnuCashReports {
             "Show Foreign Currencies", "Show Full Account Names", "Show Informal Debit/Credit Headers", "Show Money Out",
             "Show blanks instead of zeros in table cells", "Show long account names", "Show lot GUID column", "Show mnemonic in amounts",
             "Show original currency amount", "Step Size", "Suppress $0.00 values", "Use Full Account Name", "Use Full Other Account Name",
+            // Since 5.17: the accounts can be left off the page, and what shows at the tip of the pointer.
+            "Show Selected Accounts", "Show a grouped (indexed) tooltip", "Show only non-zero values in a tooltip",
             // A budget always has its total.
             "Show Column with Totals",
             // Shares by lot always have all of these.

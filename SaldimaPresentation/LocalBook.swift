@@ -158,6 +158,7 @@ public actor LocalBook: ToolCaller {
         case let call as EnterDepreciation: return (try await enterDepreciation(call.year), [])
         case is GuessTaxPlaces: return (try await guessTaxPlaces(), [])
         case let call as RunTaxReturn: return (try await runTaxReturn(call), [])
+        case is ExportDatabase: return (try await exportDatabase(), [])
         case let call as AddStatement: return (try await addStatement(call), [])
         case let call as GetReconciliation: return (try await reconciliation(call), [])
         case let call as ListBusiness: return (try await business(call.kind), [])
@@ -714,7 +715,10 @@ public actor LocalBook: ToolCaller {
 
     /// Shares need more places than money does.
     static func text(_ value: Money, in foreign: ForeignAccount?) throws -> Amount {
-        try foreign?.isCurrency == false ? decimal(value, 10_000) : cents(value)
+        guard foreign?.isCurrency == false else { return try cents(value) }
+        // Shares can have many digits, and none of them may get lost.
+        let isShort = (try? value.rounded(toFraction: 10_000))?.normalized() == value.normalized()
+        return try decimal(value, isShort ? 10_000 : 1_000_000)
     }
 
     static func decimal(_ value: Money, _ fraction: Int64) throws -> Amount {

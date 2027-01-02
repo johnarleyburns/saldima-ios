@@ -217,13 +217,14 @@ struct SavedReportsTests {
     /// Options that change what a report says, and that are not here yet. It may only become shorter.
     private static let stillMissing = [String]()
 
-    /// `options.json` is what GnuCash 5.16 says its options are (scripts/report-options.py).
+    /// `options.json` is what GnuCash 5.18 says its options are (scripts/report-options.py).
     @Test("every option of every report is known here, or is left out on purpose")
     func options() throws {
         let all = try JSONDecoder().decode([String: [String: String]].self, from: Data(contentsOf: Self.root.appendingPathComponent("Fixtures/reports/options.json")))
         var missing: [String: [String]] = [:]
-        for template in GnuCashReports.templates {
-            let options = try #require(all[template.name]), dates = GnuCashReports.dateKeys(template), known = Set(GnuCashReports.fields(template).map(\.key) + [dates.to] + [dates.from].compactMap(\.self))
+        // The German one is only there when the program speaks German.
+        for template in GnuCashReports.templates where template.report != .germanVat {
+            let options = try #require(all[template.name == "Price" ? "Price Scatterplot" : template.name]), dates = GnuCashReports.dateKeys(template), known = Set(GnuCashReports.fields(template).map(\.key) + [dates.to] + [dates.from].compactMap(\.self))
             for key in options.keys where !known.contains(key) && !GnuCashReports.isOnlyLook(key) { missing[key, default: []].append(template.name) }
         }
         #expect(missing.keys.sorted() == Self.stillMissing.sorted(), "\(missing.sorted { $0.key < $1.key }.map { "\n\($0.key) | \($0.value.sorted().joined(separator: ", "))" }.joined())")

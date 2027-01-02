@@ -100,7 +100,7 @@ extension TaxSchedule {
                 let payers = try line.payers.map { payer in
                     let sheets = try payer.sheets.map { sheet in
                         let first = try Self.share(sheet.total, settings.share)
-                        return Sheet(account: sheet.account, rows: [], total: isFirst ? first : try Money.subtract(sheet.total, first))
+                        return Sheet(account: sheet.account, rows: [], before: nil, total: isFirst ? first : try Money.subtract(sheet.total, first))
                     }
                     return Payer(name: payer.name, number: payer.number, sheets: sheets, total: try Self.sum(sheets.map(\.total)))
                 }

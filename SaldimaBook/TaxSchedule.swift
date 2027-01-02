@@ -14,7 +14,7 @@ public struct TaxFiler: Equatable, Sendable {
     public init(name: String = "", kind: String = "") { (self.name, self.kind) = (name, kind) }
 
     public static let person = "F1040"
-    /// It files a form whose lines are not known here.
+    /// It files the form of a company, where also what it has and owes stands.
     public var isBusiness: Bool { ["F1065", "F1120", "F1120S"].contains(kind) }
     public var files: Bool { kind != "Other" }
 }
@@ -45,6 +45,8 @@ public struct TaxSchedule: Equatable, Sendable {
     public struct Sheet: Equatable, Sendable {
         public let account: Guid
         public let rows: [Row]
+        /// What was there before the first day, for an account whose balance stands on the form. The total is what is there on the last.
+        public let before: Money?
         public let total: Money
     }
 
@@ -62,7 +64,7 @@ public struct TaxSchedule: Equatable, Sendable {
         public let copy: Int
         public let payers: [Payer]
         public let total: Money
-        /// Nil on the return of a business, and for what is on no form.
+        /// Nil for what is on no form.
         public let known: TaxLine?
     }
 
@@ -110,8 +112,9 @@ extension ReportBook {
             }
         }
         walk(roots, in: nil)
-        func known(_ code: String) -> TaxLine? { filer.isBusiness ? nil : Int(code).flatMap(TaxLine.of) }
-        let marked = marks.filter { places[$0.key] != nil && options.accounts?.contains($0.key) ?? true }
+        func known(_ code: String) -> TaxLine? { Int(code).flatMap { TaxLine.of($0, for: filer.kind) } }
+        // What counts on the German form for sales tax has no place here.
+        let marked = marks.filter { !$0.value.code.hasPrefix("K") && places[$0.key] != nil && options.accounts?.contains($0.key) ?? true }
             .sorted { places[$0.key, default: 0] < places[$1.key, default: 0] }
         guard filer.files else { return .init(lines: [], troubles: [], from: from, to: to, names: [:]) }
 
@@ -130,11 +133,15 @@ extension ReportBook {
         let ordered = inRegisterOrder(transactions.filter { one in !one.voided && !isClosing(one) && one.splits.contains { accounts.contains($0.accountGuid) } }, details, order)
         // Other currencies count at the price nearest to the day of the entry, as GnuCash does when nothing else is chosen.
         let units = LedgerUnits(units, transactions, .nearest, only: nil)
-        var rows: [Guid: [TaxSchedule.Row]] = [:]
+        var rows: [Guid: [TaxSchedule.Row]] = [:], before: [Guid: Money] = [:]
         for one in ordered {
             let day = String(one.date.prefix(10))
             for split in one.splits where accounts.contains(split.accountGuid) {
                 let code = marks[split.accountGuid]?.code ?? "", known = known(code), isMoved = isYear && known?.code == 521
+                if known?.holds != nil, day < from {
+                    let amount = (parts[split.accountGuid] ?? .assets).natural(try units.worth(units.own(split), in: split.accountGuid, on: options.countsAtEnd ? to : day))
+                    before[split.accountGuid] = try Money.add(before[split.accountGuid] ?? .zero, amount).normalized()
+                }
                 guard isMoved ? day >= "\(year)-03-01" && day < "\(year + 1)-03-01" : day >= from && day <= to else { continue }
                 var others: [Guid] = []
                 for other in one.splits where other.guid != split.guid && !others.contains(other.accountGuid) { others.append(other.accountGuid) }
@@ -149,8 +156,9 @@ extension ReportBook {
         var lines: [TaxSchedule.Line] = []
         for (key, accounts) in wanted {
             let known = known(key.code), sheets = try accounts.compactMap { account -> TaxSchedule.Sheet? in
-                guard let own = rows[account] else { return nil }
-                return .init(account: account, rows: own, total: try own.reduce(Money.zero) { try Money.add($0, $1.amount) }.normalized())
+                let start = before[account], own = rows[account] ?? []
+                guard !own.isEmpty || start.map({ $0.num != 0 }) == true else { return nil }
+                return .init(account: account, rows: own, before: known?.holds == nil ? nil : start ?? .zero, total: try own.reduce(start ?? .zero) { try Money.add($0, $1.amount) }.normalized())
             }
             guard options.showsUnused || !sheets.isEmpty else { continue }
             var payers: [(name: String?, sheets: [TaxSchedule.Sheet])] = []
@@ -167,18 +175,16 @@ extension ReportBook {
         }
         // Form by form, and each copy of a form by itself.
         func place(_ line: TaxSchedule.Line) -> (Int, Int, Int, String) {
-            let code = Int(line.code) ?? 0, form = line.known.flatMap { known in TaxLine.all.firstIndex { $0.form == known.form } } ?? -1
+            let code = Int(line.code) ?? 0, form = line.known.flatMap { known in TaxLine.lines(for: known.filer).firstIndex { $0.form == known.form } } ?? -1
             return (form, line.copy, TaxLine.places[code] ?? code, line.code)
         }
         return .init(lines: lines.sorted { place($0) < place($1) }, troubles: troubles, from: from, to: to, names: names.mapValues(\.own))
     }
 
     private func takes(_ account: Guid, _ mark: TaxMark, _ filer: TaxFiler) -> Bool {
-        guard let part = parts[account], part == .income || part == .expenses, let code = Int(mark.code) else { return false }
-        if code == TaxLine.reportOnly { return true }
-        // The numbers of the business forms are not known here, so they are taken as they are.
-        guard !filer.isBusiness else { return true }
-        return TaxLine.of(code).map { part == .income ? $0.takesIncome : $0.takesExpenses } ?? false
+        guard let part = parts[account], let code = Int(mark.code) else { return false }
+        if code == TaxLine.reportOnly { return part == .income || part == .expenses }
+        return TaxLine.of(code, for: filer.kind)?.takes(part) ?? false
     }
 }
 
@@ -193,7 +199,7 @@ extension TaxSchedule {
         for line in lines {
             guard let known = line.known, known.record != .sale else { continue }
             for payer in line.payers {
-                func money(_ amount: Money) throws -> String { "$" + (try (known.takesIncome ? amount : try Money.subtract(.zero, amount)).formatted(fraction: 100)) }
+                func money(_ amount: Money) throws -> String { "$" + (try (known.takesIncome || known.holds == .debts ? amount : try Money.subtract(.zero, amount)).formatted(fraction: 100)) }
                 let start = ["N" + line.code, "C\(line.copy)", "L\(payer.number)"], name = payer.name.map(Self.plain) ?? ""
                 for sheet in payer.sheets {
                     let account = Self.plain(names[sheet.account] ?? name)

@@ -10,7 +10,7 @@ extension LocalBook {
     func checkBook(_ call: CheckBook) async throws -> CheckBook.Reply {
         let store = try opened().store, ids = ids
         let found = call.repairs ? try await saving { try await store.repair(ids: ids) } : try await store.faults()
-        return .init(unbalanced: found.unbalanced, lost: found.lost, uneven: found.uneven, empty: found.empty)
+        return .init(unbalanced: found.unbalanced, lost: found.lost, uneven: found.uneven, empty: found.empty, idle: found.idle)
     }
 
     func yearClosing(_ day: Day) async throws -> GetYearClosing.Reply {

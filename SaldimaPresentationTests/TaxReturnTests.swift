@@ -99,7 +99,19 @@ struct TaxReturnTests {
         await model.saveFiler(kind: .smallCorporation)
         #expect(model.kind == .smallCorporation && changes == 3)
         let report = await report()
-        #expect(report.txf == nil && report.rows.contains { $0.title == "Line 304" } && !report.rows.contains { $0.title == "Advertising" })
+        // Its accounts are on lines of a person, which a company does not have.
+        #expect(report.txf == nil && report.taxCaveat?.contains("Ads") == true && !report.rows.contains { $0.title == "Advertising" })
+        #expect(model.account(shop.id).map(model.words) == "Line 293" && model.extras(for: food).isEmpty)
+        let bank = try #require(model.accounts(on: .assets).first { $0.name == "Bank" })
+        #expect(model.forms(for: bank).map(\.title) == ["Form 1120-S, Schedule L"] && model.forms(for: shop, matching: "royal").first?.lines.map(\.name) == ["6 Royalties"])
+        await model.place(TaxPlace(code: "1535"), for: bank.id)
+        await model.place(TaxPlace(code: "1259"), for: shop.id)
+        await model.place(TaxPlace(code: "1535"), for: shop.id)
+        #expect(model.problem == "This line does not fit the account." && model.account(bank.id).map(model.words) == "Form 1120-S, Schedule L: 1 Cash")
+        let new = await self.report()
+        new.tax.showsTransactions = true
+        await new.load()
+        #expect(new.txf?.contains("N1259") == true && new.rows.contains { $0.title == "1 Cash" } && new.rows.contains { $0.title == "Balance before" })
     }
 
     @Test("a book without a return says so")

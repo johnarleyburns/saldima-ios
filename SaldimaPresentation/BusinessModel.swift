@@ -159,7 +159,7 @@ public final class BusinessModel {
             let isOne = Set(all.map(\.currency)).count == 1, currency = isOne ? all[0].currency : own
             let sum = { (some: [Document]) in isOne ? Self.sum(some.map(\.open)) : Self.worth(some) }
             guard let open = sum(all), let late = sum(late(all)), let name = all.first?.partnerName else { return nil }
-            let numbers = all.sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }.map(\.number).joined(separator: ", ")
+            let numbers = all.sorted { ($0.opened, Natural($0.number)) < ($1.opened, Natural($1.number)) }.map(\.number).joined(separator: ", ")
             return (
                 Row(
                     id: partner, title: name.isEmpty ? say("No name") : name,
@@ -320,16 +320,16 @@ public final class BusinessModel {
     public var sections: [Section] {
         if isCash == true {
             // Unpaid ones are drafts to GnuCash, and just unpaid to anybody else.
-            let paid = documents.filter { $0.posted != nil && Self.isZero($0.open) }.sorted { ($0.opened, $0.number) > ($1.opened, $1.number) }
-            let unpaid = documents.filter { $0.posted == nil || !Self.isZero($0.open) }.sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }
+            let paid = documents.filter { $0.posted != nil && Self.isZero($0.open) }.sorted { ($0.opened, Natural($0.number)) > ($1.opened, Natural($1.number)) }
+            let unpaid = documents.filter { $0.posted == nil || !Self.isZero($0.open) }.sorted { ($0.opened, Natural($0.number)) < ($1.opened, Natural($1.number)) }
             return [(say("Not paid"), unpaid), (say("Paid"), paid)].compactMap { title, all in
                 all.isEmpty ? nil : Section(title: title, rows: all.map(row))
             }
         }
         let open = documents.filter { $0.posted != nil && !Self.isZero($0.open) }
-            .sorted { ($0.due ?? $0.opened, $0.number) < ($1.due ?? $1.opened, $1.number) }
-        let drafts = documents.filter { $0.posted == nil }.sorted { ($0.opened, $0.number) > ($1.opened, $1.number) }
-        let done = documents.filter { $0.posted != nil && Self.isZero($0.open) }.sorted { ($0.opened, $0.number) > ($1.opened, $1.number) }
+            .sorted { ($0.due ?? $0.opened, Natural($0.number)) < ($1.due ?? $1.opened, Natural($1.number)) }
+        let drafts = documents.filter { $0.posted == nil }.sorted { ($0.opened, Natural($0.number)) > ($1.opened, Natural($1.number)) }
+        let done = documents.filter { $0.posted != nil && Self.isZero($0.open) }.sorted { ($0.opened, Natural($0.number)) > ($1.opened, Natural($1.number)) }
         return [(say("Open", about: "invoices"), open), (say("Drafts"), drafts), (say("Paid"), done)].compactMap { title, all in
             all.isEmpty ? nil : Section(title: title, rows: all.map(row))
         }
@@ -413,7 +413,7 @@ public final class BusinessModel {
     /// What waits for money, for the one who looks at the bank's transactions.
     func open(_ kind: BusinessKind) -> [Document] {
         (known[kind]?.documents ?? []).filter { !$0.isCreditNote && !Self.isZero($0.open) && !$0.open.rawValue.hasPrefix("-") }
-            .sorted { ($0.opened, $0.number) < ($1.opened, $1.number) }
+            .sorted { ($0.opened, Natural($0.number)) < ($1.opened, Natural($1.number)) }
     }
 
     /// On the cash basis, only a payment posts one, unless there is nothing left to pay: then a card has paid it all.
@@ -1034,4 +1034,13 @@ public final class PaymentFormModel: Identifiable {
             memo: memo, keepsRest: keepsRest && rest != nil, paid: typedPaid)
         isSaved = await business.run { _ = try await $0.call(call) }
     }
+}
+
+/// "A9" comes before "A10", as people count.
+struct Natural: Comparable {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    static func < (one: Natural, other: Natural) -> Bool { one.text.localizedStandardCompare(other.text) == .orderedAscending }
 }

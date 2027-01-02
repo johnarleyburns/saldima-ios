@@ -1,0 +1,946 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<gnc-v2
+     xmlns:gnc="http://www.gnucash.org/XML/gnc"
+     xmlns:act="http://www.gnucash.org/XML/act"
+     xmlns:book="http://www.gnucash.org/XML/book"
+     xmlns:cd="http://www.gnucash.org/XML/cd"
+     xmlns:cmdty="http://www.gnucash.org/XML/cmdty"
+     xmlns:price="http://www.gnucash.org/XML/price"
+     xmlns:slot="http://www.gnucash.org/XML/slot"
+     xmlns:split="http://www.gnucash.org/XML/split"
+     xmlns:sx="http://www.gnucash.org/XML/sx"
+     xmlns:trn="http://www.gnucash.org/XML/trn"
+     xmlns:ts="http://www.gnucash.org/XML/ts"
+     xmlns:fs="http://www.gnucash.org/XML/fs"
+     xmlns:bgt="http://www.gnucash.org/XML/bgt"
+     xmlns:recurrence="http://www.gnucash.org/XML/recurrence"
+     xmlns:lot="http://www.gnucash.org/XML/lot"
+     xmlns:addr="http://www.gnucash.org/XML/addr"
+     xmlns:billterm="http://www.gnucash.org/XML/billterm"
+     xmlns:bt-days="http://www.gnucash.org/XML/bt-days"
+     xmlns:bt-prox="http://www.gnucash.org/XML/bt-prox"
+     xmlns:cust="http://www.gnucash.org/XML/cust"
+     xmlns:employee="http://www.gnucash.org/XML/employee"
+     xmlns:entry="http://www.gnucash.org/XML/entry"
+     xmlns:invoice="http://www.gnucash.org/XML/invoice"
+     xmlns:job="http://www.gnucash.org/XML/job"
+     xmlns:order="http://www.gnucash.org/XML/order"
+     xmlns:owner="http://www.gnucash.org/XML/owner"
+     xmlns:taxtable="http://www.gnucash.org/XML/taxtable"
+     xmlns:tte="http://www.gnucash.org/XML/tte"
+     xmlns:vendor="http://www.gnucash.org/XML/vendor">
+<gnc:count-data cd:type="book">1</gnc:count-data>
+<gnc:book version="2.0.0">
+<book:id type="guid">5ee773feedb5480997a0a5a52c24c178</book:id>
+<book:slots><slot><slot:key>tax_US</slot:key><slot:value type="frame"><slot><slot:key>type</slot:key><slot:value type="string">F1065</slot:value></slot></slot:value></slot></book:slots>
+<gnc:count-data cd:type="commodity">1</gnc:count-data>
+<gnc:count-data cd:type="account">17</gnc:count-data>
+<gnc:count-data cd:type="transaction">12</gnc:count-data>
+<gnc:commodity version="2.0.0">
+  <cmdty:space>CURRENCY</cmdty:space>
+  <cmdty:id>USD</cmdty:id>
+  <cmdty:get_quotes/>
+  <cmdty:quote_source>currency</cmdty:quote_source>
+  <cmdty:quote_tz/>
+</gnc:commodity>
+<gnc:commodity version="2.0.0">
+  <cmdty:space>template</cmdty:space>
+  <cmdty:id>template</cmdty:id>
+  <cmdty:name>template</cmdty:name>
+  <cmdty:xcode>template</cmdty:xcode>
+  <cmdty:fraction>1</cmdty:fraction>
+</gnc:commodity>
+<gnc:account version="2.0.0">
+  <act:name>Root Account</act:name>
+  <act:id type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:id>
+  <act:type>ROOT</act:type>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Sales</act:name>
+  <act:id type="guid">be58509310b0419fb3d587214dd4968f</act:id>
+  <act:type>INCOME</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1617</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Returns</act:name>
+  <act:id type="guid">2a06b5b1d4d143bfbc06fa47103f5081</act:id>
+  <act:type>INCOME</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1619</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Interest</act:name>
+  <act:id type="guid">34410804fccb4e5fb799ad30bf2ab6de</act:id>
+  <act:type>INCOME</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1809</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Wages</act:name>
+  <act:id type="guid">0d38d9e1cc4e47f091e1ed928817c507</act:id>
+  <act:type>EXPENSE</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1664</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Meals</act:name>
+  <act:id type="guid">275397ffcbc34197bb605fb62fa7d53c</act:id>
+  <act:type>EXPENSE</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1736</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Gifts</act:name>
+  <act:id type="guid">50bb0da454a64d38b8071eb9b4714fd9</act:id>
+  <act:type>EXPENSE</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1829</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Bank</act:name>
+  <act:id type="guid">cd1a225aee854e41a7c0dfec965788cf</act:id>
+  <act:type>BANK</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1864</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Owed</act:name>
+  <act:id type="guid">0811533b8629413ca9f0bbe05fe6b53a</act:id>
+  <act:type>RECEIVABLE</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1865</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Doubtful</act:name>
+  <act:id type="guid">0ff86c3ae1da48f4b47aa5c34084fe0b</act:id>
+  <act:type>ASSET</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1866</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Machines</act:name>
+  <act:id type="guid">e67bfaa9d91741db985d46c933e8f19a</act:id>
+  <act:type>ASSET</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1873</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Payable</act:name>
+  <act:id type="guid">16c83ca802644ff49f12c7a380367e44</act:id>
+  <act:type>PAYABLE</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1884</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Loan</act:name>
+  <act:id type="guid">7d225026221241d5b22296cce4ee1a76</act:id>
+  <act:type>LIABILITY</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1892</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Stock</act:name>
+  <act:id type="guid">f921dbbf23ac4e23af47671db76e1c11</act:id>
+  <act:type>EQUITY</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1914</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Paid</act:name>
+  <act:id type="guid">62f8964a67ca4eb089aa48f0574e3b49</act:id>
+  <act:type>EQUITY</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1920</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Kept</act:name>
+  <act:id type="guid">321f24fdc3fd461ba7a0bf09c6fc6437</act:id>
+  <act:type>EQUITY</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1900</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:account version="2.0.0">
+  <act:name>Prepaid</act:name>
+  <act:id type="guid">9173a327322441e6b2081ea9fa69bfea</act:id>
+  <act:type>EXPENSE</act:type>
+  <act:commodity>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </act:commodity>
+  <act:commodity-scu>100</act:commodity-scu>
+  <act:slots>
+    <slot>
+      <slot:key>tax-US</slot:key>
+      <slot:value type="frame">
+        <slot>
+          <slot:key>code</slot:key>
+          <slot:value type="string">N1665</slot:value>
+        </slot>
+      </slot:value>
+    </slot>
+    <slot>
+      <slot:key>tax-related</slot:key>
+      <slot:value type="string">true</slot:value>
+    </slot>
+  </act:slots>
+  <act:parent type="guid">c2a722e576994e3c8634c13d1a5d9df6</act:parent>
+</gnc:account>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">df937d0598c54d88a44044a6b7b611a4</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2025-09-03 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>Work</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2025-09-03</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">3520c76827e34c40988dff1f2e31bd42</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>250000/100</split:value>
+      <split:quantity>250000/100</split:quantity>
+      <split:account type="guid">0811533b8629413ca9f0bbe05fe6b53a</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">325431def3b14ff3bbf5f1cf816a2d7d</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-250000/100</split:value>
+      <split:quantity>-250000/100</split:quantity>
+      <split:account type="guid">be58509310b0419fb3d587214dd4968f</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">0293a06e15dd4dffa075ffb476973042</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2026-02-10 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>More work</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2026-02-10</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">33e1748cb4ba42c4be75dd8d8c1019e4</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>812345/100</split:value>
+      <split:quantity>812345/100</split:quantity>
+      <split:account type="guid">cd1a225aee854e41a7c0dfec965788cf</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">efcb2cafe20448f5862c5cd07ad2469a</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-812345/100</split:value>
+      <split:quantity>-812345/100</split:quantity>
+      <split:account type="guid">be58509310b0419fb3d587214dd4968f</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">bb6cccc4036e4ea08f3bd3a27a5fd7d9</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2026-02-11 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>Taken back</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2026-02-11</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">2c814984b03042738d6afb47b2485974</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>12345/100</split:value>
+      <split:quantity>12345/100</split:quantity>
+      <split:account type="guid">2a06b5b1d4d143bfbc06fa47103f5081</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">c5a1ca482b8941e88402884eabf8a078</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-12345/100</split:value>
+      <split:quantity>-12345/100</split:quantity>
+      <split:account type="guid">cd1a225aee854e41a7c0dfec965788cf</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">19784517887140c481e202ab231c0263</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2026-04-04 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>Interest</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2026-04-04</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">36aeb8d63d114e98b990977a4837e362</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>777/100</split:value>
+      <split:quantity>777/100</split:quantity>
+      <split:account type="guid">cd1a225aee854e41a7c0dfec965788cf</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">a40c48ef4a7c463181d5735f8beb5e16</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-777/100</split:value>
+      <split:quantity>-777/100</split:quantity>
+      <split:account type="guid">34410804fccb4e5fb799ad30bf2ab6de</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">f23f2153982b429abf551c278520611a</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2026-03-01 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>Wages</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2026-03-01</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">290c10c56ecb43a5949f11d1d4317957</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>300000/100</split:value>
+      <split:quantity>300000/100</split:quantity>
+      <split:account type="guid">0d38d9e1cc4e47f091e1ed928817c507</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">a5b619d54223491b9ebcbc23d6a0b951</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-300000/100</split:value>
+      <split:quantity>-300000/100</split:quantity>
+      <split:account type="guid">cd1a225aee854e41a7c0dfec965788cf</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">30d208966e0b4537bc8a240a16c59436</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2026-03-02 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>Lunch</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2026-03-02</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">2e5b6b293a344cedbb17b1a115266ea0</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>4550/100</split:value>
+      <split:quantity>4550/100</split:quantity>
+      <split:account type="guid">275397ffcbc34197bb605fb62fa7d53c</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">eb2bc5d7258a4a6091784dccc7fd3c47</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-4550/100</split:value>
+      <split:quantity>-4550/100</split:quantity>
+      <split:account type="guid">16c83ca802644ff49f12c7a380367e44</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">e3907e41ef8b4517ae1ddba07475494d</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2026-03-03 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>Gift</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2026-03-03</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">ce10211ea7a24e89b880554b14d8b2ac</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>10000/100</split:value>
+      <split:quantity>10000/100</split:quantity>
+      <split:account type="guid">50bb0da454a64d38b8071eb9b4714fd9</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">366c2867f56340bebec133e4c241bdb0</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-10000/100</split:value>
+      <split:quantity>-10000/100</split:quantity>
+      <split:account type="guid">cd1a225aee854e41a7c0dfec965788cf</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">41c9554484c546138d8cc62153ad3d39</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2025-01-05 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>Start</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2025-01-05</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">979935aab65348b5806d8a877bc2027d</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>5000000/100</split:value>
+      <split:quantity>5000000/100</split:quantity>
+      <split:account type="guid">cd1a225aee854e41a7c0dfec965788cf</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">02e3df275f7941d2bc42298918ada3fc</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-1000000/100</split:value>
+      <split:quantity>-1000000/100</split:quantity>
+      <split:account type="guid">f921dbbf23ac4e23af47671db76e1c11</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">38b7ac9bb0724743b9474e1bdacee6c8</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-4000000/100</split:value>
+      <split:quantity>-4000000/100</split:quantity>
+      <split:account type="guid">62f8964a67ca4eb089aa48f0574e3b49</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">444bdcb147b54c8cb0a8967faf22dc99</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2025-06-01 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>Machine</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2025-06-01</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">729ce6c7a4d24e2b8518c9a0d54d530b</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>1200000/100</split:value>
+      <split:quantity>1200000/100</split:quantity>
+      <split:account type="guid">e67bfaa9d91741db985d46c933e8f19a</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">ef5dc000847d490e99ab5aeeadd20af7</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-900000/100</split:value>
+      <split:quantity>-900000/100</split:quantity>
+      <split:account type="guid">7d225026221241d5b22296cce4ee1a76</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">321853f2080d4a6e9f3a4838dd9b82ea</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-300000/100</split:value>
+      <split:quantity>-300000/100</split:quantity>
+      <split:account type="guid">cd1a225aee854e41a7c0dfec965788cf</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">92595baa47b14b97becf4403faad32da</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2026-04-05 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>Loan paid</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2026-04-05</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">78edad8b369549808996d09dee05e32d</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>100000/100</split:value>
+      <split:quantity>100000/100</split:quantity>
+      <split:account type="guid">7d225026221241d5b22296cce4ee1a76</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">111047286c024a22ac163cbdbff069b7</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-100000/100</split:value>
+      <split:quantity>-100000/100</split:quantity>
+      <split:account type="guid">cd1a225aee854e41a7c0dfec965788cf</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">74926ad722da4d77a0a975e29a1c3f27</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2026-04-15 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>Quarter</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2026-04-15</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">6c393b3ee1da4cbbba39a690ebb8ac70</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>50000/100</split:value>
+      <split:quantity>50000/100</split:quantity>
+      <split:account type="guid">9173a327322441e6b2081ea9fa69bfea</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">2bed297430514dfd950e127f16b0f91e</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-50000/100</split:value>
+      <split:quantity>-50000/100</split:quantity>
+      <split:account type="guid">cd1a225aee854e41a7c0dfec965788cf</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+<gnc:transaction version="2.0.0">
+  <trn:id type="guid">4db181637ce64af69c5a10b54dabe772</trn:id>
+  <trn:currency>
+    <cmdty:space>CURRENCY</cmdty:space>
+    <cmdty:id>USD</cmdty:id>
+  </trn:currency>
+  <trn:date-posted>
+    <ts:date>2026-05-06 10:59:00 +0000</ts:date>
+  </trn:date-posted>
+  <trn:date-entered>
+    <ts:date>2027-01-02 06:16:41 +0000</ts:date>
+  </trn:date-entered>
+  <trn:description>Doubt</trn:description>
+  <trn:slots>
+    <slot>
+      <slot:key>date-posted</slot:key>
+      <slot:value type="gdate">
+        <gdate>2026-05-06</gdate>
+      </slot:value>
+    </slot>
+  </trn:slots>
+  <trn:splits>
+    <trn:split>
+      <split:id type="guid">5e38f51c150a42bd8aa4c190f4682281</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>25000/100</split:value>
+      <split:quantity>25000/100</split:quantity>
+      <split:account type="guid">321f24fdc3fd461ba7a0bf09c6fc6437</split:account>
+    </trn:split>
+    <trn:split>
+      <split:id type="guid">c29604d22e6c4718b71cc355f99e2024</split:id>
+      <split:reconciled-state>n</split:reconciled-state>
+      <split:value>-25000/100</split:value>
+      <split:quantity>-25000/100</split:quantity>
+      <split:account type="guid">0ff86c3ae1da48f4b47aa5c34084fe0b</split:account>
+    </trn:split>
+  </trn:splits>
+</gnc:transaction>
+</gnc:book>
+</gnc-v2>
+

@@ -9,7 +9,7 @@ import SaldimaCore
 @MainActor
 @Observable
 public final class ListExportModel {
-    public static func title(of list: ExportList.List) -> String {
+    public nonisolated static func title(of list: ExportList.List) -> String {
         switch list {
         case .accounts: say("All accounts")
         case .entries: say("Entries, one line for each account")
@@ -17,8 +17,48 @@ public final class ListExportModel {
         }
     }
 
-    /// Nil for a GnuCash file with accounts only.
-    public var list: ExportList.List? = .accounts
+    /// Nil for a GnuCash file, with accounts only or with everything.
+    public var list: ExportList.List? = .accounts {
+        didSet { if list != nil { isDatabase = false } }
+    }
+    public var isDatabase = false
+    /// All that can be chosen on one list: the tables, the accounts alone, and the whole book in SQLite.
+    public enum What: Hashable, CaseIterable, Sendable {
+        case accounts, entries, shortEntries, bareAccounts, database
+
+        public var title: String {
+            switch self {
+            case .accounts: ListExportModel.title(of: .accounts)
+            case .entries: ListExportModel.title(of: .entries)
+            case .shortEntries: ListExportModel.title(of: .shortEntries)
+            case .bareAccounts: say("Accounts only, as a GnuCash file")
+            case .database: say("The whole book, in GnuCash's SQLite format")
+            }
+        }
+
+        var list: ExportList.List? {
+            switch self {
+            case .accounts: .accounts
+            case .entries: .entries
+            case .shortEntries: .shortEntries
+            case .bareAccounts, .database: nil
+            }
+        }
+    }
+
+    public var what: What {
+        get { What.allCases.first { $0.list == list && ($0 == .database) == isDatabase } ?? .accounts }
+        set { (list, isDatabase) = (newValue.list, newValue == .database) }
+    }
+
+    /// What somebody should know about the file.
+    public var hint: String {
+        switch what {
+        case .bareAccounts: say("For another book with the same accounts, such as one for the next year. No amounts, entries, customers or invoices are in it.")
+        case .database: say("Desktop GnuCash can open this file and work in it. Receipts are only in a backup.")
+        default: say("The file has the same columns as the one that desktop GnuCash exports. Whoever has it can read it.")
+        }
+    }
     public var hasDays = false
     public var from: Date
     public var to: Date
@@ -47,6 +87,10 @@ public final class ListExportModel {
         let limits = takesDays && hasDays ? (when.dayOf(from), when.dayOf(to)) : nil
         do {
             guard let list else {
+                if isDatabase {
+                    file = ((bookName.isEmpty ? say("Accounts") : bookName) + ".sqlite.gnucash", try await tools.call(ExportDatabase()).file, true)
+                    return
+                }
                 file = ([bookName, say("Accounts")].filter { !$0.isEmpty }.joined(separator: " ") + ".gnucash", try await tools.call(ExportAccounts()).file, true)
                 return
             }

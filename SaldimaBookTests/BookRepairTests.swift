@@ -62,6 +62,39 @@ struct BookRepairTests {
         }
     }
 
+    /// As the library of GnuCash 5.18 did it with the same entries: a side with a note stays, and so does one in "Orphan".
+    @Test("a side of nothing in Imbalance goes")
+    func idle() async throws {
+        let url = try copy("broken"), ids = SeededIDGenerator(start: 5_000), store = try BookStore(url: url)
+        try await store.repair(ids: ids)
+        let bank = try #require(try await store.accounts().flatMap { [$0] + $0.children }.first { $0.name == "Bank" }).guid
+        func all(_ accounts: [Account]) -> [Account] { accounts.flatMap { [$0] + all($0.children) } }
+        let accounts = all(try await store.accounts()), food = try #require(accounts.first { $0.name == "Food" }).guid, spare = try #require(accounts.first { $0.name == "Imbalance-USD" }).guid
+        func add(_ name: String, memo: String) async throws {
+            func side(_ account: Guid, _ cents: Int64, _ memo: String = "") throws -> String {
+                "<trn:split><split:id type=\"guid\">\(ids.guid().rawValue)</split:id>" + (memo.isEmpty ? "" : "<split:memo>\(memo)</split:memo>")
+                    + "<split:reconciled-state>n</split:reconciled-state><split:value>\(cents)/100</split:value><split:quantity>\(cents)/100</split:quantity><split:account type=\"guid\">\(account.rawValue)</split:account></trn:split>"
+            }
+            var text = try #require(BookText.xml(of: Data(contentsOf: url)))
+            let entry = "<gnc:transaction version=\"2.0.0\"><trn:id type=\"guid\">\(ids.guid().rawValue)</trn:id><trn:currency><cmdty:space>CURRENCY</cmdty:space><cmdty:id>USD</cmdty:id></trn:currency>"
+                + "<trn:date-posted><ts:date>2026-05-01 10:59:00 +0000</ts:date></trn:date-posted><trn:date-entered><ts:date>2026-05-01 10:59:00 +0000</ts:date></trn:date-entered>"
+                + "<trn:description>\(name)</trn:description><trn:splits>\(try side(bank, -500) + side(food, 500) + side(spare, 0, memo))</trn:splits></gnc:transaction>\n"
+            let place = try #require(text.range(of: "<gnc:transaction version"))
+            text.insert(contentsOf: entry, at: place.lowerBound)
+            try Data(text.utf8).write(to: url)
+        }
+        await store.close()
+        try await add("Tidy", memo: "")
+        try await add("Told", memo: "why")
+        let again = try BookStore(url: url)
+        #expect(try await again.faults() == BookFaults(idle: 1))
+        #expect(try await again.repair(ids: ids) == BookFaults(idle: 1))
+        #expect(try await again.faults().isSound)
+        await again.close()
+        let found = try await entries(url)
+        #expect(found["Tidy"]?.count == 2 && found["Told"]?.count == 3)
+    }
+
     /// "4000.00" is 4000/1 and 400000/100.
     private static func plain(_ side: [String]) -> String {
         side.map { part in

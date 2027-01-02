@@ -20,3 +20,4 @@ samples.log
 out/
 translog.*.log
 Saldima/Resources/GermanBanks.gz
+__pycache__/

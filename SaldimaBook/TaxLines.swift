@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SaldimaCore
 
-/// A line of the American tax return for persons, as programs name it to each other in a TXF file.
+/// A line of the American tax return, as programs name it to each other in a TXF file.
 public struct TaxLine: Equatable, Sendable, Identifiable {
     /// What the file says about it.
     public enum Record: Equatable, Sendable {
@@ -23,6 +23,12 @@ public struct TaxLine: Equatable, Sendable, Identifiable {
     /// Whether income goes there, or expenses. A few lines take both.
     public let takesIncome: Bool, takesExpenses: Bool
     public let record: Record
+    /// Who files the form, as a book says it.
+    public var filer = TaxFiler.person
+    /// What stands there is the balance of accounts at the end of the year, and not what came and went.
+    public var holds: Holds?
+
+    public enum Holds: Equatable, Sendable { case assets, debts }
 
     public var id: Int { code }
     /// The account's name is told as that of who paid.
@@ -49,10 +55,29 @@ public struct TaxLine: Equatable, Sendable, Identifiable {
         return lines
     }()
 
-    private static let known = Dictionary(all.map { ($0.code, $0) }, uniquingKeysWith: { one, _ in one })
-    static let places = Dictionary(all.enumerated().map { ($0.element.code, $0.offset) }, uniquingKeysWith: { one, _ in one })
+    /// All that somebody can choose from who files this form.
+    public static func lines(for filer: String) -> [TaxLine] { companies[filer] ?? all }
+
+    private static let every = all + companies.keys.sorted().flatMap { companies[$0] ?? [] }
+    private static let known = Dictionary(every.map { ($0.code, $0) }, uniquingKeysWith: { one, _ in one })
+    static let places = Dictionary(every.enumerated().map { ($0.element.code, $0.offset) }, uniquingKeysWith: { one, _ in one })
 
     public static func of(_ code: Int) -> TaxLine? { known[code] }
+
+    /// Nil for a line of a form that somebody else files.
+    public static func of(_ code: Int, for filer: String) -> TaxLine? {
+        known[code].flatMap { $0.filer == (companies[filer] == nil ? TaxFiler.person : filer) ? $0 : nil }
+    }
+
+    /// Whether an account of this kind can go there.
+    public func takes(_ part: ReportPart) -> Bool {
+        switch part {
+        case .income: takesIncome
+        case .expenses: takesExpenses
+        case .assets: holds == .assets
+        case .liabilities, .equity: holds == .debts
+        }
+    }
 
     /// From the public description of the Tax Exchange Format, version 042 of 2011, which its makers offer to every
     /// accounting program. Its lines that hold no amount are left out. A form stands before its lines, with a star when there

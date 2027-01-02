@@ -13,9 +13,8 @@ struct ListExportView: View {
     var body: some View {
         Form {
             Section {
-                Picker("What", selection: $model.list) {
-                    ForEach(ExportList.List.allCases, id: \.self) { Text(ListExportModel.title(of: $0)).tag(ExportList.List?.some($0)) }
-                    Text("Accounts only, as a GnuCash file").tag(ExportList.List?.none)
+                Picker("What", selection: $model.what) {
+                    ForEach(ListExportModel.What.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
@@ -41,9 +40,7 @@ struct ListExportView: View {
                 }
                 .disabled(model.isWorking)
             } footer: {
-                Text(model.problem ?? (model.list == nil
-                    ? say("For another book with the same accounts, such as one for the next year. No amounts, entries, customers or invoices are in it.")
-                    : say("The file has the same columns as the one that desktop GnuCash exports. Whoever has it can read it.")))
+                Text(model.problem ?? model.hint)
             }
         }
         .navigationTitle("Export to CSV")

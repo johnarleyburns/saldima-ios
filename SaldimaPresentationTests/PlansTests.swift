@@ -215,7 +215,7 @@ struct PlansTests {
         await plans.load()
         let form = try change(desk, "Gym"), repeats = try #require(form.repeats)
         #expect(!form.isNew && !form.hasChanges && !form.canSave && form.amount == "30.00" && form.kind == .expense)
-        #expect(repeats.canChange && repeats.second == 20 && repeats.ending == .afterTimes && repeats.times == 5)
+        #expect(repeats.second == 20 && repeats.ending == .afterTimes && repeats.times == 5)
         (repeats.isOn, repeats.name, form.amount) = (false, "Sports", "35")
         #expect(form.canSave)
         await form.save()
@@ -250,13 +250,23 @@ struct PlansTests {
         ]
         for (first, rules) in all {
             let model = RepeatModel(plan(from: first, rules), when: phone.when)
-            #expect(model.canChange && !model.hasChanges, "\(first)")
+            #expect(model.often != .several && !model.hasChanges, "\(first)")
             #expect(model.rules(from: Day(first)!) == rules, "\(first)")
         }
-        // Three in a month is more than the form can say, and stays.
+        // Three in a month take a list of rules.
         let three = [rule(.month, "2027-01-01"), rule(.month, "2027-01-10"), rule(.month, "2027-01-20")]
         let model = RepeatModel(plan(from: "2027-01-01", three), when: phone.when)
-        #expect(!model.canChange && model.rules(from: Day("2027-01-01")!) == three)
+        #expect(model.often == .several && !model.hasChanges && model.rules(from: Day("2027-01-01")!) == three)
+        model.change(1, period: .nthWeekday, every: 2)
+        model.removeRule(at: 2)
+        #expect(model.hasChanges && model.rules(from: Day("2027-01-01")!) == [three[0], rule(.nthWeekday, "2027-01-10", 2)])
+        #expect(model.title(.nthWeekday, of: model.rules[1]) == "Monthly: Second Sunday")
+        // What was chosen so far begins the list, and a rule that the day cannot keep becomes a plain one.
+        let other = RepeatModel(plan(from: "2027-01-31", [rule(.endOfMonth, "2027-01-31")]), when: phone.when)
+        other.choose(.several, from: Day("2027-01-31")!)
+        #expect(other.rules == [rule(.endOfMonth, "2027-01-31")])
+        other.change(0, start: other.date(of: rule(.month, "2027-02-10")))
+        #expect(other.rules == [rule(.month, "2027-02-10")])
     }
 
     private func plan(from first: String, _ rules: [Plan.Rule]) -> Plan {
@@ -323,6 +333,6 @@ struct PlansTests {
             id: phone.ids.guid(), name: "Pay", description: "Pay", number: "", notes: "", isOn: true, entersItself: false, daysAhead: 0, remindDays: 0, start: first, next: nil, end: .never, rules: rules,
             sides: [], isPlain: true)
         let again = RepeatModel(plan, when: phone.when)
-        #expect(again.canChange && again.second == -6)
+        #expect(again.often != .several && again.second == -6)
     }
 }

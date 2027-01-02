@@ -236,3 +236,13 @@ The total of the expenses is $591.00 and should be $570.00.
 `germany-desktop.gnucash`, with the program in German. Input tax booked on an asset account that has a tax code is missing from the report, though the usual German charts keep
 it there. When two accounts have the same code, the field stands in the output once for each account in place of one total. Purchases come out below zero. For a quarter the
 period is 1, where the form wants 41 to 44.
+
+### 39. German tax report: the file has the top of a reduced fraction instead of cents
+
+GnuCash 5.18 in German, an income account with the tax code K36 and one entry of 1,234.50 euros, "Tax Report / TXF Export", export "XML für Elster". The file says 2469, the top of
+2469/2. With 1,234.57 euros it says 123457. The report itself explains that the decimals are written without the comma, so the first should be 123450.
+
+### 40. German tax report: one account with an unknown code stops it
+
+The same report with an account whose code is K12: the export ends with "render-txf-account: In procedure =: Wrong type argument in position 1: #f". An expense account with K81 or
+an income account with K66 stops it, too.

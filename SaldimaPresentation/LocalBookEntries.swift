@@ -49,12 +49,26 @@ extension LocalBook {
         return own
     }
 
+    /// As many as were typed, to the smallest part that the account knows. They go the same way as the money.
+    private static func shares(of side: EntrySide, _ value: Money, parts: Int64) throws -> Money {
+        guard let typed = side.quantity, let count = try? Money.parseExact(typed.rawValue), let rounded = try? count.rounded(toFraction: parts), rounded.normalized() == count.normalized(),
+              value.num == 0 || count.num.signum() == value.num.signum() else { throw invalid(say("Enter how many shares it is.")) }
+        return rounded
+    }
+
     /// What was paid for another currency says what it was worth that day.
     private func prices(of splits: [StoredSplit], on day: Day, in store: BookStore, as code: String) async throws -> [PriceDraft] {
         let own = try await currency(of: store), foreign = try await store.foreignAccounts()
         var sums: [String: (value: Money, quantity: Money)] = [:], found: [PriceDraft] = []
         for split in splits {
-            guard let quantity = split.quantity, foreign[split.accountGuid]?.isCurrency != false else { continue }
+            guard let quantity = split.quantity else { continue }
+            if foreign[split.accountGuid]?.isCurrency == false {
+                // What one share cost, to a millionth.
+                if split.value.num != 0, quantity.num != 0, let security = try await store.security(of: split.accountGuid), let price = Self.price(split.value, quantity) {
+                    found.append(PriceDraft(commodity: .init(space: security.market, id: security.code), currency: .init(space: "CURRENCY", id: code), date: day.rawValue, type: "transaction", value: price))
+                }
+                continue
+            }
             let there = foreign[split.accountGuid]?.code ?? own, before = sums[there] ?? (.zero, .zero)
             guard there != code else { continue }
             sums[there] = (try Self.sum(before.value, split.value), try Self.sum(before.quantity, quantity))
@@ -70,6 +84,12 @@ extension LocalBook {
             found.append(PriceDraft(commodity: unit(isOwn ? code : there), currency: unit(isOwn ? there : code), date: day.rawValue, type: "transaction", value: value))
         }
         return found
+    }
+
+    private static func price(_ value: Money, _ count: Money) -> Money? {
+        let top = Int128(value.num.magnitude) * Int128(count.denom.magnitude) * 1_000_000, bottom = Int128(value.denom.magnitude) * Int128(count.num.magnitude)
+        guard let num = Int64(exactly: (top * 2 + bottom) / (bottom * 2)), num > 0 else { return nil }
+        return try? Money(num: num, denom: 1_000_000).normalized()
     }
 
     func changeEntry(_ call: ChangeEntry) async throws -> ChangeEntry.Reply {
@@ -94,13 +114,17 @@ extension LocalBook {
             let units = try await units(in: store)
             let kept = Set(sides.compactMap(\.splitId))
             removed = Set(found.splits.compactMap(\.guid)).subtracting(kept)
-            var touched = found.splits.filter { $0.guid.map(removed.contains) ?? true }.map(\.accountGuid)
             var accounts: [Guid] = [], total = Money.zero
             for side in sides {
                 let value = try Self.money(side.amount, code), memo = Self.tidy(side.memo)
                 let old = found.splits.first { $0.guid == side.splitId && side.splitId != nil }
                 let isKept = old?.accountGuid == side.accountId && old?.value.normalized() == value.normalized() && code == was && side.quantity == nil
-                let quantity = isKept ? old?.quantity : try Self.quantity(of: side, value, in: units[side.accountId], as: code)
+                let quantity: Money?
+                if isKept { quantity = old?.quantity } else if shares.contains(side.accountId) {
+                    quantity = try Self.shares(of: side, value, parts: try await store.shareParts(of: side.accountId))
+                } else {
+                    quantity = try Self.quantity(of: side, value, in: units[side.accountId], as: code)
+                }
                 total = try Self.sum(total, value)
                 guard let id = side.splitId else {
                     guard value.num != 0 else { throw Self.invalid(say("The amount must be more than zero.")) }
@@ -116,18 +140,14 @@ extension LocalBook {
                     || (quantity ?? value).normalized() != (split.quantity ?? split.value).normalized() || code != was
                 if isMoved { accounts.append(side.accountId) }
                 if isMoved || isOther {
-                    touched.append(split.accountGuid)
                     traded.append(StoredSplit(accountGuid: side.accountId, value: value, quantity: quantity))
                 }
                 if isMoved || isOther || memo != split.memo {
                     changes.append(SplitChange(guid: id, accountGuid: side.accountId, value: isOther ? value : split.value, memo: memo, quantity: quantity ?? (isOther ? value : split.value)))
                 }
             }
-            guard shares.isDisjoint(with: touched) else {
-                throw Self.invalid(say("The part in shares can only be changed in desktop GnuCash for now."))
-            }
             guard total.num == 0 else { throw Self.unequal }
-            _ = try await check(accounts, in: store, anyCurrency: true)
+            _ = try await check(accounts, in: store, anyCurrency: true, shares: true)
         }
         let (number, notes) = (call.number.map(Self.tidy), call.notes.map(Self.tidy))
         let (final, gone, new) = (changes, removed, added), prices = try await prices(of: traded, on: call.date, in: store, as: code), ids = ids
