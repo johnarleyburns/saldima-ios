@@ -154,7 +154,7 @@ Ce qui est prêt se trouve en haut de {{Scheduled}}. Touchez {{Enter}}, ou {{Ski
 
 ## link | Associer votre banque | banks
 ? connecter, simplefin, automatique, télécharger, synchroniser
-Une banque associée apporte les nouvelles opérations dans {{Review}}. Saldima peut les lire. Il ne peut jamais déplacer d’argent.
+Une banque associée apporte les nouvelles opérations dans {{Review}}.
 1. Dans {{More}}, touchez {{Linked banks}}, puis {{Link a bank}}.
 2. Choisissez le pays de votre banque. La page montre ce qui y fonctionne.
 3. Aux États-Unis et au Canada, inscrivez-vous sur le site de SimpleFIN, connectez-y votre banque et copiez le jeton de configuration.
@@ -167,7 +167,7 @@ Saldima n’interroge votre banque que si vous touchez {{Check bank now}} ou ass
 
 ## german-bank | Associer une banque allemande | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, allemagne
-Saldima parle aux banques allemandes directement par FinTS, sans rien entre les deux, et ne fait que lire.
+Saldima parle aux banques allemandes directement par FinTS, sans rien entre les deux.
 1. Dans {{More}}, touchez {{Linked banks}}, puis {{Link a bank}}, et choisissez l’Allemagne.
 2. Tapez le numéro de banque à huit chiffres, puis votre identifiant et votre PIN de banque en ligne.
 3. Si votre banque n’est pas dans la liste, tapez aussi son adresse FinTS. Elle est dans les pages d’aide de la banque.
@@ -175,7 +175,16 @@ Saldima parle aux banques allemandes directement par FinTS, sans rien entre les 
 5. Choisissez les comptes et touchez {{Link}}.
 La plupart des banques demandent une nouvelle confirmation après quelques mois. C’est leur règle.
 > Ne gardez le PIN dans le trousseau que si vous le voulez. Sinon, vous le tapez à chaque fois.
-@ link, review
+@ link, review, pay
+
+## pay | Virement (banque allemande) | transfer
+? sepa, iban, tan, fints
+Les banques en Allemagne exécutent les virements que vous écrivez dans Saldima.
+1. Dans {{More}}, touchez {{German bank transfer}}. Saisissez le bénéficiaire, l’IBAN, le montant et le motif, puis touchez {{Continue}}.
+2. Relisez tout et envoyez. Votre banque compare le nom avec le compte. S’il ne correspond pas, c’est vous qui décidez.
+3. Comparez le montant et le numéro de compte avec ce que votre banque affiche avant de confirmer.
+Saldima n’envoie chaque virement qu’une fois. S’il indique que ce n’est pas certain, regardez dans votre banque en ligne avant de le renvoyer.
+@ german-bank, bill, match
 
 ## import | Importer un relevé | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, télécharger, relevé bancaire

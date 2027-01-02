@@ -154,7 +154,7 @@ To, co gotowe, jest na górze części {{Scheduled}}. Stuknij {{Enter}} albo {{S
 
 ## link | Połącz swój bank | banks
 ? połączenie, simplefin, automatycznie, pobieranie, synchronizacja
-Połączony bank wprowadza nowe transakcje do zakładki {{Review}}. Saldima może je czytać. Nigdy nie może przenosić pieniędzy.
+Połączony bank wprowadza nowe transakcje do zakładki {{Review}}.
 1. W zakładce {{More}} stuknij {{Linked banks}}, a potem {{Link a bank}}.
 2. Wybierz kraj swojego banku. Strona pokaże, co tam działa.
 3. W USA i Kanadzie zarejestruj się na stronie SimpleFIN, połącz tam swój bank i skopiuj token konfiguracyjny.
@@ -167,7 +167,7 @@ Saldima pyta Twój bank tylko wtedy, gdy stukniesz {{Check bank now}} albo poł�
 
 ## german-bank | Połącz niemiecki bank | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, niemcy
-Saldima łączy się z niemieckimi bankami bezpośrednio przez FinTS, bez niczego pomiędzy, i tylko czyta.
+Saldima rozmawia z niemieckimi bankami bezpośrednio przez FinTS, bez niczego pomiędzy.
 1. W zakładce {{More}} stuknij {{Linked banks}}, potem {{Link a bank}} i wybierz Niemcy.
 2. Wpisz numer banku, który ma osiem cyfr, oraz nazwę użytkownika i PIN do bankowości internetowej.
 3. Jeśli Twojego banku nie ma na liście, wpisz też jego adres FinTS. Jest na stronach pomocy banku.
@@ -175,7 +175,16 @@ Saldima łączy się z niemieckimi bankami bezpośrednio przez FinTS, bez niczeg
 5. Wybierz konta i stuknij {{Link}}.
 Większość banków po kilku miesiącach prosi o ponowne potwierdzenie. To ich zasada.
 > Przechowuj PIN w pęku kluczy tylko wtedy, gdy chcesz. Bez tego wpisujesz go za każdym razem.
-@ link, review
+@ link, review, pay
+
+## pay | Przelew (bank niemiecki) | transfer
+? sepa, iban, tan, fints
+Banki w Niemczech wykonują przelewy, które piszesz w Saldimie.
+1. W {{More}} stuknij {{German bank transfer}}. Wpisz odbiorcę, IBAN, kwotę i tytuł, po czym stuknij {{Continue}}.
+2. Przeczytaj wszystko jeszcze raz i wyślij. Twój bank porównuje nazwę z kontem. Jeśli się nie zgadza, decyzja należy do Ciebie.
+3. Zanim potwierdzisz, porównaj kwotę i numer konta z tym, co pokazuje Twój bank.
+Saldima wysyła każdy przelew tylko raz. Jeśli pisze, że to nie jest pewne, sprawdź w bankowości internetowej, zanim wyślesz go ponownie.
+@ german-bank, bill, match
 
 ## import | Zaimportuj wyciąg | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, pobierz, wgraj, wyciąg

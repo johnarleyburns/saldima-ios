@@ -154,7 +154,7 @@ Ami kész, felül áll itt: {{Scheduled}}. Koppintson erre: {{Enter}}, vagy csak
 
 ## link | A bankja összekapcsolása | banks
 ? csatlakozás, simplefin, automatikus, letöltés, szinkronizálás
-Az összekapcsolt bank ide hozza az új tranzakciókat: {{Review}}. A Saldima olvasni tudja őket. Pénzt mozgatni soha.
+Az összekapcsolt bank ide hozza az új tranzakciókat: {{Review}}.
 1. A {{More}} lapon koppintson erre: {{Linked banks}}, majd erre: {{Link a bank}}.
 2. Válassza ki a bankja országát. Az oldal megmutatja, mi működik ott.
 3. Az USA-ban és Kanadában regisztráljon a SimpleFIN webhelyén, csatlakoztassa ott a bankját, és másolja ki a beállítókódot.
@@ -167,7 +167,7 @@ A Saldima csak akkor kérdezi a bankját, ha erre koppint: {{Check bank now}}, v
 
 ## german-bank | Német bank összekapcsolása | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, németország
-A Saldima FinTS-en át közvetlenül beszél a német bankokkal, közbeeső szereplő nélkül, és csak olvas.
+A Saldima közvetlenül, FinTS-en beszél a német bankokkal, semmi sincs közte.
 1. A {{More}} lapon koppintson erre: {{Linked banks}}, majd erre: {{Link a bank}}, és válassza Németországot.
 2. Írja be a nyolc számjegyű banki azonosítót, valamint az internetbank felhasználónevét és PIN-kódját.
 3. Ha a bankja nincs a listán, írja be a FinTS-címét is. A bank súgóoldalain található.
@@ -175,7 +175,16 @@ A Saldima FinTS-en át közvetlenül beszél a német bankokkal, közbeeső szer
 5. Válassza ki a számlákat, és koppintson erre: {{Link}}.
 A legtöbb bank néhány hónap múlva újra megerősítést kér. Ez az ő szabályuk.
 > A PIN-t csak akkor őrizze a kulcskarikában, ha szeretné. Különben minden alkalommal beírja.
-@ link, review
+@ link, review, pay
+
+## pay | Átutalás (német bank) | transfer
+? sepa, iban, tan, fints
+A németországi bankok teljesítik a Saldimában írt átutalásokat.
+1. A {{More}} lapon koppintson erre: {{German bank transfer}}. Adja meg a kedvezményezettet, az IBAN-t, az összeget és a közleményt, majd koppintson erre: {{Continue}}.
+2. Olvassa át még egyszer, és küldje el. A bankja összeveti a nevet a számlával. Ha nem egyezik, Ön dönt.
+3. Jóváhagyás előtt hasonlítsa össze az összeget és a számlaszámot azzal, amit a bankja mutat.
+A Saldima minden átutalást csak egyszer küld el. Ha azt írja, hogy nem biztos, nézze meg a netbankban, mielőtt újra elküldi.
+@ german-bank, bill, match
 
 ## import | Kivonat importálása | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, letöltés, feltöltés, kivonat

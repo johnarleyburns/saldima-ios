@@ -154,7 +154,7 @@ Valmiina oleva on ylimpänä kohdassa {{Scheduled}}. Napauta {{Enter}}, tai {{Sk
 
 ## link | Yhdistä pankkisi | banks
 ? yhteys, simplefin, automaattinen, lataa, synkronoi
-Yhdistetty pankki tuo uudet tapahtumat kohtaan {{Review}}. Saldima voi lukea ne. Se ei voi koskaan siirtää rahaa.
+Yhdistetty pankki tuo uudet tapahtumat kohtaan {{Review}}.
 1. Napauta kohdassa {{More}} {{Linked banks}} ja sitten {{Link a bank}}.
 2. Valitse maa, jossa pankkisi on. Sivu näyttää, mikä siellä toimii.
 3. Yhdysvalloissa ja Kanadassa rekisteröidy SimpleFINin verkkosivustolla, yhdistä pankkisi siellä ja kopioi setup-token.
@@ -167,7 +167,7 @@ Saldima kysyy pankistasi vain, kun napautat {{Check bank now}} tai yhdistät pan
 
 ## german-bank | Yhdistä saksalainen pankki | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, saksa
-Saldima keskustelee saksalaisten pankkien kanssa suoraan FinTS-yhteydellä, ilman mitään välissä, ja vain lukee.
+Saldima keskustelee saksalaisten pankkien kanssa suoraan FinTS:n kautta, ilman mitään välissä.
 1. Napauta kohdassa {{More}} {{Linked banks}}, sitten {{Link a bank}}, ja valitse Saksa.
 2. Kirjoita pankkinumero, jossa on kahdeksan numeroa, sekä verkkopankkisi käyttäjätunnus ja PIN-koodi.
 3. Jos pankkisi ei ole luettelossa, kirjoita myös sen FinTS-osoite. Se on pankin ohjesivuilla.
@@ -175,7 +175,16 @@ Saldima keskustelee saksalaisten pankkien kanssa suoraan FinTS-yhteydellä, ilma
 5. Valitse tilit ja napauta {{Link}}.
 Useimmat pankit pyytävät vahvistuksen uudelleen joidenkin kuukausien kuluttua. Se on niiden sääntö.
 > Säilytä PIN-koodi avainnipussa vain, jos haluat. Ilman sitä kirjoitat sen joka kerta.
-@ link, review
+@ link, review, pay
+
+## pay | Tilisiirto (saksalainen pankki) | transfer
+? sepa, iban, tan, fints
+Saksalaiset pankit toteuttavat tilisiirrot, jotka kirjoitat Saldimassa.
+1. Napauta kohdassa {{More}} kohtaa {{German bank transfer}}. Kirjoita saaja, IBAN, summa ja viesti, ja napauta {{Continue}}.
+2. Lue kaikki vielä kerran ja lähetä. Pankkisi vertaa nimeä tiliin. Jos se ei täsmää, sinä päätät.
+3. Vertaa summaa ja tilinumeroa siihen, mitä pankkisi näyttää, ennen kuin vahvistat.
+Saldima lähettää jokaisen tilisiirron vain kerran. Jos se kertoo, ettei asia ole varma, katso verkkopankista, ennen kuin lähetät sen uudelleen.
+@ german-bank, bill, match
 
 ## import | Tuo tiliote | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, lataa, tiliote

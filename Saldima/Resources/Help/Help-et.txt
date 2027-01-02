@@ -156,7 +156,7 @@ Valmis olev on {{Scheduled}} ülaosas. Puuduta {{Enter}} või {{Skip}} ainult se
 
 ## link | Seo oma pank | banks
 ? ühendamine, simplefin, automaatne, allalaadimine, voog, sünkroonimine
-Seotud pank toob uued tehingud jaotisse {{Review}}. Saldima saab neid lugeda. Raha liigutada ei saa ta kunagi.
+Seotud pank toob uued tehingud jaotisse {{Review}}.
 1. Puuduta jaotises {{More}} valikut {{Linked banks}}, siis {{Link a bank}}.
 2. Vali riik, kus sinu pank on. Leht näitab, mis seal töötab.
 3. USA-s ja Kanadas registreeru SimpleFINi veebisaidil, ühenda seal oma pank ja kopeeri seadistuskood.
@@ -169,7 +169,7 @@ Saldima küsib sinu pangalt ainult siis, kui puudutad {{Check bank now}} või se
 
 ## german-bank | Seo Saksa pank | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, saksamaa
-Saksa pankadega suhtleb Saldima otse FinTS-i kaudu, ilma vahendajata, ja ainult loeb.
+Saldima suhtleb Saksa pankadega otse FinTS-i kaudu, ilma vahendajata.
 1. Puuduta jaotises {{More}} valikut {{Linked banks}}, siis {{Link a bank}}, ja vali Saksamaa.
 2. Kirjuta pangakood, milles on kaheksa numbrit, ning oma internetipanga kasutajanimi ja PIN.
 3. Kui sinu panka loendis pole, kirjuta ka selle FinTS-aadress. See on panga abilehtedel.
@@ -177,7 +177,16 @@ Saksa pankadega suhtleb Saldima otse FinTS-i kaudu, ilma vahendajata, ja ainult 
 5. Vali kontod ja puuduta {{Link}}.
 Enamik panku palub mõne kuu pärast uuesti kinnitada. Selline on nende reegel.
 > Hoia PIN-i Keychainis ainult siis, kui soovid. Muidu kirjutad selle iga kord.
-@ link, review
+@ link, review, pay
+
+## pay | Ülekanne (Saksa pank) | transfer
+? sepa, iban, tan, fints
+Saksamaa pangad täidavad ülekanded, mille Saldimas kirjutad.
+1. Puuduta jaotises {{More}} valikut {{German bank transfer}}. Sisesta saaja, IBAN, summa ja selgitus ning puuduta {{Continue}}.
+2. Loe kõik veel kord üle ja saada. Pank võrdleb nime kontoga. Kui see ei klapi, otsustad sina.
+3. Enne kinnitamist võrdle summat ja kontonumbrit sellega, mida pank näitab.
+Saldima saadab iga ülekande ainult ühe korra. Kui on kirjas, et see pole kindel, vaata internetipanka, enne kui uuesti saadad.
+@ german-bank, bill, match
 
 ## import | Impordi väljavõte | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, allalaadimine, üleslaadimine, väljavõte

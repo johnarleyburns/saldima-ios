@@ -156,7 +156,7 @@ Hazır olanlar {{Scheduled}} bölməsinin yuxarısındadır. {{Enter}} və ya ya
 
 ## link | Bankınızı əlaqələndirin | banks
 ? qoşmaq, simplefin, avtomatik, endirmə, sinxronlaşdırma
-Əlaqəli bank yeni əməliyyatları {{Review}} bölməsinə gətirir. Saldima onları oxuya bilər. Heç vaxt pul köçürə bilməz.
+Əlaqəli bank yeni əməliyyatları {{Review}} bölməsinə gətirir.
 1. {{More}} bölməsində {{Linked banks}}, sonra {{Link a bank}} düyməsinə toxunun.
 2. Bankınızın ölkəsini seçin. Səhifə orada nəyin işlədiyini göstərir.
 3. ABŞ və Kanadada SimpleFIN-in saytında qeydiyyatdan keçin, bankınızı orada qoşun və quraşdırma kodunu kopyalayın.
@@ -169,7 +169,7 @@ Saldima bankınızdan yalnız {{Check bank now}} düyməsinə toxunanda və ya b
 
 ## german-bank | Almaniya bankını əlaqələndirin | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, almaniya
-Saldima Almaniya bankları ilə FinTS vasitəsilə birbaşa, vasitəçisiz danışır və yalnız oxuyur.
+Saldima Almaniya bankları ilə birbaşa FinTS vasitəsilə danışır, arada heç nə yoxdur.
 1. {{More}} bölməsində {{Linked banks}}, sonra {{Link a bank}} düyməsinə toxunun və Almaniyanı seçin.
 2. Səkkiz rəqəmli bank nömrəsini, internet bank üçün istifadəçi adınızı və PIN kodunuzu yazın.
 3. Bankınız siyahıda yoxdursa, FinTS ünvanını da yazın. O, bankın yardım səhifələrindədir.
@@ -177,7 +177,16 @@ Saldima Almaniya bankları ilə FinTS vasitəsilə birbaşa, vasitəçisiz danı
 5. Hesabları seçin və {{Link}} düyməsinə toxunun.
 Əksər banklar bir neçə aydan sonra yenidən təsdiq istəyir. Bu, onların qaydasıdır.
 > PIN kodu Keychain-də yalnız istəsəniz saxlayın. Saxlamasanız, onu hər dəfə yazırsınız.
-@ link, review
+@ link, review, pay
+
+## pay | Köçürmə (Almaniya bankı) | transfer
+? sepa, iban, tan, fints
+Almaniyadakı banklar Saldima-da yazdığınız köçürmələri icra edir.
+1. {{More}} bölməsində {{German bank transfer}} seçiminə toxunun. Alanı, IBAN-ı, məbləği və təyinatı daxil edin, sonra {{Continue}} düyməsinə toxunun.
+2. Hər şeyi bir daha oxuyun və göndərin. Bankınız adı hesabla müqayisə edir. Uyğun gəlməsə, siz qərar verirsiniz.
+3. Təsdiqləməzdən əvvəl məbləği və hesab nömrəsini bankınızın göstərdiyi ilə müqayisə edin.
+Saldima hər köçürməni yalnız bir dəfə göndərir. Dəqiq olmadığını yazsa, yenidən göndərməzdən əvvəl onlayn bankçılığa baxın.
+@ german-bank, bill, match
 
 ## import | Çıxarış idxal edin | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, endirmə, yükləmə, çıxarış

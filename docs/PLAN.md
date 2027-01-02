@@ -280,7 +280,7 @@ Desktop GnuCash does this with AqBanking, mostly for FinTS. SimpleFIN stays the 
   - It must not be readable in the public source. Our own builds may carry it, not in plain sight. Whoever builds Saldima from the
     source needs a registration of their own. So it comes from a secret of the TestFlight build (owner's step), and a build without it says so.
   - Banks take it over one by one, in days to several weeks. A bank that refuses it until then is not a fault of the app: say so there.
-  Read only: accounts, balances and transactions, never a payment. PIN in the Keychain, or asked each time.
+  Accounts, balances, transactions, and since January 2, 2027 a transfer (7.18). PIN in the Keychain, or asked each time.
 - [ ] 6b.2 Enable Banking for about 30 European countries, not the UK or Switzerland. Its terms were read on
   December 27, 2026: free for private individuals, for accounts that they linked themselves, with an application and a
   key of their own, so the app needs no contract and no server. No business accounts, and nothing commercial. The number of
@@ -420,7 +420,13 @@ Found on December 31, 2026, when the 79 lines of the parity list were held again
   - the whole book as a SQLite file (`SQLiteExport.swift`). In eight books, every row is the one that GnuCash writes;
   - the lines of the forms 1065, 1120, 1120-S and 8825, with the balance sheet of a company (`TaxLinesBusiness.swift`, `scripts/business-schedule-answers.py`);
   - the number of shares in an entry can be changed, and something can repeat by several rules at once.
-- [ ] 7.18 Sending payments through a German bank. Not built: see the open question below.
+- [ ] 7.18 Sending payments through a German bank, as desktop GnuCash does through AqBanking (owner, January 2, 2027).
+  - [x] A SEPA transfer (`FinTSTransfer.swift`, `GermanTransfer.swift`, `TransferView.swift`), from "Messages - Geschäftsvorfälle" and its supplement "Verification of
+    Payee" 1.02 of October 19, 2026. One at a time, seen in full first, always confirmed at the bank. The bank compares the name; anything but a match asks the person once more,
+    with the bank's own words. An order is never repeated by itself: when nobody saw the end, the app says that it is not certain and keeps it on its list. What was sent
+    before can be filled in again, which stands for GnuCash's templates. An own account as payee stands for its internal transfer.
+  - [ ] SEPA direct debit, which GnuCash has too. It needs a creditor identifier and a mandate from the payer.
+  - [ ] Somebody with a German account sends a small transfer (with 6b.1d).
 
 **How all of it is reached** (owner, December 30, 2026): the tab More lists every feature by name (`Feature.swift`), and the tab Find looks through features,
 accounts, reports and entries. A new page is not done before it is in `Feature`. What stood under Settings and on the front page still does.
@@ -470,7 +476,4 @@ The other banks outside the US (6b.2, 6b.3, 6b.5 and 6b.6) come after the releas
 
 ## Open questions
 
-- Sending a payment from the app (7.18), as desktop GnuCash does through AqBanking. The owner decided on December 30, 2026 that German banks are only read, and on January 1, 2027
-  that nothing of the audit is left out, where this was on the list. It moves money, no real bank has answered this app yet (6b.1d), and since October 9, 2025 a bank
-  has to compare the payee's name with the account before a transfer, for which FinTS has questions of its own. So: after 6b.1d, or not at all? If yes, one
-  transfer at a time, shown in full first, and always confirmed at the bank.
+- None.

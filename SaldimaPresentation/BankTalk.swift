@@ -2,6 +2,7 @@
 import Foundation
 import Observation
 
+import SaldimaClient
 import SaldimaCore
 
 /// What a bank wants from the person before it goes on.
@@ -13,6 +14,8 @@ public enum BankQuestion: Equatable, Sendable {
     case app(text: String)
     case method([String])
     case device([String])
+    /// The name of the payee is not the one of the account, or nobody could tell. Any answer is yes.
+    case payee(String, PayeeCheck)
 }
 
 /// Puts a bank's questions to the person. Every answer can also be that they do not want to.

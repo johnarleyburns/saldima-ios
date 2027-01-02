@@ -156,7 +156,7 @@ What is ready stands at the top of {{Scheduled}}. Tap {{Enter}}, or {{Skip}} for
 
 ## link | Link your bank | banks
 ? connect, simplefin, automatic, download, feed, sync
-A linked bank brings new transactions into {{Review}}. Saldima can read them. It can never move money.
+A linked bank brings new transactions into {{Review}}.
 1. In {{More}}, tap {{Linked banks}}, then {{Link a bank}}.
 2. Choose the country that your bank is in. The page shows what works there.
 3. In the US and Canada, sign up with SimpleFIN on its website, connect your bank there, and copy the setup token.
@@ -169,7 +169,7 @@ Saldima asks your bank only when you tap {{Check bank now}} or link a bank.
 
 ## german-bank | Link a German bank | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, germany
-Saldima talks to German banks directly over FinTS, with nothing in between, and only reads.
+Saldima talks to German banks directly over FinTS, with nothing in between.
 1. In {{More}}, tap {{Linked banks}}, then {{Link a bank}}, and choose Germany.
 2. Type the bank number, which has eight digits, and your user name and PIN for online banking.
 3. If your bank is not on the list, type its FinTS address too. It is on the bank's help pages.
@@ -177,7 +177,16 @@ Saldima talks to German banks directly over FinTS, with nothing in between, and 
 5. Choose the accounts and tap {{Link}}.
 Most banks ask you to confirm again after some months. That is their rule.
 > Keep the PIN in the Keychain only if you want to. Without it, you type it each time.
-@ link, review
+@ link, review, pay
+
+## pay | German bank transfer | transfer
+? sepa, iban, tan, fints
+Banks in Germany carry out transfers that you write in Saldima.
+1. In {{More}}, tap {{German bank transfer}}. Enter the payee, the IBAN, the amount and what it is for, and tap {{Continue}}.
+2. Read it once more and send it. Your bank compares the name with the account. If it does not fit, you decide.
+3. Compare the amount and the account number with what your bank shows before you confirm.
+Saldima sends each transfer only once. If it says that it is not certain, look in your online banking before you send it again.
+@ german-bank, bill, match
 
 ## import | Import a statement | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, download, upload, statement

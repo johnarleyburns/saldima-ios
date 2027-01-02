@@ -154,7 +154,7 @@ Was fällig ist, steht oben unter {{Scheduled}}. Tippe auf {{Enter}}, oder nur f
 
 ## link | Deine Bank verknüpfen | banks
 ? verbinden, SimpleFIN, automatisch, herunterladen, Kontoabruf, synchronisieren
-Eine verknüpfte Bank bringt neue Umsätze nach {{Review}}. Saldima kann sie lesen. Geld bewegen kann es nie.
+Eine verknüpfte Bank bringt neue Umsätze nach {{Review}}.
 1. Tippe unter {{More}} auf {{Linked banks}} und dann auf {{Link a bank}}.
 2. Wähle das Land deiner Bank. Die Seite zeigt, was dort geht.
 3. In den USA und Kanada meldest du dich auf der Website von SimpleFIN an, verbindest dort deine Bank und kopierst das Setup Token.
@@ -167,7 +167,7 @@ Saldima fragt deine Bank nur, wenn du auf {{Check bank now}} tippst oder eine Ba
 
 ## german-bank | Eine deutsche Bank verknüpfen | banks
 ? FinTS, HBCI, TAN, PIN, BLZ, Sparkasse, Volksbank, Deutschland
-Saldima spricht mit deutschen Banken direkt über FinTS, mit nichts dazwischen, und liest nur.
+Saldima spricht mit deutschen Banken direkt über FinTS, mit nichts dazwischen.
 1. Tippe unter {{More}} auf {{Linked banks}}, dann auf {{Link a bank}}, und wähle Deutschland.
 2. Gib die achtstellige Bankleitzahl ein, dazu Benutzername und PIN fürs Onlinebanking.
 3. Steht deine Bank nicht in der Liste, gib auch ihre FinTS-Adresse ein. Du findest sie auf den Hilfeseiten der Bank.
@@ -175,7 +175,16 @@ Saldima spricht mit deutschen Banken direkt über FinTS, mit nichts dazwischen, 
 5. Wähle die Konten und tippe auf {{Link}}.
 Die meisten Banken wollen nach einigen Monaten eine neue Bestätigung. Das ist ihre Vorschrift.
 > Bewahre die PIN nur im Schlüsselbund auf, wenn du das möchtest. Sonst gibst du sie jedes Mal ein.
-@ link, review
+@ link, review, pay
+
+## pay | Überweisung (deutsche Bank) | transfer
+? sepa, iban, tan, fints
+Banken in Deutschland führen Überweisungen aus, die du in Saldima schreibst.
+1. Tippe unter {{More}} auf {{German bank transfer}}. Gib Empfänger, IBAN, Betrag und Verwendungszweck ein und tippe auf {{Continue}}.
+2. Lies alles noch einmal und sende es. Deine Bank vergleicht den Namen mit dem Konto. Passt er nicht, entscheidest du.
+3. Vergleiche Betrag und Kontonummer mit dem, was deine Bank anzeigt, bevor du freigibst.
+Saldima sendet jede Überweisung nur einmal. Steht dort, dass es nicht sicher ist, sieh im Onlinebanking nach, bevor du sie noch einmal sendest.
+@ german-bank, bill, match
 
 ## import | Einen Kontoauszug importieren | importStatements
 ? CSV, OFX, QFX, QIF, PDF, MT940, CAMT, herunterladen, hochladen, Auszug

@@ -154,7 +154,7 @@ Hazır olanlar {{Scheduled}} sayfasının üstünde durur. {{Enter}} ya da yaln�
 
 ## link | Bankanızı bağlayın | banks
 ? bağlan, simplefin, otomatik, indir, akış, eşitle
-Bağlı bir banka yeni işlemleri {{Review}} sayfasına getirir. Saldima onları okuyabilir. Asla para aktaramaz.
+Bağlı bir banka yeni işlemleri {{Review}} sayfasına getirir.
 1. {{More}} sayfasında {{Linked banks}}, sonra {{Link a bank}} seçeneğine dokunun.
 2. Bankanızın bulunduğu ülkeyi seçin. Sayfa orada neyin çalıştığını gösterir.
 3. ABD ve Kanada’da SimpleFIN’e kendi sitesinden kaydolun, bankanızı orada bağlayın ve kurulum kodunu kopyalayın.
@@ -167,7 +167,7 @@ Saldima bankanıza yalnızca {{Check bank now}} düğmesine dokunduğunuzda ya d
 
 ## german-bank | Alman bankası bağlayın | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, almanya
-Saldima Alman bankalarıyla FinTS üzerinden doğrudan konuşur, arada hiçbir şey yoktur, ve yalnızca okur.
+Saldima Alman bankalarıyla doğrudan FinTS üzerinden konuşur, arada hiçbir şey yoktur.
 1. {{More}} sayfasında {{Linked banks}}, sonra {{Link a bank}} seçeneğine dokunun ve Almanya’yı seçin.
 2. Sekiz haneli banka numarasını, çevrimiçi bankacılık kullanıcı adınızı ve PIN’inizi yazın.
 3. Bankanız listede yoksa FinTS adresini de yazın. Bankanın yardım sayfalarında bulunur.
@@ -175,7 +175,16 @@ Saldima Alman bankalarıyla FinTS üzerinden doğrudan konuşur, arada hiçbir �
 5. Hesapları seçin ve {{Link}} düğmesine dokunun.
 Çoğu banka birkaç ay sonra yeniden onay ister. Bu onların kuralıdır.
 > PIN’i Anahtar Zinciri’nde yalnızca isterseniz saklayın. Saklamazsanız her seferinde yazarsınız.
-@ link, review
+@ link, review, pay
+
+## pay | Havale (Alman bankası) | transfer
+? sepa, iban, tan, fints
+Almanya’daki bankalar Saldima’da yazdığınız havaleleri yapar.
+1. {{More}} içinde {{German bank transfer}} öğesine dokunun. Alıcıyı, IBAN’ı, tutarı ve açıklamayı girin, sonra {{Continue}} öğesine dokunun.
+2. Her şeyi bir kez daha okuyup gönderin. Bankanız adı hesapla karşılaştırır. Uymuyorsa kararı siz verirsiniz.
+3. Onaylamadan önce tutarı ve hesap numarasını bankanızın gösterdiğiyle karşılaştırın.
+Saldima her havaleyi yalnızca bir kez gönderir. Kesin olmadığını söylerse yeniden göndermeden önce internet bankacılığınıza bakın.
+@ german-bank, bill, match
 
 ## import | Ekstre içe aktarın | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, indir, yükle, ekstre

@@ -154,7 +154,7 @@ Saldima에서는 차변과 대변이라는 말을 몰라도 됩니다. 궁금한
 
 ## link | 은행 연결하기 | banks
 ? 연결, simplefin, 자동, 다운로드, 동기화
-은행을 연결하면 새 거래가 {{Review}}로 들어옵니다. Saldima는 읽기만 할 수 있고 돈을 옮길 수는 절대 없습니다.
+은행을 연결하면 새 거래가 {{Review}}로 들어옵니다.
 1. {{More}}에서 {{Linked banks}}을 탭한 다음 {{Link a bank}}을 탭하세요.
 2. 은행이 있는 나라를 고르세요. 그곳에서 쓸 수 있는 방법이 표시됩니다.
 3. 미국과 캐나다에서는 SimpleFIN 웹사이트에 가입하고, 거기서 은행을 연결한 뒤 설정 토큰을 복사하세요.
@@ -167,7 +167,7 @@ Saldima는 {{Check bank now}}을 탭하거나 은행을 연결할 때만 은행�
 
 ## german-bank | 독일 은행 연결하기 | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, 독일
-Saldima는 FinTS로 독일 은행과 직접 통신하며, 중간에 아무것도 없고 읽기만 합니다.
+Saldima는 중간 과정 없이 FinTS로 독일 은행과 직접 통신합니다.
 1. {{More}}에서 {{Linked banks}}, {{Link a bank}}을 차례로 탭하고 독일을 고르세요.
 2. 여덟 자리 은행 번호와 온라인 뱅킹 사용자 이름, PIN을 입력하세요.
 3. 목록에 은행이 없으면 FinTS 주소도 입력하세요. 은행의 도움말 페이지에 있습니다.
@@ -175,7 +175,16 @@ Saldima는 FinTS로 독일 은행과 직접 통신하며, 중간에 아무것도
 5. 계정을 고르고 {{Link}}을 탭하세요.
 대부분의 은행은 몇 달 뒤 다시 승인을 요구합니다. 은행의 규정입니다.
 > PIN은 원할 때만 키체인에 보관하세요. 보관하지 않으면 매번 입력합니다.
-@ link, review
+@ link, review, pay
+
+## pay | 이체(독일 은행) | transfer
+? sepa, iban, tan, fints
+독일 은행은 Saldima에서 작성한 이체를 처리합니다.
+1. {{More}}에서 {{German bank transfer}}을 탭하세요. 받는 사람, IBAN, 금액, 용도를 입력하고 {{Continue}}을 탭하세요.
+2. 모두 다시 한 번 읽고 보내세요. 은행이 이름과 계좌를 비교합니다. 맞지 않으면 직접 결정합니다.
+3. 승인하기 전에 금액과 계좌 번호를 은행에 표시된 내용과 비교하세요.
+Saldima는 각 이체를 한 번만 보냅니다. 확실하지 않다고 나오면 다시 보내기 전에 온라인 뱅킹에서 확인하세요.
+@ german-bank, bill, match
 
 ## import | 명세서 가져오기 | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, 다운로드, 업로드, 거래 내역

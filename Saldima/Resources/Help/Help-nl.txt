@@ -154,7 +154,7 @@ Wat klaarstaat, vind je bovenaan bij {{Scheduled}}. Tik op {{Enter}}, of alleen 
 
 ## link | Je bank koppelen | banks
 ? verbinden, simplefin, automatisch, downloaden, synchroniseren
-Een gekoppelde bank brengt nieuwe transacties naar {{Review}}. Saldima kan ze lezen. Geld verplaatsen kan het nooit.
+Een gekoppelde bank brengt nieuwe transacties naar {{Review}}.
 1. Tik bij {{More}} op {{Linked banks}} en dan op {{Link a bank}}.
 2. Kies het land van je bank. De pagina toont wat daar werkt.
 3. In de VS en Canada meld je je aan op de website van SimpleFIN, verbind je daar je bank en kopieer je het setup-token.
@@ -167,7 +167,7 @@ Saldima vraagt je bank alleen iets als je op {{Check bank now}} tikt of een bank
 
 ## german-bank | Een Duitse bank koppelen | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, duitsland
-Saldima praat met Duitse banken rechtstreeks via FinTS, met niets ertussen, en leest alleen.
+Saldima praat rechtstreeks met Duitse banken via FinTS, zonder iets ertussen.
 1. Tik bij {{More}} op {{Linked banks}}, dan op {{Link a bank}}, en kies Duitsland.
 2. Typ het banknummer van acht cijfers, en je gebruikersnaam en pincode voor internetbankieren.
 3. Staat je bank niet in de lijst, typ dan ook het FinTS-adres. Dat staat op de hulppagina's van de bank.
@@ -175,7 +175,16 @@ Saldima praat met Duitse banken rechtstreeks via FinTS, met niets ertussen, en l
 5. Kies de rekeningen en tik op {{Link}}.
 De meeste banken vragen na een paar maanden opnieuw om bevestiging. Dat is hun regel.
 > Bewaar de pincode alleen in de sleutelhanger als je dat wilt. Anders typ je die elke keer.
-@ link, review
+@ link, review, pay
+
+## pay | Overschrijving (Duitse bank) | transfer
+? sepa, iban, tan, fints
+Banken in Duitsland voeren overschrijvingen uit die je in Saldima maakt.
+1. Tik in {{More}} op {{German bank transfer}}. Vul de begunstigde, het IBAN, het bedrag en de omschrijving in en tik op {{Continue}}.
+2. Lees alles nog eens en verstuur het. Je bank vergelijkt de naam met de rekening. Klopt die niet, dan beslis jij.
+3. Vergelijk het bedrag en het rekeningnummer met wat je bank toont voordat je bevestigt.
+Saldima verstuurt elke overschrijving maar één keer. Staat er dat het niet zeker is, kijk dan in je internetbankieren voordat je die opnieuw verstuurt.
+@ german-bank, bill, match
 
 ## import | Een afschrift importeren | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, downloaden, uploaden, bankafschrift

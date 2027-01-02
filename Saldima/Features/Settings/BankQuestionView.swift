@@ -2,6 +2,7 @@
 import SwiftUI
 import UIKit
 
+import SaldimaClient
 import SaldimaCore
 import SaldimaPresentation
 
@@ -57,10 +58,11 @@ struct BankQuestionSections: View {
             } header: {
                 Text("Confirm it in your bank's app")
             } footer: {
-                Text("Open your bank's app, confirm the access there, and come back.")
+                Text("Open your bank's app, confirm it there, and come back.")
             }
         case .method(let names): list(names, title: say("How do you want to confirm it?"))
         case .device(let names): list(names, title: say("Which phone or device?"))
+        case .payee(let typed, let check): payee(typed, check)
         case nil: EmptyView()
         }
     }
@@ -72,6 +74,31 @@ struct BankQuestionSections: View {
             talk.reply(text)
         }
         .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
+    }
+
+    /// The bank's own words have to be seen before anything is sent.
+    private func payee(_ typed: String, _ check: PayeeCheck) -> some View {
+        Section {
+            Label(title(of: check), systemImage: "exclamationmark.triangle").foregroundStyle(Color.saldimaProblem)
+            LabeledContent("You entered") { Text(typed) }
+            if case .close(let name) = check.result, !name.isEmpty { LabeledContent("The account belongs to") { Text(name) } }
+            if case .notPossible(let reason) = check.result, !reason.isEmpty { Text(reason) }
+            if !check.notice.isEmpty { Text(check.notice) }
+            Button("Send it all the same", role: .destructive) { talk.reply("yes") }
+        } header: {
+            Text("Payee")
+        } footer: {
+            Text("If the account belongs to somebody else, you may not get the money back.")
+        }
+    }
+
+    private func title(of check: PayeeCheck) -> String {
+        switch check.result {
+        case .match: say("The name belongs to this account.")
+        case .close: say("The name is not quite the one of this account.")
+        case .noMatch: say("The name is not the one of this account.")
+        case .notPossible: say("The bank could not check the name.")
+        }
     }
 
     private func list(_ names: [String], title: String) -> some View {

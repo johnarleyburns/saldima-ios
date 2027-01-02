@@ -6,7 +6,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
     case reports, taxReport, severalReports
     case invoices, customers, vendors, employees, jobs, salesTaxes, terms, business, importInvoices, depreciation
     case scheduled, budget, loan
-    case importStatements, reconcile, checks, banks
+    case importStatements, reconcile, checks, banks, transfer
     case accounts, prices, securities, links, yearClosing, check, bookOptions
     case copy, backup, file, exportLists, importLists
     case assistant
@@ -27,7 +27,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
             Group(title: say("Reports"), features: [.reports, .taxReport, .severalReports]),
             Group(title: say("Business"), features: [.invoices, .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .depreciation]),
             Group(title: say("Planning"), features: [.scheduled, .budget, .loan]),
-            Group(title: say("Bank and cash"), features: [.importStatements, .reconcile, .checks, .banks]),
+            Group(title: say("Bank and cash"), features: [.importStatements, .reconcile, .checks, .banks, .transfer]),
             Group(title: say("Book"), features: [.accounts, .prices, .securities, .links, .yearClosing, .check, .bookOptions]),
             Group(title: say("Files"), features: [.copy, .backup, .file, .exportLists, .importLists]),
             Group(title: say("Help from outside"), features: [.assistant]),
@@ -56,6 +56,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .reconcile: say("Reconcile")
         case .checks: say("Print checks")
         case .banks: say("Linked banks")
+        case .transfer: say("German bank transfer")
         case .accounts: say("All accounts")
         case .prices: say("Prices")
         case .securities: say("Shares and funds")
@@ -95,6 +96,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .reconcile: "checkmark.circle"
         case .checks: "banknote"
         case .banks: "link"
+        case .transfer: "eurosign.circle"
         case .accounts: "list.bullet"
         case .prices: "chart.line.uptrend.xyaxis"
         case .securities: "building.columns.circle"
@@ -134,6 +136,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .reconcile: say("statement, tick off")
         case .checks: say("cheque")
         case .banks: say("SimpleFIN, link a bank, refresh")
+        case .transfer: say("SEPA, IBAN, TAN")
         case .accounts: say("chart of accounts, new account, category")
         case .prices: say("price database, exchange rate, currency, stock, share, online quotes")
         case .securities: say("security editor, stock, symbol, ISIN, CUSIP, market, ticker")

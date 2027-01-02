@@ -154,7 +154,7 @@ Saldima 使用的是副本。您的原檔案不會改變，除非您讓 Saldima 
 
 ## link | 關聯您的銀行 | banks
 ? 連線, simplefin, 自動, 下載, 同步
-關聯銀行後，新交易會進入{{Review}}。Saldima 只能讀取，永遠無法動用資金。
+關聯銀行後，新交易會進入{{Review}}。
 1. 在{{More}}中，點一下{{Linked banks}}，然後點一下{{Link a bank}}。
 2. 選擇銀行所在的國家。頁面會顯示那裡可用的方式。
 3. 在美國和加拿大，請在 SimpleFIN 的網站上註冊，在那裡連線您的銀行，並複製設定權杖。
@@ -167,7 +167,7 @@ SimpleFIN 是一項獨立的服務，收取少量費用。Saldima 與它沒有�
 
 ## german-bank | 關聯德國銀行 | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, 德國
-Saldima 通過 FinTS 直接與德國銀行通訊，中間沒有任何第三方，而且只讀取。
+Saldima 透過 FinTS 直接與德國銀行通訊，中間沒有任何環節。
 1. 在{{More}}中，點一下{{Linked banks}}，再點一下{{Link a bank}}，然後選擇德國。
 2. 輸入八位數的銀行代碼，以及網上銀行的使用者名稱和 PIN。
 3. 如果列表中沒有您的銀行，請同時輸入它的 FinTS 地址。該地址在銀行的說明頁面上。
@@ -175,7 +175,16 @@ Saldima 通過 FinTS 直接與德國銀行通訊，中間沒有任何第三方�
 5. 選擇科目，然後點一下{{Link}}。
 大多數銀行會在幾個月後要求再次確認，這是它們的規定。
 > 只有您願意時才把 PIN 儲存在鑰匙圈中。否則每次都要輸入。
-@ link, review
+@ link, review, pay
+
+## pay | 轉帳（德國銀行） | transfer
+? sepa, iban, tan, fints
+德國的銀行會執行您在 Saldima 中填寫的轉帳。
+1. 在 {{More}} 中點一下 {{German bank transfer}}。輸入收款人、IBAN、金額和用途，然後點一下 {{Continue}}。
+2. 再讀一遍，然後傳送。銀行會將姓名與帳戶進行比較。如果不符，由您決定。
+3. 確認前，請將金額和帳號與銀行顯示的內容進行比較。
+Saldima 對每筆轉帳只傳送一次。如果顯示不確定，再次傳送前請先在網路銀行查看。
+@ german-bank, bill, match
 
 ## import | 匯入對帳單 | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, 下載, 上傳, 銀行流水

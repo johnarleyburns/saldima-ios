@@ -48,7 +48,7 @@ struct RootView: View {
 
 /// Asks iOS not to stop the app at once when it is left.
 @MainActor
-private final class BackgroundTime {
+final class BackgroundTime {
     private var id = UIBackgroundTaskIdentifier.invalid
 
     func start() {

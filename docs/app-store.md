@@ -48,7 +48,7 @@ WHAT TO TRY
 4. Receipts: tap + and photograph any printed receipt. The text is read on the device.
 
 BANKS
-Linking a bank goes through a service such as SimpleFIN Bridge (https://bridge.simplefin.org), which the customer signs up for. The access is read-only. Statements can also be imported as files, so no bank is needed to try the app.
+Linking a bank goes through a service such as SimpleFIN Bridge (https://bridge.simplefin.org), which the customer signs up for. The access is read-only. Banks in Germany are asked directly over FinTS, the open standard of the German banks, for which the app is registered with the Deutsche Kreditwirtschaft. There, a customer can also write a transfer from their own account. The bank checks the payee and carries it out after the customer confirmed it with the bank (TAN or the bank's app). Saldima never holds money and takes no fee. Statements can also be imported as files, so no bank is needed to try the app.
 
 ASSISTANTS
 Optional. A person can enter their own key for Claude, OpenAI or OpenCode. The app says what will be sent and asks before the first time. Without a key nothing is sent anywhere.

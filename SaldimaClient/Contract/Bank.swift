@@ -407,3 +407,86 @@ public struct DeleteBankLink: ToolCall, Equatable {
         }
     }
 }
+
+/// Accounts that can send a transfer, and what was sent before. Only German banks can, over FinTS.
+public struct ListTransfers: ToolCall, Equatable {
+    public static let name = "list_transfers"
+
+    public init() {}
+
+    public struct Reply: Codable, Equatable, Sendable {
+        public let sources: [Source]
+        /// The newest first.
+        public let sent: [Sent]
+
+        public init(sources: [Source], sent: [Sent]) { (self.sources, self.sent) = (sources, sent) }
+    }
+
+    public struct Source: Codable, Equatable, Identifiable, Sendable {
+        /// Of the link.
+        public let id: Guid
+        public let accountId: Guid
+        public let accountName: String
+        public let bankAccountName: String
+
+        public init(id: Guid, accountId: Guid, accountName: String, bankAccountName: String) {
+            (self.id, self.accountId, self.accountName, self.bankAccountName) = (id, accountId, accountName, bankAccountName)
+        }
+    }
+
+    public struct Sent: Codable, Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let accountId: Guid
+        public let at: Instant
+        public let payee: String
+        public let iban: String
+        public let amount: Amount
+        public let text: String
+        public let categoryId: Guid?
+        /// Without it, the bank may have it or not.
+        public let isCertain: Bool
+
+        public init(id: Guid, accountId: Guid, at: Instant, payee: String, iban: String, amount: Amount, text: String, categoryId: Guid?, isCertain: Bool) {
+            (self.id, self.accountId, self.at, self.payee, self.iban, self.amount, self.text, self.categoryId, self.isCertain)
+                = (id, accountId, at, payee, iban, amount, text, categoryId, isCertain)
+        }
+    }
+}
+
+/// Sends money in euros. The bank asks the person to confirm it, and nothing here ever sends the same one twice.
+public struct SendTransfer: ToolCall, Equatable {
+    public static let name = "send_transfer"
+
+    /// A new one for each transfer.
+    public let id: Guid
+    public let linkId: Guid
+    public let payee: String
+    public let iban: String
+    public let amount: Amount
+    public let text: String
+    /// With one, it goes into the book as well.
+    public let categoryId: Guid?
+
+    public init(id: Guid, linkId: Guid, payee: String, iban: String, amount: Amount, text: String, categoryId: Guid?) {
+        (self.id, self.linkId, self.payee, self.iban, self.amount, self.text, self.categoryId) = (id, linkId, payee, iban, amount, text, categoryId)
+    }
+
+    public struct Reply: Codable, Equatable, Sendable {
+        /// Without it, the bank may have it or not.
+        public let isCertain: Bool
+        public let transactionId: Guid?
+
+        public init(isCertain: Bool, transactionId: Guid?) { (self.isCertain, self.transactionId) = (isCertain, transactionId) }
+    }
+}
+
+/// Takes one off the list. It changes nothing at the bank.
+public struct ForgetTransfer: ToolCall, Equatable {
+    public static let name = "forget_transfer"
+
+    public let id: Guid
+
+    public init(id: Guid) { self.id = id }
+
+    public typealias Reply = ListTransfers.Reply
+}

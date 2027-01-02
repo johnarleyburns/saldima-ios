@@ -156,7 +156,7 @@ Prest dagoena {{Scheduled}} atalaren goian dago. Ukitu {{Enter}}, edo {{Skip}} o
 
 ## link | Lotu zure bankua | banks
 ? konektatu, simplefin, automatikoa, deskargatu, sinkronizatu
-Lotutako banku batek transakzio berriak {{Review}} atalera ekartzen ditu. Saldimak irakur ditzake. Inoiz ezin du dirurik mugitu.
+Lotutako banku batek transakzio berriak {{Review}} atalera ekartzen ditu.
 1. {{More}} atalean, ukitu {{Linked banks}}, eta gero {{Link a bank}}.
 2. Aukeratu zure bankuaren herrialdea. Orriak han zerk funtzionatzen duen erakusten du.
 3. AEBetan eta Kanadan, eman izena SimpleFINen webgunean, konektatu han zure bankua eta kopiatu konfigurazio-kodea.
@@ -169,7 +169,7 @@ Saldimak {{Check bank now}} ukitzean edo banku bat lotzean bakarrik galdetzen di
 
 ## german-bank | Lotu Alemaniako banku bat | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, alemania
-Saldimak zuzenean hitz egiten du Alemaniako bankuekin FinTS bidez, tartean ezer gabe, eta irakurri bakarrik egiten du.
+Saldimak zuzenean hitz egiten du Alemaniako bankuekin FinTS bidez, tartean ezer gabe.
 1. {{More}} atalean, ukitu {{Linked banks}}, eta gero {{Link a bank}}, eta aukeratu Alemania.
 2. Idatzi banku-zenbakia, zortzi digitukoa, eta sareko bankurako zure erabiltzaile-izena eta PINa.
 3. Zure bankua zerrendan ez badago, idatzi haren FinTS helbidea ere. Bankuaren laguntza-orrietan dago.
@@ -177,7 +177,16 @@ Saldimak zuzenean hitz egiten du Alemaniako bankuekin FinTS bidez, tartean ezer 
 5. Aukeratu kontuak eta ukitu {{Link}}.
 Banku gehienek hilabete batzuen ondoren berriro berresteko eskatzen dute. Hori da haien araua.
 > Gorde PINa Keychainen nahi baduzu bakarrik. Gorde gabe, aldiro idazten duzu.
-@ link, review
+@ link, review, pay
+
+## pay | Transferentzia (Alemaniako bankua) | transfer
+? sepa, iban, tan, fints
+Alemaniako bankuek Saldiman idazten dituzun transferentziak egiten dituzte.
+1. {{More}} atalean, ukitu {{German bank transfer}}. Idatzi onuraduna, IBANa, zenbatekoa eta zertarako den, eta ukitu {{Continue}}.
+2. Irakurri dena berriro eta bidali. Zure bankuak izena kontuarekin alderatzen du. Bat ez badator, zuk erabakitzen duzu.
+3. Berretsi aurretik, alderatu zenbatekoa eta kontu-zenbakia zure bankuak erakusten duenarekin.
+Saldimak behin bakarrik bidaltzen du transferentzia bakoitza. Ziurra ez dela badio, begiratu zure online bankuan berriro bidali aurretik.
+@ german-bank, bill, match
 
 ## import | Inportatu laburpen bat | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, deskargatu, kargatu, laburpena

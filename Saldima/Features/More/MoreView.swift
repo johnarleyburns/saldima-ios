@@ -46,7 +46,7 @@ struct FeatureRow: View {
         case .budget: NavigationLink(value: Route.budget) { label }
         case .backup: NavigationLink(value: Route.backup) { label }
         case .invoices: NavigationLink(value: Route.invoices) { label }
-        case .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .reconcile, .checks, .banks, .prices, .securities, .links, .bookOptions, .yearClosing,
+        case .customers, .vendors, .employees, .jobs, .salesTaxes, .terms, .business, .importInvoices, .reconcile, .checks, .banks, .transfer, .prices, .securities, .links, .bookOptions, .yearClosing,
              .file, .exportLists, .importLists, .assistant, .help, .tips, .loan, .depreciation, .check:
             NavigationLink(value: Route.feature(feature)) { label }
         }
@@ -91,6 +91,7 @@ struct FeaturePage: View {
     var body: some View {
         switch feature {
         case .banks: LinkedBanksView(app: app, bank: session.bank, talk: session.talk)
+        case .transfer: TransferView(app: app, session: session)
         case .prices: PricesView(app: app, model: session.prices, quotes: session.quotes)
         case .securities: SecuritiesView(app: app, model: session.securities)
         case .links: LinksView(app: app, session: session, model: session.links())

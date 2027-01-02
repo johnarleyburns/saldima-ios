@@ -3,7 +3,7 @@ import Foundation
 
 import SaldimaCore
 
-/// Talks to one German bank with FinTS 3.0 and PIN/TAN, and only ever reads.
+/// Talks to one German bank with FinTS 3.0 and PIN/TAN. It reads, and it hands in a transfer that the person wrote (`FinTSTransfer.swift`).
 /// From the public specification (fints.org): "Formals", "Messages" and "Sicherheitsverfahren PIN/TAN".
 public actor FinTSDialog {
     public private(set) var access: FinTSAccess
@@ -14,14 +14,20 @@ public actor FinTSDialog {
     private let pin: String
     private let product: String
     private let transport: any HTTPTransport
-    private let clock: any Clock
+    let clock: any Clock
     private var dialog = "0"
     private var message = 0
     /// The newest version of each question that the bank answers, by the name of its parameters: "HISALS".
-    private var offered: [String: Set<Int>] = [:]
+    var offered: [String: Set<Int>] = [:]
     /// Questions that need to be confirmed.
-    private var confirmed: Set<String> = []
+    var confirmed: Set<String> = []
     private var formats: [String] = []
+    /// The kinds of transfer files that the bank takes.
+    var transferFormats: [String] = []
+    /// Whether the bank compares names, and how.
+    var nameCheck: NameCheckRules?
+    /// A transfer that the bank has, and that is not confirmed.
+    var handedIn: HandedIn?
     /// What waits for the person.
     private var waiting: (question: FinTSSegment, collected: [FinTSSegment])?
 
@@ -84,16 +90,33 @@ public actor FinTSDialog {
     /// With what was typed, or with nothing when it is confirmed elsewhere: then it asks as long as the person has not done it.
     /// Returns what was waiting for this, which is nothing after signing in.
     public func confirm(_ challenge: FinTSChallenge, tan: String = "", pause: @Sendable (Int) async throws -> Void) async throws -> Found? {
-        guard let method = access.method, waiting != nil else { throw FinTSTrouble.broken }
+        guard waiting != nil else { throw FinTSTrouble.broken }
+        return try await finish(try await answer(challenge, tan: tan, pause: pause))
+    }
+
+    /// The bank's answer once it is confirmed. `more` goes along with it.
+    func answer(_ challenge: FinTSChallenge, tan: String, with more: [FinTSSegment] = [], pause: @Sendable (Int) async throws -> Void) async throws -> Reply {
+        guard let method = access.method else { throw FinTSTrouble.broken }
         guard challenge.isDecoupled else {
-            return try await finish(try await ask([tanSegment("2", reference: challenge.reference)], tan: tan.filter { !$0.isWhitespace }))
+            return try await ask(more + [tanSegment("2", reference: challenge.reference)], tan: tan.filter { !$0.isWhitespace })
         }
-        var asked = 0
+        var asked = 0, lost = 0
         try await pause(max(1, method.firstWait))
         while true {
-            let reply = try await ask([tanSegment("S", reference: challenge.reference)])
+            let reply: Reply
+            do {
+                reply = try await ask(more + [tanSegment("S", reference: challenge.reference)])
+            } catch FinTSTrouble.unreachable where lost < 5 {
+                // Going over to the bank's app can cut a question off. It is the same question again, and not the order.
+                (lost, message) = (lost + 1, message - 1)
+                try await pause(max(1, method.nextWait))
+                continue
+            } catch let trouble as FinTSTrouble where lost > 0 {
+                // The bank may only object to being asked the same twice.
+                throw trouble == .wrongPin || trouble == .blocked ? trouble : .unreachable
+            }
             asked += 1
-            if !reply.codes.contains(where: { $0.code == "3956" }) { return try await finish(reply) }
+            if !reply.codes.contains(where: { $0.code == "3956" }) { return reply }
             guard asked < (method.mostQuestions == 0 ? 200 : method.mostQuestions) else { throw FinTSTrouble.tooLate }
             try await pause(max(1, method.nextWait))
         }
@@ -111,7 +134,7 @@ public actor FinTSDialog {
         guard dialog != "0" else { return }
         // It is over for us, whatever the bank thinks.
         _ = try? await ask([FinTSSegment("HKEND", 1, [[.init(dialog)]])])
-        (dialog, message, waiting) = ("0", 0, nil)
+        (dialog, message, waiting, handedIn) = ("0", 0, nil, nil)
     }
 
     // MARK: Money
@@ -170,7 +193,7 @@ public actor FinTSDialog {
     }
 
     /// Where the next page begins, if there is one.
-    private static func mark(in reply: Reply) -> String? { reply.codes.first { $0.code == "3040" }?.values.first.flatMap { $0.isEmpty ? nil : $0 } }
+    static func mark(in reply: Reply) -> String? { reply.codes.first { $0.code == "3040" }?.values.first.flatMap { $0.isEmpty ? nil : $0 } }
 
     private func entriesQuestion(_ account: FinTSAccount, from day: String) throws -> FinTSSegment {
         let start = day.filter(\.isNumber), end = Self.stamp(clock.now()).day
@@ -218,7 +241,7 @@ public actor FinTSDialog {
         return reply
     }
 
-    private func take(_ reply: Reply) {
+    func take(_ reply: Reply) {
         for segment in reply.segments {
             if segment.type == "HIBPA", !segment.text(2).isEmpty { name = segment.text(2) }
             if segment.type.count == 6, segment.type.hasPrefix("HI"), segment.type.hasSuffix("S"), segment.type != "HIPINS" { offered[segment.type, default: []].insert(segment.version) }
@@ -227,6 +250,8 @@ public actor FinTSDialog {
                 let pairs = segment.groups[3].dropFirst(5).map(\.text)
                 for (question, answer) in zip(pairs, pairs.dropFirst()) where question.count == 5 && question.hasPrefix("HK") && answer == "J" { confirmed.insert(question) }
             }
+            if segment.type == "HISPAS" { transferFormats = segment.groups.flatMap { $0.map(\.text) }.filter { $0.contains("pain.001") } }
+            if segment.type == "HIVPPS" { nameCheck = NameCheckRules(segment) }
             if segment.type == "HICAZS" { formats = segment.groups.flatMap { $0.map(\.text) }.filter { $0.contains("camt") } }
         }
         let found = reply.segments.filter { $0.type == "HIUPD" }.compactMap(Self.account)
@@ -262,7 +287,7 @@ public actor FinTSDialog {
     }
 
     /// 4 announces what is to be confirmed, 2 brings the TAN, and S asks whether it was confirmed elsewhere.
-    private func tanSegment(_ process: String, for question: String = "", reference: String = "") -> FinTSSegment {
+    func tanSegment(_ process: String, for question: String = "", reference: String = "") -> FinTSSegment {
         // Process, question, account, hash, reference, more to come, cancel, account for texts, class, its values, medium.
         FinTSSegment("HKTAN", access.method?.version ?? 6, [
             [.init(process)], [.init(question)], [""], [""], [.init(reference)], [.init(process == "4" ? "" : "N")], [""], [""], [""], [""],
@@ -270,7 +295,7 @@ public actor FinTSDialog {
         ])
     }
 
-    private func challenge(in reply: Reply) -> FinTSChallenge? {
+    func challenge(in reply: Reply) -> FinTSChallenge? {
         guard let method = access.method, let segment = reply.segments.last(where: { $0.type == "HITAN" }) else { return nil }
         let reference = segment.text(2), text = segment.text(3)
         // The bank says so when it trusts the phone for now.
@@ -304,7 +329,7 @@ public actor FinTSDialog {
         digits.count == 8 ? "\(digits.prefix(4))-\(digits.dropFirst(4).prefix(2))-\(digits.suffix(2))" : ""
     }
 
-    private static func stamp(_ date: Date) -> (day: String, time: String) {
+    static func stamp(_ date: Date) -> (day: String, time: String) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .gmt
         let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
@@ -313,7 +338,7 @@ public actor FinTSDialog {
     }
 
     /// Signs and wraps the questions, sends them, and reads the answer.
-    private func ask(_ questions: [FinTSSegment], tan: String = "") async throws -> Reply {
+    func ask(_ questions: [FinTSSegment], tan: String = "") async throws -> Reply {
         message += 1
         let now = Self.stamp(clock.now()), function = access.method?.id ?? "999", check = String(1_000_000 + Int(clock.now().timeIntervalSince1970) % 8_999_999)
         let profile: [FinTSSegment.Element] = ["PIN", access.method == nil ? "1" : "2"]
@@ -364,6 +389,8 @@ public actor FinTSDialog {
         if numbers.contains("9942") || numbers.contains("9910") { throw FinTSTrouble.wrongPin }
         if numbers.contains("9941") { throw FinTSTrouble.wrongTan }
         if numbers.contains("9078") || errors.contains(where: { $0.text.localizedCaseInsensitiveContains("registrier") }) { throw FinTSTrouble.unknownProduct }
+        // The bank has the same one already, and does not say what became of it.
+        if numbers.contains("9390") { throw FinTSTrouble.uncertain }
         // The first one often only says that there are others.
         throw FinTSTrouble.refused(errors.map(\.text).last { !$0.isEmpty } ?? errors[0].code)
     }
