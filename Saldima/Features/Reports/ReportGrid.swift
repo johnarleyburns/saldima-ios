@@ -32,7 +32,7 @@ struct ReportGrid: View {
                 .accessibilityHidden(true)
                 ForEach(rows) { row in
                     GridRow(alignment: .firstTextBaseline) {
-                        pinned(name(row))
+                        pinned(name(row).frame(width: nameWidth + room(beside: row), alignment: .leading))
                         ForEach(Array(row.amounts.enumerated()), id: \.offset) { index, amount in
                             Text(amount).font(.saldimaRowAmount).multilineTextAlignment(.trailing).fixedSize()
                                 .accessibilityLabel(Text(verbatim: [row.title, columns.indices.contains(index) ? columns[index] : "", amount].joined(separator: ", ")))
@@ -44,6 +44,11 @@ struct ReportGrid: View {
             }
             .padding(.vertical, Spacing.xs)
         }
+    }
+
+    /// A heading without amounts may go on over the empty columns, so that no long word breaks.
+    private func room(beside row: ReportModel.Row) -> CGFloat {
+        row.isHeading && row.amounts.allSatisfy(\.isEmpty) ? titleWidth * CGFloat(min(columns.count, 2)) : 0
     }
 
     @ViewBuilder private func name(_ row: ReportModel.Row) -> some View {
