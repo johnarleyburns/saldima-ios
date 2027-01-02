@@ -69,6 +69,7 @@ Tài sản, nợ phải trả và vốn có số dư vào bất kỳ ngày nào.
 - Càng ít tài khoản càng dễ giữ. Hãy thêm khi bạn muốn thấy tổng của nó trong báo cáo.
 - Tài khoản chỉ dùng để nhóm thì không nhận giao dịch.
 - Hãy ẩn những gì không còn dùng. Lịch sử của nó vẫn còn.
+Trên trang của một tài khoản, {{Filter}} chỉ hiện một số ngày, số tiền hoặc từ, sắp xếp bút toán theo cách khác và thêm bút toán của các tài khoản bên trong.
 {{Add starting accounts…}}, trong menu của {{All accounts}}, thêm các tài khoản cho một phần khác trong cuộc sống của bạn, chẳng hạn một doanh nghiệp hay căn nhà cho thuê. Những gì bạn đang có giữ nguyên.
 @ kinds, limits, merge
 
@@ -135,6 +136,7 @@ Bạn cũng có thể mở bất kỳ bút toán nào và chạm {{Add photo}}.
 Mở {{Find}} và gõ.
 - Tên, ghi nhớ, ghi chú hoặc số sẽ tìm ra bút toán: "ngũ kim", "1042".
 - Một số tiền sẽ tìm ra mọi bút toán có số đó: "31.98".
+- Tên, số hoặc một dòng cũng tìm được khách hàng, nhà cung cấp hoặc hóa đơn.
 - Những từ như "thuế bán hàng" sẽ tìm ra trang làm việc đó, báo cáo và phần trợ giúp này.
 Bộ lọc ở trên cùng thu hẹp bút toán theo tài khoản, thời gian, số tiền từ và đến, và đã đối chiếu hay chưa. Bạn có thể dùng mà không cần gõ gì.
 @ change
@@ -187,6 +189,15 @@ Hầu hết ngân hàng yêu cầu xác nhận lại sau vài tháng. Đó là q
 Bạn có thể nhập các tệp chồng ngày lên nhau. Những gì đã có từ trước sẽ được loại ra.
 > Nếu bạn chỉ có PDF, trợ lý có thể đọc bằng khóa của chính bạn. Saldima kiểm tra mọi thứ khớp với số dư cuối kỳ đến từng xu. Nếu không khớp, không lấy gì cả.
 @ review, reconcile, assistant, year
+
+## entries-import | Chuyển sổ của bạn từ chương trình khác | importEntries
+? quicken, qif, công ty chứng khoán, cổ phiếu, chuyển, đổi
+1. Trong chương trình kia, hãy xuất mọi thứ dưới dạng QIF. Từ công ty chứng khoán, hãy tải tệp OFX hoặc QFX.
+2. Trong {{More}}, chạm vào {{Import entries}} rồi chọn tệp.
+3. Xem các tài khoản trong tệp. Chạm vào một tài khoản để đặt nó vào tài khoản khác trong sổ của bạn.
+4. Chạm vào {{Add}}.
+Danh mục, bút toán chia nhỏ và cổ phiếu đều được đưa vào. Một lần chuyển khoản chỉ tính một lần, và những gì đã có trong sổ sẽ được bỏ qua.
+@ import, open, shares
 
 ## review | Sắp xếp giao dịch mới | -
 ? phân loại, hộp thư, xác nhận, hạng mục, đang chờ, gợi ý
@@ -402,6 +413,13 @@ Thuế mà khách hàng trả cho bạn không phải là thu nhập của bạn
 - Nếu không, thuế là một phần giá của món hàng.
 > Hãy chuyển tiền thuế vào tài khoản tiết kiệm ngay khi thu được. Như vậy đến hạn là có sẵn.
 @ invoice, bill, taxes
+
+## german-vat | Tờ khai VAT của Đức | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. Trong {{Reports}}, mở {{German VAT return}} rồi chạm vào {{Accounts on the form}}.
+2. Chọn số trên biểu mẫu cho từng tài khoản, ví dụ 81 cho doanh thu chịu 19 % và 66 cho thuế đầu vào.
+3. Chọn tháng hoặc quý, rồi nhập số tiền vào Mein ELSTER. Saldima không gửi gì cho cơ quan thuế.
+@ sales-tax, german-bank
 
 ## employee | Hoàn lại tiền nhân viên đã chi | employees
 ? báo cáo chi phí, hoàn tiền, phiếu, công tác, số km, thẻ công ty

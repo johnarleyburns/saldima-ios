@@ -67,6 +67,7 @@ Per cambiare un conto, tieni il dito su di esso nell’elenco e tocca {{Edit acc
 - Pochi conti sono più facili da tenere. Aggiungine uno quando vuoi vederne il totale in un resoconto.
 - Un conto che serve solo a raggruppare gli altri non riceve movimenti.
 - Nascondi ciò che non usi più. La sua storia resta.
+Nella pagina di un conto, {{Filter}} mostra solo certi giorni, importi o parole, ordina le registrazioni in un altro modo e aggiunge quelle dei conti al suo interno.
 {{Add starting accounts…}}, nel menu di {{All accounts}}, aggiunge conti per un’altra parte della tua vita, come un’attività o una casa in affitto. Quello che hai resta com’è.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Puoi anche aprire qualsiasi movimento e toccare {{Add photo}}.
 Apri {{Find}} e scrivi.
 - Un nome, un promemoria, una nota o un numero trova dei movimenti: «ferramenta», «1042».
 - Un importo trova tutti i movimenti che lo hanno: «31,98».
+- Un nome, un numero o una riga trova anche un cliente, un fornitore o una fattura.
 - Parole come «imposte» trovano la pagina che se ne occupa, il resoconto e questo aiuto.
 Il filtro in alto restringe i movimenti a un conto, un periodo, un importo da e a, e a seconda che siano riconciliati. Funziona anche senza scrivere nulla.
 @ change
@@ -185,6 +187,15 @@ Quasi tutte le banche chiedono una nuova conferma dopo alcuni mesi. È una loro 
 I file possono sovrapporsi. Ciò che era già arrivato viene lasciato fuori.
 > Se hai solo un PDF, può leggerlo un assistente, con la tua chiave. Saldima controlla al centesimo che tutto dia il saldo finale. Se non è così, non prende nulla.
 @ review, reconcile, assistant, year
+
+## entries-import | Portare i tuoi libri da un altro programma | importEntries
+? quicken, qif, broker, azioni, passaggio, cambiare
+1. Nell’altro programma esporta tutto come QIF. Da un broker scarica un file OFX o QFX.
+2. In {{More}} tocca {{Import entries}} e scegli il file.
+3. Guarda i conti nel file. Toccane uno per metterlo in un altro conto del tuo libro.
+4. Tocca {{Add}}.
+Categorie, registrazioni suddivise e azioni vengono ripresi. Un giroconto conta una volta, e ciò che è già nel tuo libro viene tralasciato.
+@ import, open, shares
 
 ## review | Sistemare i nuovi movimenti | -
 ? classificare, in arrivo, confermare, categoria, in sospeso, suggerimento
@@ -400,6 +411,13 @@ L’imposta che i clienti ti pagano non è un tuo ricavo. La tieni per il fisco.
 - Altrimenti fa parte di quanto è costata la cosa.
 > Metti da parte l’imposta appena arriva. Così c’è quando scade.
 @ invoice, bill, taxes
+
+## german-vat | La dichiarazione IVA tedesca | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. In {{Reports}} apri {{German VAT return}} e tocca {{Accounts on the form}}.
+2. Scegli per ogni conto il numero del modulo, per esempio 81 per le vendite al 19 % e 66 per l’IVA a credito.
+3. Scegli il mese o il trimestre e scrivi gli importi in Mein ELSTER. Saldima non invia nulla all’ufficio delle imposte.
+@ sales-tax, german-bank
 
 ## employee | Rimborsare ciò che ha speso un dipendente | employees
 ? nota spese, rimborso, trasferta, chilometri, carta aziendale

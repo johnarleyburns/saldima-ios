@@ -67,6 +67,7 @@ Egy számla módosításához tartsa rajta az ujját a listában, és koppintson
 - Kevesebb számlát könnyebb vezetni. Akkor vegyen fel újat, ha az összegét jelentésben szeretné látni.
 - Az a számla, amely csak másokat fog össze, maga nem fogad tranzakciót.
 - Rejtse el, amit már nem használ. A múltja megmarad.
+Egy számla oldalán a {{Filter}} csak bizonyos napokat, összegeket vagy szavakat mutat, másképp rendezi a tételeket, és hozzáveszi a benne lévő számlákéit.
 Az {{All accounts}} menüjében az {{Add starting accounts…}} számlákat ad hozzá élete egy másik részéhez, például egy vállalkozáshoz vagy egy bérbe adott házhoz. Ami már megvan, az úgy marad.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ A {{Linked files and pages}} felsorol minden tételt és számlát, amelyhez web
 Nyissa meg ezt: {{Find}}, és írjon be valamit.
 - Név, feljegyzés, megjegyzés vagy szám tételeket talál: "szerszám", "1042".
 - Összeg minden ilyen összegű tételt megtalál: "31.98".
+- Egy név, szám vagy sor megtalál egy ügyfelet, beszállítót vagy számlát is.
 - Az olyan szavak, mint a "forgalmi adó", megtalálják az oldalt, ahol ez intézhető, a jelentést és ezt a súgót.
 A felül lévő szűrő számlára, időszakra, összeghatárokra és arra szűkít, hogy egyeztették-e a tételt. Beírás nélkül is használható.
 @ change
@@ -185,6 +187,15 @@ A legtöbb bank néhány hónap múlva újra megerősítést kér. Ez az ő szab
 Egymást átfedő fájlokat is importálhat. Ami már megvolt, kimarad.
 > Ha csak PDF-je van, azt a saját kulcsával egy segítő el tudja olvasni. A Saldima ellenőrzi, hogy minden fillérre kiadja-e a záró egyenleget. Ha nem, semmi sem kerül át.
 @ review, reconcile, assistant, year
+
+## entries-import | Hozd át a könyveidet egy másik programból | importEntries
+? quicken, qif, bróker, részvények, költözés, váltás
+1. A másik programban exportálj mindent QIF-ként. Brókertől OFX vagy QFX fájlt tölts le.
+2. A {{More}} alatt koppints erre: {{Import entries}}, és válaszd ki a fájlt.
+3. Nézd meg a fájl számláit. Koppints az egyikre, hogy a könyved egy másik számlájába tedd.
+4. Koppints erre: {{Add}}.
+A kategóriák, a megosztott tételek és a részvények is átjönnek. Egy átvezetés egyszer számít, és ami már a könyvedben van, kimarad.
+@ import, open, shares
 
 ## review | Új tranzakciók besorolása | -
 ? kategorizálás, beérkező, megerősítés, kategória, függő, javaslat
@@ -400,6 +411,13 @@ Az adó, amelyet az ügyfelek Önnek fizetnek, nem az Ön bevétele. Az adóhiva
 - Ha nem, az adó a dolog bekerülési értékének része.
 > Vezesse át az adót megtakarítási számlára, ahogy befolyik. Így ott lesz, amikor esedékes.
 @ invoice, bill, taxes
+
+## german-vat | A német áfabevallás | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. A {{Reports}} alatt nyisd meg ezt: {{German VAT return}}, és koppints erre: {{Accounts on the form}}.
+2. Válaszd ki minden számlához az űrlap számát, például 81 a 19 %-os eladásokhoz és 66 az előzetes áfához.
+3. Válaszd ki a hónapot vagy a negyedévet, és írd be az összegeket a Mein ELSTER oldalán. A Saldima semmit nem küld az adóhatóságnak.
+@ sales-tax, german-bank
 
 ## employee | Egy alkalmazott költésének megtérítése | employees
 ? költségelszámolás, megtérítés, bizonylat, utazás, kilométer, céges kártya

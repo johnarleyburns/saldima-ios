@@ -69,6 +69,7 @@ Norėdami pakeisti sąskaitą, sąraše palaikykite ant jos pirštą ir bakstel�
 - Mažiau sąskaitų lengviau tvarkyti. Pridėkite, kai norite matyti jos sumą ataskaitoje.
 - Sąskaita, kuri tik grupuoja kitas, pati operacijų nepriima.
 - Paslėpkite tai, ko nebenaudojate. Istorija lieka.
+Sąskaitos puslapyje {{Filter}} rodo tik tam tikras dienas, sumas ar žodžius, kitaip rikiuoja įrašus ir prideda viduje esančių sąskaitų įrašus.
 {{Add starting accounts…}}, esantis {{All accounts}} meniu, prideda sąskaitų kitai jūsų gyvenimo daliai, pavyzdžiui, verslui arba nuomojamam namui. Tai, ką turite, lieka kaip yra.
 @ kinds, limits, merge
 
@@ -135,6 +136,7 @@ Taip pat galite atverti bet kurį įrašą ir ten bakstelėti {{Add photo}}.
 Atverkite {{Find}} ir rašykite.
 - Pavadinimas, užrašas, pastaba arba numeris randa įrašus: "ūkinės prekės", "1042".
 - Suma randa kiekvieną įrašą su ja: "31.98".
+- Pavadinimas, numeris arba eilutė randa ir klientą, tiekėją ar sąskaitą faktūrą.
 - Žodžiai, pavyzdžiui, "pardavimo mokestis", randa tai atliekantį puslapį, ataskaitą ir šią pagalbą.
 Filtras viršuje susiaurina įrašus pagal sąskaitą, laiką, sumą nuo ir iki bei ar jie suderinti. Jį galima naudoti nieko nerašant.
 @ change
@@ -187,6 +189,15 @@ Dauguma bankų po kelių mėnesių prašo patvirtinti iš naujo. Tokia jų taisy
 Galite importuoti ir persidengiančius failus. Kas jau buvo anksčiau, praleidžiama.
 > Jei turite tik PDF, jį su jūsų raktu gali perskaityti asistentas. „Saldima“ patikrina, ar viskas cento tikslumu sutampa su pabaigos likučiu. Jei ne, nieko nepaimama.
 @ review, reconcile, assistant, year
+
+## entries-import | Perkelk savo knygas iš kitos programos | importEntries
+? quicken, qif, brokeris, akcijos, perkėlimas, keisti
+1. Kitoje programoje viską eksportuok kaip QIF. Iš brokerio atsisiųsk OFX arba QFX failą.
+2. Skiltyje {{More}} bakstelėk {{Import entries}} ir pasirink failą.
+3. Peržiūrėk sąskaitas faile. Bakstelėk vieną, kad įdėtum ją į kitą savo knygos sąskaitą.
+4. Bakstelėk {{Add}}.
+Kategorijos, padalyti įrašai ir akcijos ateina kartu. Pervedimas skaičiuojamas vieną kartą, o kas jau yra tavo knygoje, praleidžiama.
+@ import, open, shares
 
 ## review | Rūšiuoti naujas operacijas | -
 ? kategorizuoti, gauta, patvirtinti, kategorija, laukia, pasiūlymas
@@ -402,6 +413,13 @@ Mokestis, kurį jums sumoka klientai, nėra jūsų pajamos. Jį laikote mokesči
 - Jei ne, jis yra daikto kainos dalis.
 > Gavę mokestį, perkelkite jį į taupomąją sąskaitą. Tada jis bus, kai ateis laikas mokėti.
 @ invoice, bill, taxes
+
+## german-vat | Vokietijos PVM deklaracija | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. Skiltyje {{Reports}} atidaryk {{German VAT return}} ir bakstelėk {{Accounts on the form}}.
+2. Kiekvienai sąskaitai pasirink formos numerį, pavyzdžiui, 81 pardavimams su 19 % ir 66 pirkimo PVM.
+3. Pasirink mėnesį arba ketvirtį ir įvesk sumas į „Mein ELSTER“. „Saldima“ mokesčių inspekcijai nieko nesiunčia.
+@ sales-tax, german-bank
 
 ## employee | Grąžinti darbuotojo išleistus pinigus | employees
 ? išlaidų ataskaita, kompensavimas, komandiruotė, rida, įmonės kortelė

@@ -94,6 +94,13 @@ public struct VatLine: Equatable, Sendable, Identifiable {
     private static let known = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { one, _ in one })
     public static func of(_ number: Int) -> VatLine? { known[number] }
 
+    /// What the form calls its sums, by their rows, and its columns.
+    public static let sums = [
+        37: "Umsatzsteuer", 45: "Verbleibender Betrag", 48: "Umsatzsteuer-Vorauszahlung/\u{DC}berschuss",
+        50: "83  Verbleibende Umsatzsteuer-Vorauszahlung/Verbleibender \u{DC}berschuss",
+    ]
+    public static let rowWord = "Zeile", numberWord = "Kennzahl"
+
     public static let sections: [(letter: Character, name: String)] = [
         ("A", "Steuerpflichtige Lieferungen, sonstige Leistungen und unentgeltliche Wertabgaben"), ("B", "Steuerfreie Lieferungen, sonstige Leistungen und unentgeltliche Wertabgaben"),
         ("C", "Innergemeinschaftliche Erwerbe"), ("D", "Leistungsempf\u{E4}nger als Steuerschuldner (\u{A7} 13b UStG)"), ("E", "Erg\u{E4}nzende Angaben zu Ums\u{E4}tzen"),

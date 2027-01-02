@@ -133,7 +133,7 @@ public enum Feature: String, CaseIterable, Identifiable, Sendable {
         case .scheduled: say("recurring, repeat, loan, mortgage, since last run")
         case .budget: say("plan, forecast")
         case .loan: say("mortgage, interest, payment, repayment, present value, future value")
-        case .importEntries: say("Quicken, QIF, broker, shares, move from another program, categories")
+        case .importEntries: say("Quicken, QIF, broker, shares, move, categories")
         case .reconcile: say("statement, tick off")
         case .checks: say("cheque")
         case .banks: say("SimpleFIN, link a bank, refresh")

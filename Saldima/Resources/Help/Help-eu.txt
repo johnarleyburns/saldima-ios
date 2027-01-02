@@ -69,6 +69,7 @@ Kontu bat aldatzeko, eduki hatza haren gainean zerrendan eta ukitu {{Edit accoun
 - Kontu gutxiago errazago eramaten dira. Gehitu bat haren guztizkoa txosten batean ikusi nahi duzunean.
 - Besteak bakarrik taldekatzen dituen kontu batek ez du berak transakziorik hartzen.
 - Ezkutatu gehiago erabiltzen ez duzuna. Historia geratzen da.
+Kontu baten orrian, {{Filter}} aukerak egun, zenbateko edo hitz jakin batzuk bakarrik erakusten ditu, idazpenak beste era batera ordenatzen ditu eta barruko kontuenak gehitzen ditu.
 {{All accounts}} menuko {{Add starting accounts…}} aukerak zure bizitzako beste atal baterako kontuak gehitzen ditu, adibidez negozio baterako edo alokatutako etxe baterako. Duzuna dagoen bezala geratzen da.
 @ kinds, limits, merge
 
@@ -135,6 +136,7 @@ Edozein idazpen ireki eta han {{Add photo}} ere uki dezakezu.
 Ireki {{Find}} eta idatzi.
 - Izen batek, ohar batek edo zenbaki batek idazpenak aurkitzen ditu: "burdindegia", "1042".
 - Zenbateko batek hori duten idazpen guztiak aurkitzen ditu: "31.98".
+- Izen batek, zenbaki batek edo lerro batek bezero bat, hornitzaile bat edo faktura bat ere aurkitzen du.
 - "salmenta-zerga" bezalako hitzek hori egiten duen orria, txostena eta laguntza hau aurkitzen dituzte.
 Goiko iragazkiak kontu batera, denbora batera, zenbateko-tarte batera eta berdinkatuta dauden ala ez mugatzen ditu idazpenak. Ezer idatzi gabe ere erabil dezakezu.
 @ change
@@ -187,6 +189,15 @@ Banku gehienek hilabete batzuen ondoren berriro berresteko eskatzen dute. Hori d
 Gainjartzen diren fitxategiak inporta ditzakezu. Lehendik etorritakoa kanpoan uzten da.
 > PDF bat bakarrik baduzu, laguntzaile batek irakur dezake, zure gakoarekin. Saldimak dena azken saldoarekin zentimoraino bat datorrela egiaztatzen du. Bat ez badator, ez da ezer hartzen.
 @ review, reconcile, assistant, year
+
+## entries-import | Ekarri zure liburuak beste programa batetik | importEntries
+? quicken, qif, artekaria, akzioak, aldaketa, aldatu
+1. Beste programan, esportatu dena QIF gisa. Artekari batetik, deskargatu OFX edo QFX fitxategi bat.
+2. {{More}} atalean, ukitu {{Import entries}} eta aukeratu fitxategia.
+3. Begiratu fitxategiko kontuak. Ukitu bat zure liburuko beste kontu batean jartzeko.
+4. Ukitu {{Add}}.
+Kategoriak, zatitutako idazpenak eta akzioak ere badatoz. Transferentzia bat behin zenbatzen da, eta zure liburuan dagoena kanpoan geratzen da.
+@ import, open, shares
 
 ## review | Sailkatu transakzio berriak | -
 ? kategorizatu, sarrera-ontzia, berretsi, kategoria, zain, proposamena
@@ -402,6 +413,13 @@ Bezeroek ordaintzen dizuten zerga ez da zure sarrera. Zerga-bulegoarentzat gorde
 - Itzultzen ez badizute, gauzak kostatu zuenaren zati bat da.
 > Eraman zerga aurrezki-kontu batera sartu ahala. Horrela han egongo da ordaindu behar denean.
 @ invoice, bill, taxes
+
+## german-vat | Alemaniako BEZaren aitorpena | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. {{Reports}} atalean, ireki {{German VAT return}} eta ukitu {{Accounts on the form}}.
+2. Aukeratu kontu bakoitzerako inprimakiko zenbakia, adibidez 81 % 19ko salmentetarako eta 66 jasandako BEZerako.
+3. Aukeratu hilabetea edo hiruhilekoa, eta idatzi zenbatekoak Mein ELSTER atarian. Saldimak ez dio ezer bidaltzen ogasunari.
+@ sales-tax, german-bank
 
 ## employee | Itzuli langile batek gastatutakoa | employees
 ? gastu-txostena, itzulketa, orria, bidaia, kilometroak, enpresako txartela

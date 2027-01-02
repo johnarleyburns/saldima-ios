@@ -67,6 +67,7 @@ Kun haluat muuttaa tiliä, pidä sormea sen päällä luettelossa ja napauta {{E
 - Muutamaa tiliä on helpompi pitää. Lisää tili, kun haluat nähdä sen summan raportissa.
 - Tilillä, joka vain kokoaa muita, ei ole omia tapahtumia.
 - Piilota se, mitä et enää käytä. Sen historia säilyy.
+Tilin sivulla {{Filter}} näyttää vain tietyt päivät, summat tai sanat, järjestää viennit toisin ja ottaa mukaan sisällä olevien tilien viennit.
 {{Add starting accounts…}}, kohdan {{All accounts}} valikossa, lisää tilejä elämäsi toiselle osalle, esimerkiksi yritykselle tai vuokra-asunnolle. Se, mitä sinulla on, pysyy ennallaan.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Voit myös avata minkä tahansa viennin ja napauttaa siellä {{Add photo}}.
 Avaa {{Find}} ja kirjoita.
 - Nimi, muistiinpano, huomautus tai numero löytää vientejä: ”rautakauppa”, ”1042”.
 - Summa löytää jokaisen viennin, jossa se on: ”31,98”.
+- Nimi, numero tai rivi löytää myös asiakkaan, toimittajan tai laskun.
 - Sanat kuten ”arvonlisävero” löytävät sivun, joka hoitaa sen, raportin ja tämän ohjeen.
 Yläreunan suodatin rajaa viennit tiliin, aikaan, summaan mistä mihin ja siihen, onko ne täsmäytetty. Voit käyttää sitä kirjoittamatta mitään.
 @ change
@@ -185,6 +187,15 @@ Useimmat pankit pyytävät vahvistuksen uudelleen joidenkin kuukausien kuluttua.
 Voit tuoda päällekkäisiä tiedostoja. Jo aiemmin tullut jätetään pois.
 > Jos sinulla on vain PDF, avustaja voi lukea sen omalla avaimellasi. Saldima tarkistaa, että kaikki täsmää loppusaldoon sentilleen. Jos ei täsmää, mitään ei oteta.
 @ review, reconcile, assistant, year
+
+## entries-import | Tuo kirjasi toisesta ohjelmasta | importEntries
+? quicken, qif, välittäjä, osakkeet, siirto, vaihtaa
+1. Vie toisessa ohjelmassa kaikki QIF-muodossa. Lataa välittäjältä OFX- tai QFX-tiedosto.
+2. Napauta kohdassa {{More}} {{Import entries}} ja valitse tiedosto.
+3. Katso tiedoston tilejä. Napauta tiliä, jos haluat panna sen toiseen tiliin kirjassasi.
+4. Napauta {{Add}}.
+Luokat, jaetut viennit ja osakkeet tulevat mukana. Tilisiirto lasketaan kerran, ja kirjassasi jo oleva jätetään pois.
+@ import, open, shares
 
 ## review | Lajittele uudet tapahtumat | -
 ? luokittele, saapuneet, vahvista, luokka, odottaa, ehdotus
@@ -400,6 +411,13 @@ Asiakkaiden sinulle maksama vero ei ole tuloasi. Pidät sitä verottajalle.
 - Jos et saa, se on osa siitä, mitä asia maksoi.
 > Siirrä vero säästötilille sitä mukaa kuin se tulee. Silloin se on siellä, kun se pitää maksaa.
 @ invoice, bill, taxes
+
+## german-vat | Saksan arvonlisäveroilmoitus | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. Avaa kohdassa {{Reports}} {{German VAT return}} ja napauta {{Accounts on the form}}.
+2. Valitse kullekin tilille lomakkeen numero, esimerkiksi 81 myynnille 19 %:n verolla ja 66 ostojen verolle.
+3. Valitse kuukausi tai neljännes ja kirjoita summat palveluun Mein ELSTER. Saldima ei lähetä verottajalle mitään.
+@ sales-tax, german-bank
 
 ## employee | Maksa takaisin työntekijän kulut | employees
 ? matkalasku, korvaus, tosite, matka, kilometrikorvaus, yrityskortti

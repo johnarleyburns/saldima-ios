@@ -67,6 +67,7 @@ Bir hesabı değiştirmek için listede parmağınızı üzerinde tutun ve {{Edi
 - Az hesap tutmak daha kolaydır. Toplamını bir raporda görmek istediğinizde ekleyin.
 - Yalnızca başkalarını gruplayan bir hesap kendisi işlem almaz.
 - Artık kullanmadıklarınızı gizleyin. Geçmişi kalır.
+Bir hesabın sayfasında {{Filter}} yalnızca belirli günleri, tutarları ya da sözcükleri gösterir, kayıtları başka türlü sıralar ve içindeki hesaplarınkini ekler.
 {{Add starting accounts…}}, {{All accounts}} menüsünde, hayatınızın başka bir kısmı için hesaplar ekler, örneğin bir işletme ya da kiraya verilen bir ev. Var olanlar olduğu gibi kalır.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Herhangi bir kaydı açıp orada {{Add photo}} düğmesine de dokunabilirsiniz.
 {{Find}} sayfasını açın ve yazın.
 - Bir ad, bilgi notu, not ya da numara kayıtları bulur: "hırdavat", "1042".
 - Bir tutar, o tutardaki her kaydı bulur: "31.98".
+- Bir ad, numara ya da satır, müşteriyi, satıcıyı ya da faturayı da bulur.
 - "satış vergisi" gibi sözcükler bunu yapan sayfayı, raporu ve bu yardımı bulur.
 Üstteki filtre kayıtları bir hesaba, bir süreye, tutar aralığına ve mutabık olup olmadıklarına göre daraltır. Hiçbir şey yazmadan da kullanabilirsiniz.
 @ change
@@ -185,6 +187,15 @@ Saldima Alman bankalarıyla FinTS üzerinden doğrudan konuşur, arada hiçbir �
 Çakışan dosyaları içe aktarabilirsiniz. Önceden gelenler atlanır.
 > Elinizde yalnızca PDF varsa onu kendi anahtarınızla bir yardımcı okuyabilir. Saldima her şeyin kapanış bakiyesini kuruşu kuruşuna tuttuğunu denetler. Tutmuyorsa hiçbir şey alınmaz.
 @ review, reconcile, assistant, year
+
+## entries-import | Defterlerinizi başka bir programdan getirin | importEntries
+? quicken, qif, aracı kurum, hisse, taşınma, geçiş
+1. Öbür programda her şeyi QIF olarak dışa aktarın. Aracı kurumdan bir OFX ya da QFX dosyası indirin.
+2. {{More}} içinde {{Import entries}} seçeneğine dokunun ve dosyayı seçin.
+3. Dosyadaki hesaplara bakın. Defterinizdeki başka bir hesaba koymak için birine dokunun.
+4. {{Add}} düğmesine dokunun.
+Kategoriler, bölünmüş kayıtlar ve hisseler de gelir. Bir aktarım bir kez sayılır ve defterinizde zaten olan atlanır.
+@ import, open, shares
 
 ## review | Yeni işlemleri sınıflandırın | -
 ? kategorile, gelen kutusu, onayla, kategori, bekleyen, öner
@@ -400,6 +411,13 @@ Müşterilerin size ödediği vergi geliriniz değildir. Onu vergi dairesi için
 - Almıyorsanız vergi, malın maliyetinin parçasıdır.
 > Vergiyi geldikçe bir birikim hesabına aktarın. Böylece vadesi geldiğinde orada olur.
 @ invoice, bill, taxes
+
+## german-vat | Almanya KDV beyannamesi | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. {{Reports}} içinde {{German VAT return}} raporunu açın ve {{Accounts on the form}} seçeneğine dokunun.
+2. Her hesap için formdaki numarayı seçin, örneğin % 19 satışlar için 81, indirilecek vergi için 66.
+3. Ayı ya da üç aylık dönemi seçin ve tutarları Mein ELSTER’e yazın. Saldima vergi dairesine hiçbir şey göndermez.
+@ sales-tax, german-bank
 
 ## employee | Bir personelin harcadığını geri ödeyin | employees
 ? masraf raporu, geri ödeme, alındı, seyahat, kilometre, şirket kartı

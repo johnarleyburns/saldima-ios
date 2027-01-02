@@ -67,6 +67,7 @@ Para cambiar una cuenta, mantén el dedo sobre ella en la lista y toca {{Edit ac
 - Pocas cuentas son más fáciles de llevar. Añade una cuando quieras ver su total en un informe.
 - Una cuenta que solo agrupa a otras no recibe movimientos.
 - Oculta lo que ya no uses. Su historia se conserva.
+En la página de una cuenta, {{Filter}} muestra solo ciertos días, importes o palabras, ordena los asientos de otra forma y añade los de las cuentas que contiene.
 {{Add starting accounts…}}, en el menú de {{All accounts}}, añade cuentas para otra parte de tu vida, como un negocio o una casa alquilada. Lo que tienes se queda como está.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ También puedes abrir cualquier asiento y tocar {{Add photo}}.
 Abre {{Find}} y escribe.
 - Un nombre, una nota o un número encuentra asientos: «ferretería», «1042».
 - Un importe encuentra todos los asientos que lo tienen: «31,98».
+- Un nombre, un número o una línea encuentra también un cliente, un proveedor o una factura.
 - Palabras como «impuestos» encuentran la página correspondiente, el informe y esta ayuda.
 El filtro de arriba limita los asientos a una cuenta, un tiempo, un importe desde y hasta, y a si están conciliados. Funciona también sin escribir nada.
 @ change
@@ -185,6 +187,15 @@ La mayoría de los bancos pide confirmar de nuevo pasados unos meses. Es su norm
 Los archivos pueden solaparse. Lo que ya llegó antes se deja fuera.
 > Si solo tienes un PDF, puede leerlo un asistente, con tu propia clave. Saldima comprueba al céntimo que todo sume el saldo final. Si no, no se toma nada.
 @ review, reconcile, assistant, year
+
+## entries-import | Traer tus libros de otro programa | importEntries
+? quicken, qif, bróker, acciones, traslado, cambiar
+1. En el otro programa, exporta todo como QIF. De un bróker, descarga un archivo OFX o QFX.
+2. En {{More}}, toca {{Import entries}} y elige el archivo.
+3. Mira las cuentas del archivo. Toca una para ponerla en otra cuenta de tu libro.
+4. Toca {{Add}}.
+Las categorías, los asientos divididos y las acciones también pasan. Una transferencia cuenta una vez, y lo que ya está en tu libro se omite.
+@ import, open, shares
 
 ## review | Clasificar movimientos nuevos | -
 ? categorizar, entrada, confirmar, categoría, pendiente, sugerencia
@@ -400,6 +411,13 @@ El impuesto que te pagan los clientes no es tu ingreso. Lo guardas para Hacienda
 - Si no, forma parte de lo que costó la cosa.
 > Pasa el impuesto a una cuenta de ahorro según llegue. Así estará ahí cuando venza.
 @ invoice, bill, taxes
+
+## german-vat | La declaración de IVA alemana | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. En {{Reports}}, abre {{German VAT return}} y toca {{Accounts on the form}}.
+2. Elige para cada cuenta el número del formulario, como 81 para ventas al 19 % y 66 para el IVA soportado.
+3. Elige el mes o el trimestre y escribe los importes en Mein ELSTER. Saldima no envía nada a Hacienda.
+@ sales-tax, german-bank
 
 ## employee | Devolver a un empleado lo que gastó | employees
 ? nota de gastos, reembolso, dietas, viaje, kilometraje, tarjeta de empresa

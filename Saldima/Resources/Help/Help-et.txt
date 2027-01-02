@@ -69,6 +69,7 @@ Konto muutmiseks hoia loendis sõrme selle peal ja puuduta {{Edit account}}. Sea
 - Vähem kontosid on lihtsam pidada. Lisa konto siis, kui tahad selle kogusummat aruandes näha.
 - Konto, mis ainult rühmitab teisi, ise tehinguid ei võta.
 - Peida see, mida enam ei kasuta. Selle ajalugu jääb alles.
+Konto lehel näitab {{Filter}} ainult teatud päevi, summasid või sõnu, järjestab kanded teisiti ja lisab sees olevate kontode omad.
 {{Add starting accounts…}}, menüüs {{All accounts}}, lisab kontosid sinu elu mõne muu osa jaoks, näiteks ettevõttele või üürimajale. See, mis sul on, jääb, nagu on.
 @ kinds, limits, merge
 
@@ -135,6 +136,7 @@ Võid ka avada ükskõik millise kande ja puudutada seal {{Add photo}}.
 Ava {{Find}} ja kirjuta.
 - Nimi, märge, märkus või number leiab kandeid: "ehituspood", "1042".
 - Summa leiab iga kande, milles see on: "31.98".
+- Nimi, number või rida leiab ka kliendi, hankija või arve.
 - Sõnad nagu "müügimaks" leiavad lehe, mis seda teeb, aruande ja selle abi.
 Ülaosas olev filter kitsendab kandeid konto, aja, summa alates ja kuni ning selle järgi, kas need on kooskõlastatud. Seda saab kasutada ka midagi kirjutamata.
 @ change
@@ -187,6 +189,15 @@ Enamik panku palub mõne kuu pärast uuesti kinnitada. Selline on nende reegel.
 Võid importida kattuvaid faile. Varem tulnu jäetakse välja.
 > Kui sul on ainult PDF, saab assistent selle sinu enda võtmega lugeda. Saldima kontrollib, et kõik klapiks lõppsaldoga sendi täpsusega. Kui ei klapi, ei võeta midagi.
 @ review, reconcile, assistant, year
+
+## entries-import | Too oma raamatud teisest programmist | importEntries
+? quicken, qif, maakler, aktsiad, kolimine, vahetus
+1. Ekspordi teises programmis kõik QIF-ina. Maaklerilt laadi alla OFX- või QFX-fail.
+2. Puuduta jaotises {{More}} valikut {{Import entries}} ja vali fail.
+3. Vaata faili kontosid. Puuduta kontot, et panna see oma raamatus teise konto alla.
+4. Puuduta {{Add}}.
+Kategooriad, jagatud kanded ja aktsiad tulevad kaasa. Ülekanne loeb üks kord ja see, mis on juba sinu raamatus, jäetakse välja.
+@ import, open, shares
 
 ## review | Korrasta uued tehingud | -
 ? kategoriseerimine, postkast, kinnitamine, kategooria, ootel, soovitus
@@ -402,6 +413,13 @@ Maks, mille kliendid sulle maksavad, pole sinu tulu. Hoiad seda maksuameti jaoks
 - Kui ei saa, on see osa asja hinnast.
 > Vii maks säästukontole, kui see laekub. Siis on see tähtpäeval olemas.
 @ invoice, bill, taxes
+
+## german-vat | Saksa käibemaksudeklaratsioon | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. Ava jaotises {{Reports}} {{German VAT return}} ja puuduta {{Accounts on the form}}.
+2. Vali igale kontole vormi number, näiteks 81 müügile 19 % maksuga ja 66 sisendkäibemaksule.
+3. Vali kuu või kvartal ja kirjuta summad Mein ELSTERisse. Saldima ei saada maksuametile midagi.
+@ sales-tax, german-bank
 
 ## employee | Maksa tagasi, mida töötaja kulutas | employees
 ? kuluaruanne, hüvitamine, reis, läbisõit, firmakaart

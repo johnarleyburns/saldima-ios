@@ -67,6 +67,7 @@ Para alterar uma conta, mantenha o dedo sobre ela na lista e toque em {{Edit acc
 - Poucas contas são mais fáceis de manter. Adicione uma quando quiser ver o seu total num relatório.
 - Uma conta que só agrupa outras não tem transações próprias.
 - Oculte o que já não usa. A história fica.
+Na página de uma conta, {{Filter}} mostra só certos dias, montantes ou palavras, ordena os lançamentos de outra forma e junta os das contas lá dentro.
 {{Add starting accounts…}}, no menu de {{All accounts}}, adiciona contas para outra parte da sua vida, como uma empresa ou uma casa arrendada. O que tem fica como está.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Também pode abrir qualquer lançamento e tocar aí em {{Add photo}}.
 Abra {{Find}} e escreva.
 - Um nome, uma nota ou um número encontra lançamentos: “ferragens”, “1042”.
 - Um montante encontra todos os lançamentos que o têm: “31,98”.
+- Um nome, um número ou uma linha encontra também um cliente, um fornecedor ou uma fatura.
 - Palavras como “IVA” encontram a página que trata disso, o relatório e esta ajuda.
 O filtro em cima limita os lançamentos a uma conta, a um período, a um montante de e até, e a se foram reconciliados. Pode usá-lo sem escrever nada.
 @ change
@@ -185,6 +187,15 @@ A maioria dos bancos pede nova confirmação passados alguns meses. É a regra d
 Pode importar ficheiros que se sobreponham. O que já veio antes é omitido.
 > Se só tem um PDF, um assistente pode lê-lo com a sua própria chave. A Saldima verifica se tudo bate certo com o saldo final ao cêntimo. Se não bater, nada é importado.
 @ review, reconcile, assistant, year
+
+## entries-import | Trazer os seus livros de outro programa | importEntries
+? quicken, qif, corretora, ações, mudança, trocar
+1. No outro programa, exporte tudo como QIF. De uma corretora, descarregue um ficheiro OFX ou QFX.
+2. Em {{More}}, toque em {{Import entries}} e escolha o ficheiro.
+3. Veja as contas no ficheiro. Toque numa para a pôr noutra conta do seu livro.
+4. Toque em {{Add}}.
+Categorias, lançamentos divididos e ações vêm também. Uma transferência conta uma vez, e o que já está no seu livro fica de fora.
+@ import, open, shares
 
 ## review | Arrume as novas transações | -
 ? categorizar, caixa de entrada, confirmar, categoria, pendentes, sugerir
@@ -400,6 +411,13 @@ O IVA que os clientes lhe pagam não é receita sua. Guarda-o para as finanças.
 - Se não, faz parte do que a coisa custou.
 > Passe o imposto para a poupança à medida que entra. Assim estará lá quando vencer.
 @ invoice, bill, taxes
+
+## german-vat | A declaração de IVA alemã | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. Em {{Reports}}, abra {{German VAT return}} e toque em {{Accounts on the form}}.
+2. Escolha para cada conta o número no formulário, como 81 para vendas a 19 % e 66 para o IVA dedutível.
+3. Escolha o mês ou o trimestre e escreva os montantes no Mein ELSTER. O Saldima não envia nada às finanças.
+@ sales-tax, german-bank
 
 ## employee | Reembolse o que um empregado gastou | employees
 ? relatório de despesas, reembolso, vale, viagem, quilómetros, cartão da empresa

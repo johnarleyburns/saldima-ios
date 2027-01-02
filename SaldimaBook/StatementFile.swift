@@ -56,7 +56,7 @@ public struct StatementFile: Codable, Equatable, Sendable {
             throw ImportFormatError(say("A PDF cannot be read here yet. Most banks also offer the same as CSV, OFX or QFX."))
         }
         guard EntryFile.need(data, named: name) != .must else {
-            throw ImportFormatError(say("This file holds shares, several accounts or whole entries. Take it in with Import entries, so that nothing gets lost."))
+            throw ImportFormatError(say("This file holds shares or several accounts. Take it in with Import entries, so that nothing gets lost."))
         }
         let result: ImportResult
         var isUnclear = false, balance: Balance?, opening: Balance?

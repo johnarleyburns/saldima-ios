@@ -67,6 +67,7 @@ Saldima 使用的是副本。您的原文件不会改变，除非您让 Saldima 
 - 科目少一些更容易维护。想在报表中看到某项合计时，再添加一个。
 - 只用来归类其他科目的科目，本身不接受交易。
 - 不再使用的就隐藏起来，历史记录会保留。
+在科目页面上，{{Filter}}只显示特定的日期、金额或文字，以其他方式排列分录，并加入其下科目的分录。
 {{All accounts}}菜单中的{{Add starting accounts…}}可为生活的另一部分添加科目，例如一门生意或一套出租房。已有的保持不变。
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Saldima 使用的是副本。您的原文件不会改变，除非您让 Saldima 
 打开{{Find}}并输入。
 - 名称、摘要、备注或编号可以找到分录：“五金店”“1042”。
 - 金额可以找到所有该金额的分录：“31.98”。
+- 名称、编号或明细行也能找到客户、供应商或发票。
 - “销售税”这样的词可以找到相应的页面、报表和本帮助。
 顶部的筛选器可以按科目、时间、金额范围以及是否已对账来缩小范围。不输入任何文字也可以使用。
 @ change
@@ -185,6 +187,15 @@ Saldima 通过 FinTS 直接与德国银行通信，中间没有任何第三方�
 文件的时间段可以重叠，之前已有的会自动略过。
 > 如果只有 PDF，可以用您自己的密钥让助手读取。Saldima 会核对所有金额是否与期末余额分毫不差。如果不符，就什么也不采用。
 @ review, reconcile, assistant, year
+
+## entries-import | 从其他程序迁移账簿 | importEntries
+? quicken, qif, 券商, 股票, 迁移, 更换
+1. 在其他程序中，将全部内容导出为 QIF。从券商处下载 OFX 或 QFX 文件。
+2. 在{{More}}中，轻点{{Import entries}}并选择文件。
+3. 查看文件中的科目。轻点一个，可将其放入账簿中的另一个科目。
+4. 轻点{{Add}}。
+类别、拆分分录和股票都会一并导入。转账只计一次，账簿中已有的内容会略去。
+@ import, open, shares
 
 ## review | 整理新交易 | -
 ? 分类, 收件箱, 确认, 类别, 待处理, 建议
@@ -400,6 +411,13 @@ Saldima 通过 FinTS 直接与德国银行通信，中间没有任何第三方�
 - 如果不能，它就是所购物品成本的一部分。
 > 收到税款后立即转入储蓄账户，到期时钱就在那里。
 @ invoice, bill, taxes
+
+## german-vat | 德国增值税申报表 | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. 在{{Reports}}中，打开{{German VAT return}}并轻点{{Accounts on the form}}。
+2. 为每个科目选择表格上的编号，例如 19 % 的销售选 81，进项税选 66。
+3. 选择月份或季度，然后把金额填入 Mein ELSTER。Saldima 不会向税务局发送任何内容。
+@ sales-tax, german-bank
 
 ## employee | 报销员工的花费 | employees
 ? 报销单, 报销, 差旅, 里程, 公司卡

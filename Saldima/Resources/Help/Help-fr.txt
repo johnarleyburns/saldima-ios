@@ -67,6 +67,7 @@ Pour changer un compte, gardez le doigt dessus dans la liste et touchez {{Edit a
 - Peu de comptes, c’est plus facile à tenir. Ajoutez-en un quand vous voulez voir son total dans un rapport.
 - Un compte qui ne fait que regrouper les autres ne reçoit pas d’opérations.
 - Masquez ce qui ne sert plus. Son histoire reste.
+Sur la page d’un compte, {{Filter}} ne montre que certains jours, montants ou mots, classe les écritures autrement et ajoute celles des comptes qu’il contient.
 {{Add starting accounts…}}, dans le menu de {{All accounts}}, ajoute des comptes pour une autre partie de votre vie, comme une entreprise ou une maison louée. Ce que vous avez reste tel quel.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Vous pouvez aussi ouvrir n’importe quelle écriture et toucher {{Add photo}}.
 Ouvrez {{Find}} et tapez.
 - Un nom, un mémo, une note ou un numéro trouve des écritures : « quincaillerie », « 1042 ».
 - Un montant trouve toutes les écritures qui l’ont : « 31,98 ».
+- Un nom, un numéro ou une ligne trouve aussi un client, un fournisseur ou une facture.
 - Des mots comme « taxe » trouvent la page qui s’en occupe, le rapport et cette aide.
 Le filtre en haut limite les écritures à un compte, une durée, un montant de et à, et selon qu’elles sont rapprochées. Il marche aussi sans rien taper.
 @ change
@@ -185,6 +187,15 @@ La plupart des banques demandent une nouvelle confirmation après quelques mois.
 Les fichiers peuvent se recouvrir. Ce qui est déjà venu est laissé de côté.
 > Si vous n’avez qu’un PDF, un assistant peut le lire, avec votre propre clé. Saldima vérifie au centime que tout donne le solde final. Sinon, rien n’est repris.
 @ review, reconcile, assistant, year
+
+## entries-import | Reprendre vos livres d’un autre programme | importEntries
+? quicken, qif, courtier, actions, migration, changer
+1. Dans l’autre programme, exportez tout en QIF. Chez un courtier, téléchargez un fichier OFX ou QFX.
+2. Dans {{More}}, touchez {{Import entries}} et choisissez le fichier.
+3. Regardez les comptes du fichier. Touchez-en un pour le placer dans un autre compte de votre livre.
+4. Touchez {{Add}}.
+Les catégories, les écritures réparties et les actions sont reprises. Un virement compte une seule fois, et ce qui est déjà dans votre livre est laissé de côté.
+@ import, open, shares
 
 ## review | Classer les nouvelles opérations | -
 ? catégoriser, arrivée, confirmer, catégorie, en attente, suggestion
@@ -400,6 +411,13 @@ La taxe que vos clients vous paient n’est pas votre produit. Vous la gardez po
 - Sinon, elle fait partie de ce que la chose a coûté.
 > Mettez la taxe de côté dès qu’elle arrive. Elle sera là le jour venu.
 @ invoice, bill, taxes
+
+## german-vat | La déclaration de TVA allemande | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. Dans {{Reports}}, ouvrez {{German VAT return}} et touchez {{Accounts on the form}}.
+2. Choisissez pour chaque compte le numéro du formulaire, par exemple 81 pour les ventes à 19 % et 66 pour la TVA déductible.
+3. Choisissez le mois ou le trimestre, et saisissez les montants dans Mein ELSTER. Saldima n’envoie rien au fisc.
+@ sales-tax, german-bank
 
 ## employee | Rembourser ce qu’un employé a dépensé | employees
 ? note de frais, remboursement, voyage, kilomètres, carte d’entreprise

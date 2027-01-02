@@ -67,6 +67,7 @@ Hold fingeren på en konto i listen og trykk på {{Edit account}} for å endre d
 - Færre kontoer er lettere å holde styr på. Legg til en når du vil se totalen i en rapport.
 - En konto som bare samler andre, har ingen egne transaksjoner.
 - Skjul det du ikke bruker lenger. Historien blir værende.
+På siden til en konto viser {{Filter}} bare bestemte dager, beløp eller ord, sorterer posteringene på en annen måte og tar med dem fra kontoene inni.
 {{Add starting accounts…}} i menyen for {{All accounts}} legger til kontoer for en annen del av livet ditt, for eksempel en bedrift eller et hus du leier ut. Det du har, blir som det er.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Du kan også åpne en hvilken som helst postering og trykke på {{Add photo}} de
 Åpne {{Find}} og skriv.
 - Et navn, et notat eller et nummer finner posteringer: «jernvare», «1042».
 - Et beløp finner hver postering med det: «31,98».
+- Et navn, et nummer eller en linje finner også en kunde, en leverandør eller en faktura.
 - Ord som «merverdiavgift» finner siden som gjør det, rapporten og denne hjelpen.
 Filteret øverst begrenser posteringene til en konto, en tid, et beløp fra og til, og om de er avstemt. Du kan bruke det uten å skrive noe.
 @ change
@@ -185,6 +187,15 @@ De fleste banker ber deg bekrefte igjen etter noen måneder. Det er deres regel.
 Du kan importere filer som overlapper. Det som kom før, utelates.
 > Har du bare en PDF, kan en assistent lese den, med din egen nøkkel. Saldima kontrollerer at alt stemmer med utgående saldo på øret. Gjør det ikke det, tas ingenting inn.
 @ review, reconcile, assistant, year
+
+## entries-import | Hent bøkene dine fra et annet program | importEntries
+? quicken, qif, megler, aksjer, flytting, bytte
+1. Eksporter alt som QIF i det andre programmet. Fra en megler laster du ned en OFX- eller QFX-fil.
+2. Trykk på {{Import entries}} i {{More}}, og velg filen.
+3. Se på kontoene i filen. Trykk på en for å legge den i en annen konto i boken din.
+4. Trykk på {{Add}}.
+Kategorier, delte posteringer og aksjer blir med. En overføring teller én gang, og det som allerede står i boken din, utelates.
+@ import, open, shares
 
 ## review | Sorter nye transaksjoner | -
 ? kategoriser, innboks, bekreft, kategori, venter, forslag
@@ -400,6 +411,13 @@ Avgiften kundene betaler deg, er ikke din inntekt. Du oppbevarer den for skattem
 - Gjør du ikke det, er den en del av hva tingen kostet.
 > Flytt avgiften til en sparekonto etter hvert som den kommer inn. Da er den der når den skal betales.
 @ invoice, bill, taxes
+
+## german-vat | Den tyske mva-meldingen | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. Åpne {{German VAT return}} i {{Reports}}, og trykk på {{Accounts on the form}}.
+2. Velg nummeret på skjemaet for hver konto, for eksempel 81 for salg til 19 % og 66 for inngående avgift.
+3. Velg måneden eller kvartalet, og skriv beløpene inn i Mein ELSTER. Saldima sender ingenting til skattekontoret.
+@ sales-tax, german-bank
 
 ## employee | Betal tilbake det en medarbeider har lagt ut | employees
 ? utleggsregning, refusjon, bilag, reise, kjøregodtgjørelse, firmakort

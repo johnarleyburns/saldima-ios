@@ -69,6 +69,7 @@ Lai mainītu kontu, sarakstā turiet uz tā pirkstu un pieskarieties {{Edit acco
 - Mazāk kontu ir vieglāk uzturēt. Pievienojiet kontu, kad vēlaties redzēt tā kopsummu pārskatā.
 - Konts, kas tikai grupē citus, pats darījumus nepieņem.
 - Paslēpiet to, ko vairs nelietojat. Tā vēsture paliek.
+Konta lapā {{Filter}} rāda tikai noteiktas dienas, summas vai vārdus, sakārto ierakstus citādi un pievieno iekšā esošo kontu ierakstus.
 {{Add starting accounts…}}, izvēlnē {{All accounts}}, pievieno kontus citai jūsu dzīves daļai, piemēram, uzņēmumam vai izīrētai mājai. Tas, kas jums ir, paliek, kā ir.
 @ kinds, limits, merge
 
@@ -135,6 +136,7 @@ Varat arī atvērt jebkuru ierakstu un tur pieskarties {{Add photo}}.
 Atveriet {{Find}} un rakstiet.
 - Nosaukums, piezīme vai numurs atrod ierakstus: "saimniecības preces", "1042".
 - Summa atrod katru ierakstu ar to: "31.98".
+- Vārds, numurs vai rinda atrod arī klientu, piegādātāju vai rēķinu.
 - Tādi vārdi kā "pārdošanas nodoklis" atrod lapu, kas to dara, pārskatu un šo palīdzību.
 Filtrs augšā sašaurina ierakstus līdz kontam, laikam, summai no un līdz un tam, vai tie ir saskaņoti. To var izmantot, neko nerakstot.
 @ change
@@ -187,6 +189,15 @@ Lielākā daļa banku pēc dažiem mēnešiem prasa apstiprināt vēlreiz. Tāds
 Varat importēt failus, kas pārklājas. Tas, kas jau bija iepriekš, tiek izlaists.
 > Ja jums ir tikai PDF, to ar jūsu atslēgu var nolasīt asistents. Saldima pārbauda, vai viss līdz centam sakrīt ar beigu atlikumu. Ja ne, nekas netiek paņemts.
 @ review, reconcile, assistant, year
+
+## entries-import | Pārnes savas grāmatas no citas programmas | importEntries
+? quicken, qif, brokeris, akcijas, pārcelšanās, maiņa
+1. Otrā programmā eksportē visu kā QIF. No brokera lejupielādē OFX vai QFX failu.
+2. Sadaļā {{More}} pieskaries {{Import entries}} un izvēlies failu.
+3. Apskati kontus failā. Pieskaries kontam, lai to ieliktu citā savas grāmatas kontā.
+4. Pieskaries {{Add}}.
+Kategorijas, sadalīti ieraksti un akcijas nāk līdzi. Pārskaitījums skaitās vienreiz, un tas, kas jau ir tavā grāmatā, tiek izlaists.
+@ import, open, shares
 
 ## review | Sakārtot jaunos darījumus | -
 ? kategorizēt, iesūtne, apstiprināt, kategorija, gaida, ieteikt
@@ -402,6 +413,13 @@ Nodoklis, ko jums maksā klienti, nav jūsu ieņēmumi. To glabājat nodokļu ie
 - Ja ne, tas ir daļa no preces cenas.
 > Pārvietojiet nodokli uz krājkontu, kad tas ienāk. Tad tas būs, kad pienāks termiņš.
 @ invoice, bill, taxes
+
+## german-vat | Vācijas PVN deklarācija | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. Sadaļā {{Reports}} atver {{German VAT return}} un pieskaries {{Accounts on the form}}.
+2. Katram kontam izvēlies veidlapas numuru, piemēram, 81 pārdošanai ar 19 % un 66 priekšnodoklim.
+3. Izvēlies mēnesi vai ceturksni un ieraksti summas portālā Mein ELSTER. Saldima nodokļu iestādei neko nesūta.
+@ sales-tax, german-bank
 
 ## employee | Atmaksāt darbinieka iztērēto | employees
 ? izdevumu pārskats, atlīdzināšana, komandējums, nobraukums, uzņēmuma karte

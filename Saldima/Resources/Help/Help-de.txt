@@ -67,6 +67,7 @@ Um ein Konto zu ändern, halte in der Liste den Finger darauf und tippe auf {{Ed
 - Wenige Konten sind leichter zu pflegen. Lege eins an, wenn du seine Summe in einem Bericht sehen willst.
 - Ein Konto, das nur andere zusammenfasst, nimmt selbst keine Buchungen auf.
 - Verstecke, was du nicht mehr brauchst. Seine Geschichte bleibt erhalten.
+Auf der Seite eines Kontos zeigt {{Filter}} nur bestimmte Tage, Beträge oder Wörter, ordnet die Buchungen anders und nimmt die der Konten darin dazu.
 {{Add starting accounts…}} im Menü von {{All accounts}} fügt Konten für einen weiteren Teil deines Lebens hinzu, etwa ein Geschäft oder ein vermietetes Haus. Was du hast, bleibt, wie es ist.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Du kannst auch jede Buchung öffnen und dort auf {{Add photo}} tippen.
 Öffne {{Find}} und tippe los.
 - Ein Name, ein Buchungstext, eine Notiz oder eine Nummer findet Buchungen: „Baumarkt“, „1042“.
 - Ein Betrag findet jede Buchung mit ihm: „31,98“.
+- Ein Name, eine Nummer oder eine Zeile darauf findet auch einen Kunden, einen Lieferanten oder eine Rechnung.
 - Wörter wie „Umsatzsteuer“ finden die Seite dafür, den Bericht und diese Hilfe.
 Der Filter oben engt Buchungen ein: auf ein Konto, eine Zeit, Beträge von und bis, und ob sie abgeglichen sind. Er geht auch, ohne dass du etwas eintippst.
 @ change
@@ -185,6 +187,15 @@ Die meisten Banken wollen nach einigen Monaten eine neue Bestätigung. Das ist i
 Die Dateien dürfen sich überschneiden. Was schon da war, wird ausgelassen.
 > Hast du nur ein PDF, kann ein Assistent es lesen, mit deinem eigenen Schlüssel. Saldima prüft auf den Cent, ob alles den Endsaldo ergibt. Wenn nicht, wird nichts übernommen.
 @ review, reconcile, assistant, year
+
+## entries-import | Deine Bücher aus einem anderen Programm holen | importEntries
+? Quicken, QIF, Broker, Aktien, Umzug, Wechsel
+1. Exportiere im anderen Programm alles als QIF. Bei einem Broker lädst du eine OFX- oder QFX-Datei herunter.
+2. Tippe unter {{More}} auf {{Import entries}} und wähle die Datei.
+3. Sieh dir die Konten in der Datei an. Tippe auf eines, um es in ein anderes Konto deines Buchs zu legen.
+4. Tippe auf {{Add}}.
+Kategorien, aufgeteilte Buchungen und Aktien kommen mit. Eine Umbuchung zählt einmal, und was schon in deinem Buch steht, bleibt weg.
+@ import, open, shares
 
 ## review | Neue Umsätze einordnen | -
 ? kategorisieren, Eingang, bestätigen, Kategorie, offen, Vorschlag
@@ -400,6 +411,13 @@ Die Steuer, die Kunden dir zahlen, ist nicht dein Ertrag. Du verwahrst sie für 
 - Wenn nicht, gehört sie zu dem, was die Sache gekostet hat.
 > Leg die Steuer aufs Sparkonto, sobald sie eingeht. Dann ist sie da, wenn sie fällig ist.
 @ invoice, bill, taxes
+
+## german-vat | Die deutsche Umsatzsteuer-Voranmeldung | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. Öffne unter {{Reports}} {{German VAT return}} und tippe auf {{Accounts on the form}}.
+2. Wähle für jedes Konto die Kennzahl im Formular, etwa 81 für Umsätze zu 19 % und 66 für Vorsteuer.
+3. Wähle den Monat oder das Quartal und tippe die Beträge in Mein ELSTER ein. Saldima schickt nichts ans Finanzamt.
+@ sales-tax, german-bank
 
 ## employee | Auslagen von Angestellten erstatten | employees
 ? Spesen, Reisekosten, Kilometergeld, Erstattung, Firmenkarte, Mitarbeiter

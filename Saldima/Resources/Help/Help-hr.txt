@@ -67,6 +67,7 @@ Da promijenite konto, držite prst na njemu u popisu i dodirnite {{Edit account}
 - Manje je konta lakše voditi. Dodajte novi kad njegov zbroj želite vidjeti u izvještaju.
 - Konto koji samo grupira druga sam ne prima transakcije.
 - Sakrijte što više ne koristite. Povijest ostaje.
+Na stranici konta {{Filter}} prikazuje samo određene dane, iznose ili riječi, drukčije reda unose i dodaje one s konta unutra.
 {{Add starting accounts…}} u izborniku {{All accounts}} dodaje konta za drugi dio vašeg života, na primjer za tvrtku ili iznajmljenu kuću. Što imate, ostaje kakvo jest.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Možete i otvoriti bilo koji unos i ondje dodirnuti {{Add photo}}.
 Otvorite {{Find}} i pišite.
 - Naziv, bilješka, napomena ili broj nalazi unose: "alat", "1042".
 - Iznos nalazi svaki unos s njim: "31,98".
+- Ime, broj ili redak nalazi i kupca, dobavljača ili račun.
 - Riječi kao "porez na promet" nalaze stranicu na kojoj se to radi, izvještaj i ovu pomoć.
 Filtar na vrhu sužava unose na konto, razdoblje, iznos od i do te na to jesu li usklađeni. Možete ga koristiti i ako ništa ne upišete.
 @ change
@@ -185,6 +187,15 @@ Većina banaka nakon nekoliko mjeseci traži novu potvrdu. To je njihovo pravilo
 Možete uvoziti datoteke koje se preklapaju. Što je već došlo, izostavlja se.
 > Ako imate samo PDF, pomoćnik ga može pročitati vašim ključem. Saldima provjerava daje li sve završni saldo u cent. Ako ne daje, ništa se ne preuzima.
 @ review, reconcile, assistant, year
+
+## entries-import | Prenesi svoje knjige iz drugog programa | importEntries
+? quicken, qif, broker, dionice, selidba, promjena
+1. U drugom programu izvezi sve kao QIF. Od brokera preuzmi datoteku OFX ili QFX.
+2. U {{More}} dodirni {{Import entries}} i odaberi datoteku.
+3. Pogledaj konta u datoteci. Dodirni jedan da ga staviš u drugi konto svoje knjige.
+4. Dodirni {{Add}}.
+Kategorije, podijeljeni unosi i dionice dolaze također. Prijenos se broji jednom, a što je već u tvojoj knjizi, izostavlja se.
+@ import, open, shares
 
 ## review | Razvrstajte nove transakcije | -
 ? kategorije, potvrda, na čekanju, prijedlog
@@ -400,6 +411,13 @@ Porez koji vam plaćaju kupci nije vaš prihod. Čuvate ga za poreznu upravu.
 - Ako ne, dio je onoga što je stvar stajala.
 > Porez prebacujte na štednju kako stiže. Bit će ondje kad dospije.
 @ invoice, bill, taxes
+
+## german-vat | Njemačka prijava PDV-a | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. U {{Reports}} otvori {{German VAT return}} i dodirni {{Accounts on the form}}.
+2. Za svaki konto odaberi broj na obrascu, na primjer 81 za prodaju s 19 % i 66 za pretporez.
+3. Odaberi mjesec ili tromjesečje i upiši iznose u Mein ELSTER. Saldima poreznoj upravi ne šalje ništa.
+@ sales-tax, german-bank
 
 ## employee | Vratite zaposleniku što je potrošio | employees
 ? putni nalog, naknada troškova, obračun, putovanje, kilometri, kartica tvrtke

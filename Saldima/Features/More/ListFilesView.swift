@@ -121,7 +121,7 @@ struct ListImportView: View {
         }
         .task {
             #if DEBUG
-            if TapTestBook.isWanted, !model.isRead { await model.read(model.isForEntries ? TapTestBook.quicken : TapTestBook.accountList, named: "Home.qif") }
+            if TapTestBook.isWanted, !model.isRead { await model.read(model.isForEntries ? TapTestBook.quicken : TapTestBook.accountList, named: "home.qif") }
             #endif
         }
     }

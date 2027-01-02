@@ -67,6 +67,7 @@ Ak chcete účet zmeniť, podržte na ňom v zozname prst a klepnite na {{Edit a
 - Menej účtov sa vedie ľahšie. Pridajte účet, keď chcete vidieť jeho súčet v zostave.
 - Účet, ktorý iba zoskupuje iné, nemá vlastné transakcie.
 - Skryte, čo už nepoužívate. História zostane.
+Na stránke účtu ukáže {{Filter}} iba určité dni, sumy alebo slová, zoradí zápisy inak a pridá zápisy účtov vnútri.
 {{Add starting accounts…}} v ponuke {{All accounts}} pridá účty pre inú časť vášho života, napríklad pre firmu alebo prenajímaný dom. Čo máte, zostane, ako je.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Môžete aj otvoriť ľubovoľný zápis a klepnúť tam na {{Add photo}}.
 Otvorte {{Find}} a píšte.
 - Názov, poznámka alebo číslo nájde zápisy: „železiarstvo“, „1042“.
 - Suma nájde každý zápis, v ktorom je: „31,98“.
+- Meno, číslo alebo riadok nájde aj odberateľa, dodávateľa alebo faktúru.
 - Slová ako „DPH“ nájdu stránku, ktorá sa tým zaoberá, zostavu aj túto pomoc.
 Filter hore zúži zápisy na účet, čas, sumu od a do a na to, či sú odsúhlasené. Môžete ho použiť, aj keď nič nenapíšete.
 @ change
@@ -185,6 +187,15 @@ Väčšina bánk po niekoľkých mesiacoch žiada o nové potvrdenie. Je to ich 
 Môžete importovať súbory, ktoré sa prekrývajú. Čo už prišlo skôr, sa vynechá.
 > Ak máte iba PDF, môže ho s vaším vlastným kľúčom prečítať asistent. Saldima skontroluje, či všetko súhlasí s konečným zostatkom na cent. Ak nie, nič neprevezme.
 @ review, reconcile, assistant, year
+
+## entries-import | Preneste svoje knihy z iného programu | importEntries
+? quicken, qif, maklér, akcie, prechod, zmena
+1. V druhom programe všetko exportujte ako QIF. Od makléra si stiahnite súbor OFX alebo QFX.
+2. V {{More}} ťuknite na {{Import entries}} a vyberte súbor.
+3. Pozrite si účty v súbore. Ťuknutím na účet ho vložíte do iného účtu svojej knihy.
+4. Ťuknite na {{Add}}.
+Kategórie, rozdelené zápisy aj akcie prejdú tiež. Prevod sa počíta raz a čo už vo vašej knihe je, sa vynechá.
+@ import, open, shares
 
 ## review | Trieďte nové transakcie | -
 ? kategorizovať, schránka, potvrdiť, kategória, čakajúce, návrh
@@ -400,6 +411,13 @@ Daň, ktorú vám platia odberatelia, nie je váš príjem. Držíte ju pre daň
 - Ak nie, je súčasťou toho, koľko vec stála.
 > Daň prevádzajte na sporenie, ako prichádza. Bude tam, keď ju budete musieť zaplatiť.
 @ invoice, bill, taxes
+
+## german-vat | Nemecké priznanie k DPH | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. V {{Reports}} otvorte {{German VAT return}} a ťuknite na {{Accounts on the form}}.
+2. Pre každý účet vyberte číslo vo formulári, napríklad 81 pre predaje s 19 % a 66 pre daň na vstupe.
+3. Vyberte mesiac alebo štvrťrok a prepíšte sumy do Mein ELSTER. Saldima daňovému úradu nič neposiela.
+@ sales-tax, german-bank
 
 ## employee | Vráťte zamestnancovi jeho výdavky | employees
 ? cestovný príkaz, náhrada, vyúčtovanie, cesta, kilometre, firemná karta

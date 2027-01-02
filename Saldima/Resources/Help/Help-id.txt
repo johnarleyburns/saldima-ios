@@ -69,6 +69,7 @@ Untuk mengubah akun, tahan jari Anda pada akun itu di daftar lalu ketuk {{Edit a
 - Akun yang lebih sedikit lebih mudah diurus. Tambahkan akun jika Anda ingin melihat totalnya di laporan.
 - Akun yang hanya mengelompokkan akun lain tidak menerima transaksi.
 - Sembunyikan yang tidak lagi Anda pakai. Riwayatnya tetap ada.
+Di halaman sebuah akun, {{Filter}} hanya menampilkan hari, jumlah, atau kata tertentu, mengurutkan entri dengan cara lain, dan menambahkan entri dari akun di dalamnya.
 {{Add starting accounts…}}, di menu {{All accounts}}, menambahkan akun untuk bagian lain dari hidup Anda, misalnya usaha atau rumah yang disewakan. Yang sudah ada tetap seperti adanya.
 @ kinds, limits, merge
 
@@ -135,6 +136,7 @@ Anda juga dapat membuka entri mana pun dan mengetuk {{Add photo}} di sana.
 Buka {{Find}} dan ketik.
 - Nama, memo, catatan atau nomor menemukan entri: "perkakas", "1042".
 - Jumlah menemukan setiap entri dengan jumlah itu: "31.98".
+- Nama, nomor, atau baris juga menemukan pelanggan, pemasok, atau faktur.
 - Kata seperti "pajak penjualan" menemukan halaman yang mengurusnya, laporannya dan bantuan ini.
 Filter di bagian atas mempersempit entri ke satu akun, satu waktu, jumlah dari dan sampai, dan apakah sudah direkonsiliasi. Anda dapat memakainya tanpa mengetik apa pun.
 @ change
@@ -187,6 +189,15 @@ Kebanyakan bank meminta konfirmasi lagi setelah beberapa bulan. Itu aturan merek
 Anda dapat mengimpor file yang tumpang tindih. Yang sudah pernah masuk diabaikan.
 > Jika Anda hanya punya PDF, asisten dapat membacanya, dengan kunci Anda sendiri. Saldima memeriksa bahwa semuanya cocok dengan saldo akhir sampai ke sen. Jika tidak, tidak ada yang diambil.
 @ review, reconcile, assistant, year
+
+## entries-import | Bawa buku Anda dari program lain | importEntries
+? quicken, qif, pialang, saham, pindah, beralih
+1. Di program lain itu, ekspor semuanya sebagai QIF. Dari pialang, unduh file OFX atau QFX.
+2. Di {{More}}, ketuk {{Import entries}} lalu pilih filenya.
+3. Lihat akun dalam file. Ketuk salah satu untuk menaruhnya di akun lain di buku Anda.
+4. Ketuk {{Add}}.
+Kategori, entri terbagi, dan saham ikut terbawa. Transfer dihitung sekali, dan yang sudah ada di buku Anda dilewati.
+@ import, open, shares
 
 ## review | Memilah transaksi baru | -
 ? kategorikan, kotak masuk, konfirmasi, kategori, tertunda, saran
@@ -402,6 +413,13 @@ Pajak yang dibayar pelanggan kepada Anda bukan pendapatan Anda. Anda memegangnya
 - Jika tidak, pajak itu bagian dari harga barangnya.
 > Pindahkan pajaknya ke tabungan saat masuk. Dengan begitu uangnya ada ketika jatuh tempo.
 @ invoice, bill, taxes
+
+## german-vat | SPT PPN Jerman | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. Di {{Reports}}, buka {{German VAT return}} lalu ketuk {{Accounts on the form}}.
+2. Pilih nomor di formulir untuk setiap akun, misalnya 81 untuk penjualan dengan 19 % dan 66 untuk pajak masukan.
+3. Pilih bulan atau triwulan, lalu ketik jumlahnya di Mein ELSTER. Saldima tidak mengirim apa pun ke kantor pajak.
+@ sales-tax, german-bank
 
 ## employee | Mengganti uang yang dibelanjakan pegawai | employees
 ? laporan pengeluaran, penggantian, voucer, perjalanan, jarak tempuh, kartu perusahaan

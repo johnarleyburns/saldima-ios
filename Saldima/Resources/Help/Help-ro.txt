@@ -67,6 +67,7 @@ Ca să modificați un cont, țineți degetul pe el în listă și atingeți {{Ed
 - Mai puține conturi sunt mai ușor de ținut. Adăugați unul când vreți să îi vedeți totalul într-un raport.
 - Un cont care doar grupează altele nu primește el însuși tranzacții.
 - Ascundeți ce nu mai folosiți. Istoricul rămâne.
+Pe pagina unui cont, {{Filter}} arată doar anumite zile, sume sau cuvinte, ordonează altfel înregistrările și le adaugă pe cele ale conturilor din interior.
 În meniul {{All accounts}}, {{Add starting accounts…}} adaugă conturi pentru altă parte a vieții, de exemplu o firmă sau o casă închiriată. Ce aveți rămâne așa cum este.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Puteți și să deschideți orice înregistrare și să atingeți acolo {{Add ph
 Deschideți {{Find}} și scrieți.
 - Un nume, o notă, o observație sau un număr găsește înregistrări: "scule", "1042".
 - O sumă găsește toate înregistrările cu ea: "31.98".
+- Un nume, un număr sau un rând găsește și un client, un furnizor sau o factură.
 - Cuvinte precum "taxă pe vânzări" găsesc pagina respectivă, raportul și acest ajutor.
 Filtrul de sus restrânge la un cont, o perioadă, o sumă minimă și maximă și la ce a fost sau nu reconciliat. Îl puteți folosi fără să scrieți nimic.
 @ change
@@ -185,6 +187,15 @@ Majoritatea băncilor cer o nouă confirmare după câteva luni. Este regula lor
 Puteți importa fișiere care se suprapun. Ce exista deja se omite.
 > Dacă aveți doar un PDF, un asistent îl poate citi cu cheia dvs. Saldima verifică dacă totul dă soldul final la ban. Dacă nu, nu se preia nimic.
 @ review, reconcile, assistant, year
+
+## entries-import | Aduceți registrele dvs. din alt program | importEntries
+? quicken, qif, broker, acțiuni, mutare, schimbare
+1. În celălalt program, exportați totul ca QIF. De la un broker, descărcați un fișier OFX sau QFX.
+2. În {{More}}, atingeți {{Import entries}} și alegeți fișierul.
+3. Uitați-vă la conturile din fișier. Atingeți unul ca să-l puneți în alt cont din registrul dvs.
+4. Atingeți {{Add}}.
+Categoriile, înregistrările împărțite și acțiunile vin și ele. Un transfer se numără o dată, iar ce este deja în registrul dvs. se omite.
+@ import, open, shares
 
 ## review | Clasați tranzacțiile noi | -
 ? categorii, confirmare, în așteptare, sugestie
@@ -400,6 +411,13 @@ Taxa pe care v-o plătesc clienții nu este venitul dvs. O păstrați pentru fis
 - Dacă nu, ea face parte din costul lucrului.
 > Mutați taxa într-un cont de economii pe măsură ce intră. Astfel va fi acolo la scadență.
 @ invoice, bill, taxes
+
+## german-vat | Decontul de TVA german | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. În {{Reports}}, deschideți {{German VAT return}} și atingeți {{Accounts on the form}}.
+2. Alegeți pentru fiecare cont numărul din formular, de exemplu 81 pentru vânzări cu 19 % și 66 pentru TVA deductibilă.
+3. Alegeți luna sau trimestrul și scrieți sumele în Mein ELSTER. Saldima nu trimite nimic la fisc.
+@ sales-tax, german-bank
 
 ## employee | Dați înapoi ce a cheltuit un angajat | employees
 ? decont, rambursare, călătorie, kilometraj, card de firmă

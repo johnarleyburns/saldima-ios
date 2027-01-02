@@ -67,6 +67,7 @@ Per canviar un compte, manteniu-hi el dit a la llista i toqueu {{Edit account}}.
 - Pocs comptes són més fàcils de portar. Afegiu-ne un quan en vulgueu veure el total en un informe.
 - Un compte que només n’agrupa d’altres no té assentaments propis.
 - Amagueu el que ja no feu servir. La història es conserva.
+A la pàgina d’un compte, {{Filter}} mostra només certs dies, imports o paraules, ordena els assentaments d’una altra manera i hi afegeix els dels comptes que conté.
 {{Add starting accounts…}}, al menú de {{All accounts}}, afegeix comptes per a una altra part de la vostra vida, com ara un negoci o una casa llogada. El que ja teniu queda com està.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ També podeu obrir qualsevol assentament i tocar-hi {{Add photo}}.
 Obriu {{Find}} i escriviu.
 - Un nom, una nota o un número troba assentaments: "ferreteria", "1042".
 - Un import troba tots els assentaments que el tenen: "31.98".
+- Un nom, un número o una línia també troba un client, un proveïdor o una factura.
 - Paraules com ara "impost sobre vendes" troben la pàgina que ho fa, l’informe i aquesta ajuda.
 El filtre de dalt limita els assentaments a un compte, un temps, un import des de i fins a, i si s’han conciliat. El podeu fer servir sense escriure res.
 @ change
@@ -185,6 +187,15 @@ La majoria de bancs us demanen confirmar-ho de nou al cap d’uns mesos. És la 
 Podeu importar fitxers que se superposen. El que ja havia arribat s’omet.
 > Si només teniu un PDF, un assistent el pot llegir amb la vostra clau. Saldima comprova que tot quadri al cèntim amb el saldo final. Si no quadra, no se’n pren res.
 @ review, reconcile, assistant, year
+
+## entries-import | Porta els teus llibres d’un altre programa | importEntries
+? quicken, qif, bròquer, accions, trasllat, canviar
+1. A l’altre programa, exporta-ho tot com a QIF. D’un bròquer, baixa un fitxer OFX o QFX.
+2. A {{More}}, toca {{Import entries}} i tria el fitxer.
+3. Mira els comptes del fitxer. Toca’n un per posar-lo en un altre compte del teu llibre.
+4. Toca {{Add}}.
+Les categories, els assentaments dividits i les accions també hi passen. Una transferència compta una vegada, i el que ja és al teu llibre s’omet.
+@ import, open, shares
 
 ## review | Classificar els assentaments nous | -
 ? categoritzar, safata, confirmar, categoria, pendent, suggerir
@@ -400,6 +411,13 @@ L’impost que us paguen els clients no és un ingrés vostre. El guardeu per a 
 - Si no, forma part del que ha costat la cosa.
 > Passeu l’impost a un compte d’estalvi a mesura que entra. Així hi és quan venç.
 @ invoice, bill, taxes
+
+## german-vat | La declaració d’IVA alemanya | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. A {{Reports}}, obre {{German VAT return}} i toca {{Accounts on the form}}.
+2. Tria per a cada compte el número del formulari, com ara 81 per a vendes al 19 % i 66 per a l’IVA suportat.
+3. Tria el mes o el trimestre i escriu els imports a Mein ELSTER. El Saldima no envia res a hisenda.
+@ sales-tax, german-bank
 
 ## employee | Tornar el que ha gastat un treballador | employees
 ? nota de despeses, reemborsament, comprovant, viatge, quilometratge, targeta de l’empresa

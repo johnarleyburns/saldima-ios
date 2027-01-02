@@ -19,7 +19,7 @@ struct GermanVatView: View {
                     Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(Color.saldimaProblem)
                 }
                 Section {} footer: {
-                    Text("Each account can count for one number of the form. Accounts for sales and purchases go on the lines for the amounts, and accounts for tax on those for the tax. At 19 % and 7 % the form works out the tax itself.")
+                    Text("Accounts for sales and purchases go on the lines for amounts, and tax accounts on the lines for tax. At 19 % and 7 % the form works out the tax itself.")
                 }
                 ForEach(GetTaxReturn.Account.Side.allCases, id: \.self) { side in
                     let accounts = model.accounts(on: side)

@@ -55,7 +55,7 @@ public final class ListExportModel {
     public var hint: String {
         switch what {
         case .bareAccounts: say("For another book with the same accounts, such as one for the next year. No amounts, entries, customers or invoices are in it.")
-        case .database: say("Desktop GnuCash opens this file and can keep working in it. Receipts are not in it. A backup of the book has them.")
+        case .database: say("Desktop GnuCash can open this file and work in it. Receipts are only in a backup.")
         default: say("The file has the same columns as the one that desktop GnuCash exports. Whoever has it can read it.")
         }
     }
@@ -88,7 +88,7 @@ public final class ListExportModel {
         do {
             guard let list else {
                 if isDatabase {
-                    file = ((bookName.isEmpty ? "GnuCash" : bookName) + ".sqlite.gnucash", try await tools.call(ExportDatabase()).file, true)
+                    file = ((bookName.isEmpty ? say("Accounts") : bookName) + ".sqlite.gnucash", try await tools.call(ExportDatabase()).file, true)
                     return
                 }
                 file = ([bookName, say("Accounts")].filter { !$0.isEmpty }.joined(separator: " ") + ".gnucash", try await tools.call(ExportAccounts()).file, true)
@@ -125,7 +125,7 @@ public final class ListImportModel {
     public static func columns(of list: TakeList.List) -> String {
         switch list {
         case .accounts: say("A CSV file as GnuCash and Export to CSV write it, with the columns Type, Full Account Name, Account Code, Description, Notes, Symbol and Namespace.")
-        case .entries: say("A QIF file, as Quicken writes it, a QFX or OFX file of a broker, or the list of entries that GnuCash and Export to CSV write. Categories, parts of an entry, several accounts and shares come along.")
+        case .entries: say("QIF from Quicken, QFX or OFX from a broker, or a list of entries from GnuCash. Categories, split entries, several accounts and shares come along.")
         case .prices: say("A CSV file with the columns date and price, and if you like symbol, namespace and currency.")
         case .customers, .vendors: say("A CSV file with GnuCash's columns, or with headings such as id, company, name, addr1, phone, email and notes.")
         }

@@ -12,12 +12,7 @@ extension ReportModel {
 
     private static func title(of row: RunGermanVat.Row) -> String {
         if let number = row.number { return GermanVatModel.words(of: number) }
-        switch row.row {
-        case 37: return "Umsatzsteuer"
-        case 45: return "Verbleibender Betrag"
-        case 48: return "Umsatzsteuer-Vorauszahlung/\u{DC}berschuss"
-        default: return "83  Verbleibende Umsatzsteuer-Vorauszahlung/Verbleibender \u{DC}berschuss"
-        }
+        return VatLine.sums[row.row] ?? ""
     }
 
     func vatRows(_ reply: RunGermanVat.Reply) -> [Row] {
@@ -30,7 +25,7 @@ extension ReportModel {
                 rows.append(Row(id: rows.count, title: "\(line.section). \(name)", depth: 0, amounts: [], account: nil, isHeading: true, isTotal: false))
             }
             var row = Row(id: rows.count, title: Self.title(of: one), depth: line == nil ? 0 : 1, amounts: [text(one.base), text(one.tax)], account: nil, isHeading: false, isTotal: line == nil)
-            row.detail = "Zeile \(one.row)"
+            row.detail = VatLine.rowWord + " \(one.row)"
             rows.append(row)
             for part in one.accounts {
                 let isBase = one.base != nil
@@ -41,7 +36,7 @@ extension ReportModel {
     }
 
     func vatCsv(_ reply: RunGermanVat.Reply) -> String {
-        var lines = [(["Zeile", "Kennzahl", say("Name")] + Self.vatColumns).map(Self.field)]
+        var lines = [([VatLine.rowWord, VatLine.numberWord, say("Name")] + Self.vatColumns).map(Self.field)]
         for one in reply.rows {
             let words = one.number.flatMap(VatLine.of)?.name ?? Self.title(of: one)
             lines.append([String(one.row), one.number.map(String.init) ?? (one.row == 50 ? "83" : ""), Self.field(words), one.base?.rawValue ?? "", one.tax?.rawValue ?? ""])
@@ -53,7 +48,7 @@ extension ReportModel {
         guard let taxed else { return nil }
         var caveats: [String] = []
         if taxed.currency != "EUR" { caveats.append(say("The form is in euros, and your book is not.")) }
-        if !taxed.incomplete.isEmpty { caveats.append(say("The tax on \(taxed.incomplete.map(String.init).joined(separator: ", ")) is missing. Put the account with that tax on its line, too.")) }
+        if !taxed.incomplete.isEmpty { caveats.append(say("The tax for \(taxed.incomplete.map(String.init).joined(separator: ", ")) is missing. Put the account with that tax on its line, too.")) }
         if taxed.cleared > 0 { caveats.append(say("Entries that only move tax between its accounts are not counted: \(count: taxed.cleared)")) }
         return caveats.isEmpty ? nil : caveats.joined(separator: " ")
     }

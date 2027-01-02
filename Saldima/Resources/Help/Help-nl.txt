@@ -67,6 +67,7 @@ Om een rekening te wijzigen houd je in de lijst je vinger erop en tik je op {{Ed
 - Weinig rekeningen zijn makkelijker bij te houden. Voeg er een toe als je het totaal in een rapport wilt zien.
 - Een rekening die alleen andere groepeert, krijgt zelf geen transacties.
 - Verberg wat je niet meer gebruikt. De geschiedenis blijft.
+Op de pagina van een rekening toont {{Filter}} alleen bepaalde dagen, bedragen of woorden, zet het de boekingen in een andere volgorde en voegt het die van de rekeningen erin toe.
 {{Add starting accounts…}}, in het menu van {{All accounts}}, voegt rekeningen toe voor een ander deel van je leven, zoals een bedrijf of een verhuurd huis. Wat je hebt, blijft zoals het is.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Je kunt ook elke boeking openen en daar op {{Add photo}} tikken.
 Open {{Find}} en typ.
 - Een naam, een memo, een notitie of een nummer vindt boekingen: "bouwmarkt", "1042".
 - Een bedrag vindt elke boeking met dat bedrag: "31,98".
+- Een naam, een nummer of een regel vindt ook een klant, een leverancier of een factuur.
 - Woorden zoals "btw" vinden de pagina die het doet, het rapport en deze hulp.
 Het filter bovenaan beperkt boekingen tot een rekening, een periode, een bedrag van en tot, en of ze zijn afgestemd. Het werkt ook zonder iets te typen.
 @ change
@@ -185,6 +187,15 @@ De meeste banken vragen na een paar maanden opnieuw om bevestiging. Dat is hun r
 Bestanden mogen elkaar overlappen. Wat er al was, wordt weggelaten.
 > Heb je alleen een pdf, dan kan een assistent die lezen, met je eigen sleutel. Saldima controleert tot op de cent of alles op het eindsaldo uitkomt. Zo niet, dan wordt er niets overgenomen.
 @ review, reconcile, assistant, year
+
+## entries-import | Je boeken uit een ander programma halen | importEntries
+? quicken, qif, broker, aandelen, overstappen, wisselen
+1. Exporteer in het andere programma alles als QIF. Download bij een broker een OFX- of QFX-bestand.
+2. Tik in {{More}} op {{Import entries}} en kies het bestand.
+3. Bekijk de rekeningen in het bestand. Tik op een ervan om die in een andere rekening van je boek te zetten.
+4. Tik op {{Add}}.
+Categorieën, gesplitste boekingen en aandelen komen mee. Een overboeking telt één keer, en wat al in je boek staat wordt weggelaten.
+@ import, open, shares
 
 ## review | Nieuwe transacties indelen | -
 ? categoriseren, postvak, bevestigen, categorie, open, voorstel
@@ -400,6 +411,13 @@ De btw die klanten je betalen, is niet jouw opbrengst. Je bewaart haar voor de B
 - Zo niet, dan hoort ze bij wat het gekost heeft.
 > Zet de btw op een spaarrekening zodra ze binnenkomt. Dan is ze er als je haar moet betalen.
 @ invoice, bill, taxes
+
+## german-vat | De Duitse btw-aangifte | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. Open in {{Reports}} {{German VAT return}} en tik op {{Accounts on the form}}.
+2. Kies voor elke rekening het nummer op het formulier, zoals 81 voor verkopen tegen 19 % en 66 voor voorbelasting.
+3. Kies de maand of het kwartaal en typ de bedragen in Mein ELSTER. Saldima stuurt niets naar de belastingdienst.
+@ sales-tax, german-bank
 
 ## employee | Terugbetalen wat een werknemer uitgaf | employees
 ? onkostendeclaratie, onkosten, vergoeding, reis, kilometers, bedrijfskaart

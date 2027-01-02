@@ -67,6 +67,7 @@ Aby zmienić konto, przytrzymaj je palcem na liście i stuknij {{Edit account}}.
 - Mniej kont łatwiej prowadzić. Dodaj konto, gdy chcesz widzieć jego sumę w raporcie.
 - Konto, które tylko grupuje inne, nie ma własnych transakcji.
 - Ukryj to, czego już nie używasz. Jego historia zostaje.
+Na stronie konta {{Filter}} pokazuje tylko wybrane dni, kwoty lub słowa, inaczej porządkuje zapisy i dodaje zapisy kont w środku.
 {{Add starting accounts…}} w menu {{All accounts}} dodaje konta dla innej części Twojego życia, na przykład firmy lub wynajmowanego domu. To, co masz, zostaje bez zmian.
 @ kinds, limits, merge
 
@@ -133,6 +134,7 @@ Możesz też otworzyć dowolny zapis i stuknąć tam {{Add photo}}.
 Otwórz {{Find}} i pisz.
 - Nazwa, notatka, uwaga lub numer znajduje zapisy: „żelazny”, „1042”.
 - Kwota znajduje każdy zapis, w którym występuje: „31,98”.
+- Nazwa, numer lub wiersz znajduje też klienta, dostawcę albo fakturę.
 - Słowa takie jak „podatek” znajdują stronę, która się tym zajmuje, raport i tę pomoc.
 Filtr na górze zawęża zapisy do konta, czasu, kwoty od i do oraz tego, czy je uzgodniono. Możesz go używać bez wpisywania czegokolwiek.
 @ change
@@ -185,6 +187,15 @@ Większość banków po kilku miesiącach prosi o ponowne potwierdzenie. To ich 
 Możesz importować pliki, które się nakładają. To, co już było, jest pomijane.
 > Jeśli masz tylko PDF, może go przeczytać asystent, z Twoim własnym kluczem. Saldima sprawdza, czy wszystko zgadza się z saldem końcowym co do grosza. Jeśli nie, niczego nie przejmuje.
 @ review, reconcile, assistant, year
+
+## entries-import | Przenieś swoje księgi z innego programu | importEntries
+? quicken, qif, broker, akcje, przeprowadzka, zmiana
+1. W drugim programie wyeksportuj wszystko jako QIF. Od brokera pobierz plik OFX lub QFX.
+2. W {{More}} stuknij {{Import entries}} i wybierz plik.
+3. Obejrzyj konta w pliku. Stuknij konto, aby umieścić je w innym koncie swojej księgi.
+4. Stuknij {{Add}}.
+Kategorie, podzielone zapisy i akcje przechodzą razem. Przelew między kontami liczy się raz, a to, co już jest w twojej księdze, zostaje pominięte.
+@ import, open, shares
 
 ## review | Porządkuj nowe transakcje | -
 ? kategoryzuj, skrzynka, potwierdź, kategoria, oczekujące, propozycja
@@ -400,6 +411,13 @@ Podatek, który płacą Ci klienci, nie jest Twoim przychodem. Przechowujesz go 
 - Jeśli nie, jest on częścią tego, ile rzecz kosztowała.
 > Przelewaj podatek na oszczędności, gdy tylko wpłynie. Będzie tam, gdy nadejdzie termin.
 @ invoice, bill, taxes
+
+## german-vat | Niemiecka deklaracja VAT | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. W {{Reports}} otwórz {{German VAT return}} i stuknij {{Accounts on the form}}.
+2. Dla każdego konta wybierz numer na formularzu, na przykład 81 dla sprzedaży z 19 % i 66 dla podatku naliczonego.
+3. Wybierz miesiąc lub kwartał i wpisz kwoty w Mein ELSTER. Saldima nic nie wysyła do urzędu skarbowego.
+@ sales-tax, german-bank
 
 ## employee | Zwróć pracownikowi jego wydatki | employees
 ? delegacja, zwrot, rozliczenie, podróż, kilometrówka, karta firmowa

@@ -113,8 +113,6 @@ struct ImportView: View {
                 Task { if let model = await model.entryImport() { entries = EntrySheet(model: model) } }
             }
             .disabled(model.isWorking)
-        } footer: {
-            Text("With the categories, the parts of an entry and the shares that are in the file.")
         }
     }
 

@@ -69,6 +69,7 @@ To change an account, hold your finger on it in the list and tap {{Edit account}
 - Fewer accounts are easier to keep. Add one when you want to see its total in a report.
 - An account that only groups others takes no transactions itself.
 - Hide what you no longer use. Its history stays.
+On the page of an account, {{Filter}} shows only some days, amounts or words, puts the entries in another order, and adds those of the accounts inside.
 {{Add starting accounts…}}, in the menu of {{All accounts}}, adds accounts for another part of your life, such as a business or a rented house. What you have stays as it is.
 @ kinds, limits, merge
 
@@ -135,6 +136,7 @@ You can also open any entry and tap {{Add photo}} there.
 Open {{Find}} and type.
 - A name, a memo, a note or a number finds entries: "hardware", "1042".
 - An amount finds every entry with it: "31.98".
+- A name, a number or a line on it also finds a customer, a vendor or an invoice.
 - Words such as "sales tax" find the page that does it, the report and this help.
 The filter at the top narrows entries to an account, a time, an amount from and to, and whether they were reconciled. You can use it without typing anything.
 @ change
@@ -187,6 +189,15 @@ Most banks ask you to confirm again after some months. That is their rule.
 You can import files that overlap. What came before is left out.
 > If all you have is a PDF, an assistant can read it, with your own key. Saldima checks that everything adds up to the closing balance to the cent. If it does not, nothing is taken.
 @ review, reconcile, assistant, year
+
+## entries-import | Bring your books from another program | importEntries
+? quicken, qif, broker, shares, move, switch
+1. In the other program, export everything as QIF. From a broker, download an OFX or QFX file.
+2. In {{More}}, tap {{Import entries}} and choose the file.
+3. Look at the accounts in the file. Tap one to put it into another account of your book.
+4. Tap {{Add}}.
+Categories, split entries and shares come along. A transfer counts once, and what is in your book already is left out.
+@ import, open, shares
 
 ## review | Sort new transactions | -
 ? categorize, inbox, confirm, category, pending, suggest
@@ -402,6 +413,13 @@ The tax that customers pay you is not your income. You hold it for the tax offic
 - If you do not, it is a part of what the thing cost.
 > Move the tax to a savings account as it comes in. Then it is there when it is due.
 @ invoice, bill, taxes
+
+## german-vat | The German VAT return | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. In {{Reports}}, open {{German VAT return}} and tap {{Accounts on the form}}.
+2. Choose the number on the form for each account, such as 81 for sales at 19 % and 66 for input tax.
+3. Choose the month or quarter, and type the amounts into Mein ELSTER. Saldima sends nothing to the tax office.
+@ sales-tax, german-bank
 
 ## employee | Pay back what an employee spent | employees
 ? expense report, reimbursement, voucher, travel, mileage, company card

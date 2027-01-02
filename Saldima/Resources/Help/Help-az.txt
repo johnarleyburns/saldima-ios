@@ -69,6 +69,7 @@ Hesabı dəyişmək üçün siyahıda barmağınızı onun üstündə saxlayın 
 - Az hesabı aparmaq asandır. Yekununu hesabatda görmək istəyəndə yenisini əlavə edin.
 - Yalnız başqalarını qruplaşdıran hesab özü əməliyyat qəbul etmir.
 - Daha istifadə etmədiyinizi gizlədin. Tarixçəsi qalır.
+Hesabın səhifəsində {{Filter}} yalnız müəyyən günləri, məbləğləri və ya sözləri göstərir, yazılışları başqa cür sıralayır və içindəki hesabların yazılışlarını əlavə edir.
 {{All accounts}} menyusundakı {{Add starting accounts…}} həyatınızın başqa hissəsi üçün hesablar əlavə edir, məsələn, biznes və ya icarəyə verilən ev üçün. Mövcud olanlar olduğu kimi qalır.
 @ kinds, limits, merge
 
@@ -135,6 +136,7 @@ Alış artıq kitabınızdadırsa, Saldima onu göstərir və şəkli ona əlav�
 {{Find}} bölməsini açıb yazın.
 - Ad, qısa qeyd və ya nömrə yazılışları tapır: "təsərrüfat mağazası", "1042".
 - Məbləğ onun olduğu hər yazılışı tapır: "31.98".
+- Ad, nömrə və ya sətir müştərini, təchizatçını və ya fakturanı da tapır.
 - "satış vergisi" kimi sözlər bunu edən səhifəni, hesabatı və bu yardımı tapır.
 Yuxarıdakı süzgəc yazılışları hesaba, müddətə, məbləğ aralığına və üzləşdirilib-üzləşdirilmədiyinə görə daraldır. Heç nə yazmadan da istifadə edə bilərsiniz.
 @ change
@@ -187,6 +189,15 @@ Saldima Almaniya bankları ilə FinTS vasitəsilə birbaşa, vasitəçisiz danı
 Üst-üstə düşən faylları idxal edə bilərsiniz. Əvvəllər gələnlər kənarda qalır.
 > Yalnız PDF varsa, onu öz açarınızla köməkçi oxuya bilər. Saldima hər şeyin son qalıqla qəpiyinədək uyğun gəldiyini yoxlayır. Uyğun gəlmirsə, heç nə götürülmür.
 @ review, reconcile, assistant, year
+
+## entries-import | Kitablarınızı başqa proqramdan gətirin | importEntries
+? quicken, qif, broker, səhmlər, köçmə, keçid
+1. O biri proqramda hər şeyi QIF kimi ixrac edin. Brokerdən OFX və ya QFX faylı endirin.
+2. {{More}} bölməsində {{Import entries}} seçiminə toxunun və faylı seçin.
+3. Fayldakı hesablara baxın. Kitabınızdakı başqa hesaba qoymaq üçün birinə toxunun.
+4. {{Add}} düyməsinə toxunun.
+Kateqoriyalar, bölünmüş yazılışlar və səhmlər də gəlir. Köçürmə bir dəfə sayılır və kitabınızda artıq olan buraxılır.
+@ import, open, shares
 
 ## review | Yeni əməliyyatları yerləşdirin | -
 ? kateqoriyalamaq, gələnlər, təsdiqləmək, kateqoriya, gözləyən, təklif
@@ -402,6 +413,13 @@ Müştərilərin sizə ödədiyi vergi sizin gəliriniz deyil. Onu vergi orqanı
 - Qaytarılmırsa, o, alınan şeyin qiymətinin bir hissəsidir.
 > Vergini gəldikcə əmanət hesabına köçürün. Onda vaxtı çatanda yerində olur.
 @ invoice, bill, taxes
+
+## german-vat | Almaniya ƏDV bəyannaməsi | reports
+? umsatzsteuer, voranmeldung, elster, vorsteuer, kennzahl
+1. {{Reports}} bölməsində {{German VAT return}} hesabatını açın və {{Accounts on the form}} seçiminə toxunun.
+2. Hər hesab üçün formadakı nömrəni seçin, məsələn, 19 % satışlar üçün 81, əvəzləşdirilən vergi üçün 66.
+3. Ayı və ya rübü seçin və məbləğləri Mein ELSTER-ə yazın. Saldima vergi idarəsinə heç nə göndərmir.
+@ sales-tax, german-bank
 
 ## employee | İşçinin xərclədiyini qaytarın | employees
 ? xərc hesabatı, kompensasiya, səyahət, yol, şirkət kartı
