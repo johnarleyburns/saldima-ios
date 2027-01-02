@@ -62,19 +62,23 @@ public enum BookWriter {
         var accounts: [SnapshotAccount] = [
             SnapshotAccount(guid: rootGuid, name: "Root Account", type: "ROOT"),
         ]
+        var marks: [Guid: TaxMark] = [:]
         func collect(_ templateAccounts: [TemplateAccount], parent: Guid) {
             for account in templateAccounts {
                 let guid = ids.guid()
                 accounts.append(
                     SnapshotAccount(
                         guid: guid,
-                        name: say(Phrase(stringLiteral: account.name)),
+                        name: template.shown(account.name),
                         type: account.type.rawValue,
                         parentGuid: parent,
                         commodityCode: currency.code,
+                        code: account.code,
+                        description: account.details,
                         placeholder: account.placeholder
                     )
                 )
+                marks[guid] = account.tax
                 collect(account.children, parent: guid)
             }
         }
@@ -88,6 +92,7 @@ public enum BookWriter {
             transactions: []
         )
         let document = XMLBookDocument.build(from: snapshot, ids: ids)
+        for (account, mark) in marks { document.setTaxMark(mark, of: account) }
         do {
             try Gzip.deflate(document.serialize()).write(to: url, options: SaldimaFileProtection.completeAtomicWrite)
             SaldimaFileProtection.protect(url.deletingLastPathComponent())

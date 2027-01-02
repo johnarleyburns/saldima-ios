@@ -116,6 +116,10 @@ public final class EntryModel: Identifiable {
         (fields.kind, fields.amount, fields.date) = (comesIn ? .income : .expense, amount, day)
     }
 
+    func start(paying amount: String, to card: Guid, text: String) {
+        (fields.kind, fields.amount, fields.what, fields.money, fields.lines[0].account) = (.transfer, amount, text, nil, card)
+    }
+
     /// As an assistant proposed it. A refund of an expense is a transfer.
     func start(_ proposed: ProposedEntry) {
         (fields.amount, fields.what, fields.date) = (proposed.amount.rawValue, proposed.text, proposed.day)

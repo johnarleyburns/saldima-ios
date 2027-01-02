@@ -414,6 +414,9 @@ private struct PostView: View {
     let document: BusinessModel.Document
     @State private var day: Date
     @State private var due: Date
+    @State private var holder: Guid?
+    @State private var memo = ""
+    @State private var isSeparate = false
     @Environment(\.dismiss) private var dismiss
 
     init(app: AppModel, model: BusinessModel, document: BusinessModel.Document) {
@@ -446,6 +449,19 @@ private struct PostView: View {
                         ? say("The total counts as income on this date, and as money your customer owes you.")
                         : say("The total counts as an expense on this date, and as money you owe."))
                 }
+                Section {
+                    let holders = model.holders(document)
+                    if holders.count > 1 {
+                        Picker("Account", selection: $holder) {
+                            Text("The one used last").tag(Guid?.none)
+                            ForEach(holders, id: \.id) { Text($0.name).tag(Guid?.some($0.id)) }
+                        }
+                    }
+                    TextField("Memo", text: $memo)
+                    if document.lines.count > 1 { Toggle("Keep each line separate", isOn: $isSeparate) }
+                } footer: {
+                    if document.lines.count > 1 { Text("Otherwise, lines with the same category are added up in your book.") }
+                }
             }
             .disabled(model.isWorking)
             .navigationTitle("Post")
@@ -455,7 +471,7 @@ private struct PostView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Post") {
                         Task {
-                            await model.post(document.id, on: day, due: due)
+                            await model.post(document.id, on: day, due: due, account: holder, memo: memo, isSeparate: isSeparate)
                             if model.problem == nil { dismiss() }
                         }
                     }

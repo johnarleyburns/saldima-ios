@@ -10,6 +10,8 @@ struct ReconcileView: View {
     let session: Session
     @Bindable var model: ReconcileModel
     @State private var entry: EntryModel?
+    @State private var payment: EntryModel?
+    @State private var asksToPay = false
     @State private var path: [Route] = []
     @Environment(\.dismiss) private var dismiss
 
@@ -68,7 +70,14 @@ struct ReconcileView: View {
         // An entry was changed or deleted from here.
         .onChange(of: session.overview.changes) { if !model.isDone { Task { await model.load() } } }
         .sheet(item: $entry, onDismiss: { Task { await model.endEntering() } }) { EntryView(app: app, model: $0) }
-        .onChange(of: model.isDone) { _, isDone in if isDone { dismiss() } }
+        .onChange(of: model.isDone) { _, isDone in if isDone { if model.dueText == nil { dismiss() } else { asksToPay = true } } }
+        .alert("Pay the card?", isPresented: $asksToPay) {
+            Button("Enter the payment") { payment = session.entry(paying: model) }
+            Button("Not now", role: .cancel) { dismiss() }
+        } message: {
+            Text(say("\(model.dueText ?? "") is owed on \(model.account.name)."))
+        }
+        .sheet(item: $payment, onDismiss: { dismiss() }) { EntryView(app: app, model: $0) }
     }
 
     private func show(_ id: Guid) {

@@ -207,6 +207,32 @@ struct InvoiceModelTests {
         #expect(list.entries.map(\.link) == ["The lease.pdf"] && list.entries.first?.page == nil)
     }
 
+    /// What GnuCash 5.16 writes for the same lines with "Accumulate Splits" off and on, and a memo.
+    @Test("each line can stay by itself, with a memo and in the account that was chosen")
+    func postsSeparately() async throws {
+        let (tools, overview, model) = try await desk()
+        let store = try await tools.opened().store, day = try #require(Day("2027-06-01")), fees = try income(overview)
+        let other = try await store.createAccount(.init(name: "Owed by friends", type: .receivable), ids: phone.ids)
+        var sides: [[String]] = []
+        for (number, isSeparate) in [("1", true), ("2", false)] {
+            let id = phone.ids.guid()
+            _ = try await tools.call(SaveDocument(
+                kind: .invoice, id: id, partner: .new(.init(name: "A" + number), number: ""), number: number, opened: day, reference: "", notes: "",
+                lines: [
+                    .init(date: day, text: "Representation", quantity: "1.5", price: "200", accountId: fees),
+                    .init(date: day, text: "More work", quantity: "1", price: "50", accountId: fees),
+                ]))
+            await overview.refreshAfterChange()
+            await model.load()
+            #expect(model.holders(try #require(model.document(id))).contains { $0.id == other })
+            await model.post(id, on: phone.clock.now(), due: phone.clock.now(), account: other, memo: " My memo ", isSeparate: isSeparate)
+            #expect(model.problem == nil)
+            let entry = try #require(try await store.transactions().first { $0.description == "A" + number })
+            sides.append(try entry.splits.map { "\($0.accountGuid == other ? "owed" : "fees") \(try $0.value.written()) \($0.memo)" }.sorted())
+        }
+        #expect(sides == [["fees -300.00 Representation", "fees -50.00 More work", "owed 350.00 My memo"], ["fees -350.00 My memo", "owed 350.00 My memo"]])
+    }
+
     @Test("a payment that belongs to an invoice cannot be bent, and a posted invoice not deleted from the register")
     func protected() async throws {
         let (tools, overview, model) = try await desk()

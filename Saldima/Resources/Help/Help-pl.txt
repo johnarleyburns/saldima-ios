@@ -67,6 +67,7 @@ Aby zmienić konto, przytrzymaj je palcem na liście i stuknij {{Edit account}}.
 - Mniej kont łatwiej prowadzić. Dodaj konto, gdy chcesz widzieć jego sumę w raporcie.
 - Konto, które tylko grupuje inne, nie ma własnych transakcji.
 - Ukryj to, czego już nie używasz. Jego historia zostaje.
+- Plan kont dla twojego kraju, na przykład jeden z tych z GnuCash, wczytasz przez {{From a GnuCash file…}}.
 {{Add starting accounts…}} w menu {{All accounts}} dodaje konta dla innej części Twojego życia, na przykład firmy lub wynajmowanego domu. To, co masz, zostaje bez zmian.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Wszystko z Twojego banku i z zaimportowanych plików czeka w zakładce {{Review}
 - {{Match}} łączy transakcję z czymś, co już jest w Twojej księdze, aby nie policzyć jej dwa razy.
 - {{Record payment}} płaci nią niezapłaconą fakturę lub rachunek.
 - {{Skip}} pomija ją. Możesz ją przywrócić w części {{Skipped}}.
+- {{Find it in the book…}} pojawia się po przytrzymaniu karty. Przydaje się, gdy w księdze jest inny dzień, na przykład przy czeku.
 > Dziesięć minut w tygodniu to mniej kłopotu niż cały dzień w marcu.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Brakuje czasu? Stuknij {{Close}} i zachowaj zaznaczenia na później.
 - {{Enter what is missing}} otwiera nowy zapis z brakującą kwotą, na przykład dla opłaty lub odsetek, o których wie tylko wyciąg.
 - {{Show the entry}}, gdy przytrzymasz wiersz palcem, otwiera go, aby można było go poprawić.
 - {{With the accounts inside}} służy do jednego wyciągu dla kilku kont. Akcje też można uzgodnić: wpisz, ile według brokera ich masz.
+- Po karcie kredytowej pojawia się pytanie, czy wpisać jej spłatę.
 > Gdy zostało tylko kilka, {{Find what adds up}} sprawdza wszystkie ich kombinacje i zaznacza tę, która pasuje.
 @ difference, import, limits
 

@@ -67,6 +67,7 @@ Per canviar un compte, manteniu-hi el dit a la llista i toqueu {{Edit account}}.
 - Pocs comptes són més fàcils de portar. Afegiu-ne un quan en vulgueu veure el total en un informe.
 - Un compte que només n’agrupa d’altres no té assentaments propis.
 - Amagueu el que ja no feu servir. La història es conserva.
+- Un pla de comptes del vostre país, com els que porta el GnuCash, es llegeix amb {{From a GnuCash file…}}.
 {{Add starting accounts…}}, al menú de {{All accounts}}, afegeix comptes per a una altra part de la vostra vida, com ara un negoci o una casa llogada. El que ja teniu queda com està.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Tot el que ve del banc i dels fitxers importats espera a {{Review}}, i només co
 - {{Match}} l’uneix a una cosa que ja és al llibre, perquè no compti dues vegades.
 - {{Record payment}} en paga una factura oberta.
 - {{Skip}} l’omet. El podeu recuperar a {{Skipped}}.
+- {{Find it in the book…}} apareix quan manteniu el dit en una targeta. Ajuda quan és al llibre un altre dia, com un xec.
 > Deu minuts cada setmana són més fàcils que un dia sencer al març.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ No teniu prou temps? Toqueu {{Close}} i guardeu les marques per a més tard.
 - {{Enter what is missing}} obre un assentament nou amb l’import que falta, per a una comissió o un interès que només coneix l’extracte.
 - {{Show the entry}}, si manteniu el dit en una línia, l’obre perquè la pugueu corregir.
 - {{With the accounts inside}} és per a un extracte que cobreix diversos comptes. També es poden conciliar accions: escriviu quantes diu el corredor que en teniu.
+- Després d’una targeta de crèdit, se us pregunta si en voleu introduir el pagament.
 > Si en queden poques, {{Find what adds up}} prova totes les combinacions i marca la que quadra.
 @ difference, import, limits
 

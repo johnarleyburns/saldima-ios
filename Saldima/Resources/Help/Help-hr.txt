@@ -67,6 +67,7 @@ Da promijenite konto, držite prst na njemu u popisu i dodirnite {{Edit account}
 - Manje je konta lakše voditi. Dodajte novi kad njegov zbroj želite vidjeti u izvještaju.
 - Konto koji samo grupira druga sam ne prima transakcije.
 - Sakrijte što više ne koristite. Povijest ostaje.
+- Kontni plan za vašu zemlju, poput onih iz GnuCasha, čita se pomoću {{From a GnuCash file…}}.
 {{Add starting accounts…}} u izborniku {{All accounts}} dodaje konta za drugi dio vašeg života, na primjer za tvrtku ili iznajmljenu kuću. Što imate, ostaje kakvo jest.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Sve iz vaše banke i iz uvezenih datoteka čeka u {{Review}} i računa se tek ka
 - {{Match}}: povezuje je s nečime što je već u vašoj knjizi, da se ne računa dvaput.
 - {{Record payment}}: njome plaća otvoreni račun.
 - {{Skip}}: izostavlja je. Vratiti je možete pod {{Skipped}}.
+- {{Find it in the book…}} pojavi se kad držite prst na kartici. Pomaže kad je nešto u knjizi drugog dana, poput čeka.
 > Deset minuta na tjedan lakše je od cijelog dana u ožujku.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Nemate dovoljno vremena? Dodirnite {{Close}} i zadržite kvačice za kasnije.
 - {{Enter what is missing}}: otvara novi unos s preostalim iznosom, za naknadu ili kamatu za koju zna samo izvod.
 - {{Show the entry}}: kad držite prst na retku, otvara ga da ga možete ispraviti.
 - {{With the accounts inside}}: za jedan izvod koji obuhvaća više konta. I dionice se mogu uskladiti: upišite koliko ih prema brokeru imate.
+- Nakon kreditne kartice aplikacija pita želite li unijeti njezino plaćanje.
 > Ako ih je preostalo tek nekoliko, {{Find what adds up}} isprobava sve njihove kombinacije i označava onu koja odgovara.
 @ difference, import, limits
 

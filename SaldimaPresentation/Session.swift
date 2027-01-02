@@ -219,6 +219,14 @@ public final class Session {
         return entry
     }
 
+    /// The payment of a card that was just reconciled. Which account pays is left to the person.
+    public func entry(paying model: ReconcileModel) -> EntryModel? {
+        guard let due = model.due else { return nil }
+        let entry = newEntry()
+        entry.start(paying: due.amount, to: model.account.id, text: say("Payment to \(model.account.name)"))
+        return entry
+    }
+
     /// The same form for what `model` shows. Nil while that cannot be changed.
     public func entry(changing model: TransactionModel) -> EntryModel? {
         guard model.canChange, let transaction = model.transaction else { return nil }

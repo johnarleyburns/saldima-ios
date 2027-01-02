@@ -342,6 +342,8 @@ final class XMLBookDocument {
     }
 
     private let root: XNode
+    private(set) var accountsTitle: String?
+    private(set) var accountsAbout: String?
     private let book: XNode
     private var accountIndex: [Guid: XNode] = [:]
     private var transactionIndex: [Guid: XNode] = [:]
@@ -386,10 +388,12 @@ final class XMLBookDocument {
         } catch {
             throw BookFormatError.malformedXML
         }
+        let title = said("title", in: root), about = said("long-description", in: root) ?? said("short-description", in: root)
         guard let book = findDescendant(root, localName: "book") ?? wrapAccounts(in: root) else {
             throw BookFormatError.malformedXML
         }
         let document = XMLBookDocument(root: root, book: book)
+        (document.accountsTitle, document.accountsAbout) = (title, about)
         document.dropSecondRoot()
         document.fillInCurrency()
         document.fillInDays()
@@ -399,16 +403,27 @@ final class XMLBookDocument {
 
     /// What desktop GnuCash writes with "Export Accounts" has its accounts right at the top, and no book around them.
     private static func wrapAccounts(in root: XNode) -> XNode? {
-        guard let top = root.children.first(where: { $0.local == "gnc-v2" }), top.children.contains(where: { $0.local == "account" }) else { return nil }
+        guard let top = root.children.first(where: { $0.local == "gnc-v2" || $0.local == "gnc-account-example" }), top.children.contains(where: { $0.local == "account" }) else { return nil }
         let book = XNode(name: "gnc:book", attributes: ["version": "2.0.0"])
         book.addChild(leaf("book:id", SystemIDGenerator().guid().rawValue, attributes: ["type": "guid"]))
-        for child in top.children {
+        for child in top.children where !["title", "short-description", "long-description", "exclude-from-select-all", "start-selected"].contains(child.local) {
             child.detach()
             book.addChild(child)
         }
-        top.addChild(leaf("gnc:count-data", "1", attributes: ["cd:type": "book"]))
-        top.addChild(book)
+        // Starting accounts of GnuCash have another name at the top, which no program opens as a book.
+        let whole = XNode(name: "gnc-v2", attributes: namespaceAttributes)
+        top.detach()
+        root.addChild(whole)
+        whole.addChild(leaf("gnc:count-data", "1", attributes: ["cd:type": "book"]))
+        whole.addChild(book)
         return book
+    }
+
+    /// What starting accounts that come with GnuCash say about themselves.
+    private static func said(_ name: String, in root: XNode) -> String? {
+        guard let top = root.children.first(where: { $0.local == "gnc-account-example" }), let node = top.children.first(where: { $0.local == name }) else { return nil }
+        let words = decodeXmlEntities(node.text).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return words.isEmpty ? nil : words
     }
 
     /// A book of its own with the same accounts, shares and currencies, and nothing that ever happened in them.

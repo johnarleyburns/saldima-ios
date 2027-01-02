@@ -523,7 +523,7 @@ public actor LocalBook: ToolCaller {
                     splitId: split.guid ?? id, accountGuid: split.accountGuid,
                     accountPath: paths[split.accountGuid] ?? "", memo: split.memo,
                     amount: try Self.cents(split.value), quantity: isSame ? nil : try Self.text(split.quantity ?? split.value, in: there),
-                    unit: isSame ? nil : unit, reconcileState: Self.state(split))
+                    unit: isSame ? nil : unit, reconcileState: Self.state(split), reconciledOn: split.reconciledDay.flatMap(Day.init))
             }, reversal: try await store.reversal(of: id).flatMap { other in Day(String(other.date.prefix(10))).map { .init(id: other.guid, date: $0) } },
             paper: try await paper(of: found, in: store)))
     }

@@ -67,6 +67,7 @@ Hold fingeren på en konto i listen og trykk på {{Edit account}} for å endre d
 - Færre kontoer er lettere å holde styr på. Legg til en når du vil se totalen i en rapport.
 - En konto som bare samler andre, har ingen egne transaksjoner.
 - Skjul det du ikke bruker lenger. Historien blir værende.
+- En kontoplan for landet ditt, som dem som følger med GnuCash, kan leses med {{From a GnuCash file…}}.
 {{Add starting accounts…}} i menyen for {{All accounts}} legger til kontoer for en annen del av livet ditt, for eksempel en bedrift eller et hus du leier ut. Det du har, blir som det er.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Alt fra banken din og fra importerte filer venter i {{Review}}, og teller først
 - {{Match}} knytter den til noe som allerede er i regnskapet ditt, så den ikke telles to ganger.
 - {{Record payment}} betaler en ubetalt faktura eller regning med den.
 - {{Skip}} utelater den. Du kan hente den tilbake under {{Skipped}}.
+- {{Find it in the book…}} vises når du holder fingeren på et kort. Det hjelper når noe står i boken på en annen dag, som en sjekk.
 > Ti minutter i uken er lettere enn en hel dag i mars.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Ikke nok tid? Trykk på {{Close}} og behold avkryssingene til senere.
 - {{Enter what is missing}} åpner en ny postering med beløpet som er igjen, for et gebyr eller en rente som bare kontoutskriften kjenner.
 - {{Show the entry}}, når du holder fingeren på en linje, åpner den så du kan rette den.
 - {{With the accounts inside}} er for én kontoutskrift som dekker flere kontoer. Aksjer kan også avstemmes: skriv hvor mange megleren sier du har.
+- Etter et kredittkort blir du spurt om du vil føre betalingen.
 > Er det bare noen få igjen, prøver {{Find what adds up}} alle kombinasjoner av dem og krysser av den som passer.
 @ difference, import, limits
 

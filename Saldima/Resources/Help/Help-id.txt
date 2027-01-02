@@ -69,6 +69,7 @@ Untuk mengubah akun, tahan jari Anda pada akun itu di daftar lalu ketuk {{Edit a
 - Akun yang lebih sedikit lebih mudah diurus. Tambahkan akun jika Anda ingin melihat totalnya di laporan.
 - Akun yang hanya mengelompokkan akun lain tidak menerima transaksi.
 - Sembunyikan yang tidak lagi Anda pakai. Riwayatnya tetap ada.
+- Bagan akun untuk negara Anda, seperti yang disertakan GnuCash, dapat dibaca dengan {{From a GnuCash file…}}.
 {{Add starting accounts…}}, di menu {{All accounts}}, menambahkan akun untuk bagian lain dari hidup Anda, misalnya usaha atau rumah yang disewakan. Yang sudah ada tetap seperti adanya.
 @ kinds, limits, merge
 
@@ -204,6 +205,7 @@ Semua dari bank Anda dan dari file yang diimpor menunggu di {{Review}}, dan baru
 - {{Match}} mengikatnya dengan sesuatu yang sudah ada di buku Anda, supaya tidak dihitung dua kali.
 - {{Record payment}} memakainya untuk membayar faktur atau tagihan yang terbuka.
 - {{Skip}} mengabaikannya. Anda dapat mengembalikannya di {{Skipped}}.
+- {{Find it in the book…}} muncul saat Anda menahan jari pada kartu. Berguna bila di buku tercatat pada hari lain, seperti cek.
 > Sepuluh menit seminggu lebih ringan daripada seharian di bulan Maret.
 @ match, customer-pays, transfer
 
@@ -228,6 +230,7 @@ Tidak cukup waktu? Ketuk {{Close}} dan simpan centangnya untuk nanti.
 - {{Enter what is missing}} membuka entri baru dengan jumlah yang tersisa, untuk biaya atau bunga yang hanya diketahui rekening koran.
 - {{Show the entry}}, saat Anda menyentuh dan menahan sebuah baris, membukanya supaya dapat Anda perbaiki.
 - {{With the accounts inside}} untuk satu rekening koran yang mencakup beberapa akun. Saham juga dapat direkonsiliasi: ketik berapa yang Anda miliki menurut broker.
+- Setelah kartu kredit, Anda ditanya apakah ingin memasukkan pembayarannya.
 > Jika hanya tersisa sedikit, {{Find what adds up}} mencoba setiap kombinasinya dan mencentang yang cocok.
 @ difference, import, limits
 

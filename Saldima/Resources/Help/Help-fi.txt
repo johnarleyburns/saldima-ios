@@ -67,6 +67,7 @@ Kun haluat muuttaa tiliä, pidä sormea sen päällä luettelossa ja napauta {{E
 - Muutamaa tiliä on helpompi pitää. Lisää tili, kun haluat nähdä sen summan raportissa.
 - Tilillä, joka vain kokoaa muita, ei ole omia tapahtumia.
 - Piilota se, mitä et enää käytä. Sen historia säilyy.
+- Maasi tilikartan, kuten GnuCashin mukana tulevat, voi lukea kohdasta {{From a GnuCash file…}}.
 {{Add starting accounts…}}, kohdan {{All accounts}} valikossa, lisää tilejä elämäsi toiselle osalle, esimerkiksi yritykselle tai vuokra-asunnolle. Se, mitä sinulla on, pysyy ennallaan.
 @ kinds, limits, merge
 
@@ -202,6 +203,7 @@ Kaikki pankistasi ja tuoduista tiedostoista odottaa kohdassa {{Review}}, ja se l
 - {{Match}} liittää sen johonkin, mikä on jo kirjanpidossasi, jottei sitä lasketa kahdesti.
 - {{Record payment}} maksaa sillä avoimen laskun tai ostolaskun.
 - {{Skip}} jättää sen pois. Voit palauttaa sen kohdasta {{Skipped}}.
+- {{Find it in the book…}} näkyy, kun pidät sormea kortin päällä. Siitä on apua, kun tapahtuma on kirjassa toisena päivänä, kuten sekki.
 > Kymmenen minuuttia viikossa on helpompaa kuin kokonainen päivä maaliskuussa.
 @ match, customer-pays, transfer
 
@@ -226,6 +228,7 @@ Eikö aika riitä? Napauta {{Close}} ja säilytä merkinnät myöhemmäksi.
 - {{Enter what is missing}} avaa uuden viennin jäljellä olevalla summalla, kulua tai korkoa varten, josta vain tiliote tietää.
 - {{Show the entry}}, kun pidät sormea rivin päällä, avaa sen korjattavaksi.
 - {{With the accounts inside}} on tiliotteelle, joka kattaa useita tilejä. Myös osakkeet voi täsmäyttää: kirjoita, kuinka monta välittäjä sanoo sinulla olevan.
+- Luottokortin jälkeen kysytään, haluatko kirjata sen maksun.
 > Jos vain muutama on jäljellä, {{Find what adds up}} kokeilee niiden kaikki yhdistelmät ja merkitsee sopivan.
 @ difference, import, limits
 
