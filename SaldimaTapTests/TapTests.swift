@@ -1597,6 +1597,9 @@ final class TapTests: XCTestCase {
         tap("Bought 10 ACME", in: app)
         app.buttons["Edit"].firstMatch.tap()
         expect("Edit", in: app)
+        picture("58d an entry with shares")
+        // A list makes only the rows that can be seen.
+        if !app.textFields["Number of shares in Acme"].waitForExistence(timeout: 3) { app.swipeUp() }
         XCTAssertTrue(app.textFields["Number of shares in Acme"].waitForExistence(timeout: 10))
         picture("58e the number of shares")
         app.navigationBars["Edit"].buttons["Cancel"].tap()
