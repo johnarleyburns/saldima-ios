@@ -12,24 +12,19 @@ struct RepeatSections: View {
     let first: Day
 
     var body: some View {
-        if model.canChange {
-            Section {
-                Picker("Repeats", selection: $model.often) {
-                    ForEach(RepeatModel.Often.allCases, id: \.self) { Text($0.title) }
-                }
-                if model.often != .once { Stepper(model.everyText, value: $model.every, in: 1...999) }
-                if model.often == .weekly { weekdays }
-                if model.often == .monthly { monthly }
-                if model.often == .yearly || model.often == .monthly && [.sameDay, .lastDay].contains(model.monthly(from: first)) {
-                    Picker("On a weekend", selection: $model.weekend) {
-                        ForEach(Plan.Rule.Weekend.allCases, id: \.self) { Text(model.title($0)) }
-                    }
-                }
+        Section {
+            Picker("Repeats", selection: Binding(get: { model.often }, set: { model.choose($0, from: first) })) {
+                ForEach(RepeatModel.Often.allCases, id: \.self) { Text($0.title) }
             }
-        } else {
-            Section {} footer: { Text("How often this one happens can only be changed in desktop GnuCash.") }
+            if model.often != .once, model.often != .several { Stepper(model.everyText, value: $model.every, in: 1...999) }
+            if model.often == .weekly { weekdays }
+            if model.often == .monthly { monthly }
+            if model.often == .yearly || model.often == .monthly && [.sameDay, .lastDay].contains(model.monthly(from: first)) {
+                weekend(model.weekend) { model.weekend = $0 }
+            }
         }
-        if model.often != .once || !model.canChange { ending }
+        if model.often == .several { rules }
+        if model.often != .once { ending }
         Section {
             Toggle("Enter without asking", isOn: $model.entersItself)
             DisclosureGroup("Ahead of time") {
@@ -40,6 +35,27 @@ struct RepeatSections: View {
         } footer: {
             Text("Without asking, it is entered when you open the app on or after its day.")
         }
+    }
+
+    private func weekend(_ now: Plan.Rule.Weekend, _ choose: @escaping (Plan.Rule.Weekend) -> Void) -> some View {
+        Picker("On a weekend", selection: Binding(get: { now }, set: choose)) {
+            ForEach(Plan.Rule.Weekend.allCases, id: \.self) { Text(model.title($0)) }
+        }
+    }
+
+    @ViewBuilder private var rules: some View {
+        ForEach(Array(model.rules.enumerated()), id: \.offset) { place, rule in
+            Section {
+                DatePicker("From", selection: Binding(get: { model.date(of: rule) }, set: { model.change(place, start: $0) }), displayedComponents: .date)
+                Picker("Repeats", selection: Binding(get: { rule.period }, set: { model.change(place, period: $0) })) {
+                    ForEach(model.periods(of: rule), id: \.self) { Text(model.title($0, of: rule)) }
+                }
+                if rule.period != .once { Stepper(model.everyText(rule), value: Binding(get: { rule.every }, set: { model.change(place, every: $0) }), in: 1...999) }
+                if model.takesWeekend(rule) { weekend(rule.weekend) { model.change(place, weekend: $0) } }
+                if model.rules.count > 1 { Button("Delete", role: .destructive) { model.removeRule(at: place) } }
+            }
+        }
+        Section { Button("Add") { model.addRule(from: first) } }
     }
 
     private var weekdays: some View {

@@ -36,6 +36,15 @@ public struct ExportAccounts: ToolCall, Equatable {
     }
 }
 
+/// The whole book as the SQLite file that desktop GnuCash can work in, too.
+public struct ExportDatabase: ToolCall, Equatable {
+    public static let name = "export_database"
+
+    public init() {}
+
+    public typealias Reply = ExportAccounts.Reply
+}
+
 /// Reads a list from a table, and puts it into the book unless it is only a trial.
 public struct TakeList: ToolCall, Equatable {
     public static let name = "take_list"

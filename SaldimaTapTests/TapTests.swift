@@ -1342,6 +1342,27 @@ final class TapTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'one line for each account'")).firstMatch.tap()
         XCTAssertTrue(app.switches["Only some days"].waitForExistence(timeout: 10))
         picture("100a export")
+        tap("SQLite", in: app)
+        XCTAssertTrue(app.switches["Only some days"].waitForNonExistence(timeout: 10))
+        picture("100b the whole book in SQLite")
+    }
+
+    func testTheReturnOfACompany() {
+        let app = start()
+        tap("Reports", in: app)
+        tap("US tax return", in: app)
+        expect("US tax return", in: app)
+        tap("Accounts on the return", in: app)
+        expect("Accounts on the return", in: app)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Who files'")).firstMatch.tap()
+        app.buttons["An S corporation (Form 1120-S)"].firstMatch.tap()
+        tap("Business Checking", in: app)
+        expect("Business Checking", in: app)
+        tap("1 Cash", in: app)
+        picture("115 a line of a company")
+        back(app)
+        expect("Accounts on the return", in: app)
+        picture("115a accounts of a company")
     }
 
     func testAGermanBankIsLinkedWithATan() {
@@ -1620,6 +1641,15 @@ final class TapTests: XCTestCase {
         picture("58a bought")
         app.buttons["Save"].firstMatch.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Bought 10 ACME'")).firstMatch.waitForExistence(timeout: 15))
+        tap("Bought 10 ACME", in: app)
+        app.buttons["Edit"].firstMatch.tap()
+        expect("Edit", in: app)
+        picture("58d an entry with shares")
+        XCTAssertTrue(app.textFields.matching(NSPredicate(format: "value == '10'")).firstMatch.waitForExistence(timeout: 10))
+        app.navigationBars["Edit"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.navigationBars["Edit"].waitForNonExistence(timeout: 10))
+        back(app)
+        expect("Acme", in: app)
         app.navigationBars["Acme"].buttons["More"].tap()
         tap("Lots", in: app)
         expect("Lots", in: app)

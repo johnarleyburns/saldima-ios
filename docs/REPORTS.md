@@ -3,7 +3,8 @@
 
 What `gnucash-cli --report list` prints for GnuCash 5.16: 63 reports. Each is written anew for Saldima.
 
-The answers in `Fixtures/answers` that belong to reports come from GnuCash 5.16 (`scripts/newer-gnucash.sh`). Of 648 pages, 630 are
+The answers in `Fixtures/answers` that belong to reports come from GnuCash 5.16 (`scripts/newer-gnucash.sh`). On January 2, 2027, GnuCash 5.18 gave the same
+ones, but for the aging reports, which were taken over. Of 648 pages, 630 are
 the same as in 5.5. Since then there are subtotals by number and a sum below each column of the subtotal table.
 
 How one is made, so that it stays our own work:
@@ -135,8 +136,9 @@ Later versions of GnuCash can add some. The list is compared again before the re
 - [x] Tax Schedule Report/TXF Export, for a person's return (18 pages and their TXF files the same: `scripts/schedule-answers.py`, `SaldimaBook/TaxSchedule.swift`).
       The names and numbers of the 331 lines come from the public description of the Tax Exchange Format (version 042), not from GnuCash.
       Different on purpose: entries that close a year are left out, March 1 counts for the year that begins there, and sales of securities are left
-      out of the file until their days and costs are known here (6). Still missing: the lines of business returns (1065, 1120, 1120-S), of which only
-      the numbers are shown; the line numbers of this year's forms; accounts in other currencies.
+      out of the file until their days and costs are known here (6).
+- [x] The same for a company (1065, 1120, 1120-S and 8825): 334 lines, with the balances of Schedule L. Six pages and their TXF files are the same
+      (`scripts/business-schedule-answers.py`, `SaldimaBook/TaxLinesBusiness.swift`). The names are those of the IRS's forms.
 
 ## Investments
 
@@ -163,7 +165,7 @@ Later versions of GnuCash can add some. The list is compared again before the re
 
 ## Options
 
-`Fixtures/reports/options.json` has every option of every report, as GnuCash 5.16 itself lists them (`scripts/report-options.py`). A test holds each one against what
+`Fixtures/reports/options.json` has every option of every report, as GnuCash 5.18 itself lists them (`scripts/report-options.py`). A test holds each one against what
 the app knows; what is not here yet stands in `SavedReportsTests.stillMissing`, and may only become shorter. What only changes the look is not on it.
 
 - [x] Which accounts a statement, the trial balance, the net worth and the income chart are about (`scripts/chosen-answers.py`, 108 pages), the source of prices of

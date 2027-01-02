@@ -13,9 +13,11 @@ public struct BookFaults: Equatable, Sendable {
     public var uneven = 0
     /// No sides at all.
     public var empty = 0
+    /// A side of nothing in "Imbalance", left over from something that was put right.
+    public var idle = 0
 
-    public init(unbalanced: Int = 0, lost: Int = 0, uneven: Int = 0, empty: Int = 0) {
-        (self.unbalanced, self.lost, self.uneven, self.empty) = (unbalanced, lost, uneven, empty)
+    public init(unbalanced: Int = 0, lost: Int = 0, uneven: Int = 0, empty: Int = 0, idle: Int = 0) {
+        (self.unbalanced, self.lost, self.uneven, self.empty, self.idle) = (unbalanced, lost, uneven, empty, idle)
     }
 
     public var isSound: Bool { self == BookFaults() }
@@ -46,7 +48,15 @@ extension BookStore {
         guard let document else { throw BookStoreError.cannotOpen }
         let own = document.currency()?.code ?? "", foreign = document.foreignAccounts(), known = Set(document.accounts().map(\.guid))
         var found = BookFaults()
+        let leftover = Set(document.accounts().filter { $0.name.hasPrefix("Imbalance-") }.map(\.guid))
         for row in try transactions() where !row.voided {
+            defer {
+                let idle = leftover.isEmpty || !row.splits.contains { leftover.contains($0.accountGuid) } ? [] : document.idleSides(of: row.guid, in: leftover)
+                if !idle.isEmpty {
+                    found.idle += 1
+                    if ids != nil { document.removeSides(idle) }
+                }
+            }
             let code = document.currency(of: row.guid) ?? own
             func isUneven(_ split: StoredSplit) -> Bool {
                 guard let quantity = split.quantity, (foreign[split.accountGuid]?.code ?? own) == code, foreign[split.accountGuid]?.isCurrency != false else { return false }

@@ -29,6 +29,8 @@ struct StatementFileTests {
         #expect(try lines(read(unclear)) == ["2026-03-04 -4.00 Tea"] && read(unclear).hasUnclearDates)
         #expect(throws: ImportFormatError.self) { try read("Date,Description,Amount\n13/04/2026,A,-1.00\n04/13/2026,B,-1.00\n") }
         #expect(try !read("Date,Description,Amount\n2026-03-04,Tea,-4.00\n").hasUnclearDates)
+        // The year first and then the day, which one line gives away.
+        #expect(try lines(read("Date,Description,Amount\n2026/03/04,Tea,-4.00\n2026/31/03,Rent,-800.00\n")) == ["2026-04-03 -4.00 Tea", "2026-03-31 -800.00 Rent"])
     }
 
     @Test("lines before the headings, two amount columns and a balance")

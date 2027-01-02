@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import CSQLite
 import Foundation
 import Testing
 
@@ -51,6 +52,55 @@ struct SQLiteBookTests {
         var wrong: [String] = []
         for (part, lines) in wanted { if let own = found[part], own != lines { wrong += Set(own).symmetricDifference(lines).sorted().map { "\(part): \($0)" } } }
         #expect(wrong.sorted().prefix(12) == [])
+    }
+
+    /// Each table as text, without what is made up anew for every file: the identities of units and of frames, and running numbers.
+    private func rows(_ url: URL) throws -> [String: [String]] {
+        var opened: OpaquePointer?
+        defer { sqlite3_close(opened) }
+        #expect(sqlite3_open_v2(url.path, &opened, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
+        func select(_ sql: String) -> [[(String, String)]] {
+            var statement: OpaquePointer?
+            defer { sqlite3_finalize(statement) }
+            guard sqlite3_prepare_v2(opened, sql, -1, &statement, nil) == SQLITE_OK else { return [] }
+            var found: [[(String, String)]] = []
+            while sqlite3_step(statement) == SQLITE_ROW {
+                found.append((0..<sqlite3_column_count(statement)).map { column in
+                    (String(cString: sqlite3_column_name(statement, column)), sqlite3_column_text(statement, column).map { String(cString: $0) } ?? "NULL")
+                })
+            }
+            return found
+        }
+        var names: [String: String] = [:]
+        for row in select("SELECT guid, namespace, mnemonic FROM commodities") { names[row[0].1] = row[1].1 + ":" + row[2].1 }
+        for row in select("SELECT guid_val, name, obj_guid FROM slots WHERE slot_type IN (8, 9) ORDER BY id") { names[row[0].1] = (names[row[2].1] ?? row[2].1) + "/" + row[1].1 }
+        // Every file has a root of its own for schedules, and nothing refers to it where there are none.
+        for row in select("SELECT root_template_guid FROM books") { names[row[0].1] = "template root" }
+        var all: [String: [String]] = [:]
+        for table in select("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite%' AND name != 'versions'").map({ $0[0].1 }) {
+            all[table] = select("SELECT * FROM \(table)").map { row in
+                let isTemplate = table == "commodities" && row.contains { $0.1 == "template" } || table == "accounts" && row.contains { $0.0 == "name" && $0.1 == "Template Root" }
+                return row.filter { column in
+                    !(["id"].contains(column.0) && ["slots", "budget_amounts", "recurrences", "taxtable_entries"].contains(table)) && !(table == "commodities" && ["fullname", "cusip", "quote_tz"].contains(column.0))
+                        && !(isTemplate && ["fullname", "cusip", "quote_source", "quote_tz", "commodity_guid", "commodity_scu"].contains(column.0))
+                }.map { "\($0.0)=\(names[$0.1] ?? $0.1)" }.joined(separator: "|")
+            }.sorted()
+        }
+        return all
+    }
+
+    @Test("written as SQLite, every row is the one that GnuCash writes", arguments: ["everything", "budget", "schedule", "currency-business", "party", "tax", "lots", "close"])
+    func written(_ name: String) async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("write-\(UUID().uuidString).gnucash"), made = url.appendingPathExtension("sqlite")
+        try FileManager.default.copyItem(at: Self.root.appendingPathComponent("books/\(name)-desktop.gnucash"), to: url)
+        try await BookStore(url: url).sqlite(ids: SystemIDGenerator()).write(to: made)
+        let mine = try rows(made), theirs = try rows(database(name))
+        #expect(Set(mine.keys) == Set(theirs.keys))
+        var wrong: [String] = []
+        for (table, rows) in theirs where mine[table] != rows { wrong += Set(rows).symmetricDifference(mine[table] ?? []).sorted().map { "\(table): \(rows.contains($0) ? "-" : "+")\($0)" } }
+        #expect(wrong.sorted().prefix(8) == [])
+        // And it is the same book when it is read again.
+        #expect(try parts(SQLiteBook.xml(at: made)).keys.count == parts(SQLiteBook.xml(at: database(name))).keys.count)
     }
 
     /// The sides of an entry stay in their order, and everything else that has one.

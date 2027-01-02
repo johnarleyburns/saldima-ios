@@ -404,7 +404,6 @@ Found on December 31, 2026, when the 79 lines of the parity list were held again
   - scheduled purchases of shares, with as many as the money buys at the nearest price, and the last weekday beside another day of the month;
   - private expenses in the books of a business, in the audit (`PrivateShops.swift`, and what was once booked as the owner's own).
   - receivable aging without customers who are no longer active, as in GnuCash 5.18.
-
 - [x] 7.16 What the settings of GnuCash 5.16 showed when they were gone through one by one (January 2, 2027):
   - starting accounts from a file (`AccountsFile.swift`): the lists that come with GnuCash for 40 countries (all 454 files of 5.16 were read), what it writes with
     "Export Accounts", or the accounts of a whole book, with their numbers and their places on the German return. The lists themselves, such as SKR03 and SKR04, are not
@@ -415,6 +414,13 @@ Found on December 31, 2026, when the 79 lines of the parity list were held again
   - posting asks for the account when there are several, a memo, and whether each line stays by itself.
   Left out on purpose: which accounts show a turned sign, red for negative amounts, debit and credit as column names, points set by themselves while typing, colors and lines of
   the register, tips of the day, the folder of linked files, how long backups are kept, and an allowance for the fee of a cash machine when entries are matched.
+- [x] 7.17 The rest of it, after the owner said "fix everything identified dont leave out anything" (January 1, 2027):
+  - GnuCash 5.18 of December 20, 2026 answered all scripts again. New there and now here: sides of nothing in Imbalance go with "Check and repair", dates with the
+    year first and then the day, numbers in natural order, debits first in exported entries. All other answers are the same;
+  - the whole book as a SQLite file (`SQLiteExport.swift`). In eight books, every row is the one that GnuCash writes;
+  - the lines of the forms 1065, 1120, 1120-S and 8825, with the balance sheet of a company (`TaxLinesBusiness.swift`, `scripts/business-schedule-answers.py`);
+  - the number of shares in an entry can be changed, and something can repeat by several rules at once.
+- [ ] 7.18 Sending payments through a German bank. Not built: see the open question below.
 
 **How all of it is reached** (owner, December 30, 2026): the tab More lists every feature by name (`Feature.swift`), and the tab Find looks through features,
 accounts, reports and entries. A new page is not done before it is in `Feature`. What stood under Settings and on the front page still does.
@@ -464,4 +470,7 @@ The other banks outside the US (6b.2, 6b.3, 6b.5 and 6b.6) come after the releas
 
 ## Open questions
 
-- None now.
+- Sending a payment from the app (7.18), as desktop GnuCash does through AqBanking. The owner decided on December 30, 2026 that German banks are only read, and on January 1, 2027
+  that nothing of the audit is left out, where this was on the list. It moves money, no real bank has answered this app yet (6b.1d), and since October 9, 2025 a bank
+  has to compare the payee's name with the account before a transfer, for which FinTS has questions of its own. So: after 6b.1d, or not at all? If yes, one
+  transfer at a time, shown in full first, and always confirmed at the bank.

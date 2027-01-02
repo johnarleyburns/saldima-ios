@@ -57,6 +57,8 @@ public final class EntryModel: Identifiable {
         var usesFormulas = false
         /// What was typed for other currencies: all that is in one of them together.
         var totals: [String: String] = [:]
+        /// How many shares a side has, without its sign. By the line, and for the side with the money by its split.
+        var counts: [Guid: String] = [:]
     }
 
     public private(set) var isSaving = false
@@ -260,6 +262,12 @@ public final class EntryModel: Identifiable {
         fields.lines = transaction.splits.filter { $0.splitId != money.splitId }.map { split in
             Line(id: split.splitId, split: split.splitId, account: split.accountGuid, amount: plain(split), memo: split.memo)
         }
+        for split in transaction.splits where overview.account(split.accountGuid)?.isShares == true {
+            guard let quantity = split.quantity else { continue }
+            var text = quantity.rawValue.filter { $0 != "-" }
+            while text.contains("."), text.last == "0" || text.last == "." { text.removeLast() }
+            fields.counts[split.splitId] = AmountText.typed(text)
+        }
         return fields
     }
 
@@ -285,17 +293,19 @@ public final class EntryModel: Identifiable {
 
     public var isNew: Bool { original == nil }
     public var hasChanges: Bool { fields != start || repeats?.hasChanges == true }
-    /// The first day of a new plan moves with it. The rules of one that GnuCash alone can say do not.
-    public var canChangeDate: Bool { repeats?.canChange ?? true }
-
     /// Shares keep their accounts and amounts.
     public var canChangeSides: Bool {
         guard let original else { return true }
         if let plan, !plan.canEnter { return false }
         guard let currency = overview.overview?.book.currency, !fields.lines.isEmpty else { return false }
         let units = original.splits.map { overview.account($0.accountGuid) }
-        guard units.allSatisfy({ $0 != nil && ($0?.isShares != true || repeats != nil) }) else { return false }
-        return wasIn == nil || currency == wasIn || units.contains { $0?.currency == wasIn }
+        guard units.allSatisfy({ $0 != nil }) else { return false }
+        // Shares go the same way as their money. Where they do not, or where there is no money, this form has no words for it.
+        guard repeats != nil || original.splits.allSatisfy({ split in
+            guard overview.account(split.accountGuid)?.isShares == true else { return true }
+            return AmountText.direction(split.amount) != .zero && AmountText.direction(split.quantity ?? split.amount) == AmountText.direction(split.amount)
+        }) else { return false }
+        return wasIn == nil || currency == wasIn || units.contains { $0?.currency == wasIn && $0?.isShares != true }
     }
 
     public var isSplit: Bool { fields.lines.count > 1 }
@@ -371,10 +381,11 @@ public final class EntryModel: Identifiable {
     public var date: Day { fields.date }
     private var home: String { overview.overview?.book.currency ?? "USD" }
 
-    /// A plan for shares is about money. How many that buys turns out on the day.
+    /// A plan for shares is about money: how many that buys turns out on the day. In an entry they are counted beside it.
     private func unit(of account: Guid?) -> String? {
         guard let found = account.flatMap(overview.account) else { return nil }
-        return found.isShares == true && repeats != nil ? home : found.currency
+        guard found.isShares == true else { return found.currency }
+        return repeats != nil ? home : nil
     }
 
     // MARK: Other currencies
@@ -397,6 +408,33 @@ public final class EntryModel: Identifiable {
             if let unit = unit(of: account), unit != currency, !found.contains(unit) { found.append(unit) }
         }
         return found
+    }
+
+    // MARK: Shares
+
+    /// A side that is kept in shares, and not in money.
+    public struct ShareSide: Equatable, Identifiable, Sendable {
+        public let id: Guid
+        public let name: String
+    }
+
+    /// They are bought and sold on a page of their own. Here they can be put right.
+    public var shareSides: [ShareSide] {
+        guard repeats == nil, !isNew else { return [] }
+        return ([(fields.moneySplit ?? key, fields.money)] + fields.lines.map { ($0.id, $0.account) }).compactMap { id, account in
+            guard let account = account.flatMap(overview.account), account.isShares == true else { return nil }
+            return ShareSide(id: id, name: account.name)
+        }
+    }
+
+    public subscript(count side: Guid) -> String {
+        get { fields.counts[side] ?? "" }
+        set { fields.counts[side] = newValue }
+    }
+
+    private func count(_ side: Guid) -> Money? {
+        guard let typed = fields.counts[side], let value = try? Money.parseExact(typed.trimmingCharacters(in: .whitespaces).replacing(NumberHabits.current.decimal, with: ".")), value.num > 0 else { return nil }
+        return value
     }
 
     public var amountTitle: String { currency == home && foreign.isEmpty ? say("Amount") : say("Amount in \(currency)") }
@@ -565,13 +603,14 @@ public final class EntryModel: Identifiable {
 
     public func choices(for side: Side, search: String = "") -> CategoryList {
         guard let book = overview.overview else { return CategoryList(nothing: ()) }
+        let shares = repeats != nil || !isNew
         return switch (side, fields.kind) {
         case (.money, .expense): .paying(book, search: search, anyCurrency: true)
         case (.money, .income): .receiving(book, search: search, anyCurrency: true)
-        case (.money, .transfer): .everything(book, except: isSplit ? nil : account(on: .other), search: search, anyCurrency: true, shares: repeats != nil)
-        case (_, .transfer): .everything(book, except: fields.money, search: search, anyCurrency: true, shares: repeats != nil)
+        case (.money, .transfer): .everything(book, except: isSplit ? nil : account(on: .other), search: search, anyCurrency: true, shares: shares)
+        case (_, .transfer): .everything(book, except: fields.money, search: search, anyCurrency: true, shares: shares)
         // A pay slip has taxes among its income, and a loan payment has a debt.
-        case (_, _) where isSplit: .everything(book, except: fields.money, search: search, anyCurrency: true, shares: repeats != nil)
+        case (_, _) where isSplit: .everything(book, except: fields.money, search: search, anyCurrency: true, shares: shares)
         case (_, .expense): .spending(book, search: search, anyCurrency: true)
         case (_, .income): .earning(book, search: search, anyCurrency: true)
         }
@@ -655,7 +694,7 @@ public final class EntryModel: Identifiable {
     /// Something besides the day and the words is different.
     private var movesMoney: Bool {
         (fields.kind, fields.amount, fields.money, fields.moneyMemo) != (start.kind, start.amount, start.money, start.moneyMemo)
-            || fields.lines != start.lines || fields.totals != start.totals || fields.usesFormulas != start.usesFormulas
+            || fields.lines != start.lines || fields.totals != start.totals || fields.counts != start.counts || fields.usesFormulas != start.usesFormulas
     }
 
     /// The part of each line, or nil while they do not come to the amount.
@@ -685,19 +724,22 @@ public final class EntryModel: Identifiable {
         guard fields.lines.contains(where: { $0.account != money }) else { return nil }
         let sign: Int64 = fields.kind == .income ? 1 : -1
         guard let whole = Amount(Mils.text(total * sign)), let quantities = quantities(parts) else { return nil }
+        let shares = Dictionary(uniqueKeysWithValues: shareSides.map { ($0.id, count($0.id)) })
+        guard shares.values.allSatisfy({ $0 != nil }) else { return nil }
         // Amounts that nobody touched stay what they are, whatever each of them was changed at.
         let isSame = (fields.kind, fields.amount, fields.money, fields.totals) == (start.kind, start.amount, start.money, start.totals)
             && fields.lines.map(\.account) == start.lines.map(\.account) && fields.lines.map(\.amount) == start.lines.map(\.amount)
-        func quantity(_ place: Int, _ split: Guid?, _ sign: Int64) -> Amount? {
+        func quantity(_ place: Int, _ id: Guid, _ split: Guid?, _ sign: Int64) -> Amount? {
+            if let count = shares[id] ?? nil { return Amount((sign < 0 ? "-" : "") + LocalBook.countText(count)) }
             if isSame, let split, let old = original?.splits.first(where: { $0.splitId == split }), let quantity = old.quantity, old.unit != currency { return quantity }
-            return quantities[place].flatMap { Amount(Mils.text($0 * sign)) }
+            return quantities[place].flatMap { Amount(Mils.text($0 * (place == 0 ? sign : fields.kind == .income ? -1 : 1))) }
         }
         var lines: [EntrySide] = []
         for (place, (line, part)) in zip(fields.lines, parts).enumerated() {
             guard let account = line.account, let amount = Amount(Mils.text(part * -sign)) else { return nil }
-            lines.append(.init(splitId: line.split, accountId: account, amount: amount, quantity: quantity(place + 1, line.split, -sign), memo: line.memo))
+            lines.append(.init(splitId: line.split, accountId: account, amount: amount, quantity: quantity(place + 1, line.id, line.split, part < 0 ? sign : -sign), memo: line.memo))
         }
-        return lines + [.init(splitId: fields.moneySplit, accountId: money, amount: whole, quantity: quantity(0, fields.moneySplit, sign), memo: fields.moneyMemo)]
+        return lines + [.init(splitId: fields.moneySplit, accountId: money, amount: whole, quantity: quantity(0, fields.moneySplit ?? key, fields.moneySplit, sign), memo: fields.moneyMemo)]
     }
 
     /// The same with formulas. Whether they come to the same is only known each time.

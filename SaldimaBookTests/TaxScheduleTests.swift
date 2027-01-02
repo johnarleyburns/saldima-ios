@@ -146,6 +146,7 @@ struct TaxScheduleTests {
         #expect(ads.name == "Advertising" && ads.form == "Schedule C" && ads.hasCopies && ads.takesExpenses && !ads.takesIncome && !ads.takesPayer)
         let interest = try #require(TaxLine.of(287))
         #expect(interest.form == "Schedule B" && !interest.hasCopies && interest.takesIncome && interest.takesPayer)
+        #expect(TaxLine.of(304, for: "F1120") == nil && TaxLine.of(304, for: "")?.code == 304 && TaxLine.of(1003, for: "F1040") == nil)
         #expect(TaxLine.of(521)?.record == .payment && TaxLine.of(323)?.record == .sale)
     }
 }

@@ -84828,6 +84828,293 @@
     }
    }
   },
+  "Balance before": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stand davor"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solde avant"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo anterior"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo precedente"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo ervoor"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo anterior"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo anterior"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo anterior"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo før"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo før"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo före"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo ennen"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo enne"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Atlikums pirms tam"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Likutis prieš tai"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo przed"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zůstatek předtím"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zostatok predtým"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Korábbi egyenleg"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sold anterior"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Салдо преди това"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo prije"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Стање пре тога"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Салдо пред тоа"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Остаток до этого"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Залишок до цього"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Υπόλοιπο πριν"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Önceki bakiye"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Əvvəlki qalıq"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aurreko saldoa"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saldo sebelumnya"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Số dư trước đó"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "それまでの残高"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이전 잔액"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "之前的余额"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "之前的餘額"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الرصيد قبل ذلك"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ماندهٔ پیش از آن"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "יתרה קודמת"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पहले का शेष"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "आधीची शिल्लक"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "अघिको मौज्दात"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "પહેલાંની બાકી"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಹಿಂದಿನ ಬಾಕಿ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "முந்தைய இருப்பு"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "అంతకు ముందు నిల్వ"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اس سے پہلے کا بیلنس"
+     }
+    }
+   }
+  },
   "Balance forecast": {
    "extractionState": "manual",
    "localizations": {
@@ -163478,6 +163765,293 @@
     }
    }
   },
+  "Desktop GnuCash can open this file and work in it. Receipts are only in a backup.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash am Computer kann diese Datei öffnen und damit arbeiten. Belege sind nur in einer Sicherung."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash sur ordinateur peut ouvrir ce fichier et y travailler. Les reçus ne sont que dans une sauvegarde."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash en el ordenador puede abrir este archivo y trabajar en él. Los recibos solo están en una copia de seguridad."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash sul computer può aprire questo file e lavorarci. Le ricevute sono solo in un backup."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash op de computer kan dit bestand openen en erin werken. Bonnen staan alleen in een back-up."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O GnuCash no computador pode abrir este arquivo e trabalhar nele. Os recibos só estão em um backup."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O GnuCash no computador pode abrir este ficheiro e trabalhar nele. Os recibos só estão numa cópia de segurança."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El GnuCash de l’ordinador pot obrir aquest fitxer i treballar-hi. Els tiquets només són en una còpia de seguretat."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash på computeren kan åbne denne fil og arbejde i den. Kvitteringer findes kun i en sikkerhedskopi."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash på datamaskinen kan åpne denne filen og arbeide i den. Kvitteringer finnes bare i en sikkerhetskopi."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash på datorn kan öppna den här filen och arbeta i den. Kvitton finns bara i en säkerhetskopia."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tietokoneen GnuCash voi avata tämän tiedoston ja käyttää sitä. Kuitit ovat vain varmuuskopiossa."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash arvutis saab selle faili avada ja selles töötada. Kviitungid on ainult varukoopias."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash datorā var atvērt šo failu un tajā strādāt. Kvītis ir tikai rezerves kopijā."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "„GnuCash“ kompiuteryje gali atidaryti šį failą ir jame dirbti. Kvitai yra tik atsarginėje kopijoje."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash na komputerze może otworzyć ten plik i w nim pracować. Paragony są tylko w kopii zapasowej."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash v počítači umí tento soubor otevřít a pracovat v něm. Účtenky jsou jen v záloze."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash v počítači vie tento súbor otvoriť a pracovať v ňom. Bločky sú iba v zálohe."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A számítógépes GnuCash meg tudja nyitni ezt a fájlt, és dolgozhat benne. A bizonylatok csak a biztonsági mentésben vannak meg."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash de pe calculator poate deschide acest fișier și poate lucra în el. Bonurile sunt doar într-o copie de rezervă."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash на компютъра може да отвори този файл и да работи в него. Касовите бележки са само в резервно копие."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash na računalu može otvoriti ovu datoteku i raditi u njoj. Potvrde su samo u sigurnosnoj kopiji."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash на рачунару може да отвори ову датотеку и да ради у њој. Признанице су само у резервној копији."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash на компјутерот може да ја отвори оваа датотека и да работи во неа. Сметкопотврдите се само во резервна копија."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash на компьютере может открыть этот файл и работать с ним. Чеки есть только в резервной копии."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash на комп’ютері може відкрити цей файл і працювати з ним. Чеки є лише в резервній копії."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Το GnuCash στον υπολογιστή μπορεί να ανοίξει αυτό το αρχείο και να δουλέψει σε αυτό. Οι αποδείξεις υπάρχουν μόνο σε αντίγραφο ασφαλείας."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bilgisayardaki GnuCash bu dosyayı açıp içinde çalışabilir. Fişler yalnızca yedektedir."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kompüterdəki GnuCash bu faylı açıb onda işləyə bilər. Qəbzlər yalnız ehtiyat nüsxədədir."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ordenagailuko GnuCashek fitxategi hau ireki eta bertan lan egin dezake. Ordainagiriak babeskopian bakarrik daude."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash di komputer bisa membuka file ini dan bekerja di dalamnya. Struk hanya ada di cadangan."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash trên máy tính có thể mở tệp này và làm việc trong đó. Biên lai chỉ có trong bản sao lưu."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "パソコンの GnuCash でこのファイルを開いて作業できます。レシートはバックアップにだけ入ります。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "컴퓨터의 GnuCash에서 이 파일을 열어 작업할 수 있습니다. 영수증은 백업에만 있습니다."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "电脑上的 GnuCash 可以打开此文件并在其中工作。收据只在备份中。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "電腦上的 GnuCash 可以打開此檔案並在其中工作。收據只在備份中。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "يستطيع GnuCash على الكمبيوتر فتح هذا الملف والعمل فيه. الإيصالات موجودة في النسخة الاحتياطية فقط."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash روی رایانه می‌تواند این فایل را باز کند و در آن کار کند. رسیدها فقط در نسخهٔ پشتیبان هستند."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "GnuCash במחשב יכול לפתוח את הקובץ הזה ולעבוד בו. הקבלות נמצאות רק בגיבוי."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कंप्यूटर पर GnuCash यह फ़ाइल खोलकर उसमें काम कर सकता है। रसीदें केवल बैकअप में हैं।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "संगणकावरील GnuCash ही फाइल उघडून त्यात काम करू शकते. पावत्या फक्त बॅकअपमध्ये आहेत."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कम्प्युटरको GnuCash ले यो फाइल खोलेर यसमा काम गर्न सक्छ। रसिदहरू ब्याकअपमा मात्र छन्।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "કમ્પ્યુટર પરનું GnuCash આ ફાઇલ ખોલીને તેમાં કામ કરી શકે છે. રસીદો ફક્ત બેકઅપમાં છે."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿರುವ GnuCash ಈ ಫೈಲ್ ತೆರೆದು ಅದರಲ್ಲಿ ಕೆಲಸ ಮಾಡಬಹುದು. ರಸೀದಿಗಳು ಬ್ಯಾಕಪ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇವೆ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "கணினியில் உள்ள GnuCash இந்தக் கோப்பைத் திறந்து அதில் வேலை செய்யலாம். ரசீதுகள் காப்புப்பிரதியில் மட்டுமே உள்ளன."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "కంప్యూటర్‌లోని GnuCash ఈ ఫైల్‌ను తెరిచి అందులో పని చేయగలదు. రసీదులు బ్యాకప్‌లో మాత్రమే ఉంటాయి."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "کمپیوٹر پر GnuCash یہ فائل کھول کر اس میں کام کر سکتا ہے۔ رسیدیں صرف بیک اپ میں ہیں۔"
+     }
+    }
+   }
+  },
   "Details": {
    "extractionState": "manual",
    "localizations": {
@@ -188449,6 +189023,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "درج کریں کتنے دن۔"
+     }
+    }
+   }
+  },
+  "Enter how many shares it is.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gib an, wie viele Aktien es sind."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Indiquez combien d’actions il y a."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Indica cuántas acciones son."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Indica quante azioni sono."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vul in hoeveel aandelen het zijn."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Informe quantas ações são."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Indique quantas ações são."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Indica quantes accions són."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Angiv, hvor mange aktier det er."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Oppgi hvor mange aksjer det er."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ange hur många aktier det är."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kirjoita, montako osaketta niitä on."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sisesta, mitu aktsiat neid on."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ievadi, cik akciju tās ir."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Įvesk, kiek tai akcijų."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Podaj, ile to akcji."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zadejte, kolik je to akcií."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zadajte, koľko je to akcií."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add meg, hány részvényről van szó."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scrieți câte acțiuni sunt."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Въведете колко акции са."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Upiši koliko je to dionica."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Унесите колико је то акција."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Внесете колку акции се."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Укажите, сколько это акций."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Вкажіть, скільки це акцій."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Γράψτε πόσες μετοχές είναι."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kaç hisse olduğunu girin."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Neçə səhm olduğunu yazın."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Idatzi zenbat akzio diren."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Isi berapa banyak sahamnya."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nhập số cổ phiếu."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "株数を入力してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "주식이 몇 주인지 입력하세요."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "请输入股数。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "請輸入股數。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أدخل عدد الأسهم."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "بنویسید چند سهم است."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "יש להזין כמה מניות אלה."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "लिखें कि कितने शेयर हैं।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "किती शेअर आहेत ते लिहा."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कति शेयर हुन् लेख्नुहोस्।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "કેટલા શેર છે તે લખો."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಎಷ್ಟು ಷೇರುಗಳು ಎಂದು ಬರೆಯಿರಿ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "எத்தனை பங்குகள் என்று எழுதவும்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ఎన్ని షేర్లో రాయండి."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لکھیں کہ کتنے شیئرز ہیں۔"
      }
     }
    }
@@ -241554,293 +242415,6 @@
     }
    }
   },
-  "How often this one happens can only be changed in desktop GnuCash.": {
-   "extractionState": "manual",
-   "localizations": {
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "لا يمكن تغيير وتيرة تكرار هذه إلا في GnuCash على الكمبيوتر."
-     }
-    },
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Wie oft diese vorkommt, lässt sich nur in GnuCash am Computer ändern."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "La frecuencia de esta solo se puede cambiar en GnuCash de escritorio."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "La fréquence de celle-ci ne peut être modifiée que dans GnuCash sur ordinateur."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "La frequenza di questa si può cambiare solo in GnuCash per computer."
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "この取引の頻度は、デスクトップ版GnuCashでのみ変更できます。"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "이 거래의 반복 주기는 데스크톱 GnuCash에서만 바꿀 수 있습니다."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Hoe vaak deze voorkomt, kan alleen in GnuCash op de computer worden gewijzigd."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "A frequência desta só pode ser alterada no GnuCash para computador."
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Частоту этой операции можно изменить только в GnuCash на компьютере."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "此交易的频率只能在桌面版 GnuCash 中更改。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "此交易的頻率只能在桌面版 GnuCash 中更改。"
-     }
-    },
-    "sv": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Hur ofta den här sker kan bara ändras i GnuCash på datorn."
-     }
-    },
-    "da": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Hvor tit denne gentages, kan kun ændres i GnuCash på computeren."
-     }
-    },
-    "nb": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Hvor ofte denne gjentas, kan bare endres i GnuCash på datamaskinen."
-     }
-    },
-    "fi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Tämän toistoväliä voi muuttaa vain tietokoneen GnuCashissa."
-     }
-    },
-    "pl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "To, jak często się powtarza, można zmienić tylko w GnuCash na komputerze."
-     }
-    },
-    "cs": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Jak často se tento opakuje, lze změnit jen v GnuCash na počítači."
-     }
-    },
-    "pt-PT": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "A frequência deste só pode ser alterada no GnuCash no computador."
-     }
-    },
-    "ca": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "La freqüència d’aquest només es pot canviar al GnuCash d’escriptori."
-     }
-    },
-    "uk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Як часто це відбувається, можна змінити лише в GnuCash на комп’ютері."
-     }
-    },
-    "el": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Το πόσο συχνά συμβαίνει αυτή αλλάζει μόνο στο GnuCash στον υπολογιστή."
-     }
-    },
-    "tr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Bunun ne sıklıkta olacağı yalnızca masaüstü GnuCash’te değiştirilebilir."
-     }
-    },
-    "hu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Hogy ez milyen gyakran ismétlődik, az csak a számítógépes GnuCashben módosítható."
-     }
-    },
-    "ro": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Cât de des se repetă aceasta se poate modifica doar în GnuCash pe computer."
-     }
-    },
-    "sk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Ako často sa tento opakuje, sa dá zmeniť iba v GnuCash na počítači."
-     }
-    },
-    "hr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Koliko se često ovo ponavlja može se promijeniti samo u GnuCashu na računalu."
-     }
-    },
-    "he": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "את התדירות של זו אפשר לשנות רק ב-GnuCash במחשב."
-     }
-    },
-    "hi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "यह कितनी बार होता है, इसे केवल कंप्यूटर वाले GnuCash में बदला जा सकता है।"
-     }
-    },
-    "id": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Seberapa sering ini terjadi hanya dapat diubah di GnuCash di komputer."
-     }
-    },
-    "vi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Tần suất của mục này chỉ thay đổi được trong GnuCash trên máy tính."
-     }
-    },
-    "bg": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Колко често се случва това може да се промени само в GnuCash на компютър."
-     }
-    },
-    "sr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Колико се често ово дешава може се променити само у програму GnuCash на рачунару."
-     }
-    },
-    "lt": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Kaip dažnai tai kartojasi, galima pakeisti tik „GnuCash“ kompiuteryje."
-     }
-    },
-    "lv": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Cik bieži tas notiek, var mainīt tikai GnuCash datorā."
-     }
-    },
-    "et": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Seda, kui sageli see toimub, saab muuta ainult arvuti GnuCashis."
-     }
-    },
-    "mk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Колку често се случува ова може да се смени само во GnuCash на компјутер."
-     }
-    },
-    "az": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Bunun nə qədər tez-tez olduğunu yalnız kompüterdəki GnuCash-də dəyişmək olar."
-     }
-    },
-    "eu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Hau zenbatero gertatzen den ordenagailuko GnuCashen bakarrik alda daiteke."
-     }
-    },
-    "fa": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "تکرار این مورد را فقط در GnuCash روی رایانه می‌توان تغییر داد."
-     }
-    },
-    "gu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "આ કેટલી વાર થાય તે ફક્ત ડેસ્કટૉપ GnuCash માં બદલી શકાય છે."
-     }
-    },
-    "kn": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "ಇದು ಎಷ್ಟು ಬಾರಿ ನಡೆಯುತ್ತದೆ ಎಂಬುದನ್ನು ಡೆಸ್ಕ್‌ಟಾಪ್ GnuCash ನಲ್ಲಿ ಮಾತ್ರ ಬದಲಾಯಿಸಬಹುದು."
-     }
-    },
-    "mr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "हे किती वेळा घडते ते फक्त डेस्कटॉप GnuCash मध्ये बदलता येते."
-     }
-    },
-    "ne": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "यो कति पटक हुन्छ भन्ने डेस्कटप GnuCash मा मात्र बदल्न सकिन्छ।"
-     }
-    },
-    "ta": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "இது எவ்வளவு அடிக்கடி நடக்கிறது என்பதை டெஸ்க்டாப் GnuCash இல் மட்டுமே மாற்ற முடியும்."
-     }
-    },
-    "te": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "ఇది ఎంత తరచుగా జరుగుతుందో డెస్క్‌టాప్ GnuCash లో మాత్రమే మార్చగలరు."
-     }
-    },
-    "ur": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "یہ کتنی بار ہوتا ہے، صرف ڈیسک ٹاپ GnuCash میں بدلا جا سکتا ہے۔"
-     }
-    }
-   }
-  },
   "How you file": {
    "extractionState": "manual",
    "localizations": {
@@ -269676,6 +270250,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "یہ ایک بار کام کرتا ہے۔ یہ iPhone کنکشن اپنے Keychain میں رکھتا ہے اور سروس سے خود پوچھتا ہے۔ نئے iPhone کو نیا ٹوکن چاہیے۔"
+     }
+    }
+   }
+  },
+  "Its accounts and amounts cannot be changed here. If something is wrong, delete it and enter it again.": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Konten und Beträge dieser Buchung lassen sich hier nicht ändern. Wenn etwas falsch ist, lösche sie und gib sie neu ein."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ses comptes et ses montants ne peuvent pas être modifiés ici. Si quelque chose est faux, supprimez-la et saisissez-la à nouveau."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sus cuentas e importes no se pueden cambiar aquí. Si algo está mal, elimínalo y vuelve a introducirlo."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "I suoi conti e importi non si possono cambiare qui. Se qualcosa è sbagliato, eliminala e inseriscila di nuovo."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De rekeningen en bedragen hiervan kun je hier niet wijzigen. Klopt er iets niet, verwijder de boeking en voer haar opnieuw in."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "As contas e os valores deste não podem ser alterados aqui. Se algo estiver errado, exclua-o e lance de novo."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "As contas e os montantes deste não podem ser alterados aqui. Se algo estiver errado, apague-o e introduza-o de novo."
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Els comptes i els imports d’aquest no es poden canviar aquí. Si hi ha res malament, elimina’l i torna’l a introduir."
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Konti og beløb på denne kan ikke ændres her. Er noget forkert, så slet den og indtast den igen."
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kontoer og beløp på denne kan ikke endres her. Hvis noe er feil, slett den og legg den inn på nytt."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Konton och belopp i den här kan inte ändras här. Om något är fel, ta bort den och mata in den igen."
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tämän tilejä ja summia ei voi muuttaa täällä. Jos jokin on väärin, poista vienti ja kirjaa se uudelleen."
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Selle kontosid ja summasid ei saa siin muuta. Kui midagi on valesti, kustuta see ja sisesta uuesti."
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Šī ieraksta kontus un summas šeit nevar mainīt. Ja kaut kas nav pareizi, izdzēs to un ievadi vēlreiz."
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Šio įrašo sąskaitų ir sumų čia keisti negalima. Jei kas nors neteisinga, ištrink jį ir įvesk iš naujo."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kont i kwot tego zapisu nie można tu zmienić. Jeśli coś się nie zgadza, usuń go i wprowadź ponownie."
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Účty a částky tohoto zápisu tu nelze změnit. Pokud je něco špatně, smažte ho a zadejte znovu."
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Účty a sumy tohto zápisu sa tu nedajú zmeniť. Ak je niečo zle, vymažte ho a zadajte znova."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ennek a számlái és összegei itt nem módosíthatók. Ha valami rossz, töröld, és rögzítsd újra."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conturile și sumele acesteia nu pot fi schimbate aici. Dacă ceva e greșit, ștergeți-o și introduceți-o din nou."
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сметките и сумите на този запис не могат да се променят тук. Ако нещо е грешно, изтрийте го и го въведете отново."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Konta i iznosi ovog unosa ne mogu se ovdje mijenjati. Ako nešto nije u redu, izbriši ga i unesi ponovno."
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Рачуни и износи ове ставке овде не могу да се мењају. Ако нешто није у реду, избришите је и унесите поново."
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Сметките и износите на ова книжење не можат да се менуваат тука. Ако нешто не е во ред, избришете го и внесете го повторно."
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Счета и суммы этой записи здесь изменить нельзя. Если что-то неверно, удалите её и введите заново."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Рахунки й суми цього запису тут змінити не можна. Якщо щось не так, видаліть його та введіть знову."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Οι λογαριασμοί και τα ποσά αυτής δεν αλλάζουν εδώ. Αν κάτι είναι λάθος, διαγράψτε την και καταχωρίστε την ξανά."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bunun hesapları ve tutarları burada değiştirilemez. Bir şey yanlışsa silip yeniden girin."
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bunun hesabları və məbləğləri burada dəyişdirilə bilməz. Nəsə səhvdirsə, silib yenidən daxil edin."
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Honen kontuak eta zenbatekoak ezin dira hemen aldatu. Zerbait gaizki badago, ezabatu eta sartu berriro."
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Akun dan jumlahnya tidak bisa diubah di sini. Jika ada yang salah, hapus lalu masukkan lagi."
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Không thể đổi tài khoản và số tiền của bút toán này ở đây. Nếu có gì sai, hãy xóa rồi nhập lại."
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "この取引の勘定科目と金額はここでは変更できません。間違いがあれば、削除して入力し直してください。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "이 거래의 계정과 금액은 여기서 바꿀 수 없습니다. 틀린 것이 있으면 삭제하고 다시 입력하세요."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此分录的科目和金额无法在这里更改。如有错误，请删除后重新输入。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "此分錄的科目和金額無法在這裡更改。如有錯誤，請刪除後重新輸入。"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا يمكن تغيير حسابات هذا القيد ومبالغه هنا. إذا كان فيه خطأ فاحذفه وأدخله من جديد."
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "حساب‌ها و مبلغ‌های این سند را اینجا نمی‌توان تغییر داد. اگر چیزی اشتباه است، آن را حذف و دوباره وارد کنید."
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "אי אפשר לשנות כאן את החשבונות והסכומים של הרשומה הזאת. אם משהו שגוי, אפשר למחוק אותה ולהזין אותה מחדש."
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "इसके खाते और राशियाँ यहाँ नहीं बदली जा सकतीं। कुछ गलत हो तो इसे मिटाकर फिर से दर्ज करें।"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "याची खाती आणि रकमा इथे बदलता येत नाहीत. काही चुकले असल्यास, ते हटवा आणि पुन्हा नोंदवा."
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "यसका खाता र रकम यहाँ बदल्न सकिँदैन। केही गलत छ भने मेटाएर फेरि प्रविष्ट गर्नुहोस्।"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "આનાં ખાતાં અને રકમો અહીં બદલી શકાતી નથી. કંઈ ખોટું હોય તો તેને કાઢી નાખીને ફરી દાખલ કરો."
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಇದರ ಖಾತೆಗಳು ಮತ್ತು ಮೊತ್ತಗಳನ್ನು ಇಲ್ಲಿ ಬದಲಿಸಲಾಗದು. ಏನಾದರೂ ತಪ್ಪಿದ್ದರೆ, ಅದನ್ನು ಅಳಿಸಿ ಮತ್ತೆ ನಮೂದಿಸಿ."
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "இதன் கணக்குகளையும் தொகைகளையும் இங்கே மாற்ற முடியாது. ஏதாவது தவறாக இருந்தால், இதை நீக்கி மீண்டும் உள்ளிடவும்."
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "దీని ఖాతాలు, మొత్తాలను ఇక్కడ మార్చలేరు. ఏదైనా తప్పు ఉంటే, దీన్ని తొలగించి మళ్లీ నమోదు చేయండి."
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اس کے اکاؤنٹس اور رقمیں یہاں نہیں بدلی جا سکتیں۔ اگر کچھ غلط ہے تو اسے حذف کر کے دوبارہ درج کریں۔"
      }
     }
    }
@@ -350052,6 +350913,293 @@
     }
    }
   },
+  "Nothing left in Imbalance": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nichts mehr in Imbalance"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plus rien dans Imbalance"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ya no queda nada en Imbalance"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Niente più in Imbalance"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Niets meer in Imbalance"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nada mais em Imbalance"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nada mais em Imbalance"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ja no queda res a Imbalance"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Intet tilbage i Imbalance"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ingenting igjen i Imbalance"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inget kvar i Imbalance"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ei enää mitään tilillä Imbalance"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance’is pole enam midagi"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kontā Imbalance vairs nekā nav"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sąskaitoje Imbalance nieko nebeliko"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nic już nie ma na Imbalance"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Na Imbalance už nic nezbývá"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Na Imbalance už nič nezostáva"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Az Imbalance számlán nem maradt semmi"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nu a mai rămas nimic în Imbalance"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В Imbalance не е останало нищо"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Na kontu Imbalance nema više ničega"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "У Imbalance више нема ничега"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Во Imbalance не остана ништо"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "В Imbalance больше ничего нет"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "На Imbalance більше нічого немає"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Δεν έμεινε τίποτα στο Imbalance"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance’ta bir şey kalmadı"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance hesabında heç nə qalmayıb"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ez da ezer geratzen Imbalance kontuan"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tidak ada lagi di Imbalance"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Không còn gì trong Imbalance"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance に何も残っていない"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance에 남은 것 없음"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance 中已没有剩余"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance 中已沒有剩餘"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لم يبقَ شيء في Imbalance"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "دیگر چیزی در Imbalance نیست"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "לא נשאר דבר ב-Imbalance"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance में कुछ नहीं बचा"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance मध्ये काहीच उरले नाही"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance मा केही बाँकी छैन"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance માં કંઈ બાકી નથી"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance ನಲ್ಲಿ ಏನೂ ಉಳಿದಿಲ್ಲ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance இல் எதுவும் மீதமில்லை"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance లో ఏమీ మిగల్లేదు"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Imbalance میں کچھ باقی نہیں"
+     }
+    }
+   }
+  },
   "Nothing new": {
    "extractionState": "manual",
    "localizations": {
@@ -354066,6 +355214,580 @@
      "stringUnit": {
       "state": "translated",
       "value": "ادائیگیوں کی تعداد"
+     }
+    }
+   }
+  },
+  "Number of shares": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anzahl der Aktien"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nombre d’actions"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Número de acciones"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Numero di azioni"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aantal aandelen"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Número de ações"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Número de ações"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nombre d’accions"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Antal aktier"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Antall aksjer"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Antal aktier"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Osakkeiden määrä"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aktsiate arv"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Akciju skaits"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Akcijų skaičius"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Liczba akcji"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Počet akcií"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Počet akcií"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Részvények száma"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Număr de acțiuni"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Брой акции"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Broj dionica"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Број акција"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Број на акции"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Количество акций"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Кількість акцій"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Αριθμός μετοχών"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hisse sayısı"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Səhmlərin sayı"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Akzio kopurua"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jumlah saham"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Số cổ phiếu"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "株数"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "주식 수"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "股数"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "股數"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "عدد الأسهم"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تعداد سهام"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "מספר המניות"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शेयरों की संख्या"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शेअरची संख्या"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "शेयर सङ्ख्या"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "શેરની સંખ્યા"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಷೇರುಗಳ ಸಂಖ್ಯೆ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "பங்குகளின் எண்ணிக்கை"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "షేర్ల సంఖ్య"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "شیئرز کی تعداد"
+     }
+    }
+   }
+  },
+  "Number of shares in %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anzahl der Aktien in %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nombre d’actions dans %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Número de acciones en %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Numero di azioni in %@"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aantal aandelen in %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Número de ações em %@"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Número de ações em %@"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nombre d’accions a %@"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Antal aktier i %@"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Antall aksjer i %@"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Antal aktier i %@"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Osakkeiden määrä tilillä %@"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aktsiate arv kontol %@"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Akciju skaits kontā %@"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Akcijų skaičius sąskaitoje %@"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Liczba akcji na koncie %@"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Počet akcií na účtu %@"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Počet akcií na účte %@"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Részvények száma itt: %@"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Număr de acțiuni în %@"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Брой акции в %@"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Broj dionica na kontu %@"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Број акција на рачуну %@"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Број на акции во %@"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Количество акций на счёте %@"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Кількість акцій на рахунку %@"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Αριθμός μετοχών στον %@"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ içindeki hisse sayısı"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ hesabında səhmlərin sayı"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Akzio kopurua hemen: %@"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jumlah saham di %@"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Số cổ phiếu trong %@"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ の株数"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@의 주식 수"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 中的股数"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ 中的股數"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "عدد الأسهم في %@"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "تعداد سهام در %@"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "מספר המניות ב-%@"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ में शेयरों की संख्या"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ मधील शेअरची संख्या"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ मा शेयर सङ्ख्या"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ માં શેરની સંખ્યા"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ ನಲ್ಲಿ ಷೇರುಗಳ ಸಂಖ್ಯೆ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ இல் பங்குகளின் எண்ணிக்கை"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ లో షేర్ల సంఖ్య"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ میں شیئرز کی تعداد"
      }
     }
    }
@@ -466592,6 +468314,293 @@
     }
    }
   },
+  "Several rules": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mehrere Regeln"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plusieurs règles"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Varias reglas"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Più regole"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Meerdere regels"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Várias regras"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Várias regras"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diverses regles"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Flere regler"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Flere regler"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Flera regler"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Useita sääntöjä"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mitu reeglit"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Vairāki noteikumi"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kelios taisyklės"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kilka reguł"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Více pravidel"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Viac pravidiel"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Több szabály"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mai multe reguli"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Няколко правила"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Više pravila"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Више правила"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Повеќе правила"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Несколько правил"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Кілька правил"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Πολλοί κανόνες"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Birden çok kural"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bir neçə qayda"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hainbat arau"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Beberapa aturan"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nhiều quy tắc"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "複数のルール"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "여러 규칙"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "多条规则"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "多條規則"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "عدة قواعد"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "چند قاعده"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "כמה כללים"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "कई नियम"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "अनेक नियम"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "धेरै नियमहरू"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "અનેક નિયમો"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಹಲವು ನಿಯಮಗಳು"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "பல விதிகள்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "అనేక నియమాలు"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "کئی اصول"
+     }
+    }
+   }
+  },
   "Shade every other line": {
    "extractionState": "manual",
    "localizations": {
@@ -521427,293 +523436,6 @@
     }
    }
   },
-  "The accounts and amounts of this one can only be changed in desktop GnuCash for now.": {
-   "extractionState": "manual",
-   "localizations": {
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Konten und Beträge dieser Buchung lassen sich vorerst nur in GnuCash auf dem Computer ändern."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Las cuentas y los importes de esta solo se pueden cambiar de momento en GnuCash de escritorio."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Les comptes et montants de celle-ci ne peuvent être modifiés pour l’instant que dans GnuCash sur ordinateur."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "I conti e gli importi di questa si possono modificare per ora solo in GnuCash sul computer."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "As contas e os valores desta só podem ser alterados no GnuCash do computador por enquanto."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "De rekeningen en bedragen hiervan kunnen voorlopig alleen in GnuCash op de computer worden gewijzigd."
-     }
-    },
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "لا يمكن تغيير حسابات هذه ومبالغها حاليًا إلا في GnuCash على الكمبيوتر."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "目前只能在桌面版 GnuCash 中更改此交易的科目和金额。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "目前只能在桌面版 GnuCash 中更改此交易的科目和金額。"
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "この取引の勘定科目と金額は、今のところデスクトップ版GnuCashでのみ変更できます。"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "이 거래의 계정과 금액은 현재 데스크탑 GnuCash에서만 변경할 수 있습니다."
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Счета и суммы этой операции пока можно изменить только в GnuCash на компьютере."
-     }
-    },
-    "sv": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Kontona och beloppen i den här kan tills vidare bara ändras i GnuCash på datorn."
-     }
-    },
-    "da": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Konti og beløb i denne kan indtil videre kun ændres i GnuCash på computeren."
-     }
-    },
-    "nb": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Kontoene og beløpene i denne kan foreløpig bare endres i GnuCash på datamaskinen."
-     }
-    },
-    "fi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Tämän tilejä ja summia voi toistaiseksi muuttaa vain tietokoneen GnuCashissa."
-     }
-    },
-    "pl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Konta i kwoty można tu na razie zmienić tylko w GnuCash na komputerze."
-     }
-    },
-    "cs": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Účty a částky tohoto lze zatím měnit jen v GnuCash na počítači."
-     }
-    },
-    "pt-PT": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Por agora, as contas e os montantes deste só podem ser alterados no GnuCash no computador."
-     }
-    },
-    "ca": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "De moment, els comptes i imports d’aquest només es poden canviar al GnuCash d’escriptori."
-     }
-    },
-    "uk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Рахунки й суми цього запису поки що можна змінити лише в GnuCash на комп’ютері."
-     }
-    },
-    "el": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Οι λογαριασμοί και τα ποσά αυτής αλλάζουν προς το παρόν μόνο στο GnuCash στον υπολογιστή."
-     }
-    },
-    "tr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Bunun hesapları ve tutarları şimdilik yalnızca masaüstü GnuCash’te değiştirilebilir."
-     }
-    },
-    "hu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Ennek a számlái és összegei egyelőre csak a számítógépes GnuCashben módosíthatók."
-     }
-    },
-    "ro": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Conturile și sumele acesteia se pot modifica deocamdată doar în GnuCash pe computer."
-     }
-    },
-    "sk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Účty a sumy tohto sa zatiaľ dajú meniť iba v GnuCash na počítači."
-     }
-    },
-    "hr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Konta i iznosi ovoga zasad se mogu mijenjati samo u GnuCashu na računalu."
-     }
-    },
-    "he": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "את החשבונות והסכומים של זו אפשר כרגע לשנות רק ב-GnuCash במחשב."
-     }
-    },
-    "hi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "इसके खाते और रकमें अभी केवल कंप्यूटर वाले GnuCash में बदली जा सकती हैं।"
-     }
-    },
-    "id": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Akun dan jumlahnya untuk saat ini hanya dapat diubah di GnuCash di komputer."
-     }
-    },
-    "vi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Hiện tại, tài khoản và số tiền của mục này chỉ thay đổi được trong GnuCash trên máy tính."
-     }
-    },
-    "bg": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Сметките и сумите тук засега могат да се променят само в GnuCash на компютър."
-     }
-    },
-    "sr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Рачуни и износи ове ставке за сада се могу мењати само у програму GnuCash на рачунару."
-     }
-    },
-    "lt": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Šio įrašo sąskaitas ir sumas kol kas galima keisti tik „GnuCash“ kompiuteryje."
-     }
-    },
-    "lv": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Šī ieraksta kontus un summas pagaidām var mainīt tikai GnuCash datorā."
-     }
-    },
-    "et": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Selle kontosid ja summasid saab praegu muuta ainult arvuti GnuCashis."
-     }
-    },
-    "mk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Сметките и износите на ова засега можат да се менуваат само во GnuCash на компјутер."
-     }
-    },
-    "az": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Bunun hesabları və məbləğləri hələlik yalnız kompüterdəki GnuCash-də dəyişdirilə bilər."
-     }
-    },
-    "eu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Honen kontuak eta zenbatekoak ordenagailuko GnuCashen bakarrik alda daitezke oraingoz."
-     }
-    },
-    "fa": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "حساب‌ها و مبلغ‌های این مورد را فعلاً فقط در GnuCash روی رایانه می‌توان تغییر داد."
-     }
-    },
-    "gu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "આનાં ખાતાં અને રકમો હમણાં ફક્ત ડેસ્કટૉપ GnuCash માં બદલી શકાય છે."
-     }
-    },
-    "kn": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "ಇದರ ಖಾತೆಗಳು ಮತ್ತು ಮೊತ್ತಗಳನ್ನು ಸದ್ಯಕ್ಕೆ ಡೆಸ್ಕ್‌ಟಾಪ್ GnuCash ನಲ್ಲಿ ಮಾತ್ರ ಬದಲಾಯಿಸಬಹುದು."
-     }
-    },
-    "mr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "याची खाती आणि रकमा सध्या फक्त डेस्कटॉप GnuCash मध्ये बदलता येतात."
-     }
-    },
-    "ne": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "यसका खाता र रकम अहिलेलाई डेस्कटप GnuCash मा मात्र बदल्न सकिन्छ।"
-     }
-    },
-    "ta": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "இதன் கணக்குகளையும் தொகைகளையும் தற்போது டெஸ்க்டாப் GnuCash இல் மட்டுமே மாற்ற முடியும்."
-     }
-    },
-    "te": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "దీని ఖాతాలు, సొమ్ములను ప్రస్తుతానికి డెస్క్‌టాప్ GnuCash లో మాత్రమే మార్చగలరు."
-     }
-    },
-    "ur": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "اس کے اکاؤنٹس اور رقمیں فی الحال صرف ڈیسک ٹاپ GnuCash میں بدلی جا سکتی ہیں۔"
-     }
-    }
-   }
-  },
   "The accounts inside it move up. This cannot be undone.": {
    "extractionState": "manual",
    "localizations": {
@@ -540656,293 +542378,6 @@
     }
    }
   },
-  "The lines of this form can only be chosen in GnuCash on a computer. The report shows what was chosen there.": {
-   "extractionState": "manual",
-   "localizations": {
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "لا يمكن اختيار أسطر هذا النموذج إلا في GnuCash على حاسوب. يعرض التقرير ما اختير هناك."
-     }
-    },
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Die Zeilen dieses Formulars lassen sich nur in GnuCash am Computer wählen. Der Bericht zeigt, was dort gewählt wurde."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Las líneas de este formulario solo se pueden elegir en GnuCash en un ordenador. El informe muestra lo que se eligió allí."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Les lignes de ce formulaire ne se choisissent que dans GnuCash sur un ordinateur. Le rapport montre ce qui y a été choisi."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Le righe di questo modulo si possono scegliere solo in GnuCash su un computer. Il rapporto mostra ciò che è stato scelto lì."
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "この様式の行は、コンピューターの GnuCash でのみ選べます。レポートにはそこで選んだものが表示されます。"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "이 양식의 줄은 컴퓨터의 GnuCash에서만 고를 수 있습니다. 보고서에는 거기서 고른 것이 표시됩니다."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "De regels van dit formulier zijn alleen in GnuCash op een computer te kiezen. Het rapport toont wat daar is gekozen."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "As linhas deste formulário só podem ser escolhidas no GnuCash em um computador. O relatório mostra o que foi escolhido lá."
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Строки этой формы можно выбрать только в GnuCash на компьютере. Отчёт показывает то, что выбрано там."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "此表格的行只能在电脑上的 GnuCash 中选择。报表显示在那里所选的内容。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "此表格的行只能在電腦上的 GnuCash 中選擇。報表顯示在那裡所選的內容。"
-     }
-    },
-    "sv": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Raderna på den här blanketten kan bara väljas i GnuCash på en dator. Rapporten visar vad som valts där."
-     }
-    },
-    "da": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Linjerne på denne blanket kan kun vælges i GnuCash på en computer. Rapporten viser, hvad der blev valgt der."
-     }
-    },
-    "nb": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Linjene på dette skjemaet kan bare velges i GnuCash på en datamaskin. Rapporten viser hva som ble valgt der."
-     }
-    },
-    "fi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Tämän lomakkeen rivit voi valita vain tietokoneen GnuCashissa. Raportti näyttää, mitä siellä valittiin."
-     }
-    },
-    "pl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Wiersze tego formularza można wybrać tylko w GnuCash na komputerze. Raport pokazuje, co tam wybrano."
-     }
-    },
-    "cs": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Řádky tohoto formuláře lze vybrat jen v GnuCash na počítači. Sestava ukazuje, co tam bylo vybráno."
-     }
-    },
-    "pt-PT": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "As linhas deste formulário só podem ser escolhidas no GnuCash num computador. O relatório mostra o que lá foi escolhido."
-     }
-    },
-    "ca": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Les línies d’aquest formulari només es poden triar al GnuCash d’ordinador. L’informe mostra el que s’hi va triar."
-     }
-    },
-    "uk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Рядки цього бланка можна вибрати лише в GnuCash на комп’ютері. Звіт показує, що там вибрано."
-     }
-    },
-    "el": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Οι γραμμές αυτού του εντύπου επιλέγονται μόνο στο GnuCash στον υπολογιστή. Η αναφορά δείχνει τι επιλέχθηκε εκεί."
-     }
-    },
-    "tr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Bu formun satırları yalnızca bilgisayardaki GnuCash’te seçilebilir. Rapor orada seçileni gösterir."
-     }
-    },
-    "hu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "E nyomtatvány sorai csak a számítógépes GnuCashben választhatók ki. A jelentés az ott kiválasztottat mutatja."
-     }
-    },
-    "ro": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Rândurile acestui formular se pot alege doar în GnuCash pe computer. Raportul arată ce s-a ales acolo."
-     }
-    },
-    "sk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Riadky tohto formulára sa dajú vybrať iba v GnuCash na počítači. Zostava ukazuje, čo tam bolo vybrané."
-     }
-    },
-    "hr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Reci ovog obrasca mogu se odabrati samo u GnuCashu na računalu. Izvještaj prikazuje što je ondje odabrano."
-     }
-    },
-    "he": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "את השורות של הטופס הזה אפשר לבחור רק ב-GnuCash במחשב. הדוח מראה מה נבחר שם."
-     }
-    },
-    "hi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "इस फ़ॉर्म की पंक्तियाँ केवल कंप्यूटर पर GnuCash में चुनी जा सकती हैं। रिपोर्ट वही दिखाती है जो वहाँ चुना गया।"
-     }
-    },
-    "id": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Baris formulir ini hanya dapat dipilih di GnuCash di komputer. Laporan menampilkan apa yang dipilih di sana."
-     }
-    },
-    "vi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Các dòng của mẫu này chỉ chọn được trong GnuCash trên máy tính. Báo cáo hiển thị những gì đã chọn ở đó."
-     }
-    },
-    "bg": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Редовете на този формуляр могат да се избират само в GnuCash на компютър. Отчетът показва избраното там."
-     }
-    },
-    "sr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Редови овог обрасца могу се бирати само у програму GnuCash на рачунару. Извештај показује шта је тамо изабрано."
-     }
-    },
-    "lt": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Šios formos eilutes galima pasirinkti tik „GnuCash“ kompiuteryje. Ataskaita rodo, kas ten pasirinkta."
-     }
-    },
-    "lv": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Šīs veidlapas rindas var izvēlēties tikai GnuCash datorā. Pārskats rāda tur izvēlēto."
-     }
-    },
-    "et": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Selle vormi ridu saab valida ainult arvuti GnuCashis. Aruanne näitab, mis seal valiti."
-     }
-    },
-    "mk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Редовите на овој образец може да се изберат само во GnuCash на компјутер. Извештајот покажува што е избрано таму."
-     }
-    },
-    "az": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Bu formanın sətirləri yalnız kompüterdəki GnuCash-də seçilə bilər. Hesabat orada seçiləni göstərir."
-     }
-    },
-    "eu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Inprimaki honen lerroak ordenagailuko GnuCashen bakarrik aukera daitezke. Txostenak han aukeratutakoa erakusten du."
-     }
-    },
-    "fa": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "سطرهای این فرم را فقط در GnuCash روی رایانه می‌توان انتخاب کرد. گزارش آنچه را آنجا انتخاب شده نشان می‌دهد."
-     }
-    },
-    "gu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "આ ફૉર્મની લીટીઓ ફક્ત કમ્પ્યુટર પરના GnuCash માં પસંદ કરી શકાય છે. અહેવાલ ત્યાં પસંદ કરેલું બતાવે છે."
-     }
-    },
-    "kn": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "ಈ ಫಾರ್ಮ್‌ನ ಸಾಲುಗಳನ್ನು ಕಂಪ್ಯೂಟರ್‌ನ GnuCash ನಲ್ಲಿ ಮಾತ್ರ ಆರಿಸಬಹುದು. ಅಲ್ಲಿ ಆರಿಸಿದ್ದನ್ನು ವರದಿ ತೋರಿಸುತ್ತದೆ."
-     }
-    },
-    "mr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "या फॉर्मच्या ओळी फक्त संगणकावरील GnuCash मध्ये निवडता येतात. तिथे निवडलेले अहवाल दाखवतो."
-     }
-    },
-    "ne": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "यस फारमका पङ्क्ति कम्प्युटरको GnuCash मा मात्र छान्न सकिन्छ। प्रतिवेदनले त्यहाँ छानिएको कुरा देखाउँछ।"
-     }
-    },
-    "ta": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "இந்தப் படிவத்தின் வரிகளைக் கணினியில் GnuCash இல் மட்டுமே தேர்வுசெய்ய முடியும். அங்கு தேர்வுசெய்ததை அறிக்கை காட்டுகிறது."
-     }
-    },
-    "te": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "ఈ ఫారం వరుసలను కంప్యూటర్‌లోని GnuCash లో మాత్రమే ఎంచుకోగలరు. అక్కడ ఎంచుకున్నది నివేదిక చూపుతుంది."
-     }
-    },
-    "ur": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "اس فارم کی سطریں صرف کمپیوٹر پر GnuCash میں چنی جا سکتی ہیں۔ رپورٹ وہی دکھاتی ہے جو وہاں چنا گیا۔"
-     }
-    }
-   }
-  },
   "The list of accounts tells you when there is more or less in it.": {
    "extractionState": "manual",
    "localizations": {
@@ -545244,293 +546679,6 @@
      "stringUnit": {
       "state": "translated",
       "value": "其他同名交易幾乎總是在別的類別。"
-     }
-    }
-   }
-  },
-  "The part in shares can only be changed in desktop GnuCash for now.": {
-   "extractionState": "manual",
-   "localizations": {
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "لا يمكن حاليًا تغيير الجزء المقيّد بالأسهم إلا في GnuCash على الكمبيوتر."
-     }
-    },
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Der Teil in Aktien lässt sich vorerst nur in GnuCash am Computer ändern."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Por ahora, la parte en acciones solo se puede cambiar en GnuCash para ordenador."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Pour l’instant, la partie en actions ne peut être modifiée que dans GnuCash sur ordinateur."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Per ora la parte in azioni si può modificare solo in GnuCash per computer."
-     }
-    },
-    "ja": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "株式の部分は、今のところパソコン版のGnuCashでのみ変更できます。"
-     }
-    },
-    "ko": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "주식 부분은 현재 데스크톱 GnuCash에서만 변경할 수 있습니다."
-     }
-    },
-    "nl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Het deel in aandelen kan voorlopig alleen in GnuCash op de computer worden gewijzigd."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Por enquanto, a parte em ações só pode ser alterada no GnuCash para computador."
-     }
-    },
-    "ru": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Часть в акциях пока можно изменить только в GnuCash на компьютере."
-     }
-    },
-    "zh-Hans": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "股票部分目前只能在桌面版 GnuCash 中更改。"
-     }
-    },
-    "zh-Hant": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "股票部分目前只能在桌面版 GnuCash 中更改。"
-     }
-    },
-    "sv": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Delen i aktier kan tills vidare bara ändras i GnuCash på datorn."
-     }
-    },
-    "da": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Delen i aktier kan indtil videre kun ændres i GnuCash på computeren."
-     }
-    },
-    "nb": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Delen i aksjer kan foreløpig bare endres i GnuCash på datamaskinen."
-     }
-    },
-    "fi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Osakkeita koskevaa osaa voi toistaiseksi muuttaa vain tietokoneen GnuCashissa."
-     }
-    },
-    "pl": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Część w akcjach można na razie zmienić tylko w GnuCash na komputerze."
-     }
-    },
-    "cs": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Část v akciích lze zatím změnit jen v GnuCash na počítači."
-     }
-    },
-    "pt-PT": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "A parte em ações, por agora, só pode ser alterada no GnuCash no computador."
-     }
-    },
-    "ca": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "De moment, la part en accions només es pot canviar al GnuCash d’escriptori."
-     }
-    },
-    "uk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Частину в акціях поки що можна змінити лише в GnuCash на комп’ютері."
-     }
-    },
-    "el": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Το μέρος σε μετοχές αλλάζει προς το παρόν μόνο στο GnuCash στον υπολογιστή."
-     }
-    },
-    "tr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Hisse kısmı şimdilik yalnızca masaüstü GnuCash’te değiştirilebilir."
-     }
-    },
-    "hu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "A részvényes rész egyelőre csak a számítógépes GnuCashben módosítható."
-     }
-    },
-    "ro": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Partea în acțiuni se poate modifica deocamdată doar în GnuCash pe computer."
-     }
-    },
-    "sk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Časť v akciách sa zatiaľ dá zmeniť iba v GnuCash na počítači."
-     }
-    },
-    "hr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Dio u dionicama zasad se može mijenjati samo u GnuCashu na računalu."
-     }
-    },
-    "he": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "את החלק שבמניות אפשר כרגע לשנות רק ב-GnuCash במחשב."
-     }
-    },
-    "hi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "शेयरों वाला हिस्सा अभी केवल कंप्यूटर वाले GnuCash में बदला जा सकता है।"
-     }
-    },
-    "id": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Bagian dalam saham untuk saat ini hanya dapat diubah di GnuCash di komputer."
-     }
-    },
-    "vi": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Hiện tại, phần bằng cổ phiếu chỉ thay đổi được trong GnuCash trên máy tính."
-     }
-    },
-    "bg": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Частта в акции засега може да се променя само в GnuCash на компютър."
-     }
-    },
-    "sr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Део у акцијама за сада се може мењати само у програму GnuCash на рачунару."
-     }
-    },
-    "lt": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Dalį akcijomis kol kas galima keisti tik „GnuCash“ kompiuteryje."
-     }
-    },
-    "lv": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Daļu akcijās pagaidām var mainīt tikai GnuCash datorā."
-     }
-    },
-    "et": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Aktsiate osa saab praegu muuta ainult arvuti GnuCashis."
-     }
-    },
-    "mk": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Делот во акции засега може да се менува само во GnuCash на компјутер."
-     }
-    },
-    "az": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Səhm hissəsi hələlik yalnız kompüterdəki GnuCash-də dəyişdirilə bilər."
-     }
-    },
-    "eu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Akzioen zatia ordenagailuko GnuCashen bakarrik alda daiteke oraingoz."
-     }
-    },
-    "fa": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "بخش سهام را فعلاً فقط در GnuCash روی رایانه می‌توان تغییر داد."
-     }
-    },
-    "gu": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "શેરવાળો ભાગ હમણાં ફક્ત ડેસ્કટૉપ GnuCash માં બદલી શકાય છે."
-     }
-    },
-    "kn": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "ಷೇರುಗಳಲ್ಲಿರುವ ಭಾಗವನ್ನು ಸದ್ಯಕ್ಕೆ ಡೆಸ್ಕ್‌ಟಾಪ್ GnuCash ನಲ್ಲಿ ಮಾತ್ರ ಬದಲಾಯಿಸಬಹುದು."
-     }
-    },
-    "mr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "शेअरमधला भाग सध्या फक्त डेस्कटॉप GnuCash मध्ये बदलता येतो."
-     }
-    },
-    "ne": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "शेयरको भाग अहिलेलाई डेस्कटप GnuCash मा मात्र बदल्न सकिन्छ।"
-     }
-    },
-    "ta": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "பங்குகளில் உள்ள பகுதியைத் தற்போது டெஸ்க்டாப் GnuCash இல் மட்டுமே மாற்ற முடியும்."
-     }
-    },
-    "te": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "షేర్లలోని భాగాన్ని ప్రస్తుతానికి డెస్క్‌టాప్ GnuCash లో మాత్రమే మార్చగలరు."
-     }
-    },
-    "ur": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "شیئرز والا حصہ فی الحال صرف ڈیسک ٹاپ GnuCash میں بدلا جا سکتا ہے۔"
      }
     }
    }
@@ -553567,6 +554715,293 @@
      "stringUnit": {
       "state": "translated",
       "value": "دونوں طرفوں کی رقم برابر نہیں ہے۔"
+     }
+    }
+   }
+  },
+  "The whole book, in GnuCash's SQLite format": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das ganze Buch im SQLite-Format von GnuCash"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tout le livre, au format SQLite de GnuCash"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El libro entero, en el formato SQLite de GnuCash"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tutto il libro, nel formato SQLite di GnuCash"
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Het hele boek, in het SQLite-formaat van GnuCash"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O livro inteiro, no formato SQLite do GnuCash"
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O livro inteiro, no formato SQLite do GnuCash"
+     }
+    },
+    "ca": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El llibre sencer, en el format SQLite del GnuCash"
+     }
+    },
+    "da": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hele bogen i GnuCashs SQLite-format"
+     }
+    },
+    "nb": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hele boken, i SQLite-formatet til GnuCash"
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hela boken, i GnuCashs SQLite-format"
+     }
+    },
+    "fi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Koko kirja GnuCashin SQLite-muodossa"
+     }
+    },
+    "et": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terve raamat GnuCashi SQLite-vormingus"
+     }
+    },
+    "lv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Visa grāmata GnuCash SQLite formātā"
+     }
+    },
+    "lt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Visa knyga „GnuCash“ SQLite formatu"
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cała księga w formacie SQLite programu GnuCash"
+     }
+    },
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Celá kniha ve formátu SQLite programu GnuCash"
+     }
+    },
+    "sk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Celá kniha vo formáte SQLite programu GnuCash"
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Az egész könyv, a GnuCash SQLite formátumában"
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tot registrul, în formatul SQLite al GnuCash"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Цялата книга във формат SQLite на GnuCash"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cijela knjiga, u GnuCashovu formatu SQLite"
+     }
+    },
+    "sr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Цела књига, у формату SQLite програма GnuCash"
+     }
+    },
+    "mk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Целата книга, во SQLite-форматот на GnuCash"
+     }
+    },
+    "ru": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Вся книга в формате SQLite программы GnuCash"
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Уся книга у форматі SQLite програми GnuCash"
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ολόκληρο το βιβλίο, στη μορφή SQLite του GnuCash"
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Defterin tamamı, GnuCash’in SQLite biçiminde"
+     }
+    },
+    "az": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bütün kitab, GnuCash-in SQLite formatında"
+     }
+    },
+    "eu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Liburu osoa, GnuCashen SQLite formatuan"
+     }
+    },
+    "id": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seluruh buku, dalam format SQLite GnuCash"
+     }
+    },
+    "vi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toàn bộ sổ, ở định dạng SQLite của GnuCash"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "帳簿全体 (GnuCash の SQLite 形式)"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "장부 전체, GnuCash의 SQLite 형식"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "整本账簿，GnuCash 的 SQLite 格式"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "整本帳簿，GnuCash 的 SQLite 格式"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الدفتر كله، بتنسيق SQLite الخاص بـ GnuCash"
+     }
+    },
+    "fa": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "کل دفتر، در قالب SQLite برنامهٔ GnuCash"
+     }
+    },
+    "he": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "הספר כולו, בפורמט SQLite של GnuCash"
+     }
+    },
+    "hi": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पूरी बही, GnuCash के SQLite फ़ॉर्मैट में"
+     }
+    },
+    "mr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "संपूर्ण वही, GnuCash च्या SQLite स्वरूपात"
+     }
+    },
+    "ne": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "पूरै बही, GnuCash को SQLite ढाँचामा"
+     }
+    },
+    "gu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "આખો ચોપડો, GnuCash ના SQLite ફોર્મેટમાં"
+     }
+    },
+    "kn": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ಇಡೀ ಪುಸ್ತಕ, GnuCash ನ SQLite ಸ್ವರೂಪದಲ್ಲಿ"
+     }
+    },
+    "ta": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "முழுப் புத்தகமும், GnuCash இன் SQLite வடிவத்தில்"
+     }
+    },
+    "te": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "మొత్తం పుస్తకం, GnuCash యొక్క SQLite ఫార్మాట్‌లో"
+     }
+    },
+    "ur": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "پوری کتاب، GnuCash کے SQLite فارمیٹ میں"
      }
     }
    }

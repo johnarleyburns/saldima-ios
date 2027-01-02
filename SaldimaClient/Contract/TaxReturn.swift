@@ -32,11 +32,16 @@ public struct GetTaxReturn: ToolCall, Equatable {
         public let id: Guid
         public let name: String
         public let path: String
-        public let isIncome: Bool
+        public let side: Side
         public let place: TaxPlace?
 
-        public init(id: Guid, name: String, path: String, isIncome: Bool, place: TaxPlace?) {
-            (self.id, self.name, self.path, self.isIncome, self.place) = (id, name, path, isIncome, place)
+        /// What it has and owes stands only on the return of a company.
+        public enum Side: String, Codable, CaseIterable, Sendable { case income, expenses, assets, debts }
+
+        public var isIncome: Bool { side == .income }
+
+        public init(id: Guid, name: String, path: String, side: Side, place: TaxPlace?) {
+            (self.id, self.name, self.path, self.side, self.place) = (id, name, path, side, place)
         }
     }
 
@@ -44,7 +49,7 @@ public struct GetTaxReturn: ToolCall, Equatable {
         public let filer: String
         /// Nil when nobody said it.
         public let kind: TaxFilerKind?
-        /// All of income and expenses.
+        /// All of income and expenses, and for a company everything.
         public let accounts: [Account]
         public let settings: TaxSettings
         /// Houses and apartments that are rented out, by their numbers.
@@ -193,9 +198,13 @@ public struct RunTaxReturn: ToolCall, Equatable {
         public let id: Guid
         public let name: String
         public let entries: [Entry]
+        /// What was there before, where the balance stands on the form.
+        public let before: Amount?
         public let total: Amount
 
-        public init(id: Guid, name: String, entries: [Entry], total: Amount) { (self.id, self.name, self.entries, self.total) = (id, name, entries, total) }
+        public init(id: Guid, name: String, entries: [Entry], before: Amount? = nil, total: Amount) {
+            (self.id, self.name, self.entries, self.before, self.total) = (id, name, entries, before, total)
+        }
     }
 
     public struct Payer: Codable, Equatable, Sendable {
@@ -212,7 +221,7 @@ public struct RunTaxReturn: ToolCall, Equatable {
         public let copy: Int
         public let payers: [Payer]
         public let total: Amount
-        /// Its name is known. The lines of a business have only numbers here.
+        /// Its name is known.
         public let isKnown: Bool
 
         public init(code: String, copy: Int, payers: [Payer], total: Amount, isKnown: Bool) {

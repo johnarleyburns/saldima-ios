@@ -80,8 +80,9 @@ extension BookStore {
             : "Date,Account Name,Number,Description,Full Category Path,Reconcile,Amount With Sym,Amount Num.,Value With Sym,Value Num.,Rate/Price") + "\n"
         for (place, entry) in entries {
             let more = document.extras(of: entry.guid), currency = more.currency ?? own, day = String(entry.date.prefix(10))
-            // The account's own side first, as GnuCash does it.
-            let mine = entry.splits.filter { places[$0.accountGuid] == place }, others = entry.splits.filter { places[$0.accountGuid] != place }
+            // The account's own side first, as GnuCash does it, and of the others the debits before the credits, as it does since 5.17.
+            let mine = entry.splits.filter { places[$0.accountGuid] == place }, rest = entry.splits.filter { places[$0.accountGuid] != place }
+            let others = rest.filter { $0.value.num >= 0 } + rest.filter { $0.value.num < 0 }
             for side in list == .entries ? mine + others : mine {
                 let unit = foreign[side.accountGuid], code = unit?.code ?? own, amount = side.quantity ?? side.value
                 let shown = Csv.number(amount, coins: unit?.isCurrency == false ? 1 : Money.coins(of: code)), value = Csv.number(side.value, coins: Money.coins(of: currency))
