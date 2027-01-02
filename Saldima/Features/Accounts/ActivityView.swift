@@ -170,12 +170,16 @@ private struct ActivityFilterView: View {
     let model: ActivityModel
     @State private var filter: FindModel.Filter
     @State private var words: String
+    @State private var order: GetAccountActivity.Choices.Order
+    @State private var inside: Bool
     @Environment(\.dismiss) private var dismiss
 
     init(app: AppModel, model: ActivityModel) {
         (self.app, self.model) = (app, model)
         _filter = State(initialValue: model.filter)
         _words = State(initialValue: model.choices.words)
+        _order = State(initialValue: model.choices.order)
+        _inside = State(initialValue: model.choices.inside)
     }
 
     var body: some View {
@@ -183,6 +187,12 @@ private struct ActivityFilterView: View {
             Form {
                 Section { TextField("Words to look for", text: $words).autocorrectionDisabled() }
                 FilterFields(filter: $filter, today: model.today)
+                Section {
+                    Picker("In order of", selection: $order) {
+                        ForEach(GetAccountActivity.Choices.Order.allCases, id: \.self) { Text(ActivityModel.title(of: $0)).tag($0) }
+                    }
+                    if model.isWithoutSubaccounts { Toggle("With the accounts inside", isOn: $inside) }
+                }
             }
             .navigationTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
@@ -190,7 +200,7 @@ private struct ActivityFilterView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
-                        Task { await model.set(filter, words: words) }
+                        Task { await model.set(filter, words: words, order: order, inside: inside) }
                         dismiss()
                     }
                 }

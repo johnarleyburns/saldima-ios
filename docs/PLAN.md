@@ -393,6 +393,25 @@ Found on December 31, 2026, when the 79 lines of the parity list were held again
   (`fine.json` beside the book, also in its copies). An assistant can look at the same findings, at names with their sums, open invoices and
   reconciliations, and propose other categories. Only a person's tap moves anything (`move_sides`, all or none, never a reconciled side).
 
+The owner (January 1, 2027) asked for the parity to be audited again, and then to "fix everything identified dont leave out anything":
+
+- [x] 7.15a QIF files of Quicken in full: investments, several accounts, categories, split entries, securities and prices (`QifReader.swift`); share trades in
+  a broker's OFX or QFX (`BrokerReader.swift`); and the lists of entries that GnuCash exports, long and short (`EntryList.swift`). "Import entries" shows every
+  account of the file before anything is added, counts a transfer once, and leaves out what is there. As a statement such a file is refused, and says where to go.
+- [x] 7.15b The columns of a CSV statement can be chosen by hand.
+- [x] 7.15c Find looks through customers, vendors, employees, jobs, invoices and bills.
+- [x] 7.15d An account's page can be filtered, put in another order, and show the accounts inside.
+- [x] 7.15e Shares in scheduled transactions, and every rule of repeating that desktop GnuCash has, also several at once. The number of shares in an entry
+  can be changed.
+- [x] 7.15f GnuCash 5.18, which came out on December 20, 2026, answered all scripts again. New there and now here: those no longer active are left out of the aging reports
+  unless wanted (this app says how many it left out), sides of nothing in Imbalance go with "Check and repair", dates with the year first and then the day, numbers
+  in natural order, debits first in exported entries. All other answers are the same.
+- [x] 7.15g The whole book as a SQLite file (`SQLiteExport.swift`). In eight books, every row is the one that GnuCash writes.
+- [x] 7.15h The lines of the forms 1065, 1120, 1120-S and 8825, with the balance sheet of a company (`TaxLinesBusiness.swift`, `scripts/business-schedule-answers.py`).
+- [x] 7.15i The German return for value added tax, which desktop GnuCash only has in German: the whole form of 2026 with its sums, and the file for Winston
+  (`GermanVat.swift`, `scripts/german-vat-answers.py`). That file was not tried in Winston itself.
+- [ ] 7.15j Sending payments through a German bank. Not built: see the open question below.
+
 **How all of it is reached** (owner, December 30, 2026): the tab More lists every feature by name (`Feature.swift`), and the tab Find looks through features,
 accounts, reports and entries. A new page is not done before it is in `Feature`. What stood under Settings and on the front page still does.
 
@@ -441,4 +460,7 @@ The other banks outside the US (6b.2, 6b.3, 6b.5 and 6b.6) come after the releas
 
 ## Open questions
 
-- None now.
+- Sending a payment from the app (7.15j), as desktop GnuCash does through AqBanking. The owner decided on December 30, 2026 that German banks are only read, and on January 1, 2027
+  that nothing of the audit is left out, where this was on the list. It moves money, no real bank has answered this app yet (6b.1d), and since October 9, 2025 a bank
+  has to compare the payee's name with the account before a transfer, for which FinTS has questions of its own. So: after 6b.1d, or not at all? If yes, one
+  transfer at a time, shown in full first, and always confirmed at the bank.

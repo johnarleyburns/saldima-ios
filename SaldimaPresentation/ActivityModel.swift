@@ -186,8 +186,9 @@ public final class ActivityModel {
         return filter
     }
 
-    public func set(_ filter: FindModel.Filter, words: String) async {
+    public func set(_ filter: FindModel.Filter, words: String, order: GetAccountActivity.Choices.Order? = nil, inside: Bool? = nil) async {
         var new = choices
+        (new.order, new.inside) = (order ?? new.order, inside ?? new.inside)
         (new.words, new.from, new.to) = (words.trimmingCharacters(in: .whitespacesAndNewlines), filter.from.map(when.dayOf), filter.to.map(when.dayOf))
         (new.least, new.most, new.state) = (FindModel.amount(filter.least), FindModel.amount(filter.most), filter.state?.rawValue)
         await choose(new)

@@ -230,3 +230,13 @@ a new one cost $13.33, and the sale at $16.25 has a gain of about $117. The merg
 `currency-budget-desktop.gnucash`, "Year 2026" by quarters, Budget Flow for period 1 with "Nearest in time" or "Last up through report date". The 400.00 euros planned for
 Paris count at $1.2025, the price of June 30, 2026. The period ends on March 31, whose price of $1.15 is in the book. Period 2 counts at the price nearest to September 30.
 The total of the expenses is $591.00 and should be $570.00.
+
+### 38. German tax report: the file has the top of a reduced fraction instead of cents
+
+GnuCash 5.18 in German, an income account with the tax code K36 and one entry of 1,234.50 euros, "Tax Report / TXF Export", export "XML für Elster". The file says 2469, the top of
+2469/2. With 1,234.57 euros it says 123457. The report itself explains that the decimals are written without the comma, so the first should be 123450.
+
+### 39. German tax report: one account with an unknown code stops it, and the period is always 1
+
+The same report with an account whose code is K12: the export ends with "render-txf-account: In procedure =: Wrong type argument in position 1: #f". And `AnmeldeZeitraum` is 1 for
+April to June, for the whole year and for February to March alike. A quarter would be 41 to 44. An expense account with K81 or an income account with K66 stops it, too.
