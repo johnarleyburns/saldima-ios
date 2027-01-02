@@ -156,7 +156,7 @@ Những gì đã sẵn sàng nằm ở đầu {{Scheduled}}. Chạm {{Enter}}, h
 
 ## link | Liên kết ngân hàng của bạn | banks
 ? kết nối, simplefin, tự động, tải về, nguồn, đồng bộ
-Ngân hàng đã liên kết đưa giao dịch mới vào {{Review}}. Saldima có thể đọc chúng. Saldima không bao giờ có thể chuyển tiền.
+Ngân hàng đã liên kết đưa giao dịch mới vào {{Review}}.
 1. Trong {{More}}, chạm {{Linked banks}}, rồi {{Link a bank}}.
 2. Chọn quốc gia của ngân hàng. Trang này cho biết ở đó dùng được gì.
 3. Ở Mỹ và Canada, hãy đăng ký SimpleFIN trên trang web của họ, kết nối ngân hàng ở đó, và sao chép mã thiết lập.
@@ -169,7 +169,7 @@ Saldima chỉ hỏi ngân hàng khi bạn chạm {{Check bank now}} hoặc liên
 
 ## german-bank | Liên kết ngân hàng Đức | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, đức
-Saldima nói chuyện trực tiếp với ngân hàng Đức qua FinTS, không qua trung gian, và chỉ đọc.
+Saldima nói chuyện trực tiếp với các ngân hàng Đức qua FinTS, không có gì ở giữa.
 1. Trong {{More}}, chạm {{Linked banks}}, rồi {{Link a bank}}, và chọn Đức.
 2. Gõ mã ngân hàng gồm tám chữ số, cùng tên người dùng và mã PIN ngân hàng trực tuyến.
 3. Nếu ngân hàng không có trong danh sách, hãy gõ cả địa chỉ FinTS. Địa chỉ có trên trang trợ giúp của ngân hàng.
@@ -177,7 +177,16 @@ Saldima nói chuyện trực tiếp với ngân hàng Đức qua FinTS, không q
 5. Chọn các tài khoản rồi chạm {{Link}}.
 Hầu hết ngân hàng yêu cầu xác nhận lại sau vài tháng. Đó là quy định của họ.
 > Chỉ giữ mã PIN trong Chuỗi khóa nếu bạn muốn. Nếu không, bạn gõ mỗi lần.
-@ link, review
+@ link, review, pay
+
+## pay | Chuyển khoản (ngân hàng Đức) | transfer
+? sepa, iban, tan, fints
+Các ngân hàng ở Đức thực hiện lệnh chuyển khoản bạn viết trong Saldima.
+1. Trong {{More}}, chạm {{German bank transfer}}. Nhập người nhận, IBAN, số tiền và nội dung, rồi chạm {{Continue}}.
+2. Đọc lại tất cả một lần nữa rồi gửi. Ngân hàng so tên với tài khoản. Nếu không khớp, bạn quyết định.
+3. Trước khi xác nhận, hãy so số tiền và số tài khoản với những gì ngân hàng hiển thị.
+Saldima chỉ gửi mỗi lệnh chuyển khoản một lần. Nếu báo không chắc, hãy xem trong ngân hàng trực tuyến trước khi gửi lại.
+@ german-bank, bill, match
 
 ## import | Nhập sao kê | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, tải về, tải lên, sao kê

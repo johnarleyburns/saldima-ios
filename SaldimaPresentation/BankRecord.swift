@@ -51,6 +51,20 @@ struct BankRecord: Codable, Equatable, Sendable {
         var lines: [Guid]
     }
 
+    /// A transfer that went to a bank. It is kept before it goes, so that one whose end nobody saw is not forgotten.
+    struct Payment: Codable, Equatable, Sendable {
+        let id: Guid
+        let account: Guid
+        let at: Date
+        let payee: String
+        let iban: String
+        let amount: String
+        let text: String
+        let category: Guid?
+        /// The bank said that it has it.
+        var isCertain: Bool
+    }
+
     enum Status: String, Codable, Sendable {
         case pending, imported, matched, skipped
     }
@@ -75,6 +89,8 @@ struct BankRecord: Codable, Equatable, Sendable {
     var rows: [Row] = []
     /// Not there in books from before December 25, 2026.
     var files: [Files]?
+    /// The newest last. Not there in books from before January 2, 2027.
+    var payments: [Payment]?
 
     func pending(_ link: Guid? = nil) -> Int {
         rows.count { $0.status == .pending && (link == nil || $0.link == link) }

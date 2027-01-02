@@ -1388,8 +1388,52 @@ final class TapTests: XCTestCase {
         tap("Continue", in: app)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Flussbank Girokonto'")).firstMatch.waitForExistence(timeout: 15))
         picture("97b choose the account")
-        app.navigationBars.buttons["Cancel"].firstMatch.tap()
+        tap("Flussbank Girokonto", in: app)
+        tap("Business Checking", in: app)
+        app.navigationBars.buttons["Link"].firstMatch.tap()
+        answerTheBank(app)
+        let done = app.navigationBars.buttons["Done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 15))
+        done.tap()
+
+        // And money goes out.
+        back(app)
+        tap("German bank transfer", in: app)
+        expect("German bank transfer", in: app)
+        fill("Payee", with: "Erika Muster", in: app)
+        fill("IBAN", with: "DE89370400440532013000", in: app)
+        fill("0.00", with: "12.50", in: app)
+        fill("What it is for", with: "Rechnung 7", in: app)
+        picture("119 a transfer")
+        app.swipeUp()
+        tap("Continue", in: app)
+        expect("Check the transfer", in: app)
+        picture("119a looked at once more")
+        tap("Send ", in: app)
+        answerTheBank(app)
+        let words = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'The name belongs to this account.'")).firstMatch
+        XCTAssertTrue(words.waitForExistence(timeout: 15))
+        picture("119b confirmed at the bank")
+        fill("TAN", with: "123456", in: app)
+        tap("Continue", in: app)
+        XCTAssertTrue(app.staticTexts["Your bank has the transfer"].firstMatch.waitForExistence(timeout: 15))
+        picture("119c sent")
+        app.navigationBars.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Sent before"].firstMatch.waitForExistence(timeout: 10))
     }
+
+    /// The PIN was not kept, and every visit has to be confirmed.
+    private func answerTheBank(_ app: XCUIApplication) {
+        let pin = app.secureTextFields["PIN"].firstMatch
+        XCTAssertTrue(pin.waitForExistence(timeout: 15))
+        pin.tap()
+        pin.typeText("12345")
+        tap("Continue", in: app)
+        XCTAssertTrue(app.textFields["TAN"].firstMatch.waitForExistence(timeout: 15))
+        fill("TAN", with: "123456", in: app)
+        tap("Continue", in: app)
+    }
+
 
     func testSettingsOpen() {
         let app = start()

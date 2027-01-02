@@ -34,11 +34,11 @@ final class Phone: Sendable {
     /// Makes a GnuCash file the way a desktop would leave it, and adds it.
     @discardableResult
     func addBook(
-        named name: String = "Alder Lane.gnucash", _ fill: @Sendable (BookStore, [String: Guid]) async throws -> Void = { _, _ in }
+        named name: String = "Alder Lane.gnucash", currency: BookCurrency = .usd, _ fill: @Sendable (BookStore, [String: Guid]) async throws -> Void = { _, _ in }
     ) async throws -> PhoneBook {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let url = root.appendingPathComponent(name)
-        try BookWriter.create(at: url, template: BookTemplates.by(id: "small-business"), ids: ids, overwrite: true)
+        try BookWriter.create(at: url, template: BookTemplates.by(id: "small-business"), currency: currency, ids: ids, overwrite: true)
         let store = try BookStore(url: url)
         func flat(_ accounts: [Account]) -> [Account] { accounts.flatMap { [$0] + flat($0.children) } }
         let root = try await store.accounts()

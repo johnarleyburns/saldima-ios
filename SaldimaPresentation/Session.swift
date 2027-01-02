@@ -170,6 +170,10 @@ public final class Session {
 
     public func bookCheck() -> BookCheckModel { BookCheckModel(tools: tools, overview: overview, when: when) { [weak self] in await self?.bookChanged() } }
 
+    public func transfer() -> TransferModel {
+        TransferModel(tools: tools, overview: overview, clock: clock, ids: ids, when: when) { [weak self] in await self?.bookChanged() }
+    }
+
     public func yearClosing() -> YearClosingModel {
         YearClosingModel(tools: tools, overview: overview, clock: clock, when: when) { [weak self] in await self?.bookChanged() }
     }

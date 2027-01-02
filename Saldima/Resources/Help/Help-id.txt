@@ -156,7 +156,7 @@ Yang sudah siap ada di bagian atas {{Scheduled}}. Ketuk {{Enter}}, atau {{Skip}}
 
 ## link | Menautkan bank Anda | banks
 ? hubungkan, simplefin, otomatis, unduh, umpan, sinkronisasi
-Bank yang tertaut membawa transaksi baru ke {{Review}}. Saldima dapat membacanya. Saldima tidak pernah dapat memindahkan uang.
+Bank yang tertaut membawa transaksi baru ke {{Review}}.
 1. Di {{More}}, ketuk {{Linked banks}}, lalu {{Link a bank}}.
 2. Pilih negara tempat bank Anda. Halaman itu menunjukkan apa yang berfungsi di sana.
 3. Di AS dan Kanada, daftarlah ke SimpleFIN di situs webnya, hubungkan bank Anda di sana, dan salin token penyiapannya.
@@ -169,7 +169,7 @@ Saldima bertanya ke bank Anda hanya saat Anda mengetuk {{Check bank now}} atau m
 
 ## german-bank | Menautkan bank Jerman | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, jerman
-Saldima berbicara langsung dengan bank Jerman lewat FinTS, tanpa perantara, dan hanya membaca.
+Saldima berbicara langsung dengan bank Jerman lewat FinTS, tanpa perantara.
 1. Di {{More}}, ketuk {{Linked banks}}, lalu {{Link a bank}}, dan pilih Jerman.
 2. Ketik nomor bank, yang terdiri dari delapan angka, serta nama pengguna dan PIN perbankan online Anda.
 3. Jika bank Anda tidak ada di daftar, ketik juga alamat FinTS-nya. Alamat itu ada di halaman bantuan bank.
@@ -177,7 +177,16 @@ Saldima berbicara langsung dengan bank Jerman lewat FinTS, tanpa perantara, dan 
 5. Pilih akunnya dan ketuk {{Link}}.
 Kebanyakan bank meminta konfirmasi lagi setelah beberapa bulan. Itu aturan mereka.
 > Simpan PIN di Rantai Kunci hanya jika Anda mau. Tanpa itu, Anda mengetiknya setiap kali.
-@ link, review
+@ link, review, pay
+
+## pay | Transfer (bank Jerman) | transfer
+? sepa, iban, tan, fints
+Bank di Jerman melaksanakan transfer yang Anda tulis di Saldima.
+1. Di {{More}}, ketuk {{German bank transfer}}. Masukkan penerima, IBAN, jumlah, dan keperluannya, lalu ketuk {{Continue}}.
+2. Baca semuanya sekali lagi lalu kirim. Bank Anda membandingkan nama dengan rekening. Jika tidak cocok, Anda yang memutuskan.
+3. Sebelum mengonfirmasi, bandingkan jumlah dan nomor rekening dengan yang ditampilkan bank Anda.
+Saldima mengirim setiap transfer hanya sekali. Jika tertulis tidak pasti, lihat di internet banking sebelum mengirimnya lagi.
+@ german-bank, bill, match
 
 ## import | Mengimpor rekening koran | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, unduh, unggah, mutasi

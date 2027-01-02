@@ -29,6 +29,6 @@
  "privacy": "Datenschutz",
  "language": "Sprache",
  "bankA": "Deutsche Banken direkt über FinTS",
- "bankB": "Saldima holt Konten, Salden und Umsätze deutscher Banken und Sparkassen direkt über FinTS, von deinem iPhone zu deiner Bank und ohne Dienst dazwischen. Nur lesend, keine Überweisungen. Umsätze anderer Banken kommen als CAMT, MT940, OFX, CSV oder PDF ins Buch.",
+ "bankB": "Saldima holt Konten, Salden und Umsätze deutscher Banken und Sparkassen direkt über FinTS, von deinem iPhone zu deiner Bank und ohne Dienst dazwischen. Auch Überweisungen gehen von hier aus, jede mit Freigabe bei deiner Bank. Umsätze anderer Banken kommen als CAMT, MT940, OFX, CSV oder PDF ins Buch.",
  "bankSite": "Kommt mit der ersten Version."
 }

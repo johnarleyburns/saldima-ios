@@ -154,7 +154,7 @@ Ciò che è pronto sta in cima a {{Scheduled}}. Tocca {{Enter}}, oppure {{Skip}}
 
 ## link | Collegare la tua banca | banks
 ? connettere, simplefin, automatico, scaricare, sincronizzare
-Una banca collegata porta i nuovi movimenti in {{Review}}. Saldima può leggerli. Non può mai spostare denaro.
+Una banca collegata porta i nuovi movimenti in {{Review}}.
 1. In {{More}}, tocca {{Linked banks}}, poi {{Link a bank}}.
 2. Scegli il paese della tua banca. La pagina mostra che cosa funziona lì.
 3. Negli Stati Uniti e in Canada, registrati sul sito di SimpleFIN, collega lì la tua banca e copia il token di configurazione.
@@ -167,7 +167,7 @@ Saldima interroga la tua banca solo quando tocchi {{Check bank now}} o colleghi 
 
 ## german-bank | Collegare una banca tedesca | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, germania
-Saldima parla con le banche tedesche direttamente tramite FinTS, senza nulla in mezzo, e legge soltanto.
+Saldima parla con le banche tedesche direttamente tramite FinTS, senza nulla in mezzo.
 1. In {{More}}, tocca {{Linked banks}}, poi {{Link a bank}}, e scegli la Germania.
 2. Scrivi il numero della banca, di otto cifre, e il nome utente e il PIN dell’online banking.
 3. Se la tua banca non è nell’elenco, scrivi anche il suo indirizzo FinTS. È nelle pagine di aiuto della banca.
@@ -175,7 +175,16 @@ Saldima parla con le banche tedesche direttamente tramite FinTS, senza nulla in 
 5. Scegli i conti e tocca {{Link}}.
 Quasi tutte le banche chiedono una nuova conferma dopo alcuni mesi. È una loro regola.
 > Tieni il PIN nel portachiavi solo se lo vuoi. Altrimenti lo scrivi ogni volta.
-@ link, review
+@ link, review, pay
+
+## pay | Bonifico (banca tedesca) | transfer
+? sepa, iban, tan, fints
+Le banche in Germania eseguono i bonifici che scrivi in Saldima.
+1. In {{More}}, tocca {{German bank transfer}}. Inserisci beneficiario, IBAN, importo e causale, poi tocca {{Continue}}.
+2. Rileggi tutto e invia. La tua banca confronta il nome con il conto. Se non corrisponde, decidi tu.
+3. Confronta importo e numero di conto con quelli mostrati dalla tua banca prima di confermare.
+Saldima invia ogni bonifico una sola volta. Se dice che non è certo, guarda nell’home banking prima di inviarlo di nuovo.
+@ german-bank, bill, match
 
 ## import | Importare un estratto conto | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, scaricare, caricare, estratto

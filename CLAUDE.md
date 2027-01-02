@@ -41,7 +41,8 @@ If these disagree, stop and write it under "Open questions" in the plan.
   token leads to, for a refresh that the person asks for. `BankService` lists the ones we name for each
   country: anyone can sign up there, and no integration or contract of ours is needed (owner, 2026-12-25).
   Do not add another server without the owner's word.
-- German banks are asked directly over FinTS, read only (owner, 2026-12-30). User name, PIN and access live in the Keychain only. The registration
+- German banks are asked directly over FinTS (owner, 2026-12-30), and can carry out a transfer (owner, 2027-01-02): one at a time, shown in full first, confirmed at the
+  bank. An order is never sent again by itself. Where the end is unknown, the app says so (`FinTSTrouble.uncertain`). Never test it with a real bank. User name, PIN and access live in the Keychain only. The registration
   number and the bank list never go into the repo or a log. A wrong PIN is never sent twice by itself.
 - A bank's address is a secret: only in the Keychain, on this device, never in `bank.json` or a log.
 - Nothing stored there was deleted, and nothing may be without his explicit word.

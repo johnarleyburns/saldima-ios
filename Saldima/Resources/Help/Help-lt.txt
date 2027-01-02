@@ -156,7 +156,7 @@ Kas paruošta, rodoma {{Scheduled}} viršuje. Bakstelėkite {{Enter}} arba {{Ski
 
 ## link | Susieti savo banką | banks
 ? prijungti, simplefin, automatiškai, atsisiųsti, srautas, sinchronizuoti
-Susietas bankas atneša naujas operacijas į {{Review}}. „Saldima“ gali jas skaityti. Pervesti pinigų ji niekada negali.
+Susietas bankas atneša naujas operacijas į {{Review}}.
 1. Skiltyje {{More}} bakstelėkite {{Linked banks}}, tada {{Link a bank}}.
 2. Pasirinkite šalį, kurioje yra jūsų bankas. Puslapis rodo, kas ten veikia.
 3. JAV ir Kanadoje užsiregistruokite „SimpleFIN“ svetainėje, prijunkite ten savo banką ir nukopijuokite sąrankos kodą.
@@ -169,7 +169,7 @@ Susietas bankas atneša naujas operacijas į {{Review}}. „Saldima“ gali jas 
 
 ## german-bank | Susieti Vokietijos banką | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, vokietija
-Su Vokietijos bankais „Saldima“ bendrauja tiesiogiai per FinTS, be tarpininkų, ir tik skaito.
+„Saldima“ su Vokietijos bankais bendrauja tiesiogiai per FinTS, be tarpininkų.
 1. Skiltyje {{More}} bakstelėkite {{Linked banks}}, tada {{Link a bank}}, ir pasirinkite Vokietiją.
 2. Įrašykite banko numerį, kurį sudaro aštuoni skaitmenys, ir savo internetinės bankininkystės naudotojo vardą bei PIN.
 3. Jei jūsų banko sąraše nėra, įrašykite ir jo FinTS adresą. Jis nurodytas banko pagalbos puslapiuose.
@@ -177,7 +177,16 @@ Su Vokietijos bankais „Saldima“ bendrauja tiesiogiai per FinTS, be tarpinink
 5. Pasirinkite sąskaitas ir bakstelėkite {{Link}}.
 Dauguma bankų po kelių mėnesių prašo patvirtinti iš naujo. Tokia jų taisyklė.
 > PIN laikykite „Keychain“ saugykloje tik jei norite. Kitaip įvesite jį kaskart.
-@ link, review
+@ link, review, pay
+
+## pay | Pervedimas (Vokietijos bankas) | transfer
+? sepa, iban, tan, fints
+Vokietijos bankai įvykdo pervedimus, kuriuos parašote „Saldima“ programėlėje.
+1. Skiltyje {{More}} bakstelėkite {{German bank transfer}}. Įveskite gavėją, IBAN, sumą bei paskirtį ir bakstelėkite {{Continue}}.
+2. Dar kartą viską perskaitykite ir išsiųskite. Bankas palygina vardą su sąskaita. Jei jis nesutampa, sprendžiate jūs.
+3. Prieš patvirtindami palyginkite sumą ir sąskaitos numerį su tuo, ką rodo jūsų bankas.
+„Saldima“ kiekvieną pervedimą siunčia tik vieną kartą. Jei rašoma, kad neaišku, prieš siųsdami dar kartą pažiūrėkite elektroninėje bankininkystėje.
+@ german-bank, bill, match
 
 ## import | Importuoti išrašą | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, atsisiųsti, įkelti, išrašas

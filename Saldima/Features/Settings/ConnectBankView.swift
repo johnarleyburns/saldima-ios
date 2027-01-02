@@ -71,7 +71,7 @@ struct ConnectBankView: View {
             VStack(spacing: Spacing.m) {
                 Image(systemName: "building.columns.fill").font(.saldimaLargeTitle).foregroundStyle(.tint).accessibilityHidden(true)
                 Text("Link your bank account").font(.saldimaHeading).multilineTextAlignment(.center)
-                Text("New transactions then come in by themselves, ready to check and file. Saldima can read them, and can never move money.")
+                Text("New transactions will wait for you in Review.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -152,7 +152,7 @@ struct ConnectBankView: View {
         } header: {
             Text("Your online banking")
         } footer: {
-            Text("This iPhone asks your bank directly, with nothing in between. Saldima can read your accounts, and can never move money. Without the PIN in the Keychain, you enter it each time.")
+            Text("This iPhone asks your bank directly, with nothing in between. Money moves only when you write a transfer and confirm it at your bank. Without the PIN in the Keychain, you enter it each time.")
         }
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()

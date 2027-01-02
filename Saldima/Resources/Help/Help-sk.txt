@@ -154,7 +154,7 @@ Môžete aj otvoriť existujúci zápis a pod bodkami klepnúť na {{Repeat…}}
 
 ## link | Prepojte svoju banku | banks
 ? pripojiť, simplefin, automaticky, stiahnuť, synchronizácia
-Prepojená banka prináša nové transakcie na kartu {{Review}}. Saldima ich môže čítať. Nikdy nemôže presúvať peniaze.
+Prepojená banka prináša nové transakcie na kartu {{Review}}.
 1. Na karte {{More}} klepnite na {{Linked banks}} a potom na {{Link a bank}}.
 2. Vyberte krajinu svojej banky. Stránka ukáže, čo tam funguje.
 3. V USA a Kanade sa zaregistrujte na webe SimpleFIN, pripojte tam svoju banku a skopírujte inštalačný token.
@@ -167,7 +167,7 @@ Saldima sa vašej banky pýta, iba keď klepnete na {{Check bank now}} alebo pre
 
 ## german-bank | Prepojte nemeckú banku | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, nemecko
-Saldima hovorí s nemeckými bankami priamo cez FinTS, bez čohokoľvek medzi tým, a iba číta.
+Saldima hovorí s nemeckými bankami priamo cez FinTS, bez čohokoľvek medzi tým.
 1. Na karte {{More}} klepnite na {{Linked banks}}, potom na {{Link a bank}} a vyberte Nemecko.
 2. Zadajte číslo banky, ktoré má osem číslic, a používateľské meno a PIN do internetového bankovníctva.
 3. Ak vaša banka nie je v zozname, zadajte aj jej adresu FinTS. Je na stránkach pomoci banky.
@@ -175,7 +175,16 @@ Saldima hovorí s nemeckými bankami priamo cez FinTS, bez čohokoľvek medzi t�
 5. Vyberte účty a klepnite na {{Link}}.
 Väčšina bánk po niekoľkých mesiacoch žiada o nové potvrdenie. Je to ich pravidlo.
 > PIN uchovávajte v kľúčenke, iba ak chcete. Bez toho ho zadávate zakaždým.
-@ link, review
+@ link, review, pay
+
+## pay | Prevod (nemecká banka) | transfer
+? sepa, iban, tan, fints
+Banky v Nemecku vykonajú prevody, ktoré napíšete v Saldime.
+1. V {{More}} ťuknite na {{German bank transfer}}. Zadajte príjemcu, IBAN, sumu a účel a ťuknite na {{Continue}}.
+2. Všetko si ešte raz prečítajte a odošlite. Banka porovná meno s účtom. Ak nesedí, rozhodnete vy.
+3. Skôr než prevod potvrdíte, porovnajte sumu a číslo účtu s tým, čo ukazuje banka.
+Saldima posiela každý prevod len raz. Ak píše, že to nie je isté, pozrite sa do internetového bankovníctva, skôr než ho pošlete znova.
+@ german-bank, bill, match
 
 ## import | Importujte výpis | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, stiahnuť, nahrať, výpis

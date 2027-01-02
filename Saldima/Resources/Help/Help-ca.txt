@@ -154,7 +154,7 @@ El que és a punt surt a dalt de {{Scheduled}}. Toqueu {{Enter}}, o {{Skip}} nom
 
 ## link | Enllaçar el banc | banks
 ? connectar, simplefin, automàtic, baixar, sincronitzar
-Un banc enllaçat porta els assentaments nous a {{Review}}. Saldima els pot llegir. No pot moure mai diners.
+Un banc enllaçat porta els assentaments nous a {{Review}}.
 1. A {{More}}, toqueu {{Linked banks}} i després {{Link a bank}}.
 2. Trieu el país del banc. La pàgina mostra què hi funciona.
 3. Als EUA i al Canadà, registreu-vos al web de SimpleFIN, connecteu-hi el banc i copieu el codi de configuració.
@@ -167,7 +167,7 @@ Saldima pregunta al banc només quan toqueu {{Check bank now}} o enllaceu un ban
 
 ## german-bank | Enllaçar un banc alemany | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, alemanya
-Saldima parla amb els bancs alemanys directament per FinTS, sense res entremig, i només llegeix.
+Saldima parla amb els bancs alemanys directament per FinTS, sense res entremig.
 1. A {{More}}, toqueu {{Linked banks}}, després {{Link a bank}}, i trieu Alemanya.
 2. Escriviu el número de banc, que té vuit xifres, i el nom d’usuari i el PIN de la banca en línia.
 3. Si el banc no és a la llista, escriviu també la seva adreça FinTS. És a les pàgines d’ajuda del banc.
@@ -175,7 +175,16 @@ Saldima parla amb els bancs alemanys directament per FinTS, sense res entremig, 
 5. Trieu els comptes i toqueu {{Link}}.
 La majoria de bancs us demanen confirmar-ho de nou al cap d’uns mesos. És la seva norma.
 > Deseu el PIN al Clauer només si voleu. Si no, l’escriviu cada vegada.
-@ link, review
+@ link, review, pay
+
+## pay | Transferència (banc alemany) | transfer
+? sepa, iban, tan, fints
+Els bancs d’Alemanya executen les transferències que escriviu a Saldima.
+1. A {{More}}, toqueu {{German bank transfer}}. Introduïu el beneficiari, l’IBAN, l’import i el concepte, i toqueu {{Continue}}.
+2. Torneu-ho a llegir tot i envieu-ho. El banc compara el nom amb el compte. Si no coincideix, decidiu vosaltres.
+3. Abans de confirmar, compareu l’import i el número de compte amb el que mostra el banc.
+Saldima envia cada transferència una sola vegada. Si diu que no és segur, mireu-ho a la banca en línia abans de tornar-la a enviar.
+@ german-bank, bill, match
 
 ## import | Importar un extracte | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, baixar, carregar, extracte

@@ -154,7 +154,7 @@ Det som er klart, står øverst i {{Scheduled}}. Trykk på {{Enter}}, eller på 
 
 ## link | Koble til banken din | banks
 ? tilkobling, simplefin, automatisk, last ned, synkroniser
-En tilkoblet bank bringer nye transaksjoner inn i {{Review}}. Saldima kan lese dem. Appen kan aldri flytte penger.
+En tilkoblet bank bringer nye transaksjoner inn i {{Review}}.
 1. Trykk på {{Linked banks}} i {{More}}, og deretter på {{Link a bank}}.
 2. Velg landet banken din er i. Siden viser hva som virker der.
 3. I USA og Canada registrerer du deg hos SimpleFIN på nettstedet deres, kobler til banken din der og kopierer setup-tokenet.
@@ -167,7 +167,7 @@ Saldima spør banken din bare når du trykker på {{Check bank now}} eller koble
 
 ## german-bank | Koble til en tysk bank | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, tyskland
-Saldima snakker direkte med tyske banker over FinTS, uten noe imellom, og leser bare.
+Saldima snakker direkte med tyske banker via FinTS, uten noe imellom.
 1. Trykk på {{Linked banks}} i {{More}}, deretter på {{Link a bank}}, og velg Tyskland.
 2. Skriv banknummeret, som har åtte sifre, og brukernavnet og PIN-koden din til nettbanken.
 3. Er ikke banken din på listen, skriver du FinTS-adressen også. Den står på bankens hjelpesider.
@@ -175,7 +175,16 @@ Saldima snakker direkte med tyske banker over FinTS, uten noe imellom, og leser 
 5. Velg kontoene og trykk på {{Link}}.
 De fleste banker ber deg bekrefte igjen etter noen måneder. Det er deres regel.
 > Lagre PIN-koden i nøkkelringen bare hvis du vil. Uten den skriver du den inn hver gang.
-@ link, review
+@ link, review, pay
+
+## pay | Overføring (tysk bank) | transfer
+? sepa, iban, tan, fints
+Banker i Tyskland gjennomfører overføringer som du skriver i Saldima.
+1. Trykk på {{German bank transfer}} under {{More}}. Skriv inn mottaker, IBAN, beløp og hva det gjelder, og trykk på {{Continue}}.
+2. Les alt på nytt og send det. Banken din sammenligner navnet med kontoen. Stemmer det ikke, bestemmer du.
+3. Sammenlign beløpet og kontonummeret med det banken viser, før du bekrefter.
+Saldima sender hver overføring bare én gang. Står det at det ikke er sikkert, så se i nettbanken før du sender den på nytt.
+@ german-bank, bill, match
 
 ## import | Importer en kontoutskrift | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, last ned, last opp, kontoutskrift

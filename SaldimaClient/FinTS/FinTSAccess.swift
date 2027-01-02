@@ -75,6 +75,8 @@ public enum FinTSTrouble: Error, Equatable, Sendable {
     case wrongTan
     /// It was not confirmed in time.
     case tooLate
+    /// The bank may have carried out a transfer, or not. It must not be sent again before somebody has looked.
+    case uncertain
     /// In the bank's own words.
     case refused(String)
 }

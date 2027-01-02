@@ -154,7 +154,7 @@ Saldima 使用的是副本。您的原文件不会改变，除非您让 Saldima 
 
 ## link | 关联您的银行 | banks
 ? 连接, simplefin, 自动, 下载, 同步
-关联银行后，新交易会进入{{Review}}。Saldima 只能读取，永远无法动用资金。
+关联银行后，新交易会进入{{Review}}。
 1. 在{{More}}中，轻点{{Linked banks}}，然后轻点{{Link a bank}}。
 2. 选择银行所在的国家。页面会显示那里可用的方式。
 3. 在美国和加拿大，请在 SimpleFIN 的网站上注册，在那里连接您的银行，并拷贝设置令牌。
@@ -167,7 +167,7 @@ SimpleFIN 是一项独立的服务，收取少量费用。Saldima 与它没有�
 
 ## german-bank | 关联德国银行 | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, 德国
-Saldima 通过 FinTS 直接与德国银行通信，中间没有任何第三方，而且只读取。
+Saldima 通过 FinTS 直接与德国银行通信，中间没有任何环节。
 1. 在{{More}}中，轻点{{Linked banks}}，再轻点{{Link a bank}}，然后选择德国。
 2. 输入八位数的银行代码，以及网上银行的用户名和 PIN。
 3. 如果列表中没有您的银行，请同时输入它的 FinTS 地址。该地址在银行的帮助页面上。
@@ -175,7 +175,16 @@ Saldima 通过 FinTS 直接与德国银行通信，中间没有任何第三方�
 5. 选择科目，然后轻点{{Link}}。
 大多数银行会在几个月后要求再次确认，这是它们的规定。
 > 只有您愿意时才把 PIN 保存在钥匙串中。否则每次都要输入。
-@ link, review
+@ link, review, pay
+
+## pay | 转账（德国银行） | transfer
+? sepa, iban, tan, fints
+德国的银行会执行您在 Saldima 中填写的转账。
+1. 在 {{More}} 中轻点 {{German bank transfer}}。输入收款人、IBAN、金额和用途，然后轻点 {{Continue}}。
+2. 再读一遍，然后发送。银行会将姓名与账户进行比较。如果不符，由您决定。
+3. 确认前，请将金额和账号与银行显示的内容进行比较。
+Saldima 对每笔转账只发送一次。如果显示不确定，再次发送前请先在网上银行查看。
+@ german-bank, bill, match
 
 ## import | 导入对账单 | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, 下载, 上传, 银行流水

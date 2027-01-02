@@ -150,7 +150,7 @@ extension LocalBook {
         }
     }
 
-    private func visit(_ bank: GermanBank, _ connection: Guid) async -> Result<GermanVisit, GermanTrouble> {
+    func visit(_ bank: GermanBank, _ connection: Guid) async -> Result<GermanVisit, GermanTrouble> {
         var dialog: FinTSDialog?
         do {
             guard let asker else { throw FinTSTrouble.noRegistration }
@@ -215,7 +215,7 @@ extension LocalBook {
         }
     }
 
-    private static func words(for trouble: FinTSTrouble, _ bank: String) -> String {
+    static func words(for trouble: FinTSTrouble, _ bank: String) -> String {
         switch trouble {
         case .noRegistration: say("This copy of Saldima was built without a registration for German banks. Statements from your bank can still be imported.")
         case .unreachable: say("\(bank) didn't answer. Try again shortly.")
@@ -225,6 +225,7 @@ extension LocalBook {
         case .unknownProduct: say("This bank does not know Saldima yet. German banks take new apps in one after the other, which can take some weeks. Please try again later.")
         case .wrongTan: say("The bank did not accept that TAN. Please try again.")
         case .tooLate: say("It was not confirmed in time. Please try again.")
+        case .uncertain: TransferModel.unsure
         case .refused(let words): say("The bank says: \(words)")
         }
     }

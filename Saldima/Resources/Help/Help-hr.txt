@@ -154,7 +154,7 @@ Možete i otvoriti postojeći unos i pod točkicama dodirnuti {{Repeat…}}.
 
 ## link | Povežite svoju banku | banks
 ? spajanje, simplefin, automatski, preuzimanje, sinkronizacija
-Povezana banka donosi nove transakcije u {{Review}}. Saldima ih može čitati. Novac ne može nikada premještati.
+Povezana banka donosi nove transakcije u {{Review}}.
 1. Na kartici {{More}} dodirnite {{Linked banks}}, zatim {{Link a bank}}.
 2. Odaberite zemlju svoje banke. Stranica pokazuje što ondje radi.
 3. U SAD-u i Kanadi registrirajte se na stranici SimpleFIN-a, ondje povežite svoju banku i kopirajte kod za postavljanje.
@@ -167,7 +167,7 @@ Saldima pita vašu banku samo kad dodirnete {{Check bank now}} ili povežete ban
 
 ## german-bank | Povežite njemačku banku | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, njemačka
-Saldima s njemačkim bankama razgovara izravno putem FinTS-a, bez posrednika, i samo čita.
+Saldima razgovara s njemačkim bankama izravno putem FinTS-a, bez ičega između.
 1. Na kartici {{More}} dodirnite {{Linked banks}}, zatim {{Link a bank}} i odaberite Njemačku.
 2. Upišite broj banke, koji ima osam znamenki, te korisničko ime i PIN za internetsko bankarstvo.
 3. Ako vaše banke nema na popisu, upišite i njezinu FinTS adresu. Nalazi se na stranicama pomoći banke.
@@ -175,7 +175,16 @@ Saldima s njemačkim bankama razgovara izravno putem FinTS-a, bez posrednika, i 
 5. Odaberite račune i dodirnite {{Link}}.
 Većina banaka nakon nekoliko mjeseci traži novu potvrdu. To je njihovo pravilo.
 > PIN čuvajte u privjesku ključeva samo ako želite. Bez toga ga upisujete svaki put.
-@ link, review
+@ link, review, pay
+
+## pay | Prijenos (njemačka banka) | transfer
+? sepa, iban, tan, fints
+Banke u Njemačkoj izvršavaju prijenose koje napišete u Saldimi.
+1. U {{More}} dodirnite {{German bank transfer}}. Upišite primatelja, IBAN, iznos i svrhu te dodirnite {{Continue}}.
+2. Pročitajte sve još jednom i pošaljite. Vaša banka uspoređuje ime s računom. Ako se ne podudara, odlučujete vi.
+3. Prije potvrde usporedite iznos i broj računa s onim što prikazuje vaša banka.
+Saldima svaki prijenos šalje samo jednom. Ako piše da nije sigurno, pogledajte u internetskom bankarstvu prije nego što ga ponovno pošaljete.
+@ german-bank, bill, match
 
 ## import | Uvezite izvod | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, preuzimanje, učitavanje, izvod

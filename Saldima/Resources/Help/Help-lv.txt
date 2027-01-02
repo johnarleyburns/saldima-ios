@@ -156,7 +156,7 @@ Gatavais ir {{Scheduled}} augšpusē. Pieskarieties {{Enter}} vai {{Skip}} tikai
 
 ## link | Saistīt savu banku | banks
 ? savienot, simplefin, automātiski, lejupielādēt, plūsma, sinhronizēt
-Saistīta banka atnes jaunus darījumus sadaļā {{Review}}. Saldima var tos lasīt. Pārskaitīt naudu tā nekad nevar.
+Saistīta banka atnes jaunus darījumus sadaļā {{Review}}.
 1. Sadaļā {{More}} pieskarieties {{Linked banks}}, tad {{Link a bank}}.
 2. Izvēlieties valsti, kurā ir jūsu banka. Lapa rāda, kas tur darbojas.
 3. ASV un Kanādā reģistrējieties SimpleFIN vietnē, savienojiet tur savu banku un nokopējiet iestatīšanas kodu.
@@ -169,7 +169,7 @@ Saldima jautā jūsu bankai tikai tad, kad pieskaraties {{Check bank now}} vai s
 
 ## german-bank | Saistīt Vācijas banku | banks
 ? fints, hbci, tan, pin, blz, sparkasse, volksbank, vācija
-Ar Vācijas bankām Saldima sazinās tieši caur FinTS, bez starpniekiem, un tikai lasa.
+Saldima ar Vācijas bankām sazinās tieši caur FinTS, bez starpniekiem.
 1. Sadaļā {{More}} pieskarieties {{Linked banks}}, tad {{Link a bank}}, un izvēlieties Vāciju.
 2. Ierakstiet bankas numuru, kam ir astoņi cipari, un savu internetbankas lietotājvārdu un PIN.
 3. Ja jūsu bankas sarakstā nav, ierakstiet arī tās FinTS adresi. Tā ir bankas palīdzības lapās.
@@ -177,7 +177,16 @@ Ar Vācijas bankām Saldima sazinās tieši caur FinTS, bez starpniekiem, un tik
 5. Izvēlieties kontus un pieskarieties {{Link}}.
 Lielākā daļa banku pēc dažiem mēnešiem prasa apstiprināt vēlreiz. Tāds ir to noteikums.
 > Glabājiet PIN krātuvē Keychain tikai tad, ja vēlaties. Citādi to rakstāt katru reizi.
-@ link, review
+@ link, review, pay
+
+## pay | Pārskaitījums (Vācijas banka) | transfer
+? sepa, iban, tan, fints
+Vācijas bankas izpilda pārskaitījumus, ko uzrakstāt Saldima lietotnē.
+1. Sadaļā {{More}} pieskarieties {{German bank transfer}}. Ievadiet saņēmēju, IBAN, summu un mērķi un pieskarieties {{Continue}}.
+2. Izlasiet visu vēlreiz un nosūtiet. Banka salīdzina vārdu ar kontu. Ja tas neatbilst, izlemjat jūs.
+3. Pirms apstiprināšanas salīdziniet summu un konta numuru ar to, ko rāda banka.
+Saldima katru pārskaitījumu sūta tikai vienreiz. Ja rakstīts, ka nav zināms, pirms sūtāt vēlreiz, apskatieties internetbankā.
+@ german-bank, bill, match
 
 ## import | Importēt izrakstu | importStatements
 ? csv, ofx, qfx, qif, pdf, mt940, camt, lejupielādēt, augšupielādēt, izraksts
