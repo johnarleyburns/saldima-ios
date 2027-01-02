@@ -182,6 +182,7 @@ struct ReportView: View {
                         }
                     }
                     period
+                    if model.report == .germanVat, let session { NavigationLink("Accounts on the form") { GermanVatView(model: session.germanVat()) } }
                     if model.report.isTaxReturn, let session {
                         NavigationLink("Accounts on the return") { TaxReturnView(app: app, model: session.taxReturn()) }
                         if model.report == .taxReturn, model.hasBusinesses { NavigationLink(ReportModel.title(of: .scheduleC), value: Route.report(.scheduleC)) }
@@ -232,6 +233,11 @@ struct ReportView: View {
                     Button("PDF", systemImage: "doc.richtext") { isPrinting = true }
                     ShareLink(item: CsvFile(text: model.csv, name: model.title), preview: SharePreview(model.title, image: Image(systemName: "tablecells"))) {
                         Label("Spreadsheet (CSV)", systemImage: "tablecells")
+                    }
+                    if let file = model.vatFile {
+                        ShareLink(item: XmlFile(text: file, name: model.title), preview: SharePreview(model.title, image: Image(systemName: "doc.text"))) {
+                            Label("For the program Winston (XML)", systemImage: "doc.text")
+                        }
                     }
                     if let txf = model.txf {
                         ShareLink(item: TxfFile(text: txf, name: model.title), preview: SharePreview(model.title, image: Image(systemName: "doc.text"))) {
@@ -323,6 +329,7 @@ private struct ReportOptionsView: View {
                     }
                 }
                 if model.report.isTaxReturn { tax }
+                if model.report == .germanVat { Section { Toggle("Lines without any money", isOn: $model.tax.showsUnused) } }
                 if model.report.isBudget { budget }
                 if hasTable { table }
                 if model.report == .transactionBreakdown {
@@ -793,6 +800,16 @@ private struct SavedReportsFile: Transferable {
 }
 
 /// What programs for tax returns read.
+private struct XmlFile: Transferable {
+    let text: String
+    let name: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .xml) { Data($0.text.utf8) }
+            .suggestedFileName { $0.name + ".xml" }
+    }
+}
+
 private struct TxfFile: Transferable {
     let text: String
     let name: String

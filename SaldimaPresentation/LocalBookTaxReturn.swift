@@ -45,7 +45,7 @@ extension LocalBook {
         return .init(filer: filer.name, kind: TaxFilerKind(rawValue: filer.kind), accounts: accounts, settings: notes.settings, houses: notes.houses ?? [], assets: assets, year: taxYear)
     }
 
-    private static func side(_ accountType: String) -> GetTaxReturn.Account.Side? {
+    static func side(_ accountType: String) -> GetTaxReturn.Account.Side? {
         switch ReportPart(accountType: accountType) {
         case .income: .income
         case .expenses: .expenses

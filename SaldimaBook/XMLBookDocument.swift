@@ -4591,8 +4591,25 @@ extension XMLBookDocument {
             guard let own = firstChild(node, localName: "slots").flatMap({ frame("tax-US", in: $0) }) else { return TaxMark(code: "") }
             func value(_ key: String) -> String { findSlot(own, key: key).map { text($0, "value") } ?? "" }
             let code = value("code")
+            // Of a German return.
+            guard !code.hasPrefix("K") else { return nil }
             return TaxMark(code: code.hasPrefix("N") ? String(code.dropFirst()) : code, copy: Int(value("copy-number")) ?? 1, isFromParent: value("payer-name-source") == "parent")
         }
+    }
+
+    func vatMarks() -> [Guid: Int] {
+        accountIndex.compactMapValues { node in
+            guard ["true", "1"].contains(readStringSlot(node, key: "tax-related")), let own = firstChild(node, localName: "slots").flatMap({ frame("tax-US", in: $0) }),
+                  let code = findSlot(own, key: "code").map({ text($0, "value") }), code.hasPrefix("K") else { return nil }
+            return Int(code.dropFirst())
+        }
+    }
+
+    func setVatMark(_ number: Int?, of account: Guid) {
+        setTaxMark(number.map { _ in TaxMark(code: "") }, of: account)
+        guard let number, let node = accountIndex[account] else { return }
+        let slots = findOrCreateSlots(node, tag: "act")
+        setStringSlot(madeFrame("tax-US", in: slots), key: "code", value: "K" + (number < 10 ? "0" : "") + String(number))
     }
 
     /// Nil takes the account off the return.

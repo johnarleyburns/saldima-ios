@@ -15,6 +15,8 @@ extension LocalBook {
         return .init(csv: made.text, count: made.count)
     }
 
+    func exportDatabase() async throws -> ExportDatabase.Reply { .init(file: try await opened().store.sqlite(ids: ids)) }
+
     func exportAccounts() async throws -> ExportAccounts.Reply { .init(file: try await opened().store.accountsOnly(ids: ids)) }
 
     func takeList(_ call: TakeList) async throws -> TakeList.Reply {

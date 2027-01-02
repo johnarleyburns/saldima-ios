@@ -247,6 +247,8 @@ extension GnuCashReports {
                 settings.choices.mostColumns = min(max(number, 2), 50)
                 return true
             })]
+        // All accounts with a number are on it.
+        case .germanVat: return [still("Accounts/Select Accounts (none = all)")]
         // GnuCash has no such report.
         case .scheduleC, .scheduleE: return []
         case .taxReturn:

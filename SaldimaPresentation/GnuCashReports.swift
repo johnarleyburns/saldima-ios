@@ -66,6 +66,8 @@ enum GnuCashReports {
         .init("e45218c6d76f11e7b5ef0800277ef320", "Reconciliation Report", .reconciliationReport),
         .init("5bf27f249a0d11e7abc4cec278b6b50a", "Income and GST Statement", .taxStatement),
         .init("03603f0443494a6fa790b417f35d90d4", "Transaction Breakdown Report", .transactionBreakdown),
+        // Only there when the program speaks German.
+        .init("758b125c05e54531a7dec5f1ef0ef9c8", "Tax Report / TXF Export", .germanVat),
         .init("f8921f4e5c284d7caca81e239f468a68", "Tax Schedule Report/TXF Export", .taxReturn),
         .init("4166a20981985fd2b07ff8cb3b7d384e", "Customer Summary", .customerSummary),
         .init("9cf76bed17f14401b8e3e22d0079cb98", "Receivable Aging", .receivableAging),
@@ -264,7 +266,7 @@ enum GnuCashReports {
         case .assetChart, .liabilityChart: (template.usual.chart.view == .divided ? nil : "General/Start Date", "General/End Date")
         case .trialBalance: ("General/Start of Adjusting/Closing", "General/Date of Report")
         case .receivableAging, .payableAging: (nil, "General/To")
-        case .customerSummary, .taxReturn: ("General/From", "General/To")
+        case .customerSummary, .taxReturn, .germanVat: ("General/From", "General/To")
         case .shareLots: ("General/Start date", "General/End date")
         default: ("General/Start Date", "General/End Date")
         }

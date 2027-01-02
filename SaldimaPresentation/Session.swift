@@ -142,6 +142,10 @@ public final class Session {
         TaxReturnModel(tools: tools) { [weak self] in await self?.bookChanged() }
     }
 
+    public func germanVat() -> GermanVatModel {
+        GermanVatModel(tools: tools) { [weak self] in await self?.bookChanged() }
+    }
+
     public func lots(of account: Overview.Account) -> LotsModel { LotsModel(account, tools: tools, when: when) { [weak self] in await self?.bookChanged() } }
 
     public func depreciation() -> DepreciationModel {
